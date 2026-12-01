@@ -1,0 +1,45 @@
+#!/usr/bin/bash
+# Turns on the signature check of Sterenn OS updates on systems that follow
+# a Sterenn OS image without it.
+#
+# `bootc switch ghcr.io/sterenn-os/sterenn:stable` (from Bluefin, Aurora,
+# Silverblue...) records the image without signature verification unless
+# --enforce-container-sigpolicy is given: every later update then installs
+# whatever the registry serves. Once the system runs Sterenn OS, its policy
+# (/etc/containers/policy.json) knows the Sterenn OS key, and this switches
+# to the same image again with the policy enforced (downloaded and checked
+# like an update, applied at the next reboot). Systems installed from the
+# ISO already check signatures.
+# Usage: sterenn-signed-updates [--dry-run]
+set -euo pipefail
+
+VENDOR="ghcr.io/sterenn-os"
+dry_run=false
+[[ "${1:-}" == --dry-run ]] && dry_run=true
+
+spec="$(bootc status --json | jq -c '.spec.image // {}')"
+image="$(jq -r '.image // empty' <<<"${spec}")"
+transport="$(jq -r '.transport // empty' <<<"${spec}")"
+signature="$(jq -r '.signature // empty' <<<"${spec}")"
+
+if [[ "${transport}" != registry || "${image,,}" != "${VENDOR}/"* ]]; then
+    echo "Not following a Sterenn OS image from the registry (${transport:-none}:${image:-none}): nothing to do"
+    exit 0
+fi
+if [[ -n "${signature}" ]]; then
+    echo "${image}: signature check already on (${signature})"
+    exit 0
+fi
+# The Sterenn OS key must be in the policy, or the switch would be refused
+if ! jq -e --arg vendor "${VENDOR}" '.transports.docker[$vendor][0].type == "sigstoreSigned"' \
+    /etc/containers/policy.json >/dev/null; then
+    echo "${image}: no Sterenn OS key in /etc/containers/policy.json, leaving it as it is" >&2
+    exit 0
+fi
+
+if [[ "${dry_run}" == true ]]; then
+    echo "${image}: would turn on the signature check (bootc switch --enforce-container-sigpolicy)"
+    exit 0
+fi
+echo "${image}: turning on the signature check"
+bootc switch --enforce-container-sigpolicy "${image}"

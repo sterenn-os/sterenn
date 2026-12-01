@@ -1,0 +1,32 @@
+# Déjà Dup's texts that its own Spanish translation lacks or gets wrong (version 50.2).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Déjà Dup)
+msgid ""
+msgstr ""
+"Project-Id-Version: deja-dup\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "scanning a folder for its disk usage"
+msgid "Scanning…"
+msgstr "Analizando…"
+
+msgid "This folder does not exist."
+msgstr "Esta carpeta no existe."
+
+msgid ""
+"HTTP network locations are not supported. If you want to connect to a WebDAV "
+"server, use `davs://` or `dav://` instead."
+msgstr ""
+"Las ubicaciones de red HTTP no son compatibles. Si quiere conectarse a un "
+"servidor WebDAV, use `davs://` o `dav://` en su lugar."
+
+msgid ""
+"Remote restic servers are not supported. Try another connection method (like "
+"`sftp://`) instead."
+msgstr ""
+"Los servidores remotos de restic no son compatibles. Pruebe otro método de "
+"conexión (como `sftp://`) en su lugar."

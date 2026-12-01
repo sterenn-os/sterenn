@@ -1,0 +1,456 @@
+// The pages of Tools' tools (more.rs): Inside, Battery, NVIDIA, Advanced,
+// the apps lists, Look and Repair. more.rs keeps what they show
+// (more_state.rs), runs their jobs (more_jobs.rs) and holds the rows they
+// share.
+
+use super::*;
+
+impl Page {
+    /// What the computer is made of, its version of Sterenn OS, how it
+    /// starts, and its name
+    pub(super) fn inside<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+        let hw = crate::hardware::hardware();
+        // What it is made of: always there, so the page is never empty
+        let model = match (&hw.virtual_machine, hw.model.is_empty()) {
+            (Some(hypervisor), _) => fill(tr("Virtual machine ({})"), hypervisor),
+            (None, false) => hw.model.clone(),
+            (None, true) => tr("Unknown").to_owned(),
+        };
+        let mut processor: Vec<String> = Vec::new();
+        if !hw.cpu.is_empty() {
+            processor.push(hw.cpu.clone());
+        }
+        if hw.cores > 0 {
+            processor.push(fill(tr("{} cores"), &hw.cores.to_string()));
+        }
+        if hw.memory_gb > 0 {
+            processor.push(fill(tr("{} GB of memory"), &hw.memory_gb.to_string()));
+        }
+        let processor = if processor.is_empty() {
+            tr("Unknown").to_owned()
+        } else {
+            processor.join(", ")
+        };
+        let graphics = match (hw.gpus.is_empty(), state.nvidia) {
+            (true, _) => tr("Unknown").to_owned(),
+            // NVIDIA: the row under it says which driver
+            (false, Some(_)) => hw.gpus.join(", "),
+            (false, None) => fill(
+                tr("{}. The open driver built into Linux works with it: nothing to install."),
+                &hw.gpus.join(", "),
+            ),
+        };
+        let startup = match hw.boot {
+            Boot::Bios => "Legacy BIOS",
+            Boot::Uefi(Some(true)) => "UEFI, Secure Boot on",
+            Boot::Uefi(Some(false)) => "UEFI, Secure Boot off",
+            Boot::Uefi(None) => "UEFI",
+        };
+        // The disk the files are on: its size, and what is free
+        let storage = match &state.storage {
+            Some(disk) if disk.total > 0 => fill(
+                &fill(tr("{}, {} free"), &crate::units::size(disk.total)),
+                &crate::units::size(disk.free),
+            ),
+            _ => tr("Unknown").to_owned(),
+        };
+        // Sterenn OS Polaris: version of 30 November (F45.20261130.1)
+        let name = state.release.as_deref().map_or_else(
+            || "Sterenn OS".to_owned(),
+            |name| format!("Sterenn OS {name}"),
+        );
+        let system = state.version.as_deref().map_or_else(
+            || tr("Unknown").to_owned(),
+            |version| match crate::when::version_day(version) {
+                Some(_) => format!(
+                    "{} ({})",
+                    crate::when::version(version),
+                    crate::updates_status::shown_version(version)
+                ),
+                None => crate::when::version(version),
+            },
+        );
+        // What it is made of first, then its name
+        settings::section()
+            .add(info_row("computer-symbolic", "Model", model))
+            .add(info_row(
+                "power-profile-performance-symbolic",
+                "Processor and memory",
+                processor,
+            ))
+            .add(info_row(
+                "applications-graphics-symbolic",
+                "Graphics card",
+                graphics,
+            ))
+            .add(info_row("drive-harddisk-symbolic", "Storage", storage))
+            .add(
+                settings::item_row(vec![
+                    state_icon("sterenn-logo-symbolic", false),
+                    two_lines(row_title(name).into(), system),
+                ])
+                .spacing(theme::spacing().space_s),
+            )
+            .add(info_row(
+                "system-shutdown-symbolic",
+                "Startup",
+                tr(startup).to_owned(),
+            ))
+            .add(self.name_row(&state.name))
+            .into()
+    }
+
+    /// The battery charge limit and how it works, or why there is nothing
+    /// to set
+    pub(super) fn battery<'a>(&self, state: &State) -> Element<'a, Message> {
+        match state.battery_limit {
+            Some(on) => with_steps(
+                state_row(
+                    Standing::Plain("battery-level-80-symbolic"),
+                    tr("Battery charge limit").to_owned(),
+                    tr(if on {
+                        "Charging stops at 80 %."
+                    } else {
+                        "Off: charges to 100 %."
+                    })
+                    .to_owned(),
+                    self.toggler(on, Job::BatteryLimit),
+                ),
+                crate::tool_steps::BATTERY,
+            ),
+            None => settings::section()
+                .add(self.row(
+                    "battery-missing-symbolic",
+                    "Battery charge limit",
+                    "No battery on this computer: nothing to set.",
+                    widget::space::horizontal().width(0).into(),
+                ))
+                .into(),
+        }
+    }
+
+    /// Microsoft fonts: installed or not, and how it works
+    pub(super) fn fonts<'a>(&self, state: &State) -> Element<'a, Message> {
+        let (title, caption) = if state.fonts {
+            (
+                tr("Installed.").trim_end_matches('.'),
+                "Every app of your account can use them.",
+            )
+        } else {
+            (
+                tr("Not installed"),
+                "Other fonts stand in for them: documents made on Windows can look different.",
+            )
+        };
+        with_steps(
+            state_row(
+                Standing::Plain("font-x-generic-symbolic"),
+                title.to_owned(),
+                tr(caption).to_owned(),
+                self.install(state.fonts, Job::Fonts),
+            ),
+            crate::tool_steps::FONTS,
+        )
+    }
+
+    /// The NVIDIA edition and its driver key: where things stand, and the
+    /// steps that go with it
+    pub(super) fn nvidia<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+        use crate::tool_steps::{NVIDIA_IN_USE, NVIDIA_KEY, NVIDIA_SWITCH};
+        let none = || widget::space::horizontal().width(0).into();
+        let trimmed = |text: &'static str| tr(text).trim_end_matches('.').to_owned();
+        let (row, steps) = match (state.nvidia, state.driver_key) {
+            (Some(true), None) => (
+                state_row(
+                    Standing::Good,
+                    trimmed("Installed and in use."),
+                    tr("You use the NVIDIA edition, with NVIDIA's own driver.").to_owned(),
+                    none(),
+                ),
+                NVIDIA_IN_USE,
+            ),
+            (Some(true), Some(DriverKey::Missing)) => (
+                state_row(
+                    Standing::Warns,
+                    tr("NVIDIA's driver waits for your OK").to_owned(),
+                    tr("Secure Boot does not let it load yet.").to_owned(),
+                    self.button(Job::DriverKey, "Allow", true),
+                ),
+                NVIDIA_KEY,
+            ),
+            (Some(true), Some(DriverKey::Queued)) => (
+                state_row(
+                    Standing::Plain("system-reboot-symbolic"),
+                    tr("Allowed at the next restart").to_owned(),
+                    tr("Follow the steps below on the blue screen.").to_owned(),
+                    none(),
+                ),
+                NVIDIA_KEY,
+            ),
+            (Some(false), _) => (
+                state_row(
+                    Standing::Plain("pci-card-symbolic"),
+                    trimmed("The open driver is in use."),
+                    tr("Linux's own driver works with this card.").to_owned(),
+                    self.button(Job::Nvidia, "Use it", true),
+                ),
+                NVIDIA_SWITCH,
+            ),
+            (None, _) => {
+                return settings::section()
+                    .add(self.row(
+                        "pci-card-symbolic",
+                        "NVIDIA graphics card",
+                        "No NVIDIA graphics card in this computer: its open driver is already the right one.",
+                        none(),
+                    ))
+                    .into();
+            }
+        };
+        with_steps(row, steps)
+    }
+
+    /// For experienced users: the firmware settings, virtual machines,
+    /// FlatPark
+    pub(super) fn advanced<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+        let firmware = if state.efi {
+            self.row(
+                "preferences-system-symbolic",
+                "Firmware settings (BIOS/UEFI)",
+                "Restart into the computer's own settings: boot order, virtualization, Secure Boot…",
+                self.button(Job::Firmware, "Restart", false),
+            )
+        } else {
+            self.row(
+                "preferences-system-symbolic",
+                "Firmware settings (BIOS/UEFI)",
+                "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del.",
+                widget::space::horizontal().width(0).into(),
+            )
+        };
+        settings::section()
+            .add(firmware)
+            .add(self.row(
+                "computer-symbolic",
+                "Virtual machines",
+                "virt-manager, to run Windows or another Linux in a window.",
+                self.install(state.vms, Job::Vms),
+            ))
+            .add(
+                self.row(
+                    "utilities-terminal-symbolic",
+                    "Development tools",
+                    "Code editors, languages and containers, in Install apps.",
+                    widget::button::standard(tr("Show"))
+                        .on_press(Message::DevTools)
+                        .into(),
+                ),
+            )
+            .add(self.row(
+                "software-store-symbolic",
+                "FlatPark",
+                "More apps in COSMIC Store, from outside Flathub. Less checked.",
+                self.toggler(state.flatpark, Job::FlatPark),
+            ))
+            .into()
+    }
+
+    /// The kinds of apps as tiles, then the way to COSMIC Store for any
+    /// other app (a selection, not a store); or the list of the category
+    /// opened
+    pub(super) fn software<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+        if let Some(n) = self.open {
+            return self.list(state, n);
+        }
+        let tiles = CATEGORIES
+            .iter()
+            .enumerate()
+            .map(|(n, category)| {
+                apps::tile(
+                    category,
+                    apps::tile_caption(category, &BTreeSet::new(), &state.installed[n]),
+                    self.applying
+                        .is_none()
+                        .then_some(Message::ListOpen(Some(n))),
+                )
+            })
+            .collect();
+        let cosmic_theme::Spacing {
+            space_s, space_m, ..
+        } = theme::spacing();
+        // Any other app: COSMIC Store, with its own icon
+        let store = settings::section().add(
+            settings::item_row(vec![
+                widget::icon::from_name(STORE_ICON).size(32).into(),
+                label(tr(STORE_TITLE), tr(STORE_CAPTION).to_owned()),
+                widget::button::standard(open_title(STORE))
+                    .on_press(Message::OpenStore)
+                    .into(),
+            ])
+            .spacing(space_s),
+        );
+        widget::column::with_capacity(2)
+            .spacing(space_m)
+            // The web apps among them, as in the first steps tour
+            .push(apps::grid(apps::with_web_apps(
+                tiles,
+                Some(Message::WebApps),
+            )))
+            .push(store)
+            .into()
+    }
+
+    /// A category's apps by group, each with its checkbox, then Apply
+    pub(super) fn list<'a>(&'a self, state: &'a State, n: usize) -> Element<'a, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs, space_s, ..
+        } = theme::spacing();
+        let category = &CATEGORIES[n];
+        let idle = self.applying.is_none();
+        let installed = &state.installed[n];
+        let rows = apps::checklist(
+            category,
+            &self.chosen[n],
+            // What comes with Sterenn OS stays
+            |i, tool| {
+                idle && (state.brew || matches!(tool.kind, ToolKind::Flatpak(_)))
+                    && !(apps::kept(tool) && installed.contains(&i))
+            },
+            move |i, on| Message::Tick(n, i, on),
+        );
+        let section = rows
+            .into_iter()
+            .fold(settings::section(), |section, row| section.add(row));
+        let changed = self.chosen[n] != state.installed[n];
+        let apply: Element<'a, Message> = if self.applying == Some(n) {
+            widget::row::with_capacity(2)
+                .spacing(space_xxs)
+                .align_y(Alignment::Center)
+                .push(widget::progress_bar::indeterminate_circular().size(20.0))
+                .push(text::body(tr("Working…")))
+                .into()
+        } else {
+            crate::common::admin_only(
+                widget::button::suggested(tr("Apply"))
+                    .on_press_maybe(
+                        (changed && self.busy.is_none() && idle).then_some(Message::ListApply(n)),
+                    )
+                    .into(),
+            )
+        };
+        let mut notes = vec![tr(apps::TICK_NOTE)];
+        if category
+            .tools()
+            .enumerate()
+            .any(|(i, tool)| apps::kept(tool) && installed.contains(&i))
+        {
+            notes.push(tr(apps::KEPT_NOTE));
+        }
+        if n == DEVELOPMENT && !state.brew {
+            notes.push(tr(apps::NO_BREW));
+        } else if !category.note.is_empty() {
+            notes.push(tr(category.note));
+        }
+        let note = notes.join(" ");
+        widget::column::with_capacity(3)
+            .spacing(space_s)
+            .push(text::heading(tr(category.title)))
+            .push(section)
+            .push(
+                text::caption(note)
+                    .wrapping(cosmic::iced::core::text::Wrapping::Word)
+                    .width(Length::Fill),
+            )
+            .push(
+                widget::row::with_capacity(3)
+                    .spacing(space_s)
+                    .align_y(Alignment::Center)
+                    .push(
+                        widget::button::standard(tr("Back to the list"))
+                            .on_press_maybe(idle.then_some(Message::ListOpen(None))),
+                    )
+                    .push(widget::space::horizontal().width(Length::Fill))
+                    .push(apply),
+            )
+            .into()
+    }
+
+    /// Dark or light, the layout, the panel and dock, more in Settings
+    pub(super) fn look(&self, state: &State) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs, space_s, ..
+        } = theme::spacing();
+        // The two layouts drawn small under the row's text, lined up with it
+        let layout = widget::column::with_capacity(2)
+            .push(
+                settings::item_row(vec![
+                    state_icon("video-display-symbolic", false),
+                    label(
+                        tr("Layout"),
+                        tr("Panel and dock: like the Mac. One bar at the bottom: like Windows.")
+                            .to_owned(),
+                    ),
+                ])
+                .spacing(space_s),
+            )
+            .push(
+                widget::container(crate::style::layout_cards(
+                    state.bottom_bar,
+                    Message::Layout,
+                    200,
+                ))
+                .padding([space_xxs, space_s, space_s, space_s + 36]),
+            );
+        let mut look = settings::section()
+            .add(self.row(
+                "weather-clear-night-symbolic",
+                "Dark theme",
+                "Light text on dark backgrounds. Off: the light theme.",
+                self.toggler(state.dark, Job::Dark),
+            ))
+            .add(layout);
+        // The dock only exists with the panel at the top (the bar at the
+        // bottom always stays visible)
+        if !state.bottom_bar {
+            look = look.add(
+                self.row(
+                    "view-app-grid-symbolic",
+                    "Panel and dock always visible",
+                    "Off: they hide when a window covers them.",
+                    widget::toggler(state.bars_visible)
+                        .on_toggle(Message::BarsVisible)
+                        .into(),
+                ),
+            );
+        }
+        let look = look.add(
+            self.row(
+                "preferences-desktop-appearance-symbolic",
+                "More in Settings",
+                "Accent color, wallpaper, panel, dock, fonts…",
+                widget::button::standard(tr("Open"))
+                    .on_press(Message::OpenSettings)
+                    .into(),
+            ),
+        );
+        look.into()
+    }
+
+    /// The Sterenn OS look back, or every COSMIC setting
+    pub(super) fn repair(&self) -> Element<'_, Message> {
+        settings::section()
+            .add(self.row(
+                "edit-undo-symbolic",
+                "The Sterenn OS look",
+                "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
+                self.button(Job::ResetTheme, "Restore", false),
+            ))
+            .add(self.row(
+                "document-revert-symbolic",
+                "All desktop settings",
+                "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
+                self.button(Job::ResetConfig, "Reset", false),
+            ))
+            .into()
+    }
+}

@@ -1,0 +1,127 @@
+---
+# Project website on GitHub Pages: https://sterenn-os.github.io/sterenn/
+# Needs Settings > Pages > Source set to "GitHub Actions".
+# The website follows the stable image, as the live ISOs do: it is built from
+# the commit stable was built from (its revision label) and deployed after
+# each stable promotion, weekly or by hand, so its text describes what a new
+# install gets and every screenshot comes from that image
+# (website/fetch-screenshots.sh; the site build fails if one is missing or
+# comes from another image). A merge to main only shows on the website once
+# stable has it. Run by hand, it deploys stable's commit again.
+# Pull requests build their own version, as a check, and deploy nothing.
+name: Website
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'website/**'
+      - 'branding/logo/**'
+      - 'branding/wallpaper/sterenn-logo-scene.jpg'
+  # Each stable promotion, weekly or by hand. That workflow only starts on
+  # its schedule or by hand, never from a fork's pull request.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows:
+      - Promote stable image
+    types:
+      - completed
+    branches:
+      - main
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  build:
+    name: Build website
+    # After a stable promotion, even a failed run: the main image may have
+    # been promoted before the nvidia one or the release notes failed.
+    # website/fetch-screenshots.sh reads which image stable is.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion != 'cancelled' &&
+       github.event.workflow_run.conclusion != 'skipped')
+    # Job-level, so a skipped run (image build that published nothing) never
+    # cancels or replaces a real one. Pull requests: a new push cancels the
+    # running build. Promotions and runs by hand: they queue; a pending one
+    # may be replaced by a newer one, which builds the same or a later stable.
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read  # download the boot test screenshots
+    steps:
+      - name: Install ImageMagick and skopeo
+        run: |
+          command -v convert && command -v skopeo || \
+            (sudo apt-get update && sudo apt-get install -y imagemagick skopeo)
+
+      # Outside pull requests: the commit the stable image was built from
+      - name: Pick the stable commit
+        id: source
+        if: github.event_name != 'pull_request'
+        run: |
+          set -euo pipefail
+          image="docker://ghcr.io/${GITHUB_REPOSITORY,,}:stable"
+          revision="$(skopeo inspect --retry-times 3 "${image}" \
+            | jq -r '.Labels["org.opencontainers.image.revision"] // empty')"
+          if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::${image} has no revision label: no website built"
+            exit 1
+          fi
+          echo "Website of stable: ${revision}"
+          echo "ref=${revision}" >> "${GITHUB_OUTPUT}"
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ steps.source.outputs.ref }}
+          persist-credentials: false
+
+      - name: Fetch the desktop screenshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: website/fetch-screenshots.sh "${RUNNER_TEMP}/screenshots"
+
+      - name: Build
+        env:
+          SCREENSHOTS_DIR: ${{ runner.temp }}/screenshots
+          # Public URL of the R2 bucket holding the live ISO (repository variable)
+          ISO_BASE_URL: ${{ vars.ISO_BASE_URL }}
+        run: website/build.sh _site
+
+      # Search in the documentation: a static index, loaded by site.js only
+      # when someone searches. The copy buttons are not text to find.
+      - name: Build the search index
+        run: npx --yes pagefind@1.5.2 --site _site --exclude-selectors ".copy"
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy website
+    if: github.event_name != 'pull_request'
+    needs: build
+    concurrency:
+      group: ${{ github.workflow }}-deploy
+      cancel-in-progress: false
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

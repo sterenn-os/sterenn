@@ -1,0 +1,808 @@
+// Sterenn OS parental controls: the service that applies the rules of the
+// child accounts (parental_rules.rs), as root. docs/architecture.md says
+// what it does; each part is explained where it is written.
+//
+//   sterenn-parental-daemon run            the service
+//   sterenn-parental-daemon login-check    the login screen's check (PAM)
+//   sterenn-parental-daemon refusal        the login screen's message when
+//                                          the check gives no reason
+//   sterenn-parental-daemon status         what the rules allow now (tests)
+//   sterenn-parental-daemon forget <user>  erases an account's rules and
+//                                          what the service kept about it
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io::Write;
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+mod exec_events;
+mod parental_watch;
+mod parental_web_filter;
+// (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
+use parental_watch::watch_apps;
+use parental_web_filter::Filtered;
+use sterenn_core::i18n::{self, tr};
+use sterenn_core::parental_apps;
+use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
+use sterenn_core::parental_sites::{self, TABLE};
+
+const TICK: Duration = Duration::from_secs(15);
+fn main() {
+    // The texts of the login check are the app's (po/parental)
+    i18n::init(&i18n::PARENTAL);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("run") => run(),
+        Some("login-check") => std::process::exit(login_check()),
+        Some("status") => status(),
+        Some("forget") => std::process::exit(forget(args.get(1))),
+        Some("refusal") => {
+            // The login screen's message when the check gives no reason
+            system_language();
+            println!(
+                "{}",
+                tr("Parental controls do not allow logging in now. Ask a parent.")
+            );
+        }
+        _ => {
+            eprintln!(
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user>"
+            );
+            std::process::exit(2);
+        }
+    }
+}
+
+/// The user id of an account
+fn uid(user: &str) -> Option<u32> {
+    let output = Command::new("id").args(["-u", user]).output().ok()?;
+    String::from_utf8_lossy(&output.stdout).trim().parse().ok()
+}
+
+/// The home folder of an account
+fn home(user: &str) -> Option<std::path::PathBuf> {
+    let output = Command::new("getent")
+        .args(["passwd", user])
+        .output()
+        .ok()?;
+    let line = String::from_utf8_lossy(&output.stdout).into_owned();
+    let home = line.trim_end().split(':').nth(5)?;
+    home.starts_with('/').then(|| home.into())
+}
+
+/// The application in front in a child's session: the app id its agent
+/// wrote less than half a minute ago (parental_rules::FOCUS). The file is
+/// the child's: opened without following links, without waiting (not a
+/// pipe), a few bytes at most, and only an app id is kept from it.
+fn focused_app(user: &str) -> Option<String> {
+    use std::io::Read;
+    use std::os::unix::fs::OpenOptionsExt;
+    let path = home(user)?.join(parental_rules::FOCUS);
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc_flags())
+        .open(path)
+        .ok()?;
+    let metadata = file.metadata().ok()?;
+    if !metadata.is_file()
+        || metadata
+            .modified()
+            .ok()?
+            .elapsed()
+            .unwrap_or_default()
+            .as_secs()
+            > parental_rules::FOCUS_FRESH
+    {
+        return None;
+    }
+    let mut text = String::new();
+    file.take(256).read_to_string(&mut text).ok()?;
+    parental_rules::clean_app_id(&text)
+}
+
+/// O_NOFOLLOW | O_NONBLOCK (Linux's values; no libc crate here)
+fn libc_flags() -> i32 {
+    const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) {
+        0o100_000
+    } else {
+        0o400_000
+    };
+    O_NOFOLLOW | 0o4000
+}
+
+/// One login session (loginctl)
+struct Session {
+    id: String,
+    /// The session on screen (the active session of its seat), locked or not
+    shown: bool,
+    /// What the session says (logind's LockedHint): the lock screen sets
+    /// it, but so can any program of the session's owner
+    locked: bool,
+}
+
+/// The lock screen, which runs in each session for the whole session and
+/// waits for logind's Lock signal (cosmic-greeter's locker; it sets the
+/// LockedHint, see build_files/greeter/user-switch.patch)
+const LOCKER: &str = "/usr/bin/cosmic-greeter";
+
+/// Whether a /proc/<pid>/stat line is that of a process that runs: not
+/// stopped (SIGSTOP), traced or ended
+fn running(stat: &str) -> bool {
+    // The state comes after the program name, which is in parentheses and
+    // may hold spaces and parentheses itself
+    stat.rsplit_once(')')
+        .and_then(|(_, rest)| rest.trim_start().chars().next())
+        .is_some_and(|state| !matches!(state, 'T' | 't' | 'Z' | 'X' | 'x'))
+}
+
+/// Whether the lock screen runs in an account's sessions
+fn locker_running(uid: u32) -> bool {
+    parental_apps::processes(uid).into_iter().any(|process| {
+        process.exe.as_deref() == Some(Path::new(LOCKER))
+            && std::fs::read_to_string(format!("/proc/{}/stat", process.pid))
+                .is_ok_and(|s| running(&s))
+    })
+}
+
+/// Whether an account's screen time counts now: one of its sessions is on
+/// screen and not locked, or says it is locked while no lock screen runs
+/// (a child can set the LockedHint itself, and stop the lock screen)
+fn counts(sessions: &[Session], locker: bool) -> bool {
+    sessions.iter().any(|s| s.shown && (!s.locked || !locker))
+}
+
+/// The login sessions of an account (none when it is not logged in)
+fn sessions(user: &str) -> Vec<Session> {
+    let Ok(output) = Command::new("loginctl")
+        .args(["show-user", user, "-p", "Sessions", "--value"])
+        .output()
+    else {
+        return Vec::new();
+    };
+    String::from_utf8_lossy(&output.stdout)
+        .split_whitespace()
+        .filter_map(|id| {
+            let props = Command::new("loginctl")
+                .args([
+                    "show-session",
+                    id,
+                    "-p",
+                    "State",
+                    "-p",
+                    "LockedHint",
+                    "-p",
+                    "Class",
+                ])
+                .output()
+                .ok()?;
+            Some(session(id, &String::from_utf8_lossy(&props.stdout)))
+        })
+        .collect()
+}
+
+/// A session from its State, LockedHint and Class (loginctl show-session):
+/// on screen when it is its seat's active session and a user's (not one
+/// left open behind another account's, "Switch user", nor the login
+/// screen's own), locked or not
+fn session(id: &str, props: &str) -> Session {
+    let prop = |name: &str| {
+        props
+            .lines()
+            .find_map(|line| line.strip_prefix(name)?.strip_prefix('='))
+            .unwrap_or_default()
+    };
+    Session {
+        id: id.to_owned(),
+        shown: prop("State") == "active" && prop("Class").starts_with("user"),
+        locked: prop("LockedHint") == "yes",
+    }
+}
+
+/// Whether an account exists; None when that could not be found out
+/// (getent's status 2 alone says there is no such account)
+fn account_exists(user: &str) -> Option<bool> {
+    let status = Command::new("getent")
+        .args(["passwd", user])
+        .stdout(Stdio::null())
+        .status()
+        .ok()?;
+    match status.code()? {
+        0 => Some(true),
+        2 => Some(false),
+        _ => None,
+    }
+}
+
+/// Writes a file readable by everyone, all at once
+fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("tmp");
+    std::fs::write(&tmp, text)?;
+    std::fs::rename(tmp, path)
+}
+
+/// The id of a group
+fn gid(group: &str) -> Option<u32> {
+    let output = Command::new("getent")
+        .args(["group", group])
+        .output()
+        .ok()?;
+    String::from_utf8_lossy(&output.stdout)
+        .split(':')
+        .nth(2)?
+        .parse()
+        .ok()
+}
+
+/// Writes a file with this mode and group, all at once. `reader`: an
+/// account that reads it whatever the mode says (an ACL entry).
+fn write_for(
+    path: &Path,
+    text: &str,
+    mode: u32,
+    group: &str,
+    reader: Option<u32>,
+) -> std::io::Result<()> {
+    use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("tmp");
+    let _ = std::fs::remove_file(&tmp);
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(mode)
+        .open(&tmp)?
+        .write_all(text.as_bytes())?;
+    std::os::unix::fs::chown(&tmp, Some(0), gid(group))?;
+    if let Some(uid) = reader
+        && !run_quiet(
+            "setfacl",
+            &["-m", &format!("u:{uid}:r"), &tmp.to_string_lossy()],
+        )
+    {
+        // No ACLs on this file system: the account must still read the file
+        std::fs::set_permissions(&tmp, std::fs::Permissions::from_mode(0o644))?;
+    }
+    std::fs::rename(tmp, path)
+}
+
+/// Writes a file readable by root and the parents (group wheel) only
+fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+    write_for(path, text, 0o640, "wheel", None)
+}
+
+/// Writes the time a child used: readable by the child and by the adults,
+/// not by the other children (the file's group, which gets nothing)
+fn write_usage(user: &str, uid: u32, usage: &Usage) -> std::io::Result<()> {
+    write_for(
+        &parental_rules::usage_path(user),
+        &usage.to_json(),
+        0o604,
+        GROUP,
+        Some(uid),
+    )
+}
+
+fn run_quiet(program: &str, args: &[&str]) -> bool {
+    Command::new(program)
+        .args(args)
+        .stdout(Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
+}
+
+/// What the service last applied, to change only what changed
+#[derive(Default)]
+struct Applied {
+    filtered: Option<BTreeSet<u32>>,
+    /// The nftables rules, and each child's filter options
+    nft: Option<String>,
+    filters: BTreeMap<u32, String>,
+    /// How far each "Only allowed sites" filter's log was read
+    logs: BTreeMap<u32, u64>,
+    /// Whether each child account was on screen at the last tick (logged
+    /// when it changes)
+    on_screen: std::collections::BTreeMap<String, bool>,
+    /// The sessions on screen that said they were locked, and were locked
+    /// for real once since (until they say they are unlocked)
+    lock_checked: BTreeSet<String>,
+    /// The accounts with rules that do not exist, and for how many ticks
+    missing: BTreeMap<String, u32>,
+}
+
+/// Ticks in a row an account with rules must be missing before its rules
+/// are erased
+const GONE_TICKS: u32 = 2;
+
+impl Applied {
+    /// The sessions to lock for real: those on screen that say they are
+    /// locked, once per lock while the lock screen runs (a no-op for a
+    /// session the lock screen locked, the lock screen for one whose owner
+    /// only set the LockedHint). While it does not run (stopped), they are
+    /// not marked: once it runs again, they are locked for real.
+    fn sessions_to_lock(&mut self, sessions: &[Session], locker: bool) -> Vec<String> {
+        let mut ids = Vec::new();
+        for session in sessions.iter().filter(|s| s.shown && s.locked) {
+            if !locker {
+                self.lock_checked.remove(&session.id);
+            } else if self.lock_checked.insert(session.id.clone()) {
+                ids.push(session.id.clone());
+            }
+        }
+        ids
+    }
+
+    /// Forgets the sessions no longer locked, or gone
+    fn forget_locks(&mut self, locked: &BTreeSet<String>) {
+        self.lock_checked.retain(|id| locked.contains(id));
+    }
+
+    /// Counts a tick for an account with rules: true once it has not
+    /// existed for GONE_TICKS ticks in a row (`exists`: see account_exists)
+    fn gone(&mut self, user: &str, exists: Option<bool>) -> bool {
+        if exists != Some(false) {
+            self.missing.remove(user);
+            return false;
+        }
+        let ticks = self.missing.entry(user.to_owned()).or_default();
+        *ticks += 1;
+        if *ticks < GONE_TICKS {
+            return false;
+        }
+        self.missing.remove(user);
+        true
+    }
+}
+
+fn run() {
+    // Before the second thread starts: the environment is only safe to
+    // change while nothing else reads it
+    system_language();
+    std::thread::spawn(watch_apps);
+    protect_usage();
+    let mut applied = Applied::default();
+    let mut last = Instant::now();
+    loop {
+        let elapsed = last.elapsed().as_secs().min(60);
+        last = Instant::now();
+        match Now::read() {
+            Some(now) => tick(&now, elapsed, &mut applied),
+            None => eprintln!("Could not read the time: no rules applied"),
+        }
+        std::thread::sleep(TICK);
+    }
+}
+
+/// The other children do not read a child's screen time: a file that is
+/// not in their group yet is written again
+fn protect_usage() {
+    use std::os::unix::fs::MetadataExt;
+    let Some(group) = gid(GROUP) else {
+        return;
+    };
+    for user in parental_rules::children() {
+        let open = std::fs::metadata(parental_rules::usage_path(&user))
+            .is_ok_and(|metadata| metadata.gid() != group);
+        if open
+            && let Some(uid) = uid(&user)
+            && let Err(error) = write_usage(&user, uid, &Usage::load(&user))
+        {
+            eprintln!("{user}: could not protect the time used: {error}");
+        }
+    }
+}
+
+fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
+    let mut filtered = Filtered::new();
+    let mut locked = BTreeSet::new();
+    for user in parental_rules::children() {
+        let Some(uid) = uid(&user) else {
+            // An account deleted in COSMIC Settings: an account made later
+            // with the same name must not get its rules
+            if applied.gone(&user, account_exists(&user)) {
+                match parental_rules::forget(&user) {
+                    Ok(()) => println!("{user}: no such account any more, its rules are erased"),
+                    Err(error) => eprintln!("{user}: could not erase its rules: {error}"),
+                }
+            }
+            continue;
+        };
+        let Some(rules) = Rules::load(&user) else {
+            continue;
+        };
+        if rules.filters_web() {
+            filtered.insert(uid, (user.clone(), rules.clone()));
+        }
+        let mine = sessions(&user);
+        let locker = mine.iter().any(|s| s.shown && s.locked) && locker_running(uid);
+        for id in applied.sessions_to_lock(&mine, locker) {
+            println!("{user}: session {id} says it is locked: locking it");
+            if !run_quiet("loginctl", &["lock-session", &id]) {
+                eprintln!("{user}: could not lock the session {id}");
+            }
+        }
+        locked.extend(
+            mine.iter()
+                .filter(|s| s.shown && s.locked)
+                .map(|s| s.id.clone()),
+        );
+        let on_screen = counts(&mine, locker);
+        if applied.on_screen.get(&user) != Some(&on_screen) {
+            println!(
+                "{user}: {} session(s), {}",
+                mine.len(),
+                match (on_screen, locker) {
+                    (true, _) if mine.iter().any(|s| s.shown && s.locked) =>
+                        "says it is locked, but no lock screen runs: counting",
+                    (true, _) => "on screen: counting",
+                    (false, true) => "locked",
+                    (false, false) => "not on screen",
+                }
+            );
+            applied.on_screen.insert(user.clone(), on_screen);
+        }
+
+        let mut usage = Usage::load(&user);
+        let mut changed = usage.roll(now);
+        if on_screen && elapsed > 0 {
+            usage.today.seconds += elapsed;
+            // The same time for the application in front, as the child's
+            // session says (only its name comes from the child)
+            if let Some(app) = focused_app(&user) {
+                *usage.today.apps.entry(app).or_default() += elapsed;
+            }
+            changed = true;
+        }
+        if changed && let Err(error) = write_usage(&user, uid, &usage) {
+            eprintln!("{user}: could not save the time used: {error}");
+        }
+
+        let extra = parental_rules::load_extra(&user);
+        let verdict = parental_rules::verdict(&rules, usage.today.seconds, &extra, now);
+        if let Some(block) = verdict.blocked
+            && !mine.is_empty()
+        {
+            println!(
+                "{user}: {}, closing the sessions {}",
+                match block {
+                    Block::Limit => "screen time used up",
+                    Block::Bedtime => "bedtime",
+                },
+                mine.iter()
+                    .map(|s| s.id.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            );
+            if !run_quiet("loginctl", &["terminate-user", &user]) {
+                eprintln!("{user}: could not close the sessions");
+            }
+        }
+    }
+    applied.forget_locks(&locked);
+    applied.web_filter(filtered, now);
+    sync_group(&parental_rules::children());
+}
+
+/// The group of the child accounts, which polkit and D-Bus rules use: no
+/// network connections of their own (VPN), no time zone change, no direct
+/// systemd-resolved lookups. Its members are the accounts with rules (the
+/// helper adds a new child at once; this also removes former ones).
+const GROUP: &str = "sterenn-children";
+
+fn sync_group(children: &[String]) {
+    let Ok(output) = Command::new("getent").args(["group", GROUP]).output() else {
+        return;
+    };
+    if !output.status.success() {
+        eprintln!("No {GROUP} group (systemd-sysusers)");
+        return;
+    }
+    let line = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+    let members: BTreeSet<&str> = line
+        .rsplit(':')
+        .next()
+        .unwrap_or_default()
+        .split(',')
+        .filter(|member| !member.is_empty())
+        .collect();
+    for child in children {
+        if !members.contains(child.as_str())
+            && uid(child).is_some()
+            && run_quiet("gpasswd", &["-a", child, GROUP])
+        {
+            println!("{child}: added to {GROUP}");
+        }
+    }
+    for member in members {
+        if !children.iter().any(|child| child == member)
+            && run_quiet("gpasswd", &["-d", member, GROUP])
+        {
+            println!("{member}: removed from {GROUP}");
+        }
+    }
+}
+
+/// The language of the system (/etc/locale.conf), for the login check: PAM
+/// modules do not get the greeter's
+fn system_language() {
+    if std::env::var_os("LANG").is_some() {
+        return;
+    }
+    let lang = std::fs::read_to_string("/etc/locale.conf")
+        .unwrap_or_default()
+        .lines()
+        .find_map(|line| {
+            line.strip_prefix("LANG=")
+                .map(|value| value.trim_matches('"').to_owned())
+        });
+    if let Some(lang) = lang {
+        // SAFETY: every caller is still single-threaded (run() calls this
+        // before it starts the applications thread), and no translation
+        // was read
+        unsafe { std::env::set_var("LANG", lang) };
+    }
+}
+
+/// The message shown on the login screen, when the rules refuse the login
+fn refusal(user: &str) -> Option<String> {
+    let rules = Rules::load(user)?;
+    let now = Now::read()?;
+    let usage = Usage::load(user);
+    let extra = parental_rules::load_extra(user);
+    let verdict = parental_rules::verdict(&rules, usage.used_today(&now), &extra, &now);
+    let block = verdict.blocked?;
+    Some(refusal_message(block, verdict.back_at.unwrap_or(0)))
+}
+
+/// Why the login is refused, and when the child can log in again (`back`,
+/// in minutes after midnight; 0 after a day's limit: any time tomorrow)
+fn refusal_message(block: Block, back: u32) -> String {
+    match block {
+        Block::Bedtime => format!(
+            "{}\n{}",
+            tr("It is bedtime."),
+            tr("You can log in again at {}.").replacen("{}", &parental_rules::clock(back), 1)
+        ),
+        Block::Limit if back == 0 => format!(
+            "{}\n{}",
+            tr("Screen time is over for today."),
+            tr("You can log in again tomorrow.")
+        ),
+        Block::Limit => format!(
+            "{}\n{}",
+            tr("Screen time is over for today."),
+            tr("You can log in again tomorrow at {}.").replacen(
+                "{}",
+                &parental_rules::clock(back),
+                1
+            )
+        ),
+    }
+}
+
+fn login_check() -> i32 {
+    let Ok(user) = std::env::var("PAM_USER") else {
+        return 0;
+    };
+    system_language();
+    // stderr goes to the journal of the login screen
+    match refusal(&user) {
+        Some(message) => {
+            eprintln!("sterenn-parental-daemon: login refused for {user}");
+            println!("{message}");
+            1
+        }
+        None => {
+            if Rules::load(&user).is_some() {
+                eprintln!("sterenn-parental-daemon: login allowed for {user}");
+            }
+            0
+        }
+    }
+}
+
+/// `forget <user>`: 0 once nothing is kept about the account any more
+fn forget(user: Option<&String>) -> i32 {
+    let Some(user) = user.filter(|user| parental_rules::valid_user(user)) else {
+        eprintln!("Usage: sterenn-parental-daemon forget <user>");
+        return 2;
+    };
+    match parental_rules::forget(user) {
+        Ok(()) => 0,
+        Err(error) => {
+            eprintln!("The rules of {user} could not be erased: {error}");
+            1
+        }
+    }
+}
+
+fn status() {
+    let Some(now) = Now::read() else {
+        eprintln!("Could not read the time");
+        std::process::exit(1);
+    };
+    for user in parental_rules::children() {
+        let Some(rules) = Rules::load(&user) else {
+            continue;
+        };
+        let usage = Usage::load(&user);
+        let extra = parental_rules::load_extra(&user);
+        let verdict = parental_rules::verdict(&rules, usage.used_today(&now), &extra, &now);
+        println!(
+            "{user}: used {}s, allowed {}, remaining {}, blocked {}, web filter {}",
+            usage.used_today(&now),
+            verdict
+                .allowed_today
+                .map_or("unlimited".to_owned(), |s| format!("{s}s")),
+            verdict
+                .remaining
+                .map_or("unlimited".to_owned(), |s| format!("{s}s")),
+            match verdict.blocked {
+                Some(Block::Limit) => "limit",
+                Some(Block::Bedtime) => "bedtime",
+                None => "no",
+            },
+            if rules.web_filter { "on" } else { "off" },
+        );
+        if rules.filters_web() {
+            println!(
+                "{user}: sites: {} blocked, social networks {}, {} filter exception(s), {} allowed, only allowed sites {}",
+                rules.blocked_sites.len(),
+                if rules.block_social {
+                    "blocked"
+                } else {
+                    "not blocked"
+                },
+                rules.exception_sites.len(),
+                rules.allowed_sites.len(),
+                if rules.only_allowed { "on" } else { "off" },
+            );
+        }
+        if rules.apps_enabled {
+            println!(
+                "{user}: applications validated by a parent: {}",
+                rules.allowed_apps.len()
+            );
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Screen time only counts for the session on screen, not locked by
+    /// the lock screen
+    #[test]
+    fn counts_only_the_session_on_screen() {
+        let props = |state: &str, locked: &str, class: &str| {
+            format!("State={state}\nLockedHint={locked}\nClass={class}\n")
+        };
+        let on_screen = |props: &str| counts(&[session("2", props)], true);
+        assert!(on_screen(&props("active", "no", "user")));
+        // Whatever order loginctl prints them in
+        assert!(on_screen("Class=user\nLockedHint=no\nState=active\n"));
+        // Locked: the lock screen is up
+        assert!(!on_screen(&props("active", "yes", "user")));
+        // Behind another account's session ("Switch user"), or ending
+        assert!(!on_screen(&props("online", "no", "user")));
+        assert!(!on_screen(&props("closing", "no", "user")));
+        // The login screen's own session, or a background one
+        assert!(!on_screen(&props("active", "no", "greeter")));
+        assert!(!on_screen(&props("active", "no", "manager")));
+        assert!(!on_screen(&props("active", "no", "background")));
+        // Nothing read (the session just ended): not on screen
+        assert!(!on_screen(""));
+        // A property is found by its whole name
+        assert!(!on_screen("StateX=active\nLockedHint=no\nClass=user\n"));
+    }
+
+    /// The login screen always says why a login is refused, and when the
+    /// child can come back
+    #[test]
+    fn says_why_and_until_when_a_login_is_refused() {
+        if i18n::language().is_some() {
+            return;
+        }
+        assert_eq!(
+            refusal_message(Block::Bedtime, 7 * 60),
+            "It is bedtime.\nYou can log in again at 07:00."
+        );
+        assert_eq!(
+            refusal_message(Block::Limit, 0),
+            "Screen time is over for today.\nYou can log in again tomorrow."
+        );
+        // Tomorrow starts in bedtime hours
+        assert_eq!(
+            refusal_message(Block::Limit, 6 * 60 + 30),
+            "Screen time is over for today.\nYou can log in again tomorrow at 06:30."
+        );
+    }
+
+    /// A session, on screen or not, locked or not
+    fn test_session(shown: bool, locked: bool) -> Session {
+        Session {
+            id: "2".to_owned(),
+            shown,
+            locked,
+        }
+    }
+
+    #[test]
+    fn process_runs() {
+        assert!(running("1234 (cosmic-greeter) S 1 1234 1234 0 -1"));
+        assert!(running("1234 (cosmic-greeter) R 1 1234"));
+        // Stopped (kill -STOP), traced, ended
+        assert!(!running("1234 (cosmic-greeter) T 1 1234"));
+        assert!(!running("1234 (cosmic-greeter) t 1 1234"));
+        assert!(!running("1234 (cosmic-greeter) Z 1 1234"));
+        // A program name with spaces and parentheses
+        assert!(!running("99 (a) b) T 1"));
+        assert!(running("99 (my (game)) S 1"));
+        assert!(!running(""));
+    }
+
+    #[test]
+    fn screen_time_counts() {
+        // On screen, unlocked: counts, whether the lock screen runs or not
+        assert!(counts(&[test_session(true, false)], true));
+        assert!(counts(&[test_session(true, false)], false));
+        // Locked by the lock screen: does not count
+        assert!(!counts(&[test_session(true, true)], true));
+        // Says it is locked, but no lock screen runs: counts
+        assert!(counts(&[test_session(true, true)], false));
+        // Not on screen (another console, another account's turn)
+        assert!(!counts(&[test_session(false, false)], true));
+        assert!(!counts(&[test_session(false, true)], false));
+        assert!(!counts(&[], false));
+        // One of two sessions on screen
+        assert!(counts(
+            &[test_session(false, false), test_session(true, false)],
+            true
+        ));
+    }
+
+    /// The rules of an account are erased only once it is known not to
+    /// exist, two ticks in a row
+    #[test]
+    fn erases_the_rules_of_a_deleted_account_only() {
+        let mut applied = Applied::default();
+        assert!(!applied.gone("lea", Some(false)));
+        assert!(applied.gone("lea", Some(false)));
+        // Counted from zero again after that
+        assert!(!applied.gone("lea", Some(false)));
+        // The account is there again, or nothing is known: not counted
+        assert!(!applied.gone("lea", Some(true)));
+        assert!(!applied.gone("lea", Some(false)));
+        assert!(!applied.gone("lea", None));
+        assert!(!applied.gone("lea", Some(false)));
+        // Each account is counted apart
+        assert!(!applied.gone("tom", Some(false)));
+        assert!(applied.gone("lea", Some(false)));
+    }
+
+    /// A session that says it is locked is locked for real once per lock,
+    /// and again once its lock screen runs again after being stopped
+    #[test]
+    fn locks_for_real_while_the_lock_screen_runs() {
+        let mut applied = Applied::default();
+        let locked = [test_session(true, true)];
+        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
+        assert!(applied.sessions_to_lock(&locked, true).is_empty());
+        // The lock screen stopped, then running again
+        assert!(applied.sessions_to_lock(&locked, false).is_empty());
+        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
+        // Unlocked, then locked again
+        applied.forget_locks(&BTreeSet::new());
+        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
+        // Not on screen, or not locked
+        let mut applied = Applied::default();
+        let others = [test_session(false, true), test_session(true, false)];
+        assert!(applied.sessions_to_lock(&others, true).is_empty());
+    }
+}

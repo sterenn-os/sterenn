@@ -1,0 +1,13 @@
+[Unit]
+Description=Make the Games folder in the user's language
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+# After the folders of xdg-user-dirs (Documents, Music, Projects...)
+After=xdg-user-dirs.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-games-folder
+
+[Install]
+WantedBy=default.target

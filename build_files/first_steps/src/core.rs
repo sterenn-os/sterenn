@@ -1,0 +1,16 @@
+// What Sterenn OS's programs share that draws no window (crate sterenn_core,
+// core/Cargo.toml): the translations, the parental controls' rules and
+// applications, and a few helpers. No libcosmic here: the parental
+// controls' service (parental_daemon.rs), which runs as root, is built
+// from this crate alone.
+//
+// The apps' shared look and code are in sterenn_apps (lib.rs), which hands
+// these modules on.
+
+pub mod i18n;
+pub mod network;
+pub mod parental_apps;
+pub mod parental_rules;
+pub mod parental_sites;
+pub mod process;
+pub mod units;

@@ -1,0 +1,233 @@
+// Sterenn OS Tools: a tool's page in the window (tools.rs). Its header (its
+// symbol, its name, what it does, the "?" of its guide), its rows, which
+// come from the pages that hold their state, then the way back to the
+// toolbox and, with technical details shown (tools_details.rs), the
+// matching command.
+
+use super::*;
+
+impl App {
+    /// Escape (once the dialog of what did not work is closed), Alt + Left
+    /// and the mouse's back button: one step back. On a tool, what the tool
+    /// has open first (its question, its field, its list), then the toolbox;
+    /// on the toolbox, the search emptied.
+    pub(super) fn back(&mut self) -> Task<Message> {
+        let back = match self.tool {
+            None => self.overview.back().map(Message::Overview),
+            Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
+            // (the other tools: only the questions of more.rs)
+            Some(tool) => {
+                let part = match tool {
+                    Tool::Inside => Some(more::Part::Inside),
+                    Tool::Apps => Some(more::Part::Apps),
+                    _ => None,
+                };
+                self.more.back(part).map(Message::More)
+            }
+        };
+        match back {
+            Back::Page(message) => self.handle(message),
+            Back::Wait => Task::none(),
+            Back::Leave if self.tool.is_some() => self.handle(Message::Open(None)),
+            Back::Leave => Task::none(),
+        }
+    }
+
+    /// A tool's rows: the parts of the pages it shows
+    pub(super) fn tool_view(&self, tool: Tool) -> Element<'_, Message> {
+        let space_s = theme::spacing().space_s;
+        let more = |part| self.more.view(part).map(Message::More);
+        let parts: Vec<Element<'_, Message>> = match tool {
+            Tool::Update => {
+                let mut parts = vec![
+                    self.updates
+                        .view(updates_page::Part::Main)
+                        .map(Message::Updates),
+                ];
+                if self.maintenance.has_firmware() {
+                    parts.push(
+                        self.maintenance
+                            .view(maintenance::Part::Firmware)
+                            .map(Message::Maintenance),
+                    );
+                }
+                if self.details
+                    && let Some(details) = self.updates.details_view()
+                {
+                    parts.push(details.map(Message::Updates));
+                }
+                parts
+            }
+            Tool::Space => vec![
+                self.maintenance
+                    .view(maintenance::Part::Space)
+                    .map(Message::Maintenance),
+            ],
+            Tool::Backup => vec![self.overview.backup_view().map(Message::Overview)],
+            Tool::Rollback => vec![
+                self.updates
+                    .view(updates_page::Part::Rollback)
+                    .map(Message::Updates),
+            ],
+            Tool::Repair => vec![
+                self.maintenance
+                    .view(maintenance::Part::Repair)
+                    .map(Message::Maintenance),
+                more(more::Part::Repair),
+            ],
+            Tool::Help => vec![self.help.view().map(Message::Help)],
+            Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
+            Tool::Advanced => vec![
+                self.updates.advanced(self.details_row(), Message::Updates),
+                more(more::Part::Advanced),
+            ],
+            _ => vec![more(more_part(tool))],
+        };
+        parts
+            .into_iter()
+            .fold(
+                widget::column::with_capacity(3).spacing(space_s),
+                |column, part| column.push(part),
+            )
+            .into()
+    }
+
+    /// A tool's page: its header, its rows, then the way back and its
+    /// command
+    pub(super) fn tool_page(&self, tool: Tool) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_s,
+            space_m,
+            ..
+        } = theme::spacing();
+        let (title, lead, _) = tool.texts();
+        // A child or a standard account: the controls that need root ask
+        // for someone else's password, and carry a padlock
+        // (common::admin_only), said under the purpose of the tools that
+        // have such controls
+        let asks_root = matches!(
+            tool,
+            Tool::Update
+                | Tool::Apps
+                | Tool::Space
+                | Tool::Inside
+                | Tool::Disks
+                | Tool::Nvidia
+                | Tool::Rollback
+                | Tool::Repair
+                | Tool::Advanced
+        );
+        // Whose password, by name when one person is the administrator,
+        // next to the padlock the controls that ask for it carry
+        // (common::admin_only)
+        let password = (!system::is_admin() && asks_root).then(|| {
+            let text = match system::admin_names() {
+                [name] => fill(tr("A padlock marks what asks for {}'s password."), name),
+                _ => tr(
+                    "A padlock marks what asks for the password of a parent or an administrator.",
+                )
+                .to_owned(),
+            };
+            widget::row::with_capacity(2)
+                .spacing(space_xxs)
+                .align_y(Alignment::Center)
+                .push(common::symbol("changes-prevent-symbolic", 14))
+                .push(dim_caption(text).wrapping(Wrapping::Word))
+        });
+        let help = widget::tooltip(
+            widget::button::icon(common::symbol_handle("dialog-question-symbolic", 0))
+                .name(tr("Help on this tool"))
+                .on_press(Message::Docs(Some(tool))),
+            text::body(tr("Help on this tool")),
+            widget::tooltip::Position::Bottom,
+        );
+        let header = widget::row::with_capacity(3)
+            .spacing(space_s)
+            .align_y(Alignment::Center)
+            .push(common::tool_icon(tool.icon(), 44))
+            .push(
+                widget::column::with_capacity(3)
+                    .spacing(2)
+                    .push(text::title3(tr(title)))
+                    .push(dim_caption(tr(lead)).wrapping(Wrapping::Word))
+                    .push_maybe(password)
+                    .width(Length::Fill),
+            )
+            .push(help);
+        // (until what it shows is read: its header only)
+        let rows = if self.ready(tool) {
+            self.tool_view(tool)
+        } else {
+            widget::space::vertical().height(Length::Shrink).into()
+        };
+        // (nothing under the rows: the footer's own margin keeps them apart
+        // from it, and a page that fits in the window never scrolls for
+        // an empty space)
+        let body = widget::column::with_capacity(3)
+            .push(header)
+            .push(widget::space::vertical().height(space_m))
+            .push(rows);
+        let mut footer = widget::row::with_capacity(5)
+            .spacing(space_xxs)
+            .align_y(Alignment::Center)
+            .push(
+                widget::button::standard(tr("Toolbox"))
+                    .leading_icon(common::symbol_handle("go-previous-symbolic", 0))
+                    .on_press(Message::Open(None)),
+            )
+            .push(widget::space::horizontal().width(Length::Fill));
+        if self.details
+            && let Some(command) = tool.command()
+        {
+            footer = footer
+                .push(dim_caption(tr("In a terminal:")))
+                .push(text::monotext(command).size(13))
+                .push(
+                    widget::button::icon(common::symbol_handle("edit-copy-symbolic", 0))
+                        .name(tr("Copy"))
+                        .tooltip(tr("Copy"))
+                        .on_press(Message::CopyCommand(command)),
+                );
+        }
+        // Web apps: its tiles as wide as the toolbox's
+        let width = if tool == Tool::WebApps { WIDE } else { 640.0 };
+        frame(body.into(), footer.into(), width)
+    }
+}
+
+/// The width of the toolbox (and of the pages with tiles)
+pub(super) const WIDE: f32 = 880.0;
+
+/// The scroll area of the pages (back to the top when one opens)
+pub(super) const SCROLL: &str = "page";
+
+/// A page: its content, which scrolls only when the window is made smaller
+/// than its default size, and its footer always at the bottom
+pub(super) fn frame<'a>(
+    body: Element<'a, Message>,
+    footer: Element<'a, Message>,
+    width: f32,
+) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xxs, space_s, ..
+    } = theme::spacing();
+    let center = |element: Element<'a, Message>| {
+        element
+            .apply(widget::container)
+            .max_width(width)
+            .apply(widget::container)
+            .center_x(Length::Fill)
+    };
+    widget::column::with_capacity(2)
+        .push(
+            center(body)
+                .padding([space_xxs, 0])
+                .apply(widget::scrollable)
+                .id(cosmic::iced::widget::Id::new(SCROLL))
+                .height(Length::Fill),
+        )
+        .push(center(footer).padding([space_s, 0, 0, 0]))
+        .padding([0, 0, space_s, 0])
+        .into()
+}

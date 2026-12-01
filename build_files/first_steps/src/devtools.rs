@@ -1,0 +1,256 @@
+// Developer tools that Sterenn OS offers to install without a terminal:
+// the same list in the first steps tour (main.rs) and in Sterenn OS Tools'
+// Install apps page (more.rs), installed the same way.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+/// Bitwarden's Flathub app, offered by the tour's "Your passwords" page and
+/// by Tools' Passwords list. Once it is installed, both open Firefox on the
+/// Bitwarden extension's page: one click on "Add to Firefox", for this
+/// account only (a Firefox policy would add it for every account)
+pub const BITWARDEN: &str = "com.bitwarden.desktop";
+pub const BITWARDEN_EXTENSION: &[&str] = &[
+    "flatpak",
+    "run",
+    "org.mozilla.firefox",
+    "https://addons.mozilla.org/firefox/addon/bitwarden-password-manager/",
+];
+
+pub const BREW: &str = "/home/linuxbrew/.linuxbrew/bin/brew";
+const BREW_PREFIX: &str = "/home/linuxbrew/.linuxbrew";
+
+fn brew_has_formula(name: &str) -> bool {
+    Path::new(BREW_PREFIX).join("Cellar").join(name).is_dir()
+}
+
+fn brew_has_cask(name: &str) -> bool {
+    Path::new(BREW_PREFIX).join("Caskroom").join(name).is_dir()
+}
+
+/// Developer tools, as in `ujust install-dev-tools` (Bluefin's menu), but
+/// picked in the tour: Homebrew formulas and casks for the user, Podman
+/// Desktop, Bruno (API client), DBeaver (databases) and Dev Toolbox (JSON,
+/// Base64, hashes...) from Flathub. Lima stays with ujust (its setup needs a
+/// restart).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ToolKind {
+    /// Homebrew formulas (the first one tells if it is installed)
+    Formula(&'static [&'static str]),
+    /// A Homebrew cask, its name in the ublue-os tap or Homebrew's
+    Cask(&'static str, bool),
+    Flatpak(&'static str),
+}
+
+pub struct DevTool {
+    pub name: &'static str,
+    pub kind: ToolKind,
+}
+
+/// Groups of developer tools: a heading, then its tools
+pub const DEV_TOOLS: &[(&str, &[DevTool])] = &[
+    (
+        "Containers",
+        &[
+            DevTool {
+                name: "Docker",
+                kind: ToolKind::Formula(&["docker", "docker-compose", "lazydocker", "dive"]),
+            },
+            DevTool {
+                name: "Podman Desktop",
+                kind: ToolKind::Flatpak("io.podman_desktop.PodmanDesktop"),
+            },
+        ],
+    ),
+    (
+        "Code editors",
+        &[
+            DevTool {
+                name: "VS Code",
+                kind: ToolKind::Cask("visual-studio-code-linux", true),
+            },
+            DevTool {
+                name: "VSCodium",
+                kind: ToolKind::Cask("vscodium-linux", true),
+            },
+            DevTool {
+                name: "Zed",
+                kind: ToolKind::Cask("zed", false),
+            },
+            DevTool {
+                name: "JetBrains Toolbox",
+                kind: ToolKind::Cask("jetbrains-toolbox-linux", true),
+            },
+            DevTool {
+                name: "Antigravity",
+                kind: ToolKind::Cask("antigravity-ide-linux", true),
+            },
+        ],
+    ),
+    (
+        "In the terminal",
+        &[
+            DevTool {
+                name: "Neovim",
+                kind: ToolKind::Formula(&["neovim"]),
+            },
+            DevTool {
+                name: "Helix",
+                kind: ToolKind::Formula(&["helix"]),
+            },
+            DevTool {
+                name: "vim",
+                kind: ToolKind::Formula(&["vim"]),
+            },
+            DevTool {
+                name: "micro",
+                kind: ToolKind::Formula(&["micro"]),
+            },
+        ],
+    ),
+    (
+        "Other tools",
+        &[
+            DevTool {
+                name: "Bruno",
+                kind: ToolKind::Flatpak("com.usebruno.Bruno"),
+            },
+            DevTool {
+                name: "Dev Toolbox",
+                kind: ToolKind::Flatpak("me.iepure.devtoolbox"),
+            },
+            DevTool {
+                name: "DBeaver",
+                kind: ToolKind::Flatpak("io.dbeaver.DBeaverCommunity"),
+            },
+        ],
+    ),
+];
+
+/// Every developer tool, numbered in the order of DEV_TOOLS
+pub fn dev_tools() -> impl Iterator<Item = &'static DevTool> {
+    DEV_TOOLS.iter().flat_map(|(_, tools)| tools.iter())
+}
+
+/// The Homebrew tools that are installed (numbers of dev_tools())
+pub fn brew_installed() -> BTreeSet<usize> {
+    dev_tools()
+        .enumerate()
+        .filter(|(_, tool)| match tool.kind {
+            ToolKind::Formula(names) => brew_has_formula(names[0]),
+            ToolKind::Cask(name, _) => brew_has_cask(name),
+            ToolKind::Flatpak(_) => false,
+        })
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// Runs brew as the user. Err: what it wrote on its error output.
+async fn brew(args: Vec<String>) -> Result<(), String> {
+    let output = tokio::process::Command::new(BREW)
+        .args(&args)
+        .env("HOMEBREW_NO_ENV_HINTS", "1")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::piped())
+        .output()
+        .await
+        .map_err(|error| format!("brew: {error}"))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let error = String::from_utf8_lossy(&output.stderr);
+    eprintln!("brew {args:?}: {}\n{error}", output.status);
+    Err(format!(
+        "{error}\nbrew {}: {}",
+        args.join(" "),
+        output.status
+    ))
+}
+
+/// Several brew commands: all of them run, the errors add up
+async fn brew_all(commands: Vec<Vec<String>>) -> Result<(), String> {
+    let mut errors = Vec::new();
+    for args in commands {
+        if let Err(error) = brew(args).await {
+            errors.push(error);
+        }
+    }
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("\n"))
+    }
+}
+
+/// Installs developer tools with Homebrew, as the user (like `ujust
+/// install-dev-tools`, with the devcontainer CLI it always adds).
+/// Err: brew's error output.
+pub async fn brew_install(formulas: Vec<&'static str>, casks: Vec<String>) -> Result<(), String> {
+    if casks.iter().any(|cask| cask.starts_with("ublue-os/tap/")) {
+        // Already tapped, or the installs below say what is wrong
+        let _ = brew(vec!["tap".into(), "ublue-os/tap".into()]).await;
+    }
+    if formulas.is_empty() && casks.is_empty() {
+        return Ok(());
+    }
+    // The devcontainer CLI comes with any Homebrew tool: every editor can
+    // use it
+    let mut args = vec!["install".to_owned(), "devcontainer".to_owned()];
+    args.extend(formulas.iter().map(|name| (*name).to_owned()));
+    let mut commands = vec![args];
+    for cask in casks {
+        commands.push(vec!["install".into(), "--cask".into(), cask]);
+    }
+    brew_all(commands).await
+}
+
+/// Removes developer tools installed with Homebrew (their formulas or cask;
+/// the devcontainer CLI stays, other tools may need it)
+pub async fn brew_remove(formulas: Vec<&'static str>, casks: Vec<String>) -> Result<(), String> {
+    let mut commands = Vec::new();
+    if !formulas.is_empty() {
+        let mut args = vec!["uninstall".to_owned(), "--formula".to_owned()];
+        args.extend(formulas.iter().map(|name| (*name).to_owned()));
+        commands.push(args);
+    }
+    for cask in casks {
+        commands.push(vec!["uninstall".into(), "--cask".into(), cask]);
+    }
+    brew_all(commands).await
+}
+
+/// The Homebrew name of a cask (in the ublue-os tap or Homebrew's own)
+pub fn cask_name(name: &str, tap: bool) -> String {
+    if tap {
+        format!("ublue-os/tap/{name}")
+    } else {
+        name.to_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_a_cask_with_its_tap() {
+        assert_eq!(
+            cask_name("visual-studio-code-linux", true),
+            "ublue-os/tap/visual-studio-code-linux"
+        );
+        assert_eq!(cask_name("font-fira-code", false), "font-fira-code");
+    }
+
+    /// A list saved for another computer names its tools (transfer.rs): a
+    /// name is one tool
+    #[test]
+    fn names_each_tool_once() {
+        let mut names: Vec<&str> = dev_tools().map(|tool| tool.name).collect();
+        let count = names.len();
+        assert!(count > 10);
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), count);
+    }
+}

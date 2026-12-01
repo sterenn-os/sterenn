@@ -1,0 +1,12 @@
+[Unit]
+Description=Turn off the FlatPark Flatpak remote enabled by older Sterenn OS images
+Documentation=file:///usr/libexec/sterenn-flatpark-off
+After=local-fs.target
+ConditionPathExists=!/var/lib/sterenn/flatpark-off-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-flatpark-off
+
+[Install]
+WantedBy=multi-user.target

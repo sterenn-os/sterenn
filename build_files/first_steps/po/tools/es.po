@@ -1,0 +1,1887 @@
+# Spanish translation of Sterenn OS Tools
+# (build_files/first_steps/src/tools.rs and its pages).
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Updates"
+msgstr "Actualizaciones"
+
+msgid "Current version: {}"
+msgstr "Versión actual: {}"
+
+msgid "Weekly updates, tested before they come out"
+msgstr "Actualizaciones semanales, probadas antes de publicarse"
+
+msgid "Daily updates, sooner but less tested"
+msgstr "Actualizaciones diarias, antes pero menos probadas"
+
+msgid "dev channel: every change, for testers"
+msgstr "Canal dev: cada cambio, para quienes prueban"
+
+msgid "This system stays on this version: it does not update by itself."
+msgstr "Este sistema se queda en esta versión: no se actualiza solo."
+
+msgid "Check now"
+msgstr "Comprobar ahora"
+
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgid "You are up to date."
+msgstr "El sistema está al día."
+
+msgid "Ready for the next restart: {}"
+msgstr "Lista para el próximo reinicio: {}"
+
+msgid "Downloaded and checked. It takes effect at the next restart."
+msgstr "Descargada y verificada. Se aplica en el próximo reinicio."
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Go back to it"
+msgstr "Volver a esta"
+
+msgid "Back to {} at the next restart"
+msgstr "Vuelta a {} en el próximo reinicio"
+
+msgid "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one."
+msgstr "Tus archivos y ajustes no cambian. La versión que dejas no se volverá a instalar: las actualizaciones siguen con la próxima."
+
+msgid "Version {} is set aside"
+msgstr "La versión {} queda apartada"
+
+msgid "You went back from it, so it will not be installed again. Updates start again with the next version."
+msgstr "Volvió atrás desde ella, así que no se volverá a instalar. Las actualizaciones siguen con la próxima versión."
+
+msgid "Get new features early"
+msgstr "Recibir las novedades antes"
+
+msgid ""
+"Off (recommended): one tested update a week.\n"
+"On: an update every day, sooner but less tested."
+msgstr ""
+"Desactivado (recomendado): una actualización probada por semana.\n"
+"Activado: una actualización cada día, antes pero menos probada."
+
+msgid "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week."
+msgstr "Sigue el canal dev, elegido en una terminal. Desactiva esto para volver a una actualización probada por semana."
+
+msgid "Downloading the new version… This can take a few minutes."
+msgstr "Descargando la nueva versión… Puede tardar unos minutos."
+
+msgid "Downloading the new version: {done} of {total} ({percent}%)"
+msgstr "Descargando la nueva versión: {done} de {total} ({percent} %)"
+
+msgid "Installing the new version…"
+msgstr "Instalando la nueva versión…"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "Read the system version"
+msgstr "Leer la versión del sistema"
+
+msgid "Apps from COSMIC Store update by themselves too."
+msgstr "Las aplicaciones de COSMIC Store también se actualizan solas."
+
+msgid "What's new"
+msgstr "Novedades"
+
+msgid "An older version"
+msgstr "Una versión anterior"
+
+msgid "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them."
+msgstr "Elegir la versión estable de una semana pasada. El sistema se queda en ella, sin actualizaciones, hasta que las reanude."
+
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Stable version of {}"
+msgstr "Versión estable del {}"
+
+msgid "Use this one"
+msgstr "Usar esta"
+
+msgid "No older version found."
+msgstr "No se encontró ninguna versión anterior."
+
+msgid "{y}-{m}-{d}"
+msgstr "{d}/{m}/{y}"
+
+msgid "Updates are paused"
+msgstr "Las actualizaciones están en pausa"
+
+msgid "This system stays on this version. Resume them to get one tested update a week again."
+msgstr "Este sistema se queda en esta versión. Reanúdelas para volver a recibir una actualización probada por semana."
+
+msgid "Resume updates"
+msgstr "Reanudar las actualizaciones"
+
+msgid "Sterenn OS Tools"
+msgstr "Herramientas de Sterenn OS"
+
+msgid "Disk space"
+msgstr "Espacio en disco"
+
+msgid "{used} used of {total}"
+msgstr "{used} usados de {total}"
+
+msgid "{} free"
+msgstr "{} libres"
+
+msgid "See what takes space"
+msgstr "Ver qué ocupa espacio"
+
+msgid "Free up space"
+msgstr "Liberar espacio"
+
+msgid "Removes what nothing uses any more: what removed apps left behind, and old downloads."
+msgstr "Elimina lo que ya no se usa: lo que dejaron las aplicaciones eliminadas y las descargas antiguas."
+
+msgid "Clean up"
+msgstr "Limpiar"
+
+msgid "Cleaning up…"
+msgstr "Limpiando…"
+
+msgid "{} freed"
+msgstr "{} liberados"
+
+msgid "Everything was already tidy."
+msgstr "Todo estaba ya en orden."
+
+msgid "Trash"
+msgstr "Papelera"
+
+msgid "{} in the trash"
+msgstr "{} en la papelera"
+
+msgid "The trash is empty."
+msgstr "La papelera está vacía."
+
+msgid "Empty"
+msgstr "Vaciar"
+
+msgid "Emptying…"
+msgstr "Vaciando…"
+
+msgid "Automatically"
+msgstr "Automáticamente"
+
+msgid "Delete files that stayed in the trash for more than 30 days"
+msgstr "Eliminar los archivos que llevan más de 30 días en la papelera"
+
+msgid "Like on Windows and the Mac. Newer ones can still be put back."
+msgstr "Como en Windows y Mac. Los más recientes se pueden seguir recuperando."
+
+msgid "Warn when the disk is almost full"
+msgstr "Avisar cuando el disco esté casi lleno"
+
+msgid "A notification when less than 10 % is free (20 GB at most)."
+msgstr "Un aviso cuando queda menos del 10 % libre (20 GB como máximo)."
+
+msgid "The disk is almost full"
+msgstr "El disco está casi lleno"
+
+msgid "{} left. Updates and new apps need room."
+msgstr "Quedan {}. Las actualizaciones y las nuevas aplicaciones necesitan espacio."
+
+msgid "Apps that come with Sterenn OS"
+msgstr "Aplicaciones incluidas en Sterenn OS"
+
+msgid "All of them are installed."
+msgstr "Están todas instaladas."
+
+msgid "One of them was removed. Put it back?"
+msgstr "Una de ellas se eliminó. ¿Volver a instalarla?"
+
+msgid "{} of them were removed. Put them back?"
+msgstr "Se eliminaron {}. ¿Volver a instalarlas?"
+
+msgid "Reinstall"
+msgstr "Reinstalar"
+
+msgid "Installing…"
+msgstr "Instalando…"
+
+msgid "The apps are back."
+msgstr "Las aplicaciones están de vuelta."
+
+msgid "Device updates"
+msgstr "Actualizaciones de los dispositivos"
+
+msgid "New versions of the BIOS, SSD, dock… from their makers."
+msgstr "Nuevas versiones de la BIOS, el SSD, la base… de sus fabricantes."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Find answers, ask a question, or tell us what goes wrong."
+msgstr "Encontrar respuestas, hacer una pregunta o contarnos qué falla."
+
+msgid "Ask a question"
+msgstr "Hacer una pregunta"
+
+msgid "Report a problem"
+msgstr "Informar de un problema"
+
+msgid "Show the details"
+msgstr "Ver los datos"
+
+msgid "Hide the details"
+msgstr "Ocultar los datos"
+
+msgid "Report"
+msgstr "Informar"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Copied."
+msgstr "Copiado."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "TB"
+msgstr "TB"
+
+msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
+msgstr "Más aplicaciones en COSMIC Store, fuera de Flathub. Menos revisadas."
+
+msgid "Accent color, wallpaper, panel, dock, fonts…"
+msgstr "Color de acento, fondo de pantalla, panel, dock, fuentes…"
+
+msgid "Accept and install"
+msgstr "Aceptar e instalar"
+
+msgid "All desktop settings"
+msgstr "Todos los ajustes del escritorio"
+
+msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
+msgstr "Arial, Times New Roman, Verdana… para documentos hechos en Windows."
+
+msgid "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay."
+msgstr "Vuelve a los colores, el tema oscuro, los iconos, las fuentes y el fondo de Sterenn OS. Panel, dock, teclado y atajos se mantienen."
+
+msgid "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept."
+msgstr "Vuelve a los valores de Sterenn OS en todos los ajustes. Se guarda una copia de los actuales."
+
+msgid "Battery charge limit"
+msgstr "Límite de carga de la batería"
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Virtual machine ({})"
+msgstr "Máquina virtual ({})"
+
+msgid "Unknown"
+msgstr "Desconocido"
+
+msgid "Processor and memory"
+msgstr "Procesador y memoria"
+
+msgid "{} cores"
+msgstr "{} núcleos"
+
+msgid "{} GB of memory"
+msgstr "{} GB de memoria"
+
+msgid "Graphics card"
+msgstr "Tarjeta gráfica"
+
+msgid "{}. The open driver built into Linux works with it: nothing to install."
+msgstr "{}. El controlador libre integrado en Linux la admite: no hay nada que instalar."
+
+msgid "Startup"
+msgstr "Arranque"
+
+msgid "UEFI, Secure Boot on"
+msgstr "UEFI, Secure Boot activado"
+
+msgid "UEFI, Secure Boot off"
+msgstr "UEFI, Secure Boot desactivado"
+
+msgid "UEFI"
+msgstr "UEFI"
+
+msgid "Legacy BIOS"
+msgstr "BIOS (modo heredado)"
+
+msgid "No battery on this computer: nothing to set."
+msgstr "Este ordenador no tiene batería: no hay nada que ajustar."
+
+msgid "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del."
+msgstr "Este ordenador arranca en modo BIOS heredado. Para abrir sus ajustes, pulsa la tecla que aparece al encenderlo, a menudo F2, F10 o Supr."
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
+msgstr "La carga se detiene al 80 %: la batería dura más cuando el portátil está siempre enchufado."
+
+msgid "Dark theme"
+msgstr "Tema oscuro"
+
+msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
+msgstr "Todos los ajustes del escritorio vuelven a los valores predeterminados. Se guarda una copia en tu carpeta de configuración."
+
+msgid "Firmware settings (BIOS/UEFI)"
+msgstr "Ajustes del firmware (BIOS/UEFI)"
+
+msgid "FlatPark"
+msgstr "FlatPark"
+
+msgid "Games"
+msgstr "Juegos"
+
+msgid "Install"
+msgstr "Instalar"
+
+msgid "Installed. Restart open apps to see them."
+msgstr "Instaladas. Reinicia las aplicaciones abiertas para verlas."
+
+msgid "Light text on dark backgrounds. Off: the light theme."
+msgstr "Texto claro sobre fondo oscuro. Desactivado: el tema claro."
+
+msgid "Panel and dock always visible"
+msgstr "Panel y dock siempre visibles"
+
+msgid "Off: they hide when a window covers them."
+msgstr "Desactivado: se ocultan cuando una ventana los tapa."
+
+msgid "Open {}"
+msgstr "Abrir {}"
+
+msgid "Document Scanner"
+msgstr "Escáner de documentos"
+
+msgid "Layout"
+msgstr "Disposición"
+
+msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
+msgstr "Panel y dock: como en Mac. Una barra abajo: como en Windows."
+
+msgid "Panel and dock"
+msgstr "Panel y dock"
+
+msgid "Bar at the bottom"
+msgstr "Barra abajo"
+
+msgid "Log out and back in to finish."
+msgstr "Cierra la sesión y vuelve a entrar para terminar."
+
+msgid "Microsoft fonts"
+msgstr "Fuentes de Microsoft"
+
+msgid "Microsoft's license applies to these fonts."
+msgstr "Estas fuentes están sujetas a la licencia de Microsoft."
+
+msgid "More in Settings"
+msgstr "Más en Configuración"
+
+msgid "NVIDIA graphics card"
+msgstr "Tarjeta gráfica NVIDIA"
+
+msgid "Read it"
+msgstr "Leerla"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgstr "Reiniciar en los ajustes propios del ordenador: orden de arranque, virtualización, Secure Boot…"
+
+msgid "Restart now"
+msgstr "Reiniciar ahora"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Switch"
+msgstr "Cambiar"
+
+msgid "The NVIDIA edition is downloaded now and starts at the next restart. With Secure Boot on, a blue screen asks for the password sterennos once."
+msgstr "La edición NVIDIA se descarga ahora y arranca en el próximo reinicio. Con Secure Boot activado, una pantalla azul pide una vez la contraseña sterennos."
+
+msgid "The NVIDIA edition starts at the next restart."
+msgstr "La edición NVIDIA arranca en el próximo reinicio."
+
+msgid "The computer restarts now. Save your work first."
+msgstr "El ordenador se reinicia ahora. Guarda antes tu trabajo."
+
+msgid "The Sterenn OS look"
+msgstr "El aspecto de Sterenn OS"
+
+msgid "Use it"
+msgstr "Usarla"
+
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgstr "Usar la edición NVIDIA de Sterenn OS, con el controlador de NVIDIA, para juegos y aplicaciones gráficas."
+
+msgid "Virtual machines"
+msgstr "Máquinas virtuales"
+
+msgid "Working…"
+msgstr "En curso…"
+
+msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgstr "Usa la edición NVIDIA, con el controlador de NVIDIA."
+
+msgid "virt-manager, to run Windows or another Linux in a window."
+msgstr "virt-manager, para ejecutar Windows u otro Linux en una ventana."
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Code editors"
+msgstr "Editores de código"
+
+msgid "Containers"
+msgstr "Contenedores"
+
+msgid "In the terminal"
+msgstr "En la terminal"
+
+msgid "Other tools"
+msgstr "Otras herramientas"
+
+msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
+msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las apps de Flathub."
+
+msgid "The developer tools are ready."
+msgstr "Las herramientas de desarrollo están listas."
+
+msgid "Stores"
+msgstr "Tiendas"
+
+msgid "Windows games"
+msgstr "Juegos de Windows"
+
+msgid "And also"
+msgstr "Y también"
+
+msgid "Steam, Heroic, Lutris, Discord…"
+msgstr "Steam, Heroic, Lutris, Discord…"
+
+msgid "Your game apps are ready."
+msgstr "Tus aplicaciones de juegos están listas."
+
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Network settings"
+msgstr "Configuración de red"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "No hay conexión a Internet. Conéctate a una red y vuelve a intentarlo. No se ha cambiado nada."
+
+msgid "Open the report"
+msgstr "Abrir el informe"
+
+msgid "Report the problem"
+msgstr "Informar del problema"
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Algo inesperado ha fallado. No se ha cambiado nada."
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgstr "El disco está lleno ({} libres). Libera espacio con Herramientas de Sterenn OS y vuelve a intentarlo."
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "El servidor no responde. Vuelve a intentarlo en unos minutos."
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "“{}” did not work"
+msgstr "«{}» no ha funcionado"
+
+msgid "Passwords"
+msgstr "Contraseñas"
+
+msgid "Your password manager is ready."
+msgstr "Tu gestor de contraseñas está listo."
+
+msgid "Tick the ones you want, untick the ones to remove."
+msgstr "Marca los que quieras y desmarca los que quieras quitar."
+
+msgid "Ready at the next restart."
+msgstr "Lista en el próximo reinicio."
+
+msgid "Backups"
+msgstr "Copias de seguridad"
+
+msgid "Set up"
+msgstr "Configurar"
+
+msgid "Last backup today."
+msgstr "Última copia hoy."
+
+msgid "Last backup {} days ago."
+msgstr "Última copia hace {} días."
+
+msgid "Almost full: {} free."
+msgstr "Casi lleno: {} libres."
+
+msgid "One device has an update."
+msgstr "Un dispositivo por actualizar."
+
+msgid "{} devices have an update."
+msgstr "{} dispositivos por actualizar."
+
+msgid "Nothing found."
+msgstr "No se encontró nada."
+
+msgid "Light theme"
+msgstr "Tema claro"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "The panel and dock hide when a window covers them."
+msgstr "El panel y el dock se ocultan cuando una ventana los cubre."
+
+msgid "Back to the list"
+msgstr "Volver a la lista"
+
+msgid "Bitwarden, Secrets, KeePassXC"
+msgstr "Bitwarden, Secrets, KeePassXC"
+
+msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. Secrets and KeePassXC: an encrypted file, no account."
+msgstr "Bitwarden: una cuenta gratuita, en este ordenador, tu teléfono y en Firefox. Secrets y KeePassXC: un archivo cifrado, sin cuenta."
+
+msgid "Chosen: {}"
+msgstr "Elegidas: {}"
+
+msgid "Development"
+msgstr "Desarrollo"
+
+msgid "VS Code, Docker, Zed, Neovim…"
+msgstr "VS Code, Docker, Zed, Neovim…"
+
+msgid "Drawing and editing"
+msgstr "Dibujo y edición"
+
+msgid "For children"
+msgstr "Para niños"
+
+msgid "GCompris, Stellarium, GeoGebra…"
+msgstr "GCompris, Stellarium, GeoGebra…"
+
+msgid "GIMP, Inkscape, Krita, darktable…"
+msgstr "GIMP, Inkscape, Krita, darktable…"
+
+msgid "Graphics and photos"
+msgstr "Gráficos y fotos"
+
+msgid "Installed: {}"
+msgstr "Instalado: {}"
+
+msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
+msgstr "LibreOffice y OnlyOffice abren y guardan archivos de Word, Excel y PowerPoint."
+
+msgid "LibreOffice, OnlyOffice…"
+msgstr "LibreOffice, OnlyOffice…"
+
+msgid "Lima: ujust install-dev-tools, in a terminal."
+msgstr "Lima: ujust install-dev-tools, en una terminal."
+
+msgid "Messaging"
+msgstr "Mensajería"
+
+msgid "OBS Studio, Kdenlive, Audacity…"
+msgstr "OBS Studio, Kdenlive, Audacity…"
+
+msgid "Office"
+msgstr "Ofimática"
+
+msgid "Office suites"
+msgstr "Suites ofimáticas"
+
+msgid "Only on this computer"
+msgstr "Solo en este ordenador"
+
+msgid "PDF files"
+msgstr "Archivos PDF"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "Removing an app keeps your games and saves."
+msgstr "Quitar una aplicación conserva tus juegos y partidas guardadas."
+
+msgid "School and science"
+msgstr "Escuela y ciencia"
+
+msgid "Science"
+msgstr "Ciencia"
+
+msgid "Sound"
+msgstr "Sonido"
+
+msgid "Studying"
+msgstr "Estudiar"
+
+msgid "Synced with your phone"
+msgstr "Sincronizadas con tu teléfono"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Video calls"
+msgstr "Videollamadas"
+
+msgid "Videos and streaming"
+msgstr "Vídeo y streaming"
+
+msgid "Your graphics apps are ready."
+msgstr "Tus aplicaciones de gráficos están listas."
+
+msgid "Your messaging apps are ready."
+msgstr "Tus aplicaciones de mensajería están listas."
+
+msgid "Your office apps are ready."
+msgstr "Tus aplicaciones de oficina están listas."
+
+msgid "Your school apps are ready."
+msgstr "Tus aplicaciones escolares están listas."
+
+msgid "Your video apps are ready."
+msgstr "Tus aplicaciones de vídeo están listas."
+
+msgid "A selection, not a store: for each need, the best-known apps. The most used ones are already ticked."
+msgstr "Una selección, no una tienda: para cada uso, las aplicaciones más conocidas. Las más usadas ya están marcadas."
+
+msgid "Another app?"
+msgstr "¿Otra aplicación?"
+
+msgid "Thousands of other apps are in COSMIC Store."
+msgstr "Miles de aplicaciones más están en COSMIC Store."
+
+msgid "Printers and scanners"
+msgstr "Impresoras y escáneres"
+
+msgid "{} (default)"
+msgstr "{} (predeterminada)"
+
+msgid "Printers"
+msgstr "Impresoras"
+
+msgid "Scan"
+msgstr "Escanear"
+
+msgid "Change computers"
+msgstr "Cambiar de ordenador"
+
+msgid "Take your settings, your apps and your files to another Sterenn OS computer."
+msgstr "Lleva tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Sterenn OS."
+
+msgid "Save my settings"
+msgstr "Guardar mis ajustes"
+
+msgid "Look, keyboard, shortcuts and the list of your apps, in a file in Documents. Copy it to a USB drive to take it along."
+msgstr "Apariencia, teclado, atajos y la lista de tus aplicaciones, en un archivo de la carpeta Documentos. Cópialo en una memoria USB para llevártelo."
+
+msgid "Restore my settings"
+msgstr "Recuperar mis ajustes"
+
+msgid "On the new computer, choose the file saved on the old one, then tick what you want back."
+msgstr "En el ordenador nuevo, elige el archivo guardado en el antiguo y marca lo que quieres recuperar."
+
+msgid "My files"
+msgstr "Mis archivos"
+
+msgid "Documents and photos are not in the settings file: copy them to a USB drive, or send them over Wi-Fi with LocalSend, open on both computers."
+msgstr "Los documentos y las fotos no están en el archivo de ajustes: cópialos en una memoria USB o envíalos por Wi-Fi con LocalSend, abierto en los dos ordenadores."
+
+msgid "Open LocalSend"
+msgstr "Abrir LocalSend"
+
+msgid "Restore…"
+msgstr "Recuperar…"
+
+msgid "Saved in Documents."
+msgstr "Guardado en Documentos."
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Choose the file saved on your other computer"
+msgstr "Elige el archivo guardado en tu otro ordenador"
+
+msgid "sterenn-settings"
+msgstr "sterenn-ajustes"
+
+msgid "Restore these settings"
+msgstr "Recuperar estos ajustes"
+
+msgid "Saved on {} on “{}”. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
+msgstr "Guardados el {} en «{}». Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la app Copias de seguridad o LocalSend para ellos."
+
+msgid "Saved on {}. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
+msgstr "Guardados el {}. Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la app Copias de seguridad o LocalSend para ellos."
+
+msgid "Look"
+msgstr "Apariencia"
+
+msgid "Dark or light theme, accent color, wallpaper, panel and dock."
+msgstr "Tema oscuro o claro, color de acento, fondo de pantalla, panel y dock."
+
+msgid "Keyboard and shortcuts"
+msgstr "Teclado y atajos"
+
+msgid "Keyboard layout and the shortcuts you changed."
+msgstr "Distribución del teclado y los atajos que ha cambiado."
+
+msgid "Apps ({})"
+msgstr "Aplicaciones ({})"
+
+msgid "{} and {} more, from Flathub."
+msgstr "{} y {} más, de Flathub."
+
+msgid "{}, from Flathub."
+msgstr "{}, de Flathub."
+
+msgid "Developer tools ({})"
+msgstr "Herramientas de desarrollo ({})"
+
+msgid "Take them back"
+msgstr "Recuperar"
+
+msgid "Restoring…"
+msgstr "Recuperando…"
+
+msgid "Restored"
+msgstr "Recuperado"
+
+
+
+msgid "Your own wallpaper is not in the file: copy the picture, then choose it in Settings."
+msgstr "Tu propio fondo de pantalla no está en el archivo: copia la imagen y elígela en Configuración."
+
+msgid "{} shortcuts start a program: for safety, add them again in Settings."
+msgstr "{} atajos abren un programa: por seguridad, vuelve a añadirlos en Configuración."
+
+msgid "One shortcut starts a program: for safety, add it again in Settings."
+msgstr "Un atajo abre un programa: por seguridad, vuelve a añadirlo en Configuración."
+
+msgid "{} settings unknown to this version of Sterenn OS were left out."
+msgstr "Se han omitido {} ajustes que esta versión de Sterenn OS no conoce."
+
+msgid "{} app names were not valid and were left out."
+msgstr "{} nombres de aplicaciones no eran válidos y se han omitido."
+
+msgid "The apps could not be installed."
+msgstr "No se han podido instalar las aplicaciones."
+
+msgid "A copy of your previous settings is in {}."
+msgstr "Hay una copia de tus ajustes anteriores en {}."
+
+msgid "Log out and back in to see every change."
+msgstr "Cierra la sesión y vuelve a entrar para ver todos los cambios."
+
+msgid "This file is not a Sterenn OS settings file."
+msgstr "Este archivo no es un archivo de ajustes de Sterenn OS."
+
+msgid "This file was saved by a newer Sterenn OS. Update this computer first."
+msgstr "Este archivo viene de un Sterenn OS más reciente. Actualiza primero este ordenador."
+
+msgid "This file could not be read."
+msgstr "No se ha podido leer este archivo."
+
+msgid "Nothing to take back: everything in this file is already here."
+msgstr "Nada que recuperar: todo lo de este archivo ya está aquí."
+
+msgid "Other disks"
+msgstr "Otros discos"
+
+msgid "Open {} at startup"
+msgstr "Abrir {} al inicio"
+
+msgid "No other disk in this computer."
+msgstr "No hay otros discos en este ordenador."
+
+msgid "{} opens at every startup."
+msgstr "{} se abre en cada inicio."
+
+msgid "{} open at every startup."
+msgstr "{} se abren en cada inicio."
+
+msgid "None opens at startup yet: choose the ones Files and Steam should always find."
+msgstr "Ninguno se abre todavía al inicio: elige los que Archivos y Steam deben encontrar siempre."
+
+msgid "Turn on the ones you want open at every startup, without clicking them in Files."
+msgstr "Activa los que quieras tener abiertos en cada inicio, sin hacer clic en ellos en Archivos."
+
+msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
+msgstr "Se abren en cada inicio, incluso antes de iniciar sesión, y siempre en el mismo lugar: Archivos, Steam y tus aplicaciones los encuentran. Las memorias USB no están incluidas."
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "{} disk"
+msgstr "Disco de {}"
+
+msgid "{} GB"
+msgstr "{} GB"
+
+msgid "{} TB"
+msgstr "{} TB"
+
+msgid "SSD"
+msgstr "SSD"
+
+msgid "hard disk"
+msgstr "disco duro"
+
+msgid "Linux format ({})"
+msgstr "formato Linux ({})"
+
+msgid "Windows format (NTFS)"
+msgstr "formato Windows (NTFS)"
+
+msgid "Windows and Mac format (exFAT)"
+msgstr "formato Windows y Mac (exFAT)"
+
+msgid "FAT format"
+msgstr "formato FAT"
+
+msgid "Good for a Steam library."
+msgstr "Ideal para una biblioteca de Steam."
+
+msgid "For Steam games, prefer a disk in Linux format."
+msgstr "Para los juegos de Steam, mejor un disco en formato Linux."
+
+msgid "In Files and in {}."
+msgstr "En Archivos y en {}."
+
+msgid "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup."
+msgstr "No se abrió en este inicio. Si Windows también está en este ordenador, desactiva su inicio rápido."
+
+msgid "Not opened at this startup: the disk was not found, or it has an error."
+msgstr "No se abrió en este inicio: no se encontró el disco o tiene un error."
+
+msgid "Encrypted with BitLocker: open it in Files, with its recovery key."
+msgstr "Cifrado con BitLocker: ábrelo en Archivos, con su clave de recuperación."
+
+msgid "Encrypted: open it in Files, with its password."
+msgstr "Cifrado: ábrelo en Archivos, con su contraseña."
+
+msgid "Windows' own disk stays closed, so that nothing can harm it."
+msgstr "El disco del propio Windows queda cerrado, para que nada pueda dañarlo."
+
+msgid "Already opened at startup by a setting of your own."
+msgstr "Ya se abre al inicio con un ajuste propio."
+
+msgid "Not offered"
+msgstr "No disponible"
+
+msgid "Done."
+msgstr "Hecho."
+
+msgid "{}: a file on it is open. Close it, then try again."
+msgstr "{}: hay un archivo abierto en él. Ciérralo y vuelve a intentarlo."
+
+msgid "{}: a file on it is open. It closes at the next restart."
+msgstr "{}: hay un archivo abierto en él. Se cerrará en el próximo reinicio."
+
+msgid "{}: Windows did not fully shut down. In Windows, turn off Fast Startup and shut down, then try again."
+msgstr "{}: Windows no se apagó por completo. En Windows, desactiva el inicio rápido y apaga, luego vuelve a intentarlo."
+
+msgid "{}: Windows' own disk stays closed, so that nothing can harm it."
+msgstr "{}: el disco del propio Windows queda cerrado, para que nada pueda dañarlo."
+
+msgid "{}: could not be opened."
+msgstr "{}: no se pudo abrir."
+
+msgid "{}: could not be closed."
+msgstr "{}: no se pudo cerrar."
+
+msgid "A copy of your files"
+msgstr "Una copia de tus archivos"
+
+msgid "A copy of your files on a USB drive or another disk, made by itself every day."
+msgstr "Una copia de tus archivos en una memoria USB u otro disco, hecha sola cada día."
+
+msgid "Apps, look, settings"
+msgstr "Aplicaciones, aspecto, ajustes"
+
+msgid "Arial, Times New Roman, Verdana…"
+msgstr "Arial, Times New Roman, Verdana…"
+
+msgid "Installed."
+msgstr "Instaladas."
+
+msgid "Channel, versions, firmware, virtual machines"
+msgstr "Canal, versiones, firmware, máquinas virtuales"
+
+msgid "Dark or light, and the layout of the desktop."
+msgstr "Oscuro o claro, y la disposición del escritorio."
+
+msgid "Disk space and the trash"
+msgstr "Espacio en disco y papelera"
+
+msgid "Disks open at startup"
+msgstr "Discos abiertos al inicio"
+
+msgid "Every day"
+msgstr "Día a día"
+
+msgid "First steps again"
+msgstr "Ver de nuevo Primeros pasos"
+
+msgid "For experienced users"
+msgstr "Para usuarios avanzados"
+
+msgid "Get help"
+msgstr "Obtener ayuda"
+
+msgid "Go back"
+msgstr "Volver atrás"
+
+msgid "Guide, questions, report a problem"
+msgstr "Guía, preguntas, problemas"
+
+msgid "Help on this tool"
+msgstr "Ayuda sobre esta herramienta"
+
+msgid "In a terminal:"
+msgstr "En una terminal:"
+
+msgid "Install apps"
+msgstr "Instalar aplicaciones"
+
+msgid "Make it yours"
+msgstr "A tu gusto"
+
+msgid "My computer"
+msgstr "Mi ordenador"
+
+msgid "NVIDIA driver"
+msgstr "Controlador NVIDIA"
+
+msgid "Not set up yet."
+msgstr "Aún sin configurar."
+
+msgid "The best known, by need"
+msgstr "Las más conocidas, por uso"
+
+msgid "Print and scan"
+msgstr "Imprimir y escanear"
+
+msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
+msgstr "Las impresoras de la red o conectadas por USB aparecen solas. Añade una o configúrala aquí."
+
+msgid "Name, processor, memory"
+msgstr "Nombre, procesador, memoria"
+
+msgid "Protect your files"
+msgstr "Protege tus archivos"
+
+msgid "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings."
+msgstr "Recupera lo que falta: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS, tus ajustes del escritorio."
+
+msgid "Remove what nothing uses any more. Your files stay as they are."
+msgstr "Quita lo que ya no se usa. Tus archivos se quedan como están."
+
+msgid "Repair"
+msgstr "Reparar"
+
+msgid "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are."
+msgstr "¿Algo va mal desde la última actualización? Vuelve a la versión anterior. Tus archivos y ajustes se quedan como están."
+
+msgid "Spare the battery"
+msgstr "Cuidar la batería"
+
+msgid "The battery charge limit"
+msgstr "El límite de carga de la batería"
+
+msgid "The graphics card's driver"
+msgstr "El controlador de la tarjeta gráfica"
+
+msgid "Could not read the version."
+msgstr "No se pudo leer la versión."
+
+msgid "System, apps and devices"
+msgstr "Sistema, apps y dispositivos"
+
+msgid "Theme and layout"
+msgstr "Tema y disposición"
+
+msgid "To the previous version"
+msgstr "A la versión anterior"
+
+msgid "Toolbox"
+msgstr "Caja de herramientas"
+
+msgid "Up to date, version {}"
+msgstr "Al día, versión {}"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Nothing here is needed day to day. Useful when you know what you are doing."
+msgstr "Nada de esto hace falta en el día a día. Útil cuando sabes lo que haces."
+
+msgid "Version {}"
+msgstr "Versión {}"
+
+msgid "What it is made of, its name, and how it starts."
+msgstr "De qué está hecho, su nombre y cómo arranca."
+
+msgid "What's inside"
+msgstr "Qué hay dentro"
+
+msgid "When something is wrong"
+msgstr "Cuando algo va mal"
+
+msgid "Settings, apps and files"
+msgstr "Ajustes, aplicaciones y archivos"
+
+msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
+msgstr "Sterenn OS se actualiza en segundo plano. Una nueva versión arranca en el próximo reinicio, sin interrumpirte."
+
+msgid "Charging stops at 80 %."
+msgstr "La carga se detiene al 80 %."
+
+msgid "None opens at startup yet."
+msgstr "Ninguno se abre al inicio aún."
+
+msgid "Clean up the system"
+msgstr "Limpiar el sistema"
+
+msgid "Its driver waits for your OK."
+msgstr "Su controlador espera tu permiso."
+
+msgid "Installed and in use."
+msgstr "Instalado y en uso."
+
+msgid "No previous version"
+msgstr "No hay versión anterior"
+
+msgid "No printer added yet."
+msgstr "Aún no hay ninguna impresora."
+
+msgid "Off: charges to 100 %."
+msgstr "Desactivado: carga al 100 %."
+
+msgid "The open driver is in use."
+msgstr "Se usa el controlador libre."
+
+msgid "This computer has only ever run this version."
+msgstr "Este ordenador solo ha usado esta versión."
+
+msgid "Takes effect at the next restart"
+msgstr "Se aplica en el próximo reinicio"
+
+msgid "Version {} is downloaded and checked. You can restart now or later."
+msgstr "La versión {} está descargada y verificada. Puedes reiniciar ahora o más tarde."
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Added"
+msgstr "Añadida"
+
+msgid "Adding…"
+msgstr "Añadiendo…"
+
+msgid "Also add to the dock"
+msgstr "Añadir también al dock"
+
+msgid "Another site"
+msgstr "Otro sitio"
+
+msgid "Documents and sheets"
+msgstr "Documentos y hojas de cálculo"
+
+msgid "Email"
+msgstr "Correo"
+
+msgid "Films and series"
+msgstr "Películas y series"
+
+msgid "Firefox is missing. Put it back in Repair."
+msgstr "Falta Firefox. Vuelve a ponerlo en Reparar."
+
+msgid "For example laposte.fr"
+msgstr "Por ejemplo correos.es"
+
+msgid "Its name and icon are found by themselves."
+msgstr "Su nombre y su icono se encuentran solos."
+
+msgid "Messages"
+msgstr "Mensajes"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Otherwise its icon shows in the dock while it is open."
+msgstr "Si no, su icono aparece en el dock mientras está abierta."
+
+
+msgid "Posters and cards"
+msgstr "Carteles y tarjetas"
+
+msgid "Remove {}?"
+msgstr "¿Quitar {}?"
+
+msgid "You will have to sign in again if you add it back."
+msgstr "Tendrá que volver a iniciar sesión si la añade de nuevo."
+
+msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
+msgstr "Se abren con Firefox: la protección contra anuncios y rastreo, y el control parental, también se aplican. Inicia sesión una vez en cada una."
+
+msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgstr "Esta dirección no parece correcta. Escríbela como en la barra de direcciones, por ejemplo correos.es."
+
+msgid "Videos"
+msgstr "Vídeos"
+
+msgid "Web apps"
+msgstr "Aplicaciones web"
+
+msgid "WhatsApp, Netflix, Gmail…"
+msgstr "WhatsApp, Netflix, Gmail…"
+
+msgid "Word and Excel online"
+msgstr "Word y Excel en línea"
+
+msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgstr "Tus sitios favoritos en su propia ventana, con su icono en tus aplicaciones y en el dock."
+
+
+msgid "Your photos"
+msgstr "Tus fotos"
+
+msgid "Photos and stories"
+msgstr "Fotos e historias"
+
+msgid "Add {}"
+msgstr "Añadir {}"
+
+msgid "{} does not answer. Check its address, then try again."
+msgstr "{} no responde. Comprueba su dirección y vuelve a intentarlo."
+
+msgid "{} is in your apps."
+msgstr "{} está en tus aplicaciones."
+
+msgid "{} was removed."
+msgstr "Se quitó {}."
+
+msgid "Quick menu"
+msgstr "Menú rápido"
+
+msgid "What do you want to do?"
+msgstr "¿Qué quieres hacer?"
+
+msgid "Right away"
+msgstr "Ahora mismo"
+
+msgid "Take a screenshot"
+msgstr "Hacer una captura de pantalla"
+
+msgid "The whole screen, a window or an area"
+msgstr "Toda la pantalla, una ventana o una zona"
+
+msgid "See the keyboard shortcuts"
+msgstr "Ver los atajos de teclado"
+
+msgid "Every key on one page"
+msgstr "Todas las teclas en una página"
+
+msgid "Lock the screen"
+msgstr "Bloquear la pantalla"
+
+msgid "Your windows stay open"
+msgstr "Tus ventanas siguen abiertas"
+
+msgid "The whole toolbox…"
+msgstr "Toda la caja de herramientas…"
+
+
+msgid "Shift"
+msgstr "Mayús"
+
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Best known"
+msgstr "Los más conocidos"
+
+msgid "Browsers"
+msgstr "Navegadores"
+
+msgid "Chrome, Edge, Brave, Vivaldi…"
+msgstr "Chrome, Edge, Brave, Vivaldi…"
+
+msgid "Email, chat and video calls"
+msgstr "Correo, chat y llamadas"
+
+msgid "Thunderbird, Signal, Telegram…"
+msgstr "Thunderbird, Signal, Telegram…"
+
+msgid "Evolution: for an Outlook or Exchange account from work, calendar included."
+msgstr "Evolution: para una cuenta de Outlook o Exchange del trabajo, con calendario."
+
+msgid "Links open in Firefox. To change that: Settings → Applications → Default applications."
+msgstr "Los enlaces se abren en Firefox. Para cambiarlo: Configuración → Aplicaciones → Aplicaciones predeterminadas."
+
+msgid "Parental controls"
+msgstr "Control parental"
+
+msgid "Screen time, bedtime, websites and apps, for each child."
+msgstr "Tiempo de pantalla, hora de dormir, sitios y aplicaciones, para cada niño."
+
+msgid "Screen time, bedtime, websites"
+msgstr "Tiempo de pantalla, sueño, sitios"
+
+msgid "Ticked and grey: comes with Sterenn OS."
+msgstr "Marcado y en gris: viene con Sterenn OS."
+
+msgid "Your browsers are ready."
+msgstr "Tus navegadores están listos."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Seen by other devices on the network and in Bluetooth."
+msgstr "Visible para otros dispositivos en la red y por Bluetooth."
+
+msgid "Rename"
+msgstr "Cambiar nombre"
+
+msgid "Type its new name."
+msgstr "Escribe su nuevo nombre."
+
+msgid "It will be called {}."
+msgstr "Se llamará {}."
+
+msgid "It will be called {}: no spaces or accents, for the network."
+msgstr "Se llamará {}: sin espacios ni tildes, para la red."
+
+msgid "It will be called {}: no spaces or accents, 30 characters at most."
+msgstr "Se llamará {}: sin espacios ni tildes, 30 caracteres como máximo."
+
+msgid "Use at least one letter or digit."
+msgstr "Usa al menos una letra o un número."
+
+msgid "Could not switch user: the screen could not be locked."
+msgstr "No se puede cambiar de usuario: no se pudo bloquear la pantalla."
+
+msgid "Open the guide"
+msgstr "Abrir la guía"
+
+msgid "Up to date"
+msgstr "Al día"
+
+msgid "Last backup yesterday."
+msgstr "Última copia ayer."
+
+msgid "January"
+msgstr "enero"
+
+msgid "February"
+msgstr "febrero"
+
+msgid "March"
+msgstr "marzo"
+
+msgid "April"
+msgstr "abril"
+
+msgid "May"
+msgstr "mayo"
+
+msgid "June"
+msgstr "junio"
+
+msgid "July"
+msgstr "julio"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "September"
+msgstr "septiembre"
+
+msgid "October"
+msgstr "octubre"
+
+msgid "November"
+msgstr "noviembre"
+
+msgid "December"
+msgstr "diciembre"
+
+msgid "{month} {day}"
+msgstr "{day} de {month}"
+
+msgid "Version of {}"
+msgstr "Versión del {}"
+
+msgid "All is well."
+msgstr "Todo va bien."
+
+msgid "Sterenn OS looks after itself."
+msgstr "Sterenn OS se ocupa de sí mismo."
+
+msgid "Later"
+msgstr "Más tarde"
+
+msgid "Also: {}"
+msgstr "También: {}"
+
+msgid "An update is ready"
+msgstr "Hay una actualización lista"
+
+msgid "It starts at the next restart. Nothing urgent."
+msgstr "Se aplica en el próximo reinicio. Sin prisa."
+
+msgid "Your files are not protected yet"
+msgstr "Tus archivos aún no están protegidos"
+
+msgid "A USB drive is enough to keep a copy of them, made again every day."
+msgstr "Basta una memoria USB para guardar una copia, rehecha cada día."
+
+msgid "Your last backup is {} days old"
+msgstr "Tu última copia es de hace {} días"
+
+msgid "Plug in the drive your copies go to."
+msgstr "Conecta el disco donde van tus copias."
+
+msgid "The disk is almost full: {} free"
+msgstr "El disco está casi lleno: {} libres"
+
+msgid "Free up space removes what nothing uses any more, without touching your files."
+msgstr "Liberar espacio elimina lo que ya no se usa, sin tocar tus archivos."
+
+msgid "This computer stays on the version you chose, without updates."
+msgstr "Este ordenador se queda en la versión elegida, sin actualizaciones."
+
+msgid "Open Update to see why."
+msgstr "Abre Actualizar para saber por qué."
+
+msgid "An app that comes with Sterenn OS was removed"
+msgstr "Se eliminó una aplicación incluida en Sterenn OS"
+
+msgid "{} apps that come with Sterenn OS were removed"
+msgstr "Se eliminaron {} aplicaciones incluidas en Sterenn OS"
+
+msgid "Repair puts them back in one click."
+msgstr "Reparar las recupera con un clic."
+
+msgid "NVIDIA's driver waits for your OK"
+msgstr "El controlador de NVIDIA espera tu permiso"
+
+msgid "Allow it once, then follow the blue screen at the next restart."
+msgstr "Permítelo una vez y sigue la pantalla azul en el próximo reinicio."
+
+msgid "A disk did not open at startup"
+msgstr "Un disco no se abrió al iniciar"
+
+msgid "Other disks tells which one, and why."
+msgstr "Otros discos dice cuál y por qué."
+
+msgid "In {}"
+msgstr "En «{}»"
+
+msgid "In Settings"
+msgstr "En Configuración"
+
+msgid "Search “{}” in the guide"
+msgstr "Buscar «{}» en la guía"
+
+msgid "Opens the Sterenn OS guide"
+msgstr "Abre la guía de Sterenn OS"
+
+msgid "Enter"
+msgstr "Intro"
+
+msgid "{} {} to choose, {} to open, {} to clear"
+msgstr "{} {} para elegir, {} para abrir, {} para borrar"
+
+msgid "update, updates, upgrade, new version, system, security, virus, antivirus, firmware, BIOS"
+msgstr "actualizar, actualización, actualizaciones, nueva versión, sistema, seguridad, virus, antivirus, firmware, BIOS"
+
+msgid "app, apps, application, program, software, install, uninstall, remove, store, Word, Excel, PowerPoint"
+msgstr "aplicación, aplicaciones, app, programa, software, instalar, desinstalar, quitar, tienda, Word, Excel, PowerPoint"
+
+msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+msgstr "sitio, sitio web, página web, acceso directo, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+
+msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
+msgstr "disco, espacio, almacenamiento, lleno, limpiar, limpieza, borrar, eliminar, papelera, lento, caché"
+
+msgid "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files"
+msgstr "copia de seguridad, respaldo, guardar, copia, copiar, USB, disco externo, fotos, documentos, restaurar, archivos perdidos"
+
+msgid "printer, print, scanner, scan, ink"
+msgstr "impresora, imprimir, escáner, escanear, tinta"
+
+msgid "new computer, old computer, move, migrate, export, import, LocalSend"
+msgstr "ordenador nuevo, ordenador antiguo, mudarse, migrar, exportar, importar, LocalSend"
+
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
+msgstr "nombre, nombre del equipo, renombrar, procesador, CPU, memoria, RAM, modelo, acerca de, información del sistema"
+
+msgid "battery, charge, charging, laptop, plugged in"
+msgstr "batería, carga, cargar, portátil, enchufado"
+
+msgid "disk, drive, hard drive, partition, mount, USB, external drive"
+msgstr "disco, disco duro, unidad, partición, montar, USB, disco externo"
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
+msgstr "tema, oscuro, claro, disposición, panel, dock, barra de tareas, fondo de pantalla, fondo, colores, apariencia"
+
+msgid "graphics card, GPU, driver, games, NVIDIA"
+msgstr "tarjeta gráfica, GPU, controlador, juegos, NVIDIA"
+
+msgid "font, fonts, Arial, Times New Roman, Word, Windows, documents"
+msgstr "fuente, fuentes, tipografía, Arial, Times New Roman, Word, Windows, documentos"
+
+msgid "child, children, kids, parental control, screen time, bedtime, family"
+msgstr "niño, niños, hijos, control parental, tiempo de pantalla, hora de dormir, familia"
+
+msgid "go back, previous version, undo, broken, problem after an update, restore"
+msgstr "volver, versión anterior, deshacer, roto, problema tras una actualización, restaurar"
+
+msgid "repair, fix, broken, reset, missing, problem, restore"
+msgstr "reparar, arreglar, roto, restablecer, falta, problema, restaurar"
+
+msgid "help, question, problem, bug, crash, slow, support, guide, documentation, manual"
+msgstr "ayuda, pregunta, problema, error, bug, cuelgue, lento, soporte, guía, documentación, manual"
+
+msgid "terminal, command, ujust, developer, advanced, beta, BIOS, UEFI, virtual machine"
+msgstr "terminal, comando, ujust, desarrollador, avanzado, beta, BIOS, UEFI, máquina virtual"
+
+msgid "Word, Excel, PowerPoint, documents, spreadsheet, presentation, PDF, writing"
+msgstr "Word, Excel, PowerPoint, documentos, hoja de cálculo, presentación, PDF, procesador de textos"
+
+msgid "email, mail, chat, messages, video call, Zoom, Skype, Teams, WhatsApp"
+msgstr "correo, email, chat, mensajes, videollamada, Zoom, Skype, Teams, WhatsApp"
+
+msgid "browser, web, navigator, Firefox, Chromium"
+msgstr "navegador, web, Firefox, Chromium"
+
+msgid "password, password manager, safe"
+msgstr "contraseña, gestor de contraseñas, caja fuerte"
+
+msgid "photo, photos, pictures, drawing, image editing, Photoshop"
+msgstr "foto, fotos, imágenes, dibujo, edición de imágenes, Photoshop"
+
+msgid "video, videos, music, editing, recording, streaming, VLC"
+msgstr "vídeo, vídeos, música, edición, grabación, streaming, VLC"
+
+msgid "games, gaming, play, controller"
+msgstr "juegos, juego, jugar, mando"
+
+msgid "school, homework, education, learning, math, science"
+msgstr "escuela, colegio, deberes, educación, aprender, matemáticas, ciencias"
+
+msgid "programming, code, developer, IDE, Git"
+msgstr "programación, código, desarrollador, IDE, Git"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "wifi, wireless, internet, network, connection, hotspot"
+msgstr "wifi, inalámbrica, internet, red, conexión, punto de acceso"
+
+msgid "Network"
+msgstr "Red"
+
+msgid "network, internet, ethernet, cable, wired, connection, proxy"
+msgstr "red, internet, ethernet, cable, conexión, proxy"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "VPN, private network"
+msgstr "VPN, red privada"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "bluetooth, headphones, earbuds, speaker, wireless"
+msgstr "bluetooth, auriculares, cascos, altavoz, inalámbrico"
+
+msgid "Displays"
+msgstr "Pantallas"
+
+msgid "screen, display, monitor, resolution, brightness, night light, projector, second screen"
+msgstr "pantalla, monitor, resolución, brillo, luz nocturna, proyector, segunda pantalla"
+
+msgid "sound, volume, speakers, headphones, microphone, audio"
+msgstr "sonido, volumen, altavoces, auriculares, micrófono, audio"
+
+msgid "Power and battery"
+msgstr "Energía y batería"
+
+msgid "power, sleep, suspend, energy, battery, power saving"
+msgstr "energía, suspender, suspensión, batería, ahorro de energía"
+
+msgid "Keyboard"
+msgstr "Teclado"
+
+msgid "keyboard, layout, typing, keys, shortcuts"
+msgstr "teclado, distribución, escribir, teclas, atajos"
+
+msgid "Mouse"
+msgstr "Ratón"
+
+msgid "mouse, pointer, cursor, scrolling, speed"
+msgstr "ratón, puntero, cursor, desplazamiento, velocidad"
+
+msgid "Touchpad"
+msgstr "Panel táctil"
+
+msgid "touchpad, trackpad, tap, click, scrolling"
+msgstr "panel táctil, touchpad, toque, clic, desplazamiento"
+
+msgid "Users"
+msgstr "Usuarios"
+
+msgid "user, users, account, password, login, sign in, picture"
+msgstr "usuario, usuarios, cuenta, contraseña, inicio de sesión, foto"
+
+msgid "Wallpaper"
+msgstr "Fondo de pantalla"
+
+msgid "wallpaper, background, picture, desktop"
+msgstr "fondo de pantalla, fondo, imagen, escritorio"
+
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+msgid "date, time, clock, hour, time zone"
+msgstr "fecha, hora, reloj, zona horaria"
+
+msgid "Language and region"
+msgstr "Idioma y región"
+
+msgid "language, region, formats, translation"
+msgstr "idioma, lengua, región, formatos, traducción"
+
+msgid "Accessibility"
+msgstr "Accesibilidad"
+
+msgid "accessibility, magnifier, zoom, contrast, screen reader, larger text"
+msgstr "accesibilidad, lupa, zoom, contraste, lector de pantalla, texto más grande"
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "notifications, do not disturb, alerts"
+msgstr "notificaciones, no molestar, avisos"
+
+msgid "Default apps"
+msgstr "Aplicaciones predeterminadas"
+
+msgid "default apps, browser, email, mail, open with, PDF"
+msgstr "aplicaciones predeterminadas, navegador, correo, email, abrir con, PDF"
+
+msgid "How it works"
+msgstr "Cómo funciona"
+
+msgid "Your files are protected"
+msgstr "Tus archivos están protegidos"
+
+msgid "Your documents and photos are only on this computer."
+msgstr "Tus documentos y fotos solo están en este ordenador."
+
+msgid "Add or set up"
+msgstr "Añadir o configurar"
+
+msgid "Most printers need nothing: turn yours on and print."
+msgstr "La mayoría de las impresoras no necesitan nada: enciende la tuya e imprime."
+
+msgid "They show in the print window of every app."
+msgstr "Aparecen en la ventana de impresión de cada app."
+
+msgid "Not installed"
+msgstr "No instaladas"
+
+msgid "Every app of your account can use them."
+msgstr "Todas las apps de tu cuenta pueden usarlas."
+
+msgid "Other fonts stand in for them: documents made on Windows can look different."
+msgstr "Otras fuentes las sustituyen: los documentos hechos en Windows pueden verse distintos."
+
+msgid "Secure Boot does not let it load yet."
+msgstr "Secure Boot aún no deja que se cargue."
+
+msgid "Allowed at the next restart"
+msgstr "Permitido en el próximo reinicio"
+
+msgid "Follow the steps below on the blue screen."
+msgstr "Sigue los pasos de abajo en la pantalla azul."
+
+msgid "Linux's own driver works with this card."
+msgstr "El controlador propio de Linux funciona con esta tarjeta."
+
+msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
+msgstr "Este ordenador no tiene tarjeta gráfica NVIDIA: su controlador libre ya es el adecuado."
+
+msgid "Plug in a USB drive or an external disk"
+msgstr "Conecta una memoria USB o un disco externo"
+
+msgid "It keeps the copies: leave it plugged in, or plug it in again from time to time."
+msgstr "Guarda las copias: déjalo conectado o vuelve a conectarlo de vez en cuando."
+
+msgid "Choose it in Backups"
+msgstr "Elígelo en Copias de seguridad"
+
+msgid "The button above opens the Backups app, which guides you."
+msgstr "El botón de arriba abre la app Copias de seguridad, que te guía."
+
+msgid "That's all"
+msgstr "Eso es todo"
+
+msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
+msgstr "Las copias nuevas se hacen luego solas. Un archivo perdido o borrado se recupera en la app Copias de seguridad."
+
+msgid "Turn the printer on"
+msgstr "Enciende la impresora"
+
+msgid "Plugged in by USB, or on the same Wi-Fi as this computer."
+msgstr "Conectada por USB o en la misma wifi que este ordenador."
+
+msgid "Print from any app"
+msgstr "Imprime desde cualquier app"
+
+msgid "It shows up by itself in the print window: most printers need no driver."
+msgstr "Aparece sola en la ventana de impresión: la mayoría de las impresoras no necesitan controlador."
+
+msgid "Not there?"
+msgstr "¿No aparece?"
+
+msgid "“Add or set up” adds it by hand, or changes its settings."
+msgstr "«Añadir o configurar» la añade a mano o cambia sus ajustes."
+
+msgid "Leave it on when the laptop stays plugged in"
+msgstr "Déjalo activado si el portátil sigue enchufado"
+
+msgid "A battery kept full all day wears out sooner."
+msgstr "Una batería llena todo el día se desgasta antes."
+
+msgid "Turn it off before a trip"
+msgstr "Desactívalo antes de un viaje"
+
+msgid "The battery then charges fully. Turn it on again once back."
+msgstr "La batería se carga entonces del todo. Vuelve a activarlo al regresar."
+
+msgid "It stays as you leave it"
+msgstr "Se queda como lo dejes"
+
+msgid "The change takes effect at once, and stays after a restart."
+msgstr "El cambio se aplica al instante y se mantiene tras reiniciar."
+
+msgid "Install them once"
+msgstr "Instálalas una vez"
+
+msgid "They are downloaded from Microsoft's own files, for your account."
+msgstr "Se descargan de los propios archivos de Microsoft, para tu cuenta."
+
+msgid "Documents made on Windows look as they should"
+msgstr "Los documentos hechos en Windows se ven como deben"
+
+msgid "In LibreOffice, the browser and every other app."
+msgstr "En LibreOffice, el navegador y todas las demás apps."
+
+msgid "Restart the apps that were open"
+msgstr "Reinicia las apps que estaban abiertas"
+
+msgid "They see the new fonts once started again."
+msgstr "Ven las nuevas fuentes al volver a abrirse."
+
+msgid "Click “Use it”"
+msgstr "Pulsa «Usarla»"
+
+msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
+msgstr "Sterenn OS descarga su edición NVIDIA en segundo plano. Tus archivos y apps se quedan como están."
+
+msgid "Restart when it is ready"
+msgstr "Reinicia cuando esté lista"
+
+msgid "The computer then starts with NVIDIA's own driver."
+msgstr "El ordenador arranca entonces con el controlador de NVIDIA."
+
+msgid "Allow the driver once, if asked"
+msgstr "Permite el controlador una vez, si se pide"
+
+msgid "With Secure Boot on, this page then shows how, step by step."
+msgstr "Con Secure Boot activado, esta página muestra entonces cómo, paso a paso."
+
+msgid "Click “Allow”, then restart"
+msgstr "Pulsa «Permitir» y reinicia"
+
+msgid "Your password is asked first."
+msgstr "Primero se pide tu contraseña."
+
+msgid "On the blue screen, choose Enroll MOK"
+msgstr "En la pantalla azul, elige Enroll MOK"
+
+msgid "Then Continue and Yes. The keyboard may be in QWERTY."
+msgstr "Luego Continue y Yes. El teclado puede estar en QWERTY inglés."
+
+msgid "Type sterennos, then choose Reboot"
+msgstr "Escribe sterennos y elige Reboot"
+
+msgid "The driver loads from then on. This is asked only once."
+msgstr "Desde entonces el controlador se carga. Solo se pide una vez."
+
+msgid "Nothing to install"
+msgstr "Nada que instalar"
+
+msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgstr "El controlador de NVIDIA forma parte de Sterenn OS: llega con cada nueva versión."
+
+msgid "Something wrong after an update?"
+msgstr "¿Algo va mal tras una actualización?"
+
+msgid "“Go back” returns to the previous version, driver included."
+msgstr "«Volver atrás» regresa a la versión anterior, controlador incluido."
+
+msgid "Click “Go back to it”"
+msgstr "Pulsa «Volver a esta»"
+
+msgid "The previous version is set to start at the next restart."
+msgstr "La versión anterior queda lista para el próximo reinicio."
+
+msgid "The computer starts as it was before the last update."
+msgstr "El ordenador arranca como antes de la última actualización."
+
+msgid "Updates start again with the next version"
+msgstr "Las actualizaciones vuelven con la siguiente versión"
+
+msgid "The one you left will not be installed again."
+msgstr "La que dejaste no se volverá a instalar."
+
+msgid "Back to the version of {} at the next restart"
+msgstr "Vuelta a la versión del {} en el próximo reinicio"
+
+msgid "The version of {} is set aside"
+msgstr "La versión del {} queda apartada"
+
+msgid "The one before the last update."
+msgstr "La de antes de la última actualización."
+
+msgid "Your computer is up to date"
+msgstr "Tu ordenador está al día"
+
+msgid "Checked today at {}."
+msgstr "Comprobado hoy a las {}."
+
+msgid "Checked yesterday at {}."
+msgstr "Comprobado ayer a las {}."
+
+msgid "Last checked on {}."
+msgstr "Última comprobación el {}."
+
+msgid "The latest changes, in a few lines."
+msgstr "Los últimos cambios, en pocas líneas."
+
+msgid "Read"
+msgstr "Leer"
+
+msgid "Your apps"
+msgstr "Tus aplicaciones"
+
+msgid "Read the guide"
+msgstr "Leer la guía"
+
+msgid "Updates, software, tips: most answers are there."
+msgstr "Actualizaciones, software, consejos: ahí están casi todas las respuestas."
+
+msgid "The guided tour of the first start."
+msgstr "La visita guiada del primer arranque."
+
+msgid "Talk to someone"
+msgstr "Hablar con alguien"
+
+msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
+msgstr "Responden otros usuarios y los autores de Sterenn OS. Necesita una cuenta gratuita de GitHub."
+
+msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
+msgstr "Prepara un informe con los datos de este ordenador, sin datos personales. Necesita una cuenta de GitHub."
+
+msgid "Open Files"
+msgstr "Abrir Archivos"
+
+msgid "Storage"
+msgstr "Almacenamiento"
+
+msgid "{}, {} free"
+msgstr "{}, {} libres"
+
+msgid "Development tools"
+msgstr "Herramientas de desarrollo"
+
+msgid "Code editors, languages and containers, in Install apps."
+msgstr "Editores de código, lenguajes y contenedores, en Instalar aplicaciones."
+
+msgid "A padlock marks what asks for {}'s password."
+msgstr "Un candado indica lo que pide la contraseña de {}."
+
+msgid "A padlock marks what asks for the password of a parent or an administrator."
+msgstr "Un candado indica lo que pide la contraseña de un padre o una madre, o de un administrador."
+
+msgid "Show technical details"
+msgstr "Mostrar los detalles técnicos"
+
+msgid "The ujust commands, the exact versions and the update log."
+msgstr "Los comandos ujust, las versiones exactas y el registro de actualizaciones."
+
+msgid "Exact version"
+msgstr "Versión exacta"
+
+msgid "Update log"
+msgstr "Registro de actualizaciones"
+
+msgid "What the last checks for updates did, line by line."
+msgstr "Lo que hicieron las últimas búsquedas de actualizaciones, línea por línea."
+
+msgid "Nothing in the log yet, or only an administrator can read it."
+msgstr "Todavía no hay nada en el registro, o solo un administrador puede leerlo."
+
+msgid "Administrator account"
+msgstr "Cuenta de administrador"
+
+msgid "Standard account"
+msgstr "Cuenta estándar"
+
+msgid "Child account"
+msgstr "Cuenta infantil"

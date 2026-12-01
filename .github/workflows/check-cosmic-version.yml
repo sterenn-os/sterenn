@@ -1,0 +1,371 @@
+---
+name: Check Fedora and COSMIC versions
+# Every day, compares the image with the Fedora release of Bluefin's stable
+# tag (which moves once Universal Blue has tested the new Fedora) and with
+# the COSMIC version that release ships, and checks that the COSMIC settings
+# Sterenn OS ships are at the versions this COSMIC reads
+# (tests/check-cosmic-config.sh). When one of them moved, it opens a pull
+# request (BASE_TAG and BASE_IMAGE, the theme tool's libcosmic revision,
+# build_files/cosmic-version), builds the image from it and, if it is green,
+# merges it and starts the main build. A new Fedora release is merged by hand
+# unless FEDORA_AUTOMERGE is true: the build does not test the ISO install.
+# A failed build leaves the pull request open and fails this workflow, which
+# opens a "CI failure" issue; later runs leave both alone until it is fixed.
+on:
+  schedule:
+    - cron: '11 5 * * *'  # every day at 05:11 UTC, before the image build (06:17)
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'build_files/cosmic-version'
+      - 'Containerfile'
+      - '.github/workflows/check-cosmic-version.yml'
+      - 'tests/check-cosmic-config.sh'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  LABEL: cosmic-update
+  # Follow the Fedora release of this image
+  REFERENCE_IMAGE: ghcr.io/ublue-os/bluefin:stable
+  FEDORA_AUTOMERGE: "false"
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  check:
+    name: Compare with Bluefin and Fedora
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      base_tag: ${{ steps.fedora.outputs.base_tag }}
+      target_tag: ${{ steps.fedora.outputs.target_tag }}
+      pinned: ${{ steps.fedora.outputs.pinned }}
+      current: ${{ steps.fedora.outputs.current }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Query Fedora
+        id: fedora
+        run: |
+          set -euo pipefail
+          base_tag="$(sed -n 's/^ARG BASE_TAG="\(.*\)"/\1/p' Containerfile)"
+          test -n "${base_tag}"
+          pinned="$(grep -v '^#' build_files/cosmic-version | tr -d '[:space:]')"
+          test -n "${pinned}"
+
+          # Fedora release of the reference image: its version label is
+          # <fedora>.<date>.<n> (latest-<fedora>... on its latest tag)
+          version="$(skopeo inspect --retry-times 3 "docker://${REFERENCE_IMAGE}" \
+            | jq -r '.Labels["org.opencontainers.image.version"] // empty')"
+          reference="$(printf '%s' "${version}" | sed -n 's/^\([0-9][0-9]*\)\..*/\1/p')"
+          if [ -z "${reference}" ]; then
+            echo "::error::Unexpected version label on ${REFERENCE_IMAGE}: '${version}'"
+            exit 1
+          fi
+          # Only ever move forward
+          target_tag="${base_tag}"
+          if [ "${reference}" -gt "${base_tag}" ]; then
+            target_tag="${reference}"
+            skopeo inspect --retry-times 3 --raw \
+              "docker://ghcr.io/ublue-os/base-main:${target_tag}" > /dev/null
+          fi
+          echo "${REFERENCE_IMAGE}: Fedora ${reference} (${version}), image: Fedora ${base_tag}"
+
+          # Latest COSMIC version (cosmic-settings) in a Fedora release
+          # (fedora + updates repositories, as in the image build)
+          cosmic_in() {
+            docker run --rm "registry.fedoraproject.org/fedora:$1" \
+              dnf5 -q repoquery --latest-limit=1 \
+                --qf '%{name} %{version}-%{release}\n' \
+                cosmic-settings cosmic-comp cosmic-session cosmic-initial-setup \
+              | sort -u > packages.txt
+            cat packages.txt >&2
+            awk '$1 == "cosmic-settings" { sub(/-[^-]*$/, "", $2); print $2 }' packages.txt
+          }
+
+          current="$(cosmic_in "${target_tag}")"
+          test -n "${current}"
+          # A new Fedora release can ship an older COSMIC than the current one
+          # for a while (Fedora 45 came out with COSMIC 1.10 while Fedora 44
+          # had 1.11): wait until it catches up rather than downgrade COSMIC.
+          if [ "${target_tag}" != "${base_tag}" ] &&
+             [ "$(printf '%s\n%s\n' "${current}" "${pinned}" | sort -V | head -n1)" != "${pinned}" ]; then
+            echo "::warning::Fedora ${target_tag} ships COSMIC ${current}, older than ${pinned}: staying on Fedora ${base_tag} for now"
+            target_tag="${base_tag}"
+            current="$(cosmic_in "${target_tag}")"
+            test -n "${current}"
+          fi
+          echo "Fedora ${target_tag}: COSMIC ${current}, pinned: ${pinned}"
+
+          # The settings Sterenn OS ships and changes are at the versions this
+          # COSMIC reads: one that moved stops the update until it is adapted
+          tests/check-cosmic-config.sh "${current}"
+
+          {
+            echo "base_tag=${base_tag}"
+            echo "target_tag=${target_tag}"
+            echo "pinned=${pinned}"
+            echo "current=${current}"
+          } >> "${GITHUB_OUTPUT}"
+
+  update:
+    name: Update, test and merge
+    needs: check
+    if: >-
+      github.event_name != 'pull_request' &&
+      (needs.check.outputs.current != needs.check.outputs.pinned ||
+       needs.check.outputs.target_tag != needs.check.outputs.base_tag)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 300
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE_TAG: ${{ needs.check.outputs.base_tag }}
+      TARGET_TAG: ${{ needs.check.outputs.target_tag }}
+      PINNED: ${{ needs.check.outputs.pinned }}
+      CURRENT: ${{ needs.check.outputs.current }}
+    # "true" when an earlier update is still waiting for a manual fix
+    outputs:
+      waiting: ${{ steps.branch.outputs.waiting }}
+
+    steps:
+      # The credentials are kept: this job pushes the update's branch, and
+      # uploads no artifact that could carry them
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: true # zizmor: ignore[artipacked]
+
+      - name: Prepare the branch
+        id: branch
+        run: |
+          set -euo pipefail
+          if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
+            branch="fedora-update/${TARGET_TAG}"
+            title="Move to Fedora ${TARGET_TAG} (COSMIC ${CURRENT})"
+          else
+            branch="cosmic-update/${CURRENT//\~/-}"
+            title="Update to COSMIC ${CURRENT}"
+          fi
+          {
+            echo "branch=${branch}"
+            echo "title=${title}"
+          } >> "${GITHUB_OUTPUT}"
+
+          if git ls-remote --exit-code --heads origin "${branch}" > /dev/null; then
+            # Already tried: a failed update waits for a manual fix (the pull
+            # request then builds and is merged like any other). A manual run
+            # of this workflow tests and merges the branch again.
+            if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+              echo "${branch} already exists, testing it again"
+              echo "run=true" >> "${GITHUB_OUTPUT}"
+            else
+              echo "${branch} already exists, waiting for a manual fix or merge"
+              echo "waiting=true" >> "${GITHUB_OUTPUT}"
+            fi
+            exit 0
+          fi
+          echo "run=true" >> "${GITHUB_OUTPUT}"
+          git switch -c "${branch}"
+
+          if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
+            # By tag, like the other images (no digest: see .github/renovate.json5)
+            sed -i \
+              -e "s|^ARG BASE_TAG=\"${BASE_TAG}\"\$|ARG BASE_TAG=\"${TARGET_TAG}\"|" \
+              -e "s|^\(ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:\)[^\"]*\"|\1${TARGET_TAG}\"|" \
+              Containerfile
+            grep -qx "ARG BASE_TAG=\"${TARGET_TAG}\"" Containerfile
+            grep -qx "ARG BASE_IMAGE=\"ghcr.io/ublue-os/base-main:${TARGET_TAG}\"" Containerfile
+          fi
+
+          # libcosmic revision locked by cosmic-settings for this release
+          # (upstream tags are epoch-<version>; Fedora writes pre-releases with ~)
+          tag="epoch-${CURRENT//\~/-}"
+          lock_url="https://raw.githubusercontent.com/pop-os/cosmic-settings/${tag}/Cargo.lock"
+          rev="$(curl -fsSL "${lock_url}" \
+            | sed -n 's|^source = "git+https://github.com/pop-os/libcosmic[^#]*#\([0-9a-f]\{40\}\)"$|\1|p' \
+            | sort -u)"
+          if [ "$(printf '%s\n' "${rev}" | grep -c .)" != 1 ]; then
+            echo "::error::Could not find a single libcosmic revision in ${lock_url}"
+            exit 1
+          fi
+          echo "libcosmic revision for COSMIC ${CURRENT}: ${rev}"
+
+          sed -i \
+            -e "s|\(libcosmic\", rev = \"\)[0-9a-f]\{40\}|\1${rev}|g" \
+            -e "s|COSMIC [0-9][^ ]* packages in Fedora [0-9]*|COSMIC ${CURRENT} packages in Fedora ${TARGET_TAG}|" \
+            -e "s|cosmic-settings epoch-[^ ]* Cargo.lock|cosmic-settings ${tag} Cargo.lock|" \
+            build_files/theme/Cargo.toml
+          # The theme tool's Cargo.lock: cosmic-settings' own, trimmed by cargo
+          # to the crates the theme tool uses (same versions as Fedora's COSMIC)
+          curl -fsSL "${lock_url}" -o build_files/theme/Cargo.lock
+          (cd build_files/theme && cargo metadata --format-version 1 >/dev/null)
+          grep -q "libcosmic?rev=${rev}#" build_files/theme/Cargo.lock
+          # The tours (build_files/first_steps) follow COSMIC's first-run
+          # assistant: its Cargo.lock for this release, trimmed the same way
+          curl -fsSL "https://raw.githubusercontent.com/pop-os/cosmic-initial-setup/${tag}/Cargo.lock" \
+            -o build_files/first_steps/Cargo.lock
+          (cd build_files/first_steps && cargo metadata --format-version 1 >/dev/null)
+          grep -q 'name = "libcosmic"' build_files/first_steps/Cargo.lock
+          if [ "${CURRENT}" != "${PINNED}" ]; then
+            sed -i "s|^${PINNED//./\\.}\$|${CURRENT}|" build_files/cosmic-version
+          fi
+          git diff --stat
+          grep -q "rev = \"${rev}\"" build_files/theme/Cargo.toml
+          grep -qx "${CURRENT}" build_files/cosmic-version
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "${title}" \
+            -m "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to libcosmic ${rev} (cosmic-settings ${tag} Cargo.lock)."
+          git push origin "${branch}"
+
+      - name: Open the pull request
+        if: steps.branch.outputs.run == 'true'
+        id: pr
+        env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          TITLE: ${{ steps.branch.outputs.title }}
+        run: |
+          set -euo pipefail
+          pr="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "${pr}" ]; then
+            gh label create "${LABEL}" --force \
+              --color 4f8dff --description "Update to a new COSMIC version from Fedora"
+            if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
+              label="fedora-update"
+              gh label create "${label}" --force \
+                --color 1d47c4 --description "Move to a new Fedora release"
+            else
+              label="${LABEL}"
+            fi
+            {
+              if [ "${TARGET_TAG}" != "${BASE_TAG}" ]; then
+                echo "\`${REFERENCE_IMAGE}\` is now based on Fedora ${TARGET_TAG}: move Sterenn OS from Fedora ${BASE_TAG} to Fedora ${TARGET_TAG}."
+                echo
+                echo "- \`Containerfile\`: \`BASE_TAG\` ${TARGET_TAG}, \`BASE_IMAGE\` \`ghcr.io/ublue-os/base-main:${TARGET_TAG}\`."
+              fi
+              echo "- Fedora ${TARGET_TAG} ships COSMIC ${CURRENT} (Sterenn OS was pinned to ${PINNED})."
+              echo "- \`build_files/theme/Cargo.toml\` and \`Cargo.lock\`: libcosmic revision and crate versions locked by cosmic-settings ${CURRENT}."
+              echo "- \`build_files/first_steps/Cargo.lock\`: crate versions locked by cosmic-initial-setup ${CURRENT}."
+              echo "- \`build_files/cosmic-version\`: ${CURRENT}."
+              echo
+              if [ "${TARGET_TAG}" != "${BASE_TAG}" ] && [ "${FEDORA_AUTOMERGE}" != "true" ]; then
+                echo "Opened by the [Check Fedora and COSMIC versions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) workflow. It builds and boot-tests the image from this branch; a new Fedora release is then merged by hand (test the live ISO install first)."
+              else
+                echo "Opened by the [Check Fedora and COSMIC versions](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}) workflow, which merges it once the image build from this branch is green."
+              fi
+            } > pr.md
+            gh pr create --base main --head "${BRANCH}" --label "${label}" \
+              --title "${TITLE}" --body-file pr.md
+            pr="$(gh pr list --head "${BRANCH}" --state open --json number --jq '.[0].number')"
+          fi
+          echo "pr=${pr}" >> "${GITHUB_OUTPUT}"
+
+      # Pushes and pull requests made with the workflow token do not start
+      # other workflows, so the image build is started by hand on the branch.
+      # Off the default branch, build.yml builds and tests but publishes nothing.
+      - name: Build the image from the branch
+        if: steps.branch.outputs.run == 'true'
+        id: build
+        env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
+        run: |
+          set -euo pipefail
+          sha="$(git ls-remote origin "refs/heads/${BRANCH}" | cut -f1)"
+          gh workflow run build.yml --ref "${BRANCH}" -f channel=dev
+
+          run=""
+          for _ in $(seq 60); do
+            sleep 10
+            run="$(gh run list --workflow build.yml --branch "${BRANCH}" \
+              --event workflow_dispatch --commit "${sha}" --limit 1 \
+              --json databaseId,createdAt \
+              --jq "map(select(.createdAt >= \"$(date -u -d '-15 min' +%FT%TZ)\")) | .[0].databaseId // empty")"
+            [ -n "${run}" ] && break
+          done
+          test -n "${run}"
+          echo "run=${run}" >> "${GITHUB_OUTPUT}"
+          echo "Build: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
+
+          gh run watch "${run}" --interval 60 --exit-status > /dev/null
+
+      - name: Merge
+        if: steps.branch.outputs.run == 'true'
+        env:
+          PR: ${{ steps.pr.outputs.pr }}
+          RUN: ${{ steps.build.outputs.run }}
+          TITLE: ${{ steps.branch.outputs.title }}
+        run: |
+          set -euo pipefail
+          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN}"
+          if [ "${TARGET_TAG}" != "${BASE_TAG}" ] && [ "${FEDORA_AUTOMERGE}" != "true" ]; then
+            gh pr comment "${PR}" --body "The image build and boot test from this branch passed: ${run_url}. Fedora ${TARGET_TAG} is ready to be merged by hand."
+            exit 0
+          fi
+          gh pr merge "${PR}" --squash --delete-branch \
+            --subject "${TITLE} (#${PR})" \
+            --body "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to the libcosmic revision of this release. Image build from the branch passed: ${run_url}"
+
+          # The merge was made with the workflow token: start the build on
+          # main (dev, as a merge would)
+          gh workflow run build.yml --ref main -f channel=dev
+
+      - name: Report a failure
+        if: failure()
+        env:
+          PR: ${{ steps.pr.outputs.pr }}
+          RUN: ${{ steps.build.outputs.run }}
+        run: |
+          set -euo pipefail
+          if [ -n "${RUN}" ]; then
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${RUN}"
+          else
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
+          msg="The automatic update to Fedora ${TARGET_TAG} and COSMIC ${CURRENT} failed and needs a manual fix: ${url}"
+          if [ -n "${PR}" ]; then
+            gh pr comment "${PR}" --body "${msg}"
+          fi
+
+  # A failed scheduled or manual run opens an issue, closed by the next run
+  # that passes. A run that only finds an earlier update still waiting for a
+  # manual fix leaves the issue open.
+  report:
+    name: Report the result
+    needs: [check, update]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.update.outputs.waiting == 'true' && 'none' || (needs.check.result == 'success' && 'success' || 'none')) }}

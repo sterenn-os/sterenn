@@ -1,0 +1,1008 @@
+# Brazilian Portuguese translation of the Sterenn OS tours
+# (build_files/first_steps/src/main.rs).
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Back"
+msgstr "Voltar"
+
+msgid "Next"
+msgstr "Próximo"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Later"
+msgstr "Mais tarde"
+
+msgid "Step {} of {}"
+msgstr "Passo {} de {}"
+
+msgid "Welcome to Sterenn OS"
+msgstr "Boas-vindas ao Sterenn OS"
+
+msgid "Accessibility"
+msgstr "Acessibilidade"
+
+msgid "Screen reader: Super + Alt + S\nZoom: Super + = and Super + -"
+msgstr "Leitor de tela: Super + Alt + S\nZoom: Super + = e Super + -"
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "First steps"
+msgstr "Primeiros passos"
+
+msgid "Open COSMIC Store"
+msgstr "Abrir a COSMIC Store"
+
+msgid "Protect your files"
+msgstr "Proteja seus arquivos"
+
+msgid "Tile your windows"
+msgstr "Organize suas janelas lado a lado"
+
+msgid "Turn tiling on or off"
+msgstr "Ativar ou desativar o lado a lado"
+
+
+
+
+msgid "Documentation"
+msgstr "Documentação"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Get started"
+msgstr "Começar"
+
+msgid "Sterenn OS is Fedora Atomic with the COSMIC desktop, made in the spirit of Bluefin: a desktop that stays out of your way and keeps itself up to date."
+msgstr "Sterenn OS é o Fedora Atomic com o ambiente COSMIC, feito no espírito do Bluefin: uma área de trabalho que não atrapalha e se mantém atualizada sozinha."
+
+msgid "Is this computer ready?"
+msgstr "Este computador está pronto?"
+
+msgid "Sterenn OS runs from the USB drive, without touching your disk. Here is what it found."
+msgstr "O Sterenn OS roda a partir do pendrive, sem mexer no seu disco. Veja o que ele encontrou."
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "{}: works."
+msgstr "{}: funciona."
+
+msgid "Wi-Fi works."
+msgstr "O Wi-Fi funciona."
+
+msgid "{} has no free driver. Plug in a network cable, or a small USB Wi-Fi adapter: everything else works."
+msgstr "{} não tem driver livre. Conecte um cabo de rede ou um pequeno adaptador Wi-Fi USB: todo o resto funciona."
+
+msgid "{} was found but does not start. Its driver may need firmware that is missing."
+msgstr "{} foi encontrado, mas não inicia. O driver pode precisar de um firmware que está faltando."
+
+msgid "No Wi-Fi card found. A network cable works."
+msgstr "Nenhuma placa Wi-Fi encontrada. Um cabo de rede funciona."
+
+msgid "Sound"
+msgstr "Som"
+
+msgid "Sound card found."
+msgstr "Placa de som encontrada."
+
+msgid "No sound card was recognized. USB or Bluetooth headphones may still work."
+msgstr "Nenhuma placa de som reconhecida. Fones USB ou Bluetooth ainda podem funcionar."
+
+msgid "Graphics card"
+msgstr "Placa de vídeo"
+
+msgid "{}: the driver is already in the system."
+msgstr "{}: o driver já está no sistema."
+
+msgid "{}: the NVIDIA driver is ready."
+msgstr "{}: o driver da NVIDIA está pronto."
+
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Sterenn OS Tools → NVIDIA driver."
+msgstr "{}. Para jogos, mude para a edição NVIDIA depois de instalar: um clique em Ferramentas do Sterenn OS → Driver NVIDIA."
+
+msgid "{}: no driver, the picture may be slow."
+msgstr "{}: sem driver, a imagem pode ficar lenta."
+
+msgid "Memory"
+msgstr "Memória"
+
+msgid "{} GB: too little, 4 GB is the minimum."
+msgstr "{} GB: muito pouco, o mínimo é 4 GB."
+
+msgid "{} GB: it works, but 8 GB are recommended for a browser with many tabs."
+msgstr "{} GB: funciona, mas 8 GB são recomendados para um navegador com muitas abas."
+
+msgid "{} GB of memory."
+msgstr "{} GB de memória."
+
+msgid "Disk"
+msgstr "Disco"
+
+msgid "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST."
+msgstr "Nenhum disco interno encontrado. Se este computador tiver um, o firmware pode estar escondendo: nas configurações dele, mude o modo de armazenamento para AHCI em vez de RAID ou Intel RST."
+
+msgid "{} GB disk: 64 GB is the minimum."
+msgstr "Disco de {} GB: o mínimo é 64 GB."
+
+msgid "{} GB disk, empty."
+msgstr "Disco de {} GB, vazio."
+
+msgid "{} GB disk."
+msgstr "Disco de {} GB."
+
+msgid "{} GB disk. Windows is on it: you can keep both."
+msgstr "Disco de {} GB. O Windows está nele: você pode manter os dois."
+
+msgid "{} GB disk. Windows is on it, encrypted with BitLocker: before installing, turn BitLocker off in Windows, or at least write down its recovery key."
+msgstr "Disco de {} GB. O Windows está nele, criptografado com BitLocker: antes de instalar, desative o BitLocker no Windows ou, pelo menos, anote a chave de recuperação."
+
+msgid "Could not be checked."
+msgstr "Não foi possível verificar."
+
+msgid "Checking this computer…"
+msgstr "Verificando este computador…"
+
+msgid "Test the sound"
+msgstr "Testar o som"
+
+msgid "How to do it"
+msgstr "Como fazer"
+
+msgid "Copy the report"
+msgstr "Copiar o relatório"
+
+msgid "Copied."
+msgstr "Copiado."
+
+msgid "A printer or a game controller: plug it in to check it."
+msgstr "Uma impressora ou um controle de jogo: conecte para verificar."
+
+msgid "One thing to look at before installing"
+msgstr "Uma coisa para ver antes de instalar"
+
+msgid "{} things to look at before installing"
+msgstr "{} coisas para ver antes de instalar"
+
+msgid "Review"
+msgstr "Revisar"
+
+msgid "Installation guide"
+msgstr "Guia de instalação"
+
+msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
+msgstr "Manter o Windows ao lado, escolher onde instalar, a chave da NVIDIA."
+
+msgid "What you get"
+msgstr "O que você ganha"
+
+msgid "Automatic updates"
+msgstr "Atualizações automáticas"
+
+msgid "Applied at the next restart. Going back takes one click."
+msgstr "Aplicadas na próxima reinicialização. Voltar atrás leva um clique."
+
+msgid "Parental controls"
+msgstr "Controle parental"
+
+msgid "Screen time, bedtime, a family web filter and the apps you allow."
+msgstr "Tempo de tela, hora de dormir, filtro web familiar e apps permitidos."
+
+msgid "A guided tour"
+msgstr "Um tour guiado"
+
+msgid "Theme, everyday apps and your bearings from Windows or Mac."
+msgstr "Tema, apps do dia a dia e suas referências do Windows ou do Mac."
+
+msgid "Sterenn OS Tools"
+msgstr "Ferramentas do Sterenn OS"
+
+msgid "Backups, printers, changing computers… all without a terminal."
+msgstr "Backups, impressoras, troca de computador… tudo sem terminal."
+
+msgid "Thousands of apps"
+msgstr "Milhares de apps"
+
+msgid "Firefox, Thunderbird and more are installed. COSMIC Store has the rest."
+msgstr "Firefox, Thunderbird e mais já instalados. O resto na COSMIC Store."
+
+msgid "WhatsApp, Netflix, Gmail… in their own window, like an app."
+msgstr "WhatsApp, Netflix, Gmail… em janela própria, como um app."
+
+msgid "Firefox protects your privacy"
+msgstr "Firefox protege sua privacidade"
+
+msgid "Ad blocker built in, no telemetry, secure connections."
+msgstr "Bloqueador de anúncios incluído, sem telemetria, conexões seguras."
+
+msgid "Steam and Heroic in one click. Most Windows games run through Proton."
+msgstr "Steam e Heroic em um clique. A maioria dos jogos do Windows roda no Proton."
+
+msgid "Tiled windows"
+msgstr "Janelas lado a lado"
+
+msgid "Super + Y puts them side by side."
+msgstr "Super + Y as coloca lado a lado."
+
+msgid "For Linux users"
+msgstr "Para quem já usa Linux"
+
+msgid "Homebrew, Distrobox and ujust, without touching the system."
+msgstr "Homebrew, Distrobox e ujust, sem mexer no sistema."
+
+msgid "Ready to install?"
+msgstr "Tudo pronto para instalar?"
+
+msgid "The installer copies Sterenn OS to your disk. After that, it updates itself from the Sterenn OS image registry."
+msgstr "O instalador copia o Sterenn OS para o seu disco. Depois disso, ele se atualiza sozinho pelo registro de imagens do Sterenn OS."
+
+msgid "Install Sterenn OS"
+msgstr "Instalar o Sterenn OS"
+
+msgid "Keep trying"
+msgstr "Continuar testando"
+
+msgid "Installing your apps: {} of {}"
+msgstr "Instalando seus aplicativos: {} de {}"
+
+msgid "They show up in the app library as they arrive."
+msgstr "Eles aparecem na biblioteca de aplicativos à medida que chegam."
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Wallpaper"
+msgstr "Papel de parede"
+
+msgid "Your picture"
+msgstr "Sua imagem"
+
+msgid "Send without a cable"
+msgstr "Enviar sem cabo"
+
+msgid "With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet."
+msgstr "Com o LocalSend, já neste computador. Os arquivos vão direto pelo seu Wi-Fi, criptografados, sem passar pela internet."
+
+msgid "On the phone, scan this code and install LocalSend (Play Store or App Store)."
+msgstr "No celular, escaneie este código e instale o LocalSend (Play Store ou App Store)."
+
+msgid "Open LocalSend here and on the phone, on the same Wi-Fi."
+msgstr "Abra o LocalSend aqui e no celular, no mesmo Wi-Fi."
+
+msgid "On the phone, pick the photos, then this computer. They arrive in Downloads. It works the other way too."
+msgstr "No celular, escolha as fotos e depois este computador. Elas chegam em Downloads. Também funciona no sentido contrário."
+
+msgid "Open LocalSend"
+msgstr "Abrir o LocalSend"
+
+msgid "Without a cable, with LocalSend. Or plug it in and allow file transfer on the phone: it shows up in Files."
+msgstr "Sem cabo, com o LocalSend. Ou conecte-o e permita a transferência de arquivos no celular: ele aparece em Arquivos."
+
+msgid "Without a cable"
+msgstr "Sem cabo"
+
+msgid "Layout"
+msgstr "Disposição"
+
+msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
+msgstr "Painel e dock: como no Mac. Uma barra embaixo: como no Windows."
+
+msgid "Panel and dock"
+msgstr "Painel e dock"
+
+msgid "Bar at the bottom"
+msgstr "Barra embaixo"
+
+msgid "Development"
+msgstr "Desenvolvimento"
+
+msgid "Installing: {} of {}"
+msgstr "Instalando: {} de {}"
+
+msgid "No internet connection"
+msgstr "Sem conexão com a internet"
+
+msgid "Apps and updates need it."
+msgstr "Os aplicativos e as atualizações precisam dela."
+
+msgid "Network settings"
+msgstr "Configurações de rede"
+
+msgid "NVIDIA graphics card"
+msgstr "Placa de vídeo NVIDIA"
+
+msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
+msgstr "A edição NVIDIA do Sterenn OS tem o driver dela: cerca de 4 GB para baixar, e ela inicia na próxima reinicialização."
+
+msgid "Switch"
+msgstr "Trocar"
+
+msgid "Downloading the NVIDIA edition… This can take a while."
+msgstr "Baixando a edição NVIDIA… Isso pode levar um tempo."
+
+msgid "The NVIDIA edition starts at the next restart."
+msgstr "A edição NVIDIA inicia na próxima reinicialização."
+
+msgid "At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."
+msgstr "Na reinicialização, uma tela azul pede para registrar uma chave: escolha Enroll MOK, Continue, Yes e digite a senha sterennos (lá o teclado é QWERTY)."
+
+msgid "Firmware updates are available"
+msgstr "Há atualizações de firmware disponíveis"
+
+msgid "Open Firmware"
+msgstr "Abrir Firmware"
+
+msgid "Take care of the battery"
+msgstr "Cuidar da bateria"
+
+msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgstr "Parar de carregar em 80 % quando o notebook fica na tomada: a bateria dura mais."
+
+msgid "Screen scale"
+msgstr "Escala da tela"
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr "Texto e janelas pequenos ou grandes demais? Mude a escala da tela."
+
+msgid "Display settings"
+msgstr "Configurações de tela"
+
+msgid "Try"
+msgstr "Experimentar"
+
+msgid "Turn on"
+msgstr "Ativar"
+
+msgid "Turn off"
+msgstr "Desativar"
+
+msgid "Your look is set"
+msgstr "Sua aparência está pronta"
+
+msgid "Your apps are installed"
+msgstr "Seus aplicativos estão instalados"
+
+msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
+msgstr "Conecte um pendrive e ative os backups automáticos: o Déjà Dup guarda uma cópia da sua pasta pessoal."
+
+msgid "Set up backups"
+msgstr "Configurar backups"
+
+msgid "This tour and the Keyboard shortcuts app stay in the app library."
+msgstr "Este tour e o aplicativo Atalhos de teclado continuam na biblioteca de aplicativos."
+
+msgid "“{}” does not install here"
+msgstr "“{}” não se instala aqui"
+
+msgid "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
+msgstr "Este é um programa do Windows. No Sterenn OS, os aplicativos vêm da COSMIC Store: a maioria dos aplicativos conhecidos está lá, ou uma boa alternativa."
+
+msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
+msgstr "Este é um pacote para Debian e Ubuntu. No Sterenn OS, os aplicativos vêm da COSMIC Store: a maioria dos aplicativos conhecidos está lá, ou uma boa alternativa."
+
+msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgstr "Este é um pacote para o Fedora. O sistema do Sterenn OS é uma imagem somente leitura: os aplicativos vêm da COSMIC Store. A maioria dos aplicativos conhecidos está lá, ou uma boa alternativa."
+
+msgid "Search for “{}” in COSMIC Store"
+msgstr "Buscar “{}” na COSMIC Store"
+
+msgid "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them."
+msgstr "Um programa do Windows sem equivalente? O Bottles, na COSMIC Store, executa alguns deles."
+
+msgid "Open with Bottles"
+msgstr "Abrir com o Bottles"
+
+msgid "See the equivalents of Windows programs"
+msgstr "Ver os equivalentes dos programas do Windows"
+
+msgid "For advanced users: distrobox installs it in a container of another distribution."
+msgstr "Para usuários avançados: o distrobox o instala em um contêiner de outra distribuição."
+
+msgid "Keyboard shortcuts"
+msgstr "Atalhos de teclado"
+
+msgid "Super is the key with the Windows logo on most keyboards."
+msgstr "Super é a tecla com o logotipo do Windows na maioria dos teclados."
+
+msgid "Change them in Settings"
+msgstr "Alterá-los nas Configurações"
+
+msgid "Your bearings from Windows"
+msgstr "Suas referências do Windows"
+
+msgid "Your bearings from the Mac"
+msgstr "Suas referências do Mac"
+
+msgid "Office"
+msgstr "Escritório"
+
+msgid "Games"
+msgstr "Jogos"
+
+msgid "Open the launcher"
+msgstr "Abrir o lançador"
+
+msgid "Press Super, type the name of an app, then Enter."
+msgstr "Pressione Super, digite o nome de um aplicativo e depois Enter."
+
+msgid "See all your apps"
+msgstr "Ver todos os seus aplicativos"
+
+msgid "Super + A"
+msgstr "Super + A"
+
+msgid "See your workspaces"
+msgstr "Ver seus espaços de trabalho"
+
+msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
+msgstr "Super + W: uma área de trabalho por atividade. Super + Ctrl + setas passa de uma para outra."
+
+msgid "Windows side by side, without overlap. Super + Y turns it on or off."
+msgstr "Janelas lado a lado, sem sobreposição. Super + Y ativa ou desativa."
+
+msgid "Take a screenshot"
+msgstr "Fazer uma captura de tela"
+
+msgid "Super + Shift + S, or the Print Screen key"
+msgstr "Super + Shift + S, ou a tecla Print Screen"
+
+msgid "Desktop"
+msgstr "Área de trabalho"
+
+msgid "See your windows and workspaces"
+msgstr "Ver suas janelas e espaços de trabalho"
+
+msgid "Lock the screen"
+msgstr "Bloquear a tela"
+
+msgid "Switch user"
+msgstr "Trocar de usuário"
+
+msgid "Windows"
+msgstr "Janelas"
+
+msgid "Go from one window to the next"
+msgstr "Passar de uma janela para outra"
+
+msgid "Close the window"
+msgstr "Fechar a janela"
+
+msgid "Maximize the window"
+msgstr "Maximizar a janela"
+
+msgid "Workspaces"
+msgstr "Espaços de trabalho"
+
+
+msgid "Go to a workspace"
+msgstr "Ir para um espaço de trabalho"
+
+
+msgid "Apps"
+msgstr "Aplicativos"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "System monitor"
+msgstr "Monitor do sistema"
+
+
+msgid "Zoom in and out"
+msgstr "Aumentar e diminuir o zoom"
+
+msgid "Your system is installed and ready. Where do you come from? The tour adapts to you."
+msgstr "Seu sistema está instalado e pronto. De onde você vem? O tour se adapta a você."
+
+msgid "Make it yours"
+msgstr "Do seu jeito"
+
+msgid "Thousands of other apps are in COSMIC Store."
+msgstr "Milhares de outros aplicativos estão na COSMIC Store."
+
+msgid "Try it, it is safe"
+msgstr "Experimente, é seguro"
+
+msgid "Each button does the real thing."
+msgstr "Cada botão faz a ação de verdade."
+
+msgid "Bring your things"
+msgstr "Traga suas coisas"
+
+msgid "Files from an old disk"
+msgstr "Arquivos de um disco antigo"
+
+msgid "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too."
+msgstr "Conecte-o: ele aparece em Arquivos, à esquerda. Uma partição do Windows deste computador também."
+
+msgid "Open Files"
+msgstr "Abrir Arquivos"
+
+msgid "Photos from a phone"
+msgstr "Fotos de um celular"
+
+msgid "Bookmarks and passwords"
+msgstr "Favoritos e senhas"
+
+msgid "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox."
+msgstr "Exporte-os do seu navegador antigo (um arquivo HTML para os favoritos, um arquivo CSV para as senhas) e depois importe-os no Firefox."
+
+msgid "Open Firefox"
+msgstr "Abrir o Firefox"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Thunderbird sets up your account with just your address and password."
+msgstr "O Thunderbird configura sua conta só com seu endereço e sua senha."
+
+msgid "Open Thunderbird"
+msgstr "Abrir o Thunderbird"
+
+msgid "Updates"
+msgstr "Atualizações"
+
+msgid "An app cannot see a folder or a USB drive?"
+msgstr "Um aplicativo não vê uma pasta ou um pendrive?"
+
+msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
+msgstr "Os aplicativos rodam separados do sistema e só veem o que precisam. O Flatseal dá acesso a mais coisas."
+
+msgid "Open Flatseal"
+msgstr "Abrir o Flatseal"
+
+msgid "You are ready"
+msgstr "Você está pronto"
+
+msgid "Windows key → the Super key"
+msgstr "Tecla Windows → a tecla Super"
+
+msgid "It opens the launcher, like the Start menu: type the name of an app"
+msgstr "Ela abre o lançador, como o menu Iniciar: digite o nome de um aplicativo"
+
+msgid "Microsoft Store → COSMIC Store"
+msgstr "Microsoft Store → COSMIC Store"
+
+msgid "Apps install and update from there"
+msgstr "Os aplicativos são instalados e atualizados por lá"
+
+msgid "File Explorer → Files"
+msgstr "Explorador de Arquivos → Arquivos"
+
+msgid "Super + E opens it, as on Windows"
+msgstr "Super + E o abre, como no Windows"
+
+msgid "Same as on Windows"
+msgstr "Igual ao Windows"
+
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
+msgstr "Alt + Tab, Ctrl + C e Ctrl + V, Super + Shift + S para uma captura de tela, Ctrl + Shift + Esc para o gerenciador de tarefas"
+
+msgid "Command key → Ctrl, most of the time"
+msgstr "Tecla Command → Ctrl, na maioria das vezes"
+
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
+msgstr "Copiar, colar, salvar: Ctrl + C, Ctrl + V, Ctrl + S"
+
+msgid "Spotlight → the Super key"
+msgstr "Spotlight → a tecla Super"
+
+msgid "Super opens the launcher: type the name of an app"
+msgstr "Super abre o lançador: digite o nome de um aplicativo"
+
+msgid "App Store → COSMIC Store"
+msgstr "App Store → COSMIC Store"
+
+msgid "Finder → Files"
+msgstr "Finder → Arquivos"
+
+msgid "Super + E opens it"
+msgstr "Super + E o abre"
+
+msgid "Mission Control → Super + W"
+msgstr "Mission Control → Super + W"
+
+msgid "Your windows and workspaces at a glance"
+msgstr "Suas janelas e espaços de trabalho num relance"
+
+msgid "Chosen: {}"
+msgstr "Escolhidas: {}"
+
+msgid "Install and continue"
+msgstr "Instalar e continuar"
+
+msgid "Containers"
+msgstr "Contêineres"
+
+msgid "Code editors"
+msgstr "Editores de código"
+
+msgid "In the terminal"
+msgstr "No terminal"
+
+msgid "Other tools"
+msgstr "Outras ferramentas"
+
+msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
+msgstr "O Homebrew ainda está sendo configurado: os editores de código e as ferramentas de terminal poderão ser escolhidos em alguns minutos."
+
+msgid "Back to the list"
+msgstr "Voltar à lista"
+
+msgid "What is different from your distribution"
+msgstr "O que muda em relação à sua distribuição"
+
+msgid "Videos and streaming"
+msgstr "Vídeo e streaming"
+
+msgid "What is different here"
+msgstr "O que muda aqui"
+
+msgid "Another Linux, with its own habits, and an app for each of them."
+msgstr "Outro Linux, com seus hábitos, e um aplicativo para cada um."
+
+msgid "The system is an image"
+msgstr "O sistema é uma imagem"
+
+msgid "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away."
+msgstr "Assinado e somente leitura, ele é atualizado por inteiro: nada de dnf no sistema, e a versão anterior está a um clique."
+
+msgid "Apps → COSMIC Store"
+msgstr "Aplicativos → COSMIC Store"
+
+msgid "Flatpak apps from Flathub, kept apart from the system"
+msgstr "Aplicativos Flatpak do Flathub, separados do sistema"
+
+msgid "Packages from other distributions → DistroShelf"
+msgstr "Pacotes de outras distribuições → DistroShelf"
+
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
+msgstr "Arch, Debian, Ubuntu… em um contêiner que compartilha sua pasta pessoal, pronto em poucos cliques"
+
+msgid "Open DistroShelf"
+msgstr "Abrir o DistroShelf"
+
+msgid "If you like the terminal"
+msgstr "Se você gosta do terminal"
+
+msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgstr "ujust lista as receitas do sistema, brew instala ferramentas de linha de comando: a documentação traz todas."
+
+msgid "“{}” did not work"
+msgstr "“{}” não funcionou"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Sem conexão com a internet. Conecte-se a uma rede e tente de novo. Nada foi alterado."
+
+msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgstr "O disco está cheio ({} livres). Libere espaço com Ferramentas do Sterenn OS e tente de novo."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "O servidor não responde. Tente de novo em alguns minutos."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Algo inesperado deu errado. Nada foi alterado."
+
+msgid "Try again"
+msgstr "Tentar de novo"
+
+msgid "Report the problem"
+msgstr "Relatar o problema"
+
+msgid "Technical details"
+msgstr "Detalhes técnicos"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar; escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
+
+msgid "Open the report"
+msgstr "Abrir o relatório"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Only on this computer"
+msgstr "Só neste computador"
+
+msgid "Linux and you"
+msgstr "Linux e você"
+
+msgid "I am new to it"
+msgstr "Estou começando"
+
+msgid "I know it well"
+msgstr "Já conheço bem"
+
+msgid "I know it well: a shorter tour, in three steps."
+msgstr "Já conheço bem: um tour mais curto, em três etapas."
+
+msgid "Passwords"
+msgstr "Senhas"
+
+msgid "Installed: {}"
+msgstr "Instalado: {}"
+
+msgid "Everything updates by itself"
+msgstr "Tudo se atualiza sozinho"
+
+msgid "In the background, applied at the next restart. The previous version stays one click away."
+msgstr "Em segundo plano, aplicado na próxima reinicialização. A versão anterior fica a um clique."
+
+msgid "Files, photos from a phone, bookmarks and email from before"
+msgstr "Arquivos, fotos do celular, favoritos e e-mail de antes"
+
+msgid "Show me how"
+msgstr "Ver como"
+
+msgid "Your apps"
+msgstr "Seus aplicativos"
+
+msgid "What is done, and what is left for when you want."
+msgstr "O que está feito, e o que fica para quando você quiser."
+
+msgid "What changes, and what stays the same. Try it, it is safe."
+msgstr "O que muda e o que continua igual. Experimente, é seguro."
+
+msgid "Task View → Super + W"
+msgstr "Visão de Tarefas → Super + W"
+
+msgid "The essentials"
+msgstr "O essencial"
+
+msgid "What is different here, and your tools."
+msgstr "O que muda aqui, e suas ferramentas."
+
+msgid "From another Sterenn OS computer"
+msgstr "De outro computador Sterenn OS"
+
+msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
+msgstr "Suas configurações e a lista dos seus apps, com o arquivo salvo lá em Ferramentas do Sterenn OS → Trocar de computador."
+
+msgid "Restore…"
+msgstr "Recuperar…"
+
+msgid "Ticked and grey: already installed."
+msgstr "Marcado e cinza: já instalado."
+
+msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
+msgstr "O Homebrew ainda não está pronto: por enquanto só os apps do Flathub podem ser instalados."
+
+msgid "LibreOffice, OnlyOffice…"
+msgstr "LibreOffice, OnlyOffice…"
+
+msgid "Your office apps are ready."
+msgstr "Seus aplicativos de escritório estão prontos."
+
+msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
+msgstr "LibreOffice e OnlyOffice abrem e salvam arquivos do Word, Excel e PowerPoint."
+
+msgid "Office suites"
+msgstr "Pacotes de escritório"
+
+msgid "PDF files"
+msgstr "Arquivos PDF"
+
+msgid "Your messaging apps are ready."
+msgstr "Seus aplicativos de mensagens estão prontos."
+
+msgid "Messaging"
+msgstr "Mensagens"
+
+msgid "Video calls"
+msgstr "Videochamadas"
+
+msgid "Bitwarden, Secrets, KeePassXC"
+msgstr "Bitwarden, Secrets, KeePassXC"
+
+msgid "Your password manager is ready."
+msgstr "Seu gerenciador de senhas está pronto."
+
+msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. Secrets and KeePassXC: an encrypted file, no account."
+msgstr "Bitwarden: uma conta gratuita, neste computador, no seu celular e no Firefox. Secrets e KeePassXC: um arquivo criptografado, sem conta."
+
+msgid "Synced with your phone"
+msgstr "Sincronizadas com seu celular"
+
+msgid "Graphics and photos"
+msgstr "Gráficos e fotos"
+
+msgid "GIMP, Inkscape, Krita, darktable…"
+msgstr "GIMP, Inkscape, Krita, darktable…"
+
+msgid "Your graphics apps are ready."
+msgstr "Seus aplicativos de gráficos estão prontos."
+
+msgid "Drawing and editing"
+msgstr "Desenho e edição"
+
+msgid "Photos"
+msgstr "Fotos"
+
+msgid "And also"
+msgstr "E também"
+
+msgid "OBS Studio, Kdenlive, Audacity…"
+msgstr "OBS Studio, Kdenlive, Audacity…"
+
+msgid "Your video apps are ready."
+msgstr "Seus aplicativos de vídeo estão prontos."
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Steam, Heroic, Lutris, Discord…"
+msgstr "Steam, Heroic, Lutris, Discord…"
+
+msgid "Your game apps are ready."
+msgstr "Seus aplicativos de jogos estão prontos."
+
+msgid "Removing an app keeps your games and saves."
+msgstr "Remover um aplicativo mantém seus jogos e salvamentos."
+
+msgid "Stores"
+msgstr "Lojas"
+
+msgid "Windows games"
+msgstr "Jogos do Windows"
+
+msgid "School and science"
+msgstr "Escola e ciência"
+
+msgid "GCompris, Stellarium, GeoGebra…"
+msgstr "GCompris, Stellarium, GeoGebra…"
+
+msgid "Your school apps are ready."
+msgstr "Seus aplicativos escolares estão prontos."
+
+msgid "For children"
+msgstr "Para crianças"
+
+msgid "Science"
+msgstr "Ciência"
+
+msgid "Studying"
+msgstr "Estudar"
+
+msgid "VS Code, Docker, Zed, Neovim…"
+msgstr "VS Code, Docker, Zed, Neovim…"
+
+msgid "The developer tools are ready."
+msgstr "As ferramentas de desenvolvimento estão prontas."
+
+msgid "Lima: ujust install-dev-tools, in a terminal."
+msgstr "Lima: ujust install-dev-tools, em um terminal."
+
+msgid "Pick what concerns you. In each list, the apps most used on Linux are already ticked, all free. Nothing installs without your OK."
+msgstr "Escolha o que interessa a você. Em cada lista, os aplicativos mais usados no Linux já estão marcados, todos gratuitos. Nada é instalado sem a sua permissão."
+
+msgid "These keyboard shortcuts"
+msgstr "Estes atalhos de teclado"
+
+msgid "Let the window float"
+msgstr "Deixar a janela flutuando"
+
+msgid "Go to a nearby window"
+msgstr "Ir para a janela ao lado"
+
+msgid "Move the window"
+msgstr "Mover a janela"
+
+msgid "Move the window there"
+msgstr "Mover a janela para lá"
+
+msgid "Next or previous workspace"
+msgstr "Espaço de trabalho seguinte ou anterior"
+
+msgid "Web browser"
+msgstr "Navegador"
+
+msgid "Screen reader"
+msgstr "Leitor de tela"
+
+msgid "Escape closes this window."
+msgstr "Esc fecha esta janela."
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Space"
+msgstr "Espaço"
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"
+
+msgid "Quick menu"
+msgstr "Menu rápido"
+
+msgid "Email, chat and video calls"
+msgstr "E-mail, chat e chamadas"
+
+msgid "Thunderbird, Signal, Telegram…"
+msgstr "Thunderbird, Signal, Telegram…"
+
+msgid "Evolution: for an Outlook or Exchange account from work, calendar included."
+msgstr "Evolution: para uma conta Outlook ou Exchange do trabalho, com agenda."
+
+msgid "Browsers"
+msgstr "Navegadores"
+
+msgid "Chrome, Edge, Brave, Vivaldi…"
+msgstr "Chrome, Edge, Brave, Vivaldi…"
+
+msgid "Your browsers are ready."
+msgstr "Seus navegadores estão prontos."
+
+msgid "Links open in Firefox. To change that: Settings → Applications → Default applications."
+msgstr "Os links abrem no Firefox. Para mudar: Configurações → Aplicativos → Aplicativos padrão."
+
+msgid "Best known"
+msgstr "Os mais conhecidos"
+
+msgid "Web apps"
+msgstr "Apps da web"
+
+msgid "WhatsApp, Netflix, Gmail…"
+msgstr "WhatsApp, Netflix, Gmail…"
+
+msgid "Children use this computer?"
+msgstr "Crianças usam este computador?"
+
+msgid "Parental controls: screen time, bedtime, filtered websites and the apps you allow."
+msgstr "Controle parental: tempo de tela, hora de dormir, sites filtrados e os aplicativos que você permitir."
+
+msgid "Configure"
+msgstr "Configurar"
+
+msgid "Every shortcut: Super + F1."
+msgstr "Todos os atalhos: Super + F1."
+
+msgid "Snap → tiling"
+msgstr "Ajustar janelas → mosaico"
+
+msgid "Split View → tiling"
+msgstr "Split View → mosaico"
+
+msgid "Super + Y puts your windows side by side, without overlap. Off to start with."
+msgstr "Super + Y coloca suas janelas lado a lado, sem sobreposição. Desligado no início."
+
+msgid "Automatic tiling"
+msgstr "Mosaico automático"
+
+msgid "Like i3 or Hyprland, with nothing to install: Super + Y. Off to start with."
+msgstr "Como i3 ou Hyprland, sem instalar nada: Super + Y. Desligado no início."
+
+msgid "Automatic tiling: Super + Y. Every shortcut: Super + F1."
+msgstr "Mosaico automático: Super + Y. Todos os atalhos: Super + F1."

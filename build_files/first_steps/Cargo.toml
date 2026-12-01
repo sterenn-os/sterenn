@@ -1,0 +1,73 @@
+[package]
+name = "sterenn-tour"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# Same libcosmic and features as COSMIC's first-run assistant
+# (cosmic-initial-setup), so the tours look exactly like it. Cargo.lock is
+# cosmic-initial-setup's epoch-<COSMIC version> Cargo.lock, trimmed by cargo to
+# our dependencies (Containerfile.helpers builds with --locked);
+# check-cosmic-version.yml refreshes it with each COSMIC version.
+#
+# Three packages whose sources are all in src/: this one (the apps with a
+# window and what they share), core/ (what needs no window, built without
+# libcosmic) and pam/ (the login screen's check). docs/architecture.md has
+# the details.
+[workspace]
+members = ["core", "pam"]
+default-members = [".", "core", "pam"]
+
+# The rules of the three packages, wherever cargo and clippy run. Clippy's
+# own warnings fail the image build (Containerfile.helpers).
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+# Every unsafe block says why it is sound, in a SAFETY comment
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+todo = "deny"
+
+[lints]
+workspace = true
+
+[lib]
+name = "sterenn_apps"
+path = "src/lib.rs"
+
+[[bin]]
+name = "sterenn-tour"
+path = "src/main.rs"
+
+[[bin]]
+name = "sterenn-tools"
+path = "src/tools.rs"
+
+# Parental controls: the app (window, warnings in a child's session)
+[[bin]]
+name = "sterenn-parental-controls"
+path = "src/parental.rs"
+
+[dependencies]
+sterenn-core = { path = "core" }
+# Account pictures cut as rounded squares (style.rs), and the icons of web
+# apps (webapps.rs: sites' PNG and ICO icons); already in the tree through
+# libcosmic
+image = { version = "0.25", default-features = false, features = ["ico", "jpeg", "png"] }
+# COSMIC's own settings files (RON), read and written with the types the
+# COSMIC programs use (webapp_folder.rs, webapp_launcher.rs); both already
+# in the tree through libcosmic
+ron = "0.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "process", "rt", "time"] }
+
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic.git"
+default-features = false
+features = ["a11y", "dbus-config", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
+
+[profile.release]
+lto = "thin"

@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Open the Sterenn OS documentation in the browser, in the language of the
+# session when the site has it, in English otherwise (used by the
+# Documentation launcher).
+set -euo pipefail
+
+# The site's folder of a language, from the messages locale as gettext reads
+# it: LANGUAGE (a list), LC_ALL, LC_MESSAGES, LANG
+folder=""
+IFS=: read -r -a names <<< "${LANGUAGE:-}"
+names+=("${LC_ALL:-}" "${LC_MESSAGES:-}" "${LANG:-}")
+for name in "${names[@]}"; do
+    case "${name}" in
+        fr*) folder="fr/" ;;
+        de*) folder="de/" ;;
+        es*) folder="es/" ;;
+        it*) folder="it/" ;;
+        pt*) folder="pt-br/" ;;
+        en* | C* | POSIX) ;;
+        *) continue ;;
+    esac
+    break
+done
+exec xdg-open "https://sterenn-os.github.io/sterenn/${folder}docs/"

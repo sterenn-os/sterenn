@@ -1,0 +1,48 @@
+#!/usr/bin/bash
+# Shows a login screen for "Switch user" (see sterenn-switch-user), once the
+# session of the person who asked is locked. Run as root by
+# sterenn-switch-user.service.
+#
+# The login screen of the boot console (greetd, cosmic-greeter.service) only
+# ever runs one session: once someone is logged in there, it is gone. So a
+# login screen already running is shown again: one left in the background
+# after an open session was resumed from it, or the boot console's, back
+# after its session ended. Otherwise a new one starts
+# (sterenn-login-screen@N.service, another greetd with the same login checks,
+# parental controls included), which ends by itself once its session ends
+# while another console is on screen (see sterenn-other-login-screen).
+set -euo pipefail
+
+prop() {
+    loginctl show-session "$1" -p "$2" --value 2>/dev/null || true
+}
+
+sessions="$(loginctl list-sessions --no-legend | awk '{ print $1 }')"
+
+for id in ${sessions}; do
+    if [[ "$(prop "${id}" Class)" == greeter && "$(prop "${id}" Seat)" == seat0 \
+        && "$(prop "${id}" State)" != closing ]]; then
+        echo "Showing the login screen of session ${id}"
+        exec loginctl activate "${id}"
+    fi
+done
+
+used=" "
+for id in ${sessions}; do
+    used+="$(prop "${id}" VTNr) "
+done
+# The first free console from 7: 1 to 6 are the boot console and the text
+# consoles of Ctrl+Alt+F2 to F6, where logind starts a text login when they
+# are shown
+for vt in $(seq 7 63); do
+    [[ "${used}" == *" ${vt} "* ]] && continue
+    systemctl -q is-active "sterenn-login-screen@${vt}.service" && continue
+    echo "Starting a login screen on console ${vt}"
+    systemctl start "sterenn-login-screen@${vt}.service"
+    # greetd waits for its console to be shown before starting the login screen
+    busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 \
+        org.freedesktop.login1.Seat SwitchTo u "${vt}"
+    exit
+done
+echo "No free console for another login screen" >&2
+exit 1

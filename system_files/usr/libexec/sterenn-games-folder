@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+# Gives each account a Games folder next to Documents or Music, in the
+# account's language, recorded as XDG_GAMES_DIR in user-dirs.dirs: COSMIC
+# Files finds it there and shows its gamepad icon
+# (build_files/filemanager/patch.py). Runs at login
+# (sterenn-games-folder.service), as the user.
+#
+# xdg-user-dirs, which makes the other folders, has no Games folder and no
+# translation of its name: the website's languages are here, the others get
+# "Games". Like xdg-user-dirs, it is done once: a folder the user removes or
+# renames is not made again, and a Games folder already in the home is kept.
+# Steam, Heroic and Bottles (Flatpaks) only see the folders they are given:
+# they get this one, so that it can hold their games.
+set -euo pipefail
+
+config="${XDG_CONFIG_HOME:-${HOME}/.config}/user-dirs.dirs"
+
+# The other folders first (xdg-user-dirs.service also does it at login), so
+# that its next run only reads what we add
+xdg-user-dirs-update || true
+
+if grep -q '^XDG_GAMES_DIR=' "${config}" 2>/dev/null; then
+    exit 0
+fi
+
+language="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
+case "${language}" in
+    fr*) name=Jeux ;;
+    de*) name=Spiele ;;
+    es*) name=Juegos ;;
+    it*) name=Giochi ;;
+    pt*) name=Jogos ;;
+    *) name=Games ;;
+esac
+if [[ ! -d "${HOME}/${name}" && -d "${HOME}/Games" ]]; then
+    name=Games
+fi
+
+mkdir -p -- "${HOME}/${name}"
+xdg-user-dirs-update --set GAMES "${HOME}/${name}"
+
+# (~ is Flatpak's: the home of whoever runs the app)
+for app in com.valvesoftware.Steam com.heroicgameslauncher.hgl com.usebottles.bottles; do
+    flatpak override --user --filesystem="~/${name}" "${app}" \
+        || echo "Could not give ${app} the ${name} folder" >&2
+done

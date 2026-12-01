@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=First steps
+Name[fr]=Premiers pas
+Name[de]=Erste Schritte
+Name[es]=Primeros pasos
+Name[it]=Primi passi
+Name[pt_BR]=Primeiros passos
+Comment=Opens the Sterenn OS first steps tour at the first login of a new account
+Comment[fr]=Ouvre la visite Premiers pas de Sterenn OS à la première connexion d’un nouveau compte
+Comment[de]=Öffnet die Tour Erste Schritte von Sterenn OS bei der ersten Anmeldung eines neuen Kontos
+Comment[es]=Abre el recorrido Primeros pasos de Sterenn OS en el primer inicio de sesión de una cuenta nueva
+Comment[it]=Apre la presentazione Primi passi di Sterenn OS al primo accesso di un nuovo account
+Comment[pt_BR]=Abre o tour Primeiros passos do Sterenn OS no primeiro login de uma conta nova
+Icon=sterenn-welcome
+Exec=/usr/libexec/sterenn-first-steps-autostart
+Terminal=false
+NoDisplay=true

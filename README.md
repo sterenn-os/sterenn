@@ -1,0 +1,99 @@
+<p align="center"><img src="branding/logo/sterenn-readme-banner.svg" alt="Sterenn OS" width="720"></p>
+
+Sterenn OS is an independent Fedora Atomic image with the
+[COSMIC](https://system76.com/cosmic) desktop. It is built on the
+[Universal Blue](https://universal-blue.org/) base images and inspired by
+Bluefin, but it is not part of, affiliated with or endorsed by Universal Blue
+or Bluefin.
+
+It is an atomic (bootc) system: updates are applied in the background, take
+effect on the next reboot, and can be rolled back.
+
+[![Sterenn OS login screen with the accounts of a whole family](https://sterenn-os.github.io/sterenn/img/screenshots/login-family.webp)](https://sterenn-os.github.io/sterenn/screenshots/)
+
+It comes with its own apps: a guided tour at first login, parental controls,
+Sterenn OS Tools (system tools and extra software, without a terminal) and
+Updates. See [why Sterenn OS](https://sterenn-os.github.io/sterenn/why/).
+
+## Versions
+
+<!-- versions:start (written by release-notes.yml on each stable release) -->
+No `stable` image yet: the first one comes soon.
+<!-- versions:end -->
+
+What changed in each `stable` version (packages, COSMIC, Sterenn OS):
+[Releases](https://github.com/sterenn-os/sterenn/releases).
+
+## Install
+
+**New install:** download the live ISO from the
+[website](https://sterenn-os.github.io/sterenn/), write it to a USB
+stick with [Fedora Media Writer](https://fedoraproject.org/workstation/download),
+boot it and start the installer from the desktop icon.
+
+**From another bootc system** (Bluefin, Aurora, Bazzite, Fedora Atomic...):
+
+```bash
+sudo bootc switch ghcr.io/sterenn-os/sterenn:stable
+sudo systemctl reboot
+```
+
+After the reboot, Sterenn OS turns on the signature check of its updates by
+itself (`bootc switch --enforce-container-sigpolicy`).
+
+`stable` moves once a week to a build that has spent a week on `testing`.
+`testing` gets every daily build, and `dev` every merged change: switch with
+`ujust switch-channel testing` (or `dev`) to get changes sooner.
+
+**NVIDIA graphics cards** (GTX 16xx, RTX 20xx and newer): use the
+`sterenn-nvidia` image, which ships NVIDIA's driver. For a new install,
+choose NVIDIA on the website. From an installed system:
+
+```bash
+ujust enroll-secure-boot-key   # only if Secure Boot is on
+sudo bootc switch ghcr.io/sterenn-os/sterenn-nvidia:stable
+sudo systemctl reboot
+```
+
+Secure Boot: the standard image works with it as is (Fedora's signed kernel).
+Only the NVIDIA image needs its driver's key enrolled once: on the first reboot,
+a blue screen (MOK manager) shows up; choose *Enroll MOK*, then *Continue*, and
+type the password `sterennos` (QWERTY keyboard layout).
+
+## Updates and rollback
+
+The **Updates** app shows the version you run and can go back to the previous
+one. From a terminal:
+
+```bash
+ujust update          # update now instead of waiting for the automatic update
+sudo bootc rollback   # go back to the previous version on next boot
+```
+
+## Developer tools
+
+Pick them in Sterenn OS Tools, *Install apps*, or from a terminal:
+
+```bash
+ujust install-dev-tools   # Docker, VS Code, Podman Desktop and other developer tools
+```
+
+## Image signature
+
+Images are signed with [cosign](https://github.com/sigstore/cosign) and
+installed systems refuse unsigned updates. To check by hand with
+[`cosign.pub`](cosign.pub):
+
+```bash
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+```
+
+## Credits
+
+Built on [Universal Blue](https://github.com/ublue-os),
+[Bluefin](https://github.com/projectbluefin), [Fedora](https://fedoraproject.org/)
+and [COSMIC](https://github.com/pop-os/cosmic-epoch), from the
+[ublue-os/image-template](https://github.com/ublue-os/image-template) repository.
+
+Sterenn OS is an independent project, not affiliated with any of the projects
+above.

@@ -1,0 +1,79 @@
+# cargo-deny: what the Rust programs of the image may depend on
+# (build_files/first_steps and build_files/theme). The Lint workflow runs it
+# when a Cargo file changes; tests/lint.sh too, where cargo-deny is installed.
+
+[graph]
+# The image is only built for this target
+targets = ["x86_64-unknown-linux-gnu"]
+
+[advisories]
+# A known vulnerability always fails. An unmaintained crate only fails when
+# we depend on it ourselves: the ones libcosmic brings are its choice.
+unmaintained = "workspace"
+
+[licenses]
+# Licenses that fit programs distributed under Apache-2.0
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+
+# Crates of the libcosmic repository and of its forks whose Cargo.toml names
+# no license: the one of the repository they live in
+[[licenses.clarify]]
+crate = "cosmic-config"
+expression = "MPL-2.0"
+license-files = []
+
+[[licenses.clarify]]
+crate = "cosmic-config-derive"
+expression = "MPL-2.0"
+license-files = []
+
+[[licenses.clarify]]
+crate = "cosmic-theme"
+expression = "MPL-2.0"
+license-files = []
+
+[[licenses.clarify]]
+crate = "iced_accessibility"
+expression = "MIT"
+license-files = []
+
+[[licenses.clarify]]
+crate = "dnd"
+expression = "MIT"
+license-files = []
+
+[[licenses.clarify]]
+crate = "mime"
+expression = "MIT"
+license-files = []
+
+[bans]
+# libcosmic's tree holds several versions of many crates
+multiple-versions = "allow"
+# A version for every crates.io dependency; ours and libcosmic need none
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# libcosmic and what it pins outside crates.io
+allow-git = [
+    "https://github.com/jackpot51/rust-atomicwrites",
+    "https://github.com/wash2/accesskit",
+]
+
+[sources.allow-org]
+github = ["pop-os", "iced-rs"]

@@ -1,0 +1,19 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Sterenn OS
+Name[fr]=Bienvenue dans Sterenn OS
+Name[de]=Willkommen bei Sterenn OS
+Name[es]=Te damos la bienvenida a Sterenn OS
+Name[it]=Ti diamo il benvenuto in Sterenn OS
+Name[pt_BR]=Boas-vindas ao Sterenn OS
+Comment=Discover Sterenn OS and install it
+Comment[fr]=Découvrir Sterenn OS et l'installer
+Comment[de]=Sterenn OS entdecken und installieren
+Comment[es]=Descubre Sterenn OS e instálalo
+Comment[it]=Scopri Sterenn OS e installalo
+Comment[pt_BR]=Conheça o Sterenn OS e instale-o
+Icon=sterenn-welcome
+Exec=/usr/libexec/sterenn-tour --live
+Terminal=false
+StartupNotify=true
+Categories=System;

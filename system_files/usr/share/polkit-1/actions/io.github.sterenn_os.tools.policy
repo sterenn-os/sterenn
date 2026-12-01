@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- Sterenn OS Tools (/usr/libexec/sterenn-tools) and `ujust
+     clean-system` run /usr/libexec/sterenn-tools-helper as root with pkexec.
+     One action per change it makes, picked by pkexec from the helper's first
+     argument (exec.argv1), so that the password prompt says what it is for
+     and a password given for one is not remembered for another: removing
+     what nothing uses any more (Flatpak runtimes installed for everyone,
+     update caches), opening internal disks at every startup (/etc/fstab),
+     queuing the NVIDIA driver's key for Secure Boot, and renaming the
+     computer. An administrator password, remembered for a few minutes for
+     the same change. -->
+<policyconfig>
+  <vendor>Sterenn OS</vendor>
+  <vendor_url>https://sterenn-os.github.io/sterenn/</vendor_url>
+  <action id="io.github.sterenn_os.tools.manage">
+    <description>Free up disk space</description>
+    <description xml:lang="fr">Libérer de l’espace disque</description>
+    <description xml:lang="de">Speicherplatz freigeben</description>
+    <description xml:lang="es">Liberar espacio en disco</description>
+    <description xml:lang="it">Liberare spazio su disco</description>
+    <description xml:lang="pt_BR">Liberar espaço em disco</description>
+    <message>Authentication is required to remove what nothing uses any more</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour supprimer ce qui ne sert plus</message>
+    <message xml:lang="de">Zum Entfernen von nicht mehr Benötigtem ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se necesita autenticación para eliminar lo que ya no se usa</message>
+    <message xml:lang="it">È necessario autenticarsi per rimuovere ciò che non serve più</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para remover o que não é mais usado</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">clean</annotate>
+  </action>
+  <action id="io.github.sterenn_os.tools.disks">
+    <description>Open disks at every startup</description>
+    <description xml:lang="fr">Ouvrir des disques à chaque démarrage</description>
+    <description xml:lang="de">Laufwerke bei jedem Start öffnen</description>
+    <description xml:lang="es">Abrir discos en cada inicio</description>
+    <description xml:lang="it">Aprire dischi a ogni avvio</description>
+    <description xml:lang="pt_BR">Abrir discos a cada inicialização</description>
+    <message>Authentication is required to change the disks that open at every startup</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour changer les disques qui s’ouvrent à chaque démarrage</message>
+    <message xml:lang="de">Zum Ändern der Laufwerke, die bei jedem Start geöffnet werden, ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se necesita autenticación para cambiar los discos que se abren en cada inicio</message>
+    <message xml:lang="it">È necessario autenticarsi per cambiare i dischi che si aprono a ogni avvio</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para mudar os discos abertos a cada inicialização</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">disks</annotate>
+  </action>
+  <action id="io.github.sterenn_os.tools.driver-key">
+    <description>Allow the NVIDIA driver with Secure Boot</description>
+    <description xml:lang="fr">Autoriser le pilote NVIDIA avec Secure Boot</description>
+    <description xml:lang="de">Den NVIDIA-Treiber mit Secure Boot erlauben</description>
+    <description xml:lang="es">Permitir el controlador NVIDIA con Secure Boot</description>
+    <description xml:lang="it">Consentire il driver NVIDIA con Secure Boot</description>
+    <description xml:lang="pt_BR">Permitir o driver NVIDIA com o Secure Boot</description>
+    <message>Authentication is required to allow the NVIDIA driver with Secure Boot</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour autoriser le pilote NVIDIA avec Secure Boot</message>
+    <message xml:lang="de">Zum Erlauben des NVIDIA-Treibers mit Secure Boot ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se necesita autenticación para permitir el controlador NVIDIA con Secure Boot</message>
+    <message xml:lang="it">È necessario autenticarsi per consentire il driver NVIDIA con Secure Boot</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para permitir o driver NVIDIA com o Secure Boot</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">driver-key</annotate>
+  </action>
+  <action id="io.github.sterenn_os.tools.hostname">
+    <description>Rename this computer</description>
+    <description xml:lang="fr">Renommer cet ordinateur</description>
+    <description xml:lang="de">Diesen Computer umbenennen</description>
+    <description xml:lang="es">Cambiar el nombre de este ordenador</description>
+    <description xml:lang="it">Rinominare questo computer</description>
+    <description xml:lang="pt_BR">Renomear este computador</description>
+    <message>Authentication is required to rename this computer</message>
+    <message xml:lang="fr">Une authentification est nécessaire pour renommer cet ordinateur</message>
+    <message xml:lang="de">Zum Umbenennen dieses Computers ist eine Authentifizierung erforderlich</message>
+    <message xml:lang="es">Se necesita autenticación para cambiar el nombre de este ordenador</message>
+    <message xml:lang="it">È necessario autenticarsi per rinominare questo computer</message>
+    <message xml:lang="pt_BR">É necessário se autenticar para renomear este computador</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">hostname</annotate>
+  </action>
+</policyconfig>

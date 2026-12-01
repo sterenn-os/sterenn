@@ -1,0 +1,852 @@
+// The first steps tour: what its pages show (the body of each page and
+// the widgets it is made of). The window around a page is tour_frame.rs,
+// the apps lists tour_apps.rs, the small windows tour_windows.rs.
+
+use super::*;
+
+pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
+    // Accessibility, from the first page: what COSMIC's first-run assistant
+    // (skipped, see build_files/20-cosmic.sh) offered
+    settings::item_row(vec![
+        widget::icon::from_name("sterenn-tour-accessibility")
+            .size(40)
+            .into(),
+        two_lines(text::heading(tr("Accessibility")).into(), tr(ACCESSIBILITY)),
+        action_button(
+            "Settings",
+            "Accessibility",
+            &Action::Launch(&["cosmic-settings", "accessibility"]),
+        ),
+    ])
+    .spacing(space_s)
+    .into()
+}
+
+/// A state symbol in front of a row: done (accent color) or to look at
+/// A row's symbolic icon, the size of state_icon(), so that the texts of
+/// all rows start at the same place
+pub(super) fn row_icon<'a>(name: &'static str) -> Element<'a, Message> {
+    widget::icon::from_name(name).size(20).into()
+}
+
+pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
+    if !done {
+        // To do: an empty circle, which the check mark replaces
+        return widget::container(widget::space::horizontal().width(Length::Fixed(0.0)))
+            .width(20)
+            .height(20)
+            .class(theme::Container::custom(|theme| {
+                let mut color = theme.cosmic().on_bg_color();
+                color.alpha = 0.5;
+                cosmic::iced::widget::container::Style {
+                    border: cosmic::iced::Border {
+                        radius: 10.0.into(),
+                        width: 2.0,
+                        color: color.into(),
+                    },
+                    ..Default::default()
+                }
+            }))
+            .into();
+    }
+    widget::icon::from_name("object-select-symbolic")
+        .size(20)
+        .apply(widget::container)
+        .class(theme::Container::custom(|theme| {
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(theme.cosmic().accent_color().into()),
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
+/// A hardware check's symbol: a check mark in the accent color (all
+/// right), or information, warning or error symbols in the theme's colors
+pub(super) fn status_icon<'a>(status: readiness::Status) -> Element<'a, Message> {
+    use readiness::Status;
+    let name = match status {
+        Status::Good => return state_icon(true),
+        Status::Info => "dialog-information-symbolic",
+        Status::Warn => "dialog-warning-symbolic",
+        Status::Bad => "dialog-error-symbolic",
+    };
+    widget::icon::from_name(name)
+        .size(20)
+        .apply(widget::container)
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let color = match status {
+                Status::Warn => cosmic.warning_color(),
+                Status::Bad => cosmic.destructive_color(),
+                _ => cosmic.on_bg_color(),
+            };
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(color.into()),
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
+/// The command that plays a short test sound, when the session has one
+pub(super) fn test_sound() -> Option<&'static [&'static str]> {
+    const SOUNDS: [&[&str]; 2] = [
+        &[
+            "pw-play",
+            "/usr/share/sounds/freedesktop/stereo/audio-test-signal.oga",
+        ],
+        &["pw-play", "/usr/share/sounds/freedesktop/stereo/bell.oga"],
+    ];
+    SOUNDS
+        .into_iter()
+        .find(|command| in_path(command[0]) && Path::new(command[1]).is_file())
+}
+
+/// The live tour's highlights: cards in two columns, each with its color
+/// icon, title and caption. They only show (no button, no arrow), all the
+/// same height so that the columns line up.
+pub(super) fn highlights_view<'a>(highlights: &'a [Highlight]) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xs, space_s, ..
+    } = theme::spacing();
+    let cards = highlights
+        .iter()
+        .map(|highlight| {
+            widget::row::with_capacity(2)
+                .spacing(space_s)
+                .align_y(Alignment::Center)
+                .push(widget::icon::from_name(highlight.icon).size(32))
+                .push(
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(text::heading(tr(highlight.title)))
+                        .push(with_keys(tr(highlight.caption)))
+                        .width(Length::Fill),
+                )
+                .apply(widget::container)
+                .padding([space_xs, space_s])
+                .center_y(Length::Fixed(HIGHLIGHT_HEIGHT))
+                .width(Length::Fill)
+                .class(theme::Container::List)
+                .into()
+        })
+        .collect();
+    apps::grid(cards)
+}
+
+/// A highlight card's height: its title and two lines of caption (or one
+/// line of keys and one of words), in every language
+const HIGHLIGHT_HEIGHT: f32 = 80.0;
+
+pub(super) fn heading<'a>(label: &'static str) -> Element<'a, Message> {
+    text::heading(tr(label)).width(Length::Fill).into()
+}
+
+impl<T: Tour> App<T> {
+    pub(super) fn body<'a>(&'a self, body: &'a Body, space_s: u16) -> Element<'a, Message> {
+        let rows: Vec<Element<'a, Message>> = match body {
+            Body::Welcome => {
+                let illustration: Element<'a, Message> = match &self.welcome {
+                    // HERO is 600 x 220 (the logo is square: it keeps its ratio)
+                    Some(handle) => widget::svg(handle.clone()).width(600).height(220).into(),
+                    None => widget::icon::from_name("computer-symbolic")
+                        .size(128)
+                        .into(),
+                };
+                return widget::column::with_capacity(2)
+                    .spacing(theme::spacing().space_m)
+                    .push(
+                        widget::container(illustration)
+                            .padding([space_s, 0])
+                            .center_x(Length::Fill),
+                    )
+                    .push(settings::section().add(accessibility_row(space_s)))
+                    .into();
+            }
+            Body::Origin => return self.origin_view(space_s),
+            Body::Look => return self.look_view(space_s),
+            Body::Profiles => {
+                let body = match self.sub {
+                    Some(n) => self.category_list(n, space_s),
+                    None => {
+                        let tiles = (0..CATEGORIES.len()).map(|n| self.tile(n)).collect();
+                        // The web apps open in Sterenn OS Tools
+                        let web_apps = in_path(TOOLS).then_some(Message::Run(
+                            apps::WEB_APPS_TITLE,
+                            Action::Launch(WEB_APPS),
+                        ));
+                        vec![apps::grid(apps::with_web_apps(tiles, web_apps))]
+                    }
+                };
+                return widget::column::with_children(body).spacing(space_s).into();
+            }
+            Body::Essentials(rows) => {
+                let body = match self.sub {
+                    Some(n) => self.category_list(n, space_s),
+                    None => {
+                        let rows: Vec<Element<'a, Message>> =
+                            rows.iter().map(|row| row_view(row, space_s)).collect();
+                        let tiles = vec![self.tile(apps::PASSWORDS), self.tile(DEVELOPMENT)];
+                        vec![section(rows), apps::grid(tiles)]
+                    }
+                };
+                return widget::column::with_children(body).spacing(space_s).into();
+            }
+            Body::Try => Try::ALL
+                .iter()
+                .map(|thing| {
+                    let (title, caption) = thing.texts();
+                    let label = match thing {
+                        Try::Tiling if self.tiling => "Turn off",
+                        Try::Tiling => "Turn on",
+                        _ => "Try",
+                    };
+                    let available = thing.program().is_none_or(in_path);
+                    let button = widget::button::standard(tr(label))
+                        .on_press_maybe(available.then_some(Message::Try(*thing)));
+                    settings::item_row(vec![
+                        state_icon(self.tried.contains(thing)),
+                        two_lines(text::heading(tr(title)).into(), tr(caption)),
+                        button.into(),
+                    ])
+                    .spacing(space_s)
+                    .into()
+                })
+                .collect(),
+            Body::Ready => return self.ready_view(space_s),
+            Body::Readiness => return self.readiness_view(space_s),
+            Body::Install => return self.install_view(space_s),
+            Body::Highlights(highlights) => return highlights_view(highlights),
+            Body::Rows(rows) => rows.iter().map(|row| self.row(row, space_s)).collect(),
+        };
+        section(rows)
+    }
+
+    /// A row; the tiling one says whether tiling is on
+    fn row<'a>(&'a self, row: &'a Row, space_s: u16) -> Element<'a, Message> {
+        match &row.button {
+            Some((_, action @ Action::Try(Try::Tiling))) => settings::item_row(vec![
+                two_lines(title_line(tr(row.title)), tr(row.caption)),
+                action_button(
+                    if self.tiling { "Turn off" } else { "Turn on" },
+                    row.title,
+                    action,
+                ),
+            ])
+            .spacing(space_s)
+            .into(),
+            _ => row_view(row, space_s),
+        }
+    }
+
+    pub(super) fn origin_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let cards = Origin::ALL.iter().fold(
+            widget::row::with_capacity(3).spacing(space_s).height(128),
+            |row, origin| {
+                let (icon, name, caption) = origin.card();
+                let card = widget::column::with_capacity(3)
+                    .spacing(4)
+                    .align_x(Alignment::Center)
+                    .push(widget::icon::from_name(icon).size(32))
+                    .push(text::heading(name))
+                    .push(
+                        text::caption(tr(caption))
+                            .align_x(Alignment::Center)
+                            .wrapping(Wrapping::Word),
+                    )
+                    .width(Length::Fill)
+                    .padding(space_s);
+                row.push(
+                    widget::button::custom(card)
+                        .class(card_style(self.origin == Some(*origin)))
+                        .height(Length::Fill)
+                        .width(Length::Fill)
+                        .name(name)
+                        .description(tr(caption))
+                        .on_press(Message::Origin(*origin)),
+                )
+            },
+        );
+        // Those who come from Linux: new to it, or the short tour
+        let level = (self.origin == Some(Origin::Linux)).then(|| {
+            let buttons = [(false, "I am new to it"), (true, "I know it well")]
+                .into_iter()
+                .fold(
+                    widget::row::with_capacity(2).spacing(space_s),
+                    |row, (experienced, label)| {
+                        let button = if self.experienced == experienced {
+                            widget::button::suggested(tr(label))
+                        } else {
+                            widget::button::standard(tr(label))
+                        };
+                        row.push(button.on_press(Message::Level(experienced)))
+                    },
+                );
+            settings::section().add(
+                settings::item_row(vec![
+                    two_lines(
+                        text::heading(tr("Linux and you")).into(),
+                        tr("I know it well: a shorter tour, in three steps."),
+                    ),
+                    buttons.into(),
+                ])
+                .spacing(space_s),
+            )
+        });
+        let scale = settings::item_row(vec![
+            widget::icon::from_name("sterenn-tour-computer")
+                .size(40)
+                .into(),
+            two_lines(
+                text::heading(tr("Screen scale")).into(),
+                tr("Text and windows too small or too big? Change the scale of the screen."),
+            ),
+            action_button(
+                "Display settings",
+                "Display settings",
+                &Action::Launch(&["cosmic-settings", "displays"]),
+            ),
+        ])
+        .spacing(space_s);
+        // (The progress of the first-boot apps is in the bottom bar: see
+        // App::footer_progress)
+        widget::column::with_capacity(3)
+            .spacing(theme::spacing().space_m)
+            .push(cards)
+            .push_maybe(level)
+            .push(
+                settings::section()
+                    .add(accessibility_row(space_s))
+                    .add(scale),
+            )
+            .into()
+    }
+
+    pub(super) fn look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let theme_buttons = [(true, "Dark"), (false, "Light")].into_iter().fold(
+            widget::row::with_capacity(2).spacing(space_s),
+            |row, (dark, label)| {
+                let button = if self.dark == dark {
+                    widget::button::suggested(tr(label))
+                } else {
+                    widget::button::standard(tr(label))
+                };
+                row.push(button.on_press(Message::Dark(dark)))
+            },
+        );
+        // Panel and dock (Sterenn OS's own) or one bar at the bottom, drawn
+        // small: cards the size of the wallpapers below
+        let dock = settings::item_row(vec![
+            two_lines(
+                text::heading(tr("Layout")).into(),
+                tr("Panel and dock: like the Mac. One bar at the bottom: like Windows."),
+            ),
+            style::layout_cards(self.bottom_bar, Message::Layout, 92),
+        ])
+        .spacing(space_s);
+        let mut column = widget::column::with_capacity(5).spacing(space_s).push(
+            settings::section()
+                .add(settings::item_row(vec![
+                    text::body(tr("Theme")).width(Length::Fill).into(),
+                    theme_buttons.into(),
+                ]))
+                .add(dock),
+        );
+        if !self.wallpapers.is_empty() {
+            column = column
+                .push(heading("Wallpaper"))
+                .push(self.wallpaper_grid(space_s));
+        }
+        if !self.avatars.is_empty() {
+            let faces: Vec<Element<'a, Message>> = self
+                .avatars
+                .iter()
+                .enumerate()
+                .map(|(i, (path, handle))| {
+                    // 11 per row, as wide as the 6 wallpapers above
+                    // (6 x 92 + 5 gaps = 11 x 43 + 10 gaps, to a pixel),
+                    // rounded squares outlined like the wallpapers
+                    style::picture_button(
+                        handle.clone(),
+                        43,
+                        self.avatar == Some(i),
+                        Message::Avatar(i),
+                    )
+                    .name(format!(
+                        "{}: {}",
+                        tr("Your picture"),
+                        style::image_name(path)
+                    ))
+                    .into()
+                })
+                .collect();
+            column = column.push(heading("Your picture")).push(
+                widget::flex_row(faces)
+                    .row_spacing(space_s)
+                    .column_spacing(space_s),
+            );
+        }
+        column.into()
+    }
+
+    /// The wallpapers: the release's own (system::wallpapers() puts it
+    /// first) in the place of four thumbnails, two by two, and the others
+    /// four by row beside it. With eight others, a full block as wide as six
+    /// thumbnails by row, whatever the number of releases (the earlier
+    /// releases' wallpapers stay in COSMIC Settings).
+    pub(super) fn wallpaper_grid<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        const W: u16 = 92;
+        const H: u16 = 52;
+        const PER_ROW: usize = 4;
+        let thumb = |i: usize, path: &'a Path, handle: &widget::image::Handle, w: u16, h: u16| {
+            // The thumbnail fills its box, cropped like the desktop does
+            let image = widget::image(handle.clone())
+                .content_fit(cosmic::iced::ContentFit::Cover)
+                .border_radius([9.0; 4])
+                .width(w)
+                .height(h);
+            widget::button::custom_image_button(image, None)
+                .padding(0)
+                .class(theme::Button::Image)
+                // For screen readers: "Wallpaper: arcs"
+                .name(format!("{}: {}", tr("Wallpaper"), style::image_name(path)))
+                .selected(self.wallpaper.as_deref() == Some(path))
+                .on_press(Message::Wallpaper(i))
+        };
+        let mut wallpapers = self.wallpapers.iter().enumerate().peekable();
+        let release = wallpapers
+            .next_if(|(_, (path, _))| system::release_wallpaper(path))
+            .map(|(i, (path, handle))| thumb(i, path, handle, 2 * W + space_s, 2 * H + space_s));
+        let mut rows = widget::column::with_capacity(3).spacing(space_s);
+        let mut row = widget::row::with_capacity(PER_ROW).spacing(space_s);
+        let mut in_row = 0;
+        for (i, (path, handle)) in wallpapers {
+            row = row.push(thumb(i, path, handle, W, H));
+            in_row += 1;
+            if in_row == PER_ROW {
+                rows = rows.push(row);
+                row = widget::row::with_capacity(PER_ROW).spacing(space_s);
+                in_row = 0;
+            }
+        }
+        if in_row > 0 {
+            rows = rows.push(row);
+        }
+        widget::row::with_capacity(2)
+            .spacing(space_s)
+            .push_maybe(release)
+            .push(rows)
+            .into()
+    }
+
+    /// What this computer needs, found by system::computer(): only what
+    /// asks for an action (Sterenn OS Tools has the rest)
+    pub(super) fn computer_rows<'a>(&'a self, space_s: u16) -> Vec<Element<'a, Message>> {
+        let Some(computer) = &self.computer else {
+            return Vec::new();
+        };
+        let item =
+            |done: bool, title: String, caption: String, end: Option<Element<'a, Message>>| {
+                let mut text_column = widget::column::with_capacity(2)
+                    .spacing(2)
+                    .push(text::heading(title))
+                    .width(Length::Fill);
+                if !caption.is_empty() {
+                    text_column = text_column.push(dim_caption(caption).wrapping(Wrapping::Word));
+                }
+                let mut items = vec![state_icon(done), text_column.into()];
+                items.extend(end);
+                Element::from(settings::item_row(items).spacing(space_s))
+            };
+        let mut rows = Vec::new();
+        if computer.online == Some(false) {
+            rows.push(item(
+                false,
+                tr("No internet connection").to_owned(),
+                tr("Apps and updates need it.").to_owned(),
+                Some(action_button(
+                    "Network settings",
+                    "Network settings",
+                    &Action::Launch(&["cosmic-settings", "network"]),
+                )),
+            ));
+        }
+        match (computer.nvidia, &self.nvidia) {
+            (Some(false), Nvidia::Switched) => {
+                let mut caption = tr("The NVIDIA edition starts at the next restart.").to_owned();
+                if computer.secure_boot {
+                    caption.push(' ');
+                    caption.push_str(tr("At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."));
+                }
+                rows.push(item(
+                    true,
+                    tr("NVIDIA graphics card").to_owned(),
+                    caption,
+                    None,
+                ));
+            }
+            (Some(false), state) => {
+                let switching = *state == Nvidia::Switching;
+                rows.push(item(
+                    false,
+                    tr("NVIDIA graphics card").to_owned(),
+                    tr(if switching {
+                        "Downloading the NVIDIA edition… This can take a while."
+                    } else {
+                        "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
+                    })
+                    .to_owned(),
+                    Some(
+                        widget::button::suggested(tr("Switch"))
+                            .on_press_maybe(
+                                (!switching && Path::new(system::UPDATES_HELPER).exists())
+                                    .then_some(Message::SwitchNvidia),
+                            )
+                            .into(),
+                    ),
+                ));
+            }
+            _ => {}
+        }
+        if let Some(devices) = &computer.firmware
+            && !devices.is_empty()
+        {
+            rows.push(item(
+                false,
+                tr("Firmware updates are available").to_owned(),
+                devices.join(", "),
+                Some(action_button(
+                    "Open Firmware",
+                    "Open Firmware",
+                    &Action::Launch(FIRMWARE),
+                )),
+            ));
+        }
+        if let Some(on) = computer.battery_limit {
+            rows.push(
+                settings::item_row(vec![
+                    row_icon("battery-level-80-symbolic"),
+                    two_lines(
+                        text::heading(tr("Take care of the battery")).into(),
+                        tr("Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."),
+                    ),
+                    widget::toggler(on).on_toggle(Message::Battery).into(),
+                ])
+                .spacing(space_s)
+                .into(),
+            );
+        }
+        rows
+    }
+
+    /// Live session: what the hardware checks found (readiness.rs)
+    pub(super) fn readiness_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let Some(checks) = &self.readiness else {
+            return settings::section()
+                .add(
+                    settings::item_row(vec![
+                        widget::progress_bar::indeterminate_circular()
+                            .size(20.0)
+                            .into(),
+                        text::body(tr("Checking this computer…")).into(),
+                    ])
+                    .spacing(space_s),
+                )
+                .into();
+        };
+        let rows = checks
+            .iter()
+            .map(|check| {
+                let mut items = vec![
+                    status_icon(check.status),
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(text::heading(tr(check.title)))
+                        .push(dim_caption(check.caption.as_str()).wrapping(Wrapping::Word))
+                        .width(Length::Fill)
+                        .into(),
+                ];
+                match check.help {
+                    Some(readiness::Help::TestSound) => {
+                        if let Some(sound) = test_sound() {
+                            items.push(
+                                widget::button::standard(tr("Test the sound"))
+                                    .on_press(Message::Run("Test the sound", Action::Launch(sound)))
+                                    .into(),
+                            );
+                        }
+                    }
+                    Some(readiness::Help::Disk) => items.push(
+                        widget::button::standard(tr("How to do it"))
+                            .trailing_icon(widget::button::link::icon())
+                            .on_press(Message::Run(
+                                check.title,
+                                Action::OpenUri(install_url("disk")),
+                            ))
+                            .into(),
+                    ),
+                    None => {}
+                }
+                settings::item_row(items).spacing(space_s).into()
+            })
+            .collect();
+        let footer = widget::row::with_capacity(2)
+            .spacing(space_s)
+            .align_y(Alignment::Center)
+            .push(
+                dim_caption(tr(
+                    "A printer or a game controller: plug it in to check it.",
+                ))
+                .wrapping(Wrapping::Word)
+                .width(Length::Fill),
+            )
+            .push(widget::button::link(tr("Copy the report")).on_press(Message::CopyReport));
+        widget::column::with_capacity(2)
+            .spacing(space_s)
+            .push(section(rows))
+            .push(footer)
+            .into()
+    }
+
+    /// Live session's last page: what to look at before installing (the
+    /// checks that are not all right), and the install guide
+    pub(super) fn install_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let issues: Vec<&readiness::Check> = self
+            .readiness
+            .iter()
+            .flatten()
+            .filter(|check| check.status >= readiness::Status::Warn)
+            .collect();
+        let mut rows = Vec::new();
+        if let Some(worst) = issues.iter().map(|check| check.status).max() {
+            let title = if issues.len() == 1 {
+                tr("One thing to look at before installing").to_owned()
+            } else {
+                fill(
+                    tr("{} things to look at before installing"),
+                    &issues.len().to_string(),
+                )
+            };
+            let titles: Vec<&str> = issues.iter().map(|check| tr(check.title)).collect();
+            rows.push(
+                settings::item_row(vec![
+                    status_icon(worst),
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(text::heading(title))
+                        .push(dim_caption(titles.join(", ")).wrapping(Wrapping::Word))
+                        .width(Length::Fill)
+                        .into(),
+                    widget::button::standard(tr("Review"))
+                        .on_press(Message::PageOpen(1))
+                        .into(),
+                ])
+                .spacing(space_s)
+                .into(),
+            );
+        }
+        rows.push(
+            settings::item_row(vec![
+                row_icon("help-browser-symbolic"),
+                two_lines(
+                    text::heading(tr("Installation guide")).into(),
+                    tr("Keep Windows next to it, choose where to install, the NVIDIA key."),
+                ),
+                widget::button::standard(tr("Open"))
+                    .trailing_icon(widget::button::link::icon())
+                    .on_press(Message::Run(
+                        "Installation guide",
+                        Action::OpenUri(install_url("")),
+                    ))
+                    .into(),
+            ])
+            .spacing(space_s)
+            .into(),
+        );
+        widget::column::with_capacity(2)
+            .spacing(space_s)
+            .push(
+                widget::container(widget::icon::from_name("sterenn-installer").size(128))
+                    .padding([space_s, 0])
+                    .center_x(Length::Fill),
+            )
+            .push(section(rows))
+            .into()
+    }
+
+    pub(super) fn ready_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let mut done = Vec::new();
+        let check = |title: String, caption: Option<String>| -> Element<'a, Message> {
+            let mut column = widget::column::with_capacity(2)
+                .spacing(2)
+                .push(text::heading(title));
+            if let Some(caption) = caption {
+                column = column.push(dim_caption(caption).wrapping(Wrapping::Word));
+            }
+            settings::item_row(vec![state_icon(true), column.width(Length::Fill).into()])
+                .spacing(space_s)
+                .into()
+        };
+        if self.look_changed {
+            done.push(check(tr("Your look is set").to_owned(), None));
+        }
+        match (&self.install, self.install_count()) {
+            (_, Some((finished, all))) => {
+                done.push(check(
+                    fill(
+                        &fill(tr("Installing: {} of {}"), &finished.to_string()),
+                        &all.to_string(),
+                    ),
+                    Some(tr("They show up in the app library as they arrive.").to_owned()),
+                ));
+            }
+            (Install::Done, _) => done.push(check(tr("Your apps are installed").to_owned(), None)),
+            _ => {}
+        }
+        // From the former "Good to know" page: what works differently
+        done.push(check(
+            tr("Everything updates by itself").to_owned(),
+            Some(
+                tr("In the background, applied at the next restart. The previous version stays one click away.")
+                    .to_owned(),
+            ),
+        ));
+        let backups = settings::item_row(vec![
+            row_icon("org.gnome.DejaDup"),
+            two_lines(
+                text::heading(tr("Protect your files")).into(),
+                tr("Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."),
+            ),
+            widget::button::suggested(tr("Set up backups"))
+                .on_press_maybe(
+                    in_path("deja-dup")
+                        .then_some(Message::Run("Set up backups", Action::Launch(&["deja-dup"]))),
+                )
+                .into(),
+        ])
+        .spacing(space_s);
+        let belongings = settings::item_row(vec![
+            row_icon("sterenn-tour-files"),
+            two_lines(
+                text::heading(tr("Bring your things")).into(),
+                tr("Files, photos from a phone, bookmarks and email from before"),
+            ),
+            action_button(
+                "Show me how",
+                "Bring your things",
+                &Action::Launch(&[TOUR, "--belongings"]),
+            ),
+        ])
+        .spacing(space_s);
+        // For the parents (administrators): the children's accounts and
+        // their limits
+        let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
+            settings::item_row(vec![
+                row_icon("sterenn-parental-controls"),
+                two_lines(
+                    text::heading(tr("Children use this computer?")).into(),
+                    tr("Parental controls: screen time, bedtime, filtered websites and the apps you allow."),
+                ),
+                action_button(
+                    "Configure",
+                    "Parental controls",
+                    &Action::Launch(&[PARENTAL]),
+                ),
+            ])
+            .spacing(space_s)
+        });
+        // (An install that did not work: a dialog, see App::dialog)
+        let mut column = widget::column::with_capacity(4).spacing(space_s);
+        let computer = self.computer_rows(space_s);
+        column = column.push(section(done));
+        if !computer.is_empty() {
+            column = column.push(section(computer));
+        }
+        let mut things = settings::section().add(backups).add(belongings);
+        if let Some(parental) = parental {
+            things = things.add(parental);
+        }
+        // The documentation, as a link on the last line
+        let last_line = widget::row::with_capacity(2)
+            .spacing(space_s)
+            .align_y(Alignment::Center)
+            .push(
+                text::caption(tr(
+                    "This tour and the Keyboard shortcuts app stay in the app library.",
+                ))
+                .wrapping(Wrapping::Word),
+            )
+            .push(
+                widget::button::link(tr("Documentation"))
+                    .trailing_icon(true)
+                    .on_press(Message::Run("Documentation", Action::OpenUri(docs_url()))),
+            )
+            .apply(widget::container)
+            .center_x(Length::Fill);
+        column.push(things).push(last_line).into()
+    }
+}
+
+/// The origin cards: a tile, with an accent border when chosen
+pub(super) fn card_style(selected: bool) -> theme::Button {
+    crate::style::tile_style(selected)
+}
+
+/// What the card of a row's button says did not work: the button's words
+/// ("Open Firefox"), or the title of the row when they are a single word
+/// that says too little on its own ("Try", "Open", "Updates")
+pub(super) fn card_title(row: &'static str, label: &'static str) -> &'static str {
+    if label.contains(' ') { label } else { row }
+}
+
+/// A row of a page: title (keys as keys, "A → B" with an arrow), caption
+/// and maybe a button
+pub(super) fn row_view<'a>(row: &'a Row, space_s: u16) -> Element<'a, Message> {
+    let mut items = vec![two_lines(title_line(tr(row.title)), tr(row.caption))];
+    if let Some((label, action)) = &row.button {
+        items.push(action_button(label, card_title(row.title, label), action));
+    }
+    settings::item_row(items).spacing(space_s).into()
+}
+
+/// Rows in a COSMIC settings section
+pub(super) fn section<'a>(rows: Vec<Element<'a, Message>>) -> Element<'a, Message> {
+    rows.into_iter()
+        .fold(settings::section(), |section, row| section.add(row))
+        .into()
+}
+
+/// A row's text: a first line, and a caption under it (like the screen
+/// reader row of cosmic-initial-setup's accessibility page)
+pub(super) fn two_lines<'a>(
+    first: Element<'a, Message>,
+    caption: &'static str,
+) -> Element<'a, Message> {
+    widget::column::with_capacity(2)
+        .spacing(2)
+        .push(first)
+        .push(with_keys(caption))
+        .width(Length::Fill)
+        .into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The card of a button that did not work is named after the button,
+    /// or after its row when the button's one word says too little
+    #[test]
+    fn card_titles() {
+        assert_eq!(
+            card_title("Bookmarks and passwords", "Open Firefox"),
+            "Open Firefox"
+        );
+        assert_eq!(card_title("Finder → Files", "Try"), "Finder → Files");
+        assert_eq!(
+            card_title("The system is an image", "Updates"),
+            "The system is an image"
+        );
+    }
+}

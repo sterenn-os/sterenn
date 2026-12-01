@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Terminal=false
+Exec=/usr/bin/sterenn-docs
+Icon=sterenn-docs
+Name=Documentation
+Name[fr]=Documentation
+Name[de]=Dokumentation
+Name[es]=Documentación
+Name[it]=Documentazione
+Name[pt_BR]=Documentação
+Comment=Sterenn OS documentation
+Comment[fr]=Documentation de Sterenn OS
+Comment[de]=Dokumentation von Sterenn OS
+Comment[es]=Documentación de Sterenn OS
+Comment[it]=Documentazione di Sterenn OS
+Comment[pt_BR]=Documentação do Sterenn OS
+Keywords=Sterenn OS;Help;Docs;Documentation;
+Keywords[fr]=Sterenn OS;Aide;Docs;Documentation;
+Keywords[de]=Sterenn OS;Hilfe;Doku;Dokumentation;
+Keywords[es]=Sterenn OS;Ayuda;Docs;Documentación;
+Keywords[it]=Sterenn OS;Aiuto;Guida;Documentazione;
+Keywords[pt_BR]=Sterenn OS;Ajuda;Docs;Documentação;
+Categories=Utility;

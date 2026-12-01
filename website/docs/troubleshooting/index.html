@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Troubleshooting · Sterenn OS</title>
+  <meta name="description" content="Fix common problems on Sterenn OS: go back after a bad update, reset the desktop, repair apps and report a bug.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/docs/troubleshooting/">
+  <meta property="og:title" content="Troubleshooting · Sterenn OS">
+  <meta property="og:description" content="Fix common problems on Sterenn OS: go back after a bad update, reset the desktop, repair apps and report a bug.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/docs/troubleshooting/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/troubleshooting/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/troubleshooting/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/troubleshooting/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/troubleshooting/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/troubleshooting/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/troubleshooting/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/troubleshooting/">
+  <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Why</a>
+        <a class="text" href="../../install/">Install</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Screenshots</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Language" aria-label="Language: English"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">EN</span></summary>
+          <ul>
+            <li><a href="../../de/docs/troubleshooting/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../docs/troubleshooting/" hreflang="en" lang="en" aria-current="page">English</a></li>
+            <li><a href="../../es/docs/troubleshooting/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../fr/docs/troubleshooting/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../it/docs/troubleshooting/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../pt-br/docs/troubleshooting/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Download</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Why</a></li>
+            <li><a class="item" href="../../install/">Install</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshots</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>On this page</small><span></span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Contents">
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><a href="#no-boot">The computer does not start</a></li>
+          <li><a href="#bad-update">An update broke something</a></li>
+          <li><a href="#no-desktop">The desktop does not start</a></li>
+          <li><a href="#settings">Look and settings</a></li>
+          <li><a href="#apps">An app does not work</a></li>
+          <li><a href="#no-updates">Updates do not install</a></li>
+          <li><a href="#nvidia">NVIDIA driver</a></li>
+          <li><a href="#report">Report a problem</a></li>
+        </ul>
+        <ul>
+          <li><a href="../">← Documentation</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <h1>Troubleshooting</h1>
+      <p>Something went wrong? Most problems on Sterenn OS can be undone: the previous system version stays installed, and your COSMIC settings can be put back to the defaults. Commands go in a terminal. See also the <a href="../">documentation</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-boot">The computer does not start after an update</h2>
+      <ol>
+        <li>Turn the computer on and press <kbd>Esc</kbd> a few times (or hold <kbd>Shift</kbd>) until the boot menu shows.</li>
+        <li>Pick the second entry, marked <code>ostree:1</code>: it is the version you had before the update.</li>
+        <li>Once on the desktop, keep that version for the next boots too:</li>
+      </ol>
+      <div class="code">
+        <pre><code>sudo bootc rollback</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>Then follow the next section so the broken version does not come back.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="bad-update">An update broke something</h2>
+      <p>Go back to the version you had before. It stays installed until the next update, so this works offline:</p>
+      <div class="code">
+        <pre><code>sudo bootc rollback    # use the previous version on next boot
+sudo systemctl reboot</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>Automatic updates would install the broken version again. Pause them, <a href="#report">report the problem</a>, and turn them back on once a fix is out:</p>
+      <div class="code">
+        <pre><code>ujust toggle-updates disable   # pause automatic updates
+ujust toggle-updates enable    # turn them back on later</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <h3>Go back further</h3>
+      <p>Every build has its own version, like <code>F45.20261130</code>: Fedora 45, built on 30 November 2026. The <strong>Updates</strong> app shows yours, and the <a href="https://github.com/sterenn-os/sterenn/releases">releases page</a> lists the weekly ones. You can install one of them, and come back to the normal updates later: write its version without the F. On the NVIDIA image, write <code>sterenn-nvidia</code> instead of <code>sterenn</code>.</p>
+      <div class="code">
+        <pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130   # stay on this version
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable        # back to the weekly updates</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="no-desktop">The desktop does not start</h2>
+      <p>Black screen, or back to the login screen after typing your password? Your COSMIC settings may be the cause.</p>
+      <ol>
+        <li>Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd> to open a text console, and log in with your user name and password.</li>
+        <li>Reset the COSMIC settings (your files and apps are not touched), then restart:</li>
+      </ol>
+      <div class="code">
+        <pre><code>ujust reset-cosmic-config
+sudo systemctl reboot</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>If it started after an update, <a href="#bad-update">go back to the previous version</a> from the same console instead.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="settings">Look and settings</h2>
+      <p>Lost the Sterenn OS look, or a panel, dock or shortcut stopped behaving? Reset the appearance only, or every COSMIC setting. Log out and back in after either one.</p>
+      <dl class="commands">
+        <dt><code>ujust reset-cosmic-theme</code></dt>
+        <dd>Restore the colors, dark theme, icons, fonts and wallpaper. The panel, dock, keyboard and shortcuts are kept.</dd>
+        <dt><code>ujust reset-cosmic-config</code></dt>
+        <dd>Reset every COSMIC setting, but keep your keyboard layout and clock format. The old settings are moved to a <code>~/.config/cosmic.backup-</code> folder, and the command prints how to bring them back.</dd>
+      </dl>
+    </section>
+
+    <section class="block">
+      <h2 id="apps">An app does not work</h2>
+      <p>Apps from the COSMIC Store are Flatpaks. Update them and repair the installed files first:</p>
+      <div class="code">
+        <pre><code>flatpak update
+sudo flatpak repair</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>Still broken? Start the app with fresh settings. Find its ID, then move its data aside (put the folder back to undo):</p>
+      <div class="code">
+        <pre><code>flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>An app from FlatPark misbehaves? <code>ujust toggle-flatpark off</code> uninstalls its apps and turns FlatPark off.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-updates">Updates do not install</h2>
+      <p>Run the update by hand to see the error, and check that automatic updates are on:</p>
+      <div class="code">
+        <pre><code>ujust update
+ujust toggle-updates</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>Disk full? In <strong>Sterenn OS Tools</strong>, <em>Free up space</em>, <em>Clean up</em> removes what nothing uses any more: Flatpak runtimes, unused container images, old Homebrew downloads. Your files, containers and their volumes stay. In a terminal: <code>ujust clean-system</code>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="nvidia">NVIDIA driver</h2>
+      <p>On the NVIDIA image with Secure Boot on, the driver only loads once its key is enrolled. Run the command below and restart: a blue screen asks to <strong>Enroll MOK</strong>, with the password <code>sterennos</code> (typed on a QWERTY layout).</p>
+      <div class="code">
+        <pre><code>ujust enroll-secure-boot-key</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+      <p>Installed the standard image on a computer with an NVIDIA card? Switch to the NVIDIA image:</p>
+      <div class="code">
+        <pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:stable</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="report">Report a problem</h2>
+      <p>Run the first command below on the computer with the problem: it collects the system details (no personal data) and opens a <a href="https://github.com/sterenn-os/sterenn/issues/new/choose">bug report</a> with them filled in. Say what you did and what happened. If the problem showed up during the previous boot, add the errors it logged (second command). Questions go to <a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a>.</p>
+      <div class="code">
+        <pre><code>ujust report-bug
+sudo journalctl -b -1 -p err --no-pager</code></pre>
+        <button type="button" class="copy" data-copy>Copy</button>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Simple, safe Linux for the whole family.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Discover</h2>
+        <ul>
+          <li><a href="../../why/">Why Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshots</a></li>
+          <li><a href="../../#download">Download</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Help</h2>
+        <ul>
+          <li><a href="../../install/">Installation guide</a></li>
+          <li><a href="../../docs/">Documentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Troubleshooting</a></li>
+          <li><a href="../../#faq">Common questions</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Source code</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Report a problem</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Built on <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> and <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS is an independent project, not affiliated with or endorsed by these projects.</p>
+  </footer>
+
+  <script src="../../site.js"></script>
+</body>
+</html>

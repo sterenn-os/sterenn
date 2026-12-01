@@ -1,0 +1,271 @@
+# Déjà Dup's texts that its own French translation lacks or gets wrong (version 50.2).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Déjà Dup)
+msgid ""
+msgstr ""
+"Project-Id-Version: deja-dup\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgctxt "noun"
+msgid "Search"
+msgstr "Recherche"
+
+msgid "Next backup is today"
+msgstr "La prochaine sauvegarde aura lieu aujourd’hui"
+
+msgid "Next backup would be today"
+msgstr "La prochaine sauvegarde aurait lieu aujourd’hui"
+
+msgid "Next backup is tomorrow"
+msgstr "La prochaine sauvegarde aura lieu demain"
+
+msgid "Next backup would be tomorrow"
+msgstr "La prochaine sauvegarde aurait lieu demain"
+
+msgid "Next backup is %d day from now"
+msgid_plural "Next backup is %d days from now"
+msgstr[0] "La prochaine sauvegarde aura lieu dans %d jour"
+msgstr[1] "La prochaine sauvegarde aura lieu dans %d jours"
+
+msgid "Next backup would be %d day from now"
+msgid_plural "Next backup would be %d days from now"
+msgstr[0] "La prochaine sauvegarde aurait lieu dans %d jour"
+msgstr[1] "La prochaine sauvegarde aurait lieu dans %d jours"
+
+msgctxt "scanning a folder for its disk usage"
+msgid "Scanning…"
+msgstr "Analyse…"
+
+msgid "This folder does not exist."
+msgstr "Ce dossier n’existe pas."
+
+msgid "Failed to start backup; there's already an ongoing operation"
+msgstr ""
+"Impossible de démarrer la sauvegarde : une autre opération est déjà en cours"
+
+msgid "Failed to restore; there's already an ongoing operation"
+msgstr "Impossible de restaurer : une autre opération est déjà en cours"
+
+msgid "There's already an ongoing operation"
+msgstr "Une autre opération est déjà en cours"
+
+msgid "Failed to Open URL"
+msgstr "Impossible d’ouvrir l’adresse"
+
+msgid "But not all files were successfully backed up"
+msgstr "Mais certains fichiers n’ont pas pu être sauvegardés"
+
+msgid "Restore completed"
+msgstr "Restauration terminée"
+
+msgid "But not all files were successfully restored"
+msgstr "Mais certains fichiers n’ont pas pu être restaurés"
+
+msgid "Backup completed, but not all files were successfully backed up"
+msgstr ""
+"Sauvegarde terminée, mais certains fichiers n’ont pas pu être sauvegardés"
+
+msgid "Restore completed, but not all files were successfully restored"
+msgstr ""
+"Restauration terminée, mais certains fichiers n’ont pas pu être restaurés"
+
+msgid "_Stop"
+msgstr "_Arrêter"
+
+msgid "Failed to back up"
+msgstr "Échec de la sauvegarde"
+
+msgid "Failed to list files"
+msgstr "Impossible de lister les fichiers"
+
+msgid "Failed to restore"
+msgstr "Échec de la restauration"
+
+msgid "_Enter Password…"
+msgstr "_Saisir le mot de passe…"
+
+msgid "Wrong encryption password, try again"
+msgstr "Mot de passe de chiffrement incorrect, veuillez réessayer"
+
+msgid "Wrong Encryption Password"
+msgstr "Mot de passe de chiffrement incorrect"
+
+msgid "Try again."
+msgstr "Veuillez réessayer."
+
+msgid "Encryption setup needed"
+msgstr "Configuration du chiffrement nécessaire"
+
+msgid "Enter Password"
+msgstr "Saisir le mot de passe"
+
+msgid "_Connect…"
+msgstr "Se _connecter…"
+
+msgid "Automatic backups disabled"
+msgstr "Sauvegardes automatiques désactivées"
+
+msgid "None"
+msgstr "Aucun"
+
+msgid "Try closing any open file manager windows and trying again."
+msgstr ""
+"Essayez de fermer les fenêtres ouvertes du gestionnaire de fichiers, puis "
+"réessayez."
+
+msgid "Failed to Open Backup"
+msgstr "Impossible d’ouvrir la sauvegarde"
+
+msgid "Déjà Dup Backups"
+msgstr "Sauvegardes Déjà Dup"
+
+msgid "Access to your %s account is required"
+msgstr "L’accès à votre compte %s est nécessaire"
+
+msgid "Grant Access to %s"
+msgstr "Autoriser l’accès à %s"
+
+msgid "Rclone remote '%s' needs to be configured in Rclone first."
+msgstr ""
+"Le dépôt distant Rclone « %s » doit d’abord être configuré dans Rclone."
+
+msgid ""
+"HTTP network locations are not supported. If you want to connect to a WebDAV "
+"server, use `davs://` or `dav://` instead."
+msgstr ""
+"Les emplacements réseau HTTP ne sont pas pris en charge. Pour vous connecter "
+"à un serveur WebDAV, utilisez plutôt `davs://` ou `dav://`."
+
+msgid ""
+"Remote restic servers are not supported. Try another connection method (like "
+"`sftp://`) instead."
+msgstr ""
+"Les serveurs restic distants ne sont pas pris en charge. Essayez plutôt une "
+"autre méthode de connexion (comme `sftp://`)."
+
+msgid ""
+"The fusermount command is required, but was not found. Please install FUSE."
+msgstr ""
+"La commande fusermount est nécessaire, mais elle est introuvable. Veuillez "
+"installer FUSE."
+
+msgid "Once granted, Backups will automatically continue"
+msgstr "Une fois l’accès autorisé, Sauvegardes continuera automatiquement"
+
+msgid ""
+"Note that you will have to grant access every time because your desktop "
+"session does not support saving credentials"
+msgstr ""
+"Notez que vous devrez autoriser l’accès à chaque fois, car votre session de "
+"bureau ne permet pas d’enregistrer les identifiants"
+
+msgid "_Grant Access…"
+msgstr "_Autoriser l’accès…"
+
+msgid "Required packages need to be installed."
+msgstr "Des paquets nécessaires doivent être installés."
+
+msgid "Required Packages"
+msgstr "Paquets nécessaires"
+
+msgid ""
+"Unrecognized file in storage location: '%s'. Choose an empty folder instead."
+msgstr ""
+"Fichier inconnu dans l’emplacement de stockage : « %s ». Choisissez plutôt un"
+" dossier vide."
+
+msgid "No secret key"
+msgstr "Aucune clé secrète"
+
+msgid "Bad session key"
+msgstr "Clé de session incorrecte"
+
+msgid "Unexpected computer name encountered"
+msgstr "Nom d’ordinateur inattendu"
+
+msgid "Computer Name Changed"
+msgstr "Nom de l’ordinateur modifié"
+
+msgid "The storage location is out of space but busy."
+msgstr "L’emplacement de stockage est plein, mais il est occupé."
+
+msgid "Try closing any open file manager windows and try again."
+msgstr ""
+"Essayez de fermer les fenêtres ouvertes du gestionnaire de fichiers, puis "
+"réessayez."
+
+msgid "New Backup"
+msgstr "Nouvelle sauvegarde"
+
+msgid "_Schedule"
+msgstr "_Planification"
+
+msgid "_Folders"
+msgstr "_Dossiers"
+
+msgid "Storage _Location"
+msgstr "_Emplacement de stockage"
+
+msgid "Bro_wse Backups"
+msgstr "Pa_rcourir les sauvegardes"
+
+msgid "_About Déjà Dup Backups"
+msgstr "À _propos de Sauvegardes Déjà Dup"
+
+msgctxt "verb"
+msgid "_Search"
+msgstr "_Rechercher"
+
+msgid "Restore files to their _original locations"
+msgstr "Restaurer les fichiers à leur emplacement d’_origine"
+
+msgid "Restore files to a _specific folder"
+msgstr "Restaurer les fichiers dans un dossier _précis"
+
+msgid "Up"
+msgstr "Dossier parent"
+
+msgid "_Restore…"
+msgstr "_Restaurer…"
+
+msgid "No Backups Found"
+msgstr "Aucune sauvegarde trouvée"
+
+msgid "This storage location is empty"
+msgstr "Cet emplacement de stockage est vide"
+
+msgid "Create Your First _Backup…"
+msgstr "Créer votre première _sauvegarde…"
+
+msgid "_Restore From a Previous Backup…"
+msgstr "_Restaurer à partir d’une sauvegarde précédente…"
+
+msgctxt "shortcut window"
+msgid "Go up"
+msgstr "Aller au dossier parent"
+
+msgid "When automatic backups were enabled"
+msgstr "Date d’activation des sauvegardes automatiques"
+
+msgid "This time should be in ISO 8601 format."
+msgstr "Cette date doit être au format ISO 8601."
+
+msgid ""
+"Déjà Dup is a simple backup tool. It hides the complexity of backing up the "
+"Right Way (encrypted, off-site, and regular) and uses Restic behind the "
+"scenes."
+msgstr ""
+"Déjà Dup est un outil de sauvegarde simple. Il masque la complexité d’une "
+"sauvegarde bien faite (chiffrée, hors site et régulière) et utilise Restic en"
+" coulisses."
+
+msgid ""
+"Restoring is a breeze — choose a backup and then copy files out using your "
+"file manager"
+msgstr ""
+"La restauration est un jeu d’enfant : choisissez une sauvegarde, puis copiez-"
+"en les fichiers avec votre gestionnaire de fichiers"

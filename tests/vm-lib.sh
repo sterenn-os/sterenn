@@ -1,0 +1,2063 @@
+#!/usr/bin/bash
+# Shared helpers of the virtual machine tests (vm-boot-test.sh,
+# vm-update-test.sh, vm-iso-install-test.sh): install an image to a virtual disk with `bootc install`,
+# boot it in QEMU (UEFI with Secure Boot, KVM), run commands over SSH, check the system,
+# reboot, take screenshots and log in to the desktop.
+#
+# Source it after setting OUT (output directory); it sets WORK (scratch
+# directory, removed on exit).
+# Needs: podman, qemu-system-x86_64, OVMF, socat, openssh-client, jq, KVM.
+
+TESTS_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+WORK="$(mktemp -d -p "${RUNNER_TEMP:-/var/tmp}" sterenn-vm.XXXXXX)"
+SSH_PORT=2222
+mkdir -p "${OUT}"
+
+log() { echo "::notice::$*"; }
+fail() { echo "::error::$*"; exit 1; }
+
+cleanup() {
+    if [[ -f "${WORK}/qemu.pid" ]]; then
+        sudo kill "$(cat "${WORK}/qemu.pid")" 2>/dev/null || true
+    fi
+    sudo rm -rf "${WORK}"
+}
+trap cleanup EXIT
+
+# Installs an image to a raw disk, as a user would with a bootc installer.
+# Usage: vm_install <image in the root podman storage> <target image ref>
+# console=ttyS0: boot messages go to the serial log.
+# systemd.wants=sshd.service: SSH for the checks, only in these tests (bootc
+# keeps the kernel arguments across updates).
+vm_install() {
+    local image="$1" target="$2"
+    ssh-keygen -q -t ed25519 -N '' -f "${WORK}/id_ed25519"
+    truncate -s 40G "${WORK}/disk.raw"
+    log "Installing ${image} to a virtual disk"
+    sudo podman run --rm --privileged --pid=host \
+        --security-opt label=type:unconfined_t \
+        -v /var/lib/containers:/var/lib/containers \
+        -v /dev:/dev \
+        -v "${WORK}:/output" \
+        "${image}" \
+        bootc install to-disk --via-loopback --generic-image --wipe \
+            --target-imgref "${target}" \
+            --root-ssh-authorized-keys /output/id_ed25519.pub \
+            --karg console=tty0 --karg console=ttyS0,115200 \
+            --karg systemd.wants=sshd.service \
+            /output/disk.raw
+    sudo chown "$(id -u):$(id -g)" "${WORK}/disk.raw"
+}
+
+# Boots the disk (UEFI, like most PCs and GNOME Boxes), with Secure Boot on
+# and Microsoft's keys enrolled, as PCs come from the shop. The UEFI variables
+# (boot entries) are kept from one start to the next, as on a real PC.
+# Optional settings, as environment variables:
+#   VM_MEMORY (MiB, default 4096: a modest PC), VM_CPUS (default: the
+#   machine's processors, at most 4; CI runners have 4, so the tests run
+#   faster without testing anything less)
+#   VM_CDROM: an ISO in the CD drive
+#   VM_SERIAL: serial log file name in OUT (default serial.log)
+#   VM_EXTRA_ARGS: array of more QEMU arguments
+vm_start() {
+    local f ovmf_code="" ovmf_vars=""
+    # Debian/Ubuntu (CI runners), then Fedora
+    for f in /usr/share/OVMF/OVMF_CODE_4M.secboot.fd /usr/share/edk2/ovmf/OVMF_CODE.secboot.fd; do
+        if [[ -f "${f}" ]]; then ovmf_code="${f}"; break; fi
+    done
+    for f in /usr/share/OVMF/OVMF_VARS_4M.ms.fd /usr/share/edk2/ovmf/OVMF_VARS.secboot.fd; do
+        if [[ -f "${f}" ]]; then ovmf_vars="${f}"; break; fi
+    done
+    [[ -n "${ovmf_code}" && -n "${ovmf_vars}" ]] || fail "OVMF Secure Boot firmware not found"
+    [[ -f "${WORK}/vars.fd" ]] || cp "${ovmf_vars}" "${WORK}/vars.fd"
+
+    local extra=()
+    if [[ -n "${VM_CDROM:-}" ]]; then
+        # shellcheck disable=SC2054 # QEMU options are comma-separated
+        extra+=(-drive file="${VM_CDROM}",media=cdrom,readonly=on)
+    fi
+    extra+=(${VM_EXTRA_ARGS[@]+"${VM_EXTRA_ARGS[@]}"})
+
+    log "Booting the virtual machine"
+    # smm=on and a secure flash: the firmware keeps the Secure Boot keys
+    # out of reach of the system it starts
+    qemu-system-x86_64 \
+        -machine q35,smm=on,accel=kvm -cpu host -smp "${VM_CPUS:-$(( $(nproc) < 4 ? $(nproc) : 4 ))}" -m "${VM_MEMORY:-4096}" \
+        -global driver=cfi.pflash01,property=secure,value=on \
+        -global ICH9-LPC.disable_s3=1 \
+        -drive if=pflash,format=raw,readonly=on,file="${ovmf_code}" \
+        -drive if=pflash,format=raw,file="${WORK}/vars.fd" \
+        -drive file="${WORK}/disk.raw",format=raw,if=virtio \
+        -netdev user,id=net0,hostfwd=tcp:127.0.0.1:${SSH_PORT}-:22 \
+        -device virtio-net-pci,netdev=net0 \
+        -device virtio-vga,xres=1920,yres=1080 \
+        -display none \
+        -serial file:"${OUT}/${VM_SERIAL:-serial.log}" \
+        -monitor unix:"${WORK}/monitor.sock",server,nowait \
+        -qmp unix:"${WORK}/qmp.sock",server,nowait \
+        -pidfile "${WORK}/qemu.pid" -daemonize \
+        "${extra[@]}"
+}
+
+# Checks that the system started with Secure Boot on, and that no kernel
+# module was refused for its signature. Usage: vm_check_secure_boot <label>
+#   Returns 1 if a check failed. NVIDIA image: its driver is signed with a key
+#   the person enrolls at the first boot, which the virtual machine does not
+#   do, so refused NVIDIA modules are expected there (it has no NVIDIA GPU).
+vm_check_secure_boot() {
+    local label="$1" level="${CHECK_LEVEL:-error}" state rejected
+    state="$(vm 'mokutil --sb-state' 2>&1 || true)"
+    echo "${label}: ${state}"
+    if ! grep -q 'SecureBoot enabled' <<< "${state}"; then
+        echo "::${level}::${label}: Secure Boot is not on (${state})"
+        return 1
+    fi
+    rejected="$(vm 'journalctl -k -b --no-pager -o cat' \
+        | grep -iE 'module verification failed|Key was rejected|unsigned module|Lockdown: .*module' || true)"
+    [[ -z "${rejected}" ]] && return 0
+    echo "${rejected}"
+    if vm 'bootc status --json' | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
+        echo "::notice::${label}: kernel modules refused with Secure Boot on (expected for the NVIDIA driver until its key is enrolled)"
+        return 0
+    fi
+    echo "::${level}::${label}: kernel modules were refused with Secure Boot on"
+    return 1
+}
+
+# True while the virtual machine is running
+vm_running() {
+    [[ -f "${WORK}/qemu.pid" ]] && kill -0 "$(cat "${WORK}/qemu.pid")" 2>/dev/null
+}
+
+vm() {
+    ssh -q -i "${WORK}/id_ed25519" -p "${SSH_PORT}" \
+        -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+        -o ConnectTimeout=5 -o BatchMode=yes root@127.0.0.1 "$@"
+}
+monitor() {
+    echo "$*" | socat - UNIX-CONNECT:"${WORK}/monitor.sock" >/dev/null
+}
+# QEMU's machine protocol, for what the monitor has no command for. The
+# connection stays open a moment: QEMU drops the commands it has not run yet
+# when it closes.
+qmp() {
+    { printf '%s\n' '{"execute":"qmp_capabilities"}' "$1"; sleep 0.5; } \
+        | socat -t 1 - UNIX-CONNECT:"${WORK}/qmp.sock" >/dev/null
+}
+# Usage: pointer <x> <y> [click]
+#   Moves the pointer to a point of the 1920 x 1080 screen, and clicks there.
+#   Needs a tablet (-device virtio-tablet-pci in VM_EXTRA_ARGS), whose
+#   positions go from 0 to 32767: the virtual mouse only moves by steps that
+#   the desktop speeds up.
+pointer() {
+    local x=$(( $1 * 32767 / 1919 )) y=$(( $2 * 32767 / 1079 )) down
+    qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"abs","data":{"axis":"x","value":'"${x}"'}},{"type":"abs","data":{"axis":"y","value":'"${y}"'}}]}}'
+    [[ "${3:-}" == click ]] || return 0
+    sleep 0.5
+    for down in true false; do
+        qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":'"${down}"',"button":"left"}}]}}'
+    done
+}
+
+# power_button_x <screenshot>
+#   The x of the middle of the panel's last button (the power menu). The
+#   panel is centered at the top, as wide as its applets: going right from
+#   the middle of the screen, it ends where the wallpaper (bluer than the
+#   panel, and not an icon) shows for 10 pixels.
+power_button_x() {
+    python3 -I - "$1" <<'EOF_PANEL'
+import sys
+from collections import Counter
+from PIL import Image
+
+image = Image.open(sys.argv[1]).convert("RGB")
+width = image.width
+row = [image.getpixel((x, 24)) for x in range(width)]
+# The panel's color: the most common one around the middle of the screen
+middle = row[width // 2 - 200:width // 2 + 200]
+quantized = Counter((r // 8, g // 8, b // 8) for r, g, b in middle).most_common(1)[0][0]
+panel_red, _, panel_blue = (c * 8 + 4 for c in quantized)
+run = 0
+for x in range(width // 2, width):
+    red, _, blue = row[x]
+    run = run + 1 if blue >= panel_blue + 25 and red <= panel_red + 25 else 0
+    if run == 10:
+        # The button's middle, 22 pixels left of the panel's end
+        print(x - 9 - 22)
+        sys.exit(0)
+sys.exit(1)
+EOF_PANEL
+}
+
+# Usage: screenshot <name>
+#   The screen as ${OUT}/<name>.png. QEMU may still be writing the file when
+#   the monitor answers: waits until it is whole (a PNG ends with its IEND
+#   chunk), 2 seconds at most, rather than 2 seconds every time (a boot test
+#   takes about 45 screenshots).
+screenshot() {
+    local name="$1" i
+    rm -f "${OUT}/${name}.png"
+    echo "screendump ${OUT}/${name}.png -f png" | socat - UNIX-CONNECT:"${WORK}/monitor.sock" >/dev/null || true
+    for (( i = 0; i < 20; i++ )); do
+        [[ "$(tail -c 8 "${OUT}/${name}.png" 2>/dev/null | od -An -tx1 | tr -d ' \n')" == 49454e44ae426082 ]] \
+            && return 0
+        sleep 0.1
+    done
+    if [[ ! -s "${OUT}/${name}.png" ]]; then
+        echo "screendump ${OUT}/${name}.ppm" | socat - UNIX-CONNECT:"${WORK}/monitor.sock" >/dev/null || true
+        sleep 2
+    fi
+}
+
+# Usage: login_frames <name> <seconds> <most moves> <click:x,y|key:code>
+#   The login screen, as fast as QEMU takes screenshots, from just before the
+#   action and for that long (tests/login-frames.py): its panel must not move
+#   more times than that. The password field went away a moment when another
+#   account was picked or a password checked, so the panel moved, then came
+#   back. Keeps the panel in each place and in the last frame, side by side,
+#   in ${SHOTS}/<name>.png; an action that changed nothing (a click that
+#   missed) is said too. Warnings only.
+login_frames() {
+    local output moves
+    if ! output="$(python3 -I "${TESTS_DIR}/login-frames.py" "${WORK}/qmp.sock" \
+            "${WORK}/frames" "${OUT}/${SHOTS}/$1.png" "$2" "$4" 2>&1)"; then
+        echo "::warning::Login screen ($1): no screenshots: ${output}"
+        return 0
+    fi
+    echo "${output}"
+    moves="$(sed -n 's/^moves //p' <<<"${output}")"
+    if (( ${moves:-0} > $3 )); then
+        echo "::warning::Login screen ($1): the panel moved ${moves} times, at most $3 expected"
+    fi
+    if [[ "$(sed -n 's/^changed //p' <<<"${output}")" == no ]]; then
+        echo "::warning::Login screen ($1): the action changed nothing on the screen"
+    fi
+}
+
+# Usage: window_frames <name> <seconds> <command>
+#   Opens a window as the test user while QEMU takes screenshots as fast as
+#   it can, from just before and for that long (tests/window-frames.py):
+#   once shown, the window must not change after standing still a moment.
+#   Tools' toolbox said one thing, then another, in its tiles as it read
+#   them. Keeps the window in each state it took, side by side, in
+#   ${SHOTS}/<name>.png. Warnings only.
+window_frames() {
+    local capture output late
+    python3 -I "${TESTS_DIR}/window-frames.py" "${WORK}/qmp.sock" "${WORK}/frames" \
+        "${OUT}/${SHOTS}/$1.png" "$2" >"${WORK}/window-frames.log" 2>&1 &
+    capture=$!
+    # (the screen without the window first)
+    sleep 1
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f $3 >/dev/null 2>&1 </dev/null" \
+        || warn "could not start $3"
+    if ! wait "${capture}"; then
+        warn "$1: no screenshots: $(cat "${WORK}/window-frames.log")"
+        return 0
+    fi
+    output="$(cat "${WORK}/window-frames.log")"
+    echo "${output}"
+    if grep -qx "shown none" <<<"${output}"; then
+        warn "$1: the window did not show"
+    fi
+    late="$(sed -n 's/^late changes //p' <<<"${output}")"
+    if (( ${late:-0} > 0 )); then
+        warn "$1: the window changed ${late} times after it showed"
+    fi
+}
+
+# Waits for SSH (a boot can take a few minutes)
+# Usage: vm_wait_ssh [name of the screenshot taken on timeout]
+vm_wait_ssh() {
+    local deadline=$((SECONDS + 600))
+    until vm true 2>/dev/null; do
+        if (( SECONDS > deadline )); then
+            screenshot "${1:-no-ssh}"
+            tail -n 50 "${OUT}/${VM_SERIAL:-serial.log}" || true
+            fail "The virtual machine did not answer over SSH within 10 minutes"
+        fi
+        sleep 10
+    done
+    log "The virtual machine is up"
+}
+
+# Reboots and waits for the new boot to answer over SSH
+vm_reboot() {
+    local old new deadline=$((SECONDS + 600))
+    old="$(vm cat /proc/sys/kernel/random/boot_id)"
+    log "Rebooting the virtual machine"
+    vm 'systemctl reboot' || true
+    until new="$(vm cat /proc/sys/kernel/random/boot_id 2>/dev/null)" && [[ "${new}" != "${old}" ]]; do
+        if (( SECONDS > deadline )); then
+            screenshot "no-reboot"
+            tail -n 50 "${OUT}/${VM_SERIAL:-serial.log}" || true
+            fail "The virtual machine did not come back within 10 minutes of the reboot"
+        fi
+        sleep 10
+    done
+    log "The virtual machine is back"
+}
+
+# Digest of the image the system booted
+vm_booted_digest() {
+    vm 'bootc status --json' | jq -r '.status.booted.image.imageDigest'
+}
+
+# Checks that the system started cleanly and the login screen is up.
+# Usage: vm_check_system <label>
+#   Logs go to OUT with the label in their name. Returns 1 if a check failed;
+#   prints the problems as GitHub errors, or as warnings when
+#   CHECK_LEVEL=warning.
+vm_check_system() {
+    local label="$1" level="${CHECK_LEVEL:-error}" errors=0
+    local state all_failed failed unit deadline
+
+    state="$(vm 'timeout 300 systemctl is-system-running --wait' || true)"
+    vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
+    vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
+    cat "${OUT}/bootc-status-${label}.txt"
+
+    # Units that fail because of the CI machine, not the image:
+    # - mcelog: "AMD Processor family 26: mcelog does not support this processor"
+    # - EXTRA_IGNORED_UNITS (e.g. "nvidia-persistenced|nvidia-cdi-refresh"):
+    #   units that need hardware the virtual machine lacks, such as an NVIDIA
+    #   GPU (nvidia-cdi-refresh.path fails with its service)
+    local ignored="^(mcelog${EXTRA_IGNORED_UNITS:+|${EXTRA_IGNORED_UNITS}})\\.(service|path) "
+    all_failed="$(vm 'systemctl --failed --no-legend --plain' || true)"
+    failed="$(grep -vE "${ignored}" <<< "${all_failed}" | grep -v '^$' || true)"
+    if [[ -n "${all_failed}" ]]; then
+        echo "Failed units (including the ignored ones):"
+        echo "${all_failed}"
+    fi
+    if [[ "${state}" != running && "${state}" != degraded ]] || [[ -n "${failed}" ]]; then
+        echo "::${level}::${label}: system state is '${state}'. Failed units: $(awk '{print $1}' <<< "${failed}" | xargs)"
+        for unit in $(awk '{print $1}' <<< "${failed}"); do
+            vm "journalctl -b -u ${unit} --no-pager -n 30" || true
+        done
+        errors=1
+    fi
+
+    # NVIDIA image: bootc applied its kernel arguments (usr/lib/bootc/kargs.d)
+    if vm 'bootc status --json' | jq -e '.status.booted.image.image.image | test("-nvidia[:@]")' >/dev/null; then
+        vm 'grep -q nvidia-drm.modeset=1 /proc/cmdline && grep -q modprobe.blacklist=nouveau /proc/cmdline' \
+            || { echo "::${level}::${label}: the NVIDIA kernel arguments are missing"; vm 'cat /proc/cmdline' || true; errors=1; }
+    fi
+
+    vm_check_secure_boot "${label}" || errors=1
+
+    vm 'systemctl is-active cosmic-greeter.service' \
+        || { echo "::${level}::${label}: cosmic-greeter.service is not active"; errors=1; }
+
+    # The login screen starts through a login shell as its own user: anything
+    # /etc/profile.d prints there shows on the screen before it appears
+    # (a "brew: Permission denied", for one). Checked on the text
+    # console the login screen started on (what the user sees) and by running
+    # that login shell again as the login screen's user.
+    local profile_output greeter_output
+    profile_output="$(vm 'stat -c "%A %U %C %n" /home/linuxbrew/.linuxbrew /home/linuxbrew/.linuxbrew/bin/brew 2>&1;
+        journalctl -b _TRANSPORT=audit --no-pager 2>/dev/null | grep -i "avc.*brew" | tail -n 5;
+        echo ---; { tr -s " " < /dev/vcs1; } 2>/dev/null | grep -o "[^ ]*profile\.d[^|]*" | cut -c1-300;
+        runuser -u cosmic-greeter -- sh -l -c true 2>&1')" || true
+    echo "Homebrew files, and login shell messages of the login screen user:"
+    echo "${profile_output}"
+    greeter_output="$(sed '1,/^---$/d' <<< "${profile_output}")"
+    if [[ -n "${greeter_output}" ]]; then
+        echo "::${level}::${label}: the login screen's login shell prints messages: ${greeter_output}"
+        errors=1
+    fi
+
+    # The login screen runs its own compositor
+    deadline=$((SECONDS + 120))
+    until vm 'pgrep -x cosmic-comp' >/dev/null; do
+        if (( SECONDS > deadline )); then
+            echo "::${level}::${label}: the login screen compositor (cosmic-comp) is not running"
+            vm 'journalctl -b -u cosmic-greeter.service --no-pager -n 80' || true
+            errors=1
+            break
+        fi
+        sleep 5
+    done
+    vm 'journalctl -b -p warning --no-pager' > "${OUT}/journal-warnings-${label}.log" || true
+    return "${errors}"
+}
+
+# Usage: vm_check_tuning <label>
+#   System tuning that only shows on a booted system (see the "System tuning"
+#   checks of build_files/99-tests.sh for what is in the image). Returns 1 if
+#   a check failed. Called once per way of installing (bootc install, ISO).
+vm_check_tuning() {
+    local label="$1" errors=0 unit
+    local -a problems=()
+
+    vm 'swapon --show=NAME --noheadings | grep -q zram' \
+        || problems+=("no compressed RAM swap (zram)")
+    for unit in systemd-oomd.service fstrim.timer tuned.service uupd.timer \
+                bootc-update-ca-trust.service bootc-update-crypto-policies.service; do
+        vm "systemctl is-active --quiet ${unit}" || problems+=("${unit} is not active")
+    done
+    # TRIM now rather than waiting a week: it must succeed and go through the
+    # mount table, not the "/" line that the installer writes to fstab
+    if vm 'systemctl start fstrim.service'; then
+        vm 'journalctl -b -u fstrim.service --no-pager -o cat | tail -n 8' || true
+    else
+        problems+=("fstrim.service failed")
+        vm 'journalctl -b -u fstrim.service --no-pager -n 20' || true
+    fi
+    # Kernel settings of /usr/lib/sysctl.d/60-sterenn.conf, as applied
+    local setting
+    for setting in vm.swappiness=180 vm.page-cluster=0 vm.dirty_bytes=268435456 \
+                   vm.dirty_background_bytes=134217728 fs.inotify.max_user_instances=8192; do
+        vm "[ \"\$(sysctl -n ${setting%%=*})\" = ${setting#*=} ]" \
+            || problems+=("sysctl ${setting%%=*} is not ${setting#*=}")
+    done
+    vm 'swapon --show; oomctl | head -n 20' || true
+
+    for problem in "${problems[@]}"; do
+        echo "::error::${label}: ${problem}"
+        errors=1
+    done
+    return "${errors}"
+}
+
+# Desktop screenshots, to check the look without a PC: logs a test user in
+# through the login screen, then opens a few views and apps. Only a login that
+# does not give a COSMIC session is a failure (desktop_tour returns 1); a
+# missing screenshot or app is a warning: it doesn't keep a working image from
+# shipping.
+# Files are numbered in the order they are taken (tests/screenshot-sheet.py).
+DEMO_USER=demo
+DEMO_PASSWORD=sterennos  # letters only: typed as US QWERTY key codes below
+SHOTS=screenshots
+
+type_text() {
+    local i key
+    for (( i = 0; i < ${#1}; i++ )); do
+        key="${1:i:1}"
+        case "${key}" in
+            .) key="dot" ;;
+            /) key="slash" ;;
+        esac
+        monitor "sendkey ${key}"
+        sleep 0.15
+    done
+}
+wait_for() {
+    local seconds="$1"; shift
+    local deadline=$((SECONDS + seconds))
+    until vm "$@" >/dev/null 2>&1; do
+        (( SECONDS > deadline )) && return 1
+        sleep 1
+    done
+}
+warn() { echo "::warning::Desktop screenshots: $*"; }
+# Usage: still_watch; <start a program>; still_wait
+#   The wait between starting a program and its screenshot: until its window
+#   has opened and the screen stands still (tests/wait-still.py, which says
+#   what it waited for), 4 seconds at least and 12 at most after the start.
+#   A page that fills late after standing still (from the network, or from a
+#   service that has to start) gets a fixed wait of 12 seconds instead.
+#   still_cancel: when the program did not start.
+still_watch() {
+    python3 -I "${TESTS_DIR}/wait-still.py" "${WORK}/qmp.sock" "${WORK}/frames" 5 3 13 \
+        > "${WORK}/still.log" 2>&1 &
+    STILL_PID=$!
+    # (its first frame is the screen without the window)
+    sleep 1
+}
+still_wait() {
+    if wait "${STILL_PID}"; then
+        cat "${WORK}/still.log"
+    else
+        echo "no frames ($(tr '\n' ' ' < "${WORK}/still.log")): waiting 12 s"
+        sleep 12
+    fi
+}
+still_cancel() {
+    kill "${STILL_PID}" 2>/dev/null || true
+    wait "${STILL_PID}" 2>/dev/null || true
+}
+# Usage: close_app <pattern of the whole command line, as pkill -f reads it>
+#   Stops a program of the test user, waits until it is gone (3 seconds at
+#   most), then a moment for its window to leave the screen.
+close_app() {
+    vm "pkill -u ${DEMO_USER} -f '$1'
+        for i in \$(seq 30); do pgrep -u ${DEMO_USER} -f '$1' >/dev/null || break; sleep 0.1; done" || true
+    sleep 1
+}
+# A problem the boot test fails on but the update test only warns about (its
+# account was made by the previous image): what a new account gets at its
+# first login (COSMIC's first-run assistant, Sterenn OS's tour) and the
+# Firefox policies. Kept in DESKTOP_PROBLEMS for the boot test.
+DESKTOP_PROBLEMS=()
+desktop_problem() { warn "$*"; DESKTOP_PROBLEMS+=("$*"); }
+
+# Creates the test user if needed and shows it on the login screen (the
+# login screen reads the accounts when it starts)
+demo_user() {
+    if ! vm "id ${DEMO_USER}" >/dev/null 2>&1; then
+        vm "useradd -m -c Sterenn ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd" \
+            || { warn "could not create the test user"; return 1; }
+    fi
+    # The computer's name, shown in the terminal screenshot: Sterenn OS's
+    # default, "sterenn" (DEFAULT_HOSTNAME in os-release, which
+    # NetworkManager keeps). Images published before it (the update test's
+    # first boot, the ISO install test) can take a name from the runner's
+    # network (ip-10-0-2-15), which changes from one run to the next: they
+    # get "sterenn" set.
+    local name
+    name="$(vm 'cat /proc/sys/kernel/hostname' || true)"
+    if [[ "${name}" != sterenn ]]; then
+        desktop_problem "the computer is named '${name}', not sterenn"
+        vm 'hostnamectl hostname sterenn' || warn "could not set the computer name"
+    fi
+    vm 'systemctl restart cosmic-greeter.service' \
+        || { warn "could not restart the login screen"; return 1; }
+    wait_for 120 'pgrep -x cosmic-greeter' || { warn "the login screen did not come back"; return 1; }
+    sleep 20
+}
+
+# Logs the test user in with the keyboard, as a person would, and sets
+# DEMO_ENV to the environment of its session, its language included (the
+# apps the tests open speak it, as the ones a person opens). The password is
+# typed a second time if the first try gives no session (a key lost by the
+# virtual keyboard is not a broken image).
+# Usage: demo_login <name of the screenshot taken if it fails>
+demo_login() {
+    mkdir -p "${OUT}/${SHOTS}"
+    local try
+    for try in 1 2; do
+        if (( try == 2 )); then
+            screenshot "${SHOTS}/$1"
+            warn "no COSMIC session after the first try, typing the password again"
+            monitor "sendkey ctrl-a"
+            monitor "sendkey backspace"
+            sleep 1
+        fi
+        type_text "${DEMO_PASSWORD}"
+        monitor "sendkey ret"
+        wait_for 120 "pgrep -u ${DEMO_USER} -x cosmic-panel" && break
+        if (( try == 2 )); then
+            screenshot "${SHOTS}/$1"
+            warn "the test user did not get a COSMIC session"
+            vm 'journalctl -b -u cosmic-greeter.service --no-pager -n 60' || true
+            return 1
+        fi
+    done
+    local uid run_dir wayland locale
+    uid="$(vm "id -u ${DEMO_USER}")"
+    run_dir="/run/user/${uid}"
+    wayland="$(vm "ls ${run_dir} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
+    [[ -n "${wayland}" ]] || { warn "no Wayland socket in ${run_dir}"; return 1; }
+    # The session's language settings, from its panel, in place of SSH's
+    locale="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
+        | grep -E '^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES)=' | tr '\n' ' ' || true)"
+    DEMO_ENV="-u LANG -u LANGUAGE -u LC_ALL -u LC_MESSAGES ${locale}XDG_RUNTIME_DIR=${run_dir} WAYLAND_DISPLAY=${wayland} DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus"
+}
+
+# The start of the tour only: the test user logs in at the login screen and
+# gets a COSMIC session, with a screenshot of each. For an image the whole
+# tour does not run on (vm-boot-test.sh, BOOT_TEST=short). Returns 1 without
+# a session.
+desktop_login() {
+    mkdir -p "${OUT}/${SHOTS}"
+    demo_user || return 1
+    screenshot "${SHOTS}/01-login-screen"
+    demo_login 02-login-failed || return 1
+    # The session starts its programs, and the tour opens (a new account)
+    sleep 30
+    screenshot "${SHOTS}/02-first-login"
+}
+
+# The whole tour: login screen, first login, desktop, App Library, a few apps
+# and the lock screen
+desktop_tour() {
+    mkdir -p "${OUT}/${SHOTS}"
+    demo_user || return 1
+    # New accounts get the first steps tour (not the account kept from the
+    # previous image in the update test)
+    local first_steps=false
+    vm "test -e ~${DEMO_USER}/.config/sterenn/first-steps-pending" && first_steps=true
+    screenshot "${SHOTS}/01-login-screen"
+    demo_login 02-login-failed || return 1
+    # The website shows these screenshots in every language: in English, the
+    # test system's (none set). Dark: tests/check-site-shots.py
+    local setting
+    for setting in ${DEMO_ENV}; do
+        [[ "${setting}" =~ ^(LANG|LANGUAGE|LC_ALL|LC_MESSAGES)=(.*)$ ]] || continue
+        [[ "${BASH_REMATCH[2]}" =~ ^((C|POSIX|en)([._@:].*)?)?$ ]] \
+            || desktop_problem "the session is not in English (${setting}), as the website's screenshots must be"
+    done
+
+    # First login: COSMIC's first-run assistant (cosmic-initial-setup) must
+    # not open (new accounts skip it, build_files/20-cosmic.sh); our tour
+    # opens instead. (The update test's account comes from the stable
+    # image, see vm-update-test.sh.)
+    sleep 30
+    if vm "pgrep -u ${DEMO_USER} -f cosmic-initial-setup" >/dev/null; then
+        screenshot "${SHOTS}/02-first-run"
+        desktop_problem "COSMIC's first-run assistant opened at the first login"
+        vm "pkill -u ${DEMO_USER} -f cosmic-initial-setup" || true
+        sleep 8
+    fi
+    if [[ "${first_steps}" == true ]]; then
+        first_steps_shots || true
+    fi
+    # Backups (Déjà Dup): its package starts the monitor that runs the
+    # automatic backups at login (a Flatpak could not, see 30-packages.sh)
+    wait_for 30 "pgrep -u ${DEMO_USER} -f deja-dup-monitor" \
+        || desktop_problem "the Déjà Dup backup monitor did not start at login"
+    # The Games folder (sterenn-games-folder.service), next to the folders of
+    # xdg-user-dirs; English here, the test system has no language set
+    wait_for 30 "grep -qx 'XDG_GAMES_DIR=\"\$HOME/Games\"' /home/${DEMO_USER}/.config/user-dirs.dirs \
+            && test -d /home/${DEMO_USER}/Games" \
+        || desktop_problem "the Games folder was not made at login"
+
+    screenshot "${SHOTS}/03-desktop"
+    dock_checks
+
+    # App Library (Super+A): the application icons
+    monitor "sendkey meta_l-a"
+    sleep 5
+    screenshot "${SHOTS}/04-app-library"
+    monitor "sendkey esc"
+    sleep 3
+    workspaces_shot
+
+    # Files (the folder icons: the test user's home, in grid view), Settings
+    # (accent, theme), COSMIC Store (our rebuild, which no other step starts:
+    # a crash fails vm_check_crashes), Sterenn OS Tools (its home, tools, the
+    # computer's name being changed, a failure card, the developer tools
+    # list, Change computers, Web apps
+    # without its sites' logos for the screenshot comparison, then with the
+    # logos that came in the usual wait, which shows they come quickly) and
+    # Keyboard shortcuts
+    # (Sterenn OS's own apps; images before them skip them). A command may
+    # start with VARIABLE=value settings.
+    local entry name cmd program settings fixed
+    for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" "06-store|cosmic-store" \
+        "06-tools-overview|/usr/libexec/sterenn-tools" \
+        "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
+        "06-tools-inside|/usr/libexec/sterenn-tools --tool inside" \
+        "06-tools-rename|STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools --tool inside" \
+        "06-tools-software|/usr/libexec/sterenn-tools --tool apps" \
+        "06-tools-look|/usr/libexec/sterenn-tools --tool look" \
+        "06-tools-repair|/usr/libexec/sterenn-tools --tool repair" \
+        "06-tools-advanced|/usr/libexec/sterenn-tools --tool advanced" \
+        "06-tools-help|/usr/libexec/sterenn-tools --tool help" \
+        "06-tools-failure|STERENN_TOOLS_PREVIEW=failure /usr/libexec/sterenn-tools --tool space" \
+        "06-tools-developer|STERENN_TOOLS_PREVIEW=developer-tools /usr/libexec/sterenn-tools --tool apps" \
+        "06-tools-disks|/usr/libexec/sterenn-tools --tool disks" \
+        "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
+        "06-tools-web-apps|STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps" \
+        "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \
+        "06-quick-menu|/usr/libexec/sterenn-tools --quick" \
+        "06-shortcuts|/usr/libexec/sterenn-tour --shortcuts"; do
+        name="${entry%%|*}"
+        cmd="${entry#*|}"
+        settings=""
+        while [[ "${cmd%% *}" == *=* ]]; do
+            settings+=" ${cmd%% *}"
+            cmd="${cmd#* }"
+        done
+        program="${cmd%% *}"
+        if [[ "${program}" == /* ]] && ! vm "test -x ${program}"; then
+            continue
+        fi
+        # The screenshot once the window is there and filled (still_watch).
+        # A fixed wait for the pages that fill late after standing still:
+        # COSMIC Store (it reads the app catalogs), the toolbox opened for the
+        # first time (its tiles wait for rpm-ostree, flatpak and fwupd, which
+        # has to start) and the Web apps logos (from the network).
+        fixed=false
+        case "${name}" in
+            06-store|06-tools-overview|06-tools-web-apps-logos) fixed=true ;;
+        esac
+        [[ "${fixed}" == true ]] || still_watch
+        if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV}${settings} \
+                setsid -f ${cmd} >/dev/null 2>&1 </dev/null"; then
+            warn "could not start ${cmd}"
+            [[ "${fixed}" == true ]] || still_cancel
+            continue
+        fi
+        if [[ "${fixed}" == true ]]; then
+            sleep 12
+            # The website shows the Web apps with their logos: all of the
+            # built-in sites' (webapps.rs), each one a picture of its own
+            # (.png or .svg; .none: the site gave none)
+            if [[ "${name}" == 06-tools-web-apps-logos ]]; then
+                local sites
+                sites="$(sed -n '/^pub const SITES/,/^];/p' "${TESTS_DIR}/../build_files/first_steps/src/webapps.rs" \
+                    | grep -c '"https://')"
+                if wait_for 40 "test \"\$(ls /home/${DEMO_USER}/.cache/sterenn/site-icons \
+                        | grep -cE '\\.(png|svg)\$')\" -ge ${sites}"; then
+                    sleep 3
+                else
+                    warn "the Web apps page is missing some of the ${sites} sites' logos"
+                    vm "ls -l /home/${DEMO_USER}/.cache/sterenn/site-icons" || true
+                fi
+            fi
+        else
+            # (not in a subshell, which could not wait for the watcher)
+            echo -n "${name}: "
+            still_wait
+        fi
+        # (Files opens in list view: Ctrl+2 shows the folders as a grid of
+        # big icons. Files keeps the choice for this account)
+        if [[ "${name}" == 05-files ]]; then
+            monitor "sendkey ctrl-2"
+            sleep 3
+        fi
+        screenshot "${SHOTS}/${name}"
+        # The whole program name: "cosmic-settings" alone would also stop
+        # cosmic-settings-daemon (COSMIC 1.12's session does not start it again,
+        # and every app then misses setting changes), "cosmic-files" the
+        # Files applet
+        close_app "^(/usr/bin/)?${program}( |\$)"
+    done
+
+    # Tools' toolbox opened again: from its first frame, its tiles say what
+    # they said when it was last read in full (opened above), so nothing
+    # changes as it reads them again
+    if vm "test -x /usr/libexec/sterenn-tools"; then
+        window_frames 06-tools-overview-frames 8 /usr/libexec/sterenn-tools
+        close_app '^/usr/libexec/sterenn-tools'
+    fi
+
+    # Web apps: an address typed or pasted in Another site
+    web_apps_address_checks
+
+    # Updates while a new version downloads: its progress bar, from a
+    # progress file like the one bootc's download writes (update_progress.rs).
+    # This one and the next are taken before the light theme step: with
+    # COSMIC 1.12, the Updates windows opened after it were not the active
+    # window (no accent border)
+    local progress=/run/sterenn/update-progress.jsonl
+    if vm "test -x /usr/libexec/sterenn-updates" \
+        && vm "mkdir -p /run/sterenn && printf '%s\\n' \
+            '{\"type\":\"ProgressBytes\",\"task\":\"pulling\",\"bytes\":1288490188,\"bytesTotal\":2147483648}' \
+            > ${progress}"; then
+        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/06-updates-progress"
+            close_app '^/usr/libexec/sterenn-updates'
+        fi
+        vm "rm -f ${progress}" || true
+    fi
+
+    # Updates with a new version ready for the next restart, as a computer
+    # on the stable channel shows it once the weekly update has downloaded:
+    # the website shows this one (06-updates-light shows the test system's
+    # own state). The test system has no such update, so the page reads a
+    # made-up rpm-ostree status (STERENN_UPDATES_STATUS_JSON, updates_status.rs):
+    # this image's version as the update, the stable versions of one and two
+    # weeks before as the current and previous ones
+    local booted ready=/run/sterenn/updates-ready.json
+    booted="$(vm 'rpm-ostree status --json' \
+        | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
+    if [[ "${booted}" =~ ^([0-9]+)\.([0-9]{8}) ]] && vm "test -x /usr/libexec/sterenn-updates"; then
+        local major="${BASH_REMATCH[1]}" day="${BASH_REMATCH[2]}" status
+        status="$(jq -n --arg ready "${major}.${day}" \
+            --arg current "${major}.$(date -u -d "${day} -7 days" +%Y%m%d)" \
+            --arg previous "${major}.$(date -u -d "${day} -14 days" +%Y%m%d)" \
+            --arg image "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable" \
+            '{deployments: [
+                {version: $ready, "container-image-reference": $image, booted: false, staged: true},
+                {version: $current, "container-image-reference": $image, booted: true, staged: false},
+                {version: $previous, "container-image-reference": $image, booted: false, staged: false}]}')"
+        if vm "mkdir -p /run/sterenn && cat > ${ready} && chmod 644 ${ready}" <<< "${status}" \
+            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
+                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/06-updates"
+            close_app '^/usr/libexec/sterenn-updates'
+        fi
+        vm "rm -f ${ready}" || true
+    else
+        warn "no Updates screenshot with an update ready (booted version: ${booted:-unknown})"
+    fi
+
+    # Updates once more with the light theme: its symbols and accent must
+    # read on both (COSMIC apps follow the setting as it changes)
+    local mode_dir="~${DEMO_USER}/.config/cosmic/com.system76.CosmicTheme.Mode/v1"
+    if vm "test -x /usr/libexec/sterenn-updates" \
+        && vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${mode_dir} && printf false > ${mode_dir}/is_dark'"; then
+        sleep 5
+        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/06-updates-light"
+            close_app '^/usr/libexec/sterenn-updates'
+        fi
+        vm "runuser -u ${DEMO_USER} -- sh -c 'printf true > ${mode_dir}/is_dark'" \
+            || warn "could not switch back to the dark theme"
+        sleep 5
+    fi
+
+    # Firefox, a first-boot flatpak in the dock, with the Sterenn OS
+    # policies it reads from its systemconfig extension (mounted at
+    # /app/etc/firefox in its sandbox, see sterenn-firefox.conf)
+    firefox_shot
+
+    # Terminal: prompt and fastfetch
+    terminal_shot
+
+    # Lock screen
+    if vm 'loginctl lock-sessions'; then
+        sleep 8
+        screenshot "${SHOTS}/08-lock-screen"
+    else
+        warn "could not lock the session"
+    fi
+}
+
+# The workspaces overview, opened from the panel's Workspaces button (its
+# third on the left) as a person would, then closed (Escape). The overview
+# is drawn by the cosmic-workspaces that the session starts (cosmic-session,
+# with the compositor's privileged protocols): the button runs the program
+# again, which only asks the running one to show it. The screen below the
+# panel must change (the overview's strip of workspaces); if it does not,
+# says which copies of cosmic-workspaces run, who owns its D-Bus name and
+# what it logged.
+workspaces_shot() {
+    local running x shot before change
+    running="ps -o pid=,ppid=,etimes=,args= -u ${DEMO_USER} | grep '[c]osmic-workspaces' || true"
+    vm "${running}" | grep -q . \
+        || desktop_problem "cosmic-workspaces, which draws the workspaces overview, was not running in the session"
+    pointer 960 0
+    sleep 1
+    screenshot panel
+    before=""
+    for shot in "${OUT}/panel.png" "${OUT}/panel.ppm"; do
+        [[ -s "${shot}" ]] && before="${shot}" && break
+    done
+    # The panel is centered: it starts where its end mirrors. Its left
+    # buttons are 48 pixels apart, the first one 24 pixels in.
+    if [[ -z "${before}" ]] || ! x="$(power_button_x "${before}")"; then
+        x=1248
+        warn "the panel's end was not found, power button taken at ${x}"
+    fi
+    x=$(( 1920 - (x + 22) + 24 + 2 * 48 ))
+    pointer "${x}" 24 click
+    sleep 4
+    screenshot "${SHOTS}/04-workspaces"
+    for shot in "${OUT}/${SHOTS}/04-workspaces.png" "${OUT}/${SHOTS}/04-workspaces.ppm"; do
+        [[ -s "${shot}" ]] && break
+    done
+    # The mean change of the screen below the panel, from 0 to 255: about 3
+    # with the overview's strip, 0 without
+    change="$(python3 -I - "${before}" "${shot}" <<'EOF_CHANGE' || true
+import sys
+from PIL import Image, ImageChops, ImageStat
+
+before, after = (Image.open(path).convert("L").crop((0, 60, 1920, 1080)) for path in sys.argv[1:3])
+print(round(ImageStat.Stat(ImageChops.difference(before, after)).mean[0], 2))
+EOF_CHANGE
+)"
+    rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
+    if [[ -z "${change}" ]]; then
+        warn "the workspaces overview could not be compared with the desktop"
+    elif ! python3 -c "import sys; sys.exit(float(sys.argv[1]) < 1)" "${change}"; then
+        desktop_problem "the panel's Workspaces button (at x ${x}) did not open the workspaces overview (screen change ${change})"
+        log "Workspaces overview: $(vm "${running}" | tr '\n' ' ')"
+        log "Workspaces overview, D-Bus name: $(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            busctl --user status com.system76.CosmicWorkspaces 2>&1 | grep -E '^(PID|Comm|CommandLine|Failed)' | tr '\n' ' '" || true)"
+        log "Workspaces overview, its log: $(vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o cat \
+            | grep -iE 'workspaces|panel-button' | tail -n 20 | tr '\n' ' '" || true)"
+    fi
+    monitor "sendkey esc"
+    sleep 2
+    pointer 0 0
+}
+
+# Usage: vm_check_crashes <label>
+#   Programs that crashed since the system started (systemd-coredump). A crash
+#   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
+#   a warning. Run after desktop_tour, which starts the session and some apps.
+vm_check_crashes() {
+    local label="$1" errors=0 crashes line name
+    # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
+    # followed by its stack trace
+    crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
+    while IFS= read -r line; do
+        [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
+        name="${BASH_REMATCH[1]}"
+        # (names are cut to 15 characters: sterenn-tou)
+        if [[ "${name}" == cosmic* ]]; then
+            echo "::error::${label}: ${name} crashed (${line})"
+            errors=1
+        else
+            echo "::warning::${label}: ${name} crashed (${line})"
+        fi
+    done <<< "${crashes}"
+    if [[ -n "${crashes}" ]]; then
+        printf '%s\n' "${crashes}" > "${OUT}/crashes-${label}.log"
+        # When each program crashed and with which signal, then the top of
+        # each crashed thread's stack (the first one listed), in the run's
+        # annotations: the artifacts are not always at hand
+        log "${label}: crashes: $(vm 'coredumpctl list --no-pager --no-legend' 2>/dev/null | tr -s ' ' | tr '\n' ';')"
+        awk '/^Process [0-9]+ \(/ { if (out) print out; out = $2 " " $3 ":"; frames = -1; next }
+            /Stack trace of thread/ { frames = (frames == -1) ? 0 : 99; next }
+            frames >= 0 && frames < 12 && /^ *#[0-9]+ / { sub(/^ +/, ""); out = out " " $0 " |"; frames++ }
+            END { if (out) print out }' <<< "${crashes}" | while IFS= read -r line; do
+            log "${label}: stack of ${line:0:1800}"
+        done
+        # A Rust program says why it panicked before it aborts
+        log "${label}: panics: $(vm "journalctl -b --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
+    fi
+    return "${errors}"
+}
+
+# How long the login screen waits for the password field after an account is
+# picked: it asks greetd to start that account's login, and greetd answers
+# with the first question of the login's PAM modules. Timed here on greetd's
+# socket, as the login screen does it, for an account picked after a pause
+# (a service that PAM wakes up may have stopped again: fprintd stops 30 s
+# after its last use) and for one picked right after. Only reported (a
+# warning above 2 s): timings in a busy virtual machine vary. The login screen
+# is restarted after, as its own login request was replaced.
+# Usage: greeter_switch_timing <account> <another account> <a third one>
+greeter_switch_timing() {
+    local timings user took rest
+    vm "authselect current 2>&1 | head -n 4; grep -hE '^-?auth' /etc/pam.d/cosmic-greeter /etc/pam.d/system-auth" || true
+    sleep 35
+    # Third account: with fprintd masked, when the login uses it (to see what
+    # waking it up costs)
+    local masked=""
+    if vm "grep -qE '^auth.*pam_fprintd' /etc/pam.d/system-auth"; then
+        masked="$3"
+    fi
+    timings="$(vm "python3 - $1 $2${masked:+ mask:${masked}}" <<'PY'
+import json
+import socket
+import struct
+import subprocess
+import sys
+import time
+
+pid = subprocess.run(["pgrep", "-x", "cosmic-greeter"], capture_output=True,
+                     text=True, check=True).stdout.split()[0]
+with open(f"/proc/{pid}/environ", "rb") as environ:
+    path = next(item.split(b"=", 1)[1].decode() for item in environ.read().split(b"\0")
+                if item.startswith(b"GREETD_SOCK="))
+
+
+def read(sock, size):
+    data = b""
+    while len(data) < size:
+        chunk = sock.recv(size - len(data))
+        if not chunk:
+            sys.exit("greetd closed the connection")
+        data += chunk
+    return data
+
+
+def request(sock, message):
+    data = json.dumps(message).encode()
+    sock.sendall(struct.pack("=I", len(data)) + data)
+    return json.loads(read(sock, struct.unpack("=I", read(sock, 4))[0]))
+
+
+for user in sys.argv[1:]:
+    if user.startswith("mask:"):
+        user = user[5:]
+        subprocess.run(["systemctl", "mask", "--runtime", "--now", "fprintd.service"],
+                       check=True, capture_output=True)
+        time.sleep(1)
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.connect(path)
+        request(sock, {"type": "cancel_session"})
+        start = time.monotonic()
+        answer = request(sock, {"type": "create_session", "username": user})
+        took = time.monotonic() - start
+        request(sock, {"type": "cancel_session"})
+    print(f"{user} {took:.2f} {answer.get('auth_message_type', answer.get('type'))}:"
+          f" {answer.get('auth_message', answer.get('description', ''))}")
+PY
+)" || echo "::warning::Login screen: could not time the password prompt: ${timings}"
+    while read -r user took rest; do
+        [[ -n "${user}" ]] || continue
+        echo "::notice::Login screen: the password prompt for ${user} came after ${took} s (${rest})"
+        if awk -v t="${took}" 'BEGIN { exit !(t > 2) }'; then
+            echo "::warning::Login screen: ${took} s before the password prompt for ${user}"
+        fi
+    done <<<"${timings}"
+    vm 'journalctl -b --no-pager -u fprintd.service | tail -n 6; systemctl unmask --runtime fprintd.service' || true
+    vm 'systemctl restart cosmic-greeter.service' || true
+    wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
+}
+
+# Sterenn OS's first steps tour, which opens at the first login of a new
+# account: one screenshot per page (Alt+Right turns the page), then closed.
+# Nobody picks where they come from, so the pages are those of the general path.
+FIRST_STEPS_PAGES=5
+
+first_steps_shots() {
+    local page
+    if ! wait_for 60 "pgrep -u ${DEMO_USER} -f sterenn-tour\$"; then
+        desktop_problem "the first steps tour did not open at the first login"
+        return 1
+    fi
+    sleep 8
+    for (( page = 1; page <= FIRST_STEPS_PAGES; page++ )); do
+        screenshot "${SHOTS}/02-first-steps-${page}"
+        monitor "sendkey alt-right"
+        sleep 3
+    done
+    vm "pkill -u ${DEMO_USER} -f sterenn-tour\$" || true
+    sleep 3
+    vm "test ! -e ~${DEMO_USER}/.config/sterenn/first-steps-pending" \
+        || desktop_problem "the first steps tour would open again at the next login"
+}
+
+# The terminal as the test user sees it: the Sterenn OS prompt (Starship) and
+# fastfetch. Text checks first, as the user's login shell runs them,
+# then COSMIC Terminal opened in a small git project, so the prompt shows its
+# path and git segments, with `fastfetch` typed in it.
+# The screenshot sheet adds a full-size crop of the window
+# (tests/screenshot-sheet.py).
+TERMINAL_PROJECT=projects/hello
+
+terminal_checks() {
+    local result line
+    result="$(vm "runuser -u ${DEMO_USER} -- bash -l -s -- ${TERMINAL_PROJECT}" \
+        < "${TESTS_DIR}/vm-terminal-checks.sh" 2>&1)" \
+        || result="FAIL could not run the checks as ${DEMO_USER}: ${result}"
+    # Terminals opened from the desktop inherit the session's environment:
+    # the welcome banner's guard must not be in it, or no terminal greets
+    if vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)/environ" \
+            | grep -q '^UWELCOME_SHOWN='; then
+        result+=$'\nFAIL the desktop session exports UWELCOME_SHOWN, so terminals show no welcome banner'
+    fi
+    while IFS= read -r line; do
+        [[ "${line}" == "FAIL "* ]] && warn "terminal: ${line#FAIL }"
+    done <<< "${result}"
+    [[ "${result}" != *"FAIL "* ]]
+}
+
+terminal_shot() {
+    terminal_checks || true
+    if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            sh -c 'cd ~${DEMO_USER}/${TERMINAL_PROJECT} || cd; exec setsid -f cosmic-term' \
+            >/dev/null 2>&1 </dev/null"; then
+        warn "could not start cosmic-term"
+        return 1
+    fi
+    sleep 12
+    type_text fastfetch
+    monitor "sendkey ret"
+    sleep 6
+    screenshot "${SHOTS}/07-terminal"
+    vm "pkill -u ${DEMO_USER} -f '^(/usr/bin/)?cosmic-term'" || true
+    sleep 3
+}
+
+FIREFOX=org.mozilla.firefox
+firefox_shot() {
+    local policies
+    policies="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} flatpak run --command=cat ${FIREFOX} \
+        /app/etc/firefox/policies/policies.json" 2>&1)" || policies=""
+    jq -e '.policies.DisableTelemetry' <<<"${policies}" >/dev/null 2>&1 \
+        || desktop_problem "Firefox does not see the Sterenn OS policies: $(head -c 300 <<<"${policies}")"
+    if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            setsid -f flatpak run ${FIREFOX} >/dev/null 2>&1 </dev/null"; then
+        warn "could not start Firefox"
+        return 1
+    fi
+    sleep 20
+    screenshot "${SHOTS}/06-web-browser"
+    # The policies installed the Sterenn theme and turned it on (Firefox keeps
+    # its add-ons in the profile's extensions.json)
+    local addons
+    addons="$(vm "find /home/${DEMO_USER}/.var/app/${FIREFOX} -name extensions.json \
+        -exec cat {} +" 2>/dev/null)" || addons=""
+    if [[ -z "${addons}" ]]; then
+        warn "Firefox wrote no extensions.json, the Sterenn theme was not checked"
+    elif ! jq -se 'any(.[].addons[]; .id == "theme@sterenn-os.github.io" and .active)' \
+            <<<"${addons}" >/dev/null 2>&1; then
+        desktop_problem "Firefox did not turn on the Sterenn theme"
+    fi
+    # The Home button, right after Reload (the ShowHomeButton policy).
+    # Firefox keeps the toolbar layout in the profile's prefs.js, as a JSON
+    # string in browser.uiCustomization.state.
+    local prefs navbar
+    prefs="$(vm "find /home/${DEMO_USER}/.var/app/${FIREFOX} -name prefs.js \
+        -exec cat {} +" 2>/dev/null)" || prefs=""
+    navbar="$(sed -n 's/^user_pref("browser\.uiCustomization\.state", \(".*"\));$/\1/p' \
+        <<<"${prefs}" | jq -rs 'first // empty' 2>/dev/null \
+        | jq -c '.placements."nav-bar"' 2>/dev/null)" || navbar=""
+    if [[ -z "${navbar}" || "${navbar}" == null ]]; then
+        warn "Firefox wrote no toolbar layout, the Home button was not checked"
+    elif ! jq -e 'index("stop-reload-button") as $reload
+            | $reload != null and .[$reload + 1] == "home-button"' \
+            <<<"${navbar}" >/dev/null 2>&1; then
+        desktop_problem "Firefox's Home button is not right after Reload: ${navbar}"
+    fi
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} flatpak kill ${FIREFOX}" || true
+    sleep 3
+}
+
+# The dock reads the launchers only when it starts: a pinned app installed
+# after that (a first-boot flatpak, while the first session opens) would keep
+# a blank icon that opens nothing. sterenn-dock-refresh, started at login,
+# ends at once when every pinned app is installed (as here: the first boot
+# installed them before the login), and otherwise starts the dock's app list
+# again when one comes. Shown here with Thunderbird's launcher, put aside
+# while it starts, then back.
+DOCK_REFRESH=/usr/libexec/sterenn-dock-refresh
+dock_checks() {
+    local before after log=/tmp/sterenn-dock-refresh.log
+    local launcher=/var/lib/flatpak/exports/share/applications/org.mozilla.thunderbird.desktop
+    if vm "pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" >/dev/null; then
+        desktop_problem "sterenn-dock-refresh still runs, although every app of the dock is installed"
+    fi
+    before="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" \
+        || { desktop_problem "the dock's app list (cosmic-app-list) does not run"; return 0; }
+    vm "mv ${launcher} /var/tmp/" || { warn "could not put Thunderbird's launcher aside"; return 0; }
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${DOCK_REFRESH} >${log} 2>&1 </dev/null" \
+        || desktop_problem "could not start sterenn-dock-refresh"
+    sleep 5
+    vm "mv /var/tmp/${launcher##*/} ${launcher%/*}/" \
+        || { desktop_problem "could not put Thunderbird's launcher back"; return 0; }
+    wait_for 60 "! pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" \
+        || desktop_problem "sterenn-dock-refresh still waits for Thunderbird, installed again"
+    after="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" || after=""
+    if [[ -z "${after}" || "${after}" == "${before}" ]]; then
+        desktop_problem "the dock's app list did not start again for Thunderbird ($(vm "cat ${log}" 2>&1 | tr '\n' ' '))"
+    fi
+    vm "pkill -u ${DEMO_USER} -f ${DOCK_REFRESH}" || true
+    sleep 3
+}
+
+# The screen follows the size of the virtual machine's window, as in GNOME
+# Boxes and virt-manager (vm-boot-test.sh gives the virtual machine their
+# SPICE channel, and a VNC server). After the desktop tour, with the test
+# user's session open: spice-vdagent, which brings the window size from SPICE
+# clients, runs and opened the SPICE channel; then the "window" is resized
+# (tests/vm-window-size.py: QEMU hands the size to the virtual graphics card
+# exactly as it does for SPICE clients) and the screen must take each size,
+# through sterenn-vm-display. Without it first, to tell when COSMIC follows on
+# its own. Returns 1 when something is wrong; ends at the starting size, for
+# the screenshots that follow.
+WINDOW_SIZE=1920x1080  # virtio-vga's xres and yres in vm_start
+screen_size() {
+    rm -f "${WORK}/size.png"
+    monitor "screendump ${WORK}/size.png -f png"
+    sleep 1
+    python3 -c 'import struct, sys
+print("%dx%d" % struct.unpack(">II", open(sys.argv[1], "rb").read(24)[16:24]))' "${WORK}/size.png" 2>/dev/null
+}
+# Usage: resize_window <WxH> <seconds to wait for the screen to take it>
+#   Returns 1 if the screen is not at that size in time; prints the size it
+#   is at then (QEMU's answer goes to stderr)
+resize_window() {
+    local size="$1" deadline=$((SECONDS + $2)) now
+    python3 "${TESTS_DIR}/vm-window-size.py" "${WORK}/vnc.sock" "${size%x*}" "${size#*x}" >&2 \
+        || { echo "its old size (QEMU did not resize the window)"; return 1; }
+    until now="$(screen_size)" && [[ "${now}" == "${size}" ]]; do
+        if (( SECONDS > deadline )); then
+            echo "${now:-unknown}"
+            return 1
+        fi
+        sleep 2
+    done
+}
+window_size_checks() {
+    local failed=0 agent port now
+    problem() { echo "::error::Window size: $*"; failed=1; }
+    # The SPICE agent of the session, connected through its system daemon
+    wait_for 30 "pgrep -u ${DEMO_USER} -x spice-vdagent" \
+        || problem "spice-vdagent does not run in the test user's session"
+    port="$(vm 'readlink -f /dev/virtio-ports/com.redhat.spice.0')" || port=""
+    agent="$(vm 'pgrep -o -x spice-vdagentd')" || agent=""
+    if [[ -z "${port}" || -z "${agent}" ]] \
+        || ! wait_for 30 "ls -l /proc/${agent}/fd | grep -q ' ${port}\$'"; then
+        problem "spice-vdagentd did not open the SPICE channel (${port:-no port}), so SPICE clients would not send the window size"
+        vm 'journalctl -b --no-pager -o cat -u spice-vdagentd; journalctl -b --no-pager -o cat -t spice-vdagent' || true
+    fi
+    vm "pgrep -u ${DEMO_USER} -f '/usr/libexec/sterenn-vm-display\$'" >/dev/null \
+        || problem "sterenn-vm-display does not run in the test user's session"
+    now="$(screen_size)"
+    [[ "${now}" == "${WINDOW_SIZE}" ]] || problem "the screen is at ${now:-an unknown size} after login, not ${WINDOW_SIZE}"
+
+    # COSMIC alone (information only)
+    vm "pkill -u ${DEMO_USER} -f '/usr/libexec/sterenn-vm-display\$'" || true
+    sleep 2
+    if now="$(resize_window 1440x810 15)"; then
+        echo "::notice::Window size: COSMIC followed the window on its own: sterenn-vm-display may no longer be needed"
+    else
+        echo "Window size: COSMIC alone stays at ${now} when the window is 1440x810 (as with COSMIC 1.12, why sterenn-vm-display exists)"
+    fi
+
+    # With sterenn-vm-display, started as at login
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f /usr/libexec/sterenn-vm-display \
+            >/tmp/sterenn-vm-display.log 2>&1 </dev/null" \
+        || problem "could not start sterenn-vm-display"
+    sleep 3
+    now="$(resize_window 1600x900 20)" \
+        || problem "the screen stays at ${now} when the window is 1600x900"
+    screenshot window-resized
+    now="$(resize_window "${WINDOW_SIZE}" 20)" \
+        || problem "the screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
+    if (( failed )); then
+        vm 'cat /tmp/sterenn-vm-display.log; ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
+        vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} wlr-randr" || true
+    fi
+    return "${failed}"
+}
+
+# The mean color of a few pixels of a screenshot, as "R G B"
+# Usage: color_at <screenshot> <x> <y>
+color_at() {
+    python3 -I - "$@" <<'EOF_COLOR'
+import sys
+from PIL import Image
+
+image = Image.open(sys.argv[1]).convert("RGB")
+x, y = int(sys.argv[2]), int(sys.argv[3])
+pixels = [image.getpixel((x + dx, y + dy)) for dx in range(-2, 3) for dy in range(-2, 3)]
+print(*(sum(p[c] for p in pixels) // len(pixels) for c in range(3)))
+EOF_COLOR
+}
+
+# Web apps' Another site, as a person fills it in: an address typed into its
+# box, then one copied in another app (wl-copy) and pasted with Ctrl+V, then
+# with the box's right-click menu, then copied from the box itself and
+# pasted back, then typed again. Each time it must show there and turn Add
+# on (in a virtual machine, an address typed or pasted there once vanished,
+# Add stayed off, and the box took no more keys). The box and Add are found
+# from the top left corner of the Tools window (active_window_corner); the
+# menu opens at the pointer, Paste third.
+WEB_APPS_FIELD=(740 516)
+WEB_APPS_ADD=(865 508)
+WEB_APPS_MENU_PASTE=(35 91)
+
+# active_window_corner <screenshot>
+#   The top left corner of the active window, as "x y": where its accent
+#   border (COSMIC's active hint, 3 pixels) starts on the left and at the top.
+active_window_corner() {
+    python3 -I - "$1" <<'EOF_CORNER'
+import sys
+from PIL import Image
+
+image = Image.open(sys.argv[1]).convert("RGB")
+pixels = image.load()
+accent = (79, 141, 255)
+
+
+def first_line(count, length, at):
+    # The first line holding 300 accent pixels in a row (the rounded
+    # corners and the panel's accent buttons are shorter)
+    for line in range(count):
+        run = 0
+        for i in range(length):
+            run = run + 1 if at(line, i) == accent else 0
+            if run == 300:
+                return line
+    sys.exit(1)
+
+
+left = first_line(image.width, image.height, lambda x, y: pixels[x, y])
+top = first_line(image.height, image.width, lambda y, x: pixels[x, y])
+print(left, top)
+EOF_CORNER
+}
+
+web_apps_address_checks() {
+    local shot before after
+    vm "test -x /usr/libexec/sterenn-tools" || return 0
+    # The color of Add in a screenshot taken now
+    wa_add_color() {
+        screenshot "$1"
+        for shot in "${OUT}/$1.png" "${OUT}/$1.ppm"; do
+            [[ -s "${shot}" ]] && break
+        done
+        color_at "${shot}" "${add[@]}" 2>/dev/null || echo "0 0 0"
+    }
+    # Whether Add is on: brighter than while the box was empty
+    wa_lit() {
+        local r g b r0 g0 b0
+        read -r r g b <<< "$1"
+        read -r r0 g0 b0 <<< "${before}"
+        (( r + g + b > r0 + g0 + b0 + 60 ))
+    }
+    # Empties the box
+    wa_clear_box() {
+        monitor "sendkey ctrl-a"
+        sleep 0.5
+        monitor "sendkey backspace"
+        sleep 1
+    }
+    # Usage: wa_check <screenshot> <how the address got there>
+    wa_check() {
+        sleep 2
+        after="$(wa_add_color "${SHOTS}/$1")"
+        wa_lit "${after}" || desktop_problem "Web apps: Add stays off once an address is $2 in Another site (Add's color: ${before} empty, ${after} then)"
+    }
+
+    # The address to paste, copied in another app: wl-copy keeps it in the
+    # clipboard until something else is copied
+    local copied=0
+    if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            setsid -f wl-copy https://www.laposte.fr/ >/dev/null 2>&1 </dev/null"; then
+        copied=1
+    else
+        warn "Web apps: wl-copy could not put an address in the clipboard"
+    fi
+
+    if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_TOOLS_PREVIEW=offline \
+            setsid -f /usr/libexec/sterenn-tools --tool web-apps >/dev/null 2>&1 </dev/null"; then
+        desktop_problem "Web apps: could not open the page"
+        return 0
+    fi
+    sleep 12
+    local corner x y field add
+    screenshot web-apps-window
+    for shot in "${OUT}/web-apps-window.png" "${OUT}/web-apps-window.ppm"; do
+        [[ -s "${shot}" ]] && break
+    done
+    if ! corner="$(active_window_corner "${shot}")"; then
+        mv "${shot}" "${OUT}/${SHOTS}/06-tools-web-apps-not-found.${shot##*.}" || true
+        desktop_problem "Web apps: the Tools window was not found on the screen"
+        vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-tools( |\$)'" || true
+        return 0
+    fi
+    rm -f "${OUT}"/web-apps-window.*
+    read -r x y <<< "${corner}"
+    field=($((x + WEB_APPS_FIELD[0])) $((y + WEB_APPS_FIELD[1])))
+    add=($((x + WEB_APPS_ADD[0])) $((y + WEB_APPS_ADD[1])))
+    pointer "${field[@]}" click
+    sleep 1
+    before="$(wa_add_color web-apps-empty)"
+    rm -f "${OUT}"/web-apps-empty.*
+    type_text laposte.fr
+    wa_check 06-tools-web-apps-typed typed
+
+    if (( copied )); then
+        wa_clear_box
+        monitor "sendkey ctrl-v"
+        wa_check 06-tools-web-apps-pasted "pasted with Ctrl+V"
+        wa_clear_box
+        pointer "${field[@]}"
+        sleep 0.5
+        qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"right"}}]}}'
+        qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"right"}}]}}'
+        sleep 2
+        screenshot "${SHOTS}/06-tools-web-apps-menu"
+        pointer $((field[0] + WEB_APPS_MENU_PASTE[0])) $((field[1] + WEB_APPS_MENU_PASTE[1])) click
+        sleep 1
+        pointer "${field[@]}"
+        wa_check 06-tools-web-apps-pasted-menu "pasted from its right-click menu"
+    fi
+    # Copied from the box itself, then pasted back
+    wa_clear_box
+    type_text laposte.fr
+    sleep 1
+    monitor "sendkey ctrl-a"
+    sleep 0.5
+    monitor "sendkey ctrl-c"
+    sleep 1
+    monitor "sendkey backspace"
+    sleep 1
+    monitor "sendkey ctrl-v"
+    wa_check 06-tools-web-apps-pasted-own "copied from the box and pasted back with Ctrl+V"
+    # And typed again, after the pastes
+    wa_clear_box
+    type_text lemonde.fr
+    wa_check 06-tools-web-apps-typed-again "typed again after pasting"
+
+    vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-tools( |\$)'" || true
+    vm "pkill -u ${DEMO_USER} -x wl-copy" || true
+    pointer 0 0
+    sleep 3
+}
+
+# Saves the journal of the test user's session
+demo_journal() {
+    vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager" > "${OUT}/journal-${DEMO_USER}${1:+-$1}.log" 2>/dev/null || true
+}
+
+# Parental controls, after the desktop tour (the test user's session is
+# open, locked by the tour's last step): a child account created with the
+# app's helper (rules, service, web filter), screenshots of the app, then the
+# test user itself as a child: the warning before its time is up, the more
+# time window and more time given; then (parental_time_up_checks) its
+# session closed when the time is up, and the login refused. Returns 1 when
+# a rule is not applied; a missing screenshot or an unreachable family
+# filter is a warning.
+# Other disks (Tools, Other disks): a second, empty virtual disk (vdb, added by
+# vm-boot-test.sh) gets an ext4 partition labeled "Mes Jeux" before the
+# desktop tour (Tools then lists it), then the helper opens it at startup and
+# stops doing so, as Apply does. Returns 1 when something is wrong.
+DATA_DISK_LABEL="Mes Jeux"
+disks_prepare() {
+    vm "printf 'label: gpt\n,,0FC63DAF-8483-4772-8E79-3D69D8477DE4\n' | sfdisk -q /dev/vdb \
+        && udevadm settle && mkfs.ext4 -q -L '${DATA_DISK_LABEL}' /dev/vdb1 && udevadm settle" \
+        || { echo "::error::Other disks: could not prepare the test disk"; return 1; }
+}
+disks_checks() {
+    local failed=0 uuid uid mp=/var/mnt/Mes-Jeux output system
+    problem() { echo "::error::Other disks: $*"; failed=1; }
+    uuid="$(vm 'blkid -s UUID -o value /dev/vdb1')" || { problem "no test disk"; return 1; }
+    uid="$(vm "id -u ${DEMO_USER}")"
+    output="$(vm "PKEXEC_UID=${uid} /usr/libexec/sterenn-tools-helper disks ${uuid}=on" 2>&1)" \
+        || problem "the helper did not open the disk: ${output}"
+    vm "findmnt -no SOURCE ${mp}" | grep -q '^/dev/vdb1$' || problem "the disk is not open at ${mp}"
+    vm "grep -qE '^UUID=${uuid} ${mp} ext4 [^ ]*nofail[^ ]*x-sterenn-disk 0 2\$' /etc/fstab" \
+        || problem "no fstab line for it: $(vm 'cat /etc/fstab')"
+    [[ "$(vm "stat -c %u ${mp}")" == "${uid}" ]] || problem "the new, empty disk is not the user's"
+    vm "runuser -u ${DEMO_USER} -- touch /mnt/Mes-Jeux/steam-library-test" \
+        || problem "the user cannot write to it at /mnt/Mes-Jeux"
+    vm "grep -q '^filesystems=.*${mp};' /var/lib/flatpak/overrides/com.valvesoftware.Steam" \
+        || problem "Steam (Flatpak) was not given ${mp}"
+    # Again: nothing changes, no second line
+    vm "PKEXEC_UID=${uid} /usr/libexec/sterenn-tools-helper disks ${uuid}=on" >/dev/null 2>&1 \
+        || problem "turning it on twice failed"
+    [[ "$(vm "grep -c 'UUID=${uuid}' /etc/fstab")" == 1 ]] || problem "two fstab lines for it"
+    # Off: closed, line and folder gone, its files kept
+    output="$(vm "/usr/libexec/sterenn-tools-helper disks ${uuid}=off" 2>&1)" \
+        || problem "the helper did not close the disk: ${output}"
+    vm "mountpoint -q ${mp}" && problem "still open after off"
+    vm "grep -q 'UUID=${uuid}' /etc/fstab" && problem "its fstab line is still there"
+    vm "test -e ${mp}" && problem "its folder is still there"
+    vm "grep -q '${mp}' /var/lib/flatpak/overrides/com.valvesoftware.Steam" \
+        && problem "Steam (Flatpak) still has ${mp}"
+    vm 'd="$(mktemp -d)" && mount /dev/vdb1 "$d" && { test -e "$d/steam-library-test"; s=$?; umount "$d"; rmdir "$d"; exit "$s"; }' \
+        || problem "its files were not kept"
+    # The system's own partition is refused (in use, or in fstab)
+    system="$(vm 'findmnt -nvo UUID /sysroot')"
+    output="$(vm "/usr/libexec/sterenn-tools-helper disks ${system}=on" 2>&1)" \
+        && problem "the system partition was accepted"
+    [[ "${output}" == "${system} system" || "${output}" == "${system} in-fstab" ]] \
+        || problem "the system partition: ${output}"
+    return "${failed}"
+}
+
+# "Switch user", after the desktop tour (the test user's session is open,
+# locked by the tour's last step) and before the parental checks. With a
+# second account: the entry of the power menu and the button of the lock
+# screen, then the program behind them, run as from the panel. The session
+# stays locked and a login screen shows on console 7, where the test user
+# gets its own session back with its password (no second session). Again
+# from the unlocked session, with the keyboard shortcut: the same login
+# screen comes back. It stays on console 7, in the background, while the
+# parental checks use the boot console's (two login screens at once).
+# Returns 1 when something is wrong; a missing screenshot is a warning.
+# The login screen lists the accounts by full name: the second account's
+# ("Tom") must sort after the test user's ("Sterenn"), which stays first.
+SWITCH_USER=tom
+SWITCH_PASSWORD=sterenntom  # letters only, as DEMO_PASSWORD
+switch_user_checks() {
+    local switch_failed=0 session uid
+    problem() { echo "::error::Switch user: $*"; switch_failed=1; }
+    session="$(vm "loginctl show-user ${DEMO_USER} -p Display --value")" || session=""
+    [[ -n "${session}" ]] || { problem "the test user has no graphical session"; return 1; }
+    switch_user_steps
+    # The test user's session on screen and unlocked, without the second
+    # account, for the parental checks
+    if ! vm 'grep -qx tty1 /sys/class/tty/tty0/active'; then
+        vm "loginctl activate ${session} && loginctl unlock-session ${session}" || true
+    fi
+    uid="$(vm "id -u ${SWITCH_USER}")" || uid=""
+    vm "userdel -r ${SWITCH_USER}" || true
+    # AccountsService forgets a deleted account half a second after
+    # /etc/passwd changes. The child account of the parental checks gets the
+    # same user number: created before that, AccountsService would give it
+    # the deleted account's object, and its avatar would go to that one.
+    if [[ -n "${uid}" ]] && ! wait_for 15 "! busctl --system get-property org.freedesktop.Accounts \
+            /org/freedesktop/Accounts/User${uid} org.freedesktop.Accounts.User UserName 2>/dev/null \
+            | grep -qx 's \"${SWITCH_USER}\"'"; then
+        echo "::warning::Switch user: AccountsService still knows the deleted account"
+    fi
+    return "${switch_failed}"
+}
+switch_user_steps() {
+    locked_hint() { # yes|no: waits until the session's LockedHint is that
+        wait_for 20 "loginctl show-session ${session} -p LockedHint --value | grep -qx $1"
+    }
+    on_screen() { # <console>: waits until that console is on screen
+        wait_for 60 "grep -qx tty$1 /sys/class/tty/tty0/active"
+    }
+    # The program of the panel and the lock screen, run outside any login
+    # session as the panel's applets are (in the user's own service manager),
+    # where polkit must let it start sterenn-switch-user.service
+    switch_user() {
+        local output
+        output="$(vm "timeout 90 runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            systemd-run --user --wait --pipe --quiet /usr/libexec/sterenn-switch-user" 2>&1)" \
+            || { problem "sterenn-switch-user failed: ${output}"; return 1; }
+    }
+    # Back to the test user's session from the login screen of console 7,
+    # with its password
+    resume() {
+        type_text "${DEMO_PASSWORD}"
+        monitor "sendkey ret"
+        if ! on_screen 1 || ! locked_hint no; then
+            screenshot "${SHOTS}/08-switch-user-not-resumed"
+            problem "the login screen did not give the test user its session back ($1)"
+            vm 'journalctl -b --no-pager -u sterenn-login-screen@7.service -n 40' || true
+            return 1
+        fi
+        # (its other sessions are those of runuser, still open while a
+        # program started through it runs)
+        local others
+        others="$(vm "for id in \$(loginctl show-user ${DEMO_USER} -p Sessions --value); do
+            [ \"\$id\" = ${session} ] || loginctl show-session \"\$id\" -p Type --value; done")" || true
+        if grep -qE '^(wayland|x11)$' <<<"${others}"; then
+            problem "the test user got a second graphical session ($1)"
+            vm 'loginctl list-sessions' || true
+        fi
+    }
+
+    # The lock screen tells logind, which parental controls read too
+    locked_hint yes || problem "the lock screen did not set the session's LockedHint"
+    vm "useradd -m -c Tom ${SWITCH_USER} && echo ${SWITCH_USER}:${SWITCH_PASSWORD} | chpasswd" \
+        || { problem "could not add a second account"; return 1; }
+    vm "loginctl unlock-session ${session}" || true
+    locked_hint no || problem "the session's LockedHint stays on once it is unlocked"
+
+    # The power menu: its button is the panel's last one (the panel is
+    # shown at the top edge when it hides behind a window)
+    sleep 3
+    pointer 960 0
+    sleep 1
+    local shot x
+    screenshot panel
+    for shot in "${OUT}/panel.png" "${OUT}/panel.ppm"; do
+        [[ -s "${shot}" ]] && break
+    done
+    if ! x="$(power_button_x "${shot}")"; then
+        x=1248
+        echo "::warning::Switch user: the panel's end was not found, power button taken at ${x}"
+    fi
+    rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
+    pointer "${x}" 24 click
+    sleep 3
+    screenshot "${SHOTS}/08-switch-user-1-menu"
+    pointer 1700 700 click
+    pointer 0 0
+    sleep 2
+
+    # The lock screen, which counts the accounts again at each lock
+    vm "loginctl lock-session ${session}" || problem "could not lock the session"
+    locked_hint yes || problem "the lock screen did not set the session's LockedHint"
+    sleep 5
+    screenshot "${SHOTS}/08-switch-user-2-lock-screen"
+
+    # A login screen on console 7, the test user's account marked as open
+    switch_user || return 1
+    if ! on_screen 7 || ! vm 'systemctl -q is-active sterenn-login-screen@7.service'; then
+        screenshot "${SHOTS}/08-switch-user-no-login-screen"
+        problem "no login screen on console 7"
+        vm 'journalctl -b --no-pager -u sterenn-switch-user.service -u sterenn-login-screen@7.service -n 40' || true
+        return 1
+    fi
+    wait_for 60 'pgrep -u cosmic-greeter -x cosmic-greeter' \
+        || problem "the login screen of console 7 did not start"
+    sleep 15
+    screenshot "${SHOTS}/08-switch-user-3-login"
+    # Another account picked, then the test user's again (the avatars of a
+    # login screen with two accounts, the test user's on the left): the
+    # panel stays in place
+    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,516
+    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,516
+    pointer 0 0
+    resume "first time" || return 1
+    vm 'systemctl -q is-active sterenn-login-screen@7.service' \
+        || problem "the login screen of console 7 ended when the session was resumed"
+
+    # From the unlocked session, with its keyboard shortcut (Super + Ctrl +
+    # Escape): locked first, then the same login screen
+    monitor "sendkey meta_l-ctrl-esc"
+    locked_hint yes || problem "Super + Ctrl + Escape did not lock the session"
+    on_screen 7 || problem "the login screen of console 7 did not come back"
+    [[ "$(vm 'systemctl list-units --no-legend "sterenn-login-screen@*.service" | wc -l')" == 1 ]] \
+        || problem "a second login screen was started instead of showing the first one again"
+    sleep 5
+    resume "second time"
+}
+
+# The computer's name (Tools, What's inside): the helper renames it as Save
+# does (static and running name, no pretty name left, as COSMIC Settings
+# does), refuses a name Tools did not make a hostname of, then gives it back
+# Sterenn OS's own name. Returns 1 when something is wrong.
+name_checks() {
+    local failed=0 output name
+    problem() { echo "::error::Computer name: $*"; failed=1; }
+    output="$(vm '/usr/libexec/sterenn-tools-helper hostname Leas-laptop' 2>&1)" \
+        || problem "the helper did not rename it: ${output}"
+    name="$(vm 'hostnamectl hostname --static' || true)"
+    [[ "${name}" == Leas-laptop ]] || problem "its saved name is '${name}'"
+    name="$(vm 'cat /proc/sys/kernel/hostname' || true)"
+    [[ "${name}" == Leas-laptop ]] || problem "the running system is still named '${name}'"
+    name="$(vm 'hostnamectl hostname --pretty' || true)"
+    [[ -z "${name}" ]] || problem "a pretty name is left: '${name}'"
+    vm "/usr/libexec/sterenn-tools-helper hostname 'Léa laptop'" >/dev/null 2>&1 \
+        && problem "a name with a space and an accent was accepted"
+    vm '/usr/libexec/sterenn-tools-helper hostname sterenn' >/dev/null 2>&1 \
+        || problem "could not give it back its name"
+    return "${failed}"
+}
+
+PARENTAL_CHILD=lea
+# Python scripts of the system that the checks run as the child
+PROBES=/usr/local/share/sterenn-tests
+# A child's session that only says it is locked (logind's LockedHint, which
+# the session's owner can set: busctl ... SetLockedHint) is locked for real by
+# the service, and its time still counts while its lock screen does not run
+# (stopped), then is locked for real again once it runs again. Part of
+# parental_checks (problem), with the test user as a child on screen; leaves
+# its session unlocked.
+fake_lock_checks() {
+    local session object used before
+    session="$(vm "loginctl show-user ${DEMO_USER} -p Display --value")" || session=""
+    [[ -n "${session}" ]] || { problem "the test user has no graphical session"; return; }
+    object="$(vm "busctl call org.freedesktop.login1 /org/freedesktop/login1 \
+        org.freedesktop.login1.Manager GetSession s ${session}" | awk '{print $2}' | tr -d '"')" || object=""
+    hint() { # true|false: the LockedHint, set by the test user's own program
+        vm "runuser -u ${DEMO_USER} -- busctl call org.freedesktop.login1 ${object} \
+            org.freedesktop.login1.Session SetLockedHint b $1"
+    }
+    used() {
+        vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
+            | sed -n "s/^${DEMO_USER}: used \([0-9]*\)s.*/\1/p"
+    }
+    unlocked() {
+        vm "loginctl unlock-session ${session}" || true
+        wait_for 20 "loginctl show-session ${session} -p LockedHint --value | grep -qx no" \
+            || problem "the test user's session stays locked"
+    }
+    hint true || { problem "the test user could not set its session's LockedHint"; return; }
+    if wait_for 40 "journalctl -b --no-pager -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it'"; then
+        sleep 5
+        screenshot "${SHOTS}/09-parental-fake-lock"
+    else
+        problem "the service did not lock a session that said it was locked"
+    fi
+    unlocked
+    # The lock screen stopped: the session says it is locked, the time counts
+    vm "pkill -STOP -u ${DEMO_USER} -x cosmic-greeter" \
+        || problem "no lock screen runs in the test user's session"
+    hint true || problem "the test user could not set its session's LockedHint again"
+    before="$(used)" || before=""
+    sleep 35
+    used="$(used)" || used=""
+    echo "Screen time with a LockedHint and a stopped lock screen: ${before:-?} s, then ${used:-?} s"
+    ((${used:-0} >= ${before:-0} + 15)) \
+        || problem "the time stops counting when the session only says it is locked (${before:-?} s, then ${used:-?} s)"
+    # The lock screen running again: the session is locked for real again
+    vm "pkill -CONT -u ${DEMO_USER} -x cosmic-greeter" || true
+    if wait_for 40 "[ \"\$(journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l)\" -ge 2 ]"; then
+        sleep 5
+        screenshot "${SHOTS}/09-parental-fake-lock-again"
+    else
+        problem "the service did not lock the session again once its lock screen ran again"
+    fi
+    unlocked
+}
+
+# Sites a parent blocks or allows, with the child's own filter (each change
+# starts it again, within a tick of the service): a blocked site and the
+# social networks get "no such name"; with "Only allowed sites", every other
+# name too, every address but those of the allowed sites is refused, and the
+# sites refused are kept for the parents. The names answered "no such name"
+# are the filter's own answers: no internet needed. Uses parental_checks's
+# rules, problem and probes.
+sites_checks() {
+    local env="/run/sterenn/parental-dns/${child_uid}.env" answer
+    set_sites() { # <"sites" JSON> <text the filter's options then hold>
+        vm "printf '%s\n' '${rules%\}},\"sites\":$1}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+            || { problem "sterenn-parental-helper set failed for the sites ($1)"; return 1; }
+        wait_for 40 "grep -qF -- '$2' ${env} && systemctl is-active sterenn-family-dns@${child_uid}.service" \
+            || { problem "the child's filter did not start again with its sites ($1)"; vm "cat ${env}" || true; return 1; }
+        sleep 2
+    }
+    resolves() { # <name> <expected: resolved or noname> <what>
+        answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/resolve.py $1" 2>&1)" || true
+        echo "$3 ($1) for the child: ${answer}"
+        [[ "${answer}" == "$2" ]]
+    }
+    if set_sites '{"blocked":["example.org"],"exceptions":["example.net"],"social":true}' '/example.org/'; then
+        resolves example.org noname "A blocked site" || problem "a blocked site is not blocked"
+        resolves www.tiktok.com noname "A social network" || problem "the social networks are not blocked"
+        vm "grep -qF -- '--server=/example.net/' ${env}" \
+            || problem "an exception to the family filter still goes through it"
+    fi
+    if set_sites '{"allowed":["example.com"],"only_allowed":true}' '--address=/#/'; then
+        resolves example.net noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
+        answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py 192.0.2.1 443" 2>&1)" || true
+        echo "An address of no allowed site, for the child: ${answer}"
+        [[ "${answer}" == refused ]] || problem "an address of no allowed site is not refused (${answer})"
+        if resolves example.com resolved "An allowed site"; then
+            vm "nft list set inet sterenn_parental allowed4_${child_uid}" | grep -q elements \
+                || problem "the filter did not give the allowed site's addresses to nftables (dnsmasq nftset)"
+            answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py example.com 443" 2>&1)" || true
+            echo "An allowed site, port 443, for the child: ${answer}"
+            [[ "${answer}" == open ]] || problem "an allowed site cannot be reached with Only allowed sites (${answer})"
+        else
+            echo "::warning::Parental controls: the allowed site does not resolve (no internet?)"
+        fi
+        if wait_for 40 "grep -q example.net /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused"; then
+            answer="$(vm "stat -c '%a %G' /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused")" || answer=""
+            [[ "${answer}" == "640 wheel" ]] || problem "the sites refused to the child are readable by others (${answer})"
+        else
+            problem "the sites refused with Only allowed sites are not kept for the parents"
+            vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
+        fi
+    fi
+    # (-q: nothing refused prints nothing, not "-- No entries --")
+    vm "journalctl -b -q --no-pager -g 'avc: +denied.*dnsmasq'" | tail -n 5 | sed 's/^/::warning::Parental controls: SELinux: /' || true
+    # The rules of the other checks again
+    vm "printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed"
+    wait_for 40 "! grep -q 'address=/#/' ${env}" \
+        || problem "the child's filter kept Only allowed sites"
+}
+
+parental_checks() {
+    local parental_failed=0 rules state day json
+    problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
+    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180},"bedtime":{"enabled":true,"start":1230,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird"]}}'
+    vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${rules}' \
+            | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
+        || { problem "sterenn-parental-helper could not create a child account"; return 1; }
+    vm "id -nG ${PARENTAL_CHILD} | grep -qw wheel" && problem "the child account is an administrator"
+    # Its avatar, one of the system's own, is copied where the login screen
+    # reads it (sterenn-login-pictures.path)
+    if ! wait_for 15 "cmp -s /usr/share/pixmaps/faces/rocket.png /var/lib/AccountsService/icons/${PARENTAL_CHILD}"; then
+        problem "the child's avatar is not where the login screen reads it"
+        vm "grep -H '^Icon=' /var/lib/AccountsService/users/*; ls -l /var/lib/AccountsService/icons; \
+            systemctl status --no-pager -n 5 sterenn-login-pictures.path sterenn-login-pictures.service; \
+            journalctl -b --no-pager -u accounts-daemon.service -n 15" || true
+    fi
+    wait_for 30 'systemctl is-active sterenn-parental-controls.service' \
+        || problem "sterenn-parental-controls.service did not start"
+    # A week of screen time for the chart
+    json='{"today":{"date":"'"$(vm 'date +%F')"'","weekday":'"$(vm 'date +%u')"',"seconds":4800},"history":['
+    for day in 6 5 4 3 2 1; do
+        json+='{"date":"'"$(vm "date -d -${day}day +%F")"'","weekday":'"$(vm "date -d -${day}day +%u")"',"seconds":'$(( (day * 1931) % 7200 + 1500 ))'}'
+        (( day > 1 )) && json+=','
+    done
+    json+=']}'
+    vm "echo '${json}' > /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.json"
+
+    # Web filter: the child's DNS queries go to its own filter
+    local child_uid
+    child_uid="$(vm "id -u ${PARENTAL_CHILD}")" || child_uid=""
+    wait_for 30 'nft list table inet sterenn_parental' \
+        || problem "no nftables rules for the web filter"
+    wait_for 30 "systemctl is-active sterenn-family-dns@${child_uid}.service" \
+        || problem "sterenn-family-dns@${child_uid}.service did not start"
+    # The probes below are Python scripts of the system (root's, outside the
+    # child's folders): the child may run those, not its own (Applications
+    # validated by a parent, below)
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/resolve.py" <<'PROBE'
+import socket
+import sys
+try:
+    socket.getaddrinfo(sys.argv[1], 443)
+    print("resolved")
+except socket.gaierror as error:
+    print("noname" if error.errno == socket.EAI_NONAME else error)
+PROBE
+    vm "cat > ${PROBES}/connect.py" <<'PROBE'
+import socket
+import sys
+s = socket.socket()
+s.settimeout(10)
+try:
+    s.connect((sys.argv[1], int(sys.argv[2])))
+    print("open")
+except ConnectionRefusedError:
+    print("refused")
+except OSError as error:
+    print(error)
+PROBE
+    # The filter answers this name itself (Firefox's DNS-over-HTTPS canary):
+    # "no such name" for the child shows that its queries reach the filter,
+    # without needing the family DNS servers on the internet
+    local child_answer root_answer canary
+    canary="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/resolve.py use-application-dns.net" 2>&1)" || true
+    [[ -n "${canary}" ]] || problem "a Python script of the system does not run on the child's account"
+    echo "DNS-over-HTTPS canary for the child: ${canary}"
+    [[ "${canary}" == noname ]] \
+        || problem "the child's DNS queries do not reach the family filter (${canary})"
+    child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 example.com" 2>&1 | head -n 1)" || true
+    if [[ -z "${child_answer}" ]]; then
+        echo "::warning::Parental controls: the child account resolves nothing (family filter unreachable?)"
+    else
+        child_answer="$(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 pornhub.com" 2>&1 | head -n 1)" || true
+        root_answer="$(vm 'getent ahostsv4 pornhub.com' 2>&1 | head -n 1)" || true
+        echo "Adult site for the child: ${child_answer:-none}, for root: ${root_answer:-none}"
+        [[ "${child_answer}" != "${root_answer}" ]] \
+            || problem "the web filter does not change what the child account resolves"
+        echo "Google for the child: $(vm "runuser -u ${PARENTAL_CHILD} -- getent ahostsv4 www.google.com" 2>&1 | head -n 1)"
+    fi
+
+    # Applications validated by a parent: a program the child downloaded or
+    # copied is stopped at once
+    vm "install -o ${PARENTAL_CHILD} -m 0755 /usr/bin/sleep /home/${PARENTAL_CHILD}/game \
+        && runuser -u ${PARENTAL_CHILD} -- setsid -f /home/${PARENTAL_CHILD}/game 300 >/dev/null 2>&1 </dev/null" \
+        || problem "could not start a program as the child"
+    sleep 6
+    if vm "pgrep -u ${PARENTAL_CHILD} -x game" >/dev/null; then
+        problem "a downloaded program still runs on the child's account"
+        vm "pkill -u ${PARENTAL_CHILD} -x game" || true
+    fi
+    vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped .*home/${PARENTAL_CHILD}/game'" >/dev/null \
+        || echo "::warning::Parental controls: the service did not log the downloaded program it stopped"
+    # ... and so are its scripts, code it types, a program it starts through
+    # the system's loader, and a program file of its own outside its folders
+    # (as a container's programs are: /usr/bin/... in the container), each as
+    # it starts
+    vm "printf '#!/usr/bin/bash\nsleep 300\n' > /home/${PARENTAL_CHILD}/game.sh \
+        && printf 'import time\ntime.sleep(300)\n' > /home/${PARENTAL_CHILD}/game.py \
+        && chown ${PARENTAL_CHILD}: /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py \
+        && chmod 0755 /home/${PARENTAL_CHILD}/game.sh \
+        && install -o ${PARENTAL_CHILD} -m 0755 /usr/bin/sleep ${PROBES}/nap" \
+        || problem "could not write the child's scripts"
+    local loader
+    loader="$(vm 'ls /lib64/ld-linux-*.so.* /lib/ld-linux-*.so.* 2>/dev/null | head -n 1')" || loader=""
+    stopped() { # <what> <pgrep -f pattern> <command, run as the child>
+        vm "runuser -u ${PARENTAL_CHILD} -- setsid -f $3 >/dev/null 2>&1 </dev/null" \
+            || { problem "could not start $1 as the child"; return; }
+        sleep 3
+        if vm "pgrep -u ${PARENTAL_CHILD} -f -- '$2'" >/dev/null; then
+            problem "$1 still runs on the child's account"
+            vm "pkill -KILL -u ${PARENTAL_CHILD} -f -- '$2'" || true
+        fi
+    }
+    stopped "a shell script of the child" 'game\.sh' "/home/${PARENTAL_CHILD}/game.sh"
+    stopped "a Python script of the child" 'game\.py' "python3 /home/${PARENTAL_CHILD}/game.py"
+    stopped "Python code the child typed" 'time\.sleep' "python3 -c 'import time; time.sleep(300)'"
+    stopped "a program the child owns, outside its folders" 'nap 300' "${PROBES}/nap 300"
+    if [[ -n "${loader}" ]]; then
+        stopped "a downloaded program started through the loader" 'game 301' "${loader} /home/${PARENTAL_CHILD}/game 301"
+    else
+        problem "no dynamic loader found in /lib64 or /lib"
+    fi
+    vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped .*, at its start\\)'" >/dev/null \
+        || problem "the service stopped nothing as it started (the kernel's exec events)"
+    vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped '" | tail -n 8 || true
+    vm "rm -f /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py ${PROBES}/nap" || true
+
+    # What would go around the filter is refused to the child: DNS to another
+    # server, DNS over HTTPS to a public resolver, a VPN port, and
+    # systemd-resolved's D-Bus lookups. A refusal answers at once (nftables
+    # reject), unlike a network that is down.
+    local probe target host port
+    for target in "8.8.8.8 53 DNS to another server" "1.1.1.1 443 DNS over HTTPS" "9.9.9.9 1194 OpenVPN"; do
+        read -r host port _ <<<"${target}"
+        probe="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py ${host} ${port}" 2>&1)" || true
+        echo "${target#* * } for the child: ${probe}"
+        [[ "${probe}" == refused ]] || problem "${target#* * } is not refused to the child (${probe})"
+    done
+    vm "id -nG ${PARENTAL_CHILD}" | grep -qw sterenn-children \
+        || problem "the child account is not in the sterenn-children group"
+    probe="$(vm "runuser -u ${PARENTAL_CHILD} -- busctl call org.freedesktop.resolve1 /org/freedesktop/resolve1 \
+        org.freedesktop.resolve1.Manager ResolveHostname isit 0 example.com 0 0" 2>&1)" && probe="answered: ${probe}"
+    echo "systemd-resolved over D-Bus for the child: ${probe}"
+    grep -qi 'access denied' <<<"${probe}" \
+        || problem "systemd-resolved answers the child over D-Bus (${probe})"
+    if vm "journalctl -b --no-pager -u polkit -g 'sterenn-parental'" | grep -qi error; then
+        problem "polkit could not load 10-sterenn-parental.rules"
+    fi
+    sites_checks
+
+    # Unlock the test user's session (locked by the tour)
+    vm 'loginctl unlock-sessions' || true
+    sleep 5
+    if vm "loginctl show-user ${DEMO_USER} -p Sessions --value | xargs -n1 loginctl show-session -p LockedHint --value | grep -qx yes"; then
+        type_text "${DEMO_PASSWORD}"
+        monitor "sendkey ret"
+        sleep 8
+    fi
+
+    # The app: home, and the child's page
+    local entry
+    for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}"; do
+        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+                setsid -f /usr/libexec/sterenn-parental-controls ${entry#*|} >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/${entry%%|*}"
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user|$)'" || true
+            sleep 3
+        else
+            warn "could not open Parental controls"
+        fi
+    done
+
+    # What polkit answers the test user's session for installing an app from
+    # the Store: an administrator's password, remembered a few minutes
+    # (auth_admin_keep), until it becomes a child, below
+    remembered() {
+        local panel
+        panel="$(vm "pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1")" || panel=""
+        vm "pkcheck --action-id org.freedesktop.Flatpak.app-install --process ${panel}" 2>&1 || true
+    }
+    local before_child
+    before_child="$(remembered)"
+    echo "polkit for the test user, not a child: ${before_child}"
+
+    # The test user becomes a child with 10 minutes a day, 4 min 40 s left:
+    # the agent of its session warns
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+        || problem "sterenn-parental-helper set failed"
+    # The service adds the time on screen to the same file every 15 s: when
+    # it read the file just before this write, its own count lands after it
+    # (and a busy VM may miss one ssh call), so the file is written again
+    # until the service reports at least that much
+    set_used() {
+        local try used=""
+        for try in 1 2 3; do
+            vm "echo '{\"today\":{\"date\":\"'\$(date +%F)'\",\"weekday\":'\$(date +%u)',\"seconds\":$1}}' \
+                > /var/lib/sterenn/parental-controls/${DEMO_USER}.json" || true
+            sleep 2
+            used="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
+                | sed -n "s/^${DEMO_USER}: used \([0-9]*\)s.*/\1/p")" || true
+            ((${used:-0} >= $1)) && return 0
+            log "Parental controls: the time used is ${used:-unknown} s after writing $1 s (try ${try})"
+        done
+        problem "the time used could not be set to $1 s (the service reports ${used:-nothing})"
+    }
+    # A parent's password typed in the child's session is asked again for
+    # each change (11-sterenn-parental-ask-again.rules)
+    local as_child
+    as_child="$(remembered)"
+    echo "polkit for the test user, a child: ${as_child}"
+    if ! grep -q 'retains_authorization_after_challenge' <<<"${before_child}"; then
+        echo "::warning::Parental controls: polkit did not say it remembers a password before the test user became a child (check skipped)"
+    elif grep -q 'retains_authorization_after_challenge' <<<"${as_child}"; then
+        problem "polkit remembers a parent's password for a few minutes in a child's session"
+    fi
+    set_used 320
+    vm "pgrep -u ${DEMO_USER} -f -- 'sterenn-parental-controls --agent'" >/dev/null \
+        || problem "the warnings agent does not run in the session"
+    sleep 15
+    screenshot "${SHOTS}/09-parental-warning"
+    state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
+    echo "${state}"
+    grep -q "^${DEMO_USER}: .*blocked no" <<<"${state}" || problem "the test user is blocked too early"
+    # The time a child used, as the service writes it: for the child and the
+    # adults to read, not for the other children
+    local used_file="/var/lib/sterenn/parental-controls/${DEMO_USER}.json" readers
+    readers="$(vm "stat -c '%U %G' ${used_file}; \
+        runuser -u ${DEMO_USER} -- cat ${used_file} >/dev/null 2>&1 && echo own; \
+        runuser -u ${PARENTAL_CHILD} -- cat ${used_file} >/dev/null 2>&1 || echo closed" 2>&1)" || true
+    [[ "${readers}" == $'root sterenn-children\nown\nclosed' ]] \
+        || problem "a child's screen time is not readable by that child alone among the children (${readers//$'\n'/, })"
+    fake_lock_checks
+    # (back to the time used before them, for the more time window)
+    set_used 320
+
+    # The more time window, and more time given (as a parent would)
+    if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            setsid -f /usr/libexec/sterenn-parental-controls --more-time >/dev/null 2>&1 </dev/null"; then
+        sleep 10
+        screenshot "${SHOTS}/09-parental-more-time"
+        vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
+    fi
+    vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 15" || problem "sterenn-parental-extend failed"
+    state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
+    grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
+    vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
+        && problem "sterenn-parental-extend accepted 600 minutes"
+    return "${parental_failed}"
+}
+
+# The end of the parental checks, after parental_checks (the test user is a
+# child with more time given, its session open): its time is up, the
+# service closes the session and the login screen refuses it. Returns 1
+# when a rule is not applied.
+parental_time_up_checks() {
+    local parental_failed=0
+    problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
+    # (set_used comes from parental_checks, which made the test user a child)
+    declare -F set_used >/dev/null || return 1
+
+    # Each account gets its own picture, as a family would choose them
+    local extra family_users=(hugo nina) more_users=(ana ben chloe david)
+    local -A pictures=([hugo]=astronaut [nina]=moon [ana]=alien [ben]=satellite
+        [chloe]=comet [david]=rover ["${DEMO_USER}"]=telescope)
+    account_pictures() {
+        local user
+        for user in "$@"; do
+            vm "busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts \
+                    org.freedesktop.Accounts FindUserByName s ${user} >/dev/null \
+                && busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts/User\$(id -u ${user}) \
+                    org.freedesktop.Accounts.User SetIconFile s /usr/share/pixmaps/faces/${pictures[${user}]}.png" \
+                || echo "::warning::Parental controls: could not give ${user} its picture"
+        done
+    }
+    # Two more accounts: a family of four, one row of avatars on the login
+    # screen (the website and the README show it); removed at the end
+    for extra in "${family_users[@]}"; do
+        vm "useradd -m -c '${extra^}' ${extra}" || problem "could not add the account ${extra}"
+    done
+    account_pictures "${family_users[@]}" "${DEMO_USER}"
+    # Time up: the service closes the session, the login screen refuses it
+    set_used 1600
+    if wait_for 60 "! pgrep -u ${DEMO_USER} -x cosmic-panel"; then
+        log "Parental controls closed the session when its time was up"
+    else
+        problem "the session was not closed when its time was up"
+        vm 'loginctl list-sessions; /usr/libexec/sterenn-parental-daemon status' || true
+    fi
+    sleep 20
+    # Four accounts (the test user, the child and the two above), and the
+    # refusal below in a light box (build_files/greeter/user-switch.patch)
+    screenshot "${SHOTS}/09-login-family"
+    type_text "${DEMO_PASSWORD}"
+    # Checked, then refused: the panel moves once, for the message
+    login_frames 09-parental-refused-frames 4 1 key:ret
+    sleep 6
+    screenshot "${SHOTS}/09-parental-refused"
+    sleep 20
+    vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
+        && problem "the login screen let the test user in after its time was up"
+    vm "env -i PAM_USER=${DEMO_USER} /usr/libexec/sterenn-parental-daemon login-check" \
+        && problem "the login check lets the test user in after its time was up"
+    if ! vm "journalctl -b --no-pager -g 'pam_sterenn_parental\\(cosmic-greeter:account\\): login refused for ${DEMO_USER}'" >/dev/null; then
+        problem "the login screen did not run the login check"
+        vm "grep -rs . /etc/greetd/ | grep -v '^#'; ls /etc/pam.d /usr/lib/pam.d | grep -i greet; \
+            journalctl -b --no-pager -g 'pam_sterenn_parental|greetd' | tail -n 10; \
+            ausearch -m avc -ts boot 2>/dev/null | grep -i parental | tail -n 10" || true
+    fi
+    vm "journalctl -b --no-pager -u sterenn-parental-controls.service" | tail -n 20 || true
+    vm "journalctl -b --no-pager -g pam_sterenn_parental" | tail -n 5 || true
+    # Four more accounts: the login screen shows the most avatars it can (8,
+    # two rows of 4). It reads the accounts when it starts.
+    for extra in "${more_users[@]}"; do
+        vm "useradd -m -c '${extra^}' ${extra}" || problem "could not add the account ${extra}"
+    done
+    account_pictures "${more_users[@]}"
+    # One of them is a child, deleted below as COSMIC Settings would
+    local gone="${more_users[-1]}" gone_rules
+    gone_rules="/etc/sterenn/parental-controls/${gone}.json"
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":60,\"weekend\":60},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+            | /usr/libexec/sterenn-parental-helper set ${gone}" \
+        || problem "sterenn-parental-helper set failed for ${gone}"
+    vm 'systemctl restart cosmic-greeter.service' || true
+    wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
+    sleep 20
+    screenshot "${SHOTS}/09-login-users"
+    # A child account deleted: the service erases its rules, which an
+    # account made later with the same name must not get
+    vm "userdel -r ${gone}" || problem "could not delete the account ${gone}"
+    greeter_switch_timing ana ben chloe
+    wait_for 45 "! test -e ${gone_rules}" \
+        || problem "the rules of a deleted child account are kept"
+    # No longer a child: nothing is kept about the account, which stays
+    vm "/usr/libexec/sterenn-parental-helper remove ${DEMO_USER}" \
+        || problem "sterenn-parental-helper remove failed"
+    local kept
+    kept="$(vm "ls /etc/sterenn/parental-controls /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
+        id -nG ${DEMO_USER} | tr ' ' '\n' | grep -x sterenn-children; id -u ${DEMO_USER} >/dev/null || echo 'no account'" 2>&1)" || true
+    [[ -z "${kept}" ]] || problem "an account that is no longer a child keeps ${kept//$'\n'/, }"
+    for extra in "${family_users[@]}" "${more_users[@]}"; do
+        [[ "${extra}" == "${gone}" ]] || vm "userdel -r ${extra}" || true
+    done
+    return "${parental_failed}"
+}

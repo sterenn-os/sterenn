@@ -1,0 +1,151 @@
+# Helper stages of the Sterenn OS image: programs rebuilt with our changes
+# and themes recolored with the Sterenn OS colors. They change rarely and take
+# a large part of the build, so they are built on their own (`just
+# build-helpers`) and the CI keeps the output of each one in the Actions cache,
+# keyed on that stage's own inputs (`just helpers-keys`): a change to one
+# stage only rebuilds that stage.
+#
+# Each helper is a "<name>-build" stage that writes its output to /out, and a
+# "<name>" stage that only holds that output. `just build-helpers` builds the
+# "<name>" stages into <dest>/<name>, handed to the Containerfile as the
+# "helpers" build context. Keep the stage names in `just helper-stages`.
+
+# Fedora release: passed by `just build-helpers` from BASE_TAG in the Containerfile
+ARG BASE_TAG
+
+# The Rust stages (theme, tour, and the COSMIC programs rebuilt from Fedora's
+# source packages) build in /cargo: `just build-helpers` mounts a directory
+# there when HELPERS_CARGO_CACHE is set, so that the CI can keep the compiled
+# dependencies from one build to the next (only the program itself is then
+# compiled again). Without it, /cargo is an ordinary directory of the stage.
+
+# Default COSMIC themes with frosted glass (see build_files/theme/src/main.rs;
+# its unit tests check the colors, the glass and the text contrast)
+FROM docker.io/library/rust:1 AS theme-build
+COPY build_files/theme /theme
+ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
+RUN cd /theme && cargo build --release --locked \
+    && cargo test --release --locked \
+    && XDG_CONFIG_HOME=/out /cargo/target/release/sterenn-theme \
+    && XDG_CONFIG_HOME=/out/previous/stock /cargo/target/release/sterenn-theme stock \
+    && XDG_CONFIG_HOME=/out/previous/frosted /cargo/target/release/sterenn-theme frosted \
+    && XDG_CONFIG_HOME=/out/previous/glass-0.8 /cargo/target/release/sterenn-theme glass-0.8 \
+    && XDG_CONFIG_HOME=/out/previous/glass-0.65 /cargo/target/release/sterenn-theme glass-0.65 \
+    && XDG_CONFIG_HOME=/out/previous/accent-3a9dff /cargo/target/release/sterenn-theme accent-3a9dff
+FROM scratch AS theme
+COPY --from=theme-build /out /
+
+# Sterenn OS's tours: "First steps" on installed systems and the live ISO's
+# welcome tour, built with libcosmic like COSMIC's first-run assistant
+# (see build_files/first_steps/src/main.rs), and the Sterenn OS Tools (with
+# its Updates page) and Parental controls apps, which look the same
+# (src/tools.rs, src/parental.rs; with
+# the parental controls service, src/parental_daemon.rs, and the login
+# screen's check, src/pam_parental.rs: three packages built together, see
+# build_files/first_steps/Cargo.toml)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
+COPY build_files/first_steps /tour
+# COSMIC files that Tools changes (the app list's folders, the dock's
+# favorites): the unit tests read them with COSMIC's own types, at the
+# path they have in the repository (/tour/../../system_files)
+COPY system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
+    /system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups
+COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
+    /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
+ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
+# Every unit test of every program runs here (cargo test), and clippy's
+# warnings fail the build
+RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
+    && cd /tour && cargo build --release --locked \
+    && /cargo/target/release/sterenn-tour --check \
+    && /cargo/target/release/sterenn-tools --check \
+    && /cargo/target/release/sterenn-parental-controls --check \
+    && cargo test --release --locked \
+    && cargo clippy --release --locked --all-targets -- -D warnings \
+    && install -D -m 0755 /cargo/target/release/sterenn-tour /out/sterenn-tour \
+    && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
+    && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
+    && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
+    && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so
+FROM scratch AS tour
+COPY --from=tour-build /out /
+
+# Login and lock screens, rebuilt from Fedora's source package with the
+# default wallpaper, the release's (branding/wallpaper/release.py), as their
+# built-in background (see build_files/greeter/build.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS greeter-build
+COPY build_files/greeter /greeter
+COPY system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg /greeter/background.jpg
+ENV CARGO_CACHE_DIR=/cargo
+RUN /greeter/build.sh /greeter/background.jpg
+FROM scratch AS greeter
+COPY --from=greeter-build /out /
+
+# COSMIC compositor, rebuilt from Fedora's source package with a black
+# background until the wallpaper is drawn (see build_files/compositor/build.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS compositor-build
+COPY build_files/compositor /compositor
+ENV CARGO_CACHE_DIR=/cargo
+RUN /compositor/build.sh
+FROM scratch AS compositor
+COPY --from=compositor-build /out /
+
+# COSMIC Store, rebuilt from Fedora's source package with FlatPark as a
+# recommended source, off by default (see build_files/store/patch.py)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS store-build
+COPY build_files/store /store
+ENV CARGO_CACHE_DIR=/cargo
+RUN /store/build.sh
+FROM scratch AS store
+COPY --from=store-build /out /
+
+# COSMIC Files, rebuilt from Fedora's source package so that the user folders
+# get their own icons under /var/home (see build_files/filemanager/patch.py)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS filemanager-build
+COPY build_files/filemanager /filemanager
+ENV CARGO_CACHE_DIR=/cargo
+RUN /filemanager/build.sh
+FROM scratch AS filemanager
+COPY --from=filemanager-build /out /
+
+# COSMIC panel applets, rebuilt from Fedora's source package with "Switch
+# user" in the power menu (see build_files/applets/build.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS applets-build
+COPY build_files/applets /applets
+ENV CARGO_CACHE_DIR=/cargo
+RUN /applets/build.sh
+FROM scratch AS applets
+COPY --from=applets-build /out /
+
+# Boot screen spinner frames, tinted with the logo blue
+# (see build_files/plymouth/tint.py)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS plymouth-build
+COPY build_files/plymouth /plymouth
+RUN dnf5 -y install plymouth-theme-spinner python3-pillow \
+    && python3 /plymouth/tint.py /usr/share/plymouth/themes/spinner /out
+FROM scratch AS plymouth
+COPY --from=plymouth-build /out /
+
+# Tela circle icons, recolored with the logo blue
+# (see build_files/icon_theme/tela.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS icons-build
+COPY build_files/icon_theme/tela.sh /tela.sh
+RUN /tela.sh
+FROM scratch AS icons
+COPY --from=icons-build /out /
+
+# Bibata Modern cursors, recolored with the Sterenn OS colors
+# (see build_files/cursor_theme/bibata.py)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS cursors-build
+COPY build_files/cursor_theme /cursor_theme
+RUN /cursor_theme/bibata.sh
+FROM scratch AS cursors
+COPY --from=cursors-build /out /
+
+# uupd, Universal Blue's update tool, built from its source at a pinned release
+# (see build_files/uupd/build.sh)
+FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS uupd-build
+COPY build_files/uupd/build.sh /build.sh
+RUN /build.sh
+FROM scratch AS uupd
+COPY --from=uupd-build /out /

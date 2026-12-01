@@ -1,0 +1,157 @@
+#!/usr/bin/bash
+# Tests of scripts that run in the person's session (system_files/usr/bin
+# and usr/libexec), with the commands they call replaced by stubs that only
+# log their arguments: nothing here touches the machine.
+#
+# - sterenn-docs and sterenn-tips open the documentation in the language of
+#   the session, at a page the website has (website/).
+# - sterenn-switch-user only shows the login screen once the session is
+#   locked, and says so when it could not lock it.
+# Run by tests/lint.sh.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BIN="${PWD}/system_files/usr/bin"
+LIBEXEC="${PWD}/system_files/usr/libexec"
+SITE="https://sterenn-os.github.io/sterenn/"
+
+T="$(mktemp -d)"
+trap 'rm -rf "${T}"' EXIT
+STUBS="${T}/stubs"
+LOG="${T}/log"
+mkdir -p "${STUBS}"
+export LOG T
+
+failures=0
+pass=0
+fail() {
+    echo "FAIL: $*" >&2
+    failures=$((failures + 1))
+}
+ok() { pass=$((pass + 1)); }
+
+stub() { # name [body]
+    printf '#!/usr/bin/bash\necho "%s $*" >> "${LOG}"\n%s\n' "$1" "${2:-exit 0}" > "${STUBS}/$1"
+    chmod +x "${STUBS}/$1"
+}
+logged() { grep -qxF -- "$1" "${LOG}"; }
+
+# Runs a script with the stubs and only the given variables of the locale:
+# sets $status and $output, empties the log
+run() { # [VAR=value...] script args...
+    local env=()
+    while [[ "$1" == *=* ]]; do
+        env+=("$1")
+        shift
+    done
+    : > "${LOG}"
+    status=0
+    output="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES -u LANG -u XDG_SESSION_ID \
+        PATH="${STUBS}:${PATH}" "${env[@]}" "$@" 2>&1 < /dev/null)" || status=$?
+}
+
+# --- sterenn-docs, sterenn-tips: the documentation in the session language ---
+stub xdg-open
+# One tip, the link to the documentation, in every language of the tips
+mkdir -p "${T}/tips"
+for tips in system_files/usr/share/sterenn/tips/*.txt; do
+    echo "@DOCS@" > "${T}/tips/$(basename "${tips}")"
+done
+docs() { # folder of the language, then the variables of the locale
+    local want="${SITE}$1docs/"
+    shift
+    run "$@" "${BIN}/sterenn-docs"
+    if [[ "${status}" == 0 ]] && logged "xdg-open ${want}"; then ok
+    else fail "sterenn-docs with $*: opened $(tr '\n' ';' < "${LOG}"), not ${want}"; fi
+    # (the last line: bash warns first when the machine lacks the locale)
+    run "$@" STERENN_TIPS_DIR="${T}/tips" "${BIN}/sterenn-tips"
+    if [[ "${status}" == 0 && "${output##*$'\n'}" == "${want}" ]]; then ok
+    else fail "sterenn-tips with $*: links to ${output}, not ${want}"; fi
+    # The page is in the website
+    if [[ -f "website/${want#"${SITE}"}index.html" ]]; then ok
+    else fail "${want} is not a page of the website"; fi
+}
+docs "" LANG=en_US.UTF-8
+docs "" LANG=C.UTF-8
+docs "fr/" LANG=fr_FR.UTF-8
+docs "fr/" LANG=fr_CH.UTF-8
+docs "de/" LANG=de_DE.UTF-8
+docs "es/" LANG=es_MX.UTF-8
+docs "it/" LANG=it_IT.UTF-8
+docs "pt-br/" LANG=pt_BR.UTF-8
+# A language the site does not have: English
+docs "" LANG=ja_JP.UTF-8
+# The same order as gettext: LANGUAGE (a list), LC_ALL, LC_MESSAGES, LANG
+docs "de/" LANGUAGE=de:fr LANG=fr_FR.UTF-8
+docs "it/" LANGUAGE=ja:it LANG=fr_FR.UTF-8
+docs "es/" LC_ALL=es_ES.UTF-8 LC_MESSAGES=de_DE.UTF-8 LANG=fr_FR.UTF-8
+docs "de/" LC_MESSAGES=de_DE.UTF-8 LANG=fr_FR.UTF-8
+docs "" LC_MESSAGES=en_GB.UTF-8 LANG=fr_FR.UTF-8
+# Every language of the tips has its documentation: no tip sends to the
+# English pages while the site has the language
+for tips in system_files/usr/share/sterenn/tips/*.txt; do
+    lang="$(basename "${tips}" .txt)"
+    [[ "${lang}" == en ]] && continue
+    run LANG="${lang}.UTF-8" STERENN_TIPS_DIR="${T}/tips" "${BIN}/sterenn-tips"
+    if [[ "${output##*$'\n'}" == "${SITE}"?*/docs/ ]]; then ok
+    else fail "sterenn-tips in ${lang} links to ${output}"; fi
+done
+
+# --- sterenn-switch-user: the login screen only once the session is locked ---
+# loginctl: the session of the user from $SESSION; lock-session locks when
+# LOCKS=1 and fails when LOCKS=fail; the lock is read from ${T}/locked
+stub loginctl '
+case "$1" in
+    show-user) echo "${SESSION:-}" ;;
+    lock-session)
+        [[ "${LOCKS:-1}" != fail ]] || exit 1
+        [[ "${LOCKS:-1}" != 1 ]] || echo yes > "${T}/locked" ;;
+    show-session) cat "${T}/locked" ;;
+esac'
+stub systemctl
+stub sleep
+# Sterenn OS Tools shows the message and ends with 1; TOOLS=missing: not there
+stub sterenn-tools '[[ "${TOOLS:-}" != missing ]] || exit 127; echo "message shown" >&2; exit 1'
+sed "s|/usr/libexec/sterenn-tools|${STUBS}/sterenn-tools|g" "${LIBEXEC}/sterenn-switch-user" \
+    > "${T}/sterenn-switch-user"
+chmod +x "${T}/sterenn-switch-user"
+START="systemctl start --no-block sterenn-switch-user.service"
+switched() { # what, then the variables
+    local what="$1"
+    shift
+    run "$@" "${T}/sterenn-switch-user"
+    if [[ "${status}" == 0 ]] && logged "${START}"; then ok
+    else fail "switch user, ${what}: status ${status}, ran $(sort -u "${LOG}" | tr '\n' ';')"; fi
+}
+not_switched() { # what, then the variables
+    local what="$1"
+    shift
+    run "$@" "${T}/sterenn-switch-user"
+    if [[ "${status}" == 1 ]] && ! grep -q "^systemctl" "${LOG}" \
+        && logged "sterenn-tools --switch-user-failed"; then ok
+    else fail "switch user, ${what}: status ${status}, ran $(sort -u "${LOG}" | tr '\n' ';')"; fi
+}
+# Locked by the script, which waits for the lock screen
+echo no > "${T}/locked"
+switched "session locked on the way" XDG_SESSION_ID=3
+logged "loginctl lock-session 3" && ok || fail "switch user: the session was not locked"
+# Already locked (the lock screen's own button): not locked again
+echo yes > "${T}/locked"
+switched "from the lock screen" XDG_SESSION_ID=3
+! grep -q "lock-session" "${LOG}" && ok || fail "switch user: a locked session was locked again"
+# The session found from the account, without XDG_SESSION_ID
+echo no > "${T}/locked"
+switched "session of the account" SESSION=5
+logged "loginctl lock-session 5" && ok || fail "switch user: the account's session was not locked"
+# Never the login screen over a session that is not locked
+echo no > "${T}/locked"
+not_switched "no session"
+not_switched "the lock fails" XDG_SESSION_ID=3 LOCKS=fail
+not_switched "the lock screen never shows" XDG_SESSION_ID=3 LOCKS=0
+[[ "${output}" == "message shown" ]] && ok || fail "switch user: no message (${output})"
+# Without Sterenn OS Tools, the message is still on the error output
+run XDG_SESSION_ID=3 LOCKS=fail TOOLS=missing "${T}/sterenn-switch-user"
+{ [[ "${status}" == 1 ]] && grep -q "Could not switch user" <<<"${output}" \
+    && ! grep -q "^systemctl" "${LOG}"; } && ok || fail "switch user without Tools: ${output}"
+
+echo "scripts: ${pass} checks passed, ${failures} failed"
+((failures == 0))

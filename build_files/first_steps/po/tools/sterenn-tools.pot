@@ -1,0 +1,1885 @@
+# Texts of Sterenn OS Tools (build_files/first_steps/src/tools.rs and its
+# pages: updates_page.rs, maintenance.rs, help.rs).
+# Each language has a copy with its translations: <language>.po
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Updates"
+msgstr ""
+
+msgid "Current version: {}"
+msgstr ""
+
+msgid "Weekly updates, tested before they come out"
+msgstr ""
+
+msgid "Daily updates, sooner but less tested"
+msgstr ""
+
+msgid "dev channel: every change, for testers"
+msgstr ""
+
+msgid "This system stays on this version: it does not update by itself."
+msgstr ""
+
+msgid "Check now"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "You are up to date."
+msgstr ""
+
+msgid "Ready for the next restart: {}"
+msgstr ""
+
+msgid "Downloaded and checked. It takes effect at the next restart."
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Go back to it"
+msgstr ""
+
+msgid "Back to {} at the next restart"
+msgstr ""
+
+msgid "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one."
+msgstr ""
+
+msgid "Version {} is set aside"
+msgstr ""
+
+msgid "You went back from it, so it will not be installed again. Updates start again with the next version."
+msgstr ""
+
+msgid "Get new features early"
+msgstr ""
+
+msgid ""
+"Off (recommended): one tested update a week.\n"
+"On: an update every day, sooner but less tested."
+msgstr ""
+
+msgid "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week."
+msgstr ""
+
+msgid "Downloading the new version… This can take a few minutes."
+msgstr ""
+
+msgid "Downloading the new version: {done} of {total} ({percent}%)"
+msgstr ""
+
+msgid "Installing the new version…"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "Read the system version"
+msgstr ""
+
+msgid "Apps from COSMIC Store update by themselves too."
+msgstr ""
+
+msgid "What's new"
+msgstr ""
+
+msgid "An older version"
+msgstr ""
+
+msgid "Choose the stable version of a past week. The system then stays on it, without updates, until you resume them."
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "Stable version of {}"
+msgstr ""
+
+msgid "Use this one"
+msgstr ""
+
+msgid "No older version found."
+msgstr ""
+
+msgid "{y}-{m}-{d}"
+msgstr ""
+
+msgid "Updates are paused"
+msgstr ""
+
+msgid "This system stays on this version. Resume them to get one tested update a week again."
+msgstr ""
+
+msgid "Resume updates"
+msgstr ""
+
+msgid "Sterenn OS Tools"
+msgstr ""
+
+msgid "Disk space"
+msgstr ""
+
+msgid "{used} used of {total}"
+msgstr ""
+
+msgid "{} free"
+msgstr ""
+
+msgid "See what takes space"
+msgstr ""
+
+msgid "Free up space"
+msgstr ""
+
+msgid "Removes what nothing uses any more: what removed apps left behind, and old downloads."
+msgstr ""
+
+msgid "Clean up"
+msgstr ""
+
+msgid "Cleaning up…"
+msgstr ""
+
+msgid "{} freed"
+msgstr ""
+
+msgid "Everything was already tidy."
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "{} in the trash"
+msgstr ""
+
+msgid "The trash is empty."
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Emptying…"
+msgstr ""
+
+msgid "Automatically"
+msgstr ""
+
+msgid "Delete files that stayed in the trash for more than 30 days"
+msgstr ""
+
+msgid "Like on Windows and the Mac. Newer ones can still be put back."
+msgstr ""
+
+msgid "Warn when the disk is almost full"
+msgstr ""
+
+msgid "A notification when less than 10 % is free (20 GB at most)."
+msgstr ""
+
+msgid "The disk is almost full"
+msgstr ""
+
+msgid "{} left. Updates and new apps need room."
+msgstr ""
+
+msgid "Apps that come with Sterenn OS"
+msgstr ""
+
+msgid "All of them are installed."
+msgstr ""
+
+msgid "One of them was removed. Put it back?"
+msgstr ""
+
+msgid "{} of them were removed. Put them back?"
+msgstr ""
+
+msgid "Reinstall"
+msgstr ""
+
+msgid "Installing…"
+msgstr ""
+
+msgid "The apps are back."
+msgstr ""
+
+msgid "Device updates"
+msgstr ""
+
+msgid "New versions of the BIOS, SSD, dock… from their makers."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Find answers, ask a question, or tell us what goes wrong."
+msgstr ""
+
+msgid "Ask a question"
+msgstr ""
+
+msgid "Report a problem"
+msgstr ""
+
+msgid "Show the details"
+msgstr ""
+
+msgid "Hide the details"
+msgstr ""
+
+msgid "Report"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copied."
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "kB"
+msgstr ""
+
+msgid "TB"
+msgstr ""
+
+msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
+msgstr ""
+
+msgid "Accent color, wallpaper, panel, dock, fonts…"
+msgstr ""
+
+msgid "Accept and install"
+msgstr ""
+
+msgid "All desktop settings"
+msgstr ""
+
+msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
+msgstr ""
+
+msgid "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay."
+msgstr ""
+
+msgid "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept."
+msgstr ""
+
+msgid "Battery charge limit"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Virtual machine ({})"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Processor and memory"
+msgstr ""
+
+msgid "{} cores"
+msgstr ""
+
+msgid "{} GB of memory"
+msgstr ""
+
+msgid "Graphics card"
+msgstr ""
+
+msgid "{}. The open driver built into Linux works with it: nothing to install."
+msgstr ""
+
+msgid "Startup"
+msgstr ""
+
+msgid "UEFI, Secure Boot on"
+msgstr ""
+
+msgid "UEFI, Secure Boot off"
+msgstr ""
+
+msgid "UEFI"
+msgstr ""
+
+msgid "Legacy BIOS"
+msgstr ""
+
+msgid "No battery on this computer: nothing to set."
+msgstr ""
+
+msgid "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
+msgstr ""
+
+msgid "Dark theme"
+msgstr ""
+
+msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
+msgstr ""
+
+msgid "Firmware settings (BIOS/UEFI)"
+msgstr ""
+
+msgid "FlatPark"
+msgstr ""
+
+msgid "Games"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "Installed. Restart open apps to see them."
+msgstr ""
+
+msgid "Light text on dark backgrounds. Off: the light theme."
+msgstr ""
+
+msgid "Panel and dock always visible"
+msgstr ""
+
+msgid "Off: they hide when a window covers them."
+msgstr ""
+
+msgid "Open {}"
+msgstr ""
+
+msgid "Document Scanner"
+msgstr ""
+
+msgid "Layout"
+msgstr ""
+
+msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
+msgstr ""
+
+msgid "Panel and dock"
+msgstr ""
+
+msgid "Bar at the bottom"
+msgstr ""
+
+msgid "Log out and back in to finish."
+msgstr ""
+
+msgid "Microsoft fonts"
+msgstr ""
+
+msgid "Microsoft's license applies to these fonts."
+msgstr ""
+
+msgid "More in Settings"
+msgstr ""
+
+msgid "NVIDIA graphics card"
+msgstr ""
+
+msgid "Read it"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgstr ""
+
+msgid "Restart now"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Switch"
+msgstr ""
+
+msgid "The NVIDIA edition is downloaded now and starts at the next restart. With Secure Boot on, a blue screen asks for the password sterennos once."
+msgstr ""
+
+msgid "The NVIDIA edition starts at the next restart."
+msgstr ""
+
+msgid "The computer restarts now. Save your work first."
+msgstr ""
+
+msgid "The Sterenn OS look"
+msgstr ""
+
+msgid "Use it"
+msgstr ""
+
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgstr ""
+
+msgid "Virtual machines"
+msgstr ""
+
+msgid "Working…"
+msgstr ""
+
+msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgstr ""
+
+msgid "virt-manager, to run Windows or another Linux in a window."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Code editors"
+msgstr ""
+
+msgid "Containers"
+msgstr ""
+
+msgid "In the terminal"
+msgstr ""
+
+msgid "Other tools"
+msgstr ""
+
+msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
+msgstr ""
+
+msgid "The developer tools are ready."
+msgstr ""
+
+msgid "Stores"
+msgstr ""
+
+msgid "Windows games"
+msgstr ""
+
+msgid "And also"
+msgstr ""
+
+msgid "Steam, Heroic, Lutris, Discord…"
+msgstr ""
+
+msgid "Your game apps are ready."
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Network settings"
+msgstr ""
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr ""
+
+msgid "Open the report"
+msgstr ""
+
+msgid "Report the problem"
+msgstr ""
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr ""
+
+msgid "Technical details"
+msgstr ""
+
+msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgstr ""
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr ""
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "“{}” did not work"
+msgstr ""
+
+msgid "Passwords"
+msgstr ""
+
+msgid "Your password manager is ready."
+msgstr ""
+
+msgid "Tick the ones you want, untick the ones to remove."
+msgstr ""
+
+msgid "Ready at the next restart."
+msgstr ""
+
+msgid "Backups"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
+
+msgid "Last backup today."
+msgstr ""
+
+msgid "Last backup {} days ago."
+msgstr ""
+
+msgid "Almost full: {} free."
+msgstr ""
+
+msgid "One device has an update."
+msgstr ""
+
+msgid "{} devices have an update."
+msgstr ""
+
+msgid "Nothing found."
+msgstr ""
+
+msgid "Light theme"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "The panel and dock hide when a window covers them."
+msgstr ""
+
+msgid "Back to the list"
+msgstr ""
+
+msgid "Bitwarden, Secrets, KeePassXC"
+msgstr ""
+
+msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. Secrets and KeePassXC: an encrypted file, no account."
+msgstr ""
+
+msgid "Chosen: {}"
+msgstr ""
+
+msgid "Development"
+msgstr ""
+
+msgid "VS Code, Docker, Zed, Neovim…"
+msgstr ""
+
+msgid "Drawing and editing"
+msgstr ""
+
+msgid "For children"
+msgstr ""
+
+msgid "GCompris, Stellarium, GeoGebra…"
+msgstr ""
+
+msgid "GIMP, Inkscape, Krita, darktable…"
+msgstr ""
+
+msgid "Graphics and photos"
+msgstr ""
+
+msgid "Installed: {}"
+msgstr ""
+
+msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
+msgstr ""
+
+msgid "LibreOffice, OnlyOffice…"
+msgstr ""
+
+msgid "Lima: ujust install-dev-tools, in a terminal."
+msgstr ""
+
+msgid "Messaging"
+msgstr ""
+
+msgid "OBS Studio, Kdenlive, Audacity…"
+msgstr ""
+
+msgid "Office"
+msgstr ""
+
+msgid "Office suites"
+msgstr ""
+
+msgid "Only on this computer"
+msgstr ""
+
+msgid "PDF files"
+msgstr ""
+
+msgid "Photos"
+msgstr ""
+
+msgid "Removing an app keeps your games and saves."
+msgstr ""
+
+msgid "School and science"
+msgstr ""
+
+msgid "Science"
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid "Studying"
+msgstr ""
+
+msgid "Synced with your phone"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Video calls"
+msgstr ""
+
+msgid "Videos and streaming"
+msgstr ""
+
+msgid "Your graphics apps are ready."
+msgstr ""
+
+msgid "Your messaging apps are ready."
+msgstr ""
+
+msgid "Your office apps are ready."
+msgstr ""
+
+msgid "Your school apps are ready."
+msgstr ""
+
+msgid "Your video apps are ready."
+msgstr ""
+
+msgid "A selection, not a store: for each need, the best-known apps. The most used ones are already ticked."
+msgstr ""
+
+msgid "Another app?"
+msgstr ""
+
+msgid "Thousands of other apps are in COSMIC Store."
+msgstr ""
+
+msgid "Printers and scanners"
+msgstr ""
+
+msgid "{} (default)"
+msgstr ""
+
+msgid "Printers"
+msgstr ""
+
+msgid "Scan"
+msgstr ""
+
+msgid "Change computers"
+msgstr ""
+
+msgid "Take your settings, your apps and your files to another Sterenn OS computer."
+msgstr ""
+
+msgid "Save my settings"
+msgstr ""
+
+msgid "Look, keyboard, shortcuts and the list of your apps, in a file in Documents. Copy it to a USB drive to take it along."
+msgstr ""
+
+msgid "Restore my settings"
+msgstr ""
+
+msgid "On the new computer, choose the file saved on the old one, then tick what you want back."
+msgstr ""
+
+msgid "My files"
+msgstr ""
+
+msgid "Documents and photos are not in the settings file: copy them to a USB drive, or send them over Wi-Fi with LocalSend, open on both computers."
+msgstr ""
+
+msgid "Open LocalSend"
+msgstr ""
+
+msgid "Restore…"
+msgstr ""
+
+msgid "Saved in Documents."
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "Choose the file saved on your other computer"
+msgstr ""
+
+msgid "sterenn-settings"
+msgstr ""
+
+msgid "Restore these settings"
+msgstr ""
+
+msgid "Saved on {} on “{}”. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
+msgstr ""
+
+msgid "Saved on {}. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
+msgstr ""
+
+msgid "Look"
+msgstr ""
+
+msgid "Dark or light theme, accent color, wallpaper, panel and dock."
+msgstr ""
+
+msgid "Keyboard and shortcuts"
+msgstr ""
+
+msgid "Keyboard layout and the shortcuts you changed."
+msgstr ""
+
+msgid "Apps ({})"
+msgstr ""
+
+msgid "{} and {} more, from Flathub."
+msgstr ""
+
+msgid "{}, from Flathub."
+msgstr ""
+
+msgid "Developer tools ({})"
+msgstr ""
+
+msgid "Take them back"
+msgstr ""
+
+msgid "Restoring…"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+
+
+msgid "Your own wallpaper is not in the file: copy the picture, then choose it in Settings."
+msgstr ""
+
+msgid "{} shortcuts start a program: for safety, add them again in Settings."
+msgstr ""
+
+msgid "One shortcut starts a program: for safety, add it again in Settings."
+msgstr ""
+
+msgid "{} settings unknown to this version of Sterenn OS were left out."
+msgstr ""
+
+msgid "{} app names were not valid and were left out."
+msgstr ""
+
+msgid "The apps could not be installed."
+msgstr ""
+
+msgid "A copy of your previous settings is in {}."
+msgstr ""
+
+msgid "Log out and back in to see every change."
+msgstr ""
+
+msgid "This file is not a Sterenn OS settings file."
+msgstr ""
+
+msgid "This file was saved by a newer Sterenn OS. Update this computer first."
+msgstr ""
+
+msgid "This file could not be read."
+msgstr ""
+
+msgid "Nothing to take back: everything in this file is already here."
+msgstr ""
+
+msgid "Other disks"
+msgstr ""
+
+msgid "Open {} at startup"
+msgstr ""
+
+msgid "No other disk in this computer."
+msgstr ""
+
+msgid "{} opens at every startup."
+msgstr ""
+
+msgid "{} open at every startup."
+msgstr ""
+
+msgid "None opens at startup yet: choose the ones Files and Steam should always find."
+msgstr ""
+
+msgid "Turn on the ones you want open at every startup, without clicking them in Files."
+msgstr ""
+
+msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "{} disk"
+msgstr ""
+
+msgid "{} GB"
+msgstr ""
+
+msgid "{} TB"
+msgstr ""
+
+msgid "SSD"
+msgstr ""
+
+msgid "hard disk"
+msgstr ""
+
+msgid "Linux format ({})"
+msgstr ""
+
+msgid "Windows format (NTFS)"
+msgstr ""
+
+msgid "Windows and Mac format (exFAT)"
+msgstr ""
+
+msgid "FAT format"
+msgstr ""
+
+msgid "Good for a Steam library."
+msgstr ""
+
+msgid "For Steam games, prefer a disk in Linux format."
+msgstr ""
+
+msgid "In Files and in {}."
+msgstr ""
+
+msgid "Not opened at this startup. If Windows is also on this computer, turn off its Fast Startup."
+msgstr ""
+
+msgid "Not opened at this startup: the disk was not found, or it has an error."
+msgstr ""
+
+msgid "Encrypted with BitLocker: open it in Files, with its recovery key."
+msgstr ""
+
+msgid "Encrypted: open it in Files, with its password."
+msgstr ""
+
+msgid "Windows' own disk stays closed, so that nothing can harm it."
+msgstr ""
+
+msgid "Already opened at startup by a setting of your own."
+msgstr ""
+
+msgid "Not offered"
+msgstr ""
+
+msgid "Done."
+msgstr ""
+
+msgid "{}: a file on it is open. Close it, then try again."
+msgstr ""
+
+msgid "{}: a file on it is open. It closes at the next restart."
+msgstr ""
+
+msgid "{}: Windows did not fully shut down. In Windows, turn off Fast Startup and shut down, then try again."
+msgstr ""
+
+msgid "{}: Windows' own disk stays closed, so that nothing can harm it."
+msgstr ""
+
+msgid "{}: could not be opened."
+msgstr ""
+
+msgid "{}: could not be closed."
+msgstr ""
+
+msgid "A copy of your files"
+msgstr ""
+
+msgid "A copy of your files on a USB drive or another disk, made by itself every day."
+msgstr ""
+
+msgid "Apps, look, settings"
+msgstr ""
+
+msgid "Arial, Times New Roman, Verdana…"
+msgstr ""
+
+msgid "Installed."
+msgstr ""
+
+msgid "Channel, versions, firmware, virtual machines"
+msgstr ""
+
+msgid "Dark or light, and the layout of the desktop."
+msgstr ""
+
+msgid "Disk space and the trash"
+msgstr ""
+
+msgid "Disks open at startup"
+msgstr ""
+
+msgid "Every day"
+msgstr ""
+
+msgid "First steps again"
+msgstr ""
+
+msgid "For experienced users"
+msgstr ""
+
+msgid "Get help"
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
+msgid "Guide, questions, report a problem"
+msgstr ""
+
+msgid "Help on this tool"
+msgstr ""
+
+msgid "In a terminal:"
+msgstr ""
+
+msgid "Install apps"
+msgstr ""
+
+msgid "Make it yours"
+msgstr ""
+
+msgid "My computer"
+msgstr ""
+
+msgid "NVIDIA driver"
+msgstr ""
+
+msgid "Not set up yet."
+msgstr ""
+
+msgid "The best known, by need"
+msgstr ""
+
+msgid "Print and scan"
+msgstr ""
+
+msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
+msgstr ""
+
+msgid "Name, processor, memory"
+msgstr ""
+
+msgid "Protect your files"
+msgstr ""
+
+msgid "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings."
+msgstr ""
+
+msgid "Remove what nothing uses any more. Your files stay as they are."
+msgstr ""
+
+msgid "Repair"
+msgstr ""
+
+msgid "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are."
+msgstr ""
+
+msgid "Spare the battery"
+msgstr ""
+
+msgid "The battery charge limit"
+msgstr ""
+
+msgid "The graphics card's driver"
+msgstr ""
+
+msgid "Could not read the version."
+msgstr ""
+
+msgid "System, apps and devices"
+msgstr ""
+
+msgid "Theme and layout"
+msgstr ""
+
+msgid "To the previous version"
+msgstr ""
+
+msgid "Toolbox"
+msgstr ""
+
+msgid "Up to date, version {}"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Nothing here is needed day to day. Useful when you know what you are doing."
+msgstr ""
+
+msgid "Version {}"
+msgstr ""
+
+msgid "What it is made of, its name, and how it starts."
+msgstr ""
+
+msgid "What's inside"
+msgstr ""
+
+msgid "When something is wrong"
+msgstr ""
+
+msgid "Settings, apps and files"
+msgstr ""
+
+msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
+msgstr ""
+
+msgid "Charging stops at 80 %."
+msgstr ""
+
+msgid "None opens at startup yet."
+msgstr ""
+
+msgid "Clean up the system"
+msgstr ""
+
+msgid "Its driver waits for your OK."
+msgstr ""
+
+msgid "Installed and in use."
+msgstr ""
+
+msgid "No previous version"
+msgstr ""
+
+msgid "No printer added yet."
+msgstr ""
+
+msgid "Off: charges to 100 %."
+msgstr ""
+
+msgid "The open driver is in use."
+msgstr ""
+
+msgid "This computer has only ever run this version."
+msgstr ""
+
+msgid "Takes effect at the next restart"
+msgstr ""
+
+msgid "Version {} is downloaded and checked. You can restart now or later."
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "Added"
+msgstr ""
+
+msgid "Adding…"
+msgstr ""
+
+msgid "Also add to the dock"
+msgstr ""
+
+msgid "Another site"
+msgstr ""
+
+msgid "Documents and sheets"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Films and series"
+msgstr ""
+
+msgid "Firefox is missing. Put it back in Repair."
+msgstr ""
+
+msgid "For example laposte.fr"
+msgstr ""
+
+msgid "Its name and icon are found by themselves."
+msgstr ""
+
+msgid "Messages"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Otherwise its icon shows in the dock while it is open."
+msgstr ""
+
+
+msgid "Posters and cards"
+msgstr ""
+
+msgid "Remove {}?"
+msgstr ""
+
+msgid "You will have to sign in again if you add it back."
+msgstr ""
+
+msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
+msgstr ""
+
+msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgstr ""
+
+msgid "Videos"
+msgstr ""
+
+msgid "Web apps"
+msgstr ""
+
+msgid "WhatsApp, Netflix, Gmail…"
+msgstr ""
+
+msgid "Word and Excel online"
+msgstr ""
+
+msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgstr ""
+
+
+msgid "Your photos"
+msgstr ""
+
+msgid "Photos and stories"
+msgstr ""
+
+msgid "Add {}"
+msgstr ""
+
+msgid "{} does not answer. Check its address, then try again."
+msgstr ""
+
+msgid "{} is in your apps."
+msgstr ""
+
+msgid "{} was removed."
+msgstr ""
+
+msgid "Quick menu"
+msgstr ""
+
+msgid "What do you want to do?"
+msgstr ""
+
+msgid "Right away"
+msgstr ""
+
+msgid "Take a screenshot"
+msgstr ""
+
+msgid "The whole screen, a window or an area"
+msgstr ""
+
+msgid "See the keyboard shortcuts"
+msgstr ""
+
+msgid "Every key on one page"
+msgstr ""
+
+msgid "Lock the screen"
+msgstr ""
+
+msgid "Your windows stay open"
+msgstr ""
+
+msgid "The whole toolbox…"
+msgstr ""
+
+
+msgid "Shift"
+msgstr ""
+
+msgid "Escape"
+msgstr ""
+
+msgid "Best known"
+msgstr ""
+
+msgid "Browsers"
+msgstr ""
+
+msgid "Chrome, Edge, Brave, Vivaldi…"
+msgstr ""
+
+msgid "Email, chat and video calls"
+msgstr ""
+
+msgid "Thunderbird, Signal, Telegram…"
+msgstr ""
+
+msgid "Evolution: for an Outlook or Exchange account from work, calendar included."
+msgstr ""
+
+msgid "Links open in Firefox. To change that: Settings → Applications → Default applications."
+msgstr ""
+
+msgid "Parental controls"
+msgstr ""
+
+msgid "Screen time, bedtime, websites and apps, for each child."
+msgstr ""
+
+msgid "Screen time, bedtime, websites"
+msgstr ""
+
+msgid "Ticked and grey: comes with Sterenn OS."
+msgstr ""
+
+msgid "Your browsers are ready."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Seen by other devices on the network and in Bluetooth."
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Type its new name."
+msgstr ""
+
+msgid "It will be called {}."
+msgstr ""
+
+msgid "It will be called {}: no spaces or accents, for the network."
+msgstr ""
+
+msgid "It will be called {}: no spaces or accents, 30 characters at most."
+msgstr ""
+
+msgid "Use at least one letter or digit."
+msgstr ""
+
+msgid "Could not switch user: the screen could not be locked."
+msgstr ""
+
+msgid "Open the guide"
+msgstr ""
+
+msgid "Up to date"
+msgstr ""
+
+msgid "Last backup yesterday."
+msgstr ""
+
+msgid "January"
+msgstr ""
+
+msgid "February"
+msgstr ""
+
+msgid "March"
+msgstr ""
+
+msgid "April"
+msgstr ""
+
+msgid "May"
+msgstr ""
+
+msgid "June"
+msgstr ""
+
+msgid "July"
+msgstr ""
+
+msgid "August"
+msgstr ""
+
+msgid "September"
+msgstr ""
+
+msgid "October"
+msgstr ""
+
+msgid "November"
+msgstr ""
+
+msgid "December"
+msgstr ""
+
+msgid "{month} {day}"
+msgstr ""
+
+msgid "Version of {}"
+msgstr ""
+
+msgid "All is well."
+msgstr ""
+
+msgid "Sterenn OS looks after itself."
+msgstr ""
+
+msgid "Later"
+msgstr ""
+
+msgid "Also: {}"
+msgstr ""
+
+msgid "An update is ready"
+msgstr ""
+
+msgid "It starts at the next restart. Nothing urgent."
+msgstr ""
+
+msgid "Your files are not protected yet"
+msgstr ""
+
+msgid "A USB drive is enough to keep a copy of them, made again every day."
+msgstr ""
+
+msgid "Your last backup is {} days old"
+msgstr ""
+
+msgid "Plug in the drive your copies go to."
+msgstr ""
+
+msgid "The disk is almost full: {} free"
+msgstr ""
+
+msgid "Free up space removes what nothing uses any more, without touching your files."
+msgstr ""
+
+msgid "This computer stays on the version you chose, without updates."
+msgstr ""
+
+msgid "Open Update to see why."
+msgstr ""
+
+msgid "An app that comes with Sterenn OS was removed"
+msgstr ""
+
+msgid "{} apps that come with Sterenn OS were removed"
+msgstr ""
+
+msgid "Repair puts them back in one click."
+msgstr ""
+
+msgid "NVIDIA's driver waits for your OK"
+msgstr ""
+
+msgid "Allow it once, then follow the blue screen at the next restart."
+msgstr ""
+
+msgid "A disk did not open at startup"
+msgstr ""
+
+msgid "Other disks tells which one, and why."
+msgstr ""
+
+msgid "In {}"
+msgstr ""
+
+msgid "In Settings"
+msgstr ""
+
+msgid "Search “{}” in the guide"
+msgstr ""
+
+msgid "Opens the Sterenn OS guide"
+msgstr ""
+
+msgid "Enter"
+msgstr ""
+
+msgid "{} {} to choose, {} to open, {} to clear"
+msgstr ""
+
+msgid "update, updates, upgrade, new version, system, security, virus, antivirus, firmware, BIOS"
+msgstr ""
+
+msgid "app, apps, application, program, software, install, uninstall, remove, store, Word, Excel, PowerPoint"
+msgstr ""
+
+msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+msgstr ""
+
+msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
+msgstr ""
+
+msgid "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files"
+msgstr ""
+
+msgid "printer, print, scanner, scan, ink"
+msgstr ""
+
+msgid "new computer, old computer, move, migrate, export, import, LocalSend"
+msgstr ""
+
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
+msgstr ""
+
+msgid "battery, charge, charging, laptop, plugged in"
+msgstr ""
+
+msgid "disk, drive, hard drive, partition, mount, USB, external drive"
+msgstr ""
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
+msgstr ""
+
+msgid "graphics card, GPU, driver, games, NVIDIA"
+msgstr ""
+
+msgid "font, fonts, Arial, Times New Roman, Word, Windows, documents"
+msgstr ""
+
+msgid "child, children, kids, parental control, screen time, bedtime, family"
+msgstr ""
+
+msgid "go back, previous version, undo, broken, problem after an update, restore"
+msgstr ""
+
+msgid "repair, fix, broken, reset, missing, problem, restore"
+msgstr ""
+
+msgid "help, question, problem, bug, crash, slow, support, guide, documentation, manual"
+msgstr ""
+
+msgid "terminal, command, ujust, developer, advanced, beta, BIOS, UEFI, virtual machine"
+msgstr ""
+
+msgid "Word, Excel, PowerPoint, documents, spreadsheet, presentation, PDF, writing"
+msgstr ""
+
+msgid "email, mail, chat, messages, video call, Zoom, Skype, Teams, WhatsApp"
+msgstr ""
+
+msgid "browser, web, navigator, Firefox, Chromium"
+msgstr ""
+
+msgid "password, password manager, safe"
+msgstr ""
+
+msgid "photo, photos, pictures, drawing, image editing, Photoshop"
+msgstr ""
+
+msgid "video, videos, music, editing, recording, streaming, VLC"
+msgstr ""
+
+msgid "games, gaming, play, controller"
+msgstr ""
+
+msgid "school, homework, education, learning, math, science"
+msgstr ""
+
+msgid "programming, code, developer, IDE, Git"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "wifi, wireless, internet, network, connection, hotspot"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "network, internet, ethernet, cable, wired, connection, proxy"
+msgstr ""
+
+msgid "VPN"
+msgstr ""
+
+msgid "VPN, private network"
+msgstr ""
+
+msgid "Bluetooth"
+msgstr ""
+
+msgid "bluetooth, headphones, earbuds, speaker, wireless"
+msgstr ""
+
+msgid "Displays"
+msgstr ""
+
+msgid "screen, display, monitor, resolution, brightness, night light, projector, second screen"
+msgstr ""
+
+msgid "sound, volume, speakers, headphones, microphone, audio"
+msgstr ""
+
+msgid "Power and battery"
+msgstr ""
+
+msgid "power, sleep, suspend, energy, battery, power saving"
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "keyboard, layout, typing, keys, shortcuts"
+msgstr ""
+
+msgid "Mouse"
+msgstr ""
+
+msgid "mouse, pointer, cursor, scrolling, speed"
+msgstr ""
+
+msgid "Touchpad"
+msgstr ""
+
+msgid "touchpad, trackpad, tap, click, scrolling"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "user, users, account, password, login, sign in, picture"
+msgstr ""
+
+msgid "Wallpaper"
+msgstr ""
+
+msgid "wallpaper, background, picture, desktop"
+msgstr ""
+
+msgid "Date and time"
+msgstr ""
+
+msgid "date, time, clock, hour, time zone"
+msgstr ""
+
+msgid "Language and region"
+msgstr ""
+
+msgid "language, region, formats, translation"
+msgstr ""
+
+msgid "Accessibility"
+msgstr ""
+
+msgid "accessibility, magnifier, zoom, contrast, screen reader, larger text"
+msgstr ""
+
+msgid "Notifications"
+msgstr ""
+
+msgid "notifications, do not disturb, alerts"
+msgstr ""
+
+msgid "Default apps"
+msgstr ""
+
+msgid "default apps, browser, email, mail, open with, PDF"
+msgstr ""
+
+msgid "How it works"
+msgstr ""
+
+msgid "Your files are protected"
+msgstr ""
+
+msgid "Your documents and photos are only on this computer."
+msgstr ""
+
+msgid "Add or set up"
+msgstr ""
+
+msgid "Most printers need nothing: turn yours on and print."
+msgstr ""
+
+msgid "They show in the print window of every app."
+msgstr ""
+
+msgid "Not installed"
+msgstr ""
+
+msgid "Every app of your account can use them."
+msgstr ""
+
+msgid "Other fonts stand in for them: documents made on Windows can look different."
+msgstr ""
+
+msgid "Secure Boot does not let it load yet."
+msgstr ""
+
+msgid "Allowed at the next restart"
+msgstr ""
+
+msgid "Follow the steps below on the blue screen."
+msgstr ""
+
+msgid "Linux's own driver works with this card."
+msgstr ""
+
+msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
+msgstr ""
+
+msgid "Plug in a USB drive or an external disk"
+msgstr ""
+
+msgid "It keeps the copies: leave it plugged in, or plug it in again from time to time."
+msgstr ""
+
+msgid "Choose it in Backups"
+msgstr ""
+
+msgid "The button above opens the Backups app, which guides you."
+msgstr ""
+
+msgid "That's all"
+msgstr ""
+
+msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
+msgstr ""
+
+msgid "Turn the printer on"
+msgstr ""
+
+msgid "Plugged in by USB, or on the same Wi-Fi as this computer."
+msgstr ""
+
+msgid "Print from any app"
+msgstr ""
+
+msgid "It shows up by itself in the print window: most printers need no driver."
+msgstr ""
+
+msgid "Not there?"
+msgstr ""
+
+msgid "“Add or set up” adds it by hand, or changes its settings."
+msgstr ""
+
+msgid "Leave it on when the laptop stays plugged in"
+msgstr ""
+
+msgid "A battery kept full all day wears out sooner."
+msgstr ""
+
+msgid "Turn it off before a trip"
+msgstr ""
+
+msgid "The battery then charges fully. Turn it on again once back."
+msgstr ""
+
+msgid "It stays as you leave it"
+msgstr ""
+
+msgid "The change takes effect at once, and stays after a restart."
+msgstr ""
+
+msgid "Install them once"
+msgstr ""
+
+msgid "They are downloaded from Microsoft's own files, for your account."
+msgstr ""
+
+msgid "Documents made on Windows look as they should"
+msgstr ""
+
+msgid "In LibreOffice, the browser and every other app."
+msgstr ""
+
+msgid "Restart the apps that were open"
+msgstr ""
+
+msgid "They see the new fonts once started again."
+msgstr ""
+
+msgid "Click “Use it”"
+msgstr ""
+
+msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
+msgstr ""
+
+msgid "Restart when it is ready"
+msgstr ""
+
+msgid "The computer then starts with NVIDIA's own driver."
+msgstr ""
+
+msgid "Allow the driver once, if asked"
+msgstr ""
+
+msgid "With Secure Boot on, this page then shows how, step by step."
+msgstr ""
+
+msgid "Click “Allow”, then restart"
+msgstr ""
+
+msgid "Your password is asked first."
+msgstr ""
+
+msgid "On the blue screen, choose Enroll MOK"
+msgstr ""
+
+msgid "Then Continue and Yes. The keyboard may be in QWERTY."
+msgstr ""
+
+msgid "Type sterennos, then choose Reboot"
+msgstr ""
+
+msgid "The driver loads from then on. This is asked only once."
+msgstr ""
+
+msgid "Nothing to install"
+msgstr ""
+
+msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgstr ""
+
+msgid "Something wrong after an update?"
+msgstr ""
+
+msgid "“Go back” returns to the previous version, driver included."
+msgstr ""
+
+msgid "Click “Go back to it”"
+msgstr ""
+
+msgid "The previous version is set to start at the next restart."
+msgstr ""
+
+msgid "The computer starts as it was before the last update."
+msgstr ""
+
+msgid "Updates start again with the next version"
+msgstr ""
+
+msgid "The one you left will not be installed again."
+msgstr ""
+
+msgid "Back to the version of {} at the next restart"
+msgstr ""
+
+msgid "The version of {} is set aside"
+msgstr ""
+
+msgid "The one before the last update."
+msgstr ""
+
+msgid "Your computer is up to date"
+msgstr ""
+
+msgid "Checked today at {}."
+msgstr ""
+
+msgid "Checked yesterday at {}."
+msgstr ""
+
+msgid "Last checked on {}."
+msgstr ""
+
+msgid "The latest changes, in a few lines."
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Your apps"
+msgstr ""
+
+msgid "Read the guide"
+msgstr ""
+
+msgid "Updates, software, tips: most answers are there."
+msgstr ""
+
+msgid "The guided tour of the first start."
+msgstr ""
+
+msgid "Talk to someone"
+msgstr ""
+
+msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
+msgstr ""
+
+msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
+msgstr ""
+
+msgid "Open Files"
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "{}, {} free"
+msgstr ""
+
+msgid "Development tools"
+msgstr ""
+
+msgid "Code editors, languages and containers, in Install apps."
+msgstr ""
+
+msgid "A padlock marks what asks for {}'s password."
+msgstr ""
+
+msgid "A padlock marks what asks for the password of a parent or an administrator."
+msgstr ""
+
+msgid "Show technical details"
+msgstr ""
+
+msgid "The ujust commands, the exact versions and the update log."
+msgstr ""
+
+msgid "Exact version"
+msgstr ""
+
+msgid "Update log"
+msgstr ""
+
+msgid "What the last checks for updates did, line by line."
+msgstr ""
+
+msgid "Nothing in the log yet, or only an administrator can read it."
+msgstr ""
+
+msgid "Administrator account"
+msgstr ""
+
+msgid "Standard account"
+msgstr ""
+
+msgid "Child account"
+msgstr ""

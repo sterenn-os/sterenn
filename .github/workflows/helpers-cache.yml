@@ -1,0 +1,95 @@
+---
+name: Helper stages cache
+# Builds the helper stages of Containerfile.helpers (rebuilt COSMIC programs,
+# the tour and Tools, recolored themes) that main's Actions cache does not
+# have yet, and saves them there, where every pull request reads them.
+#
+# The image build (build.yml) does that too, but builds of main wait for one
+# another, and a waiting one is replaced by the next merge: after a merge
+# that changes a stage, pull requests would build it themselves for hours
+# (COSMIC Files: about 30 minutes each time). This workflow starts at once,
+# next to that queue, and builds nothing else. Every night too: the tour's
+# stage starts over every week, and Fedora updates the COSMIC packages that
+# other stages rebuild. A failure here opens no issue: the image build
+# builds the same stage, and reports it.
+on:
+  push:
+    branches:
+      - main
+    # What the keys of the stages are made of (`just helpers-keys`)
+    paths:
+      - 'Containerfile.helpers'
+      - 'Justfile'
+      - 'build_files/**'
+      - 'system_files/usr/share/backgrounds/sterenn/**'
+      - '.github/actions/helper-stage/**'
+      - '.github/actions/helper-stages/**'
+      - '.github/workflows/helpers-cache.yml'
+  schedule:
+    # Every day at 00:07 UTC: a new week starts on Monday at 00:00 UTC
+    - cron: '7 0 * * *'
+  workflow_dispatch:
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  helpers:
+    name: Build the missing helper stages
+    runs-on: ubuntu-26.04
+    # A COSMIC program takes up to half an hour; all of them at once (a new
+    # Fedora build of COSMIC) about two hours
+    timeout-minutes: 240
+    permissions:
+      actions: read  # list main's cache entries
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      # The stages main's cache does not have. No keys at all when Fedora
+      # ships a COSMIC version that build_files/cosmic-version is not pinned
+      # to yet: the image build reports that, and there is nothing to build
+      # here until the COSMIC update pull request is merged.
+      - name: Look for the missing stages
+        id: keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          keys="${RUNNER_TEMP}/helpers-keys"
+          if ! just helpers-keys > "${keys}"; then
+            echo "::warning::No cache keys for the helper stages (see the log): nothing built"
+            exit 0
+          fi
+          missing=""
+          while read -r stage key; do
+            found="$(gh cache list --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF}" \
+              --key "helper-${stage}-${key}" --json key --jq length)"
+            (( found > 0 )) || missing+=" ${stage}"
+          done < "${keys}"
+          echo "Missing stages:${missing:- none}"
+          if [[ -n "${missing}" ]]; then
+            echo "file=${keys}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Maximize build space
+        if: steps.keys.outputs.file != ''
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      # Built and saved one after the other; the stages the cache has are
+      # not downloaded
+      - name: Helper stages
+        if: steps.keys.outputs.file != ''
+        uses: ./.github/actions/helper-stages
+        with:
+          dir: ${{ runner.temp }}/helpers
+          lookup-only: 'true'
+          keys: ${{ steps.keys.outputs.file }}

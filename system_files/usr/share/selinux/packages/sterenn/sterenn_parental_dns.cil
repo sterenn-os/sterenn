@@ -1,0 +1,7 @@
+; Sterenn OS parental controls, "Only allowed sites": each child's web filter
+; (dnsmasq, sterenn-family-dns@.service) adds the addresses of the allowed
+; sites to nftables sets (its --nftset option), through a netfilter netlink
+; socket. What Fedora's dnsmasq_use_ipset boolean allows, without the
+; boolean (setsebool needs a running SELinux, which an image build has not).
+; Installed by build_files/26-parental-controls.sh.
+(allow dnsmasq_t self (netlink_netfilter_socket (create read write getattr setattr append bind connect getopt setopt shutdown)))

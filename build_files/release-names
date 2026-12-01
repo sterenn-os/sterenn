@@ -1,0 +1,25 @@
+# Sterenn OS release names: one star per Fedora release, as in "Sterenn OS
+# Polaris". Polaris, the guiding star, comes first; then the brightest stars
+# seen from Europe, brightest first, one per constellation. One word each,
+# without accents, so that it is written the same in every language.
+# The only list of them: 40-image-info.sh writes the name of the image's
+# Fedora release in its os-release (VERSION, PRETTY_NAME, VERSION_CODENAME),
+# where COSMIC Settings, fastfetch and Sterenn OS Tools read it;
+# release-notes.yml reads it here for the release titles and the README.
+# Lint (tests/lint.sh) refuses a Fedora release (Containerfile's BASE_TAG)
+# without a name.
+45 Polaris
+46 Sirius
+47 Arcturus
+48 Vega
+49 Capella
+50 Rigel
+51 Procyon
+52 Altair
+53 Aldebaran
+54 Antares
+55 Spica
+56 Pollux
+57 Fomalhaut
+58 Deneb
+59 Regulus

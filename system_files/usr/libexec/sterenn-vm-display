@@ -1,0 +1,114 @@
+#!/usr/bin/bash
+# Makes the screen of a virtual machine follow the size of its window (GNOME
+# Boxes, virt-manager...). Started with every session
+# (/etc/xdg/autostart/io.github.sterenn_os.VmDisplay.desktop).
+#
+# When the window is resized, the virtual graphics card (virtio-gpu, QXL)
+# offers the new size as its preferred mode. COSMIC 1.12 does not switch to
+# it (cosmic-epoch issue 1351), so this sets it with wlr-randr, until
+# tests/vm-boot-test.sh tells that COSMIC follows on its own.
+#
+# A size picked in COSMIC Settings stays until the window is resized again.
+# Does nothing on a real computer, nor for the real screens of a graphics
+# card given to the virtual machine.
+set -euo pipefail
+
+systemd-detect-virt --vm --quiet || exit 0
+compgen -G '/sys/class/drm/card*-Virtual-*' >/dev/null || exit 0
+
+# The size this agent last set for each screen: at the next login, a screen
+# still at that size (not changed in COSMIC Settings since) follows a window
+# resized in the meantime
+state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn"
+state="${state_dir}/vm-display"
+declare -A offered=() applied=()
+if [[ -r "${state}" ]]; then
+    while read -r name size; do
+        [[ -n "${name}" ]] && applied[${name}]="${size}"
+    done < "${state}"
+fi
+
+# The size the virtual graphics card offers for each connected virtual screen,
+# as "Virtual-1 1440x810" lines: its preferred mode, listed first by the kernel
+offered_sizes() {
+    local dir name mode
+    for dir in /sys/class/drm/card*-Virtual-*; do
+        [[ "$(cat "${dir}/status" 2>/dev/null)" == connected ]] || continue
+        mode="$(head -n 1 "${dir}/modes" 2>/dev/null)" || continue
+        [[ "${mode}" =~ ^[0-9]+x[0-9]+$ ]] || continue
+        name="${dir##*/}"
+        echo "${name#card*-} ${mode}"
+    done
+}
+
+# The size COSMIC shows a screen at (nothing when the screen is off)
+current_size() {
+    wlr-randr --json | jq -r --arg name "$1" '.[] | select(.name == $name and .enabled)
+        | .modes[] | select(.current) | "\(.width)x\(.height)"'
+}
+
+set_size() {
+    local screen="$1" size="$2" key
+    [[ "$(current_size "${screen}" || true)" == "${size}" ]] && return 0
+    wlr-randr --output "${screen}" --custom-mode "${size}" || return 1
+    echo "${screen}: ${size}"
+    applied[${screen}]="${size}"
+    mkdir -p "${state_dir}"
+    for key in "${!applied[@]}"; do
+        echo "${key} ${applied[${key}]}"
+    done > "${state}"
+}
+
+# Follows the sizes offered since the last call. Returns 1 when none changed
+# or one could not be set (COSMIC reads the new modes on the same display
+# change, and may not have yet).
+follow() {
+    local name size result=1
+    while read -r name size; do
+        [[ "${offered[${name}]:-}" == "${size}" ]] && continue
+        if set_size "${name}" "${size}"; then
+            offered[${name}]="${size}"
+            result=0
+        fi
+    done < <(offered_sizes)
+    return "${result}"
+}
+
+# Still logged in (the agent stops with the session)
+session_alive() {
+    if [[ -n "${XDG_SESSION_ID:-}" ]]; then
+        case "$(loginctl show-session "${XDG_SESSION_ID}" --property=State --value 2>/dev/null)" in
+            active | online) return 0 ;;
+            *) return 1 ;;
+        esac
+    fi
+    wlr-randr >/dev/null 2>&1
+}
+
+# Display changes (the graphics card's hotplug events)
+exec {events}< <(exec udevadm monitor --udev --subsystem-match=drm)
+monitor_pid=$!
+trap 'kill "${monitor_pid}" 2>/dev/null || true' EXIT
+
+# At login: the sizes offered now, followed by the screens this agent set last
+while read -r name size; do
+    offered[${name}]="${size}"
+    current="$(current_size "${name}" || true)"
+    if [[ -n "${current}" && "${current}" != "${size}" && "${current}" == "${applied[${name}]:-}" ]]; then
+        set_size "${name}" "${size}" || unset "offered[${name}]"
+    fi
+done < <(offered_sizes)
+
+while true; do
+    status=0
+    read -r -t 60 -u "${events}" line || status=$?
+    if (( status > 128 )); then
+        session_alive || exit 0
+        continue
+    fi
+    (( status == 0 )) || exit 1
+    [[ "${line}" =~ ^UDEV\ +\[ ]] || continue
+    # Resizing a window sends a burst of changes: wait until they stop
+    while read -r -t 1 -u "${events}" line; do :; done
+    follow || { sleep 1; follow || true; }
+done

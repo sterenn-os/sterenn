@@ -1,0 +1,223 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "timezone": "Etc/UTC",
+
+  // Merge non-major updates once every check of the pull request is green
+  // (image build + VM boot test). Renovate merges them itself:
+  // GitHub's native auto-merge would merge at once, as main has no required
+  // status checks.
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+
+  "packageRules": [
+    {
+      // Container images are followed by tag, not pinned by digest (except
+      // common and brew, below): base images are rebuilt every day, and a digest pin would mean one more
+      // pull request and one more image build each day for the same result
+      // as the daily build. Tag updates (rare: Fedora moves are turned off
+      // below) come as one grouped pull request.
+      "description": "Container images in the Containerfile, by tag only",
+      "matchManagers": ["dockerfile"],
+      "pinDigests": false,
+      "groupName": "base images",
+      "schedule": ["* 4 * * *"]
+    },
+    {
+      // Pinned by digest in the Containerfile: upstream changes to these
+      // (scripts, services, ujust recipes) reach the image only through this
+      // weekly pull request, merged once its build and boot test pass.
+      "description": "Bluefin common and Homebrew images, by digest, once a week",
+      "matchManagers": ["dockerfile"],
+      "matchPackageNames": ["ghcr.io/projectbluefin/common", "ghcr.io/ublue-os/brew"],
+      "groupName": "Bluefin common and brew",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      // The rechunker, pinned by digest in the Justfile (`latest` tag)
+      "description": "chunkah, once a week",
+      "matchPackageNames": ["quay.io/coreos/chunkah"],
+      "groupName": "chunkah",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      "description": "GitHub Actions, once a week",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      // Supply chain: a compromised release of an action (or of Starship, or
+      // the Bibata cursors) is usually found and pulled within days. Wait 3
+      // days before proposing it, as the build job that runs the actions
+      // holds the image signing key. Only for sources with release dates
+      // (git refs and container digests have none).
+      "description": "Releases from GitHub: wait 3 days before updating",
+      "matchDatasources": ["github-tags", "github-releases"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      // Moving to a new Fedora release is a deliberate choice (see the
+      // Containerfile): never propose it.
+      "description": "Stay on the current Fedora release",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/ublue-os/base-main",
+        "registry.fedoraproject.org/fedora"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      // Renovate's own config validator in .github/workflows/lint.yml: new
+      // releases come several times a day, so once a week with the actions
+      "description": "Renovate (config validator in the Lint workflow), once a week",
+      "matchDatasources": ["npm"],
+      "matchPackageNames": ["renovate"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "just (the version the workflows install), once a week",
+      "matchPackageNames": ["casey/just"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      "description": "Tela circle icons (no releases: latest master commit), once a week",
+      "matchDepNames": ["https://github.com/vinceliuice/Tela-circle-icon-theme.git"],
+      "groupName": "Tela circle icons",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
+      // Paused: titanoboa's main (5c457c3, "Only use container images")
+      // dropped the Justfile build-live-iso.yml runs, and Bluefin's ISOs stay
+      // on the same commit as ours. The weekly open-PR check reports when
+      // projectbluefin/iso moves; turning this back on is part of migrating
+      // build-live-iso.yml then.
+      "description": "titanoboa, the live ISO builder (no releases: latest main commit), paused until Bluefin's ISO moves to its rewrite",
+      "matchDepNames": ["https://github.com/ublue-os/titanoboa"],
+      "groupName": "titanoboa",
+      "schedule": ["* 0-7 * * 1"],
+      "enabled": false
+    },
+    {
+      // Major versions can break the build: open the pull request, a human
+      // merges it.
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      // The Bibata sources are kept in the repository: a new release only
+      // updates the version recorded in bibata.sh, and the pull request must
+      // be completed by hand with the new sources. Its last release is from
+      // 2024 and it is not expected to change: do not list it as abandoned.
+      "matchDepNames": ["ful1e5/Bibata_Cursor"],
+      "automerge": false,
+      "abandonmentThreshold": null,
+      "prBodyNotes": ["Copy the new sources into `build_files/cursor_theme/bibata` (see the comment in `bibata.sh`) before merging."]
+    }
+  ],
+
+  // Tela circle is fetched by git at a pinned commit in
+  // build_files/icon_theme/tela.sh, the Bibata cursors (sources kept in the
+  // repository, release recorded in build_files/cursor_theme/bibata.sh),
+  // Starship and the Nerd Font symbols at a pinned release in
+  // build_files/30-packages.sh, COSMIC's theme bundles at a pinned commit in
+  // build_files/20-cosmic.sh, uupd at a pinned release in
+  // build_files/uupd/build.sh, titanoboa at a pinned commit in
+  // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
+  // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
+  // in the Justfile, just at a pinned release in the workflows that install
+  // it
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.yml$/"],
+      "matchStrings": ["just-version: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "casey/just",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/30-packages\\.sh$/"],
+      "matchStrings": [
+        "STARSHIP_REPO=\"https://github\\.com/(?<depName>[^\"]+)\"\\s+STARSHIP_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/30-packages\\.sh$/"],
+      "matchStrings": [
+        "NERD_FONTS_REPO=\"https://github\\.com/(?<depName>[^\"]+)\"\\s+NERD_FONTS_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/uupd/build\\.sh$/"],
+      "matchStrings": [
+        "UUPD_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+UUPD_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/20-cosmic\\.sh$/"],
+      "matchStrings": [
+        "THEME_BUNDLES_REPO=\"(?<depName>[^\"]+)\"\\s+THEME_BUNDLES_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "datasourceTemplate": "git-refs",
+      "currentValueTemplate": "master"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/icon_theme/tela\\.sh$/"],
+      "matchStrings": [
+        "TELA_REPO=\"(?<depName>[^\"]+)\"\\s+TELA_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "datasourceTemplate": "git-refs",
+      "currentValueTemplate": "master"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^build_files/cursor_theme/bibata\\.sh$/"],
+      "matchStrings": [
+        "BIBATA_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+BIBATA_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-tags"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/build-live-iso\\.yml$/"],
+      "matchStrings": [
+        "TITANOBOA_REPO: \"(?<depName>[^\"]+)\"\\s+TITANOBOA_REF: \"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "datasourceTemplate": "git-refs",
+      "currentValueTemplate": "main"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "matchStrings": ["RENOVATE_VERSION: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Justfile$/"],
+      "matchStrings": [
+        "chunkah_image := \"(?<depName>quay\\.io/coreos/chunkah):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[0-9a-f]{64})\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+
+  // libcosmic (and the theme tool's Cargo.lock) follows the Fedora COSMIC
+  // packages through .github/workflows/check-cosmic-version.yml, not Renovate.
+  "cargo": { "enabled": false }
+}

@@ -1,0 +1,20 @@
+# Input Remapper's texts that its own Italian translation lacks or gets wrong (version 2.2.1).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Input Remapper)
+msgid ""
+msgstr ""
+"Project-Id-Version: input-remapper\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Input cutoff"
+msgstr "Limite di input"
+
+msgid "Release timeout"
+msgstr "Timeout di rilascio"
+
+msgid "Target"
+msgstr "Target"

@@ -1,0 +1,9 @@
+# Dark by default for GTK and libadwaita apps that read GSettings directly
+# (COSMIC itself defaults to dark, and tells portal-aware apps and flatpaks).
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='adw-gtk3-dark'
+# Same icon theme as COSMIC (com.system76.CosmicTk icon_theme)
+icon-theme='sterenn'
+# Same cursor theme as COSMIC (/usr/share/icons/default/index.theme)
+cursor-theme='Bibata-Modern-sterenn'

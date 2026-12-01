@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Dock refresh
+Name[fr]=Actualisation du dock
+Name[de]=Dock-Aktualisierung
+Name[es]=Actualización del dock
+Name[it]=Aggiornamento del dock
+Name[pt_BR]=Atualização do dock
+Comment=Shows the icons of apps pinned to the dock that are installed after the login
+Comment[fr]=Affiche les icônes des applications du dock installées après l’ouverture de session
+Comment[de]=Zeigt die Symbole von Anwendungen im Dock, die nach der Anmeldung installiert werden
+Comment[es]=Muestra los iconos de las aplicaciones del dock instaladas después de iniciar sesión
+Comment[it]=Mostra le icone delle applicazioni del dock installate dopo l’accesso
+Comment[pt_BR]=Mostra os ícones dos apps do dock instalados depois do login
+Exec=/usr/libexec/sterenn-dock-refresh
+Terminal=false
+NoDisplay=true

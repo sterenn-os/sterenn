@@ -1,0 +1,534 @@
+# Spanish translation of Sterenn OS Parental controls
+# (build_files/first_steps/src/parental.rs).
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Parental controls"
+msgstr "Control parental"
+
+msgid "Choose how long and when your children can use this computer."
+msgstr "Elige cuánto tiempo y cuándo pueden usar tus hijos este ordenador."
+
+msgid "Child accounts"
+msgstr "Cuentas infantiles"
+
+msgid "Other accounts"
+msgstr "Otras cuentas"
+
+msgid "Administrator · no limits"
+msgstr "Administrador · sin límites"
+
+msgid "Standard account · no limits"
+msgstr "Cuenta estándar · sin límites"
+
+msgid "This is a child"
+msgstr "Es un niño"
+
+msgid "Picture"
+msgstr "Imagen"
+
+msgid "No limits"
+msgstr "Sin límites"
+
+msgid "Today: {} of {}"
+msgstr "Hoy: {} de {}"
+
+msgid "Today: {}"
+msgstr "Hoy: {}"
+
+msgid "Add a child account"
+msgstr "Añadir una cuenta infantil"
+
+msgid "An account without administrator rights, ready in one click"
+msgstr "Una cuenta sin derechos de administrador, lista con un clic"
+
+msgid "Add…"
+msgstr "Añadir…"
+
+msgid "Only a parent (an administrator account) can change these settings."
+msgstr "Solo un padre o una madre (cuenta de administrador) puede cambiar estos ajustes."
+
+msgid "Back"
+msgstr "Atrás"
+
+msgid "Screen time"
+msgstr "Tiempo de pantalla"
+
+msgid "Limit screen time"
+msgstr "Limitar el tiempo de pantalla"
+
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgstr "Solo cuenta el tiempo frente a la pantalla. Avisos 10, 5 y 1 minuto antes del final."
+
+msgid "Monday to Friday"
+msgstr "De lunes a viernes"
+
+msgid "Saturday and Sunday"
+msgstr "Sábado y domingo"
+
+msgid "Bedtime"
+msgstr "Hora de dormir"
+
+msgid "No computer at night"
+msgstr "Sin ordenador por la noche"
+
+msgid "The session closes and logging in is refused during these hours."
+msgstr "La sesión se cierra y no se puede iniciar sesión durante estas horas."
+
+msgid "From"
+msgstr "Desde"
+
+msgid "To"
+msgstr "Hasta"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Block unsuitable websites"
+msgstr "Bloquear sitios web inapropiados"
+
+msgid "Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."
+msgstr "Contenido para adultos, apuestas y sitios maliciosos, en todos los navegadores. Se fuerza la búsqueda segura. Usa el filtro familiar de CleanBrowsing."
+
+msgid "This week"
+msgstr "Esta semana"
+
+msgid "Average: {} a day"
+msgstr "Media: {} al día"
+
+msgid "Mon"
+msgstr "lun"
+
+msgid "Tue"
+msgstr "mar"
+
+msgid "Wed"
+msgstr "mié"
+
+msgid "Thu"
+msgstr "jue"
+
+msgid "Fri"
+msgstr "vie"
+
+msgid "Sat"
+msgstr "sáb"
+
+msgid "Sun"
+msgstr "dom"
+
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+msgid "{h} h"
+msgstr "{h} h"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "The child logs in with this name and password."
+msgstr "El niño inicia sesión con este nombre y esta contraseña."
+
+msgid "Create"
+msgstr "Crear"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Recommended"
+msgstr "Recomendado"
+
+msgid "More time for {}"
+msgstr "Más tiempo para {}"
+
+msgid "A parent confirms with their password."
+msgstr "Un padre o una madre confirma con su contraseña."
+
+msgid "{} minutes left"
+msgstr "Quedan {} minutos"
+
+msgid "1 minute left"
+msgstr "Queda 1 minuto"
+
+msgid "Your session closes at {}. Save your work."
+msgstr "Tu sesión se cierra a las {}. Guarda tu trabajo."
+
+msgid "Ask for more time"
+msgstr "Pedir más tiempo"
+
+msgid "It is bedtime."
+msgstr "Es hora de dormir."
+
+msgid "Screen time is over for today."
+msgstr "Se acabó el tiempo de pantalla por hoy."
+
+msgid "You can log in again at {}."
+msgstr "Podrás volver a iniciar sesión a las {}."
+
+msgid "You can log in again tomorrow."
+msgstr "Podrás volver a iniciar sesión mañana."
+
+msgid "You can log in again tomorrow at {}."
+msgstr "Podrás volver a iniciar sesión mañana a las {}."
+
+msgid "Type a duration, for example 45 or 1:20."
+msgstr "Escribe una duración, por ejemplo 45 o 1:20."
+
+msgid "Type a time, for example 20:45."
+msgstr "Escribe una hora, por ejemplo 20:45."
+
+msgid "Parental controls do not allow logging in now. Ask a parent."
+msgstr "El control parental no permite iniciar sesión ahora. Pregunta a tu padre o a tu madre."
+
+msgid "No limit today"
+msgstr "Sin límite hoy"
+
+msgid "Saving the settings"
+msgstr "Guardar los ajustes"
+
+msgid "“{}” did not work"
+msgstr "«{}» no ha funcionado"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "No hay conexión a Internet. Conéctate a una red y vuelve a intentarlo. No se ha cambiado nada."
+
+msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgstr "El disco está lleno ({} libres). Libera espacio con Herramientas de Sterenn OS y vuelve a intentarlo."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "El servidor no responde. Vuelve a intentarlo en unos minutos."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Algo inesperado ha fallado. No se ha cambiado nada."
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "Network settings"
+msgstr "Configuración de red"
+
+msgid "Report the problem"
+msgstr "Informar del problema"
+
+msgid "Technical details"
+msgstr "Detalles técnicos"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "El informe se abre en el navegador, ya rellenado: la versión de Sterenn OS, el hardware y este error. Sin archivos ni datos personales. Lo revisas antes de enviarlo; escribe en tu idioma. Para enviarlo hace falta una cuenta de GitHub."
+
+msgid "Open the report"
+msgstr "Abrir el informe"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Applications"
+msgstr "Aplicaciones"
+
+msgid "Applications validated by a parent"
+msgstr "Aplicaciones validadas por un padre o una madre"
+
+msgid "{} only uses the applications you ticked. Installing an application needs a parent's password."
+msgstr "{} solo usa las aplicaciones que has marcado. Instalar una aplicación requiere la contraseña de un padre o una madre."
+
+msgid "Allowed applications"
+msgstr "Aplicaciones permitidas"
+
+msgid "{} of {}"
+msgstr "{} de {}"
+
+msgid "Choose…"
+msgstr "Elegir…"
+
+msgid "Downloaded programs (AppImages, executable files) and scripts do not run on this account."
+msgstr "Los programas descargados (AppImages, archivos ejecutables) y los scripts no se abren en esta cuenta."
+
+msgid "Applications of {}"
+msgstr "Aplicaciones de {}"
+
+msgid "Search for an application"
+msgstr "Buscar una aplicación"
+
+msgid "Allowed"
+msgstr "Permitidas"
+
+msgid "Blocked"
+msgstr "Bloqueadas"
+
+msgid "Applications installed later are blocked until you tick them."
+msgstr "Las aplicaciones que se instalen más adelante estarán bloqueadas hasta que las marques."
+
+msgid "{} is not allowed"
+msgstr "La aplicación {} no está permitida"
+
+msgid "A parent must allow it first in Parental controls."
+msgstr "Un padre o una madre debe permitirla primero en el Control parental."
+
+msgid "Program blocked"
+msgstr "Programa bloqueado"
+
+msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgstr "«{}» no puede abrirse en esta cuenta: los programas descargados no están permitidos."
+
+msgid "«{}» cannot run on this account: scripts are not allowed."
+msgstr "«{}» no puede abrirse en esta cuenta: los scripts no están permitidos."
+
+msgid "To start with"
+msgstr "Al principio"
+
+msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end}, unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
+msgstr "{weekdays} al día ({weekend} el fin de semana), sin ordenador de {start} a {end}, sitios web inapropiados bloqueados, solo las aplicaciones habituales. Todo se puede cambiar después."
+
+msgid "Can run commands that the rules do not check."
+msgstr "Puede ejecutar comandos que las reglas no controlan."
+
+msgid "A terminal is allowed"
+msgstr "Hay una terminal permitida"
+
+msgid "{} can run commands in it that the rules do not check."
+msgstr "{} puede ejecutar en ella comandos que las reglas no controlan."
+
+msgid "Block it"
+msgstr "Bloquearla"
+
+msgid "Only allowed sites"
+msgstr "Solo sitios permitidos"
+
+msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
+msgstr "Para los más pequeños: {} solo abre los sitios de tu lista. Los juegos en línea, las videollamadas y las VPN no funcionan."
+
+msgid "Modify…"
+msgstr "Modificar…"
+
+msgid "Chosen sites"
+msgstr "Sitios elegidos"
+
+msgid "Blocked sites"
+msgstr "Sitios bloqueados"
+
+msgid "Allowed sites"
+msgstr "Sitios permitidos"
+
+msgid "Social networks"
+msgstr "Redes sociales"
+
+msgid "Social networks and one other site"
+msgstr "Redes sociales y otro sitio"
+
+msgid "Social networks and {} other sites"
+msgstr "Redes sociales y {} sitios más"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid "One site"
+msgstr "Un sitio"
+
+msgid "{} sites"
+msgstr "{} sitios"
+
+msgid "None: {} cannot open any site"
+msgstr "Ninguno: {} no puede abrir ningún sitio"
+
+msgid "The only site {} can open"
+msgstr "El único sitio que {} puede abrir"
+
+msgid "The only sites {name} can open: {count}"
+msgstr "Los únicos sitios que {name} puede abrir: {count}"
+
+msgid "Filter exceptions"
+msgstr "Excepciones al filtro"
+
+msgid "None. For a site the filter blocks by mistake."
+msgstr "Ninguna. Para un sitio que el filtro bloquea por error."
+
+msgid "One site, even if the filter blocks it"
+msgstr "Un sitio, aunque el filtro lo bloquee"
+
+msgid "{} sites, even if the filter blocks them"
+msgstr "{} sitios, aunque el filtro los bloquee"
+
+msgid "Sites blocked for {}"
+msgstr "Sitios bloqueados para {}"
+
+msgid "Filter exceptions for {}"
+msgstr "Excepciones al filtro para {}"
+
+msgid "Sites allowed for {}"
+msgstr "Sitios permitidos para {}"
+
+msgid "Add a site, for example games.com"
+msgstr "Añadir un sitio, por ejemplo juegos.es"
+
+msgid "Add a site, for example vikidia.org"
+msgstr "Añadir un sitio, por ejemplo vikidia.org"
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "This is not the address of a website."
+msgstr "Esta no es la dirección de un sitio web."
+
+msgid "Ready to use"
+msgstr "Listo para usar"
+
+msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
+msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios y aplicaciones"
+
+msgid "Your sites"
+msgstr "Tus sitios"
+
+msgid "No site yet."
+msgstr "Todavía no hay ningún sitio."
+
+msgid "Remove from the list"
+msgstr "Quitar de la lista"
+
+msgid "Remove {}"
+msgstr "Quitar {}"
+
+msgid "Recently blocked"
+msgstr "Bloqueados hace poco"
+
+msgid "Allow"
+msgstr "Permitir"
+
+msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
+msgstr "Un sitio se bloquea con todas sus direcciones: youtube.com también bloquea m.youtube.com."
+
+msgid "These sites open even if the filter blocks them."
+msgstr "Estos sitios se abren aunque el filtro los bloquee."
+
+msgid "Only these sites open, with the fonts and libraries many sites load from elsewhere."
+msgstr "Solo se abren estos sitios, con las fuentes y bibliotecas que muchos sitios cargan de otra parte."
+
+msgid "today, {}"
+msgstr "hoy, {}"
+
+msgid "yesterday, {}"
+msgstr "ayer, {}"
+
+msgid "Allow all"
+msgstr "Permitir todas"
+
+msgid "Block all"
+msgstr "Bloquear todas"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "{allowed} allowed out of {total}"
+msgstr "{allowed} permitidas de {total}"
+
+msgid "One application found"
+msgstr "Una aplicación encontrada"
+
+msgid "{} applications found"
+msgstr "{} aplicaciones encontradas"
+
+msgid "One application allowed"
+msgstr "Una aplicación permitida"
+
+msgid "One application blocked"
+msgstr "Una aplicación bloqueada"
+
+msgid "{} applications allowed"
+msgstr "{} aplicaciones permitidas"
+
+msgid "{} applications blocked"
+msgstr "{} aplicaciones bloqueadas"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Most used applications"
+msgstr "Aplicaciones más usadas"
+
+msgid "Desktop, menus and other applications"
+msgstr "Escritorio, menús y otras aplicaciones"
+
+msgid "Extra time"
+msgstr "Tiempo extra"
+
+msgid "Bedtime included, until tomorrow morning"
+msgstr "Hora de dormir incluida, hasta mañana por la mañana"
+
+msgid "The session closes in {}."
+msgstr "La sesión se cierra en {}."
+
+msgid "The session will close at {new} instead of {old}."
+msgstr "La sesión se cerrará a las {new} en lugar de a las {old}."
+
+msgid "The session will close at {}."
+msgstr "La sesión se cerrará a las {}."
+
+msgid "No limit until tomorrow at {}."
+msgstr "Sin límite hasta mañana a las {}."
+
+msgid "No limit for the rest of the day."
+msgstr "Sin límite el resto del día."
+
+msgid "Give {}"
+msgstr "Dar {}"
+
+msgid "Remove the limit"
+msgstr "Quitar el límite"
+
+msgid "At most 4 h. For more, turn on No limit today."
+msgstr "Como máximo 4 h. Para más, activa Sin límite hoy."
+
+msgid "Keep to bedtime"
+msgstr "Respetar la hora de dormir"
+
+msgid "The session closes at {} all the same."
+msgstr "La sesión se cierra a las {} de todos modos."
+
+msgid "Bedtime ({}) does not apply to this time."
+msgstr "La hora de dormir ({}) no se aplica a este tiempo."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"
+
+msgid "Less time"
+msgstr "Menos tiempo"
+
+msgid "More time"
+msgstr "Más tiempo"
+
+msgid "No longer a child…"
+msgstr "Ya no es un niño…"
+
+msgid "No longer a child"
+msgstr "Ya no es un niño"
+
+msgid "Remove the rules of {}?"
+msgstr "¿Quitar las reglas de {}?"
+
+msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
+msgstr "La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro web y sin aplicaciones por validar."
+
+msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
+msgstr "Sus reglas, su tiempo de pantalla y su historial se borran. La cuenta, sus archivos y sus aplicaciones se conservan."
+
+msgid "Remove the rules"
+msgstr "Quitar las reglas"

@@ -1,0 +1,534 @@
+# Texts of Sterenn OS Parental controls (build_files/first_steps/src/parental.rs,
+# and the login check of src/parental_daemon.rs).
+# Each language has a copy with its translations: <language>.po
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Parental controls"
+msgstr ""
+
+msgid "Choose how long and when your children can use this computer."
+msgstr ""
+
+msgid "Child accounts"
+msgstr ""
+
+msgid "Other accounts"
+msgstr ""
+
+msgid "Administrator · no limits"
+msgstr ""
+
+msgid "Standard account · no limits"
+msgstr ""
+
+msgid "This is a child"
+msgstr ""
+
+msgid "Picture"
+msgstr ""
+
+msgid "No limits"
+msgstr ""
+
+msgid "Today: {} of {}"
+msgstr ""
+
+msgid "Today: {}"
+msgstr ""
+
+msgid "Add a child account"
+msgstr ""
+
+msgid "An account without administrator rights, ready in one click"
+msgstr ""
+
+msgid "Add…"
+msgstr ""
+
+msgid "Only a parent (an administrator account) can change these settings."
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Screen time"
+msgstr ""
+
+msgid "Limit screen time"
+msgstr ""
+
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgstr ""
+
+msgid "Monday to Friday"
+msgstr ""
+
+msgid "Saturday and Sunday"
+msgstr ""
+
+msgid "Bedtime"
+msgstr ""
+
+msgid "No computer at night"
+msgstr ""
+
+msgid "The session closes and logging in is refused during these hours."
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "To"
+msgstr ""
+
+msgid "Internet"
+msgstr ""
+
+msgid "Block unsuitable websites"
+msgstr ""
+
+msgid "Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."
+msgstr ""
+
+msgid "This week"
+msgstr ""
+
+msgid "Average: {} a day"
+msgstr ""
+
+msgid "Mon"
+msgstr ""
+
+msgid "Tue"
+msgstr ""
+
+msgid "Wed"
+msgstr ""
+
+msgid "Thu"
+msgstr ""
+
+msgid "Fri"
+msgstr ""
+
+msgid "Sat"
+msgstr ""
+
+msgid "Sun"
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "{h} h"
+msgstr ""
+
+msgid "{m} min"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "The child logs in with this name and password."
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Recommended"
+msgstr ""
+
+msgid "More time for {}"
+msgstr ""
+
+msgid "A parent confirms with their password."
+msgstr ""
+
+msgid "{} minutes left"
+msgstr ""
+
+msgid "1 minute left"
+msgstr ""
+
+msgid "Your session closes at {}. Save your work."
+msgstr ""
+
+msgid "Ask for more time"
+msgstr ""
+
+msgid "It is bedtime."
+msgstr ""
+
+msgid "Screen time is over for today."
+msgstr ""
+
+msgid "You can log in again at {}."
+msgstr ""
+
+msgid "You can log in again tomorrow."
+msgstr ""
+
+msgid "You can log in again tomorrow at {}."
+msgstr ""
+
+msgid "Type a duration, for example 45 or 1:20."
+msgstr ""
+
+msgid "Type a time, for example 20:45."
+msgstr ""
+
+msgid "Parental controls do not allow logging in now. Ask a parent."
+msgstr ""
+
+msgid "No limit today"
+msgstr ""
+
+msgid "Saving the settings"
+msgstr ""
+
+msgid "“{}” did not work"
+msgstr ""
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr ""
+
+msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgstr ""
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Network settings"
+msgstr ""
+
+msgid "Report the problem"
+msgstr ""
+
+msgid "Technical details"
+msgstr ""
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr ""
+
+msgid "Open the report"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Applications"
+msgstr ""
+
+msgid "Applications validated by a parent"
+msgstr ""
+
+msgid "{} only uses the applications you ticked. Installing an application needs a parent's password."
+msgstr ""
+
+msgid "Allowed applications"
+msgstr ""
+
+msgid "{} of {}"
+msgstr ""
+
+msgid "Choose…"
+msgstr ""
+
+msgid "Downloaded programs (AppImages, executable files) and scripts do not run on this account."
+msgstr ""
+
+msgid "Applications of {}"
+msgstr ""
+
+msgid "Search for an application"
+msgstr ""
+
+msgid "Allowed"
+msgstr ""
+
+msgid "Blocked"
+msgstr ""
+
+msgid "Applications installed later are blocked until you tick them."
+msgstr ""
+
+msgid "{} is not allowed"
+msgstr ""
+
+msgid "A parent must allow it first in Parental controls."
+msgstr ""
+
+msgid "Program blocked"
+msgstr ""
+
+msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgstr ""
+
+msgid "«{}» cannot run on this account: scripts are not allowed."
+msgstr ""
+
+msgid "To start with"
+msgstr ""
+
+msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end}, unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
+msgstr ""
+
+msgid "Can run commands that the rules do not check."
+msgstr ""
+
+msgid "A terminal is allowed"
+msgstr ""
+
+msgid "{} can run commands in it that the rules do not check."
+msgstr ""
+
+msgid "Block it"
+msgstr ""
+
+msgid "Only allowed sites"
+msgstr ""
+
+msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
+msgstr ""
+
+msgid "Modify…"
+msgstr ""
+
+msgid "Chosen sites"
+msgstr ""
+
+msgid "Blocked sites"
+msgstr ""
+
+msgid "Allowed sites"
+msgstr ""
+
+msgid "Social networks"
+msgstr ""
+
+msgid "Social networks and one other site"
+msgstr ""
+
+msgid "Social networks and {} other sites"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "One site"
+msgstr ""
+
+msgid "{} sites"
+msgstr ""
+
+msgid "None: {} cannot open any site"
+msgstr ""
+
+msgid "The only site {} can open"
+msgstr ""
+
+msgid "The only sites {name} can open: {count}"
+msgstr ""
+
+msgid "Filter exceptions"
+msgstr ""
+
+msgid "None. For a site the filter blocks by mistake."
+msgstr ""
+
+msgid "One site, even if the filter blocks it"
+msgstr ""
+
+msgid "{} sites, even if the filter blocks them"
+msgstr ""
+
+msgid "Sites blocked for {}"
+msgstr ""
+
+msgid "Filter exceptions for {}"
+msgstr ""
+
+msgid "Sites allowed for {}"
+msgstr ""
+
+msgid "Add a site, for example games.com"
+msgstr ""
+
+msgid "Add a site, for example vikidia.org"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "This is not the address of a website."
+msgstr ""
+
+msgid "Ready to use"
+msgstr ""
+
+msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
+msgstr ""
+
+msgid "Your sites"
+msgstr ""
+
+msgid "No site yet."
+msgstr ""
+
+msgid "Remove from the list"
+msgstr ""
+
+msgid "Remove {}"
+msgstr ""
+
+msgid "Recently blocked"
+msgstr ""
+
+msgid "Allow"
+msgstr ""
+
+msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
+msgstr ""
+
+msgid "These sites open even if the filter blocks them."
+msgstr ""
+
+msgid "Only these sites open, with the fonts and libraries many sites load from elsewhere."
+msgstr ""
+
+msgid "today, {}"
+msgstr ""
+
+msgid "yesterday, {}"
+msgstr ""
+
+msgid "Allow all"
+msgstr ""
+
+msgid "Block all"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "{allowed} allowed out of {total}"
+msgstr ""
+
+msgid "One application found"
+msgstr ""
+
+msgid "{} applications found"
+msgstr ""
+
+msgid "One application allowed"
+msgstr ""
+
+msgid "One application blocked"
+msgstr ""
+
+msgid "{} applications allowed"
+msgstr ""
+
+msgid "{} applications blocked"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Most used applications"
+msgstr ""
+
+msgid "Desktop, menus and other applications"
+msgstr ""
+
+msgid "Extra time"
+msgstr ""
+
+msgid "Bedtime included, until tomorrow morning"
+msgstr ""
+
+msgid "The session closes in {}."
+msgstr ""
+
+msgid "The session will close at {new} instead of {old}."
+msgstr ""
+
+msgid "The session will close at {}."
+msgstr ""
+
+msgid "No limit until tomorrow at {}."
+msgstr ""
+
+msgid "No limit for the rest of the day."
+msgstr ""
+
+msgid "Give {}"
+msgstr ""
+
+msgid "Remove the limit"
+msgstr ""
+
+msgid "At most 4 h. For more, turn on No limit today."
+msgstr ""
+
+msgid "Keep to bedtime"
+msgstr ""
+
+msgid "The session closes at {} all the same."
+msgstr ""
+
+msgid "Bedtime ({}) does not apply to this time."
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "kB"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "TB"
+msgstr ""
+
+msgid "Less time"
+msgstr ""
+
+msgid "More time"
+msgstr ""
+
+msgid "No longer a child…"
+msgstr ""
+
+msgid "No longer a child"
+msgstr ""
+
+msgid "Remove the rules of {}?"
+msgstr ""
+
+msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
+msgstr ""
+
+msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
+msgstr ""
+
+msgid "Remove the rules"
+msgstr ""

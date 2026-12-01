@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="129" viewBox="0 0 230 129">
+  <!-- The "Panel and dock" layout drawn small (style::layout_cards): a
+       floating panel at the top (the app library, launcher and workspaces
+       buttons on its left), a window, the dock at the bottom (Tools first) -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2149a8"/>
+      <stop offset="1" stop-color="#10205a"/>
+    </linearGradient>
+  </defs>
+  <rect width="230" height="129" fill="url(#sky)"/>
+  <g fill="none" stroke="#5fd0f0" stroke-opacity="0.35">
+    <circle cx="58" cy="66" r="26"/>
+    <circle cx="58" cy="66" r="44"/>
+    <circle cx="58" cy="66" r="64"/>
+  </g>
+  <rect x="70" y="4" width="90" height="10" rx="5" fill="#15204a" stroke="#34488a"/>
+  <circle cx="78" cy="9" r="2.4" fill="#4f8dff"/>
+  <circle cx="85" cy="9" r="2.4" fill="#4f8dff"/>
+  <circle cx="92" cy="9" r="2.4" fill="#4f8dff"/>
+  <rect x="103" y="8" width="22" height="2" rx="1" fill="#cfd8ee"/>
+  <g fill="#cfd8ee">
+    <circle cx="136" cy="9" r="1.4"/>
+    <circle cx="141" cy="9" r="1.4"/>
+    <circle cx="146" cy="9" r="1.4"/>
+    <circle cx="152" cy="9" r="1.4"/>
+  </g>
+  <rect x="44" y="24" width="142" height="74" rx="4" fill="#1a2550" stroke="#4a63a8"/>
+  <path d="M48 24h134a4 4 0 0 1 4 4v6h-142v-6a4 4 0 0 1 4-4z" fill="#26336a"/>
+  <g fill="#8ea0cf">
+    <circle cx="171" cy="29" r="1.5"/>
+    <circle cx="176" cy="29" r="1.5"/>
+    <circle cx="181" cy="29" r="1.5"/>
+  </g>
+  <g fill="#3a4c86">
+    <rect x="52" y="42" width="70" height="4" rx="2"/>
+    <rect x="52" y="51" width="110" height="4" rx="2"/>
+    <rect x="52" y="60" width="96" height="4" rx="2"/>
+    <rect x="52" y="69" width="104" height="4" rx="2"/>
+  </g>
+  <rect x="62" y="106" width="106" height="18" rx="9" fill="#15204a" stroke="#34488a"/>
+  <circle cx="73" cy="115" r="5" fill="#4f8dff"/>
+  <circle cx="86" cy="115" r="5" fill="#ff7a3d"/>
+  <circle cx="99" cy="115" r="5" fill="#3d8ef0"/>
+  <circle cx="112" cy="115" r="5" fill="#5aa6f5"/>
+  <circle cx="125" cy="115" r="5" fill="#7a7f8c"/>
+  <circle cx="138" cy="115" r="5" fill="#b05fc4"/>
+  <circle cx="151" cy="115" r="5" fill="#25b8a6"/>
+</svg>

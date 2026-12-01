@@ -1,0 +1,643 @@
+// Parental controls: the websites a parent blocks or allows for a child,
+// and each child's own web filter, which applies them. Shared by the app
+// (the lists, the sites refused lately) and the service (the filter).
+//
+// Each child account with a filter has its own dnsmasq
+// (sterenn-family-dns@<uid>.service) on an address of its own, where
+// nftables sends the account's DNS queries. It forwards them to the family
+// filter or to systemd-resolved, answers "no such name" for blocked sites
+// and, with "Only allowed sites", answers only for those, adds their
+// addresses to the nftables sets the account may connect to, and logs the
+// names it refused for "Recently blocked".
+
+use std::collections::BTreeSet;
+use std::net::Ipv4Addr;
+use std::path::PathBuf;
+
+use serde_json::{Value, json};
+
+use crate::parental_rules::{Rules, STATE_DIR};
+
+/// The nftables table of the parental controls (parental_daemon.rs)
+pub const TABLE: &str = "sterenn_parental";
+
+/// CleanBrowsing's family filter: adult content, gambling and malicious
+/// sites; safe search forced in search engines and YouTube
+pub const FAMILY_SERVERS: &[&str] = &[
+    "185.228.168.168",
+    "185.228.169.168",
+    "2a0d:2a00:1::",
+    "2a0d:2a00:2::",
+];
+/// The computer's usual DNS: systemd-resolved's stub (dnsmasq runs as its
+/// own user: its queries are not sent back to itself)
+pub const USUAL_SERVER: &str = "127.0.0.53";
+
+/// The most sites a list may hold (the helper keeps the first ones)
+pub const MAX_SITES: usize = 500;
+
+/// "Social networks": their websites, and the addresses their applications
+/// use
+pub const SOCIAL: &[&str] = &[
+    "tiktok.com",
+    "tiktokv.com",
+    "tiktokcdn.com",
+    "tiktokcdn-us.com",
+    "byteoversea.com",
+    "ibytedtos.com",
+    "musical.ly",
+    "lemon8-app.com",
+    "instagram.com",
+    "cdninstagram.com",
+    "snapchat.com",
+    "sc-cdn.net",
+    "snapkit.com",
+    "facebook.com",
+    "facebook.net",
+    "fbcdn.net",
+    "fbsbx.com",
+    "fb.com",
+    "fb.me",
+    "messenger.com",
+    "x.com",
+    "twitter.com",
+    "twimg.com",
+    "t.co",
+    "discord.com",
+    "discord.gg",
+    "discord.media",
+    "discordapp.com",
+    "discordapp.net",
+    "reddit.com",
+    "redd.it",
+    "redditmedia.com",
+    "redditstatic.com",
+    "pinterest.com",
+    "pinterest.fr",
+    "pinterest.de",
+    "pinterest.es",
+    "pinterest.it",
+    "pinterest.ch",
+    "pinterest.com.br",
+    "pinimg.com",
+    "threads.net",
+    "threads.com",
+    "bere.al",
+    "bereal.com",
+    "bereal.network",
+    "tumblr.com",
+    "yubo.live",
+    "bsky.app",
+    "bsky.social",
+    "mastodon.social",
+    "linkedin.com",
+    "licdn.com",
+];
+
+/// With "Only allowed sites", always allowed: the fonts and libraries many
+/// sites load from elsewhere, so that the allowed sites show in full
+const TECHNICAL: &[&str] = &[
+    "fonts.googleapis.com",
+    "fonts.gstatic.com",
+    "ajax.googleapis.com",
+    "cdnjs.cloudflare.com",
+    "cdn.jsdelivr.net",
+    "unpkg.com",
+    "code.jquery.com",
+    "use.fontawesome.com",
+    "kit.fontawesome.com",
+    "ka-f.fontawesome.com",
+];
+
+/// The other addresses a well-known site needs, allowed with it
+const COMPANIONS: &[(&str, &[&str])] = &[
+    ("wikipedia.org", &["wikimedia.org"]),
+    ("wiktionary.org", &["wikimedia.org"]),
+    ("wikibooks.org", &["wikimedia.org"]),
+    ("wikisource.org", &["wikimedia.org"]),
+    ("wikiversity.org", &["wikimedia.org"]),
+    ("wikivoyage.org", &["wikimedia.org"]),
+    (
+        "youtube.com",
+        &[
+            "ytimg.com",
+            "googlevideo.com",
+            "ggpht.com",
+            "youtube-nocookie.com",
+            "youtu.be",
+        ],
+    ),
+    ("google.com", &["gstatic.com", "googleusercontent.com"]),
+    ("khanacademy.org", &["kastatic.org", "kasandbox.org"]),
+];
+
+/// Names a browser or the system look up on their own, and advertising or
+/// statistics: refused with "Only allowed sites", but not listed under
+/// "Recently blocked" (nobody asked for them)
+const BACKGROUND: &[&str] = &[
+    "mozilla.com",
+    "mozilla.org",
+    "mozilla.net",
+    "firefox.com",
+    "mozaws.net",
+    "mozgcp.net",
+    "use-application-dns.net",
+    "googleapis.com",
+    "gvt1.com",
+    "gvt2.com",
+    "flathub.org",
+    "fedoraproject.org",
+    "lencr.org",
+    "digicert.com",
+    "pki.goog",
+    "sectigo.com",
+    "globalsign.com",
+    "amazontrust.com",
+    "doubleclick.net",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "googlesyndication.com",
+    "googleadservices.com",
+    "scorecardresearch.com",
+    "hotjar.com",
+    "criteo.com",
+    "criteo.net",
+    "taboola.com",
+    "outbrain.com",
+    "amazon-adsystem.com",
+    "adnxs.com",
+    "smartadserver.com",
+    "xiti.com",
+    "sentry.io",
+    "nr-data.net",
+    "segment.io",
+    "mixpanel.com",
+    // Local names
+    "arpa",
+    "local",
+    "lan",
+    "home",
+    "internal",
+    "localdomain",
+    "localhost",
+];
+
+/// Domains under which each site is someone else's (github.io: one site
+/// per account), and second-level domains of country codes (co.uk,
+/// gouv.fr): the site is one label more
+const SHARED_SUFFIXES: &[&str] = &[
+    "github.io",
+    "gitlab.io",
+    "blogspot.com",
+    "wordpress.com",
+    "wixsite.com",
+    "netlify.app",
+    "vercel.app",
+    "pages.dev",
+    "web.app",
+    "firebaseapp.com",
+    "herokuapp.com",
+    "cloudfront.net",
+    "azurewebsites.net",
+    "appspot.com",
+];
+const SECOND_LEVELS: &[&str] = &[
+    "ac", "asso", "co", "com", "edu", "go", "gob", "gouv", "gov", "ltd", "ne", "net", "nom", "or",
+    "org", "plc", "sch",
+];
+
+/// How long a refused site stays under "Recently blocked", and how many
+/// are kept
+const ATTEMPTS_FOR: u64 = 24 * 3600;
+const ATTEMPTS_KEPT: usize = 20;
+
+/// The site of what a parent typed: "https://www.Roblox.com/games?x" ->
+/// "roblox.com". None for what is not a website's name (an IP address, a
+/// single word, other characters).
+pub fn site(input: &str) -> Option<String> {
+    let mut text = input.trim().to_ascii_lowercase();
+    if let Some((_, rest)) = text.split_once("://") {
+        text = rest.to_owned();
+    }
+    text.truncate(text.find(['/', '?', '#']).unwrap_or(text.len()));
+    if let Some((_, host)) = text.rsplit_once('@') {
+        text = host.to_owned();
+    }
+    if let Some((host, port)) = text.rsplit_once(':')
+        && !port.is_empty()
+        && port.chars().all(|c| c.is_ascii_digit())
+    {
+        text = host.to_owned();
+    }
+    let name = text.trim_end_matches('.').trim_start_matches("*.");
+    let name = match name.strip_prefix("www.") {
+        Some(rest) if rest.contains('.') => rest,
+        _ => name,
+    };
+    let labels: Vec<&str> = name.split('.').collect();
+    let valid = name.len() <= 253
+        && labels.len() >= 2
+        && labels.iter().all(|label| {
+            !label.is_empty()
+                && label.len() <= 63
+                && !label.starts_with('-')
+                && !label.ends_with('-')
+                && label
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        })
+        && !labels
+            .last()
+            .is_some_and(|tld| tld.chars().all(|c| c.is_ascii_digit()));
+    valid.then(|| name.to_owned())
+}
+
+/// Whether a name is a domain or one of its subdomains
+pub fn under(name: &str, domain: &str) -> bool {
+    name == domain
+        || name
+            .strip_suffix(domain)
+            .is_some_and(|start| start.ends_with('.'))
+}
+
+/// The site a name belongs to: "upload.wikimedia.org" -> "wikimedia.org",
+/// "www.bbc.co.uk" -> "bbc.co.uk", "lea.github.io" -> "lea.github.io"
+pub fn base(name: &str) -> String {
+    let labels: Vec<&str> = name.split('.').collect();
+    let count = labels.len();
+    let keep = if let Some(shared) = SHARED_SUFFIXES
+        .iter()
+        .find(|suffix| name != **suffix && under(name, suffix))
+    {
+        shared.split('.').count() + 1
+    } else if count >= 3
+        && labels[count - 1].len() == 2
+        && SECOND_LEVELS.contains(&labels[count - 2])
+    {
+        3
+    } else {
+        2
+    };
+    labels[count.saturating_sub(keep)..].join(".")
+}
+
+/// The sites blocked for a child: its list, and the social networks
+pub fn blocked(rules: &Rules) -> BTreeSet<String> {
+    let mut sites = rules.blocked_sites.clone();
+    if rules.block_social {
+        sites.extend(SOCIAL.iter().map(|s| (*s).to_owned()));
+    }
+    sites
+}
+
+/// What a child may reach with "Only allowed sites": the allowed sites,
+/// the other addresses they need, and the usual fonts and libraries
+pub fn reachable(rules: &Rules) -> BTreeSet<String> {
+    let mut sites = rules.allowed_sites.clone();
+    for (site, others) in COMPANIONS {
+        if rules
+            .allowed_sites
+            .iter()
+            .any(|allowed| under(allowed, site))
+        {
+            sites.extend(others.iter().map(|s| (*s).to_owned()));
+        }
+    }
+    sites.extend(TECHNICAL.iter().map(|s| (*s).to_owned()));
+    sites
+}
+
+/// The address of a child's filter: 127.100.x.y, from its user id (any
+/// address of 127.0.0.0/8 is the computer's own)
+pub fn address(uid: u32) -> Ipv4Addr {
+    let [_, high, middle, low] = uid.to_be_bytes();
+    Ipv4Addr::new(127, 100 + (high & 0x7f), middle, low)
+}
+
+/// The nftables sets of the addresses a child may connect to with "Only
+/// allowed sites" (IPv4, IPv6), which its filter fills
+pub fn address_sets(uid: u32) -> (String, String) {
+    (format!("allowed4_{uid}"), format!("allowed6_{uid}"))
+}
+
+/// The options of a child's dnsmasq (sterenn-family-dns@.service gives the
+/// others), with the log of its queries for "Only allowed sites"
+pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
+    let mut args = vec![
+        format!("--listen-address={}", address(uid)),
+        // Firefox's canary: "no such name" keeps it from using DNS over
+        // HTTPS of its own
+        "--address=/use-application-dns.net/".to_owned(),
+    ];
+    let servers: &[&str] = if rules.web_filter {
+        FAMILY_SERVERS
+    } else {
+        &[USUAL_SERVER]
+    };
+    let joined = |sites: &BTreeSet<String>| {
+        sites
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>()
+            .join("/")
+    };
+    if rules.only_allowed {
+        // "No such name" for everything but the allowed sites, which go
+        // through the family filter when it is on (safe search)
+        args.push("--address=/#/".to_owned());
+        let sites = joined(&reachable(rules));
+        args.extend(
+            servers
+                .iter()
+                .map(|server| format!("--server=/{sites}/{server}")),
+        );
+        let (v4, v6) = address_sets(uid);
+        args.push(format!(
+            "--nftset=/{sites}/4#inet#{TABLE}#{v4},6#inet#{TABLE}#{v6}"
+        ));
+        args.push("--log-queries".to_owned());
+        args.push(format!("--log-facility={log}"));
+    } else {
+        args.extend(servers.iter().map(|server| format!("--server={server}")));
+        let blocked = blocked(rules);
+        if !blocked.is_empty() {
+            args.push(format!("--address=/{}/", joined(&blocked)));
+        }
+        // The filter's exceptions skip it (a site it blocks by mistake);
+        // one also blocked stays blocked. The allowed sites only count with
+        // "Only allowed sites"
+        let exceptions: BTreeSet<String> = rules
+            .exception_sites
+            .difference(&blocked)
+            .cloned()
+            .collect();
+        if rules.web_filter && !exceptions.is_empty() {
+            args.push(format!("--server=/{}/{USUAL_SERVER}", joined(&exceptions)));
+        }
+    }
+    args
+}
+
+/// The names a child's filter was asked for (A and AAAA queries), from its
+/// log: "... query[A] upload.wikimedia.org from 127.0.0.1"
+pub fn queried_names(log: &str) -> Vec<String> {
+    log.lines()
+        .filter_map(|line| {
+            let rest = &line[line.find("query[")? + "query[".len()..];
+            let (kind, rest) = rest.split_once("] ")?;
+            let (name, _) = rest.split_once(" from ")?;
+            matches!(kind, "A" | "AAAA").then(|| name.to_ascii_lowercase())
+        })
+        .collect()
+}
+
+/// The site to show under "Recently blocked" for a name refused with "Only
+/// allowed sites": None for an allowed one, or one nobody asked for
+pub fn refused_site(name: &str, reachable: &BTreeSet<String>) -> Option<String> {
+    let name = site(name)?;
+    let skipped = reachable
+        .iter()
+        .map(String::as_str)
+        .chain(BACKGROUND.iter().copied());
+    (!skipped.into_iter().any(|domain| under(&name, domain))).then(|| base(&name))
+}
+
+/// A site refused to a child with "Only allowed sites", and when
+#[derive(Clone, Debug, PartialEq)]
+pub struct Attempt {
+    pub site: String,
+    /// Seconds since 1970
+    pub unix: u64,
+}
+
+/// The sites refused to a child lately (written by the service, readable by
+/// the parents only)
+pub fn attempts_path(user: &str) -> PathBuf {
+    PathBuf::from(STATE_DIR).join(format!("{user}.refused"))
+}
+
+pub fn load_attempts(user: &str) -> Vec<Attempt> {
+    std::fs::read_to_string(attempts_path(user))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+        .and_then(|value| value.as_array().cloned())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|entry| {
+            Some(Attempt {
+                site: site(entry["site"].as_str()?)?,
+                unix: entry["unix"].as_u64()?,
+            })
+        })
+        .take(ATTEMPTS_KEPT)
+        .collect()
+}
+
+pub fn attempts_json(attempts: &[Attempt]) -> String {
+    Value::Array(
+        attempts
+            .iter()
+            .map(|a| json!({"site": a.site, "unix": a.unix}))
+            .collect(),
+    )
+    .to_string()
+}
+
+/// Adds the sites refused now, forgets those now allowed and those older
+/// than a day: the most recent first. Whether the list changed.
+pub fn record(
+    attempts: &mut Vec<Attempt>,
+    refused: &BTreeSet<String>,
+    reachable: &BTreeSet<String>,
+    unix: u64,
+) -> bool {
+    let before = attempts.clone();
+    attempts.retain(|a| {
+        !refused.contains(&a.site)
+            && a.unix + ATTEMPTS_FOR > unix
+            && !reachable.iter().any(|domain| under(&a.site, domain))
+    });
+    attempts.extend(refused.iter().map(|site| Attempt {
+        site: site.clone(),
+        unix,
+    }));
+    attempts.sort_by(|a, b| b.unix.cmp(&a.unix).then_with(|| a.site.cmp(&b.site)));
+    attempts.truncate(ATTEMPTS_KEPT);
+    *attempts != before
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rules(json: &str) -> Rules {
+        Rules::from_json(json).unwrap()
+    }
+
+    #[test]
+    fn sites() {
+        for (typed, expected) in [
+            ("roblox.com", Some("roblox.com")),
+            ("  https://www.Roblox.com/games?x=1 ", Some("roblox.com")),
+            (
+                "http://user@m.youtube.com:8080/watch",
+                Some("m.youtube.com"),
+            ),
+            ("*.tiktok.com.", Some("tiktok.com")),
+            ("www.com", Some("www.com")),
+            ("fr.wikipedia.org#top", Some("fr.wikipedia.org")),
+            ("roblox", None),
+            ("192.168.1.10", None),
+            ("[::1]", None),
+            ("-bad.com", None),
+            ("exa mple.com", None),
+            ("élysée.fr", None),
+            ("a.com/x\n--server=1.2.3.4", Some("a.com")),
+            ("a.com\n--server=1.2.3.4", None),
+            ("", None),
+        ] {
+            assert_eq!(site(typed).as_deref(), expected, "{typed}");
+        }
+        assert!(under("m.youtube.com", "youtube.com"));
+        assert!(under("youtube.com", "youtube.com"));
+        assert!(!under("notyoutube.com", "youtube.com"));
+        for (name, expected) in [
+            ("upload.wikimedia.org", "wikimedia.org"),
+            ("www.bbc.co.uk", "bbc.co.uk"),
+            ("lea.github.io", "lea.github.io"),
+            ("a.b.lea.github.io", "lea.github.io"),
+            ("github.io", "github.io"),
+            ("youtube.com", "youtube.com"),
+            ("service-public.gouv.fr", "service-public.gouv.fr"),
+            ("www.lumni.fr", "lumni.fr"),
+        ] {
+            assert_eq!(base(name), expected, "{name}");
+        }
+        assert_eq!(address(1000), Ipv4Addr::new(127, 100, 3, 232));
+        assert_eq!(address(70000), Ipv4Addr::new(127, 101, 17, 112));
+    }
+
+    #[test]
+    fn filter_options() {
+        let log = "/run/sterenn/parental-dns/1001.log";
+        // The family filter, a blocked site, the social networks, an
+        // exception to the filter (and one also blocked); the allowed sites
+        // only count with "Only allowed sites"
+        let normal = dnsmasq_args(
+            &rules(
+                r#"{"web_filter":true,"sites":{"blocked":["roblox.com","twitch.tv"],"exceptions":["vikidia.org","twitch.tv"],"allowed":["google.com"],"social":true}}"#,
+            ),
+            1001,
+            log,
+        );
+        assert_eq!(normal[0], "--listen-address=127.100.3.233");
+        assert!(normal.contains(&"--server=185.228.168.168".to_owned()));
+        let address = normal
+            .iter()
+            .find(|a| a.starts_with("--address=/") && a.contains("/roblox.com/"))
+            .unwrap();
+        assert!(address.contains("/tiktok.com/") && address.contains("/twitch.tv/"));
+        assert!(normal.contains(&"--server=/vikidia.org/127.0.0.53".to_owned()));
+        assert!(!normal.iter().any(|a| a.contains("google")));
+        assert!(!normal.iter().any(|a| a.contains("#") || a.contains("log")));
+        // Without the family filter: the usual DNS, no exceptions needed
+        let unfiltered = dnsmasq_args(
+            &rules(
+                r#"{"web_filter":false,"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"]}}"#,
+            ),
+            1001,
+            log,
+        );
+        assert!(unfiltered.contains(&"--server=127.0.0.53".to_owned()));
+        assert!(!unfiltered.iter().any(|a| a.contains("vikidia")));
+        // Only allowed sites: nothing else answered, the allowed ones (and
+        // what they need) through the filter, into the sets
+        let strict = dnsmasq_args(
+            &rules(
+                r#"{"web_filter":true,"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"],"allowed":["fr.wikipedia.org"],"only_allowed":true}}"#,
+            ),
+            1001,
+            log,
+        );
+        assert!(strict.contains(&"--address=/#/".to_owned()));
+        assert!(
+            !strict
+                .iter()
+                .any(|a| a.contains("roblox") || a.contains("vikidia"))
+        );
+        let server = strict
+            .iter()
+            .find(|a| a.ends_with("/185.228.169.168"))
+            .unwrap();
+        assert!(server.contains("/fr.wikipedia.org/") && server.contains("/wikimedia.org/"));
+        assert!(server.contains("/fonts.gstatic.com/"));
+        assert!(strict.iter().any(|a| a.starts_with("--nftset=/")
+            && a.ends_with(
+                "/4#inet#sterenn_parental#allowed4_1001,6#inet#sterenn_parental#allowed6_1001"
+            )));
+        assert!(strict.contains(&format!("--log-facility={log}")));
+        // No option of a parent's list can be anything but a site's name
+        let odd = rules(r#"{"sites":{"blocked":["a.com --server=1.2.3.4","b.com/c"]}}"#);
+        assert!(odd.blocked_sites.is_empty());
+    }
+
+    #[test]
+    fn refused() {
+        let log = "Nov 30 16:42:01 dnsmasq[812]: query[A] upload.wikimedia.org from 127.0.0.1\n\
+            Nov 30 16:42:01 dnsmasq[812]: config upload.wikimedia.org is NXDOMAIN\n\
+            Nov 30 16:42:02 dnsmasq[812]: 7 127.0.0.1/40112 query[AAAA] WWW.YouTube.com from 127.0.0.1\n\
+            Nov 30 16:42:02 dnsmasq[812]: query[HTTPS] www.youtube.com from 127.0.0.1\n\
+            Nov 30 16:42:03 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
+            Nov 30 16:42:03 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
+            Nov 30 16:42:04 dnsmasq[812]: query[A] 4.3.2.1.in-addr.arpa from 127.0.0.1";
+        let names = queried_names(log);
+        assert_eq!(names.len(), 5);
+        let reachable = reachable(&rules(
+            r#"{"sites":{"allowed":["vikidia.org"],"only_allowed":true}}"#,
+        ));
+        let refused: BTreeSet<String> = names
+            .iter()
+            .filter_map(|name| refused_site(name, &reachable))
+            .collect();
+        assert_eq!(
+            refused,
+            ["wikimedia.org".to_owned(), "youtube.com".to_owned()].into()
+        );
+        let mut attempts = vec![
+            Attempt {
+                site: "old.com".into(),
+                unix: 1000,
+            },
+            Attempt {
+                site: "youtube.com".into(),
+                unix: 90_000,
+            },
+            Attempt {
+                site: "vikidia.org".into(),
+                unix: 90_000,
+            },
+        ];
+        assert!(record(&mut attempts, &refused, &reachable, 100_000));
+        assert_eq!(
+            attempts,
+            vec![
+                Attempt {
+                    site: "wikimedia.org".into(),
+                    unix: 100_000
+                },
+                Attempt {
+                    site: "youtube.com".into(),
+                    unix: 100_000
+                },
+            ]
+        );
+        assert!(!record(
+            &mut attempts,
+            &BTreeSet::new(),
+            &reachable,
+            100_001
+        ));
+        let json = attempts_json(&attempts);
+        assert!(json.contains("wikimedia.org") && json.contains("100000"));
+    }
+}

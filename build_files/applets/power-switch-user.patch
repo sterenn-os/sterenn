@@ -1,0 +1,280 @@
+diff --git a/cosmic-applet-power/i18n/de/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/de/cosmic_applet_power.ftl
+index f630d8e..46c9663 100644
+--- a/cosmic-applet-power/i18n/de/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/de/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+         [log-out] abgemeldet
+        *[other] die ausgewählte Aktion anwenden
+     }.
++
++# Sterenn OS: "Switch user"
++switch-user = Benutzer wechseln
++switch-user-shortcut = Super + Strg + Esc
+diff --git a/cosmic-applet-power/i18n/en/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/en/cosmic_applet_power.ftl
+index 13b01fc..cffec1d 100644
+--- a/cosmic-applet-power/i18n/en/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/en/cosmic_applet_power.ftl
+@@ -35,3 +35,7 @@ confirm-body =
+         *[other] apply the selected action
+     } automatically in { $countdown } seconds.
+ 
++
++# Sterenn OS: "Switch user"
++switch-user = Switch User
++switch-user-shortcut = Super + Ctrl + Escape
+diff --git a/cosmic-applet-power/i18n/es-419/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/es-419/cosmic_applet_power.ftl
+index 4a05522..b982836 100644
+--- a/cosmic-applet-power/i18n/es-419/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/es-419/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+        *[other] realizará la acción seleccionada
+     } automáticamente en { $countdown } segundos.
+ log-out-shortcut = Súper + Mayús + Escape
++
++# Sterenn OS: "Switch user"
++switch-user = Otro usuario
++switch-user-shortcut = Súper + Ctrl + Escape
+diff --git a/cosmic-applet-power/i18n/es-ES/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/es-ES/cosmic_applet_power.ftl
+index 7f4db46..72dcf6b 100644
+--- a/cosmic-applet-power/i18n/es-ES/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/es-ES/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+         [log-out] La sesión se cerrará
+        *[other] La acción seleccionada se realizará
+     } automáticamente en { $countdown } segundos.
++
++# Sterenn OS: "Switch user"
++switch-user = Otro usuario
++switch-user-shortcut = Super + Ctrl + Escape
+diff --git a/cosmic-applet-power/i18n/es-MX/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/es-MX/cosmic_applet_power.ftl
+index e69de29..371f318 100644
+--- a/cosmic-applet-power/i18n/es-MX/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/es-MX/cosmic_applet_power.ftl
+@@ -0,0 +1,4 @@
++
++
++# Sterenn OS: "Switch user"
++switch-user = Otro usuario
+diff --git a/cosmic-applet-power/i18n/fr/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/fr/cosmic_applet_power.ftl
+index 54a0a82..1586576 100644
+--- a/cosmic-applet-power/i18n/fr/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/fr/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+        *[other] appliquera l'option choisie
+     } automatiquement dans { $countdown } secondes.
+ log-out-shortcut = Super + Maj + Échap
++
++# Sterenn OS: "Switch user"
++switch-user = Autre utilisateur
++switch-user-shortcut = Super + Ctrl + Échap
+diff --git a/cosmic-applet-power/i18n/it/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/it/cosmic_applet_power.ftl
+index 2a087ea..f45b726 100644
+--- a/cosmic-applet-power/i18n/it/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/it/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+         [log-out] Termina sessione
+        *[other] L'azione selezionata verrà applicata
+     } automaticamente tra { $countdown } secondi.
++
++# Sterenn OS: "Switch user"
++switch-user = Cambia utente
++switch-user-shortcut = Super + Ctrl + ESC
+diff --git a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
+index 855b78e..1597abc 100644
+--- a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
+@@ -34,3 +34,7 @@ confirm-body =
+         [log-out] encerrar sessão
+        *[other] aplicar a ação selecionada
+     } automaticamente em { $countdown } segundos.
++
++# Sterenn OS: "Switch user"
++switch-user = Trocar de usuário
++switch-user-shortcut = Super + Ctrl + Esc
+diff --git a/cosmic-applet-power/src/lib.rs b/cosmic-applet-power/src/lib.rs
+index 1860fd3..34254c8 100644
+--- a/cosmic-applet-power/src/lib.rs
++++ b/cosmic-applet-power/src/lib.rs
+@@ -32,6 +32,8 @@ use zbus::Connection;
+ pub mod cosmic_session;
+ mod localize;
+ pub mod session_manager;
++// Sterenn OS: "Switch user"
++mod switch_user;
+ 
+ use crate::{cosmic_session::CosmicSessionProxy, session_manager::SessionManagerProxy};
+ 
+@@ -50,6 +52,8 @@ struct Power {
+     popup: Option<window::Id>,
+     token_tx: Option<calloop::channel::Sender<TokenRequest>>,
+     subsurface_id: window::Id,
++    /// Sterenn OS: "Switch user" is offered (two accounts or more)
++    switch_user: bool,
+ }
+ 
+ #[derive(Debug, Clone, Copy)]
+@@ -83,6 +87,8 @@ enum Message {
+     Closed(window::Id),
+     Token(TokenUpdate),
+     Surface(surface::Action<Message>),
++    /// Sterenn OS: "Switch user" pressed
++    SwitchUser,
+ }
+ 
+ impl cosmic::Application for Power {
+@@ -107,6 +113,7 @@ impl cosmic::Application for Power {
+                 subsurface_id: window::Id::unique(),
+                 token_tx: None,
+                 popup: Option::default(),
++                switch_user: false,
+             },
+             Task::none(),
+         )
+@@ -124,6 +131,8 @@ impl cosmic::Application for Power {
+                         p,
+                     ));
+                 } else {
++                    // Sterenn OS: accounts may have been added or removed
++                    self.switch_user = switch_user::available();
+                     return cosmic::surface::surface_task(cosmic::surface::action::app_popup(
+                         |_| Default::default(),
+                         |app: &mut Power| {
+@@ -175,6 +184,14 @@ impl cosmic::Application for Power {
+                 }
+                 a => return a.perform(),
+             },
++            Message::SwitchUser => {
++                switch_user::switch_user();
++                if let Some(p) = self.popup.take() {
++                    return cosmic::surface::surface_task(cosmic::surface::action::destroy_popup(
++                        p,
++                    ));
++                }
++            }
+             Message::Zbus(result) => {
+                 if let Err(e) = result {
+                     eprintln!("cosmic-applet-power ERROR: '{e}'");
+@@ -227,7 +244,7 @@ impl cosmic::Application for Power {
+         if matches!(self.popup, Some(p) if p == id) {
+             let settings = menu_button(text::body(fl!("settings"))).on_press(Message::OpenSettings);
+ 
+-            let session = column![
++            let mut session = column![
+                 menu_button(
+                     row![
+                         text_icon("system-lock-screen-symbolic", 24),
+@@ -239,6 +256,26 @@ impl cosmic::Application for Power {
+                     .spacing(space_xxs)
+                 )
+                 .on_press(Message::Action(PowerAction::Lock)),
++            ];
++            // Sterenn OS: "Switch user", between locking and logging out
++            if self.switch_user {
++                session = session.push(
++                    menu_button(
++                        row![
++                            icon::icon(switch_user::ICON.clone()).size(24),
++                            // The label takes the room the shortcut leaves, and
++                            // the shortcut is never cut in two (a row has 312 in
++                            // COSMIC's 360 wide popups; German needs 280)
++                            text::body(fl!("switch-user")).width(Length::Fill),
++                            text::body(fl!("switch-user-shortcut")),
++                        ]
++                        .align_y(Alignment::Center)
++                        .spacing(space_xxs),
++                    )
++                    .on_press(Message::SwitchUser),
++                );
++            }
++            let session = session.push(
+                 menu_button(
+                     row![
+                         text_icon("system-log-out-symbolic", 24),
+@@ -247,10 +284,10 @@ impl cosmic::Application for Power {
+                         text::body(fl!("log-out-shortcut")),
+                     ]
+                     .align_y(Alignment::Center)
+-                    .spacing(space_xxs)
++                    .spacing(space_xxs),
+                 )
+                 .on_press(Message::Action(PowerAction::LogOut)),
+-            ];
++            );
+ 
+             let power = row![
+                 power_buttons(
+diff --git a/cosmic-applet-power/src/switch_user.rs b/cosmic-applet-power/src/switch_user.rs
+new file mode 100644
+index 0000000..2fbc534
+--- /dev/null
++++ b/cosmic-applet-power/src/switch_user.rs
+@@ -0,0 +1,69 @@
++// Sterenn OS: "Switch user" in the power menu, between locking and logging
++// out, with at least two accounts that can log in: it runs
++// /usr/libexec/sterenn-switch-user, which locks this session (it stays open
++// with its windows) and shows a login screen for another account. The lock
++// screen offers it too (Sterenn OS's cosmic-greeter patch). Upstream COSMIC
++// has none (https://github.com/pop-os/cosmic-greeter/issues/465).
++
++use cosmic::widget::icon;
++use std::path::Path;
++use std::sync::LazyLock;
++
++/// Locks this session and shows a login screen for another account
++const SWITCH_USER: &str = "/usr/libexec/sterenn-switch-user";
++
++/// Two people, as on the lock screen
++pub static ICON: LazyLock<icon::Handle> = LazyLock::new(|| {
++    icon::from_svg_bytes(
++        &b"<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' \
++fill='none' stroke='#000' stroke-width='1.4' stroke-linecap='round'>\
++<circle cx='6' cy='5.2' r='2.4'/><path d='M1.6 13.6c.4-2.6 2.2-4 4.4-4s4 1.4 4.4 4'/>\
++<path d='M10.4 3.2a2.4 2.4 0 1 1 .9 4.5'/><path d='M12.4 9.8c1.2.6 1.9 1.8 2.1 3.6'/></svg>"[..],
++    )
++    .symbolic(true)
++});
++
++/// With at least two accounts that can log in, as the login screen lists
++/// them (cosmic-greeter-daemon: an id from UID_MIN to UID_MAX of
++/// /etc/login.defs, a shell other than nologin or false)
++pub fn available() -> bool {
++    if !Path::new(SWITCH_USER).exists() {
++        return false;
++    }
++    let login_defs = std::fs::read_to_string("/etc/login.defs").unwrap_or_default();
++    let setting = |name: &str, default: u32| {
++        login_defs
++            .lines()
++            .find_map(|line| {
++                let mut words = line.split_whitespace();
++                (words.next() == Some(name)).then(|| words.next()?.parse().ok())?
++            })
++            .unwrap_or(default)
++    };
++    let (uid_min, uid_max) = (setting("UID_MIN", 1000), setting("UID_MAX", 65000));
++    let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
++    passwd
++        .lines()
++        .filter(|line| {
++            let fields: Vec<&str> = line.split(':').collect();
++            let Some(uid) = fields.get(2).and_then(|uid| uid.parse::<u32>().ok()) else {
++                return false;
++            };
++            let shell = fields.get(6).copied().unwrap_or_default();
++            (uid_min..=uid_max).contains(&uid)
++                && !matches!(
++                    Path::new(shell).file_name().and_then(|name| name.to_str()),
++                    Some("nologin" | "false")
++                )
++        })
++        .take(2)
++        .count()
++        >= 2
++}
++
++/// Locks this session and shows a login screen for another account
++pub fn switch_user() {
++    if let Err(err) = tokio::process::Command::new(SWITCH_USER).spawn() {
++        tracing::error!("failed to run {SWITCH_USER}: {err:?}");
++    }
++}

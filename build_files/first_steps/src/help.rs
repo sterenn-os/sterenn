@@ -1,0 +1,256 @@
+// The Help page of Sterenn OS Tools (tools.rs): the guide first, the first
+// steps again, then a place to ask questions and the bug report of `ujust
+// report-bug`, as buttons.
+// "Report a problem" runs /usr/libexec/sterenn-report-bug, the same
+// script as `ujust report-bug`: it opens the bug report form with the system
+// details filled in (sterenn-system-info: no personal data). The page
+// shows those details first, and can copy them. A page or a form that does
+// not open is handed to the window, which shows its card (tools.rs).
+
+use crate::common::{ToastAsk, label, state_icon};
+use crate::failure::{self, Failed};
+use crate::i18n::tr;
+use cosmic::app::Task;
+use cosmic::iced::{Alignment, Length};
+use cosmic::widget::{self, settings, text};
+use cosmic::{Apply, Element, cosmic_theme, theme};
+
+const DOCS: &str = "/usr/bin/sterenn-docs";
+const QUESTIONS: &str = "https://github.com/sterenn-os/sterenn/discussions/categories/q-a";
+const REPORT: &str = "/usr/libexec/sterenn-report-bug";
+const SYSTEM_INFO: &str = "/usr/libexec/sterenn-system-info";
+
+pub const TEXTS: &[&str] = &[
+    "Find answers, ask a question, or tell us what goes wrong.",
+    "Read the guide",
+    "Updates, software, tips: most answers are there.",
+    "Open",
+    "First steps again",
+    "The guided tour of the first start.",
+    "Talk to someone",
+    "Ask a question",
+    "Other users and the makers of Sterenn OS answer. Needs a free GitHub account.",
+    "Report a problem",
+    "Prepares a report with the details of this computer, without personal data. Needs a GitHub account.",
+    "Show the details",
+    "Hide the details",
+    "Report",
+    "Copy",
+    "Copied.",
+];
+
+#[derive(Clone, Debug)]
+pub enum Message {
+    Docs,
+    /// First steps, the tour of the first start
+    Tour,
+    Questions,
+    /// Show or hide the system details
+    Details,
+    Info(String),
+    Copy,
+    Report,
+    /// A toast for the window to show (tools.rs)
+    Toast(ToastAsk<Message>),
+    /// A page or the form did not open
+    Failed(Box<Failed<Message>>),
+}
+
+pub struct Page {
+    /// The system details, once shown
+    details: Option<String>,
+    /// What did not work, until the window takes it for its dialog
+    failed: Option<Failed<Message>>,
+}
+
+fn system_info() -> String {
+    std::process::Command::new(SYSTEM_INFO)
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .map(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .trim_end()
+                .to_owned()
+        })
+        .unwrap_or_else(|error| format!("{SYSTEM_INFO}: {error}"))
+}
+
+impl Page {
+    pub fn new() -> (Self, Task<Message>) {
+        (
+            Page {
+                details: None,
+                failed: None,
+            },
+            Task::none(),
+        )
+    }
+
+    pub fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Docs => {
+                return failure::launch(
+                    DOCS,
+                    &[],
+                    tr("Read the guide"),
+                    Message::Docs,
+                    Message::Failed,
+                );
+            }
+            Message::Tour => {
+                return failure::launch(
+                    crate::TOUR,
+                    &[],
+                    tr("First steps again"),
+                    Message::Tour,
+                    Message::Failed,
+                );
+            }
+            Message::Questions => {
+                return failure::launch(
+                    "xdg-open",
+                    &[QUESTIONS],
+                    tr("Ask a question"),
+                    Message::Questions,
+                    Message::Failed,
+                );
+            }
+            Message::Details => {
+                if self.details.take().is_none() {
+                    // Reading the details takes a few seconds (rpm-ostree)
+                    return Task::perform(
+                        async {
+                            tokio::task::spawn_blocking(system_info)
+                                .await
+                                .unwrap_or_default()
+                        },
+                        |info| cosmic::Action::App(Message::Info(info)),
+                    );
+                }
+            }
+            Message::Info(info) => self.details = Some(info),
+            Message::Copy => {
+                if let Some(details) = &self.details {
+                    return Task::batch([
+                        cosmic::iced::clipboard::write(details.clone()),
+                        crate::common::toast(tr("Copied.").to_owned(), None, Message::Toast),
+                    ]);
+                }
+            }
+            Message::Report => {
+                return failure::launch(
+                    REPORT,
+                    &["open"],
+                    tr("Report a problem"),
+                    Message::Report,
+                    Message::Failed,
+                );
+            }
+            Message::Failed(failed) => self.failed = Some(*failed),
+            // The window shows it (tools.rs)
+            Message::Toast(_) => {}
+        }
+        Task::none()
+    }
+
+    /// What did not work, for the window's dialog (tools.rs)
+    pub fn take_failed(&mut self) -> Option<Failed<Message>> {
+        self.failed.take()
+    }
+
+    pub fn view(&self) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs, space_s, ..
+        } = theme::spacing();
+        let row = |icon: &'static str,
+                   title: &'static str,
+                   caption: &'static str,
+                   button: Element<'static, Message>| {
+            settings::item_row(vec![
+                state_icon(icon, false),
+                label(title, tr(caption).to_owned()),
+                button,
+            ])
+            .spacing(space_s)
+        };
+        let open = |message: Message| -> Element<'static, Message> {
+            widget::button::standard(tr("Open"))
+                .on_press(message)
+                .into()
+        };
+
+        let mut report = settings::section()
+            .add(row(
+                "dialog-question-symbolic",
+                tr("Ask a question"),
+                "Other users and the makers of Sterenn OS answer. Needs a free GitHub account.",
+                open(Message::Questions),
+            ))
+            .add(
+            settings::item_row(vec![
+                state_icon("mail-message-new-symbolic", false),
+                label(
+                    tr("Report a problem"),
+                    tr("Prepares a report with the details of this computer, without personal data. Needs a GitHub account.").to_owned(),
+                ),
+                widget::column::with_capacity(2)
+                    .spacing(space_xxs)
+                    .align_x(Alignment::End)
+                    .push(widget::button::standard(tr("Report")).on_press(Message::Report))
+                    .push(
+                        widget::button::link(tr(if self.details.is_some() {
+                            "Hide the details"
+                        } else {
+                            "Show the details"
+                        }))
+                        .on_press(Message::Details),
+                    )
+                    .into(),
+            ])
+            .spacing(space_s),
+        );
+        if let Some(details) = &self.details {
+            report = report.add(
+                widget::column::with_capacity(2)
+                    .spacing(space_xxs)
+                    .push(
+                        text::monotext(details.as_str())
+                            .size(12)
+                            .width(Length::Fill),
+                    )
+                    .push(widget::button::standard(tr("Copy")).on_press(Message::Copy))
+                    .padding([space_xxs, space_s]),
+            );
+        }
+
+        let content = widget::column::with_capacity(4)
+            .spacing(space_s)
+            .align_x(Alignment::Center)
+            .push(
+                settings::section()
+                    .add(row(
+                        "help-contents-symbolic",
+                        tr("Read the guide"),
+                        "Updates, software, tips: most answers are there.",
+                        widget::button::suggested(tr("Open"))
+                            .on_press(Message::Docs)
+                            .into(),
+                    ))
+                    .add(row(
+                        "starred-symbolic",
+                        tr("First steps again"),
+                        "The guided tour of the first start.",
+                        open(Message::Tour),
+                    )),
+            )
+            .push(
+                text::heading(tr("Talk to someone"))
+                    .width(Length::Fill)
+                    .apply(widget::container)
+                    .padding([space_xxs, 0, 0, 0]),
+            )
+            .push(report);
+        content.into()
+    }
+}

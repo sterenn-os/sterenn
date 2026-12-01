@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Sterenn OS Tools
+Name[fr]=Outils Sterenn OS
+Name[de]=Sterenn OS Werkzeuge
+Name[es]=Herramientas de Sterenn OS
+Name[it]=Strumenti di Sterenn OS
+Name[pt_BR]=Ferramentas do Sterenn OS
+Comment=Updates, maintenance and help, without typing commands
+Comment[fr]=Mises à jour, entretien et aide, sans taper de commande
+Comment[de]=Updates, Pflege und Hilfe, ganz ohne Befehle
+Comment[es]=Actualizaciones, mantenimiento y ayuda, sin escribir comandos
+Comment[it]=Aggiornamenti, manutenzione e aiuto, senza digitare comandi
+Comment[pt_BR]=Atualizações, manutenção e ajuda, sem digitar comandos
+Keywords=Sterenn OS;Tools;Toolbox;Maintenance;Clean;Disk space;Backup;Repair;Help;Bug;ujust;
+Keywords[fr]=Sterenn OS;Outils;Boîte à outils;Sauvegarde;Réparer;Entretien;Nettoyer;Espace disque;Aide;Bug;ujust;
+Keywords[de]=Sterenn OS;Werkzeuge;Werkzeugkasten;Sicherung;Reparieren;Pflege;Aufräumen;Speicherplatz;Hilfe;Fehler;ujust;
+Keywords[es]=Sterenn OS;Herramientas;Caja de herramientas;Copia de seguridad;Reparar;Mantenimiento;Limpiar;Espacio;Ayuda;Error;ujust;
+Keywords[it]=Sterenn OS;Strumenti;Cassetta degli attrezzi;Backup;Riparare;Manutenzione;Pulizia;Spazio;Aiuto;Bug;ujust;
+Keywords[pt_BR]=Sterenn OS;Ferramentas;Caixa de ferramentas;Backup;Reparar;Manutenção;Limpar;Espaço;Ajuda;Bug;ujust;
+Icon=sterenn-tools
+Exec=/usr/libexec/sterenn-tools
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;

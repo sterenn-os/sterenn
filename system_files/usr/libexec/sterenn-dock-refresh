@@ -1,0 +1,131 @@
+#!/usr/bin/bash
+# Shows the right icon in the dock for a pinned app installed after the
+# session started: Firefox and Thunderbird, flatpaks installed during the
+# first boot, most often while the first session opens.
+#
+# The dock's app list (cosmic-app-list) reads the launchers once, when it
+# starts: a pinned app whose launcher is not there yet keeps a blank icon
+# that opens nothing until the next login. Once such a launcher appears, the
+# applet is stopped; COSMIC's panel starts it again at once, and it reads
+# the launchers anew.
+#
+# Runs at every login (/etc/xdg/autostart/io.github.sterenn_os.DockRefresh.desktop)
+# and ends at once when no pinned app is missing.
+set -euo pipefail
+
+APPLET=cosmic-app-list
+FAVORITES=cosmic/com.system76.CosmicAppList/v1/favorites
+
+uid="$(id -u)"
+config_home="${XDG_CONFIG_HOME:-${HOME}/.config}"
+data_home="${XDG_DATA_HOME:-${HOME}/.local/share}"
+# Where launchers are, as the applet looks for them (the flatpak folders are
+# in XDG_DATA_DIRS in a session; named here too in case they are not)
+data_dirs=("${data_home}")
+IFS=: read -r -a system_dirs <<<"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+data_dirs+=("${system_dirs[@]}" "${data_home}/flatpak/exports/share" /var/lib/flatpak/exports/share)
+
+# The pinned apps: launcher ids, from the account's favorites or the system's
+favorites() {
+    local file="${config_home}/${FAVORITES}"
+    [[ -f "${file}" ]] || file="/usr/share/${FAVORITES}"
+    grep -o '"[^"]*"' "${file}" 2>/dev/null | tr -d '"' || true
+}
+
+# The launcher of an app id, if it is installed
+launcher() {
+    local dir
+    for dir in "${data_dirs[@]}"; do
+        if [[ -n "${dir}" && -e "${dir}/applications/$1.desktop" ]]; then
+            echo "${dir}/applications/$1.desktop"
+            return 0
+        fi
+    done
+    return 1
+}
+
+applet_pid() {
+    pgrep -o -u "${uid}" -x "${APPLET}"
+}
+
+# When the applet started (seconds since 1970); fails when it does not run
+applet_start() {
+    local pid elapsed
+    pid="$(applet_pid)" || return 1
+    elapsed="$(ps -o etimes= -p "${pid}" | tr -d ' ')"
+    [[ -n "${elapsed}" ]] || return 1
+    echo $(( $(date +%s) - elapsed ))
+}
+
+# Stops the applet and waits for the panel to start it again
+restart_applet() {
+    local i old new
+    echo "Refreshing the dock: $*"
+    old="$(applet_pid)" || old=""
+    pkill -u "${uid}" -x "${APPLET}" || true
+    for (( i = 0; i < 20; i++ )); do
+        sleep 1
+        if new="$(applet_pid)" && [[ "${new}" != "${old}" ]]; then
+            return 0
+        fi
+    done
+    echo "The dock's app list did not start again" >&2
+    return 1
+}
+
+first_boot_installs() {
+    [[ "$(systemctl is-active flatpak-preinstall.service 2>/dev/null)" == activating ]]
+}
+
+# The dock starts with the session: give it a minute
+for (( i = 0; i < 30; i++ )); do
+    started="$(applet_start)" && break
+    sleep 2
+done
+[[ -n "${started:-}" ]] || exit 0
+
+# A pinned launcher that appeared just before this script, after the applet
+# had read the launchers (the link of a flatpak's launcher is made anew when
+# it is installed or updated)
+late=()
+missing=()
+for id in $(favorites); do
+    if ! file="$(launcher "${id}")"; then
+        missing+=("${id}")
+    elif (( $(stat -c %Y -- "${file}") >= started )); then
+        late+=("${id}")
+    fi
+done
+if (( ${#late[@]} > 0 )); then
+    restart_applet "${late[*]}" || exit 1
+fi
+
+# Looks again every 10 seconds while the first boot installs apps (and for
+# 10 minutes), then every minute: a pinned app the person removed
+begin="${SECONDS}"
+while (( ${#missing[@]} > 0 )); do
+    if first_boot_installs || (( SECONDS - begin < 600 )); then
+        sleep 10
+    else
+        sleep 60
+    fi
+    # Apps unpinned meanwhile are no longer waited for
+    pinned=" $(favorites | tr '\n' ' ') "
+    arrived=()
+    still=()
+    for id in "${missing[@]}"; do
+        if [[ "${pinned}" != *" ${id} "* ]]; then
+            continue
+        elif launcher "${id}" >/dev/null; then
+            arrived+=("${id}")
+        else
+            still+=("${id}")
+        fi
+    done
+    missing=("${still[@]}")
+    if (( ${#arrived[@]} > 0 )); then
+        # Let the installation finish exporting the app (its icons)
+        sleep 3
+        restart_applet "${arrived[*]}" || exit 1
+    fi
+done

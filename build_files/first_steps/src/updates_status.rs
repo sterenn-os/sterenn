@@ -1,0 +1,515 @@
+// The versions of the system on the disk, for the Update tool
+// (updates_page.rs) and the toolbox's Update tile (overview.rs): what
+// `rpm-ostree status --json` lists (readable without root), the channel each
+// version follows, the note the last rollback left
+// (/var/lib/sterenn/update-hold), and the older stable versions the registry
+// offers (stable-YYYYMMDD tags).
+//
+// From the command line:
+//   sterenn-tools --status   what the page would show, as text (tests)
+//   sterenn-tools --older    the older stable versions it would list
+
+/// The version left behind by the last rollback: "<digest> <version>"
+const HOLD: &str = "/var/lib/sterenn/update-hold";
+const VENDOR: &str = "ghcr.io/sterenn-os/";
+
+/// --older and --status: Some(exit code) when one of them is given
+pub fn command_line(args: &[String]) -> Option<i32> {
+    let older = args.iter().any(|arg| arg == "--older");
+    if !older && !args.iter().any(|arg| arg == "--status") {
+        return None;
+    }
+    let status = match read_status() {
+        Ok(status) => status,
+        Err(error) => {
+            eprintln!("{error}");
+            return Some(1);
+        }
+    };
+    if older {
+        for tag in stable_tags(status.booted.image()).unwrap_or_default() {
+            println!("{tag}");
+        }
+    } else {
+        println!("{}", status.summary());
+    }
+    Some(0)
+}
+
+/// One deployment (a version of the system on the disk), as rpm-ostree
+/// lists them
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Deployment {
+    pub version: String,
+    /// "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable"
+    reference: String,
+    booted: bool,
+    staged: bool,
+}
+
+/// A version as Sterenn OS shows it: F (Fedora) before the release number,
+/// as os-release's VERSION and the release notes write it
+/// (40-image-info.sh). rpm-ostree and bootc list the image's version label,
+/// the number alone (45.20261130.1, also on the versions installed before
+/// the F): it is shown as F45.20261130.1. Anything else stays as it is.
+pub fn shown_version(version: &str) -> String {
+    if version.starts_with(|c: char| c.is_ascii_digit()) {
+        format!("F{version}")
+    } else {
+        version.to_owned()
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Channel {
+    Stable,
+    Testing,
+    Dev,
+    /// A date or version tag: no automatic updates
+    Pinned,
+}
+
+impl Deployment {
+    /// Its version as Sterenn OS shows it (F45.20261130.1)
+    pub fn shown_version(&self) -> String {
+        shown_version(&self.version)
+    }
+
+    /// The image name with its tag
+    pub fn image(&self) -> &str {
+        let image = self
+            .reference
+            .rsplit_once("docker://")
+            .map_or(self.reference.as_str(), |(_, image)| image);
+        image
+            .strip_prefix("ostree-unverified-registry:")
+            .unwrap_or(image)
+    }
+
+    /// The image tag ("stable", "stable-20261119"...)
+    pub fn tag(&self) -> Option<&str> {
+        self.image().rsplit_once(':').map(|(_, tag)| tag)
+    }
+
+    pub fn channel(&self) -> Option<Channel> {
+        let image = self.image();
+        if !image.starts_with(VENDOR) || image.contains('@') {
+            return None;
+        }
+        let (_, tag) = image.rsplit_once(':')?;
+        Some(match tag {
+            "stable" => Channel::Stable,
+            "testing" | "latest" => Channel::Testing,
+            "dev" => Channel::Dev,
+            _ => Channel::Pinned,
+        })
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Status {
+    pub booted: Deployment,
+    /// Downloaded update, which starts at the next restart
+    pub staged: Option<Deployment>,
+    /// The other version on the disk, one rollback away
+    pub previous: Option<Deployment>,
+    /// True when the previous version starts at the next restart (after a
+    /// rollback)
+    pub rollback_queued: bool,
+    /// Version left behind by the last rollback
+    pub held: Option<String>,
+    /// The last check for an update that went well (updates_checked.rs)
+    pub checked: Option<crate::updates_checked::Checked>,
+}
+
+impl Status {
+    /// The channel the next restart follows (switching channel stages the
+    /// image of the new one)
+    pub fn channel(&self) -> Option<Channel> {
+        self.staged.as_ref().unwrap_or(&self.booted).channel()
+    }
+
+    fn summary(&self) -> String {
+        let version = |d: Option<&Deployment>| d.map_or("none".to_owned(), |d| d.version.clone());
+        format!(
+            "current: {}\nchannel: {}\nstaged: {}\nprevious: {}\nrollback-queued: {}\nheld: {}",
+            self.booted.version,
+            match self.channel() {
+                Some(Channel::Stable) => "stable",
+                Some(Channel::Testing) => "testing",
+                Some(Channel::Dev) => "dev",
+                Some(Channel::Pinned) => "pinned",
+                None => "unknown",
+            },
+            version(self.staged.as_ref()),
+            version(self.previous.as_ref()),
+            if self.rollback_queued { "yes" } else { "no" },
+            self.held.as_deref().unwrap_or("none"),
+        )
+    }
+}
+
+/// What the toolbox's Update tile tells about the system (overview.rs),
+/// made by the page (updates_page.rs)
+#[derive(Clone, Debug)]
+pub struct Summary {
+    pub version: String,
+    /// The downloaded update, which starts at the next restart
+    pub staged: Option<String>,
+    /// On a version of its own, without updates
+    pub paused: bool,
+}
+
+/// The deployments from `rpm-ostree status --json` (readable without root),
+/// or from the file named by STERENN_UPDATES_STATUS_JSON (previews)
+pub fn read_status() -> Result<Status, String> {
+    let json = match std::env::var_os("STERENN_UPDATES_STATUS_JSON") {
+        Some(path) => std::fs::read_to_string(path).map_err(|error| error.to_string())?,
+        None => {
+            let output = std::process::Command::new("rpm-ostree")
+                .args(["status", "--json"])
+                .output()
+                .map_err(|error| format!("rpm-ostree: {error}"))?;
+            if !output.status.success() {
+                return Err(String::from_utf8_lossy(&output.stderr).trim().to_owned());
+            }
+            String::from_utf8_lossy(&output.stdout).into_owned()
+        }
+    };
+    let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
+    status.checked = crate::updates_checked::last();
+    Ok(status)
+}
+
+/// The status from rpm-ostree's JSON and from the note the last rollback
+/// left ("<digest of the version left behind> <its version>")
+fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
+    let value: serde_json::Value = serde_json::from_str(json).map_err(|error| error.to_string())?;
+    let deployments: Vec<Deployment> = value["deployments"]
+        .as_array()
+        .ok_or("rpm-ostree lists no deployments")?
+        .iter()
+        .map(|d| Deployment {
+            version: d["version"].as_str().unwrap_or("?").to_owned(),
+            reference: d["container-image-reference"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            booted: d["booted"].as_bool().unwrap_or(false),
+            staged: d["staged"].as_bool().unwrap_or(false),
+        })
+        .collect();
+    let booted = deployments
+        .iter()
+        .find(|d| d.booted)
+        .cloned()
+        .ok_or("no booted deployment")?;
+    // The first deployment is the one the next restart starts
+    let rollback_queued = deployments.first().is_some_and(|d| !d.booted && !d.staged);
+    let held = hold.and_then(|hold| hold.split_whitespace().nth(1).map(str::to_owned));
+    Ok(Status {
+        staged: deployments.iter().find(|d| d.staged).cloned(),
+        previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
+        booted,
+        rollback_queued,
+        held,
+        checked: None,
+    })
+}
+
+/// Older stable versions of the image (newest first, at most 8): its
+/// stable-YYYYMMDD tags, listed anonymously from the registry. The newest
+/// is the current stable, which the "Get new features early" switch covers.
+/// The error: what the registry (or curl) said, when the list could not be
+/// read. An image that is not from the registry has no older versions.
+pub fn stable_tags(image: &str) -> Result<Vec<String>, String> {
+    let Some(path) = image
+        .strip_prefix("ghcr.io/")
+        .and_then(|rest| rest.rsplit_once(':'))
+        .map(|(path, _)| path.to_owned())
+    else {
+        return Ok(Vec::new());
+    };
+    let curl = |args: &[&str]| -> Result<serde_json::Value, String> {
+        let output = std::process::Command::new("curl")
+            .args(["-fsSL", "--max-time", "20"])
+            .args(args)
+            .output()
+            .map_err(|error| format!("curl: {error}"))?;
+        if !output.status.success() {
+            let error = format!(
+                "{}\ncurl: {}",
+                String::from_utf8_lossy(&output.stderr).trim(),
+                output.status
+            );
+            eprintln!("{error}");
+            return Err(error);
+        }
+        serde_json::from_slice(&output.stdout).map_err(|error| format!("ghcr.io: {error}"))
+    };
+    let token = curl(&[&format!(
+        "https://ghcr.io/token?scope=repository:{path}:pull"
+    )])?;
+    let token = token["token"]
+        .as_str()
+        .ok_or("ghcr.io: no token in the answer")?;
+    let list = curl(&[
+        "-H",
+        &format!("Authorization: Bearer {token}"),
+        &format!("https://ghcr.io/v2/{path}/tags/list?n=10000"),
+    ])?;
+    Ok(older_stable(
+        list["tags"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|tag| tag.as_str()),
+    ))
+}
+
+/// The stable-YYYYMMDD tags among an image's, newest first, without the
+/// newest (the current stable) and at most 8
+fn older_stable<'a>(tags: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut tags: Vec<String> = tags
+        .filter(|tag| is_stable_tag(tag))
+        .map(str::to_owned)
+        .collect();
+    tags.sort_unstable_by(|a, b| b.cmp(a));
+    tags.into_iter().skip(1).take(8).collect()
+}
+
+fn is_stable_tag(tag: &str) -> bool {
+    tag.strip_prefix("stable-")
+        .is_some_and(|date| date.len() == 8 && date.bytes().all(|b| b.is_ascii_digit()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const IMAGE: &str = "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn";
+
+    /// rpm-ostree status --json, with only what the page reads: (version,
+    /// image reference, booted, staged) in the order of the next restarts
+    fn json(deployments: &[(&str, &str, bool, bool)]) -> String {
+        let deployments: Vec<serde_json::Value> = deployments
+            .iter()
+            .map(|(version, reference, booted, staged)| {
+                serde_json::json!({
+                    "version": version,
+                    "container-image-reference": reference,
+                    "booted": booted,
+                    "staged": staged,
+                })
+            })
+            .collect();
+        serde_json::json!({ "deployments": deployments }).to_string()
+    }
+
+    fn deployment(reference: &str) -> Deployment {
+        Deployment {
+            reference: reference.to_owned(),
+            ..Deployment::default()
+        }
+    }
+
+    #[test]
+    fn reads_the_versions_on_the_disk() {
+        let stable = format!("{IMAGE}:stable");
+        // Up to date, with the version before it to go back to
+        let status = parse_status(
+            &json(&[
+                ("45.20261128.1", &stable, true, false),
+                ("45.20261126", &stable, false, false),
+            ]),
+            None,
+        )
+        .unwrap();
+        assert_eq!(status.booted.version, "45.20261128.1");
+        assert_eq!(status.staged, None);
+        assert_eq!(status.previous.as_ref().unwrap().version, "45.20261126");
+        assert!(!status.rollback_queued);
+        assert_eq!(status.held, None);
+
+        // An update is downloaded: it starts at the next restart, and the
+        // version to go back to is still the one before
+        let status = parse_status(
+            &json(&[
+                ("45.20261130", &stable, false, true),
+                ("45.20261128.1", &stable, true, false),
+                ("45.20261126", &stable, false, false),
+            ]),
+            None,
+        )
+        .unwrap();
+        assert_eq!(status.staged.as_ref().unwrap().version, "45.20261130");
+        assert_eq!(status.previous.as_ref().unwrap().version, "45.20261126");
+        assert!(!status.rollback_queued);
+
+        // After "Go back to it": the previous version is first, and the
+        // helper noted the version left behind
+        let status = parse_status(
+            &json(&[
+                ("45.20261126", &stable, false, false),
+                ("45.20261128.1", &stable, true, false),
+            ]),
+            Some("sha256:1234 45.20261128.1\n"),
+        )
+        .unwrap();
+        assert!(status.rollback_queued);
+        assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
+
+        // A first installation: nothing to go back to
+        let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();
+        assert_eq!(status.previous, None);
+        assert!(!status.rollback_queued);
+    }
+
+    /// What cannot be read is an error with its cause, which the page
+    /// shows: never a made-up status
+    #[test]
+    fn refuses_a_status_it_does_not_understand() {
+        assert!(parse_status("not JSON", None).is_err());
+        assert_eq!(
+            parse_status("{}", None).unwrap_err(),
+            "rpm-ostree lists no deployments"
+        );
+        let stable = format!("{IMAGE}:stable");
+        assert_eq!(
+            parse_status(&json(&[("45.20261126", &stable, false, false)]), None).unwrap_err(),
+            "no booted deployment"
+        );
+        // A note cut short holds no version
+        let status = parse_status(
+            &json(&[("45.20261128.1", &stable, true, false)]),
+            Some("sha256:1234"),
+        )
+        .unwrap();
+        assert_eq!(status.held, None);
+    }
+
+    #[test]
+    fn tells_the_channel_from_the_image() {
+        let channel = |reference: &str| deployment(reference).channel();
+        assert_eq!(channel(&format!("{IMAGE}:stable")), Some(Channel::Stable));
+        assert_eq!(channel(&format!("{IMAGE}:testing")), Some(Channel::Testing));
+        // The testing channel's first name
+        assert_eq!(channel(&format!("{IMAGE}:latest")), Some(Channel::Testing));
+        assert_eq!(channel(&format!("{IMAGE}:dev")), Some(Channel::Dev));
+        assert_eq!(
+            channel(&format!("{IMAGE}-nvidia:stable")),
+            Some(Channel::Stable)
+        );
+        // An older stable version, or a version by its number: no updates
+        assert_eq!(
+            channel(&format!("{IMAGE}:stable-20261119")),
+            Some(Channel::Pinned)
+        );
+        assert_eq!(
+            channel(&format!("{IMAGE}:45.20261128.1")),
+            Some(Channel::Pinned)
+        );
+        // The other ways rpm-ostree and bootc write the image
+        assert_eq!(
+            channel("ostree-unverified-registry:ghcr.io/sterenn-os/sterenn:stable"),
+            Some(Channel::Stable)
+        );
+        assert_eq!(
+            channel("ostree-unverified-image:docker://ghcr.io/sterenn-os/sterenn:testing"),
+            Some(Channel::Testing)
+        );
+        // Not ours, or pinned by digest: the page offers no channel
+        assert_eq!(
+            channel("ostree-image-signed:docker://ghcr.io/ublue-os/bluefin:stable"),
+            None
+        );
+        assert_eq!(channel(&format!("{IMAGE}@sha256:1234")), None);
+        assert_eq!(channel(&format!("{IMAGE}:stable@sha256:1234")), None);
+        assert_eq!(channel(""), None);
+
+        let tagged = deployment(&format!("{IMAGE}:stable-20261119"));
+        assert_eq!(tagged.image(), "ghcr.io/sterenn-os/sterenn:stable-20261119");
+        assert_eq!(tagged.tag(), Some("stable-20261119"));
+    }
+
+    /// The channel is the one of the next restart: switching channel
+    /// downloads the image of the new one first
+    #[test]
+    fn follows_the_channel_of_the_downloaded_version() {
+        let status = parse_status(
+            &json(&[
+                ("45.20261130", &format!("{IMAGE}:testing"), false, true),
+                ("45.20261128.1", &format!("{IMAGE}:stable"), true, false),
+            ]),
+            None,
+        )
+        .unwrap();
+        assert_eq!(status.channel(), Some(Channel::Testing));
+        assert_eq!(
+            status.summary(),
+            "current: 45.20261128.1\nchannel: testing\nstaged: 45.20261130\n\
+             previous: none\nrollback-queued: no\nheld: none"
+        );
+    }
+
+    /// Versions are shown with F for Fedora; the summary (--status, for
+    /// the tests) keeps rpm-ostree's numbers
+    #[test]
+    fn shows_the_versions_with_f_for_fedora() {
+        assert_eq!(shown_version("45.20261130.1"), "F45.20261130.1");
+        assert_eq!(shown_version("45.20261130"), "F45.20261130");
+        assert_eq!(
+            shown_version("45.20261130-dev.abc1234"),
+            "F45.20261130-dev.abc1234"
+        );
+        assert_eq!(shown_version("F45.20261130"), "F45.20261130");
+        assert_eq!(shown_version("?"), "?");
+        assert_eq!(shown_version(""), "");
+        let status = parse_status(
+            &json(&[("45.20261128.1", &format!("{IMAGE}:stable"), true, false)]),
+            None,
+        )
+        .unwrap();
+        assert_eq!(status.booted.shown_version(), "F45.20261128.1");
+        assert!(status.summary().starts_with("current: 45.20261128.1\n"));
+    }
+
+    #[test]
+    fn lists_the_older_stable_versions() {
+        assert!(is_stable_tag("stable-20261119"));
+        for tag in [
+            "stable",
+            "stable-2026111",
+            "stable-202611190",
+            "stable-2026111a",
+            "testing-20261119",
+            "45.20261119",
+            "sha256-1234.sig",
+        ] {
+            assert!(!is_stable_tag(tag), "{tag}");
+        }
+        // Newest first, without the current stable (the newest)
+        let tags = [
+            "stable-20261112",
+            "testing",
+            "stable",
+            "stable-20261126",
+            "45.20261119",
+            "stable-20261119",
+        ];
+        assert_eq!(
+            older_stable(tags.into_iter()),
+            ["stable-20261119", "stable-20261112"]
+        );
+        // At most 8, the most recent ones
+        let many: Vec<String> = (1..=12)
+            .map(|day| format!("stable-202611{day:02}"))
+            .collect();
+        let older = older_stable(many.iter().map(String::as_str));
+        assert_eq!(older.len(), 8);
+        assert_eq!(older[0], "stable-20261111");
+        assert_eq!(older[7], "stable-20261104");
+        assert!(older_stable(["stable-20261126"].into_iter()).is_empty());
+        assert!(older_stable(std::iter::empty()).is_empty());
+    }
+}

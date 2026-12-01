@@ -1,0 +1,422 @@
+// Parental controls: the applications a parent can allow or block for a
+// child account ("Applications validated by a parent"), shared by the app
+// (the list to tick), the agent (hides blocked apps from the child's
+// launcher) and the service (stops blocked apps and downloaded programs).
+//
+// An application is a launcher (.desktop file) of the system or of a system
+// Flatpak, named by its id (the file name without ".desktop").
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+// What a child may run, and what must stop
+#[path = "parental_policy.rs"]
+mod policy;
+pub use policy::{
+    Interpreter, Place, Policy, Process, Script, Stop, flatpak_of, interpreter, is_downloaded,
+    processes, script,
+};
+
+/// Where the launchers of installed applications are, in order of precedence
+pub const APP_DIRS: &[&str] = &[
+    "/var/lib/flatpak/exports/share/applications",
+    "/usr/local/share/applications",
+    "/usr/share/applications",
+];
+
+/// Launchers never listed: the parental controls themselves (the child asks
+/// for more time with them)
+const NEVER_LISTED: &[&str] = &[
+    "io.github.sterenn_os.ParentalControls",
+    "io.github.sterenn_os.ParentalControls.MoreTime",
+    "io.github.sterenn_os.ParentalControlsAgent",
+];
+
+/// Categories left unticked when a parent turns the option on (the rest of
+/// the applications installed then are ticked)
+const NOT_TICKED_FIRST: &[&str] = &["TerminalEmulator", "System", "Development", "Network"];
+/// ... except these (a browser is in "Network")
+const TICKED_FIRST: &[&str] = &["WebBrowser", "Office", "Education", "Graphics", "Game"];
+
+/// Where a child must not run programs from: whatever it can write to
+/// (downloads, AppImages, programs it copied or built)
+pub const WRITABLE_DIRS: &[&str] = &[
+    "/home/",
+    "/var/home/",
+    "/tmp/",
+    "/var/tmp/",
+    "/dev/shm/",
+    "/run/user/",
+    "/run/media/",
+    "/media/",
+    "/mnt/",
+    "/var/mnt/",
+];
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct App {
+    /// Launcher id: org.mozilla.firefox, com.system76.CosmicTerm...
+    pub id: String,
+    /// Name in the system's language
+    pub name: String,
+    /// Description, in the system's language (may be empty)
+    pub comment: String,
+    pub icon: String,
+    /// The Flatpak app id, for a Flatpak
+    pub flatpak: Option<String>,
+    /// The program it starts (full path), for an app of the system
+    pub program: Option<PathBuf>,
+    pub categories: Vec<String>,
+}
+
+impl App {
+    /// Whether a window's Wayland app id is this application's: its
+    /// launcher id (org.mozilla.firefox), its Flatpak id, or its program's
+    /// name (steam), whatever the case
+    pub fn matches(&self, app_id: &str) -> bool {
+        let app_id = app_id.to_lowercase();
+        let id = self.id.to_lowercase();
+        id == app_id
+            || id.rsplit('.').next() == Some(app_id.as_str())
+            || self
+                .flatpak
+                .as_deref()
+                .is_some_and(|f| f.eq_ignore_ascii_case(&app_id))
+            || self
+                .program
+                .as_deref()
+                .and_then(|p| p.file_name())
+                .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case(&app_id))
+    }
+
+    /// Ticked by default when a parent turns the option on, or for a new
+    /// child account
+    pub fn ticked_first(&self) -> bool {
+        let has = |list: &[&str]| self.categories.iter().any(|c| list.contains(&c.as_str()));
+        has(TICKED_FIRST) || !has(NOT_TICKED_FIRST)
+    }
+
+    /// A terminal: the commands typed in it run whatever the rules of the
+    /// applications (a parent is warned before ticking one)
+    pub fn is_terminal(&self) -> bool {
+        self.categories.iter().any(|c| c == "TerminalEmulator")
+    }
+}
+
+/// The value of a key of the [Desktop Entry] group, in the language asked
+/// (fr_CH, then fr, then no language)
+fn entry_value(entries: &BTreeMap<String, String>, key: &str, lang: &str) -> Option<String> {
+    let base = lang.split(['.', '@']).next().unwrap_or("");
+    let short = base.split('_').next().unwrap_or("");
+    [
+        format!("{key}[{base}]"),
+        format!("{key}[{short}]"),
+        key.to_owned(),
+    ]
+    .iter()
+    .filter(|k| !k.contains("[]"))
+    .find_map(|k| entries.get(k).cloned())
+}
+
+/// The [Desktop Entry] group of a launcher
+fn read_entry(path: &Path) -> Option<BTreeMap<String, String>> {
+    let text = std::fs::read_to_string(path).ok()?;
+    let mut entries = BTreeMap::new();
+    let mut in_entry = false;
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with('[') {
+            in_entry = line == "[Desktop Entry]";
+            continue;
+        }
+        if !in_entry || line.starts_with('#') {
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=') {
+            entries
+                .entry(key.trim().to_owned())
+                .or_insert_with(|| value.trim().to_owned());
+        }
+    }
+    Some(entries)
+}
+
+/// The program a launcher's Exec line starts, as a full path
+fn program(exec: &str) -> Option<PathBuf> {
+    let mut words = exec.split_whitespace().filter(|w| !w.contains('='));
+    let mut first = words.next()?.trim_matches('"');
+    if first.ends_with("/env") || first == "env" {
+        first = words.next()?.trim_matches('"');
+    }
+    let path = if first.starts_with('/') {
+        PathBuf::from(first)
+    } else {
+        ["/usr/bin", "/usr/sbin", "/usr/local/bin"]
+            .iter()
+            .map(|dir| Path::new(dir).join(first))
+            .find(|p| p.exists())?
+    };
+    Some(std::fs::canonicalize(&path).unwrap_or(path))
+}
+
+/// The applications a parent can allow or block, by name
+pub fn installed(lang: &str) -> Vec<App> {
+    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(PathBuf::from).collect();
+    installed_in(&dirs, lang)
+}
+
+/// The applications of these launcher folders, by name (the first folder
+/// with an id wins)
+pub fn installed_in(dirs: &[PathBuf], lang: &str) -> Vec<App> {
+    launchers_in(dirs, lang, false)
+}
+
+/// Every application launcher of the system, also those not in the
+/// applications list (NoDisplay, the parental controls themselves): the
+/// names and icons of the windows a child had in front
+pub fn launchers(lang: &str) -> Vec<App> {
+    let dirs: Vec<PathBuf> = APP_DIRS.iter().map(PathBuf::from).collect();
+    launchers_in(&dirs, lang, true)
+}
+
+/// Whether a window's app id is one of the parental controls' own windows
+/// (the child's "more time" request): not an application the child uses
+pub fn is_own(app_id: &str) -> bool {
+    NEVER_LISTED
+        .iter()
+        .any(|id| id.eq_ignore_ascii_case(app_id))
+}
+
+/// The launchers of these folders, by name (the first folder with an id
+/// wins): those of the applications list, or `every` one
+fn launchers_in(dirs: &[PathBuf], lang: &str, every: bool) -> Vec<App> {
+    let mut apps: BTreeMap<String, App> = BTreeMap::new();
+    for dir in dirs {
+        let Ok(files) = std::fs::read_dir(dir) else {
+            continue;
+        };
+        for file in files.flatten() {
+            let path = file.path();
+            let Some(id) = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .and_then(|n| n.strip_suffix(".desktop"))
+                .map(str::to_owned)
+            else {
+                continue;
+            };
+            if apps.contains_key(&id) || (!every && NEVER_LISTED.contains(&id.as_str())) {
+                continue;
+            }
+            let Some(entries) = read_entry(&path) else {
+                continue;
+            };
+            let yes = |key: &str| entries.get(key).is_some_and(|v| v == "true");
+            let shown_in_cosmic = entries
+                .get("OnlyShowIn")
+                .is_none_or(|v| v.split(';').any(|d| d == "COSMIC"))
+                && !entries
+                    .get("NotShowIn")
+                    .is_some_and(|v| v.split(';').any(|d| d == "COSMIC"));
+            if entries.get("Type").map(String::as_str) != Some("Application")
+                || yes("Hidden")
+                || (!every && (yes("NoDisplay") || !shown_in_cosmic))
+            {
+                continue;
+            }
+            let Some(name) = entry_value(&entries, "Name", lang) else {
+                continue;
+            };
+            let comment = entry_value(&entries, "Comment", lang)
+                .or_else(|| entry_value(&entries, "GenericName", lang))
+                .unwrap_or_default();
+            let flatpak = entries.get("X-Flatpak").cloned();
+            let program = match &flatpak {
+                Some(_) => None,
+                None => entries.get("Exec").and_then(|exec| program(exec)),
+            };
+            apps.insert(
+                id.clone(),
+                App {
+                    id,
+                    name,
+                    comment,
+                    icon: entries.get("Icon").cloned().unwrap_or_default(),
+                    flatpak,
+                    program,
+                    categories: entries
+                        .get("Categories")
+                        .map(|c| {
+                            c.split(';')
+                                .filter(|c| !c.is_empty())
+                                .map(str::to_owned)
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                },
+            );
+        }
+    }
+    let mut apps: Vec<App> = apps.into_values().collect();
+    apps.sort_by_key(|app| app.name.to_lowercase());
+    apps
+}
+
+/// The line that marks the launchers hiding an application from a child
+const MARK: &str = "X-Sterenn-Parental=true";
+
+/// Hides from a child's launcher the applications not allowed (None: all
+/// shown), with launchers of the same id in its own applications
+/// (~/.local/share/applications), which take precedence
+pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) {
+    let hidden: BTreeSet<&str> = match allowed {
+        Some(allowed) => apps
+            .iter()
+            .filter(|app| !allowed.contains(&app.id))
+            .map(|app| app.id.as_str())
+            .collect(),
+        None => BTreeSet::new(),
+    };
+    // Ours no longer needed
+    if let Ok(files) = std::fs::read_dir(dir) {
+        for file in files.flatten() {
+            let path = file.path();
+            let Some(id) = path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .and_then(|n| n.strip_suffix(".desktop"))
+            else {
+                continue;
+            };
+            if !hidden.contains(id) && is_ours(&path) {
+                let _ = std::fs::remove_file(&path);
+            }
+        }
+    }
+    if hidden.is_empty() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(dir);
+    for app in apps.iter().filter(|app| hidden.contains(app.id.as_str())) {
+        let path = dir.join(format!("{}.desktop", app.id));
+        // The child's own launcher of that id is left as it is (the
+        // service stops the application anyway)
+        if path.exists() {
+            continue;
+        }
+        let entry = format!(
+            "[Desktop Entry]\nType=Application\nName={}\nHidden=true\n{MARK}\n",
+            app.name
+        );
+        if let Err(error) = std::fs::write(&path, entry) {
+            eprintln!("{}: {error}", path.display());
+        }
+    }
+}
+
+fn is_ours(path: &Path) -> bool {
+    std::fs::read_to_string(path).is_ok_and(|text| text.lines().any(|line| line.trim() == MARK))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn launchers_not_listed() {
+        let dir = std::env::temp_dir().join(format!("sterenn-launchers-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let write = |id: &str, extra: &str| {
+            std::fs::write(
+                dir.join(format!("{id}.desktop")),
+                format!("[Desktop Entry]\nType=Application\nName={id}\nName[fr]={id} fr\nExec=/usr/bin/{id}\n{extra}"),
+            )
+            .unwrap();
+        };
+        write("org.example.Shown", "");
+        write("org.example.Quiet", "NoDisplay=true\n");
+        write("org.example.Gone", "Hidden=true\n");
+        write("io.github.sterenn_os.ParentalControls", "");
+        let ids = |apps: Vec<App>| apps.into_iter().map(|a| a.id).collect::<Vec<_>>();
+        let dirs = [dir.clone()];
+        assert_eq!(
+            ids(installed_in(&dirs, "fr_FR.UTF-8")),
+            ["org.example.Shown"]
+        );
+        let every = launchers_in(&dirs, "fr_FR.UTF-8", true);
+        std::fs::remove_dir_all(&dir).unwrap();
+        // Named in the language, the deleted one (Hidden) left out
+        assert_eq!(
+            every.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(),
+            [
+                "io.github.sterenn_os.ParentalControls fr",
+                "org.example.Quiet fr",
+                "org.example.Shown fr"
+            ]
+        );
+        assert!(is_own("io.github.sterenn_os.ParentalControls"));
+        assert!(!is_own("org.example.Shown"));
+    }
+
+    pub(super) fn app(id: &str, flatpak: Option<&str>, program: Option<&str>) -> App {
+        App {
+            id: id.to_owned(),
+            name: id.to_uppercase(),
+            comment: String::new(),
+            icon: String::new(),
+            flatpak: flatpak.map(str::to_owned),
+            program: program.map(PathBuf::from),
+            categories: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn hidden_launchers() {
+        let dir = std::env::temp_dir().join(format!("parental-apps-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("mine.desktop"), "[Desktop Entry]\nName=Mine\n").unwrap();
+        let apps = [
+            app("a", None, None),
+            app("b", None, None),
+            app("mine", None, None),
+        ];
+        let allowed: BTreeSet<String> = ["a".to_owned()].into();
+        hide(&dir, &apps, Some(&allowed));
+        assert!(!dir.join("a.desktop").exists());
+        assert!(is_ours(&dir.join("b.desktop")));
+        assert!(!is_ours(&dir.join("mine.desktop")));
+        hide(&dir, &apps, None);
+        assert!(!dir.join("b.desktop").exists());
+        assert!(dir.join("mine.desktop").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn exec_program() {
+        assert_eq!(
+            program("sh -c 'echo'"),
+            Some(std::fs::canonicalize("/bin/sh").unwrap_or("/usr/bin/sh".into()))
+        );
+        assert_eq!(
+            program("/nonexistent/x %U"),
+            Some(PathBuf::from("/nonexistent/x"))
+        );
+        assert_eq!(program("nonexistent-program-xyz"), None);
+    }
+
+    #[test]
+    fn localized_value() {
+        let mut entries = BTreeMap::new();
+        entries.insert("Name".to_owned(), "Files".to_owned());
+        entries.insert("Name[fr]".to_owned(), "Fichiers".to_owned());
+        assert_eq!(
+            entry_value(&entries, "Name", "fr_CH.UTF-8"),
+            Some("Fichiers".to_owned())
+        );
+        assert_eq!(
+            entry_value(&entries, "Name", "de_DE.UTF-8"),
+            Some("Files".to_owned())
+        );
+    }
+}

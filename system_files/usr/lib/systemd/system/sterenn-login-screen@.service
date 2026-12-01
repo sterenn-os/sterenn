@@ -1,0 +1,20 @@
+# A login screen on console %i for "Switch user", started by
+# /usr/libexec/sterenn-login-screen: another greetd, run like the one of the
+# boot console (cosmic-greeter.service). Its configuration is made from that
+# one's (build_files/23-greeter.sh), so it has the same login checks,
+# parental controls included, except that greetd does not switch to the
+# console by itself: sterenn-login-screen shows it, and a session ending in
+# the background does not take the screen. It stops once its session ended
+# while another console was on screen (/usr/libexec/sterenn-other-login-screen).
+[Unit]
+Description=Login screen on console %i, for switching user
+After=systemd-user-sessions.service cosmic-greeter-daemon.service
+Wants=cosmic-greeter-daemon.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/greetd --config /usr/share/sterenn/greetd/switch-user.toml --vt %i
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared

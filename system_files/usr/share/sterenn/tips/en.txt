@@ -1,0 +1,14 @@
+**Did an update break something?** Go back to the previous version with `sudo bootc rollback`, then reboot.
+Updates install in the background. Run `ujust update` to update right now.
+Install apps from the **COSMIC Store**: Flathub and COSMIC apps.
+Install command line tools with `brew search` and `brew install`.
+`ujust` lists all the shortcuts, `ujust --choose` picks one from a menu.
+**Are you a developer?** `ujust install-dev-tools` adds Docker, IDEs and virtualization tools.
+Need a package from another distribution? `distrobox create` runs Ubuntu, Arch... in a container.
+**Tailscale is included**: sign in with `sudo tailscale up`.
+Lost the Sterenn OS look? `ujust reset-cosmic-theme` brings it back.
+`ujust install-cli-tools` adds handy command line tools.
+Switch between the dark and light themes with `ujust toggle-dark-mode`.
+The Sterenn OS guide is online: [documentation](@DOCS@)
+**Found a bug?** `ujust report-bug` opens a bug report with the system details already filled in.
+Turn this welcome message off with `uwelcome toggle`.

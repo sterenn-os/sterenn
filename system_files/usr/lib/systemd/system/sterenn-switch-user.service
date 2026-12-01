@@ -1,0 +1,10 @@
+# "Switch user": shows a login screen for another account once the session of
+# the person who asked is locked (see /usr/libexec/sterenn-switch-user). A
+# polkit rule (20-sterenn-switch-user.rules) lets anyone at the computer start
+# it; it is not enabled.
+[Unit]
+Description=Login screen for switching user
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-login-screen

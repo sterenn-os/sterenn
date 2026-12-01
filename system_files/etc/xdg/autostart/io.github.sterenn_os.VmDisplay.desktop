@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Virtual machine screen size
+Name[fr]=Taille de l’écran en machine virtuelle
+Name[de]=Bildschirmgröße in virtuellen Maschinen
+Name[es]=Tamaño de la pantalla en máquinas virtuales
+Name[it]=Dimensioni dello schermo nelle macchine virtuali
+Name[pt_BR]=Tamanho da tela em máquinas virtuais
+Comment=In a virtual machine, makes the screen follow the size of its window
+Comment[fr]=Dans une machine virtuelle, adapte l’écran à la taille de sa fenêtre
+Comment[de]=Passt in einer virtuellen Maschine den Bildschirm an die Größe ihres Fensters an
+Comment[es]=En una máquina virtual, ajusta la pantalla al tamaño de su ventana
+Comment[it]=In una macchina virtuale, adatta lo schermo alle dimensioni della sua finestra
+Comment[pt_BR]=Em uma máquina virtual, ajusta a tela ao tamanho da janela
+Icon=video-display
+Exec=/usr/libexec/sterenn-vm-display
+Terminal=false
+NoDisplay=true

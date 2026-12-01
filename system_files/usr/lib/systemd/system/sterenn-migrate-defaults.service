@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply new Sterenn OS defaults to settings users never changed
+Documentation=file:///usr/libexec/sterenn-migrate-defaults
+After=local-fs.target systemd-user-sessions.service sterenn-user-defaults.service
+Before=cosmic-greeter.service display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-migrate-defaults
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,207 @@
+# Maintaining Sterenn OS
+
+The steps that keep Sterenn OS going: what runs on its own, what needs a
+person, and what to do when something breaks. For changes and translations,
+see [CONTRIBUTING.md](../CONTRIBUTING.md); for how the repository is put
+together, [architecture.md](architecture.md).
+
+## What runs on its own
+
+| When (UTC) | Workflow | What it does |
+| --- | --- | --- |
+| Every day, 05:11 | `check-cosmic-version.yml` | Compares Fedora and COSMIC with the image, opens an update pull request when one moved |
+| Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
+| Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
+| Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, after an update test |
+| After each promotion | `release-notes.yml`, `build-live-iso.yml`, `pages.yml` | Release notes and README versions, live ISOs, website (text and screenshots), all from the new `stable` |
+| 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
+| Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
+
+A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
+signal to look: nothing else needs watching.
+
+## The weekly stable promotion
+
+`stable` moves on its own on Tuesdays. Before it moves, an update test
+installs the current `stable` in a virtual machine, updates it to the new
+image, reboots, checks the desktop and rolls back. If that test fails,
+`stable` stays where it is.
+
+- **Before a promotion**, merge or hold the pull requests in progress: the
+  website and README screenshots are taken from the new `stable`, so they
+  show whatever it contains.
+- **The website follows `stable`**, as the live ISOs do: `pages.yml` builds
+  it from the commit `stable` was built from and deploys it only after a
+  promotion. A website change merged to `main` therefore goes online with
+  the `stable` that contains it. Running `pages.yml` by hand deploys
+  `stable`'s commit again; for a change needed online sooner, promote
+  sooner (below).
+- **To promote sooner** (a fix users need now): run `build.yml` by hand on
+  `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
+  hand with `source_tag` set to `testing`.
+- **To roll `stable` back** after a bad week: run `promote-stable.yml` by hand
+  with `source_tag` set to a known good date tag (for example `20261117`),
+  with "skip update test" ticked if it is urgent. Then run
+  `release-notes.yml` by hand with no input to refresh the README versions.
+- **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
+  until the problem is fixed.
+
+Tags are copied by digest, so the signature made by the build stays valid.
+
+## Live ISOs
+
+`build-live-iso.yml` builds one ISO per image from `stable` (with the live
+session files, `iso_files/`, of the commit `stable` was built from),
+installs each in a virtual machine, and uploads it to Cloudflare R2 only if
+the installed system starts.
+
+- Each ISO should stay under **5 GB**: the R2 free tier is 10 GB for both.
+  Over that, the run warns and opens an issue. Find what grew before
+  publishing anything else.
+- The bucket is the repository variable `R2_BUCKET`, and its public URL,
+  which the website's download buttons use, is `ISO_BASE_URL`. To move the
+  ISOs to another bucket: give the R2 keys access to it, change both
+  variables, run this workflow by hand, then run the website workflow. Once
+  the website links to the new bucket, delete the old one within a few days:
+  the 10 GB free tier counts every bucket of the account.
+- The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
+  Renovate rule is paused. Its newer versions work differently. Move only
+  when Bluefin's own ISO build moves, and turn the Renovate rule back on then.
+
+## COSMIC updates
+
+The COSMIC version is pinned in `build_files/cosmic-version`. When Fedora
+ships a new one, `check-cosmic-version.yml` opens a pull request (label
+`cosmic-update`), builds it and merges it if it is green.
+
+When that pull request fails, the cause is usually one of Sterenn OS's
+changes to COSMIC no longer fitting the new code:
+
+- **Login screen** (`build_files/greeter/user-switch.patch`, applied with no
+  fuzz). What it changes on the login and lock screens, to check again after
+  regenerating it:
+  - With 2 to 8 accounts, a row of account pictures under the password field
+    (the users menu stays). Every picture is a rounded square (21 % of its
+    side, as in the tour and Parental controls), and an account without one
+    gets COSMIC's default picture.
+  - A login message (wrong password, login refused by parental controls)
+    shows in a light box with an icon instead of red text, and is cleared
+    when another account is selected.
+  - Nothing moves when another account is picked, while a password is checked
+    or once it is refused: the password field, the pictures and the message
+    stay in place, wallpapers are decoded once, display settings the screens
+    already have are not applied again, and Enter pressed before the new
+    account's login asks for the password answers it when it does.
+  - The keyboard layout button only shows with a layout to name (an account
+    that keeps the system's keyboard has none).
+  - "Switch user" (`src/switch_user.rs`): a button on the lock screen, kept
+    while the password is checked, the lock screen's logind LockedHint, and
+    on the login screen a mark on the accounts whose session is open, which
+    their password unlocks instead of starting a second session (see
+    `/usr/libexec/sterenn-switch-user`).
+
+  To regenerate it against the new release:
+  1. Clone `pop-os/cosmic-greeter` and check out the new release tag (for
+     example `epoch-1.12.0`).
+  2. Apply the old patch with fuzz (`patch -p1 --fuzz=3 <
+     user-switch.patch`), fix the rejected parts by hand, and check that it
+     builds (`cargo check`).
+  3. Write the new patch with `git diff > user-switch.patch`. It must still
+     contain the marker comments `Sterenn OS: with 2 to 8 accounts` and
+     `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
+- **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
+  user" in the power menu, applied with no fuzz). Regenerate it the same way
+  from `pop-os/cosmic-applets`. It must still contain the marker comment
+  `Sterenn OS: "Switch user"` (`cosmic-applet-power/src/switch_user.rs`).
+- **"Switch user" now in COSMIC** (the login screen or applets build stops
+  with "now has its own way to switch user"). COSMIC's own version replaces
+  ours: remove `switch_user.rs` and the "Switch user" parts from both patches
+  (the applets rebuild goes too if nothing else is left in it), the
+  `sterenn-switch-user`, `sterenn-login-screen` and `sterenn-other-login-screen`
+  programs, their services and polkit rule, the Super + Ctrl + Escape
+  shortcut (custom shortcuts and the shortcuts sheet, unless COSMIC's own
+  version uses it), and their checks in `build_files/99-tests.sh` and
+  `tests/`. Keep the rule that a child account
+  needs a parent's password to shut down while another session is open
+  (`10-sterenn-parental.rules`).
+- **COSMIC Store and Files** (`build_files/store/patch.py`,
+  `build_files/filemanager/patch.py`). Each replacement must match exactly
+  once. The build log names the one that no longer matches: update its
+  "before" text to the new code.
+- **Compositor** (`build_files/compositor/build.sh`): one line, the
+  background color shown before the wallpaper (`CLEAR_COLOR`). If it no
+  longer matches, update its "before" text to the new code.
+- **Our apps** (`build_files/first_steps`) follow the libcosmic revision of
+  the new COSMIC. Fix what `cargo clippy --all-targets -- -D warnings` and
+  `cargo test` report.
+
+New defaults reach existing accounts by themselves: the default migration
+(`sterenn-migrate-defaults`) runs at each boot.
+
+COSMIC 1.12 does not follow the size of a virtual machine's window (GNOME
+Boxes, virt-manager), so `sterenn-vm-display` sets it with `wlr-randr`. The
+boot test resizes the test virtual machine without it first, and adds a
+notice to the run when COSMIC follows on its own: `sterenn-vm-display`, its
+autostart entry and `wlr-randr` can go then.
+
+## New Fedora release
+
+`check-cosmic-version.yml` follows the Fedora release of Bluefin's `stable`
+tag. Its pull request for a new Fedora release is **merged by hand**: the
+pull request build only boot-tests the image, not the ISO install. Before
+merging, run `build-live-iso.yml` by hand on the branch (or right after the
+merge) and check the install test. A Fedora release that ships an older
+COSMIC than the pinned one is never proposed.
+
+## When CI fails
+
+Open the failed run from the issue or the pull request, then the first red
+step. The usual causes:
+
+| Failure | Cause | What to do |
+| --- | --- | --- |
+| "Update stable to testing": the staged update is not the expected digest | A build published a new `testing` during the test | Re-run the failed job once |
+| Image build stops at `just helpers-keys` | Fedora ships a new COSMIC before the update pull request | Wait for the daily `check-cosmic-version.yml` run, or run it by hand |
+| `--check`: "Not in po/…" | An app text missing from its template or from a language | Add it to the `.pot` and every `.po` (see CONTRIBUTING.md) |
+| "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
+| Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
+| NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
+| "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
+
+Never skip or disable a test to get green. If the same failure happens again
+after a re-run, it is a real one.
+
+When a pull request conflicts with `main`, its CI does not run: merge `main`
+into it first. In `.po` files, a conflict often ends on a `msgid` line whose
+`msgstr` is outside the conflict markers. When keeping both sides, check that
+every `msgid` still has its `msgstr` and that no text appears twice.
+
+## Signing and secrets
+
+- Images are signed with cosign at build time. The public key is
+  `cosign.pub` in this repository, and installed systems check it before any
+  update (`policy.json`, scoped to `ghcr.io/sterenn-os`).
+- The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
+  `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
+  `release`, which only `main` can use. Pull requests never see them.
+- Losing or changing the signing key breaks updates for every installed
+  system: a new key would need a release that trusts both keys first.
+- The NVIDIA image's kernel modules are signed with Universal Blue's akmods
+  key. Users enroll it once (`ujust enroll-secure-boot-key`, password
+  `sterennos`).
+- The Firefox theme (`branding/firefox-theme`) is signed by Mozilla: Firefox
+  installs only signed add-ons. When a branch changes it,
+  `sign-firefox-theme.yml` has it signed as an unlisted add-on (no public
+  page) with the repository secrets `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, an
+  addons.mozilla.org API key of the Mozilla account that owns the theme.
+  The signed file then goes into the branch by hand (the workflow's summary
+  gives the two commands). Only that account can sign new versions of the
+  theme's id.
+
+## Old images
+
+`clean-images.yml` only lists what it would delete. Run it by hand with
+"delete" ticked to delete versions older than 90 days. It always keeps every
+`stable-YYYYMMDD` image, so users can roll back to any past stable.

@@ -1,0 +1,232 @@
+name: Lint
+# Static checks of pull requests, in about a minute: shellcheck on every shell
+# script and rustfmt on the Rust programs (tests/lint.sh), and actionlint and
+# zizmor on the workflows, so a script mistake
+# shows before the image build and its boot test end. The website's links
+# are checked too, with the pages of it the apps open. A change to the Rust
+# dependencies is checked with cargo deny (deny.toml). A change to the Renovate
+# config is also checked: a mistake there makes Renovate stop quietly. So is a
+# change to the prompt font: the committed font must be the one its script
+# builds. So is a change to the Firefox theme: the committed file must be
+# signed by Mozilla and hold what its script builds.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**.sh'
+      - 'build_files/**.rs'
+      - 'build_files/**/Cargo.toml'
+      - 'build_files/**/Cargo.lock'
+      - 'deny.toml'
+      - 'build_files/first_steps/po/**'
+      - 'build_files/app_translations/**'
+      - 'system_files/**'
+      - 'tests/**'
+      - 'website/**.html'
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '.github/actionlint.yaml'
+      - '.github/renovate.json5'
+      - 'branding/prompt-font/**'
+      - 'branding/firefox-theme/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: shellcheck and rustfmt
+        run: |
+          command -v shellcheck >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          command -v rustfmt >/dev/null || rustup component add rustfmt
+          shellcheck --version
+          rustfmt --version
+          tests/lint.sh
+
+      # The image comes with its own shellcheck, which also checks the run:
+      # scripts of the workflows
+      - name: actionlint
+        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        env:
+          SHELLCHECK_OPTS: --severity=warning
+        with:
+          args: -color
+
+      # The workflows' own security: code injected through ${{ }}, rights and
+      # credentials left open, tools not pinned. Findings of medium severity
+      # and above fail the check; offline, as it needs no token then.
+      - name: zizmor
+        uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        with:
+          args: --offline --no-progress --min-severity medium .github
+
+  dependencies:
+    name: Rust dependencies
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Only when the pull request changes a Cargo file, the rules or this
+      # workflow; the job is skipped quickly otherwise
+      - name: Check whether the Rust dependencies changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '(^deny\.toml|/Cargo\.(toml|lock)|^\.github/workflows/lint\.yml)$'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Rust dependencies unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Every crate the programs are built from: its license, where it comes
+      # from and its known vulnerabilities (deny.toml)
+      - name: cargo deny, the apps
+        if: steps.changed.outputs.changed == 'true'
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/first_steps/Cargo.toml
+
+      - name: cargo deny, the theme tool
+        if: steps.changed.outputs.changed == 'true'
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/theme/Cargo.toml
+
+  renovate:
+    name: Renovate config
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      # Updated by Renovate (see .github/renovate.json5)
+      RENOVATE_VERSION: "45.1.2"
+    steps:
+      # Only when the pull request changes the config, or this workflow (a new
+      # Node.js or Renovate version for the validator itself); the job is
+      # skipped quickly otherwise
+      - name: Check whether the Renovate config changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qxE '\.github/(renovate\.json5|workflows/lint\.yml)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Renovate config and validator unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+
+      # Without a file argument it finds .github/renovate.json5 and checks it
+      # as a repository config (with a path it would check a global config)
+      - name: renovate-config-validator
+        if: steps.changed.outputs.changed == 'true'
+        run: npx --yes --package "renovate@${RENOVATE_VERSION}" -- renovate-config-validator --strict
+
+  prompt-font:
+    name: Prompt font
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Only when the pull request changes the font or its script; the job is
+      # skipped quickly otherwise
+      - name: Check whether the prompt font changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/prompt-font/|system_files/usr/share/fonts/sterenn/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Prompt font unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # A change to build.py that was not followed by a rebuild of the font
+      # never reaches the image: the build copies the committed font
+      - name: Committed font matches its script
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q python3-fonttools
+          python3 branding/prompt-font/build.py --check system_files/usr/share/fonts/sterenn/sterenn-prompt.ttf
+
+  firefox-theme:
+    name: Firefox theme
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Only when the pull request changes the theme or its signed file; the
+      # job is skipped quickly otherwise
+      - name: Check whether the Firefox theme changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/firefox-theme/|system_files/usr/share/sterenn/firefox/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Firefox theme unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # A change to build.py that was not followed by a new signed file never
+      # reaches the image (see .github/workflows/sign-firefox-theme.yml)
+      - name: Committed theme is signed and matches its script
+        if: steps.changed.outputs.changed == 'true'
+        run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi

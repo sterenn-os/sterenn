@@ -1,0 +1,66 @@
+# Sterenn OS default Starship prompt: powerline segments in the logo blues.
+#
+#   [ x status ] > [ logo user ] > [ ~/path ] > [ branch status ] > >
+#
+# The status segment only shows after a command that failed, the git segment
+# only in a git repository. The arrows, the logo and the icons come from the
+# Sterenn Prompt font (branding/prompt-font), sized for COSMIC Terminal's
+# lines, and are written as \U escapes so they stay readable here.
+# To change the prompt, copy this file to ~/.config/starship.toml: Starship
+# then uses yours instead (https://starship.rs/config/).
+"$schema" = "https://starship.rs/config-schema.json"
+
+# One line per prompt, no blank line between them
+add_newline = false
+
+format = """\
+($status[\U0010cb01](fg:#c9403a bg:#1d47c4))\
+$username$hostname$container\
+[\U0010cb01](fg:#1d47c4 bg:#4f8dff)\
+$directory\
+([\U0010cb01](fg:#4f8dff bg:#a9c8ff)$git_branch$git_status$git_state\
+[\U0010cb01](fg:#a9c8ff bg:#4f8dff))\
+[\U0010cb01 ](fg:#4f8dff)\
+"""
+
+[status]
+disabled = false
+format = "[ \U0010cb03 $status ]($style)"
+style = "bold fg:#ffffff bg:#c9403a"
+
+[username]
+show_always = true
+format = "[ \U0010cb00 $user ]($style)"
+style_user = "fg:#ffffff bg:#1d47c4"
+style_root = "bold fg:#ffd479 bg:#1d47c4"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname ]($style)"
+style = "fg:#c9dbff bg:#1d47c4"
+
+# Inside a container (Distrobox, toolbox): its name, in the user segment
+[container]
+format = "[\\[$name\\] ]($style)"
+style = "fg:#c9dbff bg:#1d47c4"
+
+[directory]
+format = "[ $path]($style)[$read_only]($read_only_style)[ ]($style)"
+style = "bold fg:#0b1736 bg:#4f8dff"
+read_only = " \U0010cb04"
+read_only_style = "fg:#0b1736 bg:#4f8dff"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+format = "[ $symbol$branch ]($style)"
+symbol = "\U0010cb02 "
+style = "fg:#0b1736 bg:#a9c8ff"
+
+[git_status]
+format = "[($all_status$ahead_behind )]($style)"
+style = "fg:#0b1736 bg:#a9c8ff"
+
+[git_state]
+format = "[\\($state( $progress_current/$progress_total)\\) ]($style)"
+style = "bold fg:#0b1736 bg:#a9c8ff"

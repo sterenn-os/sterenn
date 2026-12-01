@@ -1,0 +1,30 @@
+// "Switch user" (/usr/libexec/sterenn-switch-user):
+// - anyone at the computer, in the session on screen (locked or not), may
+//   ask for the login screen of another account (sterenn-switch-user.service);
+// - the login screen (user cosmic-greeter) unlocks the open session of an
+//   account whose password it has just checked, and shows it;
+// - the login screen does not power off or restart the computer while a
+//   session is open: its account would lose its unsaved work. That account
+//   resumes its session to do it. A child is asked for a parent's password
+//   instead (10-sterenn-parental.rules).
+polkit.addRule(function (action, subject) {
+    if (action.id === "org.freedesktop.systemd1.manage-units"
+            && action.lookup("unit") === "sterenn-switch-user.service"
+            && action.lookup("verb") === "start"
+            && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    if (subject.user !== "cosmic-greeter") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (action.id === "org.freedesktop.login1.lock-sessions"
+            || action.id === "org.freedesktop.login1.chvt") {
+        return polkit.Result.YES;
+    }
+    if (action.id === "org.freedesktop.login1.power-off-multiple-sessions"
+            || action.id === "org.freedesktop.login1.reboot-multiple-sessions"
+            || action.id === "org.freedesktop.login1.halt-multiple-sessions") {
+        return polkit.Result.NO;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

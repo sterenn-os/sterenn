@@ -1,0 +1,1424 @@
+diff --git a/i18n/de/cosmic_greeter.ftl b/i18n/de/cosmic_greeter.ftl
+index 0d9c17e..46f6053 100644
+--- a/i18n/de/cosmic_greeter.ftl
++++ b/i18n/de/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
+ auth-error-account = Konto ist nicht verfügbar oder deaktiviert.
+ authenticating = Authentifizierung ...
+ on-screen-keyboard = Bildschirmtastatur
++
++# Sterenn OS: "Switch user"
++switch-user = Benutzer wechseln
++session-open = Sitzung bereits geöffnet
++power-sessions-open = Eine Sitzung ist noch geöffnet. Setzen Sie sie fort, um den Computer herunterzufahren oder neu zu starten.
+diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
+index fa77b09..ccb86e9 100644
+--- a/i18n/en/cosmic_greeter.ftl
++++ b/i18n/en/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
+ auth-error-denied = Access denied.
+ auth-error-maxtries = Too many failed authentication attempts.
+ auth-error-account = Account is unavailable or disabled.
++
++# Sterenn OS: "Switch user"
++switch-user = Switch user
++session-open = Session already open
++power-sessions-open = A session is still open. Resume it to shut down or restart the computer.
+diff --git a/i18n/es/cosmic_greeter.ftl b/i18n/es/cosmic_greeter.ftl
+index 5ee8b9d..208149a 100644
+--- a/i18n/es/cosmic_greeter.ftl
++++ b/i18n/es/cosmic_greeter.ftl
+@@ -25,3 +25,8 @@ shutdown-timeout = El ordenador se apagará automáticamente en
+   }
+ suspend = Suspender
+ user = Usuario
++
++# Sterenn OS: "Switch user"
++switch-user = Otro usuario
++session-open = Sesión ya abierta
++power-sessions-open = Todavía hay una sesión abierta. Retómela para apagar o reiniciar el equipo.
+diff --git a/i18n/fr/cosmic_greeter.ftl b/i18n/fr/cosmic_greeter.ftl
+index decd058..f98655c 100644
+--- a/i18n/fr/cosmic_greeter.ftl
++++ b/i18n/fr/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@ auth-error-denied = Accès refusé.
+ auth-error-maxtries = Trop de tentatives d'authentification échouées.
+ auth-error-account = Compte indisponible ou désactivé.
+ on-screen-keyboard = Clavier virtuel
++
++# Sterenn OS: "Switch user"
++switch-user = Autre utilisateur
++session-open = Session déjà ouverte
++power-sessions-open = Une session est encore ouverte. Reprenez-la pour éteindre ou redémarrer l’ordinateur.
+diff --git a/i18n/it/cosmic_greeter.ftl b/i18n/it/cosmic_greeter.ftl
+index f01391a..80f44ca 100644
+--- a/i18n/it/cosmic_greeter.ftl
++++ b/i18n/it/cosmic_greeter.ftl
+@@ -27,3 +27,8 @@ shutdown-timeout =
+     }
+ suspend = Sospendi
+ user = Utente
++
++# Sterenn OS: "Switch user"
++switch-user = Cambia utente
++session-open = Sessione già aperta
++power-sessions-open = Una sessione è ancora aperta. Riprendila per spegnere o riavviare il computer.
+diff --git a/i18n/pt-BR/cosmic_greeter.ftl b/i18n/pt-BR/cosmic_greeter.ftl
+index c50a72b..2a11ae9 100644
+--- a/i18n/pt-BR/cosmic_greeter.ftl
++++ b/i18n/pt-BR/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@ auth-error-denied = Acesso negado.
+ auth-error-maxtries = Muitas tentativas de autenticação falharam.
+ auth-error-account = A conta está indisponível ou desativada.
+ on-screen-keyboard = Teclado virtual
++
++# Sterenn OS: "Switch user"
++switch-user = Trocar de usuário
++session-open = Sessão já aberta
++power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
+diff --git a/src/common.rs b/src/common.rs
+index 0a768cf..9c7e0f5 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -69,6 +69,11 @@ pub struct Common<M> {
+     pub surface_ids: HashMap<WlOutput, SurfaceId>,
+     pub subsurface_outputs: HashMap<SurfaceId, WlOutput>,
+     pub surface_images: HashMap<SurfaceId, widget::image::Handle>,
++    /// Sterenn OS: the wallpapers already read, by file: switching to an
++    /// account with the same wallpaper (or back to one) shows the picture
++    /// already decoded instead of decoding the file again, which held the
++    /// screen for a moment at each switch
++    pub wallpaper_handles: HashMap<std::path::PathBuf, widget::image::Handle>,
+     pub surface_names: HashMap<SurfaceId, String>,
+     pub text_input_ids: HashMap<String, widget::Id>,
+     pub time: crate::time::Time,
+@@ -133,6 +138,7 @@ impl<M: From<Message> + Send + 'static> Common<M> {
+             subsurface_rects: HashMap::new(),
+             surface_ids: HashMap::new(),
+             surface_images: HashMap::new(),
++            wallpaper_handles: HashMap::new(),
+             surface_names: HashMap::new(),
+             text_input_ids: HashMap::new(),
+             time: crate::time::Time::new(),
+@@ -172,7 +178,13 @@ impl<M: From<Message> + Send + 'static> Common<M> {
+                         BgSource::Path(path) => {
+                             match user_data.bg_path_data.get(path) {
+                                 Some(bytes) => {
+-                                    let image = widget::image::Handle::from_bytes(bytes.clone());
++                                    let image = self
++                                        .wallpaper_handles
++                                        .entry(path.clone())
++                                        .or_insert_with(|| {
++                                            widget::image::Handle::from_bytes(bytes.clone())
++                                        })
++                                        .clone();
+                                     self.surface_images.insert(*surface_id, image);
+                                     //TODO: what to do about duplicates?
+                                 }
+@@ -526,3 +538,109 @@ impl<M> Common<M> {
+         ));
+     }
+ }
++
++/// Sterenn OS: the "i" icon of a login message, colored with the text color
++/// when drawn
++static INFO_ICON: std::sync::LazyLock<widget::svg::Handle> = std::sync::LazyLock::new(|| {
++    widget::svg::Handle::from_memory(
++        &b"<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'>\
++<path d='M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm0 1.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z'/>\
++<circle cx='8' cy='4.75' r='1'/><rect x='7.25' y='6.75' width='1.5' height='5' rx='.75'/></svg>"[..],
++    )
++});
++
++/// Sterenn OS: a login message (wrong password, or a login refused by
++/// parental controls) in a light box with an icon, in the text color: the
++/// upstream pure red text could hardly be read over the dark blue panel, and
++/// sounded alarming to a child
++pub fn message_box<'a, M: 'a>(message: &'a str) -> cosmic::Element<'a, M> {
++    widget::container(
++        widget::row::with_capacity(2)
++            .spacing(10.0)
++            .push(
++                widget::container(
++                    widget::svg(INFO_ICON.clone())
++                        .width(iced::Length::Fixed(16.0))
++                        .height(iced::Length::Fixed(16.0))
++                        .class(cosmic::theme::Svg::custom(|theme| widget::svg::Style {
++                            color: Some(theme.cosmic().background(theme.transparent).on.into()),
++                        })),
++                )
++                .padding([2.0, 0.0, 0.0, 0.0]),
++            )
++            .push(widget::text::body(message).width(iced::Length::Fill)),
++    )
++    .padding([8.0, 12.0])
++    .width(iced::Length::Fill)
++    .class(cosmic::theme::Container::custom(|theme| {
++        let on = theme.cosmic().background(theme.transparent).on;
++        widget::container::Style {
++            text_color: Some(on.into()),
++            background: Some(iced::Background::Color(iced::Color {
++                a: 0.12,
++                ..on.into()
++            })),
++            border: iced::Border {
++                radius: 8.0.into(),
++                width: 1.0,
++                color: iced::Color {
++                    a: 0.16,
++                    ..on.into()
++                },
++            },
++            ..Default::default()
++        }
++    }))
++    .into()
++}
++
++/// Sterenn OS: the picture COSMIC Settings gives a new account
++const DEFAULT_PICTURE: &str = "/usr/share/pixmaps/faces/pop-robot.png";
++
++/// Sterenn OS: how round the corners of an account picture are, as a share of
++/// its side, as in the Sterenn OS apps (the tour, parental controls)
++pub const PICTURE_CORNER: f32 = 0.21;
++
++/// Sterenn OS: an account picture (COSMIC's default one for an account
++/// without a picture) as a square with rounded corners and a smooth edge: the
++/// image widget's own rounding has a jagged one. A picture that is not square
++/// is cut to its middle square instead of being stretched. The picture as it
++/// is when it cannot be read
++pub fn account_picture(icon_opt: Option<Vec<u8>>) -> Option<widget::image::Handle> {
++    let bytes = icon_opt.or_else(|| std::fs::read(DEFAULT_PICTURE).ok())?;
++    let Ok(picture) = image::load_from_memory(&bytes) else {
++        return Some(widget::image::Handle::from_bytes(bytes));
++    };
++    let picture = picture.into_rgba8();
++    let (width, height) = picture.dimensions();
++    let side = width.min(height);
++    let mut picture = image::imageops::crop_imm(
++        &picture,
++        (width - side) / 2,
++        (height - side) / 2,
++        side,
++        side,
++    )
++    .to_image();
++    for (x, y, pixel) in picture.enumerate_pixels_mut() {
++        let coverage = rounded_coverage(side as f32, x as f32 + 0.5, y as f32 + 0.5);
++        pixel[3] = (f32::from(pixel[3]) * coverage).round() as u8;
++    }
++    Some(widget::image::Handle::from_rgba(
++        side,
++        side,
++        picture.into_raw(),
++    ))
++}
++
++/// Sterenn OS: how much of the pixel centered on (x, y) lies inside a rounded
++/// square `size` pixels wide (0 to 1), from its signed distance to the edge,
++/// so that the edge is smooth
++fn rounded_coverage(size: f32, x: f32, y: f32) -> f32 {
++    let half = size / 2.0;
++    let radius = size * PICTURE_CORNER;
++    let qx = (x - half).abs() - (half - radius);
++    let qy = (y - half).abs() - (half - radius);
++    let distance = qx.max(0.0).hypot(qy.max(0.0)) + qx.max(qy).min(0.0) - radius;
++    (0.5 - distance).clamp(0.0, 1.0)
++}
+diff --git a/src/greeter.rs b/src/greeter.rs
+index 2ca3ff2..adc0081 100644
+--- a/src/greeter.rs
++++ b/src/greeter.rs
+@@ -300,7 +300,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+     let flags = Flags {
+         user_icons: user_datas
+             .iter_mut()
+-            .map(|d| d.icon_opt.take().map(widget::image::Handle::from_bytes))
++            // Sterenn OS: pictures with rounded corners, and COSMIC's default
++            // one for an account without a picture
++            .map(|d| common::account_picture(d.icon_opt.take()))
+             .collect(),
+         user_datas,
+         sessions,
+@@ -319,6 +321,20 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+     Ok(())
+ }
+ 
++/// Sterenn OS: the 2 px ring around an account avatar (64 px picture, 4 px
++/// padding), following the picture's rounded corners 2 px away from its edge,
++/// colored with the accent color when drawn
++static USER_RING: LazyLock<widget::svg::Handle> = LazyLock::new(|| {
++    let radius = 64.0 * common::PICTURE_CORNER + 3.0;
++    widget::svg::Handle::from_memory(
++        format!(
++            "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'>\
++<rect x='1' y='1' width='70' height='70' rx='{radius}' fill='none' stroke='#000' stroke-width='2'/></svg>"
++        )
++        .into_bytes(),
++    )
++});
++
+ #[derive(Clone)]
+ pub struct Flags {
+     user_datas: Vec<UserData>,
+@@ -410,6 +426,17 @@ pub enum Message {
+     Surface(surface::Action<Message>),
+     Suspend,
+     Username(String),
++    /// Sterenn OS: the pointer entered (true) or left (false) an account avatar
++    UserHover(String, bool),
++    /// Sterenn OS: the accounts with a session open on the screen ("Switch
++    /// user"), with its id
++    OpenSessions(std::collections::BTreeMap<String, String>),
++    /// Sterenn OS: an open session could not be resumed, or the computer
++    /// could not be powered off or restarted
++    SwitchUserError(String),
++    /// Sterenn OS: a question of greetd's login, apart from the edits of the
++    /// password field, which are prompts too
++    Question(common::Message),
+     EnterUser(bool, String),
+     ScreenReader(bool),
+     Magnifier(bool),
+@@ -442,9 +469,25 @@ pub struct App {
+     surface_id_pairs: Vec<(window::Id, window::Id)>,
+ 
+     randr_list: Option<cosmic_randr_shell::List>,
++    /// Sterenn OS: the display settings last applied (cosmic-randr KDL)
++    randr_applied: Option<String>,
+ 
+     accessibility: Accessibility,
+     authenticating: bool,
++    /// Sterenn OS: the account avatar under the pointer
++    hovered_username: Option<String>,
++    /// Sterenn OS: the accounts with a session open on the screen, with its
++    /// id: their password resumes it ("Switch user")
++    open_sessions: std::collections::BTreeMap<String, String>,
++    /// Sterenn OS: the login was cancelled and the greeter has not connected
++    /// to greetd again: what greetd still sends is for that login
++    login_cancelled: bool,
++    /// Sterenn OS: the password field stays on screen while the next login
++    /// starts (another account picked, a password refused), and keeps what
++    /// is typed meanwhile
++    awaiting_question: bool,
++    /// Sterenn OS: a password entered before that login asked for it
++    queued_answer: Option<String>,
+ }
+ 
+ #[derive(Default)]
+@@ -740,22 +783,28 @@ impl App {
+                     text(fl!("on-screen-keyboard")),
+                     widget::tooltip::Position::Top,
+                 ),
+-                widget::tooltip(
++            ];
++            // Sterenn OS: the keyboard layout button only with a layout to
++            // name. An account that keeps the system's keyboard has none,
++            // and the button would be empty.
++            if !self.common.active_layouts.is_empty() {
++                button_row = button_row.push(widget::tooltip(
+                     input_button,
+                     text(fl!("keyboard-layout")),
+-                    widget::tooltip::Position::Top
+-                ),
+-                widget::tooltip(
++                    widget::tooltip::Position::Top,
++                ));
++            }
++            button_row = button_row
++                .push(widget::tooltip(
+                     user_button,
+                     text(fl!("user")),
+-                    widget::tooltip::Position::Top
+-                ),
+-                widget::tooltip(
++                    widget::tooltip::Position::Top,
++                ))
++                .push(widget::tooltip(
+                     session_button,
+                     text(fl!("session")),
+-                    widget::tooltip::Position::Top
+-                ),
+-            ];
++                    widget::tooltip::Position::Top,
++                ));
+             if self.flags.logind_available {
+                 button_row = button_row
+                     .push(widget::tooltip(
+@@ -874,8 +923,9 @@ impl App {
+                     {
+                         match value_opt {
+                             Some(value) => {
+-                                // Only show password input when not authenticating
+-                                if !self.authenticating {
++                                // Sterenn OS: shown while the password is
++                                // checked too (it went away, moving the panel)
++                                {
+                                     let text_input_id = self
+                                         .common
+                                         .surface_names
+@@ -925,7 +975,31 @@ impl App {
+                                     if self.common.caps_lock {
+                                         column = column.push(widget::text(fl!("caps-lock")));
+                                     } else if self.common.error_opt.is_none() {
+-                                        column = column.push(widget::text(""));
++                                        // Sterenn OS: the password resumes an
++                                        // open session ("Switch user")
++                                        if self
++                                            .open_sessions
++                                            .contains_key(&self.selected_username.username)
++                                        {
++                                            // As tall as the empty line of
++                                            // the other accounts: picking one
++                                            // does not move the panel
++                                            column = column.push(
++                                                widget::row::with_capacity(2)
++                                                    .width(Length::Fill)
++                                                    .align_y(Alignment::Center)
++                                                    .push(widget::text(""))
++                                                    .push(
++                                                        widget::container(widget::text::caption(
++                                                            fl!("session-open"),
++                                                        ))
++                                                        .width(Length::Fill)
++                                                        .align_x(Alignment::Center),
++                                                    ),
++                                            );
++                                        } else {
++                                            column = column.push(widget::text(""));
++                                        }
+                                     }
+                                 }
+                             }
+@@ -949,6 +1023,13 @@ impl App {
+                 }
+             }
+ 
++            // Sterenn OS: a message stays while another password is checked,
++            // with the spinner in the line under it
++            if self.authenticating
++                && let Some(error) = &self.common.error_opt
++            {
++                column = column.push(common::message_box(error));
++            }
+             // Show either authenticating message or error message in the same location
+             if self.authenticating {
+                 column = column.push(
+@@ -963,10 +1044,8 @@ impl App {
+                     .align_x(Alignment::Center),
+                 );
+             } else if let Some(error) = &self.common.error_opt {
+-                column = column.push(
+-                    widget::text(error)
+-                        .class(theme::Text::Color(iced::Color::from_rgb(1.0, 0.0, 0.0))),
+-                );
++                // Sterenn OS: in a readable box instead of red text
++                column = column.push(common::message_box(error));
+                 if !self.common.caps_lock {
+                     column = column.push(widget::text(""));
+                 }
+@@ -974,7 +1053,119 @@ impl App {
+                 column = column.push(widget::text(""));
+             }
+ 
+-            id_container(
++            // Sterenn OS: with 2 to 8 accounts, show them as a row of avatars
++            // (two rows from 5) to pick one in a click; the users menu stays.
++            // The rows are put under the 280 px column, as a row of 4 is wider
++            let mut user_rows_opt = None;
++            if matches!(self.socket_state, SocketState::Open)
++                && !self.entering_name
++                && (2..=8).contains(&self.usernames.len())
++            {
++                let count = self.usernames.len();
++                let per_row = if count <= 4 { count } else { count.div_ceil(2) };
++                let mut user_rows = widget::column::with_capacity(2)
++                    .spacing(8.0)
++                    .align_x(Alignment::Center);
++                for chunk in self.usernames.chunks(per_row) {
++                    let mut user_row = widget::row::with_capacity(chunk.len()).spacing(8.0);
++                    for (name, full_name) in chunk {
++                        let icon = self
++                            .flags
++                            .user_datas
++                            .iter()
++                            .position(|d| &d.name == name)
++                            .and_then(|i| self.flags.user_icons.get(i))
++                            .and_then(|icon| icon.clone());
++                        let picture: Element<_> = match icon {
++                            Some(handle) => widget::image(handle)
++                                .width(Length::Fixed(64.0))
++                                .height(Length::Fixed(64.0))
++                                .content_fit(iced::ContentFit::Fill)
++                                .into(),
++                            None => widget::icon::from_name("avatar-default-symbolic")
++                                .size(64)
++                                .into(),
++                        };
++                        // The ring around the selected account (a fainter one
++                        // under the pointer) is an image drawn at the same
++                        // offset as the picture: a border would be drawn at a
++                        // fraction of a pixel while the software renderer puts
++                        // images on whole pixels, which moves the picture off
++                        // the ring's center
++                        let selected = name == &self.selected_username.username;
++                        let hovered = self.hovered_username.as_ref() == Some(name);
++                        let mut avatar = iced::widget::Stack::with_capacity(3)
++                            .push(widget::container(picture).padding(4.0));
++                        if selected || hovered {
++                            avatar = avatar.push(
++                                widget::svg(USER_RING.clone())
++                                    .width(Length::Fixed(72.0))
++                                    .height(Length::Fixed(72.0))
++                                    .opacity(if selected { 1.0 } else { 0.5 })
++                                    .class(theme::Svg::custom(|theme| widget::svg::Style {
++                                        color: Some(theme.cosmic().accent.base.into()),
++                                    })),
++                            );
++                        }
++                        // Sterenn OS: a mark on the accounts whose session is
++                        // open ("Switch user")
++                        if self.open_sessions.contains_key(name) {
++                            avatar = avatar.push(
++                                widget::container(open_session_badge())
++                                    .width(Length::Fixed(72.0))
++                                    .height(Length::Fixed(72.0))
++                                    .align_x(Alignment::End)
++                                    .align_y(Alignment::End),
++                            );
++                        }
++                        // Keyboard focus on another account: an accent border
++                        let class = theme::Button::Custom {
++                            active: Box::new(move |focused, theme| {
++                                let mut style = widget::button::Style::new();
++                                style.border_radius = (64.0 * common::PICTURE_CORNER + 4.0).into();
++                                if focused && !selected {
++                                    style.border_width = 2.0;
++                                    style.border_color = theme.cosmic().accent.base.into();
++                                }
++                                style
++                            }),
++                            disabled: Box::new(|_| widget::button::Style::new()),
++                            hovered: Box::new(|_, _| widget::button::Style::new()),
++                            pressed: Box::new(|_, _| widget::button::Style::new()),
++                        };
++                        user_row = user_row.push(
++                            widget::column::with_capacity(2)
++                                .spacing(4.0)
++                                .width(Length::Fixed(88.0))
++                                .align_x(Alignment::Center)
++                                .push(
++                                    widget::mouse_area(
++                                        widget::button::custom(avatar)
++                                            .class(class)
++                                            .padding(0.0)
++                                            .on_press(Message::Username(name.clone())),
++                                    )
++                                    .on_enter(Message::UserHover(name.clone(), true))
++                                    .on_exit(Message::UserHover(name.clone(), false)),
++                                )
++                                .push(
++                                    widget::text::caption(full_name.as_str())
++                                        .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
++                                        .width(Length::Fill)
++                                        .center(),
++                                ),
++                        );
++                    }
++                    user_rows = user_rows.push(user_row);
++                }
++                user_rows_opt = Some(
++                    widget::container(user_rows)
++                        .width(Length::Fill)
++                        .align_x(Alignment::Center),
++                );
++            }
++
++            let main_menu = id_container(
+                 widget::container(column)
+                     .align_x(Alignment::Center)
+                     .width(Length::Fill),
+@@ -983,7 +1174,17 @@ impl App {
+                 } else {
+                     iced::id::Id::new("main_menu")
+                 },
+-            )
++            );
++            match user_rows_opt {
++                Some(user_rows) => Element::from(
++                    widget::column::with_capacity(2)
++                        .spacing(12.0)
++                        .width(Length::Fill)
++                        .push(main_menu)
++                        .push(user_rows),
++                ),
++                None => Element::from(main_menu),
++            }
+         };
+ 
+         let menu = widget::layer_container(
+@@ -1079,6 +1280,35 @@ impl App {
+         }
+     }
+ 
++    /// Sterenn OS: cancels greetd's login. The password field stays on
++    /// screen, emptied, until the next login asks its first question: it
++    /// went away and came back, which moved the whole panel
++    fn cancel_login(&mut self) {
++        match &mut self.common.prompt_opt {
++            Some((_, _, Some(value))) => {
++                value.clear();
++                self.awaiting_question = true;
++            }
++            _ => {
++                self.common.prompt_opt = None;
++                self.awaiting_question = false;
++            }
++        }
++        self.queued_answer = None;
++        self.login_cancelled = true;
++        self.send_request(Request::CancelSession);
++    }
++
++    /// Sterenn OS: puts the keyboard focus back in the password field
++    /// (clicking an account takes it away)
++    fn focus_prompt(&self) -> Task<Message> {
++        self.common
++            .active_surface_id_opt
++            .and_then(|surface_id| self.common.surface_names.get(&surface_id))
++            .and_then(|name| self.common.text_input_ids.get(name))
++            .map_or_else(Task::none, |id| widget::text_input::focus(id.clone()))
++    }
++
+     fn update_user_data(&mut self) -> Task<Message> {
+         let user_data = match self
+             .selected_username
+@@ -1212,17 +1442,71 @@ impl cosmic::Application for App {
+             accessibility,
+             theme_builder: Default::default(),
+             randr_list: None,
++            randr_applied: None,
+             surface_id_pairs: Vec::new(),
+             authenticating: false,
++            hovered_username: None,
++            open_sessions: Default::default(),
++            login_cancelled: false,
++            awaiting_question: false,
++            queued_answer: None,
+         };
+         (app, Task::batch(tasks))
+     }
+ 
+     /// Handle application events here.
+     fn update(&mut self, message: Self::Message) -> Task<Message> {
++        // Sterenn OS: what greetd still sends for a cancelled login comes
++        // before the greeter connects again, and is not for the next login
++        if self.login_cancelled
++            && matches!(
++                message,
++                Message::Question(_) | Message::AuthError(_) | Message::Error(_) | Message::Login
++            )
++        {
++            tracing::info!("ignoring an answer for a cancelled login");
++            return Task::none();
++        }
+         match message {
+             Message::Common(common_message) => {
+-                if matches!(&common_message, common::Message::Prompt(_, _, Some(_)))
++                // Sterenn OS: the password field stays on screen while the
++                // password is checked, unchanged
++                if self.authenticating
++                    && matches!(
++                        &common_message,
++                        common::Message::Prompt(..) | common::Message::Key(..)
++                    )
++                {
++                    return Task::none();
++                }
++                return self.common.update(common_message);
++            }
++            Message::Question(question) => {
++                // Sterenn OS: the first question of a login started while the
++                // password field stayed on screen
++                if let common::Message::Prompt(prompt, secret, Some(_)) = &question {
++                    // A password entered meanwhile answers it
++                    if let Some(response) = self.queued_answer.take() {
++                        self.awaiting_question = false;
++                        self.send_request(Request::PostAuthMessageResponse {
++                            response: Some(response),
++                        });
++                        return Task::none();
++                    }
++                    // What was typed meanwhile stays (not shown in clear)
++                    if std::mem::take(&mut self.awaiting_question) {
++                        let typed = match &self.common.prompt_opt {
++                            Some((_, _, Some(value))) if *secret => value.clone(),
++                            _ => String::new(),
++                        };
++                        return self.common.update(common::Message::Prompt(
++                            prompt.clone(),
++                            *secret,
++                            Some(typed),
++                        ));
++                    }
++                }
++                if matches!(&question, common::Message::Prompt(_, _, Some(_)))
+                     && self.authenticating
+                 {
+                     self.authenticating = false;
+@@ -1233,15 +1517,20 @@ impl cosmic::Application for App {
+                 // (fingerprint prompts typically come through here), the correct response
+                 // is `None`. If we don't ACK, greetd will wait forever and the UI will
+                 // appear "stuck" on the last info message.
+-                if let common::Message::Prompt(_, _secret, None) = &common_message {
++                if let common::Message::Prompt(_, _secret, None) = &question {
++                    // Sterenn OS: a message (no field) ends the wait
++                    self.awaiting_question = false;
+                     self.send_request(Request::PostAuthMessageResponse { response: None });
+                 }
+ 
+-                return self.common.update(common_message);
++                return self.common.update(question);
+             }
+             Message::OutputEvent(output_event, output) => {
+                 match output_event {
+                     OutputEvent::Created(output_info_opt) => {
++                        // Sterenn OS: the screens changed, so the display
++                        // settings are applied again
++                        self.randr_applied = None;
+                         tracing::info!("output {}: created", output.id());
+ 
+                         let surface_id = SurfaceId::unique();
+@@ -1370,6 +1659,9 @@ impl cosmic::Application for App {
+                         ]);
+                     }
+                     OutputEvent::Removed => {
++                        // Sterenn OS: the screens changed, so the display
++                        // settings are applied again
++                        self.randr_applied = None;
+                         tracing::info!("output {}: removed", output.id());
+                         match self.common.surface_ids.remove(&output) {
+                             Some(surface_id) => {
+@@ -1429,13 +1721,36 @@ impl cosmic::Application for App {
+                     ]);
+                 }
+             }
++            Message::UserHover(username, true) => {
++                self.hovered_username = Some(username);
++            }
++            Message::OpenSessions(open_sessions) => {
++                self.open_sessions = open_sessions;
++            }
++            Message::SwitchUserError(error) => {
++                self.common.error_opt = Some(error);
++                self.authenticating = false;
++            }
++            Message::UserHover(username, false) => {
++                if self.hovered_username.as_ref() == Some(&username) {
++                    self.hovered_username = None;
++                }
++            }
+             Message::Username(username) => {
++                // Sterenn OS: not while a password is checked: its answer is
++                // for the account picked before (the avatars stay on screen)
++                if self.authenticating {
++                    return Task::none();
++                }
+                 if self.dropdown_opt == Some(Dropdown::User) {
+                     self.dropdown_opt = None;
+                 }
+                 if self.entering_name || username != self.selected_username.username {
+                     self.entering_name = false;
+                     self.authenticating = false;
++                    // Sterenn OS: the previous user's error (a refused login)
++                    // does not apply to the newly selected one
++                    self.common.error_opt = None;
+                     let data_idx = self
+                         .flags
+                         .user_datas
+@@ -1443,6 +1758,12 @@ impl cosmic::Application for App {
+                         .position(|d| d.name == username);
+                     self.selected_username = NameIndexPair { username, data_idx };
+                     self.common.surface_images.clear();
++                    // Sterenn OS: the new account's wallpapers at once, so that
++                    // no frame shows the built-in one in between (which had to
++                    // be decoded, then the account's one again)
++                    if let Some(user_data) = data_idx.and_then(|i| self.flags.user_datas.get(i)) {
++                        self.common.update_wallpapers(user_data);
++                    }
+                     if let Some(session) = data_idx.and_then(|i| {
+                         self.flags
+                             .user_datas
+@@ -1459,18 +1780,21 @@ impl cosmic::Application for App {
+                     }) {
+                         session.clone_into(&mut self.selected_session);
+                     };
++                    // Sterenn OS: the password field stays, emptied and focused
+                     if let SocketState::Open = &self.socket_state {
+-                        self.common.prompt_opt = None;
+-                        self.send_request(Request::CancelSession);
++                        self.cancel_login();
+                     }
++                    let focus = self.focus_prompt();
+                     if let Some(randr_list) = self.randr_list.as_ref() {
+                         return Task::batch([
++                            focus,
+                             self.common.dropdown_blur_rects(false),
+                             self.update(Message::RandrUpdate {
+                                 randr: Arc::new(Ok(randr_list.clone())),
+                             }),
+                         ]);
+                     }
++                    return focus;
+                 }
+             }
+             Message::ConfigUpdateUser => {
+@@ -1550,11 +1874,19 @@ impl cosmic::Application for App {
+                 }
+             }
+             Message::Auth(response) => {
+-                if response.as_deref() == Some("") {
++                // Sterenn OS: once (Enter again while it is checked)
++                if response.as_deref() == Some("") || self.authenticating {
+                     return Task::none();
+                 }
+-                self.common.error_opt = None;
++                // Sterenn OS: a message stays on screen while another password
++                // is checked (it went away, then came back)
+                 self.authenticating = true;
++                // Sterenn OS: the login of the account just picked has not
++                // asked yet: the password answers its question
++                if self.awaiting_question {
++                    self.queued_answer = response;
++                    return Task::none();
++                }
+                 self.send_request(Request::PostAuthMessageResponse { response });
+             }
+             Message::AuthError(error) => {
+@@ -1562,7 +1894,8 @@ impl cosmic::Application for App {
+                 if self.authenticating {
+                     // Cancel failed password session so pam_faillock records the attempt.
+                     self.authenticating = false;
+-                    self.send_request(Request::CancelSession);
++                    // Sterenn OS: the password field stays, emptied
++                    self.cancel_login();
+                 } else {
+                     // The conversation continues, so acknowledge like any other
+                     // non-interactive auth message rather than cancelling the session.
+@@ -1570,9 +1903,39 @@ impl cosmic::Application for App {
+                 }
+             }
+             Message::Login => {
+-                self.common.prompt_opt = None;
++                // Sterenn OS: the password field and the spinner stay until the
++                // session is on screen (they went away just before)
+                 self.common.error_opt = None;
+-                self.authenticating = false;
++                self.authenticating = true;
++                self.awaiting_question = false;
++                self.queued_answer = None;
++
++                // Sterenn OS: an account with a session already open gets it
++                // back, unlocked, once its password is checked: never a
++                // second session. greetd forgets the checked login, and the
++                // login screen stays on its console, in the background.
++                #[cfg(feature = "logind")]
++                if let Some(session_id) = self
++                    .open_sessions
++                    .get(&self.selected_username.username)
++                    .cloned()
++                {
++                    tracing::info!(
++                        "resuming the session {session_id} of {}",
++                        self.selected_username.username
++                    );
++                    self.login_cancelled = true;
++                    self.send_request(Request::CancelSession);
++                    return cosmic::Task::future(async move {
++                        crate::switch_user::resume(session_id).await.err()
++                    })
++                    .and_then(|err| {
++                        tracing::error!("failed to resume the session: {err:?}");
++                        cosmic::task::message(cosmic::Action::App(Message::SwitchUserError(
++                            err.to_string(),
++                        )))
++                    });
++                }
+ 
+                 match self.flags.sessions.get(&self.selected_session).cloned() {
+                     Some((cmd, env)) => {
+@@ -1586,9 +1949,11 @@ impl cosmic::Application for App {
+                 self.common.error_opt = Some(error);
+                 self.authenticating = false;
+ 
+-                self.send_request(Request::CancelSession);
++                // Sterenn OS: the password field stays, emptied
++                self.cancel_login();
+             }
+             Message::Reconnect => {
++                self.login_cancelled = false;
+                 return self.update_user_data();
+             }
+             Message::DialogCancel => {
+@@ -1603,27 +1968,29 @@ impl cosmic::Application for App {
+             Message::DialogConfirm => match self.dialog_page_opt.take() {
+                 Some(DialogPage::Restart(_)) => {
+                     #[cfg(feature = "logind")]
+-                    return cosmic::task::future::<(), ()>(async move {
+-                        match crate::logind::reboot().await {
+-                            Ok(()) => (),
+-                            Err(err) => {
+-                                tracing::error!("failed to reboot: {:?}", err);
+-                            }
+-                        }
+-                    })
+-                    .discard();
++                    return cosmic::Task::future(
++                        async move { crate::logind::reboot().await.err() },
++                    )
++                    .and_then(|err| {
++                        tracing::error!("failed to reboot: {:?}", err);
++                        // Sterenn OS: say why (a session opened meanwhile)
++                        cosmic::task::message(cosmic::Action::App(Message::SwitchUserError(fl!(
++                            "power-sessions-open"
++                        ))))
++                    });
+                 }
+                 Some(DialogPage::Shutdown(_)) => {
+                     #[cfg(feature = "logind")]
+-                    return cosmic::task::future::<(), ()>(async move {
+-                        match crate::logind::power_off().await {
+-                            Ok(()) => (),
+-                            Err(err) => {
+-                                tracing::error!("failed to power off: {:?}", err);
+-                            }
+-                        }
+-                    })
+-                    .discard();
++                    return cosmic::Task::future(
++                        async move { crate::logind::power_off().await.err() },
++                    )
++                    .and_then(|err| {
++                        tracing::error!("failed to power off: {:?}", err);
++                        // Sterenn OS: say why (a session opened meanwhile)
++                        cosmic::task::message(cosmic::Action::App(Message::SwitchUserError(fl!(
++                            "power-sessions-open"
++                        ))))
++                    });
+                 }
+                 None => {
+                     if self.dropdown_opt.is_some() {
+@@ -1662,6 +2029,13 @@ impl cosmic::Application for App {
+                 .discard();
+             }
+             Message::Restart | Message::Shutdown => {
++                // Sterenn OS: not while an account's session is open, which
++                // would lose its unsaved work (polkit refuses it too); that
++                // account resumes its session to do it
++                if !self.open_sessions.is_empty() {
++                    self.common.error_opt = Some(fl!("power-sessions-open"));
++                    return Task::none();
++                }
+                 let instant = Instant::now();
+ 
+                 self.dialog_page_opt = Some(if matches!(message, Message::Restart) {
+@@ -1897,7 +2271,15 @@ impl cosmic::Application for App {
+                         }
+                     }
+                     if let Some(list) = list {
+-                        tasks.push(self.exec_randr(list))
++                        // Sterenn OS: not again when these settings are already
++                        // the screens' ones (the previous account had the same,
++                        // or this one is selected again): applying them made
++                        // the screens reconfigure at each switch, twice
++                        let kdl = kdl::KdlDocument::from(list.clone()).to_string();
++                        if self.randr_applied.as_ref() != Some(&kdl) {
++                            self.randr_applied = Some(kdl);
++                            tasks.push(self.exec_randr(list));
++                        }
+                     } else {
+                         tracing::warn!("Failed to apply user display config");
+                     }
+@@ -1948,7 +2330,8 @@ impl cosmic::Application for App {
+     }
+ 
+     fn subscription(&self) -> Subscription<Self::Message> {
+-        Subscription::batch([
++        #[allow(unused_mut)]
++        let mut subscriptions = vec![
+             self.common.subscription().map(Message::from),
+             ipc::subscription(),
+             wayland::a11y_subscription().map(Message::WaylandUpdate),
+@@ -1959,10 +2342,68 @@ impl cosmic::Application for App {
+                 }
+                 _ => None,
+             }),
+-        ])
++        ];
++        // Sterenn OS: "Switch user"
++        #[cfg(feature = "logind")]
++        subscriptions.push(open_sessions_subscription());
++        Subscription::batch(subscriptions)
+     }
+ }
+ 
++/// Sterenn OS: the accounts with a session open on the screen, checked every
++/// 2 seconds and sent when they change ("Switch user")
++#[cfg(feature = "logind")]
++fn open_sessions_subscription() -> Subscription<Message> {
++    struct OpenSessions;
++
++    Subscription::run_with(std::any::TypeId::of::<OpenSessions>(), |_| {
++        cosmic::iced::stream::channel(
++            1,
++            |mut msg_tx: iced::futures::channel::mpsc::Sender<Message>| async move {
++                let mut last = None;
++                loop {
++                    match crate::switch_user::open_sessions().await {
++                        Ok(open) => {
++                            if last.as_ref() != Some(&open) {
++                                last = Some(open.clone());
++                                if msg_tx.send(Message::OpenSessions(open)).await.is_err() {
++                                    break;
++                                }
++                            }
++                        }
++                        Err(err) => tracing::warn!("failed to list the open sessions: {err}"),
++                    }
++                    time::sleep(Duration::from_secs(2)).await;
++                }
++            },
++        )
++    })
++}
++
++/// Sterenn OS: the mark of an account whose session is open, at the bottom
++/// right of its avatar
++fn open_session_badge<'a>() -> Element<'a, Message> {
++    widget::container(widget::icon::from_name("object-select-symbolic").size(12))
++        .width(Length::Fixed(20.0))
++        .height(Length::Fixed(20.0))
++        .align_x(Alignment::Center)
++        .align_y(Alignment::Center)
++        .class(theme::Container::custom(|theme| {
++            let cosmic = theme.cosmic();
++            widget::container::Style {
++                icon_color: Some(cosmic.accent.on.into()),
++                background: Some(iced::Background::Color(cosmic.accent.base.into())),
++                border: iced::Border {
++                    radius: 10.0.into(),
++                    width: 2.0,
++                    color: cosmic.background(theme.transparent).base.into(),
++                },
++                ..Default::default()
++            }
++        }))
++        .into()
++}
++
+ pub fn apply_hc_theme(
+     builder: cosmic_theme::ThemeBuilder,
+     enabled: bool,
+diff --git a/src/greeter/ipc.rs b/src/greeter/ipc.rs
+index 4e92afe..4eecc43 100644
+--- a/src/greeter/ipc.rs
++++ b/src/greeter/ipc.rs
+@@ -74,44 +74,37 @@ pub fn subscription() -> Subscription<Message> {
+                         match greetd_ipc::Response::read_from(&mut stream).await {
+                             Ok(response) => {
+                                 match response {
++                                    // Sterenn OS: greetd's questions as such
++                                    // (the edits of the field are prompts too)
+                                     greetd_ipc::Response::AuthMessage {
+                                         auth_message_type,
+                                         auth_message,
+                                     } => match auth_message_type {
+                                         greetd_ipc::AuthMessageType::Secret => {
+                                             _ = sender
+-                                                .send(
+-                                                    common::Message::Prompt(
+-                                                        auth_message,
+-                                                        true,
+-                                                        Some(String::new()),
+-                                                    )
+-                                                    .into(),
+-                                                )
++                                                .send(Message::Question(common::Message::Prompt(
++                                                    auth_message,
++                                                    true,
++                                                    Some(String::new()),
++                                                )))
+                                                 .await;
+                                         }
+                                         greetd_ipc::AuthMessageType::Visible => {
+                                             _ = sender
+-                                                .send(
+-                                                    common::Message::Prompt(
+-                                                        auth_message,
+-                                                        false,
+-                                                        Some(String::new()),
+-                                                    )
+-                                                    .into(),
+-                                                )
++                                                .send(Message::Question(common::Message::Prompt(
++                                                    auth_message,
++                                                    false,
++                                                    Some(String::new()),
++                                                )))
+                                                 .await;
+                                         }
+                                         greetd_ipc::AuthMessageType::Info => {
+                                             _ = sender
+-                                                .send(
+-                                                    common::Message::Prompt(
+-                                                        auth_message,
+-                                                        false,
+-                                                        None,
+-                                                    )
+-                                                    .into(),
+-                                                )
++                                                .send(Message::Question(common::Message::Prompt(
++                                                    auth_message,
++                                                    false,
++                                                    None,
++                                                )))
+                                                 .await;
+                                         }
+                                         greetd_ipc::AuthMessageType::Error => {
+diff --git a/src/lib.rs b/src/lib.rs
+index 91736b9..1f887cf 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -22,3 +22,5 @@ mod networkmanager;
+ mod upower;
+ 
+ mod time;
++// Sterenn OS: "Switch user"
++mod switch_user;
+diff --git a/src/locker.rs b/src/locker.rs
+index 23f538c..5ce6ee9 100644
+--- a/src/locker.rs
++++ b/src/locker.rs
+@@ -88,10 +88,9 @@ pub fn main(user: pwd::Passwd) -> Result<(), Box<dyn std::error::Error>> {
+     user_data.load_config_as_user();
+ 
+     let flags = Flags {
+-        user_icon: user_data
+-            .icon_opt
+-            .take()
+-            .map(widget::image::Handle::from_bytes),
++        // Sterenn OS: the picture with rounded corners, as on the login
++        // screen, and COSMIC's default one for an account without a picture
++        user_icon: common::account_picture(user_data.icon_opt.take()),
+         user_data,
+         lockfile_opt: lockfile_opt(),
+         #[cfg(feature = "logind")]
+@@ -287,6 +286,10 @@ pub enum Message {
+     Error(String),
+     Lock,
+     Unlock,
++    /// Sterenn OS: whether "Switch user" is offered (two accounts or more)
++    SwitchUserAvailable(bool),
++    /// Sterenn OS: "Switch user" pressed
++    SwitchUser,
+ }
+ 
+ impl From<common::Message> for Message {
+@@ -324,6 +327,8 @@ pub struct App {
+     inhibit_opt: Option<Arc<OwnedFd>>,
+     value_tx_opt: Option<mpsc::Sender<String>>,
+     authenticating: bool,
++    /// Sterenn OS: "Switch user" is offered
++    switch_user: bool,
+ }
+ 
+ impl App {
+@@ -471,12 +476,16 @@ impl App {
+                     widget::text(fl!("on-screen-keyboard")),
+                     widget::tooltip::Position::Top,
+                 ),
+-                widget::tooltip(
++            ];
++            // Sterenn OS: only with a layout to name, as on the login screen
++            // (greeter.rs)
++            if !self.common.active_layouts.is_empty() {
++                button_row = button_row.push(widget::tooltip(
+                     input_button,
+                     widget::text(fl!("keyboard-layout")),
+-                    widget::tooltip::Position::Top
+-                ),
+-            ];
++                    widget::tooltip::Position::Top,
++                ));
++            }
+             if cfg!(feature = "logind") && self.flags.logind_available {
+                 button_row = button_row.push(widget::tooltip(
+                     widget::button::custom(widget::icon::from_name("system-suspend-symbolic"))
+@@ -612,10 +621,8 @@ impl App {
+                     .align_x(Alignment::Center),
+                 );
+             } else if let Some(error) = &self.common.error_opt {
+-                column = column.push(
+-                    widget::text(error)
+-                        .class(theme::Text::Color(iced::Color::from_rgb(1.0, 0.0, 0.0))),
+-                );
++                // Sterenn OS: in a readable box instead of red text
++                column = column.push(common::message_box(error));
+                 if !self.common.caps_lock {
+                     column = column.push(widget::text(""));
+                 }
+@@ -623,6 +630,21 @@ impl App {
+                 column = column.push(widget::text(""));
+             }
+ 
++            // Sterenn OS: "Switch user", for another account while this
++            // session stays open and locked. It stays on screen while the
++            // password is checked (it went away, moving the panel)
++            if self.switch_user {
++                column = column.push(
++                    widget::container(
++                        widget::button::standard(fl!("switch-user"))
++                            .leading_icon(crate::switch_user::ICON.clone())
++                            .on_press(Message::SwitchUser),
++                    )
++                    .width(Length::Fill)
++                    .align_x(Alignment::Center),
++                );
++            }
++
+             widget::container(column)
+                 .align_x(Alignment::Center)
+                 .width(Length::Fill)
+@@ -713,6 +735,7 @@ impl cosmic::Application for App {
+             inhibit_opt: None,
+             value_tx_opt: None,
+             authenticating: false,
++            switch_user: false,
+         };
+ 
+         let task = if cfg!(feature = "logind") && app.flags.logind_available {
+@@ -732,7 +755,10 @@ impl cosmic::Application for App {
+             lock()
+         };
+ 
+-        (app, Task::batch([task, common_task]))
++        // Sterenn OS: "Switch user" with two accounts or more
++        let switch_user_task = switch_user_available();
++
++        (app, Task::batch([task, common_task, switch_user_task]))
+     }
+ 
+     /// Handle application events here.
+@@ -993,8 +1019,11 @@ impl cosmic::Application for App {
+                         ))
+                         .abortable();
+ 
+-                    let mut commands = Vec::with_capacity(self.common.surface_ids.len() + 1);
++                    let mut commands = Vec::with_capacity(self.common.surface_ids.len() + 2);
+                     commands.push(locked_task);
++                    // Sterenn OS: logind's LockedHint follows the lock screen
++                    #[cfg(feature = "logind")]
++                    commands.push(locked_hint(true));
+ 
+                     self.state = State::Locked {
+                         task_handle: locked_handle,
+@@ -1068,6 +1097,9 @@ impl cosmic::Application for App {
+                         self.common.window_size.remove(surface_id);
+                         commands.push(destroy_lock_surface(*surface_id));
+                     }
++                    // Sterenn OS: logind's LockedHint follows the lock screen
++                    #[cfg(feature = "logind")]
++                    commands.push(locked_hint(false));
+                     if cfg!(feature = "logind") && self.flags.logind_available {
+                         return Task::batch(commands);
+                         // When logind is available, stick around for more lock signals
+@@ -1143,6 +1175,14 @@ impl cosmic::Application for App {
+             Message::TimeAppletConfig(config) => {
+                 self.flags.user_data.time_applet_config = config;
+             }
++            Message::SwitchUserAvailable(available) => {
++                self.switch_user = available;
++            }
++            Message::SwitchUser => {
++                if !self.authenticating {
++                    crate::switch_user::switch_user();
++                }
++            }
+             Message::Error(error) => {
+                 self.common.error_opt = Some(error);
+                 self.authenticating = false;
+@@ -1163,8 +1203,10 @@ impl cosmic::Application for App {
+                     {
+                         tracing::warn!("failed to create lockfile {:?}: {}", lockfile, err);
+                     }
+-                    // Tell compositor to lock
+-                    return lock();
++                    // Tell compositor to lock, and (Sterenn OS) count the
++                    // accounts again for "Switch user": one may have been
++                    // added since the session started
++                    return Task::batch([lock(), switch_user_available()]);
+                 }
+                 State::Unlocking => {
+                     tracing::info!("session still unlocking");
+@@ -1275,3 +1317,24 @@ impl cosmic::Application for App {
+         Subscription::batch(subscriptions)
+     }
+ }
++
++/// Sterenn OS: whether "Switch user" is offered (two accounts or more)
++fn switch_user_available() -> Task<Message> {
++    cosmic::task::future(async {
++        Message::SwitchUserAvailable(crate::switch_user::available().await)
++    })
++}
++
++/// Sterenn OS: tells logind whether the session is locked (LockedHint), which
++/// "Switch user" waits for before showing another login screen, and which
++/// parental controls read (a locked session's time is not counted). COSMIC
++/// does not set it.
++#[cfg(feature = "logind")]
++fn locked_hint(locked: bool) -> Task<Message> {
++    cosmic::task::future::<(), ()>(async move {
++        if let Err(err) = crate::switch_user::set_locked_hint(locked).await {
++            tracing::warn!("failed to set the session's locked hint: {err}");
++        }
++    })
++    .discard()
++}
+diff --git a/src/switch_user.rs b/src/switch_user.rs
+new file mode 100644
+index 0000000..79f998f
+--- /dev/null
++++ b/src/switch_user.rs
+@@ -0,0 +1,132 @@
++// Sterenn OS: "Switch user", to let another account use the computer while a
++// session stays open, locked, with its windows. Upstream COSMIC has none
++// (https://github.com/pop-os/cosmic-greeter/issues/465).
++//
++// - The lock screen offers it (and the power menu of the panel): it runs
++//   /usr/libexec/sterenn-switch-user, which shows a login screen on another
++//   console once the lock screen is up, as the lock screen reports to logind
++//   (LockedHint, which parental controls also read: a locked session's time
++//   is not counted).
++// - On the login screen, an account whose session is already open keeps its
++//   password field: once the password is checked (greetd, with the usual
++//   checks), its session is unlocked and shown instead of a second session
++//   being started.
++
++#[cfg(feature = "logind")]
++use cosmic_login1_zbus::{manager::ManagerProxy, session::SessionProxy};
++#[cfg(feature = "logind")]
++use std::collections::BTreeMap;
++use std::path::Path;
++use std::sync::LazyLock;
++#[cfg(feature = "logind")]
++use zbus::Connection;
++
++/// Two people: "Switch user", drawn in the text color
++pub static ICON: LazyLock<cosmic::widget::icon::Handle> = LazyLock::new(|| {
++    cosmic::widget::icon::from_svg_bytes(
++        &b"<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' \
++fill='none' stroke='#000' stroke-width='1.4' stroke-linecap='round'>\
++<circle cx='6' cy='5.2' r='2.4'/><path d='M1.6 13.6c.4-2.6 2.2-4 4.4-4s4 1.4 4.4 4'/>\
++<path d='M10.4 3.2a2.4 2.4 0 1 1 .9 4.5'/><path d='M12.4 9.8c1.2.6 1.9 1.8 2.1 3.6'/></svg>"[..],
++    )
++    .symbolic(true)
++});
++
++/// Locks this session and shows a login screen for another account
++const SWITCH_USER: &str = "/usr/libexec/sterenn-switch-user";
++
++/// "Switch user" is offered with at least two accounts on the login screen
++pub async fn available() -> bool {
++    if !Path::new(SWITCH_USER).exists() {
++        return false;
++    }
++    let filter = cosmic_greeter_daemon::UserFilter::new().await;
++    // The pwd::Passwd iterator uses global state (libc pwent functions): one
++    // at a time in the process, as in the greeter daemon
++    tokio::task::spawn_blocking(move || {
++        pwd::Passwd::iter()
++            .filter(|user| filter.filter(user))
++            .take(2)
++            .count()
++            >= 2
++    })
++    .await
++    .unwrap_or(false)
++}
++
++/// Locks this session (already done on the lock screen) and shows a login
++/// screen for another account
++pub fn switch_user() {
++    match std::process::Command::new(SWITCH_USER).spawn() {
++        Ok(mut child) => {
++            std::thread::spawn(move || {
++                let _ = child.wait();
++            });
++        }
++        Err(err) => tracing::error!("failed to run {SWITCH_USER}: {err}"),
++    }
++}
++
++#[cfg(feature = "logind")]
++/// Lock screen: tells logind whether the session is locked
++pub async fn set_locked_hint(locked: bool) -> zbus::Result<()> {
++    let connection = Connection::system().await?;
++    let manager = ManagerProxy::new(&connection).await?;
++    // The session of the lock screen's parent, as for logind's lock signals
++    let session_path = manager
++        .get_session_by_PID(std::os::unix::process::parent_id())
++        .await?;
++    let session = SessionProxy::builder(&connection)
++        .path(&session_path)
++        .build()
++        .await?;
++    session.set_locked_hint(locked).await
++}
++
++#[cfg(feature = "logind")]
++/// Login screen: the accounts with a graphical session open on this
++/// computer's screen (not a text console or a remote login), with its id
++pub async fn open_sessions() -> zbus::Result<BTreeMap<String, String>> {
++    let connection = Connection::system().await?;
++    let manager = ManagerProxy::new(&connection).await?;
++    let mut open = BTreeMap::new();
++    for info in manager.list_sessions().await? {
++        if info.seat() != "seat0" {
++            continue;
++        }
++        let Ok(session) = zbus::Proxy::new(
++            &connection,
++            "org.freedesktop.login1",
++            info.path().clone(),
++            "org.freedesktop.login1.Session",
++        )
++        .await
++        else {
++            continue;
++        };
++        // As text: logind has more classes than the bindings know
++        let property = async |name: &str| {
++            session
++                .get_property::<String>(name)
++                .await
++                .unwrap_or_default()
++        };
++        let class = property("Class").await;
++        let kind = property("Type").await;
++        let state = property("State").await;
++        if class == "user" && matches!(kind.as_str(), "wayland" | "x11") && state != "closing" {
++            open.insert(info.user().to_owned(), info.sid().to_owned());
++        }
++    }
++    Ok(open)
++}
++
++#[cfg(feature = "logind")]
++/// Login screen: unlocks an open session whose password was just checked,
++/// and shows it
++pub async fn resume(session_id: String) -> zbus::Result<()> {
++    let connection = Connection::system().await?;
++    let manager = ManagerProxy::new(&connection).await?;
++    manager.unlock_session(&session_id).await?;
++    manager.activate_session(&session_id).await
++}

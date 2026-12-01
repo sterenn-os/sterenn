@@ -1,0 +1,130 @@
+#!/usr/bin/bash
+# Static checks, run on pull requests (.github/workflows/lint.yml) and by
+# `just lint`; each one below says what it guards. actionlint, zizmor and
+# cargo deny only run when they are installed (the workflow runs them
+# separately).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+mapfile -t scripts < <(
+    git ls-files '*.sh'
+    # Scripts without the .sh extension, found by their #! line
+    git ls-files -z system_files | while IFS= read -r -d '' file; do
+        [[ -f "${file}" && ! -L "${file}" ]] || continue
+        head -n 1 "${file}" | grep -qE '^#!.*\b(ba)?sh\b' && echo "${file}"
+    done
+)
+echo "shellcheck: ${#scripts[@]} scripts"
+shellcheck --severity=warning "${scripts[@]}"
+
+# Rust: the crate roots (rustfmt follows their modules); no build needed.
+# A package may keep its sources next to another's (path = "../src/...").
+mapfile -t crates < <(git ls-files 'build_files/*/Cargo.toml')
+roots=()
+for manifest in "${crates[@]}"; do
+    dir="${manifest%/Cargo.toml}"
+    while IFS= read -r root; do
+        roots+=("$(realpath -m --relative-to=. "${dir}/${root}")")
+    done < <(sed -n 's/^path = "\(.*\.rs\)"$/\1/p' "${manifest}")
+    if [[ -f "${dir}/src/main.rs" ]]; then
+        roots+=("${dir}/src/main.rs")
+    fi
+done
+mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
+echo "rustfmt: ${#roots[@]} crate roots"
+rustfmt --edition 2024 --check "${roots[@]}"
+
+# The Fedora release the image is built on has a Sterenn OS release name, and
+# each name is one word without accents (build_files/release-names)
+fedora="$(sed -n 's/^ARG BASE_TAG="\([0-9]*\)"$/\1/p' Containerfile)"
+if ! awk -v fedora="${fedora}" '$1 == fedora { found = 1 } END { exit !found }' build_files/release-names; then
+    echo "No release name for Fedora ${fedora} in build_files/release-names: add one"
+    exit 1
+fi
+if grep -v '^#' build_files/release-names | grep -vxE '[0-9]+ [A-Z][a-z]+'; then
+    echo "build_files/release-names: one line per Fedora release, its number and one word (Polaris)"
+    exit 1
+fi
+# Every release's star has its constellation for its wallpaper
+# (branding/wallpaper/stars.py), and the image's release has its wallpaper
+# (release.py), the default one: COSMIC's, for both themes, and the login
+# screen's
+while read -r _ name; do
+    if ! grep -q "^    \"${name}\": ($" branding/wallpaper/stars.py; then
+        echo "branding/wallpaper/stars.py: add the stars of ${name}'s constellation"
+        exit 1
+    fi
+done < <(grep -v '^#' build_files/release-names)
+release="$(awk -v fedora="${fedora}" '$1 == fedora { print tolower($2) }' build_files/release-names)"
+wallpaper="/usr/share/backgrounds/sterenn/sterenn-${fedora}-${release}.jpg"
+if [[ ! -s "system_files${wallpaper}" ]]; then
+    echo "No wallpaper for the ${release^} release: run branding/wallpaper/build.sh"
+    exit 1
+fi
+for file in system_files/usr/share/cosmic/com.system76.CosmicBackground{,.Dark,.Light}/v1/all \
+        Containerfile.helpers Justfile; do
+    if ! grep -qF "${wallpaper}" "${file}"; then
+        echo "${file}: the default wallpaper is the release's, ${wallpaper}"
+        exit 1
+    fi
+done
+
+# A source file stays short enough to be read in one go: past 1,000 lines, a
+# part of it moves to a file of its own (as tools.rs did with tool_list.rs
+# and tools_view.rs)
+long=0
+while IFS= read -r file; do
+    lines=$(wc -l <"${file}")
+    if ((lines > 1000)); then
+        echo "${file}: ${lines} lines, more than 1000: move a part of it to a file of its own"
+        long=1
+    fi
+done < <(git ls-files 'build_files/*/src/*.rs')
+((long == 0))
+
+# A comment stays short too: a block of more than 12 lines is documentation
+# (docs/, a script's --help)
+tests/check-comments.py
+
+# Every tr("...") of the apps is in its program's translation template
+tests/check-translations.py
+
+# ujust install-dev-tools offers the same list as the tour and Tools
+tests/check-dev-tools.py
+
+# The texts Sterenn OS adds to packaged apps' translations keep their
+# placeholders, line breaks and mnemonics (the image build merges them)
+python3 -I build_files/app_translations/apply.py --check build_files/app_translations
+
+# The COSMIC settings Sterenn OS ships and changes are in the table of
+# versions that check-cosmic-version.yml compares with each new COSMIC
+tests/check-cosmic-config.sh
+
+# The helpers that run as root through pkexec refuse anything but the
+# changes they document (stubs, nothing touches the machine)
+tests/check-helpers.sh
+
+# The scripts of the session: the documentation opens in the session
+# language, "Switch user" never shows the login screen over an unlocked
+# session (stubs too)
+tests/check-scripts.sh
+
+# The website's links lead to pages and parts that exist, and so do the pages
+# the apps open ("?" in Sterenn OS Tools, the tours, the Documentation launcher)
+python3 -I tests/check-site-links.py
+
+if command -v actionlint >/dev/null; then
+    SHELLCHECK_OPTS="--severity=warning" actionlint
+fi
+if command -v zizmor >/dev/null; then
+    zizmor --offline --no-progress --min-severity medium .github
+fi
+# Licenses, sources and known vulnerabilities of the Rust dependencies
+# (deny.toml); needs the network
+if command -v cargo-deny >/dev/null; then
+    for manifest in "${crates[@]}"; do
+        # A workspace's members are checked with its root, which has the lock
+        [[ -f "${manifest%.toml}.lock" ]] || continue
+        cargo deny --manifest-path "${manifest}" check
+    done
+fi

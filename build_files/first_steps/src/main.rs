@@ -1,0 +1,878 @@
+// Sterenn OS tours, built with libcosmic to look like COSMIC's own first-run
+// assistant (cosmic-initial-setup, whose App::view the layout follows).
+//
+//   sterenn-tour               "First steps", opened once at the first login
+//                              of a new account and from its launcher
+//   sterenn-tour --live        the live ISO's welcome, with the button that
+//                              starts the installer
+//   sterenn-tour --open FILE   what a downloaded .exe, .msi, .deb or .rpm
+//                              opens: why it does not install, and a search
+//   sterenn-tour --shortcuts   the "Keyboard shortcuts" app
+//   sterenn-tour --belongings  "Bring your things" from the old computer
+//   sterenn-tour --check       every text has its translations (no window)
+
+use cosmic::app::{Core, Settings, Task};
+use cosmic::iced::core::text::Wrapping;
+use cosmic::iced::keyboard::{self, Key, key::Named};
+use cosmic::iced::{Alignment, Event, Length, Limits, Subscription, event};
+use cosmic::widget::{self, settings, text, toaster::Toasts};
+use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+// What the apps share (lib.rs), reached from this program's own modules as
+// crate::failure, crate::i18n...
+use sterenn_apps::{
+    apps, devtools, failure, hardware, i18n, layout, process, style, system, toggle, units,
+};
+
+mod readiness;
+mod shortcuts;
+mod tour_apps;
+mod tour_frame;
+mod tour_keys;
+mod tour_pages;
+mod tour_view;
+mod tour_windows;
+use apps::{CATEGORIES, DEVELOPMENT};
+use devtools::{
+    BITWARDEN, BITWARDEN_EXTENSION, DevTool, ToolKind, brew_install, brew_installed, dev_tools,
+};
+use failure::{Card, CardAction, CardMessage, Failed, Failure, Outcome};
+use i18n::{fill, tr};
+use process::spawn;
+use shortcuts::{KEY_LABELS, SHORTCUTS, close_open_sheet};
+use style::dim_caption;
+use system::{Computer, Package, in_path};
+use tour_apps::*;
+use tour_frame::*;
+use tour_keys::*;
+use tour_pages::*;
+use tour_view::*;
+use tour_windows::*;
+
+const SITE: &str = "https://sterenn-os.github.io/sterenn/";
+const LOGO: &str = "/usr/share/icons/hicolor/scalable/apps/sterenn-logo.svg";
+/// Welcome page illustration of the live tour: the default wallpaper in
+/// miniature (branding/tour/build.py)
+const HERO: &str = "/usr/share/sterenn/tour-welcome.svg";
+const INSTALLERS: [&str; 2] = [
+    "/usr/share/applications/liveinst.desktop",
+    "/usr/share/applications/anaconda.desktop",
+];
+const UPDATES_APP: &str = "/usr/libexec/sterenn-updates";
+/// This program, for the windows it opens (--phone)
+const TOUR: &str = "/usr/libexec/sterenn-tour";
+const TOOLS: &str = "/usr/libexec/sterenn-tools";
+/// LocalSend (first-boot app): files between phones and computers
+const LOCALSEND: &[&str] = &["flatpak", "run", "org.localsend.localsend_app"];
+/// A QR code of LocalSend's download page, for the phone
+const LOCALSEND_QR: &str = "/usr/share/sterenn/localsend-qr.svg";
+
+/// One shortcut per line (the Settings button next to it opens the rest)
+const ACCESSIBILITY: &str = "Screen reader: Super + Alt + S\nZoom: Super + = and Super + -";
+
+#[derive(Clone, Debug, PartialEq)]
+enum Mode {
+    FirstSteps,
+    Live,
+    Open(PathBuf),
+    Shortcuts,
+    /// "Send without a cable": files between the phone and the computer
+    Phone,
+    /// "Bring your things": files, photos, bookmarks and email from before
+    Belongings,
+}
+
+/// Every text of the tours and windows, for the translation check
+fn all_texts() -> Vec<&'static str> {
+    let mut texts: Vec<&'static str> = TEXTS.to_vec();
+    texts.extend(failure::TEXTS);
+    texts.extend(units::TEXTS);
+    texts.extend(readiness::TEXTS);
+    for origin in Origin::ALL {
+        // (names of operating systems are not translated)
+        texts.push(origin.card().2);
+    }
+    texts.extend(apps::texts());
+    for thing in Try::ALL {
+        let (title, caption) = thing.texts();
+        texts.extend([title, caption]);
+    }
+    texts.extend(KEY_LABELS);
+    for (heading, rows) in SHORTCUTS {
+        texts.push(heading);
+        texts.extend(rows.iter().map(|(_, description)| *description));
+    }
+    let origins = [
+        None,
+        Some(Origin::Windows),
+        Some(Origin::Mac),
+        Some(Origin::Linux),
+    ];
+    for row in belongings_rows() {
+        texts.extend([row.title, row.caption]);
+        texts.extend(row.button.map(|(label, _)| label));
+    }
+    for (mode, origin, experienced) in origins
+        .iter()
+        .flat_map(|origin| {
+            [
+                (Mode::FirstSteps, *origin, false),
+                (Mode::FirstSteps, *origin, true),
+            ]
+        })
+        .chain([(Mode::Live, None, false)])
+    {
+        for page in pages(&mode, origin, experienced) {
+            texts.push(page.title);
+            texts.extend(page.description);
+            texts.extend(page.note);
+            texts.extend(page.button_after.map(|(label, _)| label));
+            match page.body {
+                Body::Highlights(highlights) => {
+                    for highlight in highlights {
+                        texts.extend([highlight.title, highlight.caption]);
+                    }
+                }
+                Body::Rows(rows) | Body::Essentials(rows) => {
+                    for row in rows {
+                        texts.extend([row.title, row.caption]);
+                        texts.extend(row.button.map(|(label, _)| label));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut seen = BTreeSet::new();
+    texts.retain(|text| seen.insert(*text));
+    texts
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    i18n::init(&i18n::TOUR);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|arg| arg == "--check") {
+        let checked = i18n::check(&i18n::TOUR, &all_texts());
+        std::process::exit(if checked { 0 } else { 1 });
+    }
+    // The image's tests: every shortcut of the sheet is one COSMIC has
+    // (its defaults and our custom shortcuts, the files given)
+    if args.first().map(String::as_str) == Some("--check-shortcuts") {
+        std::process::exit(if shortcuts::check(&args[1..]) { 0 } else { 1 });
+    }
+    // As wide as cosmic-initial-setup, a little taller, so that every
+    // page fits without scrolling (the page scrolls on smaller screens)
+    let tour = Settings::default()
+        .size(cosmic::iced::Size::new(900.0, 720.0))
+        .size_limits(Limits::NONE.max_width(900.0).max_height(720.0));
+    match args.first().map(String::as_str) {
+        Some("--live") => cosmic::app::run::<App<LiveTour>>(tour, Mode::Live)?,
+        Some("--open") => {
+            let file = PathBuf::from(args.get(1).ok_or("--open needs a file")?);
+            let settings = Settings::default()
+                .size(cosmic::iced::Size::new(620.0, 380.0))
+                .resizable(None);
+            cosmic::app::run::<App<OpenDialog>>(settings, Mode::Open(file))?;
+        }
+        Some("--phone") => {
+            let settings = Settings::default()
+                .size(cosmic::iced::Size::new(640.0, 440.0))
+                .resizable(None);
+            cosmic::app::run::<App<PhoneDialog>>(settings, Mode::Phone)?;
+        }
+        Some("--belongings") => {
+            let settings = Settings::default()
+                .size(cosmic::iced::Size::new(680.0, 660.0))
+                .resizable(None);
+            cosmic::app::run::<App<BelongingsDialog>>(settings, Mode::Belongings)?;
+        }
+        Some("--shortcuts") => {
+            // Super + F1 opens the sheet, and closes it when it is open
+            if close_open_sheet() {
+                return Ok(());
+            }
+            let settings = Settings::default()
+                .size(cosmic::iced::Size::new(1120.0, 680.0))
+                .size_limits(Limits::NONE.min_width(480.0).min_height(400.0));
+            cosmic::app::run::<App<ShortcutsApp>>(settings, Mode::Shortcuts)?;
+        }
+        _ => cosmic::app::run::<App<FirstStepsTour>>(tour, Mode::FirstSteps)?,
+    }
+    Ok(())
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum Nvidia {
+    Idle,
+    Switching,
+    Switched,
+}
+
+#[derive(Clone, Debug)]
+enum Message {
+    PageOpen(usize),
+    /// Next (1) or previous (-1) page
+    Turn(isize),
+    /// Enter: what the suggested button at the bottom does
+    Enter,
+    /// A button that starts a program or opens a page: the words of its
+    /// card when that does not work (the button's, or the title of its
+    /// row), and what it does
+    Run(&'static str, Action),
+    CloseToast(widget::ToastId),
+    Exit,
+    Origin(Origin),
+    Dark(bool),
+    Wallpaper(usize),
+    Avatar(usize),
+    /// The picture is set, or not: the one before it, in that case
+    AvatarDone(Option<usize>, usize, Result<(), String>),
+    /// One bar at the bottom (true), or the top bar and the dock
+    Layout(bool),
+    /// Tick or untick an app: its category, its number in it
+    Pick(usize, usize, bool),
+    /// Open a category's list (a number of CATEGORIES), or show the tiles
+    /// again (None)
+    Sub(Option<usize>),
+    /// New to this (false) or experienced (true): the long or short tour
+    Level(bool),
+    /// Install what was chosen, then turn the page
+    InstallAndNext,
+    InstallDone(Outcome),
+    /// "Try again" of an install that did not work: its apps and its
+    /// developer tools
+    InstallAgain(Vec<String>, Vec<usize>),
+    /// Every few seconds: which apps are installed now
+    Tick,
+    /// Flatpak apps, Homebrew tools, first-boot apps still installing
+    Apps(BTreeSet<String>, BTreeSet<usize>, bool),
+    Computer(Computer),
+    /// The live session's hardware checks
+    Readiness(Vec<readiness::Check>),
+    /// Copy the checks as text, to ask for help on a forum
+    CopyReport,
+    SwitchNvidia,
+    NvidiaDone(Outcome),
+    Battery(bool),
+    BatteryDone(bool, Result<(), String>),
+    Try(Try),
+    /// Something that did not work: its card (failure.rs)
+    Failed(Box<Failed<Message>>),
+    Card(CardMessage),
+    /// A button of the small windows (a downloaded file, the phone): its
+    /// words, and the program that opens before the window closes
+    OpenWith(&'static str, &'static [&'static str]),
+}
+
+/// Application ID of each window: the name of its launcher (.desktop file),
+/// which gives the window its name and icon in the dock
+trait Tour: 'static {
+    const APP_ID: &'static str;
+}
+struct FirstStepsTour;
+impl Tour for FirstStepsTour {
+    const APP_ID: &'static str = "io.github.sterenn_os.FirstSteps";
+}
+struct LiveTour;
+impl Tour for LiveTour {
+    const APP_ID: &'static str = "io.github.sterenn_os.Welcome";
+}
+struct OpenDialog;
+impl Tour for OpenDialog {
+    const APP_ID: &'static str = "io.github.sterenn_os.OpenPackage";
+}
+struct PhoneDialog;
+impl Tour for PhoneDialog {
+    const APP_ID: &'static str = "io.github.sterenn_os.PhoneTransfer";
+}
+struct BelongingsDialog;
+impl Tour for BelongingsDialog {
+    const APP_ID: &'static str = "io.github.sterenn_os.Belongings";
+}
+struct ShortcutsApp;
+impl Tour for ShortcutsApp {
+    const APP_ID: &'static str = "io.github.sterenn_os.Shortcuts";
+}
+
+struct App<T: Tour> {
+    tour: std::marker::PhantomData<T>,
+    core: Core,
+    mode: Mode,
+    origin: Option<Origin>,
+    /// The short tour (kept in ~/.config/sterenn/tour-level)
+    experienced: bool,
+    pages: Vec<Page>,
+    page_i: usize,
+    toasts: Toasts<Message>,
+    /// Welcome illustration, or the logo when it is missing
+    welcome: Option<widget::svg::Handle>,
+    // Look
+    dark: bool,
+    /// (wallpaper, its small copy)
+    wallpapers: Vec<(PathBuf, widget::image::Handle)>,
+    wallpaper: Option<PathBuf>,
+    avatars: Vec<(PathBuf, widget::image::Handle)>,
+    avatar: Option<usize>,
+    bottom_bar: bool,
+    look_changed: bool,
+    // Apps
+    installed: BTreeSet<String>,
+    preinstall: Vec<String>,
+    preinstall_running: bool,
+    /// The apps ticked in each category's list (numbers of
+    /// Category::tools()), and the lists opened once (their recommended
+    /// apps are ticked the first time)
+    picks: Vec<BTreeSet<usize>>,
+    opened: BTreeSet<usize>,
+    /// The developer tools installed with Homebrew (numbers of dev_tools())
+    brew: BTreeSet<usize>,
+    /// The category whose list is shown in place of the tiles
+    sub: Option<usize>,
+    /// Bitwarden is installing: its Firefox extension's page opens once it
+    /// is there
+    bitwarden_pending: bool,
+    install: Install,
+    /// What did not work, one card at a time in a dialog over the window
+    /// (App::dialog), each with the message that tries again
+    cards: Vec<Card<Message>>,
+    /// A program is starting, and the window closes once it runs
+    /// (App::leave)
+    leaving: bool,
+    // Computer
+    computer: Option<Computer>,
+    /// Live session: None while the checks run
+    readiness: Option<Vec<readiness::Check>>,
+    nvidia: Nvidia,
+    tried: BTreeSet<Try>,
+    tiling: bool,
+}
+
+impl<T: Tour> App<T> {
+    fn rebuild_pages(&mut self) {
+        self.pages = pages(&self.mode, self.origin, self.experienced);
+        self.page_i = self.page_i.min(self.pages.len().saturating_sub(1));
+    }
+
+    fn toast(&mut self, message: &'static str) -> Task<Message> {
+        self.toasts
+            .push(widget::toaster::Toast::new(tr(message)))
+            .map(cosmic::Action::App)
+    }
+
+    /// Something did not work: its card (failure.rs), with the message
+    /// that tries again
+    fn fail(&mut self, title: &str, failure: Failure, retry: Message) {
+        self.cards.push(Card::new(title, failure, retry));
+    }
+
+    /// Starts a program from a button: the window hears back only when that
+    /// did not work
+    fn launch(&self, title: &'static str, command: &[&str], retry: Message) -> Task<Message> {
+        failure::launch(command[0], &command[1..], tr(title), retry, Message::Failed)
+    }
+
+    /// Starts a program, then closes the window once it runs (the
+    /// installer, the app a small window opens). When it does not start,
+    /// the window stays and says so.
+    fn leave(
+        &mut self,
+        title: &'static str,
+        program: &str,
+        args: Vec<String>,
+        retry: Message,
+    ) -> Task<Message> {
+        self.leaving = true;
+        let program = program.to_owned();
+        Task::perform(
+            async move { failure::started(&program, args).await },
+            move |failure| {
+                cosmic::Action::App(match failure {
+                    None => Message::Exit,
+                    Some(failure) => {
+                        Message::Failed(Box::new(Failed::new(tr(title), failure, retry)))
+                    }
+                })
+            },
+        )
+    }
+
+    /// What a button of a page does (Message::Run)
+    fn run(&mut self, title: &'static str, action: Action) -> Task<Message> {
+        let retry = Message::Run(title, action.clone());
+        match &action {
+            Action::Launch(command) => self.launch(title, command, retry),
+            Action::OpenUri(uri) => self.launch(title, &["xdg-open", uri], retry),
+            Action::Install => match installer() {
+                Some(desktop) => {
+                    let args = vec!["launch".to_owned(), desktop.to_owned()];
+                    self.leave(title, "gio", args, retry)
+                }
+                None => Task::none(),
+            },
+            Action::Try(thing) => self.update(Message::Try(*thing)),
+        }
+    }
+
+    /// What the suggested button at the bottom of a tour page does (also
+    /// Enter): the next page, installing the apps chosen on the apps page;
+    /// on the last page, "Get started" closes the first steps tour
+    fn next_message(&self) -> Option<Message> {
+        if !matches!(self.mode, Mode::FirstSteps | Mode::Live) {
+            return None;
+        }
+        let page = self.pages.get(self.page_i)?;
+        if self.page_i + 1 < self.pages.len() {
+            Some(
+                if matches!(page.body, Body::Profiles | Body::Essentials(_))
+                    && self.anything_chosen()
+                {
+                    Message::InstallAndNext
+                } else {
+                    Message::PageOpen(self.page_i + 1)
+                },
+            )
+        } else {
+            (self.mode == Mode::FirstSteps).then_some(Message::Exit)
+        }
+    }
+}
+
+/// Runs a blocking function off the window's thread
+fn blocking<R: Send + 'static>(
+    function: impl FnOnce() -> R + Send + 'static,
+    message: impl FnOnce(R) -> Message + Send + 'static,
+) -> Task<Message> {
+    cosmic::iced::Task::future(async move {
+        // (No message when the function panicked: it said so on the error
+        // output, and nothing here can try it again)
+        let value = tokio::task::spawn_blocking(function).await.ok()?;
+        Some(cosmic::Action::App(message(value)))
+    })
+    .and_then(cosmic::iced::Task::done)
+}
+
+impl<T: Tour> Application for App<T> {
+    type Executor = executor::Default;
+    type Flags = Mode;
+    type Message = Message;
+    const APP_ID: &'static str = T::APP_ID;
+
+    fn core(&self) -> &Core {
+        &self.core
+    }
+
+    fn core_mut(&mut self) -> &mut Core {
+        &mut self.core
+    }
+
+    fn init(mut core: Core, mode: Mode) -> (Self, Task<Message>) {
+        if mode != Mode::Shortcuts {
+            core.window.show_headerbar = false;
+        }
+        core.window.show_close = mode == Mode::Shortcuts;
+        core.window.show_maximize = false;
+        core.window.show_minimize = false;
+
+        let first_steps = mode == Mode::FirstSteps;
+        let origin = system::tour_read("tour-origin")
+            .as_deref()
+            .and_then(Origin::from_key);
+        let experienced = system::tour_read("tour-level").as_deref() == Some(EXPERIENCED);
+        let (wallpapers, avatars) = if first_steps {
+            (
+                system::wallpapers()
+                    .into_iter()
+                    .map(|(wallpaper, thumb)| (wallpaper, widget::image::Handle::from_path(thumb)))
+                    .collect(),
+                system::avatars()
+                    .into_iter()
+                    .filter_map(|path| {
+                        // Twice the size shown, for sharp HiDPI screens
+                        let handle = style::rounded_picture(&path, 86)?;
+                        Some((path, handle))
+                    })
+                    .collect(),
+            )
+        } else {
+            (Vec::new(), Vec::new())
+        };
+        let mut app = App {
+            tour: std::marker::PhantomData,
+            core,
+            pages: pages(&mode, origin, experienced),
+            mode: mode.clone(),
+            origin,
+            experienced,
+            page_i: 0,
+            toasts: Toasts::new(Message::CloseToast),
+            welcome: [HERO, LOGO]
+                .into_iter()
+                .find(|path| Path::new(path).exists())
+                .map(widget::svg::Handle::from_path),
+            dark: system::is_dark(),
+            wallpapers,
+            wallpaper: system::current_wallpaper(),
+            avatars,
+            avatar: None,
+            bottom_bar: layout::bottom_bar(),
+            look_changed: false,
+            installed: BTreeSet::new(),
+            preinstall: if first_steps {
+                system::preinstall_apps()
+            } else {
+                Vec::new()
+            },
+            preinstall_running: false,
+            picks: vec![BTreeSet::new(); CATEGORIES.len()],
+            opened: BTreeSet::new(),
+            brew: BTreeSet::new(),
+            sub: None,
+            bitwarden_pending: false,
+            install: Install::Idle,
+            cards: Vec::new(),
+            leaving: false,
+            computer: None,
+            readiness: None,
+            nvidia: Nvidia::Idle,
+            tried: BTreeSet::new(),
+            tiling: system::tiling(),
+        };
+        let title = match &mode {
+            Mode::Live => tr("Welcome to Sterenn OS").to_owned(),
+            Mode::FirstSteps => tr("First steps").to_owned(),
+            Mode::Shortcuts => tr("Keyboard shortcuts").to_owned(),
+            Mode::Phone => tr("Send without a cable").to_owned(),
+            Mode::Belongings => tr("Bring your things").to_owned(),
+            Mode::Open(file) => fill(tr("“{}” does not install here"), &short_name(file)),
+        };
+        let mut tasks = vec![match app.core.main_window_id() {
+            Some(id) => app.set_window_title(title, id),
+            None => Task::none(),
+        }];
+        if first_steps {
+            tasks.push(check_apps());
+            tasks.push(blocking(system::computer, Message::Computer));
+        }
+        if matches!(mode, Mode::Open(_) | Mode::Phone) {
+            tasks.push(check_apps());
+        }
+        if mode == Mode::Live {
+            tasks.push(blocking(readiness::run, Message::Readiness));
+        }
+        (app, Task::batch(tasks))
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::PageOpen(page_i) => {
+                if page_i < self.pages.len() {
+                    self.page_i = page_i;
+                }
+            }
+            Message::Turn(delta) => {
+                if let Some(page_i) = self.page_i.checked_add_signed(delta) {
+                    return self.update(Message::PageOpen(page_i));
+                }
+            }
+            // (Not under the dialog of something that did not work)
+            Message::Enter if !self.cards.is_empty() => {}
+            Message::Enter => {
+                if let Some(message) = self.next_message() {
+                    return self.update(message);
+                }
+            }
+            // (A program is starting, and the window closes once it runs)
+            Message::Run(..) | Message::OpenWith(..) if self.leaving => {}
+            Message::Run(title, action) => return self.run(title, action),
+            Message::OpenWith(title, command) => {
+                let mut args: Vec<String> =
+                    command[1..].iter().map(|arg| (*arg).to_owned()).collect();
+                if let Mode::Open(file) = &self.mode {
+                    args.push(file.to_string_lossy().into_owned());
+                }
+                let retry = Message::OpenWith(title, command);
+                return self.leave(title, command[0], args, retry);
+            }
+            Message::CloseToast(id) => self.toasts.remove(id),
+            Message::Exit => return cosmic::iced::exit(),
+            Message::Level(experienced) => {
+                self.experienced = experienced;
+                system::tour_write("tour-level", if experienced { EXPERIENCED } else { "" });
+                self.rebuild_pages();
+            }
+            Message::Origin(origin) => {
+                // A second click on the chosen card takes the choice back
+                self.origin = (self.origin != Some(origin)).then_some(origin);
+                system::tour_write("tour-origin", self.origin.map_or("", Origin::key));
+                self.rebuild_pages();
+            }
+            Message::Dark(dark) => match system::set_dark(dark) {
+                Ok(()) => {
+                    self.dark = dark;
+                    self.look_changed = true;
+                }
+                Err(error) => self.fail(
+                    tr(if dark { "Dark" } else { "Light" }),
+                    failure::local(&error),
+                    Message::Dark(dark),
+                ),
+            },
+            Message::Wallpaper(i) => {
+                if let Some((path, _)) = self.wallpapers.get(i) {
+                    match system::set_wallpaper(path) {
+                        Ok(()) => {
+                            self.wallpaper = Some(path.clone());
+                            self.look_changed = true;
+                        }
+                        Err(error) => self.fail(
+                            tr("Wallpaper"),
+                            failure::local(&error),
+                            Message::Wallpaper(i),
+                        ),
+                    }
+                }
+            }
+            Message::Avatar(i) => {
+                if let Some((path, _)) = self.avatars.get(i) {
+                    let path = path.clone();
+                    // Shown as chosen at once: the accounts service takes
+                    // a moment
+                    let before = self.avatar.replace(i);
+                    self.look_changed = true;
+                    return blocking(
+                        move || system::set_avatar(&path),
+                        move |done| Message::AvatarDone(before, i, done),
+                    );
+                }
+            }
+            Message::AvatarDone(before, i, done) => {
+                if let Err(error) = done {
+                    if self.avatar == Some(i) {
+                        self.avatar = before;
+                    }
+                    self.fail(
+                        tr("Your picture"),
+                        failure::local(&error),
+                        Message::Avatar(i),
+                    );
+                }
+            }
+            Message::Layout(bottom) => match layout::set_bottom_bar(bottom) {
+                Ok(()) => {
+                    self.bottom_bar = bottom;
+                    self.look_changed = true;
+                }
+                Err(error) => self.fail(
+                    tr(if bottom {
+                        "Bar at the bottom"
+                    } else {
+                        "Panel and dock"
+                    }),
+                    failure::local(&error),
+                    Message::Layout(bottom),
+                ),
+            },
+            Message::Pick(n, i, on) => {
+                if on {
+                    self.picks[n].insert(i);
+                } else {
+                    self.picks[n].remove(&i);
+                }
+            }
+            Message::Sub(sub) => {
+                // The first time a list opens, its recommended apps are
+                // ticked (unless some of its apps are already there, but
+                // those that come with Sterenn OS)
+                if let Some(n) = sub
+                    && self.opened.insert(n)
+                    && apps::without_kept(&CATEGORIES[n], &self.category_installed(n)).is_empty()
+                {
+                    self.picks[n].extend(CATEGORIES[n].recommended());
+                }
+                self.sub = sub;
+            }
+            Message::InstallAndNext => return self.install_chosen(),
+            Message::InstallDone(outcome) => return self.install_done(outcome),
+            Message::InstallAgain(apps, tools) => return self.install_again(apps, tools),
+            Message::Tick => {
+                return check_apps();
+            }
+            Message::Apps(apps, brew, running) => {
+                // Bitwarden just installed: its Firefox extension too
+                if self.bitwarden_pending && apps.contains(BITWARDEN) {
+                    self.bitwarden_pending = false;
+                    // (Not asked for by a button: nothing to say when the
+                    // page does not open)
+                    spawn(BITWARDEN_EXTENSION[0], &BITWARDEN_EXTENSION[1..]);
+                }
+                self.installed = apps;
+                self.brew = brew;
+                self.preinstall_running = running;
+            }
+            Message::Computer(computer) => {
+                self.computer = Some(computer);
+            }
+            Message::Readiness(checks) => {
+                self.readiness = Some(checks);
+            }
+            Message::CopyReport => {
+                if let Some(checks) = &self.readiness {
+                    let report = readiness::report(checks, &readiness::os_version());
+                    return Task::batch([
+                        cosmic::iced::clipboard::write(report),
+                        self.toast("Copied."),
+                    ]);
+                }
+            }
+            Message::SwitchNvidia => {
+                self.nvidia = Nvidia::Switching;
+                let args = [system::UPDATES_HELPER, "edition", "nvidia"];
+                return Task::perform(
+                    failure::run("pkexec", args.map(str::to_owned).to_vec(), None),
+                    |outcome| cosmic::Action::App(Message::NvidiaDone(outcome)),
+                );
+            }
+            Message::NvidiaDone(outcome) => {
+                // (None: the password prompt was dismissed)
+                self.nvidia = if outcome == Some(Ok(())) {
+                    Nvidia::Switched
+                } else {
+                    Nvidia::Idle
+                };
+                if let Some(Err(failure)) = outcome {
+                    self.fail(tr("NVIDIA graphics card"), failure, Message::SwitchNvidia);
+                }
+            }
+            Message::Battery(on) => {
+                if let Some(device) = self.computer.as_ref().and_then(|c| c.battery.clone()) {
+                    return blocking(
+                        move || system::set_battery_limit(&device, on),
+                        move |done| Message::BatteryDone(on, done),
+                    );
+                }
+            }
+            Message::BatteryDone(on, done) => match done {
+                Ok(()) => {
+                    if let Some(computer) = &mut self.computer {
+                        computer.battery_limit = Some(on);
+                    }
+                }
+                Err(error) => self.fail(
+                    tr("Take care of the battery"),
+                    failure::local(&error),
+                    Message::Battery(on),
+                ),
+            },
+            Message::Try(thing) => {
+                let title = thing.texts().0;
+                match thing.program() {
+                    Some(program) => {
+                        self.tried.insert(thing);
+                        return self.launch(title, &[program], Message::Try(thing));
+                    }
+                    None => {
+                        let on = !self.tiling;
+                        match system::set_tiling(on) {
+                            Ok(()) => {
+                                self.tiling = on;
+                                self.tried.insert(thing);
+                            }
+                            Err(error) => {
+                                self.fail(tr(title), failure::local(&error), Message::Try(thing));
+                            }
+                        }
+                    }
+                }
+            }
+            Message::Failed(failed) => {
+                // (The window stays: the program it was leaving for did not
+                // start)
+                self.leaving = false;
+                self.cards.push(Card::from(*failed));
+            }
+            Message::Card(message) => {
+                let Some(card) = self.cards.first_mut() else {
+                    return Task::none();
+                };
+                match card.update(message) {
+                    CardAction::None => {}
+                    CardAction::Close => {
+                        self.cards.remove(0);
+                    }
+                    CardAction::Retry(retry) => {
+                        self.cards.remove(0);
+                        return self.update(retry);
+                    }
+                }
+            }
+        }
+        Task::none()
+    }
+
+    /// Something that did not work: a dialog over the page, wherever the
+    /// person is (a card in the page would push its rows down), one at a
+    /// time
+    fn dialog(&self) -> Option<Element<'_, Message>> {
+        self.cards.first().map(|card| card.dialog(Message::Card))
+    }
+
+    /// Escape closes the dialog of what did not work, else the window
+    fn on_escape(&mut self) -> Task<Message> {
+        if !self.cards.is_empty() {
+            self.cards.remove(0);
+            return Task::none();
+        }
+        cosmic::iced::exit()
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        // Alt+Left and Alt+Right turn the pages (also used by the CI boot
+        // test); Enter does what the suggested button does, unless a
+        // widget (a focused button, a text field) took it
+        let keys = event::listen_with(|event, status, _window| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Named(named),
+                modifiers,
+                ..
+            }) if modifiers.alt() => match named {
+                Named::ArrowRight => Some(Message::Turn(1)),
+                Named::ArrowLeft => Some(Message::Turn(-1)),
+                _ => None,
+            },
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: Key::Named(Named::Enter),
+                modifiers,
+                ..
+            }) if modifiers.is_empty() && status == event::Status::Ignored => Some(Message::Enter),
+            _ => None,
+        });
+        // While apps install, look again every few seconds
+        let installing =
+            self.preinstall_progress().is_some() || matches!(self.install, Install::Running { .. });
+        if installing {
+            Subscription::batch([
+                keys,
+                cosmic::iced::time::every(Duration::from_secs(3)).map(|_| Message::Tick),
+            ])
+        } else {
+            keys
+        }
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        match &self.mode {
+            Mode::Open(file) => self.open_view(file),
+            Mode::Shortcuts => self.shortcuts_view(),
+            Mode::Phone => self.phone_view(),
+            Mode::Belongings => self.belongings_view(),
+            Mode::FirstSteps | Mode::Live => self.page_view(),
+        }
+    }
+}
+
+fn installer() -> Option<&'static str> {
+    INSTALLERS.into_iter().find(|path| Path::new(path).exists())
+}

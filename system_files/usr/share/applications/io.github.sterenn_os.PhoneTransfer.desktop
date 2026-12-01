@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Send without a cable
+Name[fr]=Envoyer sans câble
+Name[de]=Ohne Kabel senden
+Name[es]=Enviar sin cable
+Name[it]=Inviare senza cavo
+Name[pt_BR]=Enviar sem cabo
+Comment=How to send photos and files between a phone and this computer with LocalSend
+Comment[fr]=Comment envoyer photos et fichiers entre un téléphone et cet ordinateur avec LocalSend
+Comment[de]=Wie Sie Fotos und Dateien mit LocalSend zwischen einem Handy und diesem Computer senden
+Comment[es]=Cómo enviar fotos y archivos entre un móvil y este ordenador con LocalSend
+Comment[it]=Come inviare foto e file tra un telefono e questo computer con LocalSend
+Comment[pt_BR]=Como enviar fotos e arquivos entre um celular e este computador com o LocalSend
+Icon=sterenn-tour-files
+Exec=/usr/libexec/sterenn-tour --phone
+Terminal=false
+NoDisplay=true

@@ -1,0 +1,21 @@
+[Unit]
+Description=Download the app catalog of Flathub and the COSMIC remote
+# COSMIC Store lists the apps of the system Flatpak remotes from their
+# catalogs (appstream data), which nothing downloads before the first
+# refresh: the Store then showed only "Flatpak Runtimes" on its Explore page,
+# or downloaded the whole catalog itself before showing anything. Fetched once
+# before the first-boot apps, so the Store is ready by the first login;
+# flatpak-appstream-refresh.timer keeps it up to date after that. Runs again
+# at the next boot while the catalog is missing (offline at first boot).
+After=network-online.target flatpak-nuke-fedora.service
+Wants=network-online.target
+Before=flatpak-preinstall.service
+ConditionPathExists=/usr/bin/flatpak
+ConditionPathExists=!/var/lib/flatpak/appstream/flathub/x86_64/active
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flatpak update --appstream --system --noninteractive
+
+[Install]
+WantedBy=multi-user.target

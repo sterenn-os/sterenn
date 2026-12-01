@@ -1,0 +1,22 @@
+// Parental controls: a child account (group sterenn-children, kept up to
+// date by sterenn-parental-controls.service) needs a parent's password to
+// add or change a network connection (a VPN of its own would go around the
+// web filter; joining a new Wi-Fi network asks too) and to change the time
+// zone or the clock (screen time is counted per day). Neither can it power
+// off or restart the computer while another account's session is open (see
+// "Switch user", 20-sterenn-switch-user.rules): that account would lose its
+// unsaved work. Early in the order (10-) so that no other rule allows it
+// first.
+polkit.addRule(function (action, subject) {
+    if (!subject.isInGroup("sterenn-children")) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (action.id.indexOf("org.freedesktop.NetworkManager.settings.modify.") === 0
+            || action.id.indexOf("org.freedesktop.timedate1.") === 0
+            || action.id === "org.freedesktop.login1.power-off-multiple-sessions"
+            || action.id === "org.freedesktop.login1.reboot-multiple-sessions"
+            || action.id === "org.freedesktop.login1.halt-multiple-sessions") {
+        return polkit.Result.AUTH_ADMIN;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

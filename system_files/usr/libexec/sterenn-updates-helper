@@ -1,0 +1,111 @@
+#!/usr/bin/bash
+# The changes the Updates app makes to the system, run as root through
+# pkexec after an administrator's password (polkit action
+# io.github.sterenn_os.updates.manage). Only the changes of --help; dev and
+# pinned versions stay with `ujust switch-channel` and bootc. Switches go
+# through sterenn-bootc, which records the download progress for the app.
+set -euo pipefail
+
+VENDOR="ghcr.io/sterenn-os/"
+HOLD=/var/lib/sterenn/update-hold
+
+usage() {
+    echo "Usage: ${0##*/} rollback | channel stable|testing | pin stable-YYYYMMDD | edition nvidia" >&2
+    exit 2
+}
+
+if [[ "${1:-}" == --help ]]; then
+    cat <<EOF
+Usage: ${0##*/} rollback | channel stable|testing | pin stable-YYYYMMDD | edition nvidia
+  rollback             start the previous version at the next restart; the
+                       version left is not installed again by the updates
+  channel stable|testing
+                       follow the weekly or the daily image, from the next
+                       restart
+  pin stable-YYYYMMDD  stay on the stable image of a past week: no updates
+                       until "channel stable"
+  edition nvidia       follow the NVIDIA image of the same channel
+EOF
+    exit 0
+fi
+
+case "${1:-} ${2:-} $#" in
+    "rollback  1" | "channel stable 2" | "channel testing 2" | "edition nvidia 2") ;;
+    "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
+    *) usage ;;
+esac
+status="$(bootc status --json)"
+
+case "$1" in
+    rollback)
+        if [[ "$(jq -r '.status.rollbackQueued // false' <<<"${status}")" == true ]]; then
+            echo "The previous version already starts at the next restart."
+            exit 0
+        fi
+        if [[ "$(jq -r '.status.rollback // empty | .image.imageDigest // empty' <<<"${status}")" == "" ]]; then
+            echo "There is no previous version to go back to." >&2
+            exit 1
+        fi
+        # The version left behind is set aside, so that the automatic
+        # updates do not install it again (/usr/libexec/sterenn-bootc)
+        digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
+        version="$(jq -r '.status.booted.image.version // "unknown"' <<<"${status}")"
+        bootc rollback
+        if [[ -n "${digest}" ]]; then
+            mkdir -p "${HOLD%/*}"
+            printf '%s %s\n' "${digest}" "${version}" > "${HOLD}"
+            echo "Version ${version} is set aside: updates start again with the next one."
+        fi
+        ;;
+    channel | pin)
+        # The same Sterenn OS image at another tag, signature checked. A
+        # dated tag never moves: no updates until `channel stable`.
+        tag="$2"
+        image="$(jq -r '.spec.image.image // empty' <<<"${status}")"
+        repo="${image%:*}"
+        if [[ "${image}" != "${VENDOR}"* || "${repo}" == "${image}" || "${image}" == *@* ]]; then
+            echo "This system does not follow a Sterenn OS image (${image:-none})." >&2
+            exit 1
+        fi
+        booted="$(jq -r '.status.booted.image.image.image // empty' <<<"${status}")"
+        staged="$(jq -r '.status.staged.image.image.image // empty' <<<"${status}")"
+        if [[ "${booted}" == "${repo}:${tag}" && -n "${staged}" && "${staged}" != "${booted}" ]]; then
+            # Back to the image this system runs, before the restart that
+            # would have left it (the switch turned back): nothing to
+            # download, the version waiting for the restart is dropped
+            rpm-ostree cleanup --pending
+            echo "Back to ${booted}: the version waiting for the next restart is dropped."
+        else
+            /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}:${tag}"
+        fi
+        # Another image to follow: nothing set aside any more
+        rm -f "${HOLD}"
+        ;;
+    edition)
+        # Asked by the first steps tour and by Tools when an NVIDIA graphics
+        # card is found
+        image="$(jq -r '.spec.image.image // empty' <<<"${status}")"
+        repo="${image%:*}"
+        tag="${image##*:}"
+        if [[ "${image}" != "${VENDOR}"* || "${repo}" == "${image}" || "${image}" == *@* ]]; then
+            echo "This system does not follow a Sterenn OS image (${image:-none})." >&2
+            exit 1
+        fi
+        if [[ "${repo}" == *-nvidia ]]; then
+            echo "This system already follows the NVIDIA edition."
+            exit 0
+        fi
+        /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}-nvidia:${tag}"
+        rm -f "${HOLD}"
+        # The driver is signed with this key: without it, Secure Boot refuses
+        # to load the driver. The password is not a secret (see the ujust
+        # recipe): the firmware asks for it once, at the machine itself.
+        key=/etc/pki/akmods/certs/akmods-ublue.der
+        if [[ -f "${key}" ]] && mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled' \
+            && ! mokutil --test-key "${key}" 2>/dev/null | grep -q 'already enrolled'; then
+            mokutil --timeout -1 || :
+            printf '%s\n%s\n' sterennos sterennos | mokutil --import "${key}"
+            echo "Driver key queued: at the next restart, choose \"Enroll MOK\" and type sterennos."
+        fi
+        ;;
+esac

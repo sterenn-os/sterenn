@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# FlatPark, a Flatpak remote, is off unless `ujust toggle-flatpark` turns it
+# on. A system that has it from an earlier image is brought to that default,
+# once:
+# - FlatPark on, no app installed from it: the remote is removed.
+# - Apps installed from FlatPark: the remote stays, so they keep getting
+#   updates, but at the lowest priority, after Flathub and COSMIC.
+# Afterwards the choice is the user's: this does not run again.
+set -euo pipefail
+
+STAMP=/var/lib/sterenn/flatpark-off-done
+
+if flatpak remotes --system --columns=name | grep -qx flatpark; then
+    apps="$(flatpak list --system --columns=application,origin | awk '$2 == "flatpark" {print $1}')"
+    if [[ -n "${apps}" ]]; then
+        echo "Apps installed from FlatPark, keeping it at the lowest priority:" ${apps}
+        flatpak remote-modify --system --prio=0 flatpark
+    else
+        echo "Removing the FlatPark remote (no app installed from it)"
+        flatpak remote-delete --system flatpark
+        rm -f /var/lib/flatpak/repo/flatpark.filter
+    fi
+fi
+
+install -d "$(dirname "${STAMP}")"
+touch "${STAMP}"

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Installer · Sterenn OS</title>
+  <meta name="description" content="Installer Sterenn OS pas à pas : clé USB, menu de démarrage, à côté de Windows ou à sa place, NVIDIA.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/fr/install/">
+  <meta property="og:title" content="Installer · Sterenn OS">
+  <meta property="og:description" content="Installer Sterenn OS pas à pas : clé USB, menu de démarrage, à côté de Windows ou à sa place, NVIDIA.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/fr/install/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/install/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/install/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/install/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/install/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/install/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/install/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/install/">
+  <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../why/">Pourquoi</a>
+        <a class="text" href="../install/" aria-current="page">Installer</a>
+        <a class="text" href="../docs/">Docs</a>
+        <a class="text" href="../screenshots/">Captures</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Langue" aria-label="Langue: Français"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">FR</span></summary>
+          <ul>
+            <li><a href="../../de/docs/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../docs/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../es/docs/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../fr/docs/" hreflang="fr" lang="fr" aria-current="page">Français</a></li>
+            <li><a href="../../it/docs/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../#download">Télécharger</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../why/">Pourquoi</a></li>
+            <li><a class="item" href="../install/" aria-current="page">Installer</a></li>
+            <li><a class="item" href="../docs/">Docs</a></li>
+            <li><a class="item" href="../screenshots/">Captures</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs" data-pagefind-body>
+    <section class="block">
+      <h1>Installer Sterenn OS, pas à pas</h1>
+      <p>Comptez une demi-heure. Vous pouvez d’abord essayer Sterenn OS depuis la clé USB&nbsp;: rien ne change sur l’ordinateur tant que vous ne lancez pas l’installation.</p>
+      <div class="needs">
+        <div><strong>Clé USB de 8 Go</strong>elle sera effacée</div>
+        <div><strong>64 Go de disque</strong>128 Go conseillés</div>
+        <div><strong>4 Go de mémoire</strong>8 Go conseillés</div>
+        <div><strong>PC 64 bits</strong>Intel ou AMD</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <ol class="steps">
+        <li id="backup"><h2>Sauvegardez vos fichiers</h2>
+          <p>Copiez vos documents et photos sur un disque externe ou en ligne. Faites-le même si vous gardez Windows&nbsp;: une erreur de disque est vite arrivée.</p></li>
+        <li id="download"><h2>Téléchargez la bonne version</h2>
+          <p>Une carte graphique NVIDIA (GeForce GTX&nbsp;16xx, RTX)&nbsp;? Prenez la version NVIDIA, sinon la version standard. Pour savoir, sous Windows&nbsp;: <em>Gestionnaire de périphériques → Cartes graphiques</em>.</p>
+          <p><a class="button primary" href="../#install">Télécharger</a></p></li>
+        <li id="usb"><h2>Créez la clé USB</h2>
+          <p>Installez <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a> (Windows ou Mac), choisissez <em>Sélectionner un fichier .iso</em>, puis votre clé, puis <em>Écrire</em>.</p></li>
+        <li id="boot"><h2>Démarrez sur la clé</h2>
+          <p>Clé branchée, allumez l’ordinateur en appuyant plusieurs fois sur la touche de votre marque, puis choisissez la clé USB.</p>
+          <table class="keys"><thead><tr><th>Marque</th><th>Touche</th></tr></thead><tbody><tr><td>Acer, Dell, Lenovo</td><td><kbd>F12</kbd></td></tr><tr><td>HP</td><td><kbd>F9</kbd> / <kbd>Échap</kbd></td></tr><tr><td>ASUS</td><td><kbd>F8</kbd> / <kbd>Échap</kbd></td></tr><tr><td>MSI</td><td><kbd>F11</kbd></td></tr><tr><td>Autre</td><td><kbd>F12</kbd>, <kbd>F11</kbd> / <kbd>Échap</kbd></td></tr></tbody></table>
+          <p class="note">Ça ne marche pas&nbsp;? Depuis Windows&nbsp;: <em>Paramètres → Système → Récupération → Démarrage avancé → Redémarrer maintenant</em>, puis <em>Utiliser un périphérique</em>.</p></li>
+        <li id="try"><h2>Essayez, puis installez</h2>
+          <p>Le bureau Sterenn OS démarre depuis la clé. Vérifiez le Wi-Fi, le son et l’écran. Quand tout va bien, ouvrez <strong>Install Sterenn OS</strong> sur le bureau.</p></li>
+        <li id="disk"><h2>Choisissez où installer</h2>
+          <div class="choices">
+            <div><h3>Remplacer Windows <span class="tag">le plus simple</span></h3><p>Dans l’installateur, choisissez le disque et demandez à libérer de l’espace en supprimant tout. Tout le disque est effacé.</p></div>
+            <div><h3>À côté de Windows</h3><p>D’abord, dans Windows, ouvrez <em>Gestion des disques</em>, faites un clic droit sur la partition Windows et <em>Réduire le volume</em> pour libérer au moins 64 Go. L’installateur utilise ensuite cet espace libre tout seul.</p></div>
+          </div>
+          <p class="note warn">Avant de réduire, coupez le chiffrement dans Windows&nbsp;: <em>Paramètres → Confidentialité et sécurité → Chiffrement de l’appareil</em> (ou BitLocker). Un second disque rien que pour Sterenn OS est encore plus simple.</p>
+          <p>Sterenn OS démarre ensuite par défaut. Pour lancer Windows, utilisez la touche de l’étape 4 et choisissez <em>Windows Boot Manager</em>.</p></li>
+        <li id="nvidia"><h2>Version NVIDIA&nbsp;: un écran bleu au premier redémarrage</h2>
+          <p>C’est normal et n’arrive qu’une fois, quand Secure Boot est activé&nbsp;: il autorise le pilote NVIDIA. Utilisez les flèches et <kbd>Entrée</kbd>. Le mot de passe est <code>sterennos</code> (le clavier peut être en QWERTY).</p>
+          <div class="mok">
+          <figure><svg viewBox="0 0 320 200" role="img" aria-label="Enroll key from disk"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Perform MOK management</text><text x="160" y="85" text-anchor="middle">Continue boot</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Enroll MOK</text><text x="160" y="129" text-anchor="middle">Enroll key from disk</text></svg><figcaption>1. <em>Enroll MOK</em></figcaption></figure>
+          <figure><svg viewBox="0 0 320 200" role="img" aria-label="Continue"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Enroll MOK</text><text x="160" y="85" text-anchor="middle">View key 0</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Continue</text></svg><figcaption>2. <em>Continue</em></figcaption></figure>
+          <figure><svg viewBox="0 0 320 200" role="img" aria-label="Yes"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Enroll the key(s)?</text><text x="160" y="85" text-anchor="middle">No</text><rect x="60" y="94" width="200" height="18" fill="#000"/><text x="160" y="107" text-anchor="middle" fill="#fff">Yes</text></svg><figcaption>3. <em>Yes</em></figcaption></figure>
+          <figure><svg viewBox="0 0 320 200" role="img" aria-label="Reboot"><rect width="320" height="200" fill="#0000a8"/><rect x="40" y="30" width="240" height="140" fill="#a8a8a8"/><text x="160" y="50" text-anchor="middle">Password:</text><text x="160" y="85" text-anchor="middle">**********</text><text x="160" y="107" text-anchor="middle"></text><rect x="60" y="116" width="200" height="18" fill="#000"/><text x="160" y="129" text-anchor="middle" fill="#fff">Reboot</text></svg><figcaption>4. <code>sterennos</code>, puis <em>Reboot</em></figcaption></figure>
+          </div>
+          <p>Raté&nbsp;? Le bureau démarre quand même, sans le pilote NVIDIA. Ouvrez <strong>Outils Sterenn OS → Pilote NVIDIA</strong>, cliquez sur <em>Autoriser</em>, puis redémarrez.</p></li>
+        <li id="welcome"><h2>Bienvenue</h2>
+          <p>Après le redémarrage, créez votre compte. La visite guidée s’ouvre ensuite et vous aide à tout régler.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Un Linux simple et sûr, pour toute la famille.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Découvrir</h2>
+        <ul>
+          <li><a href="../why/">Pourquoi Sterenn OS ?</a></li>
+          <li><a href="../screenshots/">Captures d’écran</a></li>
+          <li><a href="../#download">Télécharger</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Aide</h2>
+        <ul>
+          <li><a href="../install/">Guide d’installation</a></li>
+          <li><a href="../docs/">Documentation</a></li>
+          <li><a href="../docs/troubleshooting/">Dépannage</a></li>
+          <li><a href="../#faq">Questions fréquentes</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Projet</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Code source</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Signaler un problème</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Construit sur <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> et <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS est un projet indépendant, sans lien avec ces projets ni soutien de leur part.</p>
+  </footer>
+
+  <script src="../../site.js"></script>
+</body>
+</html>

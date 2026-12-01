@@ -1,0 +1,140 @@
+name: Helper stages
+description: >-
+  The helper stages of Containerfile.helpers (rebuilt COSMIC programs,
+  recolored themes), each one restored from the Actions cache into
+  <dir>/<stage> while its own inputs do not change (`just helpers-keys`),
+  built and saved otherwise (helper-stage). Used by the image build
+  (build.yml) and by helpers-cache.yml, which fills main's cache right after
+  a merge. Keep the list in line with `just helper-stages`. Needs just.
+inputs:
+  dir:
+    description: Directory of the helper stage outputs
+    required: true
+  lookup-only:
+    description: >-
+      'true' to only build and save the stages the cache does not have,
+      without downloading the others
+    required: false
+    default: 'false'
+  keys:
+    description: >-
+      File with the output of `just helpers-keys`, when the caller already
+      ran it (default: run here)
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - name: Helper stages cache keys
+      id: keys
+      shell: bash
+      env:
+        KEYS: ${{ inputs.keys }}
+      run: |
+        set -euo pipefail
+        if [[ -z "${KEYS}" ]]; then
+          KEYS="${RUNNER_TEMP}/helpers-keys"
+          just helpers-keys > "${KEYS}"
+        fi
+        while read -r stage key; do
+          echo "${stage}=helper-${stage}-${key}" >> "${GITHUB_OUTPUT}"
+        done < "${KEYS}"
+
+    - name: Helper stage theme
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: theme
+        key: ${{ steps.keys.outputs.theme }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+        cargo-lock: build_files/theme/Cargo.lock
+        cargo-weekly: 'true'
+
+    - name: Helper stage tour
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: tour
+        key: ${{ steps.keys.outputs.tour }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+        cargo-lock: build_files/first_steps/Cargo.lock
+        cargo-weekly: 'true'
+
+    - name: Helper stage greeter
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: greeter
+        key: ${{ steps.keys.outputs.greeter }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+
+    - name: Helper stage compositor
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: compositor
+        key: ${{ steps.keys.outputs.compositor }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+
+    - name: Helper stage store
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: store
+        key: ${{ steps.keys.outputs.store }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+
+    - name: Helper stage filemanager
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: filemanager
+        key: ${{ steps.keys.outputs.filemanager }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+
+    - name: Helper stage applets
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: applets
+        key: ${{ steps.keys.outputs.applets }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+        cargo: 'true'
+
+    - name: Helper stage plymouth
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: plymouth
+        key: ${{ steps.keys.outputs.plymouth }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+
+    - name: Helper stage icons
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: icons
+        key: ${{ steps.keys.outputs.icons }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+
+    - name: Helper stage cursors
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: cursors
+        key: ${{ steps.keys.outputs.cursors }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}
+
+    - name: Helper stage uupd
+      uses: ./.github/actions/helper-stage
+      with:
+        stage: uupd
+        key: ${{ steps.keys.outputs.uupd }}
+        dir: ${{ inputs.dir }}
+        lookup-only: ${{ inputs.lookup-only }}

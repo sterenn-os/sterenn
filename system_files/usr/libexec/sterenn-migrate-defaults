@@ -1,0 +1,315 @@
+#!/usr/bin/bash
+# Brings existing accounts to the current Sterenn OS defaults after an image
+# update, without touching what users chose themselves (--help for the ways
+# to run it).
+#
+# COSMIC reads each setting from ~/.config/cosmic first, then the image
+# default. Many settings are copied into the account although the user never
+# chose them (the first-run assistant writes the whole theme, COSMIC Settings
+# the values of a page it shows): such a copy pins the account to an old
+# default. So when the image default of a setting changed since the last run,
+# the account's copy is removed if it holds a default (the current one, the
+# one of the last run, or one of previous-defaults.list). Any other value is
+# the user's choice and is never touched.
+set -euo pipefail
+
+DEFAULTS_DIR="${STERENN_DEFAULTS_DIR:-/usr/share/cosmic}"
+MANIFEST="${STERENN_MANIFEST:-/usr/share/sterenn/defaults.list}"
+# Fedora's packaged defaults and older Sterenn OS defaults
+PREVIOUS="${STERENN_PREVIOUS:-/usr/share/sterenn/previous-defaults.list}"
+# A setting written from the installer choices (sterenn-user-defaults),
+# not an image default
+EXCLUDED_RE='^com\.system76\.(CosmicComp/v[0-9]+/xkb_config|CosmicAppletTime/v[0-9]+/(military_time|first_day_of_week))$'
+# GSettings keys set by the image (usr/share/glib-2.0/schemas/zz1-sterenn.gschema.override).
+# The color scheme and GTK theme are left out: COSMIC sets them from the
+# dark/light mode.
+GSETTINGS_KEYS=(
+    org.gnome.desktop.interface:icon-theme
+    org.gnome.desktop.interface:cursor-theme
+)
+# Wallpapers taken out of the image, each followed by the one that took its
+# place in COSMIC Settings. cosmic-bg shows no wallpaper at all when its file
+# is missing, so an account that had picked one moves to its replacement.
+REPLACED_WALLPAPERS=(
+    "/usr/share/backgrounds/sterenn/sterenn-galactic-river.jpg /usr/share/backgrounds/sterenn/sterenn-comet.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn.jpg /usr/share/backgrounds/sterenn/sterenn-crescent.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-eclipse.jpg /usr/share/backgrounds/sterenn/sterenn-crescent.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-deep-spiral.jpg /usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-gas-veils.jpg /usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-arcs.jpg"
+)
+
+# Apps the image moved in the dock, each with its place there (counted from
+# 0, the first app). An account that had pinned the app itself before has it
+# where it put it, often at the end, and its dock is its own (it does not
+# follow the image's): the app moves to the image's place, once. Moved again
+# later, it stays where the user puts it.
+MOVED_FAVORITES=(
+    "io.github.sterenn_os.Tools 0"
+)
+
+# Hash of a setting's value. Comment lines, white space and trailing commas
+# are ignored, so a copy written by COSMIC matches a default written by hand.
+value_hash() {
+    sed -E '/^[[:space:]]*\/\//d' | tr -d '[:space:]' | sed -E 's/,([])}])/\1/g' |
+        sha256sum | cut -d' ' -f1
+}
+
+# "gsettings/org.gnome.desktop.interface/icon-theme" -> "/org/gnome/desktop/interface/icon-theme"
+dconf_path() {
+    local schema="${1#gsettings/}"
+    schema="${schema%/*}"
+    printf '/%s/%s' "${schema//.//}" "${1##*/}"
+}
+
+print_manifest() {
+    local rel
+    while IFS= read -r -d '' rel; do
+        [[ "${rel}" =~ ${EXCLUDED_RE} ]] && continue
+        printf '%s %s\n' "$(value_hash <"${DEFAULTS_DIR}/${rel}")" "${rel}"
+    done < <(find "${DEFAULTS_DIR}" -type f -printf '%P\0' | sort -z)
+    local entry value
+    for entry in "${GSETTINGS_KEYS[@]}"; do
+        value="$(GSETTINGS_BACKEND=memory gsettings get "${entry%%:*}" "${entry##*:}")"
+        printf '%s gsettings/%s/%s\n' "$(printf '%s' "${value}" | value_hash)" \
+            "${entry%%:*}" "${entry##*:}"
+    done
+}
+
+hash_tree() {
+    local rel
+    while IFS= read -r -d '' rel; do
+        printf '%s %s\n' "$(value_hash <"$1/${rel}")" "${rel}"
+    done < <(find "$1" -type f -printf '%P\0' | sort -z)
+}
+
+# A COSMIC theme is one choice spread over many files (the builder COSMIC
+# Settings edits and the theme computed from it): they form one group, reset
+# only when every file of it holds a default. Any other setting is its own
+# group.
+group_of() {
+    if [[ "$1" =~ ^com\.system76\.CosmicTheme\.(Dark|Light)(\.Builder)?/ ]]; then
+        printf 'theme-%s' "${BASH_REMATCH[1]}"
+    else
+        printf '%s' "$1"
+    fi
+}
+
+# Moves the account off the wallpapers of REPLACED_WALLPAPERS, in the
+# wallpaper settings and in cosmic-bg's state (the login screen reads the
+# wallpaper there). Runs at every boot: a setting restored from an old backup
+# is caught too.
+replace_wallpapers() {
+    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
+    local state="${XDG_STATE_HOME:-${HOME}/.local/state}/cosmic"
+    local file pair old new
+    for file in "${config}"/com.system76.CosmicBackground*/v*/* \
+        "${state}"/com.system76.CosmicBackground*/v*/*; do
+        [[ -f "${file}" && ! -L "${file}" ]] || continue
+        for pair in "${REPLACED_WALLPAPERS[@]}"; do
+            old="${pair%% *}"
+            new="${pair##* }"
+            [[ ! -e "${old}" ]] && grep -qF "\"${old}\"" "${file}" || continue
+            echo "Wallpaper ${old##*/} is gone, using ${new##*/}: ${file#"${HOME}"/}"
+            sed -i "s|\"${old}\"|\"${new}\"|g" "${file}"
+        done
+    done
+}
+
+# Moves the apps of MOVED_FAVORITES in the account's own dock, once each
+# (the moves done are listed in ~/.local/state/sterenn/moved-favorites). Only
+# a dock in COSMIC's own format is changed: "[", one app per line, "]".
+move_favorites() {
+    local file="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic/com.system76.CosmicAppList/v1/favorites"
+    local state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn"
+    local entry app place line i
+    for entry in "${MOVED_FAVORITES[@]}"; do
+        app="${entry% *}"
+        place="${entry##* }"
+        grep -qxF "${entry}" "${state_dir}/moved-favorites" 2>/dev/null && continue
+        if [[ -f "${file}" && ! -L "${file}" ]]; then
+            local lines=() apps=() others=() valid=true found=false
+            mapfile -t lines <"${file}"
+            if [[ "${#lines[@]}" -ge 2 && "${lines[0]}" == "[" && "${lines[-1]}" == "]" ]]; then
+                for line in "${lines[@]:1:${#lines[@]}-2}"; do
+                    if [[ "${line}" =~ ^[[:space:]]*\"([^\"]+)\",?[[:space:]]*$ ]]; then
+                        apps+=("${BASH_REMATCH[1]}")
+                    else
+                        valid=false
+                    fi
+                done
+            else
+                valid=false
+            fi
+            for i in "${!apps[@]}"; do
+                if [[ "${apps[i]}" == "${app}" ]]; then
+                    found=true
+                    [[ "${i}" -ne "${place}" ]] || found=already
+                else
+                    others+=("${apps[i]}")
+                fi
+            done
+            if [[ "${valid}" == true && "${found}" == true ]]; then
+                apps=("${others[@]:0:place}" "${app}" "${others[@]:place}")
+                {
+                    echo "["
+                    printf '    "%s",\n' "${apps[@]}"
+                    printf ']'
+                } >"${file}.tmp"
+                mv -f "${file}.tmp" "${file}"
+                echo "Dock: ${app} moved to its place in the image's dock"
+            fi
+        fi
+        mkdir -p "${state_dir}"
+        echo "${entry}" >>"${state_dir}/moved-favorites"
+    done
+}
+
+# A setting whose default did not change is not looked at, so an old default
+# picked again later is kept. The GTK icon and cursor themes (GSettings)
+# follow the same rule.
+migrate_user() {
+    local config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
+    local state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn"
+    local state="${state_dir}/defaults.list"
+    local manifest_hash
+    manifest_hash="$(sha256sum <"${MANIFEST}" | cut -d' ' -f1)"
+
+    local -A current=() seen=() known=() changed_groups=() members=()
+    local hash rel
+    if [[ -f "${state}" ]]; then
+        # Nothing changed in the image defaults since the last run
+        [[ "$(head -n 1 "${state}")" == "manifest ${manifest_hash}" ]] && return 0
+        while read -r hash rel; do
+            [[ "${hash}" == manifest ]] || seen["${rel}"]="${hash}"
+        done <"${state}"
+    fi
+    if [[ -f "${PREVIOUS}" ]]; then
+        while read -r hash rel; do
+            known["${rel} ${hash}"]=1
+        done <"${PREVIOUS}"
+    fi
+    while read -r hash rel; do
+        current["${rel}"]="${hash}"
+        local group
+        group="$(group_of "${rel}")"
+        members["${group}"]+="${rel}"$'\n'
+        [[ "${seen[${rel}]:-}" == "${hash}" ]] || changed_groups["${group}"]=1
+    done <"${MANIFEST}"
+
+    # Hash of the account's value, empty when the account has none of its own
+    user_hash() {
+        if [[ "$1" == gsettings/* ]]; then
+            command -v dconf >/dev/null || return 0
+            local value
+            value="$(dconf read "$(dconf_path "$1")" 2>/dev/null || true)"
+            [[ -z "${value}" ]] || printf '%s' "${value}" | value_hash
+        elif [[ -f "${config}/$1" && ! -L "${config}/$1" ]]; then
+            value_hash <"${config}/$1"
+        fi
+    }
+    is_default() { # path hash
+        [[ "$2" == "${current[$1]}" || "$2" == "${seen[$1]:-}" || -n "${known[$1 $2]:-}" ]]
+    }
+
+    local group resets=() gsettings_resets=()
+    for group in "${!changed_groups[@]}"; do
+        local candidates=() all_default=true
+        while IFS= read -r rel; do
+            [[ -n "${rel}" ]] || continue
+            hash="$(user_hash "${rel}")"
+            [[ -n "${hash}" ]] || continue
+            if is_default "${rel}" "${hash}"; then
+                candidates+=("${rel}")
+            else
+                all_default=false
+            fi
+        done <<<"${members[${group}]}"
+        # A theme with any value of the user's own is kept as a whole
+        if [[ "${group}" == theme-* && "${all_default}" == false ]]; then
+            echo "Keeping the ${group#theme-} theme: it has the user's own colors"
+            continue
+        fi
+        resets+=("${candidates[@]}")
+    done
+
+    for rel in "${resets[@]}"; do
+        if [[ "${rel}" == gsettings/* ]]; then
+            gsettings_resets+=("${rel}")
+            continue
+        fi
+        echo "Following the new image default: ${rel}"
+        rm -f "${config:?}/${rel}"
+        # Empty version and component directories
+        local dir
+        dir="$(dirname "${config}/${rel}")"
+        while [[ "${dir}" != "${config}" && "${dir}" == "${config}"/* ]]; do
+            rmdir "${dir}" 2>/dev/null || break
+            dir="$(dirname "${dir}")"
+        done
+    done
+    if [[ "${#gsettings_resets[@]}" -gt 0 ]]; then
+        local commands=()
+        for rel in "${gsettings_resets[@]}"; do
+            echo "Following the new image default: ${rel}"
+            rel="${rel#gsettings/}"
+            commands+=("gsettings reset '${rel%/*}' '${rel##*/}'")
+        done
+        # No session yet at boot: dconf needs a bus of its own to write
+        dbus-run-session -- sh -c "$(printf '%s; ' "${commands[@]}")" ||
+            echo "Could not reset the GSettings keys"
+    fi
+
+    mkdir -p "${state_dir}"
+    {
+        echo "manifest ${manifest_hash}"
+        cat "${MANIFEST}"
+    } >"${state}.tmp"
+    mv -f "${state}.tmp" "${state}"
+}
+
+case "${1:-}" in
+--help)
+    cat <<EOF
+Usage: $0 [OPTION]
+  (nothing)              as root, at boot: every account
+  --user                 the current account (\$HOME)
+  --manifest             prints the list of the image's defaults (image build)
+  --replaced-wallpapers  prints "old new" for each wallpaper taken out of the
+                         image (image build test)
+  --hash-tree DIR        prints "hash path" for each file of DIR, to add a
+                         release's defaults to previous-defaults.list
+EOF
+    ;;
+--manifest)
+    print_manifest
+    ;;
+--hash-tree)
+    hash_tree "$2"
+    ;;
+--replaced-wallpapers)
+    printf '%s\n' "${REPLACED_WALLPAPERS[@]}"
+    ;;
+--user)
+    replace_wallpapers
+    move_favorites
+    migrate_user
+    ;;
+"")
+    # Every account (regular UIDs, home under /home), each with its own rights,
+    # before anyone logs in
+    while IFS=: read -r name _ uid _ _ home _; do
+        if ((uid >= 1000 && uid < 60000)) && [[ "${home}" == /home/* || "${home}" == /var/home/* ]] \
+            && [[ -d "${home}" ]]; then
+            echo "Account ${name}:"
+            runuser -u "${name}" -- env -i HOME="${home}" USER="${name}" LOGNAME="${name}" \
+                PATH=/usr/bin:/usr/sbin "$0" --user ||
+                echo "Account ${name}: could not apply the new defaults"
+        fi
+    done < <(getent passwd)
+    ;;
+*)
+    echo "Usage: $0 [--user | --manifest | --hash-tree DIR | --replaced-wallpapers]" >&2
+    exit 1
+    ;;
+esac

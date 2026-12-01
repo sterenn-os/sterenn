@@ -1,0 +1,119 @@
+---
+# Firefox installs only add-ons signed by Mozilla, themes included. When a
+# branch changes the Sterenn theme (branding/firefox-theme/build.py), this
+# builds it, has Mozilla sign it as an unlisted add-on and pushes the signed
+# file to the "firefox-theme-signed" branch: a commit pushed to the pull
+# request's branch from here would not start its checks. The run's summary
+# gives the two commands that take the file into the branch; lint checks
+# that the committed file is signed and matches build.py.
+#
+# Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, an API key
+# of the Mozilla account that owns the theme
+# (https://addons.mozilla.org/developers/addon/api/key/). Mozilla signs each
+# version once: raise VERSION in build.py with every change.
+name: Sign Firefox theme
+
+on:
+  push:
+    branches-ignore:
+      - main
+      - screenshots
+      - firefox-theme-signed
+    paths:
+      - 'branding/firefox-theme/**'
+      - '.github/workflows/sign-firefox-theme.yml'
+  workflow_dispatch:
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+env:
+  XPI: system_files/usr/share/sterenn/firefox/sterenn-theme.xpi
+  WEB_EXT_VERSION: "10.8.0"
+
+jobs:
+  sign:
+    name: Sign Firefox theme
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: write  # push the firefox-theme-signed branch
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Build the theme
+        id: build
+        run: |
+          python3 branding/firefox-theme/build.py theme
+          if [[ -f "${XPI}" ]] && python3 branding/firefox-theme/build.py --check "${XPI}"; then
+            echo "The committed file is already this theme, signed" >> "${GITHUB_STEP_SUMMARY}"
+            echo "signed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Set up Node.js
+        if: steps.build.outputs.signed != 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+
+      - name: Sign with Mozilla
+        if: steps.build.outputs.signed != 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${WEB_EXT_API_KEY}" || -z "${WEB_EXT_API_SECRET}" ]]; then
+            echo "::error::The AMO_JWT_ISSUER and AMO_JWT_SECRET secrets are missing (see this workflow's comments)"
+            exit 1
+          fi
+          npx --yes "web-ext@${WEB_EXT_VERSION}" lint --source-dir theme --self-hosted
+          version="$(jq -r .version theme/manifest.json)"
+          mkdir -p signed
+          if ! npx --yes "web-ext@${WEB_EXT_VERSION}" sign --channel unlisted \
+              --source-dir theme --artifacts-dir signed; then
+            echo "::error::Mozilla did not sign version ${version}. It signs each version once: if an earlier run got it signed, raise VERSION in branding/firefox-theme/build.py"
+            exit 1
+          fi
+          shopt -s nullglob
+          signed=(signed/*.xpi)
+          [[ ${#signed[@]} -eq 1 ]] || { echo "::error::Expected one signed file, got: ${signed[*]}"; exit 1; }
+          if ! python3 branding/firefox-theme/build.py --check "${signed[0]}"; then
+            # Show how Mozilla's file differs, to make build.py match it
+            # (with a new version) or report it
+            unzip -l "${signed[0]}"
+            unzip -p "${signed[0]}" manifest.json > signed-manifest.json
+            diff -u theme/manifest.json signed-manifest.json || true
+            exit 1
+          fi
+          mkdir -p "out/$(dirname "${XPI}")"
+          cp "${signed[0]}" "out/${XPI}"
+
+      - name: Push the firefox-theme-signed branch
+        if: steps.build.outputs.signed != 'true'
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ github.ref_name }}
+        working-directory: out
+        run: |
+          set -euo pipefail
+          git init -q -b firefox-theme-signed
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Firefox theme signed by Mozilla, from ${SOURCE} (${GITHUB_SHA})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" firefox-theme-signed
+          {
+            echo "Signed theme of ${SOURCE} (${GITHUB_SHA}) on the firefox-theme-signed branch. Take it with:"
+            echo '```'
+            echo "git fetch origin firefox-theme-signed"
+            echo "git checkout FETCH_HEAD -- ${XPI}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"

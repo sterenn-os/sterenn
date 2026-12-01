@@ -1,0 +1,338 @@
+//! Writes the Sterenn OS default COSMIC themes (dark and light), frosted
+//! glass on, to $XDG_CONFIG_HOME/cosmic; the image ships them as system
+//! defaults in /usr/share/cosmic.
+//!
+//! COSMIC apps read the computed theme, not the builder COSMIC Settings
+//! edits, so both are generated here with the same code as COSMIC Settings.
+//! The colors come from the logo and the wallpaper: a blue accent, a deep
+//! night blue for windows. The window hint is left unset so that it follows
+//! the accent, also one the user picks later.
+
+use cosmic_config::{ConfigSet, CosmicConfigEntry};
+use cosmic_theme::palette::{Srgb, Srgba};
+use cosmic_theme::{AlphaMap, BlurStrength, Theme, ThemeBuilder};
+
+/// Dark theme accent: the middle band of the logo mark (#4f8dff).
+const ACCENT_DARK: Srgb<u8> = Srgb::new(0x4f, 0x8d, 0xff);
+/// Dark theme accent of earlier images (reverted: the cyan
+/// side felt harsh and not "space" enough)
+const ACCENT_DARK_3A9DFF: Srgb<u8> = Srgb::new(0x3a, 0x9d, 0xff);
+/// Light theme accent: the deep blue of the logo's bottom band (#1d47c4), dark
+/// enough to stay readable on light surfaces.
+const ACCENT_LIGHT: Srgb<u8> = Srgb::new(0x1d, 0x47, 0xc4);
+
+/// Window background, dark theme: night blue at the lightness of COSMIC's
+/// default dark gray (oklch 0.225 0.03, hue of the accent).
+const BG_DARK: Srgb<u8> = Srgb::new(0x14, 0x1c, 0x2a);
+/// Window background, light theme: a cool, barely blue gray at the lightness
+/// of COSMIC's default light gray (oklch 0.88 0.012).
+const BG_LIGHT: Srgb<u8> = Srgb::new(0xd3, 0xd8, 0xe0);
+/// Tint of buttons and other controls (oklch chroma 0.03, hue of the accent;
+/// COSMIC only keeps its hue and chroma).
+const NEUTRAL_TINT: Srgb<u8> = Srgb::new(0x5a, 0x64, 0x75);
+
+fn colors(builder: ThemeBuilder, accent: Srgb<u8>, bg: Srgb<u8>) -> ThemeBuilder {
+    let bg: Srgb = bg.into_format();
+    builder
+        .accent(accent.into_format())
+        .bg_color(Srgba::new(bg.red, bg.green, bg.blue, 1.0))
+        .neutral_tint(NEUTRAL_TINT.into_format())
+}
+
+/// The same switches as "Frosted glass" in COSMIC's first-run assistant.
+fn frosted(mut builder: ThemeBuilder) -> ThemeBuilder {
+    builder.frosted_windows = true;
+    builder.frosted_system_interface = true;
+    builder.frosted_panel = true;
+    builder.frosted_applets = true;
+    builder
+}
+
+/// Frosted glass settings of COSMIC Settings (Appearance > Frosted glass).
+///
+/// With COSMIC's defaults (Thickness Medium, Glass opacity 0.5) the blur
+/// erases the thin arcs of the default wallpaper and the surface looks
+/// plain, not like glass. So:
+/// - "Thickness" Low: the arcs stay visible as soft lines behind windows,
+///   the panel and the dock;
+/// - "Glass opacity" 0.2 in the dark theme (surfaces about 45 % opaque),
+///   0.35 in the light theme (about 63 %), which keeps dark text readable.
+///
+/// The panel and the dock use the theme's background: the same glass.
+const THICKNESS: BlurStrength = BlurStrength::Low;
+const GLASS_OPACITY_DARK: f32 = 0.2;
+const GLASS_OPACITY_LIGHT: f32 = 0.35;
+
+/// Frosted glass of earlier images: (thickness, glass opacity)
+const GLASS_0_8: (BlurStrength, f32) = (BlurStrength::High, 0.8);
+const GLASS_0_65: (BlurStrength, f32) = (BlurStrength::High, 0.65);
+
+/// The alpha map COSMIC Settings writes for a "Glass opacity" value (same
+/// formula as cosmic-settings 1.11.0 and 1.12.0, appearance/mod.rs,
+/// Message::Glass).
+fn glass_alpha_map(glass: f32) -> AlphaMap {
+    let alpha_map = AlphaMap::default();
+    let offset = (glass - 0.5) / 0.5
+        * if glass < 0.5 {
+            alpha_map.extremely_high_2
+        } else {
+            1.0 - alpha_map.extremely_low
+        };
+    alpha_map.offset(offset)
+}
+
+fn frosted_glass(mut builder: ThemeBuilder, thickness: BlurStrength, glass: f32) -> ThemeBuilder {
+    builder.frosted = thickness;
+    builder.alpha_map = glass_alpha_map(glass);
+    builder
+}
+
+/// The Sterenn OS dark and light themes with the given dark accent and
+/// frosted glass (thickness, glass opacity of the dark theme, of the light
+/// theme).
+fn sterenn(
+    accent_dark: Srgb<u8>,
+    thickness: BlurStrength,
+    glass_dark: f32,
+    glass_light: f32,
+) -> [ThemeBuilder; 2] {
+    [
+        frosted_glass(
+            colors(frosted(ThemeBuilder::dark()), accent_dark, BG_DARK),
+            thickness,
+            glass_dark,
+        )
+        .icon_theme(ICON_THEME),
+        frosted_glass(
+            colors(frosted(ThemeBuilder::light()), ACCENT_LIGHT, BG_LIGHT),
+            thickness,
+            glass_light,
+        )
+        .icon_theme(ICON_THEME),
+    ]
+}
+
+/// The icon theme, part of the theme since COSMIC 1.12 (libcosmic 4c853eb;
+/// COSMIC 1.11 read it from com.system76.CosmicTk, still shipped in
+/// system_files for older accounts).
+const ICON_THEME: &str = "sterenn";
+
+/// The names COSMIC Settings shows for the default themes (Appearance), and
+/// the constellations (theme bundles) that hold them. The same in every
+/// language.
+const NAME_DARK: &str = "Sterenn Dark";
+const NAME_LIGHT: &str = "Sterenn Light";
+const SLUG_DARK: &str = "sterenn-dark";
+const SLUG_LIGHT: &str = "sterenn-light";
+
+fn named(mut builder: ThemeBuilder, name: &str) -> ThemeBuilder {
+    builder.palette.as_mut().name = name.to_owned();
+    builder
+}
+
+/// The constellations (COSMIC theme bundles) "Sterenn Dark" and "Sterenn
+/// Light", in the form that COSMIC Settings lists as the system's own
+/// themes (the same as System76's, pop-os/cosmic-theme-bundles): a preset
+/// ("base") of the theme and of its builder, and a package id. Their
+/// wallpaper (the Background part) is a copy of our per-theme default,
+/// added by build_files/10-system-files.sh.
+///
+/// They hold exactly the default themes: COSMIC Settings compares the live
+/// theme with them, and would otherwise save the default as an extra theme.
+/// The frosted glass settings are not part of a constellation: COSMIC keeps
+/// them when another one is picked.
+fn bundles(dark: &ThemeBuilder, light: &ThemeBuilder) {
+    for (slug, builder) in [(SLUG_DARK, dark), (SLUG_LIGHT, light)] {
+        let id = format!("com.system76.CosmicThemeBundle.{slug}");
+        let config = |part: &str, version| {
+            cosmic_config::Config::new(&format!("{id}.{part}"), version).expect("bundle config")
+        };
+        config("Theme", Theme::VERSION)
+            .set("base", builder.clone().build())
+            .expect("write bundle theme");
+        config("Builder", ThemeBuilder::VERSION)
+            .set("base", builder)
+            .expect("write bundle builder");
+        let package = config("Package", 1);
+        package
+            .set("package_id", &id)
+            .expect("write bundle package id");
+        package
+            .set("version", "1.0.0")
+            .expect("write bundle package version");
+    }
+}
+
+/// Writes a dark and a light theme (builder and computed theme).
+fn write(dark: ThemeBuilder, light: ThemeBuilder) {
+    dark.write_entry(&ThemeBuilder::dark_config().expect("dark builder config"))
+        .expect("write dark builder");
+    dark.build()
+        .write_entry(&Theme::dark_config().expect("dark theme config"))
+        .expect("write dark theme");
+
+    light
+        .write_entry(&ThemeBuilder::light_config().expect("light builder config"))
+        .expect("write light builder");
+    light
+        .build()
+        .write_entry(&Theme::light_config().expect("light theme config"))
+        .expect("write light theme");
+}
+
+/// Without an argument: the Sterenn OS themes. With "stock", "frosted",
+/// "glass-0.8", "glass-0.65" or "accent-3a9dff": themes from earlier images,
+/// which accounts may still hold as a copy (COSMIC's own default, written by
+/// the first-run assistant, the same with frosted glass, the default before
+/// the blue colors, the blue themes with earlier frosted glass settings, and
+/// the short-lived cyan accent). They go into
+/// /usr/share/sterenn/previous-defaults.list, so that
+/// sterenn-migrate-defaults can tell them from a user's own choice.
+fn main() {
+    match std::env::args().nth(1).as_deref() {
+        None => {
+            let [dark, light] = sterenn(
+                ACCENT_DARK,
+                THICKNESS,
+                GLASS_OPACITY_DARK,
+                GLASS_OPACITY_LIGHT,
+            );
+            let (dark, light) = (named(dark, NAME_DARK), named(light, NAME_LIGHT));
+            write(dark.clone(), light.clone());
+            bundles(&dark, &light);
+        }
+        Some("accent-3a9dff") => write_pair(sterenn(
+            ACCENT_DARK_3A9DFF,
+            THICKNESS,
+            GLASS_OPACITY_DARK,
+            GLASS_OPACITY_LIGHT,
+        )),
+        Some("glass-0.8") => {
+            write_pair(sterenn(ACCENT_DARK, GLASS_0_8.0, GLASS_0_8.1, GLASS_0_8.1))
+        }
+        Some("glass-0.65") => write_pair(sterenn(
+            ACCENT_DARK,
+            GLASS_0_65.0,
+            GLASS_0_65.1,
+            GLASS_0_65.1,
+        )),
+        Some("stock") => write(ThemeBuilder::dark(), ThemeBuilder::light()),
+        Some("frosted") => write(
+            frosted(ThemeBuilder::dark()),
+            frosted(ThemeBuilder::light()),
+        ),
+        Some(other) => panic!("unknown theme variant {other}"),
+    }
+}
+
+fn write_pair([dark, light]: [ThemeBuilder; 2]) {
+    write(dark, light);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use cosmic_theme::palette::Srgba;
+
+    /// WCAG 2.1 contrast ratio of two colors (their alpha left out)
+    fn contrast(a: Srgba, b: Srgba) -> f32 {
+        let luminance = |c: Srgba| {
+            let linear = |v: f32| {
+                if v <= 0.040_45 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * linear(c.red) + 0.7152 * linear(c.green) + 0.0722 * linear(c.blue)
+        };
+        let (l1, l2) = (luminance(a), luminance(b));
+        (l1.max(l2) + 0.05) / (l1.min(l2) + 0.05)
+    }
+
+    fn rgb(c: Srgba) -> Srgb<u8> {
+        Srgb::new(c.red, c.green, c.blue).into_format()
+    }
+
+    fn themes() -> [Theme; 2] {
+        let [dark, light] = sterenn(
+            ACCENT_DARK,
+            THICKNESS,
+            GLASS_OPACITY_DARK,
+            GLASS_OPACITY_LIGHT,
+        );
+        [
+            named(dark, NAME_DARK).build(),
+            named(light, NAME_LIGHT).build(),
+        ]
+    }
+
+    #[test]
+    fn glass_opacity_like_cosmic_settings() {
+        // COSMIC Settings' default glass opacity (0.5) changes nothing
+        assert_eq!(glass_alpha_map(0.5), AlphaMap::default());
+        // More glass opacity, more opaque surfaces
+        let alpha = |glass| glass_alpha_map(glass).blurred_alpha(THICKNESS);
+        assert!(alpha(GLASS_OPACITY_DARK) < alpha(GLASS_OPACITY_LIGHT));
+        assert!(alpha(GLASS_OPACITY_LIGHT) < alpha(0.5));
+        assert!(alpha(GLASS_OPACITY_DARK) > 0.0);
+    }
+
+    #[test]
+    fn the_sterenn_themes() {
+        let [dark, light] = themes();
+        assert!(dark.is_dark && !light.is_dark);
+        assert_eq!(
+            (dark.name.as_str(), light.name.as_str()),
+            (NAME_DARK, NAME_LIGHT)
+        );
+        assert_eq!(rgb(dark.accent_color()), ACCENT_DARK);
+        assert_eq!(rgb(light.accent_color()), ACCENT_LIGHT);
+        for theme in [&dark, &light] {
+            assert_eq!(theme.icon_theme, ICON_THEME);
+            assert_eq!(theme.frosted, THICKNESS);
+            assert!(theme.frosted_windows && theme.frosted_panel);
+            // The window hint follows the accent
+            assert_eq!(theme.window_hint, None);
+        }
+    }
+
+    /// Text stays readable on the themes' surfaces (WCAG AA: 4.5 for text,
+    /// 3 for the accent color used as text, as COSMIC does for links and
+    /// selected items)
+    #[test]
+    fn readable_text() {
+        for theme in themes() {
+            let name = &theme.name;
+            for (what, text, surface, minimum) in [
+                (
+                    "text on windows",
+                    theme.on_bg_color(),
+                    theme.bg_color(),
+                    4.5,
+                ),
+                (
+                    "text on cards",
+                    theme.primary(false).on,
+                    theme.primary(false).base,
+                    4.5,
+                ),
+                (
+                    "text on accent buttons",
+                    theme.on_accent_color(),
+                    theme.accent_color(),
+                    4.5,
+                ),
+                (
+                    "accent text on windows",
+                    theme.accent_text_color(),
+                    theme.bg_color(),
+                    3.0,
+                ),
+            ] {
+                let ratio = contrast(text, surface);
+                assert!(ratio >= minimum, "{name}: {what}: {ratio:.2} < {minimum}");
+            }
+        }
+    }
+}

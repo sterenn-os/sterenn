@@ -1,0 +1,9 @@
+cosign.key
+_build_*
+output
+_build-*/**
+*_rpm-ostree_*
+build_files/theme/target/
+_site/
+__pycache__/
+*.whl

@@ -1,0 +1,262 @@
+# Sterenn OS branding
+
+## Logo
+
+"Sky layers": a disc cut into three bands by two curved gaps, like the
+layers of the sky seen from space, tilted a little, from the palest blue at
+the top to the deepest at the bottom. `logo/mark.py` draws it with exact arcs
+(no masks), for the SVGs, the prompt font and the icons that carry it; marks
+in one color have wider gaps. The wordmark "sterenn" is Manrope SemiBold,
+stored as outlines in `logo/glyphs.json` (written by `logo/glyphs.py`) so the
+SVGs need no font. The same file holds the full name "Sterenn OS", which the
+default wallpaper and the boot screen show.
+
+- `logo/sterenn-logo.svg`: the mark (installed as the `sterenn-logo` icon)
+- `logo/sterenn-logo-symbolic.svg`: the mark in one color (installed as
+  `sterenn-logo-symbolic`, the icon of the Sterenn OS group in the App
+  Library)
+- `logo/sterenn-readme-banner.svg`: the README header, the logo and the
+  name in white on the night sky of the tour (`tour/build.py`)
+- `logo/sterenn-logo.png`: the mark, 512 px (Artifact Hub)
+- `logo/sterenn-logo-horizontal-dark.svg` / `-light.svg`: mark + wordmark,
+  for dark and light backgrounds
+- `logo/sterenn-os-logo-horizontal-dark.svg`: mark + "Sterenn OS", for dark
+  backgrounds; its text alone is the name on the boot screen and in the
+  release wallpapers' corner
+- `logo/sterenn-os-name-dark.svg`: "Sterenn OS" alone, its box fitted to the
+  letters, beside the mark in the website's header and footer
+- `logo/sterenn-favicon.svg`: the website's tab icon, the mark in its colors
+  for light backgrounds when the browser is light
+
+## Boot screen
+
+The `Sterenn OS` Plymouth theme, in
+`system_files/usr/share/plymouth/themes/sterenn/`. It is Fedora's BGRT
+theme (the PC maker's logo from the firmware, for a flicker-free boot) with
+our images:
+
+- `bgrt-fallback.png`: the mark at 192x192, shown in the middle when the
+  firmware has no logo (virtual machines, some PCs)
+- `watermark.png`: "Sterenn OS" alone, 70 px high, at the bottom (the
+  middle of the screen already shows the mark when the PC has no logo)
+
+Regenerate both with `node plymouth/render.js` (Playwright).
+- the spinner: Fedora's frames tinted with the logo blues at build time
+  (`build_files/plymouth/tint.py`)
+
+The theme file itself is generated from Fedora's `bgrt.plymouth` during the
+build (`build_files/20-cosmic.sh`), so it follows Fedora's settings.
+
+Regenerate the SVGs with `python3 logo/build.py`.
+
+## Wallpaper
+
+All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
+
+- `sterenn-45-polaris.jpg`, and one per later release
+  (`sterenn-<Fedora release>-<name>.jpg`): the release's wallpaper, the
+  default COSMIC wallpaper and the greeter background of its release (see
+  below)
+- `sterenn-arcs.jpg`: the logo mark, left of centre, with fainter orbits
+  around it (`wallpaper/shaders/echoes.frag`, `wallpaper/logo_mark.py`), the
+  default before Sterenn OS Polaris, offered in Settings
+- `sterenn-comet.jpg`: a comet high on the right, its straight blue ion tail
+  and its wider, curved dust tail streaming towards the lower left, offered
+  in Settings
+- `sterenn-crescent.jpg`: a large night-blue planet lit from behind, only a
+  thin crescent showing on its left, opening to the right, with a small
+  moon in the opening, offered in Settings
+- `sterenn-galaxy.jpg`: a tilted spiral galaxy, offered in Settings
+- `sterenn-line-orbits.jpg`: line art, bundles of orbit lines from two
+  corners, offered in Settings
+- `sterenn-milky-way.jpg`: the Milky Way rising above the curve of a deep
+  blue planet along the bottom, its thin atmosphere glowing where its star
+  is about to rise, offered in Settings
+- `sterenn-ringed-planet.jpg`: a giant ringed planet towards the lower
+  right, its thin rings sweeping across the frame, offered in Settings
+- `sterenn-waves.jpg`: waves of fine lines, cyan to blue, over the
+  night-blue field and flat stars of the arcs wallpaper, offered in Settings
+
+COSMIC Settings lists the wallpapers in the order of the folders on disk
+(alphabetical in the deployed image), so the file names put the release
+wallpapers first (a digit sorts before a letter), oldest first, then the
+others in alphabetical order. Settings offers no other wallpapers but those
+of COSMIC's constellations (its theme bundles, in Settings > Appearance),
+which the build keeps in `/usr/share/backgrounds/system76` so that they
+come after ours; Fedora's wallpapers and COSMIC's others are left out
+(`build_files/20-cosmic.sh`).
+
+### Release wallpapers
+
+Each release is named after a star (`build_files/release-names`) and has its
+own wallpaper, drawn by `wallpaper/release.py` with the same rules so that
+they make a series:
+
+- the release's star sits where the logo sits on the arcs wallpaper, left of
+  centre, the only star with four thin rays
+- its constellation is drawn from its stars' real positions
+  (`wallpaper/stars.py`, J2000), as on a sky chart: thin lines that stop
+  short of the stars, dots sized by magnitude, turned so that it unfolds from
+  the star towards the lower right, the same size on every release, clear of
+  the panel, the dock and the name, and whole on 4:3 screens
+- circles around the star, as far apart on every release, echo the orbits
+  of the arcs wallpaper, over its night-blue field and in the logo's blues
+  (`wallpaper/shaders/release.frag`); only the scatter of the small stars
+  changes from one release to the next
+- "Sterenn OS" and the release's name, in Manrope Regular and pale blue
+  (`wallpaper/release-glyphs.json`, written by `wallpaper/release_glyphs.py`),
+  sit in the bottom right corner, whole on 16:9, 16:10 and 3:2 screens once
+  COSMIC crops the wallpaper to fill (4:3, 5:4 and 21:9 screens cut part of
+  it), with no stars next to them
+
+The names follow the same idea: after Polaris, the brightest stars seen from
+Europe, one per constellation, so that no two release wallpapers show the
+same one. A new release name needs its constellation in `wallpaper/stars.py`
+(lint checks it); a new Fedora release in the Containerfile needs its
+wallpaper rendered and set as the default (`wallpaper/build.sh`, then the
+three `com.system76.CosmicBackground*` defaults, `Containerfile.helpers` and
+the `Justfile`; lint checks them too). The previous releases' wallpapers stay
+in the image for the accounts that picked them.
+
+Keep the main elements inside the centre so they survive cropping to 16:10,
+4:3 and 21:9. `wallpaper/build.sh` renders them all; the output is
+deterministic (fixed seeds). Keep the file names: accounts that picked a
+wallpaper in Settings point to its path, and cosmic-bg shows no wallpaper at
+all when that file is gone. To take a wallpaper out, add it with the one
+that replaces it to `REPLACED_WALLPAPERS` in
+`system_files/usr/libexec/sterenn-migrate-defaults`, which moves those
+accounts to the replacement at boot.
+
+The first steps tour shows the wallpapers as small thumbnails (224x126 JPEGs
+in `system_files/usr/share/sterenn/wallpapers/`, same file names; 448x252 for
+the release wallpapers, as the tour shows the release's own larger, in the
+place of four, and leaves the earlier releases' to COSMIC Settings): run
+`python3 branding/tour/thumbnails.py` from the repository root after adding, removing or changing a wallpaper
+(the image build checks that each wallpaper has its thumbnail).
+
+There are no light versions: the same wallpaper serves both themes. Later
+COSMIC releases read a wallpaper per theme (`com.system76.CosmicBackground.Dark`
+/ `.Light`); both point to the default.
+
+The shader wallpapers are GLSL fragment shaders in `wallpaper/shaders/`
+(`common.glsl` holds the palette, noise, stars and the film-like finish),
+rendered tile by tile with WebGL 2 in Playwright's headless Chromium by
+`wallpaper/shaders/render.js NAME OUT.png [WIDTH HEIGHT]`. They keep the
+top panel and the dock readable: no black edges, nothing dazzling behind
+them. The sky behind them (`skyBase` in `common.glsl`) is the logo's blue,
+lighter at the top, as on the arcs and the release wallpapers.
+
+The waves are drawn as SVG by `wallpaper/concept.py`, rendered by
+`wallpaper/render.js` and laid over their field (`wallpaper/shaders/waves.frag`)
+by `wallpaper/compose.py waves`, with a fine grain against banding. The
+night-blue field of the arcs, release and waves wallpapers is `nightField` in
+`common.glsl`.
+
+`wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
+header image. It was offered in Settings until 2026-11 and is kept out of the
+image for now (it may come back). It is built from two layers:
+
+- `wallpaper/sky.py`: sky gradient, procedural Milky Way and stars (numpy)
+- `wallpaper/foreground.py`: the logo mark as a planet, its three bands
+  lit from the top left, in a blue halo (SVG, rendered by
+  `wallpaper/render.js` with Playwright's Chromium)
+
+`wallpaper/compose.py dark` dims the
+sky, adds a blue glow behind the planet and a fine grain against banding, and
+writes the JPEG.
+
+## fastfetch
+
+`fastfetch` (an alias of `ublue-fastfetch`) shows the mark as terminal art
+next to the system information, in place of Bluefin's dinosaurs:
+
+- `system_files/usr/share/ublue-os/fastfetch/sterenn-dark.txt` /
+  `-light.txt`: the mark as text, 20 rows by 47 columns. Each cell holding
+  part of the mark is a glyph of the Sterenn Prompt font (`prompt-font/`)
+  that draws the mark's exact shape inside that cell, in that cell's color,
+  laid out for COSMIC Terminal's cells (8.4 by 20 pixels at its default
+  size). So the disc is as round and smooth as text. Cells have no
+  background color: the terminal is translucent, and opaque backgrounds
+  would show as dark squares. The light version uses the mark's colors for
+  light backgrounds. Regenerate them with `python3 fastfetch/build.py`
+  (needs fontTools), after any change to the font's logo cells.
+- `system_files/usr/share/ublue-os/fastfetch.jsonc`: the modules (image, OS,
+  COSMIC version, hardware...), with Nerd Font icons
+- `system_files/usr/bin/ublue-fastfetch`: picks the logo for the COSMIC
+  dark/light mode; `ublue-bling-fastfetch` gives the keys the COSMIC accent
+  color. A user's own `~/.config/fastfetch/config.jsonc` is used instead
+  when it exists.
+
+## Shell prompt font
+
+`system_files/usr/share/fonts/sterenn/sterenn-prompt.ttf`, generated
+by `python3 prompt-font/build.py <output>` (fontTools): the arrows, the logo
+mark and the icons of the Starship prompt
+(`system_files/usr/share/sterenn/starship.toml`), and the cells of the
+fastfetch logo, in plane 16 private use code points. The arrows span COSMIC Terminal's whole line (1.4 times the font
+size, with its default font Noto Sans Mono); Nerd Font arrows only reach the
+font's own height there. Rebuild the font after any change to the script:
+the image copies the committed font, and the Lint workflow fails when it is
+not the one the script builds (`python3 prompt-font/build.py --check <font>`).
+
+## Icons
+
+The `Sterenn OS` icon theme is Tela circle, recolored with the accent
+(`build_files/icon_theme/`), with a few icons of our own in front of it.
+`icons/build.py` draws them as SVG:
+
+- folders, home, desktop, network and trash (`build_files/icon_theme/layer/places/`):
+  a whole folder in the logo blues (back panel with its tab, a sheet of paper,
+  a lighter front panel) with a white symbol. The Projects folder (code, `</>`)
+  and the Games folder (a gamepad) have one too: COSMIC Files finds them in
+  user-dirs.dirs (`build_files/filemanager/patch.py`)
+- common file types (`build_files/icon_theme/layer/mimetypes/`): a light page
+  whose symbol and folded corner take the color of the type (documents blue,
+  spreadsheets green, archives amber...). Language-specific icons (Python,
+  Rust...) stay Tela's.
+- the live ISO's welcome tour and installer (`iso_files/welcome/*.svg`): the
+  mark on a night-blue disk
+- the first steps tour's page icons and the Keyboard shortcuts app's icon
+  (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-tour-*.svg`),
+  in the style of the dock buttons: an accent disk, white symbols, the less
+  important parts in translucent white
+
+The files are named like Tela's, and the theme also takes every name that
+Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
+`python3 icons/build.py` after a change.
+
+## Avatars
+
+The profile pictures offered in COSMIC Settings, 512x512 PNGs in
+`system_files/usr/share/pixmaps/faces/`: a white drawing on a colored
+gradient with a few faint stars, in the style of the dock icons, one hue per
+avatar. `pop-robot.png`, the picture COSMIC Settings gives accounts without
+one, is a link to `planet.png`.
+
+- `avatars/make.py`: draws the SVGs into `avatars/svg/`
+- `avatars/bbox.js` measures each drawing; `avatars/offsets.json` holds the
+  shifts that center it
+- `avatars/earth-ortho.py`: the land of the Earth avatar
+  (`avatars/earth-land.txt`), from Natural Earth
+- `avatars/export.js`: renders the PNGs with Playwright's Chromium
+
+Regenerate them with `python3 avatars/make.py` then
+`node avatars/export.js ../system_files/usr/share/pixmaps/faces`, and
+compress them losslessly with
+`oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`
+(the same pixels in under a third of the size).
+
+## Licenses
+
+The project's own artwork (logo, wallpapers, icons drawn by
+`icons/build.py`, the avatars, the prompt font, the Plymouth images) is under the
+repository's Apache-2.0 license. Third-party parts shipped in the image:
+
+| Part | Source | License |
+|------|--------|---------|
+| Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) SemiBold | SIL Open Font License 1.1 |
+| Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
+| Land outlines of the Earth avatar (`avatars/earth-land.txt`) | [Natural Earth](https://www.naturalearthdata.com), 1:110m land | Public domain |
+| Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
+| Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
+| Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |

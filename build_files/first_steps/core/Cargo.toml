@@ -1,0 +1,24 @@
+# What the programs share that draws no window, and the parental controls'
+# service, built without libcosmic. The sources are with the others, in
+# ../src (core.rs is the root of the library).
+[package]
+name = "sterenn-core"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "sterenn_core"
+path = "../src/core.rs"
+
+# The service that applies the parental controls' rules as root
+[[bin]]
+name = "sterenn-parental-daemon"
+path = "../src/parental_daemon.rs"
+
+[dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

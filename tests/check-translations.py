@@ -1,0 +1,175 @@
+#!/usr/bin/python3
+"""Every text the apps translate in place, tr("..."), is in the template
+(.pot) of each program that compiles it, so that it cannot slip through
+untranslated. The programs' own `--check` (run by the image build) then
+makes sure every template text is translated in every language; it only
+sees the lists of texts the programs keep (TEXTS), which this check
+completes. A text is also defined only once in each template and
+translation: gettext's own tools (msgfmt, translation editors) refuse a
+file with a text twice. A text that two programs share reads the same in
+both (the same button, the same name), French and Italian use the
+typographic apostrophe (l’écran), and no space comes before "…". A
+translation keeps the places of its text that the app fills ({}, {name}):
+without one, the version, the name or the time it stands for is not shown.
+Run by tests/lint.sh."""
+
+import pathlib
+import re
+import sys
+
+CRATE = pathlib.Path(__file__).resolve().parent.parent / "build_files/first_steps"
+# Each program: its source root and its template
+PROGRAMS = {
+    "src/main.rs": "po/sterenn-tour.pot",
+    "src/tools.rs": "po/tools/sterenn-tools.pot",
+    "src/parental.rs": "po/parental/sterenn-parental-controls.pot",
+    "src/parental_daemon.rs": "po/parental/sterenn-parental-controls.pot",
+}
+TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
+# A module declaration, with the file named by #[path = "..."] when it has one
+MOD = re.compile(
+    r'^\s*(?:#\[path\s*=\s*"([^"]+)"\]\s*)?(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;', re.M
+)
+# The modules a program takes from the libraries the programs share
+# (sterenn_apps: lib.rs, sterenn_core: core.rs): `use sterenn_apps::{a, b};`,
+# `use sterenn_core::a::...;`, and the modules those use (crate::a)
+SHARED_LIST = re.compile(r"\bsterenn_(?:apps|core)::\{([^}]*)\}")
+SHARED_ONE = re.compile(r"\b(?:sterenn_(?:apps|core)|crate)::(\w+)")
+MSGID = re.compile(r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)', re.M)
+ENTRY = re.compile(
+    r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'
+    r'msgstr "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)',
+    re.M,
+)
+# The catalogs of one language, by program
+CATALOGS = {"tour": "po/{}.po", "tools": "po/tools/{}.po", "parental": "po/parental/{}.po"}
+# Shared texts that may read differently in one program, on purpose:
+# (text, language): the program whose translation differs
+SHARED_EXCEPTIONS = {
+    # The tour's "Back" goes to the previous step of a wizard (Précédent);
+    # the other apps' goes back to their main page (Retour)
+    ("Back", "fr"): "tour",
+    # The tour invites to try (imperative); the Tools menus name an action
+    # (infinitive), like every other entry there
+    ("Lock the screen", "it"): "tour",
+    ("Take a screenshot", "it"): "tour",
+}
+STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_])'(?=[^\W_])")
+# A place the app fills: {} or {name}
+FILLED = re.compile(r"\{[a-z]*\}")
+
+
+def unescape(text):
+    return re.sub(r"\\(.)", lambda m: {"n": "\n", "t": "\t"}.get(m.group(1), m.group(1)), text)
+
+
+def rust_unescape(text):
+    # A backslash at the end of a line joins it to the next, without the
+    # next line's indentation
+    text = re.sub(r"\\\n\s*", "", text)
+    return unescape(text)
+
+
+def msgids(path):
+    ids = []
+    for match in MSGID.finditer(path.read_text()):
+        more = re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(2))
+        ids.append(unescape(match.group(1) + "".join(more)))
+    return ids
+
+
+def template(path):
+    return set(msgids(path))
+
+
+def translations(path):
+    """{text: translation} of a .po file, its header left out"""
+    found = {}
+    for match in ENTRY.finditer(path.read_text()):
+        text = unescape(match.group(1) + "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(2))))
+        if text:
+            found[text] = unescape(
+                match.group(3) + "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(4)))
+            )
+    return found
+
+
+errors = 0
+for po in sorted(CRATE.glob("po/**/*.po*")):
+    seen = set()
+    for text in msgids(po):
+        if text and text in seen:
+            print(f"{po.relative_to(CRATE)}: defined twice: {text!r}")
+            errors += 1
+        seen.add(text)
+languages = sorted(po.stem for po in CRATE.glob("po/*.po"))
+for lang in languages:
+    catalogs = {
+        name: translations(CRATE / pattern.format(lang))
+        for name, pattern in CATALOGS.items()
+        if (CRATE / pattern.format(lang)).exists()
+    }
+    for name, found in catalogs.items():
+        where = CATALOGS[name].format(lang)
+        for text, translation in found.items():
+            if lang in ("fr", "it") and STRAIGHT_APOSTROPHE.search(translation):
+                print(f"{where}: straight apostrophe, use ’: {translation!r}")
+                errors += 1
+            if " …" in translation:
+                print(f"{where}: space before …: {translation!r}")
+                errors += 1
+            if translation and sorted(FILLED.findall(text)) != sorted(FILLED.findall(translation)):
+                print(f"{where}: not the same {{}} as {text!r}: {translation!r}")
+                errors += 1
+    shared = set()
+    for found in catalogs.values():
+        shared |= {text for text in found if sum(text in other for other in catalogs.values()) > 1}
+    for text in sorted(shared):
+        apart = SHARED_EXCEPTIONS.get((text, lang))
+        versions = {
+            name: found[text] for name, found in catalogs.items() if text in found and name != apart
+        }
+        if len(set(versions.values())) > 1:
+            print(f"{lang}: {text!r} reads differently: {versions}")
+            errors += 1
+for root, pot in PROGRAMS.items():
+    known = template(CRATE / pot)
+    # The program's modules, and theirs (src/ is flat: a module's own
+    # modules are files next to it, or the file its #[path] names), and
+    # the modules of the shared libraries that it uses, and theirs
+    files = [CRATE / root]
+    for file in files:
+        source = file.read_text()
+        names = [path or f"{name}.rs" for path, name in MOD.findall(source)]
+        for listed in SHARED_LIST.findall(source):
+            names += [f"{name.strip()}.rs" for name in listed.split(",") if name.strip()]
+        names += [f"{name}.rs" for name in SHARED_ONE.findall(source)]
+        for name in names:
+            module = CRATE / "src" / name
+            if module.exists() and module not in files:
+                files.append(module)
+    for file in files:
+        source = file.read_text()
+        # Not the unit tests
+        source = source.split("#[cfg(test)]")[0]
+        for match in TR.finditer(source):
+            text = rust_unescape(match.group(1))
+            if text not in known:
+                line = source.count("\n", 0, match.start()) + 1
+                print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
+                errors += 1
+# The French and Italian texts of the launchers and the password prompts
+# (Keywords stay as people type them)
+SYSTEM_TEXT = re.compile(
+    r'^(?:Name|GenericName|Comment)\[(?:fr|it)\]=(.*)$|xml:lang="(?:fr|it)">([^<]*)<', re.M
+)
+for file in sorted((CRATE / "../../system_files").resolve().rglob("*")):
+    if file.suffix not in (".desktop", ".policy") or not file.is_file():
+        continue
+    for match in SYSTEM_TEXT.finditer(file.read_text()):
+        text = match.group(1) or match.group(2) or ""
+        if STRAIGHT_APOSTROPHE.search(text):
+            print(f"{file.relative_to(CRATE.parent.parent)}: straight apostrophe, use ’: {text!r}")
+            errors += 1
+print(f"translations: {errors} problem(s) found")
+sys.exit(1 if errors else 0)

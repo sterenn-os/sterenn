@@ -1,0 +1,81 @@
+#!/usr/bin/bash
+# bootc as uupd runs it (UUPD_BOOTC_BINARY, set in uupd.service.d and
+# uupd-manual.service.d). Every command goes straight to bootc, with two
+# differences:
+#
+# - Automatic updates do not install again a version left with "Go back".
+#   sterenn-updates-helper notes its digest in /var/lib/sterenn/update-hold,
+#   and `upgrade` reports no update while the registry still serves that
+#   image. A newer image removes the note.
+# - Downloads (`upgrade` without --check, `switch`) copy bootc's progress
+#   (JSON lines on --progress-fd) to /run/sterenn/update-progress.jsonl,
+#   which the Updates app reads for its progress bar. uupd reads the progress
+#   itself on fd 3 and gets the same lines.
+set -euo pipefail
+
+BOOTC=/usr/bin/bootc
+HOLD=/var/lib/sterenn/update-hold
+PROGRESS=/run/sterenn/update-progress.jsonl
+
+# Runs bootc and exits with its status, copying the progress of a download
+# (the copy is removed when bootc ends, which hides the bar)
+run_bootc() {
+    local download=false status=0
+    case "${1:-}" in
+        upgrade) [[ " $* " == *" --check "* ]] || download=true ;;
+        switch) download=true ;;
+    esac
+    if [[ "${download}" != true ]] || ! { mkdir -p "${PROGRESS%/*}" && : > "${PROGRESS}"; }; then
+        exec "${BOOTC}" "$@"
+    fi
+    chmod 0644 "${PROGRESS}"
+    if [[ " $* " == *" --progress-fd 3 "* ]]; then
+        # uupd's pipe stays on fd 4 for the copy
+        exec 4>&3
+        "${BOOTC}" "$@" 3> >(tee -a "${PROGRESS}" >&4) || status=$?
+    else
+        # bootc wants a pipe there
+        "${BOOTC}" "$@" --progress-fd 3 3> >(cat >> "${PROGRESS}") || status=$?
+    fi
+    rm -f "${PROGRESS}"
+    exit "${status}"
+}
+
+if [[ "${1:-}" != upgrade || ! -s "${HOLD}" ]]; then
+    run_bootc "$@"
+fi
+
+read -r held version < "${HOLD}" || true
+booted="$("${BOOTC}" status --json | jq -r '.status.booted.image.imageDigest // empty')" || booted=""
+if [[ -z "${held:-}" || "${booted}" == "${held}" ]]; then
+    # Running the version that was set aside after all: nothing to hold
+    rm -f "${HOLD}"
+    run_bootc "$@"
+fi
+
+# What the registry serves now (only its manifest is downloaded)
+if ! check="$("${BOOTC}" upgrade --check 2>&1)"; then
+    # Offline or registry error: let bootc report it
+    run_bootc "$@"
+fi
+# The digest found, from bootc's status (JSON: the check caches it), else
+# from what the check printed
+available="$("${BOOTC}" status --json 2>/dev/null \
+    | jq -r '.status.booted.cachedUpdate.imageDigest // empty')" || available=""
+if [[ -z "${available}" ]]; then
+    available="$(sed -n 's/^  Digest: //p' <<<"${check}" | head -n 1)"
+fi
+if [[ "${available}" == "${held}" ]]; then
+    image="$("${BOOTC}" status --json 2>/dev/null | jq -r '.spec.image.image // empty')" || image=""
+    [[ -n "${image}" ]] || image="$(sed -n 's/^Update available for: //p' <<<"${check}" | head -n 1)"
+    # The words uupd looks for when it checks for an update
+    echo "No changes in: ${image} (version ${version:-?} was set aside after going back to the previous one)"
+    exit 0
+fi
+# A newer image (or none at all): the version set aside is behind us
+[[ -z "${available}" ]] || rm -f "${HOLD}"
+if [[ " $* " == *" --check "* ]]; then
+    echo "${check}"
+    exit 0
+fi
+run_bootc "$@"

@@ -1,0 +1,18 @@
+# Parental controls: the web filter of a child account (instance: its user
+# id). Its DNS queries are sent here (nftables rules of
+# sterenn-parental-controls.service), and from here to the CleanBrowsing
+# family filter (adult content, gambling, malicious sites, safe search
+# forced in search engines and YouTube) or to systemd-resolved, with the
+# sites a parent blocked or allowed for it. Started, with its options, and
+# stopped by sterenn-parental-controls.service (parental_sites.rs). Only on
+# an address of its own, 127.100.x.y: the other accounts keep using
+# systemd-resolved (127.0.0.53).
+[Unit]
+Description=Sterenn OS parental controls: web filter of the account %i
+After=network.target
+
+[Service]
+EnvironmentFile=/run/sterenn/parental-dns/%i.env
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-file \
+    --bind-interfaces --port=53 --no-resolv --no-hosts --cache-size=1000 $DNSMASQ_ARGS
+Restart=on-failure

@@ -1,0 +1,741 @@
+---
+name: Build container image
+# Builds the image, boot-tests it and publishes it. Channels (tags installed
+# systems follow), as in Fedora CoreOS: dev gets every change merged to main,
+# testing one build a day with Fedora's package updates, stable a testing
+# build a week old (promote-stable.yml). Triggers, without duplicate builds:
+#   - pull requests: build and boot test, nothing is published,
+#   - pushes to main (merged pull requests, Renovate base image updates): dev,
+#   - every day: testing, unless it was built by hand in the last hours,
+#   - by hand: testing by default, or dev (check-cosmic-version.yml, after
+#     its merge).
+# Changes that do not end up in the image (website, docs, other workflows,
+# Renovate config) do not start a build.
+on:
+  pull_request:
+    branches:
+      - main
+    # Same list for pushes to main (YAML anchor)
+    paths-ignore: &not-in-image
+      - '**/README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'LICENSE'
+      - 'docs/**'
+      - 'website/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/renovate.json5'
+      - '.github/scripts/**'
+      - '.github/workflows/build-live-iso.yml'
+      - 'tests/vm-iso-install-test.sh'
+      - '.github/workflows/check-app-sources.yml'
+      - 'tests/check-app-sources.sh'
+      - '.github/workflows/check-cosmic-version.yml'
+      - '.github/workflows/clean-images.yml'
+      - '.github/workflows/helpers-cache.yml'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/promote-stable.yml'
+      - '.github/workflows/release-notes.yml'
+      - '.github/workflows/test-update.yml'
+      - 'tests/vm-update-test.sh'
+      - '.github/workflows/lint.yml'
+      - '.github/actionlint.yaml'
+      - 'tests/lint.sh'
+      # The checks lint.sh runs on what is in the repository, without the image
+      - 'tests/check-cosmic-config.sh'
+      - 'tests/check-dev-tools.py'
+      - 'tests/check-helpers.sh'
+      - 'tests/check-scripts.sh'
+      - 'tests/check-site-links.py'
+      - 'tests/check-translations.py'
+  schedule:
+    # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):
+    # ublue-os/base-main is rebuilt around 01:10 and 04:10 UTC, this leaves
+    # a margin for a late upstream build. Not on the hour, when GitHub delays
+    # scheduled runs most (by hours at times).
+    - cron: '17 6 * * *'
+  push:
+    branches:
+      - main
+    paths-ignore: *not-in-image
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel to publish to (from main)"
+        type: choice
+        options: [testing, dev]
+        default: testing
+
+env:
+  IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
+  # The daily build is skipped if testing was built within this many hours
+  RECENT_BUILD_HOURS: 8
+
+# Pull requests: a new push cancels the running build. Main: builds queue up
+# instead, so a publishing build is never cut short.
+# The daily build has a group of its own: GitHub keeps only one pending run
+# per group, so a daily run (often hours late) would otherwise replace the
+# pending build of a just merged change, then skip itself as main was built
+# recently, and that change would not be published. It
+# skips itself while a testing build started by hand runs or waits
+# (recent_build), and the version tag push refuses a version another build
+# already took. Builds started by hand have a group of their own for the
+# same reason: a testing build waiting behind a dev build would cancel the
+# pending dev build, and a merge a pending testing build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'daily' || github.event_name == 'workflow_dispatch' && format('manual-{0}', github.ref) || github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  recent_build:
+    name: Check for a recent build
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - name: Look for a recent build of main
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          since="$(date -u -d "-${RECENT_BUILD_HOURS} hours" +%FT%TZ)"
+          # Successful, running or queued testing builds of main (daily or
+          # by hand; dev builds come from pushes), other than this run. A dev
+          # build started by hand is counted too: rare, and harmless.
+          recent="$(gh run list --workflow build.yml --branch main --limit 50 \
+            --json databaseId,status,conclusion,createdAt,event,url \
+            --jq "map(select(.databaseId != ${GITHUB_RUN_ID}
+                  and (.event == \"schedule\" or .event == \"workflow_dispatch\")
+                  and .createdAt >= \"${since}\"
+                  and (.status != \"completed\" or .conclusion == \"success\")))
+                  | .[0].url // empty")"
+          if [ -n "${recent}" ]; then
+            echo "testing was built in the last ${RECENT_BUILD_HOURS} hours, skipping: ${recent}"
+            echo "skip=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "skip=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+  # The channel, and one version for all the images of this build. testing,
+  # as in Bluefin: <Fedora>.<YYYYMMDD>, then .1, .2... if an image of the day
+  # is already on GHCR (`just version`), which only happens when testing is
+  # built again by hand. The daily build has a concurrency group of its own
+  # (see above): a testing build started by hand while it runs can pick the
+  # same version. The later push then stops, and the report job starts a new
+  # testing build, which picks the next version.
+  version:
+    name: Pick the version
+    needs: recent_build
+    # recent_build only runs for the daily build
+    if: >-
+      !cancelled() &&
+      (needs.recent_build.result == 'skipped' ||
+       (needs.recent_build.result == 'success' && needs.recent_build.outputs.skip != 'true'))
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read  # just version reads the tags taken
+      pull-requests: read  # pr-images
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      channel: ${{ steps.version.outputs.channel }}
+      suffixes: ${{ steps.images.outputs.suffixes }}
+      full: ${{ steps.full.outputs.full }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      # Pull requests that do not touch NVIDIA only build sterenn
+      - name: Pick the images
+        id: images
+        uses: ./.github/actions/pr-images
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # The rechunk and the SBOM only change how the image is published, not
+      # what it holds: pull requests skip them (about 11 minutes), unless they
+      # change these steps (Justfile, this workflow) or come from Renovate
+      # (base images, chunkah). Main builds always run them,
+      # and boot-test the rechunked image before publishing it.
+      - name: Pick the publishing steps to test
+        id: full
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          full=true
+          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${HEAD_REF}" != renovate/* ]]; then
+            # A diff too large for the API: run them
+            if files="$(gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" --name-only)" \
+               && ! grep -qxE 'Justfile|Containerfile|\.github/workflows/build\.yml' <<< "${files}"; then
+              full=false
+              echo "::notice::The pull request does not touch the Justfile, the Containerfile or this workflow: no rechunk nor SBOM (main builds run them)"
+            fi
+          fi
+          echo "full=${full}" >> "${GITHUB_OUTPUT}"
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      # testing: the next free version of the day (`just version`). dev and
+      # pull requests: the date and commit, never published as a version tag.
+      - name: Pick the version
+        id: version
+        env:
+          INPUT_CHANNEL: ${{ inputs.channel }}
+          GHCR_CREDS: ${{ github.actor }}:${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          case "${GITHUB_EVENT_NAME}" in
+            schedule) channel=testing ;;
+            workflow_dispatch) channel="${INPUT_CHANNEL:-testing}" ;;
+            *) channel=dev ;;
+          esac
+          if [[ "${channel}" == testing ]]; then
+            image="$(just image_name)"
+            # Same images as the build_push matrix
+            version="$(just version "${image}" "${image}-nvidia")"
+          else
+            version="$(just fedora-version).$(date -u +%Y%m%d)-dev.$(git rev-parse --short HEAD)"
+          fi
+          echo "Channel: ${channel}, version: ${version}"
+          echo "channel=${channel}" >> "${GITHUB_OUTPUT}"
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+  build_push:
+    name: Build and push ${{ matrix.image_suffix && format('image ({0})', matrix.image_suffix) || 'image' }}
+    needs: version
+    if: ${{ !cancelled() && needs.version.result == 'success' }}
+    runs-on: ubuntu-26.04
+    # About 60 to 75 minutes; a stuck run would hold up the main builds queued
+    # behind it
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # sterenn, and sterenn-nvidia with the NVIDIA driver
+        # (build_files/35-nvidia.sh); only sterenn for pull requests that
+        # do not touch NVIDIA (.github/actions/pr-images)
+        image_suffix: ${{ fromJSON(needs.version.outputs.suffixes) }}
+
+    permissions:
+      # actions: read lets pull requests download the screenshots of main
+      actions: read
+      contents: read
+      packages: write
+    # The signing key (SIGNING_SECRET) lives in the "release" environment,
+    # which only the main branch may use: builds of main take it, pull
+    # requests and other branches run without an environment (and never
+    # sign). An empty name means no environment.
+    environment: ${{ (github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'release' || '' }}
+
+    # "true" when another build of main published this version first
+    outputs:
+      version_taken: ${{ steps.push-image.outputs.version_taken }}
+
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+
+    steps:
+      # Action versions are pinned to commits and updated by Renovate.
+      # No git credentials left in the checkout: the build runs the
+      # repository's scripts as root, and nothing here pushes to git.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Maximize build space
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      - name: Check Just Syntax
+        shell: bash
+        run: |
+          just check
+
+      - name: Image Name
+        id: image-name
+        env:
+          IMAGE_SUFFIX: ${{ matrix.image_suffix }}
+        run: |
+          IMAGE_NAME=$(just image_name)
+          if [[ -n "${IMAGE_SUFFIX}" ]]; then
+            IMAGE_NAME="${IMAGE_NAME}-${IMAGE_SUFFIX}"
+          fi
+
+          echo "IMAGE_NAME=${IMAGE_NAME}" >> $GITHUB_ENV
+
+      # The local tag of the build: its channel (testing or dev)
+      - name: Default Tag
+        id: gen-default-tag
+        env:
+          CHANNEL: ${{ needs.version.outputs.channel }}
+        run: |
+          echo "DEFAULT_TAG=${CHANNEL}" >> $GITHUB_ENV
+
+      - name: Prepare environment
+        run: |
+          # Lowercase the image uri https://github.com/macbre/push-to-ghcr/issues/12
+          echo "IMAGE_REGISTRY=${IMAGE_REGISTRY,,}" >> ${GITHUB_ENV}
+          echo "IMAGE_NAME=${IMAGE_NAME,,}" >> ${GITHUB_ENV}
+
+      # Cosign checks the signatures of the images the build starts from
+      # (below), and signs the published image: installed systems only accept
+      # updates signed with the key matching cosign.pub
+      # (/etc/containers/policy.json), so an unsigned image is an error.
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          # be careful when upgrading major versions
+          cosign-release: 'v3.1.6'
+
+      # base-main, brew and projectbluefin/common must carry their publishers'
+      # signatures; the build then uses the verified base-main digest
+      - name: Verify the source images
+        run: |
+          set -euo pipefail
+          base_ref="$(just verify-sources)"
+          echo "BASE_IMAGE_REF=${base_ref}" >> "${GITHUB_ENV}"
+
+      # The image is built, rechunked, boot-tested and pushed in the root podman
+      # storage, where `bootc install` (tests/vm-lib.sh) reads it: no copy from
+      # the user storage (3 to 6 minutes, and a second copy on the disk).
+      # ROOT_ENV runs a command as root with the variables the just recipes
+      # read (sudo resets the environment), without the runner's runtime
+      # directory (root podman would leave root-owned files there that break
+      # rootless podman). GIT_OPTIONAL_LOCKS=0: `git status` leaves the
+      # runner's index alone.
+      - name: Use the root podman storage
+        run: |
+          set -euo pipefail
+          root_env="sudo env -u XDG_RUNTIME_DIR -u DBUS_SESSION_BUS_ADDRESS PATH=${PATH} IMAGE_NAME=${IMAGE_NAME} GIT_OPTIONAL_LOCKS=0"
+          echo "ROOT_ENV=${root_env}" >> "${GITHUB_ENV}"
+          # git refuses, as root, a checkout owned by another user
+          sudo git config --system --add safe.directory "${GITHUB_WORKSPACE}"
+          # Without the native overlay diff, committing a layer walks the whole
+          # image (minutes for each RUN step). Root overlay mounts lose it
+          # with Ubuntu's metacopy=on and the kernel's redirect_dir default;
+          # rootless podman can use neither, so it always had it.
+          conf=/etc/containers/storage.conf
+          [[ -f "${conf}" ]] || sudo cp /usr/share/containers/storage.conf "${conf}"
+          sudo sed -i -E 's/,metacopy=on|metacopy=on,?//' "${conf}"
+          sudo modprobe overlay
+          for param in redirect_dir metacopy; do
+            echo N | sudo tee "/sys/module/overlay/parameters/${param}" >/dev/null
+          done
+          ${root_env} podman info --format '{{ json .Store.GraphStatus }}'
+
+      # Helper stages (Containerfile.helpers: rebuilt COSMIC programs, recolored
+      # themes): each one restored from the Actions cache while its own inputs
+      # do not change, built otherwise. A stage that had to be built is named
+      # in the run summary, with the time it took. After a merge,
+      # helpers-cache.yml builds main's missing stages at once, without
+      # waiting for the builds queued here.
+      - name: Helper stages
+        uses: ./.github/actions/helper-stages
+        with:
+          dir: ${{ runner.temp }}/helpers
+
+      # This actually builds the container image
+      - name: Build Image
+        id: build-image
+        env:
+          HELPERS_DIR: ${{ runner.temp }}/helpers
+        run: |
+          ${ROOT_ENV} HELPERS_DIR="${HELPERS_DIR}" BASE_IMAGE_REF="${BASE_IMAGE_REF}" just build \
+            ${IMAGE_NAME} \
+            ${DEFAULT_TAG} \
+            ${VERSION}
+
+      # Smaller delta updates for installed systems (`just chunkah-rechunk`)
+      - name: Rechunk
+        id: rechunk
+        if: needs.version.outputs.full == 'true'
+        run: |
+          ${ROOT_ENV} just chunkah-rechunk \
+            ${IMAGE_NAME} \
+            ${DEFAULT_TAG}
+
+      - name: Generate Build Tags
+        id: gen-build-tags
+        run: |
+          alias_tags="$(just generate-build-tags \
+                        ${IMAGE_NAME} \
+                        ${DEFAULT_TAG} \
+                        ${VERSION})"
+
+          echo "Tags for this Action..."
+          echo "${alias_tags}"
+          echo "alias_tags=${alias_tags}" >> $GITHUB_OUTPUT
+
+      - name: Tag Image
+        id: tag-images
+        env:
+          ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
+        run: |
+          ${ROOT_ENV} just tag-images \
+            "${IMAGE_NAME}" \
+            "${DEFAULT_TAG}" \
+            "${ALIAS_TAGS}"
+
+      # Software bill of materials (SPDX) of the image, from its mounted root
+      # file system: the RPMs and the binaries installed outside them, not
+      # every file they own nor the language libraries bundled inside them
+      # (with every cataloger: 10,000 entries, 93 MB, 4.5 minutes). Made in
+      # the background while the boot test runs (about 4 minutes saved), and
+      # for pull requests only when they change it (see the version job);
+      # attached to the published image after it is signed.
+      - name: Install Syft
+        if: needs.version.outputs.full == 'true'
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        id: syft
+
+      - name: Start the SBOM
+        if: needs.version.outputs.full == 'true'
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/sbom"
+          mkdir -p "${dir}"
+          root=$(${ROOT_ENV} podman image mount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}")
+          # At the lowest priority, so it slows the virtual machine the least
+          nohup sudo nice -n 19 env SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
+            sh -c '"$0" "$@"; echo $? > "'"${dir}"'/status"' \
+            "${SYFT}" scan "dir:${root}" --quiet --select-catalogers rpm,binary \
+            --source-name "${IMAGE_REGISTRY}/${IMAGE_NAME}" --source-version "${VERSION}" \
+            -o "spdx-json=${dir}/sbom.spdx.json" > "${dir}/syft.log" 2>&1 &
+
+      # Boot smoke test: install the image to a virtual disk, boot it in QEMU
+      # and check the login screen comes up. A failing image is not pushed.
+      - name: Prepare the boot test
+        uses: ./.github/actions/vm-test-setup
+
+      # 50 minutes: the full test takes about 30, and a slow runner must not
+      # fail a build of main.
+      - name: Boot test
+        timeout-minutes: 50
+        env:
+          TARGET_IMGREF: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}
+          # The virtual machine has no NVIDIA GPU for these to work with
+          EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
+          # The desktop tour and the checks after it run on sterenn only.
+          # sterenn-nvidia adds a driver to the same system and is built from
+          # the same commit, so its test stops once the test user has a
+          # session (start, units, Secure Boot, kernel arguments, first-boot
+          # apps, login, crashes).
+          BOOT_TEST: ${{ matrix.image_suffix == 'nvidia' && 'short' || 'full' }}
+        run: |
+          tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${RUNNER_TEMP}/boot-test"
+
+      # Logs, screenshots and the screenshot sheet linked from the run summary
+      - name: Publish the boot test results
+        if: always()
+        uses: ./.github/actions/vm-test-results
+        with:
+          dir: ${{ runner.temp }}/boot-test
+          name: boot-test-${{ env.IMAGE_NAME }}
+          title: ${{ env.IMAGE_NAME }}
+
+      # Pull requests and branches: what this build changes on screen,
+      # compared with the boot test screenshots of the latest build of main
+      # (tests/screenshot-diff.py). Information only: never fails the build.
+      - name: Compare the screenshots with main
+        id: screenshot-diff
+        if: always() && matrix.image_suffix == '' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHOTS: ${{ runner.temp }}/boot-test/screenshots
+          MAIN: ${{ github.event.repository.default_branch }}
+          # A pull request's build is of the pull request merged into main
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          compgen -G "${SHOTS}/*.png" >/dev/null || { echo "No screenshots to compare"; exit 0; }
+          # The latest successful build of main whose boot test results
+          # (kept 7 days) are still there
+          mapfile -t runs < <(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/runs?branch=${MAIN}&status=success&per_page=20" \
+            --jq '.workflow_runs[] | select(.event != "pull_request") | "\(.id) \(.head_sha)"')
+          reference="" sha=""
+          for entry in "${runs[@]}"; do
+            read -r id head <<< "${entry}"
+            found="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/artifacts?name=boot-test-${IMAGE_NAME}" \
+              --jq '[.artifacts[] | select(.expired | not)] | length')"
+            if (( found > 0 )); then reference="${id}" sha="${head}"; break; fi
+          done
+          if [[ -z "${reference}" ]]; then
+            echo "::notice::No recent build of ${MAIN} with screenshots: nothing to compare with"
+            exit 0
+          fi
+          dir="${RUNNER_TEMP}/screenshots-main"
+          gh run download "${reference}" -R "${GITHUB_REPOSITORY}" -n "boot-test-${IMAGE_NAME}" -D "${dir}"
+          tests/screenshot-diff.py "${dir}/screenshots" "${SHOTS}" "${RUNNER_TEMP}/screenshot-diff.md" \
+            "${RUNNER_TEMP}/screenshot-changes-${IMAGE_NAME}.jpg" \
+            "Changes on screen · ${GITHUB_REF_NAME} · $(git rev-parse --short HEAD)"
+          {
+            echo "## Changes on screen"
+            echo
+            echo "Compared with [the latest build of ${MAIN}](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${reference}) (${sha:0:7})."
+            if [[ -n "${BASE}" && "${BASE}" != "${sha}" ]]; then
+              echo "${MAIN} has changed since that build (now ${BASE:0:7}): what was merged since shows up here too."
+            fi
+            echo
+            cat "${RUNNER_TEMP}/screenshot-diff.md"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          if [[ -f "${RUNNER_TEMP}/screenshot-changes-${IMAGE_NAME}.jpg" ]]; then
+            echo "sheet=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Upload the screenshot changes
+        id: upload-screenshot-diff
+        if: always() && steps.screenshot-diff.outputs.sheet == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ runner.temp }}/screenshot-changes-${{ env.IMAGE_NAME }}.jpg
+          archive: false
+          retention-days: 7
+
+      - name: Link the screenshot changes in the run summary
+        if: always() && steps.upload-screenshot-diff.outcome == 'success'
+        continue-on-error: true
+        env:
+          URL: ${{ steps.upload-screenshot-diff.outputs.artifact-url }}
+        run: |
+          echo "[Open the changes, before and after](${URL}) (one image, opens in the browser)." >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Finish the SBOM
+        id: sbom
+        if: needs.version.outputs.full == 'true'
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/sbom"
+          file="${dir}/sbom.spdx.json"
+          trap '${ROOT_ENV} podman image unmount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" >/dev/null || true' EXIT
+          for (( i = 0; i < 180; i++ )); do
+            [[ -s "${dir}/status" ]] && break
+            sleep 5
+          done
+          cat "${dir}/syft.log" || true
+          status="$(cat "${dir}/status" 2>/dev/null || echo "none")"
+          [[ "${status}" == 0 ]] || { echo "::error::Syft failed or did not finish (status: ${status})"; exit 1; }
+          sudo chown "$(id -u):$(id -g)" "${file}"
+          # Without the file lists Syft copies from the RPM database (every
+          # file of every package: about 80 MB), down to the packages
+          jq -c 'del(.files, .packages[].hasFiles) | .relationships |= map(select(.relationshipType != "CONTAINS"))' \
+            "${file}" > "${file}.tmp"
+          echo "SBOM before trimming: $(du -h "${file}" | cut -f1)"
+          mv "${file}.tmp" "${file}"
+          packages=$(jq '.packages | length' "${file}")
+          rpms=$(jq '[.packages[] | select(.externalRefs[]?.referenceLocator | startswith("pkg:rpm/"))] | length' "${file}")
+          echo "SBOM: ${packages} packages (${rpms} RPMs), $(du -h "${file}" | cut -f1)"
+          # The image has well over a thousand RPMs: far fewer means a broken scan
+          (( rpms > 500 )) || { echo "::error::Only ${rpms} RPMs in the SBOM"; exit 1; }
+          echo "file=${file}" >> "${GITHUB_OUTPUT}"
+
+      # The terminal crop (prompt and fastfetch) as base64 in the log, for
+      # tools that can read job logs but not download artifacts (branches and
+      # pull requests only, to keep the main build logs short)
+      - name: Print the terminal screenshot
+        if: always() && matrix.image_suffix == '' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch)
+        run: |
+          dir="${RUNNER_TEMP}/boot-test/screenshots"
+          shot="${dir}/07-terminal-zoom.png"
+          [[ -f "${shot}" ]] || shot="$(compgen -G "${dir}/07-terminal.*" | head -n 1 || true)"
+          [[ -n "${shot}" ]] || { echo "No terminal screenshot"; exit 0; }
+          python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2], "JPEG", quality=92)' \
+            "${shot}" "${RUNNER_TEMP}/terminal.jpg"
+          # Under 4000 lines: log readers often return only the last 5000
+          echo "TERMINAL-JPEG-BEGIN"
+          base64 -w 200 "${RUNNER_TEMP}/terminal.jpg"
+          echo "TERMINAL-JPEG-END"
+
+      # Only the default branch publishes: pull requests and other branches
+      # (e.g. the COSMIC update branches) build and test the image only.
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Signed before it is published: the image is first pushed under its
+      # own tag only (testing: 44.YYYYMMDD[.N], dev: dev-<commit>; nothing
+      # follows them), signed by digest, and only then pushed under the tags
+      # installed systems follow (testing, latest, dev). No unsigned channel
+      # tag, even for a moment.
+      - name: Push the version tag
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        id: push-image
+        env:
+          ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The login above is for cosign; root podman has its own credentials
+          ${ROOT_ENV} podman login ghcr.io --username "${REGISTRY_USER}" --password-stdin <<< "${REGISTRY_PASSWORD}"
+          read -r first _ <<< "${ALIAS_TAGS}"
+          if [[ "${DEFAULT_TAG}" == testing ]]; then
+            [[ "${first}" == "${VERSION}" ]] || { echo "::error::The first build tag (${first}) is not the version (${VERSION})"; exit 1; }
+          else
+            [[ "${first}" == dev-* ]] || { echo "::error::The first build tag (${first}) is not dev-<commit>"; exit 1; }
+          fi
+          # Two testing builds that ran at the same time (the daily build and
+          # one started by hand) could pick the same version: the second one
+          # stops here instead of replacing the first one's image under that
+          # version. (A dev build of the same commit again replaces it.)
+          if [[ "${DEFAULT_TAG}" == testing ]] && skopeo inspect --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}" >/dev/null 2>&1; then
+            echo "::error::${IMAGE_NAME}:${first} is already published by another build: a new build of main starts (report job)"
+            echo "version_taken=true" >> "${GITHUB_OUTPUT}"
+            exit 1
+          fi
+          set -x
+          ${ROOT_ENV} podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${first}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}"
+          digest=$(< /tmp/digestfile)
+          echo "digest=${digest}" >> $GITHUB_OUTPUT
+
+      - name: Sign container image
+        id: sign-image
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          COSIGN_EXPERIMENTAL: false
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: "" # key generated without a password
+          DIGEST: ${{ steps.push-image.outputs.digest }}
+        run: |
+          # https://github.com/containers/container-libs/issues/388
+          # https://github.com/coreos/rpm-ostree/issues/5509
+          # use old bundle format, so we can use newer cosign 3.X.X instead of 2.X.X
+          if [[ -z "${COSIGN_PRIVATE_KEY}" ]]; then
+            echo "::error::The SIGNING_SECRET secret is missing: installed systems would refuse this image"
+            exit 1
+          fi
+          cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
+
+      - name: Push the other tags
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
+          DIGEST: ${{ steps.push-image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          read -r _ others <<< "${ALIAS_TAGS}"
+          for tag in ${others}; do
+            # Tagged from the signed manifest in the registry, not pushed again
+            # from local storage: a second push can compress the layers again
+            # into other blobs (chunkah images do), giving an unsigned manifest
+            ${ROOT_ENV} skopeo copy --preserve-digests \
+              "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}" \
+              "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
+            # Same manifest as the signed one, or the tag would be unsigned.
+            # Right after the copy, ghcr.io can still answer with the tag's
+            # previous manifest for a little while (dev was once read back
+            # as the image before): read it again before giving up.
+            for wait in 5 10 20 40 0; do
+              pushed="$(${ROOT_ENV} skopeo inspect --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}" | sha256sum | cut -d' ' -f1)"
+              [[ "sha256:${pushed}" == "${DIGEST}" ]] && break
+              (( wait > 0 )) || { echo "::error::${tag} points to sha256:${pushed}, not to the signed ${DIGEST}"; exit 1; }
+              echo "::warning::${tag} still reads as sha256:${pushed}, reading it again in ${wait} s"
+              sleep "${wait}"
+            done
+          done
+
+      # The website shows the stable image, promoted a week or more after
+      # its testing build (promote-stable.yml): keep the screenshots of
+      # every published testing build of the standard image long enough,
+      # named after its version (website/fetch-screenshots.sh)
+      - name: Keep the screenshots for the website
+        if: >-
+          github.event_name != 'pull_request' && matrix.image_suffix == '' &&
+          env.DEFAULT_TAG == 'testing' &&
+          github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-screenshots-${{ env.VERSION }}
+          path: ${{ runner.temp }}/boot-test/screenshots/*.png
+          retention-days: 90
+          if-no-files-found: error
+
+      # The SBOM as a signed attestation of the image (same key, same old
+      # format as the signature), after the tags: it is not needed to install
+      # or update, so a failure here does not hold back the update. Not in
+      # the transparency log: the SBOM of a whole system is larger than its
+      # entries allow. Check with cosign verify-attestation --key cosign.pub
+      # --type spdxjson --insecure-ignore-tlog=true IMAGE
+      - name: Attach the SBOM
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        env:
+          COSIGN_EXPERIMENTAL: false
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+          COSIGN_PASSWORD: ""
+          DIGEST: ${{ steps.push-image.outputs.digest }}
+          SBOM: ${{ steps.sbom.outputs.file }}
+        run: |
+          cosign attest -y --new-bundle-format=false --use-signing-config=false --tlog-upload=false \
+            --key env://COSIGN_PRIVATE_KEY --type spdxjson --predicate "${SBOM}" \
+            "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+
+  # A failed build of main (daily, merge, by hand) opens an issue, closed by
+  # the next build that passes. A build that lost its version to another one
+  # (see the version job) is started again, so the change it carries is
+  # published: re-running only the failed jobs would reuse the taken version.
+  report:
+    name: Report the result
+    needs: [recent_build, version, build_push]
+    if: >-
+      always() && github.event_name != 'pull_request' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: write  # start a new build of main
+      contents: read
+      issues: write
+    steps:
+      - name: Start a new build of main
+        # Not for the daily build: the build that took its version is newer
+        if: needs.build_push.outputs.version_taken == 'true' && github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          echo "::notice::This build's version was taken by another build: starting a new testing build of ${BRANCH}"
+          gh workflow run build.yml --ref "${BRANCH}" -f channel=testing
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions
+
+      - name: Report the result
+        uses: ./.github/actions/failure-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.build_push.result == 'success' && 'success' || 'none') }}

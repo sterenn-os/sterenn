@@ -1,0 +1,15 @@
+[Unit]
+Description=Show the Sterenn OS avatars chosen by users on the login screen
+After=local-fs.target accounts-daemon.service
+Before=cosmic-greeter.service display-manager.service
+# Started by sterenn-login-pictures.path at each change of an account's
+# settings, which come in bursts (an account added or removed, avatars tried
+# one after another): a start limit would stop the path unit for good
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-login-pictures
+
+[Install]
+WantedBy=multi-user.target

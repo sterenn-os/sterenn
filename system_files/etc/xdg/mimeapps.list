@@ -1,0 +1,40 @@
+# Sterenn OS default applications (replaces Bluefin's list, which named Bazaar
+# and GNOME Showtime). Papers, Loupe and Gear Lever are first-boot flatpaks.
+# Windows programs and other distributions' packages open a dialog that
+# explains how to get the program (/usr/libexec/sterenn-tour --open).
+[Default Applications]
+application/pdf=org.gnome.Papers.desktop
+application/vnd.flatpak.ref=com.system76.CosmicStore.desktop
+application/vnd.flatpak.repo=com.system76.CosmicStore.desktop
+application/vnd.appimage=it.mijorus.gearlever.desktop
+application/vnd.debian.binary-package=io.github.sterenn_os.OpenPackage.desktop
+application/vnd.microsoft.portable-executable=io.github.sterenn_os.OpenPackage.desktop
+application/x-deb=io.github.sterenn_os.OpenPackage.desktop
+application/x-debian-package=io.github.sterenn_os.OpenPackage.desktop
+application/x-ms-dos-executable=io.github.sterenn_os.OpenPackage.desktop
+application/x-msdos-program=io.github.sterenn_os.OpenPackage.desktop
+application/x-msdownload=io.github.sterenn_os.OpenPackage.desktop
+application/x-msi=io.github.sterenn_os.OpenPackage.desktop
+application/x-rpm=io.github.sterenn_os.OpenPackage.desktop
+image/avif=org.gnome.Loupe.desktop
+image/bmp=org.gnome.Loupe.desktop
+image/gif=org.gnome.Loupe.desktop
+image/heic=org.gnome.Loupe.desktop
+image/jpeg=org.gnome.Loupe.desktop
+image/jxl=org.gnome.Loupe.desktop
+image/png=org.gnome.Loupe.desktop
+image/svg+xml=org.gnome.Loupe.desktop
+image/tiff=org.gnome.Loupe.desktop
+image/webp=org.gnome.Loupe.desktop
+video/3gpp=com.system76.CosmicPlayer.desktop
+video/mp2t=com.system76.CosmicPlayer.desktop
+video/mp4=com.system76.CosmicPlayer.desktop
+video/mpeg=com.system76.CosmicPlayer.desktop
+video/ogg=com.system76.CosmicPlayer.desktop
+video/quicktime=com.system76.CosmicPlayer.desktop
+video/webm=com.system76.CosmicPlayer.desktop
+video/x-flv=com.system76.CosmicPlayer.desktop
+video/x-m4v=com.system76.CosmicPlayer.desktop
+video/x-matroska=com.system76.CosmicPlayer.desktop
+video/x-msvideo=com.system76.CosmicPlayer.desktop
+video/x-ms-wmv=com.system76.CosmicPlayer.desktop

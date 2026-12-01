@@ -1,0 +1,16 @@
+# The login screen's check of the parental controls (PAM module
+# pam_sterenn_parental.so). Its source is with the others, in ../src.
+[package]
+name = "sterenn-pam-parental"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "pam_sterenn_parental"
+path = "../src/pam_parental.rs"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

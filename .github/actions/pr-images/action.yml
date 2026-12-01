@@ -1,0 +1,58 @@
+name: Pick the images to test
+description: >-
+  Outputs the image suffixes to build or test, as a JSON list for a matrix:
+  "" is sterenn, "nvidia" is sterenn-nvidia. Pull requests only test
+  the NVIDIA image when they change something about NVIDIA (the name of a
+  changed file, or an added or removed line; not the unchanged lines around
+  them) or when they come from Renovate (base image updates can change the kernel the
+  NVIDIA modules are built for) or move to another Fedora release (BASE_TAG).
+  Everything else gets both images. The main
+  build tests both anyway and never publishes an image that fails.
+  Needs GH_TOKEN with pull-requests: read.
+inputs:
+  renovate:
+    description: >-
+      Images for Renovate pull requests: "both" (default), or "standard" where
+      their updates cannot differ between the two images (e.g. the live ISO
+      builder)
+    required: false
+    default: both
+outputs:
+  suffixes:
+    description: JSON list of image suffixes
+    value: ${{ steps.pick.outputs.suffixes }}
+runs:
+  using: composite
+  steps:
+    - name: Pick the images
+      id: pick
+      shell: bash
+      env:
+        PR: ${{ github.event.pull_request.number }}
+        HEAD_REF: ${{ github.head_ref }}
+        RENOVATE: ${{ inputs.renovate }}
+      run: |
+        set -euo pipefail
+        both='["","nvidia"]'
+        suffixes="${both}"
+        if [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${HEAD_REF}" != renovate/* ]]; then
+          diff="${RUNNER_TEMP}/pr.diff"
+          # A diff too large for the API: test both images. A new Fedora
+          # release (BASE_TAG) also moves the NVIDIA modules (akmods-nvidia-open
+          # main-<fedora>-<kernel>): test both images too.
+          # NVIDIA: in an added or removed line, or in a file name ("+++",
+          # "---", "diff --git" and "rename" lines). The unchanged lines
+          # shown around a change do not count: a change next to an NVIDIA
+          # comment built the second image for nothing.
+          if gh pr diff "${PR}" --repo "${GITHUB_REPOSITORY}" > "${diff}" \
+             && ! grep -qiE '^([+-]|diff --git |rename (from|to) ).*nvidia' "${diff}" \
+             && ! grep -q '^+ARG BASE_TAG=' "${diff}"; then
+            suffixes='[""]'
+            echo "::notice::The pull request does not touch NVIDIA: sterenn-nvidia is tested by the main build only"
+          fi
+        elif [[ "${GITHUB_EVENT_NAME}" == "pull_request" && "${RENOVATE}" == standard ]]; then
+          suffixes='[""]'
+          echo "::notice::Renovate update: sterenn only, sterenn-nvidia is built the same way"
+        fi
+        echo "Images: ${suffixes}"
+        echo "suffixes=${suffixes}" >> "${GITHUB_OUTPUT}"

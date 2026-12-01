@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# The login screen of a "Switch user" console (sterenn-login-screen@N.service,
+# started by sterenn-login-screen). greetd starts it when that console is first
+# shown, then again each time a session started from it ends.
+#
+# When such a session ends while another console is on screen (the child's
+# session closed at bedtime while a parent uses the computer), greetd would
+# start the login screen in the background: it exits instead, which ends that
+# greetd (and its service, "greeter exited without creating a session"), so
+# that nothing is left running for a console nobody looks at. When the
+# console is on screen (a logout), the login screen shows as usual.
+# Runs as the login screen's user, with greetd's environment.
+set -euo pipefail
+
+vt="${XDG_VTNR:-}"
+if [[ -z "${vt}" ]]; then
+    tty="$(readlink /proc/self/fd/0 || true)"
+    vt="${tty#/dev/tty}"
+fi
+if [[ "$(cat /sys/class/tty/tty0/active)" != "tty${vt}" ]]; then
+    echo "Console ${vt} is not on screen: no login screen there" >&2
+    exit 0
+fi
+exec cosmic-greeter-start

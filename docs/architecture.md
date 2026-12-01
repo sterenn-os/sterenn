@@ -1,0 +1,188 @@
+# How Sterenn OS is put together
+
+A map of the repository for someone who opens it for the first time: what
+is built, where each part lives and how the parts talk to each other. File
+headers only say what their file is for; the overall picture is here, in
+one place. For day-to-day operations see [maintaining.md](maintaining.md),
+for changes and translations [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## The image
+
+Sterenn OS is a bootable container image: Fedora Atomic from the Universal
+Blue base, the COSMIC desktop from Fedora's packages, and what this
+repository adds. Two images are built from the same tree, `sterenn` and
+`sterenn-nvidia` (NVIDIA's own driver).
+
+| Where | What |
+| --- | --- |
+| `Containerfile` | The image: runs `build_files/build.sh`, which runs the numbered scripts in order |
+| `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
+| `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
+| `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
+| `iso_files/` | What only the live ISO has: its welcome launcher and installer settings |
+| `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
+| `Justfile` | The same build on a developer's computer (`just build`), and the lint |
+
+Some COSMIC programs are rebuilt from Fedora's own source package with a
+small patch, so that they keep Fedora's version and build flags:
+
+| Folder | Program | Why |
+| --- | --- | --- |
+| `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" |
+| `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash |
+| `build_files/applets` | Panel applets | "Switch user" in the power menu |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home` |
+| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it |
+
+Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
+the build fails and the update waits for the patch. The same folders say
+when a patch can go (usually: once COSMIC has the feature itself).
+
+## The defaults
+
+| What | Where | Notes |
+| --- | --- | --- |
+| COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
+| Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps` |
+
+What the Firefox policies set: uBlock Origin installed (it can be turned
+off), no telemetry, studies, sponsored content or recommendations, Global
+Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
+Firefox), the Home button after Reload, the Sterenn theme. Tracking
+protection stays on "Standard", which already includes Total Cookie
+Protection ("Strict" breaks some sites); DRM, Sync, history and cookies keep
+Firefox's defaults.
+
+## The apps
+
+`build_files/first_steps` is one Cargo workspace for everything Sterenn OS
+adds on screen. All sources are in `src/`; a lint keeps each file under
+1,000 lines.
+
+| Package | Builds | Role |
+| --- | --- | --- |
+| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, library `sterenn_apps` (`lib.rs`) | The three apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them. Built without libcosmic |
+| `pam/` | `pam_sterenn_parental.so` | The login screen's check |
+
+The apps use libcosmic at the commit of COSMIC's own first-run assistant,
+so they look like it; `check-cosmic-version.yml` moves that pin with each
+COSMIC version.
+
+### The tours (`main.rs`, `tour_*.rs`)
+
+| Command | Window |
+| --- | --- |
+| `sterenn-tour` | "First steps", opened once at a new account's first login |
+| `sterenn-tour --live` | The live ISO's welcome, with the button that starts the installer |
+| `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
+| `sterenn-tour --shortcuts` | The "Keyboard shortcuts" app |
+| `sterenn-tour --belongings` | "Bring your things" from the old computer |
+
+### Sterenn OS Tools (`tools.rs`)
+
+A toolbox of tiles named after what people want to do. The tools are
+listed in `tool_list.rs` and drawn by `tools_view.rs`; their code and
+state live in a few pages, and a tool may show parts of several.
+
+| Group | Tools | Page |
+| --- | --- | --- |
+| Every day | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
+| | Install apps | `more.rs`, `apps.rs`, `devtools.rs` |
+| | Web apps | `webapps.rs`, `webapp_*.rs` |
+| | Free up space | `maintenance.rs`, `housekeeping.rs` |
+| | Protect your files | `overview.rs` |
+| | Print and scan | `more.rs` |
+| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs` |
+| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Change computers | `more_transfer.rs`, `transfer.rs` |
+| | Parental controls | Opens the Parental controls app |
+| When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
+| | Get help | `help.rs` |
+| For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
+
+| Command | What it does |
+| --- | --- |
+| `sterenn-tools` | The window, on the toolbox |
+| `sterenn-tools --tool NAME` | The window, on one tool (`Tool::name`) |
+| `sterenn-tools --updates` | The window, on Update (the Updates launcher) |
+| `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
+| `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
+| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) |
+
+Each button runs the same program as the matching `ujust` command, so the
+terminal and the window do the same thing. A change that fails always shows
+the same card, in a dialog over the window (`failure.rs`).
+
+### Parental controls (`parental.rs`, `parental_*.rs`)
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-parental-controls` | The parent | The window: child accounts, their rules, their week |
+| `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
+| `sterenn-parental-controls --more-time` | The child, with a parent's password | Gives more time there and then |
+| `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
+| `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
+
+Rules are JSON files in `/etc/sterenn/parental-controls/<user>.json`; what
+the service keeps (screen time, more time, sites refused) is in
+`/var/lib/sterenn/parental-controls/`. A child can read its own screen
+time, not another child's.
+
+### Every app's texts
+
+Texts are written in English in the code, through `tr("…")`, and
+translated from the PO files of `po/` (the tours), `po/tools/` and
+`po/parental/`. Each module lists its texts in a `TEXTS` constant; every
+app run with `--check` (in the image build) fails when one has no
+translation, and `tests/check-translations.py` (in the lint) when one is
+missing from a template.
+
+## Changes that need root
+
+An app never runs as root. It asks one of a few small scripts in
+`system_files/usr/libexec/`, through `pkexec`, which asks for an
+administrator's password. Each script accepts only the changes it lists
+(`--help`), checks every argument again, and has its own polkit action in
+`system_files/usr/share/polkit-1/actions/`.
+
+| Helper | For | Changes |
+| --- | --- | --- |
+| `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
+| `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child |
+| `sterenn-parental-extend` | "More time" | More time today, asked with a password every time |
+
+`tests/check-helpers.sh` runs them against stubs and checks that they
+refuse everything else.
+
+## What runs on its own
+
+| Unit | When | What |
+| --- | --- | --- |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" |
+| `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
+| `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
+| `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
+| `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning |
+| `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
+
+## Tests
+
+| Where | When | What |
+| --- | --- | --- |
+| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
+| `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
+| `build_files/99-tests.sh` | Image build | The finished image holds what it should |
+| `tests/vm-boot-test.sh`, `vm-lib.sh` | Every image build | Installs the image in a virtual machine, boots it, drives the desktop and the apps, takes the screenshots the website shows |
+| `tests/vm-update-test.sh` | Before a stable promotion | Updates from `stable` to the new image, reboots, rolls back |
+| `tests/vm-iso-install-test.sh` | Live ISO build | Installs from the ISO with the installer |
+
+## Publishing
+
+`build.yml` publishes each merge to `dev` and each day's build to
+`testing`; `promote-stable.yml` moves `stable` once a week. The website
+(`website/`, six languages kept in step by `website/build.sh`), the live
+ISOs and the README screenshots all follow `stable`. The schedule and what
+to do when a run fails are in [maintaining.md](maintaining.md).

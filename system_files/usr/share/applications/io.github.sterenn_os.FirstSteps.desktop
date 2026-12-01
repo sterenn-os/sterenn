@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=First steps
+Name[fr]=Premiers pas
+Name[de]=Erste Schritte
+Name[es]=Primeros pasos
+Name[it]=Primi passi
+Name[pt_BR]=Primeiros passos
+Comment=Get started with Sterenn OS: your look, apps for what you do, your computer and help
+Comment[fr]=Bien démarrer avec Sterenn OS : votre style, des applications selon vos usages, votre ordinateur et de l’aide
+Comment[de]=Der Einstieg in Sterenn OS: Ihr Aussehen, Apps für Ihre Zwecke, Ihr Computer und Hilfe
+Comment[es]=Empieza con Sterenn OS: tu estilo, aplicaciones para lo que haces, tu ordenador y ayuda
+Comment[it]=Inizia con Sterenn OS: il tuo stile, app per quello che fai, il tuo computer e aiuto
+Comment[pt_BR]=Comece a usar o Sterenn OS: seu visual, aplicativos para o que você faz, seu computador e ajuda
+Keywords=Sterenn OS;Welcome;Tour;Help;Getting started;
+Keywords[fr]=Sterenn OS;Bienvenue;Visite;Aide;Démarrer;
+Keywords[de]=Sterenn OS;Willkommen;Tour;Hilfe;Einstieg;
+Keywords[es]=Sterenn OS;Bienvenida;Recorrido;Ayuda;Empezar;
+Keywords[it]=Sterenn OS;Benvenuto;Presentazione;Aiuto;Iniziare;
+Keywords[pt_BR]=Sterenn OS;Boas-vindas;Tour;Ajuda;Começar;
+Icon=sterenn-welcome
+Exec=/usr/libexec/sterenn-tour
+Terminal=false
+StartupNotify=true
+Categories=System;
