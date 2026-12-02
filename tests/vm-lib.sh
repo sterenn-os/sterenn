@@ -248,8 +248,8 @@ window_frames() {
     capture=$!
     # (the screen without the window first)
     sleep 1
-    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f $3 >/dev/null 2>&1 </dev/null" \
-        || warn "could not start $3"
+    # shellcheck disable=SC2086 # the program and its arguments
+    demo_start $3 || warn "could not start $3"
     if ! wait "${capture}"; then
         warn "$1: no screenshots: $(cat "${WORK}/window-frames.log")"
         return 0
@@ -257,7 +257,11 @@ window_frames() {
     output="$(cat "${WORK}/window-frames.log")"
     echo "${output}"
     if grep -qx "shown none" <<<"${output}"; then
-        warn "$1: the window did not show"
+        if ours_or_cosmic "${3%% *}"; then
+            app_problem "$1: the window did not show"
+        else
+            warn "$1: the window did not show"
+        fi
     fi
     late="$(sed -n 's/^late changes //p' <<<"${output}")"
     if (( ${late:-0} > 0 )); then
@@ -490,6 +494,44 @@ close_app() {
 DESKTOP_PROBLEMS=()
 desktop_problem() { warn "$*"; DESKTOP_PROBLEMS+=("$*"); }
 
+# A COSMIC or Sterenn OS app that closed by itself or showed no window, in
+# both tests: vm_check_crashes fails on it
+APP_PROBLEMS=()
+app_problem() { echo "::error::Desktop screenshots: $*"; APP_PROBLEMS+=("$*"); }
+ours_or_cosmic() { [[ "${1##*/}" == sterenn* || "${1##*/}" == cosmic* ]]; }
+
+# Usage: demo_start [VARIABLE=value...] <program> [arguments...]
+#   Starts a program as the test user, in its session, with its output in the
+#   journal under the program's name: a panic shows there (vm_check_crashes).
+demo_start() {
+    local settings=""
+    while [[ "$1" == *=* ]]; do settings+=" $1"; shift; done
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV}${settings} \
+        setsid -f systemd-cat -t ${1##*/} $* >/dev/null 2>&1 </dev/null"
+}
+
+# Usage: app_shown <program> [watched]
+#   After the wait for the window of a program the tour started: the program
+#   must still run and, when still_watch watched the screen, its window must
+#   have shown. Otherwise its last output goes to the log, as an app problem
+#   for a COSMIC or Sterenn OS program, a warning for any other.
+app_shown() {
+    local program="$1" problem=""
+    if ! vm "pgrep -u ${DEMO_USER} -f '^(/usr/bin/)?${program}( |\$)'" >/dev/null; then
+        problem="closed by itself"
+    elif [[ "${2:-}" == watched ]] && grep -q '^no window' "${WORK}/still.log"; then
+        problem="showed no window"
+    fi
+    [[ -n "${problem}" ]] || return 0
+    log "${program##*/}, its last output: $(vm "journalctl -b --no-pager -o cat -t ${program##*/} | tail -n 15" \
+        2>/dev/null | tr '\n' ';' | cut -c1-2000)"
+    if ours_or_cosmic "${program}"; then
+        app_problem "${program##*/} ${problem}"
+    else
+        warn "${program##*/} ${problem}"
+    fi
+}
+
 # Creates the test user if needed and shows it on the login screen (the
 # login screen reads the accounts when it starts)
 demo_user() {
@@ -672,8 +714,8 @@ desktop_tour() {
             06-store|06-tools-overview|06-tools-web-apps-logos) fixed=true ;;
         esac
         [[ "${fixed}" == true ]] || still_watch
-        if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV}${settings} \
-                setsid -f ${cmd} >/dev/null 2>&1 </dev/null"; then
+        # shellcheck disable=SC2086 # settings and arguments, one word each
+        if ! demo_start ${settings} ${cmd}; then
             warn "could not start ${cmd}"
             [[ "${fixed}" == true ]] || still_cancel
             continue
@@ -700,6 +742,7 @@ desktop_tour() {
             echo -n "${name}: "
             still_wait
         fi
+        app_shown "${program}" "$([[ "${fixed}" == true ]] || echo watched)"
         # (Files opens in list view: Ctrl+2 shows the folders as a grid of
         # big icons. Files keeps the choice for this account)
         if [[ "${name}" == 05-files ]]; then
@@ -735,9 +778,9 @@ desktop_tour() {
         && vm "mkdir -p /run/sterenn && printf '%s\\n' \
             '{\"type\":\"ProgressBytes\",\"task\":\"pulling\",\"bytes\":1288490188,\"bytesTotal\":2147483648}' \
             > ${progress}"; then
-        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+        if demo_start /usr/libexec/sterenn-updates; then
             sleep 12
+            app_shown /usr/libexec/sterenn-updates
             screenshot "${SHOTS}/06-updates-progress"
             close_app '^/usr/libexec/sterenn-updates'
         fi
@@ -765,9 +808,9 @@ desktop_tour() {
                 {version: $current, "container-image-reference": $image, booted: true, staged: false},
                 {version: $previous, "container-image-reference": $image, booted: false, staged: false}]}')"
         if vm "mkdir -p /run/sterenn && cat > ${ready} && chmod 644 ${ready}" <<< "${status}" \
-            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
-                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-updates; then
             sleep 12
+            app_shown /usr/libexec/sterenn-updates
             screenshot "${SHOTS}/06-updates"
             close_app '^/usr/libexec/sterenn-updates'
         fi
@@ -782,9 +825,9 @@ desktop_tour() {
     if vm "test -x /usr/libexec/sterenn-updates" \
         && vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${mode_dir} && printf false > ${mode_dir}/is_dark'"; then
         sleep 5
-        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-                setsid -f /usr/libexec/sterenn-updates >/dev/null 2>&1 </dev/null"; then
+        if demo_start /usr/libexec/sterenn-updates; then
             sleep 12
+            app_shown /usr/libexec/sterenn-updates
             screenshot "${SHOTS}/06-updates-light"
             close_app '^/usr/libexec/sterenn-updates'
         fi
@@ -872,9 +915,10 @@ EOF_CHANGE
 # Usage: vm_check_crashes <label>
 #   Programs that crashed since the system started (systemd-coredump). A crash
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
-#   a warning. Run after desktop_tour, which starts the session and some apps.
+#   a warning. So are a panic in the test user's session and the app problems
+#   of the tour. Run after desktop_tour, which starts the session and some apps.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes line name
+    local label="$1" errors=0 crashes line name panics
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
     crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
@@ -882,7 +926,7 @@ vm_check_crashes() {
         [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
         name="${BASH_REMATCH[1]}"
         # (names are cut to 15 characters: sterenn-tou)
-        if [[ "${name}" == cosmic* ]]; then
+        if ours_or_cosmic "${name}"; then
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else
@@ -903,6 +947,19 @@ vm_check_crashes() {
         done
         # A Rust program says why it panicked before it aborts
         log "${label}: panics: $(vm "journalctl -b --no-pager -o short-precise | grep -A3 'panicked at' | head -n 24" 2>/dev/null | tr '\n' ';' | cut -c1-3000)"
+    fi
+    # Our apps, as most Rust programs, unwind on a panic: they close without
+    # a core dump, and only their output says why. The session's programs and
+    # the apps the tests open (demo_start) write it to the journal.
+    panics="$(vm "journalctl -b --no-pager -o short-precise _UID=\$(id -u ${DEMO_USER}) \
+        | grep -A2 'panicked at' | head -n 30" 2>/dev/null)" || panics=""
+    if [[ -n "${panics}" ]]; then
+        echo "::error::${label}: a program of the test user's session panicked: $(tr '\n' ';' <<<"${panics}" | cut -c1-3000)"
+        errors=1
+    fi
+    if (( ${#APP_PROBLEMS[@]} > 0 )); then
+        echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
+        errors=1
     fi
     return "${errors}"
 }
@@ -1304,8 +1361,7 @@ web_apps_address_checks() {
         warn "Web apps: wl-copy could not put an address in the clipboard"
     fi
 
-    if ! vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_TOOLS_PREVIEW=offline \
-            setsid -f /usr/libexec/sterenn-tools --tool web-apps >/dev/null 2>&1 </dev/null"; then
+    if ! demo_start STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps; then
         desktop_problem "Web apps: could not open the page"
         return 0
     fi
