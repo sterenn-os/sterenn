@@ -651,6 +651,10 @@ pub(super) const TEXTS: &[&str] = &[
     "Screen scale",
     "Text and windows too small or too big? Change the scale of the screen.",
     "Display settings",
+    "Display",
+    "Large: the text, the pointer and the windows get bigger at once.",
+    "Normal",
+    "Large",
     // Try
     "Try",
     "Turn on",

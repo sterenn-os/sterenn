@@ -947,9 +947,6 @@ msgstr "Instaladas."
 msgid "Channel, versions, firmware, virtual machines"
 msgstr "Canal, versões, firmware, máquinas virtuais"
 
-msgid "Dark or light, and the layout of the desktop."
-msgstr "Escuro ou claro, e o layout da área de trabalho."
-
 msgid "Disk space and the trash"
 msgstr "Espaço em disco e lixeira"
 
@@ -1463,9 +1460,6 @@ msgstr "bateria, carga, carregar, notebook, laptop, na tomada"
 msgid "disk, drive, hard drive, partition, mount, USB, external drive"
 msgstr "disco, HD, disco rígido, unidade, partição, montar, USB, disco externo"
 
-msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
-msgstr "tema, escuro, claro, layout, painel, dock, barra de tarefas, papel de parede, fundo, cores, aparência"
-
 msgid "graphics card, GPU, driver, games, NVIDIA"
 msgstr "placa de vídeo, GPU, driver, jogos, NVIDIA"
 
@@ -1885,3 +1879,30 @@ msgstr "Conta padrão"
 
 msgid "Child account"
 msgstr "Conta infantil"
+
+msgid "Display"
+msgstr "Exibição"
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Screen scale"
+msgstr "Escala da tela"
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr "Texto e janelas pequenos ou grandes demais? Mude a escala da tela."
+
+msgid "Display settings"
+msgstr "Configurações de tela"
+
+msgid "Dark or light, the size of the display and the layout of the desktop."
+msgstr "Escuro ou claro, o tamanho da exibição e o layout da área de trabalho."
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
+msgstr "tema, escuro, claro, layout, painel, dock, barra de tarefas, papel de parede, fundo, cores, aparência, tamanho do texto, maior, aumentar, pequeno demais"

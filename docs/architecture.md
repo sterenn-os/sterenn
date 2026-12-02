@@ -31,7 +31,7 @@ small patch, so that they keep Fedora's version and build flags:
 | `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu |
-| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home` |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card |
 | `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
@@ -94,7 +94,7 @@ state live in a few pages, and a tool may show parts of several.
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Protect your files | `overview.rs` |
 | | Print and scan | `more.rs` |
-| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs` |
+| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | | Parental controls | Opens the Parental controls app |
@@ -110,6 +110,7 @@ state live in a few pages, and a tool may show parts of several.
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
 | `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) |
+| `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 
 Each button runs the same program as the matching `ujust` command, so the
 terminal and the window do the same thing. A change that fails always shows

@@ -297,20 +297,35 @@ impl<T: Tour> App<T> {
                 .spacing(space_s),
             )
         });
-        let scale = settings::item_row(vec![
-            widget::icon::from_name("sterenn-tour-computer")
-                .size(40)
-                .into(),
-            two_lines(
-                text::heading(tr("Screen scale")).into(),
-                tr("Text and windows too small or too big? Change the scale of the screen."),
-            ),
-            action_button(
-                "Display settings",
-                "Display settings",
-                &Action::Launch(&["cosmic-settings", "displays"]),
-            ),
-        ])
+        // Display: Normal or Large, everything bigger at once
+        // (display_size.rs); on screens too small for it, the scale in
+        // Settings
+        let scale = match self.display {
+            Some(large) => settings::item_row(vec![
+                widget::icon::from_name("sterenn-tour-computer")
+                    .size(40)
+                    .into(),
+                two_lines(
+                    text::heading(tr("Display")).into(),
+                    tr("Large: the text, the pointer and the windows get bigger at once."),
+                ),
+                style::choice([tr("Normal"), tr("Large")], large, Message::Display),
+            ]),
+            None => settings::item_row(vec![
+                widget::icon::from_name("sterenn-tour-computer")
+                    .size(40)
+                    .into(),
+                two_lines(
+                    text::heading(tr("Screen scale")).into(),
+                    tr("Text and windows too small or too big? Change the scale of the screen."),
+                ),
+                action_button(
+                    "Display settings",
+                    "Display settings",
+                    &Action::Launch(&["cosmic-settings", "displays"]),
+                ),
+            ]),
+        }
         .spacing(space_s);
         // (The progress of the first-boot apps is in the bottom bar: see
         // App::footer_progress)
@@ -320,8 +335,8 @@ impl<T: Tour> App<T> {
             .push_maybe(level)
             .push(
                 settings::section()
-                    .add(accessibility_row(space_s))
-                    .add(scale),
+                    .add(scale)
+                    .add(accessibility_row(space_s)),
             )
             .into()
     }

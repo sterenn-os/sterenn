@@ -1140,6 +1140,19 @@ msgstr "Tirar fotos"
 msgid "Calculate"
 msgstr "Calcular"
 
+# The welcome page's Display row (tour_view.rs, display_size.rs)
+msgid "Display"
+msgstr "Exibição"
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Large"
+msgstr "Grande"
+
 msgid "The disc at the top of the screen"
 msgstr "O disco no alto da tela"
 

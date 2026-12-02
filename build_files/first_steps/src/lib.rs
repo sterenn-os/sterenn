@@ -14,6 +14,7 @@ pub use sterenn_core::{
 
 pub mod apps;
 pub mod devtools;
+pub mod display_size;
 pub mod edition;
 pub mod failure;
 pub mod hardware;

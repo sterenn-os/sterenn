@@ -1245,6 +1245,34 @@ resize_window() {
         sleep 2
     done
 }
+# Display "Large" (Tools and the tour, display_size.rs), in the test user's
+# session: the scale goes one step up, once (asked twice, as a second click
+# on "Large"), and Normal takes it back. Returns 1 when something is wrong.
+display_checks() {
+    local failed=0 output
+    problem() { echo "::error::Display: $*"; failed=1; }
+    scale() {
+        vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} cosmic-randr list --kdl" 2>/dev/null \
+            | awk '$1 == "scale" { printf "%.2f", $2; exit }'
+    }
+    display() { # large|normal
+        output="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} /usr/libexec/sterenn-tools --display $1" 2>&1)" \
+            || problem "sterenn-tools --display $1 failed: ${output}"
+        sleep 3
+    }
+    output="$(scale)"
+    [[ "${output}" == 1.00 ]] || { problem "the scale is ${output:-unknown} at first, not 1.00"; return 1; }
+    display large
+    display large
+    output="$(scale)"
+    [[ "${output}" == 1.25 ]] || problem "the scale is ${output:-unknown} with Large, not 1.25"
+    screenshot display-large
+    display normal
+    output="$(scale)"
+    [[ "${output}" == 1.00 ]] || problem "the scale is ${output:-unknown} back to Normal, not 1.00"
+    return "${failed}"
+}
+
 window_size_checks() {
     local failed=0 agent port now
     problem() { echo "::error::Window size: $*"; failed=1; }
