@@ -3,11 +3,11 @@
 cyan to the logo's blue, drawn as thin as the orbits of the arcs and release
 wallpapers:
 - waves: waves of lines rising to the right
-- galaxy: a tilted spiral galaxy, each arm a bundle of strands
+- shooting-stars: a meteor shower, every trail from the same point
 - star-trails: a long exposure, the stars turning around the place of the
   release wallpapers' star (release.py HERO)
-Usage: concept.py waves|galaxy|star-trails OUT.svg. Render with render.js,
-then lay over shaders/field.frag with compose.py lines (build.sh).
+Usage: concept.py waves|shooting-stars|star-trails OUT.svg. Render with
+render.js, then lay over shaders/field.frag with compose.py lines (build.sh).
 """
 import math
 import random
@@ -17,7 +17,7 @@ from release import HERO
 
 W, H = 5120, 2880
 BRAND, CYAN = (0x4f, 0x8d, 0xff), (0x5f, 0xe3, 0xff)
-ICE, HAZE = (0xcf, 0xe0, 0xff), (0xee, 0xf3, 0xff)
+HAZE = (0xee, 0xf3, 0xff)
 
 
 def mix(a, b, t):
@@ -45,49 +45,27 @@ def waves():
     return o
 
 
-def galaxy():
-    cx, cy, tilt, turn, rim = .55 * W, .50 * H, .46, math.radians(-16), 2700
-
-    def place(u, v):
-        v *= tilt
-        return (cx + u * math.cos(turn) - v * math.sin(turn),
-                cy + u * math.sin(turn) + v * math.cos(turn))
-
-    o = ['<defs><radialGradient id="core"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".55"/>'
-         '<stop offset=".35" stop-color="#8fb6ff" stop-opacity=".22"/>'
-         '<stop offset="1" stop-color="#4f8dff" stop-opacity="0"/></radialGradient></defs>',
-         f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="620" ry="{620 * tilt:.0f}" fill="url(#core)" '
-         f'transform="rotate({math.degrees(turn):.1f} {cx:.0f} {cy:.0f})"/>']
-    rnd = random.Random(7)
-    strands = 36
-    for arm in range(2):
-        for j in range(strands):
-            # off the middle of the arm, where strands are thicker and brighter
-            off = (j / (strands - 1) - .5) * 1.25 + rnd.uniform(-.05, .05)
-            pitch = .40 + rnd.uniform(-.02, .02)
-            start = 150 * (1 + rnd.uniform(-.12, .12))
-            th0, th1 = .3 + rnd.uniform(0, .6), 2.6 * math.pi + rnd.uniform(-.8, .2)
-            weight = max(0, 1 - abs(off) / .68) ** 1.4
-            pts = []
-            for i in range(261):
-                th = th0 + (th1 - th0) * i / 260
-                r = start * math.exp(pitch * th)
-                if r > rim:
-                    break
-                a = th + off + arm * math.pi
-                pts.append((r, place(r * math.cos(a), r * math.sin(a))))
-            # short pieces, each strand fading in from the core and out at the rim
-            for k in range(0, len(pts) - 1, 6):
-                piece = pts[k:k + 7]
-                t = piece[len(piece) // 2][0] / rim
-                op = min(.9, (.16 + .7 * weight) * min(1, t / .10) * (1 - t) ** .9)
-                if op < .02:
-                    continue
-                col = mix(CYAN, BRAND, (t - .1) / .7) if t > .1 else mix(ICE, CYAN, t / .1)
-                d = "M" + " L".join(f"{x:.1f} {y:.1f}" for _, (x, y) in piece)
-                o.append(f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{2.2 + 2 * weight:.2f}" '
-                         f'stroke-linecap="round" opacity="{op:.2f}"/>')
-    return o
+def shooting_stars():
+    # all from the same point of the sky (the radiant), off the top left
+    rx, ry = -.12 * W, -.18 * H
+    rnd = random.Random(21)
+    defs, paths = [], []
+    for i in range(42):
+        x, y = rnd.uniform(.15, 1.02) * W, rnd.uniform(.02, .72) * H
+        dist = math.hypot(x - rx, y - ry)
+        ux, uy = (x - rx) / dist, (y - ry) / dist
+        mag = rnd.random() ** 2.5  # few bright ones
+        length = 180 + 900 * mag + rnd.uniform(0, 120)
+        tx, ty = x - ux * length, y - uy * length
+        head = "#eef3ff" if mag > .55 else "#5fe3ff"
+        # the trail fades out behind the head
+        defs.append(f'<linearGradient id="m{i}" gradientUnits="userSpaceOnUse" x1="{tx:.0f}" y1="{ty:.0f}" '
+                    f'x2="{x:.0f}" y2="{y:.0f}"><stop offset="0" stop-color="#4f8dff" stop-opacity="0"/>'
+                    f'<stop offset=".7" stop-color="#5fe3ff" stop-opacity="{.35 + .4 * mag:.2f}"/>'
+                    f'<stop offset="1" stop-color="{head}" stop-opacity="{.55 + .45 * mag:.2f}"/></linearGradient>')
+        paths.append(f'<path d="M{tx:.1f} {ty:.1f} L{x:.1f} {y:.1f}" stroke="url(#m{i})" '
+                     f'stroke-width="{2.2 + 3.4 * mag:.2f}" stroke-linecap="round" fill="none"/>')
+    return ["<defs>" + "".join(defs) + "</defs>"] + paths
 
 
 def star_trails():
@@ -113,7 +91,7 @@ def star_trails():
     return o
 
 
-LINES = {"waves": waves, "galaxy": galaxy, "star-trails": star_trails}
+LINES = {"waves": waves, "shooting-stars": shooting_stars, "star-trails": star_trails}
 
 if __name__ == "__main__":
     body = LINES[sys.argv[1]]()

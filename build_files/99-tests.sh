@@ -25,7 +25,7 @@ done
 bg=/usr/share/backgrounds/sterenn
 default="${bg}/sterenn-$(. /usr/lib/os-release && echo "${VERSION_ID}-${VERSION_CODENAME}").jpg"
 test -s "${default}"
-for name in arcs comet crescent galaxy milky-way ringed-planet star-trails waves; do
+for name in arcs comet crescent milky-way ringed-planet shooting-stars star-trails waves; do
     test -s "${bg}/sterenn-${name}.jpg"
 done
 # Wallpapers taken out of the image are gone, and the ones that replace them

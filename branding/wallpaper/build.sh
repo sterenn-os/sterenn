@@ -12,8 +12,8 @@ node render.js
 python3 compose.py dark sterenn-logo-scene.jpg
 
 # Line wallpapers: fine lines (concept.py) over the night-blue field of the
-# arcs wallpaper, lighter around GLOW (shaders/field.frag): waves, a spiral
-# galaxy, and star trails around the place of the release wallpapers' star
+# arcs wallpaper, lighter around GLOW (shaders/field.frag): waves, shooting
+# stars, and star trails around the place of the release wallpapers' star
 lines() {
     python3 concept.py "$1" concept.svg
     node render.js concept.svg concept.png
@@ -21,7 +21,7 @@ lines() {
     python3 compose.py lines "${out}/sterenn-$1.jpg" field.png concept.png
 }
 lines waves ''
-lines galaxy '#define GLOW vec2(.09, 0.)'
+lines shooting-stars '#define GLOW vec2(.05, 0.)'
 lines star-trails $'#define GLOW vec2(-.3, .1)\n#define NO_STARS'
 rm -f field.png
 
