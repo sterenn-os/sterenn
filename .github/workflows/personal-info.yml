@@ -1,0 +1,45 @@
+name: Personal info
+# Every pull request, in a few seconds: no email address, home folder, phone
+# number or picture metadata in the repository, commits made with noreply
+# addresses, and none of this in the pull request's text either, which becomes
+# the squash commit's message (tests/check-personal-info.py). The repository
+# secret PERSONAL_TERMS can add private words to look for; pull requests from
+# forks are checked without it.
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, edited]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+jobs:
+  check:
+    name: Personal info
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Every commit, for the pull request's range, but no old file contents
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+
+      # A bot's pull request text quotes upstream release notes: not ours
+      - name: Check the files, the commits and the pull request's text
+        env:
+          PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.user.type != 'Bot' && github.event.pull_request.title || '' }}
+          PR_BODY: ${{ github.event.pull_request.user.type != 'Bot' && github.event.pull_request.body || '' }}
+        run: tests/check-personal-info.py "${BASE}..${HEAD}"

@@ -641,9 +641,10 @@ spawn-vm rebuild="0" type="qcow2" ram="6G":
       --vsock=false --pass-ssh-key=false \
       -i ./output/**/*.{{ type }}
 
-# The static checks of pull requests (tests/lint.sh)
+# The static checks of pull requests (tests/lint.sh, tests/check-personal-info.py)
 lint:
     tests/lint.sh
+    tests/check-personal-info.py
 
 # Runs shfmt on all Bash scripts
 format:

@@ -20,6 +20,12 @@ built, tested and published by CI from this repository.
    are linted. A pull request is merged once this is green.
 3. Pull requests are squash-merged.
 
+No personal information goes in the repository, which is public: commit
+with your GitHub noreply address (<https://github.com/settings/emails>),
+and give tests and examples invented names. A check of every pull request
+refuses email addresses, home folders, phone numbers and picture metadata
+(`tests/check-personal-info.py`).
+
 Where things are:
 
 - `Containerfile`, `build_files/`: the image build, one numbered script per
