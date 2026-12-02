@@ -13,11 +13,17 @@ IMAGE_REF="${IMAGE_REF##*:docker://}"
 IMAGE_REF="${IMAGE_REF##ostree-unverified-registry:}"
 IMAGE_FLAVOR="$(jq -c -r '."image-flavor"' <<<"$IMAGE_INFO")"
 IMAGE_NAME="$(jq -c -r '."image-name"' <<<"$IMAGE_INFO")"
-# The tag the ISO was built from (stable, or testing for PR test builds) is the
-# one embedded in the ISO and followed by installed systems. The workflow
-# writes it into the titanoboa checkout, mounted at /app.
+# The tag installed systems follow (stable, or testing for PR test builds),
+# and the tag of the image embedded in the ISO: the same, except for the ISO
+# that promote-stable.yml tests before stable moves (the version about to be
+# promoted). The workflow writes both into the titanoboa checkout, mounted
+# at /app.
 if [[ -s /app/sterenn-image-tag ]]; then
     IMAGE_TAG="$(< /app/sterenn-image-tag)"
+fi
+EMBEDDED_TAG="${IMAGE_TAG}"
+if [[ -s /app/sterenn-embedded-tag ]]; then
+    EMBEDDED_TAG="$(< /app/sterenn-embedded-tag)"
 fi
 
 ### Live session
@@ -138,7 +144,7 @@ cat /usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 # deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
 mkdir -p /usr/share/anaconda/post-scripts
 tee -a /usr/share/anaconda/interactive-defaults.ks <<EOF
-ostreecontainer --url=$IMAGE_REF:$IMAGE_TAG --transport=containers-storage --no-signature-verification
+ostreecontainer --url=$IMAGE_REF:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
 EOF

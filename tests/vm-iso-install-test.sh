@@ -10,6 +10,7 @@
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow, e.g.
 #   ghcr.io/sterenn-os/sterenn:stable
+#   EXPECTED_VERSION: the version of the image in the ISO, when known
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -215,6 +216,11 @@ fi
 booted="$(vm 'bootc status --json' | jq -r '.status.booted.image.image | "\(.transport) \(.image)"')"
 [[ "${booted}" == "registry ${IMAGE_REF}" ]] \
     || error "The installed system follows '${booted}', not 'registry ${IMAGE_REF}': updates would not come from GHCR"
+if [[ -n "${EXPECTED_VERSION:-}" ]]; then
+    version="$(vm 'bootc status --json' | jq -r '.status.booted.image.version // empty')"
+    [[ "${version}" == "${EXPECTED_VERSION}" ]] \
+        || error "The installed system runs version '${version}', not ${EXPECTED_VERSION} (the image in the ISO)"
+fi
 vm_check_system installed || errors=1
 vm_check_tuning installed || errors=1
 
