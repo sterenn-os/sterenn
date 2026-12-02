@@ -86,6 +86,8 @@ pub(super) const TEXTS: &[&str] = &[
     "{} of {}",
     "Choose…",
     "Downloaded programs (AppImages, executable files) and scripts do not run on this account.",
+    "Family folder",
+    "{name} can add and change files there. Off: {name} can only open them.",
     "Applications of {}",
     "Search for an application",
     "Today",

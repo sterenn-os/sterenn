@@ -1790,6 +1790,45 @@ sites_checks() {
         || problem "the child's filter kept Only allowed sites"
 }
 
+# The Family folder (family_folder.rs): root's, in its group and setgid. A
+# file an adult adds there, even one it keeps to itself (umask 077), is
+# opened to the family by the adult's session; a child changes it, and only
+# reads it once a parent turned "Family folder" off. Uses parental_checks's
+# rules and problem.
+family_folder_checks() {
+    local folder=/var/home/Family file answer
+    local in_group="id -nG ${PARENTAL_CHILD} | tr ' ' '\n' | grep -qx sterenn-family"
+    file="${folder}/shopping-list.txt"
+    answer="$(vm "stat -c '%U %G %a' ${folder}")" || answer=""
+    [[ "${answer}" == "root sterenn-family 2775" ]] \
+        || problem "the Family folder is ${answer:-missing}: not root's, in its group and setgid"
+    wait_for 20 "${in_group}" || problem "a new child account is not in the Family folder's group"
+    # The test user logged in a moment after its account was made: its
+    # session had the group by then, and looks after its files in the folder
+    vm "pgrep -u ${DEMO_USER} -f '^/usr/libexec/sterenn-family-folder session'" >/dev/null || {
+        problem "the test user's session does not keep its files of the Family folder writable"
+        vm "id ${DEMO_USER}; journalctl -b --no-pager -o short-precise -u sterenn-family-folder.service \
+                | grep -v ' audit' | tail -n 20; journalctl -b --no-pager -o short-precise \
+                _UID=\$(id -u ${DEMO_USER}) -g sterenn-family-folder | tail -n 6" || true
+    }
+    vm "runuser -u ${DEMO_USER} -- sh -c 'umask 077; echo milk > ${file}'" \
+        || problem "an adult cannot add a file to the Family folder"
+    wait_for 15 "[ \"\$(stat -c '%G %a' ${file})\" = 'sterenn-family 664' ]" \
+        || problem "a file added to the Family folder stays closed to the family ($(vm "stat -c '%G %a' ${file}" 2>&1))"
+    vm "runuser -u ${PARENTAL_CHILD} -- sh -c 'echo bread >> ${file}'" \
+        || problem "a child cannot change a file of the Family folder"
+    vm "printf '%s\n' '${rules%\}},\"family_folder\":false}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed for the Family folder"
+    wait_for 20 "! ${in_group}" || problem "a child with the Family folder off stays in its group"
+    answer="$(vm "runuser -u ${PARENTAL_CHILD} -- cat ${file}" 2>&1 | tr '\n' ' ')" || true
+    [[ "${answer}" == "milk bread " ]] \
+        || problem "a child with the Family folder off cannot open its files (${answer})"
+    vm "runuser -u ${PARENTAL_CHILD} -- sh -c 'echo sweets >> ${file}'" 2>/dev/null \
+        && problem "a child with the Family folder off still changes its files"
+    vm "rm -f ${file}; printf '%s\n' '${rules}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
+        || problem "sterenn-parental-helper set failed"
+}
+
 # The child's tour (tour_child.rs), with the test user as a child on screen:
 # three pages, where Enter turns the page and closes the last one (the
 # adults' tour has five). Part of parental_checks (problem).
@@ -1814,13 +1853,12 @@ child_tour_checks() {
 
 # Parental controls, after the desktop tour (the test user's session is
 # open, locked by the tour's last step): a child account created with the
-# app's helper (rules, service, web filter), screenshots of the app, then
-# the test user itself as a child: the warning before its time is up, the
-# time left in its panel, the more time window, more time given and its
-# tour; then
-# (parental_time_up_checks) its session closed when the time is up, and the
-# login refused. Returns 1 when a rule is not applied; a missing screenshot
-# or an unreachable family filter is a warning.
+# app's helper (rules, service, web filter, Family folder), screenshots of
+# the app, then the test user itself as a child: the warning before its time
+# is up, the time left in its panel, the more time window, more time given
+# and its tour; then (parental_time_up_checks) its session closed when the
+# time is up, and the login refused. Returns 1 when a rule is not applied; a
+# missing screenshot or an unreachable family filter is a warning.
 parental_checks() {
     local parental_failed=0 rules state day json
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
@@ -1970,6 +2008,7 @@ PROBE
         problem "polkit could not load 10-sterenn-parental.rules"
     fi
     sites_checks
+    family_folder_checks
 
     # Unlock the test user's session (locked by the tour)
     vm 'loginctl unlock-sessions' || true

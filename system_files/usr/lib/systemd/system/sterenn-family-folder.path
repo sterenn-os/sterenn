@@ -1,0 +1,11 @@
+[Unit]
+Description=Update who may write in the Family folder when the accounts change
+
+[Path]
+# An account added or removed (useradd writes a new file renamed over it).
+# The only path of this unit: see sterenn-family-folder-rules.path
+PathChanged=/etc/passwd
+Unit=sterenn-family-folder.service
+
+[Install]
+WantedBy=multi-user.target

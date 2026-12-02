@@ -17,6 +17,12 @@ path = "../src/core.rs"
 name = "sterenn-parental-daemon"
 path = "../src/parental_daemon.rs"
 
+# The Family folder shared by the accounts: its group (as root) and each
+# session's files in it
+[[bin]]
+name = "sterenn-family-folder"
+path = "../src/family_folder.rs"
+
 [dependencies]
 serde_json = "1"
 

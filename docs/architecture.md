@@ -63,7 +63,7 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | Package | Builds | Role |
 | --- | --- | --- |
 | root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, library `sterenn_apps` (`lib.rs`) | The three apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
-| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them. Built without libcosmic |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder. Built without libcosmic |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check |
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
@@ -131,6 +131,34 @@ the service keeps (screen time, more time, sites refused) is in
 `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the adults read.
+
+### The Family folder (`family_folder.rs`)
+
+`/var/home/Family` is one folder that every account sees. The accounts of
+the `sterenn-family` group add and change files there; a child whose parent
+turned "Family folder" off in Parental controls is left out of the group
+and can only open them.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
+
+A file moved into the folder keeps the rights it had, so each session gives
+its own files the group and its rights as they arrive: nothing runs as root
+on anyone's files. COSMIC Files shows the folder with its own icon and name
+(`build_files/filemanager/patch.py`).
+
+The path unit starts `sync` as soon as `useradd` closes `/etc/passwd`, before
+the new account is in it, and does not watch while `sync` runs. So `sync`
+reads the accounts under the lock the account tools hold until all their
+files are written (`lckpwdf`), and looks again once the group is set.
+
+Each watched path has its own unit. While a path does not exist, here the
+rules folder before the first child, systemd watches its parent folder and
+sets all the watches of the unit again at each file made there: with
+`/etc/passwd` in the same unit, the files `useradd` makes in `/etc` would
+hide its change to `/etc/passwd`.
 
 ### Licenses
 

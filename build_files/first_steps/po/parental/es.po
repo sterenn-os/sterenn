@@ -672,3 +672,10 @@ msgstr "nov"
 
 msgid "Dec"
 msgstr "dic"
+
+# The Family folder (parental_view.rs, family_section)
+msgid "Family folder"
+msgstr "Carpeta Familia"
+
+msgid "{name} can add and change files there. Off: {name} can only open them."
+msgstr "{name} puede dejar y cambiar archivos en ella. Desactivado: {name} solo puede abrirlos."

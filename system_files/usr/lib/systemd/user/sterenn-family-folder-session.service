@@ -1,0 +1,13 @@
+[Unit]
+Description=Show the Family folder in Files and keep its files writable by the family
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+ConditionPathIsDirectory=/var/home/Family
+
+[Service]
+ExecStart=/usr/libexec/sterenn-family-folder session
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

@@ -40,8 +40,9 @@ COPY --from=theme-build /out /
 # (see build_files/first_steps/src/main.rs), and the Sterenn OS Tools (with
 # its Updates page) and Parental controls apps, which look the same
 # (src/tools.rs, src/parental.rs; with
-# the parental controls service, src/parental_daemon.rs, and the login
-# screen's check, src/pam_parental.rs: three packages built together, see
+# the parental controls service, src/parental_daemon.rs, the Family
+# folder's, src/family_folder.rs, and the login screen's check,
+# src/pam_parental.rs: three packages built together, see
 # build_files/first_steps/Cargo.toml)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
 COPY build_files/first_steps /tour
@@ -66,6 +67,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
+    && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so
 FROM scratch AS tour
 COPY --from=tour-build /out /
