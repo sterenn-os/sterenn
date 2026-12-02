@@ -55,7 +55,7 @@ A panel, the dock or a shortcut stopped behaving, the Sterenn OS look is gone, o
 - **All desktop settings**, **Reset**: every desktop setting back to the defaults. A copy of the current ones is kept.
 - **Apps that come with Sterenn OS**, **Reinstall**: puts back those that were removed.
 
-!shot repair | The Repair page of Sterenn OS Tools: Apps that come with Sterenn OS, all of them installed; The Sterenn OS look, with Restore; All desktop settings, with Reset. | Repair, in Sterenn OS Tools.
+!shot repair | Repair: the apps that come with Sterenn OS, the Sterenn OS look with Restore, and every desktop setting with Reset. | Repair, in Sterenn OS Tools.
 
 ## An app does not work {#apps | An app}
 1. Close the app, then open it again.
@@ -144,7 +144,7 @@ Open **Sterenn OS Tools**, then **Get help**:
 - **Ask a question**: other users and the makers of Sterenn OS answer, in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). Needs a free GitHub account.
 - **Report a problem**: see below.
 
-!shot get-help | The Get help page of Sterenn OS Tools: Read the guide and First steps again, each with an Open button; under Talk to someone, Ask a question with Open, and Report a problem with Report and Show the details. | Get help, in Sterenn OS Tools.
+!shot get-help | Get help: the guide and the first steps tour, then Ask a question and Report a problem. | Get help, in Sterenn OS Tools.
 
 ## Report a problem {#report | Report a problem}
 1. On the computer with the problem, open **Sterenn OS Tools**, then **Get help**.

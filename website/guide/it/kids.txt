@@ -15,7 +15,7 @@ La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire
 - **Quando il tempo è finito**, o all'ora di andare a letto, la tua sessione si chiude. La schermata di accesso dice quando puoi tornare.
 - **Il tempo conta solo mentre usi il computer**: quando lo schermo è bloccato, si ferma.
 
-!shot child-tour-rules | La pagina Le tue regole del tour dei primi passi: il tempo di utilizzo di ogni giorno, il disco in alto sullo schermo, gli avvisi prima della fine e come chiedere più tempo. | Le tue regole, nel tuo tour dei primi passi.
+!shot child-tour-rules | Le tue regole, nel tuo tour: il tuo tempo di ogni giorno, il disco in alto sullo schermo, gli avvisi e come chiedere più tempo. | Le tue regole, nel tuo tour dei primi passi.
 
 Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando il tempo è finito, così puoi finire i compiti.
 

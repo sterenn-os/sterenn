@@ -55,7 +55,7 @@ Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, d
 - **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
 - **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
 
-!shot repair | Die Seite Reparieren der Sterenn OS Werkzeuge: Apps, die Sterenn OS mitbringt, alle installiert; Das Aussehen von Sterenn OS, mit Wiederherstellen; Alle Desktop-Einstellungen, mit Zurücksetzen. | Reparieren, in den Sterenn OS Werkzeugen.
+!shot repair | Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen. | Reparieren, in den Sterenn OS Werkzeugen.
 
 ## Eine App funktioniert nicht {#apps | Eine App}
 1. Schließen Sie die App und öffnen Sie sie wieder.
@@ -144,7 +144,7 @@ Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? D
 - **Eine Frage stellen**: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions). Dafür brauchen Sie ein kostenloses GitHub-Konto.
 - **Ein Problem melden**: siehe unten.
 
-!shot get-help | Die Seite Hilfe erhalten der Sterenn OS Werkzeuge: Anleitung lesen und Erste Schritte erneut ansehen, jeweils mit einer Schaltfläche Öffnen; unter Mit jemandem sprechen Eine Frage stellen mit Öffnen, und Ein Problem melden mit Melden und Angaben anzeigen. | Hilfe erhalten, in den Sterenn OS Werkzeugen.
+!shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, in den Sterenn OS Werkzeugen.
 
 ## Ein Problem melden {#report | Ein Problem melden}
 1. Öffnen Sie auf dem Computer mit dem Problem die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**.

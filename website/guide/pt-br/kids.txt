@@ -15,7 +15,7 @@ A pasta **Família**, no Arquivos, é a exceção: toda a família pode abrir o 
 - **Quando o tempo acaba**, ou na hora de dormir, sua sessão fecha. A tela de login diz quando você pode voltar.
 - **O tempo só conta enquanto você usa o computador**: com a tela bloqueada, ele para.
 
-!shot child-tour-rules | A página Suas regras do tour de primeiros passos: o tempo de tela de cada dia, o disco no alto da tela, os avisos antes do fim e como pedir mais tempo. | Suas regras, no seu tour de primeiros passos.
+!shot child-tour-rules | Suas regras, no seu tour: seu tempo de cada dia, o disco no alto da tela, os avisos e como pedir mais tempo. | Suas regras, no seu tour de primeiros passos.
 
 Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tempo acaba, para você terminar a lição de casa.
 

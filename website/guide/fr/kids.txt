@@ -15,7 +15,7 @@ Le dossier **Famille**, dans Fichiers, est l'exception : toute la famille peut o
 - **Quand le temps est fini**, ou à l'heure du coucher, ta session se ferme. L'écran de connexion dit quand tu peux revenir.
 - **Le temps ne compte que quand tu utilises l'ordinateur** : quand l'écran est verrouillé, il s'arrête.
 
-!shot child-tour-rules | La page Tes règles du tour Premiers pas : le temps d'écran de chaque jour, le disque en haut de l'écran, les messages avant la fin, et comment demander plus de temps. | Tes règles, dans ton tour Premiers pas.
+!shot child-tour-rules | Tes règles, dans ton tour : ton temps pour chaque jour, le disque en haut de l'écran, les messages et comment demander plus de temps. | Tes règles, dans ton tour Premiers pas.
 
 Si tes parents l'ont permis, les applications pour l'école restent ouvertes une fois le temps fini, pour que tu puisses terminer tes devoirs.
 

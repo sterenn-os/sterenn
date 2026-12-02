@@ -6,7 +6,7 @@ lead: Your documents and photos are only on this computer until you keep a copy 
 ## Where your files are {#where | Your files}
 **Files**, in the dock ([[Super]] + [[E]]), opens your home folder: **Documents**, **Downloads**, **Pictures**, **Music**, **Videos** and the others. Every person on the computer has their own.
 
-!shot files | The Files window: on the left, Recents, Home, Documents, Downloads, Music, Pictures, Videos, Trash and Networks; on the right, the folders of the home folder: Desktop, Documents, Downloads, Games, Music, Pictures, Projects, Public, Templates and Videos. | Files, on the home folder.
+!shot files | Files: places such as Documents, Downloads and Trash on the left, and the folders of your home folder on the right. | Files, on the home folder.
 
 - **USB drives and phones** show in the sidebar of Files when you plug them in. Before unplugging a drive, click **Eject** next to its name.
 - To share files with the rest of the family, see [The Family folder](../family/#family-folder).
@@ -18,7 +18,9 @@ A copy of your files on a USB drive or another disk, made again by itself every 
 2. Open **Sterenn OS Tools**, then **Protect your files**, and click **Set up**.
 3. The **Backups** app opens and guides you: choose the drive, then start the first copy.
 
-!shot backup | The Protect your files page of Sterenn OS Tools: Not set up yet, your documents and photos are only on this computer, with a Set up button, then the three steps: plug in a USB drive or an external disk, choose it in Backups, that's all. | Protect your files, in Sterenn OS Tools.
+!shot backup | Protect your files: not set up yet, with a Set up button, then three steps with a USB drive or an external disk. | Protect your files, in Sterenn OS Tools.
+
+!shot backups | The Backups app the first time it opens: a button to create the first backup, and one to restore a previous backup. | Backups, the first time it opens.
 
 New copies are then made on their own. Leave the drive plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
 
@@ -39,7 +41,7 @@ Files that stay in the trash for more than 30 days are deleted on their own. To 
 2. Click **Clean up**: this removes what nothing uses any more, such as what removed apps left behind and old downloads of the system. Your files stay as they are.
 3. **Empty** empties the trash. **See what takes space** shows which folders are the biggest.
 
-!shot free-up-space | The Free up space page: how much of the disk is used and free, with See what takes space; Clean up the system, with Clean up; the trash, empty. Under Automatically: Delete files that stayed in the trash for more than 30 days, and Warn when the disk is almost full, both on. | Free up space, in Sterenn OS Tools.
+!shot free-up-space | Free up space: the used and free space, a system clean-up, the trash, and two automatic options, both on. | Free up space, in Sterenn OS Tools.
 
 When the disk is almost full, a notification warns you: under 10 % free, or under 20 GB on a large disk. It does not show in a child's account.
 
@@ -49,7 +51,7 @@ A second disk inside the computer, or Windows' D: drive, can open at every start
 1. Open **Sterenn OS Tools**, then **Other disks**.
 2. Tick the disks to open at startup, then click **Apply**.
 
-!shot other-disks | The Other disks page: one 1 GB hard disk in Linux format, good for a Steam library, not ticked; then an Apply button. | Other disks, in Sterenn OS Tools.
+!shot other-disks | Other disks: a hard disk in Linux format, good for a Steam library, not ticked, and an Apply button. | Other disks, in Sterenn OS Tools.
 
 A disk in Windows format (NTFS) only opens if Windows was fully shut down: in Windows, turn off Fast Startup. The disk Windows runs from stays closed, so that nothing can harm it. USB drives are not concerned: they open when you plug them in.
 
@@ -60,7 +62,7 @@ Take your settings, your apps and your files to another Sterenn OS computer.
 2. Copy your documents and photos to the USB drive too, or send them over Wi-Fi with **LocalSend**, open on both computers.
 3. On the new computer, open the same page, click **Restore…**, choose the saved file, tick what you want back, then click **Take them back**.
 
-!shot change-computers | The Change computers page: Save my settings, with a Save button; Restore my settings, with Restore…; and My files, with Open LocalSend. | Change computers, in Sterenn OS Tools.
+!shot change-computers | Change computers: save your settings, restore them, and send your files with LocalSend. | Change computers, in Sterenn OS Tools.
 
 The settings file holds the look, the keyboard and shortcuts, and the list of your apps, which install again by themselves.
 

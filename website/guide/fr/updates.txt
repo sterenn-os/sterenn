@@ -13,7 +13,7 @@ Vos fichiers, vos applications et vos réglages ne sont jamais touchés par une 
 ## Voir votre version {#version | Votre version}
 Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, ou l'application **Mises à jour**. La première ligne indique votre version, par exemple **F45.20261124** : Fedora 45, construite le 24 novembre 2026.
 
-!shot update | La page Mettre à jour d'Outils Sterenn OS : la version actuelle, des mises à jour chaque semaine testées avant de sortir, avec Vérifier maintenant ; Prête pour le prochain redémarrage et la nouvelle version, avec un bouton Redémarrer ; puis Nouveautés, Vos applications, et Mises à jour des appareils avec un bouton Ouvrir. | Mettre à jour, dans Outils Sterenn OS : une nouvelle version est prête.
+!shot update | Mettre à jour : la version actuelle avec Vérifier maintenant, une nouvelle version prête avec un bouton Redémarrer, puis Nouveautés, vos applications et les mises à jour des appareils. | Mettre à jour, dans Outils Sterenn OS : une nouvelle version est prête.
 
 - **Nouveautés**, **Lire** : les derniers changements, en quelques lignes.
 - **Vérifier maintenant** cherche une mise à jour tout de suite. Il demande le mot de passe d'un parent ou d'un administrateur.
@@ -28,7 +28,7 @@ Quelque chose ne va pas depuis la dernière mise à jour ? Revenez à la version
 2. Cliquez sur **Revenir à celle-ci**, puis tapez le mot de passe d'un parent ou d'un administrateur.
 3. Cliquez sur **Redémarrer** : l'ordinateur démarre comme avant la dernière mise à jour.
 
-!shot go-back | La page Revenir en arrière d'Outils Sterenn OS : la version précédente, celle d'avant la dernière mise à jour, avec un bouton Revenir à celle-ci, puis comment cela marche en trois étapes. | Revenir en arrière, dans Outils Sterenn OS.
+!shot go-back | Revenir en arrière : la version d'avant la dernière mise à jour, avec un bouton Revenir à celle-ci, et comment cela marche en trois étapes. | Revenir en arrière, dans Outils Sterenn OS.
 
 La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Voir [Dépannage](../troubleshooting/#no-boot).
 

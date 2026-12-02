@@ -5,7 +5,7 @@ lead: Für alle, die schlechter sehen, schlechter hören oder lieber die Tastatu
 
 Die Einstellungen dieser Seite finden Sie unter **Einstellungen**, **Barrierefreiheit**. Die Schaltfläche für Barrierefreiheit in der Leiste, die kleine Figur rechts, schaltet die meistgenutzten ein und aus.
 
-!shot settings-accessibility | Die Einstellungen, auf Barrierefreiheit: unter Sehen Bildschirmleser, Vergrößerungsglas, Modus für hohen Kontrast, Farben invertieren und Farbfilter; unter Hören Stereo-Audio als Mono abspielen. | Barrierefreiheit, in den Einstellungen.
+!shot settings-accessibility | Barrierefreiheit, in den Einstellungen: Bildschirmleser, Vergrößerungsglas, hoher Kontrast, invertierte Farben, Farbfilter und Mono-Audio. | Barrierefreiheit, in den Einstellungen.
 
 ## Alles größer machen {#bigger | Größer}
 **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal. **Normal** macht es rückgängig.

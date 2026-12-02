@@ -5,7 +5,7 @@ lead: Per chi vede meno bene, sente meno bene o preferisce la tastiera: testo pi
 
 Le impostazioni di questa pagina sono in **Impostazioni**, **Accessibilità**. Il pulsante di accessibilità del pannello, la piccola figura a destra, attiva e disattiva quelle più usate.
 
-!shot settings-accessibility | Le Impostazioni, su Accessibilità: in Vista, Lettore schermo, Lente d'ingrandimento, Modalità ad alto contrasto, Inverti colori e Filtri colore; in Udito, Riproduci audio stereo come mono. | Accessibilità, nelle Impostazioni.
+!shot settings-accessibility | Accessibilità, nelle Impostazioni: lettore schermo, lente d'ingrandimento, alto contrasto, colori invertiti, filtri colore e audio mono. | Accessibilità, nelle Impostazioni.
 
 ## Ingrandire tutto {#bigger | Più grande}
 **Grande** ingrandisce insieme il testo, il puntatore e le finestre. **Normale** torna indietro.

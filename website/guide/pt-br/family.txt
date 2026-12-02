@@ -13,7 +13,7 @@ Dê a cada pessoa a própria conta, em vez de compartilhar uma. Os arquivos de c
 
 No fim do tour de primeiros passos, um responsável vê **Quem usa este computador?**: os adultos e as crianças em uma só lista, com **Adicionar um adulto** e **Adicionar uma criança**.
 
-!shot parental-family | A janela Quem usa este computador?: Sterenn, adulto, administrador, é você; Léa, criança, entre 2 h e 3 h por dia e sem computador das 20:30 às 07:00, com um botão Ajustar…. Depois os botões Adicionar um adulto e Adicionar uma criança, e abaixo: cada um escolhe sua conta na tela de login, e Super + Ctrl + Esc troca de pessoa sem fechar a sua sessão. | Quem usa este computador?, no fim do tour.
+!shot parental-family | A janela Quem usa este computador? mostra Alex, adulto, e Léa, criança, com os limites por dia e um botão Ajustar…; depois Adicionar um adulto e Adicionar uma criança. | Quem usa este computador?, no fim do tour.
 
 ## Adicionar um adulto {#add-adult}
 1. Abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**.
@@ -36,10 +36,14 @@ Outra pessoa pode usar o computador enquanto seus aplicativos continuam abertos.
 2. Sua sessão é bloqueada, e a tela de login abre para a outra pessoa.
 3. Para voltar, escolha sua conta na tela de login e digite sua senha.
 
+!shot switch-user-login | A tela de login enquanto a sessão de Alex continua aberta: o relógio, o campo de senha de Alex, uma linha dizendo que a sessão já está aberta, e as contas Alex e Tom. | A tela de login, enquanto uma sessão continua aberta.
+
 Enquanto houver uma sessão aberta, a tela de login não desliga nem reinicia o computador, para que nenhum trabalho não salvo se perca: volte antes para essa sessão.
 
 ## Compartilhar arquivos na pasta Família {#family-folder | A pasta Família}
 Assim que o computador tem duas contas, o **Arquivos** mostra uma pasta **Família** na barra lateral, a mesma para todas as contas. Fotos, lições de casa ou a lista de compras colocadas ali podem ser abertas e alteradas por todos.
+
+!shot family-folder | O Arquivos, na pasta Família: as pastas Férias e Receitas, e uma lista de compras. | A pasta Família, no Arquivos.
 
 - Uma criança cujo responsável desativou a **Pasta Família** no Controle parental só pode abrir os arquivos dela.
 - O aplicativo **Backups** salva só a sua pasta pessoal: para guardar também uma cópia da pasta Família, adicione-a às pastas que ele salva.

@@ -6,7 +6,7 @@ lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes
 ## Dónde están tus archivos {#where | Tus archivos}
 **Archivos**, en el dock ([[Super]] + [[E]]), abre tu carpeta personal: **Documentos**, **Descargas**, **Imágenes**, **Música**, **Vídeos** y las demás. Cada persona del ordenador tiene la suya.
 
-!shot files | La ventana Archivos: a la izquierda, Reciente, Inicio, Documentos, Descargas, Música, Imágenes, Vídeos, la papelera y Redes; a la derecha, las carpetas de la carpeta personal, entre ellas Escritorio, Documentos, Descargas, Juegos, Música e Imágenes. | Archivos, en la carpeta personal.
+!shot files | Archivos: lugares como Documentos, Descargas y la papelera a la izquierda, y las carpetas de tu carpeta personal a la derecha. | Archivos, en la carpeta personal.
 
 - **Las memorias USB y los teléfonos** aparecen en la barra lateral de Archivos al conectarlos. Antes de desconectar una memoria, haz clic en **Expulsar** junto a su nombre.
 - Para compartir archivos con el resto de la familia, consulta [La carpeta Familia](../family/#family-folder).
@@ -18,7 +18,9 @@ Una copia de tus archivos en una memoria USB u otro disco, que se rehace sola ca
 2. Abre **Herramientas de Sterenn OS**, luego **Protege tus archivos**, y haz clic en **Configurar**.
 3. Se abre la aplicación **Copias de seguridad**, que te guía: elige la memoria y empieza la primera copia.
 
-!shot backup | La página Protege tus archivos de Herramientas de Sterenn OS: Aún sin configurar, tus documentos y fotos solo están en este ordenador, con un botón Configurar, y luego los tres pasos: conecta una memoria USB o un disco externo, elígelo en Copias de seguridad, eso es todo. | Protege tus archivos, en Herramientas de Sterenn OS.
+!shot backup | Protege tus archivos: aún sin configurar, con un botón Configurar, y tres pasos con una memoria USB o un disco externo. | Protege tus archivos, en Herramientas de Sterenn OS.
+
+!shot backups | La aplicación Copias de seguridad la primera vez: un botón para crear la primera copia y otro para restaurar una copia anterior. | Copias de seguridad, la primera vez que se abre.
 
 Después, las nuevas copias se hacen solas. Deja la memoria conectada, o vuelve a conectarla de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.
 
@@ -39,7 +41,7 @@ Los archivos que llevan más de 30 días en la papelera se borran solos. Para co
 2. Haz clic en **Limpiar**: quita lo que ya nada usa, como lo que dejaron las aplicaciones quitadas y las descargas antiguas del sistema. Tus archivos se quedan como están.
 3. **Vaciar** vacía la papelera. **Ver qué ocupa espacio** muestra qué carpetas son las más grandes.
 
-!shot free-up-space | La página Liberar espacio: cuánto disco está usado y libre, con Ver qué ocupa espacio; Limpiar el sistema, con Limpiar; la papelera, vacía. En Automáticamente: Eliminar los archivos que llevan más de 30 días en la papelera, y Avisar cuando el disco esté casi lleno, los dos activados. | Liberar espacio, en Herramientas de Sterenn OS.
+!shot free-up-space | Liberar espacio: el espacio usado y libre, la limpieza del sistema, la papelera y dos opciones automáticas, ambas activadas. | Liberar espacio, en Herramientas de Sterenn OS.
 
 Cuando el disco está casi lleno, una notificación te avisa: menos del 10 % libre, o menos de 20 GB en un disco grande. No aparece en la cuenta de un niño.
 
@@ -49,7 +51,7 @@ Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse 
 1. Abre **Herramientas de Sterenn OS** y luego **Otros discos**.
 2. Marca los discos que se abren al iniciar y haz clic en **Aplicar**.
 
-!shot other-disks | La página Otros discos: un disco duro de 1 GB en formato Linux, ideal para una biblioteca de Steam, sin marcar; luego un botón Aplicar. | Otros discos, en Herramientas de Sterenn OS.
+!shot other-disks | Otros discos: un disco duro en formato Linux, ideal para una biblioteca de Steam, sin marcar, y un botón Aplicar. | Otros discos, en Herramientas de Sterenn OS.
 
 Un disco en formato Windows (NTFS) solo se abre si Windows se apagó por completo: en Windows, desactiva el inicio rápido. El disco desde el que funciona Windows sigue cerrado, para que nada pueda dañarlo. Las memorias USB no cuentan: se abren al conectarlas.
 
@@ -60,7 +62,7 @@ Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Stere
 2. Copia también tus documentos y tus fotos a la memoria USB, o envíalos por wifi con **LocalSend**, abierto en los dos ordenadores.
 3. En el ordenador nuevo, abre la misma página, haz clic en **Recuperar…**, elige el archivo guardado, marca lo que quieres recuperar y haz clic en **Recuperar**.
 
-!shot change-computers | La página Cambiar de ordenador: Guardar mis ajustes, con un botón Guardar; Recuperar mis ajustes, con Recuperar…; y Mis archivos, con Abrir LocalSend. | Cambiar de ordenador, en Herramientas de Sterenn OS.
+!shot change-computers | Cambiar de ordenador: guardar tus ajustes, recuperarlos y enviar tus archivos con LocalSend. | Cambiar de ordenador, en Herramientas de Sterenn OS.
 
 El archivo de ajustes contiene el aspecto, el teclado y los atajos, y la lista de tus aplicaciones, que se vuelven a instalar solas.
 

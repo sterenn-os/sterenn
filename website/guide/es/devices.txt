@@ -11,7 +11,7 @@ La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola
 2. En cualquier aplicación, elige **Imprimir** y luego la impresora.
 3. ¿No aparece? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear**, y haz clic en **Añadir o configurar** para añadirla a mano o cambiar sus ajustes.
 
-!shot print | La página Imprimir y escanear de Herramientas de Sterenn OS: Aún no hay ninguna impresora, la mayoría de las impresoras no necesitan nada, con los botones Añadir o configurar y Escanear, y luego tres pasos: enciende la impresora, imprime desde cualquier app, ¿no aparece?. | Imprimir y escanear, en Herramientas de Sterenn OS.
+!shot print | Imprimir y escanear: ninguna impresora añadida, los botones Añadir o configurar y Escanear, y tres pasos para imprimir. | Imprimir y escanear, en Herramientas de Sterenn OS.
 
 Para escanear, haz clic en **Escanear** en la misma página, o abre **Escáner de documentos**: encuentra los escáneres de la red y los conectados por USB.
 
@@ -35,7 +35,7 @@ Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth
 1. Abre **Herramientas de Sterenn OS** y luego **Qué hay dentro**.
 2. En **Nombre**, haz clic en **Cambiar nombre**, escribe el nombre que quieras y haz clic en **Guardar**.
 
-!shot computer-name | La página Qué hay dentro de Herramientas de Sterenn OS: el modelo, el procesador y la memoria, la tarjeta gráfica, el almacenamiento, la versión y cómo arranca el ordenador; abajo, la fila Nombre, que se está cambiando a Léa's laptop y se llamará Leas-laptop: sin espacios ni tildes, para la red. Botones Cancelar y Guardar. | Cambiar el nombre del ordenador, en Qué hay dentro.
+!shot computer-name | Qué hay dentro: el modelo, el procesador, la memoria, la tarjeta gráfica, el almacenamiento y la versión, y el nombre del ordenador mientras se cambia. | Cambiar el nombre del ordenador, en Qué hay dentro.
 
 Los espacios y las tildes se convierten en lo que acepta una red: *Léa's laptop* pasa a ser `Leas-laptop`. La misma página muestra de qué está hecho el ordenador.
 

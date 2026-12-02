@@ -7,7 +7,7 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 Para abrir o **Controle parental**, clique no bloco dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
-!shot parental-home | A janela Controle parental. Em Contas infantis, Léa, com o tempo de tela usado hoje, depois a linha Adicionar uma conta infantil com o botão Adicionar…. Em Outras contas, a conta Sterenn tem um botão É uma criança. | O início do Controle parental.
+!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
 
 ## Adicionar uma conta de criança {#add-child | Adicionar uma criança}
 Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas regras.
@@ -16,7 +16,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 2. Digite o nome da criança e uma senha que ela consiga lembrar, e escolha uma imagem.
 3. Clique em **Criar** e confirme com a sua senha se o computador pedir.
 
-!shot parental-add-child | A página Adicionar uma conta infantil: os campos Nome e Senha, as imagens para escolher, as regras com que ela começa e os aplicativos para crianças, todos marcados. | Adicionando uma conta infantil.
+!shot parental-add-child | Adicionar uma conta infantil: o nome, a senha, uma imagem, as regras com que ela começa e os aplicativos para crianças. | Adicionando uma conta infantil.
 
 A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. Os **Aplicativos para crianças** são instalados e permitidos com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Desmarque os que não servirem.
 
@@ -32,7 +32,7 @@ Cada dia da semana tem o próprio tempo.
 3. Clique em um dia, ou em um dos botões abaixo dos dias: **Dias de aula**, **Fim de semana** ou **Todos os dias**.
 4. Ajuste o tempo com **−** e **+**, ou digite-o, por exemplo `45` ou `1:20`.
 
-!shot parental-child | A página de Léa, aba Tempo de tela: Limitar o tempo de tela está ativado, com 2 h de segunda a sexta, menos 3 h na quarta, e 3 h no sábado e no domingo. Abaixo dos dias, os botões Dias de aula, Fim de semana e Todos os dias, e o tempo dos dias escolhidos. Mais abaixo, Sem computador à noite está ativado: 20:30 nas noites antes de aula, 21:30 na sexta e no sábado, até de manhã às 07:00. | A página de uma criança: o tempo de tela de cada dia, e a hora de dormir.
+!shot parental-child | A aba Tempo de tela de Léa: 2 h nos dias de aula, 3 h na quarta e no fim de semana, depois Sem computador à noite. | A página de uma criança: o tempo de tela de cada dia, e a hora de dormir.
 
 > note: **Bom saber.** Só conta o tempo diante da tela: quando outra pessoa usa o computador, ou quando a tela está bloqueada, o tempo para. A criança é avisada 10, 5 e 1 minuto antes do fim.
 
@@ -53,7 +53,7 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano. Os sites **Bloqueados recentemente** podem ser permitidos com um clique.
 - **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Jogos online, chamadas de vídeo e VPNs não funcionam.
 
-!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois as linhas Sites bloqueados, Exceções ao filtro e Só sites permitidos. | A aba Internet de uma criança.
+!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Exceções ao filtro, Só sites permitidos e Sites bloqueados. | A aba Internet de uma criança.
 
 Um site é bloqueado com todos os seus endereços: `youtube.com` também bloqueia `m.youtube.com`.
 
@@ -64,7 +64,7 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
 3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos.
 
-!shot parental-apps | A aba Aplicativos de Léa: Aplicativos aprovados por um responsável está ativado, o número de aplicativos permitidos com o botão Escolher…, depois Quando o tempo de tela acaba e Pasta Família. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Quando o tempo de tela acaba e Pasta Família. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -88,7 +88,7 @@ A criança pede, e um responsável concede com a própria senha, no computador d
 2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h**, **2 h**, ou digite-a. Para o resto do dia, ative **Sem limite hoje**.
 3. Clique em **Dar 30 min** (o botão mostra a duração escolhida) e digite sua senha de responsável.
 
-!shot parental-more-time | A janela Mais tempo: quando a sessão se fecha; 30 min está escolhido entre 15 min, 30 min, 1 h e 2 h; Sem limite hoje está desativado; o novo horário em que a sessão vai se fechar. Botões Cancelar e Dar 30 min. | A janela Mais tempo, na tela da criança.
+!shot parental-more-time | Mais tempo para Tom: 30 min escolhido entre 15 min, 30 min, 1 h e 2 h, o novo horário de fechamento e Dar 30 min. | A janela Mais tempo, na tela da criança.
 
 É possível dar no máximo 4 h de uma vez. Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
 
@@ -98,7 +98,7 @@ A aba **Histórico** guarda um ano de tempo de tela.
 1. Na página da criança, abra a aba **Histórico**.
 2. Escolha **Dia**, **Semana** ou **Mês**, e passe de um período para o outro com as setas.
 
-!shot parental-history | A aba Histórico de Léa, visão Semana: uma barra para cada dia, e o total da semana. Abaixo, os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
+!shot parental-history | A aba Histórico de Léa, por semana: uma barra para cada dia, o total da semana e os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
 
 ## O que a criança vê {#child-view | O que a criança vê}
 As regras não são surpresa para a criança: o computador as explica com palavras simples.
@@ -107,9 +107,9 @@ As regras não são surpresa para a criança: o computador as explica com palavr
 - **Um disco no painel**, no alto da tela, que se esvazia conforme o tempo passa. Clicar nele mostra o tempo restante, quando a sessão se fecha e o botão **Pedir mais tempo**. Nos últimos 10 minutos, ele muda de cor e mostra os minutos que faltam.
 - **Avisos** 10, 5 e 1 minuto antes do fim, para salvar o trabalho.
 
-!shot child-tour-rules | A página Suas regras do tour da criança: o tempo de tela de cada dia e o tempo que resta hoje; o disco no alto da tela, que se esvazia ao longo do dia; os avisos antes do fim; e Precisa de mais tempo?, com um botão Ver como. | A página Suas regras do tour da criança.
+!shot child-tour-rules | Suas regras, no tour da criança: o tempo de cada dia, o disco no alto da tela, os avisos e como pedir mais tempo. | A página Suas regras do tour da criança.
 
-!shot parental-warning | Uma notificação do Controle parental no canto superior direito da tela: faltam 5 minutos, o horário em que a sessão se fecha, e salve seu trabalho. | O aviso, 5 minutos antes do fim.
+!shot parental-warning | Uma notificação no canto superior direito da tela: faltam 5 minutos, o horário em que a sessão se fecha, e salve seu trabalho. | O aviso, 5 minutos antes do fim.
 
 Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de login diz quando a criança pode voltar.
 

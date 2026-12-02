@@ -6,7 +6,7 @@ lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem
 ## As ferramentas para usuários experientes {#tools | Nas Ferramentas do Sterenn OS}
 Nas **Ferramentas do Sterenn OS**, o botão **Para usuários experientes**, no fim da caixa de ferramentas, reúne o que é útil quando você sabe o que está fazendo.
 
-!shot experienced | A página Para usuários experientes: Mostrar os detalhes técnicos; Receber as novidades antes; Uma versão mais antiga, com Escolher…; Configurações do firmware (BIOS/UEFI), com Reiniciar; Máquinas virtuais, com Instalar; Ferramentas de desenvolvimento, com Mostrar; e FlatPark. | Para usuários experientes, nas Ferramentas do Sterenn OS.
+!shot experienced | Para usuários experientes: detalhes técnicos, novidades antes, uma versão mais antiga, firmware, máquinas virtuais, ferramentas de desenvolvimento e FlatPark. | Para usuários experientes, nas Ferramentas do Sterenn OS.
 
 - **Mostrar os detalhes técnicos** adiciona o comando `ujust` correspondente no fim de cada ferramenta, e a versão exata e o registro de atualizações em **Atualizar**.
 - **Configurações do firmware (BIOS/UEFI)** reinicia nas configurações do próprio computador: ordem de inicialização, virtualização, Secure Boot.

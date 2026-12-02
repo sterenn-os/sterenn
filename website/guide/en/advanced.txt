@@ -7,7 +7,7 @@ lead: Nothing on this page is needed day to day. Sterenn OS is an atomic image b
 ## The tools for experienced users {#tools | In Sterenn OS Tools}
 In **Sterenn OS Tools**, the button **For experienced users**, at the bottom of the toolbox, gathers what is useful when you know what you are doing.
 
-!shot experienced | The page For experienced users: Show technical details; Get new features early; An older version, with Choose…; Firmware settings (BIOS/UEFI), with Restart; Virtual machines, with Install; Development tools, with Show; and FlatPark. | For experienced users, in Sterenn OS Tools.
+!shot experienced | For experienced users: technical details, early features, an older version, firmware settings, virtual machines, development tools and FlatPark. | For experienced users, in Sterenn OS Tools.
 
 - **Show technical details** adds the matching `ujust` command at the bottom of each tool, and the exact version and the update log to **Update**.
 - **Firmware settings (BIOS/UEFI)** restarts into the computer's own settings: boot order, virtualization, Secure Boot.

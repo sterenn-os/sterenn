@@ -13,7 +13,7 @@ Un aggiornamento non tocca mai i tuoi file, le tue app e le tue impostazioni.
 ## Vedere la tua versione {#version | La tua versione}
 Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La prima riga mostra la tua versione, come **F45.20261124**: Fedora 45, creata il 24 novembre 2026.
 
-!shot update | La pagina Aggiornare di Strumenti di Sterenn OS: la versione attuale, aggiornamenti settimanali testati prima del rilascio, con Controlla ora; Pronta per il prossimo riavvio e la nuova versione, con un pulsante Riavvia; poi Novità, Le tue app, e Aggiornamenti dei dispositivi con un pulsante Apri. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
+!shot update | Aggiornare: la versione attuale con Controlla ora, una nuova versione pronta con un pulsante Riavvia, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
 
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
 - **Controlla ora** cerca subito un aggiornamento. Chiede la password di un genitore o di un amministratore.
@@ -28,7 +28,7 @@ Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. 
 2. Fai clic su **Torna a questa**, poi scrivi la password di un genitore o di un amministratore.
 3. Fai clic su **Riavvia**: il computer si avvia com'era prima dell'ultimo aggiornamento.
 
-!shot go-back | La pagina Tornare indietro di Strumenti di Sterenn OS: la versione precedente, quella prima dell'ultimo aggiornamento, con un pulsante Torna a questa, poi come funziona in tre passi. | Tornare indietro, in Strumenti di Sterenn OS.
+!shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, in Strumenti di Sterenn OS.
 
 La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 

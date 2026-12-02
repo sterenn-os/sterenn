@@ -7,23 +7,30 @@
 #   part     what a menu or a notification adds to the desktop, with the
 #            panel above it when it opens from the panel
 #   WxH+X+Y  that part of the 1920 x 1080 screen
+#   panel:N  the panel, its N parts numbered under it for the list that
+#            names them on the page (dock:N: the dock, numbered over it)
 
 # Getting started
 desktop              desktop                    1920x1068+0+12
+panel                desktop                    panel:12
+dock                 desktop                    dock:8
 app-library          app-library                part
 quick-menu           quick-menu                 part
 shortcuts            shortcuts                  window
-toolbox              tools-overview             page
+toolbox              tools-overview             window
 power-menu           switch-user-1-menu         part
 welcome              first-steps-1              window
 
 # Apps
 install-apps         tools-software             page
+games                tools-games                page
 store                store                      window
 web-apps             tools-web-apps             page
 
 # Family and parental controls
 parental-family      parental-family            page
+switch-user-login    switch-user-3-login        934x504+493+124
+family-folder        family-folder              window
 parental-home        parental-controls          window
 parental-add-child   parental-add-child         window
 parental-child       parental-controls-child    window
@@ -37,6 +44,7 @@ child-tour-rules     parental-tour-2            window
 # Files, updates, devices
 files                files                      window
 backup               tools-backup               page
+backups              backups                    window
 free-up-space        tools-space                page
 other-disks          tools-disks                page
 change-computers     tools-transfer             page

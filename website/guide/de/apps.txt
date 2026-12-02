@@ -10,7 +10,7 @@ lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den R
 2. Klicken Sie auf einen Bedarf, zum Beispiel **Büro** oder **Spiele**.
 3. Haken Sie die gewünschten Apps an, entfernen Sie den Haken bei denen, die weg sollen, und klicken Sie auf **Anwenden**.
 
-!shot install-apps | Die Seite Apps installieren der Sterenn OS Werkzeuge: zehn Bereiche, jeder mit einigen App-Namen, von Büro (LibreOffice, OnlyOffice) bis Entwicklung (VS Code, Docker, Zed). Unten Eine andere App? mit der Schaltfläche COSMIC Store öffnen. | Apps installieren, in den Sterenn OS Werkzeugen.
+!shot install-apps | Apps installieren: zehn Bereiche, von Büro bis Entwicklung, jeder mit einigen App-Namen, und eine Schaltfläche, die COSMIC Store öffnet. | Apps installieren, in den Sterenn OS Werkzeugen.
 
 Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek. Eine angehakte, graue App gehört zu Sterenn OS. Die Tour „Erste Schritte“ bietet dieselbe Auswahl.
 
@@ -21,7 +21,7 @@ Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek.
 2. Tippen Sie den Namen der App oben links in die Suche und klicken Sie sie an.
 3. Klicken Sie auf **Installieren**.
 
-!shot store | COSMIC Store: links Entdecken, die Kategorien (Erstellen, Arbeiten, Entwickeln, Lernen, Spielen, Entspannen, Kommunikation, Dienstprogramme), Installierte Apps und Aktualisierungen; rechts Empfehlung der Redaktion mit Slack, Telegram, Steam und anderen, dann Beliebte Apps mit Google Chrome, Firefox, Discord und Brave. | COSMIC Store.
+!shot store | COSMIC Store: links die Kategorien, rechts Apps wie Steam, Spotify, Firefox und Discord. | COSMIC Store.
 
 > note: **Auf dem Konto eines Kindes** fragt das Installieren einer App nach dem Passwort eines Elternteils, und die App bleibt gesperrt, bis ein Elternteil sie erlaubt. Siehe [Die Anwendungen wählen](../parental/#apps).
 
@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fen
 2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
 3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
 
-!shot web-apps | Die Seite Web-Apps: vierzehn Websites, jede mit einer Schaltfläche + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Photos), dann Eine andere Seite mit einem Adressfeld und Hinzufügen, und Auch zum Dock hinzufügen. | Web-Apps, in den Sterenn OS Werkzeugen.
+!shot web-apps | Web-Apps: vierzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
 
 Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
 
@@ -72,7 +72,9 @@ Ein Windows-Programm ohne Entsprechung? **Bottles**, in COSMIC Store, führt man
 Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
 
 ## Spiele {#games}
-In **Apps installieren** installiert **Spiele** Steam, Heroic (für Epic Games, GOG und Amazon), Lutris und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+
+!shot games | Apps installieren, Spiele: Steam und Heroic angehakt, die anderen Spiele-Apps zum Anhaken, dann Zurück zur Liste und Anwenden. | Spiele, in Apps installieren.
 
 Ein Gamepad, per USB angeschlossen oder per Bluetooth gekoppelt, funktioniert in den meisten Spielen sofort.
 

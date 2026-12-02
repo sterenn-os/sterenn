@@ -6,7 +6,7 @@ lead: Nichts auf dieser Seite brauchen Sie im Alltag. Sterenn OS ist ein atomare
 ## Die Werkzeuge für Erfahrene {#tools | In den Sterenn OS Werkzeugen}
 In den **Sterenn OS Werkzeugen** bündelt die Schaltfläche **Für Erfahrene**, unten im Werkzeugkasten, was nützlich ist, wenn Sie wissen, was Sie tun.
 
-!shot experienced | Die Seite Für Erfahrene: Technische Details anzeigen; Neuerungen früher erhalten; Eine ältere Version, mit Auswählen…; Firmware-Einstellungen (BIOS/UEFI), mit Neu starten; Virtuelle Maschinen, mit Installieren; Entwicklungswerkzeuge, mit Anzeigen; und FlatPark. | Für Erfahrene, in den Sterenn OS Werkzeugen.
+!shot experienced | Für Erfahrene: technische Details, Neuerungen früher, eine ältere Version, Firmware, virtuelle Maschinen, Entwicklungswerkzeuge und FlatPark. | Für Erfahrene, in den Sterenn OS Werkzeugen.
 
 - **Technische Details anzeigen** fügt unten in jedem Werkzeug den passenden `ujust`-Befehl hinzu, und unter **Aktualisieren** die genaue Version und das Update-Protokoll.
 - **Firmware-Einstellungen (BIOS/UEFI)** startet in die eigenen Einstellungen des Computers neu: Startreihenfolge, Virtualisierung, Secure Boot.

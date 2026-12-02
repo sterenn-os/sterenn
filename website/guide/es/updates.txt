@@ -13,7 +13,7 @@ Una actualización nunca toca tus archivos, tus aplicaciones ni tus ajustes.
 ## Ver tu versión {#version | Tu versión}
 Abre **Herramientas de Sterenn OS** y luego **Actualizar**, o la aplicación **Actualizaciones**. La primera línea muestra tu versión, como **F45.20261124**: Fedora 45, creada el 24 de noviembre de 2026.
 
-!shot update | La página Actualizar de Herramientas de Sterenn OS: la versión actual, actualizaciones semanales probadas antes de publicarse, con Comprobar ahora; Lista para el próximo reinicio y la nueva versión, con un botón Reiniciar; luego Novedades, Tus aplicaciones y Actualizaciones de los dispositivos con un botón Abrir. | Actualizar, en Herramientas de Sterenn OS: hay una nueva versión lista.
+!shot update | Actualizar: la versión actual con Comprobar ahora, una nueva versión lista con un botón Reiniciar, y luego Novedades, tus aplicaciones y las actualizaciones de dispositivos. | Actualizar, en Herramientas de Sterenn OS: hay una nueva versión lista.
 
 - **Novedades**, **Leer**: los últimos cambios, en pocas líneas.
 - **Comprobar ahora** busca una actualización enseguida. Pide la contraseña de un padre, una madre o un administrador.
@@ -28,7 +28,7 @@ Cuando se ha descargado una nueva versión, la página dice **Lista para el pró
 2. Haz clic en **Volver a esta** y escribe la contraseña de un padre, una madre o un administrador.
 3. Haz clic en **Reiniciar**: el ordenador arranca como antes de la última actualización.
 
-!shot go-back | La página Volver atrás de Herramientas de Sterenn OS: la versión anterior, la de antes de la última actualización, con un botón Volver a esta, y luego cómo funciona en tres pasos. | Volver atrás, en Herramientas de Sterenn OS.
+!shot go-back | Volver atrás: la versión de antes de la última actualización, con un botón Volver a esta, y cómo funciona en tres pasos. | Volver atrás, en Herramientas de Sterenn OS.
 
 La versión que has dejado no se volverá a instalar: las actualizaciones siguen con la próxima, que suele corregir el problema. ¿El ordenador ya no arranca? Consulta [Solución de problemas](../troubleshooting/#no-boot).
 

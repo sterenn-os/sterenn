@@ -7,7 +7,7 @@ lead: Regole semplici per ogni figlio: quanto tempo, fino a che ora, quali siti 
 
 Per aprire **Controllo parentale**, fai clic sul suo riquadro in **Strumenti di Sterenn OS**, oppure cercalo nella libreria delle app ([[Super]] + [[A]]).
 
-!shot parental-home | La finestra Controllo parentale. In Account dei figli, Léa, con il tempo di utilizzo di oggi, poi la riga Aggiungi un account per un figlio con il suo pulsante Aggiungi…. In Altri account, l'account Sterenn ha un pulsante È un bambino. | La pagina iniziale di Controllo parentale.
+!shot parental-home | Controllo parentale: Léa in Account dei figli, con il tempo di utilizzo di oggi, poi un pulsante per aggiungere un figlio, e Alex in Altri account. | La pagina iniziale di Controllo parentale.
 
 ## Aggiungere un account per un figlio {#add-child | Aggiungere un figlio}
 Ogni figlio ha il suo account: i suoi file, il suo sfondo e le sue regole.
@@ -16,7 +16,7 @@ Ogni figlio ha il suo account: i suoi file, il suo sfondo e le sue regole.
 2. Scrivi il nome del figlio e una password che possa ricordare, poi scegli un'immagine.
 3. Fai clic su **Crea**, poi conferma con la tua password se il computer la chiede.
 
-!shot parental-add-child | La pagina Aggiungi un account per un figlio: i campi Nome e Password, le immagini tra cui scegliere, le regole con cui parte e le app per bambini, tutte spuntate. | Aggiungere un account per un figlio.
+!shot parental-add-child | Aggiungi un account per un figlio: il nome, la password, un'immagine, le regole con cui parte e le app per bambini. | Aggiungere un account per un figlio.
 
 L'account compare nella schermata di accesso. Parte con regole già pronte, che cambi dopo: 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. Le **App per bambini** vengono installate e consentite con l'account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Togli la spunta a quelle che non vanno bene.
 
@@ -32,7 +32,7 @@ Ogni giorno della settimana ha il suo tempo.
 3. Fai clic su un giorno, o su uno dei pulsanti sotto i giorni: **Giorni di scuola**, **Fine settimana** o **Tutti i giorni**.
 4. Regola il tempo con **−** e **+**, o scrivilo, per esempio `45` o `1:20`.
 
-!shot parental-child | La pagina di Léa, scheda Tempo di utilizzo: Limita il tempo di utilizzo è attivo, con 2 h dal lunedì al venerdì tranne 3 h il mercoledì, e 3 h il sabato e la domenica. Sotto i giorni, i pulsanti Giorni di scuola, Fine settimana e Tutti i giorni, e il tempo dei giorni scelti. Più in basso, Niente computer di notte è attivo: 20:30 le sere prima della scuola, 21:30 il venerdì e il sabato, fino al mattino alle 07:00. | La pagina di un figlio: il tempo di utilizzo di ogni giorno, e l'ora di andare a letto.
+!shot parental-child | La scheda Tempo di utilizzo di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Niente computer di notte. | La pagina di un figlio: il tempo di utilizzo di ogni giorno, e l'ora di andare a letto.
 
 > note: **Buono a sapersi.** Conta solo il tempo davanti allo schermo: quando un'altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il figlio viene avvisato 10, 5 e 1 minuto prima della fine.
 
@@ -53,7 +53,7 @@ La scheda **Internet** stabilisce cosa può aprire il figlio, in ogni browser e 
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore. I siti **Bloccati di recente** si possono consentire con un clic.
 - **Solo siti consentiti**, per i più piccoli: il figlio apre solo i siti del tuo elenco. I giochi online, le videochiamate e le VPN non funzionano.
 
-!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi le righe Siti bloccati, Eccezioni al filtro e Solo siti consentiti. | La scheda Internet di un figlio.
+!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati. | La scheda Internet di un figlio.
 
 Un sito viene bloccato con tutti i suoi indirizzi: `youtube.com` blocca anche `m.youtube.com`.
 
@@ -64,7 +64,7 @@ Con **Applicazioni approvate da un genitore**, il figlio usa solo le app che hai
 2. Fai clic su **Scegli…** accanto a **Applicazioni consentite**.
 3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima.
 
-!shot parental-apps | La scheda Applicazioni di Léa: Applicazioni approvate da un genitore è attivo, il numero di applicazioni consentite con il pulsante Scegli…, poi Quando il tempo davanti allo schermo è finito e Cartella Famiglia. | La scheda Applicazioni di un figlio.
+!shot parental-apps | La scheda Applicazioni di Léa: le applicazioni approvate da un genitore, con Scegli…, poi Quando il tempo davanti allo schermo è finito e Cartella Famiglia. | La scheda Applicazioni di un figlio.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un figlio.
 
@@ -88,7 +88,7 @@ Il figlio lo chiede, e un genitore lo concede con la sua password, sul computer 
 2. Nella finestra **Più tempo per** seguito dal nome del figlio, scegli una durata: **15 min**, **30 min**, **1 h**, **2 h**, o scrivila. Per il resto della giornata, attiva **Nessun limite oggi**.
 3. Fai clic su **Dai 30 min** (il pulsante indica la durata scelta), poi scrivi la tua password da genitore.
 
-!shot parental-more-time | La finestra Più tempo: quando si chiude la sessione; 30 min è scelto tra 15 min, 30 min, 1 h e 2 h; Nessun limite oggi è disattivato; la nuova ora di chiusura della sessione. Pulsanti Annulla e Dai 30 min. | La finestra Più tempo, sullo schermo del figlio.
+!shot parental-more-time | Più tempo per Tom: 30 min scelto tra 15 min, 30 min, 1 h e 2 h, la nuova ora di chiusura e Dai 30 min. | La finestra Più tempo, sullo schermo del figlio.
 
 Si possono dare al massimo 4 h alla volta. Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di andare a letto** sceglie se la sessione si chiude comunque a quell'ora.
 
@@ -98,7 +98,7 @@ La scheda **Cronologia** conserva un anno di tempo di utilizzo.
 1. Nella pagina del figlio, apri la scheda **Cronologia**.
 2. Scegli **Giorno**, **Settimana** o **Mese**, poi passa da un periodo all'altro con le frecce.
 
-!shot parental-history | La scheda Cronologia di Léa, vista Settimana: una barra per giorno, e il totale della settimana. Sotto, le applicazioni più usate. | Una settimana di tempo di utilizzo, con le app più usate.
+!shot parental-history | La scheda Cronologia di Léa, per settimana: una barra per giorno, il totale della settimana e le applicazioni più usate. | Una settimana di tempo di utilizzo, con le app più usate.
 
 ## Cosa vede tuo figlio {#child-view | Cosa vede il figlio}
 Le regole non sono una sorpresa per il figlio: il computer gliele spiega con parole semplici.
@@ -107,9 +107,9 @@ Le regole non sono una sorpresa per il figlio: il computer gliele spiega con par
 - **Un disco nel pannello**, in alto sullo schermo, che si svuota con il passare del tempo. Facendo clic si vedono il tempo rimasto, quando si chiude la sessione e il pulsante **Chiedi più tempo**. Negli ultimi 10 minuti cambia colore e mostra i minuti che restano.
 - **Avvisi** 10, 5 e 1 minuto prima della fine, per salvare il suo lavoro.
 
-!shot child-tour-rules | La pagina Le tue regole del tour del figlio: il tempo di utilizzo di ogni giorno e il tempo che resta oggi; il disco in alto sullo schermo, che si svuota durante la giornata; gli avvisi prima della fine; e Ti serve più tempo?, con un pulsante Vedi come. | La pagina Le tue regole del tour del figlio.
+!shot child-tour-rules | Le tue regole, nel tour del figlio: il tempo di ogni giorno, il disco in alto sullo schermo, gli avvisi e come chiedere più tempo. | La pagina Le tue regole del tour del figlio.
 
-!shot parental-warning | Una notifica di Controllo parentale in alto a destra dello schermo: mancano 5 minuti, l'ora di chiusura della sessione, e salva il tuo lavoro. | L'avviso, 5 minuti prima della fine.
+!shot parental-warning | Una notifica in alto a destra dello schermo: mancano 5 minuti, l'ora di chiusura della sessione, e salva il tuo lavoro. | L'avviso, 5 minuti prima della fine.
 
 Quando il tempo è finito o è ora di andare a letto, la sessione si chiude, e la schermata di accesso dice quando il figlio potrà tornare.
 

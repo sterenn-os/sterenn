@@ -55,7 +55,7 @@ Un pannello, il dock o una scorciatoia non funziona più bene, l'aspetto di Ster
 - **Tutte le impostazioni del desktop**, **Ripristina**: ogni impostazione del desktop torna a quella predefinita. Viene tenuta una copia di quelle attuali.
 - **App incluse in Sterenn OS**, **Reinstalla**: rimette quelle che sono state rimosse.
 
-!shot repair | La pagina Riparare di Strumenti di Sterenn OS: App incluse in Sterenn OS, tutte installate; L'aspetto di Sterenn OS, con Ripristina; Tutte le impostazioni del desktop, con Ripristina. | Riparare, in Strumenti di Sterenn OS.
+!shot repair | Riparare: le app incluse in Sterenn OS, l'aspetto di Sterenn OS con Ripristina e tutte le impostazioni del desktop con Ripristina. | Riparare, in Strumenti di Sterenn OS.
 
 ## Un'app non funziona {#apps | Un'app}
 1. Chiudi l'app, poi riaprila.
@@ -144,7 +144,7 @@ Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**:
 - **Fare una domanda**: altri utenti e gli autori di Sterenn OS rispondono, nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Serve un account GitHub gratuito.
 - **Segnalare un problema**: vedi qui sotto.
 
-!shot get-help | La pagina Ottenere aiuto di Strumenti di Sterenn OS: Leggi la guida e Rivedi Primi passi, ognuno con un pulsante Apri; in Parlare con qualcuno, Fare una domanda con Apri, e Segnalare un problema con Segnala e Mostra i dettagli. | Ottenere aiuto, in Strumenti di Sterenn OS.
+!shot get-help | Ottenere aiuto: la guida e il tour Primi passi, poi Fare una domanda e Segnalare un problema. | Ottenere aiuto, in Strumenti di Sterenn OS.
 
 ## Segnalare un problema {#report | Segnalare un problema}
 1. Sul computer con il problema, apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**.

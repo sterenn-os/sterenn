@@ -10,7 +10,7 @@ lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, do
 2. Haz clic en una necesidad, por ejemplo **Ofimática** o **Juegos**.
 3. Marca las aplicaciones que quieres, desmarca las que quieres quitar y haz clic en **Aplicar**.
 
-!shot install-apps | La página Instalar aplicaciones de Herramientas de Sterenn OS: diez necesidades, cada una con algunos nombres de aplicaciones, desde Ofimática (LibreOffice, OnlyOffice) hasta Desarrollo (VS Code, Docker, Zed). Abajo, ¿Otra aplicación? con el botón Abrir COSMIC Store. | Instalar aplicaciones, en Herramientas de Sterenn OS.
+!shot install-apps | Instalar aplicaciones: diez necesidades, de Ofimática a Desarrollo, cada una con algunos nombres de aplicaciones, y un botón para abrir COSMIC Store. | Instalar aplicaciones, en Herramientas de Sterenn OS.
 
 Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de aplicaciones. Una aplicación marcada y en gris viene con Sterenn OS. El recorrido de primeros pasos ofrece la misma selección.
 
@@ -21,7 +21,7 @@ Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de apl
 2. Escribe el nombre de la aplicación en la búsqueda, arriba a la izquierda, y haz clic en ella.
 3. Haz clic en **Instalar**.
 
-!shot store | COSMIC Store: a la izquierda, Explorar, las categorías (Creación, Trabajo, Desarrollo, Aprendizaje, Juegos, Relajación, Socialización, Utilidades), Aplicaciones instaladas y Actualizaciones; a la derecha, Selección del editor con Slack, Telegram, Steam y otras, y luego Aplicaciones populares con Google Chrome, Firefox, Discord y Brave. | COSMIC Store.
+!shot store | COSMIC Store: las categorías a la izquierda, y aplicaciones como Steam, Spotify, Firefox y Discord a la derecha. | COSMIC Store.
 
 > note: **En la cuenta de un niño**, instalar una aplicación pide la contraseña de un padre o una madre, y la aplicación queda bloqueada hasta que un adulto la permita. Consulta [Elegir las aplicaciones](../parental/#apps).
 
@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail o cualquier otro sitio puede abrirse en su propia venta
 2. Haz clic en **+** junto a un sitio. Para otro, escribe su dirección en **Otro sitio** y haz clic en **Añadir**.
 3. Para tenerlo también en el dock, activa antes **Añadir también al dock**.
 
-!shot web-apps | La página Aplicaciones web: catorce sitios, cada uno con un botón + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Fotos), luego Otro sitio con un campo de dirección y Añadir, y Añadir también al dock. | Aplicaciones web, en Herramientas de Sterenn OS.
+!shot web-apps | Aplicaciones web: catorce sitios conocidos, cada uno con un botón +, y un campo para añadir otro sitio. | Aplicaciones web, en Herramientas de Sterenn OS.
 
 Las aplicaciones web se abren con Firefox: se aplican su protección contra anuncios y rastreadores, y también el control parental. Inicia sesión una vez en cada una.
 
@@ -72,7 +72,9 @@ Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen
 En la cuenta de un niño, los programas descargados no se ejecutan.
 
 ## Juegos {#games}
-En **Instalar aplicaciones**, **Juegos** instala Steam, Heroic (para Epic Games, GOG y Amazon), Lutris y Discord. La mayoría de los juegos de Windows de Steam funcionan tal cual: Steam se encarga. Los juegos con antitrampas pueden no funcionar: compruébalos antes en [ProtonDB](https://www.protondb.com/).
+En **Instalar aplicaciones**, **Juegos** ofrece Steam y Heroic (para Epic Games, GOG y Amazon), ya marcados, y luego Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (para Minecraft) y Discord. La mayoría de los juegos de Windows de Steam funcionan tal cual: Steam se encarga. Los juegos con antitrampas pueden no funcionar: compruébalos antes en [ProtonDB](https://www.protondb.com/).
+
+!shot games | Instalar aplicaciones, Juegos: Steam y Heroic marcados, las demás aplicaciones de juegos para marcar, y luego Volver a la lista y Aplicar. | Juegos, en Instalar aplicaciones.
 
 Un mando conectado por USB o emparejado por Bluetooth funciona enseguida en la mayoría de los juegos.
 

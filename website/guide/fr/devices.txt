@@ -11,7 +11,7 @@ La plupart des imprimantes n'ont besoin de rien : allumez la vôtre, et elle app
 2. Dans n'importe quelle application, choisissez **Imprimer**, puis l'imprimante.
 3. Elle n'y est pas ? Ouvrez **Outils Sterenn OS**, puis **Imprimer et numériser**, et cliquez sur **Ajouter ou régler** pour l'ajouter à la main ou changer ses réglages.
 
-!shot print | La page Imprimer et numériser d'Outils Sterenn OS : aucune imprimante ajoutée pour l'instant, la plupart des imprimantes n'ont besoin de rien, avec les boutons Ajouter ou régler et Numériser, puis trois étapes : allumer l'imprimante, imprimer depuis n'importe quelle application, elle n'y est pas ?. | Imprimer et numériser, dans Outils Sterenn OS.
+!shot print | Imprimer et numériser : aucune imprimante ajoutée, les boutons Ajouter ou régler et Numériser, puis trois étapes pour imprimer. | Imprimer et numériser, dans Outils Sterenn OS.
 
 Pour numériser, cliquez sur **Numériser** sur la même page, ou ouvrez **Numériseur de documents** : il trouve les scanners du réseau et ceux branchés en USB.
 
@@ -35,7 +35,7 @@ Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Blue
 1. Ouvrez **Outils Sterenn OS**, puis **Ce qu'il y a dedans**.
 2. Sous **Nom**, cliquez sur **Renommer**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
 
-!shot computer-name | La page Ce qu'il y a dedans d'Outils Sterenn OS : le modèle, le processeur et la mémoire, la carte graphique, le stockage, la version et la façon dont l'ordinateur démarre ; en bas, la ligne Nom en train d'être changée en Léa's laptop, qui s'appellera Leas-laptop : sans espaces ni accents, pour le réseau. Boutons Annuler et Enregistrer. | Renommer l'ordinateur, dans Ce qu'il y a dedans.
+!shot computer-name | Ce qu'il y a dedans : le modèle, le processeur, la mémoire, la carte graphique, le stockage et la version, et le nom de l'ordinateur en train d'être changé. | Renommer l'ordinateur, dans Ce qu'il y a dedans.
 
 Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`. La même page montre de quoi l'ordinateur est fait.
 

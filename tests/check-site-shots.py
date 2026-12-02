@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that the screenshots the website and the README show are dark.
+"""Checks that the screenshots the website, its guide and the README show are dark.
 
 They are the boot test's screenshots (tests/vm-lib.sh) of the image that
 becomes stable (website/fetch-screenshots.sh), shown in every language of
@@ -27,11 +27,16 @@ LIGHT_SHARE = 0.25
 def site_shots():
     """The screenshot names the website pages and the README show."""
     names = set()
-    files = [ROOT / "README.md", *sorted((ROOT / "website").rglob("*.html"))]
+    # The guide pages (docs/) name their pictures, not the screenshots
+    files = [ROOT / "README.md", *sorted(f for f in (ROOT / "website").rglob("*.html") if "docs" not in f.parts)]
     for file in files:
         text = file.read_text(encoding="utf-8")
         names.update(re.findall(r"img/screenshots/([a-z0-9-]+?)(?:-960|-zoom|-win)?\.webp", text))
         names.update(re.findall(r"<!-- shot:([a-z0-9-]+) -->", text))
+    # The guide's pictures are cut from these screenshots
+    for line in (ROOT / "website/guide/images.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            names.add(line.split()[1])
     return sorted(names)
 
 

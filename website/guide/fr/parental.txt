@@ -7,7 +7,7 @@ lead: Des règles simples pour chaque enfant : combien de temps, jusqu'à quelle
 
 Pour ouvrir **Contrôle parental**, cliquez sur sa tuile dans **Outils Sterenn OS**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
 
-!shot parental-home | La fenêtre Contrôle parental. Sous Comptes enfants, Léa, avec le temps d'écran utilisé aujourd'hui, puis la ligne Ajouter un compte enfant avec son bouton Ajouter…. Sous Autres comptes, le compte Sterenn a un bouton C'est un enfant. | L'accueil de Contrôle parental.
+!shot parental-home | Contrôle parental : Léa sous Comptes enfants, avec le temps d'écran du jour, puis un bouton pour ajouter un enfant, et Alex sous Autres comptes. | L'accueil de Contrôle parental.
 
 ## Ajouter un compte enfant {#add-child | Ajouter un enfant}
 Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règles.
@@ -16,7 +16,7 @@ Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règl
 2. Tapez le prénom de l'enfant et un mot de passe qu'il pourra retenir, puis choisissez une image.
 3. Cliquez sur **Créer**, puis confirmez avec votre mot de passe si l'ordinateur le demande.
 
-!shot parental-add-child | La page Ajouter un compte enfant : les champs Nom et Mot de passe, les images à choisir, les règles de départ, et les applications pour enfants, toutes cochées. | Ajouter un compte enfant.
+!shot parental-add-child | Ajouter un compte enfant : le nom, le mot de passe, une image, les règles de départ et les applications pour enfants. | Ajouter un compte enfant.
 
 Le compte apparaît sur l'écran de connexion. Il commence avec des règles toutes prêtes, que vous changez ensuite : 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. Des **Applis pour enfants** sont installées et autorisées avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Décochez celles qui ne conviennent pas.
 
@@ -32,7 +32,7 @@ Chaque jour de la semaine a sa propre durée.
 3. Cliquez sur un jour, ou sur un des boutons sous les jours : **Jours d'école**, **Week-end** ou **Tous les jours**.
 4. Réglez la durée avec **−** et **+**, ou tapez-la, par exemple `45` ou `1:20`.
 
-!shot parental-child | La page de Léa, onglet Temps d'écran : Limiter le temps d'écran est activé, avec 2 h du lundi au vendredi sauf 3 h le mercredi, et 3 h le samedi et le dimanche. Sous les jours, les boutons Jours d'école, Week-end et Tous les jours, et la durée des jours choisis. En dessous, Pas d'ordinateur la nuit est activé : 20:30 les veilles d'école, 21:30 le vendredi et le samedi, jusqu'au matin à 07:00. | La page d'un enfant : le temps d'écran de chaque jour, et l'heure du coucher.
+!shot parental-child | L'onglet Temps d'écran de Léa : 2 h par jour d'école, 3 h le mercredi et le week-end, puis Pas d'ordinateur la nuit. | La page d'un enfant : le temps d'écran de chaque jour, et l'heure du coucher.
 
 > note: **Bon à savoir.** Seul le temps devant l'écran compte : quand quelqu'un d'autre utilise l'ordinateur, ou quand l'écran est verrouillé, le temps s'arrête. L'enfant est prévenu 10, 5 et 1 minute avant la fin.
 
@@ -53,7 +53,7 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur. Les sites **Bloqués récemment** s'y autorisent d'un clic.
 - **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas.
 
-!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis les lignes Sites bloqués, Exceptions au filtre et Seulement les sites autorisés. | L'onglet Internet d'un enfant.
+!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Exceptions au filtre, Seulement les sites autorisés et Sites bloqués. | L'onglet Internet d'un enfant.
 
 Un site est bloqué avec toutes ses adresses : `youtube.com` bloque aussi `m.youtube.com`.
 
@@ -64,7 +64,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite.
 
-!shot parental-apps | L'onglet Applications de Léa : Applications validées par un parent est activé, le nombre d'applications autorisées avec le bouton Choisir…, puis Quand le temps d'écran est écoulé et Dossier Famille. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Quand le temps d'écran est écoulé et Dossier Famille. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -88,7 +88,7 @@ L'enfant demande, et un parent accorde le temps avec son mot de passe, sur l'ord
 2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h**, **2 h**, ou tapez-la. Pour le reste de la journée, activez **Sans limite aujourd'hui**.
 3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis tapez votre mot de passe de parent.
 
-!shot parental-more-time | La fenêtre Plus de temps : quand la session se ferme ; 30 min est choisi parmi 15 min, 30 min, 1 h et 2 h ; Sans limite aujourd'hui est désactivé ; la nouvelle heure de fermeture de la session. Boutons Annuler et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
+!shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h et 2 h, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
 
 On peut donner 4 h au plus d'un coup. Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
 
@@ -98,7 +98,7 @@ L'onglet **Historique** garde un an de temps d'écran.
 1. Sur la page de l'enfant, ouvrez l'onglet **Historique**.
 2. Choisissez **Jour**, **Semaine** ou **Mois**, puis passez d'une période à l'autre avec les flèches.
 
-!shot parental-history | L'onglet Historique de Léa, vue Semaine : une barre pour chaque jour, et le total de la semaine. En dessous, les applications les plus utilisées. | Une semaine de temps d'écran, avec les applications les plus utilisées.
+!shot parental-history | L'onglet Historique de Léa, par semaine : une barre par jour, le total de la semaine et les applications les plus utilisées. | Une semaine de temps d'écran, avec les applications les plus utilisées.
 
 ## Ce que voit votre enfant {#child-view | Ce que voit l'enfant}
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.
@@ -107,9 +107,9 @@ Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui expliq
 - **Un disque dans le panneau**, en haut de l'écran, qui se vide au fil du temps. En cliquant dessus, il voit le temps qui reste, l'heure où la session se ferme et le bouton **Demander plus de temps**. Dans les 10 dernières minutes, il change de couleur et affiche les minutes qui restent.
 - **Des avertissements** 10, 5 et 1 minute avant la fin, pour enregistrer son travail.
 
-!shot child-tour-rules | La page Tes règles du tour de l'enfant : le temps d'écran de chaque jour et le temps qui reste aujourd'hui ; le disque en haut de l'écran, qui se vide pendant la journée ; les messages avant la fin ; et Besoin de plus de temps ?, avec un bouton Voir comment. | La page Tes règles du tour de l'enfant.
+!shot child-tour-rules | Tes règles, dans le tour de l'enfant : le temps de chaque jour, le disque en haut de l'écran, les messages et comment demander plus de temps. | La page Tes règles du tour de l'enfant.
 
-!shot parental-warning | Une notification de Contrôle parental en haut à droite de l'écran : 5 minutes restantes, l'heure où la session se ferme, et enregistrer son travail. | L'avertissement, 5 minutes avant la fin.
+!shot parental-warning | Une notification en haut à droite de l'écran : 5 minutes restantes, l'heure où la session se ferme, et enregistrer son travail. | L'avertissement, 5 minutes avant la fin.
 
 Quand le temps est écoulé ou qu'il est l'heure du coucher, la session se ferme, et l'écran de connexion indique quand l'enfant pourra revenir.
 

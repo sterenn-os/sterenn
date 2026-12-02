@@ -7,7 +7,7 @@ lead: Reglas sencillas para cada niño: cuánto tiempo, hasta qué hora, qué si
 
 Para abrir **Control parental**, haz clic en su recuadro en **Herramientas de Sterenn OS**, o búscalo en la biblioteca de aplicaciones ([[Super]] + [[A]]).
 
-!shot parental-home | La ventana Control parental. En Cuentas infantiles, Léa, con el tiempo de pantalla usado hoy, y luego la fila Añadir una cuenta infantil con su botón Añadir…. En Otras cuentas, la cuenta Sterenn tiene un botón Es un niño. | El inicio de Control parental.
+!shot parental-home | Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy, luego un botón para añadir un niño, y Alex en Otras cuentas. | El inicio de Control parental.
 
 ## Añadir una cuenta infantil {#add-child | Añadir un niño}
 Cada niño tiene su propia cuenta: sus archivos, su fondo y sus reglas.
@@ -16,7 +16,7 @@ Cada niño tiene su propia cuenta: sus archivos, su fondo y sus reglas.
 2. Escribe el nombre del niño y una contraseña que pueda recordar, y elige una imagen.
 3. Haz clic en **Crear** y confirma con tu contraseña si el ordenador te la pide.
 
-!shot parental-add-child | La página Añadir una cuenta infantil: los campos Nombre y Contraseña, las imágenes para elegir, las reglas con las que empieza y las aplicaciones para niños, todas marcadas. | Añadir una cuenta infantil.
+!shot parental-add-child | Añadir una cuenta infantil: el nombre, la contraseña, una imagen, las reglas con las que empieza y las aplicaciones para niños. | Añadir una cuenta infantil.
 
 La cuenta aparece en la pantalla de inicio de sesión. Empieza con unas reglas listas, que cambias después: 2 h al día (3 h el sábado y el domingo), sin ordenador de 20:30 a 07:00 (21:30 el viernes y el sábado), sitios web inapropiados bloqueados y solo las aplicaciones habituales. Las **Aplicaciones para niños** se instalan y se permiten con la cuenta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math y SuperTuxKart. Desmarca las que no encajen.
 
@@ -32,7 +32,7 @@ Cada día de la semana tiene su propio tiempo.
 3. Haz clic en un día, o en uno de los botones bajo los días: **Días de clase**, **Fin de semana** o **Todos los días**.
 4. Ajusta el tiempo con **−** y **+**, o escríbelo, por ejemplo `45` o `1:20`.
 
-!shot parental-child | La página de Léa, pestaña Tiempo de pantalla: Limitar el tiempo de pantalla está activado, con 2 h de lunes a viernes salvo 3 h el miércoles, y 3 h el sábado y el domingo. Bajo los días, los botones Días de clase, Fin de semana y Todos los días, y el tiempo de los días elegidos. Debajo, Sin ordenador por la noche está activado: 20:30 las noches antes de clase, 21:30 el viernes y el sábado, hasta la mañana a las 07:00. | La página de un niño: el tiempo de pantalla de cada día, y la hora de dormir.
+!shot parental-child | La pestaña Tiempo de pantalla de Léa: 2 h los días de clase, 3 h el miércoles y el fin de semana, y luego Sin ordenador por la noche. | La página de un niño: el tiempo de pantalla de cada día, y la hora de dormir.
 
 > note: **Conviene saberlo.** Solo cuenta el tiempo delante de la pantalla: cuando otra persona usa el ordenador, o cuando la pantalla está bloqueada, el tiempo se detiene. El niño recibe un aviso 10, 5 y 1 minuto antes del final.
 
@@ -53,7 +53,7 @@ La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegado
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error. Los sitios **Bloqueados hace poco** se pueden permitir con un clic.
 - **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los juegos en línea, las videollamadas y las VPN no funcionan.
 
-!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, y luego las filas Sitios bloqueados, Excepciones al filtro y Solo sitios permitidos. | La pestaña Internet de un niño.
+!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Excepciones al filtro, Solo sitios permitidos y Sitios bloqueados. | La pestaña Internet de un niño.
 
 Un sitio se bloquea con todas sus direcciones: `youtube.com` también bloquea `m.youtube.com`.
 
@@ -64,7 +64,7 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 2. Haz clic en **Elegir…** junto a **Aplicaciones permitidas**.
 3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido.
 
-!shot parental-apps | La pestaña Aplicaciones de Léa: Aplicaciones validadas por un padre o una madre está activado, el número de aplicaciones permitidas con el botón Elegir…, y luego Cuando se acaba el tiempo de pantalla y Carpeta Familia. | La pestaña Aplicaciones de un niño.
+!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego Cuando se acaba el tiempo de pantalla y Carpeta Familia. | La pestaña Aplicaciones de un niño.
 
 Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
 
@@ -88,7 +88,7 @@ El niño lo pide, y un padre o una madre se lo da con su contraseña, en el orde
 2. En la ventana **Más tiempo para** seguido del nombre del niño, elige una duración: **15 min**, **30 min**, **1 h**, **2 h**, o escríbela. Para el resto del día, activa **Sin límite hoy**.
 3. Haz clic en **Dar 30 min** (el botón indica la duración elegida) y escribe tu contraseña de padre o madre.
 
-!shot parental-more-time | La ventana Más tiempo: cuándo se cierra la sesión; 30 min está elegido entre 15 min, 30 min, 1 h y 2 h; Sin límite hoy está desactivado; la nueva hora de cierre de la sesión. Botones Cancelar y Dar 30 min. | La ventana Más tiempo, en la pantalla del niño.
+!shot parental-more-time | Más tiempo para Tom: 30 min elegido entre 15 min, 30 min, 1 h y 2 h, la nueva hora de cierre y Dar 30 min. | La ventana Más tiempo, en la pantalla del niño.
 
 Se pueden dar como mucho 4 h de una vez. Cuando el tiempo dado pasa de la hora de dormir, **Respetar la hora de dormir** elige si la sesión se cierra igualmente a la hora de dormir.
 
@@ -98,7 +98,7 @@ La pestaña **Historial** guarda un año de tiempo de pantalla.
 1. En la página del niño, abre la pestaña **Historial**.
 2. Elige **Día**, **Semana** o **Mes**, y pasa de un periodo al siguiente con las flechas.
 
-!shot parental-history | La pestaña Historial de Léa, vista Semana: una barra por día y el total de la semana. Debajo, las aplicaciones más usadas. | Una semana de tiempo de pantalla, con las aplicaciones más usadas.
+!shot parental-history | La pestaña Historial de Léa, por semana: una barra por día, el total de la semana y las aplicaciones más usadas. | Una semana de tiempo de pantalla, con las aplicaciones más usadas.
 
 ## Lo que ve tu hijo {#child-view | Lo que ve el niño}
 Las reglas no son una sorpresa para el niño: el ordenador se las explica con palabras sencillas.
@@ -107,9 +107,9 @@ Las reglas no son una sorpresa para el niño: el ordenador se las explica con pa
 - **Un disco en el panel**, arriba de la pantalla, que se vacía a medida que pasa el tiempo. Al hacer clic en él se ven el tiempo restante, cuándo se cierra la sesión y el botón **Pedir más tiempo**. En los últimos 10 minutos, cambia de color y muestra los minutos que quedan.
 - **Avisos** 10, 5 y 1 minuto antes del final, para guardar su trabajo.
 
-!shot child-tour-rules | La página Tus reglas del recorrido del niño: el tiempo de pantalla de cada día y el tiempo que queda hoy; el disco de la parte superior de la pantalla, que se vacía a lo largo del día; los avisos antes del final; y ¿Necesitas más tiempo?, con un botón Ver cómo. | La página Tus reglas del recorrido del niño.
+!shot child-tour-rules | Tus reglas, en el recorrido del niño: el tiempo de cada día, el disco de arriba de la pantalla, los avisos y cómo pedir más tiempo. | La página Tus reglas del recorrido del niño.
 
-!shot parental-warning | Una notificación de Control parental arriba a la derecha de la pantalla: quedan 5 minutos, la hora de cierre de la sesión, y guarda tu trabajo. | El aviso, 5 minutos antes del final.
+!shot parental-warning | Una notificación arriba a la derecha de la pantalla: quedan 5 minutos, la hora de cierre de la sesión, y guarda tu trabajo. | El aviso, 5 minutos antes del final.
 
 Cuando se acaba el tiempo o llega la hora de dormir, la sesión se cierra, y la pantalla de inicio de sesión dice cuándo puede volver el niño.
 

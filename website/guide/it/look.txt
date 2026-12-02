@@ -11,11 +11,11 @@ lead: Rendi tuo il computer: il suo aspetto, la sua lingua e la sua tastiera.
 4. **Disposizione**: **Pannello e dock**, come sul Mac, o **Barra in basso**, come su Windows.
 5. **Pannello e dock sempre visibili**: se disattivato, si nascondono quando una finestra li copre.
 
-!shot make-it-yours | La pagina Su misura per te: Visualizzazione, con Normale (scelta) e Grande; Tema scuro, attivo; Disposizione, con due immagini tra cui scegliere, Pannello e dock (scelta) e Barra in basso; Pannello e dock sempre visibili, disattivato; Altro nelle Impostazioni, con un pulsante Apri. | Su misura per te, in Strumenti di Sterenn OS.
+!shot make-it-yours | Su misura per te: la grandezza della visualizzazione, il tema scuro, due disposizioni tra cui scegliere e un pulsante per altro nelle Impostazioni. | Su misura per te, in Strumenti di Sterenn OS.
 
 Lo sfondo, il colore di accento, i caratteri e altro sono nelle **Impostazioni**: fai clic su **Apri** accanto a **Altro nelle Impostazioni**.
 
-!shot settings | Impostazioni, su Desktop, Aspetto: la modalità, Scuro o Chiaro, poi i temi tra cui scegliere, Sterenn Dark per primo. | L'aspetto, nelle Impostazioni.
+!shot settings | Impostazioni, Aspetto: Scuro o Chiaro, poi i temi in immagini, con Sterenn Dark scelto. | L'aspetto, nelle Impostazioni.
 
 Per riavere l'aspetto di Sterenn OS dopo molte modifiche, vedi [Riparare](../troubleshooting/#repair).
 

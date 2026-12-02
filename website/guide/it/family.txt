@@ -13,7 +13,7 @@ Dai a ogni persona il suo account, invece di condividerne uno. I suoi file resta
 
 Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i figli in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino**.
 
-!shot parental-family | La finestra Chi usa questo computer?: Sterenn, adulto, amministratore, sei tu; Léa, bambino, tra 2 h e 3 h al giorno e niente computer dalle 20:30 alle 07:00, con un pulsante Imposta…. Poi i pulsanti Aggiungi un adulto e Aggiungi un bambino, e sotto: ognuno sceglie il proprio account nella schermata di accesso, e Super + Ctrl + Esc cambia persona senza chiudere la tua sessione. | Chi usa questo computer?, alla fine del tour.
+!shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Imposta…; poi Aggiungi un adulto e Aggiungi un bambino. | Chi usa questo computer?, alla fine del tour.
 
 ## Aggiungere un adulto {#add-adult}
 1. Apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**.
@@ -36,10 +36,14 @@ Un'altra persona può usare il computer mentre le tue app restano aperte.
 2. La tua sessione si blocca, e la schermata di accesso si apre per l'altra persona.
 3. Per tornare, scegli il tuo account nella schermata di accesso e scrivi la tua password.
 
+!shot switch-user-login | La schermata di accesso mentre la sessione di Alex resta aperta: l'orologio, il campo della password di Alex, una riga che dice che la sessione è già aperta, e gli account Alex e Tom. | La schermata di accesso, mentre una sessione resta aperta.
+
 Finché una sessione è aperta, la schermata di accesso non spegne né riavvia il computer, per non perdere lavoro non salvato: torna prima a quella sessione.
 
 ## Condividere file nella cartella Famiglia {#family-folder | La cartella Famiglia}
 Appena il computer ha due account, **File** mostra una cartella **Famiglia** nella sua barra laterale, la stessa per tutti gli account. Foto, compiti o la lista della spesa messi lì possono essere aperti e modificati da tutti.
+
+!shot family-folder | File, nella cartella Famiglia: le cartelle Vacanze e Ricette, e una lista della spesa. | La cartella Famiglia, in File.
 
 - Un figlio il cui genitore ha disattivato **Cartella Famiglia** in Controllo parentale può solo aprirne i file.
 - L'app **Backup** salva solo la tua cartella home: per tenere una copia anche della cartella Famiglia, aggiungila alle cartelle che salva.

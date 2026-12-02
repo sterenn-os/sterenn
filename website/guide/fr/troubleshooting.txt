@@ -55,7 +55,7 @@ Un panneau, le dock ou un raccourci ne se comporte plus comme avant, l'apparence
 - **Tous les réglages du bureau**, **Réinitialiser** : tous les réglages du bureau reviennent à ceux par défaut. Une copie des réglages actuels est gardée.
 - **Applications fournies avec Sterenn OS**, **Réinstaller** : remet celles qui ont été retirées.
 
-!shot repair | La page Réparer d'Outils Sterenn OS : Applications fournies avec Sterenn OS, toutes installées ; L'apparence de Sterenn OS, avec Rétablir ; Tous les réglages du bureau, avec Réinitialiser. | Réparer, dans Outils Sterenn OS.
+!shot repair | Réparer : les applications fournies avec Sterenn OS, l'apparence de Sterenn OS avec Rétablir, et tous les réglages du bureau avec Réinitialiser. | Réparer, dans Outils Sterenn OS.
 
 ## Une application ne marche pas {#apps | Une application}
 1. Fermez l'application, puis rouvrez-la.
@@ -144,7 +144,7 @@ Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide** :
 - **Poser une question** : d'autres utilisateurs et les créateurs de Sterenn OS répondent, dans les [Discussions](https://github.com/sterenn-os/sterenn/discussions). Il faut un compte GitHub gratuit.
 - **Signaler un problème** : voir ci-dessous.
 
-!shot get-help | La page Obtenir de l'aide d'Outils Sterenn OS : Lire le guide et Revoir Premiers pas, chacun avec un bouton Ouvrir ; sous Parler à quelqu'un, Poser une question avec Ouvrir, et Signaler un problème avec Signaler et Voir les détails. | Obtenir de l'aide, dans Outils Sterenn OS.
+!shot get-help | Obtenir de l'aide : le guide et le tour Premiers pas, puis Poser une question et Signaler un problème. | Obtenir de l'aide, dans Outils Sterenn OS.
 
 ## Signaler un problème {#report | Signaler un problème}
 1. Sur l'ordinateur qui a le problème, ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**.

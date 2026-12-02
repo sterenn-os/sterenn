@@ -15,7 +15,7 @@ La carpeta **Familia**, en Archivos, es la excepción: toda la familia puede abr
 - **Cuando se acaba el tiempo**, o a la hora de dormir, tu sesión se cierra. La pantalla de inicio de sesión dice cuándo puedes volver.
 - **El tiempo solo cuenta mientras usas el ordenador**: cuando la pantalla está bloqueada, se para.
 
-!shot child-tour-rules | La página Tus reglas del recorrido de primeros pasos: el tiempo de pantalla de cada día, el disco de arriba de la pantalla, los avisos antes del final y cómo pedir más tiempo. | Tus reglas, en tu recorrido de primeros pasos.
+!shot child-tour-rules | Tus reglas, en tu recorrido: tu tiempo de cada día, el disco de arriba de la pantalla, los avisos y cómo pedir más tiempo. | Tus reglas, en tu recorrido de primeros pasos.
 
 Si tus padres lo permitieron, las aplicaciones del colegio siguen abiertas cuando se acaba el tiempo, para que puedas terminar los deberes.
 

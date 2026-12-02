@@ -11,7 +11,7 @@ La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua, e comp
 2. In qualsiasi app, scegli **Stampa**, poi la stampante.
 3. Non c'è? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
 
-!shot print | La pagina Stampare e scansionare di Strumenti di Sterenn OS: Nessuna stampante aggiunta, la maggior parte delle stampanti non ha bisogno di nulla, con i pulsanti Aggiungi o configura e Scansiona, poi tre passi: accendi la stampante, stampa da qualsiasi app, non c'è?. | Stampare e scansionare, in Strumenti di Sterenn OS.
+!shot print | Stampare e scansionare: nessuna stampante aggiunta, i pulsanti Aggiungi o configura e Scansiona, poi tre passi per stampare. | Stampare e scansionare, in Strumenti di Sterenn OS.
 
 Per scansionare, fai clic su **Scansiona** nella stessa pagina, oppure apri **Scanner di documenti**: trova gli scanner in rete e quelli collegati via USB.
 
@@ -35,7 +35,7 @@ Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth
 1. Apri **Strumenti di Sterenn OS**, poi **Cosa c'è dentro**.
 2. In **Nome**, fai clic su **Rinomina**, scrivi il nome che vuoi, poi fai clic su **Salva**.
 
-!shot computer-name | La pagina Cosa c'è dentro di Strumenti di Sterenn OS: il modello, il processore e la memoria, la scheda grafica, l'archiviazione, la versione e come si avvia il computer; in basso, la riga Nome che viene cambiata in Léa's laptop, che si chiamerà Leas-laptop: senza spazi né accenti, per la rete. Pulsanti Annulla e Salva. | Rinominare il computer, in Cosa c'è dentro.
+!shot computer-name | Cosa c'è dentro: il modello, il processore, la memoria, la scheda grafica, l'archiviazione e la versione, e il nome del computer mentre viene cambiato. | Rinominare il computer, in Cosa c'è dentro.
 
 Spazi e accenti diventano ciò che una rete accetta: *Léa's laptop* diventa `Leas-laptop`. La stessa pagina mostra di cosa è fatto il computer.
 

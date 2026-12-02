@@ -4,10 +4,37 @@ description: The Sterenn OS desktop: the panel and the dock, opening an app, win
 lead: The few things to know to feel at home: where things are, how to open an app, and where to find a tool.
 
 ## The desktop at a glance {#desktop | The desktop}
-!shot desktop | The Sterenn OS desktop: a dark blue wallpaper with a constellation, a short bar at the top of the screen and a row of app icons at the bottom. | The desktop, with the panel at the top and the dock at the bottom.
+!shot desktop | A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom. | The desktop, with the panel at the top and the dock at the bottom.
 
-- **The panel**, at the top. On its left: the App Library, the launcher and your workspaces. In the middle: the date and time. On its right: accessibility, network, sound, Bluetooth, notifications and, at the far right, the power menu.
-- **The dock**, at the bottom: your favorite apps, Sterenn OS Tools first. Click an icon to open its app.
+**The panel**, at the top of the screen:
+
+!shot panel | The panel: three round buttons on the left, the date in the middle and eight icons on the right, each with a number under it. | The panel.
+
+1. The App Library: all your apps.
+2. The launcher: type an app's name to open it.
+3. Your workspaces.
+4. The date and time: click it for the calendar.
+5. Accessibility: screen reader, zoom and contrast.
+6. Tiling: windows side by side.
+7. Sound.
+8. Bluetooth.
+9. Network: Wi-Fi or cable.
+10. Battery and screen brightness.
+11. Notifications.
+12. The power menu: lock, switch user, log out, restart or shut down.
+
+**The dock**, at the bottom: your favorite apps. Click an icon to open its app.
+
+!shot dock | The dock: eight app icons, each with a number above it. | The dock.
+
+1. Sterenn OS Tools: updates, apps, backups and more.
+2. Firefox, the web browser.
+3. Thunderbird, for mail.
+4. Files.
+5. Terminal.
+6. Text Editor.
+7. COSMIC Store, for more apps.
+8. Settings.
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 
@@ -20,7 +47,7 @@ There are three ways to open an app:
 - **With the launcher**: press [[Super]], type the first letters of the app's name, then press [[Enter]].
 - **In the App Library**: press [[Super]] + [[A]], or click the first button of the panel, then click the app. The buttons at the bottom show the apps by group.
 
-!shot app-library | The App Library open under the panel: a search field, the apps in a grid (Files, Media Player, Settings, Store, Terminal, Text Editor, Camera, Document Scanner, Firefox, Image Viewer, Pinta and Thunderbird), and its groups at the bottom. | The App Library.
+!shot app-library | The App Library under the panel: a search field, a grid of apps such as Files, Settings, Firefox and Thunderbird, and groups at the bottom. | The App Library.
 
 To keep an app in the dock, open it, right-click its icon in the dock, then choose **Pin to app tray**.
 
@@ -35,7 +62,7 @@ To keep an app in the dock, open it, right-click its icon in the dock, then choo
 ## The quick menu {#quick-menu}
 Press [[Super]] + [[Alt]] + [[Space]] from anywhere, then type what you want to do: "printer", "wifi", "backup"… The quick menu finds the right tool or setting. Press the shortcut again, or [[Escape]], to close it.
 
-!shot quick-menu | The quick menu: the search field What do you want to do?, then under Right away: Take a screenshot, See the keyboard shortcuts and Lock the screen, each with its shortcut; then under Toolbox: Update, Install apps, Web apps, Protect your files and Get help; and the button The whole toolbox…. | The quick menu.
+!shot quick-menu | The quick menu: a search field, three quick actions with their shortcuts, five tools such as Update and Install apps, and The whole toolbox. | The quick menu.
 
 ## Keyboard shortcuts {#shortcuts}
 Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
@@ -50,7 +77,7 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 | Open the terminal | [[Ctrl]] + [[Alt]] + [[T]] |
 | Open the system monitor | [[Ctrl]] + [[Shift]] + [[Escape]] |
 
-!shot shortcuts | The keyboard shortcuts page, in four groups: Desktop, Windows, Workspaces and Apps, plus Accessibility, each action with its keys. At the bottom, the button Change them in Settings. | Every keyboard shortcut on one page.
+!shot shortcuts | The keyboard shortcuts in groups, such as Desktop, Windows and Apps, each action with its keys. | Every keyboard shortcut on one page.
 
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
@@ -61,7 +88,7 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 - **My computer**: what's inside, change computers, the battery, other disks, the look, the NVIDIA driver, Microsoft fonts, parental controls.
 - **When something is wrong**: go back to the previous version, repair, get help.
 
-!shot toolbox | The Sterenn OS Tools toolbox: a line at the top says Your files are not protected yet, with the buttons Set up and Later; under it, a search field and the tiles of Every day and My computer, each with a short state, such as Up to date or the free space. | The toolbox of Sterenn OS Tools.
+!shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, then a tile for each tool with its state. | The toolbox of Sterenn OS Tools.
 
 - A line at the top says when something needs your attention, with the button that fixes it.
 - Type in the search field to find a tool: "printer", "backup"…
@@ -76,14 +103,14 @@ Click the power button, at the far right of the panel:
 - **Log Out**: closes your session and its apps.
 - The three buttons at the bottom put the computer to sleep, restart it or shut it down.
 
-!shot power-menu | The power menu open under the panel: Settings…, then Lock Screen, Switch User and Log Out with their shortcuts, and three round buttons for sleep, restart and shut down. | The power menu.
+!shot power-menu | The power menu: Lock Screen, Switch User and Log Out, then round buttons for sleep, restart and shut down. | The power menu.
 
 > note: **Good to know.** A downloaded update is installed when the computer restarts. Nothing else is needed: see [Updates](../updates/).
 
 ## The first steps tour {#tour | The first steps tour}
 At your first login, a short tour opens: where you come from (Windows, macOS or Linux), the display size, the theme and wallpaper, your picture, apps to install and a few things to try. Each button does the real thing.
 
-!shot welcome | The first page of the tour, Welcome to Sterenn OS: three choices, Windows, macOS and Linux; then Display, with the buttons Normal and Large; then Accessibility, with the shortcuts of the screen reader and of the zoom, and a Settings button. | The first page of the tour.
+!shot welcome | The first page of the tour: where you come from (Windows, macOS or Linux), the display size, and the accessibility shortcuts. | The first page of the tour.
 
 To see it again: in **Sterenn OS Tools**, click **First steps again** at the bottom of the toolbox.
 

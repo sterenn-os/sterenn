@@ -5,7 +5,7 @@ lead: For those who see less well, hear less well, or prefer the keyboard: bigge
 
 The settings of this page are in **Settings**, **Accessibility**. The accessibility button of the panel, the little figure on its right, turns the most used ones on and off.
 
-!shot settings-accessibility | Settings, on Accessibility: under Vision, Screen reader, Magnifier, High contrast mode, Invert colors and Color filters; under Hearing, Play stereo audio as mono. | Accessibility, in Settings.
+!shot settings-accessibility | Accessibility, in Settings: screen reader, magnifier, high contrast, inverted colors, color filters and mono audio. | Accessibility, in Settings.
 
 ## Make everything bigger {#bigger | Bigger}
 **Large** makes the text, the pointer and the windows bigger at once. **Normal** takes it back.

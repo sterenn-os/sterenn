@@ -13,7 +13,7 @@ Your files, your apps and your settings are never touched by an update.
 ## See your version {#version | Your version}
 Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The first line shows your version, such as **F45.20261124**: Fedora 45, built on 24 November 2026.
 
-!shot update | The Update page of Sterenn OS Tools: the current version, weekly updates tested before they come out, with Check now; Ready for the next restart and the new version, with a Restart button; then What's new, Your apps, and Device updates with an Open button. | Update, in Sterenn OS Tools: a new version is ready.
+!shot update | Update: the current version with Check now, a new version ready with a Restart button, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
 
 - **What's new**, **Read**: the latest changes, in a few lines.
 - **Check now** looks for an update right away. It asks for the password of a parent or an administrator.
@@ -28,7 +28,7 @@ Something wrong since the last update? Go back to the version you had before. Yo
 2. Click **Go back to it**, then type the password of a parent or an administrator.
 3. Click **Restart**: the computer starts as it was before the last update.
 
-!shot go-back | The Go back page of Sterenn OS Tools: the previous version, the one before the last update, with a Go back to it button, then how it works in three steps. | Go back, in Sterenn OS Tools.
+!shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Sterenn OS Tools.
 
 The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
 

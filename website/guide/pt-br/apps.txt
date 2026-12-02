@@ -10,7 +10,7 @@ lead: Firefox, Thunderbird, Arquivos e o essencial já estão lá. Para o resto,
 2. Clique em uma necessidade, por exemplo **Escritório** ou **Jogos**.
 3. Marque os aplicativos que quer, desmarque os que quer remover e clique em **Aplicar**.
 
-!shot install-apps | A página Instalar aplicativos das Ferramentas do Sterenn OS: dez necessidades, cada uma com alguns nomes de aplicativos, de Escritório (LibreOffice, OnlyOffice) a Desenvolvimento (VS Code, Docker, Zed). Embaixo, Outro aplicativo? com o botão Abrir a COSMIC Store. | Instalar aplicativos, nas Ferramentas do Sterenn OS.
+!shot install-apps | Instalar aplicativos: dez necessidades, de Escritório a Desenvolvimento, cada uma com alguns nomes de aplicativos, e um botão para abrir a COSMIC Store. | Instalar aplicativos, nas Ferramentas do Sterenn OS.
 
 Os aplicativos são instalados em segundo plano e aparecem na biblioteca de aplicativos. Um aplicativo marcado e cinza vem com o Sterenn OS. O tour de primeiros passos oferece a mesma seleção.
 
@@ -21,7 +21,7 @@ A **COSMIC Store** tem milhares de outros aplicativos, gratuitos, do Flathub. El
 2. Digite o nome do aplicativo na busca, no canto superior esquerdo, e clique nele.
 3. Clique em **Instalar**.
 
-!shot store | A COSMIC Store: à esquerda, Explorar, as categorias (Criar, Trabalho, Desenvolvimento, Educação, Jogos, Áudio e Vídeo, Rede e Internet, Utilitários), Instalados e Atualizações; à direita, Escolha dos editores com Slack, Telegram, Steam e outros, depois Aplicativos populares com Google Chrome, Firefox, Discord e Brave. | A COSMIC Store.
+!shot store | A COSMIC Store: as categorias à esquerda, e aplicativos como Steam, Spotify, Firefox e Discord à direita. | A COSMIC Store.
 
 > note: **Na conta de uma criança**, instalar um aplicativo pede a senha de um responsável, e o aplicativo fica bloqueado até que um responsável o permita. Veja [Escolher os aplicativos](../parental/#apps).
 
@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, c
 2. Clique em **+** ao lado de um site. Para outro, digite o endereço em **Outro site** e clique em **Adicionar**.
 3. Para tê-lo também no dock, ative antes **Adicionar também ao dock**.
 
-!shot web-apps | A página Apps da web: catorze sites, cada um com um botão + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Fotos), depois Outro site com um campo de endereço e Adicionar, e Adicionar também ao dock. | Apps da web, nas Ferramentas do Sterenn OS.
+!shot web-apps | Apps da web: catorze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Apps da web, nas Ferramentas do Sterenn OS.
 
 Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
 
@@ -72,7 +72,9 @@ Um programa do Windows sem equivalente? O **Bottles**, na COSMIC Store, roda alg
 Na conta de uma criança, programas baixados não rodam.
 
 ## Jogos {#games}
-Em **Instalar aplicativos**, **Jogos** instala Steam, Heroic (para Epic Games, GOG e Amazon), Lutris e Discord. A maioria dos jogos de Windows na Steam roda do jeito que está: a Steam cuida disso. Jogos com antitrapaça podem não funcionar: confira antes no [ProtonDB](https://www.protondb.com/).
+Em **Instalar aplicativos**, **Jogos** oferece Steam e Heroic (para Epic Games, GOG e Amazon), já marcados, depois Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (para Minecraft) e Discord. A maioria dos jogos de Windows na Steam roda do jeito que está: a Steam cuida disso. Jogos com antitrapaça podem não funcionar: confira antes no [ProtonDB](https://www.protondb.com/).
+
+!shot games | Instalar aplicativos, Jogos: Steam e Heroic marcados, os outros aplicativos de jogos para marcar, depois Voltar à lista e Aplicar. | Jogos, em Instalar aplicativos.
 
 Um controle ligado por USB ou pareado por Bluetooth funciona na hora na maioria dos jogos.
 

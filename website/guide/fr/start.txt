@@ -4,10 +4,37 @@ description: Le bureau de Sterenn OS : le panneau et le dock, ouvrir une applica
 lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, comment ouvrir une application, et où trouver un outil.
 
 ## Le bureau en un coup d'œil {#desktop | Le bureau}
-!shot desktop | Le bureau de Sterenn OS : un fond d'écran bleu nuit avec une constellation, une courte barre en haut de l'écran et une rangée d'icônes d'applications en bas. | Le bureau, avec le panneau en haut et le dock en bas.
+!shot desktop | Un ciel bleu nuit avec une constellation, une fine barre en haut et une rangée d'icônes d'applications en bas. | Le bureau, avec le panneau en haut et le dock en bas.
 
-- **Le panneau**, en haut. À sa gauche : la bibliothèque d'applications, le lanceur et vos espaces de travail. Au milieu : la date et l'heure. À sa droite : l'accessibilité, le réseau, le son, le Bluetooth, les notifications et, tout à droite, le menu d'alimentation.
-- **Le dock**, en bas : vos applications préférées, Outils Sterenn OS en premier. Cliquez sur une icône pour ouvrir son application.
+**Le panneau**, en haut de l'écran :
+
+!shot panel | Le panneau : trois boutons ronds à gauche, la date au milieu et huit icônes à droite, chacun avec un numéro en dessous. | Le panneau.
+
+1. La bibliothèque d'applications : toutes vos applications.
+2. Le lanceur : tapez le nom d'une application pour l'ouvrir.
+3. Vos espaces de travail.
+4. La date et l'heure : cliquez dessus pour voir le calendrier.
+5. L'accessibilité : lecteur d'écran, zoom et contraste.
+6. La mosaïque : les fenêtres côte à côte.
+7. Le son.
+8. Le Bluetooth.
+9. Le réseau : Wi-Fi ou câble.
+10. La batterie et la luminosité de l'écran.
+11. Les notifications.
+12. Le menu d'alimentation : verrouiller, changer d'utilisateur, se déconnecter, redémarrer ou éteindre.
+
+**Le dock**, en bas : vos applications préférées. Cliquez sur une icône pour ouvrir son application.
+
+!shot dock | Le dock : huit icônes d'applications, chacune avec un numéro au-dessus. | Le dock.
+
+1. Outils Sterenn OS : mises à jour, applications, sauvegardes et plus.
+2. Firefox, le navigateur web.
+3. Thunderbird, pour le courrier.
+4. Fichiers.
+5. Terminal.
+6. Éditeur de texte.
+7. COSMIC Store, pour plus d'applications.
+8. Paramètres.
 
 Beaucoup de raccourcis utilisent la touche [[Super]] : sur la plupart des claviers, c'est la touche avec le logo Windows.
 
@@ -20,7 +47,7 @@ Il y a trois façons d'ouvrir une application :
 - **Avec le lanceur** : appuyez sur [[Super]], tapez les premières lettres du nom de l'application, puis appuyez sur [[Entrée]].
 - **Dans la bibliothèque d'applications** : appuyez sur [[Super]] + [[A]], ou cliquez sur le premier bouton du panneau, puis cliquez sur l'application. Les boutons du bas montrent les applications par groupe.
 
-!shot app-library | La bibliothèque d'applications ouverte sous le panneau : un champ de recherche, les applications en grille (Fichiers, Paramètres, Terminal, Firefox, Pinta, Thunderbird et d'autres), et ses groupes en bas. | La bibliothèque d'applications.
+!shot app-library | La bibliothèque d'applications sous le panneau : un champ de recherche, une grille d'applications comme Fichiers, Paramètres, Firefox et Thunderbird, et des groupes en bas. | La bibliothèque d'applications.
 
 Pour garder une application dans le dock, ouvrez-la, faites un clic droit sur son icône dans le dock, puis choisissez **Épingler à la barre d'applis**.
 
@@ -35,7 +62,7 @@ Les **espaces de travail** sont des bureaux séparés, un par activité : votre 
 ## Le menu rapide {#quick-menu}
 Appuyez sur [[Super]] + [[Alt]] + [[Espace]] depuis n'importe où, puis tapez ce que vous voulez faire : « imprimante », « wifi », « sauvegarde »… Le menu rapide trouve le bon outil ou le bon réglage. Appuyez de nouveau sur le raccourci, ou sur [[Échap]], pour le fermer.
 
-!shot quick-menu | Le menu rapide : le champ de recherche Que voulez-vous faire ?, puis sous Tout de suite : Faire une capture d'écran, Voir les raccourcis clavier et Verrouiller l'écran, chacun avec son raccourci ; puis sous Boîte à outils : Mettre à jour, Installer des applications, Applis web, Protéger vos fichiers et Obtenir de l'aide ; et le bouton Toute la boîte à outils…. | Le menu rapide.
+!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Toute la boîte à outils…. | Le menu rapide.
 
 ## Raccourcis clavier {#shortcuts}
 Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les plus utiles :
@@ -50,7 +77,7 @@ Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les p
 | Ouvrir le terminal | [[Ctrl]] + [[Alt]] + [[T]] |
 | Ouvrir le moniteur système | [[Ctrl]] + [[Maj]] + [[Échap]] |
 
-!shot shortcuts | La page des raccourcis clavier, en quatre groupes : Bureau, Fenêtres, Espaces de travail et Applications, plus Accessibilité, chaque action avec ses touches. En bas, le bouton Les modifier dans les Paramètres. | Tous les raccourcis clavier sur une page.
+!shot shortcuts | Les raccourcis clavier par groupes, comme Bureau, Fenêtres et Applications, chaque action avec ses touches. | Tous les raccourcis clavier sur une page.
 
 Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en bas de cette page.
 
@@ -61,7 +88,7 @@ Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en 
 - **Mon ordinateur** : ce qu'il y a dedans, changer d'ordinateur, la batterie, les autres disques, l'apparence, le pilote NVIDIA, les polices Microsoft, le contrôle parental.
 - **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide.
 
-!shot toolbox | La boîte à outils d'Outils Sterenn OS : une ligne en haut indique Vos fichiers ne sont pas encore protégés, avec les boutons Mettre en place et Plus tard ; en dessous, un champ de recherche et les tuiles d'Au quotidien et de Mon ordinateur, chacune avec un court état, comme À jour ou l'espace libre. | La boîte à outils d'Outils Sterenn OS.
+!shot toolbox | La boîte à outils : un rappel que vos fichiers ne sont pas encore protégés, un champ de recherche, puis une tuile par outil avec son état. | La boîte à outils d'Outils Sterenn OS.
 
 - Une ligne en haut signale ce qui demande votre attention, avec le bouton qui le règle.
 - Tapez dans le champ de recherche pour trouver un outil : « imprimante », « sauvegarde »…
@@ -76,14 +103,14 @@ Cliquez sur le bouton d'alimentation, tout à droite du panneau :
 - **Se déconnecter** : ferme votre session et ses applications.
 - Les trois boutons du bas mettent l'ordinateur en veille, le redémarrent ou l'éteignent.
 
-!shot power-menu | Le menu d'alimentation ouvert sous le panneau : Paramètres…, puis Verrouiller l'écran, Autre utilisateur et Se déconnecter avec leurs raccourcis, et trois boutons ronds pour la veille, le redémarrage et l'arrêt. | Le menu d'alimentation.
+!shot power-menu | Le menu d'alimentation : Verrouiller l'écran, Autre utilisateur et Se déconnecter, puis des boutons ronds pour la veille, le redémarrage et l'arrêt. | Le menu d'alimentation.
 
 > note: **Bon à savoir.** Une mise à jour téléchargée s'installe quand l'ordinateur redémarre. Rien d'autre à faire : voir [Mises à jour](../updates/).
 
 ## Le tour Premiers pas {#tour | Le tour Premiers pas}
 À votre première connexion, un court tour s'ouvre : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage, le thème et le fond d'écran, votre image, des applications à installer et quelques choses à essayer. Chaque bouton fait la chose pour de vrai.
 
-!shot welcome | La première page du tour, Bienvenue dans Sterenn OS : trois choix, Windows, macOS et Linux ; puis Affichage, avec les boutons Normal et Grand ; puis Accessibilité, avec les raccourcis du lecteur d'écran et du zoom, et un bouton Paramètres. | La première page du tour.
+!shot welcome | La première page du tour : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage et les raccourcis d'accessibilité. | La première page du tour.
 
 Pour le revoir : dans **Outils Sterenn OS**, cliquez sur **Revoir Premiers pas** en bas de la boîte à outils.
 

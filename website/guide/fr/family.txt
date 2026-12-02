@@ -12,7 +12,7 @@ Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses f
 
 À la fin du tour Premiers pas, un parent voit **Qui utilise cet ordinateur ?** : les adultes et les enfants dans une seule liste, avec **Ajouter un adulte** et **Ajouter un enfant**.
 
-!shot parental-family | La fenêtre Qui utilise cet ordinateur ? : Sterenn, adulte, administrateur, c'est vous ; Léa, enfant, entre 2 h et 3 h par jour et pas d'ordinateur de 20:30 à 07:00, avec un bouton Régler…. Puis les boutons Ajouter un adulte et Ajouter un enfant, et en dessous : chacun choisit son compte sur l'écran de connexion, et Super + Ctrl + Échap change de personne sans fermer votre session. | Qui utilise cet ordinateur ?, à la fin du tour.
+!shot parental-family | La fenêtre Qui utilise cet ordinateur ? montre Alex, adulte, et Léa, enfant, avec ses limites par jour et un bouton Régler… ; puis Ajouter un adulte et Ajouter un enfant. | Qui utilise cet ordinateur ?, à la fin du tour.
 
 ## Ajouter un adulte {#add-adult}
 1. Ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**.
@@ -35,10 +35,14 @@ Quelqu'un d'autre peut utiliser l'ordinateur pendant que vos applications resten
 2. Votre session se verrouille, et l'écran de connexion s'ouvre pour l'autre personne.
 3. Pour revenir, choisissez votre compte sur l'écran de connexion et tapez votre mot de passe.
 
+!shot switch-user-login | L'écran de connexion pendant que la session d'Alex reste ouverte : l'horloge, le champ du mot de passe d'Alex, une ligne qui indique que la session est déjà ouverte, et les comptes Alex et Tom. | L'écran de connexion, pendant qu'une session reste ouverte.
+
 Tant qu'une session est ouverte, l'écran de connexion n'éteint pas et ne redémarre pas l'ordinateur, pour qu'aucun travail non enregistré ne soit perdu : revenez d'abord dans la session.
 
 ## Partager des fichiers dans le dossier Famille {#family-folder | Le dossier Famille}
 Dès que l'ordinateur a deux comptes, **Fichiers** montre un dossier **Famille** dans sa barre latérale, le même pour tous les comptes. Les photos, les devoirs ou la liste de courses qu'on y met peuvent être ouverts et modifiés par tout le monde.
+
+!shot family-folder | Fichiers, dans le dossier Famille : les dossiers Vacances et Recettes, et une liste de courses. | Le dossier Famille, dans Fichiers.
 
 - Un enfant dont le parent a désactivé **Dossier Famille** dans Contrôle parental peut seulement ouvrir ses fichiers.
 - L'application **Sauvegardes** enregistre seulement votre dossier personnel : pour garder aussi une copie du dossier Famille, ajoutez-le aux dossiers qu'elle sauvegarde.

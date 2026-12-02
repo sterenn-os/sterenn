@@ -55,7 +55,7 @@ Si empezó tras una actualización, vuelve mejor a la versión anterior: consult
 - **Todos los ajustes del escritorio**, **Restablecer**: todos los ajustes del escritorio vuelven a los predeterminados. Se guarda una copia de los actuales.
 - **Aplicaciones incluidas en Sterenn OS**, **Reinstalar**: vuelve a poner las que se quitaron.
 
-!shot repair | La página Reparar de Herramientas de Sterenn OS: Aplicaciones incluidas en Sterenn OS, todas instaladas; El aspecto de Sterenn OS, con Restaurar; Todos los ajustes del escritorio, con Restablecer. | Reparar, en Herramientas de Sterenn OS.
+!shot repair | Reparar: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS con Restaurar y todos los ajustes del escritorio con Restablecer. | Reparar, en Herramientas de Sterenn OS.
 
 ## Una aplicación no funciona {#apps | Una aplicación}
 1. Cierra la aplicación y vuelve a abrirla.
@@ -144,7 +144,7 @@ Abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**:
 - **Hacer una pregunta**: otros usuarios y los creadores de Sterenn OS responden, en las [Discusiones](https://github.com/sterenn-os/sterenn/discussions). Necesitas una cuenta gratuita de GitHub.
 - **Informar de un problema**: consulta más abajo.
 
-!shot get-help | La página Obtener ayuda de Herramientas de Sterenn OS: Leer la guía y Ver de nuevo Primeros pasos, cada uno con un botón Abrir; en Hablar con alguien, Hacer una pregunta con Abrir, e Informar de un problema con Informar y Ver los datos. | Obtener ayuda, en Herramientas de Sterenn OS.
+!shot get-help | Obtener ayuda: la guía y el recorrido Primeros pasos, y luego Hacer una pregunta e Informar de un problema. | Obtener ayuda, en Herramientas de Sterenn OS.
 
 ## Informar de un problema {#report | Informar de un problema}
 1. En el ordenador con el problema, abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**.

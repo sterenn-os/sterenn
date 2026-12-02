@@ -11,11 +11,11 @@ lead: Make the computer yours: its look, its language and its keyboard.
 4. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
 5. **Panel and dock always visible**: off, they hide when a window covers them.
 
-!shot make-it-yours | The Make it yours page: Display, with Normal (chosen) and Large; Dark theme, on; Layout, with two pictures to choose from, Panel and dock (chosen) and Bar at the bottom; Panel and dock always visible, off; More in Settings, with an Open button. | Make it yours, in Sterenn OS Tools.
+!shot make-it-yours | Make it yours: the display size, the dark theme, two layouts to choose from, and a button for more in Settings. | Make it yours, in Sterenn OS Tools.
 
 The wallpaper, the accent color, the fonts and more are in **Settings**: click **Open** next to **More in Settings**.
 
-!shot settings | Settings, on Desktop, Appearance: Mode, Dark or Light, then the themes to choose from, Sterenn Dark first. | The look, in Settings.
+!shot settings | Settings, Appearance: Dark or Light, then the themes as pictures, with Sterenn Dark chosen. | The look, in Settings.
 
 To bring the Sterenn OS look back after many changes, see [Repair](../troubleshooting/#repair).
 

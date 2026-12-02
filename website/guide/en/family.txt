@@ -13,7 +13,7 @@ Give each person their own account, rather than sharing one. Their files stay ap
 
 At the end of the first steps tour, a parent sees **Who uses this computer?**: the adults and the children in one list, with **Add an adult** and **Add a child**.
 
-!shot parental-family | The window Who uses this computer?: Sterenn, adult, administrator, this is you; Léa, child, between 2 h and 3 h a day and no computer from 20:30 to 07:00, with a Set up… button. Then the buttons Add an adult and Add a child, and under them: everyone picks their account on the login screen, and Super + Ctrl + Escape switches person without closing your session. | Who uses this computer?, at the end of the tour.
+!shot parental-family | The window Who uses this computer? lists Alex, adult, and Léa, child, with the daily limits and a Set up… button; then Add an adult and Add a child. | Who uses this computer?, at the end of the tour.
 
 ## Add an adult {#add-adult}
 1. Open **Settings**, then **System & accounts**, then **Users**.
@@ -36,10 +36,14 @@ Someone else can use the computer while your apps stay open.
 2. Your session locks, and the login screen opens for the other person.
 3. To come back, pick your account on the login screen and type your password.
 
+!shot switch-user-login | The login screen while Alex's session stays open: the clock, Alex's password field, a line saying the session is already open, and the accounts Alex and Tom. | The login screen, while a session stays open.
+
 While a session is open, the login screen does not shut down or restart the computer, so that no unsaved work is lost: go back to the session first.
 
 ## Share files in the Family folder {#family-folder | The Family folder}
 Once the computer has two accounts, **Files** shows a **Family** folder in its sidebar, the same for every account. Photos, homework or the shopping list put there can be opened and changed by everyone.
+
+!shot family-folder | Files, in the Family folder: the folders Holidays and Recipes, and a shopping list. | The Family folder, in Files.
 
 - A child whose parent turned off **Family folder** in Parental controls can only open its files.
 - The **Backups** app saves your home folder only: to keep a copy of the Family folder too, add it to the folders it saves.

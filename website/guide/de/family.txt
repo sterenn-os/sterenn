@@ -12,7 +12,7 @@ Geben Sie jeder Person ein eigenes Konto, statt eines zu teilen. Ihre Dateien bl
 
 Am Ende der Tour „Erste Schritte“ sieht ein Elternteil **Wer nutzt diesen Computer?**: die Erwachsenen und die Kinder in einer Liste, mit **Erwachsene Person hinzufügen** und **Kind hinzufügen**.
 
-!shot parental-family | Das Fenster Wer nutzt diesen Computer?: Sterenn, erwachsen, Administrator, das sind Sie; Léa, Kind, zwischen 2 und 3 Stunden am Tag und kein Computer von 20:30 bis 07:00, mit einer Schaltfläche Einstellen…. Dann die Schaltflächen Erwachsene Person hinzufügen und Kind hinzufügen, und darunter: Alle wählen ihr Konto auf dem Anmeldebildschirm, und Super + Strg + Esc wechselt die Person, ohne Ihre Sitzung zu schließen. | Wer nutzt diesen Computer?, am Ende der Tour.
+!shot parental-family | Das Fenster Wer nutzt diesen Computer? zeigt Alex, erwachsen, und Léa, Kind, mit den Grenzen pro Tag und einer Schaltfläche Einstellen…; dann Erwachsene Person hinzufügen und Kind hinzufügen. | Wer nutzt diesen Computer?, am Ende der Tour.
 
 ## Eine erwachsene Person hinzufügen {#add-adult | Erwachsene hinzufügen}
 1. Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**.
@@ -35,10 +35,14 @@ Jemand anderes kann den Computer nutzen, während Ihre Apps geöffnet bleiben.
 2. Ihre Sitzung wird gesperrt, und der Anmeldebildschirm öffnet sich für die andere Person.
 3. Um zurückzukommen, wählen Sie Ihr Konto auf dem Anmeldebildschirm und tippen Ihr Passwort ein.
 
+!shot switch-user-login | Der Anmeldebildschirm, während die Sitzung von Alex offen bleibt: die Uhr, das Passwortfeld von Alex, eine Zeile, dass die Sitzung schon offen ist, und die Konten Alex und Tom. | Der Anmeldebildschirm, während eine Sitzung offen bleibt.
+
 Solange eine Sitzung geöffnet ist, fährt der Anmeldebildschirm den Computer nicht herunter und startet ihn nicht neu, damit keine ungespeicherte Arbeit verloren geht: Gehen Sie zuerst zurück in die Sitzung.
 
 ## Dateien im Ordner Familie teilen {#family-folder | Der Ordner Familie}
 Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste einen Ordner **Familie**, für alle Konten derselbe. Fotos, Hausaufgaben oder die Einkaufsliste, die dort liegen, können alle öffnen und ändern.
+
+!shot family-folder | Dateien, im Ordner Familie: die Ordner Urlaub und Rezepte und eine Einkaufsliste. | Der Ordner Familie, in Dateien.
 
 - Ein Kind, bei dem ein Elternteil **Ordner „Familie“** im Jugendschutz ausgeschaltet hat, kann seine Dateien nur öffnen.
 - Die App **Datensicherung** sichert nur Ihren persönlichen Ordner: Um auch vom Ordner Familie eine Kopie zu behalten, fügen Sie ihn zu den gesicherten Ordnern hinzu.

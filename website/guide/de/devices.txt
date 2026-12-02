@@ -11,7 +11,7 @@ Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint vo
 2. Wählen Sie in einer beliebigen App **Drucken** und dann den Drucker.
 3. Nicht da? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen**, und klicken Sie auf **Hinzufügen oder einrichten**, um ihn von Hand hinzuzufügen oder seine Einstellungen zu ändern.
 
-!shot print | Die Seite Drucken und Scannen der Sterenn OS Werkzeuge: noch kein Drucker hinzugefügt, die meisten Drucker brauchen nichts, mit den Schaltflächen Hinzufügen oder einrichten und Scannen, dann drei Schritte: den Drucker einschalten, aus einer beliebigen App drucken, nicht da?. | Drucken und Scannen, in den Sterenn OS Werkzeugen.
+!shot print | Drucken und Scannen: noch kein Drucker hinzugefügt, die Schaltflächen Hinzufügen oder einrichten und Scannen, dann drei Schritte zum Drucken. | Drucken und Scannen, in den Sterenn OS Werkzeugen.
 
 Zum Scannen klicken Sie auf derselben Seite auf **Scannen** oder öffnen den **Dokumentenscanner**: Er findet die Scanner im Netzwerk und die per USB angeschlossenen.
 
@@ -35,7 +35,7 @@ Andere Geräte sehen den Computer unter seinem Namen, im Netzwerk und per Blueto
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Was drinsteckt**.
 2. Klicken Sie unter **Name** auf **Umbenennen**, tippen Sie den gewünschten Namen ein und klicken Sie auf **Speichern**.
 
-!shot computer-name | Die Seite Was drinsteckt der Sterenn OS Werkzeuge: das Modell, Prozessor und Arbeitsspeicher, die Grafikkarte, der Speicher, die Version und wie der Computer startet; unten die Zeile Name, die gerade in Léa's laptop geändert wird, was Leas-laptop ergibt: ohne Leerzeichen und Akzente, für das Netzwerk. Schaltflächen Abbrechen und Speichern. | Den Computer umbenennen, in Was drinsteckt.
+!shot computer-name | Was drinsteckt: Modell, Prozessor, Arbeitsspeicher, Grafikkarte, Speicher und Version, und der Name des Computers, der gerade geändert wird. | Den Computer umbenennen, in Was drinsteckt.
 
 Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Laptop* wird `Leas-Laptop`. Dieselbe Seite zeigt, woraus der Computer besteht.
 

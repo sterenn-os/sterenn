@@ -4,10 +4,37 @@ description: El escritorio de Sterenn OS: el panel y el dock, abrir una aplicaci
 lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, cómo abrir una aplicación y dónde encontrar una herramienta.
 
 ## El escritorio de un vistazo {#desktop | El escritorio}
-!shot desktop | El escritorio de Sterenn OS: un fondo de pantalla azul oscuro con una constelación, una barra corta en la parte de arriba de la pantalla y una fila de iconos de aplicaciones abajo. | El escritorio, con el panel arriba y el dock abajo.
+!shot desktop | Un cielo azul oscuro con una constelación, una barra fina arriba y una fila de iconos de aplicaciones abajo. | El escritorio, con el panel arriba y el dock abajo.
 
-- **El panel**, arriba. A la izquierda: la biblioteca de aplicaciones, el lanzador y tus espacios de trabajo. En el centro: la fecha y la hora. A la derecha: accesibilidad, red, sonido, Bluetooth, notificaciones y, en el extremo derecho, el menú de apagado.
-- **El dock**, abajo: tus aplicaciones favoritas, con Herramientas de Sterenn OS en primer lugar. Haz clic en un icono para abrir su aplicación.
+**El panel**, arriba de la pantalla:
+
+!shot panel | El panel: tres botones redondos a la izquierda, la fecha en el centro y ocho iconos a la derecha, cada uno con un número debajo. | El panel.
+
+1. La biblioteca de aplicaciones: todas tus aplicaciones.
+2. El lanzador: escribe el nombre de una aplicación para abrirla.
+3. Tus espacios de trabajo.
+4. La fecha y la hora: haz clic para ver el calendario.
+5. Accesibilidad: lector de pantalla, zoom y contraste.
+6. Mosaico: ventanas una al lado de otra.
+7. Sonido.
+8. Bluetooth.
+9. Red: wifi o cable.
+10. Batería y brillo de la pantalla.
+11. Notificaciones.
+12. El menú de apagado: bloquear, cambiar de usuario, cerrar sesión, reiniciar o apagar.
+
+**El dock**, abajo: tus aplicaciones favoritas. Haz clic en un icono para abrir su aplicación.
+
+!shot dock | El dock: ocho iconos de aplicaciones, cada uno con un número encima. | El dock.
+
+1. Herramientas de Sterenn OS: actualizaciones, aplicaciones, copias de seguridad y más.
+2. Firefox, el navegador web.
+3. Thunderbird, para el correo.
+4. Archivos.
+5. Terminal.
+6. Editor de texto.
+7. COSMIC Store, para más aplicaciones.
+8. Configuración.
 
 Muchos atajos usan la tecla [[Super]]: en la mayoría de los teclados, es la tecla con el logotipo de Windows.
 
@@ -20,7 +47,7 @@ Hay tres formas de abrir una aplicación:
 - **Con el lanzador**: pulsa [[Super]], escribe las primeras letras del nombre de la aplicación y pulsa [[Intro]].
 - **En la biblioteca de aplicaciones**: pulsa [[Super]] + [[A]], o haz clic en el primer botón del panel, y luego en la aplicación. Los botones de abajo muestran las aplicaciones por grupos.
 
-!shot app-library | La biblioteca de aplicaciones abierta bajo el panel: un campo de búsqueda, las aplicaciones en una cuadrícula (Archivos, Configuración, Terminal, Firefox, Pinta, Thunderbird y otras) y sus grupos abajo. | La biblioteca de aplicaciones.
+!shot app-library | La biblioteca de aplicaciones bajo el panel: un campo de búsqueda, una cuadrícula de aplicaciones como Archivos, Configuración, Firefox y Thunderbird, y grupos abajo. | La biblioteca de aplicaciones.
 
 Para dejar una aplicación en el dock, haz clic con el botón derecho en ella en la biblioteca de aplicaciones y elige **Fijar a la bandeja**.
 
@@ -35,7 +62,7 @@ Los **espacios de trabajo** son escritorios separados, uno por actividad: tu tra
 ## El menú rápido {#quick-menu}
 Pulsa [[Super]] + [[Alt]] + [[Espacio]] desde cualquier sitio y escribe lo que quieres hacer: «impresora», «wifi», «copia»… El menú rápido encuentra la herramienta o el ajuste adecuado. Pulsa de nuevo el atajo, o [[Esc]], para cerrarlo.
 
-!shot quick-menu | El menú rápido: el campo de búsqueda ¿Qué quieres hacer?, luego bajo Ahora mismo: Hacer una captura de pantalla, Ver los atajos de teclado y Bloquear la pantalla, cada uno con su atajo; luego bajo Caja de herramientas: Actualizar, Instalar aplicaciones, Aplicaciones web, Protege tus archivos y Obtener ayuda; y el botón Toda la caja de herramientas…. | El menú rápido.
+!shot quick-menu | El menú rápido: un campo de búsqueda, tres acciones rápidas con sus atajos, cinco herramientas como Actualizar e Instalar aplicaciones, y Toda la caja de herramientas…. | El menú rápido.
 
 ## Atajos de teclado {#shortcuts}
 Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más útiles:
@@ -50,7 +77,7 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 | Abrir la terminal | [[Ctrl]] + [[Alt]] + [[T]] |
 | Abrir el monitor del sistema | [[Ctrl]] + [[Mayús]] + [[Esc]] |
 
-!shot shortcuts | La página de atajos de teclado, en cuatro grupos: Escritorio, Ventanas, Espacios de trabajo y Aplicaciones, más Accesibilidad, cada acción con sus teclas. Abajo, el botón Cambiarlos en Configuración. | Todos los atajos de teclado en una sola página.
+!shot shortcuts | Los atajos de teclado por grupos, como Escritorio, Ventanas y Aplicaciones, cada acción con sus teclas. | Todos los atajos de teclado en una sola página.
 
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
@@ -61,7 +88,7 @@ Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de es
 - **Mi ordenador**: qué hay dentro, cambiar de ordenador, la batería, otros discos, el aspecto, el controlador NVIDIA, las fuentes de Microsoft, el control parental.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
 
-!shot toolbox | La caja de herramientas de Herramientas de Sterenn OS: una línea arriba dice Tus archivos aún no están protegidos, con los botones Configurar y Más tarde; debajo, un campo de búsqueda y los recuadros de Día a día y Mi ordenador, cada uno con un breve estado, como Al día o el espacio libre. | La caja de herramientas de Herramientas de Sterenn OS.
+!shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda y un recuadro por herramienta con su estado. | La caja de herramientas de Herramientas de Sterenn OS.
 
 - Una línea arriba avisa cuando algo necesita tu atención, con el botón que lo arregla.
 - Escribe en el campo de búsqueda para encontrar una herramienta: «impresora», «copia»…
@@ -76,14 +103,14 @@ Haz clic en el botón de apagado, en el extremo derecho del panel:
 - **Cerrar sesión**: cierra tu sesión y sus aplicaciones.
 - Los tres botones de abajo suspenden, reinician o apagan el ordenador.
 
-!shot power-menu | El menú de apagado abierto bajo el panel: Configuración…, luego Bloquear pantalla, Otro usuario y Cerrar sesión con sus atajos, y tres botones redondos para suspender, reiniciar y apagar. | El menú de apagado.
+!shot power-menu | El menú de apagado: Bloquear pantalla, Otro usuario y Cerrar sesión, y botones redondos para suspender, reiniciar y apagar. | El menú de apagado.
 
 > note: **Conviene saberlo.** Una actualización descargada se instala cuando el ordenador se reinicia. No hace falta nada más: consulta [Actualizaciones](../updates/).
 
 ## El recorrido de primeros pasos {#tour | El recorrido de primeros pasos}
 Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes (Windows, macOS o Linux), el tamaño de la pantalla, el tema y el fondo, tu foto, aplicaciones para instalar y algunas cosas para probar. Cada botón hace la acción de verdad.
 
-!shot welcome | La primera página del recorrido, Te damos la bienvenida a Sterenn OS: tres opciones, Windows, macOS y Linux; luego Pantalla, con los botones Normal y Grande; luego Accesibilidad, con los atajos del lector de pantalla y del zoom, y un botón Configuración. | La primera página del recorrido.
+!shot welcome | La primera página del recorrido: de dónde vienes (Windows, macOS o Linux), el tamaño de la pantalla y los atajos de accesibilidad. | La primera página del recorrido.
 
 Para verlo de nuevo: en **Herramientas de Sterenn OS**, haz clic en **Ver de nuevo Primeros pasos**, abajo de la caja de herramientas.
 

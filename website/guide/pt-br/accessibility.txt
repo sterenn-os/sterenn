@@ -5,7 +5,7 @@ lead: Para quem enxerga menos, ouve menos ou prefere o teclado: texto maior, zoo
 
 As configurações desta página estão em **Configurações**, **Acessibilidade**. O botão de acessibilidade do painel, o bonequinho à direita, liga e desliga as mais usadas.
 
-!shot settings-accessibility | As Configurações, em Acessibilidade: em Visão, Leitor de tela, Lupa, Modo de alto contraste, Inverter cores e Filtros de cor; em Audição, Reproduzir áudio estéreo como mono. | Acessibilidade, nas Configurações.
+!shot settings-accessibility | Acessibilidade, nas Configurações: leitor de tela, lupa, alto contraste, cores invertidas, filtros de cor e áudio mono. | Acessibilidade, nas Configurações.
 
 ## Deixar tudo maior {#bigger | Maior}
 **Grande** aumenta de uma vez o texto, o ponteiro e as janelas. **Normal** desfaz.

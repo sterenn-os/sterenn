@@ -13,7 +13,7 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 ## Ihre Version sehen {#version | Ihre Version}
 Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die erste Zeile zeigt Ihre Version, etwa **F45.20261124**: Fedora 45, gebaut am 24. November 2026.
 
-!shot update | Die Seite Aktualisieren der Sterenn OS Werkzeuge: die aktuelle Version, wöchentliche Updates, vor dem Erscheinen getestet, mit Jetzt prüfen; Bereit für den nächsten Neustart und die neue Version, mit einer Schaltfläche Neu starten; dann Neuigkeiten, Ihre Apps und Geräte-Updates mit einer Schaltfläche Öffnen. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
+!shot update | Aktualisieren: die aktuelle Version mit Jetzt prüfen, eine neue Version bereit, mit einer Schaltfläche Neu starten, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
 
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
 - **Jetzt prüfen** sucht sofort nach einem Update. Es fragt nach dem Passwort eines Elternteils oder Administrators.
@@ -28,7 +28,7 @@ Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die S
 2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
 3. Klicken Sie auf **Neu starten**: Der Computer startet wie vor dem letzten Update.
 
-!shot go-back | Die Seite Zurückgehen der Sterenn OS Werkzeuge: die vorherige Version, die vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, dann wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
+!shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
 
 Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
 

@@ -7,7 +7,7 @@ lead: Rien sur cette page n'est nécessaire au quotidien. Sterenn OS est une ima
 ## Les outils pour les initiés {#tools | Dans Outils Sterenn OS}
 Dans **Outils Sterenn OS**, le bouton **Pour les initiés**, en bas de la boîte à outils, rassemble ce qui sert quand on sait ce qu'on fait.
 
-!shot experienced | La page Pour les initiés : Afficher les détails techniques ; Recevoir les nouveautés en avance ; Une version plus ancienne, avec Choisir… ; Réglages du micrologiciel (BIOS/UEFI), avec Redémarrer ; Machines virtuelles, avec Installer ; Outils de développement, avec Afficher ; et FlatPark. | Pour les initiés, dans Outils Sterenn OS.
+!shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans Outils Sterenn OS.
 
 - **Afficher les détails techniques** ajoute la commande `ujust` correspondante en bas de chaque outil, et la version exacte et le journal de mise à jour à **Mettre à jour**.
 - **Réglages du micrologiciel (BIOS/UEFI)** redémarre dans les réglages propres de l'ordinateur : ordre de démarrage, virtualisation, Secure Boot.

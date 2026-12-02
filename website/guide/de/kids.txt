@@ -15,7 +15,7 @@ Der Ordner **Familie** in Dateien ist die Ausnahme: Die ganze Familie kann öffn
 - **Wenn die Zeit um ist**, oder zur Schlafenszeit, endet deine Sitzung. Der Anmeldebildschirm sagt, wann du wiederkommen kannst.
 - **Die Zeit zählt nur, während du den Computer benutzt**: Wenn der Bildschirm gesperrt ist, hält sie an.
 
-!shot child-tour-rules | Die Seite Deine Regeln der Tour „Erste Schritte“: die Bildschirmzeit jedes Tages, die Scheibe oben am Bildschirm, die Warnungen vor dem Ende und wie man um mehr Zeit bittet. | Deine Regeln, in deiner Tour „Erste Schritte“.
+!shot child-tour-rules | Deine Regeln, in deiner Tour: deine Zeit für jeden Tag, die Scheibe oben am Bildschirm, die Warnungen und wie du um mehr Zeit bittest. | Deine Regeln, in deiner Tour „Erste Schritte“.
 
 Wenn deine Eltern es erlaubt haben, bleiben die Apps für die Schule offen, wenn die Zeit um ist, damit du deine Hausaufgaben fertig machen kannst.
 

@@ -10,7 +10,7 @@ lead: Firefox, Thunderbird, Files and the essentials are already there. For the 
 2. Click a need, for example **Office** or **Games**.
 3. Tick the apps you want, untick those to remove, then click **Apply**.
 
-!shot install-apps | The Install apps page of Sterenn OS Tools: ten needs, each with a few app names, from Office (LibreOffice, OnlyOffice) to Development (VS Code, Docker, Zed). At the bottom, Another app? with the button Open COSMIC Store. | Install apps, in Sterenn OS Tools.
+!shot install-apps | Install apps: ten needs, from Office to Development, each with a few app names, and a button to open COSMIC Store. | Install apps, in Sterenn OS Tools.
 
 The apps install in the background and show in the App Library. An app ticked and grey comes with Sterenn OS. The first steps tour offers the same selection.
 
@@ -21,7 +21,7 @@ The apps install in the background and show in the App Library. An app ticked an
 2. Type the app's name in the search, at the top left, then click it.
 3. Click **Install**.
 
-!shot store | COSMIC Store: on the left, Explore, the categories (Create, Work, Develop, Learn, Game, Relax, Socialize, Utilities), Installed apps and Updates; on the right, Editor's choice with Slack, Telegram, Steam and others, then Popular apps with Google Chrome, Firefox, Discord and Brave. | COSMIC Store.
+!shot store | COSMIC Store: the categories on the left, and apps such as Steam, Spotify, Firefox and Discord on the right. | COSMIC Store.
 
 > note: **On a child's account**, installing an app asks for a parent's password, and the app stays blocked until a parent allows it. See [Choose the applications](../parental/#apps).
 
@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail or any other site can open in its own window, with its 
 2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
 3. To keep it in the dock too, turn on **Also add to the dock** first.
 
-!shot web-apps | The Web apps page: fourteen sites, each with a + button (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Photos), then Another site with an address field and Add, and Also add to the dock. | Web apps, in Sterenn OS Tools.
+!shot web-apps | Web apps: fourteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
 
 Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
 
@@ -72,7 +72,9 @@ A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of
 On a child's account, downloaded programs do not run.
 
 ## Games {#games}
-In **Install apps**, **Games** installs Steam, Heroic (for Epic Games, GOG and Amazon), Lutris and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+
+!shot games | Install apps, Games: Steam and Heroic ticked, the other games apps to tick, then Back to the list and Apply. | Games, in Install apps.
 
 A game controller plugged in by USB or paired in Bluetooth works right away in most games.
 

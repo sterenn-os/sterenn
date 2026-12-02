@@ -55,7 +55,7 @@ Um painel, o dock ou um atalho deixou de funcionar direito, o visual do Sterenn 
 - **Todas as configurações da área de trabalho**, **Redefinir**: todas as configurações da área de trabalho voltam ao padrão. Uma cópia das atuais é guardada.
 - **Aplicativos que vêm com o Sterenn OS**, **Reinstalar**: traz de volta os que foram removidos.
 
-!shot repair | A página Reparar das Ferramentas do Sterenn OS: Aplicativos que vêm com o Sterenn OS, todos instalados; O visual do Sterenn OS, com Restaurar; Todas as configurações da área de trabalho, com Redefinir. | Reparar, nas Ferramentas do Sterenn OS.
+!shot repair | Reparar: os aplicativos que vêm com o Sterenn OS, o visual do Sterenn OS com Restaurar e todas as configurações da área de trabalho com Redefinir. | Reparar, nas Ferramentas do Sterenn OS.
 
 ## Um aplicativo não funciona {#apps | Um aplicativo}
 1. Feche o aplicativo e abra-o de novo.
@@ -144,7 +144,7 @@ Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
 - **Fazer uma pergunta**: outros usuários e os criadores do Sterenn OS respondem, nas [Discussões](https://github.com/sterenn-os/sterenn/discussions). É preciso uma conta gratuita do GitHub.
 - **Relatar um problema**: veja abaixo.
 
-!shot get-help | A página Obter ajuda das Ferramentas do Sterenn OS: Ler o guia e Rever Primeiros passos, cada um com um botão Abrir; em Falar com alguém, Fazer uma pergunta com Abrir, e Relatar um problema com Relatar e Ver os detalhes. | Obter ajuda, nas Ferramentas do Sterenn OS.
+!shot get-help | Obter ajuda: o guia e o tour Primeiros passos, depois Fazer uma pergunta e Relatar um problema. | Obter ajuda, nas Ferramentas do Sterenn OS.
 
 ## Relatar um problema {#report | Relatar um problema}
 1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**.

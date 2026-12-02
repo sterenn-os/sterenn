@@ -10,7 +10,7 @@ lead: Firefox, Thunderbird, Fichiers et l'essentiel sont déjà là. Pour le res
 2. Cliquez sur un besoin, par exemple **Bureautique** ou **Jeux**.
 3. Cochez les applications que vous voulez, décochez celles à retirer, puis cliquez sur **Appliquer**.
 
-!shot install-apps | La page Installer des applications d'Outils Sterenn OS : dix besoins, chacun avec quelques noms d'applications, de Bureautique (LibreOffice, OnlyOffice) à Développement (VS Code, Docker, Zed). En bas, Une autre application ? avec le bouton Ouvrir COSMIC Store. | Installer des applications, dans Outils Sterenn OS.
+!shot install-apps | Installer des applications : dix besoins, de Bureautique à Développement, chacun avec quelques noms d'applications, et un bouton pour ouvrir COSMIC Store. | Installer des applications, dans Outils Sterenn OS.
 
 Les applications s'installent en arrière-plan et apparaissent dans la bibliothèque d'applications. Une application cochée et grisée est fournie avec Sterenn OS. Le tour Premiers pas propose la même sélection.
 
@@ -21,7 +21,7 @@ Les applications s'installent en arrière-plan et apparaissent dans la biblioth�
 2. Tapez le nom de l'application dans la recherche, en haut à gauche, puis cliquez dessus.
 3. Cliquez sur **Installer**.
 
-!shot store | COSMIC Store : à gauche, Explorer, les catégories (Créer, Travail, Développement, Apprentissage, Jeux, Détente, Socialisation, Utilitaires), Applis installées et Mises à jour ; à droite, Choix de l'éditeur avec Slack, Telegram, Steam et d'autres, puis Applis populaires avec Google Chrome, Firefox, Discord et Brave. | COSMIC Store.
+!shot store | COSMIC Store : les catégories à gauche, et des applications comme Steam, Spotify, Firefox et Discord à droite. | COSMIC Store.
 
 > note: **Sur le compte d'un enfant**, installer une application demande le mot de passe d'un parent, et l'application reste bloquée tant qu'un parent ne l'a pas autorisée. Voir [Choisir les applications](../parental/#apps).
 
@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail ou n'importe quel autre site peut s'ouvrir dans sa prop
 2. Cliquez sur **+** à côté d'un site. Pour un autre, tapez son adresse sous **Un autre site**, puis cliquez sur **Ajouter**.
 3. Pour le garder aussi dans le dock, activez d'abord **Ajouter aussi au dock**.
 
-!shot web-apps | La page Applis web : quatorze sites, chacun avec un bouton + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Photos), puis Un autre site avec un champ d'adresse et Ajouter, et Ajouter aussi au dock. | Applis web, dans Outils Sterenn OS.
+!shot web-apps | Applis web : quatorze sites connus, chacun avec un bouton +, puis un champ pour ajouter un autre site. | Applis web, dans Outils Sterenn OS.
 
 Les applis web s'ouvrent avec Firefox : sa protection contre les publicités et le pistage s'applique, et le contrôle parental aussi. Connectez-vous une fois dans chacune.
 
@@ -72,7 +72,9 @@ Un programme Windows sans équivalent ? **Bottles**, dans COSMIC Store, en fait 
 Sur le compte d'un enfant, les programmes téléchargés ne se lancent pas.
 
 ## Jeux {#games}
-Dans **Installer des applications**, **Jeux** installe Steam, Heroic (pour Epic Games, GOG et Amazon), Lutris et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
+Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), déjà cochés, puis Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
+
+!shot games | Installer des applications, Jeux : Steam et Heroic cochés, les autres applications de jeux à cocher, puis Retour à la liste et Appliquer. | Jeux, dans Installer des applications.
 
 Une manette branchée en USB ou appairée en Bluetooth marche tout de suite dans la plupart des jeux.
 

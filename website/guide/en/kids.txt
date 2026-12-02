@@ -15,7 +15,7 @@ The **Family** folder, in Files, is the exception: everyone in the family can op
 - **When the time is up**, or at bedtime, your session closes. The login screen says when you can come back.
 - **Time only counts while you use the computer**: when the screen is locked, it stops.
 
-!shot child-tour-rules | The page Your rules of the first steps tour: the screen time of each day, the disc at the top of the screen, the warnings before the end, and how to ask for more time. | Your rules, in your first steps tour.
+!shot child-tour-rules | Your rules, in your tour: your time for each day, the disc at the top of the screen, the warnings, and how to ask for more time. | Your rules, in your first steps tour.
 
 If your parents allowed it, the apps for school stay open after the time is up, so that you can finish your homework.
 

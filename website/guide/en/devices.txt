@@ -11,7 +11,7 @@ Most printers need nothing: turn yours on, and it shows up by itself in the prin
 2. In any app, choose **Print**, then pick the printer.
 3. Not there? Open **Sterenn OS Tools**, then **Print and scan**, and click **Add or set up** to add it by hand or change its settings.
 
-!shot print | The Print and scan page of Sterenn OS Tools: No printer added yet, most printers need nothing, with the buttons Add or set up and Scan, then three steps: turn the printer on, print from any app, not there?. | Print and scan, in Sterenn OS Tools.
+!shot print | Print and scan: no printer added yet, the buttons Add or set up and Scan, then three steps to print. | Print and scan, in Sterenn OS Tools.
 
 To scan, click **Scan** on the same page, or open **Document Scanner**: it finds the scanners on the network and plugged in by USB.
 
@@ -35,7 +35,7 @@ Other devices see the computer under its name, on the network and in Bluetooth: 
 1. Open **Sterenn OS Tools**, then **What's inside**.
 2. Under **Name**, click **Rename**, type the name you want, then click **Save**.
 
-!shot computer-name | The What's inside page of Sterenn OS Tools: the model, the processor and memory, the graphics card, the storage, the version and how the computer starts; at the bottom, the Name row being changed to Léa's laptop, which will be called Leas-laptop: no spaces or accents, for the network. Buttons Cancel and Save. | Renaming the computer, in What's inside.
+!shot computer-name | What's inside: the model, processor, memory, graphics card, storage and version, and the computer's name being changed. | Renaming the computer, in What's inside.
 
 Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`. The same page shows what the computer is made of.
 

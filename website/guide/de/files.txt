@@ -6,7 +6,7 @@ lead: Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopi
 ## Wo Ihre Dateien sind {#where | Ihre Dateien}
 **Dateien**, im Dock ([[Super]] + [[E]]), öffnet Ihren persönlichen Ordner: **Dokumente**, **Downloads**, **Bilder**, **Musik**, **Videos** und die anderen. Jede Person am Computer hat ihren eigenen.
 
-!shot files | Das Fenster Dateien: links Zuletzt verwendet, der persönliche Ordner, Dokumente, Downloads, Musik, Bilder, Videos, der Papierkorb und das Netzwerk; rechts die Ordner des persönlichen Ordners, darunter Schreibtisch, Dokumente, Downloads, Spiele, Musik und Bilder. | Dateien, im persönlichen Ordner.
+!shot files | Dateien: Orte wie Dokumente, Downloads und Papierkorb links, und die Ordner Ihres persönlichen Ordners rechts. | Dateien, im persönlichen Ordner.
 
 - **USB-Sticks und Handys** erscheinen in der Seitenleiste von Dateien, wenn Sie sie anschließen. Klicken Sie vor dem Abziehen eines Sticks neben seinem Namen auf **Auswerfen**.
 - Um Dateien mit dem Rest der Familie zu teilen, siehe [Der Ordner Familie](../family/#family-folder).
@@ -18,7 +18,9 @@ Eine Kopie Ihrer Dateien auf einem USB-Stick oder einer anderen Festplatte, jede
 2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**.
 3. Die App **Datensicherung** öffnet sich und führt Sie: Wählen Sie das Laufwerk und starten Sie die erste Kopie.
 
-!shot backup | Die Seite Dateien schützen der Sterenn OS Werkzeuge: noch nicht eingerichtet, Ihre Dokumente und Fotos liegen nur auf diesem Computer, mit einer Schaltfläche Einrichten, dann die drei Schritte: einen USB-Stick oder eine externe Festplatte anschließen, sie in der Datensicherung wählen, das ist alles. | Dateien schützen, in den Sterenn OS Werkzeugen.
+!shot backup | Dateien schützen: noch nicht eingerichtet, mit einer Schaltfläche Einrichten, dann drei Schritte mit einem USB-Stick oder einer externen Festplatte. | Dateien schützen, in den Sterenn OS Werkzeugen.
+
+!shot backups | Die App Datensicherung beim ersten Öffnen: eine Schaltfläche für die erste Sicherung und eine, um eine frühere Sicherung wiederherzustellen. | Die Datensicherung, beim ersten Öffnen.
 
 Die weiteren Kopien entstehen dann von selbst. Lassen Sie das Laufwerk angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen der Werkzeugkasten.
 
@@ -39,7 +41,7 @@ Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelösc
 2. Klicken Sie auf **Aufräumen**: Das entfernt, was nichts mehr nutzt, etwa Reste entfernter Apps und alte Downloads des Systems. Ihre Dateien bleiben, wie sie sind.
 3. **Leeren** leert den Papierkorb. **Anzeigen, was Platz belegt** zeigt die größten Ordner.
 
-!shot free-up-space | Die Seite Speicherplatz freigeben: wie viel des Laufwerks belegt und frei ist, mit Anzeigen, was Platz belegt; System aufräumen, mit Aufräumen; der Papierkorb, leer. Unter Automatisch: Dateien löschen, die länger als 30 Tage im Papierkorb liegen, und Warnen, wenn der Speicher fast voll ist, beide eingeschaltet. | Speicherplatz freigeben, in den Sterenn OS Werkzeugen.
+!shot free-up-space | Speicherplatz freigeben: belegter und freier Platz, System aufräumen, der Papierkorb und zwei automatische Optionen, beide eingeschaltet. | Speicherplatz freigeben, in den Sterenn OS Werkzeugen.
 
 Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10 % frei, oder weniger als 20 GB auf einem großen Laufwerk. Im Konto eines Kindes erscheint sie nicht.
 
@@ -49,7 +51,7 @@ Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich be
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Weitere Laufwerke**.
 2. Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf **Anwenden**.
 
-!shot other-disks | Die Seite Weitere Laufwerke: eine Festplatte mit 1 GB im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt; dann eine Schaltfläche Anwenden. | Weitere Laufwerke, in den Sterenn OS Werkzeugen.
+!shot other-disks | Weitere Laufwerke: eine Festplatte im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt, und eine Schaltfläche Anwenden. | Weitere Laufwerke, in den Sterenn OS Werkzeugen.
 
 Ein Laufwerk im Windows-Format (NTFS) öffnet sich nur, wenn Windows ganz heruntergefahren wurde: Schalten Sie in Windows den Schnellstart aus. Das Laufwerk, von dem Windows startet, bleibt geschlossen, damit ihm nichts schaden kann. USB-Sticks sind nicht betroffen: Sie öffnen sich, wenn Sie sie anschließen.
 
@@ -60,7 +62,7 @@ Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Comp
 2. Kopieren Sie auch Ihre Dokumente und Fotos auf den USB-Stick, oder schicken Sie sie per WLAN mit **LocalSend**, auf beiden Computern geöffnet.
 3. Öffnen Sie auf dem neuen Computer dieselbe Seite, klicken Sie auf **Übernehmen…**, wählen Sie die gespeicherte Datei, haken Sie an, was Sie zurückhaben möchten, und klicken Sie auf **Übernehmen**.
 
-!shot change-computers | Die Seite Computer wechseln: Meine Einstellungen speichern, mit einer Schaltfläche Speichern; Meine Einstellungen übernehmen, mit Übernehmen…; und Meine Dateien, mit LocalSend öffnen. | Computer wechseln, in den Sterenn OS Werkzeugen.
+!shot change-computers | Computer wechseln: Ihre Einstellungen speichern, sie übernehmen und Ihre Dateien mit LocalSend senden. | Computer wechseln, in den Sterenn OS Werkzeugen.
 
 Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.
 

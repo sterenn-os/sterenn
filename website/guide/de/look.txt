@@ -11,11 +11,11 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 4. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
 5. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
 
-!shot make-it-yours | Die Seite Nach Ihrem Geschmack: Anzeige, mit Normal (gewählt) und Groß; Dunkles Thema, eingeschaltet; Anordnung, mit zwei Bildern zur Wahl, Leiste und Dock (gewählt) und Leiste unten; Leiste und Dock immer sichtbar, ausgeschaltet; Mehr in den Einstellungen, mit einer Schaltfläche Öffnen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
+!shot make-it-yours | Nach Ihrem Geschmack: die Größe der Anzeige, das dunkle Thema, zwei Anordnungen zur Wahl und eine Schaltfläche für mehr in den Einstellungen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
 
 Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie neben **Mehr in den Einstellungen** auf **Öffnen**.
 
-!shot settings | Die Einstellungen, auf Desktop, Aussehen: Modus, Dunkel oder Hell, dann die Themen zur Wahl, Sterenn Dark zuerst. | Das Aussehen, in den Einstellungen.
+!shot settings | Die Einstellungen, Aussehen: Dunkel oder Hell, dann die Themen als Bilder, Sterenn Dark gewählt. | Das Aussehen, in den Einstellungen.
 
 Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Reparieren](../troubleshooting/#repair).
 

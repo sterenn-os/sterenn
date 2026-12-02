@@ -7,7 +7,7 @@ lead: Einfache Regeln für jedes Kind: wie lange, bis wann, welche Websites und 
 
 Um den **Jugendschutz** zu öffnen, klicken Sie auf seine Kachel in den **Sterenn OS Werkzeugen** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
 
-!shot parental-home | Das Fenster Jugendschutz. Unter Kinderkonten Léa, mit der heute genutzten Bildschirmzeit, dann die Zeile Kinderkonto hinzufügen mit ihrer Schaltfläche Hinzufügen…. Unter Weitere Konten hat das Konto Sterenn eine Schaltfläche Ist ein Kind. | Die Startseite des Jugendschutzes.
+!shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und Alex unter Weitere Konten. | Die Startseite des Jugendschutzes.
 
 ## Ein Kinderkonto hinzufügen {#add-child | Ein Kind hinzufügen}
 Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine Regeln.
@@ -16,7 +16,7 @@ Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine 
 2. Tippen Sie den Vornamen des Kindes und ein Passwort ein, das es sich merken kann, und wählen Sie ein Bild.
 3. Klicken Sie auf **Erstellen** und bestätigen Sie mit Ihrem Passwort, wenn der Computer danach fragt.
 
-!shot parental-add-child | Die Seite Kinderkonto hinzufügen: die Felder Name und Passwort, die Bilder zur Auswahl, die Regeln, mit denen das Konto beginnt, und die Apps für Kinder, alle angehakt. | Ein Kinderkonto hinzufügen.
+!shot parental-add-child | Kinderkonto hinzufügen: der Name, das Passwort, ein Bild, die Regeln zum Start und die Apps für Kinder. | Ein Kinderkonto hinzufügen.
 
 Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** werden mit dem Konto installiert und erlaubt: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Entfernen Sie den Haken bei denen, die nicht passen.
 
@@ -32,7 +32,7 @@ Jeder Wochentag hat seine eigene Zeit.
 3. Klicken Sie auf einen Tag oder auf eine der Schaltflächen unter den Tagen: **Schultage**, **Wochenende** oder **Jeden Tag**.
 4. Stellen Sie die Zeit mit **−** und **+** ein, oder tippen Sie sie ein, zum Beispiel `45` oder `1:20`.
 
-!shot parental-child | Die Seite von Léa, Reiter Bildschirmzeit: Bildschirmzeit begrenzen ist eingeschaltet, mit 2 Stunden von Montag bis Freitag außer 3 Stunden am Mittwoch, und 3 Stunden am Samstag und Sonntag. Unter den Tagen die Schaltflächen Schultage, Wochenende und Jeden Tag, und die Zeit der gewählten Tage. Darunter ist Kein Computer in der Nacht eingeschaltet: 20:30 vor Schultagen, 21:30 am Freitag und Samstag, bis zum Morgen um 07:00. | Die Seite eines Kindes: die Bildschirmzeit jedes Tages und die Schlafenszeit.
+!shot parental-child | Der Reiter Bildschirmzeit von Léa: 2 Stunden an Schultagen, 3 Stunden am Mittwoch und am Wochenende, dann Kein Computer in der Nacht. | Die Seite eines Kindes: die Bildschirmzeit jedes Tages und die Schlafenszeit.
 
 > note: **Gut zu wissen.** Nur die Zeit vor dem Bildschirm zählt: Wenn jemand anderes den Computer nutzt oder der Bildschirm gesperrt ist, hält die Zeit an. Das Kind wird 10, 5 und 1 Minute vor dem Ende gewarnt.
 
@@ -53,7 +53,7 @@ Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser u
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt. Die Websites unter **Kürzlich gesperrt** lassen sich mit einem Klick erlauben.
 - **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Onlinespiele, Videoanrufe und VPNs funktionieren nicht.
 
-!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann die Zeilen Gesperrte Websites, Ausnahmen vom Filter und Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
+!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites. | Der Reiter Internet eines Kindes.
 
 Eine Website wird mit allen ihren Adressen gesperrt: `youtube.com` sperrt auch `m.youtube.com`.
 
@@ -64,7 +64,7 @@ Mit **Von Eltern freigegebene Anwendungen** nutzt das Kind nur die Apps, die Sie
 2. Klicken Sie neben **Erlaubte Anwendungen** auf **Auswählen…**.
 3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
 
-!shot parental-apps | Der Reiter Anwendungen von Léa: Von Eltern freigegebene Anwendungen ist eingeschaltet, die Zahl der erlaubten Anwendungen mit der Schaltfläche Auswählen…, dann Wenn die Bildschirmzeit um ist und Ordner „Familie“. | Der Reiter Anwendungen eines Kindes.
+!shot parental-apps | Der Reiter Anwendungen von Léa: von Eltern freigegebene Anwendungen, mit Auswählen…, dann Wenn die Bildschirmzeit um ist und Ordner „Familie“. | Der Reiter Anwendungen eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -88,7 +88,7 @@ Das Kind bittet darum, und ein Elternteil gibt die Zeit mit seinem Passwort, am 
 2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
 3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer) und tippen Sie Ihr Elternpasswort ein.
 
-!shot parental-more-time | Das Fenster Mehr Zeit: wann sich die Sitzung schließt; 30 Min. ist gewählt, aus 15 Min., 30 Min., 1 Std. und 2 Std.; Heute ohne Limit ist ausgeschaltet; die neue Uhrzeit, zu der sich die Sitzung schließt. Schaltflächen Abbrechen und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
+!shot parental-more-time | Mehr Zeit für Tom: 30 Min. gewählt, aus 15 Min., 30 Min., 1 Std. und 2 Std., die neue Uhrzeit des Endes und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
 
 Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
 
@@ -98,7 +98,7 @@ Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
 1. Öffnen Sie auf der Seite des Kindes den Reiter **Verlauf**.
 2. Wählen Sie **Tag**, **Woche** oder **Monat** und blättern Sie mit den Pfeilen von einem Zeitraum zum nächsten.
 
-!shot parental-history | Der Reiter Verlauf von Léa, Ansicht Woche: ein Balken für jeden Tag und die Summe der Woche. Darunter die meistgenutzten Anwendungen. | Eine Woche Bildschirmzeit, mit den meistgenutzten Apps.
+!shot parental-history | Der Reiter Verlauf von Léa, nach Woche: ein Balken für jeden Tag, die Summe der Woche und die meistgenutzten Anwendungen. | Eine Woche Bildschirmzeit, mit den meistgenutzten Apps.
 
 ## Was Ihr Kind sieht {#child-view | Was das Kind sieht}
 Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.
@@ -107,9 +107,9 @@ Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen W
 - **Eine Scheibe in der Leiste**, oben am Bildschirm, die sich mit der Zeit leert. Ein Klick darauf zeigt die Restzeit, wann sich die Sitzung schließt, und die Schaltfläche **Um mehr Zeit bitten**. In den letzten 10 Minuten ändert sie ihre Farbe und zeigt die restlichen Minuten.
 - **Warnungen** 10, 5 und 1 Minute vor dem Ende, um die Arbeit zu speichern.
 
-!shot child-tour-rules | Die Seite Deine Regeln der Tour des Kindes: die Bildschirmzeit jedes Tages und die Restzeit von heute; die Scheibe oben am Bildschirm, die sich im Laufe des Tages leert; die Warnungen vor dem Ende; und Brauchst du mehr Zeit?, mit einer Schaltfläche So geht’s. | Die Seite Deine Regeln der Tour des Kindes.
+!shot child-tour-rules | Deine Regeln, in der Tour des Kindes: die Zeit für jeden Tag, die Scheibe oben am Bildschirm, die Warnungen und wie man um mehr Zeit bittet. | Die Seite Deine Regeln der Tour des Kindes.
 
-!shot parental-warning | Eine Benachrichtigung des Jugendschutzes oben rechts am Bildschirm: noch 5 Minuten, die Uhrzeit, zu der sich die Sitzung schließt, und die Arbeit speichern. | Die Warnung, 5 Minuten vor dem Ende.
+!shot parental-warning | Eine Benachrichtigung oben rechts am Bildschirm: noch 5 Minuten, die Uhrzeit, zu der sich die Sitzung schließt, und die Arbeit speichern. | Die Warnung, 5 Minuten vor dem Ende.
 
 Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der Anmeldebildschirm sagt, wann das Kind wiederkommen kann.
 

@@ -5,7 +5,7 @@ lead: Para quien ve peor, oye peor o prefiere el teclado: texto más grande, zoo
 
 Los ajustes de esta página están en **Configuración**, **Accesibilidad**. El botón de accesibilidad del panel, la pequeña figura de su derecha, activa y desactiva los más usados.
 
-!shot settings-accessibility | Configuración, en Accesibilidad: en Visión, Lector de pantalla, Lupa, Modo de contraste alto, Invertir colores y Filtros de color; en Audición, Reproducir audio estéreo como mono. | Accesibilidad, en Configuración.
+!shot settings-accessibility | Accesibilidad, en Configuración: lector de pantalla, lupa, contraste alto, colores invertidos, filtros de color y audio mono. | Accesibilidad, en Configuración.
 
 ## Hacerlo todo más grande {#bigger | Más grande}
 **Grande** agranda a la vez el texto, el puntero y las ventanas. **Normal** lo deshace.

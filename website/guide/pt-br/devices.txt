@@ -11,7 +11,7 @@ A maioria das impressoras não precisa de nada: ligue a sua, e ela aparece sozin
 2. Em qualquer aplicativo, escolha **Imprimir** e depois a impressora.
 3. Não aparece? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar**, e clique em **Adicionar ou configurar** para adicioná-la manualmente ou mudar as configurações dela.
 
-!shot print | A página Imprimir e digitalizar das Ferramentas do Sterenn OS: Nenhuma impressora adicionada, a maioria das impressoras não precisa de nada, com os botões Adicionar ou configurar e Digitalizar, depois três passos: ligue a impressora, imprima de qualquer app, não aparece?. | Imprimir e digitalizar, nas Ferramentas do Sterenn OS.
+!shot print | Imprimir e digitalizar: nenhuma impressora adicionada, os botões Adicionar ou configurar e Digitalizar, depois três passos para imprimir. | Imprimir e digitalizar, nas Ferramentas do Sterenn OS.
 
 Para digitalizar, clique em **Digitalizar** na mesma página, ou abra o **Digitalizador de documentos**: ele encontra os scanners da rede e os ligados por USB.
 
@@ -35,7 +35,7 @@ Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth:
 1. Abra as **Ferramentas do Sterenn OS** e depois **O que há dentro**.
 2. Em **Nome**, clique em **Renomear**, digite o nome que quiser e clique em **Salvar**.
 
-!shot computer-name | A página O que há dentro das Ferramentas do Sterenn OS: o modelo, o processador e a memória, a placa de vídeo, o armazenamento, a versão e como o computador inicia; embaixo, a linha Nome sendo mudada para Léa's laptop, que vai se chamar Leas-laptop: sem espaços nem acentos, para a rede. Botões Cancelar e Salvar. | Renomeando o computador, em O que há dentro.
+!shot computer-name | O que há dentro: o modelo, o processador, a memória, a placa de vídeo, o armazenamento e a versão, e o nome do computador sendo mudado. | Renomeando o computador, em O que há dentro.
 
 Espaços e acentos viram o que uma rede aceita: *Léa's laptop* vira `Leas-laptop`. A mesma página mostra do que o computador é feito.
 

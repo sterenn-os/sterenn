@@ -123,6 +123,48 @@ cut_part() {
   webp "$1" -crop "$(( x1 - x0 ))x$(( y1 - y0 ))+${x0}+${y0}" +repage "$3"
 }
 
+# Usage: cut_bar <screenshot> <panel|dock> <count> <out.webp>
+#   The panel or the dock with a numbered circle by each of its parts (under
+#   the panel, over the dock), for the list that names them on the page.
+#   Fails when it finds another number of parts: the list would not match.
+cut_bar() {
+  local rows level box w h x y m=6 centers
+  # The bar is darker than the wallpaper around it (blue channel): the top
+  # of the wallpaper is lighter than its bottom
+  if [[ "$2" == panel ]]; then rows="1920x60+0+0" level=47%; else rows="1920x120+0+960" level=58%; fi
+  box="$(convert "$1" -crop "${rows}" +repage -channel B -separate +channel -negate -threshold "${level}" \
+    -morphology Close rectangle:60x1 -morphology Open rectangle:200x20 -format '%@' info:)"
+  [[ "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
+  w="${BASH_REMATCH[1]}" h="${BASH_REMATCH[2]}" x="${BASH_REMATCH[3]}" y=$(( BASH_REMATCH[4] + ${rows##*+} ))
+  (( w >= 300 && h >= 30 )) || return 1
+  # Its parts: the light columns of its middle rows, more than 14 px apart
+  # (the words of the clock make one part)
+  mapfile -t centers < <(convert "$1" -crop "$(( w - 2 * m ))x$(( h / 2 ))+$(( x + m ))+$(( y + h / 4 ))" +repage \
+      -colorspace Gray -threshold 30% -scale "$(( w - 2 * m ))x1!" -threshold 0 -depth 8 txt:- \
+    | awk -F'[,:() ]+' -v x0=$(( x + m )) 'NR > 1 && $3 + 0 > 0 {
+        if (n && $1 - last > 14) { print x0 + int((start + last) / 2); n = 0 }
+        if (!n++) start = $1
+        last = $1 }
+      END { if (n) print x0 + int((start + last) / 2) }')
+  if (( ${#centers[@]} != $3 )); then
+    echo "::error file=website/guide/images.txt::the $2 has ${#centers[@]} parts, the guide names $3" >&2
+    return 1
+  fi
+  # The bar with wallpaper around it, and room for the circles
+  local top bottom cy c dx n=0 circles=() numbers=()
+  if [[ "$2" == panel ]]; then top=0 bottom=$(( y + h + 40 )) cy=$(( y + h + 20 ))
+  else top=$(( y - 40 )) bottom=1080 cy=20; fi
+  for c in "${centers[@]}"; do
+    n=$(( n + 1 )) c=$(( c - x + 16 )) dx=$(( c - (w + 32) / 2 ))
+    circles+=(-draw "circle ${c},${cy} $(( c + 13 )),${cy}")
+    (( dx >= 0 )) && dx="+${dx}"
+    numbers+=(-annotate "${dx}+$(( cy - 9 ))" "${n}")
+  done
+  webp "$1" -crop "$(( w + 32 ))x$(( bottom - top ))+$(( x - 16 ))+${top}" +repage \
+    -fill '#13306f' -stroke '#8db4ff' -strokewidth 1.5 "${circles[@]}" \
+    -stroke none -fill '#dce7ff' -font DejaVu-Sans-Bold -pointsize 13 -gravity north "${numbers[@]}" "$4"
+}
+
 # The first of the given files that exists (an unmatched glob stays as is)
 first_file() {
   local file
@@ -146,6 +188,7 @@ cut_guide_images() {
       window) cut_window "${file}" "${out}/${image}.webp" ;;
       page) cut_page "${file}" "${out}/${image}.webp" ;;
       part) cut_part "${file}" "$(first_file "${dir}"/[0-9][0-9]-desktop.{png,ppm})" "${out}/${image}.webp" ;;
+      panel:[0-9]* | dock:[0-9]*) cut_bar "${file}" "${cut%%:*}" "${cut#*:}" "${out}/${image}.webp" ;;
       [0-9]*x[0-9]*+[0-9]*+[0-9]*) webp "${file}" -crop "${cut}" +repage "${out}/${image}.webp" ;;
       *) echo "::error file=website/guide/images.txt::${image}: unknown cut ${cut}" >&2; return 1 ;;
     esac || { echo "::error file=website/guide/images.txt::${image}: nothing to cut in ${shot} (${cut})" >&2; return 1; }
