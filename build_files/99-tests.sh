@@ -953,6 +953,14 @@ for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-comp /usr/bin/cosmic-store \
     fi
 done
 
+# Every file belongs to an account of the image. One that kept its owner of
+# the machine that built it (the output of a helper stage) would belong to
+# whoever gets that number on an installed computer, and Parental controls
+# take a program that is not root's for a downloaded one.
+if find /usr /etc -xdev \( -nouser -o -nogroup \) -printf '%U:%G %p\n' -quit | grep .; then
+    echo "a file of no account of the image"; exit 1
+fi
+
 # Frosted glass on by default, in the theme apps read and in the builder
 for theme in Dark Light; do
     grep -qx true "/usr/share/cosmic/com.system76.CosmicTheme.${theme}/v2/frosted_windows"

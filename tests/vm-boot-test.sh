@@ -26,7 +26,7 @@ vm_install "${IMAGE}" "${TARGET_IMGREF}"
 # SPICE channel of spice-vdagent, as GNOME Boxes and virt-manager give their
 # virtual machines, and a VNC server to resize the "window" through
 # (window_size_checks in vm-lib.sh). A tablet to click on the panel (pointer
-# in vm-lib.sh).
+# in vm-lib.sh). A sound card that plays to nothing (sound_checks).
 truncate -s 1G "${WORK}/data.raw"
 # shellcheck disable=SC2054 # QEMU options are comma-separated
 VM_EXTRA_ARGS=(-drive file="${WORK}/data.raw",format=raw,if=virtio
@@ -35,7 +35,8 @@ VM_EXTRA_ARGS=(-drive file="${WORK}/data.raw",format=raw,if=virtio
     -chardev spicevmc,id=vdagent,name=vdagent
     -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
     -vnc unix:"${WORK}/vnc.sock"
-    -device virtio-tablet-pci)
+    -device virtio-tablet-pci
+    -audiodev none,id=sound -device ich9-intel-hda -device hda-output,audiodev=sound)
 vm_start
 vm_wait_ssh
 
@@ -238,6 +239,8 @@ elif (( errors == 0 )); then
         while IFS= read -r line; do
             [[ "${line}" == "FAIL "* ]] && { echo "::error::${line#FAIL }"; errors=1; }
         done <<< "${ujust_checks}"
+        sound_checks || errors=1
+        brew_checks || errors=1
         disks_checks || errors=1
         name_checks || errors=1
         switch_user_checks || errors=1

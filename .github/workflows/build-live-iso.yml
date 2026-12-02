@@ -7,10 +7,18 @@
 name: Build live ISO
 
 on:
-  # Started by promote-stable.yml each time `stable` moves (Tuesdays), so the
-  # ISO always installs the current stable image, with its live session as
-  # stable's commit has it; can also be run by hand.
+  # Run by hand: the ISOs of the current stable image, published once tested
   workflow_dispatch:
+  # promote-stable.yml, before stable moves: the ISOs of the image about to be
+  # promoted, tested only. That workflow publishes them once stable has moved,
+  # so the ISO always installs the current stable image, with its live
+  # session as that image's commit has it.
+  workflow_call:
+    inputs:
+      image_tag:
+        description: "Tag of the images put in the ISOs (installed systems still follow stable)"
+        type: string
+        required: true
   pull_request:
     branches:
       - main
@@ -22,7 +30,9 @@ on:
 env:
   IMAGE_REGISTRY: "ghcr.io/${{ github.repository_owner }}"  # do not edit
   # Installed systems follow this tag. PR test builds use testing.
-  DEFAULT_TAG: ${{ github.event_name == 'pull_request' && 'testing' || 'stable' }}
+  FOLLOW_TAG: ${{ github.event_name == 'pull_request' && 'testing' || 'stable' }}
+  # The images put in the ISOs: the followed tag's, or promote-stable.yml's
+  IMAGE_TAG: ${{ inputs.image_tag || (github.event_name == 'pull_request' && 'testing' || 'stable') }}
   # The tool that builds the live ISO, at a pinned commit (it has no
   # releases), moved to the latest main commit by Renovate once a week; the
   # update pull request builds and install-tests the ISO.
@@ -87,12 +97,18 @@ jobs:
 
     steps:
       # A new image has no ISO until build.yml has published it once
+      # (promote-stable.yml asks for an image that must exist)
       - name: Check the image is published
         id: image
+        env:
+          REQUIRED: ${{ inputs.image_tag }}
         run: |
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${DEFAULT_TAG}"
+          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
           if skopeo inspect --raw "docker://${image_ref}" >/dev/null; then
             echo "published=true" >> "${GITHUB_OUTPUT}"
+          elif [[ -n "${REQUIRED}" ]]; then
+            echo "::error::${image_ref} not found"
+            exit 1
           else
             echo "::warning::${image_ref} is not published yet, no ISO for it"
             echo "published=false" >> "${GITHUB_OUTPUT}"
@@ -118,7 +134,7 @@ jobs:
         if: steps.image.outputs.published == 'true' && github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${DEFAULT_TAG}"
+          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
           revision="$(skopeo inspect --retry-times 3 "docker://${image_ref}" \
             | jq -r '.Labels["org.opencontainers.image.revision"] // empty')"
           if [[ ! "${revision}" =~ ^[0-9a-f]{40}$ ]]; then
@@ -143,7 +159,7 @@ jobs:
           HOOK_POST_ROOTFS: ${{ github.workspace }}/iso_files/configure_live_iso.sh
         run: |
           set -euo pipefail
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${DEFAULT_TAG}"
+          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
           titanoboa_dir="${RUNNER_TEMP}/titanoboa"
           git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
           git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
@@ -159,7 +175,8 @@ jobs:
           # The post-rootfs hook only sees the titanoboa checkout (mounted at
           # /app), so ship the welcome tour files inside it.
           cp -r iso_files/welcome "${titanoboa_dir}/sterenn-welcome"
-          echo "${DEFAULT_TAG}" > "${titanoboa_dir}/sterenn-image-tag"
+          echo "${FOLLOW_TAG}" > "${titanoboa_dir}/sterenn-image-tag"
+          echo "${IMAGE_TAG}" > "${titanoboa_dir}/sterenn-embedded-tag"
 
           # Arguments: image, livesys, flatpaks file, compression, extra kargs,
           # image embedded for the installer, polkit rules.
@@ -240,8 +257,9 @@ jobs:
       contents: read
       issues: write  # R2 size alerts
     # The signing key and the R2 keys live in the "release" environment,
-    # which only the main branch may use (see build.yml)
-    environment: ${{ (github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'release' || '' }}
+    # which only the main branch may use (see build.yml). Only runs by hand
+    # publish from here.
+    environment: ${{ (github.event_name != 'pull_request' && !inputs.image_tag && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'release' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -252,12 +270,13 @@ jobs:
       ISO_NAME: ${{ github.event.repository.name }}${{ matrix.image_suffix && format('-{0}', matrix.image_suffix) || '' }}-live-amd64
 
     steps:
-      # Same check as the build job: no ISO without a published image
+      # Same check as the build job: no ISO without a published image.
+      # ref: the image installed systems follow.
       - name: Check the image is published
         id: image
         run: |
-          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${DEFAULT_TAG}"
-          echo "ref=${image_ref}" >> "${GITHUB_OUTPUT}"
+          image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
+          echo "ref=${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${FOLLOW_TAG}" >> "${GITHUB_OUTPUT}"
           if skopeo inspect --raw "docker://${image_ref}" >/dev/null; then
             echo "published=true" >> "${GITHUB_OUTPUT}"
           else
@@ -296,6 +315,8 @@ jobs:
         timeout-minutes: 120
         env:
           IMAGE_REF: ${{ steps.image.outputs.ref }}
+          # The version promote-stable.yml put in the ISO (its tag)
+          EXPECTED_VERSION: ${{ inputs.image_tag }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
         run: |
@@ -309,19 +330,18 @@ jobs:
           name: iso-install-test-${{ env.IMAGE_NAME }}
           title: ${{ env.IMAGE_NAME }} live ISO install
 
-      # Public download for the website: the ISO and its checksum, under fixed
-      # names so each build replaces the previous one (R2 free tier: 10 GB).
-      # Only after a passed install test; skipped on pull requests and until
-      # the R2 secrets are set.
+      # Public download for the website (.github/scripts/upload-iso.sh), only
+      # after a passed install test. Not for pull requests, nor for
+      # promote-stable.yml, which publishes the ISOs once stable has moved.
       - name: Install Cosign
-        if: github.event_name != 'pull_request' && steps.install-test.outcome == 'success'
+        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           # be careful when upgrading major versions
           cosign-release: 'v3.1.6'
 
       - name: Upload ISO to Cloudflare R2
-        if: github.event_name != 'pull_request' && steps.install-test.outcome == 'success'
+        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
         env:
           # The checksum file is signed with the image key (cosign.pub)
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -333,73 +353,16 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
-          ISO_NAME: ${{ env.ISO_NAME }}
           GH_TOKEN: ${{ github.token }}
-          R2_LIMIT_BYTES: "10000000000"
-        run: |
-          set -euo pipefail
-          if [[ -z "${AWS_ACCESS_KEY_ID}" || -z "${AWS_SECRET_ACCESS_KEY}" || -z "${R2_ACCOUNT_ID}" || -z "${R2_BUCKET}" ]]; then
-            echo "::notice::R2 secrets or R2_BUCKET variable not set, skipping the public upload"
-            exit 0
-          fi
-          cd output
-          endpoint="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
-
-          # Stay within the free tier: everything else in the bucket plus this
-          # ISO (which replaces its previous version) must fit in 10 GB.
-          # Otherwise keep the current download, open an issue and fail the
-          # job so the maintainer is notified and can review.
-          size=$(stat -c %s "${ISO_NAME}.iso")
-          others=$(aws s3api list-objects-v2 --endpoint-url "${endpoint}" \
-            --bucket "${R2_BUCKET}" --output json \
-            | jq --arg own "${ISO_NAME}.iso" \
-              '[.Contents[]? | select(.Key as $key | [$own, $own + ".sha256", $own + ".sha256.sigstore.json"] | index($key) | not) | .Size] | add // 0')
-          total=$(( size + others ))
-          total_gb=$(awk -v s="${total}" 'BEGIN { printf "%.2f", s / 1e9 }')
-          echo "R2 bucket after upload: ${total_gb} GB"
-          if (( total > R2_LIMIT_BYTES )); then
-            message="Not uploaded to R2: with ${ISO_NAME}.iso the bucket would hold ${total_gb} GB, over the 10 GB free tier. The previous ISO stays online."
-            echo "::error::${message}"
-            title="Live ISO not published: R2 bucket over 10 GB"
-            body="${message}
-
-            Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            body="$(sed 's/^ *//' <<< "${body}")"
-            number=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
-            if [[ -n "${number}" ]]; then
-              gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
-            else
-              gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
-            fi
-            exit 1
-          fi
-
-          sha256sum "${ISO_NAME}.iso" > "${ISO_NAME}.iso.sha256"
-          # Signed checksum: cosign verify-blob --key cosign.pub
-          # --bundle ISO.iso.sha256.sigstore.json ISO.iso.sha256, then
-          # sha256sum -c ISO.iso.sha256
-          if [[ -z "${COSIGN_PRIVATE_KEY}" ]]; then
-            echo "::error::The SIGNING_SECRET secret is missing: the ISO checksum cannot be signed"
-            exit 1
-          fi
-          cosign sign-blob -y --key env://COSIGN_PRIVATE_KEY \
-            --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
-          cosign verify-blob --key "${GITHUB_WORKSPACE}/cosign.pub" \
-            --bundle "${ISO_NAME}.iso.sha256.sigstore.json" "${ISO_NAME}.iso.sha256"
-          # ISO first, then its signed checksum
-          aws s3 cp --endpoint-url "${endpoint}" --no-progress \
-            "${ISO_NAME}.iso" "s3://${R2_BUCKET}/${ISO_NAME}.iso"
-          aws s3 cp --endpoint-url "${endpoint}" --no-progress \
-            "${ISO_NAME}.iso.sha256.sigstore.json" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256.sigstore.json"
-          aws s3 cp --endpoint-url "${endpoint}" --no-progress \
-            "${ISO_NAME}.iso.sha256" "s3://${R2_BUCKET}/${ISO_NAME}.iso.sha256"
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
 
   # A failed ISO build or install test opens an issue, closed by the next
-  # run that passes (pull requests excluded)
+  # run that passes (pull requests excluded; promote-stable.yml reports its
+  # own run)
   report:
     name: Report the result
     needs: [images, build, install_test]
-    if: always() && github.event_name != 'pull_request'
+    if: always() && github.event_name != 'pull_request' && !inputs.image_tag
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:

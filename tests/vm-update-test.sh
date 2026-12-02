@@ -1,8 +1,8 @@
 #!/usr/bin/bash
 # Update test: installs a published image (the current `stable`) to a
 # virtual disk, boots it, logs a user in, then updates it to another
-# published image the way an installed system does (pulled from GHCR inside
-# the virtual machine, signature checked against the old image's policy).
+# published image the way an installed system does (its automatic update
+# pulls it from GHCR, signature checked against the old image's policy).
 # Reboots and checks that the updated system starts cleanly, keeps the
 # user's files and the settings in /etc, and shows the login screen and
 # desktop. Finally rolls back and checks that the old image boots again.
@@ -71,19 +71,33 @@ demo_journal before-update
 
 # 3. The update, then a reboot into it
 log "Updating to ${TO}"
-# Through sterenn-bootc when the old image records the download
-# progress, as the Updates app does. The copy only exists while bootc runs:
-# a watcher keeps the last one it saw
-bootc_cmd=bootc
-vm "grep -q update-progress /usr/libexec/sterenn-bootc" 2>/dev/null \
-    && bootc_cmd=/usr/libexec/sterenn-bootc
-vm "(while sleep 1; do cp /run/sterenn/update-progress.jsonl /run/progress-seen 2>/dev/null; done) >/dev/null 2>&1 &
+# As users get it: once their channel's tag moves, the daily automatic update
+# (uupd.service) downloads the new image through sterenn-bootc, signature
+# checked, then updates the apps and Homebrew. The channel cannot move before
+# this test, so the system is pointed at the new image first (recorded only,
+# nothing downloaded). The hardware checks stay on, with limits a busy
+# virtual machine passes. sterenn-bootc copies the download progress for the
+# Updates app while it runs: a watcher keeps the last copy it saw.
+progress=false
+vm "grep -q update-progress /usr/libexec/sterenn-bootc" 2>/dev/null && progress=true
+vm "bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}" \
+    || fail "bootc could not point the system at ${TO}"
+vm "mkdir -p /run/systemd/system/uupd.service.d \
+    && cat > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload" <<'EOF'
+[Service]
+Environment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000
+EOF
+if ! vm "(while sleep 1; do cp /run/sterenn/update-progress.jsonl /run/progress-seen 2>/dev/null; done) >/dev/null 2>&1 &
     watcher=\$!
-    timeout 1800 ${bootc_cmd} switch --enforce-container-sigpolicy ${TO}; status=\$?
+    timeout 1800 systemctl start uupd.service; status=\$?
     kill \${watcher}
-    exit \${status}" \
-    || fail "bootc could not update to ${TO} (pull or signature check failed)"
-if [[ "${bootc_cmd}" != bootc ]]; then
+    exit \${status}"; then
+    vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 80' || true
+    fail "The automatic update (uupd.service) failed, see its log above"
+fi
+log "uupd: $(vm 'journalctl -b --no-pager -o cat -u uupd.service' 2>/dev/null \
+    | grep -oE '"msg":"[^"]*"' | sort | uniq -c | tr -s ' ' | tr '\n' ';' | cut -c1-1500)"
+if [[ "${progress}" == true ]]; then
     seen="$(vm "cat /run/progress-seen" 2>/dev/null)" || seen=""
     echo "Download progress (last lines): $(tail -n 3 <<<"${seen}")"
     grep -q '"type":"ProgressBytes"' <<<"${seen}" \
