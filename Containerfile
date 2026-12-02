@@ -29,23 +29,25 @@ COPY --from=common /system_files/bluefin /system_files/common-bluefin
 COPY --from=brew /system_files /system_files/brew
 # Our own files, applied last so they take precedence
 COPY system_files /system_files/sterenn
-# Outputs of Containerfile.helpers (build context "helpers", see `just build`)
-COPY --from=helpers /theme/cosmic /system_files/sterenn/usr/share/cosmic
-COPY --from=helpers /theme/previous /previous_defaults/theme
-COPY --from=helpers /tour/sterenn-tour /system_files/sterenn/usr/libexec/sterenn-tour
-COPY --from=helpers /tour/sterenn-tools /system_files/sterenn/usr/libexec/sterenn-tools
-COPY --from=helpers /tour/sterenn-parental-controls /system_files/sterenn/usr/libexec/sterenn-parental-controls
-COPY --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
-COPY --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so
-COPY --from=helpers /greeter /greeter
-COPY --from=helpers /compositor /compositor
-COPY --from=helpers /store /store
-COPY --from=helpers /filemanager /filemanager
-COPY --from=helpers /applets /applets
-COPY --from=helpers /plymouth /system_files/sterenn/usr/share/plymouth/themes/sterenn
-COPY --from=helpers /icons /icons
-COPY --from=helpers /cursors /system_files/sterenn/usr/share/icons
-COPY --from=helpers /uupd /uupd
+# Outputs of Containerfile.helpers (build context "helpers", see `just build`),
+# as root's: files of a directory context keep the owner they have on the
+# machine that builds
+COPY --chown=0:0 --from=helpers /theme/cosmic /system_files/sterenn/usr/share/cosmic
+COPY --chown=0:0 --from=helpers /theme/previous /previous_defaults/theme
+COPY --chown=0:0 --from=helpers /tour/sterenn-tour /system_files/sterenn/usr/libexec/sterenn-tour
+COPY --chown=0:0 --from=helpers /tour/sterenn-tools /system_files/sterenn/usr/libexec/sterenn-tools
+COPY --chown=0:0 --from=helpers /tour/sterenn-parental-controls /system_files/sterenn/usr/libexec/sterenn-parental-controls
+COPY --chown=0:0 --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
+COPY --chown=0:0 --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so
+COPY --chown=0:0 --from=helpers /greeter /greeter
+COPY --chown=0:0 --from=helpers /compositor /compositor
+COPY --chown=0:0 --from=helpers /store /store
+COPY --chown=0:0 --from=helpers /filemanager /filemanager
+COPY --chown=0:0 --from=helpers /applets /applets
+COPY --chown=0:0 --from=helpers /plymouth /system_files/sterenn/usr/share/plymouth/themes/sterenn
+COPY --chown=0:0 --from=helpers /icons /icons
+COPY --chown=0:0 --from=helpers /cursors /system_files/sterenn/usr/share/icons
+COPY --chown=0:0 --from=helpers /uupd /uupd
 # Public key used to verify the image signature on update
 COPY cosign.pub /system_files/sterenn/etc/pki/containers/sterenn.pub
 
