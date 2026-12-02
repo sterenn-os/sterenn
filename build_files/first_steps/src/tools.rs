@@ -232,10 +232,10 @@ struct App {
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
     cards: Vec<Card<Message>>,
-    /// What the tiles said when the toolbox was last read in full (kept in
-    /// the cache folder, overview.rs): what they show until what they say
-    /// now is read
-    kept: Vec<(Tool, Summary)>,
+    /// What the toolbox said when it was last read in full (kept in the
+    /// cache folder, overview.rs): what it shows until what it says now is
+    /// read
+    kept: overview::Kept,
     /// Technical details shown, this account's choice (tools_details.rs)
     details: bool,
     /// Whose account this is, for the header bar (tools_account.rs)
@@ -474,7 +474,7 @@ impl App {
     /// What a tool's tile shows as the window opens: what it says once
     /// read, until then what it said last time (overview.rs)
     fn tile(&self, tool: Tool) -> Summary {
-        let kept = self.kept.iter().find(|(kept, _)| *kept == tool);
+        let kept = self.kept.tiles.iter().find(|(kept, _)| *kept == tool);
         overview::tile_shown(
             self.summary(tool),
             self.tile_read(tool),
@@ -482,17 +482,21 @@ impl App {
         )
     }
 
-    /// Once every tile was read, what they say is kept for the next window
-    /// (only when it changed)
+    /// Once every tile was read, what they say and what needs attention is
+    /// kept for the next window (only when it changed)
     fn keep_tiles(&mut self) {
         let tools = || GROUPS.iter().flat_map(|(_, tools)| tools.iter().copied());
         if !tools().all(|tool| self.tile_read(tool)) {
             return;
         }
         let tiles: Vec<(Tool, Summary)> = tools().map(|tool| (tool, self.summary(tool))).collect();
-        if tiles != self.kept {
-            overview::keep_tiles(&tiles);
-            self.kept = tiles;
+        let kept = overview::Kept {
+            alerts: self.ranked_alerts(&tiles),
+            tiles,
+        };
+        if kept != self.kept {
+            overview::keep(&kept);
+            self.kept = kept;
         }
     }
 
@@ -607,7 +611,7 @@ impl Application for App {
             webapps,
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
-            kept: overview::kept_tiles(),
+            kept: overview::kept(),
             details: tools_details::shown(),
             account: tools_account::Account::current(),
         };
