@@ -736,7 +736,7 @@ mod tests {
         };
         let found = [
             "sterenn-waves.jpg",
-            "sterenn-46-sirius.jpg",
+            "sterenn-46-arcturus.jpg",
             "sterenn-arcs.jpg",
             "sterenn-45-polaris.jpg",
         ]
@@ -749,7 +749,7 @@ mod tests {
         assert_eq!(
             names,
             [
-                "/bg/sterenn-46-sirius.jpg",
+                "/bg/sterenn-46-arcturus.jpg",
                 "/bg/sterenn-arcs.jpg",
                 "/bg/sterenn-waves.jpg"
             ]
