@@ -28,7 +28,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 // What the tiles said last time, kept for the next window
 #[path = "overview_kept.rs"]
 mod kept;
-pub use kept::{keep_tiles, kept_tiles, tile_shown};
+pub use kept::{Kept, keep, kept, tile_shown};
 // The search through every tool and setting
 #[path = "overview_search.rs"]
 mod search;
@@ -37,6 +37,8 @@ mod search;
 mod status;
 pub(crate) use search::fold;
 pub use search::texts as search_texts;
+#[cfg(test)]
+pub use status::BUTTONS as ALERT_BUTTONS;
 pub use status::{Alert, TEXTS as STATUS_TEXTS};
 
 pub const TEXTS: &[&str] = &[
