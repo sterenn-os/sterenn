@@ -235,21 +235,27 @@ impl Tool {
         }
     }
 
-    /// Its part of the documentation on the site (the "?" button)
+    /// Its part of the guide on the site (the "?" button)
     pub fn docs(self) -> &'static str {
         match self {
-            Tool::Update => "docs/#updates",
-            Tool::Rollback => "docs/troubleshooting/#bad-update",
-            Tool::Apps | Tool::WebApps | Tool::Fonts => "docs/#apps",
-            Tool::Space => "docs/#tools",
-            Tool::Repair => "docs/troubleshooting/#settings",
-            Tool::Backup | Tool::Transfer => "docs/#data",
-            Tool::Inside => "docs/#computer-name",
-            Tool::Print | Tool::Battery | Tool::Disks | Tool::Nvidia => "docs/#hardware",
-            Tool::Look => "docs/#look",
-            Tool::Parental => "docs/#parental",
-            Tool::Help => "docs/#help",
-            Tool::Advanced => "docs/#ujust",
+            Tool::Update => "docs/updates/",
+            Tool::Rollback => "docs/updates/#go-back",
+            Tool::Apps => "docs/apps/#install-apps",
+            Tool::WebApps => "docs/apps/#web-apps",
+            Tool::Space => "docs/files/#free-up-space",
+            Tool::Backup => "docs/files/#backup",
+            Tool::Transfer => "docs/files/#change-computers",
+            Tool::Disks => "docs/files/#other-disks",
+            Tool::Print => "docs/devices/#printers",
+            Tool::Inside => "docs/devices/#computer-name",
+            Tool::Battery => "docs/devices/#battery",
+            Tool::Look => "docs/devices/#look",
+            Tool::Nvidia => "docs/devices/#nvidia",
+            Tool::Fonts => "docs/devices/#fonts",
+            Tool::Parental => "docs/parental/",
+            Tool::Repair => "docs/troubleshooting/#repair",
+            Tool::Help => "docs/troubleshooting/#help",
+            Tool::Advanced => "docs/advanced/",
         }
     }
 
