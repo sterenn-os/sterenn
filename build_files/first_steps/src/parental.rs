@@ -2,7 +2,7 @@
 // computer, their applications and a web filter.
 //
 //   sterenn-parental-controls               the parent's window
-//   sterenn-parental-controls --user NAME   the same, on a child's page
+//   sterenn-parental-controls --user NAME   a child's page (--history: its tab)
 //   sterenn-parental-controls --more-time   the child's "More time" window
 //   sterenn-parental-controls --agent       the warnings in a child's session
 //   sterenn-parental-controls --panel       the time left, in a child's panel
@@ -25,6 +25,7 @@ use sterenn_apps::{failure, i18n, parental_apps, parental_rules, parental_sites,
 
 mod parental_accounts;
 mod parental_agent;
+mod parental_apps_page;
 mod parental_fields;
 mod parental_focus;
 mod parental_history;
@@ -41,6 +42,7 @@ use parental_agent::*;
 use parental_fields::*;
 use parental_more_time::*;
 use parental_rules::{Now, Rules, Usage};
+use parental_site_lists::refused_sites;
 use parental_texts::TEXTS;
 use parental_view::*;
 
@@ -88,11 +90,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mode = if args.iter().any(|arg| arg == "--more-time") {
         Mode::MoreTime
     } else {
-        Mode::Parent(
-            args.iter()
+        Mode::Parent {
+            user: args
+                .iter()
                 .position(|arg| arg == "--user")
                 .and_then(|i| args.get(i + 1).cloned()),
-        )
+            history: args.iter().any(|arg| arg == "--history"),
+        }
     };
     let size = match mode {
         // The child's picture, the title, the amount, ready-made amounts,
@@ -101,7 +105,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // What a 1366x768 screen leaves under the top panel: the child's
         // page is in tabs so that it fits (the history's chart and its five
         // applications set the height)
-        Mode::Parent(_) => cosmic::iced::Size::new(760.0, 720.0),
+        Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 720.0),
     };
     let settings = Settings::default()
         .size(size)
@@ -114,65 +118,14 @@ fn user_name() -> String {
     std::env::var("USER").unwrap_or_default()
 }
 
-/// A Wayland app id as a name: its last part, capitalized
-/// (org.kde.krita: Krita)
-fn pretty_id(id: &str) -> String {
-    let last = id.rsplit('.').next().unwrap_or(id);
-    let mut chars = last.chars();
-    chars.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(chars).collect()
-    })
-}
-
-/// The sites refused lately to a child, the latest first, and when:
-/// "today, 16:42", "yesterday, 20:05"
-fn refused_sites(user: &str) -> Vec<(String, String)> {
-    let Some(now) = Now::read() else {
-        return Vec::new();
-    };
-    // Local midnight, as the service counts days
-    let today = now.unix - i64::from(now.minute) * 60;
-    parental_sites::load_attempts(user)
-        .into_iter()
-        .filter_map(|attempt| {
-            let unix = i64::try_from(attempt.unix).ok()?;
-            let (day, since) = if unix >= today {
-                (tr("today, {}"), unix - today)
-            } else {
-                (tr("yesterday, {}"), unix - (today - 24 * 3600))
-            };
-            let minute = u32::try_from(since / 60).ok()?.min(24 * 60 - 1);
-            Some((
-                attempt.site,
-                day.replace("{}", &parental_rules::clock(minute)),
-            ))
-        })
-        .collect()
-}
-
-/// "1 h 20 min", "2 h", "25 min"
-fn duration(seconds: u64) -> String {
-    let minutes = seconds / 60;
-    let (h, m) = (minutes / 60, minutes % 60);
-    if h == 0 {
-        tr("{m} min").replace("{m}", &m.to_string())
-    } else if m == 0 {
-        tr("{h} h").replace("{h}", &h.to_string())
-    } else {
-        tr("{h} h {m} min")
-            .replace("{h}", &h.to_string())
-            .replace("{m}", &format!("{m:02}"))
-    }
-}
-
 // ---------------------------------------------------------------------------
 // The windows
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug)]
 enum Mode {
-    /// The parent's window, maybe on a child's page
-    Parent(Option<String>),
+    /// The parent's window, maybe on a child's page, and on its History tab
+    Parent { user: Option<String>, history: bool },
     /// The "more time" window, in a child's session
     MoreTime,
 }
@@ -242,6 +195,12 @@ enum Message {
     Card(CardMessage),
     Close,
     CloseToast(widget::ToastId),
+    /// A click on a day of the week, to set its screen time
+    Day(u32),
+    /// "School days", "Weekend" or "All week": those days at once
+    Days(Days),
+    /// Shift pressed or released (a click on a day adds it)
+    Shift(bool),
     /// - or + next to a time setting
     Step(Field, bool),
     /// Typing in a time setting, then done with it (Enter or elsewhere)
@@ -313,6 +272,9 @@ struct App {
     child: Option<ChildTime>,
     /// The time setting being typed in, and what is typed
     editing: Option<(Field, String)>,
+    /// The days whose screen time is shown, and whether Shift is pressed
+    days: Days,
+    shift: bool,
     /// The applications installed (read when a child's page opens)
     apps: Option<Vec<parental_apps::App>>,
     /// Every launcher, also those not in the applications list
@@ -387,46 +349,12 @@ impl App {
             .map(cosmic::Action::App)
     }
 
-    /// The applications the search finds (all of them without a search)
-    fn found_apps(&self) -> Vec<&parental_apps::App> {
-        let search = self.search.trim().to_lowercase();
-        self.apps
-            .iter()
-            .flatten()
-            .filter(|app| {
-                search.is_empty()
-                    || app.name.to_lowercase().contains(&search)
-                    || app.comment.to_lowercase().contains(&search)
-            })
-            .collect()
-    }
-
     /// The child account shown
     fn shown_user(&self) -> Option<&str> {
         match &self.page {
             Page::Child(user) | Page::Apps(user) | Page::Sites(user, _) => Some(user),
             _ => None,
         }
-    }
-
-    /// The applications ticked at first: those of the usual kinds, not the
-    /// terminals, system tools and the like
-    fn usual_apps(&self) -> BTreeSet<String> {
-        self.apps
-            .iter()
-            .flatten()
-            .filter(|app| app.ticked_first())
-            .map(|app| app.id.clone())
-            .collect()
-    }
-
-    /// The terminals among the applications a child may use
-    fn allowed_terminals(&self, rules: &Rules) -> Vec<&parental_apps::App> {
-        self.apps
-            .iter()
-            .flatten()
-            .filter(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id))
-            .collect()
     }
 
     /// The rules of the child account shown
@@ -461,7 +389,7 @@ impl Application for App {
 
     /// "Back" in the header bar, on every page but the first
     fn header_start(&self) -> Vec<Element<'_, Message>> {
-        if matches!(self.mode, Mode::Parent(_)) && self.page != Page::Home {
+        if matches!(self.mode, Mode::Parent { .. }) && self.page != Page::Home {
             vec![
                 widget::button::text(tr("Back"))
                     .leading_icon(widget::icon::from_name("go-previous-symbolic"))
@@ -475,7 +403,9 @@ impl Application for App {
 
     fn init(core: Core, mode: Mode) -> (Self, Task<Message>) {
         let page = match &mode {
-            Mode::Parent(Some(user)) => Page::Child(user.clone()),
+            Mode::Parent {
+                user: Some(user), ..
+            } => Page::Child(user.clone()),
             _ => Page::Home,
         };
         let mut app = App {
@@ -504,6 +434,8 @@ impl Application for App {
             keep_bedtime: true,
             child: None,
             editing: None,
+            days: Now::read().map_or(Days::WEEKDAYS, |now| Days::one(now.weekday)),
+            shift: false,
             apps: None,
             launchers: Vec::new(),
             search: String::new(),
@@ -537,6 +469,24 @@ impl Application for App {
             Message::Accounts(accounts) => {
                 self.accounts = accounts;
                 self.accounts_read = true;
+                // Opened on a child's History tab: once its days can be read
+                if let Mode::Parent { history, .. } = &mut self.mode
+                    && std::mem::take(history)
+                {
+                    let tab = self
+                        .tabs
+                        .iter()
+                        .find(|entity| self.tabs.data::<Tab>(*entity) == Some(&Tab::History));
+                    if let Some(entity) = tab {
+                        // Last week: a whole week of days
+                        self.history.show_week();
+                        let tab = self.update(Message::Tab(entity));
+                        let before = self.update(Message::History(
+                            parental_history::HistoryMessage::Move(false),
+                        ));
+                        return Task::batch([tab, before]);
+                    }
+                }
             }
             Message::Open(user) => {
                 self.page = Page::Child(user);
@@ -748,6 +698,15 @@ impl Application for App {
                     return self.update(Message::Rules(rules));
                 }
             }
+            Message::Day(weekday) => {
+                self.days = self.days.click(weekday, self.shift);
+                return self.update(Message::Commit);
+            }
+            Message::Days(days) => {
+                self.days = days;
+                return self.update(Message::Commit);
+            }
+            Message::Shift(pressed) => self.shift = pressed,
             Message::Edit(field, typed) => self.editing = Some((field, typed)),
             Message::Commit => {
                 let Some((field, typed)) = self.editing.take() else {
@@ -757,7 +716,7 @@ impl Application for App {
                     return Task::none();
                 };
                 match field.parse(&typed) {
-                    Some(value) if value == field.get(&rules) => {}
+                    Some(value) if field.holds(&rules, value) => {}
                     Some(value) => {
                         field.set(&mut rules, value);
                         return self.update(Message::Rules(rules));
@@ -843,17 +802,7 @@ impl Application for App {
                 }
                 return self.update(Message::Rules(rules));
             }
-            Message::AppsEnabled(on) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                rules.apps_enabled = on;
-                // The first time: the usual applications ticked
-                if on && rules.allowed_apps.is_empty() {
-                    rules.allowed_apps = self.usual_apps();
-                }
-                return self.update(Message::Rules(rules));
-            }
+            Message::AppsEnabled(on) => return self.apps_enabled(on),
             Message::FamilyFolder(on) => {
                 let Some(mut rules) = self.shown_rules() else {
                     return Task::none();
@@ -861,78 +810,11 @@ impl Application for App {
                 rules.family_folder = on;
                 return self.update(Message::Rules(rules));
             }
-            Message::Allow(id, on) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                if on {
-                    rules.allowed_apps.insert(id);
-                } else {
-                    rules.allowed_apps.remove(&id);
-                }
-                return self.update(Message::Rules(rules));
-            }
-            Message::BlockTerminals => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                let terminals: Vec<String> = self
-                    .allowed_terminals(&rules)
-                    .into_iter()
-                    .map(|app| app.id.clone())
-                    .collect();
-                for id in terminals {
-                    rules.allowed_apps.remove(&id);
-                }
-                return self.update(Message::Rules(rules));
-            }
-            Message::AllowAll(on) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                let before = rules.allowed_apps.clone();
-                let ids: Vec<String> = self
-                    .found_apps()
-                    .into_iter()
-                    .map(|app| app.id.clone())
-                    .collect();
-                for id in ids {
-                    if on {
-                        rules.allowed_apps.insert(id);
-                    } else {
-                        rules.allowed_apps.remove(&id);
-                    }
-                }
-                let changed = before.symmetric_difference(&rules.allowed_apps).count();
-                if changed == 0 {
-                    return Task::none();
-                }
-                let text = match (on, changed) {
-                    (true, 1) => tr("One application allowed").to_owned(),
-                    (false, 1) => tr("One application blocked").to_owned(),
-                    (true, n) => fill(tr("{} applications allowed"), &n.to_string()),
-                    (false, n) => fill(tr("{} applications blocked"), &n.to_string()),
-                };
-                let toast = self
-                    .toasts
-                    .push(
-                        widget::toaster::Toast::new(text)
-                            .action(tr("Undo").to_owned(), move |id| {
-                                Message::Undo(id, before.clone())
-                            }),
-                    )
-                    .map(cosmic::Action::App);
-                return Task::batch([toast, self.update(Message::Rules(rules))]);
-            }
-            Message::Undo(id, allowed) => {
-                self.toasts.remove(id);
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                rules.allowed_apps = allowed;
-                return self.update(Message::Rules(rules));
-            }
             Message::Remove(message) => return self.remove(message),
+            Message::Allow(id, on) => return self.allow(id, on),
+            Message::BlockTerminals => return self.block_terminals(),
+            Message::AllowAll(on) => return self.allow_all(on),
+            Message::Undo(id, allowed) => return self.undo(id, allowed),
             Message::Close => std::process::exit(0),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
@@ -942,11 +824,11 @@ impl Application for App {
     fn view(&self) -> Element<'_, Message> {
         let page = match (&self.mode, &self.page) {
             (Mode::MoreTime, _) => self.more_time(),
-            (Mode::Parent(_), Page::Home) => self.home(),
-            (Mode::Parent(_), Page::Child(user)) => self.child(user),
-            (Mode::Parent(_), Page::Apps(user)) => self.apps_page(user),
-            (Mode::Parent(_), Page::Sites(user, list)) => self.sites_page(user, *list),
-            (Mode::Parent(_), Page::Add) => self.add(),
+            (Mode::Parent { .. }, Page::Home) => self.home(),
+            (Mode::Parent { .. }, Page::Child(user)) => self.child(user),
+            (Mode::Parent { .. }, Page::Apps(user)) => self.apps_page(user),
+            (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
+            (Mode::Parent { .. }, Page::Add) => self.add(),
         };
         widget::toaster(&self.toasts, page)
     }
@@ -962,6 +844,17 @@ impl Application for App {
     }
 
     /// Escape closes that dialog
+    /// Shift, for a click on a day of the week that adds it
+    fn subscription(&self) -> cosmic::iced::Subscription<Message> {
+        use cosmic::iced::{Event, event, keyboard};
+        event::listen_with(|event, _, _| match event {
+            Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
+                Some(Message::Shift(modifiers.shift()))
+            }
+            _ => None,
+        })
+    }
+
     fn on_escape(&mut self) -> Task<Message> {
         self.card = None;
         self.removing = None;

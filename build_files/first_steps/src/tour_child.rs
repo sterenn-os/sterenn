@@ -70,6 +70,7 @@ pub(super) const CHILD_AVATAR: u16 = 56;
 const WELCOME: &str = "Welcome, {}";
 const LIMIT_SAME: &str = "{} a day";
 const LIMIT_WEEKEND: &str = "{} a day, {} at the weekend";
+const LIMIT_RANGE: &str = "Between {} and {} a day";
 const LIMIT_CAPTION: &str = "Only the time spent in front of the screen counts.";
 const LEFT_TODAY: &str = "Today, you have {} left.";
 const DISC_TOP: &str = "The disc at the top of the screen";
@@ -78,6 +79,9 @@ const DISC_CAPTION: &str =
     "It empties during the day. Click it to see how much time you have left.";
 const BEDTIME: &str = "No computer from {} to {}";
 const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save your work before.";
+const BEDTIME_WEEKEND: &str = "On Friday and Saturday evenings, from {}.";
+const BEDTIME_SCHOOL_ONLY: &str = "Not on Friday and Saturday evenings.";
+const BEDTIME_WEEKEND_ONLY: &str = "Only on Friday and Saturday evenings.";
 const WARNED: &str = "You are warned before the end";
 const WARNED_CAPTION: &str = "10, 5 and 1 minute before.";
 const MORE_TIME: &str = "Need more time?";
@@ -100,6 +104,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Your wallpaper",
     LIMIT_SAME,
     LIMIT_WEEKEND,
+    LIMIT_RANGE,
     LIMIT_CAPTION,
     LEFT_TODAY,
     DISC_TOP,
@@ -107,6 +112,9 @@ pub(super) const TEXTS: &[&str] = &[
     DISC_CAPTION,
     BEDTIME,
     BEDTIME_CAPTION,
+    BEDTIME_WEEKEND,
+    BEDTIME_SCHOOL_ONLY,
+    BEDTIME_WEEKEND_ONLY,
     WARNED,
     WARNED_CAPTION,
     MORE_TIME,
@@ -227,16 +235,26 @@ pub(super) struct RuleRow {
 pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
     let rules = &child.rules;
     let minutes = |minutes: u32| duration(u64::from(minutes) * 60);
-    let bedtime = rules.bedtime_enabled && rules.bedtime_start != rules.bedtime_end;
+    let bedtime = rules.has_bedtime();
     let mut rows = Vec::new();
     if rules.limit_enabled {
-        let title = if rules.weekdays == rules.weekend {
-            fill(tr(LIMIT_SAME), &minutes(rules.weekdays))
-        } else {
+        // The same every day, Monday to Friday and the weekend, or from the
+        // least to the most
+        let limits = rules.limits;
+        let (weekdays, weekend) = (limits[0], limits[5]);
+        let (least, most) = (
+            limits.iter().min().copied().unwrap_or(weekdays),
+            limits.iter().max().copied().unwrap_or(weekdays),
+        );
+        let title = if least == most {
+            fill(tr(LIMIT_SAME), &minutes(weekdays))
+        } else if limits[..5].iter().all(|m| *m == weekdays) && limits[6] == weekend {
             fill(
-                &fill(tr(LIMIT_WEEKEND), &minutes(rules.weekdays)),
-                &minutes(rules.weekend),
+                &fill(tr(LIMIT_WEEKEND), &minutes(weekdays)),
+                &minutes(weekend),
             )
+        } else {
+            fill(&fill(tr(LIMIT_RANGE), &minutes(least)), &minutes(most))
         };
         let mut caption = tr(LIMIT_CAPTION).to_owned();
         if let Some(left) = child.left_today.filter(|left| *left > 0) {
@@ -263,14 +281,29 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
             more_time: false,
         });
     }
-    if bedtime {
+    // School nights (Sunday to Thursday) and Friday and Saturday evenings
+    let nights = match (rules.bedtime_tonight(1), rules.bedtime_tonight(5)) {
+        (Some(school), Some(weekend)) if school == weekend => Some((school, None)),
+        (Some(school), Some(weekend)) => Some((
+            school,
+            Some(fill(tr(BEDTIME_WEEKEND), &parental_rules::clock(weekend))),
+        )),
+        (Some(school), None) => Some((school, Some(tr(BEDTIME_SCHOOL_ONLY).to_owned()))),
+        (None, Some(weekend)) => Some((weekend, Some(tr(BEDTIME_WEEKEND_ONLY).to_owned()))),
+        (None, None) => None,
+    };
+    if let Some((start, nights)) = nights {
+        let caption = match nights {
+            Some(nights) => format!("{nights} {}", tr(BEDTIME_CAPTION)),
+            None => tr(BEDTIME_CAPTION).to_owned(),
+        };
         rows.push(RuleRow {
             icon: "sterenn-tour-bedtime",
             title: fill(
-                &fill(tr(BEDTIME), &parental_rules::clock(rules.bedtime_start)),
+                &fill(tr(BEDTIME), &parental_rules::clock(start)),
                 &parental_rules::clock(rules.bedtime_end),
             ),
-            caption: tr(BEDTIME_CAPTION).to_owned(),
+            caption,
             more_time: false,
         });
     }
@@ -590,13 +623,38 @@ mod tests {
         assert!(all[0].caption.ends_with("Today, you have 2 h left."));
         assert_eq!(all[1].title, "The disc at the top of the screen");
         assert_eq!(all[2].title, "No computer from 20:30 to 07:00");
+        assert!(
+            all[2]
+                .caption
+                .starts_with("On Friday and Saturday evenings, from 21:30. ")
+        );
         assert!(all.iter().filter(|row| row.more_time).count() == 1);
-        // The same time every day is said once
+        // The same time every day is said once, as the same hours every
+        // night
         let same = Rules {
-            weekend: 120,
+            limits: [120; 7],
+            bedtime_start_weekend: 20 * 60 + 30,
             ..Rules::default()
         };
-        assert_eq!(rule_rows(&child(same))[0].title, "2 h a day");
+        let rows = rule_rows(&child(same));
+        assert_eq!(rows[0].title, "2 h a day");
+        assert_eq!(rows[2].caption, BEDTIME_CAPTION);
+        // A day of its own: from the least to the most
+        let mut wednesday = Rules::default();
+        wednesday.limits[2] = 4 * 60;
+        assert_eq!(
+            rule_rows(&child(wednesday))[0].title,
+            "Between 2 h and 4 h a day"
+        );
+        // Bedtime only on Friday and Saturday evenings
+        let weekend = Rules {
+            bedtime_start: 7 * 60,
+            bedtime_start_weekend: 23 * 60,
+            ..Rules::default()
+        };
+        let rows = rule_rows(&child(weekend));
+        assert_eq!(rows[2].title, "No computer from 23:00 to 07:00");
+        assert!(rows[2].caption.starts_with(BEDTIME_WEEKEND_ONLY));
         // With one bar at the bottom, the disc is there
         let mut bar = child(Rules::default());
         bar.bottom_bar = true;
@@ -621,6 +679,7 @@ mod tests {
             limit_enabled: false,
             web_filter: false,
             bedtime_start: 60,
+            bedtime_start_weekend: 60,
             bedtime_end: 60,
             ..Rules::default()
         };

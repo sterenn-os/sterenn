@@ -40,6 +40,17 @@ pub(super) struct History {
 }
 
 impl History {
+    /// Weeks rather than days (--history, the image build's screenshot)
+    pub(super) fn show_week(&mut self) {
+        let week = self
+            .periods
+            .iter()
+            .find(|entity| self.periods.data::<Period>(*entity) == Some(&Period::Week));
+        if let Some(entity) = week {
+            self.periods.activate(entity);
+        }
+    }
+
     pub(super) fn new() -> History {
         History {
             periods: segmented_button::Model::builder()
@@ -97,10 +108,20 @@ fn month_short(month: u32) -> &'static str {
 }
 
 /// "Mon" ... "Sun" (1 to 7), translated
-fn weekday_short(weekday: u32) -> &'static str {
+pub(super) fn weekday_short(weekday: u32) -> &'static str {
     const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     DAYS.get(weekday.saturating_sub(1) as usize)
         .map_or("", |name| tr(name))
+}
+
+/// A Wayland app id as a name: its last part, capitalized
+/// (org.kde.krita: Krita)
+fn pretty_id(id: &str) -> String {
+    let last = id.rsplit('.').next().unwrap_or(id);
+    let mut chars = last.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
 }
 
 /// "January" ... "December" (1 to 12), translated

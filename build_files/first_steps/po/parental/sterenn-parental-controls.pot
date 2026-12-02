@@ -77,12 +77,6 @@ msgstr ""
 msgid "The session closes and logging in is refused during these hours."
 msgstr ""
 
-msgid "From"
-msgstr ""
-
-msgid "To"
-msgstr ""
-
 msgid "Internet"
 msgstr ""
 
@@ -284,7 +278,7 @@ msgstr ""
 msgid "To start with"
 msgstr ""
 
-msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end}, unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
+msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
 msgstr ""
 
 msgid "Can run commands that the rules do not check."
@@ -678,4 +672,56 @@ msgid "Family folder"
 msgstr ""
 
 msgid "{name} can add and change files there. Off: {name} can only open them."
+msgstr ""
+
+# A screen time for each day, and a later bedtime on Friday and Saturday
+msgid "Monday"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "Every day of the week"
+msgstr ""
+
+msgid "{h} h {m}"
+msgstr ""
+
+msgid "School nights"
+msgstr ""
+
+msgid "Sunday to Thursday"
+msgstr ""
+
+msgid "Friday and Saturday"
+msgstr ""
+
+msgid "No school the next day"
+msgstr ""
+
+msgid "Until the morning, at"
+msgstr ""
+
+msgid "School days"
+msgstr ""
+
+msgid "Weekend"
+msgstr ""
+
+msgid "All week"
 msgstr ""

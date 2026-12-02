@@ -63,8 +63,21 @@ read_rules() {
                 and test("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")))
             | unique | .[:500] else error("not a list") end;
         {
-          limit: {enabled: (.limit.enabled | flag), weekdays: (.limit.weekdays | minutes(1440)), weekend: (.limit.weekend | minutes(1440))},
-          bedtime: {enabled: (.bedtime.enabled | flag), start: (.bedtime.start | minutes(1439)), end: (.bedtime.end | minutes(1439))},
+          limit: {
+            enabled: (.limit.enabled | flag),
+            weekdays: (.limit.weekdays | minutes(1440)),
+            weekend: (.limit.weekend | minutes(1440)),
+            # One a day, Monday first (rules from before: weekdays, weekend)
+            days: ((.limit.days // [range(5) as $_ | .limit.weekdays] + [range(2) as $_ | .limit.weekend])
+                | if type == "array" and length == 7 then map(minutes(1440)) else error("not seven days") end)
+          },
+          bedtime: {
+            enabled: (.bedtime.enabled | flag),
+            start: (.bedtime.start | minutes(1439)),
+            # Friday and Saturday evenings (rules from before: the same start)
+            start_weekend: ((.bedtime.start_weekend // .bedtime.start) | minutes(1439)),
+            end: (.bedtime.end | minutes(1439))
+          },
           web_filter: (.web_filter | flag),
           apps: {
             enabled: ((.apps.enabled // false) | flag),

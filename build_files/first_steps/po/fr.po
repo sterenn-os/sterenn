@@ -1150,6 +1150,19 @@ msgstr "Normal"
 msgid "Large"
 msgstr "Grand"
 
+# The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
+msgid "Between {} and {} a day"
+msgstr "Entre {} et {} par jour"
+
+msgid "On Friday and Saturday evenings, from {}."
+msgstr "Le vendredi et le samedi soir, à partir de {}."
+
+msgid "Not on Friday and Saturday evenings."
+msgstr "Pas le vendredi ni le samedi soir."
+
+msgid "Only on Friday and Saturday evenings."
+msgstr "Seulement le vendredi et le samedi soir."
+
 msgid "The disc at the top of the screen"
 msgstr "Le disque en haut de l’écran"
 

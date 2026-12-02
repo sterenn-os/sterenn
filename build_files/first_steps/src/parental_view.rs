@@ -1,7 +1,7 @@
 // Parental controls: what the parent's window shows (App::view's pages and
 // the widgets they are made of). The History tab is parental_history.rs, the
-// lists of sites parental_site_lists.rs, the "more time" window
-// parental_more_time.rs.
+// applications parental_apps_page.rs, the lists of sites
+// parental_site_lists.rs, the "more time" window parental_more_time.rs.
 
 use super::*;
 
@@ -129,11 +129,108 @@ fn allowed_caption(rules: &Rules, name: &str) -> String {
 /// The rules a new child account gets, in a sentence
 fn starting_rules() -> String {
     let rules = Rules::default();
-    tr("{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end}, unsuitable websites blocked, only the usual applications. Everything can be changed afterwards.")
-        .replace("{weekdays}", &duration(u64::from(rules.weekdays) * 60))
-        .replace("{weekend}", &duration(u64::from(rules.weekend) * 60))
+    tr("{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards.")
+        .replace("{weekdays}", &duration(u64::from(rules.limits[0]) * 60))
+        .replace("{weekend}", &duration(u64::from(rules.limits[5]) * 60))
         .replace("{start}", &parental_rules::clock(rules.bedtime_start))
         .replace("{end}", &parental_rules::clock(rules.bedtime_end))
+        .replace("{late}", &parental_rules::clock(rules.bedtime_start_weekend))
+}
+
+/// "Monday" ... "Sunday" (1 to 7), translated
+fn weekday_name(weekday: u32) -> &'static str {
+    const DAYS: [&str; 7] = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ];
+    DAYS.get(weekday.saturating_sub(1) as usize)
+        .map_or("", |name| tr(name))
+}
+
+/// The days whose screen time is set: "Wednesday", "Monday to Friday",
+/// "Mon, Wed, Fri"
+fn days_title(days: Days) -> String {
+    match days {
+        Days::ALL => tr("Every day of the week").to_owned(),
+        Days::WEEKDAYS => tr("Monday to Friday").to_owned(),
+        Days::WEEKEND => tr("Saturday and Sunday").to_owned(),
+        _ => match days.list().collect::<Vec<_>>().as_slice() {
+            [weekday] => weekday_name(*weekday).to_owned(),
+            several => {
+                let names = several
+                    .iter()
+                    .map(|weekday| parental_history::weekday_short(*weekday))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                // A title: "Mer, ven, sam"
+                let mut chars = names.chars();
+                chars.next().map_or_else(String::new, |first| {
+                    first.to_uppercase().chain(chars).collect()
+                })
+            }
+        },
+    }
+}
+
+/// A day's tile, or the round button of several days at once: lighter than
+/// its row; what is picked is outlined in the accent color
+fn day_style(picked: bool, round: bool) -> theme::Button {
+    fn style(
+        (picked, round): (bool, bool),
+        theme: &cosmic::Theme,
+        hover: bool,
+        focused: bool,
+    ) -> widget::button::Style {
+        let cosmic = theme.cosmic();
+        let component = &theme.current_container().component;
+        let mut style = widget::button::Style::new();
+        style.background = Some(cosmic::iced::Background::Color(
+            if hover {
+                component.pressed
+            } else {
+                component.hover
+            }
+            .into(),
+        ));
+        style.border_radius = if round {
+            cosmic.corner_radii.radius_xl.into()
+        } else {
+            cosmic.corner_radii.radius_s.into()
+        };
+        style.text_color = Some(component.on.into());
+        if picked {
+            style.border_width = 2.0;
+            style.border_color = cosmic.accent.base.into();
+        }
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
+    theme::Button::Custom {
+        active: Box::new(move |focused, theme| style((picked, round), theme, false, focused)),
+        disabled: Box::new(move |theme| style((picked, round), theme, false, false)),
+        hovered: Box::new(move |focused, theme| style((picked, round), theme, true, focused)),
+        pressed: Box::new(move |focused, theme| style((picked, round), theme, true, focused)),
+    }
+}
+
+/// A day's screen time on its tile: "2 h", "1 h 30", "45 min"
+fn short_duration(minutes: u32) -> String {
+    let (h, m) = (minutes / 60, minutes % 60);
+    if h > 0 && m > 0 {
+        tr("{h} h {m}")
+            .replace("{h}", &h.to_string())
+            .replace("{m}", &format!("{m:02}"))
+    } else {
+        duration(u64::from(minutes) * 60)
+    }
 }
 
 /// The Family folder that the accounts share (family_folder.rs): whether
@@ -395,7 +492,7 @@ impl App {
                     .on_input(move |typed| Message::Edit(field, typed))
                     .on_submit(|_| Message::Commit)
                     .on_unfocus(Message::Commit)
-                    .width(Length::Fixed(96.0)),
+                    .width(Length::Fixed(128.0)),
                 widget::button::icon(widget::icon::from_name("list-add-symbolic"))
                     .name(tr("More time"))
                     .tooltip(tr("More time"))
@@ -414,15 +511,58 @@ impl App {
             .spacing(space_s),
         );
         if rules.limit_enabled {
+            // The days, each with its screen time; the days picked are set
+            // under them
+            let tiles = (1..=7).map(|weekday| {
+                let time = short_duration(rules.limits[weekday as usize - 1]);
+                widget::column::with_capacity(2)
+                    .push(style::dim_caption(parental_history::weekday_short(weekday)))
+                    .push(style::row_title(time.clone()).wrapping(Wrapping::None))
+                    .align_x(Alignment::Center)
+                    .width(Length::Fill)
+                    .apply(widget::button::custom)
+                    .name(format!("{}, {time}", weekday_name(weekday)))
+                    .class(day_style(self.days.has(weekday), false))
+                    .padding([6, 2])
+                    .width(Length::Fill)
+                    .on_press(Message::Day(weekday))
+                    .into()
+            });
+            // Several days at once, without the keyboard
+            let groups = [
+                ("School days", Days::WEEKDAYS),
+                ("Weekend", Days::WEEKEND),
+                ("All week", Days::ALL),
+            ]
+            .map(|(label, days)| {
+                widget::button::custom(text::body(tr(label)).wrapping(Wrapping::None))
+                    .name(tr(label))
+                    .class(day_style(self.days == days, true))
+                    .padding([1, 10])
+                    .on_press(Message::Days(days))
+                    .into()
+            });
             screen = screen
-                .add(settings::item(
-                    tr("Monday to Friday"),
-                    minutes_button(Field::Weekdays),
-                ))
-                .add(settings::item(
-                    tr("Saturday and Sunday"),
-                    minutes_button(Field::Weekend),
-                ));
+                .add(settings::item_row(vec![
+                    widget::row::with_children(tiles)
+                        .spacing(theme::spacing().space_xxs)
+                        .into(),
+                ]))
+                .add(
+                    settings::item_row(vec![
+                        widget::column::with_capacity(2)
+                            .spacing(theme::spacing().space_xxxs)
+                            .push(style::row_title(days_title(self.days)))
+                            .push(
+                                widget::row::with_children(groups)
+                                    .spacing(theme::spacing().space_xxs),
+                            )
+                            .width(Length::Fill)
+                            .into(),
+                        minutes_button(Field::Limit(self.days)),
+                    ])
+                    .spacing(space_s),
+                );
         }
 
         let mut bedtime = settings::section().title(tr("Bedtime")).add(
@@ -437,12 +577,28 @@ impl App {
             .spacing(space_s),
         );
         if rules.bedtime_enabled {
+            let start = |title: &str, caption: &str, field: Field| {
+                settings::item_row(vec![
+                    two_lines(title, caption.to_owned()),
+                    minutes_button(field),
+                ])
+                .spacing(space_s)
+            };
             bedtime = bedtime
-                .add(settings::item(
-                    tr("From"),
-                    minutes_button(Field::BedtimeStart),
+                .add(start(
+                    tr("School nights"),
+                    tr("Sunday to Thursday"),
+                    Field::BedtimeStart,
                 ))
-                .add(settings::item(tr("To"), minutes_button(Field::BedtimeEnd)));
+                .add(start(
+                    tr("Friday and Saturday"),
+                    tr("No school the next day"),
+                    Field::BedtimeStartWeekend,
+                ))
+                .add(settings::item(
+                    tr("Until the morning, at"),
+                    minutes_button(Field::BedtimeEnd),
+                ));
         }
 
         // The lists of sites, each on a page of its own
@@ -527,8 +683,11 @@ impl App {
             .spacing(space_s),
         );
 
-        // One tab at a time, so that the page fits without scrolling
+        // One tab at a time, so that the page fits without scrolling. Four
+        // tabs: hardly any room kept on their sides, or the longest name
+        // ("Tiempo de pantalla", with the mark of the tab shown) is cut
         let tabs = widget::segmented_control::horizontal(&self.tabs)
+            .button_padding([2, 0, 2, 0])
             .on_activate(Message::Tab)
             .width(Length::Fill);
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(tabs);
@@ -548,186 +707,6 @@ impl App {
             self.remove_button(account),
             content.into(),
         )
-    }
-
-    /// The "Applications" section of a child's page
-    pub(super) fn apps_section<'a>(
-        &'a self,
-        account: &Account,
-        rules: &Rules,
-    ) -> Element<'a, Message> {
-        let space_s = theme::spacing().space_s;
-        let mut section = settings::section().title(tr("Applications")).add(
-            settings::item_row(vec![
-                two_lines(
-                    tr("Applications validated by a parent"),
-                    fill(
-                        tr("{} only uses the applications you ticked. Installing an application needs a parent's password."),
-                        &account.name,
-                    ),
-                ),
-                widget::toggler(rules.apps_enabled)
-                    .on_toggle(Message::AppsEnabled)
-                    .into(),
-            ])
-            .spacing(space_s),
-        );
-        if rules.apps_enabled {
-            let caption = match &self.apps {
-                Some(apps) => tr("{} of {}")
-                    .replacen(
-                        "{}",
-                        &apps
-                            .iter()
-                            .filter(|a| rules.allowed_apps.contains(&a.id))
-                            .count()
-                            .to_string(),
-                        1,
-                    )
-                    .replacen("{}", &apps.len().to_string(), 1),
-                None => String::new(),
-            };
-            section = section
-                .add(
-                    settings::item_row(vec![
-                        two_lines(tr("Allowed applications"), caption),
-                        widget::button::standard(tr("Choose…"))
-                            .on_press(Message::OpenApps(account.user.clone()))
-                            .into(),
-                    ])
-                    .spacing(space_s),
-                )
-                .add_maybe((!self.allowed_terminals(rules).is_empty()).then(|| {
-                    settings::item_row(vec![
-                        warning_icon(),
-                        two_lines(
-                            tr("A terminal is allowed"),
-                            fill(
-                                tr("{} can run commands in it that the rules do not check."),
-                                &account.name,
-                            ),
-                        ),
-                        widget::button::standard(tr("Block it"))
-                            .on_press(Message::BlockTerminals)
-                            .into(),
-                    ])
-                    .spacing(space_s)
-                }))
-                .add(settings::item_row(vec![
-                    style::dim_caption(tr("Downloaded programs (AppImages, executable files) and scripts do not run on this account."))
-                        .wrapping(Wrapping::Word)
-                        .width(Length::Fill)
-                        .into(),
-                ]));
-        }
-        section.into()
-    }
-
-    /// The applications a child may use, to tick
-    pub(super) fn apps_page(&self, user: &str) -> Element<'_, Message> {
-        let space_s = theme::spacing().space_s;
-        let space_m = theme::spacing().space_m;
-        let Some(account) = self.account(user) else {
-            return frame(
-                app_icon(),
-                user.to_owned(),
-                None,
-                widget::column::with_capacity(0).into(),
-            );
-        };
-        let rules = account.rules.clone().unwrap_or_else(Rules::none);
-        let title = fill(tr("Applications of {}"), &account.name);
-        let mut content = widget::column::with_capacity(4).spacing(space_m).push(
-            widget::search_input(tr("Search for an application"), self.search.clone())
-                .on_input(Message::Search)
-                .on_clear(Message::Search(String::new()))
-                .width(Length::Fill),
-        );
-        if self.apps.is_none() {
-            return frame(avatar(account, 52), title, None, content.into());
-        }
-        let found = self.found_apps();
-        // How many are allowed, or found; and both buttons for those
-        let allowed_found = found
-            .iter()
-            .filter(|app| rules.allowed_apps.contains(&app.id))
-            .count();
-        let count = if self.search.trim().is_empty() {
-            tr("{allowed} allowed out of {total}")
-                .replace("{allowed}", &allowed_found.to_string())
-                .replace("{total}", &found.len().to_string())
-        } else if found.len() == 1 {
-            tr("One application found").to_owned()
-        } else {
-            fill(tr("{} applications found"), &found.len().to_string())
-        };
-        content = content.push(
-            widget::row::with_capacity(3)
-                .spacing(space_s)
-                .align_y(Alignment::Center)
-                .push(
-                    style::dim_caption(count)
-                        .wrapping(Wrapping::Word)
-                        .width(Length::Fill),
-                )
-                .push(widget::button::text(tr("Allow all")).on_press_maybe(
-                    (allowed_found < found.len()).then_some(Message::AllowAll(true)),
-                ))
-                .push(
-                    widget::button::text(tr("Block all"))
-                        .on_press_maybe((allowed_found > 0).then_some(Message::AllowAll(false))),
-                ),
-        );
-        for (heading, allowed) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
-            let mut section = settings::section().title(heading);
-            let mut any = false;
-            for app in found
-                .iter()
-                .filter(|a| rules.allowed_apps.contains(&a.id) == allowed)
-            {
-                any = true;
-                let icon = if app.icon.starts_with('/') {
-                    widget::icon::from_path(app.icon.clone().into())
-                } else {
-                    widget::icon::from_name(app.icon.clone()).size(32).handle()
-                };
-                let id = app.id.clone();
-                section = section.add(
-                    settings::item_row(vec![
-                        widget::icon(icon).size(32).into(),
-                        // A terminal: its warning, ticked or not, instead
-                        // of its description
-                        if app.is_terminal() {
-                            widget::column::with_capacity(2)
-                                .spacing(2)
-                                .push(style::row_title(app.name.clone()))
-                                .push(warning_caption(
-                                    tr("Can run commands that the rules do not check.").to_owned(),
-                                ))
-                                .width(Length::Fill)
-                                .into()
-                        } else {
-                            two_lines(app.name.clone(), app.comment.clone())
-                        },
-                        widget::checkbox(allowed)
-                            .on_toggle(move |on| Message::Allow(id.clone(), on))
-                            .into(),
-                    ])
-                    .spacing(space_s),
-                );
-            }
-            if any {
-                content = content.push(section);
-            }
-        }
-        content = content.push(
-            text::caption(tr(
-                "Applications installed later are blocked until you tick them.",
-            ))
-            .align_x(Alignment::Center)
-            .width(Length::Fill),
-        );
-        frame(avatar(account, 52), title, None, content.into())
     }
 
     pub(super) fn add(&self) -> Element<'_, Message> {

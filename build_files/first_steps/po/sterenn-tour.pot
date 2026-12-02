@@ -1151,6 +1151,19 @@ msgstr ""
 msgid "Large"
 msgstr ""
 
+# The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
+msgid "Between {} and {} a day"
+msgstr ""
+
+msgid "On Friday and Saturday evenings, from {}."
+msgstr ""
+
+msgid "Not on Friday and Saturday evenings."
+msgstr ""
+
+msgid "Only on Friday and Saturday evenings."
+msgstr ""
+
 msgid "The disc at the top of the screen"
 msgstr ""
 
