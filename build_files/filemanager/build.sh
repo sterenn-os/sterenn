@@ -38,6 +38,9 @@ if [ -n "${CARGO_CACHE_DIR:-}" ]; then
     rm -rf "${src}/target"
     ln -s "${CARGO_CACHE_DIR}/target" "${src}/target"
     find "${src}" \( -path '*/vendor' -o -path "${src}/target" \) -prune -o -type f -exec touch {} +
+    # cargo does not look at the dates of vendored crates: the one patch.py
+    # changes is compiled again by forgetting it
+    find "${CARGO_CACHE_DIR}/target" -path '*/.fingerprint/iced_tiny_skia-*' -prune -exec rm -rf {} +
 fi
 
 # Binaries older than this build (kept in CARGO_CACHE_DIR) are not used

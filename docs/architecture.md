@@ -31,7 +31,7 @@ small patch, so that they keep Fedora's version and build flags:
 | `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" |
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu |
-| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home` |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card |
 | `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
