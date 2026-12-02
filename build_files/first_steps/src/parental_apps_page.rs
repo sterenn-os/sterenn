@@ -62,18 +62,20 @@ impl App {
             .spacing(space_s),
         );
         if rules.apps_enabled {
+            // How many, and what never runs (more on the applications page)
             let caption = match &self.apps {
-                Some(apps) => tr("{} of {}")
-                    .replacen(
-                        "{}",
-                        &apps
-                            .iter()
-                            .filter(|a| rules.allowed_apps.contains(&a.id))
-                            .count()
-                            .to_string(),
-                        1,
-                    )
-                    .replacen("{}", &apps.len().to_string(), 1),
+                Some(apps) => {
+                    tr("{allowed} of {total}. Downloaded programs and scripts are blocked.")
+                        .replace(
+                            "{allowed}",
+                            &apps
+                                .iter()
+                                .filter(|a| rules.allowed_apps.contains(&a.id))
+                                .count()
+                                .to_string(),
+                        )
+                        .replace("{total}", &apps.len().to_string())
+                }
                 None => String::new(),
             };
             section = section
@@ -101,13 +103,7 @@ impl App {
                             .into(),
                     ])
                     .spacing(space_s)
-                }))
-                .add(settings::item_row(vec![
-                    style::dim_caption(tr("Downloaded programs (AppImages, executable files) and scripts do not run on this account."))
-                        .wrapping(Wrapping::Word)
-                        .width(Length::Fill)
-                        .into(),
-                ]));
+                }));
         }
         section.into()
     }
@@ -209,13 +205,16 @@ impl App {
                 content = content.push(section);
             }
         }
-        content = content.push(
-            text::caption(tr(
-                "Applications installed later are blocked until you tick them.",
-            ))
-            .align_x(Alignment::Center)
-            .width(Length::Fill),
-        );
+        for note in [
+            "Applications installed later are blocked until you tick them.",
+            "Downloaded programs (AppImages, executable files) and scripts do not run on this account.",
+        ] {
+            content = content.push(
+                text::caption(tr(note))
+                    .align_x(Alignment::Center)
+                    .width(Length::Fill),
+            );
+        }
         frame(avatar(account, 52), title, None, content.into())
     }
 

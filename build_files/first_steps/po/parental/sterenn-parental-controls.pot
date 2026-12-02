@@ -236,7 +236,7 @@ msgstr ""
 msgid "Allowed applications"
 msgstr ""
 
-msgid "{} of {}"
+msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
 msgstr ""
 
 msgid "Choose…"
@@ -810,6 +810,85 @@ msgid "Installing the apps for children…"
 msgstr ""
 
 msgid "Apps for children installed"
+msgstr ""
+
+# Once the screen time is used up, the applications and sites for school (parental_school.rs, the service, the child's notifications and panel)
+msgid "{} is closed for now"
+msgstr ""
+
+msgid "Your screen time is over: only the apps for school stay open."
+msgstr ""
+
+msgid "Your screen time is over"
+msgstr ""
+
+msgid "At {}, only the apps for school stay open. Save your work in the others."
+msgstr ""
+
+msgid "The other apps close in 1 minute."
+msgstr ""
+
+msgid "Your apps close in 1 minute."
+msgstr ""
+
+msgid "{first} and {last}"
+msgstr ""
+
+msgid "You can still use {apps} until {time}."
+msgstr ""
+
+msgid "You can still use {}."
+msgstr ""
+
+msgid "Only the apps for school stay open"
+msgstr ""
+
+msgid "At {}, only the apps for school stay open"
+msgstr ""
+
+msgid "Only the apps for school are open."
+msgstr ""
+
+msgid "Screen time ends in {}."
+msgstr ""
+
+msgid "Screen time will end at {}."
+msgstr ""
+
+msgid "Sites for school for {}"
+msgstr ""
+
+msgid "Once the screen time is used up, only these sites open, with the fonts and libraries many sites load from elsewhere."
+msgstr ""
+
+msgid "When screen time is up"
+msgstr ""
+
+msgid "Keep the applications for school"
+msgstr ""
+
+msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+msgstr ""
+
+msgid "Applications always allowed"
+msgstr ""
+
+msgid "Sites always allowed"
+msgstr ""
+
+msgid "None: no site opens"
+msgstr ""
+
+msgid "Applications for school for {}"
+msgstr ""
+
+msgid "Once the screen time is used up, only these stay open, until bedtime."
+msgstr ""
+
+msgid "No application found."
+msgstr ""
+
+msgid "Only the applications allowed to this account are listed."
 msgstr ""
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator

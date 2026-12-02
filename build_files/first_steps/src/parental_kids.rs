@@ -155,4 +155,15 @@ mod tests {
         picked.remove("org.kde.gcompris");
         assert!(!not_installed(&picked, &[]).contains(&"org.kde.gcompris".to_owned()));
     }
+
+    #[test]
+    fn the_apps_for_school_at_first_are_among_them() {
+        // (but the office suite, which is not an app for children)
+        for id in parental_rules::SCHOOL_APPS {
+            assert!(
+                *id == "org.libreoffice.LibreOffice" || all_kids_apps().contains(*id),
+                "{id}"
+            );
+        }
+    }
 }

@@ -18,6 +18,9 @@ pub(super) struct Child {
     pub(super) left_today: Option<u64>,
     /// The apps of the last page
     pub(super) apps: Vec<ChildApp>,
+    /// The names of the apps for school that stay open once the time is up
+    /// (Rules::school_enabled)
+    pub(super) school_apps: Vec<String>,
     /// One bar at the bottom of the screen, where the time left and the
     /// app library then are, rather than the panel at the top
     pub(super) bottom_bar: bool,
@@ -77,6 +80,9 @@ const DISC_TOP: &str = "The disc at the top of the screen";
 const DISC_BOTTOM: &str = "The disc at the bottom of the screen";
 const DISC_CAPTION: &str =
     "It empties during the day. Click it to see how much time you have left.";
+const SCHOOL_UNTIL_BEDTIME: &str = "Then, for school, you can still use {} until bedtime.";
+const SCHOOL_DAY: &str = "Then, for school, you can still use {}.";
+const AND: &str = "{first} and {last}";
 const BEDTIME: &str = "No computer from {} to {}";
 const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save your work before.";
 const BEDTIME_WEEKEND: &str = "On Friday and Saturday evenings, from {}.";
@@ -110,6 +116,9 @@ pub(super) const TEXTS: &[&str] = &[
     DISC_TOP,
     DISC_BOTTOM,
     DISC_CAPTION,
+    SCHOOL_UNTIL_BEDTIME,
+    SCHOOL_DAY,
+    AND,
     BEDTIME,
     BEDTIME_CAPTION,
     BEDTIME_WEEKEND,
@@ -154,12 +163,20 @@ impl Child {
                 .map(|allowed| allowed.saturating_sub(used))
         });
         let lang = std::env::var("LANG").unwrap_or_default();
-        let apps = apps_shown(&parental_apps::installed(&lang), &rules);
+        let installed = parental_apps::installed(&lang);
+        let apps = apps_shown(&installed, &rules);
+        let kept = rules.school_apps_kept();
+        let school_apps = installed
+            .into_iter()
+            .filter(|app| rules.school_enabled && kept.contains(&app.id))
+            .map(|app| app.name)
+            .collect();
         Some(Child {
             name: system::own_first_name(),
             rules,
             left_today,
             apps,
+            school_apps,
             bottom_bar: layout::bottom_bar(),
         })
     }
@@ -172,6 +189,7 @@ impl Child {
             rules: Rules::default(),
             left_today: None,
             apps: Vec::new(),
+            school_apps: Vec::new(),
             bottom_bar: false,
         }
     }
@@ -260,6 +278,23 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
         if let Some(left) = child.left_today.filter(|left| *left > 0) {
             caption.push(' ');
             caption.push_str(&fill(tr(LEFT_TODAY), &duration(left)));
+        }
+        // Then the apps for school, when a parent keeps them
+        if let Some((last, first)) = child.school_apps.split_last() {
+            let apps = if first.is_empty() {
+                last.clone()
+            } else {
+                tr(AND)
+                    .replace("{first}", &first.join(", "))
+                    .replace("{last}", last)
+            };
+            let then = if bedtime {
+                tr(SCHOOL_UNTIL_BEDTIME)
+            } else {
+                tr(SCHOOL_DAY)
+            };
+            caption.push(' ');
+            caption.push_str(&fill(then, &apps));
         }
         rows.push(RuleRow {
             icon: "sterenn-tour-time",
@@ -586,6 +621,7 @@ mod tests {
             rules,
             left_today: Some(2 * 3600),
             apps: Vec::new(),
+            school_apps: Vec::new(),
             bottom_bar: false,
         }
     }
@@ -693,6 +729,27 @@ mod tests {
         assert_eq!(rule_rows(&lea)[0].caption, LIMIT_CAPTION);
         lea.left_today = None;
         assert_eq!(rule_rows(&lea)[0].caption, LIMIT_CAPTION);
+    }
+
+    /// The apps for school a parent keeps once the time is used up: until
+    /// bedtime, or the rest of the day without one
+    #[test]
+    fn says_the_apps_for_school() {
+        let mut lea = child(Rules::default());
+        lea.left_today = None;
+        lea.school_apps = vec!["LibreOffice".into(), "GCompris".into(), "Scratch".into()];
+        assert_eq!(
+            rule_rows(&lea)[0].caption,
+            format!(
+                "{LIMIT_CAPTION} Then, for school, you can still use LibreOffice, GCompris and Scratch until bedtime."
+            )
+        );
+        lea.rules.bedtime_enabled = false;
+        lea.school_apps.truncate(1);
+        assert_eq!(
+            rule_rows(&lea)[0].caption,
+            format!("{LIMIT_CAPTION} Then, for school, you can still use LibreOffice.")
+        );
     }
 
     #[test]

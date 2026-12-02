@@ -61,7 +61,15 @@ pub enum Block {
 pub struct Verdict {
     /// Some: no use allowed now, and why
     pub blocked: Option<Block>,
-    /// Seconds left before the session is closed (None: no end today)
+    /// The screen time is used up, and the rules keep the applications for
+    /// school: the session stays open with them only (Rules::for_school),
+    /// until bedtime
+    pub school: bool,
+    /// The end `remaining` counts down to is the screen time's, and only
+    /// the applications for school stay then: the session does not close
+    pub school_next: bool,
+    /// Seconds left before the session is closed, or before only the
+    /// applications for school stay (school_next) (None: no end today)
     pub remaining: Option<u64>,
     /// Today's limit, more time included, in seconds (None: no limit)
     pub allowed_today: Option<u64>,
@@ -142,7 +150,16 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     } else {
         None
     };
+    // The screen time used up, with the applications for school: not
+    // blocked (the session stays open, a login is let in), until bedtime
+    let school = rules.school_enabled && blocked == Some(Block::Limit);
+    let blocked = blocked.filter(|_| !school);
+    let school_next = rules.school_enabled
+        && blocked.is_none()
+        && !school
+        && left_today.is_some_and(|left| to_bedtime.is_none_or(|bedtime| left < bedtime));
     let remaining = match (left_today, to_bedtime) {
+        _ if school => to_bedtime,
         (Some(a), Some(b)) => Some(a.min(b)),
         (a, b) => a.or(b),
     };
@@ -154,6 +171,8 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     });
     Verdict {
         blocked,
+        school,
+        school_next,
         remaining: if blocked.is_some() {
             Some(0)
         } else {
@@ -214,6 +233,39 @@ mod tests {
             weekday,
             unix: 1_000_000 + i64::from(minute) * 60,
         }
+    }
+
+    #[test]
+    fn school() {
+        // Friday: 2 h, bedtime at 21:30 (Friday evening)
+        let rules = Rules {
+            school_enabled: true,
+            ..Rules::default()
+        };
+        // Before the end: the screen time's, then the applications for school
+        let v = verdict(&rules, 60 * 60, &[], &now(17 * 60, 5));
+        assert_eq!(
+            (v.remaining, v.school, v.school_next),
+            (Some(3600), false, true)
+        );
+        // Used up: not blocked, until bedtime
+        let v = verdict(&rules, 120 * 60, &[], &now(18 * 60, 5));
+        assert_eq!(
+            (v.blocked, v.school, v.school_next, v.remaining, v.back_at),
+            (None, true, false, Some(210 * 60), None)
+        );
+        // Bedtime first: it closes the session as before
+        let v = verdict(&rules, 60 * 60, &[], &now(21 * 60, 5));
+        assert_eq!((v.remaining, v.school_next), (Some(30 * 60), false));
+        let v = verdict(&rules, 120 * 60, &[], &now(22 * 60, 5));
+        assert_eq!((v.blocked, v.school), (Some(Block::Bedtime), false));
+        // No bedtime: the applications for school until the end of the day
+        let rules = Rules {
+            bedtime_enabled: false,
+            ..rules
+        };
+        let v = verdict(&rules, 120 * 60, &[], &now(18 * 60, 5));
+        assert_eq!((v.blocked, v.school, v.remaining), (None, true, None));
     }
 
     #[test]

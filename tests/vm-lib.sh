@@ -1884,9 +1884,10 @@ child_tour_checks() {
 # app's helper (rules, service, web filter, Family folder), screenshots of
 # the app, then the test user itself as a child: the warning before its time
 # is up, the time left in its panel, the more time window, more time given
-# and its tour; then (parental_time_up_checks) its session closed when the
-# time is up, and the login refused. Returns 1 when a rule is not applied; a
-# missing screenshot or an unreachable family filter is a warning.
+# and its tour; then (parental_time_up_checks) its applications for school,
+# its session closed when the time is up, and the login refused. Returns 1
+# when a rule is not applied; a missing screenshot or an unreachable family
+# filter is a warning.
 parental_checks() {
     local parental_failed=0 rules state day json
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
@@ -2118,9 +2119,11 @@ PROBE
 
     # The test user becomes a child with 10 minutes a day, 4 min 40 s left:
     # the agent of its session warns
-    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
-            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
-        || problem "sterenn-parental-helper set failed"
+    demo_rules() { # <more rules, each after a comma>
+        vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
+            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
+    }
+    demo_rules "" || problem "sterenn-parental-helper set failed"
     # The service adds the time on screen to the same file every 15 s: when
     # it read the file just before this write, its own count lands after it
     # (and a busy VM may miss one ssh call), so the file is written again
@@ -2189,14 +2192,48 @@ PROBE
 }
 
 # The end of the parental checks, after parental_checks (the test user is a
-# child with more time given, its session open): its time is up, the
-# service closes the session and the login screen refuses it. Returns 1
-# when a rule is not applied.
+# child with more time given, its session open): its time is up, only its
+# applications for school stay, then the service closes the session and the
+# login screen refuses it. Returns 1 when a rule is not applied.
 parental_time_up_checks() {
     local parental_failed=0
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
-    # (set_used comes from parental_checks, which made the test user a child)
-    declare -F set_used >/dev/null || return 1
+    # (set_used and demo_rules come from parental_checks, which made the
+    # test user a child)
+    declare -F set_used demo_rules >/dev/null || return 1
+
+    # The applications for school (parental_school.rs): once the time is up,
+    # the session stays open with them only; the others are asked to quit.
+    # (After the window size checks: not a picture for the website.)
+    local app
+    for app in cosmic-edit cosmic-term; do
+        vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${app} >/dev/null 2>&1 </dev/null" \
+            || problem "could not open ${app} in the test user's session"
+    done
+    demo_rules ',"school":{"enabled":true,"apps":["com.system76.CosmicEdit"]}' \
+        || problem "sterenn-parental-helper set failed for the applications for school"
+    set_used 1600
+    if wait_for 45 "journalctl -b --no-pager -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: screen time used up, only the applications for school'"; then
+        wait_for 30 "! pgrep -u ${DEMO_USER} -x cosmic-term" \
+            || problem "an application that is not for school stays open once the time is up"
+        vm "pgrep -u ${DEMO_USER} -x cosmic-edit" >/dev/null \
+            || problem "an application for school was closed when the time was up"
+        vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
+            || problem "the session was closed although the applications for school stay"
+        if ! vm "pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-parental-controls --panel'" >/dev/null; then
+            problem "the time left was closed with the applications that are not for school"
+            vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g '${DEMO_USER}: stopped '" \
+                | tail -n 6 || true
+        fi
+        sleep 3
+        screenshot "${SHOTS}/09-parental-school"
+    else
+        problem "the service did not leave only the applications for school when the time was up"
+        vm '/usr/libexec/sterenn-parental-daemon status' || true
+    fi
+    # Without them again: the session closes, below
+    demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # Each account gets its own picture, as a family would choose them
     local extra family_users=(hugo nina) more_users=(ana ben chloe david)
