@@ -31,7 +31,8 @@ pub const TEXTS: &[&str] = &[
     "{} GB of memory.",
     "Disk",
     "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST.",
-    "{} GB disk: 64 GB is the minimum.",
+    "{} GB disk: too small, 40 GB is the minimum.",
+    "{} GB disk: it works, but 64 GB are recommended for updates and your apps.",
     "{} GB disk, empty.",
     "{} GB disk.",
     "{} GB disk. Windows is on it: you can keep both.",
@@ -353,8 +354,11 @@ const DISK_COLUMNS: [&str; 4] = [
     "--output",
     "NAME,TYPE,SIZE,RM,TRAN,FSTYPE",
 ];
-/// 64 GB, as disk makers count (a "64 GB" disk is a little less)
-const MINIMUM_DISK: u64 = 60_000_000_000;
+/// 40 and 64 GB, as disk makers count (a "64 GB" disk is a little less).
+/// The system and its default apps take about 15 GB, and an update keeps
+/// the previous version until the next one.
+const MINIMUM_DISK: u64 = 37_500_000_000;
+const RECOMMENDED_DISK: u64 = 60_000_000_000;
 
 /// The largest internal disk, from lsblk's JSON (DISK_COLUMNS). The USB
 /// stick the live session runs from, removable disks, CD drives, zram and
@@ -417,7 +421,7 @@ pub fn disk(lsblk: Option<&str>) -> Check {
         check(
             Status::Bad,
             title,
-            fill(tr("{} GB disk: 64 GB is the minimum."), &value),
+            fill(tr("{} GB disk: too small, 40 GB is the minimum."), &value),
         )
     } else if bitlocker {
         Check {
@@ -433,6 +437,15 @@ pub fn disk(lsblk: Option<&str>) -> Check {
                 ),
             )
         }
+    } else if size(largest) < RECOMMENDED_DISK {
+        check(
+            Status::Warn,
+            title,
+            fill(
+                tr("{} GB disk: it works, but 64 GB are recommended for updates and your apps."),
+                &value,
+            ),
+        )
     } else if windows {
         check(
             Status::Good,
@@ -554,11 +567,18 @@ mod tests {
             "512 GB disk. Windows is on it: you can keep both."
         );
         assert_eq!(disk(Some(&ntfs)).status, Status::Good);
-        // Older lsblk: "0"/"1" strings, sizes as strings
+        // Older lsblk: "0"/"1" strings, sizes as strings. A 40 GiB virtual
+        // machine disk works; 32 GB is too small
         let old = r#"{"blockdevices":[{"name":"vda","type":"disk","size":"42949672960","rm":"0","tran":null,"fstype":null}]}"#;
         let small = disk(Some(old));
-        assert_eq!(small.status, Status::Bad);
-        assert_eq!(small.caption, "43 GB disk: 64 GB is the minimum.");
+        assert_eq!(small.status, Status::Warn);
+        assert_eq!(
+            small.caption,
+            "43 GB disk: it works, but 64 GB are recommended for updates and your apps."
+        );
+        let tiny = disk(Some(&old.replace("42949672960", "32017047552")));
+        assert_eq!(tiny.status, Status::Bad);
+        assert_eq!(tiny.caption, "32 GB disk: too small, 40 GB is the minimum.");
         let empty = r#"{"blockdevices":[{"name":"sda","type":"disk","size":256060514304,"rm":false,"tran":"sata","fstype":null}]}"#;
         assert_eq!(disk(Some(empty)).caption, "256 GB disk, empty.");
         // Only the USB stick: the internal disk is hidden (RAID mode)
