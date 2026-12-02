@@ -1,15 +1,9 @@
-# Sterenn OS release names: one star per Fedora release, as in "Sterenn OS
-# Polaris". Polaris, the guiding star, comes first. Then each release takes a
-# star of the sky of its season: spring and summer for the April releases
-# (even numbers), autumn and winter for the October ones (odd numbers). The
-# best known names come first, and a constellation comes back no sooner than
-# 3 years later. One word each, without accents, same in every language.
-# The only list of them: 40-image-info.sh writes the name of the image's
-# Fedora release in its os-release (VERSION, PRETTY_NAME, VERSION_CODENAME),
-# where COSMIC Settings, fastfetch and Sterenn OS Tools read it;
-# release-notes.yml reads it here for the release titles and the README.
-# Lint (tests/lint.sh) refuses a Fedora release (Containerfile's BASE_TAG)
-# without a name.
+# Sterenn OS release names, one star per Fedora release. Polaris first, then
+# a star of the season's sky: spring and summer for April releases (even
+# numbers), autumn and winter for October ones (odd). Best known first, a
+# constellation again no sooner than 3 years later. One word, no accents.
+# Read by 40-image-info.sh (os-release) and release-notes.yml; lint refuses a
+# Fedora release without a name.
 45 Polaris
 46 Arcturus
 47 Sirius
