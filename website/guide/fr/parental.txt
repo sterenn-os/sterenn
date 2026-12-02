@@ -22,6 +22,8 @@ Le compte apparaît sur l'écran de connexion. Il commence avec des règles tout
 
 > note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **C'est un enfant** à côté de lui. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
 
+Un enfant a oublié son mot de passe ? Voir [Changer ou réinitialiser un mot de passe](../family/#password).
+
 ## Choisir le temps d'écran de chaque jour {#screen-time | Temps d'écran}
 Chaque jour de la semaine a sa propre durée.
 

@@ -22,6 +22,8 @@ A conta aparece na tela de login. Ela começa com regras prontas, que você muda
 
 > note: **Uma conta que já existe?** Em **Outras contas**, clique em **É uma criança** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 
+Uma criança esqueceu a senha? Veja [Mudar ou redefinir uma senha](../family/#password).
+
 ## Escolher o tempo de tela de cada dia {#screen-time | Tempo de tela}
 Cada dia da semana tem o próprio tempo.
 

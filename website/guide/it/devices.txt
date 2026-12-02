@@ -1,6 +1,6 @@
 title: Dispositivi e aspetto
 head: Dispositivi e aspetto · Guida di Sterenn OS
-description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer, le schede NVIDIA, i caratteri Microsoft e l'aspetto del desktop.
+description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer, schede NVIDIA, caratteri, lingua, tastiera e aspetto.
 lead: La maggior parte dei dispositivi funziona appena collegata. Questa pagina mostra dove configurarli, e come cambiare l'aspetto del tuo desktop.
 
 ## Stampare e scansionare {#printers | Stampare e scansionare}
@@ -54,6 +54,18 @@ I documenti fatti su Windows usano caratteri come Arial, Times New Roman o Verda
 2. Fai clic su **Installa**, poi riavvia le app che erano aperte.
 
 A questi caratteri si applica la licenza di Microsoft.
+
+## Cambiare la lingua {#language | Lingua}
+Ogni persona del computer può avere la sua lingua.
+
+1. Apri **Impostazioni**, poi **Orario e lingua**, poi **Area geografica e lingua**.
+2. In **Lingua preferite**, fai clic su **Aggiungi lingua**, scegli la tua, poi mettila per prima nell'elenco.
+3. Esci e accedi di nuovo: il desktop e le app ora la usano.
+
+## Cambiare il layout della tastiera {#keyboard-layout | Layout della tastiera}
+1. Apri **Impostazioni**, poi **Dispositivi di immissione**, poi **Tastiera**.
+2. In **Sorgenti di immissione**, fai clic su **Aggiungi sorgente di immissione**, poi scegli la tua tastiera, per esempio *Italiano (Svizzera)*.
+3. Con più tastiere, [[Super]] + [[Spazio]] passa dall'una all'altra.
 
 ## Scuro o chiaro, dimensione e disposizione {#look | L'aspetto}
 1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.

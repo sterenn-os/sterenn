@@ -21,6 +21,13 @@ Am Ende der Tour „Erste Schritte“ sieht ein Elternteil **Wer nutzt diesen Co
 
 Die Person kann danach an derselben Stelle ihr Passwort und ihr Bild ändern.
 
+## Ein Passwort ändern oder zurücksetzen {#password | Passwörter}
+- **Ihr eigenes Passwort**: Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Klicken Sie auf Ihren Namen, dann auf **Passwort ändern**.
+- **Jemand hat seines vergessen**, ein Kind oder eine erwachsene Person: Ein Elternteil öffnet dieselbe Seite mit seinem Administratorkonto, klickt auf den Namen der Person, dann auf **Passwort ändern**, und tippt ein neues ein.
+- **Sie haben Ihres vergessen, und niemand sonst ist Administrator**: Es lässt sich nicht vom Desktop aus zurücksetzen. Bitten Sie in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions) um Hilfe. Eine zweite erwachsene Person mit Administratorkonto vermeidet diesen Fall.
+
+> warn: **Die Passphrase der Festplatte.** Ist die Festplatte verschlüsselt, wird vor dem Start von Sterenn OS eine Passphrase abgefragt. Niemand kann sie wiederherstellen, wenn sie verloren ist: Schreiben Sie sie auf und bewahren Sie sie an einem sicheren Ort auf.
+
 ## Die Person wechseln, ohne Ihre Sitzung zu schließen {#switch-user | Person wechseln}
 Jemand anderes kann den Computer nutzen, während Ihre Apps geöffnet bleiben.
 

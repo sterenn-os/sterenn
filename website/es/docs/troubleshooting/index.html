@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solución de problemas · Guía de Sterenn OS</title>
-  <meta name="description" content="Qué hacer si el ordenador no arranca, algo va mal desde una actualización, el escritorio o una aplicación no funciona, o las actualizaciones no se instalan.">
+  <meta name="description" content="Qué hacer si el ordenador o el escritorio no arrancan, tras una actualización, con una aplicación, la wifi, el sonido, una impresora, un USB o la lentitud.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/es/docs/troubleshooting/">
   <meta property="og:title" content="Solución de problemas · Guía de Sterenn OS">
-  <meta property="og:description" content="Qué hacer si el ordenador no arranca, algo va mal desde una actualización, el escritorio o una aplicación no funciona, o las actualizaciones no se instalan.">
+  <meta property="og:description" content="Qué hacer si el ordenador o el escritorio no arrancan, tras una actualización, con una aplicación, la wifi, el sonido, una impresora, un USB o la lentitud.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Inicio de la guía</a></li>
           <li><a href="../start/">Primeros pasos</a></li>
+          <li><a href="../switch/">Venir de Windows o de un Mac</a></li>
           <li><a href="../apps/">Aplicaciones</a></li>
           <li><a href="../family/">Compartir el ordenador</a></li>
           <li><a href="../parental/">Control parental</a></li>
+          <li><a href="../kids/">Para niños y adolescentes</a></li>
           <li><a href="../files/">Archivos y copias de seguridad</a></li>
           <li><a href="../updates/">Actualizaciones</a></li>
           <li><a href="../devices/">Dispositivos y aspecto</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">Sin escritorio</a></li>
               <li><a href="#repair">Reparar</a></li>
               <li><a href="#apps">Una aplicación</a></li>
+              <li><a href="#frozen">Aplicación colgada</a></li>
+              <li><a href="#no-wifi">Wifi</a></li>
+              <li><a href="#no-sound">Sonido</a></li>
+              <li><a href="#printer">Impresora</a></li>
+              <li><a href="#usb">Memoria USB</a></li>
+              <li><a href="#slow">Ordenador lento</a></li>
               <li><a href="#no-updates">Actualizaciones</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Obtener ayuda</a></li>
@@ -125,6 +133,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Copiar</button>
       </div>
+      <p>Sin este comando, el siguiente arranque vuelve a la versión nueva: elige de nuevo <code>ostree:1</code>.</p>
       <p>Las actualizaciones automáticas podrían volver a instalar la versión rota: ponlas en pausa hasta que salga una corrección, con los comandos de <a href="#bad-update">Algo va mal desde una actualización</a>.</p>
     </section>
 
@@ -202,6 +211,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>¿Una aplicación de FlatPark da problemas? <code>ujust toggle-flatpark off</code> quita sus aplicaciones y desactiva FlatPark.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">Una aplicación se ha quedado colgada</h2>
+      <ol class="do">
+        <li>Espera unos segundos: puede que la aplicación esté ocupada.</li>
+        <li>Pulsa <kbd>Super</kbd> + <kbd>Q</kbd> para cerrar su ventana y vuelve a abrir la aplicación.</li>
+        <li>¿No pasa nada? Haz clic en el botón de apagado, en el extremo derecho del panel, luego en <b>Cerrar sesión</b>, y vuelve a iniciar sesión. Tus otras aplicaciones también se cierran: guarda antes tu trabajo en ellas.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Para usuarios avanzados</strong></summary>
+        <div>
+          <p>Cerrar una aplicación Flatpak que ya no responde:</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">Sin internet o sin wifi</h2>
+      <ol class="do">
+        <li>Haz clic en el icono de la red, a la derecha del panel: la wifi tiene que estar activada, el modo avión desactivado y tu red conectada.</li>
+        <li>Elige de nuevo tu red y vuelve a escribir su contraseña: suele estar en una pegatina debajo del router.</li>
+        <li>¿Los otros dispositivos tampoco tienen internet? Desenchufa el router 30 segundos y espera a que vuelva a arrancar.</li>
+        <li>¿Sigue sin funcionar? Reinicia el ordenador. Un cable de red también sirve, si el ordenador tiene una toma para él.</li>
+      </ol>
+      <p class="note"><strong>Conviene saberlo.</strong> Una vez abierta en Firefox, esta guía se puede leer sin internet.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">Sin sonido</h2>
+      <ol class="do">
+        <li>Haz clic en el icono del altavoz, a la derecha del panel: el volumen tiene que estar subido y no silenciado, y elegida la salida correcta (los altavoces, unos auriculares o una pantalla conectada por HDMI).</li>
+        <li>¿Auriculares Bluetooth? Comprueba que están conectados, en el icono de Bluetooth del panel.</li>
+        <li>Comprueba el volumen de la propia aplicación, en un vídeo o un juego.</li>
+        <li>¿Sigue sin sonar? Abre <b>Configuración</b>, luego <b>Sonido</b>, y elige otro <b>Dispositivo de salida</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">No se encuentra la impresora</h2>
+      <ol class="do">
+        <li>Comprueba que la impresora está encendida, tiene papel y está conectada: con su cable USB, o a la misma wifi que el ordenador.</li>
+        <li>Apaga y vuelve a encender la impresora, y luego imprime de nuevo desde la aplicación.</li>
+        <li>¿Sigue sin aparecer en la ventana de impresión? Abre <b>Herramientas de Sterenn OS</b>, luego <b>Imprimir y escanear</b>, y haz clic en <b>Añadir o configurar</b>. Consulta <a href="../devices/#printers">Imprimir y escanear</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">Una memoria USB no aparece</h2>
+      <ol class="do">
+        <li>Mira en la barra lateral de <b>Archivos</b>: las memorias aparecen ahí, no en el escritorio.</li>
+        <li>Desconecta la memoria, espera unos segundos y conéctala a otro puerto USB.</li>
+        <li>Una memoria sacada de un PC con Windows sin expulsarla puede negarse a abrirse: conéctala de nuevo a Windows, expúlsala allí y vuelve a intentarlo.</li>
+        <li>Una memoria formateada en un Mac (APFS) no se abre aquí: consulta <a href="../switch/#files">Traer tus archivos</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">El ordenador va lento</h2>
+      <ul>
+        <li><b>Cierra lo que ya no uses</b>, sobre todo las pestañas del navegador: cada una ocupa memoria.</li>
+        <li><b>COSMIC Monitor</b>, en la biblioteca de aplicaciones, muestra qué aplicación ocupa el procesador o la memoria.</li>
+        <li><b>Las actualizaciones se descargan en segundo plano</b> de vez en cuando: el ordenador puede ir algo más lento mientras tanto.</li>
+        <li><b>Reinicia</b> de vez en cuando: así también terminan las actualizaciones.</li>
+        <li><b>¿El disco está casi lleno?</b> Consulta <a href="../files/#free-up-space">Liberar espacio</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

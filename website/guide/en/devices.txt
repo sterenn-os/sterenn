@@ -1,6 +1,6 @@
 title: Devices and look
 head: Devices and look · Sterenn OS guide
-description: Printers and scanners, Wi-Fi, sound, Bluetooth, screens, the battery, the computer's name, NVIDIA cards, Microsoft fonts and the look of the desktop.
+description: Printers and scanners, Wi-Fi, sound, Bluetooth, screens, the battery, the computer's name, NVIDIA cards, fonts, the language, the keyboard and the look.
 lead: Most devices work as soon as they are plugged in. This page shows where to set them up, and how to change the look of your desktop.
 
 ## Print and scan {#printers | Print and scan}
@@ -54,6 +54,18 @@ Documents made on Windows use fonts such as Arial, Times New Roman or Verdana. W
 2. Click **Install**, then restart the apps that were open.
 
 Microsoft's license applies to these fonts.
+
+## Change the language {#language | Language}
+Each person on the computer can have their own language.
+
+1. Open **Settings**, then **Time & language**, then **Region & language**.
+2. Under **Preferred languages**, click **Add language**, pick yours, then put it first in the list.
+3. Log out and back in: the desktop and the apps now use it.
+
+## Change the keyboard layout {#keyboard-layout | Keyboard layout}
+1. Open **Settings**, then **Input devices**, then **Keyboard**.
+2. Under **Input Sources**, click **Add input source**, then pick your keyboard, for example *French (Switzerland)*.
+3. With several keyboards, [[Super]] + [[Space]] goes from one to the next.
 
 ## Dark or light, size and layout {#look | The look}
 1. Open **Sterenn OS Tools**, then **Make it yours**.

@@ -139,9 +139,9 @@ fi
 languages=(en de es fr it pt-br)
 pages=(index.html install/index.html docs/index.html screenshots/index.html why/index.html)
 # The guide: its home, then one page per topic
-for topic in start apps family parental files updates devices accessibility privacy advanced troubleshooting; do
+while read -r topic; do
   pages+=("docs/${topic}/index.html")
-done
+done < <(python3 -I "${root}/website/guide/build.py" --pages)
 all_pages=()
 for lang in "${languages[@]}"; do
   for page in "${pages[@]}"; do
@@ -244,7 +244,7 @@ for page in "${all_pages[@]}"; do
     sed -i -E "s#(<img src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
 done
-cp "${root}/website/style.css" "${root}/website/site.js" "${out}/"
+cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
 cp "${root}/branding/logo/sterenn-logo.svg" "${out}/img/sterenn-logo.svg"
 cp "${root}/branding/logo/sterenn-favicon.svg" "${out}/img/sterenn-favicon.svg"
 cp "${root}/branding/logo/sterenn-os-name-dark.svg" "${out}/img/sterenn-os-name.svg"

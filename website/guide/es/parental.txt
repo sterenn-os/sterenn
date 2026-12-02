@@ -22,6 +22,8 @@ La cuenta aparece en la pantalla de inicio de sesión. Empieza con unas reglas l
 
 > note: **¿Una cuenta que ya existe?** En **Otras cuentas**, haz clic en **Es un niño** junto a ella. Para añadir también a los adultos de la casa, consulta [Una cuenta para cada persona](../family/#accounts).
 
+¿Un niño ha olvidado su contraseña? Consulta [Cambiar o restablecer una contraseña](../family/#password).
+
 ## Elegir el tiempo de pantalla de cada día {#screen-time | Tiempo de pantalla}
 Cada día de la semana tiene su propio tiempo.
 

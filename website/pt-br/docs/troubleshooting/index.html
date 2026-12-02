@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solução de problemas · Guia do Sterenn OS</title>
-  <meta name="description" content="O que fazer quando o computador não inicia, algo deu errado após uma atualização, um aplicativo ou a área de trabalho falha, ou as atualizações não instalam.">
+  <meta name="description" content="O que fazer se o computador ou a área de trabalho não inicia, desde uma atualização, com um aplicativo, o Wi-Fi, o som, uma impressora, um pendrive ou lentidão.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/pt-br/docs/troubleshooting/">
   <meta property="og:title" content="Solução de problemas · Guia do Sterenn OS">
-  <meta property="og:description" content="O que fazer quando o computador não inicia, algo deu errado após uma atualização, um aplicativo ou a área de trabalho falha, ou as atualizações não instalam.">
+  <meta property="og:description" content="O que fazer se o computador ou a área de trabalho não inicia, desde uma atualização, com um aplicativo, o Wi-Fi, o som, uma impressora, um pendrive ou lentidão.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Início do guia</a></li>
           <li><a href="../start/">Primeiros passos</a></li>
+          <li><a href="../switch/">Vindo do Windows ou de um Mac</a></li>
           <li><a href="../apps/">Aplicativos</a></li>
           <li><a href="../family/">Compartilhar o computador</a></li>
           <li><a href="../parental/">Controle parental</a></li>
+          <li><a href="../kids/">Para crianças e adolescentes</a></li>
           <li><a href="../files/">Arquivos e backups</a></li>
           <li><a href="../updates/">Atualizações</a></li>
           <li><a href="../devices/">Dispositivos e aparência</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">Sem área de trabalho</a></li>
               <li><a href="#repair">Reparar</a></li>
               <li><a href="#apps">Um aplicativo</a></li>
+              <li><a href="#frozen">Aplicativo travado</a></li>
+              <li><a href="#no-wifi">Wi-Fi</a></li>
+              <li><a href="#no-sound">Som</a></li>
+              <li><a href="#printer">Impressora</a></li>
+              <li><a href="#usb">Pendrive</a></li>
+              <li><a href="#slow">Computador lento</a></li>
               <li><a href="#no-updates">Atualizações</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Obter ajuda</a></li>
@@ -125,6 +133,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Copiar</button>
       </div>
+      <p>Sem esse comando, a próxima inicialização volta para a versão nova: escolha <code>ostree:1</code> de novo.</p>
       <p>As atualizações automáticas poderiam instalar de novo a versão com defeito: pause-as até sair uma correção, com os comandos de <a href="#bad-update">Algo deu errado desde uma atualização</a>.</p>
     </section>
 
@@ -202,6 +211,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>Um aplicativo do FlatPark dá problema? <code>ujust toggle-flatpark off</code> remove os aplicativos dele e desativa o FlatPark.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">Um aplicativo travou</h2>
+      <ol class="do">
+        <li>Espere alguns segundos: o aplicativo pode estar ocupado.</li>
+        <li>Pressione <kbd>Super</kbd> + <kbd>Q</kbd> para fechar a janela dele e abra o aplicativo de novo.</li>
+        <li>Nada acontece? Clique no botão de energia, na ponta direita do painel, depois em <b>Encerrar sessão</b>, e entre de novo. Seus outros aplicativos também fecham: salve seu trabalho neles antes.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Para usuários experientes</strong></summary>
+        <div>
+          <p>Fechar um aplicativo Flatpak que não responde mais:</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">Sem internet ou sem Wi-Fi</h2>
+      <ol class="do">
+        <li>Clique no ícone da rede, à direita do painel: o Wi-Fi precisa estar ligado, o modo avião desligado e sua rede conectada.</li>
+        <li>Escolha sua rede de novo e digite a senha outra vez: ela costuma estar numa etiqueta embaixo do roteador.</li>
+        <li>Os outros aparelhos também estão sem internet? Desligue o roteador da tomada por 30 segundos e espere ele ligar de novo.</li>
+        <li>Ainda nada? Reinicie o computador. Um cabo de rede também funciona, se o computador tiver entrada para ele.</li>
+      </ol>
+      <p class="note"><strong>Bom saber.</strong> Depois de aberto no Firefox, este guia continua legível sem internet.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">Sem som</h2>
+      <ol class="do">
+        <li>Clique no ícone do alto-falante, à direita do painel: o volume precisa estar alto e sem mudo, e a saída certa escolhida (os alto-falantes, fones de ouvido ou uma tela ligada por HDMI).</li>
+        <li>Fones Bluetooth? Confira se estão conectados, no ícone do Bluetooth do painel.</li>
+        <li>Confira o volume do próprio aplicativo, num vídeo ou num jogo.</li>
+        <li>Ainda nada? Abra as <b>Configurações</b>, depois <b>Som</b>, e escolha outro <b>Dispositivo de saída</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">A impressora não é encontrada</h2>
+      <ol class="do">
+        <li>Confira se a impressora está ligada, tem papel e está conectada: pelo cabo USB, ou ao mesmo Wi-Fi do computador.</li>
+        <li>Desligue e ligue a impressora de novo, e imprima outra vez a partir do aplicativo.</li>
+        <li>Ainda não aparece na janela de impressão? Abra as <b>Ferramentas do Sterenn OS</b>, depois <b>Imprimir e digitalizar</b>, e clique em <b>Adicionar ou configurar</b>. Veja <a href="../devices/#printers">Imprimir e digitalizar</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">Um pendrive não aparece</h2>
+      <ol class="do">
+        <li>Olhe na barra lateral do <b>Arquivos</b>: os pendrives aparecem lá, não na área de trabalho.</li>
+        <li>Desconecte o pendrive, espere alguns segundos e conecte-o em outra porta USB.</li>
+        <li>Um pendrive tirado de um PC com Windows sem ser ejetado pode se recusar a abrir: conecte-o de novo no Windows, ejete-o lá e tente outra vez.</li>
+        <li>Um pendrive formatado num Mac (APFS) não abre aqui: veja <a href="../switch/#files">Trazer seus arquivos</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">O computador está lento</h2>
+      <ul>
+        <li><b>Feche o que você não usa mais</b>, principalmente as abas do navegador: cada uma ocupa memória.</li>
+        <li><b>COSMIC Monitor</b>, na biblioteca de aplicativos, mostra qual aplicativo ocupa o processador ou a memória.</li>
+        <li><b>As atualizações são baixadas em segundo plano</b> de vez em quando: o computador pode ficar um pouco mais lento enquanto isso.</li>
+        <li><b>Reinicie</b> de vez em quando: isso também termina as atualizações.</li>
+        <li><b>O disco está quase cheio?</b> Veja <a href="../files/#free-up-space">Liberar espaço</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

@@ -1,6 +1,6 @@
 title: Dépannage
 head: Dépannage · Guide de Sterenn OS
-description: Que faire si l'ordinateur ou le bureau ne démarre pas, si un problème suit une mise à jour, si une application ne marche pas ou si les mises à jour bloquent.
+description: Que faire si l'ordinateur ou le bureau ne démarre pas, depuis une mise à jour, pour une application, le Wi-Fi, le son, une imprimante, une clé USB, la lenteur.
 lead: La plupart des problèmes sur Sterenn OS se réparent : la version précédente reste installée, et les réglages du bureau peuvent être remis comme avant. Commencez par la première solution de chaque partie.
 
 ## L'ordinateur ne démarre pas {#no-boot | Ne démarre pas}
@@ -13,6 +13,8 @@ Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez 
 ```
 sudo bootc rollback
 ```
+
+Sans cette commande, le démarrage suivant revient à la nouvelle version : choisissez de nouveau `ostree:1`.
 
 Les mises à jour automatiques pourraient réinstaller la version cassée : mettez-les en pause jusqu'à ce qu'une correction sorte, avec les commandes de [Quelque chose ne va pas depuis une mise à jour](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 Une application de FlatPark se comporte mal ? `ujust toggle-flatpark off` retire ses applications et désactive FlatPark.
 :::
+
+## Une application est figée {#frozen | Application figée}
+1. Attendez quelques secondes : l'application est peut-être occupée.
+2. Appuyez sur [[Super]] + [[Q]] pour fermer sa fenêtre, puis rouvrez l'application.
+3. Rien ne se passe ? Cliquez sur le bouton d'alimentation, tout à droite du panneau, puis sur **Se déconnecter**, et reconnectez-vous. Vos autres applications se ferment aussi : enregistrez d'abord votre travail.
+
+::: expert
+Fermer une application Flatpak qui ne répond plus :
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Pas d'Internet ou pas de Wi-Fi {#no-wifi | Wi-Fi}
+1. Cliquez sur l'icône du réseau à droite du panneau : le Wi-Fi doit être activé, le mode avion désactivé, et votre réseau connecté.
+2. Choisissez de nouveau votre réseau et retapez son mot de passe : il est souvent sur une étiquette sous la box.
+3. Les autres appareils n'ont pas Internet non plus ? Débranchez la box 30 secondes, puis attendez qu'elle redémarre.
+4. Toujours rien ? Redémarrez l'ordinateur. Un câble réseau marche aussi, si l'ordinateur a une prise pour lui.
+
+> note: **Bon à savoir.** Une fois ouvert dans Firefox, ce guide reste lisible sans Internet.
+
+## Pas de son {#no-sound | Son}
+1. Cliquez sur l'icône du haut-parleur à droite du panneau : le volume doit être monté et non coupé, et la bonne sortie choisie (les haut-parleurs, un casque ou un écran branché en HDMI).
+2. Un casque Bluetooth ? Vérifiez qu'il est connecté, dans l'icône Bluetooth du panneau.
+3. Vérifiez le volume de l'application elle-même, dans une vidéo ou un jeu.
+4. Toujours rien ? Ouvrez **Paramètres**, puis **Son**, et choisissez un autre **Périphérique de sortie**.
+
+## L'imprimante est introuvable {#printer | Imprimante}
+1. Vérifiez que l'imprimante est allumée, a du papier et est reliée : par son câble USB, ou au même Wi-Fi que l'ordinateur.
+2. Éteignez puis rallumez l'imprimante, puis imprimez de nouveau depuis l'application.
+3. Toujours absente de la fenêtre d'impression ? Ouvrez **Outils Sterenn OS**, puis **Imprimer et numériser**, et cliquez sur **Ajouter ou régler**. Voir [Imprimer et numériser](../devices/#printers).
+
+## Une clé USB n'apparaît pas {#usb | Clé USB}
+1. Regardez dans la barre latérale de **Fichiers** : les clés s'y affichent, pas sur le bureau.
+2. Débranchez la clé, attendez quelques secondes et branchez-la sur un autre port USB.
+3. Une clé retirée d'un PC Windows sans être éjectée peut refuser de s'ouvrir : rebranchez-la sur Windows, éjectez-la, puis réessayez.
+4. Une clé formatée sur un Mac (APFS) ne s'ouvre pas ici : voir [Reprendre vos fichiers](../switch/#files).
+
+## L'ordinateur est lent {#slow | Ordinateur lent}
+- **Fermez ce que vous n'utilisez plus**, surtout les onglets du navigateur : chacun prend de la mémoire.
+- **COSMIC Monitor**, dans la bibliothèque d'applications, montre quelle application occupe le processeur ou la mémoire.
+- **Les mises à jour se téléchargent en arrière-plan** de temps en temps : l'ordinateur peut être un peu plus lent pendant ce temps.
+- **Redémarrez** de temps en temps : cela termine aussi les mises à jour.
+- **Le disque est presque plein ?** Voir [Libérer de l'espace](../files/#free-up-space).
 
 ## Les mises à jour ne s'installent pas {#no-updates | Mises à jour}
 1. Vérifiez que l'ordinateur est connecté à Internet.

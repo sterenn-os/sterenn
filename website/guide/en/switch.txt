@@ -1,0 +1,45 @@
+title: Coming from Windows or a Mac
+nav: From Windows or a Mac
+head: Coming from Windows or a Mac · Sterenn OS guide
+description: Bring your files, your phone's photos, your bookmarks and passwords, and your mail from a Windows PC or a Mac, then find your software again.
+lead: Your files, photos, bookmarks and mail come along in a few steps. Do it once, on the day you start, while the old computer still works.
+
+## Bring your files {#files | Your files}
+1. On the old computer, copy your folders to a USB drive or an external disk: **Documents**, **Pictures**, **Music**, **Videos**, and the **Desktop** if you keep files there.
+2. Plug the drive into the Sterenn OS computer: it shows in the sidebar of **Files**.
+3. Copy each folder's content into the folder of the same name in your home folder.
+
+- **From a Mac**, the drive must be formatted **exFAT**: a drive in Mac format (APFS or Mac OS Extended) does not open here. Disk Utility, on the Mac, formats it as exFAT, which erases it.
+- **Windows is still on this computer**, on its own disk? Its files can open in Files: see [Other disks](../files/#other-disks).
+- **Your files are in OneDrive, iCloud or Google Drive?** Open the service's website in Firefox and download them.
+
+## Photos from your phone {#phone | Phone photos}
+- **An Android phone**: plug it in with its USB cable, unlock it, and choose file transfer in the notification it shows. The phone opens in Files: the photos are in the **DCIM** folder.
+- **An iPhone, or without a cable**: install **LocalSend** from COSMIC Store, and the free LocalSend app on the phone. On the same Wi-Fi, send the photos from the phone: the computer receives them in **Downloads**.
+- **Photos already online** (Google Photos, iCloud): open the service's website in Firefox to see or download them.
+
+## Bookmarks and passwords {#browser | Bookmarks and passwords}
+**Firefox** is the browser of Sterenn OS.
+
+- **You used Firefox**: sign in to your Mozilla account in Firefox, and your bookmarks, passwords and history come back.
+- **You used Chrome or Edge**: the simplest is to keep it. Install it from **Install apps**, *Browsers*, then sign in with the same Google or Microsoft account.
+- **To move to Firefox**: on the old computer, export the bookmarks (an HTML file) and the passwords (a CSV file) from the browser's settings. In Firefox, [[Ctrl]] + [[Shift]] + [[O]] opens the bookmarks, where you import the HTML file, and the page `about:logins` imports the passwords. Delete the CSV file afterwards: anyone could read it.
+
+A password manager (1Password, Bitwarden…) works the same here: see [Your Windows and Mac software](../apps/#alternatives).
+
+## Mail, contacts and calendar {#mail | Mail}
+Open **Thunderbird** and add your mail account with your address and password: Gmail, Outlook.com and most providers keep your mail on their servers, so it all comes back. Thunderbird offers to add your contacts and calendars from the same account too.
+
+## Your software and games {#software | Software and games}
+Windows (.exe) and Mac programs do not install here, but almost each one has a free equivalent: see [Your Windows and Mac software](../apps/#alternatives). Most Steam games run as they are: see [Games](../apps/#games).
+
+## What changes {#changes | What changes}
+- **The Windows key** (or **Command** on a Mac) is called [[Super]] here. Alone, it opens the launcher: type an app's name, then [[Enter]].
+- **Apps come from Install apps and COSMIC Store**, not from websites: they are checked, and they update by themselves.
+- **Sterenn OS updates itself**, in the background, and finishes at the next restart. No restart is forced on you.
+- **Copy, paste and the usual shortcuts** stay the same: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Getting started](../start/)
+- [Install the best-known apps](../apps/#install-apps)
+- [Protect your files](../files/#backup)

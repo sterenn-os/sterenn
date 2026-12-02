@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dépannage · Guide de Sterenn OS</title>
-  <meta name="description" content="Que faire si l’ordinateur ou le bureau ne démarre pas, si un problème suit une mise à jour, si une application ne marche pas ou si les mises à jour bloquent.">
+  <meta name="description" content="Que faire si l’ordinateur ou le bureau ne démarre pas, depuis une mise à jour, pour une application, le Wi-Fi, le son, une imprimante, une clé USB, la lenteur.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/fr/docs/troubleshooting/">
   <meta property="og:title" content="Dépannage · Guide de Sterenn OS">
-  <meta property="og:description" content="Que faire si l’ordinateur ou le bureau ne démarre pas, si un problème suit une mise à jour, si une application ne marche pas ou si les mises à jour bloquent.">
+  <meta property="og:description" content="Que faire si l’ordinateur ou le bureau ne démarre pas, depuis une mise à jour, pour une application, le Wi-Fi, le son, une imprimante, une clé USB, la lenteur.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
+          <li><a href="../switch/">Venir de Windows ou d’un Mac</a></li>
           <li><a href="../apps/">Applications</a></li>
           <li><a href="../family/">Partager l’ordinateur</a></li>
           <li><a href="../parental/">Contrôle parental</a></li>
+          <li><a href="../kids/">Pour les enfants et les ados</a></li>
           <li><a href="../files/">Fichiers et sauvegardes</a></li>
           <li><a href="../updates/">Mises à jour</a></li>
           <li><a href="../devices/">Appareils et apparence</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">Pas de bureau</a></li>
               <li><a href="#repair">Réparer</a></li>
               <li><a href="#apps">Une application</a></li>
+              <li><a href="#frozen">Application figée</a></li>
+              <li><a href="#no-wifi">Wi-Fi</a></li>
+              <li><a href="#no-sound">Son</a></li>
+              <li><a href="#printer">Imprimante</a></li>
+              <li><a href="#usb">Clé USB</a></li>
+              <li><a href="#slow">Ordinateur lent</a></li>
               <li><a href="#no-updates">Mises à jour</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Obtenir de l’aide</a></li>
@@ -125,6 +133,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
       </div>
+      <p>Sans cette commande, le démarrage suivant revient à la nouvelle version : choisissez de nouveau <code>ostree:1</code>.</p>
       <p>Les mises à jour automatiques pourraient réinstaller la version cassée : mettez-les en pause jusqu’à ce qu’une correction sorte, avec les commandes de <a href="#bad-update">Quelque chose ne va pas depuis une mise à jour</a>.</p>
     </section>
 
@@ -202,6 +211,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>Une application de FlatPark se comporte mal ? <code>ujust toggle-flatpark off</code> retire ses applications et désactive FlatPark.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">Une application est figée</h2>
+      <ol class="do">
+        <li>Attendez quelques secondes : l’application est peut-être occupée.</li>
+        <li>Appuyez sur <kbd>Super</kbd> + <kbd>Q</kbd> pour fermer sa fenêtre, puis rouvrez l’application.</li>
+        <li>Rien ne se passe ? Cliquez sur le bouton d’alimentation, tout à droite du panneau, puis sur <b>Se déconnecter</b>, et reconnectez-vous. Vos autres applications se ferment aussi : enregistrez d’abord votre travail.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Pour les initiés</strong></summary>
+        <div>
+          <p>Fermer une application Flatpak qui ne répond plus :</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Copier</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">Pas d’Internet ou pas de Wi-Fi</h2>
+      <ol class="do">
+        <li>Cliquez sur l’icône du réseau à droite du panneau : le Wi-Fi doit être activé, le mode avion désactivé, et votre réseau connecté.</li>
+        <li>Choisissez de nouveau votre réseau et retapez son mot de passe : il est souvent sur une étiquette sous la box.</li>
+        <li>Les autres appareils n’ont pas Internet non plus ? Débranchez la box 30 secondes, puis attendez qu’elle redémarre.</li>
+        <li>Toujours rien ? Redémarrez l’ordinateur. Un câble réseau marche aussi, si l’ordinateur a une prise pour lui.</li>
+      </ol>
+      <p class="note"><strong>Bon à savoir.</strong> Une fois ouvert dans Firefox, ce guide reste lisible sans Internet.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">Pas de son</h2>
+      <ol class="do">
+        <li>Cliquez sur l’icône du haut-parleur à droite du panneau : le volume doit être monté et non coupé, et la bonne sortie choisie (les haut-parleurs, un casque ou un écran branché en HDMI).</li>
+        <li>Un casque Bluetooth ? Vérifiez qu’il est connecté, dans l’icône Bluetooth du panneau.</li>
+        <li>Vérifiez le volume de l’application elle-même, dans une vidéo ou un jeu.</li>
+        <li>Toujours rien ? Ouvrez <b>Paramètres</b>, puis <b>Son</b>, et choisissez un autre <b>Périphérique de sortie</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">L’imprimante est introuvable</h2>
+      <ol class="do">
+        <li>Vérifiez que l’imprimante est allumée, a du papier et est reliée : par son câble USB, ou au même Wi-Fi que l’ordinateur.</li>
+        <li>Éteignez puis rallumez l’imprimante, puis imprimez de nouveau depuis l’application.</li>
+        <li>Toujours absente de la fenêtre d’impression ? Ouvrez <b>Outils Sterenn OS</b>, puis <b>Imprimer et numériser</b>, et cliquez sur <b>Ajouter ou régler</b>. Voir <a href="../devices/#printers">Imprimer et numériser</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">Une clé USB n’apparaît pas</h2>
+      <ol class="do">
+        <li>Regardez dans la barre latérale de <b>Fichiers</b> : les clés s’y affichent, pas sur le bureau.</li>
+        <li>Débranchez la clé, attendez quelques secondes et branchez-la sur un autre port USB.</li>
+        <li>Une clé retirée d’un PC Windows sans être éjectée peut refuser de s’ouvrir : rebranchez-la sur Windows, éjectez-la, puis réessayez.</li>
+        <li>Une clé formatée sur un Mac (APFS) ne s’ouvre pas ici : voir <a href="../switch/#files">Reprendre vos fichiers</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">L’ordinateur est lent</h2>
+      <ul>
+        <li><b>Fermez ce que vous n’utilisez plus</b>, surtout les onglets du navigateur : chacun prend de la mémoire.</li>
+        <li><b>COSMIC Monitor</b>, dans la bibliothèque d’applications, montre quelle application occupe le processeur ou la mémoire.</li>
+        <li><b>Les mises à jour se téléchargent en arrière-plan</b> de temps en temps : l’ordinateur peut être un peu plus lent pendant ce temps.</li>
+        <li><b>Redémarrez</b> de temps en temps : cela termine aussi les mises à jour.</li>
+        <li><b>Le disque est presque plein ?</b> Voir <a href="../files/#free-up-space">Libérer de l’espace</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

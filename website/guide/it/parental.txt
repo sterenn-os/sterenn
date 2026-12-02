@@ -22,6 +22,8 @@ L'account compare nella schermata di accesso. Parte con regole già pronte, che 
 
 > note: **Un account che esiste già?** In **Altri account**, fai clic su **È un bambino** accanto a esso. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
 
+Un figlio ha dimenticato la password? Vedi [Cambiare o reimpostare una password](../family/#password).
+
 ## Scegliere il tempo di utilizzo di ogni giorno {#screen-time | Tempo di utilizzo}
 Ogni giorno della settimana ha il suo tempo.
 

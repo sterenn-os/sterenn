@@ -1,0 +1,45 @@
+title: Arrivare da Windows o da un Mac
+nav: Arrivare da Windows o da un Mac
+head: Arrivare da Windows o da un Mac · Guida di Sterenn OS
+description: Porta con te i file, le foto del telefono, i segnalibri e le password e la posta da un PC Windows o da un Mac, poi ritrova i tuoi programmi.
+lead: I tuoi file, le foto, i segnalibri e la posta ti seguono in pochi passi. Fallo una volta, il giorno in cui inizi, finché il vecchio computer funziona ancora.
+
+## Portare i tuoi file {#files | I tuoi file}
+1. Sul vecchio computer, copia le tue cartelle su una chiavetta USB o un disco esterno: **Documenti**, **Immagini**, **Musica**, **Video** e la **Scrivania** se ci tieni dei file.
+2. Collega la chiavetta al computer con Sterenn OS: appare nella barra laterale di **File**.
+3. Copia il contenuto di ogni cartella nella cartella con lo stesso nome della tua cartella home.
+
+- **Da un Mac**, la chiavetta deve essere formattata in **exFAT**: una chiavetta in formato Mac (APFS o Mac OS esteso) qui non si apre. Utility Disco, sul Mac, la formatta in exFAT, cancellandola.
+- **Windows è ancora su questo computer**, sul suo disco? I suoi file possono aprirsi in File: vedi [Altri dischi](../files/#other-disks).
+- **I tuoi file sono su OneDrive, iCloud o Google Drive?** Apri il sito del servizio in Firefox e scaricali.
+
+## Le foto del telefono {#phone | Foto del telefono}
+- **Un telefono Android**: collegalo con il suo cavo USB, sbloccalo e scegli il trasferimento di file nella notifica che mostra. Il telefono si apre in File: le foto sono nella cartella **DCIM**.
+- **Un iPhone, o senza cavo**: installa **LocalSend** da COSMIC Store, e l'app gratuita LocalSend sul telefono. Sullo stesso Wi-Fi, invia le foto dal telefono: il computer le riceve in **Scaricati**.
+- **Foto già online** (Google Foto, iCloud): apri il sito del servizio in Firefox per vederle o scaricarle.
+
+## Segnalibri e password {#browser | Segnalibri e password}
+**Firefox** è il browser di Sterenn OS.
+
+- **Usavi Firefox**: accedi al tuo account Mozilla in Firefox, e i segnalibri, le password e la cronologia tornano.
+- **Usavi Chrome o Edge**: la cosa più semplice è tenerlo. Installalo da **Installare app**, *Browser*, poi accedi con lo stesso account Google o Microsoft.
+- **Per passare a Firefox**: sul vecchio computer, esporta i segnalibri (un file HTML) e le password (un file CSV) dalle impostazioni del browser. In Firefox, [[Ctrl]] + [[Maiusc]] + [[O]] apre i segnalibri, dove importi il file HTML, e la pagina `about:logins` importa le password. Poi elimina il file CSV: chiunque potrebbe leggerlo.
+
+Un gestore di password (1Password, Bitwarden…) funziona allo stesso modo qui: vedi [I tuoi programmi Windows e Mac](../apps/#alternatives).
+
+## Posta, contatti e calendario {#mail | Posta}
+Apri **Thunderbird** e aggiungi il tuo account di posta con il tuo indirizzo e la tua password: Gmail, Outlook.com e la maggior parte dei fornitori tengono la posta sui loro server, quindi torna tutto. Thunderbird propone anche di aggiungere i contatti e i calendari dello stesso account.
+
+## I tuoi programmi e giochi {#software | Programmi e giochi}
+I programmi Windows (.exe) e Mac qui non si installano, ma quasi ognuno ha un equivalente gratuito: vedi [I tuoi programmi Windows e Mac](../apps/#alternatives). La maggior parte dei giochi di Steam funziona così com'è: vedi [Giochi](../apps/#games).
+
+## Cosa cambia {#changes | Cosa cambia}
+- **Il tasto Windows** (o **Comando** su un Mac) qui si chiama [[Super]]. Da solo, apre il launcher: scrivi il nome di un'app, poi premi [[Invio]].
+- **Le app arrivano da Installare app e da COSMIC Store**, non dai siti web: sono controllate e si aggiornano da sole.
+- **Sterenn OS si aggiorna da solo**, in background, e finisce al riavvio successivo. Nessun riavvio ti viene imposto.
+- **Copia, incolla e le scorciatoie di sempre** restano uguali: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Primi passi](../start/)
+- [Installare le app più conosciute](../apps/#install-apps)
+- [Proteggere i tuoi file](../files/#backup)

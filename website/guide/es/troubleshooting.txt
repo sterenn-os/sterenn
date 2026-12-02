@@ -1,6 +1,6 @@
 title: Solución de problemas
 head: Solución de problemas · Guía de Sterenn OS
-description: Qué hacer si el ordenador no arranca, algo va mal desde una actualización, el escritorio o una aplicación no funciona, o las actualizaciones no se instalan.
+description: Qué hacer si el ordenador o el escritorio no arrancan, tras una actualización, con una aplicación, la wifi, el sonido, una impresora, un USB o la lentitud.
 lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión anterior sigue instalada, y los ajustes del escritorio se pueden dejar como estaban. Empieza por la primera solución de cada apartado.
 
 ## El ordenador no arranca {#no-boot | No arranca}
@@ -13,6 +13,8 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 ```
 sudo bootc rollback
 ```
+
+Sin este comando, el siguiente arranque vuelve a la versión nueva: elige de nuevo `ostree:1`.
 
 Las actualizaciones automáticas podrían volver a instalar la versión rota: ponlas en pausa hasta que salga una corrección, con los comandos de [Algo va mal desde una actualización](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 ¿Una aplicación de FlatPark da problemas? `ujust toggle-flatpark off` quita sus aplicaciones y desactiva FlatPark.
 :::
+
+## Una aplicación se ha quedado colgada {#frozen | Aplicación colgada}
+1. Espera unos segundos: puede que la aplicación esté ocupada.
+2. Pulsa [[Super]] + [[Q]] para cerrar su ventana y vuelve a abrir la aplicación.
+3. ¿No pasa nada? Haz clic en el botón de apagado, en el extremo derecho del panel, luego en **Cerrar sesión**, y vuelve a iniciar sesión. Tus otras aplicaciones también se cierran: guarda antes tu trabajo en ellas.
+
+::: expert
+Cerrar una aplicación Flatpak que ya no responde:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Sin internet o sin wifi {#no-wifi | Wifi}
+1. Haz clic en el icono de la red, a la derecha del panel: la wifi tiene que estar activada, el modo avión desactivado y tu red conectada.
+2. Elige de nuevo tu red y vuelve a escribir su contraseña: suele estar en una pegatina debajo del router.
+3. ¿Los otros dispositivos tampoco tienen internet? Desenchufa el router 30 segundos y espera a que vuelva a arrancar.
+4. ¿Sigue sin funcionar? Reinicia el ordenador. Un cable de red también sirve, si el ordenador tiene una toma para él.
+
+> note: **Conviene saberlo.** Una vez abierta en Firefox, esta guía se puede leer sin internet.
+
+## Sin sonido {#no-sound | Sonido}
+1. Haz clic en el icono del altavoz, a la derecha del panel: el volumen tiene que estar subido y no silenciado, y elegida la salida correcta (los altavoces, unos auriculares o una pantalla conectada por HDMI).
+2. ¿Auriculares Bluetooth? Comprueba que están conectados, en el icono de Bluetooth del panel.
+3. Comprueba el volumen de la propia aplicación, en un vídeo o un juego.
+4. ¿Sigue sin sonar? Abre **Configuración**, luego **Sonido**, y elige otro **Dispositivo de salida**.
+
+## No se encuentra la impresora {#printer | Impresora}
+1. Comprueba que la impresora está encendida, tiene papel y está conectada: con su cable USB, o a la misma wifi que el ordenador.
+2. Apaga y vuelve a encender la impresora, y luego imprime de nuevo desde la aplicación.
+3. ¿Sigue sin aparecer en la ventana de impresión? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear**, y haz clic en **Añadir o configurar**. Consulta [Imprimir y escanear](../devices/#printers).
+
+## Una memoria USB no aparece {#usb | Memoria USB}
+1. Mira en la barra lateral de **Archivos**: las memorias aparecen ahí, no en el escritorio.
+2. Desconecta la memoria, espera unos segundos y conéctala a otro puerto USB.
+3. Una memoria sacada de un PC con Windows sin expulsarla puede negarse a abrirse: conéctala de nuevo a Windows, expúlsala allí y vuelve a intentarlo.
+4. Una memoria formateada en un Mac (APFS) no se abre aquí: consulta [Traer tus archivos](../switch/#files).
+
+## El ordenador va lento {#slow | Ordenador lento}
+- **Cierra lo que ya no uses**, sobre todo las pestañas del navegador: cada una ocupa memoria.
+- **COSMIC Monitor**, en la biblioteca de aplicaciones, muestra qué aplicación ocupa el procesador o la memoria.
+- **Las actualizaciones se descargan en segundo plano** de vez en cuando: el ordenador puede ir algo más lento mientras tanto.
+- **Reinicia** de vez en cuando: así también terminan las actualizaciones.
+- **¿El disco está casi lleno?** Consulta [Liberar espacio](../files/#free-up-space).
 
 ## Las actualizaciones no se instalan {#no-updates | Actualizaciones}
 1. Comprueba que el ordenador está conectado a internet.

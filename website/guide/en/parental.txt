@@ -22,6 +22,8 @@ The account shows on the login screen. It starts with ready-made rules, which yo
 
 > note: **An account that already exists?** Under **Other accounts**, click **This is a child** next to it. To add the adults of the house too, see [An account for each person](../family/#accounts).
 
+A child forgot their password? See [Change or reset a password](../family/#password).
+
 ## Choose the screen time of each day {#screen-time | Screen time}
 Each day of the week has its own amount of time.
 

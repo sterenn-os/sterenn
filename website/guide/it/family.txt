@@ -22,6 +22,13 @@ Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?*
 
 La persona può poi cambiare la sua password e la sua immagine nello stesso posto.
 
+## Cambiare o reimpostare una password {#password | Password}
+- **La tua password**: apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**. Fai clic sul tuo nome, poi su **Cambia password**.
+- **Qualcuno ha dimenticato la sua**, un figlio o un adulto: un genitore apre la stessa pagina con il suo account amministratore, fa clic sul nome della persona, poi su **Cambia password**, e ne scrive una nuova.
+- **Hai dimenticato la tua, e nessun altro è amministratore**: non si può reimpostare dal desktop. Chiedi aiuto nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Un secondo adulto con un account amministratore evita questo caso.
+
+> warn: **La passphrase del disco.** Se il disco è cifrato, viene chiesta una passphrase prima che Sterenn OS si avvii. Nessuno può recuperarla se va persa: scrivila e conservala in un posto sicuro.
+
 ## Cambiare persona senza chiudere la sessione {#switch-user | Cambiare persona}
 Un'altra persona può usare il computer mentre le tue app restano aperte.
 

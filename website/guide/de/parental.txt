@@ -22,6 +22,8 @@ Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, d
 
 > note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Ist ein Kind**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 
+Ein Kind hat sein Passwort vergessen? Siehe [Ein Passwort ändern oder zurücksetzen](../family/#password).
+
 ## Die Bildschirmzeit jedes Tages wählen {#screen-time | Bildschirmzeit}
 Jeder Wochentag hat seine eigene Zeit.
 

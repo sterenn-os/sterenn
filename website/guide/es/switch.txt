@@ -1,0 +1,45 @@
+title: Venir de Windows o de un Mac
+nav: Venir de Windows o de un Mac
+head: Venir de Windows o de un Mac · Guía de Sterenn OS
+description: Trae tus archivos, las fotos de tu teléfono, tus marcadores y contraseñas y tu correo desde un PC con Windows o un Mac, y encuentra de nuevo tus programas.
+lead: Tus archivos, fotos, marcadores y correo te acompañan en unos pocos pasos. Hazlo una vez, el día que empiezas, mientras el ordenador antiguo todavía funciona.
+
+## Traer tus archivos {#files | Tus archivos}
+1. En el ordenador antiguo, copia tus carpetas en una memoria USB o un disco externo: **Documentos**, **Imágenes**, **Música**, **Vídeos** y el **Escritorio** si guardas archivos ahí.
+2. Conecta la memoria al ordenador con Sterenn OS: aparece en la barra lateral de **Archivos**.
+3. Copia el contenido de cada carpeta en la carpeta del mismo nombre de tu carpeta personal.
+
+- **Desde un Mac**, la memoria tiene que estar formateada en **exFAT**: una memoria en formato Mac (APFS o Mac OS Plus) no se abre aquí. La Utilidad de Discos del Mac la formatea en exFAT, lo que la borra.
+- **¿Windows sigue en este ordenador**, en su propio disco? Sus archivos pueden abrirse en Archivos: consulta [Otros discos](../files/#other-disks).
+- **¿Tus archivos están en OneDrive, iCloud o Google Drive?** Abre el sitio web del servicio en Firefox y descárgalos.
+
+## Las fotos de tu teléfono {#phone | Fotos del teléfono}
+- **Un teléfono Android**: conéctalo con su cable USB, desbloquéalo y elige la transferencia de archivos en la notificación que muestra. El teléfono se abre en Archivos: las fotos están en la carpeta **DCIM**.
+- **Un iPhone, o sin cable**: instala **LocalSend** desde COSMIC Store, y la aplicación gratuita LocalSend en el teléfono. En la misma wifi, envía las fotos desde el teléfono: el ordenador las recibe en **Descargas**.
+- **Fotos que ya están en línea** (Google Fotos, iCloud): abre el sitio web del servicio en Firefox para verlas o descargarlas.
+
+## Marcadores y contraseñas {#browser | Marcadores y contraseñas}
+**Firefox** es el navegador de Sterenn OS.
+
+- **Usabas Firefox**: inicia sesión en tu cuenta de Mozilla en Firefox, y tus marcadores, contraseñas e historial vuelven.
+- **Usabas Chrome o Edge**: lo más sencillo es seguir con él. Instálalo desde **Instalar aplicaciones**, *Navegadores*, e inicia sesión con la misma cuenta de Google o Microsoft.
+- **Para pasarte a Firefox**: en el ordenador antiguo, exporta los marcadores (un archivo HTML) y las contraseñas (un archivo CSV) desde los ajustes del navegador. En Firefox, [[Ctrl]] + [[Mayús]] + [[O]] abre los marcadores, donde importas el archivo HTML, y la página `about:logins` importa las contraseñas. Borra después el archivo CSV: cualquiera podría leerlo.
+
+Un gestor de contraseñas (1Password, Bitwarden…) funciona igual aquí: consulta [Tus programas de Windows y Mac](../apps/#alternatives).
+
+## Correo, contactos y calendario {#mail | Correo}
+Abre **Thunderbird** y añade tu cuenta de correo con tu dirección y tu contraseña: Gmail, Outlook.com y la mayoría de los proveedores guardan tu correo en sus servidores, así que todo vuelve. Thunderbird también ofrece añadir los contactos y calendarios de la misma cuenta.
+
+## Tus programas y juegos {#software | Programas y juegos}
+Los programas de Windows (.exe) y de Mac no se instalan aquí, pero casi todos tienen un equivalente gratuito: consulta [Tus programas de Windows y Mac](../apps/#alternatives). La mayoría de los juegos de Steam funcionan tal cual: consulta [Juegos](../apps/#games).
+
+## Lo que cambia {#changes | Lo que cambia}
+- **La tecla Windows** (o **Comando** en un Mac) se llama [[Super]] aquí. Sola, abre el lanzador: escribe el nombre de una aplicación y pulsa [[Intro]].
+- **Las aplicaciones vienen de Instalar aplicaciones y de COSMIC Store**, no de sitios web: están revisadas y se actualizan solas.
+- **Sterenn OS se actualiza solo**, en segundo plano, y termina en el siguiente reinicio. Nunca se te impone un reinicio.
+- **Copiar, pegar y los atajos de siempre** no cambian: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Primeros pasos](../start/)
+- [Instalar las aplicaciones más conocidas](../apps/#install-apps)
+- [Proteger tus archivos](../files/#backup)

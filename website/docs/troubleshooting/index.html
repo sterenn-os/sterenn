@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Troubleshooting · Sterenn OS guide</title>
-  <meta name="description" content="What to do when the computer does not start, something is wrong since an update, the desktop or an app does not work, or updates do not install.">
+  <meta name="description" content="What to do when the computer or the desktop does not start, since an update, for an app, the Wi-Fi, the sound, a printer, a USB drive or a slow computer.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/docs/troubleshooting/">
   <meta property="og:title" content="Troubleshooting · Sterenn OS guide">
-  <meta property="og:description" content="What to do when the computer does not start, something is wrong since an update, the desktop or an app does not work, or updates do not install.">
+  <meta property="og:description" content="What to do when the computer or the desktop does not start, since an update, for an app, the Wi-Fi, the sound, a printer, a USB drive or a slow computer.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Guide home</a></li>
           <li><a href="../start/">Getting started</a></li>
+          <li><a href="../switch/">From Windows or a Mac</a></li>
           <li><a href="../apps/">Apps</a></li>
           <li><a href="../family/">Sharing the computer</a></li>
           <li><a href="../parental/">Parental controls</a></li>
+          <li><a href="../kids/">For children and teens</a></li>
           <li><a href="../files/">Files and backups</a></li>
           <li><a href="../updates/">Updates</a></li>
           <li><a href="../devices/">Devices and look</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">No desktop</a></li>
               <li><a href="#repair">Repair</a></li>
               <li><a href="#apps">An app</a></li>
+              <li><a href="#frozen">A frozen app</a></li>
+              <li><a href="#no-wifi">Wi-Fi</a></li>
+              <li><a href="#no-sound">Sound</a></li>
+              <li><a href="#printer">Printer</a></li>
+              <li><a href="#usb">USB drive</a></li>
+              <li><a href="#slow">Slow computer</a></li>
               <li><a href="#no-updates">Updates</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Get help</a></li>
@@ -124,6 +132,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Copy</button>
       </div>
+      <p>Without this command, the next startup goes back to the new version: choose <code>ostree:1</code> again.</p>
       <p>Automatic updates could install the broken version again: pause them until a fix is out, with the commands of <a href="#bad-update">Something is wrong since an update</a>.</p>
     </section>
 
@@ -201,6 +210,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>An app from FlatPark misbehaves? <code>ujust toggle-flatpark off</code> removes its apps and turns FlatPark off.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">An app is frozen</h2>
+      <ol class="do">
+        <li>Wait a few seconds: the app may be busy.</li>
+        <li>Press <kbd>Super</kbd> + <kbd>Q</kbd> to close its window, then open the app again.</li>
+        <li>Nothing happens? Click the power button, at the far right of the panel, then <b>Log Out</b>, and log in again. Your other apps close too: save your work in them first.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>For experienced users</strong></summary>
+        <div>
+          <p>Close a Flatpak app that does not answer any more:</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Copy</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">No internet or no Wi-Fi</h2>
+      <ol class="do">
+        <li>Click the network icon on the right of the panel: Wi-Fi must be on, airplane mode off, and your network connected.</li>
+        <li>Pick your network again and type its password once more: it is often on a sticker under the router.</li>
+        <li>Other devices have no internet either? Unplug the router for 30 seconds, then wait for it to start again.</li>
+        <li>Still nothing? Restart the computer. A network cable works too, if the computer has a socket for it.</li>
+      </ol>
+      <p class="note"><strong>Good to know.</strong> Once opened in Firefox, this guide stays readable without the internet.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">No sound</h2>
+      <ol class="do">
+        <li>Click the speaker icon on the right of the panel: the volume must be up and not muted, and the right output chosen (the speakers, headphones, or a screen plugged in by HDMI).</li>
+        <li>Bluetooth headphones? Check that they are connected, in the Bluetooth icon of the panel.</li>
+        <li>Check the app's own volume, in a video or a game.</li>
+        <li>Still nothing? Open <b>Settings</b>, then <b>Sound</b>, and choose another <b>Output device</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">The printer is not found</h2>
+      <ol class="do">
+        <li>Check that the printer is on, has paper, and is connected: by its USB cable, or to the same Wi-Fi as the computer.</li>
+        <li>Turn the printer off and on again, then print again from the app.</li>
+        <li>Still not in the print window? Open <b>Sterenn OS Tools</b>, then <b>Print and scan</b>, and click <b>Add or set up</b>. See <a href="../devices/#printers">Print and scan</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">A USB drive does not show</h2>
+      <ol class="do">
+        <li>Look in the sidebar of <b>Files</b>: drives show there, not on the desktop.</li>
+        <li>Unplug the drive, wait a few seconds, and plug it into another USB port.</li>
+        <li>A drive taken out of a Windows PC without being ejected may refuse to open: plug it back into Windows, eject it there, then try again.</li>
+        <li>A drive formatted on a Mac (APFS) does not open here: see <a href="../switch/#files">Bring your files</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">The computer is slow</h2>
+      <ul>
+        <li><b>Close what you no longer use</b>, browser tabs above all: each one takes memory.</li>
+        <li><b>COSMIC Monitor</b>, in the App Library, shows which app takes the processor or the memory.</li>
+        <li><b>Updates download in the background</b> from time to time: the computer can be a little slower meanwhile.</li>
+        <li><b>Restart</b> once in a while: it also finishes the updates.</li>
+        <li><b>The disk is almost full?</b> See <a href="../files/#free-up-space">Free up space</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

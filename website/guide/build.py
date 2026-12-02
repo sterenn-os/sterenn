@@ -5,6 +5,7 @@ per page and language, website/guide/<lang>/<page>.txt.
   python3 website/guide/build.py [lang...]   write the pages
   python3 website/guide/build.py --check     fail when a page is not what
                                               its source gives (lint)
+  python3 website/guide/build.py --pages     the pages, in their order
 
 Markup, blocks separated by blank lines:
   title: / nav: / head: / description: / lead:   at the top of the file
@@ -32,8 +33,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
-PAGES = ["start", "apps", "family", "parental", "files", "updates", "devices",
-         "accessibility", "privacy", "advanced", "troubleshooting"]
+PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
+         "devices", "accessibility", "privacy", "advanced", "troubleshooting"]
 # Folder of each language on the site; French and Italian get typographic
 # apostrophes
 LANGS = {
@@ -416,6 +417,9 @@ def build(lang):
 
 
 def main(args):
+    if args == ["--pages"]:
+        print(*PAGES, sep="\n")
+        return 0
     check = "--check" in args
     langs = [a for a in args if a != "--check"] or list(LANGS)
     stale = []

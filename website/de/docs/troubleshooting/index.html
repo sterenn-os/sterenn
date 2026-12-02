@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Problemlösung · Anleitung für Sterenn OS</title>
-  <meta name="description" content="Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.">
+  <meta name="description" content="Was tun, wenn der Computer oder der Desktop nicht startet, seit einem Update, bei einer App, dem WLAN, dem Ton, einem Drucker, einem USB-Stick oder Langsamkeit.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/de/docs/troubleshooting/">
   <meta property="og:title" content="Problemlösung · Anleitung für Sterenn OS">
-  <meta property="og:description" content="Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.">
+  <meta property="og:description" content="Was tun, wenn der Computer oder der Desktop nicht startet, seit einem Update, bei einer App, dem WLAN, dem Ton, einem Drucker, einem USB-Stick oder Langsamkeit.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Start der Anleitung</a></li>
           <li><a href="../start/">Der Einstieg</a></li>
+          <li><a href="../switch/">Von Windows oder einem Mac</a></li>
           <li><a href="../apps/">Apps</a></li>
           <li><a href="../family/">Den Computer teilen</a></li>
           <li><a href="../parental/">Jugendschutz</a></li>
+          <li><a href="../kids/">Für Kinder und Jugendliche</a></li>
           <li><a href="../files/">Dateien und Sicherungen</a></li>
           <li><a href="../updates/">Updates</a></li>
           <li><a href="../devices/">Geräte und Aussehen</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">Kein Desktop</a></li>
               <li><a href="#repair">Reparieren</a></li>
               <li><a href="#apps">Eine App</a></li>
+              <li><a href="#frozen">Eine hängende App</a></li>
+              <li><a href="#no-wifi">WLAN</a></li>
+              <li><a href="#no-sound">Ton</a></li>
+              <li><a href="#printer">Drucker</a></li>
+              <li><a href="#usb">USB-Stick</a></li>
+              <li><a href="#slow">Langsamer Computer</a></li>
               <li><a href="#no-updates">Updates</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Hilfe erhalten</a></li>
@@ -125,6 +133,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Kopieren</button>
       </div>
+      <p>Ohne diesen Befehl startet beim nächsten Mal wieder die neue Version: Wählen Sie dann erneut <code>ostree:1</code>.</p>
       <p>Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von <a href="#bad-update">Seit einem Update stimmt etwas nicht</a>.</p>
     </section>
 
@@ -202,6 +211,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>Eine App aus FlatPark macht Ärger? <code>ujust toggle-flatpark off</code> entfernt ihre Apps und schaltet FlatPark aus.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">Eine App reagiert nicht mehr</h2>
+      <ol class="do">
+        <li>Warten Sie ein paar Sekunden: Die App ist vielleicht beschäftigt.</li>
+        <li>Drücken Sie <kbd>Super</kbd> + <kbd>Q</kbd>, um ihr Fenster zu schließen, und öffnen Sie die App dann erneut.</li>
+        <li>Nichts passiert? Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste, dann auf <b>Abmelden</b>, und melden Sie sich wieder an. Ihre anderen Apps schließen sich auch: Speichern Sie dort zuerst Ihre Arbeit.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <p>Eine Flatpak-App schließen, die nicht mehr antwortet:</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">Kein Internet oder kein WLAN</h2>
+      <ol class="do">
+        <li>Klicken Sie auf das Netzwerksymbol rechts in der Leiste: Das WLAN muss an sein, der Flugmodus aus und Ihr Netzwerk verbunden.</li>
+        <li>Wählen Sie Ihr Netzwerk erneut und tippen Sie sein Passwort noch einmal ein: Es steht oft auf einem Aufkleber unter dem Router.</li>
+        <li>Andere Geräte haben auch kein Internet? Ziehen Sie den Stecker des Routers für 30 Sekunden und warten Sie, bis er wieder gestartet ist.</li>
+        <li>Immer noch nichts? Starten Sie den Computer neu. Ein Netzwerkkabel geht auch, wenn der Computer eine Buchse dafür hat.</li>
+      </ol>
+      <p class="note"><strong>Gut zu wissen.</strong> Einmal in Firefox geöffnet, bleibt diese Anleitung auch ohne Internet lesbar.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">Kein Ton</h2>
+      <ol class="do">
+        <li>Klicken Sie auf das Lautsprechersymbol rechts in der Leiste: Die Lautstärke muss aufgedreht und nicht stumm sein, und die richtige Ausgabe gewählt (die Lautsprecher, Kopfhörer oder ein per HDMI angeschlossener Bildschirm).</li>
+        <li>Bluetooth-Kopfhörer? Prüfen Sie im Bluetooth-Symbol der Leiste, ob sie verbunden sind.</li>
+        <li>Prüfen Sie die Lautstärke der App selbst, in einem Video oder einem Spiel.</li>
+        <li>Immer noch nichts? Öffnen Sie die <b>Einstellungen</b>, dann <b>Klang</b>, und wählen Sie ein anderes <b>Ausgabegerät</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">Der Drucker wird nicht gefunden</h2>
+      <ol class="do">
+        <li>Prüfen Sie, ob der Drucker an ist, Papier hat und verbunden ist: über sein USB-Kabel oder mit demselben WLAN wie der Computer.</li>
+        <li>Schalten Sie den Drucker aus und wieder ein und drucken Sie dann erneut aus der App.</li>
+        <li>Immer noch nicht im Druckfenster? Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Drucken und Scannen</b>, und klicken Sie auf <b>Hinzufügen oder einrichten</b>. Siehe <a href="../devices/#printers">Drucken und scannen</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">Ein USB-Stick erscheint nicht</h2>
+      <ol class="do">
+        <li>Sehen Sie in der Seitenleiste von <b>Dateien</b> nach: Sticks erscheinen dort, nicht auf dem Desktop.</li>
+        <li>Ziehen Sie den Stick ab, warten Sie ein paar Sekunden und stecken Sie ihn in einen anderen USB-Anschluss.</li>
+        <li>Ein Stick, der ohne Auswerfen aus einem Windows-PC gezogen wurde, öffnet sich vielleicht nicht: Stecken Sie ihn wieder in Windows, werfen Sie ihn dort aus und versuchen Sie es erneut.</li>
+        <li>Ein auf einem Mac formatierter Stick (APFS) öffnet sich hier nicht: siehe <a href="../switch/#files">Ihre Dateien mitnehmen</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">Der Computer ist langsam</h2>
+      <ul>
+        <li><b>Schließen Sie, was Sie nicht mehr brauchen</b>, vor allem Browser-Tabs: Jeder belegt Arbeitsspeicher.</li>
+        <li><b>COSMIC Monitor</b>, in der App-Bibliothek, zeigt, welche App den Prozessor oder den Arbeitsspeicher belegt.</li>
+        <li><b>Updates werden ab und zu im Hintergrund geladen</b>: Der Computer kann währenddessen etwas langsamer sein.</li>
+        <li><b>Starten Sie ab und zu neu</b>: Das schließt auch die Updates ab.</li>
+        <li><b>Die Festplatte ist fast voll?</b> Siehe <a href="../files/#free-up-space">Speicherplatz freigeben</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

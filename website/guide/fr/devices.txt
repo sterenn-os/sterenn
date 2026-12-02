@@ -1,6 +1,6 @@
 title: Appareils et apparence
 head: Appareils et apparence · Guide de Sterenn OS
-description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur, cartes NVIDIA, polices Microsoft et apparence du bureau.
+description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur, cartes NVIDIA, polices, langue, clavier et apparence.
 lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler, et comment changer l'apparence de votre bureau.
 
 ## Imprimer et numériser {#printers | Imprimer et numériser}
@@ -54,6 +54,18 @@ Les documents faits sur Windows utilisent des polices comme Arial, Times New Rom
 2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
 
 La licence de Microsoft s'applique à ces polices.
+
+## Changer la langue {#language | Langue}
+Chaque personne de l'ordinateur peut avoir sa propre langue.
+
+1. Ouvrez **Paramètres**, puis **Heure et langue**, puis **Région et langue**.
+2. Sous **Langues préférées**, cliquez sur **Ajouter une langue**, choisissez la vôtre, puis mettez-la en premier dans la liste.
+3. Déconnectez-vous et reconnectez-vous : le bureau et les applications l'utilisent alors.
+
+## Changer la disposition du clavier {#keyboard-layout | Disposition du clavier}
+1. Ouvrez **Paramètres**, puis **Périphériques d'entrée**, puis **Clavier**.
+2. Sous **Sources de saisie**, cliquez sur **Ajouter une source de saisie**, puis choisissez votre clavier, par exemple *Français (Suisse)*.
+3. Avec plusieurs claviers, [[Super]] + [[Espace]] passe de l'un à l'autre.
 
 ## Sombre ou clair, taille et disposition {#look | L'apparence}
 1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.

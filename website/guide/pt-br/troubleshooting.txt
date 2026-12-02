@@ -1,6 +1,6 @@
 title: Solução de problemas
 head: Solução de problemas · Guia do Sterenn OS
-description: O que fazer quando o computador não inicia, algo deu errado após uma atualização, um aplicativo ou a área de trabalho falha, ou as atualizações não instalam.
+description: O que fazer se o computador ou a área de trabalho não inicia, desde uma atualização, com um aplicativo, o Wi-Fi, o som, uma impressora, um pendrive ou lentidão.
 lead: A maioria dos problemas no Sterenn OS pode ser desfeita: a versão anterior continua instalada, e as configurações da área de trabalho podem voltar a ser como eram. Comece pela primeira solução de cada parte.
 
 ## O computador não inicia {#no-boot | Não inicia}
@@ -13,6 +13,8 @@ Depois de uma atualização, o computador não chega mais à área de trabalho? 
 ```
 sudo bootc rollback
 ```
+
+Sem esse comando, a próxima inicialização volta para a versão nova: escolha `ostree:1` de novo.
 
 As atualizações automáticas poderiam instalar de novo a versão com defeito: pause-as até sair uma correção, com os comandos de [Algo deu errado desde uma atualização](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 Um aplicativo do FlatPark dá problema? `ujust toggle-flatpark off` remove os aplicativos dele e desativa o FlatPark.
 :::
+
+## Um aplicativo travou {#frozen | Aplicativo travado}
+1. Espere alguns segundos: o aplicativo pode estar ocupado.
+2. Pressione [[Super]] + [[Q]] para fechar a janela dele e abra o aplicativo de novo.
+3. Nada acontece? Clique no botão de energia, na ponta direita do painel, depois em **Encerrar sessão**, e entre de novo. Seus outros aplicativos também fecham: salve seu trabalho neles antes.
+
+::: expert
+Fechar um aplicativo Flatpak que não responde mais:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Sem internet ou sem Wi-Fi {#no-wifi | Wi-Fi}
+1. Clique no ícone da rede, à direita do painel: o Wi-Fi precisa estar ligado, o modo avião desligado e sua rede conectada.
+2. Escolha sua rede de novo e digite a senha outra vez: ela costuma estar numa etiqueta embaixo do roteador.
+3. Os outros aparelhos também estão sem internet? Desligue o roteador da tomada por 30 segundos e espere ele ligar de novo.
+4. Ainda nada? Reinicie o computador. Um cabo de rede também funciona, se o computador tiver entrada para ele.
+
+> note: **Bom saber.** Depois de aberto no Firefox, este guia continua legível sem internet.
+
+## Sem som {#no-sound | Som}
+1. Clique no ícone do alto-falante, à direita do painel: o volume precisa estar alto e sem mudo, e a saída certa escolhida (os alto-falantes, fones de ouvido ou uma tela ligada por HDMI).
+2. Fones Bluetooth? Confira se estão conectados, no ícone do Bluetooth do painel.
+3. Confira o volume do próprio aplicativo, num vídeo ou num jogo.
+4. Ainda nada? Abra as **Configurações**, depois **Som**, e escolha outro **Dispositivo de saída**.
+
+## A impressora não é encontrada {#printer | Impressora}
+1. Confira se a impressora está ligada, tem papel e está conectada: pelo cabo USB, ou ao mesmo Wi-Fi do computador.
+2. Desligue e ligue a impressora de novo, e imprima outra vez a partir do aplicativo.
+3. Ainda não aparece na janela de impressão? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar**, e clique em **Adicionar ou configurar**. Veja [Imprimir e digitalizar](../devices/#printers).
+
+## Um pendrive não aparece {#usb | Pendrive}
+1. Olhe na barra lateral do **Arquivos**: os pendrives aparecem lá, não na área de trabalho.
+2. Desconecte o pendrive, espere alguns segundos e conecte-o em outra porta USB.
+3. Um pendrive tirado de um PC com Windows sem ser ejetado pode se recusar a abrir: conecte-o de novo no Windows, ejete-o lá e tente outra vez.
+4. Um pendrive formatado num Mac (APFS) não abre aqui: veja [Trazer seus arquivos](../switch/#files).
+
+## O computador está lento {#slow | Computador lento}
+- **Feche o que você não usa mais**, principalmente as abas do navegador: cada uma ocupa memória.
+- **COSMIC Monitor**, na biblioteca de aplicativos, mostra qual aplicativo ocupa o processador ou a memória.
+- **As atualizações são baixadas em segundo plano** de vez em quando: o computador pode ficar um pouco mais lento enquanto isso.
+- **Reinicie** de vez em quando: isso também termina as atualizações.
+- **O disco está quase cheio?** Veja [Liberar espaço](../files/#free-up-space).
 
 ## As atualizações não se instalam {#no-updates | Atualizações}
 1. Confira se o computador está conectado à internet.

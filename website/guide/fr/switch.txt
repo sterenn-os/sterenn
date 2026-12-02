@@ -1,0 +1,45 @@
+title: Venir de Windows ou d'un Mac
+nav: Venir de Windows ou d'un Mac
+head: Venir de Windows ou d'un Mac · Guide de Sterenn OS
+description: Reprendre vos fichiers, les photos du téléphone, vos favoris et mots de passe et votre courrier depuis un PC Windows ou un Mac, et retrouver vos logiciels.
+lead: Vos fichiers, vos photos, vos favoris et votre courrier vous suivent en quelques étapes. Faites-le une fois, le jour où vous commencez, tant que l'ancien ordinateur marche encore.
+
+## Reprendre vos fichiers {#files | Vos fichiers}
+1. Sur l'ancien ordinateur, copiez vos dossiers sur une clé USB ou un disque externe : **Documents**, **Images**, **Musique**, **Vidéos**, et le **Bureau** si vous y gardez des fichiers.
+2. Branchez la clé sur l'ordinateur Sterenn OS : elle apparaît dans la barre latérale de **Fichiers**.
+3. Copiez le contenu de chaque dossier dans le dossier du même nom de votre dossier personnel.
+
+- **Depuis un Mac**, la clé doit être formatée en **exFAT** : une clé au format Mac (APFS ou Mac OS étendu) ne s'ouvre pas ici. L'Utilitaire de disque du Mac la formate en exFAT, ce qui l'efface.
+- **Windows est encore sur cet ordinateur**, sur son propre disque ? Ses fichiers peuvent s'ouvrir dans Fichiers : voir [Autres disques](../files/#other-disks).
+- **Vos fichiers sont dans OneDrive, iCloud ou Google Drive ?** Ouvrez le site du service dans Firefox et téléchargez-les.
+
+## Les photos de votre téléphone {#phone | Photos du téléphone}
+- **Un téléphone Android** : branchez-le avec son câble USB, déverrouillez-le et choisissez le transfert de fichiers dans la notification qu'il affiche. Le téléphone s'ouvre dans Fichiers : les photos sont dans le dossier **DCIM**.
+- **Un iPhone, ou sans câble** : installez **LocalSend** depuis COSMIC Store, et l'application gratuite LocalSend sur le téléphone. Sur le même Wi-Fi, envoyez les photos depuis le téléphone : l'ordinateur les reçoit dans **Téléchargements**.
+- **Des photos déjà en ligne** (Google Photos, iCloud) : ouvrez le site du service dans Firefox pour les voir ou les télécharger.
+
+## Favoris et mots de passe {#browser | Favoris et mots de passe}
+**Firefox** est le navigateur de Sterenn OS.
+
+- **Vous utilisiez Firefox** : connectez-vous à votre compte Mozilla dans Firefox, et vos favoris, mots de passe et historique reviennent.
+- **Vous utilisiez Chrome ou Edge** : le plus simple est de le garder. Installez-le depuis **Installer des applications**, *Navigateurs*, puis connectez-vous avec le même compte Google ou Microsoft.
+- **Pour passer à Firefox** : sur l'ancien ordinateur, exportez les favoris (un fichier HTML) et les mots de passe (un fichier CSV) depuis les réglages du navigateur. Dans Firefox, [[Ctrl]] + [[Maj]] + [[O]] ouvre les favoris, où vous importez le fichier HTML, et la page `about:logins` importe les mots de passe. Supprimez ensuite le fichier CSV : n'importe qui pourrait le lire.
+
+Un gestionnaire de mots de passe (1Password, Bitwarden…) fonctionne de la même façon ici : voir [Vos logiciels Windows et Mac](../apps/#alternatives).
+
+## Courrier, contacts et agenda {#mail | Courrier}
+Ouvrez **Thunderbird** et ajoutez votre compte de messagerie avec votre adresse et votre mot de passe : Gmail, Outlook.com et la plupart des fournisseurs gardent votre courrier sur leurs serveurs, donc tout revient. Thunderbird propose aussi d'ajouter les contacts et les agendas du même compte.
+
+## Vos logiciels et vos jeux {#software | Logiciels et jeux}
+Les programmes Windows (.exe) et Mac ne s'installent pas ici, mais presque chacun a un équivalent gratuit : voir [Vos logiciels Windows et Mac](../apps/#alternatives). La plupart des jeux Steam fonctionnent tels quels : voir [Jeux](../apps/#games).
+
+## Ce qui change {#changes | Ce qui change}
+- **La touche Windows** (ou **Commande** sur un Mac) s'appelle [[Super]] ici. Seule, elle ouvre le lanceur : tapez le nom d'une application, puis [[Entrée]].
+- **Les applications viennent d'Installer des applications et de COSMIC Store**, pas de sites web : elles sont vérifiées et se mettent à jour toutes seules.
+- **Sterenn OS se met à jour tout seul**, en arrière-plan, et termine au prochain redémarrage. Aucun redémarrage ne vous est imposé.
+- **Copier, coller et les raccourcis habituels** restent les mêmes : [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Bien démarrer](../start/)
+- [Installer les applications les plus connues](../apps/#install-apps)
+- [Protéger vos fichiers](../files/#backup)

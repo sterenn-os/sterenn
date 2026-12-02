@@ -1,0 +1,45 @@
+title: Für Kinder und Jugendliche
+nav: Für Kinder und Jugendliche
+head: Für Kinder und Jugendliche · Anleitung für Sterenn OS
+description: Dein Konto, deine Bildschirmzeit, um mehr Zeit bitten, gesperrte Websites und Apps, und was deine Eltern sehen können. Zum Lesen mit einem Elternteil.
+lead: Deine Eltern haben ein paar Regeln für dein Konto gewählt. Hier steht, wie sie funktionieren und was deine Eltern sehen können. Lest es zusammen.
+
+## Dein Konto {#account | Dein Konto}
+Dieses Konto gehört dir: deine Dateien, dein Hintergrundbild und dein Bild. Die anderen Kinder im Haus haben ihr eigenes, und sie können deine Dateien nicht öffnen.
+
+Der Ordner **Familie** in Dateien ist die Ausnahme: Die ganze Familie kann öffnen, was darin liegt.
+
+## Deine Bildschirmzeit {#time | Bildschirmzeit}
+- **Die Scheibe** oben am Bildschirm leert sich, während deine Zeit vergeht. Klicke darauf, um die Restzeit zu sehen und wann deine Sitzung endet.
+- **Eine Nachricht** warnt dich 10, 5 und 1 Minute vor dem Ende: Speichere, woran du arbeitest.
+- **Wenn die Zeit um ist**, oder zur Schlafenszeit, endet deine Sitzung. Der Anmeldebildschirm sagt, wann du wiederkommen kannst.
+- **Die Zeit zählt nur, während du den Computer benutzt**: Wenn der Bildschirm gesperrt ist, hält sie an.
+
+!shot child-tour-rules | Die Seite Deine Regeln der Tour „Erste Schritte“: die Bildschirmzeit jedes Tages, die Scheibe oben am Bildschirm, die Warnungen vor dem Ende und wie man um mehr Zeit bittet. | Deine Regeln, in deiner Tour „Erste Schritte“.
+
+Wenn deine Eltern es erlaubt haben, bleiben die Apps für die Schule offen, wenn die Zeit um ist, damit du deine Hausaufgaben fertig machen kannst.
+
+## Um mehr Zeit bitten {#more-time | Mehr Zeit}
+1. Klicke auf die Scheibe oben am Bildschirm oder auf die Warnung, dann auf **Um mehr Zeit bitten**.
+2. Ein Elternteil kommt, wählt, wie viel Zeit es dir gibt, und tippt sein Passwort an deinem Computer ein.
+
+## Eine Website öffnet sich nicht {#websites | Websites}
+Manche Websites sind auf deinem Konto gesperrt, zum Beispiel die für Erwachsene. Eine Website, die du brauchst, etwa für die Schule, öffnet sich nicht? Frag einen Elternteil: Er kann sie erlauben.
+
+## Eine App installieren {#apps | Apps}
+Du kannst die Apps benutzen, die deine Eltern angehakt haben. Für eine neue App frag einen Elternteil: Zum Installieren braucht es sein Passwort, dann erlaubt er sie. Programme, die von Websites heruntergeladen wurden, starten auf deinem Konto nicht.
+
+## Was deine Eltern sehen können {#parents-see | Was Eltern sehen}
+Im Jugendschutz sehen deine Eltern:
+
+- Wie lange du den Computer jeden Tag benutzt hast, ein Jahr lang.
+- Die Apps, die du am meisten benutzt hast.
+- Wenn du nur bestimmte Websites öffnen darfst, die Websites, die du versucht hast und die nicht auf deiner Liste stehen, damit sie sie hinzufügen können.
+
+Der Jugendschutz zeigt ihnen nicht, was du schreibst, deine Nachrichten, deine Fotos oder die Seiten, die du liest.
+
+> note: **Stimmt etwas nicht?** Eine Nachricht, eine Website oder ein Spiel gibt dir ein schlechtes oder komisches Gefühl: Schließe es und sprich mit einem Elternteil oder einem Erwachsenen, dem du vertraust, darüber.
+
+related:
+- [Jugendschutz, für Eltern](../parental/)
+- [Der Ordner Familie](../family/#family-folder)

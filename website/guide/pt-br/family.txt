@@ -22,6 +22,13 @@ No fim do tour de primeiros passos, um responsável vê **Quem usa este computad
 
 Depois, a pessoa pode mudar a senha e a foto no mesmo lugar.
 
+## Mudar ou redefinir uma senha {#password | Senhas}
+- **Sua própria senha**: abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Clique no seu nome e depois em **Alterar senha**.
+- **Alguém esqueceu a sua**, uma criança ou um adulto: um dos pais abre a mesma página com a conta de administrador, clica no nome da pessoa, depois em **Alterar senha**, e digita uma nova.
+- **Você esqueceu a sua, e ninguém mais é administrador**: ela não pode ser redefinida pela área de trabalho. Peça ajuda nas [Discussões](https://github.com/sterenn-os/sterenn/discussions). Um segundo adulto com conta de administrador evita esse caso.
+
+> warn: **A frase-senha do disco.** Se o disco é criptografado, uma frase-senha é pedida antes de o Sterenn OS iniciar. Ninguém consegue recuperá-la se for perdida: anote e guarde num lugar seguro.
+
 ## Trocar de pessoa sem fechar sua sessão {#switch-user | Trocar de pessoa}
 Outra pessoa pode usar o computador enquanto seus aplicativos continuam abertos.
 

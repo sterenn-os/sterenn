@@ -1,6 +1,6 @@
 title: Geräte und Aussehen
 head: Geräte und Aussehen · Anleitung für Sterenn OS
-description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers, NVIDIA-Karten, Microsoft-Schriften und das Aussehen des Desktops.
+description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers, NVIDIA-Karten, Schriften, Sprache, Tastatur und Aussehen.
 lead: Die meisten Geräte funktionieren, sobald sie angeschlossen sind. Diese Seite zeigt, wo Sie sie einrichten und wie Sie das Aussehen Ihres Desktops ändern.
 
 ## Drucken und scannen {#printers | Drucken und scannen}
@@ -54,6 +54,18 @@ Unter Windows erstellte Dokumente nutzen Schriften wie Arial, Times New Roman od
 2. Klicken Sie auf **Installieren** und starten Sie die Apps neu, die geöffnet waren.
 
 Für diese Schriften gilt die Lizenz von Microsoft.
+
+## Die Sprache ändern {#language | Sprache}
+Jede Person am Computer kann ihre eigene Sprache haben.
+
+1. Öffnen Sie die **Einstellungen**, dann **Uhrzeit & Sprache** und dann **Region & Sprache**.
+2. Klicken Sie unter **Bevorzugte Sprachen** auf **Sprache hinzufügen**, wählen Sie Ihre und setzen Sie sie an die erste Stelle der Liste.
+3. Melden Sie sich ab und wieder an: Der Desktop und die Apps verwenden sie dann.
+
+## Die Tastaturbelegung ändern {#keyboard-layout | Tastaturbelegung}
+1. Öffnen Sie die **Einstellungen**, dann **Eingabegeräte** und dann **Tastatur**.
+2. Klicken Sie unter **Eingabequellen** auf **Eingabequelle hinzufügen** und wählen Sie Ihre Tastatur, zum Beispiel *Deutsch (Schweiz)*.
+3. Mit mehreren Tastaturen wechselt [[Super]] + [[Leertaste]] von einer zur nächsten.
 
 ## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.

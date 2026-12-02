@@ -1,6 +1,6 @@
 title: Problemlösung
 head: Problemlösung · Anleitung für Sterenn OS
-description: Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.
+description: Was tun, wenn der Computer oder der Desktop nicht startet, seit einem Update, bei einer App, dem WLAN, dem Ton, einem Drucker, einem USB-Stick oder Langsamkeit.
 lead: Die meisten Probleme unter Sterenn OS lassen sich rückgängig machen: Die vorherige Version bleibt installiert, und die Desktop-Einstellungen lassen sich zurücksetzen. Beginnen Sie mit der ersten Lösung jedes Abschnitts.
 
 ## Der Computer startet nicht {#no-boot | Startet nicht}
@@ -13,6 +13,8 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 ```
 sudo bootc rollback
 ```
+
+Ohne diesen Befehl startet beim nächsten Mal wieder die neue Version: Wählen Sie dann erneut `ostree:1`.
 
 Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von [Seit einem Update stimmt etwas nicht](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 Eine App aus FlatPark macht Ärger? `ujust toggle-flatpark off` entfernt ihre Apps und schaltet FlatPark aus.
 :::
+
+## Eine App reagiert nicht mehr {#frozen | Eine hängende App}
+1. Warten Sie ein paar Sekunden: Die App ist vielleicht beschäftigt.
+2. Drücken Sie [[Super]] + [[Q]], um ihr Fenster zu schließen, und öffnen Sie die App dann erneut.
+3. Nichts passiert? Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste, dann auf **Abmelden**, und melden Sie sich wieder an. Ihre anderen Apps schließen sich auch: Speichern Sie dort zuerst Ihre Arbeit.
+
+::: expert
+Eine Flatpak-App schließen, die nicht mehr antwortet:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Kein Internet oder kein WLAN {#no-wifi | WLAN}
+1. Klicken Sie auf das Netzwerksymbol rechts in der Leiste: Das WLAN muss an sein, der Flugmodus aus und Ihr Netzwerk verbunden.
+2. Wählen Sie Ihr Netzwerk erneut und tippen Sie sein Passwort noch einmal ein: Es steht oft auf einem Aufkleber unter dem Router.
+3. Andere Geräte haben auch kein Internet? Ziehen Sie den Stecker des Routers für 30 Sekunden und warten Sie, bis er wieder gestartet ist.
+4. Immer noch nichts? Starten Sie den Computer neu. Ein Netzwerkkabel geht auch, wenn der Computer eine Buchse dafür hat.
+
+> note: **Gut zu wissen.** Einmal in Firefox geöffnet, bleibt diese Anleitung auch ohne Internet lesbar.
+
+## Kein Ton {#no-sound | Ton}
+1. Klicken Sie auf das Lautsprechersymbol rechts in der Leiste: Die Lautstärke muss aufgedreht und nicht stumm sein, und die richtige Ausgabe gewählt (die Lautsprecher, Kopfhörer oder ein per HDMI angeschlossener Bildschirm).
+2. Bluetooth-Kopfhörer? Prüfen Sie im Bluetooth-Symbol der Leiste, ob sie verbunden sind.
+3. Prüfen Sie die Lautstärke der App selbst, in einem Video oder einem Spiel.
+4. Immer noch nichts? Öffnen Sie die **Einstellungen**, dann **Klang**, und wählen Sie ein anderes **Ausgabegerät**.
+
+## Der Drucker wird nicht gefunden {#printer | Drucker}
+1. Prüfen Sie, ob der Drucker an ist, Papier hat und verbunden ist: über sein USB-Kabel oder mit demselben WLAN wie der Computer.
+2. Schalten Sie den Drucker aus und wieder ein und drucken Sie dann erneut aus der App.
+3. Immer noch nicht im Druckfenster? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen**, und klicken Sie auf **Hinzufügen oder einrichten**. Siehe [Drucken und scannen](../devices/#printers).
+
+## Ein USB-Stick erscheint nicht {#usb | USB-Stick}
+1. Sehen Sie in der Seitenleiste von **Dateien** nach: Sticks erscheinen dort, nicht auf dem Desktop.
+2. Ziehen Sie den Stick ab, warten Sie ein paar Sekunden und stecken Sie ihn in einen anderen USB-Anschluss.
+3. Ein Stick, der ohne Auswerfen aus einem Windows-PC gezogen wurde, öffnet sich vielleicht nicht: Stecken Sie ihn wieder in Windows, werfen Sie ihn dort aus und versuchen Sie es erneut.
+4. Ein auf einem Mac formatierter Stick (APFS) öffnet sich hier nicht: siehe [Ihre Dateien mitnehmen](../switch/#files).
+
+## Der Computer ist langsam {#slow | Langsamer Computer}
+- **Schließen Sie, was Sie nicht mehr brauchen**, vor allem Browser-Tabs: Jeder belegt Arbeitsspeicher.
+- **COSMIC Monitor**, in der App-Bibliothek, zeigt, welche App den Prozessor oder den Arbeitsspeicher belegt.
+- **Updates werden ab und zu im Hintergrund geladen**: Der Computer kann währenddessen etwas langsamer sein.
+- **Starten Sie ab und zu neu**: Das schließt auch die Updates ab.
+- **Die Festplatte ist fast voll?** Siehe [Speicherplatz freigeben](../files/#free-up-space).
 
 ## Updates installieren sich nicht {#no-updates | Updates}
 1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.

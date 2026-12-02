@@ -1,6 +1,6 @@
 title: Dispositivos e aparência
 head: Dispositivos e aparência · Guia do Sterenn OS
-description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador, placas NVIDIA, fontes da Microsoft e a aparência da área de trabalho.
+description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador, placas NVIDIA, fontes, idioma, teclado e visual.
 lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los, e como mudar a aparência da sua área de trabalho.
 
 ## Imprimir e digitalizar {#printers | Imprimir e digitalizar}
@@ -54,6 +54,18 @@ Documentos feitos no Windows usam fontes como Arial, Times New Roman ou Verdana.
 2. Clique em **Instalar** e reinicie os aplicativos que estavam abertos.
 
 A licença da Microsoft se aplica a essas fontes.
+
+## Mudar o idioma {#language | Idioma}
+Cada pessoa do computador pode ter o próprio idioma.
+
+1. Abra as **Configurações**, depois **Hora e Idioma** e depois **Região e idioma**.
+2. Em **Idiomas preferidos**, clique em **Adicionar idioma**, escolha o seu e coloque-o em primeiro na lista.
+3. Encerre a sessão e entre de novo: a área de trabalho e os aplicativos passam a usá-lo.
+
+## Mudar o layout do teclado {#keyboard-layout | Layout do teclado}
+1. Abra as **Configurações**, depois **Dispositivos de entrada** e depois **Teclado**.
+2. Em **Fontes de entrada**, clique em **Adicionar fonte de entrada** e escolha seu teclado, por exemplo *Português (Brasil, ABNT2)*.
+3. Com vários teclados, [[Super]] + [[Espaço]] passa de um para o outro.
 
 ## Escuro ou claro, tamanho e disposição {#look | A aparência}
 1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.

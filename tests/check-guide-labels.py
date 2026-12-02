@@ -26,12 +26,15 @@ ENTRY = re.compile(
 NOT_OURS = {
     ("accessibility", "screen-reader", "Screen reader"),  # COSMIC Settings
     ("devices", "wifi", "Sound"),  # COSMIC Settings
+    ("troubleshooting", "no-sound", "Sound"),  # COSMIC Settings
+    ("switch", "files", "Desktop"),  # the old computer's folder
     ("files", "restore", "Restore"),  # Déjà Dup
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store
     # Words of the text, not buttons
     ("privacy", "sends", "Updates"),
     ("start", "windows", "Workspaces"),
     ("start", "windows", "Go from one window to the next"),
+    ("troubleshooting", "slow", "Restart"),
 }
 SECTION = re.compile(r"^## .*\{#([a-z0-9-]+)", re.M)
 BOLD = re.compile(r"\*\*(.+?)\*\*")

@@ -22,6 +22,13 @@ At the end of the first steps tour, a parent sees **Who uses this computer?**: t
 
 The person can then change their password and picture in the same place.
 
+## Change or reset a password {#password | Passwords}
+- **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.
+- **Someone forgot theirs**, a child or an adult: a parent opens the same page with their administrator account, clicks the person's name, then **Change password**, and types a new one.
+- **You forgot yours, and no one else is an administrator**: it cannot be reset from the desktop. Ask for help in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). A second adult with an administrator account avoids this.
+
+> warn: **The disk passphrase.** If the disk is encrypted, a passphrase is asked before Sterenn OS starts. Nobody can recover it if it is lost: write it down and keep it somewhere safe.
+
 ## Switch person without closing your session {#switch-user | Switch person}
 Someone else can use the computer while your apps stay open.
 

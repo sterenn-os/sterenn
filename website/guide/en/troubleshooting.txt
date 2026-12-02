@@ -1,6 +1,6 @@
 title: Troubleshooting
 head: Troubleshooting · Sterenn OS guide
-description: What to do when the computer does not start, something is wrong since an update, the desktop or an app does not work, or updates do not install.
+description: What to do when the computer or the desktop does not start, since an update, for an app, the Wi-Fi, the sound, a printer, a USB drive or a slow computer.
 lead: Most problems on Sterenn OS can be undone: the previous version stays installed, and the desktop settings can be put back as they were. Start with the first solution of each part.
 
 ## The computer does not start {#no-boot | Does not start}
@@ -13,6 +13,8 @@ After an update, the computer no longer reaches the desktop? Start the previous 
 ```
 sudo bootc rollback
 ```
+
+Without this command, the next startup goes back to the new version: choose `ostree:1` again.
 
 Automatic updates could install the broken version again: pause them until a fix is out, with the commands of [Something is wrong since an update](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 An app from FlatPark misbehaves? `ujust toggle-flatpark off` removes its apps and turns FlatPark off.
 :::
+
+## An app is frozen {#frozen | A frozen app}
+1. Wait a few seconds: the app may be busy.
+2. Press [[Super]] + [[Q]] to close its window, then open the app again.
+3. Nothing happens? Click the power button, at the far right of the panel, then **Log Out**, and log in again. Your other apps close too: save your work in them first.
+
+::: expert
+Close a Flatpak app that does not answer any more:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## No internet or no Wi-Fi {#no-wifi | Wi-Fi}
+1. Click the network icon on the right of the panel: Wi-Fi must be on, airplane mode off, and your network connected.
+2. Pick your network again and type its password once more: it is often on a sticker under the router.
+3. Other devices have no internet either? Unplug the router for 30 seconds, then wait for it to start again.
+4. Still nothing? Restart the computer. A network cable works too, if the computer has a socket for it.
+
+> note: **Good to know.** Once opened in Firefox, this guide stays readable without the internet.
+
+## No sound {#no-sound | Sound}
+1. Click the speaker icon on the right of the panel: the volume must be up and not muted, and the right output chosen (the speakers, headphones, or a screen plugged in by HDMI).
+2. Bluetooth headphones? Check that they are connected, in the Bluetooth icon of the panel.
+3. Check the app's own volume, in a video or a game.
+4. Still nothing? Open **Settings**, then **Sound**, and choose another **Output device**.
+
+## The printer is not found {#printer | Printer}
+1. Check that the printer is on, has paper, and is connected: by its USB cable, or to the same Wi-Fi as the computer.
+2. Turn the printer off and on again, then print again from the app.
+3. Still not in the print window? Open **Sterenn OS Tools**, then **Print and scan**, and click **Add or set up**. See [Print and scan](../devices/#printers).
+
+## A USB drive does not show {#usb | USB drive}
+1. Look in the sidebar of **Files**: drives show there, not on the desktop.
+2. Unplug the drive, wait a few seconds, and plug it into another USB port.
+3. A drive taken out of a Windows PC without being ejected may refuse to open: plug it back into Windows, eject it there, then try again.
+4. A drive formatted on a Mac (APFS) does not open here: see [Bring your files](../switch/#files).
+
+## The computer is slow {#slow | Slow computer}
+- **Close what you no longer use**, browser tabs above all: each one takes memory.
+- **COSMIC Monitor**, in the App Library, shows which app takes the processor or the memory.
+- **Updates download in the background** from time to time: the computer can be a little slower meanwhile.
+- **Restart** once in a while: it also finishes the updates.
+- **The disk is almost full?** See [Free up space](../files/#free-up-space).
 
 ## Updates do not install {#no-updates | Updates}
 1. Check that the computer is connected to the internet.

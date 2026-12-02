@@ -276,3 +276,19 @@ if (shotLinks.length && window.HTMLDialogElement) {
     if (event.key === "ArrowRight") show(index + 1);
   });
 }
+
+// The guide, readable without the internet (sw.js): once a guide page has
+// been open, the browser keeps the pages of its language and what they need
+const guideNav = document.getElementById("doc-nav");
+if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
+  addEventListener("load", () => {
+    navigator.serviceWorker.register(new URL("sw.js", siteRoot), { scope: siteRoot.pathname })
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
+        const used = performance.getEntriesByType("resource").map((entry) => entry.name);
+        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])] });
+      })
+      .catch(() => {});
+  });
+}

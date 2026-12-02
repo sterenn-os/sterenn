@@ -1,6 +1,6 @@
 title: Risoluzione dei problemi
 head: Risoluzione dei problemi · Guida di Sterenn OS
-description: Cosa fare se il computer non si avvia, qualcosa non va da un aggiornamento, il desktop o un'app non funziona, o gli aggiornamenti non si installano.
+description: Cosa fare se il computer o il desktop non si avvia, dopo un aggiornamento, per un'app, il Wi-Fi, l'audio, una stampante, una chiavetta USB o la lentezza.
 lead: La maggior parte dei problemi su Sterenn OS si può annullare: la versione precedente resta installata, e le impostazioni del desktop si possono rimettere com'erano. Inizia dalla prima soluzione di ogni sezione.
 
 ## Il computer non si avvia {#no-boot | Non si avvia}
@@ -13,6 +13,8 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 ```
 sudo bootc rollback
 ```
+
+Senza questo comando, l'avvio successivo torna alla nuova versione: scegli di nuovo `ostree:1`.
 
 Gli aggiornamenti automatici potrebbero reinstallare la versione difettosa: mettili in pausa finché non esce una correzione, con i comandi di [Qualcosa non va da un aggiornamento](#bad-update).
 
@@ -70,6 +72,51 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
 ```
 Un'app di FlatPark dà problemi? `ujust toggle-flatpark off` rimuove le sue app e disattiva FlatPark.
 :::
+
+## Un'app è bloccata {#frozen | App bloccata}
+1. Aspetta qualche secondo: l'app potrebbe essere occupata.
+2. Premi [[Super]] + [[Q]] per chiudere la sua finestra, poi riapri l'app.
+3. Non succede niente? Fai clic sul pulsante di spegnimento, all'estrema destra del pannello, poi su **Disconnetti**, e accedi di nuovo. Anche le altre app si chiudono: prima salva il tuo lavoro.
+
+::: expert
+Chiudere un'app Flatpak che non risponde più:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Niente Internet o niente Wi-Fi {#no-wifi | Wi-Fi}
+1. Fai clic sull'icona della rete a destra del pannello: il Wi-Fi deve essere attivo, la modalità aereo disattivata e la tua rete connessa.
+2. Scegli di nuovo la tua rete e riscrivi la sua password: spesso è su un'etichetta sotto il router.
+3. Anche gli altri dispositivi sono senza Internet? Stacca il router per 30 secondi, poi aspetta che si riavvii.
+4. Ancora niente? Riavvia il computer. Funziona anche un cavo di rete, se il computer ha una presa per collegarlo.
+
+> note: **Buono a sapersi.** Una volta aperta in Firefox, questa guida resta leggibile anche senza Internet.
+
+## Niente audio {#no-sound | Audio}
+1. Fai clic sull'icona dell'altoparlante a destra del pannello: il volume deve essere alto e non disattivato, e l'uscita giusta scelta (gli altoparlanti, le cuffie o uno schermo collegato in HDMI).
+2. Cuffie Bluetooth? Controlla che siano connesse, nell'icona Bluetooth del pannello.
+3. Controlla il volume dell'app stessa, in un video o in un gioco.
+4. Ancora niente? Apri **Impostazioni**, poi **Suono**, e scegli un altro **Dispositivo di output**.
+
+## La stampante non si trova {#printer | Stampante}
+1. Controlla che la stampante sia accesa, abbia carta e sia collegata: con il suo cavo USB, o allo stesso Wi-Fi del computer.
+2. Spegni e riaccendi la stampante, poi stampa di nuovo dall'app.
+3. Ancora assente dalla finestra di stampa? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura**. Vedi [Stampare e scansionare](../devices/#printers).
+
+## Una chiavetta USB non compare {#usb | Chiavetta USB}
+1. Guarda nella barra laterale di **File**: le chiavette compaiono lì, non sul desktop.
+2. Scollega la chiavetta, aspetta qualche secondo e collegala a un'altra porta USB.
+3. Una chiavetta tolta da un PC Windows senza espellerla può rifiutarsi di aprirsi: ricollegala a Windows, espellila da lì, poi riprova.
+4. Una chiavetta formattata su un Mac (APFS) qui non si apre: vedi [Portare i tuoi file](../switch/#files).
+
+## Il computer è lento {#slow | Computer lento}
+- **Chiudi quello che non usi più**, soprattutto le schede del browser: ognuna occupa memoria.
+- **COSMIC Monitor**, nella libreria delle app, mostra quale app occupa il processore o la memoria.
+- **Gli aggiornamenti si scaricano in background** ogni tanto: nel frattempo il computer può essere un po' più lento.
+- **Riavvia** ogni tanto: così si completano anche gli aggiornamenti.
+- **Il disco è quasi pieno?** Vedi [Liberare spazio](../files/#free-up-space).
 
 ## Gli aggiornamenti non si installano {#no-updates | Aggiornamenti}
 1. Controlla che il computer sia connesso a internet.

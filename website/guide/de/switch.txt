@@ -1,0 +1,45 @@
+title: Von Windows oder einem Mac umsteigen
+nav: Von Windows oder einem Mac
+head: Von Windows oder einem Mac umsteigen · Anleitung für Sterenn OS
+description: Ihre Dateien, die Fotos Ihres Handys, Lesezeichen und Passwörter und Ihre E-Mails von einem Windows-PC oder Mac mitnehmen, dann Ihre Programme wiederfinden.
+lead: Ihre Dateien, Fotos, Lesezeichen und E-Mails kommen in wenigen Schritten mit. Machen Sie es einmal, am ersten Tag, solange der alte Computer noch läuft.
+
+## Ihre Dateien mitnehmen {#files | Ihre Dateien}
+1. Kopieren Sie auf dem alten Computer Ihre Ordner auf einen USB-Stick oder eine externe Festplatte: **Dokumente**, **Bilder**, **Musik**, **Videos** und den **Schreibtisch**, wenn Sie dort Dateien aufbewahren.
+2. Stecken Sie den Stick in den Sterenn-OS-Computer: Er erscheint in der Seitenleiste von **Dateien**.
+3. Kopieren Sie den Inhalt jedes Ordners in den gleichnamigen Ordner Ihres persönlichen Ordners.
+
+- **Von einem Mac** muss der Stick mit **exFAT** formatiert sein: Ein Stick im Mac-Format (APFS oder Mac OS Extended) öffnet sich hier nicht. Das Festplattendienstprogramm des Mac formatiert ihn mit exFAT, wodurch er gelöscht wird.
+- **Windows ist noch auf diesem Computer**, auf einem eigenen Laufwerk? Seine Dateien können sich in Dateien öffnen: siehe [Weitere Laufwerke](../files/#other-disks).
+- **Ihre Dateien liegen in OneDrive, iCloud oder Google Drive?** Öffnen Sie die Website des Dienstes in Firefox und laden Sie sie herunter.
+
+## Fotos vom Handy {#phone | Fotos vom Handy}
+- **Ein Android-Handy**: Schließen Sie es mit seinem USB-Kabel an, entsperren Sie es und wählen Sie in seiner Benachrichtigung die Dateiübertragung. Das Handy öffnet sich in Dateien: Die Fotos liegen im Ordner **DCIM**.
+- **Ein iPhone, oder ohne Kabel**: Installieren Sie **LocalSend** aus dem COSMIC Store und die kostenlose App LocalSend auf dem Handy. Im selben WLAN senden Sie die Fotos vom Handy aus: Der Computer empfängt sie in **Downloads**.
+- **Fotos, die schon online sind** (Google Fotos, iCloud): Öffnen Sie die Website des Dienstes in Firefox, um sie anzusehen oder herunterzuladen.
+
+## Lesezeichen und Passwörter {#browser | Lesezeichen und Passwörter}
+**Firefox** ist der Browser von Sterenn OS.
+
+- **Sie haben Firefox benutzt**: Melden Sie sich in Firefox bei Ihrem Mozilla-Konto an, und Ihre Lesezeichen, Passwörter und Ihr Verlauf kommen zurück.
+- **Sie haben Chrome oder Edge benutzt**: Am einfachsten behalten Sie ihn. Installieren Sie ihn über **Apps installieren**, *Browser*, und melden Sie sich mit demselben Google- oder Microsoft-Konto an.
+- **Um zu Firefox zu wechseln**: Exportieren Sie auf dem alten Computer in den Einstellungen des Browsers die Lesezeichen (eine HTML-Datei) und die Passwörter (eine CSV-Datei). In Firefox öffnet [[Strg]] + [[Umschalt]] + [[O]] die Lesezeichen, wo Sie die HTML-Datei importieren, und die Seite `about:logins` importiert die Passwörter. Löschen Sie danach die CSV-Datei: Jeder könnte sie lesen.
+
+Ein Passwortmanager (1Password, Bitwarden…) funktioniert hier genauso: siehe [Ihre Windows- und Mac-Programme](../apps/#alternatives).
+
+## E-Mail, Kontakte und Kalender {#mail | E-Mail}
+Öffnen Sie **Thunderbird** und fügen Sie Ihr E-Mail-Konto mit Ihrer Adresse und Ihrem Passwort hinzu: Gmail, Outlook.com und die meisten Anbieter behalten Ihre E-Mails auf ihren Servern, also kommt alles zurück. Thunderbird bietet auch an, die Kontakte und Kalender desselben Kontos hinzuzufügen.
+
+## Ihre Programme und Spiele {#software | Programme und Spiele}
+Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren, aber fast jedes hat eine kostenlose Alternative: siehe [Ihre Windows- und Mac-Programme](../apps/#alternatives). Die meisten Steam-Spiele laufen so, wie sie sind: siehe [Spiele](../apps/#games).
+
+## Was sich ändert {#changes | Was sich ändert}
+- **Die Windows-Taste** (oder **Befehl** auf einem Mac) heißt hier [[Super]]. Allein gedrückt öffnet sie den Starter: Tippen Sie den Namen einer App, dann [[Eingabe]].
+- **Apps kommen aus Apps installieren und dem COSMIC Store**, nicht von Websites: Sie sind geprüft und aktualisieren sich selbst.
+- **Sterenn OS aktualisiert sich selbst**, im Hintergrund, und schließt beim nächsten Neustart ab. Kein Neustart wird Ihnen aufgezwungen.
+- **Kopieren, Einfügen und die üblichen Tastenkürzel** bleiben gleich: [[Strg]] + [[C]], [[Strg]] + [[V]], [[Strg]] + [[Z]].
+
+related:
+- [Der Einstieg](../start/)
+- [Die bekanntesten Apps installieren](../apps/#install-apps)
+- [Dateien schützen](../files/#backup)

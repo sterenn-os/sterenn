@@ -9,6 +9,10 @@ start | Primi passi | Il desktop, le tue app, le tue finestre e la cassetta degl
 - [Aprire un'app](start/#open-apps)
 - [Sistemare le finestre](start/#windows)
 - [Bloccare, riavviare o spegnere](start/#power)
+switch | Arrivare da Windows o da un Mac | I tuoi file, le foto, i segnalibri e la posta, portati con te.
+- [Portare i tuoi file](switch/#files)
+- [Le foto del telefono](switch/#phone)
+- [Segnalibri e password](switch/#browser)
 apps | App | Le app che ti servono, e i tuoi siti preferiti come app.
 - [Installare le app più conosciute](apps/#install-apps)
 - [Trovare qualsiasi altra app](apps/#store)
@@ -18,11 +22,16 @@ family | Condividere il computer | Un account per ogni persona, e una cartella p
 - [Un account per ogni persona](family/#accounts)
 - [Cambiare persona senza chiudere la sessione](family/#switch-user)
 - [Condividere file nella cartella Famiglia](family/#family-folder)
+- [Cambiare o reimpostare una password](family/#password)
 parental | Controllo parentale | Tempo di utilizzo, ora di andare a letto, siti web e app, per ogni figlio.
 - [Aggiungere un account per un figlio](parental/#add-child)
 - [Scegliere il tempo di utilizzo di ogni giorno](parental/#screen-time)
 - [Scegliere i siti web](parental/#websites)
 - [Dare più tempo](parental/#more-time)
+kids | Per bambini e ragazzi | Il tuo tempo di utilizzo, chiedere più tempo, e cosa vedono i genitori.
+- [Il tuo tempo di utilizzo](kids/#time)
+- [Chiedere più tempo](kids/#more-time)
+- [Cosa possono vedere i tuoi genitori](kids/#parents-see)
 files | File e backup | Trovare i tuoi file, conservarne una copia, portarli con te.
 - [Dove sono i tuoi file](files/#where)
 - [Proteggere i tuoi file](files/#backup)
@@ -35,6 +44,7 @@ updates | Aggiornamenti | Come Sterenn OS resta aggiornato, e come tornare indie
 devices | Dispositivi e aspetto | Stampanti, schermi, batteria e l'aspetto del tuo desktop.
 - [Stampare e scansionare](devices/#printers)
 - [Rinominare il computer](devices/#computer-name)
+- [Cambiare la lingua](devices/#language)
 - [Scuro o chiaro, dimensione e disposizione](devices/#look)
 accessibility | Accessibilità | Testo più grande, zoom, un lettore dello schermo, solo la tastiera.
 - [Ingrandire tutto](accessibility/#bigger)
@@ -51,5 +61,6 @@ advanced | Per utenti esperti | Il terminale, i comandi ujust, i canali e le ver
 troubleshooting | Risoluzione dei problemi | Quando qualcosa non funziona, e dove trovare aiuto.
 - [Il computer non si avvia](troubleshooting/#no-boot)
 - [Qualcosa non va da un aggiornamento](troubleshooting/#bad-update)
+- [Niente Internet o niente Wi-Fi](troubleshooting/#no-wifi)
 - [Ottenere aiuto](troubleshooting/#help)
 :::

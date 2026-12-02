@@ -9,6 +9,10 @@ start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und der Werkzeugkast
 - [Eine App öffnen](start/#open-apps)
 - [Ihre Fenster ordnen](start/#windows)
 - [Sperren, neu starten oder ausschalten](start/#power)
+switch | Von Windows oder einem Mac umsteigen | Ihre Dateien, Fotos, Lesezeichen und E-Mails, mitgenommen.
+- [Ihre Dateien mitnehmen](switch/#files)
+- [Fotos vom Handy](switch/#phone)
+- [Lesezeichen und Passwörter](switch/#browser)
 apps | Apps | Die Apps, die Sie brauchen, und Ihre Lieblingsseiten als Apps.
 - [Die bekanntesten Apps installieren](apps/#install-apps)
 - [Jede andere App finden](apps/#store)
@@ -18,11 +22,16 @@ family | Den Computer teilen | Ein Konto für jede Person und ein Ordner für di
 - [Ein Konto für jede Person](family/#accounts)
 - [Die Person wechseln, ohne Ihre Sitzung zu schließen](family/#switch-user)
 - [Dateien im Ordner Familie teilen](family/#family-folder)
+- [Ein Passwort ändern oder zurücksetzen](family/#password)
 parental | Jugendschutz | Bildschirmzeit, Schlafenszeit, Websites und Apps, für jedes Kind.
 - [Ein Kinderkonto hinzufügen](parental/#add-child)
 - [Die Bildschirmzeit jedes Tages wählen](parental/#screen-time)
 - [Die Websites wählen](parental/#websites)
 - [Mehr Zeit geben](parental/#more-time)
+kids | Für Kinder und Jugendliche | Deine Bildschirmzeit, um mehr Zeit bitten, und was deine Eltern sehen.
+- [Deine Bildschirmzeit](kids/#time)
+- [Um mehr Zeit bitten](kids/#more-time)
+- [Was deine Eltern sehen können](kids/#parents-see)
 files | Dateien und Sicherungen | Ihre Dateien finden, eine Kopie aufbewahren, sie mitnehmen.
 - [Wo Ihre Dateien sind](files/#where)
 - [Dateien schützen](files/#backup)
@@ -35,6 +44,7 @@ updates | Updates | Wie Sterenn OS aktuell bleibt, und wie Sie zurückgehen.
 devices | Geräte und Aussehen | Drucker, Bildschirme, Akku und das Aussehen Ihres Desktops.
 - [Drucken und scannen](devices/#printers)
 - [Den Computer umbenennen](devices/#computer-name)
+- [Die Sprache ändern](devices/#language)
 - [Dunkel oder hell, Größe und Anordnung](devices/#look)
 accessibility | Barrierefreiheit | Größerer Text, Zoom, ein Bildschirmleser, nur die Tastatur.
 - [Alles größer machen](accessibility/#bigger)
@@ -51,5 +61,6 @@ advanced | Für Erfahrene | Das Terminal, ujust-Befehle, Kanäle und Versionen.
 troubleshooting | Problemlösung | Wenn etwas nicht funktioniert, und wo Sie Hilfe finden.
 - [Der Computer startet nicht](troubleshooting/#no-boot)
 - [Seit einem Update stimmt etwas nicht](troubleshooting/#bad-update)
+- [Kein Internet oder kein WLAN](troubleshooting/#no-wifi)
 - [Hilfe erhalten](troubleshooting/#help)
 :::

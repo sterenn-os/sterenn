@@ -1,0 +1,45 @@
+title: Para crianças e adolescentes
+nav: Para crianças e adolescentes
+head: Para crianças e adolescentes · Guia do Sterenn OS
+description: Sua conta, seu tempo de tela, pedir mais tempo, os sites e aplicativos bloqueados, e o que seus pais podem ver. Para ler com seu pai ou sua mãe.
+lead: Seus pais escolheram algumas regras para a sua conta. Veja como elas funcionam, e o que seus pais podem ver. Leiam juntos.
+
+## Sua conta {#account | Sua conta}
+Esta conta é sua: seus arquivos, seu papel de parede e sua foto. As outras crianças da casa têm a delas, e não podem abrir seus arquivos.
+
+A pasta **Família**, no Arquivos, é a exceção: toda a família pode abrir o que está nela.
+
+## Seu tempo de tela {#time | Tempo de tela}
+- **O disco** no alto da tela vai se esvaziando conforme seu tempo passa. Clique nele para ver o tempo que resta e quando sua sessão fecha.
+- **Uma mensagem** avisa você 10, 5 e 1 minuto antes do fim: salve o que estiver fazendo.
+- **Quando o tempo acaba**, ou na hora de dormir, sua sessão fecha. A tela de login diz quando você pode voltar.
+- **O tempo só conta enquanto você usa o computador**: com a tela bloqueada, ele para.
+
+!shot child-tour-rules | A página Suas regras do tour de primeiros passos: o tempo de tela de cada dia, o disco no alto da tela, os avisos antes do fim e como pedir mais tempo. | Suas regras, no seu tour de primeiros passos.
+
+Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tempo acaba, para você terminar a lição de casa.
+
+## Pedir mais tempo {#more-time | Mais tempo}
+1. Clique no disco no alto da tela, ou no aviso, e depois em **Pedir mais tempo**.
+2. Seu pai ou sua mãe vem, escolhe quanto tempo dar e digita a senha no seu computador.
+
+## Um site não abre {#websites | Sites}
+Alguns sites são bloqueados na sua conta, como os feitos para adultos. Um site de que você precisa, para a escola por exemplo, não abre? Peça ao seu pai ou à sua mãe: eles podem liberá-lo.
+
+## Instalar um aplicativo {#apps | Aplicativos}
+Você pode usar os aplicativos que seus pais marcaram. Para ter um novo, peça ao seu pai ou à sua mãe: instalar precisa da senha deles, e depois eles o liberam. Programas baixados de sites não abrem na sua conta.
+
+## O que seus pais podem ver {#parents-see | O que os pais veem}
+No Controle parental, seus pais veem:
+
+- Quanto tempo você usou o computador a cada dia, durante um ano.
+- Os aplicativos que você mais usou.
+- Se você só pode abrir alguns sites, os que você tentou abrir e não estão na sua lista, para que eles possam adicioná-los.
+
+O controle parental não mostra a eles o que você escreve, suas mensagens, suas fotos nem as páginas que você lê.
+
+> note: **Algo está errado?** Uma mensagem, um site ou um jogo deixa você mal ou desconfortável: feche e converse sobre isso com seu pai, sua mãe ou um adulto de confiança.
+
+related:
+- [Controle parental, para os pais](../parental/)
+- [A pasta Família](../family/#family-folder)

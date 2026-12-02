@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Risoluzione dei problemi · Guida di Sterenn OS</title>
-  <meta name="description" content="Cosa fare se il computer non si avvia, qualcosa non va da un aggiornamento, il desktop o un’app non funziona, o gli aggiornamenti non si installano.">
+  <meta name="description" content="Cosa fare se il computer o il desktop non si avvia, dopo un aggiornamento, per un’app, il Wi-Fi, l’audio, una stampante, una chiavetta USB o la lentezza.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/it/docs/troubleshooting/">
   <meta property="og:title" content="Risoluzione dei problemi · Guida di Sterenn OS">
-  <meta property="og:description" content="Cosa fare se il computer non si avvia, qualcosa non va da un aggiornamento, il desktop o un’app non funziona, o gli aggiornamenti non si installano.">
+  <meta property="og:description" content="Cosa fare se il computer o il desktop non si avvia, dopo un aggiornamento, per un’app, il Wi-Fi, l’audio, una stampante, una chiavetta USB o la lentezza.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -77,9 +77,11 @@
         <ul>
           <li><a href="../">Inizio della guida</a></li>
           <li><a href="../start/">Primi passi</a></li>
+          <li><a href="../switch/">Arrivare da Windows o da un Mac</a></li>
           <li><a href="../apps/">App</a></li>
           <li><a href="../family/">Condividere il computer</a></li>
           <li><a href="../parental/">Controllo parentale</a></li>
+          <li><a href="../kids/">Per bambini e ragazzi</a></li>
           <li><a href="../files/">File e backup</a></li>
           <li><a href="../updates/">Aggiornamenti</a></li>
           <li><a href="../devices/">Dispositivi e aspetto</a></li>
@@ -93,6 +95,12 @@
               <li><a href="#no-desktop">Niente desktop</a></li>
               <li><a href="#repair">Riparare</a></li>
               <li><a href="#apps">Un’app</a></li>
+              <li><a href="#frozen">App bloccata</a></li>
+              <li><a href="#no-wifi">Wi-Fi</a></li>
+              <li><a href="#no-sound">Audio</a></li>
+              <li><a href="#printer">Stampante</a></li>
+              <li><a href="#usb">Chiavetta USB</a></li>
+              <li><a href="#slow">Computer lento</a></li>
               <li><a href="#no-updates">Aggiornamenti</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
               <li><a href="#help">Ottenere aiuto</a></li>
@@ -125,6 +133,7 @@
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
+      <p>Senza questo comando, l’avvio successivo torna alla nuova versione: scegli di nuovo <code>ostree:1</code>.</p>
       <p>Gli aggiornamenti automatici potrebbero reinstallare la versione difettosa: mettili in pausa finché non esce una correzione, con i comandi di <a href="#bad-update">Qualcosa non va da un aggiornamento</a>.</p>
     </section>
 
@@ -202,6 +211,77 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
           <p>Un’app di FlatPark dà problemi? <code>ujust toggle-flatpark off</code> rimuove le sue app e disattiva FlatPark.</p>
         </div>
       </details>
+    </section>
+
+    <section class="block">
+      <h2 id="frozen">Un’app è bloccata</h2>
+      <ol class="do">
+        <li>Aspetta qualche secondo: l’app potrebbe essere occupata.</li>
+        <li>Premi <kbd>Super</kbd> + <kbd>Q</kbd> per chiudere la sua finestra, poi riapri l’app.</li>
+        <li>Non succede niente? Fai clic sul pulsante di spegnimento, all’estrema destra del pannello, poi su <b>Disconnetti</b>, e accedi di nuovo. Anche le altre app si chiudono: prima salva il tuo lavoro.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Per utenti esperti</strong></summary>
+        <div>
+          <p>Chiudere un’app Flatpak che non risponde più:</p>
+          <div class="code">
+            <pre><code>flatpak ps
+flatpak kill org.example.App</code></pre>
+            <button type="button" class="copy" data-copy>Copia</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="no-wifi">Niente Internet o niente Wi-Fi</h2>
+      <ol class="do">
+        <li>Fai clic sull’icona della rete a destra del pannello: il Wi-Fi deve essere attivo, la modalità aereo disattivata e la tua rete connessa.</li>
+        <li>Scegli di nuovo la tua rete e riscrivi la sua password: spesso è su un’etichetta sotto il router.</li>
+        <li>Anche gli altri dispositivi sono senza Internet? Stacca il router per 30 secondi, poi aspetta che si riavvii.</li>
+        <li>Ancora niente? Riavvia il computer. Funziona anche un cavo di rete, se il computer ha una presa per collegarlo.</li>
+      </ol>
+      <p class="note"><strong>Buono a sapersi.</strong> Una volta aperta in Firefox, questa guida resta leggibile anche senza Internet.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="no-sound">Niente audio</h2>
+      <ol class="do">
+        <li>Fai clic sull’icona dell’altoparlante a destra del pannello: il volume deve essere alto e non disattivato, e l’uscita giusta scelta (gli altoparlanti, le cuffie o uno schermo collegato in HDMI).</li>
+        <li>Cuffie Bluetooth? Controlla che siano connesse, nell’icona Bluetooth del pannello.</li>
+        <li>Controlla il volume dell’app stessa, in un video o in un gioco.</li>
+        <li>Ancora niente? Apri <b>Impostazioni</b>, poi <b>Suono</b>, e scegli un altro <b>Dispositivo di output</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="printer">La stampante non si trova</h2>
+      <ol class="do">
+        <li>Controlla che la stampante sia accesa, abbia carta e sia collegata: con il suo cavo USB, o allo stesso Wi-Fi del computer.</li>
+        <li>Spegni e riaccendi la stampante, poi stampa di nuovo dall’app.</li>
+        <li>Ancora assente dalla finestra di stampa? Apri <b>Strumenti di Sterenn OS</b>, poi <b>Stampare e scansionare</b>, e fai clic su <b>Aggiungi o configura</b>. Vedi <a href="../devices/#printers">Stampare e scansionare</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="usb">Una chiavetta USB non compare</h2>
+      <ol class="do">
+        <li>Guarda nella barra laterale di <b>File</b>: le chiavette compaiono lì, non sul desktop.</li>
+        <li>Scollega la chiavetta, aspetta qualche secondo e collegala a un’altra porta USB.</li>
+        <li>Una chiavetta tolta da un PC Windows senza espellerla può rifiutarsi di aprirsi: ricollegala a Windows, espellila da lì, poi riprova.</li>
+        <li>Una chiavetta formattata su un Mac (APFS) qui non si apre: vedi <a href="../switch/#files">Portare i tuoi file</a>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="slow">Il computer è lento</h2>
+      <ul>
+        <li><b>Chiudi quello che non usi più</b>, soprattutto le schede del browser: ognuna occupa memoria.</li>
+        <li><b>COSMIC Monitor</b>, nella libreria delle app, mostra quale app occupa il processore o la memoria.</li>
+        <li><b>Gli aggiornamenti si scaricano in background</b> ogni tanto: nel frattempo il computer può essere un po' più lento.</li>
+        <li><b>Riavvia</b> ogni tanto: così si completano anche gli aggiornamenti.</li>
+        <li><b>Il disco è quasi pieno?</b> Vedi <a href="../files/#free-up-space">Liberare spazio</a>.</li>
+      </ul>
     </section>
 
     <section class="block">

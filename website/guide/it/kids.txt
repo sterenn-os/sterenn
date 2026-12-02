@@ -1,0 +1,45 @@
+title: Per bambini e ragazzi
+nav: Per bambini e ragazzi
+head: Per bambini e ragazzi · Guida di Sterenn OS
+description: Il tuo account, il tuo tempo di utilizzo, chiedere più tempo, i siti e le app bloccati, e cosa possono vedere i tuoi genitori. Da leggere con un genitore.
+lead: I tuoi genitori hanno scelto alcune regole per il tuo account. Ecco come funzionano, e cosa possono vedere i tuoi genitori. Leggetela insieme.
+
+## Il tuo account {#account | Il tuo account}
+Questo account è tuo: i tuoi file, il tuo sfondo e la tua immagine. Gli altri bambini di casa hanno il loro, e non possono aprire i tuoi file.
+
+La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire quello che c'è dentro.
+
+## Il tuo tempo di utilizzo {#time | Tempo di utilizzo}
+- **Il disco** in alto sullo schermo si svuota mentre il tuo tempo passa. Fai clic sopra per vedere il tempo rimasto e quando si chiude la tua sessione.
+- **Un messaggio** ti avvisa 10, 5 e 1 minuto prima della fine: salva quello che stai facendo.
+- **Quando il tempo è finito**, o all'ora di andare a letto, la tua sessione si chiude. La schermata di accesso dice quando puoi tornare.
+- **Il tempo conta solo mentre usi il computer**: quando lo schermo è bloccato, si ferma.
+
+!shot child-tour-rules | La pagina Le tue regole del tour dei primi passi: il tempo di utilizzo di ogni giorno, il disco in alto sullo schermo, gli avvisi prima della fine e come chiedere più tempo. | Le tue regole, nel tuo tour dei primi passi.
+
+Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando il tempo è finito, così puoi finire i compiti.
+
+## Chiedere più tempo {#more-time | Più tempo}
+1. Fai clic sul disco in alto sullo schermo, o sull'avviso, poi su **Chiedi più tempo**.
+2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password sul tuo computer.
+
+## Un sito non si apre {#websites | Siti web}
+Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Un sito che ti serve, per la scuola per esempio, non si apre? Chiedi a un genitore: può permetterlo.
+
+## Installare un'app {#apps | App}
+Puoi usare le app che i tuoi genitori hanno spuntato. Per averne una nuova, chiedi a un genitore: per installarla serve la sua password, poi la permette. I programmi scaricati dai siti web non si avviano sul tuo account.
+
+## Cosa possono vedere i tuoi genitori {#parents-see | Cosa vedono i genitori}
+In Controllo parentale, i tuoi genitori vedono:
+
+- Quanto tempo hai usato il computer ogni giorno, per un anno.
+- Le app che hai usato di più.
+- Se puoi aprire solo alcuni siti, quelli che hai provato ad aprire e che non sono nella tua lista, così possono aggiungerli.
+
+Il controllo parentale non mostra loro quello che scrivi, i tuoi messaggi, le tue foto o le pagine che leggi.
+
+> note: **Qualcosa non va?** Un messaggio, un sito o un gioco ti fa stare male o a disagio: chiudilo e parlane con un genitore o con un adulto di cui ti fidi.
+
+related:
+- [Controllo parentale, per i genitori](../parental/)
+- [La cartella Famiglia](../family/#family-folder)

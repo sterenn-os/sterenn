@@ -9,6 +9,10 @@ start | Primeros pasos | El escritorio, tus aplicaciones, tus ventanas y la caja
 - [Abrir una aplicación](start/#open-apps)
 - [Organizar tus ventanas](start/#windows)
 - [Bloquear, reiniciar o apagar](start/#power)
+switch | Venir de Windows o de un Mac | Tus archivos, fotos, marcadores y correo, contigo.
+- [Traer tus archivos](switch/#files)
+- [Las fotos de tu teléfono](switch/#phone)
+- [Marcadores y contraseñas](switch/#browser)
 apps | Aplicaciones | Las aplicaciones que necesitas, y tus sitios favoritos como aplicaciones.
 - [Instalar las aplicaciones más conocidas](apps/#install-apps)
 - [Encontrar cualquier otra aplicación](apps/#store)
@@ -18,11 +22,16 @@ family | Compartir el ordenador | Una cuenta para cada persona, y una carpeta pa
 - [Una cuenta para cada persona](family/#accounts)
 - [Cambiar de persona sin cerrar tu sesión](family/#switch-user)
 - [Compartir archivos en la carpeta Familia](family/#family-folder)
+- [Cambiar o restablecer una contraseña](family/#password)
 parental | Control parental | Tiempo de pantalla, hora de dormir, sitios web y aplicaciones, para cada niño.
 - [Añadir una cuenta infantil](parental/#add-child)
 - [Elegir el tiempo de pantalla de cada día](parental/#screen-time)
 - [Elegir los sitios web](parental/#websites)
 - [Dar más tiempo](parental/#more-time)
+kids | Para niños y adolescentes | Tu tiempo de pantalla, pedir más tiempo, y lo que ven tus padres.
+- [Tu tiempo de pantalla](kids/#time)
+- [Pedir más tiempo](kids/#more-time)
+- [Lo que tus padres pueden ver](kids/#parents-see)
 files | Archivos y copias de seguridad | Encontrar tus archivos, guardar una copia, llevártelos.
 - [Dónde están tus archivos](files/#where)
 - [Proteger tus archivos](files/#backup)
@@ -35,6 +44,7 @@ updates | Actualizaciones | Cómo se mantiene al día Sterenn OS, y cómo volver
 devices | Dispositivos y aspecto | Impresoras, pantallas, batería y el aspecto de tu escritorio.
 - [Imprimir y escanear](devices/#printers)
 - [Cambiar el nombre del ordenador](devices/#computer-name)
+- [Cambiar el idioma](devices/#language)
 - [Oscuro o claro, tamaño y disposición](devices/#look)
 accessibility | Accesibilidad | Texto más grande, zoom, un lector de pantalla, solo el teclado.
 - [Hacerlo todo más grande](accessibility/#bigger)
@@ -51,5 +61,6 @@ advanced | Para usuarios avanzados | La terminal, los comandos ujust, los canale
 troubleshooting | Solución de problemas | Cuando algo no funciona, y dónde pedir ayuda.
 - [El ordenador no arranca](troubleshooting/#no-boot)
 - [Algo va mal desde una actualización](troubleshooting/#bad-update)
+- [Sin internet o sin wifi](troubleshooting/#no-wifi)
 - [Obtener ayuda](troubleshooting/#help)
 :::

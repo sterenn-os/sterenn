@@ -9,6 +9,10 @@ start | Getting started | The desktop, your apps, your windows and the toolbox.
 - [Open an app](start/#open-apps)
 - [Arrange your windows](start/#windows)
 - [Lock, restart or shut down](start/#power)
+switch | Coming from Windows or a Mac | Your files, photos, bookmarks and mail, brought along.
+- [Bring your files](switch/#files)
+- [Photos from your phone](switch/#phone)
+- [Bookmarks and passwords](switch/#browser)
 apps | Apps | The apps you need, and your favorite sites as apps.
 - [Install the best-known apps](apps/#install-apps)
 - [Find any other app](apps/#store)
@@ -18,11 +22,16 @@ family | Sharing the computer | One account for each person, and a folder for th
 - [An account for each person](family/#accounts)
 - [Switch person without closing your session](family/#switch-user)
 - [Share files in the Family folder](family/#family-folder)
+- [Change or reset a password](family/#password)
 parental | Parental controls | Screen time, bedtime, websites and apps, for each child.
 - [Add a child account](parental/#add-child)
 - [Choose the screen time of each day](parental/#screen-time)
 - [Choose the websites](parental/#websites)
 - [Give more time](parental/#more-time)
+kids | For children and teens | Your screen time, asking for more, and what parents can see.
+- [Your screen time](kids/#time)
+- [Ask for more time](kids/#more-time)
+- [What your parents can see](kids/#parents-see)
 files | Files and backups | Find your files, keep a copy of them, take them along.
 - [Where your files are](files/#where)
 - [Protect your files](files/#backup)
@@ -35,6 +44,7 @@ updates | Updates | How Sterenn OS stays up to date, and how to go back.
 devices | Devices and look | Printers, screens, battery, and the look of your desktop.
 - [Print and scan](devices/#printers)
 - [Rename the computer](devices/#computer-name)
+- [Change the language](devices/#language)
 - [Dark or light, size and layout](devices/#look)
 accessibility | Accessibility | Bigger text, zoom, a screen reader, the keyboard alone.
 - [Make everything bigger](accessibility/#bigger)
@@ -51,5 +61,6 @@ advanced | For experienced users | The terminal, ujust commands, channels and ve
 troubleshooting | Troubleshooting | When something does not work, and where to get help.
 - [The computer does not start](troubleshooting/#no-boot)
 - [Something is wrong since an update](troubleshooting/#bad-update)
+- [No internet or no Wi-Fi](troubleshooting/#no-wifi)
 - [Get help](troubleshooting/#help)
 :::

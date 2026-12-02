@@ -1,0 +1,45 @@
+title: Para niños y adolescentes
+nav: Para niños y adolescentes
+head: Para niños y adolescentes · Guía de Sterenn OS
+description: Tu cuenta, tu tiempo de pantalla, pedir más tiempo, los sitios web y las aplicaciones bloqueados, y lo que tus padres pueden ver. Para leer con tus padres.
+lead: Tus padres eligieron algunas reglas para tu cuenta. Aquí tienes cómo funcionan y lo que tus padres pueden ver. Leedlo juntos.
+
+## Tu cuenta {#account | Tu cuenta}
+Esta cuenta es tuya: tus archivos, tu fondo de pantalla y tu foto. Los otros niños de la casa tienen la suya, y no pueden abrir tus archivos.
+
+La carpeta **Familia**, en Archivos, es la excepción: toda la familia puede abrir lo que hay dentro.
+
+## Tu tiempo de pantalla {#time | Tiempo de pantalla}
+- **El disco** de arriba de la pantalla se vacía a medida que pasa tu tiempo. Haz clic en él para ver el tiempo que te queda y cuándo se cierra tu sesión.
+- **Un mensaje** te avisa 10, 5 y 1 minuto antes del final: guarda lo que estás haciendo.
+- **Cuando se acaba el tiempo**, o a la hora de dormir, tu sesión se cierra. La pantalla de inicio de sesión dice cuándo puedes volver.
+- **El tiempo solo cuenta mientras usas el ordenador**: cuando la pantalla está bloqueada, se para.
+
+!shot child-tour-rules | La página Tus reglas del recorrido de primeros pasos: el tiempo de pantalla de cada día, el disco de arriba de la pantalla, los avisos antes del final y cómo pedir más tiempo. | Tus reglas, en tu recorrido de primeros pasos.
+
+Si tus padres lo permitieron, las aplicaciones del colegio siguen abiertas cuando se acaba el tiempo, para que puedas terminar los deberes.
+
+## Pedir más tiempo {#more-time | Más tiempo}
+1. Haz clic en el disco de arriba de la pantalla, o en el aviso, y luego en **Pedir más tiempo**.
+2. Tu padre o tu madre viene, elige cuánto tiempo darte y escribe su contraseña en tu ordenador.
+
+## Un sitio web no se abre {#websites | Sitios web}
+Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. ¿Un sitio que necesitas, para el colegio por ejemplo, no se abre? Pídeselo a tu padre o a tu madre: pueden permitirlo.
+
+## Instalar una aplicación {#apps | Aplicaciones}
+Puedes usar las aplicaciones que tus padres marcaron. Para tener una nueva, pídesela a tu padre o a tu madre: instalarla necesita su contraseña, y luego la permiten. Los programas descargados de sitios web no se abren en tu cuenta.
+
+## Lo que tus padres pueden ver {#parents-see | Lo que ven tus padres}
+En Control parental, tus padres ven:
+
+- Cuánto tiempo usaste el ordenador cada día, durante un año.
+- Las aplicaciones que más usaste.
+- Si solo puedes abrir algunos sitios web, los que intentaste abrir y no están en tu lista, para que puedan añadirlos.
+
+El control parental no les muestra lo que escribes, tus mensajes, tus fotos ni las páginas que lees.
+
+> note: **¿Algo va mal?** Un mensaje, un sitio web o un juego te hace sentir mal o incómodo: ciérralo y habla de ello con tu padre, tu madre o un adulto de confianza.
+
+related:
+- [Control parental, para los padres](../parental/)
+- [La carpeta Familia](../family/#family-folder)

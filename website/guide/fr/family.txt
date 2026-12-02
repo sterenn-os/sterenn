@@ -21,6 +21,13 @@ Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses f
 
 La personne peut ensuite changer son mot de passe et son image au même endroit.
 
+## Changer ou réinitialiser un mot de passe {#password | Mots de passe}
+- **Votre propre mot de passe** : ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Cliquez sur votre nom, puis sur **Modifier le mot de passe**.
+- **Quelqu'un a oublié le sien**, un enfant ou un adulte : un parent ouvre la même page avec son compte administrateur, clique sur le nom de la personne, puis sur **Modifier le mot de passe**, et en tape un nouveau.
+- **Vous avez oublié le vôtre, et personne d'autre n'est administrateur** : il ne peut pas être réinitialisé depuis le bureau. Demandez de l'aide dans les [Discussions](https://github.com/sterenn-os/sterenn/discussions). Un deuxième adulte avec un compte administrateur évite ce cas.
+
+> warn: **La phrase de passe du disque.** Si le disque est chiffré, une phrase de passe est demandée avant que Sterenn OS démarre. Personne ne peut la retrouver si elle est perdue : notez-la et gardez-la en lieu sûr.
+
 ## Changer de personne sans fermer votre session {#switch-user | Changer de personne}
 Quelqu'un d'autre peut utiliser l'ordinateur pendant que vos applications restent ouvertes.
 

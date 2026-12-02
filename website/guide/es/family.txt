@@ -22,6 +22,13 @@ Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa
 
 Después, la persona puede cambiar su contraseña y su foto en el mismo lugar.
 
+## Cambiar o restablecer una contraseña {#password | Contraseñas}
+- **Tu propia contraseña**: abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**. Haz clic en tu nombre y luego en **Cambiar la contraseña**.
+- **Alguien ha olvidado la suya**, un niño o un adulto: un padre abre la misma página con su cuenta de administrador, hace clic en el nombre de la persona y luego en **Cambiar la contraseña**, y escribe una nueva.
+- **Has olvidado la tuya, y nadie más es administrador**: no se puede restablecer desde el escritorio. Pide ayuda en las [Discusiones](https://github.com/sterenn-os/sterenn/discussions). Un segundo adulto con una cuenta de administrador evita este caso.
+
+> warn: **La frase de contraseña del disco.** Si el disco está cifrado, se pide una frase de contraseña antes de que arranque Sterenn OS. Nadie puede recuperarla si se pierde: apúntala y guárdala en un lugar seguro.
+
 ## Cambiar de persona sin cerrar tu sesión {#switch-user | Cambiar de persona}
 Otra persona puede usar el ordenador mientras tus aplicaciones siguen abiertas.
 
