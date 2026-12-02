@@ -252,6 +252,12 @@ pub(super) enum Body {
     /// Live session's last page: the checks to look at before installing,
     /// and the install guide
     Install,
+    /// A child's tour (tour_child.rs): its picture and its wallpaper
+    ChildLook,
+    /// ... the rules its parents turned on
+    ChildRules,
+    /// ... and the apps it can use
+    ChildApps,
 }
 
 pub(super) struct Page {
@@ -498,10 +504,19 @@ pub(super) fn belongings_rows() -> Vec<Row> {
 /// The pages of a tour. The first steps adapt to the person: the first page
 /// asks where they come from (Windows, macOS or Linux, for the bearings
 /// page), and those coming from Linux how well they know it: five short
-/// pages, or three for the experienced
-pub(super) fn pages(mode: &Mode, origin: Option<Origin>, experienced: bool) -> Vec<Page> {
+/// pages, or three for the experienced. A child (an account with parental
+/// controls rules) is asked nothing and gets its own first steps
+pub(super) fn pages(
+    mode: &Mode,
+    origin: Option<Origin>,
+    experienced: bool,
+    child: Option<&Child>,
+) -> Vec<Page> {
     match mode {
         Mode::FirstSteps => {
+            if let Some(child) = child {
+                return tour_child::pages(child);
+            }
             let welcome = Page::new(
                 "Welcome to Sterenn OS",
                 Some(

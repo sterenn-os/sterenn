@@ -326,7 +326,8 @@ pub fn is_admin() -> bool {
     })
 }
 
-/// What getent prints for a query ("passwd marie"), or nothing
+/// What getent answers to a query ("passwd marie"), "" when it knows
+/// nothing or is not there
 fn getent(args: &[&str]) -> String {
     Command::new("getent")
         .args(args)
@@ -367,6 +368,12 @@ pub fn admin_names() -> &'static [String] {
 pub fn first_name_of(login: &str) -> String {
     let account = getent(&["passwd", login]);
     first_name(&account).unwrap_or(login).to_owned()
+}
+
+/// The first name of the person whose session this is: "Welcome, Léa" in a
+/// child's first steps tour
+pub fn own_first_name() -> String {
+    first_name_of(&std::env::var("USER").unwrap_or_default())
 }
 
 /// The first word of the full name of an account (a line of passwd), if

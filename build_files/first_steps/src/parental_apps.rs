@@ -32,6 +32,11 @@ const NEVER_LISTED: &[&str] = &[
     "io.github.sterenn_os.ParentalControlsAgent",
 ];
 
+/// ... nor the first steps tour, which is a child's own (its picture, its
+/// wallpaper, its rules said simply, see tour_child.rs): it stays in its
+/// applications whatever a parent ticks
+const ALWAYS_SHOWN: &[&str] = &["io.github.sterenn_os.FirstSteps"];
+
 /// Categories left unticked when a parent turns the option on (the rest of
 /// the applications installed then are ticked)
 const NOT_TICKED_FIRST: &[&str] = &["TerminalEmulator", "System", "Development", "Network"];
@@ -205,7 +210,9 @@ fn launchers_in(dirs: &[PathBuf], lang: &str, every: bool) -> Vec<App> {
             else {
                 continue;
             };
-            if apps.contains_key(&id) || (!every && NEVER_LISTED.contains(&id.as_str())) {
+            let listed =
+                !NEVER_LISTED.contains(&id.as_str()) && !ALWAYS_SHOWN.contains(&id.as_str());
+            if apps.contains_key(&id) || (!every && !listed) {
                 continue;
             }
             let Some(entries) = read_entry(&path) else {
@@ -337,6 +344,8 @@ mod tests {
         write("org.example.Quiet", "NoDisplay=true\n");
         write("org.example.Gone", "Hidden=true\n");
         write("io.github.sterenn_os.ParentalControls", "");
+        // (never hidden from a child, so not in the list a parent ticks)
+        write("io.github.sterenn_os.FirstSteps", "");
         let ids = |apps: Vec<App>| apps.into_iter().map(|a| a.id).collect::<Vec<_>>();
         let dirs = [dir.clone()];
         assert_eq!(
@@ -349,12 +358,15 @@ mod tests {
         assert_eq!(
             every.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(),
             [
+                "io.github.sterenn_os.FirstSteps fr",
                 "io.github.sterenn_os.ParentalControls fr",
                 "org.example.Quiet fr",
                 "org.example.Shown fr"
             ]
         );
         assert!(is_own("io.github.sterenn_os.ParentalControls"));
+        // (the tour is an application the child uses, counted as one)
+        assert!(!is_own("io.github.sterenn_os.FirstSteps"));
         assert!(!is_own("org.example.Shown"));
     }
 

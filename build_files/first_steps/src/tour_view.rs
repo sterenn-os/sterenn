@@ -218,6 +218,9 @@ impl<T: Tour> App<T> {
             Body::Readiness => return self.readiness_view(space_s),
             Body::Install => return self.install_view(space_s),
             Body::Highlights(highlights) => return highlights_view(highlights),
+            Body::ChildLook => return self.child_look_view(space_s),
+            Body::ChildRules => return self.child_rules_view(space_s),
+            Body::ChildApps => return self.child_apps_view(space_s),
             Body::Rows(rows) => rows.iter().map(|row| self.row(row, space_s)).collect(),
         };
         section(rows)

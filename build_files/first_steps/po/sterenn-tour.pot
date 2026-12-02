@@ -1007,3 +1007,136 @@ msgstr ""
 
 msgid "Automatic tiling: Super + Y. Every shortcut: Super + F1."
 msgstr ""
+
+# A child's first steps tour (tour_child.rs), said to the child
+msgid "Welcome, {}"
+msgstr ""
+
+msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
+msgstr ""
+
+msgid "To change your picture or your wallpaper later, open “First steps” again."
+msgstr ""
+
+msgid "Your rules"
+msgstr ""
+
+msgid "Your parents set up this computer for you. Here is what changes."
+msgstr ""
+
+msgid "Only the rules your parents turned on show here."
+msgstr ""
+
+msgid "Apps for you"
+msgstr ""
+
+msgid "Here is what you can use on this computer."
+msgstr ""
+
+msgid "You find them all in the app library: Super + A."
+msgstr ""
+
+msgid "Your own picture"
+msgstr ""
+
+msgid "Your wallpaper"
+msgstr ""
+
+msgid "{} a day"
+msgstr ""
+
+msgid "{} a day, {} at the weekend"
+msgstr ""
+
+msgid "Only the time spent in front of the screen counts."
+msgstr ""
+
+msgid "Today, you have {} left."
+msgstr ""
+
+msgid "No computer from {} to {}"
+msgstr ""
+
+msgid "Your session closes by itself. Remember to save your work before."
+msgstr ""
+
+msgid "You are warned before the end"
+msgstr ""
+
+msgid "10, 5 and 1 minute before."
+msgstr ""
+
+msgid "Need more time?"
+msgstr ""
+
+msgid "Ask a parent: they confirm with their password."
+msgstr ""
+
+msgid "See how"
+msgstr ""
+
+msgid "Protected internet"
+msgstr ""
+
+msgid "Some sites do not open. A useful site is blocked? Tell a parent."
+msgstr ""
+
+msgid "Only the sites your parents chose open. You need another one? Tell a parent."
+msgstr ""
+
+msgid "One is missing? Ask a parent: they allow it in Parental controls."
+msgstr ""
+
+msgid "One is missing? Ask a parent: they can install it."
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "{h} h"
+msgstr ""
+
+msgid "{m} min"
+msgstr ""
+
+msgid "Go on the internet"
+msgstr ""
+
+msgid "Your documents and pictures"
+msgstr ""
+
+msgid "Make your own games"
+msgstr ""
+
+msgid "Play to learn"
+msgstr ""
+
+msgid "Draw"
+msgstr ""
+
+msgid "Write, calculate, present"
+msgstr ""
+
+msgid "Learn to type"
+msgstr ""
+
+msgid "Play with numbers"
+msgstr ""
+
+msgid "Race with Tux"
+msgstr ""
+
+msgid "An encyclopedia without internet"
+msgstr ""
+
+msgid "Look at the stars"
+msgstr ""
+
+msgid "Draw and touch up pictures"
+msgstr ""
+
+msgid "Take pictures"
+msgstr ""
+
+msgid "Calculate"
+msgstr ""

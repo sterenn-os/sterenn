@@ -1,0 +1,629 @@
+// The first steps tour of a child: an account with parental controls rules
+// gets three short pages, said to the child, in place of the adults' five
+// (where one comes from, apps to install, the computer's settings: nothing
+// a child can or should do). Its picture and wallpaper, the rules its
+// parents set (only those turned on), and the apps it can use.
+
+use super::*;
+use sterenn_apps::parental_apps;
+use sterenn_apps::parental_rules::{self, Now, Rules, Usage};
+
+/// The child whose tour this is
+#[derive(Clone, Debug)]
+pub(super) struct Child {
+    /// Its first name ("Welcome, Léa")
+    pub(super) name: String,
+    pub(super) rules: Rules,
+    /// Seconds of screen time left today (None: no limit today)
+    pub(super) left_today: Option<u64>,
+    /// The apps of the last page
+    pub(super) apps: Vec<ChildApp>,
+}
+
+/// An app of the child's last page
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct ChildApp {
+    /// Launcher id (org.mozilla.firefox)
+    pub(super) id: String,
+    /// Its name, in the session's language
+    pub(super) name: String,
+    pub(super) icon: String,
+    /// What it is for, in a child's words
+    pub(super) caption: &'static str,
+}
+
+/// The apps the last page shows: those of this list that are installed and
+/// that the child may use, in this order (the everyday ones, then what
+/// Sterenn OS offers children), each with what it is for. At most
+/// APPS_SHOWN, so that the page never scrolls.
+const APPS: &[(&str, &str)] = &[
+    ("org.mozilla.firefox", "Go on the internet"),
+    ("com.system76.CosmicFiles", "Your documents and pictures"),
+    ("edu.mit.Scratch", "Make your own games"),
+    ("org.kde.gcompris", "Play to learn"),
+    ("org.tuxpaint.Tuxpaint", "Draw"),
+    ("org.libreoffice.LibreOffice", "Write, calculate, present"),
+    ("com.tux4kids.tuxtype", "Learn to type"),
+    ("com.tux4kids.tuxmath", "Play with numbers"),
+    ("net.supertuxkart.SuperTuxKart", "Race with Tux"),
+    ("org.kiwix.desktop", "An encyclopedia without internet"),
+    ("org.stellarium.Stellarium", "Look at the stars"),
+    (
+        "com.github.PintaProject.Pinta",
+        "Draw and touch up pictures",
+    ),
+    ("org.gnome.Snapshot", "Take pictures"),
+    ("org.gnome.Calculator", "Calculate"),
+];
+/// Three lines of two
+const APPS_SHOWN: usize = 6;
+
+/// The picture and wallpaper sizes of the child's first page: bigger than
+/// the adults', which share their page with the theme and the layout.
+/// 9 pictures and 6 wallpapers fill a line (9 x 56 + 8 gaps = 6 x 92 + 5
+/// gaps, the gaps 16 wide).
+pub(super) const CHILD_AVATAR: u16 = 56;
+
+const WELCOME: &str = "Welcome, {}";
+const LIMIT_SAME: &str = "{} a day";
+const LIMIT_WEEKEND: &str = "{} a day, {} at the weekend";
+const LIMIT_CAPTION: &str = "Only the time spent in front of the screen counts.";
+const LEFT_TODAY: &str = "Today, you have {} left.";
+const BEDTIME: &str = "No computer from {} to {}";
+const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save your work before.";
+const WARNED: &str = "You are warned before the end";
+const WARNED_CAPTION: &str = "10, 5 and 1 minute before.";
+const MORE_TIME: &str = "Need more time?";
+const MORE_TIME_CAPTION: &str = "Ask a parent: they confirm with their password.";
+const SEE_HOW: &str = "See how";
+const WEB: &str = "Protected internet";
+const WEB_CAPTION: &str = "Some sites do not open. A useful site is blocked? Tell a parent.";
+const WEB_ONLY_CAPTION: &str =
+    "Only the sites your parents chose open. You need another one? Tell a parent.";
+const MISSING_ALLOW: &str = "One is missing? Ask a parent: they allow it in Parental controls.";
+const MISSING_INSTALL: &str = "One is missing? Ask a parent: they can install it.";
+const LIBRARY: &str = "You find them all in the app library: Super + A.";
+
+/// The texts of the child's tour that are not in a page's title,
+/// description or note, for the translation check
+pub(super) const TEXTS: &[&str] = &[
+    "Your own picture",
+    "Your wallpaper",
+    LIMIT_SAME,
+    LIMIT_WEEKEND,
+    LIMIT_CAPTION,
+    LEFT_TODAY,
+    BEDTIME,
+    BEDTIME_CAPTION,
+    WARNED,
+    WARNED_CAPTION,
+    MORE_TIME,
+    MORE_TIME_CAPTION,
+    SEE_HOW,
+    WEB,
+    WEB_CAPTION,
+    WEB_ONLY_CAPTION,
+    MISSING_ALLOW,
+    MISSING_INSTALL,
+    LIBRARY,
+    "{h} h {m} min",
+    "{h} h",
+    "{m} min",
+];
+
+/// What the apps are for: the captions of APPS, for the translation check
+pub(super) fn app_captions() -> impl Iterator<Item = &'static str> {
+    APPS.iter().map(|(_, caption)| *caption)
+}
+
+impl Child {
+    /// The child of this session, when its account has rules
+    pub(super) fn load() -> Option<Child> {
+        // (An administrator has none: sterenn-parental-helper refuses them)
+        if system::is_admin() {
+            return None;
+        }
+        let user = std::env::var("USER").ok()?;
+        let rules = Rules::load(&user)?;
+        let left_today = Now::read().and_then(|now| {
+            let used = Usage::load(&user).used_today(&now);
+            let extra = parental_rules::load_extra(&user);
+            parental_rules::verdict(&rules, used, &extra, &now)
+                .allowed_today
+                .map(|allowed| allowed.saturating_sub(used))
+        });
+        let lang = std::env::var("LANG").unwrap_or_default();
+        let apps = apps_shown(&parental_apps::installed(&lang), &rules);
+        Some(Child {
+            name: system::own_first_name(),
+            rules,
+            left_today,
+            apps,
+        })
+    }
+
+    /// A child with every rule on, for the translation check: every page,
+    /// every row
+    pub(super) fn sample() -> Child {
+        Child {
+            name: String::new(),
+            rules: Rules::default(),
+            left_today: None,
+            apps: Vec::new(),
+        }
+    }
+
+    /// The first page's title
+    pub(super) fn welcome(&self) -> String {
+        fill(tr(WELCOME), &self.name)
+    }
+}
+
+/// The apps of the last page: those of APPS that are installed, and allowed
+/// when a parent chose the child's applications
+fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> {
+    APPS.iter()
+        .filter_map(|(id, caption)| {
+            let app = installed.iter().find(|app| app.id == *id)?;
+            (!rules.apps_enabled || rules.allowed_apps.contains(&app.id)).then(|| ChildApp {
+                id: app.id.clone(),
+                name: app.name.clone(),
+                icon: app.icon.clone(),
+                caption,
+            })
+        })
+        .take(APPS_SHOWN)
+        .collect()
+}
+
+/// The launcher (.desktop file) of an app, where the system keeps them
+pub(super) fn launcher(id: &str) -> Option<PathBuf> {
+    parental_apps::APP_DIRS
+        .iter()
+        .map(|dir| Path::new(dir).join(format!("{id}.desktop")))
+        .find(|path| path.is_file())
+}
+
+/// "1 h 20 min", "2 h", "25 min"
+fn duration(seconds: u64) -> String {
+    let minutes = seconds.div_ceil(60);
+    let (h, m) = (minutes / 60, minutes % 60);
+    let text = match (h, m) {
+        (0, _) => tr("{m} min"),
+        (_, 0) => tr("{h} h"),
+        _ => tr("{h} h {m} min"),
+    };
+    text.replace("{h}", &h.to_string())
+        .replace("{m}", &m.to_string())
+}
+
+/// A rule said to the child: the icon of its row, a title, a caption, and
+/// whether the row has the button that shows how to ask for more time
+#[derive(Debug, PartialEq)]
+pub(super) struct RuleRow {
+    pub(super) icon: &'static str,
+    pub(super) title: String,
+    pub(super) caption: String,
+    pub(super) more_time: bool,
+}
+
+/// The rules a parent turned on, as rows; none: the tour has no rules page
+pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
+    let rules = &child.rules;
+    let minutes = |minutes: u32| duration(u64::from(minutes) * 60);
+    let bedtime = rules.bedtime_enabled && rules.bedtime_start != rules.bedtime_end;
+    let mut rows = Vec::new();
+    if rules.limit_enabled {
+        let title = if rules.weekdays == rules.weekend {
+            fill(tr(LIMIT_SAME), &minutes(rules.weekdays))
+        } else {
+            fill(
+                &fill(tr(LIMIT_WEEKEND), &minutes(rules.weekdays)),
+                &minutes(rules.weekend),
+            )
+        };
+        let mut caption = tr(LIMIT_CAPTION).to_owned();
+        if let Some(left) = child.left_today.filter(|left| *left > 0) {
+            caption.push(' ');
+            caption.push_str(&fill(tr(LEFT_TODAY), &duration(left)));
+        }
+        rows.push(RuleRow {
+            icon: "sterenn-tour-time",
+            title,
+            caption,
+            more_time: false,
+        });
+    }
+    if bedtime {
+        rows.push(RuleRow {
+            icon: "sterenn-tour-bedtime",
+            title: fill(
+                &fill(tr(BEDTIME), &parental_rules::clock(rules.bedtime_start)),
+                &parental_rules::clock(rules.bedtime_end),
+            ),
+            caption: tr(BEDTIME_CAPTION).to_owned(),
+            more_time: false,
+        });
+    }
+    // The session closes at some point: the warnings before it, and the
+    // way to ask for more time
+    if rules.limit_enabled || bedtime {
+        rows.push(RuleRow {
+            icon: "sterenn-tour-warning",
+            title: tr(WARNED).to_owned(),
+            caption: tr(WARNED_CAPTION).to_owned(),
+            more_time: false,
+        });
+        rows.push(RuleRow {
+            icon: "sterenn-tour-more-time",
+            title: tr(MORE_TIME).to_owned(),
+            caption: tr(MORE_TIME_CAPTION).to_owned(),
+            more_time: true,
+        });
+    }
+    if rules.filters_web() {
+        rows.push(RuleRow {
+            icon: "sterenn-tour-web-filter",
+            title: tr(WEB).to_owned(),
+            caption: tr(if rules.only_allowed {
+                WEB_ONLY_CAPTION
+            } else {
+                WEB_CAPTION
+            })
+            .to_owned(),
+            more_time: false,
+        });
+    }
+    rows
+}
+
+/// The child's tour: its look, its rules when it has some turned on, its
+/// apps
+pub(super) fn pages(child: &Child) -> Vec<Page> {
+    // (No note under the pictures and the wallpapers: they need the room)
+    let look = Page::new(
+        WELCOME,
+        Some("This computer is ready for you. Start by choosing your picture and your wallpaper."),
+        Body::ChildLook,
+    );
+    let rules = Page {
+        note: Some("Only the rules your parents turned on show here."),
+        ..Page::new(
+            "Your rules",
+            Some("Your parents set up this computer for you. Here is what changes."),
+            Body::ChildRules,
+        )
+    };
+    let apps = Page {
+        note: Some("To change your picture or your wallpaper later, open “First steps” again."),
+        ..Page::new(
+            "Apps for you",
+            Some("Here is what you can use on this computer."),
+            Body::ChildApps,
+        )
+    };
+    if rule_rows(child).is_empty() {
+        vec![look, apps]
+    } else {
+        vec![look, rules, apps]
+    }
+}
+
+impl<T: Tour> App<T> {
+    /// The child's first page: its picture and its wallpaper, bigger than
+    /// on the adults' page (each choice applies at once)
+    pub(super) fn child_look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let faces: Vec<Element<'a, Message>> = self
+            .avatars
+            .iter()
+            .enumerate()
+            .map(|(i, (path, handle))| {
+                style::picture_button(
+                    handle.clone(),
+                    CHILD_AVATAR,
+                    self.avatar == Some(i),
+                    Message::Avatar(i),
+                )
+                .name(format!(
+                    "{}: {}",
+                    tr("Your own picture"),
+                    style::image_name(path)
+                ))
+                .into()
+            })
+            .collect();
+        let thumbs: Vec<Element<'a, Message>> = self
+            .wallpapers
+            .iter()
+            .enumerate()
+            .map(|(i, (path, handle))| {
+                widget::button::image(handle.clone())
+                    .name(format!(
+                        "{}: {}",
+                        tr("Your wallpaper"),
+                        style::image_name(path)
+                    ))
+                    .width(92)
+                    .height(52)
+                    .selected(self.wallpaper.as_deref() == Some(path.as_path()))
+                    .on_press(Message::Wallpaper(i))
+                    .into()
+            })
+            .collect();
+        let mut column = widget::column::with_capacity(4).spacing(space_s);
+        if !faces.is_empty() {
+            column = column.push(heading("Your own picture")).push(
+                widget::flex_row(faces)
+                    .row_spacing(space_s)
+                    .column_spacing(space_s),
+            );
+        }
+        if !thumbs.is_empty() {
+            column = column.push(heading("Your wallpaper")).push(
+                widget::flex_row(thumbs)
+                    .row_spacing(space_s)
+                    .column_spacing(space_s),
+            );
+        }
+        column.into()
+    }
+
+    /// The child's rules: one row for each rule its parents turned on
+    pub(super) fn child_rules_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let Some(child) = &self.child else {
+            return widget::space::horizontal().into();
+        };
+        let rows = rule_rows(child)
+            .into_iter()
+            .map(|rule| {
+                let mut items: Vec<Element<'a, Message>> = vec![
+                    widget::icon::from_name(rule.icon).size(40).into(),
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(text::heading(rule.title))
+                        .push(dim_caption(rule.caption).wrapping(Wrapping::Word))
+                        .width(Length::Fill)
+                        .into(),
+                ];
+                if rule.more_time {
+                    items.push(action_button(
+                        SEE_HOW,
+                        MORE_TIME,
+                        &Action::Launch(&[PARENTAL, "--more-time"]),
+                    ));
+                }
+                settings::item_row(items).spacing(space_s).into()
+            })
+            .collect();
+        section(rows)
+    }
+
+    /// The child's apps: a tile each, with what it is for and the button
+    /// that opens it, then whom to ask for another one
+    pub(super) fn child_apps_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        let Some(child) = &self.child else {
+            return widget::space::horizontal().into();
+        };
+        let tiles = child
+            .apps
+            .iter()
+            .enumerate()
+            .map(|(i, app)| {
+                widget::row::with_capacity(3)
+                    .spacing(space_s)
+                    .align_y(Alignment::Center)
+                    .push(widget::icon::from_name(app.icon.as_str()).size(32))
+                    .push(
+                        // (A long name is cut, the caption may take two
+                        // lines)
+                        widget::column::with_capacity(2)
+                            .spacing(2)
+                            .push(text::heading(app.name.as_str()).wrapping(Wrapping::None))
+                            .push(dim_caption(tr(app.caption)).wrapping(Wrapping::Word))
+                            .apply(widget::container)
+                            .width(Length::Fill)
+                            .clip(true),
+                    )
+                    .push(
+                        widget::button::standard(tr("Open"))
+                            .on_press_maybe((!self.leaving).then_some(Message::OpenApp(i))),
+                    )
+                    .apply(widget::container)
+                    .padding([theme::spacing().space_xs, space_s])
+                    .center_y(Length::Fixed(APP_TILE_HEIGHT))
+                    .width(Length::Fill)
+                    .class(theme::Container::List)
+                    .into()
+            })
+            .collect();
+        let missing = tr(if child.rules.apps_enabled {
+            MISSING_ALLOW
+        } else {
+            MISSING_INSTALL
+        });
+        widget::column::with_capacity(3)
+            .spacing(theme::spacing().space_xs)
+            .align_x(Alignment::Center)
+            .push(apps::grid(tiles))
+            .push(widget::space::vertical().height(theme::spacing().space_xxs))
+            .push(with_keys_centered(tr(LIBRARY)))
+            .push(
+                dim_caption(missing)
+                    .align_x(Alignment::Center)
+                    .wrapping(Wrapping::Word),
+            )
+            .into()
+    }
+
+    /// Opens an app of the child's last page (its launcher, as the app
+    /// library would)
+    pub(super) fn open_child_app(&mut self, i: usize) -> Task<Message> {
+        let Some(app) = self.child.as_ref().and_then(|child| child.apps.get(i)) else {
+            return Task::none();
+        };
+        let Some(path) = launcher(&app.id) else {
+            return Task::none();
+        };
+        failure::launch(
+            "gio",
+            &["launch", &path.to_string_lossy()],
+            app.name.clone(),
+            Message::OpenApp(i),
+            Message::Failed,
+        )
+    }
+}
+
+/// An app tile's height: its name and two lines of caption, in every
+/// language (as the live tour's highlight cards)
+const APP_TILE_HEIGHT: f32 = 80.0;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    fn child(rules: Rules) -> Child {
+        Child {
+            name: "Léa".into(),
+            rules,
+            left_today: Some(2 * 3600),
+            apps: Vec::new(),
+        }
+    }
+
+    fn app(id: &str) -> parental_apps::App {
+        parental_apps::App {
+            id: id.into(),
+            name: id.rsplit('.').next().unwrap_or(id).into(),
+            comment: String::new(),
+            icon: id.into(),
+            flatpak: Some(id.into()),
+            program: None,
+            categories: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn says_the_rules_turned_on_only() {
+        // Everything on: the limit, the bedtime, the warnings, more time,
+        // the protected internet
+        let all = rule_rows(&child(Rules::default()));
+        let icons: Vec<&str> = all.iter().map(|row| row.icon).collect();
+        assert_eq!(
+            icons,
+            [
+                "sterenn-tour-time",
+                "sterenn-tour-bedtime",
+                "sterenn-tour-warning",
+                "sterenn-tour-more-time",
+                "sterenn-tour-web-filter",
+            ]
+        );
+        assert_eq!(all[0].title, "2 h a day, 3 h at the weekend");
+        assert!(all[0].caption.ends_with("Today, you have 2 h left."));
+        assert_eq!(all[1].title, "No computer from 20:30 to 07:00");
+        assert!(all.iter().filter(|row| row.more_time).count() == 1);
+        // The same time every day is said once
+        let same = Rules {
+            weekend: 120,
+            ..Rules::default()
+        };
+        assert_eq!(rule_rows(&child(same))[0].title, "2 h a day");
+        // Only the web filter: no warnings, nothing to ask more time for
+        let web = Rules {
+            limit_enabled: false,
+            bedtime_enabled: false,
+            ..Rules::default()
+        };
+        let rows = rule_rows(&child(web));
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].icon, "sterenn-tour-web-filter");
+        // A bedtime that starts when it ends is no bedtime
+        let no_night = Rules {
+            limit_enabled: false,
+            web_filter: false,
+            bedtime_start: 60,
+            bedtime_end: 60,
+            ..Rules::default()
+        };
+        assert!(rule_rows(&child(no_night)).is_empty());
+    }
+
+    #[test]
+    fn no_time_left_is_not_said() {
+        let mut lea = child(Rules::default());
+        lea.left_today = Some(0);
+        assert_eq!(rule_rows(&lea)[0].caption, LIMIT_CAPTION);
+        lea.left_today = None;
+        assert_eq!(rule_rows(&lea)[0].caption, LIMIT_CAPTION);
+    }
+
+    #[test]
+    fn tour_has_a_rules_page_when_a_rule_is_on() {
+        let bodies = |rules: Rules| -> Vec<&'static str> {
+            pages(&child(rules)).iter().map(|page| page.title).collect()
+        };
+        assert_eq!(
+            bodies(Rules::default()),
+            [WELCOME, "Your rules", "Apps for you"]
+        );
+        assert_eq!(bodies(Rules::none()), [WELCOME, "Apps for you"]);
+    }
+
+    #[test]
+    fn shows_the_apps_installed_and_allowed() {
+        let installed: Vec<parental_apps::App> = [
+            "org.gnome.Calculator",
+            "edu.mit.Scratch",
+            "org.mozilla.firefox",
+            "org.example.Unknown",
+        ]
+        .into_iter()
+        .map(app)
+        .collect();
+        let ids = |rules: &Rules| -> Vec<String> {
+            apps_shown(&installed, rules)
+                .into_iter()
+                .map(|app| app.id)
+                .collect()
+        };
+        // In the list's order, whatever the order they are installed in,
+        // and nothing the list does not have
+        assert_eq!(
+            ids(&Rules::default()),
+            [
+                "org.mozilla.firefox",
+                "edu.mit.Scratch",
+                "org.gnome.Calculator"
+            ]
+        );
+        // A parent chose the applications: only those
+        let allowed: BTreeSet<String> = ["edu.mit.Scratch".to_owned()].into();
+        assert_eq!(ids(&Rules::new_child(allowed)), ["edu.mit.Scratch"]);
+        // Never more than the page holds
+        let every: Vec<parental_apps::App> = APPS.iter().map(|(id, _)| app(id)).collect();
+        assert_eq!(apps_shown(&every, &Rules::default()).len(), APPS_SHOWN);
+    }
+
+    #[test]
+    fn durations() {
+        assert_eq!(duration(2 * 3600), "2 h");
+        assert_eq!(duration(80 * 60), "1 h 20 min");
+        assert_eq!(duration(25 * 60), "25 min");
+        // A started minute counts
+        assert_eq!(duration(61), "2 min");
+    }
+
+    /// The pictures and the wallpapers end at the same place: 9 pictures
+    /// are as wide as 6 wallpapers, to a pixel (gaps of 16)
+    #[test]
+    fn pictures_line_up_with_wallpapers() {
+        let pictures = 9 * i32::from(CHILD_AVATAR) + 8 * 16;
+        let wallpapers = 6 * 92 + 5 * 16;
+        assert!(
+            (pictures - wallpapers).abs() <= 1,
+            "{pictures} {wallpapers}"
+        );
+    }
+}

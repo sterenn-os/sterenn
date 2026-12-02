@@ -74,7 +74,7 @@ COSMIC version.
 
 | Command | Window |
 | --- | --- |
-| `sterenn-tour` | "First steps", opened once at a new account's first login |
+| `sterenn-tour` | "First steps", opened once at a new account's first login. A child's account gets three pages of its own: its picture, its rules, its apps (`tour_child.rs`) |
 | `sterenn-tour --live` | The live ISO's welcome, with the button that starts the installer |
 | `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
 | `sterenn-tour --shortcuts` | The "Keyboard shortcuts" app |

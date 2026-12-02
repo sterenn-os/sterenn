@@ -1006,3 +1006,136 @@ msgstr "Come i3 o Hyprland, senza installare nulla: Super + Y. Disattivato all�
 
 msgid "Automatic tiling: Super + Y. Every shortcut: Super + F1."
 msgstr "Mosaico automatico: Super + Y. Tutte le scorciatoie: Super + F1."
+
+# A child's first steps tour (tour_child.rs), said to the child
+msgid "Welcome, {}"
+msgstr "Ciao, {}!"
+
+msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
+msgstr "Questo computer è pronto per te. Comincia scegliendo la tua immagine e il tuo sfondo."
+
+msgid "To change your picture or your wallpaper later, open “First steps” again."
+msgstr "Per cambiare la tua immagine o il tuo sfondo più tardi, riapri «Primi passi»."
+
+msgid "Your rules"
+msgstr "Le tue regole"
+
+msgid "Your parents set up this computer for you. Here is what changes."
+msgstr "I tuoi genitori hanno preparato questo computer per te. Ecco che cosa cambia."
+
+msgid "Only the rules your parents turned on show here."
+msgstr "Qui compaiono solo le regole attivate dai tuoi genitori."
+
+msgid "Apps for you"
+msgstr "Le tue app"
+
+msgid "Here is what you can use on this computer."
+msgstr "Ecco che cosa puoi usare su questo computer."
+
+msgid "You find them all in the app library: Super + A."
+msgstr "Le trovi tutte nella libreria delle app: Super + A."
+
+msgid "Your own picture"
+msgstr "La tua immagine"
+
+msgid "Your wallpaper"
+msgstr "Il tuo sfondo"
+
+msgid "{} a day"
+msgstr "{} al giorno"
+
+msgid "{} a day, {} at the weekend"
+msgstr "{} al giorno, {} nel fine settimana"
+
+msgid "Only the time spent in front of the screen counts."
+msgstr "Conta solo il tempo passato davanti allo schermo."
+
+msgid "Today, you have {} left."
+msgstr "Oggi hai ancora {}."
+
+msgid "No computer from {} to {}"
+msgstr "Niente computer dalle {} alle {}"
+
+msgid "Your session closes by itself. Remember to save your work before."
+msgstr "La tua sessione si chiude da sola. Ricordati di salvare il tuo lavoro prima."
+
+msgid "You are warned before the end"
+msgstr "Ricevi un avviso prima della fine"
+
+msgid "10, 5 and 1 minute before."
+msgstr "10, 5 e 1 minuto prima."
+
+msgid "Need more time?"
+msgstr "Ti serve più tempo?"
+
+msgid "Ask a parent: they confirm with their password."
+msgstr "Chiedi a un genitore: conferma con la sua password."
+
+msgid "See how"
+msgstr "Vedi come"
+
+msgid "Protected internet"
+msgstr "Internet protetto"
+
+msgid "Some sites do not open. A useful site is blocked? Tell a parent."
+msgstr "Alcuni siti non si aprono. Un sito utile è bloccato? Dillo a un genitore."
+
+msgid "Only the sites your parents chose open. You need another one? Tell a parent."
+msgstr "Si aprono solo i siti scelti dai tuoi genitori. Te ne serve un altro? Dillo a un genitore."
+
+msgid "One is missing? Ask a parent: they allow it in Parental controls."
+msgstr "Ne manca una? Chiedi a un genitore: la consente nel Controllo parentale."
+
+msgid "One is missing? Ask a parent: they can install it."
+msgstr "Ne manca una? Chiedi a un genitore: può installarla."
+
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+msgid "{h} h"
+msgstr "{h} h"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "Go on the internet"
+msgstr "Andare su Internet"
+
+msgid "Your documents and pictures"
+msgstr "I tuoi documenti e immagini"
+
+msgid "Make your own games"
+msgstr "Creare i tuoi giochi"
+
+msgid "Play to learn"
+msgstr "Giocare per imparare"
+
+msgid "Draw"
+msgstr "Disegnare"
+
+msgid "Write, calculate, present"
+msgstr "Scrivere, calcolare, presentare"
+
+msgid "Learn to type"
+msgstr "Imparare a scrivere alla tastiera"
+
+msgid "Play with numbers"
+msgstr "Giocare con i numeri"
+
+msgid "Race with Tux"
+msgstr "Gareggiare con Tux"
+
+msgid "An encyclopedia without internet"
+msgstr "Un’enciclopedia senza Internet"
+
+msgid "Look at the stars"
+msgstr "Guardare le stelle"
+
+msgid "Draw and touch up pictures"
+msgstr "Disegnare e ritoccare immagini"
+
+msgid "Take pictures"
+msgstr "Scattare foto"
+
+msgid "Calculate"
+msgstr "Calcolare"
