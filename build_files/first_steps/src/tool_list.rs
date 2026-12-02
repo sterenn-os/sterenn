@@ -163,7 +163,7 @@ impl Tool {
             ),
             Tool::Look => (
                 "Make it yours",
-                "Dark or light, and the layout of the desktop.",
+                "Dark or light, the size of the display and the layout of the desktop.",
                 "Theme and layout",
             ),
             Tool::Nvidia => (

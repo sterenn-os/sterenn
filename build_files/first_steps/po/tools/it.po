@@ -947,9 +947,6 @@ msgstr "Installati."
 msgid "Channel, versions, firmware, virtual machines"
 msgstr "Canale, versioni, firmware, macchine virtuali"
 
-msgid "Dark or light, and the layout of the desktop."
-msgstr "Scuro o chiaro, e la disposizione del desktop."
-
 msgid "Disk space and the trash"
 msgstr "Spazio su disco e cestino"
 
@@ -1463,9 +1460,6 @@ msgstr "batteria, carica, caricare, portatile, collegato"
 msgid "disk, drive, hard drive, partition, mount, USB, external drive"
 msgstr "disco, disco rigido, unità, partizione, montare, USB, disco esterno"
 
-msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
-msgstr "tema, scuro, chiaro, disposizione, pannello, dock, barra delle applicazioni, sfondo, colori, aspetto"
-
 msgid "graphics card, GPU, driver, games, NVIDIA"
 msgstr "scheda grafica, GPU, driver, giochi, NVIDIA"
 
@@ -1885,3 +1879,30 @@ msgstr "Account standard"
 
 msgid "Child account"
 msgstr "Account figlio"
+
+msgid "Display"
+msgstr "Visualizzazione"
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
+
+msgid "Normal"
+msgstr "Normale"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Screen scale"
+msgstr "Scala dello schermo"
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr "Testo e finestre troppo piccoli o troppo grandi? Cambia la scala dello schermo."
+
+msgid "Display settings"
+msgstr "Impostazioni dello schermo"
+
+msgid "Dark or light, the size of the display and the layout of the desktop."
+msgstr "Scuro o chiaro, la dimensione della visualizzazione e la disposizione del desktop."
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
+msgstr "tema, scuro, chiaro, disposizione, pannello, dock, barra delle applicazioni, sfondo, colori, aspetto, dimensione del testo, più grande, ingrandire, troppo piccolo"

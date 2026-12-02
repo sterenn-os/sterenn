@@ -31,6 +31,9 @@ pub struct State {
     pub(super) vms: bool,
     pub(super) flatpark: bool,
     pub(super) dark: bool,
+    /// Display: Large (true) or Normal; None when the screens are too small
+    /// for Large (display_size.rs)
+    pub(super) display: Option<bool>,
     pub(super) bottom_bar: bool,
     /// The top bar and the dock always visible
     pub(super) bars_visible: bool,
@@ -236,6 +239,7 @@ pub fn read_state() -> State {
             .lines()
             .any(|line| line.trim() == "flatpark"),
         dark: dark(),
+        display: crate::display_size::state(),
         bottom_bar: crate::layout::bottom_bar(),
         bars_visible: crate::layout::bars_always_visible(),
         installed: CATEGORIES

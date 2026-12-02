@@ -24,8 +24,8 @@ const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    apps, devtools, edition, failure, hardware, i18n, layout, network, process, style, system,
-    toggle, units,
+    apps, devtools, display_size, edition, failure, hardware, i18n, layout, network, process,
+    style, system, toggle, units,
 };
 
 mod common;
@@ -146,6 +146,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(switch_user_failed());
     }
     if let Some(code) = updates_status::command_line(options) {
+        std::process::exit(code);
+    }
+    if let Some(code) = display_size::command_line(options) {
         std::process::exit(code);
     }
     // (web apps made by an older version, without opening their page)

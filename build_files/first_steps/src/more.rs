@@ -137,6 +137,13 @@ pub const TEXTS: &[&str] = &[
     "Apply",
     "Back to the list",
     // Appearance
+    "Display",
+    "Large: the text, the pointer and the windows get bigger at once.",
+    "Normal",
+    "Large",
+    "Screen scale",
+    "Text and windows too small or too big? Change the scale of the screen.",
+    "Display settings",
     "Dark theme",
     "Light text on dark backgrounds. Off: the light theme.",
     "Light theme",
@@ -195,7 +202,11 @@ pub enum Message {
     Cancel,
     Run(Job),
     Done(Job, Outcome),
-    OpenSettings,
+    /// A page of COSMIC Settings ("appearance", "displays")
+    OpenSettings(&'static str),
+    /// Display: Large (true) or Normal; then how it went
+    Display(bool),
+    DisplayDone(bool, Result<(), String>),
     /// Print Settings (system-config-printer): add or set up a printer
     OpenPrinters,
     /// Document Scanner
@@ -463,13 +474,34 @@ impl Page {
                 };
                 return Task::batch([toast, refresh()]);
             }
-            Message::OpenSettings => {
+            Message::OpenSettings(page) => {
                 return self.launch(
                     "cosmic-settings",
-                    &["appearance"],
+                    &[page],
                     open_title(tr("Settings")),
-                    Message::OpenSettings,
+                    Message::OpenSettings(page),
                 );
+            }
+            Message::Display(large) => {
+                return Task::perform(
+                    tokio::task::spawn_blocking(move || crate::display_size::set(large)),
+                    move |result| {
+                        let result = result.unwrap_or_else(|error| Err(error.to_string()));
+                        cosmic::Action::App(Message::DisplayDone(large, result))
+                    },
+                );
+            }
+            Message::DisplayDone(large, Ok(())) => {
+                if let Some(state) = &mut self.state {
+                    state.display = Some(large);
+                }
+            }
+            Message::DisplayDone(large, Err(error)) => {
+                self.failed = Some(Failed::new(
+                    tr("Display"),
+                    failure::local(&error),
+                    Message::Display(large),
+                ));
             }
             Message::OpenPrinters => {
                 return self.launch(

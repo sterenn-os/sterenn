@@ -243,11 +243,13 @@ elif (( errors == 0 )); then
         switch_user_checks || errors=1
         parental_checks || errors=1
     fi
-    # The screen follows the virtual machine's window. Once the screenshots
-    # are taken: after the resizes, COSMIC's dock keeps a piece of itself
-    # where it was drawn at 1600x900, which would show in them. Before the
-    # crash check: a resize must not crash COSMIC.
+    # Display "Large" and back, then the screen follows the virtual
+    # machine's window. Once the screenshots are taken: after the resizes,
+    # COSMIC's dock keeps a piece of itself where it was drawn at 1600x900,
+    # which would show in them. Before the crash check: neither must crash
+    # COSMIC.
     if vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null 2>&1; then
+        display_checks || errors=1
         window_size_checks || errors=1
     fi
     vm_check_crashes boot || errors=1

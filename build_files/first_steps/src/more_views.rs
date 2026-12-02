@@ -375,7 +375,8 @@ impl Page {
             .into()
     }
 
-    /// Dark or light, the layout, the panel and dock, more in Settings
+    /// The size of the display, dark or light, the layout, the panel and
+    /// dock, more in Settings
     pub(super) fn look(&self, state: &State) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
@@ -401,7 +402,26 @@ impl Page {
                 ))
                 .padding([space_xxs, space_s, space_s, space_s + 36]),
             );
+        // Normal or Large (display_size.rs); on screens too small for
+        // Large, the scale in Settings
+        let display = match state.display {
+            Some(large) => self.row(
+                "computer-symbolic",
+                "Display",
+                "Large: the text, the pointer and the windows get bigger at once.",
+                crate::style::choice([tr("Normal"), tr("Large")], large, Message::Display),
+            ),
+            None => self.row(
+                "computer-symbolic",
+                "Screen scale",
+                "Text and windows too small or too big? Change the scale of the screen.",
+                widget::button::standard(tr("Display settings"))
+                    .on_press(Message::OpenSettings("displays"))
+                    .into(),
+            ),
+        };
         let mut look = settings::section()
+            .add(display)
             .add(self.row(
                 "weather-clear-night-symbolic",
                 "Dark theme",
@@ -429,7 +449,7 @@ impl Page {
                 "More in Settings",
                 "Accent color, wallpaper, panel, dock, fonts…",
                 widget::button::standard(tr("Open"))
-                    .on_press(Message::OpenSettings)
+                    .on_press(Message::OpenSettings("appearance"))
                     .into(),
             ),
         );

@@ -721,6 +721,9 @@ if ldd /usr/libexec/sterenn-tour | grep 'not found'; then
     echo "sterenn-tour: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-tour --check
+# The welcome page's Display row (Normal or Large) sets the screens' scale
+# with cosmic-randr (src/display_size.rs)
+command -v cosmic-randr >/dev/null
 
 # Sterenn OS Tools: its launchers (the Updates one opens its Updates page;
 # the earlier program name still does), its translations, the root helpers

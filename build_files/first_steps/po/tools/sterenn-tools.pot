@@ -945,9 +945,6 @@ msgstr ""
 msgid "Channel, versions, firmware, virtual machines"
 msgstr ""
 
-msgid "Dark or light, and the layout of the desktop."
-msgstr ""
-
 msgid "Disk space and the trash"
 msgstr ""
 
@@ -1461,9 +1458,6 @@ msgstr ""
 msgid "disk, drive, hard drive, partition, mount, USB, external drive"
 msgstr ""
 
-msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
-msgstr ""
-
 msgid "graphics card, GPU, driver, games, NVIDIA"
 msgstr ""
 
@@ -1882,4 +1876,31 @@ msgid "Standard account"
 msgstr ""
 
 msgid "Child account"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Screen scale"
+msgstr ""
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr ""
+
+msgid "Display settings"
+msgstr ""
+
+msgid "Dark or light, the size of the display and the layout of the desktop."
+msgstr ""
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr ""

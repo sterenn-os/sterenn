@@ -947,9 +947,6 @@ msgstr "Installées."
 msgid "Channel, versions, firmware, virtual machines"
 msgstr "Canal, versions, firmware, machines virtuelles"
 
-msgid "Dark or light, and the layout of the desktop."
-msgstr "Sombre ou clair, et la disposition du bureau."
-
 msgid "Disk space and the trash"
 msgstr "Espace disque et corbeille"
 
@@ -1463,9 +1460,6 @@ msgstr "batterie, charge, recharger, ordinateur portable, branché"
 msgid "disk, drive, hard drive, partition, mount, USB, external drive"
 msgstr "disque, disque dur, lecteur, partition, monter, USB, disque externe"
 
-msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance"
-msgstr "thème, sombre, clair, disposition, panneau, dock, barre des tâches, fond d’écran, arrière-plan, couleurs, apparence"
-
 msgid "graphics card, GPU, driver, games, NVIDIA"
 msgstr "carte graphique, GPU, pilote, jeux, NVIDIA"
 
@@ -1885,3 +1879,30 @@ msgstr "Compte standard"
 
 msgid "Child account"
 msgstr "Compte enfant"
+
+msgid "Display"
+msgstr "Affichage"
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr "Grand : le texte, le pointeur et les fenêtres sont agrandis d’un coup."
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Large"
+msgstr "Grand"
+
+msgid "Screen scale"
+msgstr "Échelle de l’écran"
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr "Texte et fenêtres trop petits ou trop grands ? Changez l’échelle de l’écran."
+
+msgid "Display settings"
+msgstr "Paramètres d’affichage"
+
+msgid "Dark or light, the size of the display and the layout of the desktop."
+msgstr "Sombre ou clair, la taille de l’affichage et la disposition du bureau."
+
+msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
+msgstr "thème, sombre, clair, disposition, panneau, dock, barre des tâches, fond d’écran, arrière-plan, couleurs, apparence, taille du texte, plus grand, plus gros, agrandir, trop petit"

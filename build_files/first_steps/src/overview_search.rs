@@ -126,7 +126,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Look,
-        "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance",
+        "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small",
     ),
     (Tool::Nvidia, "graphics card, GPU, driver, games, NVIDIA"),
     (
@@ -789,6 +789,8 @@ mod tests {
             ("nom", &["inside"]),
             ("thème", &["look"]),
             ("sombre", &["look"]),
+            ("trop petit", &["look"]),
+            ("plus grand", &["look"]),
             ("bug", &["help"]),
             ("problème", &["help", "repair", "rollback"]),
             ("aide", &["help"]),
@@ -812,7 +814,7 @@ mod tests {
             ("mail", &["apps", "settings:default-apps"]),
             ("email", &["apps", "settings:default-apps"]),
         ];
-        assert_eq!(cases.len(), 59);
+        assert_eq!(cases.len(), 61);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {

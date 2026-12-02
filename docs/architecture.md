@@ -94,7 +94,7 @@ state live in a few pages, and a tool may show parts of several.
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Protect your files | `overview.rs` |
 | | Print and scan | `more.rs` |
-| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs` |
+| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
 | | Parental controls | Opens the Parental controls app |
@@ -110,6 +110,7 @@ state live in a few pages, and a tool may show parts of several.
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
 | `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) |
+| `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 
 Each button runs the same program as the matching `ujust` command, so the
 terminal and the window do the same thing. A change that fails always shows
