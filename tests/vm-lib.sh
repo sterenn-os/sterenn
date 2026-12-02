@@ -189,10 +189,7 @@ sys.exit(1)
 EOF_PANEL
 }
 
-# time_left_x <screenshot>
-#   The x of the middle of a child's time left in the panel, in its last
-#   10 minutes: the only thing between the panel's ends drawn in the theme's
-#   warning color (far more red than blue).
+# time_left_x <screenshot>: the x of a child's time left in the panel, red in its last 10 minutes
 time_left_x() {
     python3 -I - "$1" <<'EOF_TIME_LEFT'
 import sys
@@ -2313,6 +2310,12 @@ PROBE
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
+    # Its tour shows a usual limit, 2 h a day with 45 min used (the website
+    # shows its rules); parental_time_up_checks goes back to 10 minutes
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+        || problem "sterenn-parental-helper set failed for the tour's rules"
+    set_used 2700
     child_tour_checks
     return "${parental_failed}"
 }
