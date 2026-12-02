@@ -747,7 +747,9 @@ main {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 4px 10px;
+  min-width: 44px;
+  min-height: 32px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg);
@@ -764,7 +766,7 @@ main {
 }
 
 @media (max-width: 639px) {
-  .code pre { padding-top: 40px; }
+  .code pre { padding-top: 48px; }
 }
 
 .docs { padding-top: 48px; }
@@ -882,7 +884,23 @@ main {
     backdrop-filter: blur(14px);
   }
 
-  .doc-side .search-open { display: none; }
+  .doc-side { display: flex; flex-wrap: wrap; align-items: center; }
+
+  .doc-side .search-open {
+    order: 1;
+    flex: none;
+    width: auto;
+    min-height: 40px;
+    margin: 0 16px 0 0;
+    padding: 6px 12px;
+  }
+
+  .doc-side .search-open kbd { display: none; }
+  .js .doc-side .doc-toggle { flex: 1; min-width: 0; }
+  .doc-side .doc-nav { order: 2; flex-basis: 100%; }
+
+  /* A heading reached from a link stays clear of the guide's bar */
+  .doc-layout [id] { scroll-margin-top: 64px; }
 
   /* Without JavaScript the menu just stays open, above the text */
   .doc-side .doc-nav { padding: 16px 24px; }
@@ -929,6 +947,7 @@ main {
 
 @media (max-width: 560px) {
   .doc-side { margin-right: -16px; margin-left: -16px; }
+  .doc-side .search-open { margin-right: 12px; }
   .js .doc-toggle, .doc-side .doc-nav { padding-right: 16px; padding-left: 16px; }
 }
 
@@ -1257,6 +1276,14 @@ main {
 .table td strong { color: var(--text); }
 .table { overflow-x: auto; }
 .table table { min-width: 560px; }
+
+@media (max-width: 600px) {
+  .table table { min-width: 0; }
+  .table thead { display: none; }
+  .table tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .table td { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; padding: 3px 0; border: 0; }
+  .table td::before { content: attr(data-label); color: var(--text); font-weight: 600; }
+}
 .here { color: #7be3a4; }
 
 .mok {
@@ -1334,7 +1361,7 @@ main {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgb(2 5 14 / .97);
+  background: rgb(2 5 14);
   color: var(--text);
 }
 
@@ -1364,17 +1391,29 @@ main {
   cursor: pointer;
 }
 
+.lightbox .frame {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: calc(100vw - 32px);
+  margin: auto 16px 0;
+  overflow: auto;
+  border-radius: 10px;
+}
+
 .lightbox img {
   display: block;
   width: auto;
-  max-width: calc(100vw - 32px);
+  max-width: 100%;
   height: auto;
-  flex: 0 1 auto;
-  min-height: 0;
-  margin: auto 16px 0;
-  border-radius: 10px;
-  object-fit: contain;
+  max-height: calc(100dvh - 170px);
+  cursor: zoom-in;
 }
+
+.lightbox.zoomed .frame { align-self: stretch; flex: 1 1 auto; max-width: none; margin-top: 0; }
+.lightbox.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+.lightbox [data-zoom] { margin-right: auto; padding: 0 16px; }
+.lightbox [data-zoom][aria-pressed="true"] { border-color: var(--accent); }
+.lightbox [data-zoom][hidden] { display: none; }
 
 .lightbox .caption {
   margin-bottom: auto;

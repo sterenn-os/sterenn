@@ -267,8 +267,9 @@ class Page:
             head = "".join(f"<th>{inline(c, lang)}</th>" for c in rows[0])
             out += [f'{IND}<div class="table">', f"{IND}  <table>",
                     f"{IND}    <thead><tr>{head}</tr></thead>", f"{IND}    <tbody>"]
+            names = [attr(re.sub(r"[*`]", "", c), lang) for c in rows[0]]
             for row in rows[1:]:
-                cells = "".join(f"<td>{inline(c, lang)}</td>" for c in row)
+                cells = "".join(f'<td data-label="{n}">{inline(c, lang)}</td>' for n, c in zip(names, row))
                 out.append(f"{IND}    <tr>{cells}</tr>")
             out += [f"{IND}    </tbody>", f"{IND}  </table>", f"{IND}</div>"]
             return i
