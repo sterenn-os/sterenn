@@ -73,8 +73,8 @@ fn main() -> ExitCode {
 // ---------------------------------------------------------------------------
 
 /// Makes the folder and sets the group's members: at startup, and when an
-/// account or a child's rules change (sterenn-family-folder.path). A change
-/// reaches a session at its next login.
+/// account or a child's rules change (the sterenn-family-folder path units).
+/// A change reaches a session at its next login.
 fn sync() -> io::Result<()> {
     // Looks again once the group is set: the path unit does not watch
     // while this runs, so an account that changes meanwhile would wait for

@@ -144,7 +144,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, at startup and when an account or a child's rules change (`sterenn-family-folder.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -156,6 +156,12 @@ The path unit starts `sync` as soon as `useradd` closes `/etc/passwd`, before
 the new account is in it, and does not watch while `sync` runs. So `sync`
 reads the accounts under the lock the account tools hold until all their
 files are written (`lckpwdf`), and looks again once the group is set.
+
+Each watched path has its own unit. While a path does not exist, here the
+rules folder before the first child, systemd watches its parent folder and
+sets all the watches of the unit again at each file made there: with
+`/etc/passwd` in the same unit, the files `useradd` makes in `/etc` would
+hide its change to `/etc/passwd`.
 
 ### Licenses
 
