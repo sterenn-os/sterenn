@@ -637,7 +637,7 @@ impl<T: Tour> Application for App<T> {
                 return self.leave(title, command[0], args, retry);
             }
             Message::CloseToast(id) => self.toasts.remove(id),
-            Message::Exit => return cosmic::iced::exit(),
+            Message::Exit => sterenn_apps::quit(),
             Message::Level(experienced) => {
                 self.experienced = experienced;
                 system::tour_write("tour-level", if experienced { EXPERIENCED } else { "" });
@@ -881,7 +881,13 @@ impl<T: Tour> Application for App<T> {
             self.cards.remove(0);
             return Task::none();
         }
-        cosmic::iced::exit()
+        sterenn_apps::quit()
+    }
+
+    /// Closing the window ends the app (lib.rs, quit)
+    fn on_close_requested(&self, id: cosmic::iced::window::Id) -> Option<Message> {
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
     }
 
     fn subscription(&self) -> Subscription<Message> {

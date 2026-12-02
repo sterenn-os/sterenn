@@ -236,7 +236,13 @@ impl Application for App {
     }
 
     fn on_escape(&mut self) -> Task<Message> {
-        cosmic::iced::exit()
+        sterenn_apps::quit()
+    }
+
+    /// Closing the window ends the app (lib.rs, quit)
+    fn on_close_requested(&self, id: window::Id) -> Option<Message> {
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -258,16 +264,16 @@ impl Application for App {
                 match shown.get(i.unwrap_or(self.selected)) {
                     Some(entry) => {
                         entry.run();
-                        cosmic::iced::exit()
+                        sterenn_apps::quit()
                     }
                     None => Task::none(),
                 }
             }
             Message::Toolbox => {
                 spawn(TOOLS, &[]);
-                cosmic::iced::exit()
+                sterenn_apps::quit()
             }
-            Message::Close => cosmic::iced::exit(),
+            Message::Close => sterenn_apps::quit(),
         }
     }
 
