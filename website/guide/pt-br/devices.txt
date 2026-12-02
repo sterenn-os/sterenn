@@ -1,7 +1,8 @@
-title: Dispositivos e aparência
-head: Dispositivos e aparência · Guia do Sterenn OS
-description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador, placas NVIDIA, fontes, idioma, teclado e visual.
-lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los, e como mudar a aparência da sua área de trabalho.
+title: Dispositivos
+nav: Dispositivos
+head: Dispositivos · Guia do Sterenn OS
+description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador e as placas de vídeo NVIDIA.
+lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los.
 
 ## Imprimir e digitalizar {#printers | Imprimir e digitalizar}
 A maioria das impressoras não precisa de nada: ligue a sua, e ela aparece sozinha na janela de impressão de todos os aplicativos, esteja ela ligada por USB ou na mesma rede Wi-Fi que o computador.
@@ -47,45 +48,9 @@ Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da
 
 O teclado da tela azul pode estar em QWERTY americano. Isso só é pedido uma vez: depois, o driver vem com cada nova versão.
 
-## Fontes da Microsoft {#fonts | Fontes da Microsoft}
-Documentos feitos no Windows usam fontes como Arial, Times New Roman ou Verdana. Sem elas, outras fontes as substituem, e o documento pode ficar diferente.
-
-1. Abra as **Ferramentas do Sterenn OS** e depois **Fontes da Microsoft**.
-2. Clique em **Instalar** e reinicie os aplicativos que estavam abertos.
-
-A licença da Microsoft se aplica a essas fontes.
-
-## Mudar o idioma {#language | Idioma}
-Cada pessoa do computador pode ter o próprio idioma.
-
-1. Abra as **Configurações**, depois **Hora e Idioma** e depois **Região e idioma**.
-2. Em **Idiomas preferidos**, clique em **Adicionar idioma**, escolha o seu e coloque-o em primeiro na lista.
-3. Encerre a sessão e entre de novo: a área de trabalho e os aplicativos passam a usá-lo.
-
-## Mudar o layout do teclado {#keyboard-layout | Layout do teclado}
-1. Abra as **Configurações**, depois **Dispositivos de entrada** e depois **Teclado**.
-2. Em **Fontes de entrada**, clique em **Adicionar fonte de entrada** e escolha seu teclado, por exemplo *Português (Brasil, ABNT2)*.
-3. Com vários teclados, [[Super]] + [[Espaço]] passa de um para o outro.
-
-## Escuro ou claro, tamanho e disposição {#look | A aparência}
-1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
-2. **Exibição**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
-3. **Tema escuro**: texto claro sobre fundos escuros. Desativado: o tema claro.
-4. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
-5. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
-
-!shot make-it-yours | A página Do seu jeito: Exibição, com Normal (escolhido) e Grande; Tema escuro, ativado; Disposição, com duas imagens para escolher, Painel e dock (escolhida) e Barra embaixo; Painel e dock sempre visíveis, desativado; Mais nas Configurações, com um botão Abrir. | Do seu jeito, nas Ferramentas do Sterenn OS.
-
-O papel de parede, a cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Abrir** ao lado de **Mais nas Configurações**.
-
-!shot settings | As Configurações, em Área de trabalho, Aparência: o modo, Estilo escuro ou Estilo claro, depois os temas para escolher, Sterenn Dark primeiro. | A aparência, nas Configurações.
-
-Para trazer de volta a aparência do Sterenn OS depois de muitas mudanças, veja [Reparar](../troubleshooting/#repair).
-
 ::: expert
 ```
 ujust toggle-battery-limit        # parar a carga em 80 %, ou não
-ujust install-microsoft-fonts     # as fontes da Microsoft
 ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do driver
 ujust update-firmware             # atualizações de firmware
 hostnamectl hostname NOME         # renomear o computador
@@ -93,6 +58,5 @@ hostnamectl hostname NOME         # renomear o computador
 :::
 
 related:
-- [Deixar tudo maior](../accessibility/#bigger)
 - [Atualizações dos dispositivos](../updates/#devices)
-- [Atalhos de teclado](../start/#shortcuts)
+- [Visual, idioma e teclado](../look/)

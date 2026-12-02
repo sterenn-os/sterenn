@@ -3,6 +3,13 @@ head: Anleitung · Sterenn OS
 description: Sterenn OS Schritt für Schritt: Apps, Familienkonten, Jugendschutz, Dateien, Updates, Barrierefreiheit und Hilfe, wenn etwas nicht stimmt.
 lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirme. Wählen Sie ein Thema oder durchsuchen Sie die Anleitung.
 
+## Hier beginnen {#start-here | Hier beginnen}
+- **Neu bei Sterenn OS?** Lesen Sie [Der Einstieg](start/) und [installieren Sie dann die Apps, die Sie brauchen](apps/#install-apps).
+- **Sie kommen von Windows oder einem Mac?** [Nehmen Sie Ihre Dateien, Fotos und Lesezeichen mit](switch/).
+- **Sie sind Elternteil?** [Geben Sie jeder Person ein Konto](family/#accounts) und richten Sie dann den [Jugendschutz](parental/) ein.
+- **Du bist ein Kind oder Jugendlicher?** [Deine Seite](kids/), zum Lesen mit einem Elternteil.
+- **Sterenn OS ist noch nicht installiert?** Folgen Sie der [Installationsanleitung](../install/).
+
 ::: topics
 start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und der Werkzeugkasten.
 - [Der Desktop auf einen Blick](start/#desktop)
@@ -41,11 +48,14 @@ updates | Updates | Wie Sterenn OS aktuell bleibt, und wie Sie zurückgehen.
 - [Wie Updates funktionieren](updates/#how)
 - [Ein Update abschließen](updates/#restart)
 - [Zur vorherigen Version zurückgehen](updates/#go-back)
-devices | Geräte und Aussehen | Drucker, Bildschirme, Akku und das Aussehen Ihres Desktops.
+devices | Geräte | Drucker, WLAN, Ton, Bildschirme und Akku.
 - [Drucken und scannen](devices/#printers)
+- [WLAN, Ton und Bluetooth](devices/#wifi)
 - [Den Computer umbenennen](devices/#computer-name)
-- [Die Sprache ändern](devices/#language)
-- [Dunkel oder hell, Größe und Anordnung](devices/#look)
+look | Aussehen, Sprache und Tastatur | Dunkel oder hell, größer, Ihre Sprache und Ihre Tastatur.
+- [Die Sprache ändern](look/#language)
+- [Dunkel oder hell, Größe und Anordnung](look/#look)
+- [Die Tastaturbelegung ändern](look/#keyboard-layout)
 accessibility | Barrierefreiheit | Größerer Text, Zoom, ein Bildschirmleser, nur die Tastatur.
 - [Alles größer machen](accessibility/#bigger)
 - [Den Bildschirm zoomen](accessibility/#zoom)

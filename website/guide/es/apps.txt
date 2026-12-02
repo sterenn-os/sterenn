@@ -82,5 +82,5 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 
 related:
 - [Instalar aplicaciones en la cuenta de un niño](../parental/#apps)
-- [Fuentes de Microsoft para documentos hechos en Windows](../devices/#fonts)
+- [Fuentes de Microsoft para documentos hechos en Windows](../look/#fonts)
 - [A qué puede acceder cada aplicación](../privacy/#permissions)

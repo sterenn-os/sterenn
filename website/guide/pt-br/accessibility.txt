@@ -34,7 +34,7 @@ Em **Configurações**, **Acessibilidade**:
 - **Inverter cores** deixa o claro escuro e o escuro claro.
 - **Filtros de cor** ajuda a distinguir as cores (verde e vermelho, azul e amarelo), ou mostra tudo em tons de cinza.
 
-O tema escuro também pode ser desativado para ter fundos claros: veja [Escuro ou claro](../devices/#look).
+O tema escuro também pode ser desativado para ter fundos claros: veja [Escuro ou claro](../look/#look).
 
 ## Audição {#hearing}
 **Reproduzir áudio estéreo como mono**, em **Configurações**, **Acessibilidade**, manda todo o som para os dois ouvidos: útil com um fone só, ou com perda auditiva de um lado.

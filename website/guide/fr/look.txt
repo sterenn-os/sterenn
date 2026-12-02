@@ -1,0 +1,51 @@
+title: Apparence, langue et clavier
+nav: Apparence et langue
+head: Apparence, langue et clavier · Guide de Sterenn OS
+description: Sombre ou clair, un affichage plus grand, le panneau et le dock, le fond d'écran, la langue, la disposition du clavier et les polices Microsoft.
+lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier.
+
+## Sombre ou clair, taille et disposition {#look | L'apparence}
+1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
+2. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
+3. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
+4. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
+5. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
+
+!shot make-it-yours | La page À votre goût : Affichage, avec Normal (choisi) et Grand ; Thème sombre, activé ; Disposition, avec deux images au choix, Panneau et dock (choisi) et Barre en bas ; Panneau et dock toujours visibles, désactivé ; Plus dans les Paramètres, avec un bouton Ouvrir. | À votre goût, dans Outils Sterenn OS.
+
+Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Ouvrir** à côté de **Plus dans les Paramètres**.
+
+!shot settings | Paramètres, sur Bureau, Apparence : Mode, Sombre ou Clair, puis les thèmes au choix, Sterenn Dark en premier. | L'apparence, dans Paramètres.
+
+Pour retrouver l'apparence de Sterenn OS après beaucoup de changements, voir [Réparer](../troubleshooting/#repair).
+
+## Changer la langue {#language | Langue}
+Chaque personne de l'ordinateur peut avoir sa propre langue.
+
+1. Ouvrez **Paramètres**, puis **Heure et langue**, puis **Région et langue**.
+2. Sous **Langues préférées**, cliquez sur **Ajouter une langue**, choisissez la vôtre, puis mettez-la en premier dans la liste.
+3. Déconnectez-vous et reconnectez-vous : le bureau et les applications l'utilisent alors.
+
+## Changer la disposition du clavier {#keyboard-layout | Disposition du clavier}
+1. Ouvrez **Paramètres**, puis **Périphériques d'entrée**, puis **Clavier**.
+2. Sous **Sources de saisie**, cliquez sur **Ajouter une source de saisie**, puis choisissez votre clavier, par exemple *Français (Suisse)*.
+3. Avec plusieurs claviers, [[Super]] + [[Espace]] passe de l'un à l'autre.
+
+## Polices Microsoft {#fonts | Polices Microsoft}
+Les documents faits sur Windows utilisent des polices comme Arial, Times New Roman ou Verdana. Sans elles, d'autres polices les remplacent, et le document peut paraître différent.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft**.
+2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
+
+La licence de Microsoft s'applique à ces polices.
+
+::: expert
+```
+ujust install-microsoft-fonts     # les polices Microsoft
+```
+:::
+
+related:
+- [Tout agrandir](../accessibility/#bigger)
+- [Raccourcis clavier](../start/#shortcuts)
+- [Réparer l'apparence](../troubleshooting/#repair)

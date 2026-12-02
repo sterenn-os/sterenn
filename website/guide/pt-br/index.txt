@@ -3,6 +3,13 @@ head: Guia · Sterenn OS
 description: O Sterenn OS passo a passo: aplicativos, contas da família, controle parental, arquivos, atualizações, acessibilidade e ajuda quando algo dá errado.
 lead: Respostas passo a passo para o dia a dia, com imagens das telas. Escolha um tema ou pesquise no guia.
 
+## Por onde começar {#start-here | Por onde começar}
+- **É novo no Sterenn OS?** Leia [Primeiros passos](start/) e depois [instale os aplicativos de que precisa](apps/#install-apps).
+- **Vem do Windows ou de um Mac?** [Traga seus arquivos, fotos e favoritos](switch/).
+- **É pai ou mãe?** [Dê uma conta a cada pessoa](family/#accounts) e depois configure o [controle parental](parental/).
+- **É criança ou adolescente?** [Sua página](kids/), para ler com seus pais.
+- **O Sterenn OS ainda não está instalado?** Siga o [guia de instalação](../install/).
+
 ::: topics
 start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a caixa de ferramentas.
 - [A área de trabalho num relance](start/#desktop)
@@ -41,11 +48,14 @@ updates | Atualizações | Como o Sterenn OS se mantém atualizado, e como volta
 - [Como funcionam as atualizações](updates/#how)
 - [Concluir uma atualização](updates/#restart)
 - [Voltar para a versão anterior](updates/#go-back)
-devices | Dispositivos e aparência | Impressoras, telas, bateria e a aparência da sua área de trabalho.
+devices | Dispositivos | Impressoras, Wi-Fi, som, telas e bateria.
 - [Imprimir e digitalizar](devices/#printers)
+- [Wi-Fi, som e Bluetooth](devices/#wifi)
 - [Renomear o computador](devices/#computer-name)
-- [Mudar o idioma](devices/#language)
-- [Escuro ou claro, tamanho e disposição](devices/#look)
+look | Visual, idioma e teclado | Escuro ou claro, maior, seu idioma e seu teclado.
+- [Mudar o idioma](look/#language)
+- [Escuro ou claro, tamanho e disposição](look/#look)
+- [Mudar o layout do teclado](look/#keyboard-layout)
 accessibility | Acessibilidade | Texto maior, zoom, um leitor de tela, só o teclado.
 - [Deixar tudo maior](accessibility/#bigger)
 - [Ampliar a tela](accessibility/#zoom)

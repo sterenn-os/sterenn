@@ -11,7 +11,7 @@ lead: The few things to know to feel at home: where things are, how to open an a
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 
-> note: **Rather one bar at the bottom, like Windows?** Choose **Bar at the bottom** in [Dark or light, size and layout](../devices/#look).
+> note: **Rather one bar at the bottom, like Windows?** Choose **Bar at the bottom** in [Dark or light, size and layout](../look/#look).
 
 ## Open an app {#open-apps | Open an app}
 There are three ways to open an app:

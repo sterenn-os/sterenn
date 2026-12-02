@@ -11,7 +11,7 @@ lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coi
 
 Muitos atalhos usam a tecla [[Super]]: na maioria dos teclados, é a tecla com o logotipo do Windows.
 
-> note: **Prefere uma única barra embaixo, como no Windows?** Escolha **Barra embaixo** em [Escuro ou claro, tamanho e disposição](../devices/#look).
+> note: **Prefere uma única barra embaixo, como no Windows?** Escolha **Barra embaixo** em [Escuro ou claro, tamanho e disposição](../look/#look).
 
 ## Abrir um aplicativo {#open-apps | Abrir um aplicativo}
 Há três maneiras de abrir um aplicativo:

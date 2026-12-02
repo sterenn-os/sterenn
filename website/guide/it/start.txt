@@ -11,7 +11,7 @@ lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come apri
 
 Molte scorciatoie usano il tasto [[Super]]: sulla maggior parte delle tastiere, è il tasto con il logo di Windows.
 
-> note: **Preferisci una sola barra in basso, come su Windows?** Scegli **Barra in basso** in [Scuro o chiaro, dimensione e disposizione](../devices/#look).
+> note: **Preferisci una sola barra in basso, come su Windows?** Scegli **Barra in basso** in [Scuro o chiaro, dimensione e disposizione](../look/#look).
 
 ## Aprire un'app {#open-apps | Aprire un'app}
 Ci sono tre modi per aprire un'app:

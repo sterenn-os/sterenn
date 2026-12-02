@@ -34,7 +34,7 @@ In **Settings**, **Accessibility**:
 - **Invert colors** turns light into dark and dark into light.
 - **Color filters** helps tell colors apart (green and red, blue and yellow), or shows everything in shades of grey.
 
-The dark theme can also be turned off for light backgrounds: see [Dark or light](../devices/#look).
+The dark theme can also be turned off for light backgrounds: see [Dark or light](../look/#look).
 
 ## Hearing {#hearing}
 **Play stereo audio as mono**, in **Settings**, **Accessibility**, sends all the sound to both ears: useful with one earphone, or with a hearing loss in one ear.

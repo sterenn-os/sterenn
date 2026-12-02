@@ -82,5 +82,5 @@ Command line tools install with Homebrew, and packages made for another Linux di
 
 related:
 - [Install apps on a child's account](../parental/#apps)
-- [Microsoft fonts for documents made on Windows](../devices/#fonts)
+- [Microsoft fonts for documents made on Windows](../look/#fonts)
 - [What each app may access](../privacy/#permissions)

@@ -3,6 +3,13 @@ head: Guide · Sterenn OS
 description: How to use Sterenn OS, step by step: apps, family accounts, parental controls, files, updates, accessibility and help when something goes wrong.
 lead: Step-by-step answers for everyday use, with pictures of the screens. Pick a topic, or search the guide.
 
+## Start here {#start-here | Start here}
+- **New to Sterenn OS?** Read [Getting started](start/), then [install the apps you need](apps/#install-apps).
+- **Coming from Windows or a Mac?** [Bring your files, photos and bookmarks](switch/).
+- **A parent?** [Give each person an account](family/#accounts), then set up [parental controls](parental/).
+- **A child or a teen?** [Your page](kids/), to read with a parent.
+- **Sterenn OS is not installed yet?** Follow the [installation guide](../install/).
+
 ::: topics
 start | Getting started | The desktop, your apps, your windows and the toolbox.
 - [The desktop at a glance](start/#desktop)
@@ -41,11 +48,14 @@ updates | Updates | How Sterenn OS stays up to date, and how to go back.
 - [How updates work](updates/#how)
 - [Finish an update](updates/#restart)
 - [Go back to the previous version](updates/#go-back)
-devices | Devices and look | Printers, screens, battery, and the look of your desktop.
+devices | Devices | Printers, Wi-Fi, sound, screens and the battery.
 - [Print and scan](devices/#printers)
+- [Wi-Fi, sound and Bluetooth](devices/#wifi)
 - [Rename the computer](devices/#computer-name)
-- [Change the language](devices/#language)
-- [Dark or light, size and layout](devices/#look)
+look | Look, language and keyboard | Dark or light, bigger, your language and your keyboard.
+- [Change the language](look/#language)
+- [Dark or light, size and layout](look/#look)
+- [Change the keyboard layout](look/#keyboard-layout)
 accessibility | Accessibility | Bigger text, zoom, a screen reader, the keyboard alone.
 - [Make everything bigger](accessibility/#bigger)
 - [Zoom in on the screen](accessibility/#zoom)

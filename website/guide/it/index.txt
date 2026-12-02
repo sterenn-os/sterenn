@@ -3,6 +3,13 @@ head: Guida · Sterenn OS
 description: Come usare Sterenn OS, passo per passo: app, account di famiglia, controllo parentale, file, aggiornamenti, accessibilità e aiuto quando qualcosa non va.
 lead: Risposte passo per passo per l'uso di tutti i giorni, con le immagini delle schermate. Scegli un argomento o cerca nella guida.
 
+## Da dove cominciare {#start-here | Da dove cominciare}
+- **Sei nuovo su Sterenn OS?** Leggi [Primi passi](start/), poi [installa le app che ti servono](apps/#install-apps).
+- **Arrivi da Windows o da un Mac?** [Porta con te file, foto e segnalibri](switch/).
+- **Sei un genitore?** [Dai un account a ogni persona](family/#accounts), poi imposta il [controllo parentale](parental/).
+- **Sei un bambino o un ragazzo?** [La tua pagina](kids/), da leggere con un genitore.
+- **Sterenn OS non è ancora installato?** Segui la [guida all'installazione](../install/).
+
 ::: topics
 start | Primi passi | Il desktop, le tue app, le tue finestre e la cassetta degli attrezzi.
 - [Il desktop in breve](start/#desktop)
@@ -41,11 +48,14 @@ updates | Aggiornamenti | Come Sterenn OS resta aggiornato, e come tornare indie
 - [Come funzionano gli aggiornamenti](updates/#how)
 - [Completare un aggiornamento](updates/#restart)
 - [Tornare alla versione precedente](updates/#go-back)
-devices | Dispositivi e aspetto | Stampanti, schermi, batteria e l'aspetto del tuo desktop.
+devices | Dispositivi | Stampanti, Wi-Fi, audio, schermi e batteria.
 - [Stampare e scansionare](devices/#printers)
+- [Wi-Fi, audio e Bluetooth](devices/#wifi)
 - [Rinominare il computer](devices/#computer-name)
-- [Cambiare la lingua](devices/#language)
-- [Scuro o chiaro, dimensione e disposizione](devices/#look)
+look | Aspetto, lingua e tastiera | Scuro o chiaro, più grande, la tua lingua e la tua tastiera.
+- [Cambiare la lingua](look/#language)
+- [Scuro o chiaro, dimensione e disposizione](look/#look)
+- [Cambiare il layout della tastiera](look/#keyboard-layout)
 accessibility | Accessibilità | Testo più grande, zoom, un lettore dello schermo, solo la tastiera.
 - [Ingrandire tutto](accessibility/#bigger)
 - [Ingrandire lo schermo](accessibility/#zoom)

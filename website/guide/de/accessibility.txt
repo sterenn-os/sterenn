@@ -34,7 +34,7 @@ Unter **Einstellungen**, **Barrierefreiheit**:
 - **Farben invertieren** macht Helles dunkel und Dunkles hell.
 - **Farbfilter** hilft, Farben zu unterscheiden (Grün und Rot, Blau und Gelb), oder zeigt alles in Graustufen.
 
-Das dunkle Thema lässt sich auch für helle Hintergründe ausschalten: siehe [Dunkel oder hell](../devices/#look).
+Das dunkle Thema lässt sich auch für helle Hintergründe ausschalten: siehe [Dunkel oder hell](../look/#look).
 
 ## Hören {#hearing}
 **Stereo-Audio als Mono abspielen**, unter **Einstellungen**, **Barrierefreiheit**, schickt den ganzen Ton auf beide Ohren: nützlich mit einem einzigen Ohrhörer oder bei einem Hörverlust auf einer Seite.

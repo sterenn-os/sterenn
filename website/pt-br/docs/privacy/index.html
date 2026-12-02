@@ -71,7 +71,7 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Nesta página</small><span>Privacidade e segurança</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Guia</small><span>Privacidade e segurança</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Guia</p>
         <ul>
@@ -84,7 +84,8 @@
           <li><a href="../kids/">Para crianças e adolescentes</a></li>
           <li><a href="../files/">Arquivos e backups</a></li>
           <li><a href="../updates/">Atualizações</a></li>
-          <li><a href="../devices/">Dispositivos e aparência</a></li>
+          <li><a href="../devices/">Dispositivos</a></li>
+          <li><a href="../look/">Visual e idioma</a></li>
           <li><a href="../accessibility/">Acessibilidade</a></li>
           <li><a href="./" aria-current="page">Privacidade e segurança</a>
             <ul>
@@ -155,7 +156,7 @@ sudo systemctl disable --now tailscaled.service</code></pre>
 
     <section class="block">
       <h2 id="verify">Verificar um download</h2>
-      <p>O checksum de cada ISO live é assinado com a chave do projeto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub">cosign.pub</a>. Baixe a ISO, o arquivo <code>.sha256</code> dela e a assinatura <code>.sha256.sigstore.json</code> na mesma pasta, e verifique-os com o <a href="https://github.com/sigstore/cosign">cosign</a>. Para a ISO NVIDIA, use os nomes <code>sterenn-nvidia-live-amd64</code>.</p>
+      <p>O checksum de cada ISO live é assinado com a chave do projeto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub" hreflang="en">cosign.pub</a> (em inglês). Baixe a ISO, o arquivo <code>.sha256</code> dela e a assinatura <code>.sha256.sigstore.json</code> na mesma pasta, e verifique-os com o <a href="https://github.com/sigstore/cosign" hreflang="en">cosign</a> (em inglês). Para a ISO NVIDIA, use os nomes <code>sterenn-nvidia-live-amd64</code>.</p>
       <details class="switch expert">
         <summary><strong>Para usuários experientes</strong></summary>
         <div>
@@ -179,7 +180,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
     <section class="block">
       <h2 id="report">Relatar um problema de segurança</h2>
-      <p>Encontrou um problema de segurança no Sterenn OS? Relate-o em particular, como explica a <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">política de segurança</a>, e não numa discussão pública.</p>
+      <p>Encontrou um problema de segurança no Sterenn OS? Relate-o em particular, como explica a <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md" hreflang="en">política de segurança</a> (em inglês), e não numa discussão pública.</p>
     </section>
 
     <nav class="block related" aria-labelledby="related">
@@ -190,6 +191,12 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
         <li><a href="../updates/">Atualizações</a></li>
       </ul>
     </nav>
+
+    <nav class="block pager" aria-label="Páginas anterior e próxima">
+      <a class="prev" rel="prev" href="../accessibility/"><small>Anterior</small>Acessibilidade</a>
+      <a class="next" rel="next" href="../advanced/"><small>Próxima</small>Para usuários experientes</a>
+    </nav>
+    <p class="block doc-meta">Este guia descreve o Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Fpt-br%2Fdocs%2Fprivacy%2F" hreflang="en">Informar um problema nesta página</a> (em inglês)</p>
     </div>
   </main>
 

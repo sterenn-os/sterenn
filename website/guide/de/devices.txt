@@ -1,7 +1,8 @@
-title: Geräte und Aussehen
-head: Geräte und Aussehen · Anleitung für Sterenn OS
-description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers, NVIDIA-Karten, Schriften, Sprache, Tastatur und Aussehen.
-lead: Die meisten Geräte funktionieren, sobald sie angeschlossen sind. Diese Seite zeigt, wo Sie sie einrichten und wie Sie das Aussehen Ihres Desktops ändern.
+title: Geräte
+nav: Geräte
+head: Geräte · Anleitung für Sterenn OS
+description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers und NVIDIA-Grafikkarten.
+lead: Die meisten Geräte funktionieren, sobald sie angeschlossen sind. Diese Seite zeigt, wo Sie sie einrichten.
 
 ## Drucken und scannen {#printers | Drucken und scannen}
 Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint von selbst im Druckfenster jeder App, ob per USB angeschlossen oder im selben WLAN wie der Computer.
@@ -47,45 +48,9 @@ Mit einer NVIDIA-Karte laufen Spiele und Grafik-Apps mit dem eigenen Treiber von
 
 Die Tastatur des blauen Bildschirms kann auf QWERTY stehen. Das wird nur einmal gefragt: Der Treiber kommt danach mit jeder neuen Version.
 
-## Microsoft-Schriften {#fonts | Microsoft-Schriften}
-Unter Windows erstellte Dokumente nutzen Schriften wie Arial, Times New Roman oder Verdana. Ohne sie springen andere Schriften ein, und das Dokument kann anders aussehen.
-
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Microsoft-Schriften**.
-2. Klicken Sie auf **Installieren** und starten Sie die Apps neu, die geöffnet waren.
-
-Für diese Schriften gilt die Lizenz von Microsoft.
-
-## Die Sprache ändern {#language | Sprache}
-Jede Person am Computer kann ihre eigene Sprache haben.
-
-1. Öffnen Sie die **Einstellungen**, dann **Uhrzeit & Sprache** und dann **Region & Sprache**.
-2. Klicken Sie unter **Bevorzugte Sprachen** auf **Sprache hinzufügen**, wählen Sie Ihre und setzen Sie sie an die erste Stelle der Liste.
-3. Melden Sie sich ab und wieder an: Der Desktop und die Apps verwenden sie dann.
-
-## Die Tastaturbelegung ändern {#keyboard-layout | Tastaturbelegung}
-1. Öffnen Sie die **Einstellungen**, dann **Eingabegeräte** und dann **Tastatur**.
-2. Klicken Sie unter **Eingabequellen** auf **Eingabequelle hinzufügen** und wählen Sie Ihre Tastatur, zum Beispiel *Deutsch (Schweiz)*.
-3. Mit mehreren Tastaturen wechselt [[Super]] + [[Leertaste]] von einer zur nächsten.
-
-## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
-2. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
-3. **Dunkles Thema**: heller Text auf dunklem Hintergrund. Aus: das helle Thema.
-4. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
-5. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
-
-!shot make-it-yours | Die Seite Nach Ihrem Geschmack: Anzeige, mit Normal (gewählt) und Groß; Dunkles Thema, eingeschaltet; Anordnung, mit zwei Bildern zur Wahl, Leiste und Dock (gewählt) und Leiste unten; Leiste und Dock immer sichtbar, ausgeschaltet; Mehr in den Einstellungen, mit einer Schaltfläche Öffnen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
-
-Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie neben **Mehr in den Einstellungen** auf **Öffnen**.
-
-!shot settings | Die Einstellungen, auf Desktop, Aussehen: Modus, Dunkel oder Hell, dann die Themen zur Wahl, Sterenn Dark zuerst. | Das Aussehen, in den Einstellungen.
-
-Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Reparieren](../troubleshooting/#repair).
-
 ::: expert
 ```
 ujust toggle-battery-limit        # bei 80 % aufhören zu laden, oder nicht
-ujust install-microsoft-fonts     # die Microsoft-Schriften
 ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des Treibers registrieren
 ujust update-firmware             # Firmware-Updates
 hostnamectl hostname NAME         # den Computer umbenennen
@@ -93,6 +58,5 @@ hostnamectl hostname NAME         # den Computer umbenennen
 :::
 
 related:
-- [Alles größer machen](../accessibility/#bigger)
 - [Geräte-Updates](../updates/#devices)
-- [Tastenkürzel](../start/#shortcuts)
+- [Aussehen, Sprache und Tastatur](../look/)

@@ -1,0 +1,51 @@
+title: Aspetto, lingua e tastiera
+nav: Aspetto e lingua
+head: Aspetto, lingua e tastiera · Guida di Sterenn OS
+description: Scuro o chiaro, uno schermo più grande, il pannello e il dock, lo sfondo, la lingua, il layout della tastiera e i caratteri Microsoft.
+lead: Rendi tuo il computer: il suo aspetto, la sua lingua e la sua tastiera.
+
+## Scuro o chiaro, dimensione e disposizione {#look | L'aspetto}
+1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
+2. **Visualizzazione**: **Grande** ingrandisce insieme il testo, il puntatore e le finestre.
+3. **Tema scuro**: testo chiaro su sfondi scuri. Disattivato: il tema chiaro.
+4. **Disposizione**: **Pannello e dock**, come sul Mac, o **Barra in basso**, come su Windows.
+5. **Pannello e dock sempre visibili**: se disattivato, si nascondono quando una finestra li copre.
+
+!shot make-it-yours | La pagina Su misura per te: Visualizzazione, con Normale (scelta) e Grande; Tema scuro, attivo; Disposizione, con due immagini tra cui scegliere, Pannello e dock (scelta) e Barra in basso; Pannello e dock sempre visibili, disattivato; Altro nelle Impostazioni, con un pulsante Apri. | Su misura per te, in Strumenti di Sterenn OS.
+
+Lo sfondo, il colore di accento, i caratteri e altro sono nelle **Impostazioni**: fai clic su **Apri** accanto a **Altro nelle Impostazioni**.
+
+!shot settings | Impostazioni, su Desktop, Aspetto: la modalità, Scuro o Chiaro, poi i temi tra cui scegliere, Sterenn Dark per primo. | L'aspetto, nelle Impostazioni.
+
+Per riavere l'aspetto di Sterenn OS dopo molte modifiche, vedi [Riparare](../troubleshooting/#repair).
+
+## Cambiare la lingua {#language | Lingua}
+Ogni persona del computer può avere la sua lingua.
+
+1. Apri **Impostazioni**, poi **Orario e lingua**, poi **Area geografica e lingua**.
+2. In **Lingua preferite**, fai clic su **Aggiungi lingua**, scegli la tua, poi mettila per prima nell'elenco.
+3. Esci e accedi di nuovo: il desktop e le app ora la usano.
+
+## Cambiare il layout della tastiera {#keyboard-layout | Layout della tastiera}
+1. Apri **Impostazioni**, poi **Dispositivi di immissione**, poi **Tastiera**.
+2. In **Sorgenti di immissione**, fai clic su **Aggiungi sorgente di immissione**, poi scegli la tua tastiera, per esempio *Italiano (Svizzera)*.
+3. Con più tastiere, [[Super]] + [[Spazio]] passa dall'una all'altra.
+
+## Caratteri Microsoft {#fonts | Caratteri Microsoft}
+I documenti fatti su Windows usano caratteri come Arial, Times New Roman o Verdana. Senza di essi, altri caratteri li sostituiscono, e il documento può apparire diverso.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Caratteri Microsoft**.
+2. Fai clic su **Installa**, poi riavvia le app che erano aperte.
+
+A questi caratteri si applica la licenza di Microsoft.
+
+::: expert
+```
+ujust install-microsoft-fonts     # i caratteri Microsoft
+```
+:::
+
+related:
+- [Ingrandire tutto](../accessibility/#bigger)
+- [Scorciatoie da tastiera](../start/#shortcuts)
+- [Riparare l'aspetto](../troubleshooting/#repair)

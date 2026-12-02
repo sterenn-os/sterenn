@@ -1108,6 +1108,29 @@ main {
 .related h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .related ul { margin: 0; padding-left: 1.2em; }
 
+/* The guide's previous and next pages, then what it describes */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 40px;
+}
+
+.pager a {
+  display: block;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pager a:hover, .pager a:focus-visible { border-color: var(--accent); }
+.pager small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.pager .next { grid-column: 2; text-align: right; }
+.doc-meta { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+
 /* The guide's home: a card per topic, with its most asked tasks */
 .topics {
   display: grid;

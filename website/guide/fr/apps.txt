@@ -82,5 +82,5 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 
 related:
 - [Installer des applications sur le compte d'un enfant](../parental/#apps)
-- [Les polices Microsoft pour les documents faits sur Windows](../devices/#fonts)
+- [Les polices Microsoft pour les documents faits sur Windows](../look/#fonts)
 - [Ce à quoi chaque application peut accéder](../privacy/#permissions)

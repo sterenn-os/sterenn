@@ -71,11 +71,14 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Auf dieser Seite</small><span>Anleitung</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Anleitung</small><span>Anleitung</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Anleitung</p>
         <ul>
           <li><a href="./" aria-current="page">Start der Anleitung</a>
+            <ul>
+              <li><a href="#start-here">Hier beginnen</a></li>
+            </ul>
           </li>
           <li><a href="start/">Der Einstieg</a></li>
           <li><a href="switch/">Von Windows oder einem Mac</a></li>
@@ -85,7 +88,8 @@
           <li><a href="kids/">Für Kinder und Jugendliche</a></li>
           <li><a href="files/">Dateien und Sicherungen</a></li>
           <li><a href="updates/">Updates</a></li>
-          <li><a href="devices/">Geräte und Aussehen</a></li>
+          <li><a href="devices/">Geräte</a></li>
+          <li><a href="look/">Aussehen und Sprache</a></li>
           <li><a href="accessibility/">Barrierefreiheit</a></li>
           <li><a href="privacy/">Datenschutz und Sicherheit</a></li>
           <li><a href="advanced/">Für Erfahrene</a></li>
@@ -97,6 +101,17 @@
     <section class="block">
       <h1>Anleitung für Sterenn OS</h1>
       <p class="lead">Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirme. Wählen Sie ein Thema oder durchsuchen Sie die Anleitung.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="start-here">Hier beginnen</h2>
+      <ul>
+        <li><b>Neu bei Sterenn OS?</b> Lesen Sie <a href="start/">Der Einstieg</a> und <a href="apps/#install-apps">installieren Sie dann die Apps, die Sie brauchen</a>.</li>
+        <li><b>Sie kommen von Windows oder einem Mac?</b> <a href="switch/">Nehmen Sie Ihre Dateien, Fotos und Lesezeichen mit</a>.</li>
+        <li><b>Sie sind Elternteil?</b> <a href="family/#accounts">Geben Sie jeder Person ein Konto</a> und richten Sie dann den <a href="parental/">Jugendschutz</a> ein.</li>
+        <li><b>Du bist ein Kind oder Jugendlicher?</b> <a href="kids/">Deine Seite</a>, zum Lesen mit einem Elternteil.</li>
+        <li><b>Sterenn OS ist noch nicht installiert?</b> Folgen Sie der <a href="../install/">Installationsanleitung</a>.</li>
+      </ul>
       <div class="topics">
         <section class="topic" aria-labelledby="topic-start">
         <h2 id="topic-start"><a href="start/">Der Einstieg</a></h2>
@@ -176,13 +191,21 @@
         </ul>
         </section>
         <section class="topic" aria-labelledby="topic-devices">
-        <h2 id="topic-devices"><a href="devices/">Geräte und Aussehen</a></h2>
-        <p>Drucker, Bildschirme, Akku und das Aussehen Ihres Desktops.</p>
+        <h2 id="topic-devices"><a href="devices/">Geräte</a></h2>
+        <p>Drucker, WLAN, Ton, Bildschirme und Akku.</p>
         <ul>
           <li><a href="devices/#printers">Drucken und scannen</a></li>
+          <li><a href="devices/#wifi">WLAN, Ton und Bluetooth</a></li>
           <li><a href="devices/#computer-name">Den Computer umbenennen</a></li>
-          <li><a href="devices/#language">Die Sprache ändern</a></li>
-          <li><a href="devices/#look">Dunkel oder hell, Größe und Anordnung</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-look">
+        <h2 id="topic-look"><a href="look/">Aussehen, Sprache und Tastatur</a></h2>
+        <p>Dunkel oder hell, größer, Ihre Sprache und Ihre Tastatur.</p>
+        <ul>
+          <li><a href="look/#language">Die Sprache ändern</a></li>
+          <li><a href="look/#look">Dunkel oder hell, Größe und Anordnung</a></li>
+          <li><a href="look/#keyboard-layout">Die Tastaturbelegung ändern</a></li>
         </ul>
         </section>
         <section class="topic" aria-labelledby="topic-accessibility">
@@ -224,6 +247,11 @@
         </section>
       </div>
     </section>
+
+    <nav class="block pager" aria-label="Vorherige und nächste Seite">
+      <a class="next" rel="next" href="start/"><small>Weiter</small>Der Einstieg</a>
+    </nav>
+    <p class="block doc-meta">Diese Anleitung beschreibt Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Fde%2Fdocs%2F" hreflang="en">Ein Problem auf dieser Seite melden</a> (auf Englisch)</p>
     </div>
   </main>
 

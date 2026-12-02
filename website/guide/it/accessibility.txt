@@ -34,7 +34,7 @@ In **Impostazioni**, **Accessibilità**:
 - **Inverti colori** rende scuro il chiaro e chiaro lo scuro.
 - **Filtri colore** aiuta a distinguere i colori (verde e rosso, blu e giallo), o mostra tutto in scala di grigi.
 
-Il tema scuro si può anche disattivare per avere sfondi chiari: vedi [Scuro o chiaro](../devices/#look).
+Il tema scuro si può anche disattivare per avere sfondi chiari: vedi [Scuro o chiaro](../look/#look).
 
 ## Udito {#hearing}
 **Riproduci audio stereo come mono**, in **Impostazioni**, **Accessibilità**, manda tutto il suono a entrambe le orecchie: utile con un solo auricolare, o con una perdita d'udito da un lato.

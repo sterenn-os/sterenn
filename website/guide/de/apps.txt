@@ -82,5 +82,5 @@ Kommandozeilenwerkzeuge installieren Sie mit Homebrew, und Pakete für eine ande
 
 related:
 - [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
-- [Microsoft-Schriften für Dokumente aus Windows](../devices/#fonts)
+- [Microsoft-Schriften für Dokumente aus Windows](../look/#fonts)
 - [Worauf jede App zugreifen darf](../privacy/#permissions)

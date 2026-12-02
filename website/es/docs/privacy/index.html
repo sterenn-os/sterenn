@@ -71,7 +71,7 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>En esta página</small><span>Privacidad y seguridad</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Guía</small><span>Privacidad y seguridad</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Guía</p>
         <ul>
@@ -84,7 +84,8 @@
           <li><a href="../kids/">Para niños y adolescentes</a></li>
           <li><a href="../files/">Archivos y copias de seguridad</a></li>
           <li><a href="../updates/">Actualizaciones</a></li>
-          <li><a href="../devices/">Dispositivos y aspecto</a></li>
+          <li><a href="../devices/">Dispositivos</a></li>
+          <li><a href="../look/">Aspecto e idioma</a></li>
           <li><a href="../accessibility/">Accesibilidad</a></li>
           <li><a href="./" aria-current="page">Privacidad y seguridad</a>
             <ul>
@@ -155,7 +156,7 @@ sudo systemctl disable --now tailscaled.service</code></pre>
 
     <section class="block">
       <h2 id="verify">Comprobar una descarga</h2>
-      <p>La suma de comprobación de cada ISO live está firmada con la clave del proyecto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub">cosign.pub</a>. Descarga la ISO, su archivo <code>.sha256</code> y su firma <code>.sha256.sigstore.json</code> en la misma carpeta, y compruébalos con <a href="https://github.com/sigstore/cosign">cosign</a>. Para la ISO NVIDIA, usa los nombres <code>sterenn-nvidia-live-amd64</code>.</p>
+      <p>La suma de comprobación de cada ISO live está firmada con la clave del proyecto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub" hreflang="en">cosign.pub</a> (en inglés). Descarga la ISO, su archivo <code>.sha256</code> y su firma <code>.sha256.sigstore.json</code> en la misma carpeta, y compruébalos con <a href="https://github.com/sigstore/cosign" hreflang="en">cosign</a> (en inglés). Para la ISO NVIDIA, usa los nombres <code>sterenn-nvidia-live-amd64</code>.</p>
       <details class="switch expert">
         <summary><strong>Para usuarios avanzados</strong></summary>
         <div>
@@ -179,7 +180,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
     <section class="block">
       <h2 id="report">Informar de un problema de seguridad</h2>
-      <p>¿Has encontrado un problema de seguridad en Sterenn OS? Infórmalo en privado, como explica la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">política de seguridad</a>, y no en una discusión pública.</p>
+      <p>¿Has encontrado un problema de seguridad en Sterenn OS? Infórmalo en privado, como explica la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md" hreflang="en">política de seguridad</a> (en inglés), y no en una discusión pública.</p>
     </section>
 
     <nav class="block related" aria-labelledby="related">
@@ -190,6 +191,12 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
         <li><a href="../updates/">Actualizaciones</a></li>
       </ul>
     </nav>
+
+    <nav class="block pager" aria-label="Páginas anterior y siguiente">
+      <a class="prev" rel="prev" href="../accessibility/"><small>Anterior</small>Accesibilidad</a>
+      <a class="next" rel="next" href="../advanced/"><small>Siguiente</small>Para usuarios avanzados</a>
+    </nav>
+    <p class="block doc-meta">Esta guía describe Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Fes%2Fdocs%2Fprivacy%2F" hreflang="en">Informar de un problema en esta página</a> (en inglés)</p>
     </div>
   </main>
 

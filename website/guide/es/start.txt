@@ -11,7 +11,7 @@ lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, c
 
 Muchos atajos usan la tecla [[Super]]: en la mayoría de los teclados, es la tecla con el logotipo de Windows.
 
-> note: **¿Prefieres una sola barra abajo, como en Windows?** Elige **Barra abajo** en [Oscuro o claro, tamaño y disposición](../devices/#look).
+> note: **¿Prefieres una sola barra abajo, como en Windows?** Elige **Barra abajo** en [Oscuro o claro, tamaño y disposición](../look/#look).
 
 ## Abrir una aplicación {#open-apps | Abrir una aplicación}
 Hay tres formas de abrir una aplicación:

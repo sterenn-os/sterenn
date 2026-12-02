@@ -82,5 +82,5 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 
 related:
 - [Instalar aplicativos na conta de uma criança](../parental/#apps)
-- [Fontes da Microsoft para documentos feitos no Windows](../devices/#fonts)
+- [Fontes da Microsoft para documentos feitos no Windows](../look/#fonts)
 - [O que cada aplicativo pode acessar](../privacy/#permissions)

@@ -82,5 +82,5 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 
 related:
 - [Installare app sull'account di un figlio](../parental/#apps)
-- [I caratteri Microsoft per i documenti fatti su Windows](../devices/#fonts)
+- [I caratteri Microsoft per i documenti fatti su Windows](../look/#fonts)
 - [A cosa può accedere ogni app](../privacy/#permissions)

@@ -34,7 +34,7 @@ Dans **Paramètres**, **Accessibilité** :
 - **Inverser les couleurs** change le clair en sombre et le sombre en clair.
 - **Filtres de couleurs** aide à distinguer les couleurs (vert et rouge, bleu et jaune), ou montre tout en niveaux de gris.
 
-Le thème sombre peut aussi être désactivé pour des fonds clairs : voir [Sombre ou clair](../devices/#look).
+Le thème sombre peut aussi être désactivé pour des fonds clairs : voir [Sombre ou clair](../look/#look).
 
 ## Audition {#hearing}
 **Jouer l'audio stéréo en mono**, dans **Paramètres**, **Accessibilité**, envoie tout le son dans les deux oreilles : utile avec un seul écouteur, ou avec une perte d'audition d'un côté.

@@ -71,7 +71,7 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Confidentialité et sécurité</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Guide</small><span>Confidentialité et sécurité</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
@@ -84,7 +84,8 @@
           <li><a href="../kids/">Pour les enfants et les ados</a></li>
           <li><a href="../files/">Fichiers et sauvegardes</a></li>
           <li><a href="../updates/">Mises à jour</a></li>
-          <li><a href="../devices/">Appareils et apparence</a></li>
+          <li><a href="../devices/">Appareils</a></li>
+          <li><a href="../look/">Apparence et langue</a></li>
           <li><a href="../accessibility/">Accessibilité</a></li>
           <li><a href="./" aria-current="page">Confidentialité et sécurité</a>
             <ul>
@@ -155,7 +156,7 @@ sudo systemctl disable --now tailscaled.service</code></pre>
 
     <section class="block">
       <h2 id="verify">Vérifier un téléchargement</h2>
-      <p>La somme de contrôle de chaque ISO live est signée avec la clé du projet, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub">cosign.pub</a>. Téléchargez l’ISO, son fichier <code>.sha256</code> et sa signature <code>.sha256.sigstore.json</code> dans le même dossier, puis vérifiez-les avec <a href="https://github.com/sigstore/cosign">cosign</a>. Pour l’ISO NVIDIA, utilisez les noms <code>sterenn-nvidia-live-amd64</code>.</p>
+      <p>La somme de contrôle de chaque ISO live est signée avec la clé du projet, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub" hreflang="en">cosign.pub</a> (en anglais). Téléchargez l’ISO, son fichier <code>.sha256</code> et sa signature <code>.sha256.sigstore.json</code> dans le même dossier, puis vérifiez-les avec <a href="https://github.com/sigstore/cosign" hreflang="en">cosign</a> (en anglais). Pour l’ISO NVIDIA, utilisez les noms <code>sterenn-nvidia-live-amd64</code>.</p>
       <details class="switch expert">
         <summary><strong>Pour les initiés</strong></summary>
         <div>
@@ -179,7 +180,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
     <section class="block">
       <h2 id="report">Signaler un problème de sécurité</h2>
-      <p>Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l’explique la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">politique de sécurité</a>, plutôt que dans une discussion publique.</p>
+      <p>Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l’explique la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md" hreflang="en">politique de sécurité</a> (en anglais), plutôt que dans une discussion publique.</p>
     </section>
 
     <nav class="block related" aria-labelledby="related">
@@ -190,6 +191,12 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
         <li><a href="../updates/">Mises à jour</a></li>
       </ul>
     </nav>
+
+    <nav class="block pager" aria-label="Pages précédente et suivante">
+      <a class="prev" rel="prev" href="../accessibility/"><small>Précédent</small>Accessibilité</a>
+      <a class="next" rel="next" href="../advanced/"><small>Suivant</small>Pour les initiés</a>
+    </nav>
+    <p class="block doc-meta">Ce guide décrit Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Ffr%2Fdocs%2Fprivacy%2F" hreflang="en">Signaler un problème sur cette page</a> (en anglais)</p>
     </div>
   </main>
 

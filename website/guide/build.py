@@ -30,11 +30,16 @@ import html
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
+ROOT = SITE.parent
+SITE_URL = "https://sterenn-os.github.io/sterenn/"
+# Problems with a page: the issue form of the guide, with the page filled in
+REPORT_URL = "https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&page="
 PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
-         "devices", "accessibility", "privacy", "advanced", "troubleshooting"]
+         "devices", "look", "accessibility", "privacy", "advanced", "troubleshooting"]
 # Folder of each language on the site; French and Italian get typographic
 # apostrophes
 LANGS = {
@@ -48,31 +53,51 @@ LANGS = {
 # The words of the page frame
 WORDS = {
     "en": dict(guide="Guide", home="Guide home", crumbs="Breadcrumb", expert="For experienced users",
-               related="See also", copy="Copy", enlarge="Enlarge the image"),
+               related="See also", copy="Copy", enlarge="Enlarge the image", previous="Previous", next="Next",
+               pager="Previous and next pages", describes="This guide describes Sterenn OS {}.",
+               report="Report a problem with this page", english="in English"),
     "fr": dict(guide="Guide", home="Accueil du guide", crumbs="Fil d’Ariane",
-               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image",
+               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image", previous="Précédent", next="Suivant",
+               pager="Pages précédente et suivante", describes="Ce guide décrit Sterenn OS {}.",
+               report="Signaler un problème sur cette page", english="en anglais",
                shots="Les images montrent Sterenn OS en anglais. Le texte donne les noms des boutons "
                      "tels que vous les voyez en français."),
     "de": dict(guide="Anleitung", home="Start der Anleitung", crumbs="Brotkrümelnavigation",
-               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern",
+               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern", previous="Zurück", next="Weiter",
+               pager="Vorherige und nächste Seite", describes="Diese Anleitung beschreibt Sterenn OS {}.",
+               report="Ein Problem auf dieser Seite melden", english="auf Englisch",
                shots="Die Bilder zeigen Sterenn OS auf Englisch. Der Text nennt die Schaltflächen so, "
                      "wie Sie sie auf Deutsch sehen."),
     "es": dict(guide="Guía", home="Inicio de la guía", crumbs="Ruta de navegación",
                expert="Para usuarios avanzados", related="Ver también", copy="Copiar",
-               enlarge="Ampliar la imagen",
+               enlarge="Ampliar la imagen", previous="Anterior", next="Siguiente",
+               pager="Páginas anterior y siguiente", describes="Esta guía describe Sterenn OS {}.",
+               report="Informar de un problema en esta página", english="en inglés",
                shots="Las imágenes muestran Sterenn OS en inglés. El texto da los nombres de los botones "
                      "tal como los ves en español."),
     "it": dict(guide="Guida", home="Inizio della guida", crumbs="Percorso", expert="Per utenti esperti",
-               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine",
+               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine", previous="Precedente", next="Successiva",
+               pager="Pagine precedente e successiva", describes="Questa guida descrive Sterenn OS {}.",
+               report="Segnala un problema in questa pagina", english="in inglese",
                shots="Le immagini mostrano Sterenn OS in inglese. Il testo riporta i nomi dei pulsanti "
                      "come li vedi in italiano."),
     "pt-br": dict(guide="Guia", home="Início do guia", crumbs="Trilha de navegação",
                   expert="Para usuários experientes", related="Veja também", copy="Copiar",
-                  enlarge="Ampliar a imagem",
+                  enlarge="Ampliar a imagem", previous="Anterior", next="Próxima",
+                  pager="Páginas anterior e próxima", describes="Este guia descreve o Sterenn OS {}.",
+                  report="Informar um problema nesta página", english="em inglês",
                   shots="As imagens mostram o Sterenn OS em inglês. O texto dá os nomes dos botões "
                         "como você os vê em português."),
 }
 IND = "      "
+
+
+def release():
+    """The name of the release the image is built for (Polaris): the Fedora
+    release of the Containerfile, in build_files/release-names"""
+    fedora = re.search(r'^ARG BASE_TAG="(\d+)"$', (ROOT / "Containerfile").read_text(), re.M)[1]
+    names = (ROOT / "build_files/release-names").read_text().splitlines()
+    return next(line.split()[1] for line in names if line.split()[:1] == [fedora])
 
 
 def typographic(text, lang):
@@ -98,6 +123,10 @@ def inline(text, lang, strong_first=False):
         part = typographic(part, lang)
         part = re.sub(r"\[\[([^\]]+)\]\]", r"<kbd>\1</kbd>", part)
         part = re.sub(r"\{\{(.+?)\}\}", r'<span class="here">\1</span>', part)
+        # Other sites are in English: said on the translated pages
+        if lang != "en":
+            part = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
+                          rf'<a href="\2" hreflang="en">\1</a> ({WORDS[lang]["english"]})', part)
         part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', part)
         if strong_first and i == 0:
             part = re.sub(r"^\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
@@ -375,6 +404,33 @@ def nav(lang, pages, current):
     return "\n".join(out)
 
 
+def pager(lang, pages, current):
+    """The bottom of a page: the previous and the next pages of the guide, the
+    release it describes and a link to report a problem with the page"""
+    w, order = WORDS[lang], list(pages)
+    i = order.index(current)
+
+    def href(name):
+        if current == "index":
+            return f"{name}/"
+        return "../" if name == "index" else f"../{name}/"
+
+    out = ["", f'    <nav class="block pager" aria-label="{w["pager"]}">']
+    for rel, j in (("prev", i - 1), ("next", i + 1)):
+        if 0 <= j < len(order):
+            name = order[j]
+            label = w["home"] if name == "index" else inline(pages[name].nav, lang)
+            word = w["previous"] if rel == "prev" else w["next"]
+            out.append(f'      <a class="{rel}" rel="{rel}" href="{href(name)}"><small>{word}</small>{label}</a>')
+    out.append("    </nav>")
+    address = f'{SITE_URL}{LANGS[lang]["folder"]}docs/{"" if current == "index" else current + "/"}'
+    report = REPORT_URL + quote(address, safe="")
+    english = "" if lang == "en" else f' ({w["english"]})'
+    out += [f'    <p class="block doc-meta">{w["describes"].format(release())} '
+            f'<a href="{html.escape(report)}" hreflang="en">{w["report"]}</a>{english}</p>']
+    return "\n".join(out)
+
+
 def build(lang):
     """Every page of a language: {path: HTML}"""
     folder = LANGS[lang]["folder"]
@@ -403,6 +459,9 @@ def build(lang):
         label = inline(WORDS[lang]["guide"] if name == "index" else page.nav, lang)
         page_side = re.sub(r'(class="doc-toggle".*?<span>)[^<]*(</span>)',
                            lambda m: m.group(1) + label + m.group(2), side, flags=re.S)
+        # It opens every page of the guide, not only this one's parts
+        page_side = re.sub(r'(class="doc-toggle"[^>]*><small>)[^<]*(</small>)',
+                           lambda m: m.group(1) + WORDS[lang]["guide"] + m.group(2), page_side)
         main = ['  <main id="main" class="docs doc-layout">',
                 '    <aside class="doc-side">',
                 page_side.rstrip("\n"),
@@ -410,6 +469,7 @@ def build(lang):
                 "    </aside>",
                 '    <div class="doc-body" data-pagefind-body>',
                 bodies[name],
+                pager(lang, pages, name),
                 "    </div>"]
         target = SITE / folder / "docs" / ("" if name == "index" else name) / "index.html"
         built[target] = head + "\n".join(main) + "\n" + foot

@@ -1,0 +1,51 @@
+title: Look, language and keyboard
+nav: Look and language
+head: Look, language and keyboard · Sterenn OS guide
+description: Dark or light, a bigger display, the panel and the dock, the wallpaper, the language, the keyboard layout and Microsoft fonts.
+lead: Make the computer yours: its look, its language and its keyboard.
+
+## Dark or light, size and layout {#look | The look}
+1. Open **Sterenn OS Tools**, then **Make it yours**.
+2. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
+3. **Dark theme**: light text on dark backgrounds. Off: the light theme.
+4. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
+5. **Panel and dock always visible**: off, they hide when a window covers them.
+
+!shot make-it-yours | The Make it yours page: Display, with Normal (chosen) and Large; Dark theme, on; Layout, with two pictures to choose from, Panel and dock (chosen) and Bar at the bottom; Panel and dock always visible, off; More in Settings, with an Open button. | Make it yours, in Sterenn OS Tools.
+
+The wallpaper, the accent color, the fonts and more are in **Settings**: click **Open** next to **More in Settings**.
+
+!shot settings | Settings, on Desktop, Appearance: Mode, Dark or Light, then the themes to choose from, Sterenn Dark first. | The look, in Settings.
+
+To bring the Sterenn OS look back after many changes, see [Repair](../troubleshooting/#repair).
+
+## Change the language {#language | Language}
+Each person on the computer can have their own language.
+
+1. Open **Settings**, then **Time & language**, then **Region & language**.
+2. Under **Preferred languages**, click **Add language**, pick yours, then put it first in the list.
+3. Log out and back in: the desktop and the apps now use it.
+
+## Change the keyboard layout {#keyboard-layout | Keyboard layout}
+1. Open **Settings**, then **Input devices**, then **Keyboard**.
+2. Under **Input Sources**, click **Add input source**, then pick your keyboard, for example *French (Switzerland)*.
+3. With several keyboards, [[Super]] + [[Space]] goes from one to the next.
+
+## Microsoft fonts {#fonts | Microsoft fonts}
+Documents made on Windows use fonts such as Arial, Times New Roman or Verdana. Without them, other fonts stand in, and the document can look different.
+
+1. Open **Sterenn OS Tools**, then **Microsoft fonts**.
+2. Click **Install**, then restart the apps that were open.
+
+Microsoft's license applies to these fonts.
+
+::: expert
+```
+ujust install-microsoft-fonts     # the Microsoft fonts
+```
+:::
+
+related:
+- [Make everything bigger](../accessibility/#bigger)
+- [Keyboard shortcuts](../start/#shortcuts)
+- [Repair the look](../troubleshooting/#repair)

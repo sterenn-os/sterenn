@@ -11,7 +11,7 @@ lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was is
 
 Viele Tastenkürzel nutzen die Taste [[Super]]: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.
 
-> note: **Lieber eine einzige Leiste unten, wie unter Windows?** Wählen Sie **Leiste unten** unter [Dunkel oder hell, Größe und Anordnung](../devices/#look).
+> note: **Lieber eine einzige Leiste unten, wie unter Windows?** Wählen Sie **Leiste unten** unter [Dunkel oder hell, Größe und Anordnung](../look/#look).
 
 ## Eine App öffnen {#open-apps | Eine App öffnen}
 Es gibt drei Wege, eine App zu öffnen:

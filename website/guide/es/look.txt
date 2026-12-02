@@ -1,0 +1,51 @@
+title: Aspecto, idioma y teclado
+nav: Aspecto e idioma
+head: Aspecto, idioma y teclado · Guía de Sterenn OS
+description: Oscuro o claro, una pantalla más grande, el panel y el dock, el fondo de pantalla, el idioma, la distribución del teclado y las fuentes de Microsoft.
+lead: Haz tuyo el ordenador: su aspecto, su idioma y su teclado.
+
+## Oscuro o claro, tamaño y disposición {#look | El aspecto}
+1. Abre **Herramientas de Sterenn OS** y luego **A tu gusto**.
+2. **Pantalla**: **Grande** agranda a la vez el texto, el puntero y las ventanas.
+3. **Tema oscuro**: texto claro sobre fondos oscuros. Desactivado: el tema claro.
+4. **Disposición**: **Panel y dock**, como en el Mac, o **Barra abajo**, como en Windows.
+5. **Panel y dock siempre visibles**: desactivado, se ocultan cuando una ventana los tapa.
+
+!shot make-it-yours | La página A tu gusto: Pantalla, con Normal (elegido) y Grande; Tema oscuro, activado; Disposición, con dos imágenes para elegir, Panel y dock (elegida) y Barra abajo; Panel y dock siempre visibles, desactivado; Más en Configuración, con un botón Abrir. | A tu gusto, en Herramientas de Sterenn OS.
+
+El fondo de pantalla, el color de acento, las fuentes y más están en **Configuración**: haz clic en **Abrir** junto a **Más en Configuración**.
+
+!shot settings | Configuración, en Escritorio, Apariencia: el modo, Oscuro o Claro, y luego los temas para elegir, Sterenn Dark el primero. | El aspecto, en Configuración.
+
+Para recuperar el aspecto de Sterenn OS después de muchos cambios, consulta [Reparar](../troubleshooting/#repair).
+
+## Cambiar el idioma {#language | Idioma}
+Cada persona del ordenador puede tener su propio idioma.
+
+1. Abre **Configuración**, luego **Hora e Idioma** y luego **Región e idioma**.
+2. En **Idiomas preferidos**, haz clic en **Añadir idioma**, elige el tuyo y ponlo el primero de la lista.
+3. Cierra la sesión y vuelve a entrar: el escritorio y las aplicaciones lo usan desde entonces.
+
+## Cambiar la distribución del teclado {#keyboard-layout | Distribución del teclado}
+1. Abre **Configuración**, luego **Dispositivos de entrada** y luego **Teclado**.
+2. En **Fuentes de entrada de teclado**, haz clic en **Añadir fuente de entrada** y elige tu teclado, por ejemplo *Español (Latinoamérica)*.
+3. Con varios teclados, [[Super]] + [[Espacio]] pasa de uno a otro.
+
+## Fuentes de Microsoft {#fonts | Fuentes de Microsoft}
+Los documentos hechos en Windows usan fuentes como Arial, Times New Roman o Verdana. Sin ellas, otras fuentes las sustituyen y el documento puede verse distinto.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Fuentes de Microsoft**.
+2. Haz clic en **Instalar** y reinicia las aplicaciones que estaban abiertas.
+
+La licencia de Microsoft se aplica a estas fuentes.
+
+::: expert
+```
+ujust install-microsoft-fonts     # las fuentes de Microsoft
+```
+:::
+
+related:
+- [Hacerlo todo más grande](../accessibility/#bigger)
+- [Atajos de teclado](../start/#shortcuts)
+- [Reparar el aspecto](../troubleshooting/#repair)

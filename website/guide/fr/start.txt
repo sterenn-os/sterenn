@@ -11,7 +11,7 @@ lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, co
 
 Beaucoup de raccourcis utilisent la touche [[Super]] : sur la plupart des claviers, c'est la touche avec le logo Windows.
 
-> note: **Plutôt une seule barre en bas, comme sur Windows ?** Choisissez **Barre en bas** dans [Sombre ou clair, taille et disposition](../devices/#look).
+> note: **Plutôt une seule barre en bas, comme sur Windows ?** Choisissez **Barre en bas** dans [Sombre ou clair, taille et disposition](../look/#look).
 
 ## Ouvrir une application {#open-apps | Ouvrir une application}
 Il y a trois façons d'ouvrir une application :

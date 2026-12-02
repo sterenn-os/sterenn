@@ -153,7 +153,7 @@ done
 # commands, same screenshots, and a link to every language in the menu.
 sync_errors=0
 outline() {
-  grep -oE 'id="[^"]+"|<pre>|<!-- /?(shot(:[a-z0-9-]+)?|shots-info|no-shots|checksum|/checksum) -->|data-(nvidia|main)-only|data-iso-size="[a-z]+"|hreflang="[A-Za-z-]+"' "$1"
+  grep -oE 'id="[^"]+"|<pre>|<!-- /?(shot(:[a-z0-9-]+)?|shots-info|no-shots|checksum|/checksum) -->|data-(nvidia|main)-only|data-iso-size="[a-z]+"|hreflang="[A-Za-z-]+" (lang|href)=' "$1"
 }
 for page in "${pages[@]}"; do
   for lang in "${languages[@]:1}"; do

@@ -3,6 +3,13 @@ head: Guide · Sterenn OS
 description: Utiliser Sterenn OS pas à pas : applications, comptes de la famille, contrôle parental, fichiers, mises à jour, accessibilité et dépannage.
 lead: Des réponses pas à pas pour tous les jours, avec des images des écrans. Choisissez un sujet, ou cherchez dans le guide.
 
+## Par où commencer {#start-here | Par où commencer}
+- **Vous découvrez Sterenn OS ?** Lisez [Bien démarrer](start/), puis [installez les applications qu'il vous faut](apps/#install-apps).
+- **Vous venez de Windows ou d'un Mac ?** [Reprenez vos fichiers, vos photos et vos favoris](switch/).
+- **Vous êtes parent ?** [Donnez un compte à chaque personne](family/#accounts), puis réglez le [contrôle parental](parental/).
+- **Tu es un enfant ou un ado ?** [Ta page](kids/), à lire avec un parent.
+- **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
+
 ::: topics
 start | Bien démarrer | Le bureau, vos applications, vos fenêtres et la boîte à outils.
 - [Le bureau en un coup d'œil](start/#desktop)
@@ -41,11 +48,14 @@ updates | Mises à jour | Comment Sterenn OS reste à jour, et comment revenir e
 - [Comment marchent les mises à jour](updates/#how)
 - [Terminer une mise à jour](updates/#restart)
 - [Revenir à la version précédente](updates/#go-back)
-devices | Appareils et apparence | Imprimantes, écrans, batterie, et l'apparence de votre bureau.
+devices | Appareils | Imprimantes, Wi-Fi, son, écrans et batterie.
 - [Imprimer et numériser](devices/#printers)
+- [Wi-Fi, son et Bluetooth](devices/#wifi)
 - [Renommer l'ordinateur](devices/#computer-name)
-- [Changer la langue](devices/#language)
-- [Sombre ou clair, taille et disposition](devices/#look)
+look | Apparence, langue et clavier | Sombre ou clair, plus grand, votre langue et votre clavier.
+- [Changer la langue](look/#language)
+- [Sombre ou clair, taille et disposition](look/#look)
+- [Changer la disposition du clavier](look/#keyboard-layout)
 accessibility | Accessibilité | Texte plus grand, zoom, lecteur d'écran, le clavier seul.
 - [Tout agrandir](accessibility/#bigger)
 - [Zoomer sur l'écran](accessibility/#zoom)

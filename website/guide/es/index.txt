@@ -3,6 +3,13 @@ head: Guía · Sterenn OS
 description: Cómo usar Sterenn OS, paso a paso: aplicaciones, cuentas familiares, control parental, archivos, actualizaciones, accesibilidad y ayuda cuando algo va mal.
 lead: Respuestas paso a paso para el día a día, con imágenes de las pantallas. Elige un tema o busca en la guía.
 
+## Por dónde empezar {#start-here | Por dónde empezar}
+- **¿Eres nuevo en Sterenn OS?** Lee [Primeros pasos](start/) y luego [instala las aplicaciones que necesitas](apps/#install-apps).
+- **¿Vienes de Windows o de un Mac?** [Trae tus archivos, fotos y marcadores](switch/).
+- **¿Eres padre o madre?** [Da una cuenta a cada persona](family/#accounts) y luego configura el [control parental](parental/).
+- **¿Eres niño o adolescente?** [Tu página](kids/), para leer con tus padres.
+- **¿Sterenn OS aún no está instalado?** Sigue la [guía de instalación](../install/).
+
 ::: topics
 start | Primeros pasos | El escritorio, tus aplicaciones, tus ventanas y la caja de herramientas.
 - [El escritorio de un vistazo](start/#desktop)
@@ -41,11 +48,14 @@ updates | Actualizaciones | Cómo se mantiene al día Sterenn OS, y cómo volver
 - [Cómo funcionan las actualizaciones](updates/#how)
 - [Terminar una actualización](updates/#restart)
 - [Volver a la versión anterior](updates/#go-back)
-devices | Dispositivos y aspecto | Impresoras, pantallas, batería y el aspecto de tu escritorio.
+devices | Dispositivos | Impresoras, wifi, sonido, pantallas y batería.
 - [Imprimir y escanear](devices/#printers)
+- [Wifi, sonido y Bluetooth](devices/#wifi)
 - [Cambiar el nombre del ordenador](devices/#computer-name)
-- [Cambiar el idioma](devices/#language)
-- [Oscuro o claro, tamaño y disposición](devices/#look)
+look | Aspecto, idioma y teclado | Oscuro o claro, más grande, tu idioma y tu teclado.
+- [Cambiar el idioma](look/#language)
+- [Oscuro o claro, tamaño y disposición](look/#look)
+- [Cambiar la distribución del teclado](look/#keyboard-layout)
 accessibility | Accesibilidad | Texto más grande, zoom, un lector de pantalla, solo el teclado.
 - [Hacerlo todo más grande](accessibility/#bigger)
 - [Ampliar la pantalla](accessibility/#zoom)

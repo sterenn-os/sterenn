@@ -1,0 +1,19 @@
+name: Guide problem
+description: Something wrong, missing or unclear in the Sterenn OS guide
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The address of the page; the guide's "Report a problem with this page" link fills it in.
+      placeholder: https://sterenn-os.github.io/sterenn/docs/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: A step that does not match the screen, a missing task, a mistake in a translation... You can write in your own language.
+    validations:
+      required: true

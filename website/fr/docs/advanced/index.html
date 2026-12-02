@@ -71,7 +71,7 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Pour les initiés</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Guide</small><span>Pour les initiés</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
@@ -84,7 +84,8 @@
           <li><a href="../kids/">Pour les enfants et les ados</a></li>
           <li><a href="../files/">Fichiers et sauvegardes</a></li>
           <li><a href="../updates/">Mises à jour</a></li>
-          <li><a href="../devices/">Appareils et apparence</a></li>
+          <li><a href="../devices/">Appareils</a></li>
+          <li><a href="../look/">Apparence et langue</a></li>
           <li><a href="../accessibility/">Accessibilité</a></li>
           <li><a href="../privacy/">Confidentialité et sécurité</a></li>
           <li><a href="./" aria-current="page">Pour les initiés</a>
@@ -214,7 +215,7 @@ distrobox enter arch</code></pre>
         <pre><code>ujust switch-channel testing</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
       </div>
-      <p>Chaque build a sa propre version, comme <code>F45.20261130</code> : Fedora 45, construite le 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases">page des versions</a> liste celles de chaque semaine. Pour rester sur l’une d’elles, puis revenir aux mises à jour normales (sur l’image NVIDIA, écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>) :</p>
+      <p>Chaque build a sa propre version, comme <code>F45.20261130</code> : Fedora 45, construite le 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases" hreflang="en">page des versions</a> (en anglais) liste celles de chaque semaine. Pour rester sur l’une d’elles, puis revenir aux mises à jour normales (sur l’image NVIDIA, écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>) :</p>
       <div class="code">
         <pre><code># Rester sur cette version
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
@@ -251,6 +252,12 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
         <li><a href="../troubleshooting/#report">Signaler un problème</a></li>
       </ul>
     </nav>
+
+    <nav class="block pager" aria-label="Pages précédente et suivante">
+      <a class="prev" rel="prev" href="../privacy/"><small>Précédent</small>Confidentialité et sécurité</a>
+      <a class="next" rel="next" href="../troubleshooting/"><small>Suivant</small>Dépannage</a>
+    </nav>
+    <p class="block doc-meta">Ce guide décrit Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Ffr%2Fdocs%2Fadvanced%2F" hreflang="en">Signaler un problème sur cette page</a> (en anglais)</p>
     </div>
   </main>
 

@@ -1,7 +1,8 @@
-title: Appareils et apparence
-head: Appareils et apparence · Guide de Sterenn OS
-description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur, cartes NVIDIA, polices, langue, clavier et apparence.
-lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler, et comment changer l'apparence de votre bureau.
+title: Appareils
+nav: Appareils
+head: Appareils · Guide de Sterenn OS
+description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur et cartes graphiques NVIDIA.
+lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler.
 
 ## Imprimer et numériser {#printers | Imprimer et numériser}
 La plupart des imprimantes n'ont besoin de rien : allumez la vôtre, et elle apparaît toute seule dans la fenêtre d'impression de chaque application, qu'elle soit branchée en USB ou sur le même Wi-Fi que l'ordinateur.
@@ -47,45 +48,9 @@ Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux av
 
 Le clavier de l'écran bleu peut être en QWERTY. Cela n'est demandé qu'une fois : le pilote vient ensuite avec chaque nouvelle version.
 
-## Polices Microsoft {#fonts | Polices Microsoft}
-Les documents faits sur Windows utilisent des polices comme Arial, Times New Roman ou Verdana. Sans elles, d'autres polices les remplacent, et le document peut paraître différent.
-
-1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft**.
-2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
-
-La licence de Microsoft s'applique à ces polices.
-
-## Changer la langue {#language | Langue}
-Chaque personne de l'ordinateur peut avoir sa propre langue.
-
-1. Ouvrez **Paramètres**, puis **Heure et langue**, puis **Région et langue**.
-2. Sous **Langues préférées**, cliquez sur **Ajouter une langue**, choisissez la vôtre, puis mettez-la en premier dans la liste.
-3. Déconnectez-vous et reconnectez-vous : le bureau et les applications l'utilisent alors.
-
-## Changer la disposition du clavier {#keyboard-layout | Disposition du clavier}
-1. Ouvrez **Paramètres**, puis **Périphériques d'entrée**, puis **Clavier**.
-2. Sous **Sources de saisie**, cliquez sur **Ajouter une source de saisie**, puis choisissez votre clavier, par exemple *Français (Suisse)*.
-3. Avec plusieurs claviers, [[Super]] + [[Espace]] passe de l'un à l'autre.
-
-## Sombre ou clair, taille et disposition {#look | L'apparence}
-1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
-2. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
-3. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
-4. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
-5. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
-
-!shot make-it-yours | La page À votre goût : Affichage, avec Normal (choisi) et Grand ; Thème sombre, activé ; Disposition, avec deux images au choix, Panneau et dock (choisi) et Barre en bas ; Panneau et dock toujours visibles, désactivé ; Plus dans les Paramètres, avec un bouton Ouvrir. | À votre goût, dans Outils Sterenn OS.
-
-Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Ouvrir** à côté de **Plus dans les Paramètres**.
-
-!shot settings | Paramètres, sur Bureau, Apparence : Mode, Sombre ou Clair, puis les thèmes au choix, Sterenn Dark en premier. | L'apparence, dans Paramètres.
-
-Pour retrouver l'apparence de Sterenn OS après beaucoup de changements, voir [Réparer](../troubleshooting/#repair).
-
 ::: expert
 ```
 ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
-ujust install-microsoft-fonts     # les polices Microsoft
 ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé du pilote
 ujust update-firmware             # mises à jour du micrologiciel
 hostnamectl hostname NOM          # renommer l'ordinateur
@@ -93,6 +58,5 @@ hostnamectl hostname NOM          # renommer l'ordinateur
 :::
 
 related:
-- [Tout agrandir](../accessibility/#bigger)
 - [Mises à jour des appareils](../updates/#devices)
-- [Raccourcis clavier](../start/#shortcuts)
+- [Apparence, langue et clavier](../look/)

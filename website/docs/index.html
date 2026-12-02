@@ -71,11 +71,14 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>On this page</small><span>Guide</span></button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Guide</small><span>Guide</span></button>
       <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
         <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="./" aria-current="page">Guide home</a>
+            <ul>
+              <li><a href="#start-here">Start here</a></li>
+            </ul>
           </li>
           <li><a href="start/">Getting started</a></li>
           <li><a href="switch/">From Windows or a Mac</a></li>
@@ -85,7 +88,8 @@
           <li><a href="kids/">For children and teens</a></li>
           <li><a href="files/">Files and backups</a></li>
           <li><a href="updates/">Updates</a></li>
-          <li><a href="devices/">Devices and look</a></li>
+          <li><a href="devices/">Devices</a></li>
+          <li><a href="look/">Look and language</a></li>
           <li><a href="accessibility/">Accessibility</a></li>
           <li><a href="privacy/">Privacy and security</a></li>
           <li><a href="advanced/">Experienced users</a></li>
@@ -97,6 +101,17 @@
     <section class="block">
       <h1>Sterenn OS guide</h1>
       <p class="lead">Step-by-step answers for everyday use, with pictures of the screens. Pick a topic, or search the guide.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="start-here">Start here</h2>
+      <ul>
+        <li><b>New to Sterenn OS?</b> Read <a href="start/">Getting started</a>, then <a href="apps/#install-apps">install the apps you need</a>.</li>
+        <li><b>Coming from Windows or a Mac?</b> <a href="switch/">Bring your files, photos and bookmarks</a>.</li>
+        <li><b>A parent?</b> <a href="family/#accounts">Give each person an account</a>, then set up <a href="parental/">parental controls</a>.</li>
+        <li><b>A child or a teen?</b> <a href="kids/">Your page</a>, to read with a parent.</li>
+        <li><b>Sterenn OS is not installed yet?</b> Follow the <a href="../install/">installation guide</a>.</li>
+      </ul>
       <div class="topics">
         <section class="topic" aria-labelledby="topic-start">
         <h2 id="topic-start"><a href="start/">Getting started</a></h2>
@@ -176,13 +191,21 @@
         </ul>
         </section>
         <section class="topic" aria-labelledby="topic-devices">
-        <h2 id="topic-devices"><a href="devices/">Devices and look</a></h2>
-        <p>Printers, screens, battery, and the look of your desktop.</p>
+        <h2 id="topic-devices"><a href="devices/">Devices</a></h2>
+        <p>Printers, Wi-Fi, sound, screens and the battery.</p>
         <ul>
           <li><a href="devices/#printers">Print and scan</a></li>
+          <li><a href="devices/#wifi">Wi-Fi, sound and Bluetooth</a></li>
           <li><a href="devices/#computer-name">Rename the computer</a></li>
-          <li><a href="devices/#language">Change the language</a></li>
-          <li><a href="devices/#look">Dark or light, size and layout</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-look">
+        <h2 id="topic-look"><a href="look/">Look, language and keyboard</a></h2>
+        <p>Dark or light, bigger, your language and your keyboard.</p>
+        <ul>
+          <li><a href="look/#language">Change the language</a></li>
+          <li><a href="look/#look">Dark or light, size and layout</a></li>
+          <li><a href="look/#keyboard-layout">Change the keyboard layout</a></li>
         </ul>
         </section>
         <section class="topic" aria-labelledby="topic-accessibility">
@@ -224,6 +247,11 @@
         </section>
       </div>
     </section>
+
+    <nav class="block pager" aria-label="Previous and next pages">
+      <a class="next" rel="next" href="start/"><small>Next</small>Getting started</a>
+    </nav>
+    <p class="block doc-meta">This guide describes Sterenn OS Polaris. <a href="https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&amp;page=https%3A%2F%2Fsterenn-os.github.io%2Fsterenn%2Fdocs%2F" hreflang="en">Report a problem with this page</a></p>
     </div>
   </main>
 
