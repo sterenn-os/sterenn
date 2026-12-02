@@ -10,6 +10,7 @@
 pub mod i18n;
 pub mod network;
 pub mod parental_apps;
+pub mod parental_days;
 pub mod parental_rules;
 pub mod parental_sites;
 pub mod process;

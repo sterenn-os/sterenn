@@ -27,13 +27,13 @@ mod parental_accounts;
 mod parental_agent;
 mod parental_fields;
 mod parental_focus;
+mod parental_history;
 mod parental_more_time;
 mod parental_panel;
 mod parental_remove;
 mod parental_site_lists;
 mod parental_texts;
 mod parental_view;
-mod parental_week;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_accounts::{Account, accounts, user_from_name};
@@ -66,8 +66,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::PARENTAL);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {
-        let texts: Vec<&str> =
-            [TEXTS, parental_panel::TEXTS, failure::TEXTS, units::TEXTS].concat();
+        let texts: Vec<&str> = [
+            TEXTS,
+            parental_history::TEXTS,
+            parental_panel::TEXTS,
+            failure::TEXTS,
+            units::TEXTS,
+        ]
+        .concat();
         let checked = i18n::check(&i18n::PARENTAL, &texts);
         std::process::exit(if checked { 0 } else { 1 });
     }
@@ -92,9 +98,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // The child's picture, the title, the amount, ready-made amounts,
         // bedtime, no limit, when the session closes and the buttons
         Mode::MoreTime => cosmic::iced::Size::new(440.0, 620.0),
-        // At most the height a 1366x768 screen or a VM window leaves
-        // (about 690 px): the child's page is in tabs so that it fits
-        Mode::Parent(_) => cosmic::iced::Size::new(760.0, 680.0),
+        // What a 1366x768 screen leaves under the top panel: the child's
+        // page is in tabs so that it fits (the history's chart and its five
+        // applications set the height)
+        Mode::Parent(_) => cosmic::iced::Size::new(760.0, 720.0),
     };
     let settings = Settings::default()
         .size(size)
@@ -198,7 +205,8 @@ enum Tab {
     Time,
     Apps,
     Internet,
-    Week,
+    /// The screen time of a day, a week or a month (parental_history.rs)
+    History,
 }
 
 #[derive(Clone, Debug)]
@@ -268,6 +276,8 @@ enum Message {
     AllowRefused(String),
     /// "No longer a child…"
     Remove(parental_remove::Remove),
+    /// The history tab's controls
+    History(parental_history::HistoryMessage),
 }
 
 struct App {
@@ -318,6 +328,8 @@ struct App {
     /// What did not work, until closed or done again
     card: Option<Card<Retry>>,
     toasts: Toasts<Message>,
+    /// The history tab: what it shows, the days kept
+    history: parental_history::History,
 }
 
 /// What a card's "Try again" does again
@@ -481,7 +493,7 @@ impl Application for App {
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
                 .insert(|b| b.text(tr("Applications")).data(Tab::Apps))
                 .insert(|b| b.text(tr("Internet")).data(Tab::Internet))
-                .insert(|b| b.text(tr("This week")).data(Tab::Week))
+                .insert(|b| b.text(tr("History")).data(Tab::History))
                 .build(),
             busy: false,
             extra: 30,
@@ -499,6 +511,7 @@ impl Application for App {
             removing: None,
             card: None,
             toasts: Toasts::new(Message::CloseToast),
+            history: parental_history::History::new(),
         };
         if matches!(app.mode, Mode::MoreTime) {
             app.child = ChildTime::read();
@@ -542,9 +555,17 @@ impl Application for App {
             }
             Message::Tab(entity) => {
                 self.tabs.activate(entity);
-                // The week's applications are shown by name
-                if self.tabs.active_data::<Tab>() == Some(&Tab::Week) && self.apps.is_none() {
-                    return load_apps();
+                if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
+                    // The days kept, read once for the tab
+                    if let Page::Child(user) = &self.page
+                        && let Some(account) = self.accounts.iter().find(|a| &a.user == user)
+                    {
+                        self.history.load(account);
+                    }
+                    // The applications are shown by name
+                    if self.apps.is_none() {
+                        return load_apps();
+                    }
                 }
             }
             Message::Face(face) => self.face = Some(face),
@@ -809,6 +830,7 @@ impl Application for App {
                 rules.block_social = on;
                 return self.update(Message::Rules(rules));
             }
+            Message::History(message) => return self.history_update(message),
             Message::AllowRefused(site) => {
                 let Some(mut rules) = self.shown_rules() else {
                     return Task::none();
