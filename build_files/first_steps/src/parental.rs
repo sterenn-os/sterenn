@@ -784,7 +784,7 @@ impl Application for App {
             Message::Given(result) => {
                 self.busy = false;
                 match result {
-                    Some(Ok(())) => std::process::exit(0),
+                    Some(Ok(())) => sterenn_apps::quit(),
                     Some(Err(failure)) => {
                         self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
                     }
@@ -913,7 +913,7 @@ impl Application for App {
             Message::BlockTerminals => return self.block_terminals(),
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
-            Message::Close => std::process::exit(0),
+            Message::Close => sterenn_apps::quit(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
         Task::none()
@@ -965,5 +965,11 @@ impl Application for App {
         self.removing = None;
         self.kids_open = false;
         Task::none()
+    }
+
+    /// Closing the window ends the app (lib.rs, quit)
+    fn on_close_requested(&self, id: cosmic::iced::window::Id) -> Option<Message> {
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
     }
 }

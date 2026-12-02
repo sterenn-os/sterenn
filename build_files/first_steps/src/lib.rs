@@ -22,3 +22,17 @@ pub mod layout;
 pub mod style;
 pub mod system;
 pub mod toggle;
+
+/// Ends the app once its window is closed, without libcosmic's own exit:
+/// its Wayland thread can destroy a window's rounded corners after the
+/// display connection is gone, a crash in libwayland as the app closes.
+pub fn quit() -> ! {
+    std::process::exit(0)
+}
+
+/// The closed window is the app's own: it ends there (on_close_requested)
+pub fn quit_if_main(core: &cosmic::app::Core, id: cosmic::iced::window::Id) {
+    if core.main_window_id() == Some(id) {
+        quit();
+    }
+}
