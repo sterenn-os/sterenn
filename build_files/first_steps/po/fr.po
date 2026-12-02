@@ -1006,3 +1006,136 @@ msgstr "Comme i3 ou Hyprland, sans rien installer : Super + Y. Désactivée au d
 
 msgid "Automatic tiling: Super + Y. Every shortcut: Super + F1."
 msgstr "Mosaïque automatique : Super + Y. Tous les raccourcis : Super + F1."
+
+# A child's first steps tour (tour_child.rs), said to the child
+msgid "Welcome, {}"
+msgstr "Bienvenue, {}"
+
+msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
+msgstr "Cet ordinateur est prêt pour toi. Commence par choisir ton image et ton fond d’écran."
+
+msgid "To change your picture or your wallpaper later, open “First steps” again."
+msgstr "Pour changer ton image ou ton fond d’écran plus tard, rouvre « Premiers pas »."
+
+msgid "Your rules"
+msgstr "Tes règles"
+
+msgid "Your parents set up this computer for you. Here is what changes."
+msgstr "Tes parents ont réglé cet ordinateur pour toi. Voici ce que ça change."
+
+msgid "Only the rules your parents turned on show here."
+msgstr "Seules les règles que tes parents ont activées s’affichent ici."
+
+msgid "Apps for you"
+msgstr "Tes applis"
+
+msgid "Here is what you can use on this computer."
+msgstr "Voici ce que tu peux utiliser sur cet ordinateur."
+
+msgid "You find them all in the app library: Super + A."
+msgstr "Tu les retrouves toutes dans la bibliothèque d’applications : Super + A."
+
+msgid "Your own picture"
+msgstr "Ton image"
+
+msgid "Your wallpaper"
+msgstr "Ton fond d’écran"
+
+msgid "{} a day"
+msgstr "{} par jour"
+
+msgid "{} a day, {} at the weekend"
+msgstr "{} par jour, {} le week-end"
+
+msgid "Only the time spent in front of the screen counts."
+msgstr "Seul le temps passé devant l’écran compte."
+
+msgid "Today, you have {} left."
+msgstr "Aujourd’hui, il te reste {}."
+
+msgid "No computer from {} to {}"
+msgstr "Pas d’ordinateur de {} à {}"
+
+msgid "Your session closes by itself. Remember to save your work before."
+msgstr "Ta session se ferme toute seule. Pense à enregistrer ton travail avant."
+
+msgid "You are warned before the end"
+msgstr "Un message te prévient avant la fin"
+
+msgid "10, 5 and 1 minute before."
+msgstr "10, 5 et 1 minute avant."
+
+msgid "Need more time?"
+msgstr "Besoin de plus de temps ?"
+
+msgid "Ask a parent: they confirm with their password."
+msgstr "Demande à un parent : il confirme avec son mot de passe."
+
+msgid "See how"
+msgstr "Voir comment"
+
+msgid "Protected internet"
+msgstr "Internet protégé"
+
+msgid "Some sites do not open. A useful site is blocked? Tell a parent."
+msgstr "Certains sites ne s’ouvrent pas. Un site utile est bloqué ? Dis-le à un parent."
+
+msgid "Only the sites your parents chose open. You need another one? Tell a parent."
+msgstr "Seuls les sites choisis par tes parents s’ouvrent. Il t’en faut un autre ? Dis-le à un parent."
+
+msgid "One is missing? Ask a parent: they allow it in Parental controls."
+msgstr "Il en manque une ? Demande à un parent : il l’autorise dans le Contrôle parental."
+
+msgid "One is missing? Ask a parent: they can install it."
+msgstr "Il en manque une ? Demande à un parent : il peut l’installer."
+
+msgid "{h} h {m} min"
+msgstr "{h} h {m}"
+
+msgid "{h} h"
+msgstr "{h} h"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "Go on the internet"
+msgstr "Aller sur Internet"
+
+msgid "Your documents and pictures"
+msgstr "Tes documents et images"
+
+msgid "Make your own games"
+msgstr "Créer tes propres jeux"
+
+msgid "Play to learn"
+msgstr "Jouer pour apprendre"
+
+msgid "Draw"
+msgstr "Dessiner"
+
+msgid "Write, calculate, present"
+msgstr "Écrire, calculer, présenter"
+
+msgid "Learn to type"
+msgstr "Apprendre à taper au clavier"
+
+msgid "Play with numbers"
+msgstr "Jouer avec les nombres"
+
+msgid "Race with Tux"
+msgstr "Faire la course avec Tux"
+
+msgid "An encyclopedia without internet"
+msgstr "Une encyclopédie sans Internet"
+
+msgid "Look at the stars"
+msgstr "Regarder les étoiles"
+
+msgid "Draw and touch up pictures"
+msgstr "Dessiner et retoucher des images"
+
+msgid "Take pictures"
+msgstr "Prendre des photos"
+
+msgid "Calculate"
+msgstr "Calculer"

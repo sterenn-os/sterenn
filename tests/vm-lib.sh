@@ -1376,14 +1376,6 @@ demo_journal() {
     vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager" > "${OUT}/journal-${DEMO_USER}${1:+-$1}.log" 2>/dev/null || true
 }
 
-# Parental controls, after the desktop tour (the test user's session is
-# open, locked by the tour's last step): a child account created with the
-# app's helper (rules, service, web filter), screenshots of the app, then the
-# test user itself as a child: the warning before its time is up, the more
-# time window and more time given; then (parental_time_up_checks) its
-# session closed when the time is up, and the login refused. Returns 1 when
-# a rule is not applied; a missing screenshot or an unreachable family
-# filter is a warning.
 # Other disks (Tools, Other disks): a second, empty virtual disk (vdb, added by
 # vm-boot-test.sh) gets an ext4 partition labeled "Mes Jeux" before the
 # desktop tour (Tools then lists it), then the helper opens it at startup and
@@ -1715,6 +1707,36 @@ sites_checks() {
         || problem "the child's filter kept Only allowed sites"
 }
 
+# The child's tour (tour_child.rs), with the test user as a child on screen:
+# three pages, where Enter turns the page and closes the last one (the
+# adults' tour has five). Part of parental_checks (problem).
+child_tour_checks() {
+    local page
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            setsid -f /usr/libexec/sterenn-tour >/dev/null 2>&1 </dev/null" \
+        || { problem "could not open the tour as a child"; return; }
+    sleep 10
+    for page in 1 2 3; do
+        screenshot "${SHOTS}/09-parental-tour-${page}"
+        vm "pgrep -u ${DEMO_USER} -f sterenn-tour\$" >/dev/null \
+            || { problem "the child's tour closed before its page ${page}"; return; }
+        monitor "sendkey ret"
+        sleep 3
+    done
+    if ! wait_for 10 "! pgrep -u ${DEMO_USER} -f sterenn-tour\$"; then
+        problem "the tour of a child's account has more than three pages"
+        vm "pkill -u ${DEMO_USER} -f sterenn-tour\$" || true
+    fi
+}
+
+# Parental controls, after the desktop tour (the test user's session is
+# open, locked by the tour's last step): a child account created with the
+# app's helper (rules, service, web filter), screenshots of the app, then
+# the test user itself as a child: the warning before its time is up, the
+# more time window, more time given and its tour; then
+# (parental_time_up_checks) its session closed when the time is up, and the
+# login refused. Returns 1 when a rule is not applied; a missing screenshot
+# or an unreachable family filter is a warning.
 parental_checks() {
     local parental_failed=0 rules state day json
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
@@ -1964,6 +1986,7 @@ PROBE
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
+    child_tour_checks
     return "${parental_failed}"
 }
 

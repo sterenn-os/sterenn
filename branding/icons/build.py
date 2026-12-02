@@ -463,11 +463,46 @@ TOUR_PASSWORDS = tela_app(
     + '<path d="M24 33a8 8 0 1 1 0 16a8 8 0 0 1 0-16zm0 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'
     'M31 39.3h17v4.4h-3v4h-4v-4h-2.5v3h-4v-3H31z" fill="#fff" fill-rule="evenodd"/>'
 )
+# A child's first steps tour, the rows of "Your rules": the screen time (a
+# clock), the bedtime (a crescent moon), the warnings before the end (a
+# bell), more time (a plus in a ring) and the protected internet (a shield,
+# ticked)
+TOUR_RING = '<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="3.6"{}/>'
+TOUR_TIME = tela_app(
+    TOUR_RING.format("")
+    + '<path d="M32 24.5v8l5.5 3.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" '
+    'stroke-linejoin="round"/>'
+)
+TOUR_BEDTIME = tela_app(
+    '<path d="M35.5 17.6a14.8 14.8 0 1 0 11 19.6a11.6 11.6 0 0 1-11-19.6z" fill="#fff"/>'
+    '<circle cx="43.5" cy="21.5" r="1.9" fill="#fff" opacity=".45"/>'
+)
+TOUR_WARNING = tela_app(
+    '<path d="M32 17.5a9.5 9.5 0 0 1 9.5 9.5v6.5l3.4 5.3a1.2 1.2 0 0 1-1 1.8H20.1a1.2 1.2 0 0 1-1-1.8'
+    'l3.4-5.3V27a9.5 9.5 0 0 1 9.5-9.5z" fill="#fff"/>'
+    '<path d="M27.8 43.8a4.3 4.3 0 0 0 8.4 0z" fill="#fff" opacity=".45"/>'
+    '<rect x="30.4" y="14" width="3.2" height="5" rx="1.6" fill="#fff"/>'
+)
+TOUR_MORE_TIME = tela_app(
+    TOUR_RING.format(' opacity=".45"')
+    + '<path d="M32 25.5v13M25.5 32h13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
+)
+TOUR_WEB_FILTER = tela_app(
+    '<path d="M32 15.5l12.5 4.6v9.9c0 8.4-5.2 14.6-12.5 17.5c-7.3-2.9-12.5-9.1-12.5-17.5v-9.9z" '
+    'fill="#fff"/>'
+    '<path d="M26 31.5l4.5 4.5 7.8-8.6" fill="none" stroke="#4f8dff" stroke-width="3.6" '
+    'stroke-linecap="round" stroke-linejoin="round"/>'
+)
 TOUR_ICONS = {
     "sterenn-tour-accessibility": TOUR_ACCESSIBILITY,
     "sterenn-tour-passwords": TOUR_PASSWORDS,
     "sterenn-tour-computer": TOUR_COMPUTER,
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
+    "sterenn-tour-time": TOUR_TIME,
+    "sterenn-tour-bedtime": TOUR_BEDTIME,
+    "sterenn-tour-warning": TOUR_WARNING,
+    "sterenn-tour-more-time": TOUR_MORE_TIME,
+    "sterenn-tour-web-filter": TOUR_WEB_FILTER,
 }
 
 # Sterenn OS Tools' Appearance page: a palette with its paint wells

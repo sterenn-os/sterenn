@@ -73,7 +73,13 @@ impl<T: Tour> App<T> {
             widget::button::suggested(tr("Get started")).on_press(Message::Exit)
         });
 
-        let title = text::title2(tr(page.title)).center().width(Length::Fill);
+        // (A child's first page welcomes it by its first name)
+        let title = match (&page.body, &self.child) {
+            (Body::ChildLook, Some(child)) => text::title2(child.welcome()),
+            _ => text::title2(tr(page.title)),
+        }
+        .center()
+        .width(Length::Fill);
         // Where we are in the tour: one dot per page, the current one in
         // the accent color
         let dots = self
