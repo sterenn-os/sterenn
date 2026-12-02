@@ -673,6 +673,12 @@ impl Application for App {
         }
     }
 
+    /// Closing the window ends the app (lib.rs, quit)
+    fn on_close_requested(&self, id: cosmic::iced::window::Id) -> Option<Message> {
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
+    }
+
     /// Ctrl + F: the toolbox's search, from any tool
     fn on_search(&mut self) -> Task<Message> {
         let back = if self.tool.is_some() {
