@@ -633,7 +633,8 @@ desktop_tour() {
     # (Sterenn OS's own apps; images before them skip them). A command may
     # start with VARIABLE=value settings.
     local entry name cmd program settings fixed
-    for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" "06-store|cosmic-store" \
+    for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" \
+        "06-settings-accessibility|cosmic-settings accessibility" "06-store|cosmic-store" \
         "06-tools-overview|/usr/libexec/sterenn-tools" \
         "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
         "06-tools-inside|/usr/libexec/sterenn-tools --tool inside" \
@@ -647,6 +648,8 @@ desktop_tour() {
         "06-tools-developer|STERENN_TOOLS_PREVIEW=developer-tools /usr/libexec/sterenn-tools --tool apps" \
         "06-tools-disks|/usr/libexec/sterenn-tools --tool disks" \
         "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
+        "06-tools-backup|/usr/libexec/sterenn-tools --tool backup" \
+        "06-tools-print|/usr/libexec/sterenn-tools --tool print" \
         "06-tools-web-apps|STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps" \
         "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \
         "06-quick-menu|/usr/libexec/sterenn-tools --quick" \
@@ -770,6 +773,15 @@ desktop_tour() {
             sleep 12
             screenshot "${SHOTS}/06-updates"
             close_app '^/usr/libexec/sterenn-updates'
+        fi
+        # Go back, in Sterenn OS Tools: the same computer once that update
+        # is installed, the version before it still there
+        if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
+            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
+                setsid -f /usr/libexec/sterenn-tools --tool rollback >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/06-tools-rollback"
+            close_app '^/usr/libexec/sterenn-tools'
         fi
         vm "rm -f ${ready}" || true
     else
@@ -1405,17 +1417,17 @@ demo_journal() {
 }
 
 # Other disks (Tools, Other disks): a second, empty virtual disk (vdb, added by
-# vm-boot-test.sh) gets an ext4 partition labeled "Mes Jeux" before the
+# vm-boot-test.sh) gets an ext4 partition labeled "My Games" before the
 # desktop tour (Tools then lists it), then the helper opens it at startup and
 # stops doing so, as Apply does. Returns 1 when something is wrong.
-DATA_DISK_LABEL="Mes Jeux"
+DATA_DISK_LABEL="My Games"
 disks_prepare() {
     vm "printf 'label: gpt\n,,0FC63DAF-8483-4772-8E79-3D69D8477DE4\n' | sfdisk -q /dev/vdb \
         && udevadm settle && mkfs.ext4 -q -L '${DATA_DISK_LABEL}' /dev/vdb1 && udevadm settle" \
         || { echo "::error::Other disks: could not prepare the test disk"; return 1; }
 }
 disks_checks() {
-    local failed=0 uuid uid mp=/var/mnt/Mes-Jeux output system
+    local failed=0 uuid uid mp=/var/mnt/My-Games output system
     problem() { echo "::error::Other disks: $*"; failed=1; }
     uuid="$(vm 'blkid -s UUID -o value /dev/vdb1')" || { problem "no test disk"; return 1; }
     uid="$(vm "id -u ${DEMO_USER}")"
@@ -1425,8 +1437,8 @@ disks_checks() {
     vm "grep -qE '^UUID=${uuid} ${mp} ext4 [^ ]*nofail[^ ]*x-sterenn-disk 0 2\$' /etc/fstab" \
         || problem "no fstab line for it: $(vm 'cat /etc/fstab')"
     [[ "$(vm "stat -c %u ${mp}")" == "${uid}" ]] || problem "the new, empty disk is not the user's"
-    vm "runuser -u ${DEMO_USER} -- touch /mnt/Mes-Jeux/steam-library-test" \
-        || problem "the user cannot write to it at /mnt/Mes-Jeux"
+    vm "runuser -u ${DEMO_USER} -- touch /mnt/My-Games/steam-library-test" \
+        || problem "the user cannot write to it at /mnt/My-Games"
     vm "grep -q '^filesystems=.*${mp};' /var/lib/flatpak/overrides/com.valvesoftware.Steam" \
         || problem "Steam (Flatpak) was not given ${mp}"
     # Again: nothing changes, no second line
@@ -1997,15 +2009,19 @@ PROBE
     fi
 
     # The app: home, the child's page (its screen time, each day), its
-    # history (last week), and "Who uses this computer?" (from the tour)
+    # applications, its sites, its history (last week), adding a child, and
+    # "Who uses this computer?" (from the tour)
     local entry
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
-        "09-parental-history|--user ${PARENTAL_CHILD} --history" "09-parental-family|--family"; do
+        "09-parental-apps|--user ${PARENTAL_CHILD} --tab apps" \
+        "09-parental-internet|--user ${PARENTAL_CHILD} --tab internet" \
+        "09-parental-history|--user ${PARENTAL_CHILD} --tab history" \
+        "09-parental-add-child|--add" "09-parental-family|--family"; do
         if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
                 setsid -f /usr/libexec/sterenn-parental-controls ${entry#*|} >/dev/null 2>&1 </dev/null"; then
             sleep 12
             screenshot "${SHOTS}/${entry%%|*}"
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --family|$)'" || true
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family|$)'" || true
             sleep 3
         else
             warn "could not open Parental controls"
