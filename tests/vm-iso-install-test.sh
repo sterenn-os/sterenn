@@ -8,8 +8,7 @@
 # in.
 #
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
-#   <image ref>: the image installed systems should follow, e.g.
-#   ghcr.io/sterenn-os/sterenn:stable
+#   <image ref>: the image installed systems should follow (e.g. ...:stable)
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM.
 set -euo pipefail
