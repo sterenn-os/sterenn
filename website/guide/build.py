@@ -49,17 +49,27 @@ WORDS = {
     "en": dict(guide="Guide", home="Guide home", crumbs="Breadcrumb", expert="For experienced users",
                related="See also", copy="Copy", enlarge="Enlarge the image"),
     "fr": dict(guide="Guide", home="Accueil du guide", crumbs="Fil d’Ariane",
-               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image"),
+               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image",
+               shots="Les images montrent Sterenn OS en anglais. Le texte donne les noms des boutons "
+                     "tels que vous les voyez en français."),
     "de": dict(guide="Anleitung", home="Start der Anleitung", crumbs="Brotkrümelnavigation",
-               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern"),
+               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern",
+               shots="Die Bilder zeigen Sterenn OS auf Englisch. Der Text nennt die Schaltflächen so, "
+                     "wie Sie sie auf Deutsch sehen."),
     "es": dict(guide="Guía", home="Inicio de la guía", crumbs="Ruta de navegación",
                expert="Para usuarios avanzados", related="Ver también", copy="Copiar",
-               enlarge="Ampliar la imagen"),
+               enlarge="Ampliar la imagen",
+               shots="Las imágenes muestran Sterenn OS en inglés. El texto da los nombres de los botones "
+                     "tal como los ves en español."),
     "it": dict(guide="Guida", home="Inizio della guida", crumbs="Percorso", expert="Per utenti esperti",
-               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine"),
+               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine",
+               shots="Le immagini mostrano Sterenn OS in inglese. Il testo riporta i nomi dei pulsanti "
+                     "come li vedi in italiano."),
     "pt-br": dict(guide="Guia", home="Início do guia", crumbs="Trilha de navegação",
                   expert="Para usuários experientes", related="Veja também", copy="Copiar",
-                  enlarge="Ampliar a imagem"),
+                  enlarge="Ampliar a imagem",
+                  shots="As imagens mostram o Sterenn OS em inglês. O texto dá os nomes dos botões "
+                        "como você os vê em português."),
 }
 IND = "      "
 
@@ -156,6 +166,9 @@ class Page:
         out.append(f"{IND}<h1>{inline(self.title, lang)}</h1>")
         if "lead" in self.meta:
             out.append(f'{IND}<p class="lead">{inline(self.meta["lead"], lang)}</p>')
+        # The pictures are in English in every language (one boot test)
+        if "shots" in w and any(line.startswith("!shot ") for line in self.lines):
+            out.append(f'{IND}<p class="shots-lang">{w["shots"]}</p>')
         out += self.blocks(self.lines)
         out.append("    </section>")
         if self.related:

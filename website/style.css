@@ -1034,6 +1034,8 @@ main {
 .crumbs a:hover { color: var(--text); }
 
 .docs .lead { margin: 0 0 40px; color: var(--muted); font-size: 1.12rem; }
+.docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
+.shots-lang { margin: 0 0 40px; color: var(--muted); font-size: .9rem; }
 
 /* The words on a button or in a menu, as the screen shows them */
 .block b { color: var(--text); font-weight: 600; }
