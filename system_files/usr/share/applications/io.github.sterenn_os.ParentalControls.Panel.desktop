@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Application
+Name=Time left
+Name[fr]=Temps restant
+Name[de]=Verbleibende Zeit
+Name[es]=Tiempo restante
+Name[it]=Tempo rimasto
+Name[pt_BR]=Tempo restante
+Comment=A child's screen time left today, in the panel
+Comment[fr]=Le temps d’écran qu’il reste aujourd’hui à un enfant, dans le panneau
+Comment[de]=Die heute verbleibende Bildschirmzeit eines Kindes, in der Leiste
+Comment[es]=El tiempo de pantalla que le queda hoy a un niño, en el panel
+Comment[it]=Il tempo davanti allo schermo che resta oggi a un bambino, nel pannello
+Comment[pt_BR]=O tempo de tela que resta hoje a uma criança, no painel
+Icon=sterenn-parental-controls
+Exec=/usr/libexec/sterenn-parental-controls --panel
+Terminal=false
+Categories=COSMIC;
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto
+# Opens the "more time" window
+X-HostWaylandDisplay=true

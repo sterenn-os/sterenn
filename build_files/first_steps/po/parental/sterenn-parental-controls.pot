@@ -532,3 +532,25 @@ msgstr ""
 
 msgid "Remove the rules"
 msgstr ""
+
+# The time left in a child's panel (parental_panel.rs), said to the child
+msgid "You have {} left"
+msgstr ""
+
+msgid "Your time is up"
+msgstr ""
+
+msgid "No time limit today"
+msgstr ""
+
+msgid "A parent removed today's limit."
+msgstr ""
+
+msgid "{used} used out of {allowed} today"
+msgstr ""
+
+msgid "Your session closes at {}"
+msgstr ""
+
+msgid "No computer from {}"
+msgstr ""

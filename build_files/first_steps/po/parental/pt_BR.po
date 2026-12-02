@@ -532,3 +532,25 @@ msgstr "As regras, o tempo de tela e o histórico são apagados. A conta, os arq
 
 msgid "Remove the rules"
 msgstr "Remover as regras"
+
+# The time left in a child's panel (parental_panel.rs), said to the child
+msgid "You have {} left"
+msgstr "Você ainda tem {}"
+
+msgid "Your time is up"
+msgstr "Seu tempo acabou"
+
+msgid "No time limit today"
+msgstr "Sem limite de tempo hoje"
+
+msgid "A parent removed today's limit."
+msgstr "Um responsável tirou o limite de hoje."
+
+msgid "{used} used out of {allowed} today"
+msgstr "{used} usados de {allowed} hoje"
+
+msgid "Your session closes at {}"
+msgstr "Sua sessão fecha às {}"
+
+msgid "No computer from {}"
+msgstr "Sem computador a partir das {}"

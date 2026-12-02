@@ -532,3 +532,25 @@ msgstr "Regeln, Bildschirmzeit und Verlauf werden gelöscht. Das Konto, seine Da
 
 msgid "Remove the rules"
 msgstr "Regeln entfernen"
+
+# The time left in a child's panel (parental_panel.rs), said to the child
+msgid "You have {} left"
+msgstr "Du hast noch {}"
+
+msgid "Your time is up"
+msgstr "Deine Zeit ist um"
+
+msgid "No time limit today"
+msgstr "Heute keine Zeitgrenze"
+
+msgid "A parent removed today's limit."
+msgstr "Ein Elternteil hat die Grenze für heute aufgehoben."
+
+msgid "{used} used out of {allowed} today"
+msgstr "Heute {used} von {allowed} genutzt"
+
+msgid "Your session closes at {}"
+msgstr "Deine Sitzung endet um {}"
+
+msgid "No computer from {}"
+msgstr "Kein Computer ab {}"

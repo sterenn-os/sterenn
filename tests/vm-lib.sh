@@ -1816,7 +1816,8 @@ child_tour_checks() {
 # open, locked by the tour's last step): a child account created with the
 # app's helper (rules, service, web filter), screenshots of the app, then
 # the test user itself as a child: the warning before its time is up, the
-# more time window, more time given and its tour; then
+# time left in its panel, the more time window, more time given and its
+# tour; then
 # (parental_time_up_checks) its session closed when the time is up, and the
 # login refused. Returns 1 when a rule is not applied; a missing screenshot
 # or an unreachable family filter is a warning.
@@ -2005,6 +2006,16 @@ PROBE
     before_child="$(remembered)"
     echo "polkit for the test user, not a child: ${before_child}"
 
+    # The time left in the panel (parental_panel.rs): COSMIC's panel starts
+    # it in every session. In an adult's it only waits (one thread, no window)
+    local applet="pgrep -u ${DEMO_USER} -f -- '^/usr/libexec/sterenn-parental-controls --panel' | head -n 1"
+    local threads="ls /proc/\$(${applet})/task 2>/dev/null | wc -l"
+    case "$(vm "${threads}")" in
+        1) ;;
+        0) problem "COSMIC's panel did not start the time left in the session" ;;
+        *) problem "the time left does more than wait in an adult's session" ;;
+    esac
+
     # The test user becomes a child with 10 minutes a day, 4 min 40 s left:
     # the agent of its session warns
     vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
@@ -2056,6 +2067,10 @@ PROBE
     fake_lock_checks
     # (back to the time used before them, for the more time window)
     set_used 320
+    # The time left shows by now: the applet looks for rules every minute
+    # (its window's threads)
+    wait_for 70 "[ \"\$(${threads})\" -gt 1 ]" \
+        || problem "the time left does not show in the panel of an account that became a child's"
 
     # The more time window, and more time given (as a parent would)
     if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
