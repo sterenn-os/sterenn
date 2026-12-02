@@ -1,7 +1,8 @@
-// Parental controls: the time settings of a child account (a daily screen
-// time, the two ends of bedtime) and the more time a parent gives: their
-// bounds, the steps of their - and + buttons, how they are shown and what
-// can be typed in them, whatever the language.
+// Parental controls: the time settings of a child account (the screen
+// time of each day, the starts and the end of bedtime) and the more time a
+// parent gives: their bounds, the steps of their - and + buttons, how they
+// are shown and what can be typed in them, whatever the language. Also the
+// days picked to set their screen time.
 
 use super::*;
 
@@ -28,35 +29,103 @@ pub(super) fn extra_step(value: u32, up: bool) -> u32 {
     next.clamp(EXTRA_MIN, EXTRA_MAX)
 }
 
-/// A time setting of a child account: a daily screen time or a bedtime end
+/// "1 h 20 min", "2 h", "25 min"
+pub(super) fn duration(seconds: u64) -> String {
+    let minutes = seconds / 60;
+    let (h, m) = (minutes / 60, minutes % 60);
+    if h == 0 {
+        tr("{m} min").replace("{m}", &m.to_string())
+    } else if m == 0 {
+        tr("{h} h").replace("{h}", &h.to_string())
+    } else {
+        tr("{h} h {m} min")
+            .replace("{h}", &h.to_string())
+            .replace("{m}", &format!("{m:02}"))
+    }
+}
+
+/// Days of the week picked, one bit each: Monday is 1, Sunday 1 << 6
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Days(pub(super) u8);
+
+impl Days {
+    pub(super) const WEEKDAYS: Days = Days(0b001_1111);
+    pub(super) const WEEKEND: Days = Days(0b110_0000);
+    pub(super) const ALL: Days = Days(0b111_1111);
+
+    /// One day (1 = Monday ... 7 = Sunday)
+    pub(super) fn one(weekday: u32) -> Days {
+        Days(1 << (weekday.clamp(1, 7) - 1))
+    }
+
+    pub(super) fn has(self, weekday: u32) -> bool {
+        self.0 & Days::one(weekday).0 != 0
+    }
+
+    /// The days picked, Monday first
+    pub(super) fn list(self) -> impl Iterator<Item = u32> {
+        (1..=7).filter(move |weekday| self.has(*weekday))
+    }
+
+    /// A click on a day: that day alone, or with Shift, the day added to
+    /// the days picked or taken out of them (one stays)
+    pub(super) fn click(self, weekday: u32, shift: bool) -> Days {
+        let day = Days::one(weekday);
+        match (shift, self.0 ^ day.0) {
+            (false, _) | (true, 0) => day,
+            (true, days) => Days(days),
+        }
+    }
+}
+
+/// A time setting of a child account: the screen time of the days picked,
+/// a bedtime start or its end
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Field {
-    Weekdays,
-    Weekend,
+    Limit(Days),
     BedtimeStart,
+    BedtimeStartWeekend,
     BedtimeEnd,
 }
 
 impl Field {
     pub(super) fn is_clock(self) -> bool {
-        matches!(self, Field::BedtimeStart | Field::BedtimeEnd)
+        !matches!(self, Field::Limit(_))
     }
 
+    /// The value shown: for several days, the first one's
     pub(super) fn get(self, rules: &Rules) -> u32 {
         match self {
-            Field::Weekdays => rules.weekdays,
-            Field::Weekend => rules.weekend,
+            Field::Limit(days) => days
+                .list()
+                .next()
+                .map_or(0, |weekday| rules.limits[weekday as usize - 1]),
             Field::BedtimeStart => rules.bedtime_start,
+            Field::BedtimeStartWeekend => rules.bedtime_start_weekend,
             Field::BedtimeEnd => rules.bedtime_end,
         }
     }
 
     pub(super) fn set(self, rules: &mut Rules, value: u32) {
         match self {
-            Field::Weekdays => rules.weekdays = value,
-            Field::Weekend => rules.weekend = value,
+            Field::Limit(days) => {
+                for weekday in days.list() {
+                    rules.limits[weekday as usize - 1] = value;
+                }
+            }
             Field::BedtimeStart => rules.bedtime_start = value,
+            Field::BedtimeStartWeekend => rules.bedtime_start_weekend = value,
             Field::BedtimeEnd => rules.bedtime_end = value,
+        }
+    }
+
+    /// Whether a value is the setting's, for each of its days
+    pub(super) fn holds(self, rules: &Rules, value: u32) -> bool {
+        match self {
+            Field::Limit(days) => days
+                .list()
+                .all(|weekday| rules.limits[weekday as usize - 1] == value),
+            _ => self.get(rules) == value,
         }
     }
 
@@ -146,7 +215,22 @@ impl Field {
 
 #[cfg(test)]
 mod tests {
-    use super::Field;
+    use super::{Days, Field};
+
+    const ALL: Field = Field::Limit(Days::ALL);
+
+    #[test]
+    fn days_picked() {
+        let wednesday = Days::one(3);
+        assert_eq!(wednesday.list().collect::<Vec<_>>(), [3]);
+        // A click: that day alone; with Shift, added or taken out
+        assert_eq!(Days::WEEKDAYS.click(6, false), Days::one(6));
+        assert_eq!(wednesday.click(5, true).list().collect::<Vec<_>>(), [3, 5]);
+        assert_eq!(Days::WEEKEND.click(7, true), Days::one(6));
+        // The last day stays
+        assert_eq!(wednesday.click(3, true), wednesday);
+        assert!(Days::WEEKEND.has(7) && !Days::WEEKEND.has(5));
+    }
 
     #[test]
     fn typed_durations() {
@@ -161,10 +245,10 @@ mod tests {
             ("2", 5),
             ("30h", 720),
         ] {
-            assert_eq!(Field::Weekdays.parse(typed), Some(minutes), "{typed}");
+            assert_eq!(ALL.parse(typed), Some(minutes), "{typed}");
         }
         for typed in ["", "0", "abc", "1:75", "-5", "1 x"] {
-            assert_eq!(Field::Weekdays.parse(typed), None, "{typed}");
+            assert_eq!(ALL.parse(typed), None, "{typed}");
         }
     }
 
@@ -189,11 +273,11 @@ mod tests {
 
     #[test]
     fn steps() {
-        assert_eq!(Field::Weekdays.step(50, true), 60);
-        assert_eq!(Field::Weekdays.step(50, false), 45);
-        assert_eq!(Field::Weekdays.step(60, false), 45);
-        assert_eq!(Field::Weekdays.step(15, false), 5);
-        assert_eq!(Field::Weekdays.step(720, true), 720);
+        assert_eq!(ALL.step(50, true), 60);
+        assert_eq!(ALL.step(50, false), 45);
+        assert_eq!(ALL.step(60, false), 45);
+        assert_eq!(ALL.step(15, false), 5);
+        assert_eq!(ALL.step(720, true), 720);
         assert_eq!(Field::BedtimeStart.step(1245, true), 1260);
         assert_eq!(Field::BedtimeStart.step(1435, true), 0);
         assert_eq!(Field::BedtimeStart.step(0, false), 1425);

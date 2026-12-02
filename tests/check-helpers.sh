@@ -272,16 +272,22 @@ export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2
 rules='{"limit":{"enabled":true,"weekdays":5000,"weekend":-3.5},"bedtime":{"enabled":false,"start":1260,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","a;b","../x",3,"org.mozilla.firefox"]},"sites":{"blocked":["roblox.com","Bad.com","a.com --server=1.2.3.4","x","-a.com",3],"exceptions":["vikidia.org","a b.com"],"allowed":["lumni.fr"],"social":true},"family_folder":false,"extra":"x"}'
 printf '%s\n' "${rules}" > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
-want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0},"bedtime":{"enabled":false,"start":1260,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox"]},"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"],"allowed":["lumni.fr"],"social":true,"only_allowed":false},"family_folder":false}'
+want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,1440,1440,1440,0,0]},"bedtime":{"enabled":false,"start":1260,"start_weekend":1260,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox"]},"sites":{"blocked":["roblox.com"],"exceptions":["vikidia.org"],"allowed":["lumni.fr"],"social":true,"only_allowed":false},"family_folder":false}'
 { [[ "${status}" == 0 && "$(cat "${T}/rules/bob.json")" == "${want}" ]] \
     && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service"; } \
     && ok || fail "set bob: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
+# One limit a day and a later bedtime on Friday and Saturday
+printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,90,120,60,60,2000,-1]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":false}' > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 ]] && jq -e '.limit.days == [60,90,120,60,60,1440,0] and .bedtime.start_weekend == 1290' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "set bob with days: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
 for user in admin daemon nobody; do
     INPUT="${T}/input" run sterenn-parental-helper set "${user}"
     { [[ "${status}" == 1 && ! -e "${T}/rules/${user}.json" ]] && ! grep -q usermod "${LOG}"; } \
         && ok || fail "rules for ${user}: ${output}"
 done
 for bad in '{"limit":{"enabled":"yes","weekdays":60,"weekend":60}}' \
+    '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,60]},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":true}' \
     '{"limit":{"enabled":true,"weekdays":60,"weekend":60},"bedtime":{"enabled":false,"start":0,"end":0},"web_filter":true,"sites":{"only_allowed":"yes"}}' \
     'not json' ''; do
     printf '%s\n' "${bad}" > "${T}/input"

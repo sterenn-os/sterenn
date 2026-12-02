@@ -77,12 +77,6 @@ msgstr "Kein Computer in der Nacht"
 msgid "The session closes and logging in is refused during these hours."
 msgstr "Die Sitzung wird beendet und die Anmeldung ist in diesen Stunden gesperrt."
 
-msgid "From"
-msgstr "Von"
-
-msgid "To"
-msgstr "Bis"
-
 msgid "Internet"
 msgstr "Internet"
 
@@ -284,8 +278,8 @@ msgstr "„{}“ kann auf diesem Konto nicht starten: Skripte sind nicht erlaubt
 msgid "To start with"
 msgstr "Zu Beginn"
 
-msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end}, unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
-msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end}, ungeeignete Websites gesperrt, nur die üblichen Anwendungen. Alles lässt sich danach ändern."
+msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
+msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end} ({late} freitags und samstags), ungeeignete Websites gesperrt, nur die üblichen Anwendungen. Alles lässt sich danach ändern."
 
 msgid "Can run commands that the rules do not check."
 msgstr "Kann Befehle ausführen, die die Regeln nicht prüfen."
@@ -679,3 +673,55 @@ msgstr "Ordner „Familie“"
 
 msgid "{name} can add and change files there. Off: {name} can only open them."
 msgstr "{name} kann dort Dateien ablegen und ändern. Aus: {name} kann sie nur öffnen."
+
+# A screen time for each day, and a later bedtime on Friday and Saturday
+msgid "Monday"
+msgstr "Montag"
+
+msgid "Tuesday"
+msgstr "Dienstag"
+
+msgid "Wednesday"
+msgstr "Mittwoch"
+
+msgid "Thursday"
+msgstr "Donnerstag"
+
+msgid "Friday"
+msgstr "Freitag"
+
+msgid "Saturday"
+msgstr "Samstag"
+
+msgid "Sunday"
+msgstr "Sonntag"
+
+msgid "Every day of the week"
+msgstr "Jeden Tag der Woche"
+
+msgid "{h} h {m}"
+msgstr "{h} Std. {m}"
+
+msgid "School nights"
+msgstr "Vor Schultagen"
+
+msgid "Sunday to Thursday"
+msgstr "Sonntag bis Donnerstag"
+
+msgid "Friday and Saturday"
+msgstr "Freitag und Samstag"
+
+msgid "No school the next day"
+msgstr "Am nächsten Tag keine Schule"
+
+msgid "Until the morning, at"
+msgstr "Bis zum Morgen, um"
+
+msgid "School days"
+msgstr "Schultage"
+
+msgid "Weekend"
+msgstr "Wochenende"
+
+msgid "All week"
+msgstr "Jeden Tag"

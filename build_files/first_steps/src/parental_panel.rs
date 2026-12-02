@@ -74,8 +74,7 @@ impl TimeLeft {
         extra: &[parental_rules::Grant],
         now: &Now,
     ) -> Option<TimeLeft> {
-        let has_bedtime = rules.bedtime_enabled && rules.bedtime_start != rules.bedtime_end;
-        if !rules.limit_enabled && !has_bedtime {
+        if !rules.limit_enabled && !rules.has_bedtime() {
             return None;
         }
         let verdict = parental_rules::verdict(rules, used, extra, now);
@@ -97,7 +96,7 @@ impl TimeLeft {
             end: remaining
                 .filter(|remaining| *remaining > 0)
                 .map(|remaining| (now.minute + remaining.div_ceil(60) as u32) % (24 * 60)),
-            bedtime: has_bedtime.then_some(rules.bedtime_start),
+            bedtime: rules.bedtime_tonight(now.weekday),
             lifted: extra
                 .iter()
                 .any(|grant| grant.at >= day_start && grant.minutes == 0),
@@ -600,12 +599,12 @@ mod tests {
         let mut rules = Rules::none();
         if let Some(minutes) = limit {
             rules.limit_enabled = true;
-            rules.weekdays = minutes;
-            rules.weekend = minutes;
+            rules.limits = [minutes; 7];
         }
         if let Some((start, end)) = bedtime {
             rules.bedtime_enabled = true;
             rules.bedtime_start = start;
+            rules.bedtime_start_weekend = start;
             rules.bedtime_end = end;
         }
         rules

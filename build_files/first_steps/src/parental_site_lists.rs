@@ -4,6 +4,32 @@
 
 use super::*;
 
+/// The sites refused lately to a child, the latest first, and when:
+/// "today, 16:42", "yesterday, 20:05"
+pub(super) fn refused_sites(user: &str) -> Vec<(String, String)> {
+    let Some(now) = Now::read() else {
+        return Vec::new();
+    };
+    // Local midnight, as the service counts days
+    let today = now.unix - i64::from(now.minute) * 60;
+    parental_sites::load_attempts(user)
+        .into_iter()
+        .filter_map(|attempt| {
+            let unix = i64::try_from(attempt.unix).ok()?;
+            let (day, since) = if unix >= today {
+                (tr("today, {}"), unix - today)
+            } else {
+                (tr("yesterday, {}"), unix - (today - 24 * 3600))
+            };
+            let minute = u32::try_from(since / 60).ok()?.min(24 * 60 - 1);
+            Some((
+                attempt.site,
+                day.replace("{}", &parental_rules::clock(minute)),
+            ))
+        })
+        .collect()
+}
+
 impl App {
     /// A child's list of sites: blocked (with the social networks),
     /// exceptions to the filter, or allowed (with the sites refused lately,

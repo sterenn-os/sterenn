@@ -121,6 +121,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-parental-controls` | The parent | The window: child accounts, their rules, their week |
+| `sterenn-parental-controls --user NAME` | The parent | The window on a child's page (`--history`: on its History tab) |
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password | Gives more time there and then |

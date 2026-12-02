@@ -1890,7 +1890,9 @@ child_tour_checks() {
 parental_checks() {
     local parental_failed=0 rules state day json
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
-    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180},"bedtime":{"enabled":true,"start":1230,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird"]}}'
+    # (3 h on Wednesday and at the weekend, bedtime later on Friday and
+    # Saturday: the child's page shows a time for each day)
+    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180,"days":[120,120,180,120,120,180,180]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird"]}}'
     vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${rules}' \
             | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
         || { problem "sterenn-parental-helper could not create a child account"; return 1; }
@@ -1905,14 +1907,43 @@ parental_checks() {
     fi
     wait_for 30 'systemctl is-active sterenn-parental-controls.service' \
         || problem "sterenn-parental-controls.service did not start"
-    # A week of screen time for the chart
+    # A week of screen time for the chart, and the apps used (half Firefox,
+    # a fifth Pinta, a tenth Files)
+    apps() {
+        echo '"apps":{"org.mozilla.firefox":'$(( $1 / 2 ))',"com.github.PintaProject.Pinta":'$(( $1 / 5 ))',"com.system76.CosmicFiles":'$(( $1 / 10 ))'}'
+    }
     json='{"today":{"date":"'"$(vm 'date +%F')"'","weekday":'"$(vm 'date +%u')"',"seconds":4800},"history":['
     for day in 6 5 4 3 2 1; do
-        json+='{"date":"'"$(vm "date -d -${day}day +%F")"'","weekday":'"$(vm "date -d -${day}day +%u")"',"seconds":'$(( (day * 1931) % 7200 + 1500 ))'}'
+        json+='{"date":"'"$(vm "date -d -${day}day +%F")"'","weekday":'"$(vm "date -d -${day}day +%u")"',"seconds":'$(( (day * 1931) % 7200 + 1500 ))','"$(apps $(( (day * 1931) % 7200 + 1500 )))"'}'
         (( day > 1 )) && json+=','
     done
     json+=']}'
     vm "echo '${json}' > /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.json"
+    # Two weeks before it in the history (one file a month, as the service
+    # keeps it), with the hours too: the History tab's last week, whatever
+    # the day of the build (screenshot below)
+    local history="/var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.history"
+    local -A months=()
+    local date weekday seconds hours hour month
+    while read -r day date weekday; do
+        seconds=$(( (day * 1931) % 7200 + 1500 ))
+        hours=""
+        for hour in $(seq 0 23); do
+            case "${hour}" in
+                16) hours+="$(( seconds * 3 / 10 ))" ;;
+                17) hours+="$(( seconds * 4 / 10 ))" ;;
+                18) hours+="$(( seconds - seconds * 3 / 10 - seconds * 4 / 10 ))" ;;
+                *) hours+="0" ;;
+            esac
+            (( hour < 23 )) && hours+=','
+        done
+        month="${date:0:7}"
+        months[${month}]+="${months[${month}]:+,}"'{"date":"'"${date}"'","weekday":'"${weekday}"',"seconds":'"${seconds}"','"$(apps "${seconds}")"',"hours":['"${hours}"']}'
+    done < <(vm 'for d in $(seq 7 20); do echo "$d $(date -d -${d}day "+%F %u")"; done')
+    vm "install -d -m 0755 ${history}"
+    for month in "${!months[@]}"; do
+        vm "echo '[${months[${month}]}]' > ${history}/${month}.json"
+    done
 
     # Web filter: the child's DNS queries go to its own filter
     local child_uid
@@ -2047,9 +2078,11 @@ PROBE
         sleep 8
     fi
 
-    # The app: home, and the child's page
+    # The app: home, the child's page (its screen time, each day), and its
+    # history (last week)
     local entry
-    for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}"; do
+    for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
+        "09-parental-history|--user ${PARENTAL_CHILD} --history"; do
         if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
                 setsid -f /usr/libexec/sterenn-parental-controls ${entry#*|} >/dev/null 2>&1 </dev/null"; then
             sleep 12

@@ -1,0 +1,313 @@
+// Parental controls: the applications a child may use. Their section on
+// the child's page, the page that lists them to tick, and what its buttons
+// do.
+
+use super::*;
+
+impl App {
+    /// The applications the search finds (all of them without a search)
+    pub(super) fn found_apps(&self) -> Vec<&parental_apps::App> {
+        let search = self.search.trim().to_lowercase();
+        self.apps
+            .iter()
+            .flatten()
+            .filter(|app| {
+                search.is_empty()
+                    || app.name.to_lowercase().contains(&search)
+                    || app.comment.to_lowercase().contains(&search)
+            })
+            .collect()
+    }
+
+    /// The applications ticked at first: those of the usual kinds, not the
+    /// terminals, system tools and the like
+    pub(super) fn usual_apps(&self) -> BTreeSet<String> {
+        self.apps
+            .iter()
+            .flatten()
+            .filter(|app| app.ticked_first())
+            .map(|app| app.id.clone())
+            .collect()
+    }
+
+    /// The terminals among the applications a child may use
+    pub(super) fn allowed_terminals(&self, rules: &Rules) -> Vec<&parental_apps::App> {
+        self.apps
+            .iter()
+            .flatten()
+            .filter(|app| app.is_terminal() && rules.allowed_apps.contains(&app.id))
+            .collect()
+    }
+
+    /// The "Applications" section of a child's page
+    pub(super) fn apps_section<'a>(
+        &'a self,
+        account: &Account,
+        rules: &Rules,
+    ) -> Element<'a, Message> {
+        let space_s = theme::spacing().space_s;
+        let mut section = settings::section().title(tr("Applications")).add(
+            settings::item_row(vec![
+                two_lines(
+                    tr("Applications validated by a parent"),
+                    fill(
+                        tr("{} only uses the applications you ticked. Installing an application needs a parent's password."),
+                        &account.name,
+                    ),
+                ),
+                widget::toggler(rules.apps_enabled)
+                    .on_toggle(Message::AppsEnabled)
+                    .into(),
+            ])
+            .spacing(space_s),
+        );
+        if rules.apps_enabled {
+            let caption = match &self.apps {
+                Some(apps) => tr("{} of {}")
+                    .replacen(
+                        "{}",
+                        &apps
+                            .iter()
+                            .filter(|a| rules.allowed_apps.contains(&a.id))
+                            .count()
+                            .to_string(),
+                        1,
+                    )
+                    .replacen("{}", &apps.len().to_string(), 1),
+                None => String::new(),
+            };
+            section = section
+                .add(
+                    settings::item_row(vec![
+                        two_lines(tr("Allowed applications"), caption),
+                        widget::button::standard(tr("Choose…"))
+                            .on_press(Message::OpenApps(account.user.clone()))
+                            .into(),
+                    ])
+                    .spacing(space_s),
+                )
+                .add_maybe((!self.allowed_terminals(rules).is_empty()).then(|| {
+                    settings::item_row(vec![
+                        warning_icon(),
+                        two_lines(
+                            tr("A terminal is allowed"),
+                            fill(
+                                tr("{} can run commands in it that the rules do not check."),
+                                &account.name,
+                            ),
+                        ),
+                        widget::button::standard(tr("Block it"))
+                            .on_press(Message::BlockTerminals)
+                            .into(),
+                    ])
+                    .spacing(space_s)
+                }))
+                .add(settings::item_row(vec![
+                    style::dim_caption(tr("Downloaded programs (AppImages, executable files) and scripts do not run on this account."))
+                        .wrapping(Wrapping::Word)
+                        .width(Length::Fill)
+                        .into(),
+                ]));
+        }
+        section.into()
+    }
+
+    /// The applications a child may use, to tick
+    pub(super) fn apps_page(&self, user: &str) -> Element<'_, Message> {
+        let space_s = theme::spacing().space_s;
+        let space_m = theme::spacing().space_m;
+        let Some(account) = self.account(user) else {
+            return frame(
+                app_icon(),
+                user.to_owned(),
+                None,
+                widget::column::with_capacity(0).into(),
+            );
+        };
+        let rules = account.rules.clone().unwrap_or_else(Rules::none);
+        let title = fill(tr("Applications of {}"), &account.name);
+        let mut content = widget::column::with_capacity(4).spacing(space_m).push(
+            widget::search_input(tr("Search for an application"), self.search.clone())
+                .on_input(Message::Search)
+                .on_clear(Message::Search(String::new()))
+                .width(Length::Fill),
+        );
+        if self.apps.is_none() {
+            return frame(avatar(account, 52), title, None, content.into());
+        }
+        let found = self.found_apps();
+        // How many are allowed, or found; and both buttons for those
+        let allowed_found = found
+            .iter()
+            .filter(|app| rules.allowed_apps.contains(&app.id))
+            .count();
+        let count = if self.search.trim().is_empty() {
+            tr("{allowed} allowed out of {total}")
+                .replace("{allowed}", &allowed_found.to_string())
+                .replace("{total}", &found.len().to_string())
+        } else if found.len() == 1 {
+            tr("One application found").to_owned()
+        } else {
+            fill(tr("{} applications found"), &found.len().to_string())
+        };
+        content = content.push(
+            widget::row::with_capacity(3)
+                .spacing(space_s)
+                .align_y(Alignment::Center)
+                .push(
+                    style::dim_caption(count)
+                        .wrapping(Wrapping::Word)
+                        .width(Length::Fill),
+                )
+                .push(widget::button::text(tr("Allow all")).on_press_maybe(
+                    (allowed_found < found.len()).then_some(Message::AllowAll(true)),
+                ))
+                .push(
+                    widget::button::text(tr("Block all"))
+                        .on_press_maybe((allowed_found > 0).then_some(Message::AllowAll(false))),
+                ),
+        );
+        for (heading, allowed) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
+            let mut section = settings::section().title(heading);
+            let mut any = false;
+            for app in found
+                .iter()
+                .filter(|a| rules.allowed_apps.contains(&a.id) == allowed)
+            {
+                any = true;
+                let icon = if app.icon.starts_with('/') {
+                    widget::icon::from_path(app.icon.clone().into())
+                } else {
+                    widget::icon::from_name(app.icon.clone()).size(32).handle()
+                };
+                let id = app.id.clone();
+                section = section.add(
+                    settings::item_row(vec![
+                        widget::icon(icon).size(32).into(),
+                        // A terminal: its warning, ticked or not, instead
+                        // of its description
+                        if app.is_terminal() {
+                            widget::column::with_capacity(2)
+                                .spacing(2)
+                                .push(style::row_title(app.name.clone()))
+                                .push(warning_caption(
+                                    tr("Can run commands that the rules do not check.").to_owned(),
+                                ))
+                                .width(Length::Fill)
+                                .into()
+                        } else {
+                            two_lines(app.name.clone(), app.comment.clone())
+                        },
+                        widget::checkbox(allowed)
+                            .on_toggle(move |on| Message::Allow(id.clone(), on))
+                            .into(),
+                    ])
+                    .spacing(space_s),
+                );
+            }
+            if any {
+                content = content.push(section);
+            }
+        }
+        content = content.push(
+            text::caption(tr(
+                "Applications installed later are blocked until you tick them.",
+            ))
+            .align_x(Alignment::Center)
+            .width(Length::Fill),
+        );
+        frame(avatar(account, 52), title, None, content.into())
+    }
+
+    /// "Applications validated by a parent" turned on or off
+    pub(super) fn apps_enabled(&mut self, on: bool) -> Task<Message> {
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        rules.apps_enabled = on;
+        // The first time: the usual applications ticked
+        if on && rules.allowed_apps.is_empty() {
+            rules.allowed_apps = self.usual_apps();
+        }
+        self.update(Message::Rules(rules))
+    }
+
+    /// An application ticked or unticked
+    pub(super) fn allow(&mut self, id: String, on: bool) -> Task<Message> {
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        if on {
+            rules.allowed_apps.insert(id);
+        } else {
+            rules.allowed_apps.remove(&id);
+        }
+        self.update(Message::Rules(rules))
+    }
+
+    /// "Block it": the terminals allowed, unticked
+    pub(super) fn block_terminals(&mut self) -> Task<Message> {
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        let terminals: Vec<String> = self
+            .allowed_terminals(&rules)
+            .into_iter()
+            .map(|app| app.id.clone())
+            .collect();
+        for id in terminals {
+            rules.allowed_apps.remove(&id);
+        }
+        self.update(Message::Rules(rules))
+    }
+
+    /// "Allow all" or "Block all": the applications the search finds, with a
+    /// toast to undo it
+    pub(super) fn allow_all(&mut self, on: bool) -> Task<Message> {
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        let before = rules.allowed_apps.clone();
+        let ids: Vec<String> = self
+            .found_apps()
+            .into_iter()
+            .map(|app| app.id.clone())
+            .collect();
+        for id in ids {
+            if on {
+                rules.allowed_apps.insert(id);
+            } else {
+                rules.allowed_apps.remove(&id);
+            }
+        }
+        let changed = before.symmetric_difference(&rules.allowed_apps).count();
+        if changed == 0 {
+            return Task::none();
+        }
+        let text = match (on, changed) {
+            (true, 1) => tr("One application allowed").to_owned(),
+            (false, 1) => tr("One application blocked").to_owned(),
+            (true, n) => fill(tr("{} applications allowed"), &n.to_string()),
+            (false, n) => fill(tr("{} applications blocked"), &n.to_string()),
+        };
+        let toast = self
+            .toasts
+            .push(
+                widget::toaster::Toast::new(text).action(tr("Undo").to_owned(), move |id| {
+                    Message::Undo(id, before.clone())
+                }),
+            )
+            .map(cosmic::Action::App);
+        Task::batch([toast, self.update(Message::Rules(rules))])
+    }
+
+    /// A toast's Undo: the allowed applications as they were
+    pub(super) fn undo(&mut self, id: widget::ToastId, allowed: BTreeSet<String>) -> Task<Message> {
+        self.toasts.remove(id);
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        rules.allowed_apps = allowed;
+        self.update(Message::Rules(rules))
+    }
+}
