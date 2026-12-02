@@ -1,0 +1,13 @@
+[Unit]
+Description=Update who may write in the Family folder when a child's rules change
+
+[Path]
+# "Family folder" in Parental controls. Not in sterenn-family-folder.path:
+# while this folder does not exist (no child yet), systemd watches /etc for
+# it, and sets all the watches of the unit again at each file made there.
+# useradd makes several, and its change to /etc/passwd would be missed.
+PathChanged=/etc/sterenn/parental-controls
+Unit=sterenn-family-folder.service
+
+[Install]
+WantedBy=multi-user.target

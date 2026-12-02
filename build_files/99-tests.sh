@@ -520,6 +520,7 @@ if ldd /usr/libexec/sterenn-family-folder | grep 'not found'; then
 fi
 systemctl is-enabled sterenn-family-folder.service
 systemctl is-enabled sterenn-family-folder.path
+systemctl is-enabled sterenn-family-folder-rules.path
 systemctl --global is-enabled sterenn-family-folder-session.service
 test -s /usr/share/icons/sterenn/layer/places/folder-family.svg
 test -s /usr/share/icons/sterenn/layer/places/folder-family-symbolic.svg
