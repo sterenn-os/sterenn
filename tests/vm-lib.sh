@@ -422,6 +422,33 @@ vm_check_tuning() {
     return "${errors}"
 }
 
+# Sound: the test user's session plays to the virtual machine's sound card
+# (vm-boot-test.sh adds one) through PipeWire and WirePlumber, not to a
+# dummy output. Returns 1 if not.
+sound_checks() {
+    local sink
+    sink="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} wpctl inspect @DEFAULT_AUDIO_SINK@" 2>&1)" || sink=""
+    if grep -q 'node.name = "alsa_output\.' <<<"${sink}"; then
+        log "Sound: $(grep -E 'node\.(name|description) =' <<<"${sink}" | tr -s ' ' | tr '\n' ' ')"
+        return 0
+    fi
+    echo "::error::Sound: the session does not play to the sound card ($(tr '\n' ' ' <<<"${sink}" | cut -c1-300))"
+    vm "cat /proc/asound/cards; runuser -u ${DEMO_USER} -- env ${DEMO_ENV} wpctl status" 2>&1 | head -n 40 || true
+    return 1
+}
+
+# Homebrew, which the command line and developer tools recipes use
+# (60-custom.just): the test user's terminal finds it, and it installs, runs
+# and removes a small formula from its prebuilt bottles. Returns 1 if not.
+brew_checks() {
+    local output
+    output="$(vm "runuser -u ${DEMO_USER} -- env HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_ENV_HINTS=1 \
+        bash -lic 'cd && command -v brew && brew install --quiet hello && hello && brew uninstall --quiet hello'" 2>&1)" \
+        && grep -qx 'Hello, world!' <<<"${output}" && return 0
+    echo "::error::Homebrew: the test user could not install and run a formula: $(tail -n 15 <<<"${output}" | tr '\n' ';' | cut -c1-1500)"
+    return 1
+}
+
 # Desktop screenshots, to check the look without a PC: logs a test user in
 # through the login screen, then opens a few views and apps. Only a login that
 # does not give a COSMIC session is a failure (desktop_tour returns 1); a
