@@ -554,3 +554,121 @@ msgstr "Ta session se ferme à {}"
 
 msgid "No computer from {}"
 msgstr "Pas d’ordinateur à partir de {}"
+
+# The history tab (parental_history.rs): periods, dates (months and weekdays in lower case where the language writes them so in a date; the label starts with a capital), totals
+msgid "History"
+msgstr "Historique"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Week"
+msgstr "Semaine"
+
+msgid "Month"
+msgstr "Mois"
+
+msgid "Yesterday"
+msgstr "Hier"
+
+msgid "Previous period"
+msgstr "Période précédente"
+
+msgid "Next period"
+msgstr "Période suivante"
+
+msgid "{weekday}, {month} {day}"
+msgstr "{weekday} {day} {month}"
+
+msgid "{month} {first} – {last}"
+msgstr "Du {first} au {last} {month}"
+
+msgid "{first_month} {first} – {last_month} {last}"
+msgstr "Du {first} {first_month} au {last} {last_month}"
+
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+msgid "{}:00"
+msgstr "{} h"
+
+msgid "Total: {}"
+msgstr "Total : {}"
+
+msgid "Total: {used} of {allowed}"
+msgstr "Total : {used} sur {allowed}"
+
+msgid "No detail by hour for this day."
+msgstr "Pas de détail par heure pour ce jour."
+
+msgid "1"
+msgstr "1er"
+
+msgid "January"
+msgstr "janvier"
+
+msgid "February"
+msgstr "février"
+
+msgid "March"
+msgstr "mars"
+
+msgid "April"
+msgstr "avril"
+
+msgid "May"
+msgstr "mai"
+
+msgid "June"
+msgstr "juin"
+
+msgid "July"
+msgstr "juillet"
+
+msgid "August"
+msgstr "août"
+
+msgid "September"
+msgstr "septembre"
+
+msgid "October"
+msgstr "octobre"
+
+msgid "November"
+msgstr "novembre"
+
+msgid "December"
+msgstr "décembre"
+
+msgid "Jan"
+msgstr "janv."
+
+msgid "Feb"
+msgstr "févr."
+
+msgid "Mar"
+msgstr "mars"
+
+msgid "Apr"
+msgstr "avr."
+
+msgid "Jun"
+msgstr "juin"
+
+msgid "Jul"
+msgstr "juil."
+
+msgid "Aug"
+msgstr "août"
+
+msgid "Sep"
+msgstr "sept."
+
+msgid "Oct"
+msgstr "oct."
+
+msgid "Nov"
+msgstr "nov."
+
+msgid "Dec"
+msgstr "déc."

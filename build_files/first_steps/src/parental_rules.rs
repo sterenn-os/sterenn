@@ -10,13 +10,15 @@ use std::path::PathBuf;
 /// The rules, `<user>.json`, set by a parent in the app (through
 /// sterenn-parental-helper) and readable by everyone
 pub const CONFIG_DIR: &str = "/etc/sterenn/parental-controls";
-/// What the service keeps: `<user>.json` (the time used today and the days
-/// before, not readable by the other children), `<user>.extra` (more time
-/// granted by a parent, one "<unix time> <minutes>" line per grant) and
-/// `<user>.refused` (the sites refused lately with "Only allowed sites",
-/// readable by the parents only)
+/// What the service keeps: `<user>.json` (the time used today, written
+/// every few seconds, and the six days before; not readable by the other
+/// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
+/// parental_days.rs), `<user>.extra` (more time granted by a parent, one
+/// "<unix time> <minutes>" line per grant) and `<user>.refused` (the sites
+/// refused lately with "Only allowed sites", readable by the parents only)
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
-/// Days kept for the weekly chart, today included
+/// Days kept in the time used file, today included (the days before are
+/// in the history, parental_days.rs)
 pub const HISTORY_DAYS: usize = 7;
 
 /// The rules of an account. Their file:
@@ -236,22 +238,25 @@ pub fn extra_path(user: &str) -> PathBuf {
     PathBuf::from(STATE_DIR).join(format!("{user}.extra"))
 }
 
-/// Erases everything kept about an account: its rules, the time it used,
-/// the more time it was given and the sites refused to it. The account
-/// itself is not touched. As root.
+/// Erases everything kept about an account: its rules, the time it used
+/// and its history, the more time it was given and the sites refused to it.
+/// The account itself is not touched. As root.
 pub fn forget(user: &str) -> std::io::Result<()> {
+    let gone = |result: std::io::Result<()>| match result {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    };
     for path in [
         config_path(user),
         usage_path(user),
         extra_path(user),
         crate::parental_sites::attempts_path(user),
     ] {
-        match std::fs::remove_file(&path) {
-            Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
+        gone(std::fs::remove_file(&path))?;
     }
-    Ok(())
+    gone(std::fs::remove_dir_all(crate::parental_days::history_dir(
+        user,
+    )))
 }
 
 /// The accounts that have rules
@@ -321,6 +326,51 @@ pub struct Day {
     /// FOCUS): what the session's agent said was in front when the time
     /// was counted
     pub apps: BTreeMap<String, u64>,
+    /// The same time by hour (24 of them; none for the days counted before
+    /// the hours were)
+    pub hours: Vec<u64>,
+}
+
+impl Day {
+    /// Adds time used, during `hour` (0 to 23)
+    pub fn add(&mut self, hour: u32, seconds: u64) {
+        self.seconds += seconds;
+        if self.hours.len() != 24 {
+            self.hours = vec![0; 24];
+        }
+        if let Some(slot) = self.hours.get_mut(hour as usize) {
+            *slot += seconds;
+        }
+    }
+
+    pub(crate) fn from_value(v: &Value) -> Day {
+        let hours: Vec<u64> = v["hours"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|seconds| seconds.as_u64().unwrap_or(0).min(3600))
+            .collect();
+        Day {
+            date: v["date"].as_str().unwrap_or_default().to_owned(),
+            weekday: v["weekday"].as_u64().unwrap_or(0) as u32,
+            seconds: v["seconds"].as_u64().unwrap_or(0),
+            apps: v["apps"]
+                .as_object()
+                .into_iter()
+                .flatten()
+                .filter_map(|(id, seconds)| Some((clean_app_id(id)?, seconds.as_u64()?)))
+                .collect(),
+            hours: if hours.len() == 24 { hours } else { Vec::new() },
+        }
+    }
+
+    pub(crate) fn to_value(&self) -> Value {
+        let mut value = json!({"date": self.date, "weekday": self.weekday, "seconds": self.seconds, "apps": self.apps});
+        if self.hours.len() == 24 {
+            value["hours"] = json!(self.hours);
+        }
+        value
+    }
 }
 
 /// In a child's home: the app id of the window in front, written by the
@@ -352,33 +402,21 @@ pub struct Usage {
 impl Usage {
     pub fn from_json(text: &str) -> Usage {
         let value: Value = serde_json::from_str(text).unwrap_or_default();
-        let day = |v: &Value| Day {
-            date: v["date"].as_str().unwrap_or_default().to_owned(),
-            weekday: v["weekday"].as_u64().unwrap_or(0) as u32,
-            seconds: v["seconds"].as_u64().unwrap_or(0),
-            apps: v["apps"]
-                .as_object()
-                .into_iter()
-                .flatten()
-                .filter_map(|(id, seconds)| Some((clean_app_id(id)?, seconds.as_u64()?)))
-                .collect(),
-        };
         Usage {
-            today: day(&value["today"]),
+            today: Day::from_value(&value["today"]),
             history: value["history"]
                 .as_array()
                 .into_iter()
                 .flatten()
-                .map(day)
+                .map(Day::from_value)
                 .collect(),
         }
     }
 
     pub fn to_json(&self) -> String {
-        let day = |d: &Day| json!({"date": d.date, "weekday": d.weekday, "seconds": d.seconds, "apps": d.apps});
         json!({
-            "today": day(&self.today),
-            "history": self.history.iter().map(day).collect::<Vec<_>>(),
+            "today": self.today.to_value(),
+            "history": self.history.iter().map(Day::to_value).collect::<Vec<_>>(),
         })
         .to_string()
     }
@@ -644,6 +682,10 @@ mod tests {
         usage.today.apps.insert("org.mozilla.firefox".into(), 600);
         let again = Usage::from_json(&usage.to_json());
         assert_eq!(again, usage);
+        // By hour, from the first time counted with them
+        usage.today.add(16, 30);
+        assert_eq!((usage.today.seconds, usage.today.hours[16]), (630, 30));
+        assert_eq!(Usage::from_json(&usage.to_json()), usage);
         // A file from before application times
         let old = Usage::from_json(
             r#"{"today":{"date":"2026-11-20","weekday":5,"seconds":60},"history":[]}"#,

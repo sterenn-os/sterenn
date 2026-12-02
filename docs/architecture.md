@@ -129,7 +129,8 @@ the same card, in a dialog over the window (`failure.rs`).
 Rules are JSON files in `/etc/sterenn/parental-controls/<user>.json`; what
 the service keeps (screen time, more time, sites refused) is in
 `/var/lib/sterenn/parental-controls/`. A child can read its own screen
-time, not another child's.
+time, not another child's. A year of days is kept for the History tab, one
+file a month in `<user>.history/`, which only the adults read.
 
 ### Licenses
 

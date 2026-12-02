@@ -24,6 +24,7 @@ use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::parental_apps;
+use sterenn_core::parental_days;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
@@ -449,8 +450,15 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
 
         let mut usage = Usage::load(&user);
         let mut changed = usage.roll(now);
+        // A day ended: the week's days go in the history too, kept a year
+        // (parental_days.rs; again each day, so a failure is made up for)
+        if changed
+            && let Err(error) = parental_days::archive(&user, &usage.history, &now.date, gid(GROUP))
+        {
+            eprintln!("{user}: could not save the history: {error}");
+        }
         if on_screen && elapsed > 0 {
-            usage.today.seconds += elapsed;
+            usage.today.add(now.minute / 60, elapsed);
             // The same time for the application in front, as the child's
             // session says (only its name comes from the child)
             if let Some(app) = focused_app(&user) {

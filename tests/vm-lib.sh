@@ -2088,6 +2088,9 @@ parental_time_up_checks() {
     wait_for 45 "! test -e ${gone_rules}" \
         || problem "the rules of a deleted child account are kept"
     # No longer a child: nothing is kept about the account, which stays
+    # (with a month of history, as the service keeps it when a day ends)
+    vm "install -d /var/lib/sterenn/parental-controls/${DEMO_USER}.history \
+        && echo '[]' > /var/lib/sterenn/parental-controls/${DEMO_USER}.history/2026-11.json" || true
     vm "/usr/libexec/sterenn-parental-helper remove ${DEMO_USER}" \
         || problem "sterenn-parental-helper remove failed"
     local kept

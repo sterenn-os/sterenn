@@ -1,5 +1,5 @@
 // Parental controls: what the parent's window shows (App::view's pages and
-// the widgets they are made of). The Week tab is parental_week.rs, the
+// the widgets they are made of). The History tab is parental_history.rs, the
 // lists of sites parental_site_lists.rs, the "more time" window
 // parental_more_time.rs.
 
@@ -514,7 +514,7 @@ impl App {
             Tab::Time => content.push(screen).push(bedtime),
             Tab::Apps => content.push(self.apps_section(account, &rules)),
             Tab::Internet => content.push(internet).push(chosen),
-            Tab::Week => content.push(self.week(account, &rules)),
+            Tab::History => content.push(self.history(account, &rules)),
         };
         let (caption, _) = today(account);
         frame_with(
