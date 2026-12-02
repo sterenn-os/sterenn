@@ -1033,9 +1033,6 @@ msgstr ""
 msgid "Here is what you can use on this computer."
 msgstr ""
 
-msgid "You find them all in the app library: Super + A."
-msgstr ""
-
 msgid "Your own picture"
 msgstr ""
 
@@ -1139,4 +1136,19 @@ msgid "Take pictures"
 msgstr ""
 
 msgid "Calculate"
+msgstr ""
+
+msgid "The disc at the top of the screen"
+msgstr ""
+
+msgid "The disc at the bottom of the screen"
+msgstr ""
+
+msgid "It empties during the day. Click it to see how much time you have left."
+msgstr ""
+
+msgid "To see them all, click {} at the top of the screen."
+msgstr ""
+
+msgid "To see them all, click {} at the bottom of the screen."
 msgstr ""

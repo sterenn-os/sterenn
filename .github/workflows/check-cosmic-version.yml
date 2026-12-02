@@ -223,6 +223,17 @@ jobs:
             -o build_files/first_steps/Cargo.lock
           (cd build_files/first_steps && cargo metadata --format-version 1 >/dev/null)
           grep -q 'name = "libcosmic"' build_files/first_steps/Cargo.lock
+          # The panel applet (src/parental_panel.rs) also needs the panel's
+          # settings crate, which the assistant does not use: the one of
+          # this COSMIC release (cosmic-panel's tag)
+          panel_rev="$(git ls-remote https://github.com/pop-os/cosmic-panel \
+            "refs/tags/${tag}" "refs/tags/${tag}^{}" | tail -n 1 | cut -f 1)"
+          if [ -z "${panel_rev}" ]; then
+            echo "::error::No ${tag} tag in pop-os/cosmic-panel"
+            exit 1
+          fi
+          (cd build_files/first_steps && cargo update -p cosmic-panel-config --precise "${panel_rev}")
+          grep -q "cosmic-panel#${panel_rev}" build_files/first_steps/Cargo.lock
           if [ "${CURRENT}" != "${PINNED}" ]; then
             sed -i "s|^${PINNED//./\\.}\$|${CURRENT}|" build_files/cosmic-version
           fi
@@ -263,7 +274,7 @@ jobs:
               fi
               echo "- Fedora ${TARGET_TAG} ships COSMIC ${CURRENT} (Sterenn OS was pinned to ${PINNED})."
               echo "- \`build_files/theme/Cargo.toml\` and \`Cargo.lock\`: libcosmic revision and crate versions locked by cosmic-settings ${CURRENT}."
-              echo "- \`build_files/first_steps/Cargo.lock\`: crate versions locked by cosmic-initial-setup ${CURRENT}."
+              echo "- \`build_files/first_steps/Cargo.lock\`: crate versions locked by cosmic-initial-setup ${CURRENT}, and cosmic-panel ${CURRENT}'s panel settings."
               echo "- \`build_files/cosmic-version\`: ${CURRENT}."
               echo
               if [ "${TARGET_TAG}" != "${BASE_TAG}" ] && [ "${FEDORA_AUTOMERGE}" != "true" ]; then

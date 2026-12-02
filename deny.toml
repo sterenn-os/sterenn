@@ -59,6 +59,28 @@ crate = "mime"
 expression = "MIT"
 license-files = []
 
+# The time left in a child's panel is a COSMIC applet: libcosmic's applet
+# support brings two crates of COSMIC's panel, whose repository is under the
+# GPL-3.0. Apache-2.0 code may be combined with them (docs/architecture.md,
+# "Licenses"). Nothing else may be under the GPL.
+[[licenses.clarify]]
+crate = "cosmic-panel-config"
+expression = "GPL-3.0-only"
+license-files = []
+
+[[licenses.clarify]]
+crate = "xdg-shell-wrapper-config"
+expression = "GPL-3.0-only"
+license-files = []
+
+[[licenses.exceptions]]
+crate = "cosmic-panel-config"
+allow = ["GPL-3.0-only"]
+
+[[licenses.exceptions]]
+crate = "xdg-shell-wrapper-config"
+allow = ["GPL-3.0-only"]
+
 [bans]
 # libcosmic's tree holds several versions of many crates
 multiple-versions = "allow"

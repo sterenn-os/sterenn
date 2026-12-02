@@ -1032,9 +1032,6 @@ msgstr "Tes applis"
 msgid "Here is what you can use on this computer."
 msgstr "Voici ce que tu peux utiliser sur cet ordinateur."
 
-msgid "You find them all in the app library: Super + A."
-msgstr "Tu les retrouves toutes dans la bibliothèque d’applications : Super + A."
-
 msgid "Your own picture"
 msgstr "Ton image"
 
@@ -1139,3 +1136,18 @@ msgstr "Prendre des photos"
 
 msgid "Calculate"
 msgstr "Calculer"
+
+msgid "The disc at the top of the screen"
+msgstr "Le disque en haut de l’écran"
+
+msgid "The disc at the bottom of the screen"
+msgstr "Le disque en bas de l’écran"
+
+msgid "It empties during the day. Click it to see how much time you have left."
+msgstr "Il se vide pendant la journée. Clique dessus pour voir le temps qu’il te reste."
+
+msgid "To see them all, click {} at the top of the screen."
+msgstr "Pour les voir toutes, clique sur {} en haut de l’écran."
+
+msgid "To see them all, click {} at the bottom of the screen."
+msgstr "Pour les voir toutes, clique sur {} en bas de l’écran."

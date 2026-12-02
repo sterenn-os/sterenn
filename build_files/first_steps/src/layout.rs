@@ -19,7 +19,9 @@ const DOCK: &str = "com.system76.CosmicPanel.Dock";
 /// The bottom bar's applets: those of COSMIC's own "Bottom panel" layout
 /// (cosmic-initial-setup res/layouts/bottom-panel), the app library, the
 /// launcher and the workspaces buttons in the order of the top panel's
-/// (20-cosmic.sh): the app library first, like a Start button
+/// (20-cosmic.sh): the app library first, like a Start button; and as in
+/// the top panel, a child's time left first on the right
+/// (parental_panel.rs, nothing for other accounts)
 const BOTTOM_WINGS: &str = r#"Some(([
     "com.system76.CosmicPanelAppButton",
     "com.system76.CosmicPanelLauncherButton",
@@ -27,6 +29,7 @@ const BOTTOM_WINGS: &str = r#"Some(([
     "com.system76.CosmicAppList",
     "com.system76.CosmicAppletMinimize",
 ], [
+    "io.github.sterenn_os.ParentalControls.Panel",
     "com.system76.CosmicAppletInputSources",
     "com.system76.CosmicAppletStatusArea",
     "com.system76.CosmicAppletA11y",
@@ -274,6 +277,8 @@ mod tests {
         );
         assert!(left.contains(&"com.system76.CosmicAppList".to_owned()));
         assert_eq!(right.last().unwrap(), "com.system76.CosmicAppletPower");
+        // A child's time left, as in the top panel (20-cosmic.sh)
+        assert_eq!(right[0], "io.github.sterenn_os.ParentalControls.Panel");
         let mut all: Vec<&String> = left.iter().chain(&right).collect();
         all.sort();
         all.dedup();

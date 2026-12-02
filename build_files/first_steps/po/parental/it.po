@@ -532,3 +532,25 @@ msgstr "Le regole, il tempo di utilizzo e la cronologia vengono cancellati. L’
 
 msgid "Remove the rules"
 msgstr "Rimuovi le regole"
+
+# The time left in a child's panel (parental_panel.rs), said to the child
+msgid "You have {} left"
+msgstr "Ti resta {}"
+
+msgid "Your time is up"
+msgstr "Il tuo tempo è finito"
+
+msgid "No time limit today"
+msgstr "Nessun limite di tempo oggi"
+
+msgid "A parent removed today's limit."
+msgstr "Un genitore ha tolto il limite di oggi."
+
+msgid "{used} used out of {allowed} today"
+msgstr "{used} usati su {allowed} oggi"
+
+msgid "Your session closes at {}"
+msgstr "La tua sessione si chiude alle {}"
+
+msgid "No computer from {}"
+msgstr "Niente computer dalle {}"

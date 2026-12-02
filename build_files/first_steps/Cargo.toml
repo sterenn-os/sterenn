@@ -8,7 +8,9 @@ publish = false
 # Same libcosmic and features as COSMIC's first-run assistant
 # (cosmic-initial-setup), so the tours look exactly like it. Cargo.lock is
 # cosmic-initial-setup's epoch-<COSMIC version> Cargo.lock, trimmed by cargo to
-# our dependencies (Containerfile.helpers builds with --locked);
+# our dependencies (Containerfile.helpers builds with --locked), plus the
+# panel's settings crate of the same release (cosmic-panel-config, for the
+# applet: "applet" below, src/parental_panel.rs);
 # check-cosmic-version.yml refreshes it with each COSMIC version.
 #
 # Three packages whose sources are all in src/: this one (the apps with a
@@ -64,10 +66,12 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["io-util", "process", "rt", "time"] }
 
+# "applet" and "applet-token": the time left in a child's panel, a COSMIC
+# panel applet (src/parental_panel.rs); the other apps are not changed by it
 [dependencies.libcosmic]
 git = "https://github.com/pop-os/libcosmic.git"
 default-features = false
-features = ["a11y", "dbus-config", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
+features = ["a11y", "applet", "applet-token", "dbus-config", "tokio", "winit", "wgpu", "wayland", "xdg-portal"]
 
 [profile.release]
 lto = "thin"

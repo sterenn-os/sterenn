@@ -532,3 +532,25 @@ msgstr "Ses règles, son temps d’écran et son historique sont effacés. Son c
 
 msgid "Remove the rules"
 msgstr "Retirer les règles"
+
+# The time left in a child's panel (parental_panel.rs), said to the child
+msgid "You have {} left"
+msgstr "Il te reste {}"
+
+msgid "Your time is up"
+msgstr "Ton temps est écoulé"
+
+msgid "No time limit today"
+msgstr "Pas de limite aujourd’hui"
+
+msgid "A parent removed today's limit."
+msgstr "Un parent a levé la limite pour aujourd’hui."
+
+msgid "{used} used out of {allowed} today"
+msgstr "{used} utilisées sur {allowed} aujourd’hui"
+
+msgid "Your session closes at {}"
+msgstr "Ta session se ferme à {}"
+
+msgid "No computer from {}"
+msgstr "Pas d’ordinateur à partir de {}"

@@ -120,6 +120,7 @@ the same card, in a dialog over the window (`failure.rs`).
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-parental-controls` | The parent | The window: child accounts, their rules, their week |
+| `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password | Gives more time there and then |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
@@ -129,6 +130,16 @@ Rules are JSON files in `/etc/sterenn/parental-controls/<user>.json`; what
 the service keeps (screen time, more time, sites refused) is in
 `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's.
+
+### Licenses
+
+The apps are under the Apache-2.0 license, like the rest of the repository.
+`deny.toml` lists the licenses their dependencies may have, and the lint
+checks it. One exception: the applet of a child's panel needs libcosmic's
+applet support, which brings two crates of COSMIC's panel under the
+GPL-3.0. The two licenses combine, in that direction: the apps' programs,
+as built for the image, are conveyed under the GPL-3.0, and their source
+stays under Apache-2.0.
 
 ### Every app's texts
 

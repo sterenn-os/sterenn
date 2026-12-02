@@ -231,8 +231,9 @@ if grep -qE 'CosmicPanel(Workspaces|App|Launcher)Button' "${DOCK_APPLETS}"; then
     echo "the app library, launcher and workspaces buttons belong to the top panel, not the dock" >&2
     exit 1
 fi
+# On the right, first, a child's time left (parental_panel.rs)
 tr -d '[:space:]' <"${PANEL}/plugins_wings" | grep -q \
-    '^Some((\["com.system76.CosmicPanelAppButton","com.system76.CosmicPanelLauncherButton","com.system76.CosmicPanelWorkspacesButton"\],\['
+    '^Some((\["com.system76.CosmicPanelAppButton","com.system76.CosmicPanelLauncherButton","com.system76.CosmicPanelWorkspacesButton"\],\["io.github.sterenn_os.ParentalControls.Panel",'
 # Larger dock: the step below the largest of COSMIC Settings' dock "Size"
 # slider (L, 48 px app icons; COSMIC's default is M, the middle step)
 grep -qx L /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/size
@@ -675,8 +676,8 @@ for icon in sterenn-welcome sterenn-tour-store sterenn-tour-computer sterenn-tou
     sterenn-tour-files sterenn-tour-accessibility sterenn-tour-passwords org.gnome.DejaDup \
     sterenn-update sterenn-parental-controls sterenn-tools com.system76.CosmicStore \
     webapp-manager org.mozilla.firefox steam cs-tiling org.gnome.Terminal \
-    sterenn-tour-time sterenn-tour-bedtime sterenn-tour-warning sterenn-tour-more-time \
-    sterenn-tour-web-filter; do
+    sterenn-tour-time sterenn-tour-disc sterenn-tour-bedtime sterenn-tour-warning \
+    sterenn-tour-more-time sterenn-tour-web-filter; do
     [[ -n "$(find /usr/share/icons/sterenn /usr/share/icons/Tela-circle-4f8dff \
         /usr/share/icons/hicolor -name "${icon}.svg" -print -quit)" ]] \
         || { echo "Tour icon ${icon} not found" >&2; exit 1; }
@@ -796,6 +797,11 @@ grep -qx 'Exec=/usr/libexec/sterenn-parental-controls' \
 test -s /usr/share/icons/hicolor/scalable/apps/sterenn-parental-controls.svg
 grep -qx 'Exec=/usr/libexec/sterenn-parental-controls --agent' \
     /etc/xdg/autostart/io.github.sterenn_os.ParentalControlsAgent.desktop
+# The time left in a child's panel: an applet COSMIC's panel finds
+PANEL_APPLET=/usr/share/applications/io.github.sterenn_os.ParentalControls.Panel.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-parental-controls --panel' "${PANEL_APPLET}"
+grep -qx 'X-CosmicApplet=true' "${PANEL_APPLET}"
+grep -qx 'X-HostWaylandDisplay=true' "${PANEL_APPLET}"
 for program in sterenn-parental-controls sterenn-parental-daemon; do
     if ldd "/usr/libexec/${program}" | grep 'not found'; then
         echo "${program}: missing libraries"; exit 1

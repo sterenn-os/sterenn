@@ -464,14 +464,18 @@ TOUR_PASSWORDS = tela_app(
     'M31 39.3h17v4.4h-3v4h-4v-4h-2.5v3h-4v-3H31z" fill="#fff" fill-rule="evenodd"/>'
 )
 # A child's first steps tour, the rows of "Your rules": the screen time (a
-# clock), the bedtime (a crescent moon), the warnings before the end (a
-# bell), more time (a plus in a ring) and the protected internet (a shield,
-# ticked)
+# clock), the time left as the panel shows it (a disc partly empty), the
+# bedtime (a crescent moon), the warnings before the end (a bell), more time
+# (a plus in a ring) and the protected internet (a shield, ticked)
 TOUR_RING = '<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="3.6"{}/>'
 TOUR_TIME = tela_app(
     TOUR_RING.format("")
     + '<path d="M32 24.5v8l5.5 3.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" '
     'stroke-linejoin="round"/>'
+)
+TOUR_DISC = tela_app(
+    TOUR_RING.format(' opacity=".45"')
+    + '<path d="M32 32V23.4a8.6 8.6 0 1 1-7.45 12.9z" fill="#fff"/>'
 )
 TOUR_BEDTIME = tela_app(
     '<path d="M35.5 17.6a14.8 14.8 0 1 0 11 19.6a11.6 11.6 0 0 1-11-19.6z" fill="#fff"/>'
@@ -499,6 +503,7 @@ TOUR_ICONS = {
     "sterenn-tour-computer": TOUR_COMPUTER,
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
     "sterenn-tour-time": TOUR_TIME,
+    "sterenn-tour-disc": TOUR_DISC,
     "sterenn-tour-bedtime": TOUR_BEDTIME,
     "sterenn-tour-warning": TOUR_WARNING,
     "sterenn-tour-more-time": TOUR_MORE_TIME,

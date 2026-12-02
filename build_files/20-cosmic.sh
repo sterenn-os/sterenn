@@ -155,7 +155,9 @@ cp -a /ctx/system_files/sterenn/usr/share/cosmic/. /usr/share/cosmic/
 cp -a /ctx/system_files/sterenn/usr/share/plymouth/. /usr/share/plymouth/
 # The left of the top panel: the app library, the launcher (search) and the
 # workspaces buttons, which our dock leaves out (its applets in
-# system_files). The status icons on the right stay as COSMIC packages them.
+# system_files). On the right, first, a child's time left (parental
+# controls, an applet that shows nothing for other accounts); then the
+# status icons as COSMIC packages them.
 PANEL_WINGS=/usr/share/cosmic/com.system76.CosmicPanel.Panel/v1/plugins_wings
 cat "${PANEL_WINGS}"
 python3 -I - "${PANEL_WINGS}" <<'EOF_WINGS'
@@ -165,6 +167,9 @@ left = '["com.system76.CosmicPanelAppButton", "com.system76.CosmicPanelLauncherB
 text, count = re.subn(r"^\s*Some\(\(\s*\[[^\]]*\]", lambda _: "Some((" + left, path.read_text())
 if count != 1:
     sys.exit(f"{path}: no left wing found")
+text, count = re.subn(r"\]\s*,\s*\[", '], [\n    "io.github.sterenn_os.ParentalControls.Panel", ', text, count=1)
+if count != 1:
+    sys.exit(f"{path}: no right wing found")
 path.write_text(text)
 EOF_WINGS
 cat "${PANEL_WINGS}"
