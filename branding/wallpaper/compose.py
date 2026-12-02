@@ -2,8 +2,8 @@
 """Composite the sky and foreground.png, add a fine grain (prevents banding in
 the gradients) and write the final JPEG.
 Usage: compose.py dark OUT.jpg (reads sky.png and foreground.png), or
-compose.py waves OUT.jpg FIELD.png WAVES.png (the waves over their field,
-with a finer grain)."""
+compose.py lines OUT.jpg FIELD.png LINES.png (the lines of a line wallpaper,
+concept.py, over their field, with a finer grain)."""
 import sys
 import numpy as np
 from PIL import Image
@@ -17,11 +17,11 @@ def finish(img):
     Image.fromarray(np.clip(a + grain, 0, 255).astype(np.uint8)).save(out, quality=92, subsampling=0, optimize=True)
 
 
-if mode == "waves":
+if mode == "lines":
     field = np.asarray(Image.open(sys.argv[3]).convert("RGB")).astype(np.float32)
-    waves = np.asarray(Image.open(sys.argv[4]).convert("RGBA")).astype(np.float32)
-    a = waves[..., 3:4] / 255
-    img = field * (1 - a) + waves[..., :3] * a
+    lines = np.asarray(Image.open(sys.argv[4]).convert("RGBA")).astype(np.float32)
+    a = lines[..., 3:4] / 255
+    img = field * (1 - a) + lines[..., :3] * a
     img += np.random.default_rng(57).normal(0, 1.2, img.shape[:2])[..., None]
     Image.fromarray(np.clip(img, 0, 255).astype(np.uint8)).save(out, quality=90, optimize=True)
     sys.exit()

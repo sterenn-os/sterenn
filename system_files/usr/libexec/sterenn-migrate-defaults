@@ -37,6 +37,7 @@ REPLACED_WALLPAPERS=(
     "/usr/share/backgrounds/sterenn/sterenn-deep-spiral.jpg /usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-gas-veils.jpg /usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-arcs.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-line-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-star-trails.jpg"
 )
 
 # Apps the image moved in the dock, each with its place there (counted from

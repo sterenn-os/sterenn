@@ -756,7 +756,7 @@ mod tests {
             .map(PathBuf::from)
         );
         assert!(release_wallpaper(Path::new("/bg/sterenn-45-polaris.jpg")));
-        assert!(!release_wallpaper(Path::new("/bg/sterenn-line-orbits.jpg")));
+        assert!(!release_wallpaper(Path::new("/bg/sterenn-star-trails.jpg")));
         assert_eq!(
             crate::style::image_name(Path::new("/bg/sterenn-45-polaris.jpg")),
             "polaris"
