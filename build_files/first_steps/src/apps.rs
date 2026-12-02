@@ -272,6 +272,8 @@ pub const CATEGORIES: &[Category] = &[
 /// The category of the developer tools: its apps are numbered as
 /// devtools::dev_tools()
 pub const DEVELOPMENT: usize = 8;
+/// The Games list (the guide's screenshot of a list)
+pub const GAMES: usize = 6;
 /// The password managers: Bitwarden's Firefox extension follows Bitwarden
 pub const PASSWORDS: usize = 3;
 /// The browsers: Firefox first, already there
@@ -543,6 +545,7 @@ mod tests {
     #[test]
     fn categories_hold_together() {
         assert_eq!(CATEGORIES[DEVELOPMENT].title, "Development");
+        assert_eq!(CATEGORIES[GAMES].title, "Games");
         assert!(std::ptr::eq(CATEGORIES[DEVELOPMENT].groups, DEV_TOOLS));
         assert!(
             CATEGORIES[PASSWORDS]

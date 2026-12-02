@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Firefox is missing. Put it back in Repair."
 msgstr ""
 
-msgid "For example laposte.fr"
+msgid "For example wikipedia.org"
 msgstr ""
 
 msgid "Its name and icon are found by themselves."
@@ -1159,7 +1159,7 @@ msgstr ""
 msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
 msgstr ""
 
-msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr ""
 
 msgid "Videos"
@@ -1903,4 +1903,34 @@ msgid "Dark or light, the size of the display and the layout of the desktop."
 msgstr ""
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
+msgstr ""
+
+msgid "You started the version of {}"
+msgstr ""
+
+msgid "You started version {}"
+msgstr ""
+
+msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgstr ""
+
+msgid "Chosen at startup. At the next restart, version {} starts again."
+msgstr ""
+
+msgid "Keep the version of {}"
+msgstr ""
+
+msgid "Keep version {}"
+msgstr ""
+
+msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
+msgstr ""
+
+msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgstr ""
+
+msgid "Keep it"
+msgstr ""
+
+msgid "{month} 1"
 msgstr ""

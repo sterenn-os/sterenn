@@ -132,6 +132,7 @@ refused sterenn-tools-helper hostname "$(printf 'a%.0s' {1..64})"
 refused sterenn-tools-helper hostname pc other
 refused sterenn-updates-helper
 refused sterenn-updates-helper rollback now
+refused sterenn-updates-helper keep it
 refused sterenn-updates-helper channel dev
 refused sterenn-updates-helper channel "stable;reboot"
 refused sterenn-updates-helper channel stable testing
@@ -230,7 +231,7 @@ status_json() { # image [rollback digest] [queued] [booted image, when another i
         status: {
             booted: {image: {image: {image: $booted}, imageDigest: "sha256:booted", version: "45.20261127"}},
             staged: (if $booted == $image then null else {image: {image: {image: $image}}} end),
-            rollback: (if $rollback == "" then null else {image: {imageDigest: $rollback}} end),
+            rollback: (if $rollback == "" then null else {image: {imageDigest: $rollback, version: "45.20261126"}} end),
             rollbackQueued: $queued
         }}'
 }
@@ -271,6 +272,13 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 { [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "rollback queued twice: ${output}"
+# The previous version chosen in the boot menu, then kept: the other one is
+# set aside
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper keep
+{ logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:previous 45.20261126" ]]; } \
+    && ok || fail "keep: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper keep
+{ [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "keep the version that starts anyway: ${output}"
 
 # --- sterenn-parental-helper -------------------------------------------------
 export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2

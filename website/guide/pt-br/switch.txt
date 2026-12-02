@@ -1,0 +1,45 @@
+title: Vindo do Windows ou de um Mac
+nav: Vindo do Windows ou de um Mac
+head: Vindo do Windows ou de um Mac · Guia do Sterenn OS
+description: Traga seus arquivos, as fotos do celular, seus favoritos e senhas e seus e-mails de um PC com Windows ou de um Mac, e encontre de novo seus programas.
+lead: Seus arquivos, fotos, favoritos e e-mails vêm junto em poucos passos. Faça isso uma vez, no dia em que começar, enquanto o computador antigo ainda funciona.
+
+## Trazer seus arquivos {#files | Seus arquivos}
+1. No computador antigo, copie suas pastas para um pendrive ou um disco externo: **Documentos**, **Imagens**, **Música**, **Vídeos** e a **Área de trabalho**, se você guarda arquivos nela.
+2. Conecte o pendrive ao computador com o Sterenn OS: ele aparece na barra lateral do **Arquivos**.
+3. Copie o conteúdo de cada pasta para a pasta de mesmo nome da sua pasta pessoal.
+
+- **De um Mac**, o pendrive precisa estar formatado em **exFAT**: um pendrive no formato do Mac (APFS ou Mac OS Expandido) não abre aqui. O Utilitário de Disco do Mac o formata em exFAT, o que apaga o pendrive.
+- **O Windows ainda está neste computador**, no próprio disco? Os arquivos dele podem abrir no Arquivos: veja [Outros discos](../files/#other-disks).
+- **Seus arquivos estão no OneDrive, no iCloud ou no Google Drive?** Abra o site do serviço no Firefox e baixe-os.
+
+## As fotos do celular {#phone | Fotos do celular}
+- **Um celular Android**: conecte-o com o cabo USB, desbloqueie-o e escolha a transferência de arquivos na notificação que ele mostra. O celular abre no Arquivos: as fotos estão na pasta **DCIM**.
+- **Um iPhone, ou sem cabo**: instale o **LocalSend** pela COSMIC Store, e o aplicativo gratuito LocalSend no celular. No mesmo Wi-Fi, envie as fotos a partir do celular: o computador as recebe em **Downloads**.
+- **Fotos que já estão on-line** (Google Fotos, iCloud): abra o site do serviço no Firefox para vê-las ou baixá-las.
+
+## Favoritos e senhas {#browser | Favoritos e senhas}
+O **Firefox** é o navegador do Sterenn OS.
+
+- **Você usava o Firefox**: entre na sua conta Mozilla no Firefox, e seus favoritos, senhas e histórico voltam.
+- **Você usava o Chrome ou o Edge**: o mais simples é continuar com ele. Instale-o por **Instalar aplicativos**, *Navegadores*, e entre com a mesma conta do Google ou da Microsoft.
+- **Para passar para o Firefox**: no computador antigo, exporte os favoritos (um arquivo HTML) e as senhas (um arquivo CSV) nas configurações do navegador. No Firefox, [[Ctrl]] + [[Shift]] + [[O]] abre os favoritos, onde você importa o arquivo HTML, e a página `about:logins` importa as senhas. Depois apague o arquivo CSV: qualquer pessoa poderia lê-lo.
+
+Um gerenciador de senhas (1Password, Bitwarden…) funciona do mesmo jeito aqui: veja [Seus programas do Windows e do Mac](../apps/#alternatives).
+
+## E-mail, contatos e agenda {#mail | E-mail}
+Abra o **Thunderbird** e adicione sua conta de e-mail com seu endereço e sua senha: o Gmail, o Outlook.com e a maioria dos provedores guardam seus e-mails nos servidores deles, então tudo volta. O Thunderbird também oferece adicionar os contatos e as agendas da mesma conta.
+
+## Seus programas e jogos {#software | Programas e jogos}
+Programas do Windows (.exe) e do Mac não se instalam aqui, mas quase todos têm um equivalente gratuito: veja [Seus programas do Windows e do Mac](../apps/#alternatives). A maioria dos jogos da Steam funciona do jeito que está: veja [Jogos](../apps/#games).
+
+## O que muda {#changes | O que muda}
+- **A tecla Windows** (ou **Command** em um Mac) se chama [[Super]] aqui. Sozinha, ela abre o lançador: digite o nome de um aplicativo e pressione [[Enter]].
+- **Os aplicativos vêm do Instalar aplicativos e da COSMIC Store**, não de sites: eles são verificados e se atualizam sozinhos.
+- **O Sterenn OS se atualiza sozinho**, em segundo plano, e termina na próxima reinicialização. Nenhuma reinicialização é imposta a você.
+- **Copiar, colar e os atalhos de sempre** continuam iguais: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Primeiros passos](../start/)
+- [Instalar os aplicativos mais conhecidos](../apps/#install-apps)
+- [Proteger seus arquivos](../files/#backup)

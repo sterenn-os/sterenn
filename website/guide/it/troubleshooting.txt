@@ -1,0 +1,161 @@
+title: Risoluzione dei problemi
+head: Risoluzione dei problemi · Guida di Sterenn OS
+description: Cosa fare se il computer o il desktop non si avvia, dopo un aggiornamento, per un'app, il Wi-Fi, l'audio, una stampante, una chiavetta USB o la lentezza.
+lead: La maggior parte dei problemi su Sterenn OS si può annullare: la versione precedente resta installata, e le impostazioni del desktop si possono rimettere com'erano. Inizia dalla prima soluzione di ogni sezione.
+
+## Il computer non si avvia {#no-boot | Non si avvia}
+Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione precedente.
+
+1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
+2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.
+3. Una volta sul desktop, apri **Strumenti di Sterenn OS**, poi **Tornare indietro**. Fai clic su **Tienila**, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.
+
+!shot go-back-keep | Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila. | Tornare indietro, dopo aver avviato la versione precedente.
+
+La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
+
+## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
+Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
+
+Poi [dicci cosa non va](#report), perché la prossima versione lo corregga.
+
+::: expert
+```
+sudo bootc rollback            # usare la versione precedente al prossimo riavvio
+sudo systemctl reboot
+ujust toggle-updates disable   # mettere in pausa gli aggiornamenti automatici
+ujust toggle-updates enable    # riattivarli più tardi
+```
+:::
+
+## Il desktop non si avvia {#no-desktop | Niente desktop}
+Schermo nero, o ritorno alla schermata di accesso dopo aver scritto la password? La causa potrebbero essere le impostazioni del tuo desktop.
+
+1. Premi [[Ctrl]] + [[Alt]] + [[F3]] per aprire una console di testo, poi accedi con il tuo nome utente e la tua password.
+2. Scrivi i comandi qui sotto, ognuno seguito da [[Invio]]: ripristinano le impostazioni del desktop (i tuoi file e le tue app non vengono toccati), poi riavviano.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Se è iniziato dopo un aggiornamento, torna invece alla versione precedente: vedi [Il computer non si avvia](#no-boot).
+
+## Riparare l'aspetto, le impostazioni o le app {#repair | Riparare}
+Un pannello, il dock o una scorciatoia non funziona più bene, l'aspetto di Sterenn OS è sparito, o manca un'app inclusa in Sterenn OS?
+
+1. Apri **Strumenti di Sterenn OS**, poi **Riparare**.
+2. Fai clic sul pulsante di ciò che vuoi rimettere, poi esci e rientra per finire.
+
+- **L'aspetto di Sterenn OS**, **Ripristina**: i colori, il tema scuro, le icone, i caratteri e lo sfondo. Il pannello, il dock, la tastiera e le scorciatoie restano.
+- **Tutte le impostazioni del desktop**, **Ripristina**: ogni impostazione del desktop torna a quella predefinita. Viene tenuta una copia di quelle attuali.
+- **App incluse in Sterenn OS**, **Reinstalla**: rimette quelle che sono state rimosse.
+
+!shot repair | Riparare: le app incluse in Sterenn OS, l'aspetto di Sterenn OS con Ripristina e tutte le impostazioni del desktop con Ripristina. | Riparare, in Strumenti di Sterenn OS.
+
+## Un'app non funziona {#apps | Un'app}
+1. Chiudi l'app, poi riaprila.
+2. Controlla che sia aggiornata: in **COSMIC Store**, apri **Aggiornamenti**, poi **Aggiorna tutti**.
+3. Ancora rotta? Rimuovila, poi reinstallala (vedi [Rimuovere un'app](../apps/#remove)). I tuoi documenti restano.
+
+::: expert
+Riparare i Flatpak installati, o avviare un'app con impostazioni nuove spostandone da parte i dati (rimetti la cartella al suo posto per annullare):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Un'app di FlatPark dà problemi? `ujust toggle-flatpark off` rimuove le sue app e disattiva FlatPark.
+:::
+
+## Un'app è bloccata {#frozen | App bloccata}
+1. Aspetta qualche secondo: l'app potrebbe essere occupata.
+2. Premi [[Super]] + [[Q]] per chiudere la sua finestra, poi riapri l'app.
+3. Non succede niente? Fai clic sul pulsante di spegnimento, all'estrema destra del pannello, poi su **Disconnetti**, e accedi di nuovo. Anche le altre app si chiudono: prima salva il tuo lavoro.
+
+::: expert
+Chiudere un'app Flatpak che non risponde più:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Niente Internet o niente Wi-Fi {#no-wifi | Wi-Fi}
+1. Fai clic sull'icona della rete a destra del pannello: il Wi-Fi deve essere attivo, la modalità aereo disattivata e la tua rete connessa.
+2. Scegli di nuovo la tua rete e riscrivi la sua password: spesso è su un'etichetta sotto il router.
+3. Anche gli altri dispositivi sono senza Internet? Stacca il router per 30 secondi, poi aspetta che si riavvii.
+4. Ancora niente? Riavvia il computer. Funziona anche un cavo di rete, se il computer ha una presa per collegarlo.
+
+> note: **Buono a sapersi.** Una volta aperta in Firefox, questa guida resta leggibile anche senza Internet.
+
+## Niente audio {#no-sound | Audio}
+1. Fai clic sull'icona dell'altoparlante a destra del pannello: il volume deve essere alto e non disattivato, e l'uscita giusta scelta (gli altoparlanti, le cuffie o uno schermo collegato in HDMI).
+2. Cuffie Bluetooth? Controlla che siano connesse, nell'icona Bluetooth del pannello.
+3. Controlla il volume dell'app stessa, in un video o in un gioco.
+4. Ancora niente? Apri **Impostazioni**, poi **Suono**, e scegli un altro **Dispositivo di output**.
+
+## La stampante non si trova {#printer | Stampante}
+1. Controlla che la stampante sia accesa, abbia carta e sia collegata: con il suo cavo USB, o allo stesso Wi-Fi del computer.
+2. Spegni e riaccendi la stampante, poi stampa di nuovo dall'app.
+3. Ancora assente dalla finestra di stampa? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura**. Vedi [Stampare e scansionare](../devices/#printers).
+
+## Una chiavetta USB non compare {#usb | Chiavetta USB}
+1. Guarda nella barra laterale di **File**: le chiavette compaiono lì, non sul desktop.
+2. Scollega la chiavetta, aspetta qualche secondo e collegala a un'altra porta USB.
+3. Una chiavetta tolta da un PC Windows senza espellerla può rifiutarsi di aprirsi: ricollegala a Windows, espellila da lì, poi riprova.
+4. Una chiavetta formattata su un Mac (APFS) qui non si apre: vedi [Portare i tuoi file](../switch/#files).
+
+## Il computer è lento {#slow | Computer lento}
+- **Chiudi quello che non usi più**, soprattutto le schede del browser: ognuna occupa memoria.
+- **COSMIC Monitor**, nella libreria delle app, mostra quale app occupa il processore o la memoria.
+- **Gli aggiornamenti si scaricano in background** ogni tanto: nel frattempo il computer può essere un po' più lento.
+- **Riavvia** ogni tanto: così si completano anche gli aggiornamenti.
+- **Il disco è quasi pieno?** Vedi [Liberare spazio](../files/#free-up-space).
+
+## Gli aggiornamenti non si installano {#no-updates | Aggiornamenti}
+1. Controlla che il computer sia connesso a internet.
+2. Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, e fai clic su **Controlla ora**.
+3. La pagina dice **Gli aggiornamenti sono in pausa**? Il computer resta su una versione che hai scelto: fai clic su **Riprendi gli aggiornamenti**.
+4. Il disco è pieno? Vedi [Liberare spazio](../files/#free-up-space).
+
+::: expert
+Esegui l'aggiornamento a mano per vedere l'errore, e controlla che gli aggiornamenti automatici siano attivi:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Il driver NVIDIA non si carica {#nvidia | NVIDIA}
+Su un computer con Secure Boot, il driver NVIDIA si carica solo una volta consentito. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA**: la pagina mostra cosa fare, passo per passo. Vedi [Schede grafiche NVIDIA](../devices/#nvidia).
+
+Hai installato l'edizione standard su un computer con una scheda NVIDIA? La stessa pagina propone l'edizione NVIDIA: fai clic su **Usala**.
+
+## Ottenere aiuto {#help | Ottenere aiuto}
+Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**:
+
+- **Leggi la guida**: questa guida.
+- **Fare una domanda**: altri utenti e gli autori di Sterenn OS rispondono, nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Serve un account GitHub gratuito.
+- **Segnalare un problema**: vedi qui sotto.
+
+!shot get-help | Ottenere aiuto: la guida e il tour Primi passi, poi Fare una domanda e Segnalare un problema. | Ottenere aiuto, in Strumenti di Sterenn OS.
+
+## Segnalare un problema {#report | Segnalare un problema}
+1. Sul computer con il problema, apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**.
+2. Accanto a **Segnalare un problema**, fai clic su **Segnala**. **Mostra i dettagli** mostra prima cosa conterrà la segnalazione.
+3. La segnalazione si apre nel tuo browser, compilata con i dati del computer, senza dati personali. Scrivi cosa hai fatto e cosa è successo, poi inviala. Serve un account GitHub.
+
+::: expert
+La stessa segnalazione da un terminale, poi gli errori dell'avvio precedente, se il problema è comparso allora:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Aggiornamenti](../updates/)
+- [Per utenti esperti](../advanced/)
+- [Problemi di sicurezza: segnalali in privato](../privacy/#report)

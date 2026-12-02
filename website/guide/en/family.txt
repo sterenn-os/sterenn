@@ -1,0 +1,56 @@
+title: Sharing the computer
+nav: Sharing the computer
+head: Sharing the computer · Sterenn OS guide
+description: One account for each person of the family, switching person without closing a session, and the Family folder that every account shares.
+lead: One account per person: everyone finds their own files, wallpaper and settings, and the children their own rules.
+
+## An account for each person {#accounts | One account each}
+Give each person their own account, rather than sharing one. Their files stay apart, and each child gets rules of their own.
+
+- **A parent** needs an administrator account: it can install apps, update the computer and change the parental controls. The account made when Sterenn OS was installed is one.
+- **Another adult** gets a standard account, or an administrator one if they look after the computer too.
+- **A child** gets a child account, made in Parental controls: see [Add a child account](../parental/#add-child).
+
+At the end of the first steps tour, a parent sees **Who uses this computer?**: the adults and the children in one list, with **Add an adult** and **Add a child**.
+
+!shot parental-family | The window Who uses this computer? lists Alex, adult, and Léa, child, with the daily limits and a Set up… button; then Add an adult and Add a child. | Who uses this computer?, at the end of the tour.
+
+## Add an adult {#add-adult}
+1. Open **Settings**, then **System & accounts**, then **Users**.
+2. Click **Add user**.
+3. Type the person's full name and a password they choose. Make the account an administrator only if this person looks after the computer.
+
+The person can then change their password and picture in the same place.
+
+## Change or reset a password {#password | Passwords}
+- **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.
+- **Someone forgot theirs**, a child or an adult: a parent opens the same page with their administrator account, clicks the person's name, then **Change password**, and types a new one.
+- **You forgot yours, and no one else is an administrator**: it cannot be reset from the desktop. Ask for help in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). A second adult with an administrator account avoids this.
+
+> warn: **The disk passphrase.** If the disk is encrypted, a passphrase is asked before Sterenn OS starts. Nobody can recover it if it is lost: write it down and keep it somewhere safe.
+
+## Switch person without closing your session {#switch-user | Switch person}
+Someone else can use the computer while your apps stay open.
+
+1. Click the power button, at the far right of the panel, then **Switch User**. Or press [[Super]] + [[Ctrl]] + [[Escape]].
+2. Your session locks, and the login screen opens for the other person.
+3. To come back, pick your account on the login screen and type your password.
+
+!shot switch-user-login | The login screen while Alex's session stays open: the clock, Alex's password field, a line saying the session is already open, and the accounts Alex and Tom. | The login screen, while a session stays open.
+
+While a session is open, the login screen does not shut down or restart the computer, so that no unsaved work is lost: go back to the session first.
+
+## Share files in the Family folder {#family-folder | The Family folder}
+Once the computer has two accounts, **Files** shows a **Family** folder in its sidebar, the same for every account. Photos, homework or the shopping list put there can be opened and changed by everyone.
+
+!shot family-folder | Files, in the Family folder: the folders Holidays and Recipes, and a shopping list. | The Family folder, in Files.
+
+- A child whose parent turned off **Family folder** in Parental controls can only open its files.
+- The **Backups** app saves your home folder only: to keep a copy of the Family folder too, add it to the folders it saves.
+
+> note: **Good to know.** The Family folder shows from the next login after the second account is added.
+
+related:
+- [Parental controls](../parental/)
+- [Protect your files](../files/#backup)
+- [Lock, restart or shut down](../start/#power)

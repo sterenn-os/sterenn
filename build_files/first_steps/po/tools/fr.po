@@ -1133,7 +1133,7 @@ msgstr "Films et séries"
 msgid "Firefox is missing. Put it back in Repair."
 msgstr "Firefox est absent. Remettez-le dans Réparer."
 
-msgid "For example laposte.fr"
+msgid "For example wikipedia.org"
 msgstr "Par exemple laposte.fr"
 
 msgid "Its name and icon are found by themselves."
@@ -1161,7 +1161,7 @@ msgstr "Il faudra vous reconnecter si vous l’ajoutez à nouveau."
 msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
 msgstr "Elles s’ouvrent avec Firefox : la protection contre les pubs et le pistage, et le contrôle parental, s’appliquent aussi. Connectez-vous une fois dans chacune."
 
-msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Cette adresse ne semble pas correcte. Tapez-la comme dans la barre d’adresse, par exemple laposte.fr."
 
 msgid "Videos"
@@ -1906,3 +1906,33 @@ msgstr "Sombre ou clair, la taille de l’affichage et la disposition du bureau.
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "thème, sombre, clair, disposition, panneau, dock, barre des tâches, fond d’écran, arrière-plan, couleurs, apparence, taille du texte, plus grand, plus gros, agrandir, trop petit"
+
+msgid "You started the version of {}"
+msgstr "Vous avez démarré la version du {}"
+
+msgid "You started version {}"
+msgstr "Vous avez démarré la version {}"
+
+msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgstr "Choisie au démarrage. Au prochain redémarrage, la version du {} revient."
+
+msgid "Chosen at startup. At the next restart, version {} starts again."
+msgstr "Choisie au démarrage. Au prochain redémarrage, la version {} revient."
+
+msgid "Keep the version of {}"
+msgstr "Garder la version du {}"
+
+msgid "Keep version {}"
+msgstr "Garder la version {}"
+
+msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
+msgstr "Désormais, elle démarre à chaque fois. La version du {} est mise de côté : les mises à jour reprennent avec la suivante."
+
+msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgstr "Désormais, elle démarre à chaque fois. La version {} est mise de côté : les mises à jour reprennent avec la suivante."
+
+msgid "Keep it"
+msgstr "La garder"
+
+msgid "{month} 1"
+msgstr "1er {month}"

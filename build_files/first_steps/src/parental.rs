@@ -1,8 +1,8 @@
 // Sterenn OS Parental controls: how long and when children can use the
 // computer, their applications and a web filter.
 //
-//   sterenn-parental-controls               the parent's window
-//   sterenn-parental-controls --user NAME   a child's page (--history: its tab)
+//   sterenn-parental-controls               the parent's window (--add: adding a child)
+//   sterenn-parental-controls --user NAME   a child's page (--tab apps|internet|history)
 //   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
 //   sterenn-parental-controls --agent       the warnings in a child's session
@@ -101,8 +101,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .iter()
                 .position(|arg| arg == "--user")
                 .and_then(|i| args.get(i + 1).cloned()),
-            history: args.iter().any(|arg| arg == "--history"),
+            tab: args
+                .iter()
+                .position(|arg| arg == "--tab")
+                .and_then(|i| args.get(i + 1))
+                .and_then(|name| Tab::named(name)),
             family: args.iter().any(|arg| arg == "--family"),
+            add: args.iter().any(|arg| arg == "--add"),
         }
     };
     let size = match mode {
@@ -131,12 +136,13 @@ fn user_name() -> String {
 
 #[derive(Clone, Debug)]
 enum Mode {
-    /// The parent's window, maybe on a child's page, and on its History
-    /// tab; or "Who uses this computer?" (the family page first)
+    /// The parent's window, maybe on a tab of a child's page or adding a
+    /// child; or "Who uses this computer?" (the family page first)
     Parent {
         user: Option<String>,
-        history: bool,
+        tab: Option<Tab>,
         family: bool,
+        add: bool,
     },
     /// The "more time" window, in a child's session
     MoreTime,
@@ -179,6 +185,18 @@ enum Tab {
     Internet,
     /// The screen time of a day, a week or a month (parental_history.rs)
     History,
+}
+
+impl Tab {
+    /// From its name on the command line
+    fn named(name: &str) -> Option<Tab> {
+        match name {
+            "apps" => Some(Tab::Apps),
+            "internet" => Some(Tab::Internet),
+            "history" => Some(Tab::History),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -514,8 +532,12 @@ impl Application for App {
             (_, Some(id)) => app.set_window_title(tr("Parental controls").to_owned(), id),
             (_, None) => Task::none(),
         };
-        let apps = match &app.page {
-            Page::Child(_) => load_apps(),
+        let apps = match (&app.page, &app.mode) {
+            (Page::Child(_), _) => load_apps(),
+            // Opened to add a child: its page, as from the button
+            (_, Mode::Parent { add: true, .. }) => {
+                Task::done(cosmic::Action::App(Message::ShowAdd))
+            }
             _ => Task::none(),
         };
         (app, Task::batch([title, load(), apps]))
@@ -526,22 +548,26 @@ impl Application for App {
             Message::Accounts(accounts) => {
                 self.accounts = accounts;
                 self.accounts_read = true;
-                // Opened on a child's History tab: once its days can be read
-                if let Mode::Parent { history, .. } = &mut self.mode
-                    && std::mem::take(history)
+                // Opened on a tab of a child's page: once its account is
+                // read (the history needs its days)
+                if let Mode::Parent { tab, .. } = &mut self.mode
+                    && let Some(tab) = tab.take()
                 {
-                    let tab = self
+                    let entity = self
                         .tabs
                         .iter()
-                        .find(|entity| self.tabs.data::<Tab>(*entity) == Some(&Tab::History));
-                    if let Some(entity) = tab {
+                        .find(|entity| self.tabs.data::<Tab>(*entity) == Some(&tab));
+                    if let Some(entity) = entity {
+                        let shown = self.update(Message::Tab(entity));
+                        if tab != Tab::History {
+                            return shown;
+                        }
                         // Last week: a whole week of days
                         self.history.show_week();
-                        let tab = self.update(Message::Tab(entity));
                         let before = self.update(Message::History(
                             parental_history::HistoryMessage::Move(false),
                         ));
-                        return Task::batch([tab, before]);
+                        return Task::batch([shown, before]);
                     }
                 }
             }

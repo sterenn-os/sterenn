@@ -29,7 +29,9 @@ Where things are:
 - `website/`: the website. Every text change goes in the English page and
   in each translation (`website/de/`, `es/`, `fr/`, `it/`, `pt-br/`). The
   website follows `stable`: a change goes online with the next `stable`
-  that contains it (see [docs/maintaining.md](docs/maintaining.md)).
+  that contains it (see [docs/maintaining.md](docs/maintaining.md)). The
+  guide's pages (`docs/`) are built from their texts in `website/guide/`:
+  change the text, then run `python3 website/guide/build.py`.
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
 
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
@@ -101,7 +103,9 @@ every language. To add a language:
   relative paths, as in `website/fr/`), translate them, add the language to
   `languages` in `website/build.sh`, and add it to the language menu and the
   `hreflang` links of every page. Add its copy button labels to
-  `website/site.js`.
+  `website/site.js`. For the guide, translate `website/guide/en/` into
+  `website/guide/<language>/` and add the language to `LANGS` and `WORDS`
+  in `website/guide/build.py`.
 
 A new text in an app goes through `tr("…")` and into its program's
 template and every `.po` file. The pull request lint fails if a `tr("…")`

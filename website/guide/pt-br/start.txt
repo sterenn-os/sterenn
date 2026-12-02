@@ -1,0 +1,120 @@
+title: Primeiros passos
+head: Primeiros passos · Guia do Sterenn OS
+description: A área de trabalho do Sterenn OS: o painel e o dock, abrir um aplicativo, janelas e espaços de trabalho, o menu rápido, os atalhos e as Ferramentas.
+lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coisa, como abrir um aplicativo e onde encontrar uma ferramenta.
+
+## A área de trabalho num relance {#desktop | A área de trabalho}
+!shot desktop | Um céu azul-escuro com uma constelação, uma barra fina no alto e uma fileira de ícones de aplicativos embaixo. | A área de trabalho, com o painel no alto e o dock embaixo.
+
+**O painel**, no alto da tela:
+
+!shot panel | O painel: três botões redondos à esquerda, a data no meio e oito ícones à direita, cada um com um número embaixo. | O painel.
+
+1. A biblioteca de aplicativos: todos os seus aplicativos.
+2. O lançador: digite o nome de um aplicativo para abri-lo.
+3. Seus espaços de trabalho.
+4. A data e a hora: clique para ver o calendário.
+5. Acessibilidade: leitor de tela, zoom e contraste.
+6. Modo lado a lado: janelas que dividem a tela.
+7. Som.
+8. Bluetooth.
+9. Rede: Wi-Fi ou cabo.
+10. Bateria e brilho da tela.
+11. Notificações.
+12. O menu de energia: bloquear, trocar de usuário, encerrar sessão, reiniciar ou desligar.
+
+**O dock**, embaixo: seus aplicativos favoritos. Clique em um ícone para abrir o aplicativo.
+
+!shot dock | O dock: oito ícones de aplicativos, cada um com um número em cima. | O dock.
+
+1. Ferramentas do Sterenn OS: atualizações, aplicativos, backups e mais.
+2. Firefox, o navegador.
+3. Thunderbird, para os e-mails.
+4. Arquivos.
+5. Terminal.
+6. Editor de texto.
+7. COSMIC Store, para mais aplicativos.
+8. Configurações.
+
+Muitos atalhos usam a tecla [[Super]]: na maioria dos teclados, é a tecla com o logotipo do Windows.
+
+> note: **Prefere uma única barra embaixo, como no Windows?** Escolha **Barra embaixo** em [Escuro ou claro, tamanho e disposição](../look/#look).
+
+## Abrir um aplicativo {#open-apps | Abrir um aplicativo}
+Há três maneiras de abrir um aplicativo:
+
+- **No dock**: clique no ícone dele.
+- **Com o lançador**: pressione [[Super]], digite as primeiras letras do nome do aplicativo e pressione [[Enter]].
+- **Na biblioteca de aplicativos**: pressione [[Super]] + [[A]], ou clique no primeiro botão do painel, e depois no aplicativo. Os botões embaixo mostram os aplicativos por grupo.
+
+!shot app-library | A biblioteca de aplicativos sob o painel: um campo de busca, uma grade de aplicativos como Arquivos, Configurações, Firefox e Thunderbird, e grupos embaixo. | A biblioteca de aplicativos.
+
+Para manter um aplicativo no dock, abra-o, clique com o botão direito no ícone dele no dock e escolha **Fixar na bandeja de aplicativos**.
+
+## Organizar suas janelas {#windows | Janelas e espaços de trabalho}
+- **Ver todas as suas janelas**: [[Super]] + [[W]] mostra suas janelas e seus espaços de trabalho. Clique em uma para ir até ela.
+- **Passar de uma janela para a outra**: [[Alt]] + [[Tab]].
+- **Fechar uma janela**: [[Super]] + [[Q]], ou o X no canto superior direito da janela. **Maximizá-la**: [[Super]] + [[M]].
+- **Janelas lado a lado**: [[Super]] + [[Y]] liga ou desliga o modo lado a lado. As janelas lado a lado dividem a tela sem se sobrepor. [[Super]] + [[G]] deixa uma janela flutuar acima das outras.
+
+Os **espaços de trabalho** são áreas de trabalho separadas, uma por atividade: seu trabalho em uma, seus jogos em outra. [[Super]] + [[Ctrl]] + setas passam de uma para a outra, e o terceiro botão do painel mostra todas.
+
+## O menu rápido {#quick-menu}
+Pressione [[Super]] + [[Alt]] + [[Espaço]] de qualquer lugar e digite o que quer fazer: “impressora”, “wi-fi”, “backup”… O menu rápido encontra a ferramenta ou a configuração certa. Pressione o atalho de novo, ou [[Esc]], para fechá-lo.
+
+!shot quick-menu | O menu rápido: um campo de busca, três ações rápidas com seus atalhos, cinco ferramentas como Atualizar e Instalar aplicativos, e A caixa de ferramentas inteira…. | O menu rápido.
+
+## Atalhos de teclado {#shortcuts}
+Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os mais úteis:
+
+| Para | Pressione |
+| Abrir o lançador | [[Super]] |
+| Ver todos os seus aplicativos | [[Super]] + [[A]] |
+| Fazer uma captura de tela | [[Super]] + [[Shift]] + [[S]] |
+| Bloquear a tela | [[Super]] + [[Esc]] |
+| Abrir o Arquivos | [[Super]] + [[E]] |
+| Abrir o navegador | [[Super]] + [[B]] |
+| Abrir o terminal | [[Ctrl]] + [[Alt]] + [[T]] |
+| Abrir o monitor do sistema | [[Ctrl]] + [[Shift]] + [[Esc]] |
+
+!shot shortcuts | Os atalhos de teclado por grupos, como Área de trabalho, Janelas e Aplicativos, cada ação com suas teclas. | Todos os atalhos de teclado em uma só página.
+
+Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
+
+## Ferramentas do Sterenn OS {#tools}
+As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Cada bloco abre uma ferramenta:
+
+- **No dia a dia**: atualizar, instalar aplicativos, apps da web, liberar espaço, proteger seus arquivos, imprimir e digitalizar.
+- **Meu computador**: o que há dentro, trocar de computador, a bateria, outros discos, a aparência, o driver NVIDIA, as fontes da Microsoft, o controle parental.
+- **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
+
+!shot toolbox | A caixa de ferramentas: um lembrete de que seus arquivos ainda não estão protegidos, um campo de busca e um bloco por ferramenta com seu estado. | A caixa de ferramentas das Ferramentas do Sterenn OS.
+
+- Uma linha no alto avisa quando algo precisa da sua atenção, com o botão que resolve.
+- Digite no campo de busca para encontrar uma ferramenta: “impressora”, “backup”…
+- Em cada ferramenta, o botão **?** abre a parte dela neste guia.
+- Um cadeado marca o que pede a senha de um responsável ou de um administrador.
+
+## Bloquear, reiniciar ou desligar {#power | Bloquear ou desligar}
+Clique no botão de energia, na ponta direita do painel:
+
+- **Bloquear Tela** ([[Super]] + [[Esc]]): suas janelas continuam abertas atrás da sua senha.
+- **Trocar de usuário**: outra pessoa usa o computador enquanto sua sessão continua aberta. Veja [Trocar de pessoa](../family/#switch-user).
+- **Encerrar sessão**: fecha sua sessão e os aplicativos dela.
+- Os três botões embaixo suspendem, reiniciam ou desligam o computador.
+
+!shot power-menu | O menu de energia: Bloquear Tela, Trocar de usuário e Encerrar sessão, depois botões redondos para suspender, reiniciar e desligar. | O menu de energia.
+
+> note: **Bom saber.** Uma atualização baixada é instalada quando o computador reinicia. Não é preciso mais nada: veja [Atualizações](../updates/).
+
+## O tour de primeiros passos {#tour | O tour de primeiros passos}
+No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS ou Linux), o tamanho da tela, o tema e o papel de parede, sua foto, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
+
+!shot welcome | A primeira página do tour: de onde você vem (Windows, macOS ou Linux), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
+
+Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim da caixa de ferramentas.
+
+related:
+- [Instalar os aplicativos de que você precisa](../apps/)
+- [Deixar tudo maior](../accessibility/#bigger)
+- [Adicionar uma conta para cada pessoa](../family/#accounts)

@@ -113,9 +113,13 @@ pub struct Status {
     pub staged: Option<Deployment>,
     /// The other version on the disk, one rollback away
     pub previous: Option<Deployment>,
-    /// True when the previous version starts at the next restart (after a
-    /// rollback)
+    /// True when the previous version starts at the next restart: after a
+    /// rollback, or when the version running was chosen in the boot menu
     pub rollback_queued: bool,
+    /// The version running was chosen in the boot menu: the previous one
+    /// is still the one that starts. The rollback leaves the version it
+    /// went back from in the hold note, which tells the two apart.
+    pub started_by_hand: bool,
     /// Version left behind by the last rollback
     pub held: Option<String>,
     /// The last check for an update that went well (updates_checked.rs)
@@ -132,7 +136,8 @@ impl Status {
     fn summary(&self) -> String {
         let version = |d: Option<&Deployment>| d.map_or("none".to_owned(), |d| d.version.clone());
         format!(
-            "current: {}\nchannel: {}\nstaged: {}\nprevious: {}\nrollback-queued: {}\nheld: {}",
+            "current: {}\nchannel: {}\nstaged: {}\nprevious: {}\nrollback-queued: {}\n\
+             started-by-hand: {}\nheld: {}",
             self.booted.version,
             match self.channel() {
                 Some(Channel::Stable) => "stable",
@@ -144,6 +149,7 @@ impl Status {
             version(self.staged.as_ref()),
             version(self.previous.as_ref()),
             if self.rollback_queued { "yes" } else { "no" },
+            if self.started_by_hand { "yes" } else { "no" },
             self.held.as_deref().unwrap_or("none"),
         )
     }
@@ -207,11 +213,13 @@ fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
     // The first deployment is the one the next restart starts
     let rollback_queued = deployments.first().is_some_and(|d| !d.booted && !d.staged);
     let held = hold.and_then(|hold| hold.split_whitespace().nth(1).map(str::to_owned));
+    let started_by_hand = rollback_queued && held.as_deref() != Some(booted.version.as_str());
     Ok(Status {
         staged: deployments.iter().find(|d| d.staged).cloned(),
         previous: deployments.iter().find(|d| !d.booted && !d.staged).cloned(),
         booted,
         rollback_queued,
+        started_by_hand,
         held,
         checked: None,
     })
@@ -357,12 +365,32 @@ mod tests {
         )
         .unwrap();
         assert!(status.rollback_queued);
+        assert!(!status.started_by_hand);
         assert_eq!(status.held.as_deref(), Some("45.20261128.1"));
+
+        // The version before chosen in the boot menu: the newer one still
+        // starts at the next restart, and nothing was set aside (or an
+        // older version was)
+        for hold in [None, Some("sha256:1234 45.20261120\n")] {
+            let status = parse_status(
+                &json(&[
+                    ("45.20261128.1", &stable, false, false),
+                    ("45.20261126", &stable, true, false),
+                ]),
+                hold,
+            )
+            .unwrap();
+            assert!(status.rollback_queued);
+            assert!(status.started_by_hand);
+            assert_eq!(status.booted.version, "45.20261126");
+            assert_eq!(status.previous.as_ref().unwrap().version, "45.20261128.1");
+        }
 
         // A first installation: nothing to go back to
         let status = parse_status(&json(&[("45.20261128.1", &stable, true, false)]), None).unwrap();
         assert_eq!(status.previous, None);
         assert!(!status.rollback_queued);
+        assert!(!status.started_by_hand);
     }
 
     /// What cannot be read is an error with its cause, which the page
@@ -448,7 +476,7 @@ mod tests {
         assert_eq!(
             status.summary(),
             "current: 45.20261128.1\nchannel: testing\nstaged: 45.20261130\n\
-             previous: none\nrollback-queued: no\nheld: none"
+             previous: none\nrollback-queued: no\nstarted-by-hand: no\nheld: none"
         );
     }
 

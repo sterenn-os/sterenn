@@ -40,7 +40,7 @@ pub(super) struct History {
 }
 
 impl History {
-    /// Weeks rather than days (--history, the image build's screenshot)
+    /// Weeks rather than days (--tab history, the image build's screenshot)
     pub(super) fn show_week(&mut self) {
         let week = self
             .periods

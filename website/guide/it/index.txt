@@ -1,0 +1,76 @@
+title: Guida di Sterenn OS
+head: Guida · Sterenn OS
+description: Come usare Sterenn OS, passo per passo: app, account di famiglia, controllo parentale, file, aggiornamenti, accessibilità e aiuto quando qualcosa non va.
+lead: Risposte passo per passo per l'uso di tutti i giorni, con le immagini delle schermate. Scegli un argomento o cerca nella guida.
+
+## Da dove cominciare {#start-here | Da dove cominciare}
+- **Sei nuovo su Sterenn OS?** Leggi [Primi passi](start/), poi [installa le app che ti servono](apps/#install-apps).
+- **Arrivi da Windows o da un Mac?** [Porta con te file, foto e segnalibri](switch/).
+- **Sei un genitore?** [Dai un account a ogni persona](family/#accounts), poi imposta il [controllo parentale](parental/).
+- **Sei un bambino o un ragazzo?** [La tua pagina](kids/), da leggere con un genitore.
+- **Sterenn OS non è ancora installato?** Segui la [guida all'installazione](../install/).
+
+::: topics
+start | Primi passi | Il desktop, le tue app, le tue finestre e la cassetta degli attrezzi.
+- [Il desktop in breve](start/#desktop)
+- [Aprire un'app](start/#open-apps)
+- [Sistemare le finestre](start/#windows)
+- [Bloccare, riavviare o spegnere](start/#power)
+switch | Arrivare da Windows o da un Mac | I tuoi file, le foto, i segnalibri e la posta, portati con te.
+- [Portare i tuoi file](switch/#files)
+- [Le foto del telefono](switch/#phone)
+- [Segnalibri e password](switch/#browser)
+apps | App | Le app che ti servono, e i tuoi siti preferiti come app.
+- [Installare le app più conosciute](apps/#install-apps)
+- [Trovare qualsiasi altra app](apps/#store)
+- [I tuoi siti preferiti come app](apps/#web-apps)
+- [I tuoi programmi Windows e Mac](apps/#alternatives)
+family | Condividere il computer | Un account per ogni persona, e una cartella per tutta la famiglia.
+- [Un account per ogni persona](family/#accounts)
+- [Cambiare persona senza chiudere la sessione](family/#switch-user)
+- [Condividere file nella cartella Famiglia](family/#family-folder)
+- [Cambiare o reimpostare una password](family/#password)
+parental | Controllo parentale | Tempo di utilizzo, ora di andare a letto, siti web e app, per ogni figlio.
+- [Aggiungere un account per un figlio](parental/#add-child)
+- [Scegliere il tempo di utilizzo di ogni giorno](parental/#screen-time)
+- [Scegliere i siti web](parental/#websites)
+- [Dare più tempo](parental/#more-time)
+kids | Per bambini e ragazzi | Il tuo tempo di utilizzo, chiedere più tempo, e cosa vedono i genitori.
+- [Il tuo tempo di utilizzo](kids/#time)
+- [Chiedere più tempo](kids/#more-time)
+- [Cosa possono vedere i tuoi genitori](kids/#parents-see)
+files | File e backup | Trovare i tuoi file, conservarne una copia, portarli con te.
+- [Dove sono i tuoi file](files/#where)
+- [Proteggere i tuoi file](files/#backup)
+- [Liberare spazio](files/#free-up-space)
+- [Cambiare computer](files/#change-computers)
+updates | Aggiornamenti | Come Sterenn OS resta aggiornato, e come tornare indietro.
+- [Come funzionano gli aggiornamenti](updates/#how)
+- [Completare un aggiornamento](updates/#restart)
+- [Tornare alla versione precedente](updates/#go-back)
+devices | Dispositivi | Stampanti, Wi-Fi, audio, schermi e batteria.
+- [Stampare e scansionare](devices/#printers)
+- [Wi-Fi, audio e Bluetooth](devices/#wifi)
+- [Rinominare il computer](devices/#computer-name)
+look | Aspetto, lingua e tastiera | Scuro o chiaro, più grande, la tua lingua e la tua tastiera.
+- [Cambiare la lingua](look/#language)
+- [Scuro o chiaro, dimensione e disposizione](look/#look)
+- [Cambiare il layout della tastiera](look/#keyboard-layout)
+accessibility | Accessibilità | Testo più grande, zoom, un lettore dello schermo, solo la tastiera.
+- [Ingrandire tutto](accessibility/#bigger)
+- [Ingrandire lo schermo](accessibility/#zoom)
+- [Far leggere lo schermo ad alta voce](accessibility/#screen-reader)
+privacy | Privacy e sicurezza | Cosa invia Sterenn OS, e come ti protegge.
+- [Cosa invia Sterenn OS](privacy/#sends)
+- [A cosa può accedere ogni app](privacy/#permissions)
+- [Correzioni di sicurezza](privacy/#fixes)
+advanced | Per utenti esperti | Il terminale, i comandi ujust, i canali e le versioni.
+- [Comandi ujust](advanced/#ujust)
+- [Strumenti da riga di comando e container](advanced/#homebrew)
+- [Canali di aggiornamento e versioni](advanced/#channels)
+troubleshooting | Risoluzione dei problemi | Quando qualcosa non funziona, e dove trovare aiuto.
+- [Il computer non si avvia](troubleshooting/#no-boot)
+- [Qualcosa non va da un aggiornamento](troubleshooting/#bad-update)
+- [Niente Internet o niente Wi-Fi](troubleshooting/#no-wifi)
+- [Ottenere aiuto](troubleshooting/#help)
+:::

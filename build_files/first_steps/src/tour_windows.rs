@@ -92,7 +92,7 @@ impl<T: Tour> App<T> {
                     .trailing_icon(true)
                     .on_press(Message::Run(
                         "See the equivalents of Windows programs",
-                        Action::OpenUri(format!("{}#alternatives", docs_url())),
+                        Action::OpenUri(format!("{}apps/#alternatives", docs_url())),
                     ))
             }))
             .push(widget::space::vertical())

@@ -1,0 +1,76 @@
+title: Guide de Sterenn OS
+head: Guide · Sterenn OS
+description: Utiliser Sterenn OS pas à pas : applications, comptes de la famille, contrôle parental, fichiers, mises à jour, accessibilité et dépannage.
+lead: Des réponses pas à pas pour tous les jours, avec des images des écrans. Choisissez un sujet, ou cherchez dans le guide.
+
+## Par où commencer {#start-here | Par où commencer}
+- **Vous découvrez Sterenn OS ?** Lisez [Bien démarrer](start/), puis [installez les applications qu'il vous faut](apps/#install-apps).
+- **Vous venez de Windows ou d'un Mac ?** [Reprenez vos fichiers, vos photos et vos favoris](switch/).
+- **Vous êtes parent ?** [Donnez un compte à chaque personne](family/#accounts), puis réglez le [contrôle parental](parental/).
+- **Tu es un enfant ou un ado ?** [Ta page](kids/), à lire avec un parent.
+- **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
+
+::: topics
+start | Bien démarrer | Le bureau, vos applications, vos fenêtres et la boîte à outils.
+- [Le bureau en un coup d'œil](start/#desktop)
+- [Ouvrir une application](start/#open-apps)
+- [Organiser vos fenêtres](start/#windows)
+- [Verrouiller, redémarrer ou éteindre](start/#power)
+switch | Venir de Windows ou d'un Mac | Vos fichiers, vos photos, vos favoris et votre courrier, repris.
+- [Reprendre vos fichiers](switch/#files)
+- [Les photos de votre téléphone](switch/#phone)
+- [Favoris et mots de passe](switch/#browser)
+apps | Applications | Les applications qu'il vous faut, et vos sites préférés comme des applications.
+- [Installer les applications les plus connues](apps/#install-apps)
+- [Trouver n'importe quelle autre application](apps/#store)
+- [Vos sites préférés comme des applications](apps/#web-apps)
+- [Vos logiciels Windows et Mac](apps/#alternatives)
+family | Partager l'ordinateur | Un compte pour chaque personne, et un dossier pour toute la famille.
+- [Un compte pour chaque personne](family/#accounts)
+- [Changer de personne sans fermer votre session](family/#switch-user)
+- [Partager des fichiers dans le dossier Famille](family/#family-folder)
+- [Changer ou réinitialiser un mot de passe](family/#password)
+parental | Contrôle parental | Temps d'écran, heure du coucher, sites et applications, pour chaque enfant.
+- [Ajouter un compte enfant](parental/#add-child)
+- [Choisir le temps d'écran de chaque jour](parental/#screen-time)
+- [Choisir les sites](parental/#websites)
+- [Donner plus de temps](parental/#more-time)
+kids | Pour les enfants et les ados | Ton temps d'écran, demander plus de temps, et ce que tes parents voient.
+- [Ton temps d'écran](kids/#time)
+- [Demander plus de temps](kids/#more-time)
+- [Ce que tes parents peuvent voir](kids/#parents-see)
+files | Fichiers et sauvegardes | Retrouver vos fichiers, en garder une copie, les emporter.
+- [Où sont vos fichiers](files/#where)
+- [Protéger vos fichiers](files/#backup)
+- [Libérer de l'espace](files/#free-up-space)
+- [Changer d'ordinateur](files/#change-computers)
+updates | Mises à jour | Comment Sterenn OS reste à jour, et comment revenir en arrière.
+- [Comment marchent les mises à jour](updates/#how)
+- [Terminer une mise à jour](updates/#restart)
+- [Revenir à la version précédente](updates/#go-back)
+devices | Appareils | Imprimantes, Wi-Fi, son, écrans et batterie.
+- [Imprimer et numériser](devices/#printers)
+- [Wi-Fi, son et Bluetooth](devices/#wifi)
+- [Renommer l'ordinateur](devices/#computer-name)
+look | Apparence, langue et clavier | Sombre ou clair, plus grand, votre langue et votre clavier.
+- [Changer la langue](look/#language)
+- [Sombre ou clair, taille et disposition](look/#look)
+- [Changer la disposition du clavier](look/#keyboard-layout)
+accessibility | Accessibilité | Texte plus grand, zoom, lecteur d'écran, le clavier seul.
+- [Tout agrandir](accessibility/#bigger)
+- [Zoomer sur l'écran](accessibility/#zoom)
+- [Faire lire l'écran à voix haute](accessibility/#screen-reader)
+privacy | Confidentialité et sécurité | Ce que Sterenn OS envoie, et comment il vous protège.
+- [Ce que Sterenn OS envoie](privacy/#sends)
+- [Ce à quoi chaque application peut accéder](privacy/#permissions)
+- [Les correctifs de sécurité](privacy/#fixes)
+advanced | Pour les initiés | Le terminal, les commandes ujust, les canaux et les versions.
+- [Les commandes ujust](advanced/#ujust)
+- [Outils en ligne de commande et conteneurs](advanced/#homebrew)
+- [Canaux de mise à jour et versions](advanced/#channels)
+troubleshooting | Dépannage | Quand quelque chose ne marche pas, et où trouver de l'aide.
+- [L'ordinateur ne démarre pas](troubleshooting/#no-boot)
+- [Quelque chose ne va pas depuis une mise à jour](troubleshooting/#bad-update)
+- [Pas d'Internet ou pas de Wi-Fi](troubleshooting/#no-wifi)
+- [Obtenir de l'aide](troubleshooting/#help)
+:::

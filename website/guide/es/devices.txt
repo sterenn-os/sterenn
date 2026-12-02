@@ -1,0 +1,62 @@
+title: Dispositivos
+nav: Dispositivos
+head: Dispositivos · Guía de Sterenn OS
+description: Impresoras y escáneres, wifi, sonido, Bluetooth, pantallas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.
+lead: La mayoría de los dispositivos funcionan en cuanto se conectan. Esta página muestra dónde configurarlos.
+
+## Imprimir y escanear {#printers | Imprimir y escanear}
+La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola en la ventana de impresión de todas las aplicaciones, tanto si está conectada por USB como si está en la misma wifi que el ordenador.
+
+1. Enciende la impresora.
+2. En cualquier aplicación, elige **Imprimir** y luego la impresora.
+3. ¿No aparece? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear**, y haz clic en **Añadir o configurar** para añadirla a mano o cambiar sus ajustes.
+
+!shot print | Imprimir y escanear: ninguna impresora añadida, los botones Añadir o configurar y Escanear, y tres pasos para imprimir. | Imprimir y escanear, en Herramientas de Sterenn OS.
+
+Para escanear, haz clic en **Escanear** en la misma página, o abre **Escáner de documentos**: encuentra los escáneres de la red y los conectados por USB.
+
+## Wifi, sonido y Bluetooth {#wifi | Wifi, sonido, Bluetooth}
+Haz clic en los iconos de la derecha del panel: la red para conectarte a una wifi, el altavoz para el volumen y la salida, Bluetooth para emparejar unos auriculares o un ratón. Todo lo demás está en **Configuración**, en **Red e inalámbrico**, **Sonido** y **Bluetooth**.
+
+## Pantallas {#displays | Pantallas}
+Una segunda pantalla o un proyector funcionan en cuanto se conectan. Para colocarlos, o para cambiar la resolución o el tamaño de todo, abre **Configuración** y luego **Pantallas**. **Luz nocturna** da a la pantalla colores más cálidos por la noche.
+
+## Cuidar la batería {#battery | Batería}
+Un portátil que está enchufado todo el día conserva mejor su batería si no carga al 100 %.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Cuidar la batería**.
+2. Activa **Límite de carga de la batería**: la carga se detiene al 80 %.
+
+Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a activarlo al volver. El cambio se aplica enseguida y se mantiene tras un reinicio.
+
+## Cambiar el nombre del ordenador {#computer-name | El nombre del ordenador}
+Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth: **sterenn** al principio.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Qué hay dentro**.
+2. En **Nombre**, haz clic en **Cambiar nombre**, escribe el nombre que quieras y haz clic en **Guardar**.
+
+!shot computer-name | Qué hay dentro: el modelo, el procesador, la memoria, la tarjeta gráfica, el almacenamiento y la versión, y el nombre del ordenador mientras se cambia. | Cambiar el nombre del ordenador, en Qué hay dentro.
+
+Los espacios y las tildes se convierten en lo que acepta una red: *Léa's laptop* pasa a ser `Leas-laptop`. La misma página muestra de qué está hecho el ordenador.
+
+## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
+Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.
+
+1. Abre **Herramientas de Sterenn OS**, luego **Controlador NVIDIA**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
+2. Reinicia cuando esté lista.
+3. Si el ordenador usa Secure Boot, la página pide después permitir el controlador una vez: haz clic en **Permitir** y reinicia. En la pantalla azul, elige **Enroll MOK**, luego **Continue** y **Yes**, escribe `sterennos` y elige **Reboot**.
+
+El teclado de la pantalla azul puede estar en QWERTY. Solo se pide una vez: después, el controlador viene con cada nueva versión.
+
+::: expert
+```
+ujust toggle-battery-limit        # detener la carga al 80 %, o no
+ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrar la clave del controlador
+ujust update-firmware             # actualizaciones del firmware
+hostnamectl hostname NOMBRE       # cambiar el nombre del ordenador
+```
+:::
+
+related:
+- [Actualizaciones de los dispositivos](../updates/#devices)
+- [Aspecto, idioma y teclado](../look/)

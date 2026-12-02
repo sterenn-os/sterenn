@@ -1,0 +1,161 @@
+title: Problemlösung
+head: Problemlösung · Anleitung für Sterenn OS
+description: Was tun, wenn der Computer oder der Desktop nicht startet, seit einem Update, bei einer App, dem WLAN, dem Ton, einem Drucker, einem USB-Stick oder Langsamkeit.
+lead: Die meisten Probleme unter Sterenn OS lassen sich rückgängig machen: Die vorherige Version bleibt installiert, und die Desktop-Einstellungen lassen sich zurücksetzen. Beginnen Sie mit der ersten Lösung jedes Abschnitts.
+
+## Der Computer startet nicht {#no-boot | Startet nicht}
+Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die vorherige Version.
+
+1. Schalten Sie den Computer ein und drücken Sie mehrmals [[Esc]] (oder halten Sie [[Umschalt]] gedrückt), bis das Startmenü erscheint.
+2. Wählen Sie den zweiten Eintrag, markiert mit `ostree:1`: Das ist die Version, die Sie vor dem Update hatten.
+3. Öffnen Sie auf dem Desktop die **Sterenn OS Werkzeuge** und dann **Zurückgehen**. Klicken Sie auf **Behalten** und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.
+
+!shot go-back-keep | Zurückgehen nach dem Start der vorherigen Version: die Version, die beim nächsten Neustart wieder starten würde, und eine Schaltfläche Behalten. | Zurückgehen, nach dem Start der vorherigen Version.
+
+Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
+
+## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+
+Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
+
+::: expert
+```
+sudo bootc rollback            # beim nächsten Neustart die vorherige Version nutzen
+sudo systemctl reboot
+ujust toggle-updates disable   # automatische Updates pausieren
+ujust toggle-updates enable    # später wieder einschalten
+```
+:::
+
+## Der Desktop startet nicht {#no-desktop | Kein Desktop}
+Schwarzer Bildschirm, oder zurück zum Anmeldebildschirm nach dem Eintippen Ihres Passworts? Ihre Desktop-Einstellungen könnten die Ursache sein.
+
+1. Drücken Sie [[Strg]] + [[Alt]] + [[F3]], um eine Textkonsole zu öffnen, und melden Sie sich mit Ihrem Benutzernamen und Passwort an.
+2. Tippen Sie die Befehle unten ein, jeweils gefolgt von [[Eingabe]]: Sie setzen die Desktop-Einstellungen zurück (Ihre Dateien und Apps bleiben unberührt) und starten dann neu.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Fing es nach einem Update an, gehen Sie stattdessen zur vorherigen Version zurück: siehe [Der Computer startet nicht](#no-boot).
+
+## Aussehen, Einstellungen oder Apps reparieren {#repair | Reparieren}
+Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, das Aussehen von Sterenn OS ist weg, oder eine App, die zu Sterenn OS gehört, fehlt?
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Reparieren**.
+2. Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.
+
+- **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Thema, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
+- **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
+- **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
+
+!shot repair | Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen. | Reparieren, in den Sterenn OS Werkzeugen.
+
+## Eine App funktioniert nicht {#apps | Eine App}
+1. Schließen Sie die App und öffnen Sie sie wieder.
+2. Prüfen Sie, ob sie aktuell ist: Öffnen Sie in **COSMIC Store** die **Aktualisierungen** und dann **Alle aktualisieren**.
+3. Immer noch kaputt? Entfernen Sie sie und installieren Sie sie neu (siehe [Eine App entfernen](../apps/#remove)). Ihre Dokumente bleiben.
+
+::: expert
+Die installierten Flatpaks reparieren, oder eine App mit frischen Einstellungen starten, indem Sie ihre Daten beiseitelegen (legen Sie den Ordner zurück, um es rückgängig zu machen):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Eine App aus FlatPark macht Ärger? `ujust toggle-flatpark off` entfernt ihre Apps und schaltet FlatPark aus.
+:::
+
+## Eine App reagiert nicht mehr {#frozen | Eine hängende App}
+1. Warten Sie ein paar Sekunden: Die App ist vielleicht beschäftigt.
+2. Drücken Sie [[Super]] + [[Q]], um ihr Fenster zu schließen, und öffnen Sie die App dann erneut.
+3. Nichts passiert? Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste, dann auf **Abmelden**, und melden Sie sich wieder an. Ihre anderen Apps schließen sich auch: Speichern Sie dort zuerst Ihre Arbeit.
+
+::: expert
+Eine Flatpak-App schließen, die nicht mehr antwortet:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Kein Internet oder kein WLAN {#no-wifi | WLAN}
+1. Klicken Sie auf das Netzwerksymbol rechts in der Leiste: Das WLAN muss an sein, der Flugmodus aus und Ihr Netzwerk verbunden.
+2. Wählen Sie Ihr Netzwerk erneut und tippen Sie sein Passwort noch einmal ein: Es steht oft auf einem Aufkleber unter dem Router.
+3. Andere Geräte haben auch kein Internet? Ziehen Sie den Stecker des Routers für 30 Sekunden und warten Sie, bis er wieder gestartet ist.
+4. Immer noch nichts? Starten Sie den Computer neu. Ein Netzwerkkabel geht auch, wenn der Computer eine Buchse dafür hat.
+
+> note: **Gut zu wissen.** Einmal in Firefox geöffnet, bleibt diese Anleitung auch ohne Internet lesbar.
+
+## Kein Ton {#no-sound | Ton}
+1. Klicken Sie auf das Lautsprechersymbol rechts in der Leiste: Die Lautstärke muss aufgedreht und nicht stumm sein, und die richtige Ausgabe gewählt (die Lautsprecher, Kopfhörer oder ein per HDMI angeschlossener Bildschirm).
+2. Bluetooth-Kopfhörer? Prüfen Sie im Bluetooth-Symbol der Leiste, ob sie verbunden sind.
+3. Prüfen Sie die Lautstärke der App selbst, in einem Video oder einem Spiel.
+4. Immer noch nichts? Öffnen Sie die **Einstellungen**, dann **Klang**, und wählen Sie ein anderes **Ausgabegerät**.
+
+## Der Drucker wird nicht gefunden {#printer | Drucker}
+1. Prüfen Sie, ob der Drucker an ist, Papier hat und verbunden ist: über sein USB-Kabel oder mit demselben WLAN wie der Computer.
+2. Schalten Sie den Drucker aus und wieder ein und drucken Sie dann erneut aus der App.
+3. Immer noch nicht im Druckfenster? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen**, und klicken Sie auf **Hinzufügen oder einrichten**. Siehe [Drucken und scannen](../devices/#printers).
+
+## Ein USB-Stick erscheint nicht {#usb | USB-Stick}
+1. Sehen Sie in der Seitenleiste von **Dateien** nach: Sticks erscheinen dort, nicht auf dem Desktop.
+2. Ziehen Sie den Stick ab, warten Sie ein paar Sekunden und stecken Sie ihn in einen anderen USB-Anschluss.
+3. Ein Stick, der ohne Auswerfen aus einem Windows-PC gezogen wurde, öffnet sich vielleicht nicht: Stecken Sie ihn wieder in Windows, werfen Sie ihn dort aus und versuchen Sie es erneut.
+4. Ein auf einem Mac formatierter Stick (APFS) öffnet sich hier nicht: siehe [Ihre Dateien mitnehmen](../switch/#files).
+
+## Der Computer ist langsam {#slow | Langsamer Computer}
+- **Schließen Sie, was Sie nicht mehr brauchen**, vor allem Browser-Tabs: Jeder belegt Arbeitsspeicher.
+- **COSMIC Monitor**, in der App-Bibliothek, zeigt, welche App den Prozessor oder den Arbeitsspeicher belegt.
+- **Updates werden ab und zu im Hintergrund geladen**: Der Computer kann währenddessen etwas langsamer sein.
+- **Starten Sie ab und zu neu**: Das schließt auch die Updates ab.
+- **Die Festplatte ist fast voll?** Siehe [Speicherplatz freigeben](../files/#free-up-space).
+
+## Updates installieren sich nicht {#no-updates | Updates}
+1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.
+2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**.
+3. Die Seite zeigt **Updates sind pausiert**? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf **Updates fortsetzen**.
+4. Die Festplatte ist voll? Siehe [Speicherplatz freigeben](../files/#free-up-space).
+
+::: expert
+Führen Sie das Update von Hand aus, um den Fehler zu sehen, und prüfen Sie, ob die automatischen Updates eingeschaltet sind:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Der NVIDIA-Treiber lädt nicht {#nvidia | NVIDIA}
+Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **NVIDIA-Treiber**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
+
+Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
+
+## Hilfe erhalten {#help | Hilfe erhalten}
+Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**:
+
+- **Anleitung lesen**: diese Anleitung.
+- **Eine Frage stellen**: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions). Dafür brauchen Sie ein kostenloses GitHub-Konto.
+- **Ein Problem melden**: siehe unten.
+
+!shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, in den Sterenn OS Werkzeugen.
+
+## Ein Problem melden {#report | Ein Problem melden}
+1. Öffnen Sie auf dem Computer mit dem Problem die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**.
+2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Angaben anzeigen** zeigt vorher, was der Bericht enthalten wird.
+3. Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.
+
+::: expert
+Derselbe Bericht aus einem Terminal, dann die Fehler des vorherigen Starts, falls das Problem dabei auftrat:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Updates](../updates/)
+- [Für Erfahrene](../advanced/)
+- [Sicherheitsprobleme: vertraulich melden](../privacy/#report)

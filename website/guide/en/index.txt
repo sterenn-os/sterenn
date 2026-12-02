@@ -1,0 +1,76 @@
+title: Sterenn OS guide
+head: Guide · Sterenn OS
+description: How to use Sterenn OS, step by step: apps, family accounts, parental controls, files, updates, accessibility and help when something goes wrong.
+lead: Step-by-step answers for everyday use, with pictures of the screens. Pick a topic, or search the guide.
+
+## Start here {#start-here | Start here}
+- **New to Sterenn OS?** Read [Getting started](start/), then [install the apps you need](apps/#install-apps).
+- **Coming from Windows or a Mac?** [Bring your files, photos and bookmarks](switch/).
+- **A parent?** [Give each person an account](family/#accounts), then set up [parental controls](parental/).
+- **A child or a teen?** [Your page](kids/), to read with a parent.
+- **Sterenn OS is not installed yet?** Follow the [installation guide](../install/).
+
+::: topics
+start | Getting started | The desktop, your apps, your windows and the toolbox.
+- [The desktop at a glance](start/#desktop)
+- [Open an app](start/#open-apps)
+- [Arrange your windows](start/#windows)
+- [Lock, restart or shut down](start/#power)
+switch | Coming from Windows or a Mac | Your files, photos, bookmarks and mail, brought along.
+- [Bring your files](switch/#files)
+- [Photos from your phone](switch/#phone)
+- [Bookmarks and passwords](switch/#browser)
+apps | Apps | The apps you need, and your favorite sites as apps.
+- [Install the best-known apps](apps/#install-apps)
+- [Find any other app](apps/#store)
+- [Your favorite sites as apps](apps/#web-apps)
+- [Your Windows and Mac software](apps/#alternatives)
+family | Sharing the computer | One account for each person, and a folder for the whole family.
+- [An account for each person](family/#accounts)
+- [Switch person without closing your session](family/#switch-user)
+- [Share files in the Family folder](family/#family-folder)
+- [Change or reset a password](family/#password)
+parental | Parental controls | Screen time, bedtime, websites and apps, for each child.
+- [Add a child account](parental/#add-child)
+- [Choose the screen time of each day](parental/#screen-time)
+- [Choose the websites](parental/#websites)
+- [Give more time](parental/#more-time)
+kids | For children and teens | Your screen time, asking for more, and what parents can see.
+- [Your screen time](kids/#time)
+- [Ask for more time](kids/#more-time)
+- [What your parents can see](kids/#parents-see)
+files | Files and backups | Find your files, keep a copy of them, take them along.
+- [Where your files are](files/#where)
+- [Protect your files](files/#backup)
+- [Free up space](files/#free-up-space)
+- [Change computers](files/#change-computers)
+updates | Updates | How Sterenn OS stays up to date, and how to go back.
+- [How updates work](updates/#how)
+- [Finish an update](updates/#restart)
+- [Go back to the previous version](updates/#go-back)
+devices | Devices | Printers, Wi-Fi, sound, screens and the battery.
+- [Print and scan](devices/#printers)
+- [Wi-Fi, sound and Bluetooth](devices/#wifi)
+- [Rename the computer](devices/#computer-name)
+look | Look, language and keyboard | Dark or light, bigger, your language and your keyboard.
+- [Change the language](look/#language)
+- [Dark or light, size and layout](look/#look)
+- [Change the keyboard layout](look/#keyboard-layout)
+accessibility | Accessibility | Bigger text, zoom, a screen reader, the keyboard alone.
+- [Make everything bigger](accessibility/#bigger)
+- [Zoom in on the screen](accessibility/#zoom)
+- [Have the screen read aloud](accessibility/#screen-reader)
+privacy | Privacy and security | What Sterenn OS sends, and how it keeps you safe.
+- [What Sterenn OS sends](privacy/#sends)
+- [What each app may access](privacy/#permissions)
+- [Security fixes](privacy/#fixes)
+advanced | For experienced users | The terminal, ujust commands, channels and versions.
+- [ujust commands](advanced/#ujust)
+- [Command line tools and containers](advanced/#homebrew)
+- [Update channels and versions](advanced/#channels)
+troubleshooting | Troubleshooting | When something does not work, and where to get help.
+- [The computer does not start](troubleshooting/#no-boot)
+- [Something is wrong since an update](troubleshooting/#bad-update)
+- [No internet or no Wi-Fi](troubleshooting/#no-wifi)
+- [Get help](troubleshooting/#help)
+:::

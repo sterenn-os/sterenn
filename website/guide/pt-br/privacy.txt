@@ -1,0 +1,60 @@
+title: Privacidade e segurança
+head: Privacidade e segurança · Guia do Sterenn OS
+description: O que o Sterenn OS envia e o que não envia, o que cada aplicativo acessa, quando chegam as correções de segurança, verificar um download e relatar uma falha.
+lead: O Sterenn OS não coleta nada sobre você. Esta página lista o pouco que ele contata por conta própria, e como ele mantém o computador seguro.
+
+## O que o Sterenn OS envia {#sends | O que ele envia}
+Sem conta, sem publicidade, sem rastreamento. O que o sistema contata por conta própria:
+
+- **Atualizações**, uma vez por dia: as imagens do Sterenn OS no GitHub, o Flathub e o repositório de aplicativos do COSMIC, e o Homebrew se você o usa, com as estatísticas de uso do Homebrew desativadas.
+- **A contagem semanal do Fedora**: uma solicitação anônima por semana aos servidores do Fedora, com a versão do Fedora e uma idade aproximada do sistema, mas sem nenhum identificador, para que o Fedora saiba quantos sistemas o usam.
+- **Firefox**: telemetria, estudos, conteúdo patrocinado e medição de anúncios estão desativados. O uBlock Origin bloqueia anúncios e rastreadores, e os sites abrem por HTTPS sempre que possível.
+- **Apps da web**: na primeira vez que essa ferramenta abre, ela busca o logotipo de cada site oferecido no próprio site, ou, se não der, no serviço de ícones do Google. Para um site que você adiciona, só esse site é consultado para o nome e o logotipo.
+- **Contas infantis com o filtro da web ativado**: para bloquear sites, os nomes dos sites que elas abrem são enviados ao filtro familiar do CleanBrowsing em vez do servidor DNS de sempre.
+- **Tailscale** está instalado, mas não entra em nenhuma rede até você fazer login nele.
+
+::: expert
+Para parar a contagem do Fedora, ou o serviço do Tailscale se você não o usa:
+```
+sudo systemctl mask --now rpm-ostree-countme.timer
+sudo systemctl disable --now tailscaled.service
+```
+:::
+
+## O que cada aplicativo pode acessar {#permissions | Permissões dos aplicativos}
+Os aplicativos da COSMIC Store rodam separados do sistema, e só alcançam o que lhes é permitido: seus arquivos, sua câmera, a rede…
+
+- **Flatseal**, na biblioteca de aplicativos, mostra e muda o que cada aplicativo pode acessar.
+- **O firewall** está ativado e bloqueia as conexões de fora que nada pediu. O aplicativo **Firewall** muda as configurações dele.
+- **O próprio sistema** é somente leitura: os aplicativos não podem mudá-lo, e uma atualização o substitui por inteiro.
+
+## Correções de segurança {#fixes | Correções de segurança}
+- **O sistema** recebe uma atualização testada por semana, na terça-feira. Uma correção do Fedora, incluindo as de segurança, chega de 8 a 14 dias depois de o Fedora lançá-la, e uma correção urgente pode chegar antes.
+- **Firefox, Thunderbird e os outros aplicativos** da COSMIC Store não esperam: eles se atualizam todos os dias.
+- Só as versões atuais recebem correções. Um computador mantido numa versão mais antiga (veja [Usar uma versão mais antiga](../updates/#older)) deixa de recebê-las: retome as atualizações assim que puder.
+
+## Verificar um download {#verify | Verificar um download}
+O checksum de cada ISO live é assinado com a chave do projeto, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Baixe a ISO, o arquivo `.sha256` dela e a assinatura `.sha256.sigstore.json` na mesma pasta, e verifique-os com o [cosign](https://github.com/sigstore/cosign). Para a ISO NVIDIA, use os nomes `sterenn-nvidia-live-amd64`.
+
+::: expert
+```
+cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256
+```
+As imagens do sistema também são assinadas, e os sistemas instalados recusam atualizações não assinadas. Cada imagem traz também uma lista assinada dos seus pacotes (um SBOM SPDX):
+```
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+```
+:::
+
+## Relatar um problema de segurança {#report | Relatar um problema de segurança}
+Encontrou um problema de segurança no Sterenn OS? Relate-o em particular, como explica a [política de segurança](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), e não numa discussão pública.
+
+related:
+- [Controle parental: o que ele não consegue impedir](../parental/#limits)
+- [Criptografar o disco](../files/#encryption)
+- [Atualizações](../updates/)

@@ -1,0 +1,120 @@
+title: Getting started
+head: Getting started · Sterenn OS guide
+description: The Sterenn OS desktop: the panel and the dock, opening an app, windows and workspaces, the quick menu, keyboard shortcuts and Sterenn OS Tools.
+lead: The few things to know to feel at home: where things are, how to open an app, and where to find a tool.
+
+## The desktop at a glance {#desktop | The desktop}
+!shot desktop | A dark blue sky with a constellation, a thin bar along the top and a row of app icons at the bottom. | The desktop, with the panel at the top and the dock at the bottom.
+
+**The panel**, at the top of the screen:
+
+!shot panel | The panel: three round buttons on the left, the date in the middle and eight icons on the right, each with a number under it. | The panel.
+
+1. The App Library: all your apps.
+2. The launcher: type an app's name to open it.
+3. Your workspaces.
+4. The date and time: click it for the calendar.
+5. Accessibility: screen reader, zoom and contrast.
+6. Tiling: windows side by side.
+7. Sound.
+8. Bluetooth.
+9. Network: Wi-Fi or cable.
+10. Battery and screen brightness.
+11. Notifications.
+12. The power menu: lock, switch user, log out, restart or shut down.
+
+**The dock**, at the bottom: your favorite apps. Click an icon to open its app.
+
+!shot dock | The dock: eight app icons, each with a number above it. | The dock.
+
+1. Sterenn OS Tools: updates, apps, backups and more.
+2. Firefox, the web browser.
+3. Thunderbird, for mail.
+4. Files.
+5. Terminal.
+6. Text Editor.
+7. COSMIC Store, for more apps.
+8. Settings.
+
+Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
+
+> note: **Rather one bar at the bottom, like Windows?** Choose **Bar at the bottom** in [Dark or light, size and layout](../look/#look).
+
+## Open an app {#open-apps | Open an app}
+There are three ways to open an app:
+
+- **In the dock**: click its icon.
+- **With the launcher**: press [[Super]], type the first letters of the app's name, then press [[Enter]].
+- **In the App Library**: press [[Super]] + [[A]], or click the first button of the panel, then click the app. The buttons at the bottom show the apps by group.
+
+!shot app-library | The App Library under the panel: a search field, a grid of apps such as Files, Settings, Firefox and Thunderbird, and groups at the bottom. | The App Library.
+
+To keep an app in the dock, open it, right-click its icon in the dock, then choose **Pin to app tray**.
+
+## Arrange your windows {#windows | Windows and workspaces}
+- **See all your windows**: [[Super]] + [[W]] shows your windows and your workspaces. Click one to go to it.
+- **Go from one window to the next**: [[Alt]] + [[Tab]].
+- **Close a window**: [[Super]] + [[Q]], or the cross at the top right of the window. **Maximize it**: [[Super]] + [[M]].
+- **Windows side by side**: [[Super]] + [[Y]] turns tiling on or off. Tiled windows share the screen without overlapping. [[Super]] + [[G]] lets one window float above the others.
+
+**Workspaces** are separate desktops, one per activity: your work on one, your games on another. [[Super]] + [[Ctrl]] + arrow keys go from one to the next, and the third button of the panel shows them all.
+
+## The quick menu {#quick-menu}
+Press [[Super]] + [[Alt]] + [[Space]] from anywhere, then type what you want to do: "printer", "wifi", "backup"… The quick menu finds the right tool or setting. Press the shortcut again, or [[Escape]], to close it.
+
+!shot quick-menu | The quick menu: a search field, three quick actions with their shortcuts, five tools such as Update and Install apps, and The whole toolbox. | The quick menu.
+
+## Keyboard shortcuts {#shortcuts}
+Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
+
+| To | Press |
+| Open the launcher | [[Super]] |
+| See all your apps | [[Super]] + [[A]] |
+| Take a screenshot | [[Super]] + [[Shift]] + [[S]] |
+| Lock the screen | [[Super]] + [[Escape]] |
+| Open Files | [[Super]] + [[E]] |
+| Open the web browser | [[Super]] + [[B]] |
+| Open the terminal | [[Ctrl]] + [[Alt]] + [[T]] |
+| Open the system monitor | [[Ctrl]] + [[Shift]] + [[Escape]] |
+
+!shot shortcuts | The keyboard shortcuts in groups, such as Desktop, Windows and Apps, each action with its keys. | Every keyboard shortcut on one page.
+
+To change a shortcut, click **Change them in Settings** at the bottom of that page.
+
+## Sterenn OS Tools {#tools}
+**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. Each tile opens one tool:
+
+- **Every day**: update, install apps, web apps, free up space, protect your files, print and scan.
+- **My computer**: what's inside, change computers, the battery, other disks, the look, the NVIDIA driver, Microsoft fonts, parental controls.
+- **When something is wrong**: go back to the previous version, repair, get help.
+
+!shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, then a tile for each tool with its state. | The toolbox of Sterenn OS Tools.
+
+- A line at the top says when something needs your attention, with the button that fixes it.
+- Type in the search field to find a tool: "printer", "backup"…
+- In each tool, the **?** button opens its part of this guide.
+- A padlock marks what asks for the password of a parent or an administrator.
+
+## Lock, restart or shut down {#power | Lock or shut down}
+Click the power button, at the far right of the panel:
+
+- **Lock Screen** ([[Super]] + [[Escape]]): your windows stay open behind your password.
+- **Switch User**: someone else uses the computer while your session stays open. See [Switch person](../family/#switch-user).
+- **Log Out**: closes your session and its apps.
+- The three buttons at the bottom put the computer to sleep, restart it or shut it down.
+
+!shot power-menu | The power menu: Lock Screen, Switch User and Log Out, then round buttons for sleep, restart and shut down. | The power menu.
+
+> note: **Good to know.** A downloaded update is installed when the computer restarts. Nothing else is needed: see [Updates](../updates/).
+
+## The first steps tour {#tour | The first steps tour}
+At your first login, a short tour opens: where you come from (Windows, macOS or Linux), the display size, the theme and wallpaper, your picture, apps to install and a few things to try. Each button does the real thing.
+
+!shot welcome | The first page of the tour: where you come from (Windows, macOS or Linux), the display size, and the accessibility shortcuts. | The first page of the tour.
+
+To see it again: in **Sterenn OS Tools**, click **First steps again** at the bottom of the toolbox.
+
+related:
+- [Install the apps you need](../apps/)
+- [Make everything bigger](../accessibility/#bigger)
+- [Add an account for each person](../family/#accounts)

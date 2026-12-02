@@ -34,12 +34,12 @@ for (const input of document.querySelectorAll('input[name="gpu"]')) {
 
 // Copy buttons: labels follow the page language.
 const allLabels = {
-  en: { copy: "Copy", copied: "Copied", failed: "Select and copy", search: "Search the documentation", none: "No results", close: "Close", previous: "Previous", next: "Next" },
-  de: { copy: "Kopieren", copied: "Kopiert", failed: "Markieren und kopieren", search: "Dokumentation durchsuchen", none: "Keine Ergebnisse", close: "Schließen", previous: "Zurück", next: "Weiter" },
-  es: { copy: "Copiar", copied: "Copiado", failed: "Selecciona y copia", search: "Buscar en la documentación", none: "Sin resultados", close: "Cerrar", previous: "Anterior", next: "Siguiente" },
-  fr: { copy: "Copier", copied: "Copié", failed: "Sélectionnez et copiez", search: "Rechercher dans la documentation", none: "Aucun résultat", close: "Fermer", previous: "Précédente", next: "Suivante" },
-  it: { copy: "Copia", copied: "Copiato", failed: "Seleziona e copia", search: "Cerca nella documentazione", none: "Nessun risultato", close: "Chiudi", previous: "Precedente", next: "Successiva" },
-  "pt-BR": { copy: "Copiar", copied: "Copiado", failed: "Selecione e copie", search: "Buscar na documentação", none: "Nenhum resultado", close: "Fechar", previous: "Anterior", next: "Próxima" },
+  en: { copy: "Copy", copied: "Copied", failed: "Select and copy", search: "Search the documentation", none: "No results", close: "Close", previous: "Previous", next: "Next", zoom: "Zoom" },
+  de: { copy: "Kopieren", copied: "Kopiert", failed: "Markieren und kopieren", search: "Dokumentation durchsuchen", none: "Keine Ergebnisse", close: "Schließen", previous: "Zurück", next: "Weiter", zoom: "Zoom" },
+  es: { copy: "Copiar", copied: "Copiado", failed: "Selecciona y copia", search: "Buscar en la documentación", none: "Sin resultados", close: "Cerrar", previous: "Anterior", next: "Siguiente", zoom: "Zoom" },
+  fr: { copy: "Copier", copied: "Copié", failed: "Sélectionnez et copiez", search: "Rechercher dans la documentation", none: "Aucun résultat", close: "Fermer", previous: "Précédente", next: "Suivante", zoom: "Zoom" },
+  it: { copy: "Copia", copied: "Copiato", failed: "Seleziona e copia", search: "Cerca nella documentazione", none: "Nessun risultato", close: "Chiudi", previous: "Precedente", next: "Successiva", zoom: "Zoom" },
+  "pt-BR": { copy: "Copiar", copied: "Copiado", failed: "Selecione e copie", search: "Buscar na documentação", none: "Nenhum resultado", close: "Fechar", previous: "Anterior", next: "Próxima", zoom: "Zoom" },
 };
 const labels = allLabels[document.documentElement.lang] ?? allLabels.en;
 
@@ -218,37 +218,77 @@ if (searchButton) {
   }).catch(() => {});
 }
 
-// Screenshots: a full size viewer instead of opening the image alone; the
-// link still works without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a")];
+// Screenshots, and the guide's pictures: a full size viewer instead of
+// opening the image alone; the link still works without JavaScript.
+const shotLinks = [...document.querySelectorAll(".gallery figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
-  viewer.innerHTML = `<header><button type="button" data-step="-1" aria-label="${labels.previous}">←</button><button type="button" data-step="1" aria-label="${labels.next}">→</button><button type="button" data-close aria-label="${labels.close}">✕</button></header><img alt=""><div class="caption"></div>`;
+  viewer.innerHTML = `<header><button type="button" data-zoom aria-pressed="false" hidden>${labels.zoom}</button><button type="button" data-step="-1" aria-label="${labels.previous}">←</button><button type="button" data-step="1" aria-label="${labels.next}">→</button><button type="button" data-close aria-label="${labels.close}">✕</button></header><div class="frame"><img alt=""></div><div class="caption"></div>`;
   document.body.append(viewer);
   const image = viewer.querySelector("img");
+  const frame = viewer.querySelector(".frame");
+  const zoom = viewer.querySelector("[data-zoom]");
   const caption = viewer.querySelector(".caption");
   let index = 0;
+  // Zoom: the picture at its real size, to scroll around on a small screen;
+  // offered only when the screen shows it smaller than that
+  const setZoom = (on) => {
+    viewer.classList.toggle("zoomed", on);
+    zoom.setAttribute("aria-pressed", String(on));
+  };
+  image.addEventListener("load", () => {
+    zoom.hidden = image.naturalWidth <= frame.clientWidth + 1 && !viewer.classList.contains("zoomed");
+  });
   const show = (i) => {
     index = (i + shotLinks.length) % shotLinks.length;
     const link = shotLinks[index];
+    setZoom(false);
     image.src = link.href;
-    image.alt = link.querySelector("img").alt;
-    const figcaption = link.parentElement.querySelector("figcaption");
-    caption.innerHTML = figcaption ? figcaption.innerHTML : "";
+    const figure = link.closest("figure");
+    image.alt = figure.querySelector("img").alt;
+    const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
+    figcaption?.querySelector(".enlarge")?.remove();
+    caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
   };
-  shotLinks.forEach((link, i) => link.addEventListener("click", (event) => {
-    event.preventDefault();
-    show(i);
-    viewer.showModal();
-  }));
+  shotLinks.forEach((link, i) => {
+    const open = (event) => {
+      event.preventDefault();
+      show(i);
+      viewer.showModal();
+    };
+    link.addEventListener("click", open);
+    // In the guide, the picture opens it too (its link is for the keyboard)
+    if (link.matches(".enlarge")) {
+      const picture = link.closest("figure").querySelector("img");
+      picture.classList.add("opens");
+      picture.addEventListener("click", open);
+    }
+  });
   viewer.addEventListener("click", (event) => {
     const step = event.target.closest("[data-step]");
     if (step) show(index + Number(step.dataset.step));
-    else if (event.target.closest("[data-close]") || event.target === viewer || event.target === image.parentElement) viewer.close();
+    else if (event.target.closest("[data-zoom]") || (event.target === image && !zoom.hidden)) setZoom(!viewer.classList.contains("zoomed"));
+    else if (event.target.closest("[data-close]") || event.target === viewer || event.target === frame) viewer.close();
   });
   viewer.addEventListener("keydown", (event) => {
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
+  });
+}
+
+// The guide, readable without the internet (sw.js): once a guide page has
+// been open, the browser keeps the pages of its language and what they need
+const guideNav = document.getElementById("doc-nav");
+if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
+  addEventListener("load", () => {
+    navigator.serviceWorker.register(new URL("sw.js", siteRoot), { scope: siteRoot.pathname })
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
+        const used = performance.getEntriesByType("resource").map((entry) => entry.name);
+        registration.active?.postMessage({ guide: [...new Set([...used, ...pages])] });
+      })
+      .catch(() => {});
   });
 }

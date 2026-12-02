@@ -1,0 +1,161 @@
+title: Solução de problemas
+head: Solução de problemas · Guia do Sterenn OS
+description: O que fazer se o computador ou a área de trabalho não inicia, desde uma atualização, com um aplicativo, o Wi-Fi, o som, uma impressora, um pendrive ou lentidão.
+lead: A maioria dos problemas no Sterenn OS pode ser desfeita: a versão anterior continua instalada, e as configurações da área de trabalho podem voltar a ser como eram. Comece pela primeira solução de cada parte.
+
+## O computador não inicia {#no-boot | Não inicia}
+Depois de uma atualização, o computador não chega mais à área de trabalho? Inicie a versão anterior.
+
+1. Ligue o computador e pressione [[Esc]] algumas vezes (ou segure [[Shift]]) até o menu de inicialização aparecer.
+2. Escolha a segunda entrada, marcada `ostree:1`: é a versão que você tinha antes da atualização.
+3. Já na área de trabalho, abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**. Clique em **Mantê-la** e digite a senha de um responsável ou de um administrador, para que as próximas inicializações também usem essa versão.
+
+!shot go-back-keep | Voltar atrás depois de iniciar a versão anterior: a versão que voltaria na próxima reinicialização, e um botão Mantê-la. | Voltar atrás, depois de iniciar a versão anterior.
+
+A versão nova é então deixada de lado: as atualizações não a instalam de novo e recomeçam com a próxima, que geralmente corrige o problema.
+
+## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
+Volte para a versão que você tinha antes: abra as **Ferramentas do Sterenn OS**, depois **Voltar atrás**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e configurações continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).
+
+Depois, [conte para nós o que deu errado](#report), para que a próxima versão corrija.
+
+::: expert
+```
+sudo bootc rollback            # usar a versão anterior na próxima reinicialização
+sudo systemctl reboot
+ujust toggle-updates disable   # pausar as atualizações automáticas
+ujust toggle-updates enable    # reativá-las mais tarde
+```
+:::
+
+## A área de trabalho não inicia {#no-desktop | Sem área de trabalho}
+Tela preta, ou de volta à tela de login depois de digitar a senha? As configurações da sua área de trabalho podem ser a causa.
+
+1. Pressione [[Ctrl]] + [[Alt]] + [[F3]] para abrir um console de texto e entre com seu nome de usuário e sua senha.
+2. Digite os comandos abaixo, cada um seguido de [[Enter]]: eles redefinem as configurações da área de trabalho (seus arquivos e aplicativos não são tocados) e depois reiniciam.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Se começou depois de uma atualização, volte para a versão anterior em vez disso: veja [O computador não inicia](#no-boot).
+
+## Reparar o visual, as configurações ou os aplicativos {#repair | Reparar}
+Um painel, o dock ou um atalho deixou de funcionar direito, o visual do Sterenn OS sumiu, ou falta um aplicativo que vem com o Sterenn OS?
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Reparar**.
+2. Clique no botão do que deve voltar, e encerre a sessão e entre de novo para terminar.
+
+- **O visual do Sterenn OS**, **Restaurar**: as cores, o tema escuro, os ícones, as fontes e o papel de parede. O painel, o dock, o teclado e os atalhos continuam.
+- **Todas as configurações da área de trabalho**, **Redefinir**: todas as configurações da área de trabalho voltam ao padrão. Uma cópia das atuais é guardada.
+- **Aplicativos que vêm com o Sterenn OS**, **Reinstalar**: traz de volta os que foram removidos.
+
+!shot repair | Reparar: os aplicativos que vêm com o Sterenn OS, o visual do Sterenn OS com Restaurar e todas as configurações da área de trabalho com Redefinir. | Reparar, nas Ferramentas do Sterenn OS.
+
+## Um aplicativo não funciona {#apps | Um aplicativo}
+1. Feche o aplicativo e abra-o de novo.
+2. Confira se ele está atualizado: na **COSMIC Store**, abra **Atualizações** e depois **Atualizar tudo**.
+3. Ainda com problema? Remova-o e instale-o de novo (veja [Remover um aplicativo](../apps/#remove)). Seus documentos continuam lá.
+
+::: expert
+Reparar os Flatpaks instalados, ou abrir um aplicativo com configurações novas tirando os dados dele do caminho (coloque a pasta de volta para desfazer):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Um aplicativo do FlatPark dá problema? `ujust toggle-flatpark off` remove os aplicativos dele e desativa o FlatPark.
+:::
+
+## Um aplicativo travou {#frozen | Aplicativo travado}
+1. Espere alguns segundos: o aplicativo pode estar ocupado.
+2. Pressione [[Super]] + [[Q]] para fechar a janela dele e abra o aplicativo de novo.
+3. Nada acontece? Clique no botão de energia, na ponta direita do painel, depois em **Encerrar sessão**, e entre de novo. Seus outros aplicativos também fecham: salve seu trabalho neles antes.
+
+::: expert
+Fechar um aplicativo Flatpak que não responde mais:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Sem internet ou sem Wi-Fi {#no-wifi | Wi-Fi}
+1. Clique no ícone da rede, à direita do painel: o Wi-Fi precisa estar ligado, o modo avião desligado e sua rede conectada.
+2. Escolha sua rede de novo e digite a senha outra vez: ela costuma estar numa etiqueta embaixo do roteador.
+3. Os outros aparelhos também estão sem internet? Desligue o roteador da tomada por 30 segundos e espere ele ligar de novo.
+4. Ainda nada? Reinicie o computador. Um cabo de rede também funciona, se o computador tiver entrada para ele.
+
+> note: **Bom saber.** Depois de aberto no Firefox, este guia continua legível sem internet.
+
+## Sem som {#no-sound | Som}
+1. Clique no ícone do alto-falante, à direita do painel: o volume precisa estar alto e sem mudo, e a saída certa escolhida (os alto-falantes, fones de ouvido ou uma tela ligada por HDMI).
+2. Fones Bluetooth? Confira se estão conectados, no ícone do Bluetooth do painel.
+3. Confira o volume do próprio aplicativo, num vídeo ou num jogo.
+4. Ainda nada? Abra as **Configurações**, depois **Som**, e escolha outro **Dispositivo de saída**.
+
+## A impressora não é encontrada {#printer | Impressora}
+1. Confira se a impressora está ligada, tem papel e está conectada: pelo cabo USB, ou ao mesmo Wi-Fi do computador.
+2. Desligue e ligue a impressora de novo, e imprima outra vez a partir do aplicativo.
+3. Ainda não aparece na janela de impressão? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar**, e clique em **Adicionar ou configurar**. Veja [Imprimir e digitalizar](../devices/#printers).
+
+## Um pendrive não aparece {#usb | Pendrive}
+1. Olhe na barra lateral do **Arquivos**: os pendrives aparecem lá, não na área de trabalho.
+2. Desconecte o pendrive, espere alguns segundos e conecte-o em outra porta USB.
+3. Um pendrive tirado de um PC com Windows sem ser ejetado pode se recusar a abrir: conecte-o de novo no Windows, ejete-o lá e tente outra vez.
+4. Um pendrive formatado num Mac (APFS) não abre aqui: veja [Trazer seus arquivos](../switch/#files).
+
+## O computador está lento {#slow | Computador lento}
+- **Feche o que você não usa mais**, principalmente as abas do navegador: cada uma ocupa memória.
+- **COSMIC Monitor**, na biblioteca de aplicativos, mostra qual aplicativo ocupa o processador ou a memória.
+- **As atualizações são baixadas em segundo plano** de vez em quando: o computador pode ficar um pouco mais lento enquanto isso.
+- **Reinicie** de vez em quando: isso também termina as atualizações.
+- **O disco está quase cheio?** Veja [Liberar espaço](../files/#free-up-space).
+
+## As atualizações não se instalam {#no-updates | Atualizações}
+1. Confira se o computador está conectado à internet.
+2. Abra as **Ferramentas do Sterenn OS**, depois **Atualizar**, e clique em **Verificar agora**.
+3. A página diz **As atualizações estão pausadas**? O computador fica numa versão que você escolheu: clique em **Retomar as atualizações**.
+4. O disco está cheio? Veja [Liberar espaço](../files/#free-up-space).
+
+::: expert
+Rode a atualização manualmente para ver o erro, e confira se as atualizações automáticas estão ativadas:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## O driver NVIDIA não carrega {#nvidia | NVIDIA}
+Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra as **Ferramentas do Sterenn OS** e depois **Driver NVIDIA**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
+
+Instalou a edição padrão num computador com placa NVIDIA? A mesma página oferece a edição NVIDIA: clique em **Usar**.
+
+## Obter ajuda {#help | Obter ajuda}
+Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
+
+- **Ler o guia**: este guia.
+- **Fazer uma pergunta**: outros usuários e os criadores do Sterenn OS respondem, nas [Discussões](https://github.com/sterenn-os/sterenn/discussions). É preciso uma conta gratuita do GitHub.
+- **Relatar um problema**: veja abaixo.
+
+!shot get-help | Obter ajuda: o guia e o tour Primeiros passos, depois Fazer uma pergunta e Relatar um problema. | Obter ajuda, nas Ferramentas do Sterenn OS.
+
+## Relatar um problema {#report | Relatar um problema}
+1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**.
+2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Ver os detalhes** mostra antes o que o relatório vai conter.
+3. O relatório abre no seu navegador, preenchido com os dados do computador, sem dados pessoais. Conte o que você fez e o que aconteceu, e envie. É preciso uma conta do GitHub.
+
+::: expert
+O mesmo relatório a partir do terminal, e depois os erros da inicialização anterior, se o problema apareceu nela:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Atualizações](../updates/)
+- [Para usuários experientes](../advanced/)
+- [Problemas de segurança: relate em particular](../privacy/#report)

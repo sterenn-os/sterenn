@@ -1,0 +1,161 @@
+title: Troubleshooting
+head: Troubleshooting · Sterenn OS guide
+description: What to do when the computer or the desktop does not start, since an update, for an app, the Wi-Fi, the sound, a printer, a USB drive or a slow computer.
+lead: Most problems on Sterenn OS can be undone: the previous version stays installed, and the desktop settings can be put back as they were. Start with the first solution of each part.
+
+## The computer does not start {#no-boot | Does not start}
+After an update, the computer no longer reaches the desktop? Start the previous version.
+
+1. Turn the computer on and press [[Escape]] a few times (or hold [[Shift]]) until the boot menu shows.
+2. Pick the second entry, marked `ostree:1`: it is the version you had before the update.
+3. Once on the desktop, open **Sterenn OS Tools**, then **Go back**. Click **Keep it**, then type the password of a parent or an administrator, so that the next startups use this version too.
+
+!shot go-back-keep | Go back after starting the previous version: the version that would start again at the next restart, and a Keep it button. | Go back, after starting the previous version.
+
+The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.
+
+## Something is wrong since an update {#bad-update | Since an update}
+Go back to the version you had before: open **Sterenn OS Tools**, then **Go back**, click **Go back to it**, then **Restart**. Your files and settings stay as they are. See [Go back to the previous version](../updates/#go-back).
+
+Then [tell us what goes wrong](#report), so that the next version fixes it.
+
+::: expert
+```
+sudo bootc rollback            # use the previous version at the next restart
+sudo systemctl reboot
+ujust toggle-updates disable   # pause automatic updates
+ujust toggle-updates enable    # turn them back on later
+```
+:::
+
+## The desktop does not start {#no-desktop | No desktop}
+Black screen, or back to the login screen after typing your password? Your desktop settings may be the cause.
+
+1. Press [[Ctrl]] + [[Alt]] + [[F3]] to open a text console, then log in with your user name and password.
+2. Type the commands below, each followed by [[Enter]]: they reset the desktop settings (your files and apps are not touched), then restart.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+If it started after an update, go back to the previous version instead: see [The computer does not start](#no-boot).
+
+## Repair the look, the settings or the apps {#repair | Repair}
+A panel, the dock or a shortcut stopped behaving, the Sterenn OS look is gone, or an app that comes with Sterenn OS is missing?
+
+1. Open **Sterenn OS Tools**, then **Repair**.
+2. Click the button of what to put back, then log out and back in to finish.
+
+- **The Sterenn OS look**, **Restore**: the colors, the dark theme, the icons, the fonts and the wallpaper. The panel, the dock, the keyboard and the shortcuts stay.
+- **All desktop settings**, **Reset**: every desktop setting back to the defaults. A copy of the current ones is kept.
+- **Apps that come with Sterenn OS**, **Reinstall**: puts back those that were removed.
+
+!shot repair | Repair: the apps that come with Sterenn OS, the Sterenn OS look with Restore, and every desktop setting with Reset. | Repair, in Sterenn OS Tools.
+
+## An app does not work {#apps | An app}
+1. Close the app, then open it again.
+2. Make sure it is up to date: in **COSMIC Store**, open **Updates**, then **Update all**.
+3. Still broken? Remove it, then install it again (see [Remove an app](../apps/#remove)). Your documents stay.
+
+::: expert
+Repair the installed Flatpaks, or start an app with fresh settings by moving its data aside (put the folder back to undo):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+An app from FlatPark misbehaves? `ujust toggle-flatpark off` removes its apps and turns FlatPark off.
+:::
+
+## An app is frozen {#frozen | A frozen app}
+1. Wait a few seconds: the app may be busy.
+2. Press [[Super]] + [[Q]] to close its window, then open the app again.
+3. Nothing happens? Click the power button, at the far right of the panel, then **Log Out**, and log in again. Your other apps close too: save your work in them first.
+
+::: expert
+Close a Flatpak app that does not answer any more:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## No internet or no Wi-Fi {#no-wifi | Wi-Fi}
+1. Click the network icon on the right of the panel: Wi-Fi must be on, airplane mode off, and your network connected.
+2. Pick your network again and type its password once more: it is often on a sticker under the router.
+3. Other devices have no internet either? Unplug the router for 30 seconds, then wait for it to start again.
+4. Still nothing? Restart the computer. A network cable works too, if the computer has a socket for it.
+
+> note: **Good to know.** Once opened in Firefox, this guide stays readable without the internet.
+
+## No sound {#no-sound | Sound}
+1. Click the speaker icon on the right of the panel: the volume must be up and not muted, and the right output chosen (the speakers, headphones, or a screen plugged in by HDMI).
+2. Bluetooth headphones? Check that they are connected, in the Bluetooth icon of the panel.
+3. Check the app's own volume, in a video or a game.
+4. Still nothing? Open **Settings**, then **Sound**, and choose another **Output device**.
+
+## The printer is not found {#printer | Printer}
+1. Check that the printer is on, has paper, and is connected: by its USB cable, or to the same Wi-Fi as the computer.
+2. Turn the printer off and on again, then print again from the app.
+3. Still not in the print window? Open **Sterenn OS Tools**, then **Print and scan**, and click **Add or set up**. See [Print and scan](../devices/#printers).
+
+## A USB drive does not show {#usb | USB drive}
+1. Look in the sidebar of **Files**: drives show there, not on the desktop.
+2. Unplug the drive, wait a few seconds, and plug it into another USB port.
+3. A drive taken out of a Windows PC without being ejected may refuse to open: plug it back into Windows, eject it there, then try again.
+4. A drive formatted on a Mac (APFS) does not open here: see [Bring your files](../switch/#files).
+
+## The computer is slow {#slow | Slow computer}
+- **Close what you no longer use**, browser tabs above all: each one takes memory.
+- **COSMIC Monitor**, in the App Library, shows which app takes the processor or the memory.
+- **Updates download in the background** from time to time: the computer can be a little slower meanwhile.
+- **Restart** once in a while: it also finishes the updates.
+- **The disk is almost full?** See [Free up space](../files/#free-up-space).
+
+## Updates do not install {#no-updates | Updates}
+1. Check that the computer is connected to the internet.
+2. Open **Sterenn OS Tools**, then **Update**, and click **Check now**.
+3. The page says **Updates are paused**? The computer stays on a version you chose: click **Resume updates**.
+4. The disk is full? See [Free up space](../files/#free-up-space).
+
+::: expert
+Run the update by hand to see the error, and check that automatic updates are on:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## The NVIDIA driver does not load {#nvidia | NVIDIA}
+On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Sterenn OS Tools**, then **NVIDIA driver**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
+
+Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
+
+## Get help {#help | Get help}
+Open **Sterenn OS Tools**, then **Get help**:
+
+- **Read the guide**: this guide.
+- **Ask a question**: other users and the makers of Sterenn OS answer, in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). Needs a free GitHub account.
+- **Report a problem**: see below.
+
+!shot get-help | Get help: the guide and the first steps tour, then Ask a question and Report a problem. | Get help, in Sterenn OS Tools.
+
+## Report a problem {#report | Report a problem}
+1. On the computer with the problem, open **Sterenn OS Tools**, then **Get help**.
+2. Next to **Report a problem**, click **Report**. **Show the details** shows what the report will hold first.
+3. The report opens in your browser, filled in with the details of the computer, without personal data. Say what you did and what happened, then send it. It needs a GitHub account.
+
+::: expert
+The same report from a terminal, then the errors of the previous boot, if the problem showed up then:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Updates](../updates/)
+- [For experienced users](../advanced/)
+- [Security problems: report them privately](../privacy/#report)
