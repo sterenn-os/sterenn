@@ -15,7 +15,7 @@ Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint vo
 Zum Scannen klicken Sie auf derselben Seite auf **Scannen** oder öffnen den **Dokumentenscanner**: Er findet die Scanner im Netzwerk und die per USB angeschlossenen.
 
 ## WLAN, Ton und Bluetooth {#wifi | WLAN, Ton, Bluetooth}
-Klicken Sie auf die Symbole rechts in der Leiste: das Netzwerk, um einem WLAN beizutreten, den Lautsprecher für die Lautstärke und die Ausgabe, Bluetooth, um Kopfhörer oder eine Maus zu koppeln. Alles andere steht in den **Einstellungen**, unter **Netzwerk & Drahtlos**, **Ton** und **Bluetooth**.
+Klicken Sie auf die Symbole rechts in der Leiste: das Netzwerk, um einem WLAN beizutreten, den Lautsprecher für die Lautstärke und die Ausgabe, Bluetooth, um Kopfhörer oder eine Maus zu koppeln. Alles andere steht in den **Einstellungen**, unter **Netzwerk & Kabellos**, **Klang** und **Bluetooth**.
 
 ## Bildschirme {#displays | Bildschirme}
 Ein zweiter Bildschirm oder ein Beamer funktioniert, sobald er angeschlossen ist. Um ihn anzuordnen oder die Auflösung oder die Größe von allem zu ändern, öffnen Sie die **Einstellungen** und dann **Bildschirme**. Das **Nachtlicht** gibt dem Bildschirm abends wärmere Farben.

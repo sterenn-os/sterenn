@@ -41,7 +41,7 @@ Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelösc
 
 !shot free-up-space | Die Seite Speicherplatz freigeben: wie viel des Laufwerks belegt und frei ist, mit Anzeigen, was Platz belegt; System aufräumen, mit Aufräumen; der Papierkorb, leer. Unter Automatisch: Dateien löschen, die länger als 30 Tage im Papierkorb liegen, und Warnen, wenn der Speicher fast voll ist, beide eingeschaltet. | Speicherplatz freigeben, in den Sterenn OS Werkzeugen.
 
-Wenn weniger als 10 % des Laufwerks frei sind, warnt Sie eine Benachrichtigung.
+Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10 % frei, oder weniger als 20 GB auf einem großen Laufwerk. Im Konto eines Kindes erscheint sie nicht.
 
 ## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
 Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.
@@ -65,7 +65,7 @@ Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Comp
 Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.
 
 ## Die Festplatte verschlüsseln {#encryption | Verschlüsselung}
-Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm **Meine Daten verschlüsseln** an und wählen Sie eine Passphrase. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die [Installationsanleitung](../../install/#disk).
+Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm **Meine Daten verschlüsseln** an und wählen Sie eine Passphrase. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die [Installationsanleitung](../../install/).
 
 ::: expert
 Updates ersetzen nur das System: Ihr persönlicher Ordner, Ihre Apps und deren Einstellungen bleiben, ebenso Ihre Änderungen in `/etc`. Für Sicherungen im Terminal sind `restic`, `borg` und `rclone` installiert. Flatpak-Apps speichern ihre Daten in `~/.var/app`.

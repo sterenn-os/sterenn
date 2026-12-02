@@ -41,7 +41,7 @@ Les fichiers restés plus de 30 jours dans la corbeille sont supprimés tout seu
 
 !shot free-up-space | La page Libérer de l'espace : la place utilisée et libre sur le disque, avec Voir ce qui prend de la place ; Nettoyer le système, avec Nettoyer ; la corbeille, vide. Sous Automatiquement : Supprimer les fichiers restés plus de 30 jours dans la corbeille, et Prévenir quand le disque est presque plein, tous deux activés. | Libérer de l'espace, dans Outils Sterenn OS.
 
-Quand il reste moins de 10 % de place sur le disque, une notification vous prévient.
+Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s'affiche pas sur le compte d'un enfant.
 
 ## Autres disques {#other-disks | Autres disques}
 Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.
@@ -65,7 +65,7 @@ Emportez vos réglages, vos applications et vos fichiers sur un autre ordinateur
 Le fichier de réglages contient l'apparence, le clavier et les raccourcis, et la liste de vos applications, qui se réinstallent toutes seules.
 
 ## Chiffrer le disque {#encryption | Chiffrement}
-Le chiffrement rend vos fichiers illisibles sans votre phrase de passe si l'ordinateur est perdu ou volé. Il se choisit à l'installation de Sterenn OS : dans l'installateur, cochez **Chiffrer mes données** et choisissez une phrase de passe. Faites-le sur un ordinateur portable. Il ne peut pas être activé plus tard sans réinstaller : voir le [guide d'installation](../../install/#disk).
+Le chiffrement rend vos fichiers illisibles sans votre phrase de passe si l'ordinateur est perdu ou volé. Il se choisit à l'installation de Sterenn OS : dans l'installateur, cochez **Chiffrer mes données** et choisissez une phrase de passe. Faites-le sur un ordinateur portable. Il ne peut pas être activé plus tard sans réinstaller : voir le [guide d'installation](../../install/).
 
 ::: expert
 Les mises à jour ne remplacent que le système : votre dossier personnel, vos applications et leurs réglages restent, ainsi que vos changements dans `/etc`. Pour des sauvegardes dans un terminal, `restic`, `borg` et `rclone` sont installés. Les applications Flatpak gardent leurs données dans `~/.var/app`.

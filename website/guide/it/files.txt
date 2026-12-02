@@ -41,7 +41,7 @@ I file che restano nel cestino per più di 30 giorni vengono eliminati da soli. 
 
 !shot free-up-space | La pagina Liberare spazio: quanto disco è usato e libero, con Vedere cosa occupa spazio; Pulire il sistema, con Pulisci; il cestino, vuoto. In Automaticamente: Eliminare i file rimasti nel cestino per più di 30 giorni, e Avvisare quando il disco è quasi pieno, entrambi attivi. | Liberare spazio, in Strumenti di Sterenn OS.
 
-Quando resta libero meno del 10 % del disco, una notifica ti avvisa.
+Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10 % libero, o meno di 20 GB su un disco grande. Non compare nell'account di un figlio.
 
 ## Altri dischi {#other-disks | Altri dischi}
 Un secondo disco dentro il computer, o l'unità D: di Windows, può aprirsi a ogni avvio, sempre nello stesso posto, così che File, Steam e le tue app lo trovino.
@@ -65,7 +65,7 @@ Porta le tue impostazioni, le tue app e i tuoi file su un altro computer con Ste
 Il file delle impostazioni contiene l'aspetto, la tastiera e le scorciatoie, e l'elenco delle tue app, che si reinstallano da sole.
 
 ## Cifrare il disco {#encryption | Cifratura}
-La cifratura rende i tuoi file illeggibili senza la tua passphrase se il computer va perso o viene rubato. Si sceglie durante l'installazione di Sterenn OS: nel programma di installazione, spunta **Cifra i miei dati** e scegli una passphrase. Fallo su un portatile. Non si può attivare dopo senza reinstallare: vedi la [guida all'installazione](../../install/#disk).
+La cifratura rende i tuoi file illeggibili senza la tua passphrase se il computer va perso o viene rubato. Si sceglie durante l'installazione di Sterenn OS: nel programma di installazione, spunta **Cifra i miei dati** e scegli una passphrase. Fallo su un portatile. Non si può attivare dopo senza reinstallare: vedi la [guida all'installazione](../../install/).
 
 ::: expert
 Gli aggiornamenti sostituiscono solo il sistema: la tua cartella home, le tue app e le loro impostazioni restano, e anche le tue modifiche a `/etc`. Per i backup da terminale sono installati `restic`, `borg` e `rclone`. Le app Flatpak tengono i loro dati in `~/.var/app`.

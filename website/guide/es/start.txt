@@ -22,7 +22,7 @@ Hay tres formas de abrir una aplicación:
 
 !shot app-library | La biblioteca de aplicaciones abierta bajo el panel: un campo de búsqueda, las aplicaciones en una cuadrícula (Archivos, Configuración, Terminal, Firefox, Pinta, Thunderbird y otras) y sus grupos abajo. | La biblioteca de aplicaciones.
 
-Para dejar una aplicación en el dock, ábrela, haz clic con el botón derecho en su icono del dock y elige **Pin to app tray** (fijarla en el dock).
+Para dejar una aplicación en el dock, haz clic con el botón derecho en ella en la biblioteca de aplicaciones y elige **Fijar a la bandeja**.
 
 ## Organizar tus ventanas {#windows | Ventanas y espacios de trabajo}
 - **Ver todas tus ventanas**: [[Super]] + [[W]] muestra tus ventanas y tus espacios de trabajo. Haz clic en una para ir a ella.

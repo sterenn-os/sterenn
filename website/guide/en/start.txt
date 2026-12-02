@@ -7,7 +7,7 @@ lead: The few things to know to feel at home: where things are, how to open an a
 !shot desktop | The Sterenn OS desktop: a dark blue wallpaper with a constellation, a short bar at the top of the screen and a row of app icons at the bottom. | The desktop, with the panel at the top and the dock at the bottom.
 
 - **The panel**, at the top. On its left: the App Library, the launcher and your workspaces. In the middle: the date and time. On its right: accessibility, network, sound, Bluetooth, notifications and, at the far right, the power menu.
-- **The dock**, at the bottom: your favourite apps, Sterenn OS Tools first. Click an icon to open its app.
+- **The dock**, at the bottom: your favorite apps, Sterenn OS Tools first. Click an icon to open its app.
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 

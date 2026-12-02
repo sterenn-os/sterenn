@@ -40,7 +40,7 @@ Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastrea
 - **Um aplicativo de Instalar aplicativos**: desmarque-o e clique em **Aplicar**.
 - **Qualquer outro aplicativo**: na **COSMIC Store**, clique em **Instalados** e depois em **Desinstalar** ao lado do aplicativo.
 
-Seus documentos continuam lá. Remover um jogo mantém seus jogos e seus saves.
+Seus documentos continuam lá. Remover um aplicativo de jogos, como a Steam, mantém seus jogos e seus saves.
 
 ## Seus programas do Windows e do Mac {#alternatives | Programas do Windows e do Mac}
 Programas do Windows (.exe) e do Mac não se instalam aqui. Quase todos têm um equivalente gratuito, muitas vezes já instalado. Outros estão na COSMIC Store: busque pelo nome.

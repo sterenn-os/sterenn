@@ -40,7 +40,7 @@ Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, eb
 - **Eine App aus Apps installieren**: Entfernen Sie ihren Haken und klicken Sie auf **Anwenden**.
 - **Jede andere App**: Klicken Sie in **COSMIC Store** auf **Installierte Apps** und dann neben der App auf **Deinstallieren**.
 
-Ihre Dokumente bleiben. Wenn Sie ein Spiel entfernen, bleiben Ihre Spiele und Spielstände erhalten.
+Ihre Dokumente bleiben. Wenn Sie eine Spiele-App wie Steam entfernen, bleiben Ihre Spiele und Spielstände erhalten.
 
 ## Ihre Windows- und Mac-Programme {#alternatives | Windows- und Mac-Programme}
 Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. Fast jedes hat eine kostenlose Entsprechung, oft schon installiert. Andere gibt es in COSMIC Store: Suchen Sie nach ihrem Namen.

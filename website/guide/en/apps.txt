@@ -1,6 +1,6 @@
 title: Apps
 head: Apps · Sterenn OS guide
-description: Install the best-known apps in a few clicks, find any other app in COSMIC Store, open your favourite sites as apps, and replace your Windows software.
+description: Install the best-known apps in a few clicks, find any other app in COSMIC Store, open your favorite sites as apps, and replace your Windows software.
 lead: Firefox, Thunderbird, Files and the essentials are already there. For the rest, two places: a short selection in Sterenn OS Tools, and every other app in COSMIC Store.
 
 ## Install the best-known apps {#install-apps | The best-known apps}
@@ -25,7 +25,7 @@ The apps install in the background and show in the App Library. An app ticked an
 
 > note: **On a child's account**, installing an app asks for a parent's password, and the app stays blocked until a parent allows it. See [Choose the applications](../parental/#apps).
 
-## Your favourite sites as apps {#web-apps | Web apps}
+## Your favorite sites as apps {#web-apps | Web apps}
 WhatsApp, Netflix, Gmail or any other site can open in its own window, with its icon in your apps, like an app.
 
 1. Open **Sterenn OS Tools**, then **Web apps**.
@@ -40,7 +40,7 @@ Web apps open with Firefox: its protection against ads and tracking applies, and
 - **An app of Install apps**: untick it, then click **Apply**.
 - **Any other app**: in **COSMIC Store**, click **Installed apps**, then **Uninstall** next to the app.
 
-Your documents stay. Removing a game keeps your games and saves.
+Your documents stay. Removing a game app, such as Steam, keeps your games and their saves.
 
 ## Your Windows and Mac software {#alternatives | Windows and Mac software}
 Windows (.exe) and Mac programs do not install here. Almost every one has a free equivalent, often already installed. Others are in COSMIC Store: search for their name.

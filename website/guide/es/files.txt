@@ -41,7 +41,7 @@ Los archivos que llevan más de 30 días en la papelera se borran solos. Para co
 
 !shot free-up-space | La página Liberar espacio: cuánto disco está usado y libre, con Ver qué ocupa espacio; Limpiar el sistema, con Limpiar; la papelera, vacía. En Automáticamente: Eliminar los archivos que llevan más de 30 días en la papelera, y Avisar cuando el disco esté casi lleno, los dos activados. | Liberar espacio, en Herramientas de Sterenn OS.
 
-Cuando queda menos del 10 % del disco libre, una notificación te avisa.
+Cuando el disco está casi lleno, una notificación te avisa: menos del 10 % libre, o menos de 20 GB en un disco grande. No aparece en la cuenta de un niño.
 
 ## Otros discos {#other-disks | Otros discos}
 Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse en cada inicio, siempre en el mismo lugar, para que Archivos, Steam y tus aplicaciones lo encuentren.
@@ -65,7 +65,7 @@ Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Stere
 El archivo de ajustes contiene el aspecto, el teclado y los atajos, y la lista de tus aplicaciones, que se vuelven a instalar solas.
 
 ## Cifrar el disco {#encryption | Cifrado}
-El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca **Cifrar mis datos** y elige una frase de contraseña. Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la [guía de instalación](../../install/#disk).
+El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca **Cifrar mis datos** y elige una frase de contraseña. Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la [guía de instalación](../../install/).
 
 ::: expert
 Las actualizaciones solo sustituyen el sistema: tu carpeta personal, tus aplicaciones y sus ajustes se quedan, y también tus cambios en `/etc`. Para copias de seguridad en una terminal, están instalados `restic`, `borg` y `rclone`. Las aplicaciones Flatpak guardan sus datos en `~/.var/app`.

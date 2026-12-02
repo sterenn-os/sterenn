@@ -41,7 +41,7 @@ Files that stay in the trash for more than 30 days are deleted on their own. To 
 
 !shot free-up-space | The Free up space page: how much of the disk is used and free, with See what takes space; Clean up the system, with Clean up; the trash, empty. Under Automatically: Delete files that stayed in the trash for more than 30 days, and Warn when the disk is almost full, both on. | Free up space, in Sterenn OS Tools.
 
-When less than 10 % of the disk is free, a notification warns you.
+When the disk is almost full, a notification warns you: under 10 % free, or under 20 GB on a large disk. It does not show in a child's account.
 
 ## Other disks {#other-disks | Other disks}
 A second disk inside the computer, or Windows' D: drive, can open at every startup, always at the same place, so that Files, Steam and your apps find it.
@@ -65,7 +65,7 @@ Take your settings, your apps and your files to another Sterenn OS computer.
 The settings file holds the look, the keyboard and shortcuts, and the list of your apps, which install again by themselves.
 
 ## Encrypt the disk {#encryption | Encryption}
-Encryption keeps your files unreadable without your passphrase if the computer is lost or stolen. It is chosen when Sterenn OS is installed: in the installer, tick **Encrypt my data** and pick a passphrase. Do it on a laptop. It cannot be turned on later without installing again: see the [installation guide](../../install/#disk).
+Encryption keeps your files unreadable without your passphrase if the computer is lost or stolen. It is chosen when Sterenn OS is installed: in the installer, tick **Encrypt my data** and pick a passphrase. Do it on a laptop. It cannot be turned on later without installing again: see the [installation guide](../../install/).
 
 ::: expert
 Updates replace the system only: your home folder, your apps and their settings stay, and so do your changes to `/etc`. For backups in a terminal, `restic`, `borg` and `rclone` are installed. Flatpak apps keep their data in `~/.var/app`.

@@ -40,7 +40,7 @@ Les applis web s'ouvrent avec Firefox : sa protection contre les publicités et 
 - **Une application d'Installer des applications** : décochez-la, puis cliquez sur **Appliquer**.
 - **Toute autre application** : dans **COSMIC Store**, cliquez sur **Applis installées**, puis sur **Désinstaller** à côté de l'application.
 
-Vos documents restent. Retirer un jeu garde vos jeux et vos sauvegardes de partie.
+Vos documents restent. Retirer une application de jeux, comme Steam, garde vos jeux et vos sauvegardes de partie.
 
 ## Vos logiciels Windows et Mac {#alternatives | Logiciels Windows et Mac}
 Les programmes Windows (.exe) et Mac ne s'installent pas ici. Presque tous ont un équivalent gratuit, souvent déjà installé. Les autres sont dans COSMIC Store : cherchez leur nom.

@@ -40,7 +40,7 @@ Le app web si aprono con Firefox: valgono la sua protezione contro pubblicità e
 - **Un'app di Installare app**: togli la spunta, poi fai clic su **Applica**.
 - **Qualsiasi altra app**: in **COSMIC Store**, fai clic su **Applicazioni installate**, poi su **Disinstalla** accanto all'app.
 
-I tuoi documenti restano. Rimuovere un gioco conserva i tuoi giochi e i salvataggi.
+I tuoi documenti restano. Rimuovere un'app di giochi, come Steam, conserva i tuoi giochi e i salvataggi.
 
 ## I tuoi programmi Windows e Mac {#alternatives | Programmi Windows e Mac}
 I programmi Windows (.exe) e Mac non si installano qui. Quasi tutti hanno un equivalente gratuito, spesso già installato. Altri sono in COSMIC Store: cerca il loro nome.

@@ -9,10 +9,10 @@ start | Getting started | The desktop, your apps, your windows and the toolbox.
 - [Open an app](start/#open-apps)
 - [Arrange your windows](start/#windows)
 - [Lock, restart or shut down](start/#power)
-apps | Apps | The apps you need, and your favourite sites as apps.
+apps | Apps | The apps you need, and your favorite sites as apps.
 - [Install the best-known apps](apps/#install-apps)
 - [Find any other app](apps/#store)
-- [Your favourite sites as apps](apps/#web-apps)
+- [Your favorite sites as apps](apps/#web-apps)
 - [Your Windows and Mac software](apps/#alternatives)
 family | Sharing the computer | One account for each person, and a folder for the whole family.
 - [An account for each person](family/#accounts)

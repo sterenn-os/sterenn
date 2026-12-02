@@ -40,7 +40,7 @@ Las aplicaciones web se abren con Firefox: se aplican su protección contra anun
 - **Una aplicación de Instalar aplicaciones**: desmárcala y haz clic en **Aplicar**.
 - **Cualquier otra aplicación**: en **COSMIC Store**, haz clic en **Aplicaciones instaladas** y luego en **Desinstalar** junto a la aplicación.
 
-Tus documentos se quedan. Quitar un juego conserva tus juegos y tus partidas guardadas.
+Tus documentos se quedan. Quitar una aplicación de juegos, como Steam, conserva tus juegos y tus partidas guardadas.
 
 ## Tus programas de Windows y Mac {#alternatives | Programas de Windows y Mac}
 Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen un equivalente gratuito, a menudo ya instalado. Otros están en COSMIC Store: busca su nombre.

@@ -115,6 +115,8 @@ python3 -I tests/check-site-links.py
 
 # The guide's pages are the ones their sources give (website/guide/)
 python3 -I website/guide/build.py --check
+# and quote our apps' buttons as they read in each language
+python3 -I tests/check-guide-labels.py
 
 if command -v actionlint >/dev/null; then
     SHELLCHECK_OPTS="--severity=warning" actionlint
