@@ -128,8 +128,11 @@ msgstr "Disque"
 msgid "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST."
 msgstr "Aucun disque interne trouvé. Si cet ordinateur en a un, son firmware le cache peut-être : dans ses réglages, mettez le mode de stockage sur AHCI au lieu de RAID ou Intel RST."
 
-msgid "{} GB disk: 64 GB is the minimum."
-msgstr "Disque de {} Go : 64 Go est le minimum."
+msgid "{} GB disk: too small, 40 GB is the minimum."
+msgstr "Disque de {} Go : trop petit, 40 Go est le minimum."
+
+msgid "{} GB disk: it works, but 64 GB are recommended for updates and your apps."
+msgstr "Disque de {} Go : ça fonctionne, mais 64 Go sont conseillés pour les mises à jour et vos applications."
 
 msgid "{} GB disk, empty."
 msgstr "Disque de {} Go, vide."

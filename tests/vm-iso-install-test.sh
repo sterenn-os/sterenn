@@ -66,7 +66,8 @@ done
 mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.service' \
     || fail "Could not edit grub.cfg in the ISO's EFI partition"
 
-truncate -s 64G "${WORK}/disk.raw"
+# The smallest disk the welcome accepts without a red mark
+truncate -s 40G "${WORK}/disk.raw"
 export VM_CDROM="${LIVE_ISO}" VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
 vm_start

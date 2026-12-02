@@ -128,8 +128,11 @@ msgstr "Festplatte"
 msgid "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST."
 msgstr "Keine interne Festplatte gefunden. Wenn dieser Computer eine hat, versteckt die Firmware sie vielleicht: Stellen Sie in deren Einstellungen den Speichermodus auf AHCI statt RAID oder Intel RST."
 
-msgid "{} GB disk: 64 GB is the minimum."
-msgstr "{}-GB-Festplatte: 64 GB sind das Minimum."
+msgid "{} GB disk: too small, 40 GB is the minimum."
+msgstr "{}-GB-Festplatte: zu klein, 40 GB sind das Minimum."
+
+msgid "{} GB disk: it works, but 64 GB are recommended for updates and your apps."
+msgstr "{}-GB-Festplatte: Das funktioniert, aber für Updates und Ihre Apps werden 64 GB empfohlen."
 
 msgid "{} GB disk, empty."
 msgstr "{}-GB-Festplatte, leer."
