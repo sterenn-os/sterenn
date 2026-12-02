@@ -129,7 +129,10 @@ msgstr ""
 msgid "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST."
 msgstr ""
 
-msgid "{} GB disk: 64 GB is the minimum."
+msgid "{} GB disk: too small, 40 GB is the minimum."
+msgstr ""
+
+msgid "{} GB disk: it works, but 64 GB are recommended for updates and your apps."
 msgstr ""
 
 msgid "{} GB disk, empty."
