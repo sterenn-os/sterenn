@@ -49,6 +49,27 @@ part_box() {
       END { if (n) printf "%dx%d+%d+%d\n", X1 - X0, Y1 - Y0, X0, Y0 }'
 }
 
+# Prints the box (WxH+X+Y) of the popup a click on a child's time left opens
+# under the panel. The time left is the only part of the panel drawn in the
+# warning color (far more red than blue), and its popup, darker than the
+# wallpaper, opens centered under it.
+time_left_box() {
+  local applet x left box
+  applet="$(convert "$1" -crop 960x26+480+12 +repage \
+    -fx 'r > 0.66 && g > 0.35 && b < r - 0.35 ? 1 : 0' -format '%@' info: 2>/dev/null)"
+  [[ "${applet}" =~ ^([0-9]+)x[0-9]+\+([0-9]+)\+[0-9]+$ ]] || return 1
+  (( BASH_REMATCH[1] >= 10 && BASH_REMATCH[1] < 200 )) || return 1
+  x=$(( 480 + BASH_REMATCH[2] + BASH_REMATCH[1] / 2 ))
+  left=$(( x - 300 ))
+  (( left < 0 )) && left=0
+  box="$(convert "$1" -crop "600x760+${left}+46" +repage -channel B -separate +channel -negate \
+    -threshold 55% -morphology Open rectangle:40x40 -format '%@' info: 2>/dev/null)"
+  # (a window further down is not the popup)
+  [[ "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
+  (( BASH_REMATCH[1] >= 200 && BASH_REMATCH[2] >= 120 && BASH_REMATCH[4] <= 16 )) || return 1
+  echo "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+$(( left + BASH_REMATCH[3] ))+$(( 46 + BASH_REMATCH[4] ))"
+}
+
 # Usage: webp <convert arguments...> <out.webp>
 webp() { convert "${@:1:$#-1}" -strip -quality 88 -define webp:method=6 "${@: -1}"; }
 
