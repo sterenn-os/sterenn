@@ -2,9 +2,9 @@
 // the top of the toolbox (overview_status.rs): one alert for each tile that
 // warns, the most urgent first, each with the button that deals with it.
 // The pages that know say it: the toolbox for the backups and the disk
-// space, Update for the system and the devices, Repair for the apps. A tile
-// that warns from what it said last time, before its page was read, gets
-// its own caption as an alert, until its page says more.
+// space, Update for the system and the devices, Repair for the apps. Before
+// its page is read, a tile that warns from what it said last time has the
+// alert it had then (kept with the tiles, overview_kept.rs).
 
 use super::*;
 use overview::Alert;
@@ -31,6 +31,14 @@ impl App {
     /// What needs attention, from the tiles shown (the window's view): the
     /// most urgent first
     pub(super) fn alerts(&self, tiles: &[(Tool, Summary)]) -> Vec<Alert> {
+        self.ranked_alerts(tiles)
+            .into_iter()
+            .map(|(_, alert)| alert)
+            .collect()
+    }
+
+    /// The same, each with how urgent it is (0: the most)
+    pub(super) fn ranked_alerts(&self, tiles: &[(Tool, Summary)]) -> Vec<(u8, Alert)> {
         let mut alerts: Vec<(u8, Alert)> = tiles
             .iter()
             .filter_map(|(tool, summary)| match summary {
@@ -39,11 +47,19 @@ impl App {
             })
             .collect();
         alerts.sort_by_key(|(rank, _)| *rank);
-        alerts.into_iter().map(|(_, alert)| alert).collect()
+        alerts
     }
 
     /// A tile's warning in plain words, and how urgent it is (0: the most)
     fn alert(&self, tool: Tool, caption: &str) -> (u8, Alert) {
+        // Not read yet: the alert of last time, as its tile shows what it
+        // said last time, so that the card does not change as the window
+        // opens
+        if !self.tile_read(tool)
+            && let Some(kept) = self.kept.alerts.iter().find(|(_, kept)| kept.tool == tool)
+        {
+            return kept.clone();
+        }
         let known = Known {
             own: self.overview.own_alert(tool),
             system: self.updates.system(),
@@ -161,8 +177,8 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
         },
         _ => None,
     };
-    // Not read yet (what the tile said last time), or a warning without
-    // words of its own: the tile's caption, and the tool's name
+    // A warning without words of its own, or not read yet on this computer:
+    // the tile's caption, and the tool's name
     found.unwrap_or_else(|| (7, open(caption.to_owned(), tool.title())))
 }
 
@@ -300,10 +316,42 @@ mod tests {
     }
 
     #[test]
-    fn a_tile_not_read_yet_says_its_own_caption() {
+    fn a_warning_without_words_says_its_tiles_caption() {
         let (rank, alert) = alert_for(Tool::Space, "Almost full last time", known());
         assert_eq!(alert.title, "Almost full last time");
         assert_eq!(alert.caption, Tool::Space.title());
         assert_eq!(rank, alert_for(Tool::Repair, "", known()).0);
+    }
+
+    #[test]
+    fn every_button_can_be_kept_for_the_next_window() {
+        let alerts = [
+            alert_for(
+                Tool::Space,
+                "",
+                Known {
+                    own: own(Tool::Space),
+                    ..known()
+                },
+            ),
+            alert_for(Tool::Nvidia, "", known()),
+            alert_for(Tool::Disks, "", known()),
+            alert_for(
+                Tool::Repair,
+                "",
+                Known {
+                    missing: 2,
+                    ..known()
+                },
+            ),
+            alert_for(Tool::Update, "Its tile", known()),
+        ];
+        for (_, alert) in alerts {
+            assert!(
+                overview::ALERT_BUTTONS.contains(&alert.button),
+                "{}",
+                alert.button
+            );
+        }
     }
 }
