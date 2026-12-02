@@ -24,6 +24,7 @@ on:
       - 'system_files/**'
       - 'tests/**'
       - 'website/**.html'
+      - 'website/guide/**'
       - '.github/workflows/**'
       - '.github/actions/**'
       - '.github/actionlint.yaml'

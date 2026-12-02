@@ -218,9 +218,9 @@ if (searchButton) {
   }).catch(() => {});
 }
 
-// Screenshots: a full size viewer instead of opening the image alone; the
-// link still works without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a")];
+// Screenshots, and the guide's pictures: a full size viewer instead of
+// opening the image alone; the link still works without JavaScript.
+const shotLinks = [...document.querySelectorAll(".gallery figure > a, .shot > a")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";

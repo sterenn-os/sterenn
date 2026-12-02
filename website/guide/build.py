@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Builds the guide (website/[<lang>/]docs/) from its sources: one text file
+per page and language, website/guide/<lang>/<page>.txt.
+
+  python3 website/guide/build.py [lang...]   write the pages
+  python3 website/guide/build.py --check     fail when a page is not what
+                                              its source gives (lint)
+
+Markup, blocks separated by blank lines:
+  title: / nav: / head: / description: / lead:   at the top of the file
+  ## Title {#id | Short name}   a section, its id and its name in the side nav
+  ### Title                     a sub-heading
+  1. Step                       numbered steps (go on with 3 spaces)
+  - Item                        a list (go on with 2 spaces)
+  !shot name | alt | caption    an image of images.txt
+  > note: text  or  > warn: …   a note, a first **Bold** is its title
+  ::: expert  …  :::            folded part "For experienced users"
+  ::: topics  …  :::            the cards of the guide home
+  ```  …  ```                   commands, with a Copy button
+  | a | b |                     a table, its first row is the header
+  <…>                           raw HTML, kept as is (write ’ in fr and it)
+  related:                      the "See also" links, as a list
+Inline: **bold**, *em*, `code`, [text](link), [[Key]], {{label}}.
+
+The header and the footer of a language's pages come from its guide home
+(docs/index.html): change them there, then run this script.
+"""
+import html
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SITE = HERE.parent
+PAGES = ["start", "apps", "family", "parental", "files", "updates", "devices",
+         "accessibility", "privacy", "advanced", "troubleshooting"]
+# Folder of each language on the site; French and Italian get typographic
+# apostrophes
+LANGS = {
+    "en": dict(folder="", typo=False),
+    "fr": dict(folder="fr/", typo=True),
+    "de": dict(folder="de/", typo=False),
+    "es": dict(folder="es/", typo=False),
+    "it": dict(folder="it/", typo=True),
+    "pt-br": dict(folder="pt-br/", typo=False),
+}
+# The words of the page frame
+WORDS = {
+    "en": dict(guide="Guide", home="Guide home", crumbs="Breadcrumb", expert="For experienced users",
+               related="See also", copy="Copy"),
+    "fr": dict(guide="Guide", home="Accueil du guide", crumbs="Fil d’Ariane",
+               expert="Pour les initiés", related="Voir aussi", copy="Copier"),
+    "de": dict(guide="Anleitung", home="Start der Anleitung", crumbs="Brotkrümelnavigation",
+               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren"),
+    "es": dict(guide="Guía", home="Inicio de la guía", crumbs="Ruta de navegación",
+               expert="Para usuarios avanzados", related="Ver también", copy="Copiar"),
+    "it": dict(guide="Guida", home="Inizio della guida", crumbs="Percorso", expert="Per utenti esperti",
+               related="Vedi anche", copy="Copia"),
+    "pt-br": dict(guide="Guia", home="Início do guia", crumbs="Trilha de navegação",
+                  expert="Para usuários experientes", related="Veja também", copy="Copiar"),
+}
+IND = "      "
+
+
+def typographic(text):
+    """The typographic apostrophe between letters"""
+    return re.sub(r"(?<=\w)'(?=\w)", "’", text)
+
+
+def inline(text, lang, strong_first=False):
+    """A line of text with its inline markup, as HTML"""
+    out = []
+    # Nothing inside `code` is markup
+    for i, part in enumerate(re.split(r"(`[^`]+`)", text)):
+        if i % 2:
+            out.append(f"<code>{html.escape(part[1:-1], quote=False)}</code>")
+            continue
+        part = html.escape(part, quote=False)
+        if LANGS[lang]["typo"]:
+            part = typographic(part)
+        part = re.sub(r"\[\[([^\]]+)\]\]", r"<kbd>\1</kbd>", part)
+        part = re.sub(r"\{\{(.+?)\}\}", r'<span class="here">\1</span>', part)
+        part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', part)
+        if strong_first and i == 0:
+            part = re.sub(r"^\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
+        part = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", part)
+        part = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", part)
+        out.append(part)
+    return "".join(out)
+
+
+def attr(text, lang):
+    if LANGS[lang]["typo"]:
+        text = typographic(text)
+    return html.escape(text, quote=False).replace('"', "&quot;")
+
+
+def code_block(lines, lang, ind):
+    text = "\n".join(html.escape(line, quote=False) for line in lines)
+    return [f'{ind}<div class="code">',
+            f"{ind}  <pre><code>{text}</code></pre>",
+            f'{ind}  <button type="button" class="copy" data-copy>{WORDS[lang]["copy"]}</button>',
+            f"{ind}</div>"]
+
+
+def take_until(lines, i, end):
+    """The lines from i up to the one starting with `end`, and the index after it"""
+    block = []
+    while not lines[i].startswith(end):
+        block.append(lines[i])
+        i += 1
+    return block, i + 1
+
+
+def continued(lines, i, item, indent):
+    """An item and its continuation lines"""
+    while i < len(lines) and lines[i].startswith(indent) and lines[i].strip():
+        item += " " + lines[i].strip()
+        i += 1
+    return item, i
+
+
+class Page:
+    def __init__(self, lang, name, text):
+        self.lang, self.name = lang, name
+        self.meta = {}
+        self.sections = []  # (id, title, name in the side nav)
+        lines = text.split("\n")
+        while lines and re.match(r"^[a-z]+: ", lines[0]):
+            key, _, value = lines.pop(0).partition(": ")
+            self.meta[key] = value.strip()
+        self.lines = lines
+        self.title = self.meta["title"]
+        self.nav = self.meta.get("nav", self.title)
+        self.related = []
+
+    def where(self):
+        return f"website/guide/{self.lang}/{self.name}.txt"
+
+    def body(self, depth):
+        """The page's sections, as HTML; `depth` folders below the site root"""
+        lang, w = self.lang, WORDS[self.lang]
+        self.img = "../" * depth + "img/guide/"
+        out = ['    <section class="block">']
+        if self.name != "index":
+            out += [f'{IND}<ol class="crumbs" aria-label="{w["crumbs"]}">',
+                    f'{IND}  <li><a href="../">{w["guide"]}</a></li>',
+                    f'{IND}  <li><a href="./" aria-current="page">{inline(self.nav, lang)}</a></li>',
+                    f"{IND}</ol>"]
+        out.append(f"{IND}<h1>{inline(self.title, lang)}</h1>")
+        if "lead" in self.meta:
+            out.append(f'{IND}<p class="lead">{inline(self.meta["lead"], lang)}</p>')
+        out += self.blocks(self.lines)
+        out.append("    </section>")
+        if self.related:
+            out += ["", '    <nav class="block related" aria-labelledby="related">',
+                    f'      <h2 id="related">{w["related"]}</h2>', "      <ul>"]
+            out += [f"        <li>{inline(item, lang)}</li>" for item in self.related]
+            out += ["      </ul>", "    </nav>"]
+        return "\n".join(out)
+
+    def blocks(self, lines, ind=IND, nested=False):
+        lang = self.lang
+        out, para, i = [], [], 0
+
+        def flush():
+            if para:
+                out.append(f"{ind}<p>{inline(' '.join(para), lang)}</p>")
+                para.clear()
+
+        while i < len(lines):
+            line = lines[i].rstrip()
+            if not line.strip():
+                flush()
+                i += 1
+                continue
+            if not nested:
+                handled = self.outer_block(lines, i, out, flush)
+                if handled is not None:
+                    i = handled
+                    continue
+            if line.startswith("```"):
+                flush()
+                code, i = take_until(lines, i + 1, "```")
+                out += code_block(code, lang, ind)
+                continue
+            para.append(line.strip())
+            i += 1
+        flush()
+        return out
+
+    def outer_block(self, lines, i, out, flush):
+        """A block that only shows outside "For experienced users": the index
+        after it, or None when the line starts no such block"""
+        lang, w, line = self.lang, WORDS[self.lang], lines[i].rstrip()
+        m = re.match(r"^(##|###) (.+?)(?: \{#([a-z0-9-]+)(?: \| (.+))?\})?$", line)
+        if m:
+            flush()
+            level, title, ident, short = m.groups()
+            if level == "##":
+                if not ident:
+                    sys.exit(f"{self.where()}: a ## title needs an id: {line}")
+                self.sections.append((ident, title, short or title))
+                out += ["    </section>", "", '    <section class="block">',
+                        f'{IND}<h2 id="{ident}">{inline(title, lang)}</h2>']
+            else:
+                idattr = f' id="{ident}"' if ident else ""
+                out.append(f"{IND}<h3{idattr}>{inline(title, lang)}</h3>")
+            return i + 1
+        if line == "related:":
+            flush()
+            i += 1
+            while i < len(lines) and lines[i].startswith("- "):
+                self.related.append(lines[i][2:])
+                i += 1
+            return i
+        if re.match(r"^\d+\. ", line) or line.startswith("- "):
+            flush()
+            steps = line[0].isdigit()
+            pattern, indent = (r"^\d+\. ", "   ") if steps else (r"^- ", "  ")
+            out.append(f'{IND}<ol class="do">' if steps else f"{IND}<ul>")
+            while i < len(lines) and re.match(pattern, lines[i]):
+                item, i = continued(lines, i + 1, re.sub(pattern, "", lines[i]), indent)
+                out.append(f"{IND}  <li>{inline(item, lang)}</li>")
+            out.append(f"{IND}</ol>" if steps else f"{IND}</ul>")
+            return i
+        if line.startswith("!shot "):
+            flush()
+            name, alt, caption = [p.strip() for p in line[6:].split(" | ")]
+            # build.sh drops the figure while the image does not exist
+            out += [f"{IND}<!-- shot:{name} -->",
+                    f'{IND}<figure class="shot">',
+                    f'{IND}  <a href="{self.img}{name}.webp"><img src="{self.img}{name}.webp" '
+                    f'loading="lazy" alt="{attr(alt, lang)}"></a>',
+                    f"{IND}  <figcaption>{inline(caption, lang)}</figcaption>",
+                    f"{IND}</figure>",
+                    f"{IND}<!-- /shot -->"]
+            return i + 1
+        m = re.match(r"^> (note|warn): (.+)$", line)
+        if m:
+            flush()
+            kind, text = m.groups()
+            text, i = continued(lines, i + 1, text, "  ")
+            cls = "note" if kind == "note" else "note warn"
+            out.append(f'{IND}<p class="{cls}">{inline(text, lang, strong_first=True)}</p>')
+            return i
+        if line == "::: topics":
+            flush()
+            cards, i = take_until(lines, i + 1, ":::")
+            out += self.topics(cards)
+            return i
+        if line == "::: expert":
+            flush()
+            inner, i = take_until(lines, i + 1, ":::")
+            out += [f'{IND}<details class="switch expert">',
+                    f"{IND}  <summary><strong>{w['expert']}</strong></summary>",
+                    f"{IND}  <div>"]
+            out += self.blocks(inner, IND + "    ", nested=True)
+            out += [f"{IND}  </div>", f"{IND}</details>"]
+            return i
+        if line.startswith("| "):
+            flush()
+            rows = []
+            while i < len(lines) and lines[i].startswith("| "):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split(" | ")])
+                i += 1
+            head = "".join(f"<th>{inline(c, lang)}</th>" for c in rows[0])
+            out += [f'{IND}<div class="table">', f"{IND}  <table>",
+                    f"{IND}    <thead><tr>{head}</tr></thead>", f"{IND}    <tbody>"]
+            for row in rows[1:]:
+                cells = "".join(f"<td>{inline(c, lang)}</td>" for c in row)
+                out.append(f"{IND}    <tr>{cells}</tr>")
+            out += [f"{IND}    </tbody>", f"{IND}  </table>", f"{IND}</div>"]
+            return i
+        if line.startswith("<"):
+            flush()
+            out.append(f"{IND}{line}")
+            return i + 1
+        return None
+
+    def topics(self, lines):
+        """The cards of the guide home: `page | Title | what it covers`, then
+        its links as a list"""
+        out, card = [f'{IND}<div class="topics">'], None
+        for item in (line.strip() for line in lines):
+            if not item:
+                continue
+            if item.startswith("- "):
+                out.append(f"{IND}    <li>{inline(item[2:], self.lang)}</li>")
+                continue
+            if card:
+                out += [f"{IND}  </ul>", f"{IND}  </section>"]
+            card, title, what = [p.strip() for p in item.split(" | ")]
+            out += [f'{IND}  <section class="topic" aria-labelledby="topic-{card}">',
+                    f'{IND}  <h2 id="topic-{card}"><a href="{card}/">{inline(title, self.lang)}</a></h2>',
+                    f"{IND}  <p>{inline(what, self.lang)}</p>",
+                    f"{IND}  <ul>"]
+        if card:
+            out += [f"{IND}  </ul>", f"{IND}  </section>"]
+        out.append(f"{IND}</div>")
+        return out
+
+
+def frame(home, page_path, depth):
+    """The header and the footer of the guide home `home`, for a page
+    `depth` folders below it, at docs/`page_path`"""
+    head, rest = home.split('  <main id="main"', 1)
+    foot = "  </main>" + rest.split("  </main>", 1)[1]
+    if depth:
+        up = "../" * depth
+
+        def relink(text):
+            text = re.sub(r'(href|src)="(?!https?:|#|mailto:)([^"]+)"',
+                          lambda m: f'{m.group(1)}="{up}{m.group(2)}"', text)
+            return text
+
+        head, foot = relink(head), relink(foot)
+    # The language menu and the page's addresses lead to this page
+    if page_path:
+        head = re.sub(r'(<a href="[^"]*docs/)(" hreflang=)', rf"\g<1>{page_path}\2", head)
+        head = re.sub(r'((?:href|content)="https://sterenn-os\.github\.io/sterenn/(?:[a-z-]+/)?docs/)(")',
+                      rf"\g<1>{page_path}\2", head)
+    return head, foot
+
+
+def nav(lang, pages, current):
+    """The side nav: every page, and the sections of this one"""
+    w = WORDS[lang]
+    out = [f'      <nav id="doc-nav" class="doc-nav" aria-label="{w["guide"]}">',
+           f'        <h2>{w["guide"]}</h2>',
+           "        <ul>"]
+    for name, page in pages.items():
+        if current == "index":
+            href = "./" if name == "index" else f"{name}/"
+        else:
+            href = "../" if name == "index" else ("./" if name == current else f"../{name}/")
+        label = w["home"] if name == "index" else inline(page.nav, lang)
+        if name != current:
+            out.append(f'          <li><a href="{href}">{label}</a></li>')
+            continue
+        out.append(f'          <li><a href="{href}" aria-current="page">{label}</a>')
+        if page.sections:
+            out.append("            <ul>")
+            out += [f'              <li><a href="#{ident}">{inline(short, lang)}</a></li>'
+                    for ident, _title, short in page.sections]
+            out.append("            </ul>")
+        out.append("          </li>")
+    out += ["        </ul>", "      </nav>"]
+    return "\n".join(out)
+
+
+def build(lang):
+    """Every page of a language: {path: HTML}"""
+    folder = LANGS[lang]["folder"]
+    pages = {}
+    for name in ["index"] + PAGES:
+        path = HERE / lang / f"{name}.txt"
+        if not path.exists():
+            sys.exit(f"website/guide/{lang}/{name}.txt is missing: every page exists in every language")
+        pages[name] = Page(lang, name, path.read_text(encoding="utf-8"))
+    home_path = SITE / folder / "docs" / "index.html"
+    home = home_path.read_text(encoding="utf-8")
+    # The search button and the menu button of the side, before the nav
+    side = re.search(r'    <aside class="doc-side">\n(.*?)      <nav id="doc-nav"', home, re.S).group(1)
+    bodies = {name: page.body(depth=(0 if name == "index" else 1) + 1 + bool(folder))
+              for name, page in pages.items()}
+    built = {}
+    for name, page in pages.items():
+        depth = 0 if name == "index" else 1
+        head, foot = frame(home, "" if name == "index" else f"{name}/", depth)
+        title = attr(page.meta.get("head", page.title), lang)
+        desc = attr(page.meta["description"], lang)
+        head = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", head)
+        head = re.sub(r'(<meta property="og:title" content=")[^"]*', rf"\g<1>{title}", head)
+        for key in ('name="description"', 'property="og:description"'):
+            head = re.sub(rf'(<meta {key} content=")[^"]*', lambda m: m.group(1) + desc, head)
+        label = inline(WORDS[lang]["guide"] if name == "index" else page.nav, lang)
+        page_side = re.sub(r'(class="doc-toggle".*?<span>)[^<]*(</span>)',
+                           lambda m: m.group(1) + label + m.group(2), side, flags=re.S)
+        main = ['  <main id="main" class="docs doc-layout">',
+                '    <aside class="doc-side">',
+                page_side.rstrip("\n"),
+                nav(lang, pages, name),
+                "    </aside>",
+                '    <div class="doc-body" data-pagefind-body>',
+                bodies[name],
+                "    </div>"]
+        target = SITE / folder / "docs" / ("" if name == "index" else name) / "index.html"
+        built[target] = head + "\n".join(main) + "\n" + foot
+    return built
+
+
+def main(args):
+    check = "--check" in args
+    langs = [a for a in args if a != "--check"] or list(LANGS)
+    stale = []
+    for lang in langs:
+        for target, text in build(lang).items():
+            current = target.read_text(encoding="utf-8") if target.exists() else None
+            if current == text:
+                continue
+            if check:
+                stale.append(target.relative_to(SITE.parent))
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(text, encoding="utf-8")
+                print(f"wrote {target.relative_to(SITE.parent)}")
+    if stale:
+        for path in stale:
+            print(f"::error file={path}::not what its source in website/guide/ gives: "
+                  "edit the source, then run python3 website/guide/build.py")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

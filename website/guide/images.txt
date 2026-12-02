@@ -1,0 +1,54 @@
+# The guide's images, cut by website/build.sh (website/crop.sh) from the
+# boot test's screenshots (tests/vm-lib.sh) into img/guide/<image>.webp.
+# One per line: <image> <screenshot, without its number> <cut>
+#   window   the app window, without its empty bottom
+#   page     a page of an app: from its title to its last row, without the
+#            window around it
+#   part     what a menu or a notification adds to the desktop, with the
+#            panel above it when it opens from the panel
+#   WxH+X+Y  that part of the 1920 x 1080 screen
+
+# Getting started
+desktop              desktop                    1920x1068+0+12
+app-library          app-library                part
+quick-menu           quick-menu                 part
+shortcuts            shortcuts                  window
+toolbox              tools-overview             page
+power-menu           switch-user-1-menu         part
+welcome              first-steps-1              window
+
+# Apps
+install-apps         tools-software             page
+store                store                      window
+web-apps             tools-web-apps             page
+
+# Family and parental controls
+parental-family      parental-family            page
+parental-home        parental-controls          window
+parental-add-child   parental-add-child         window
+parental-child       parental-controls-child    window
+parental-apps        parental-apps              window
+parental-internet    parental-internet          window
+parental-history     parental-history           window
+parental-more-time   parental-more-time         window
+parental-warning     parental-warning           part
+child-tour-rules     parental-tour-2            window
+
+# Files, updates, devices
+files                files                      window
+backup               tools-backup               page
+free-up-space        tools-space                page
+other-disks          tools-disks                page
+change-computers     tools-transfer             page
+update               updates                    page
+go-back              tools-rollback             page
+print                tools-print                page
+computer-name        tools-rename               page
+make-it-yours        tools-look                 page
+settings             settings                   window
+settings-accessibility settings-accessibility   window
+
+# When something is wrong, experienced users
+repair               tools-repair               page
+get-help             tools-help                 page
+experienced          tools-advanced             page

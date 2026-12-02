@@ -998,6 +998,128 @@ main {
 .search li strong { display: block; font-weight: 600; }
 .search li span { display: block; color: var(--muted); font-size: .9rem; }
 .search mark { background: none; color: var(--accent-light); font-weight: 600; }
+
+/* Guide pages: where you are, the steps of a task, the screenshots */
+
+.docs .crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--muted);
+  font-size: .9rem;
+  list-style: none;
+}
+
+.crumbs li + li::before { content: "›"; margin-right: 6px; color: var(--border-strong); }
+.crumbs a { color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+
+.docs .lead { margin: 0 0 40px; color: var(--muted); font-size: 1.12rem; }
+
+/* The words on a button or in a menu, as the screen shows them */
+.block b { color: var(--text); font-weight: 600; }
+
+.block ol.do {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: do;
+}
+
+.block ol.do > li {
+  position: relative;
+  margin: 0 0 12px;
+  padding-left: 40px;
+  counter-increment: do;
+}
+
+.do > li::before {
+  content: counter(do);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--accent-light);
+  font-size: .85rem;
+  font-weight: 600;
+}
+
+.shot { margin: 24px 0 32px; }
+
+.shot a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / .35);
+}
+
+.shot figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: .9rem;
+  text-align: center;
+}
+
+.block .note { margin: 16px 0; }
+.note strong:first-child { color: var(--text); }
+
+/* For experienced users: folded under a task */
+.switch.expert { margin: 20px 0 0; }
+
+.related {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.related h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.related ul { margin: 0; padding-left: 1.2em; }
+
+/* The guide's home: a card per topic, with its most asked tasks */
+.topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.topic {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.block .topic h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.topic h2 a { color: var(--text); text-decoration: none; }
+.topic h2 a:hover { color: var(--accent-light); }
+.topic p { margin: 0 0 10px; font-size: .95rem; }
+.topic ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
+
+.doc-nav ul ul {
+  margin: 2px 0 8px 12px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.doc-nav ul ul a { padding-top: 3px; padding-bottom: 3px; font-size: .88rem; }
 .search .empty { padding: 16px 12px; color: var(--muted); }
 
 /* Install guide: what is needed, numbered steps, choices, boot keys, the

@@ -39,35 +39,11 @@ fi
 shots_dir="${SCREENSHOTS_DIR:-}"
 shots=""
 zoom_shots="parental-controls-child parental-more-time first-steps-1 first-steps-4 tools-overview tools-software updates"
-# The home page shows these app windows alone, at their real size: cut out
-# along the window's border (light blue when the window is active, light
-# gray when it is not: with COSMIC 1.12, a window the boot test opens is not
-# always the active one)
+# The home page shows these app windows alone, at their real size, cut out
+# along their border (window_box)
 win_shots="first-steps-1 updates parental-controls-child parental-more-time tools-overview"
-# Prints the window's box (WxH+X+Y) in the screenshot: the pixels of either
-# border color, kept only where they form lines at least 200 px long (the top
-# bar, 40 px, is left out)
-window_box() {
-  convert "$1" -crop 1920x960+0+40 +repage \
-    \( -clone 0 \
-      \( -clone 0 -channel B -separate +channel -threshold 88% \) \
-      \( -clone 0 -channel R -separate +channel -threshold 27% \) \
-      \( -clone 0 -channel R -separate +channel -negate -threshold 33% \) \
-      \( -clone 0 -channel G -separate +channel -threshold 47% \) \
-      -delete 0 -evaluate-sequence min \) \
-    \( -clone 0 \
-      \( -clone 0 -channel R -separate +channel -threshold 60% \) \
-      \( -clone 0 -channel R -separate +channel -negate -threshold 28% \) \
-      \( -clone 0 -channel G -separate +channel -threshold 62% \) \
-      \( -clone 0 -channel G -separate +channel -negate -threshold 27% \) \
-      \( -clone 0 -channel B -separate +channel -threshold 64% \) \
-      \( -clone 0 -channel B -separate +channel -negate -threshold 25% \) \
-      -delete 0 -evaluate-sequence min \) \
-    -delete 0 -evaluate-sequence max \
-    \( -clone 0 -morphology Open rectangle:1x200 \) \
-    \( -clone 0 -morphology Open rectangle:200x1 \) \
-    -delete 0 -evaluate-sequence max -format '%@' info:
-}
+# shellcheck source=website/crop.sh
+source "${root}/website/crop.sh"
 if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
   mkdir -p "${out}/img/screenshots"
   for file in "${shots_dir}"/*.png "${shots_dir}"/*.ppm; do
@@ -95,6 +71,8 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
     fi
     shots+=" ${name}"
   done
+  # The guide's images (website/guide/images.txt), cut from them
+  guide_images="$(cut_guide_images "${shots_dir}" "${out}/img/guide" | tr '\n' ' ')"
   # shellcheck source=/dev/null
   source "${shots_dir}/info.env"
 elif [[ -n "${shots_dir}" ]]; then
@@ -114,12 +92,39 @@ for name in ${zoom_shots} ${win_shots}; do
     exit 1
   fi
 done
+# The guide's images: each one a page shows is listed in images.txt and cut
+# from a screenshot that the boot test takes. One whose screenshot is new
+# (taken by this revision's boot test, not yet by the stable image's) shows
+# from the next stable on.
+guide_list="${root}/website/guide/images.txt"
+guide_names=" $(awk '!/^#/ && NF { printf "%s ", $1 }' "${guide_list}")"
+guide_errors=0
+while read -r image shot cut; do
+  [[ -z "${image}" || "${image}" == \#* ]] && continue
+  if ! grep -qE "[0-9]{2}-(${shot}\b|${shot%-[0-9]}-\\$)" "${root}/tests/vm-lib.sh"; then
+    echo "::error file=website/guide/images.txt::${image}: screenshot ${shot} is not taken by tests/vm-lib.sh"
+    guide_errors=1
+  elif [[ -n "${shots}" && " ${guide_images:-} " != *" ${image} "* ]]; then
+    echo "::notice file=website/guide/images.txt::${image}: screenshot ${shot} is new, the guide shows it from the next stable image"
+  fi
+done < "${guide_list}"
+for name in $(find "${root}/website" -name '*.html' -exec grep -ohE 'img/guide/[a-z0-9-]+\.webp' {} + \
+    | sed -E 's#img/guide/(.*)\.webp#\1#' | sort -u); do
+  if [[ "${guide_names}" != *" ${name} "* ]]; then
+    echo "::error file=website/guide/images.txt::image ${name} is shown in the guide but not listed here"
+    guide_errors=1
+  fi
+done
+(( guide_errors == 0 )) || exit 1
+[[ -n "${guide_images:-}" ]] && shots+=" ${guide_images}"
+
 # With screenshots (CI), every screenshot a page shows must be in the latest
 # boot test: a page never keeps an old one, nor silently drops one
 if [[ -n "${shots}" ]]; then
   missing=0
   for name in $(find "${root}/website" -name '*.html' -exec grep -ohE '<!-- shot:[a-z0-9-]+ -->' {} + \
       | sed -E 's/<!-- shot:([a-z0-9-]+) -->/\1/' | sort -u); do
+    [[ "${guide_names}" == *" ${name} "* ]] && continue
     if [[ " ${shots} " != *" ${name} "* ]]; then
       echo "::error file=website/build.sh::screenshot ${name} is shown on the website but missing from the latest boot test"
       missing=1
@@ -132,7 +137,11 @@ fi
 # The same pages in every language: English at the root (the default), the
 # others in their own folder (fr/, de/...).
 languages=(en de es fr it pt-br)
-pages=(index.html install/index.html docs/index.html docs/troubleshooting/index.html screenshots/index.html why/index.html)
+pages=(index.html install/index.html docs/index.html screenshots/index.html why/index.html)
+# The guide: its home, then one page per topic
+for topic in start apps family parental files updates devices accessibility privacy advanced troubleshooting; do
+  pages+=("docs/${topic}/index.html")
+done
 all_pages=()
 for lang in "${languages[@]}"; do
   for page in "${pages[@]}"; do
@@ -226,8 +235,14 @@ for page in "${all_pages[@]}"; do
   # in their address makes browsers and link previews load the new ones
   shots_v="${SHOTS_VERSION:-${SHOTS_COMMIT:-}}"
   if [[ -n "${shots_v}" ]]; then
-    sed -i -E "s#(img/screenshots/[a-z0-9-]+\.webp)#\1?v=${shots_v}#g" "${out}/${page}"
+    sed -i -E "s#(img/(screenshots|guide)/[a-z0-9-]+\.webp)#\1?v=${shots_v}#g" "${out}/${page}"
   fi
+  # The guide's images get their size, so the text does not move as they load
+  for image in ${guide_images:-}; do
+    grep -q "img/guide/${image}\.webp" "${out}/${page}" || continue
+    size="$(identify -format 'width="%w" height="%h"' "${out}/img/guide/${image}.webp")"
+    sed -i -E "s#(<img src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
+  done
 done
 cp "${root}/website/style.css" "${root}/website/site.js" "${out}/"
 cp "${root}/branding/logo/sterenn-logo.svg" "${out}/img/sterenn-logo.svg"
