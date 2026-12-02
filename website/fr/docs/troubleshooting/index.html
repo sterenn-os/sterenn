@@ -128,14 +128,15 @@
       <ol class="do">
         <li>Allumez l’ordinateur et appuyez plusieurs fois sur <kbd>Échap</kbd> (ou maintenez <kbd>Maj</kbd>) jusqu’à ce que le menu de démarrage s’affiche.</li>
         <li>Choisissez la deuxième entrée, marquée <code>ostree:1</code> : c’est la version que vous aviez avant la mise à jour.</li>
-        <li>Une fois sur le bureau, ouvrez le <b>Terminal</b> (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), tapez la commande ci-dessous, appuyez sur <kbd>Entrée</kbd> et tapez votre mot de passe, pour que les démarrages suivants utilisent aussi cette version.</li>
+        <li>Une fois sur le bureau, ouvrez <b>Outils Sterenn OS</b>, puis <b>Revenir en arrière</b>. Cliquez sur <b>La garder</b>, puis tapez le mot de passe d’un parent ou d’un administrateur, pour que les démarrages suivants utilisent aussi cette version.</li>
       </ol>
-      <div class="code">
-        <pre><code>sudo bootc rollback</code></pre>
-        <button type="button" class="copy" data-copy>Copier</button>
-      </div>
-      <p>Sans cette commande, le démarrage suivant revient à la nouvelle version : choisissez de nouveau <code>ostree:1</code>.</p>
-      <p>Les mises à jour automatiques pourraient réinstaller la version cassée : mettez-les en pause jusqu’à ce qu’une correction sorte, avec les commandes de <a href="#bad-update">Quelque chose ne va pas depuis une mise à jour</a>.</p>
+      <!-- shot:go-back-keep -->
+      <figure class="shot">
+        <img src="../../../img/guide/go-back-keep.webp" loading="lazy" alt="Revenir en arrière après avoir démarré la version précédente : la version qui reviendrait au prochain redémarrage, et un bouton La garder.">
+        <figcaption>Revenir en arrière, après avoir démarré la version précédente. <a class="enlarge" href="../../../img/guide/go-back-keep.webp">Agrandir l’image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.</p>
     </section>
 
     <section class="block">

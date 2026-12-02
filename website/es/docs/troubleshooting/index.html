@@ -128,14 +128,15 @@
       <ol class="do">
         <li>Enciende el ordenador y pulsa <kbd>Esc</kbd> varias veces (o mantén pulsada <kbd>Mayús</kbd>) hasta que aparezca el menú de arranque.</li>
         <li>Elige la segunda entrada, marcada <code>ostree:1</code>: es la versión que tenías antes de la actualización.</li>
-        <li>Ya en el escritorio, abre la <b>Terminal</b> (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), escribe el comando de abajo, pulsa <kbd>Intro</kbd> y escribe tu contraseña, para que los próximos arranques usen también esta versión.</li>
+        <li>Ya en el escritorio, abre <b>Herramientas de Sterenn OS</b> y luego <b>Volver atrás</b>. Haz clic en <b>Conservarla</b> y escribe la contraseña de un padre, una madre o un administrador, para que los próximos arranques usen también esta versión.</li>
       </ol>
-      <div class="code">
-        <pre><code>sudo bootc rollback</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>Sin este comando, el siguiente arranque vuelve a la versión nueva: elige de nuevo <code>ostree:1</code>.</p>
-      <p>Las actualizaciones automáticas podrían volver a instalar la versión rota: ponlas en pausa hasta que salga una corrección, con los comandos de <a href="#bad-update">Algo va mal desde una actualización</a>.</p>
+      <!-- shot:go-back-keep -->
+      <figure class="shot">
+        <img src="../../../img/guide/go-back-keep.webp" loading="lazy" alt="Volver atrás tras arrancar la versión anterior: la versión que volvería en el próximo reinicio, y un botón Conservarla.">
+        <figcaption>Volver atrás, tras arrancar la versión anterior. <a class="enlarge" href="../../../img/guide/go-back-keep.webp">Ampliar la imagen</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.</p>
     </section>
 
     <section class="block">

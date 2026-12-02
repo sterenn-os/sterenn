@@ -1,12 +1,13 @@
 // Sterenn OS Tools, Go back (updates_page.rs): the version that starts at
 // the next restart, the one set aside, the previous version and its button,
 // said with their days ("the version of 27 November") rather than their
-// numbers; then how it works.
+// numbers; then how it works. A version chosen in the boot menu gets a
+// button that keeps it.
 
 use super::*;
 
 /// "Back to the version of 27 November at the next restart"
-pub(super) fn back_to(version: &str) -> String {
+fn back_to(version: &str) -> String {
     match crate::when::version_day(version) {
         Some(day) => fill(tr("Back to the version of {} at the next restart"), &day),
         None => fill(
@@ -24,29 +25,123 @@ fn set_aside(version: &str) -> String {
     }
 }
 
+/// "You started the version of 17 November"
+fn started(version: &str) -> String {
+    match crate::when::version_day(version) {
+        Some(day) => fill(tr("You started the version of {}"), &day),
+        None => fill(tr("You started version {}"), &shown_version(version)),
+    }
+}
+
+/// What the next restart does when a version chosen in the boot menu
+/// is not kept
+fn starts_again(version: &str) -> String {
+    match crate::when::version_day(version) {
+        Some(day) => fill(
+            tr("Chosen at startup. At the next restart, the version of {} starts again."),
+            &day,
+        ),
+        None => fill(
+            tr("Chosen at startup. At the next restart, version {} starts again."),
+            &shown_version(version),
+        ),
+    }
+}
+
+/// "Keep the version of 17 November"
+fn keep(version: &str) -> String {
+    match crate::when::version_day(version) {
+        Some(day) => fill(tr("Keep the version of {}"), &day),
+        None => fill(tr("Keep version {}"), &shown_version(version)),
+    }
+}
+
+/// What keeping it does to the other version
+fn kept(other: &str) -> String {
+    match crate::when::version_day(other) {
+        Some(day) => fill(
+            tr(
+                "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
+            ),
+            &day,
+        ),
+        None => fill(
+            tr(
+                "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
+            ),
+            &shown_version(other),
+        ),
+    }
+}
+
 impl Page {
+    /// When the next restart starts another version than the one running,
+    /// on the Update and Go back pages: after "Go back to it", the restart
+    /// that does it; after choosing the previous version in the boot menu,
+    /// the button that keeps it
+    pub(super) fn queued_rows<'a>(
+        &'a self,
+        status: &'a Status,
+        space_s: u16,
+    ) -> Vec<Element<'a, Message>> {
+        let Some(previous) = &status.previous else {
+            return Vec::new();
+        };
+        if !status.started_by_hand {
+            return vec![
+                settings::item_row(vec![
+                    state_icon("system-reboot-symbolic", false),
+                    two_lines(
+                        row_title(back_to(&previous.version)).into(),
+                        tr("Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
+                    ),
+                    widget::button::suggested(tr("Restart"))
+                        .on_press(Message::Restart)
+                        .into(),
+                ])
+                .spacing(space_s)
+                .into(),
+            ];
+        }
+        let button: Element<'a, Message> = if self.busy == Some(Busy::Keeping) {
+            widget::progress_bar::indeterminate_circular().into()
+        } else {
+            crate::common::admin_only(
+                widget::button::standard(tr("Keep it"))
+                    .on_press_maybe(self.busy.is_none().then_some(Message::Keep))
+                    .into(),
+            )
+        };
+        vec![
+            settings::item_row(vec![
+                state_icon("dialog-information-symbolic", false),
+                two_lines(
+                    row_title(started(&status.booted.version)).into(),
+                    starts_again(&previous.version),
+                ),
+            ])
+            .spacing(space_s)
+            .into(),
+            settings::item_row(vec![
+                state_icon("object-select-symbolic", false),
+                two_lines(
+                    row_title(keep(&status.booted.version)).into(),
+                    kept(&previous.version),
+                ),
+                button,
+            ])
+            .spacing(space_s)
+            .into(),
+        ]
+    }
+
     /// Going back: the version that starts at the next restart, the one
     /// set aside, the previous version and its button; then how it works
     pub(super) fn rollback<'a>(&'a self, status: &'a Status, space_s: u16) -> Element<'a, Message> {
         let idle = self.busy.is_none();
         let mut section = settings::section();
         if status.rollback_queued {
-            if let Some(previous) = &status.previous {
-                section = section.add(
-                    settings::item_row(vec![
-                        state_icon("system-reboot-symbolic", false),
-                        two_lines(
-                            row_title(back_to(&previous.version)).into(),
-                            tr("Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
-                        ),
-                        widget::button::suggested(tr("Restart"))
-                            .on_press(Message::Restart)
-                            .into(),
-                    ])
-                    .spacing(space_s),
-                );
-            }
-            return section.into();
+            return section.extend(self.queued_rows(status, space_s)).into();
         }
         if let Some(held) = &status.held {
             section = section.add(
@@ -124,5 +219,30 @@ mod tests {
     fn a_version_without_a_day_keeps_its_number() {
         assert_eq!(back_to("45.1"), "Back to F45.1 at the next restart");
         assert_eq!(set_aside("dev-abc1234"), "Version dev-abc1234 is set aside");
+        assert_eq!(keep("45.1"), "Keep version F45.1");
+        assert_eq!(
+            kept("45.1"),
+            "It starts every time from now on. Version F45.1 is set aside: updates start again with the next one."
+        );
+    }
+
+    /// The previous version chosen in the boot menu: the one running, and
+    /// the one that would start again
+    #[test]
+    fn a_version_chosen_at_startup_is_named_by_its_day() {
+        assert_eq!(
+            started("45.20261117"),
+            "You started the version of November 17"
+        );
+        assert_eq!(
+            starts_again("45.20261201"),
+            "Chosen at startup. At the next restart, the version of December 1 starts again."
+        );
+        assert_eq!(keep("45.20261117"), "Keep the version of November 17");
+        assert_eq!(
+            kept("45.20261201"),
+            "It starts every time from now on. The version of December 1 is set aside: updates start again with the next one."
+        );
+        assert_eq!(started("45.1"), "You started version F45.1");
     }
 }

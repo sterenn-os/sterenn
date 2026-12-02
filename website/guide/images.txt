@@ -50,6 +50,7 @@ other-disks          tools-disks                page
 change-computers     tools-transfer             page
 update               updates                    page
 go-back              tools-rollback             page
+go-back-keep         tools-keep                 page
 print                tools-print                page
 computer-name        tools-rename               page
 make-it-yours        tools-look                 page

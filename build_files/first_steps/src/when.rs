@@ -18,6 +18,7 @@ pub const TEXTS: &[&str] = &[
     "November",
     "December",
     "{month} {day}",
+    "{month} 1",
     "Version of {}",
 ];
 
@@ -42,9 +43,14 @@ pub fn day(month: u32, day: u32) -> Option<String> {
     if !(1..=31).contains(&day) {
         return None;
     }
-    Some(
+    // The first of the month has its own text: "1er décembre", "1. Dezember"
+    let text = if day == 1 {
+        tr("{month} 1")
+    } else {
         tr("{month} {day}")
-            .replace("{month}", tr(month))
+    };
+    Some(
+        text.replace("{month}", tr(month))
             .replace("{day}", &day.to_string()),
     )
 }

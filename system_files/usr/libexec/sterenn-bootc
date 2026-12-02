@@ -46,9 +46,12 @@ if [[ "${1:-}" != upgrade || ! -s "${HOLD}" ]]; then
 fi
 
 read -r held version < "${HOLD}" || true
-booted="$("${BOOTC}" status --json | jq -r '.status.booted.image.imageDigest // empty')" || booted=""
-if [[ -z "${held:-}" || "${booted}" == "${held}" ]]; then
-    # Running the version that was set aside after all: nothing to hold
+status="$("${BOOTC}" status --json)" || status="{}"
+booted="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")" || booted=""
+queued="$(jq -r '.status.rollbackQueued // false' <<<"${status}")" || queued=false
+# Running the version that was set aside, and it stays: nothing to hold.
+# While a rollback waits for the restart, the version left still runs.
+if [[ -z "${held:-}" || ("${booted}" == "${held}" && "${queued}" != true) ]]; then
     rm -f "${HOLD}"
     run_bootc "$@"
 fi

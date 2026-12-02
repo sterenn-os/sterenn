@@ -20,7 +20,8 @@ use cosmic::widget::{self, settings, text};
 use cosmic::{Element, cosmic_theme, theme};
 use std::time::{Duration, Instant};
 
-// Go back: the previous version, its button and how it works
+// Go back: the previous version, its button and how it works, and the
+// version chosen in the boot menu
 #[path = "updates_rollback.rs"]
 mod rollback;
 // With technical details shown: the exact version and the update log
@@ -82,6 +83,15 @@ pub const TEXTS: &[&str] = &[
     "This computer has only ever run this version.",
     "Takes effect at the next restart",
     "Version {} is downloaded and checked. You can restart now or later.",
+    "You started the version of {}",
+    "You started version {}",
+    "Chosen at startup. At the next restart, the version of {} starts again.",
+    "Chosen at startup. At the next restart, version {} starts again.",
+    "Keep the version of {}",
+    "Keep version {}",
+    "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
+    "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
+    "Keep it",
 ];
 
 /// The status read again when a tool that shows it is opened, once it is
@@ -97,6 +107,8 @@ pub enum Busy {
     /// switch shows until the change is made
     Switching(bool),
     RollingBack,
+    /// Keeping the version chosen in the boot menu
+    Keeping,
     /// Switching to an older stable version
     Pinning,
 }
@@ -108,6 +120,7 @@ pub enum Job {
     /// Follow the testing channel (true) or the stable one
     Early(bool),
     Rollback,
+    Keep,
     Pin(String),
 }
 
@@ -117,6 +130,7 @@ impl Job {
             Job::Check => Busy::Checking,
             Job::Early(early) => Busy::Switching(*early),
             Job::Rollback => Busy::RollingBack,
+            Job::Keep => Busy::Keeping,
             Job::Pin(_) => Busy::Pinning,
         }
     }
@@ -127,6 +141,7 @@ impl Job {
             Job::Check => tr("Check now"),
             Job::Early(_) => tr("Get new features early"),
             Job::Rollback => tr("Go back to it"),
+            Job::Keep => tr("Keep it"),
             Job::Pin(_) => tr("Use this one"),
         }
     }
@@ -136,6 +151,7 @@ impl Job {
             Job::Check => Message::CheckNow,
             Job::Early(early) => Message::Early(*early),
             Job::Rollback => Message::Rollback,
+            Job::Keep => Message::Keep,
             Job::Pin(tag) => Message::Pin(tag.clone()),
         }
     }
@@ -146,6 +162,8 @@ pub enum Message {
     Status(Result<Status, String>),
     CheckNow,
     Rollback,
+    /// Keep the version chosen in the boot menu
+    Keep,
     Early(bool),
     /// Show or hide the list of older stable versions
     ShowOlder,
@@ -243,6 +261,7 @@ fn background(job: Job) -> Task<Message> {
                     helper(&["channel", if *early { "testing" } else { "stable" }]).await
                 }
                 Job::Rollback => helper(&["rollback"]).await,
+                Job::Keep => helper(&["keep"]).await,
                 Job::Pin(tag) => helper(&["pin", tag]).await,
             }
         },
@@ -329,6 +348,7 @@ impl Page {
             Message::Status(status) => self.set_status(status),
             Message::CheckNow => return self.start(Job::Check),
             Message::Rollback => return self.start(Job::Rollback),
+            Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
             Message::ShowOlder => {
                 if self.older.take().is_none() {
@@ -654,21 +674,7 @@ impl Page {
         }
 
         if status.rollback_queued {
-            if let Some(previous) = &status.previous {
-                section = section.add(
-                    settings::item_row(vec![
-                        state_icon("system-reboot-symbolic", false),
-                        two_lines(
-                            row_title(rollback::back_to(&previous.version)).into(),
-                            tr("Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
-                        ),
-                        widget::button::suggested(tr("Restart"))
-                            .on_press(Message::Restart)
-                            .into(),
-                    ])
-                    .spacing(space_s),
-                );
-            }
+            section = section.extend(self.queued_rows(status, space_s));
         } else if let Some(staged) = &status.staged {
             section = section.add(
                 settings::item_row(vec![

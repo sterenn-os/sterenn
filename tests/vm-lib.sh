@@ -807,6 +807,15 @@ desktop_tour() {
             screenshot "${SHOTS}/06-tools-rollback"
             close_app '^/usr/libexec/sterenn-tools'
         fi
+        # Go back once the version before the update was chosen in the boot
+        # menu: the update still starts at the next restart, unless kept
+        if vm "cat > ${ready}" <<< "$(jq '.deployments |= [(.[0] | .staged = false), .[1]]' <<< "${status}")" \
+            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
+                setsid -f /usr/libexec/sterenn-tools --tool rollback >/dev/null 2>&1 </dev/null"; then
+            sleep 12
+            screenshot "${SHOTS}/06-tools-keep"
+            close_app '^/usr/libexec/sterenn-tools'
+        fi
         vm "rm -f ${ready}" || true
     else
         warn "no Updates screenshot with an update ready (booted version: ${booted:-unknown})"

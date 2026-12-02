@@ -1904,3 +1904,33 @@ msgstr ""
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr ""
+
+msgid "You started the version of {}"
+msgstr ""
+
+msgid "You started version {}"
+msgstr ""
+
+msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgstr ""
+
+msgid "Chosen at startup. At the next restart, version {} starts again."
+msgstr ""
+
+msgid "Keep the version of {}"
+msgstr ""
+
+msgid "Keep version {}"
+msgstr ""
+
+msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
+msgstr ""
+
+msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgstr ""
+
+msgid "Keep it"
+msgstr ""
+
+msgid "{month} 1"
+msgstr ""

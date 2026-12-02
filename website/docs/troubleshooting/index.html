@@ -127,14 +127,15 @@
       <ol class="do">
         <li>Turn the computer on and press <kbd>Escape</kbd> a few times (or hold <kbd>Shift</kbd>) until the boot menu shows.</li>
         <li>Pick the second entry, marked <code>ostree:1</code>: it is the version you had before the update.</li>
-        <li>Once on the desktop, open the <b>Terminal</b> (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), type the command below, press <kbd>Enter</kbd> and type your password, so that the next startups use this version too.</li>
+        <li>Once on the desktop, open <b>Sterenn OS Tools</b>, then <b>Go back</b>. Click <b>Keep it</b>, then type the password of a parent or an administrator, so that the next startups use this version too.</li>
       </ol>
-      <div class="code">
-        <pre><code>sudo bootc rollback</code></pre>
-        <button type="button" class="copy" data-copy>Copy</button>
-      </div>
-      <p>Without this command, the next startup goes back to the new version: choose <code>ostree:1</code> again.</p>
-      <p>Automatic updates could install the broken version again: pause them until a fix is out, with the commands of <a href="#bad-update">Something is wrong since an update</a>.</p>
+      <!-- shot:go-back-keep -->
+      <figure class="shot">
+        <img src="../../img/guide/go-back-keep.webp" loading="lazy" alt="Go back after starting the previous version: the version that would start again at the next restart, and a Keep it button.">
+        <figcaption>Go back, after starting the previous version. <a class="enlarge" href="../../img/guide/go-back-keep.webp">Enlarge the image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.</p>
     </section>
 
     <section class="block">

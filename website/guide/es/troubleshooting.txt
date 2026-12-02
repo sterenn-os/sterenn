@@ -8,15 +8,11 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 
 1. Enciende el ordenador y pulsa [[Esc]] varias veces (o mantén pulsada [[Mayús]]) hasta que aparezca el menú de arranque.
 2. Elige la segunda entrada, marcada `ostree:1`: es la versión que tenías antes de la actualización.
-3. Ya en el escritorio, abre la **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), escribe el comando de abajo, pulsa [[Intro]] y escribe tu contraseña, para que los próximos arranques usen también esta versión.
+3. Ya en el escritorio, abre **Herramientas de Sterenn OS** y luego **Volver atrás**. Haz clic en **Conservarla** y escribe la contraseña de un padre, una madre o un administrador, para que los próximos arranques usen también esta versión.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Volver atrás tras arrancar la versión anterior: la versión que volvería en el próximo reinicio, y un botón Conservarla. | Volver atrás, tras arrancar la versión anterior.
 
-Sin este comando, el siguiente arranque vuelve a la versión nueva: elige de nuevo `ostree:1`.
-
-Las actualizaciones automáticas podrían volver a instalar la versión rota: ponlas en pausa hasta que salga una corrección, con los comandos de [Algo va mal desde una actualización](#bad-update).
+La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
 
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
 Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).

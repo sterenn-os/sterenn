@@ -8,15 +8,11 @@ Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez 
 
 1. Allumez l'ordinateur et appuyez plusieurs fois sur [[Échap]] (ou maintenez [[Maj]]) jusqu'à ce que le menu de démarrage s'affiche.
 2. Choisissez la deuxième entrée, marquée `ostree:1` : c'est la version que vous aviez avant la mise à jour.
-3. Une fois sur le bureau, ouvrez le **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), tapez la commande ci-dessous, appuyez sur [[Entrée]] et tapez votre mot de passe, pour que les démarrages suivants utilisent aussi cette version.
+3. Une fois sur le bureau, ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**. Cliquez sur **La garder**, puis tapez le mot de passe d'un parent ou d'un administrateur, pour que les démarrages suivants utilisent aussi cette version.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Revenir en arrière après avoir démarré la version précédente : la version qui reviendrait au prochain redémarrage, et un bouton La garder. | Revenir en arrière, après avoir démarré la version précédente.
 
-Sans cette commande, le démarrage suivant revient à la nouvelle version : choisissez de nouveau `ostree:1`.
-
-Les mises à jour automatiques pourraient réinstaller la version cassée : mettez-les en pause jusqu'à ce qu'une correction sorte, avec les commandes de [Quelque chose ne va pas depuis une mise à jour](#bad-update).
+La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.
 
 ## Quelque chose ne va pas depuis une mise à jour {#bad-update | Depuis une mise à jour}
 Revenez à la version que vous aviez avant : ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).

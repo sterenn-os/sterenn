@@ -8,15 +8,11 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 
 1. Schalten Sie den Computer ein und drücken Sie mehrmals [[Esc]] (oder halten Sie [[Umschalt]] gedrückt), bis das Startmenü erscheint.
 2. Wählen Sie den zweiten Eintrag, markiert mit `ostree:1`: Das ist die Version, die Sie vor dem Update hatten.
-3. Öffnen Sie auf dem Desktop das **Terminal** ([[Strg]] + [[Alt]] + [[T]]), tippen Sie den Befehl unten ein, drücken Sie [[Eingabe]] und tippen Sie Ihr Passwort ein, damit auch die nächsten Starts diese Version nutzen.
+3. Öffnen Sie auf dem Desktop die **Sterenn OS Werkzeuge** und dann **Zurückgehen**. Klicken Sie auf **Behalten** und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Zurückgehen nach dem Start der vorherigen Version: die Version, die beim nächsten Neustart wieder starten würde, und eine Schaltfläche Behalten. | Zurückgehen, nach dem Start der vorherigen Version.
 
-Ohne diesen Befehl startet beim nächsten Mal wieder die neue Version: Wählen Sie dann erneut `ostree:1`.
-
-Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von [Seit einem Update stimmt etwas nicht](#bad-update).
+Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
 Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).

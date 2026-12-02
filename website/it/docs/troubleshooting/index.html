@@ -128,14 +128,15 @@
       <ol class="do">
         <li>Accendi il computer e premi <kbd>Esc</kbd> qualche volta (o tieni premuto <kbd>Maiusc</kbd>) finché non compare il menu di avvio.</li>
         <li>Scegli la seconda voce, indicata con <code>ostree:1</code>: è la versione che avevi prima dell’aggiornamento.</li>
-        <li>Una volta sul desktop, apri il <b>Terminale</b> (<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), scrivi il comando qui sotto, premi <kbd>Invio</kbd> e scrivi la tua password, perché anche i prossimi avvii usino questa versione.</li>
+        <li>Una volta sul desktop, apri <b>Strumenti di Sterenn OS</b>, poi <b>Tornare indietro</b>. Fai clic su <b>Tienila</b>, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.</li>
       </ol>
-      <div class="code">
-        <pre><code>sudo bootc rollback</code></pre>
-        <button type="button" class="copy" data-copy>Copia</button>
-      </div>
-      <p>Senza questo comando, l’avvio successivo torna alla nuova versione: scegli di nuovo <code>ostree:1</code>.</p>
-      <p>Gli aggiornamenti automatici potrebbero reinstallare la versione difettosa: mettili in pausa finché non esce una correzione, con i comandi di <a href="#bad-update">Qualcosa non va da un aggiornamento</a>.</p>
+      <!-- shot:go-back-keep -->
+      <figure class="shot">
+        <img src="../../../img/guide/go-back-keep.webp" loading="lazy" alt="Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila.">
+        <figcaption>Tornare indietro, dopo aver avviato la versione precedente. <a class="enlarge" href="../../../img/guide/go-back-keep.webp">Ingrandisci l’immagine</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.</p>
     </section>
 
     <section class="block">

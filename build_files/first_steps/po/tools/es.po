@@ -1906,3 +1906,33 @@ msgstr "Oscuro o claro, el tamaño de la pantalla y la disposición del escritor
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, oscuro, claro, disposición, panel, dock, barra de tareas, fondo de pantalla, fondo, colores, apariencia, tamaño del texto, más grande, agrandar, demasiado pequeño"
+
+msgid "You started the version of {}"
+msgstr "Iniciaste la versión del {}"
+
+msgid "You started version {}"
+msgstr "Iniciaste la versión {}"
+
+msgid "Chosen at startup. At the next restart, the version of {} starts again."
+msgstr "Elegida al arrancar. En el próximo reinicio, vuelve la versión del {}."
+
+msgid "Chosen at startup. At the next restart, version {} starts again."
+msgstr "Elegida al arrancar. En el próximo reinicio, vuelve la versión {}."
+
+msgid "Keep the version of {}"
+msgstr "Conservar la versión del {}"
+
+msgid "Keep version {}"
+msgstr "Conservar la versión {}"
+
+msgid "It starts every time from now on. The version of {} is set aside: updates start again with the next one."
+msgstr "A partir de ahora arranca siempre. La versión del {} queda apartada: las actualizaciones siguen con la próxima."
+
+msgid "It starts every time from now on. Version {} is set aside: updates start again with the next one."
+msgstr "A partir de ahora arranca siempre. La versión {} queda apartada: las actualizaciones siguen con la próxima."
+
+msgid "Keep it"
+msgstr "Conservarla"
+
+msgid "{month} 1"
+msgstr "1 de {month}"

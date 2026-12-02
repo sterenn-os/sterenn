@@ -8,15 +8,11 @@ After an update, the computer no longer reaches the desktop? Start the previous 
 
 1. Turn the computer on and press [[Escape]] a few times (or hold [[Shift]]) until the boot menu shows.
 2. Pick the second entry, marked `ostree:1`: it is the version you had before the update.
-3. Once on the desktop, open the **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), type the command below, press [[Enter]] and type your password, so that the next startups use this version too.
+3. Once on the desktop, open **Sterenn OS Tools**, then **Go back**. Click **Keep it**, then type the password of a parent or an administrator, so that the next startups use this version too.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Go back after starting the previous version: the version that would start again at the next restart, and a Keep it button. | Go back, after starting the previous version.
 
-Without this command, the next startup goes back to the new version: choose `ostree:1` again.
-
-Automatic updates could install the broken version again: pause them until a fix is out, with the commands of [Something is wrong since an update](#bad-update).
+The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.
 
 ## Something is wrong since an update {#bad-update | Since an update}
 Go back to the version you had before: open **Sterenn OS Tools**, then **Go back**, click **Go back to it**, then **Restart**. Your files and settings stay as they are. See [Go back to the previous version](../updates/#go-back).

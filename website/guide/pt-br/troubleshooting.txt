@@ -8,15 +8,11 @@ Depois de uma atualização, o computador não chega mais à área de trabalho? 
 
 1. Ligue o computador e pressione [[Esc]] algumas vezes (ou segure [[Shift]]) até o menu de inicialização aparecer.
 2. Escolha a segunda entrada, marcada `ostree:1`: é a versão que você tinha antes da atualização.
-3. Já na área de trabalho, abra o **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), digite o comando abaixo, pressione [[Enter]] e digite sua senha, para que as próximas inicializações também usem essa versão.
+3. Já na área de trabalho, abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**. Clique em **Mantê-la** e digite a senha de um responsável ou de um administrador, para que as próximas inicializações também usem essa versão.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Voltar atrás depois de iniciar a versão anterior: a versão que voltaria na próxima reinicialização, e um botão Mantê-la. | Voltar atrás, depois de iniciar a versão anterior.
 
-Sem esse comando, a próxima inicialização volta para a versão nova: escolha `ostree:1` de novo.
-
-As atualizações automáticas poderiam instalar de novo a versão com defeito: pause-as até sair uma correção, com os comandos de [Algo deu errado desde uma atualização](#bad-update).
+A versão nova é então deixada de lado: as atualizações não a instalam de novo e recomeçam com a próxima, que geralmente corrige o problema.
 
 ## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
 Volte para a versão que você tinha antes: abra as **Ferramentas do Sterenn OS**, depois **Voltar atrás**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e configurações continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).

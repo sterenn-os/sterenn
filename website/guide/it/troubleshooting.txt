@@ -8,15 +8,11 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 
 1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
 2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.
-3. Una volta sul desktop, apri il **Terminale** ([[Ctrl]] + [[Alt]] + [[T]]), scrivi il comando qui sotto, premi [[Invio]] e scrivi la tua password, perché anche i prossimi avvii usino questa versione.
+3. Una volta sul desktop, apri **Strumenti di Sterenn OS**, poi **Tornare indietro**. Fai clic su **Tienila**, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.
 
-```
-sudo bootc rollback
-```
+!shot go-back-keep | Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila. | Tornare indietro, dopo aver avviato la versione precedente.
 
-Senza questo comando, l'avvio successivo torna alla nuova versione: scegli di nuovo `ostree:1`.
-
-Gli aggiornamenti automatici potrebbero reinstallare la versione difettosa: mettili in pausa finché non esce una correzione, con i comandi di [Qualcosa non va da un aggiornamento](#bad-update).
+La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
 
 ## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
 Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).

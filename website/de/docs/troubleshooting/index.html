@@ -128,14 +128,15 @@
       <ol class="do">
         <li>Schalten Sie den Computer ein und drücken Sie mehrmals <kbd>Esc</kbd> (oder halten Sie <kbd>Umschalt</kbd> gedrückt), bis das Startmenü erscheint.</li>
         <li>Wählen Sie den zweiten Eintrag, markiert mit <code>ostree:1</code>: Das ist die Version, die Sie vor dem Update hatten.</li>
-        <li>Öffnen Sie auf dem Desktop das <b>Terminal</b> (<kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), tippen Sie den Befehl unten ein, drücken Sie <kbd>Eingabe</kbd> und tippen Sie Ihr Passwort ein, damit auch die nächsten Starts diese Version nutzen.</li>
+        <li>Öffnen Sie auf dem Desktop die <b>Sterenn OS Werkzeuge</b> und dann <b>Zurückgehen</b>. Klicken Sie auf <b>Behalten</b> und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.</li>
       </ol>
-      <div class="code">
-        <pre><code>sudo bootc rollback</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Ohne diesen Befehl startet beim nächsten Mal wieder die neue Version: Wählen Sie dann erneut <code>ostree:1</code>.</p>
-      <p>Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von <a href="#bad-update">Seit einem Update stimmt etwas nicht</a>.</p>
+      <!-- shot:go-back-keep -->
+      <figure class="shot">
+        <img src="../../../img/guide/go-back-keep.webp" loading="lazy" alt="Zurückgehen nach dem Start der vorherigen Version: die Version, die beim nächsten Neustart wieder starten würde, und eine Schaltfläche Behalten.">
+        <figcaption>Zurückgehen, nach dem Start der vorherigen Version. <a class="enlarge" href="../../../img/guide/go-back-keep.webp">Bild vergrößern</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.</p>
     </section>
 
     <section class="block">
