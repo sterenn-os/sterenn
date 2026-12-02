@@ -39,8 +39,10 @@ if [ -n "${CARGO_CACHE_DIR:-}" ]; then
     ln -s "${CARGO_CACHE_DIR}/target" "${src}/target"
     find "${src}" \( -path '*/vendor' -o -path "${src}/target" \) -prune -o -type f -exec touch {} +
     # cargo does not look at the dates of vendored crates: the one patch.py
-    # changes is compiled again by forgetting it
-    find "${CARGO_CACHE_DIR}/target" -path '*/.fingerprint/iced_tiny_skia-*' -prune -exec rm -rf {} +
+    # changes is compiled again by forgetting it (old and new layouts of
+    # cargo's build directory)
+    find "${CARGO_CACHE_DIR}/target" \( -path '*/.fingerprint/iced_tiny_skia-*' \
+        -o -path '*/build/iced_tiny_skia' \) -prune -exec rm -rf {} +
 fi
 
 # Binaries older than this build (kept in CARGO_CACHE_DIR) are not used
@@ -60,6 +62,13 @@ for name in cosmic-files cosmic-files-applet; do
     fi
 done
 test -x /out/bin/cosmic-files
+# Built with the patched iced: the message of the panic it removes is gone
+for bin in /out/bin/*; do
+    if grep -aq "Create pixel map" "${bin}"; then
+        echo "${bin} was built without the iced patch (patch.py)" >&2
+        exit 1
+    fi
+done
 # The version the binary was built from, checked against the image's package
 rpm -qp --qf '%{VERSION}-%{RELEASE}\n' /srpm/cosmic-files-*.src.rpm > /out/version
 cat /out/version
