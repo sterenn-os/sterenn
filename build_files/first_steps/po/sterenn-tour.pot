@@ -978,10 +978,10 @@ msgstr ""
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr ""
 
-msgid "Children use this computer?"
+msgid "Who uses this computer?"
 msgstr ""
 
-msgid "Parental controls: screen time, bedtime, filtered websites and the apps you allow."
+msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
 msgstr ""
 
 msgid "Configure"

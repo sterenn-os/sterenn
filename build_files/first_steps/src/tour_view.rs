@@ -757,19 +757,19 @@ impl<T: Tour> App<T> {
             ),
         ])
         .spacing(space_s);
-        // For the parents (administrators): the children's accounts and
-        // their limits
+        // For the parents (administrators): the people's accounts, the
+        // children's with their limits
         let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
             settings::item_row(vec![
                 row_icon("sterenn-parental-controls"),
                 two_lines(
-                    text::heading(tr("Children use this computer?")).into(),
-                    tr("Parental controls: screen time, bedtime, filtered websites and the apps you allow."),
+                    text::heading(tr("Who uses this computer?")).into(),
+                    tr("An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."),
                 ),
                 action_button(
                     "Configure",
-                    "Parental controls",
-                    &Action::Launch(&[PARENTAL]),
+                    "Who uses this computer?",
+                    &Action::Launch(&[PARENTAL, "--family"]),
                 ),
             ])
             .spacing(space_s)

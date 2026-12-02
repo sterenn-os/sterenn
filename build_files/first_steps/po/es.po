@@ -977,11 +977,11 @@ msgstr "Aplicaciones web"
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
-msgid "Children use this computer?"
-msgstr "¿Hay niños que usan este ordenador?"
+msgid "Who uses this computer?"
+msgstr "¿Quién usa este ordenador?"
 
-msgid "Parental controls: screen time, bedtime, filtered websites and the apps you allow."
-msgstr "Control parental: tiempo de pantalla, hora de dormir, sitios filtrados y las aplicaciones que permitas."
+msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
+msgstr "Una cuenta para cada persona y, para los niños: tiempo de pantalla, hora de dormir, sitios filtrados y las aplicaciones que permitas."
 
 msgid "Configure"
 msgstr "Configurar"

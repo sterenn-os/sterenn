@@ -7,15 +7,21 @@
 set -euo pipefail
 
 CONFIG_DIR=/etc/sterenn/parental-controls
+# The apps for children a new account can get (KIDS_APPS in
+# build_files/first_steps/src/parental_kids.rs)
+KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
+    com.tux4kids.tuxmath net.supertuxkart.SuperTuxKart)
 
 usage() {
-    echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>] | remove <user>" >&2
+    echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \
+        "| remove <user> | install-apps <app id>..." >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
-Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>] | remove <user>
+Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
+       | remove <user> | install-apps <app id>...
   set <user>    the rules of a child account, as JSON on the standard input
                 (build_files/first_steps/src/parental_rules.rs)
   add-child <user> <full name> [<picture>]
@@ -28,6 +34,10 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>] | remove <
                 service kept about it (screen time, more time, sites
                 refused) are erased; the account, its files and its
                 applications stay
+  install-apps <app id>...
+                install apps for children from Flathub (only those of
+                KIDS_APPS), with the password just typed for add-child, which
+                polkit remembers a few minutes
 EOF
     exit 0
 fi
@@ -184,6 +194,17 @@ case "${1:-} $#" in
         if id -nG "$2" 2>/dev/null | tr ' ' '\n' | grep -qx sterenn-children; then
             gpasswd -d "$2" sterenn-children >/dev/null
         fi
+        ;;
+    "install-apps "*)
+        (( $# >= 2 )) || usage
+        for app in "${@:2}"; do
+            known=no
+            for kid_app in "${KIDS_APPS[@]}"; do
+                [[ "${app}" == "${kid_app}" ]] && known=yes
+            done
+            [[ "${known}" == yes ]] || usage
+        done
+        flatpak install --system --noninteractive -y flathub "${@:2}"
         ;;
     *) usage ;;
 esac

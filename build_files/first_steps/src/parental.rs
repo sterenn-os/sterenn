@@ -3,13 +3,13 @@
 //
 //   sterenn-parental-controls               the parent's window
 //   sterenn-parental-controls --user NAME   a child's page (--history: its tab)
+//   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
 //   sterenn-parental-controls --agent       the warnings in a child's session
 //   sterenn-parental-controls --panel       the time left, in a child's panel
 //   sterenn-parental-controls --check       every text has its translations
 //
-// The rules are changed through sterenn-parental-helper and applied by the
-// service (parental_daemon.rs).
+// The service applies the rules (parental_daemon.rs).
 
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::core::text::Wrapping;
@@ -21,14 +21,18 @@ use std::path::{Path, PathBuf};
 
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
-use sterenn_apps::{failure, i18n, parental_apps, parental_rules, parental_sites, style, units};
+use sterenn_apps::{
+    failure, i18n, parental_apps, parental_rules, parental_sites, process, style, units,
+};
 
 mod parental_accounts;
 mod parental_agent;
 mod parental_apps_page;
+mod parental_family;
 mod parental_fields;
 mod parental_focus;
 mod parental_history;
+mod parental_kids;
 mod parental_more_time;
 mod parental_panel;
 mod parental_remove;
@@ -40,6 +44,7 @@ use i18n::{fill, tr};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
 use parental_fields::*;
+use parental_kids::*;
 use parental_more_time::*;
 use parental_rules::{Now, Rules, Usage};
 use parental_site_lists::refused_sites;
@@ -96,6 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .position(|arg| arg == "--user")
                 .and_then(|i| args.get(i + 1).cloned()),
             history: args.iter().any(|arg| arg == "--history"),
+            family: args.iter().any(|arg| arg == "--family"),
         }
     };
     let size = match mode {
@@ -124,8 +130,13 @@ fn user_name() -> String {
 
 #[derive(Clone, Debug)]
 enum Mode {
-    /// The parent's window, maybe on a child's page, and on its History tab
-    Parent { user: Option<String>, history: bool },
+    /// The parent's window, maybe on a child's page, and on its History
+    /// tab; or "Who uses this computer?" (the family page first)
+    Parent {
+        user: Option<String>,
+        history: bool,
+        family: bool,
+    },
     /// The "more time" window, in a child's session
     MoreTime,
 }
@@ -133,6 +144,8 @@ enum Mode {
 #[derive(Clone, Debug, PartialEq)]
 enum Page {
     Home,
+    /// "Who uses this computer?": the adults and the children
+    Family,
     Child(String),
     /// The applications a child may use
     Apps(String),
@@ -172,6 +185,16 @@ enum Message {
     Face(PathBuf),
     Back,
     ShowAdd,
+    /// "Add an adult": COSMIC Settings' Users page
+    AddAdult,
+    /// The window back in front: the accounts read again (one made in
+    /// COSMIC Settings meanwhile)
+    Focused,
+    /// The list of the apps for children opened (true) or closed, an app
+    /// picked or not, and the end of their install
+    KidsChoose(bool),
+    Kid(String, bool),
+    KidsInstalled(Vec<String>, Outcome),
     /// A change to the rules of the account shown
     Rules(Rules),
     /// End of saving the rules: whether it worked (None: cancelled)
@@ -257,6 +280,10 @@ struct App {
     /// The pictures to pick from, and the one picked, for a new child
     faces: Vec<(PathBuf, widget::image::Handle)>,
     face: Option<PathBuf>,
+    /// The apps for children picked for the new account, and whether
+    /// their list is open
+    kids: BTreeSet<String>,
+    kids_open: bool,
     /// The tabs of a child's page
     tabs: segmented_button::SingleSelectModel,
     busy: bool,
@@ -303,6 +330,8 @@ enum Retry {
     Create,
     Give,
     Remove(String),
+    /// Installing the apps for children
+    Kids(Vec<String>),
 }
 
 fn load() -> Task<Message> {
@@ -371,6 +400,14 @@ impl App {
     fn account(&self, user: &str) -> Option<&Account> {
         self.accounts.iter().find(|account| account.user == user)
     }
+
+    /// The page the window opens on, which Back comes back to
+    fn first_page(&self) -> Page {
+        match self.mode {
+            Mode::Parent { family: true, .. } => Page::Family,
+            _ => Page::Home,
+        }
+    }
 }
 
 impl Application for App {
@@ -389,7 +426,7 @@ impl Application for App {
 
     /// "Back" in the header bar, on every page but the first
     fn header_start(&self) -> Vec<Element<'_, Message>> {
-        if matches!(self.mode, Mode::Parent { .. }) && self.page != Page::Home {
+        if matches!(self.mode, Mode::Parent { .. }) && self.page != self.first_page() {
             vec![
                 widget::button::text(tr("Back"))
                     .leading_icon(widget::icon::from_name("go-previous-symbolic"))
@@ -406,6 +443,7 @@ impl Application for App {
             Mode::Parent {
                 user: Some(user), ..
             } => Page::Child(user.clone()),
+            Mode::Parent { family: true, .. } => Page::Family,
             _ => Page::Home,
         };
         let mut app = App {
@@ -421,6 +459,8 @@ impl Application for App {
             password_hidden: true,
             faces: Vec::new(),
             face: None,
+            kids: all_kids_apps(),
+            kids_open: false,
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
                 .insert(|b| b.text(tr("Applications")).data(Tab::Apps))
@@ -453,9 +493,12 @@ impl Application for App {
             app.core.window.show_maximize = false;
             app.core.window.show_minimize = false;
         }
-        let title = match app.core.main_window_id() {
-            Some(id) => app.set_window_title(tr("Parental controls").to_owned(), id),
-            None => Task::none(),
+        let title = match (&app.mode, app.core.main_window_id()) {
+            (Mode::Parent { family: true, .. }, Some(id)) => {
+                app.set_window_title(tr("Who uses this computer?").to_owned(), id)
+            }
+            (_, Some(id)) => app.set_window_title(tr("Parental controls").to_owned(), id),
+            (_, None) => Task::none(),
         };
         let apps = match &app.page {
             Page::Child(_) => load_apps(),
@@ -502,7 +545,7 @@ impl Application for App {
                     self.page = Page::Child(user.clone());
                     return Task::none();
                 }
-                self.page = Page::Home;
+                self.page = self.first_page();
                 return load();
             }
             Message::Tab(entity) => {
@@ -520,6 +563,12 @@ impl Application for App {
                     }
                 }
             }
+            Message::AddAdult => process::spawn("cosmic-settings", &["users"]),
+            Message::Focused => {
+                if self.accounts_read && matches!(self.page, Page::Home | Page::Family) {
+                    return load();
+                }
+            }
             Message::Face(face) => self.face = Some(face),
             Message::ShowAdd => {
                 self.name.clear();
@@ -530,6 +579,8 @@ impl Application for App {
                     .faces
                     .get(self.accounts.len() * 7 % self.faces.len().max(1))
                     .map(|(face, _)| face.clone());
+                self.kids = all_kids_apps();
+                self.kids_open = false;
                 self.page = Page::Add;
                 // The usual applications are ticked for the new account
                 if self.apps.is_none() {
@@ -593,7 +644,11 @@ impl Application for App {
                 if let Some(face) = &self.face {
                     args.push(face.to_string_lossy().into_owned());
                 }
-                let rules = Rules::new_child(self.usual_apps());
+                // The usual applications and the apps for children (allowed
+                // before they are installed)
+                let mut allowed = self.usual_apps();
+                allowed.extend(self.kids.iter().cloned());
+                let rules = Rules::new_child(allowed);
                 let input = format!("{}\n{}", self.password, rules.to_json());
                 self.card = None;
                 return Task::perform(failure::run("pkexec", args, Some(input)), move |result| {
@@ -607,7 +662,12 @@ impl Application for App {
                         self.password.clear();
                         self.page = Page::Child(user);
                         self.tabs.activate_position(0);
-                        return load();
+                        let kids = self.kids_to_install();
+                        if kids.is_empty() {
+                            return load();
+                        }
+                        let toast = self.toast("Installing the apps for children…");
+                        return Task::batch([load(), toast, install_kids_apps(kids)]);
                     }
                     Some(Err(failure)) => {
                         self.card =
@@ -616,6 +676,29 @@ impl Application for App {
                     None => {}
                 }
             }
+            Message::KidsChoose(open) => self.kids_open = open,
+            Message::Kid(id, on) => {
+                if on {
+                    self.kids.insert(id);
+                } else {
+                    self.kids.remove(&id);
+                }
+            }
+            Message::KidsInstalled(ids, result) => match result {
+                Some(Ok(())) => {
+                    let toast = self.toast("Apps for children installed");
+                    // Their names and icons in the applications list
+                    return Task::batch([toast, load_apps()]);
+                }
+                Some(Err(failure)) => {
+                    self.card = Some(Card::new(
+                        tr("Apps for children"),
+                        failure,
+                        Retry::Kids(ids),
+                    ));
+                }
+                None => {}
+            },
             Message::Extra(minutes) => {
                 self.extra_typed = None;
                 self.extra = minutes;
@@ -685,6 +768,10 @@ impl Application for App {
                             Retry::Give => return self.update(Message::Give),
                             Retry::Remove(user) => {
                                 return self.remove(parental_remove::Remove::Confirm(user));
+                            }
+                            Retry::Kids(ids) => {
+                                let toast = self.toast("Installing the apps for children…");
+                                return Task::batch([toast, install_kids_apps(ids)]);
                             }
                         }
                     }
@@ -825,6 +912,7 @@ impl Application for App {
         let page = match (&self.mode, &self.page) {
             (Mode::MoreTime, _) => self.more_time(),
             (Mode::Parent { .. }, Page::Home) => self.home(),
+            (Mode::Parent { .. }, Page::Family) => self.family(),
             (Mode::Parent { .. }, Page::Child(user)) => self.child(user),
             (Mode::Parent { .. }, Page::Apps(user)) => self.apps_page(user),
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
@@ -837,27 +925,33 @@ impl Application for App {
     /// the page (a card in the page would push its rows down), as in
     /// Sterenn OS Tools and the tour
     fn dialog(&self) -> Option<Element<'_, Message>> {
+        if self.kids_open && self.page == Page::Add {
+            return Some(self.kids_dialog());
+        }
         self.card
             .as_ref()
             .map(|card| card.dialog(Message::Card))
             .or_else(|| self.remove_dialog())
     }
 
-    /// Escape closes that dialog
-    /// Shift, for a click on a day of the week that adds it
+    /// Shift, for a click on a day of the week that adds it; the window
+    /// back in front
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard};
+        use cosmic::iced::{Event, event, keyboard, window};
         event::listen_with(|event, _, _| match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 Some(Message::Shift(modifiers.shift()))
             }
+            Event::Window(window::Event::Focused) => Some(Message::Focused),
             _ => None,
         })
     }
 
+    /// Escape closes that dialog
     fn on_escape(&mut self) -> Task<Message> {
         self.card = None;
         self.removing = None;
+        self.kids_open = false;
         Task::none()
     }
 }

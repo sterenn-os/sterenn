@@ -282,6 +282,34 @@ pub(super) fn warning_icon<'a>() -> Element<'a, Message> {
         .into()
 }
 
+/// A word in a small rounded box next to a row's title: "Recommended",
+/// "Child" (on the accent color), "Adult"
+pub(super) fn pill<'a>(label: &'static str, accent: bool) -> Element<'a, Message> {
+    text::caption(tr(label))
+        .apply(widget::container)
+        .padding([1, 8])
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let (background, text) = if accent {
+                (cosmic.accent_color(), cosmic.accent.on)
+            } else {
+                let mut background = cosmic.on_bg_color();
+                background.alpha = 0.12;
+                (background, cosmic.on_bg_color())
+            };
+            cosmic::iced::widget::container::Style {
+                background: Some(cosmic::iced::Color::from(background).into()),
+                text_color: Some(cosmic::iced::Color::from(text)),
+                border: cosmic::iced::Border {
+                    radius: 10.0.into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
 pub(super) fn avatar<'a>(account: &Account, size: u16) -> Element<'a, Message> {
     match &account.avatar {
         Some(handle) => widget::image(handle.clone())
@@ -616,23 +644,7 @@ impl App {
                             .spacing(space_s)
                             .align_y(Alignment::Center)
                             .push(style::row_title(tr("Block unsuitable websites")))
-                            .push(
-                                text::caption(tr("Recommended"))
-                                    .apply(widget::container)
-                                    .padding([1, 8])
-                                    .class(theme::Container::custom(|theme| {
-                                        let cosmic = theme.cosmic();
-                                        cosmic::iced::widget::container::Style {
-                                            background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
-                                            text_color: Some(cosmic::iced::Color::from(cosmic.accent.on)),
-                                            border: cosmic::iced::Border {
-                                                radius: 10.0.into(),
-                                                ..Default::default()
-                                            },
-                                            ..Default::default()
-                                        }
-                                    })),
-                            ),
+                            .push(pill("Recommended", true)),
                     )
                     .push(
                         style::dim_caption(tr("Adult content, gambling and malicious sites, in every browser. Safe search is forced. Uses the CleanBrowsing family filter."))
@@ -784,10 +796,14 @@ impl App {
             )
             // What the account gets, so that a parent is not surprised that
             // an application does not open
-            .push(settings::section().add(settings::item_row(vec![two_lines(
-                tr("To start with"),
-                starting_rules(),
-            )])))
+            .push(
+                settings::section()
+                    .add(settings::item_row(vec![two_lines(
+                        tr("To start with"),
+                        starting_rules(),
+                    )]))
+                    .add(self.kids_row()),
+            )
             .push(
                 widget::row::with_capacity(2)
                     .spacing(space_s)

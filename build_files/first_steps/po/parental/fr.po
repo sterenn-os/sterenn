@@ -717,6 +717,105 @@ msgstr "Le lendemain, pas d’école"
 msgid "Until the morning, at"
 msgstr "Jusqu’au matin, à"
 
+# Who uses this computer? (parental_family.rs): the adults and the children
+msgid "Who uses this computer?"
+msgstr "Qui utilise cet ordinateur ?"
+
+msgid "One account per person: everyone finds their own files, wallpaper and settings."
+msgstr "Un compte par personne : chacun retrouve ses fichiers, son fond d’écran et ses réglages."
+
+msgid "Administrator · this is you"
+msgstr "Administrateur · c’est vous"
+
+msgid "Adult"
+msgstr "Adulte"
+
+msgid "Child"
+msgstr "Enfant"
+
+msgid "Set up…"
+msgstr "Régler…"
+
+msgid "Add an adult"
+msgstr "Ajouter un adulte"
+
+msgid "Add a child"
+msgstr "Ajouter un enfant"
+
+msgid "Everyone picks their account on the login screen."
+msgstr "Chacun choisit son compte sur l’écran de connexion."
+
+msgid "Switch person without closing your session:"
+msgstr "Changer de personne sans fermer sa session :"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Escape"
+msgstr "Échap"
+
+msgid "{} a day"
+msgstr "{} par jour"
+
+msgid "{} a day, {} at the weekend"
+msgstr "{} par jour, {} le week-end"
+
+msgid "Between {} and {} a day"
+msgstr "Entre {} et {} par jour"
+
+msgid "no computer from {start} to {end}"
+msgstr "pas d’ordinateur de {start} à {end}"
+
+msgid "No time limits"
+msgstr "Pas de limite de temps"
+
+# The apps for children of a new child's account (parental_kids.rs)
+msgid "Apps for children"
+msgstr "Applis pour enfants"
+
+msgid "Installed and allowed for {name}: {apps}."
+msgstr "Installées et autorisées pour {name} : {apps}."
+
+msgid "Installed and allowed: {}."
+msgstr "Installées et autorisées : {}."
+
+msgid "None. You can install some later from COSMIC Store."
+msgstr "Aucune. Vous pourrez en installer plus tard depuis COSMIC Store."
+
+msgid "Free apps from Flathub, installed with the account and allowed for the child."
+msgstr "Des applis libres de Flathub, installées avec le compte et autorisées pour l’enfant."
+
+msgid "Done"
+msgstr "Terminé"
+
+msgid "Games and stories made with blocks"
+msgstr "Des jeux et des histoires à créer avec des blocs"
+
+msgid "More than 100 educational activities"
+msgstr "Plus de 100 activités éducatives"
+
+msgid "Drawing, with stamps and sounds"
+msgstr "Du dessin, avec des tampons et des sons"
+
+msgid "Learning to type, as a game"
+msgstr "Apprendre à taper au clavier en jouant"
+
+msgid "Arithmetic, as a game"
+msgstr "Le calcul en jouant"
+
+msgid "Kart racing"
+msgstr "Course de karts"
+
+msgid "Installing the apps for children…"
+msgstr "Installation des applis pour enfants…"
+
+msgid "Apps for children installed"
+msgstr "Applis pour enfants installées"
+
+# Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
+msgid "Standard account · this is you"
+msgstr "Compte standard · c’est vous"
+
 msgid "School days"
 msgstr "Jours d’école"
 
