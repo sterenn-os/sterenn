@@ -64,12 +64,11 @@ def text_problems(text, terms):
                 yield number, "an email address"
         for match in HOME.finditer(line):
             name = next(g for g in match.groups() if g is not None)
-            if name.lower() not in TEST_ACCOUNTS and name[0] not in "$<{*%":
+            # ${USER}, <user>, * and the like are placeholders
+            if name[0].isalnum() and name.lower() not in TEST_ACCOUNTS:
                 yield number, "a home folder of an account that is not a test one (TEST_ACCOUNTS)"
         if PHONE.search(line):
             yield number, "a phone number"
-        if SVG_EDITOR.search(line):
-            yield number, "an editor's metadata (file path or author): save as plain SVG"
         folded = fold(line)
         if any(term.search(folded) for term in terms):
             yield number, "a private term (PERSONAL_TERMS)"
@@ -123,6 +122,8 @@ def check_files(terms):
             if any(term.search(fold(text)) for term in terms):
                 yield f"{path}: a private term (PERSONAL_TERMS)"
             continue
+        if path.endswith(".svg") and SVG_EDITOR.search(text):
+            yield f"{path}: an editor's metadata (file path or author): save it as plain SVG"
         for number, what in text_problems(text, terms):
             yield f"{path}:{number}: {what}"
 
