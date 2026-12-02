@@ -1,0 +1,12 @@
+[Unit]
+Description=Update who may write in the Family folder when the accounts change
+
+[Path]
+# An account added or removed (useradd writes a new file renamed over it)
+PathChanged=/etc/passwd
+# A child's rules ("Family folder" in Parental controls)
+PathChanged=/etc/sterenn/parental-controls
+Unit=sterenn-family-folder.service
+
+[Install]
+WantedBy=multi-user.target

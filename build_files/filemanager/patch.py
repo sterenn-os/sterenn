@@ -13,7 +13,10 @@ The patch also puts the canonical path of each user folder in the table,
 and two folders the table does not know: Projects (xdg-user-dirs, its
 XDG_PROJECTS_DIR) and Games (made by /usr/libexec/sterenn-games-folder, its
 XDG_GAMES_DIR), read from the user's user-dirs.dirs, with the icons of the
-Sterenn OS icon theme (branding/icons/build.py).
+Sterenn OS icon theme (branding/icons/build.py). The Family folder shared
+by the accounts (/var/home/Family, made by /usr/libexec/sterenn-family-folder)
+gets its icon too, and its name in the user's language in the path bar,
+where it is a place of its own, like the home.
 Each replacement must match exactly once, so the build fails loudly when a
 new upstream version changes this code. Usage: patch.py <source dir>
 """
@@ -79,6 +82,8 @@ replace(
             }
         }
     }
+    // Sterenn OS: the Family folder shared by the accounts
+    special_dirs.insert(PathBuf::from("/var/home/Family"), "folder-family");
     // Sterenn OS: locations are opened by their canonical path (/home is a
     // link to /var/home on Fedora Atomic systems), so find them by it too
     let canonical: Vec<_> = special_dirs
@@ -93,5 +98,40 @@ replace(
     special_dirs.extend(canonical);
     special_dirs
 });
+""",
+)
+
+
+# The path bar's names, in src/item/mod.rs since COSMIC 1.12, src/tab.rs before
+replace(
+    ["src/tab.rs", "src/item/mod.rs"],
+    """            if path == crate::home_dir() {
+                found_home = true;
+                fl!("home")
+            } else {
+""",
+    r"""            if path == crate::home_dir() {
+                found_home = true;
+                fl!("home")
+            } else if path == std::path::Path::new("/var/home/Family") {
+                // Sterenn OS: the Family folder shared by the accounts, a
+                // place of its own like the home (no "/ > var > home" before
+                // it), named in the user's language like its sidebar entry
+                // (/usr/libexec/sterenn-family-folder)
+                found_home = true;
+                let language = ["LC_ALL", "LC_MESSAGES", "LANG"]
+                    .iter()
+                    .find_map(|name| std::env::var(name).ok().filter(|v| !v.is_empty()))
+                    .unwrap_or_default();
+                match language.get(..2) {
+                    Some("fr") => "Famille",
+                    Some("de") => "Familie",
+                    Some("es") => "Familia",
+                    Some("it") => "Famiglia",
+                    Some("pt") => "Família",
+                    _ => "Family",
+                }
+                .to_string()
+            } else {
 """,
 )

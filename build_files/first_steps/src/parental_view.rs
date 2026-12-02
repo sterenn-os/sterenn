@@ -136,6 +136,28 @@ fn starting_rules() -> String {
         .replace("{end}", &parental_rules::clock(rules.bedtime_end))
 }
 
+/// The Family folder that the accounts share (family_folder.rs): whether
+/// the child may add and change files there, or only open them. A change
+/// counts from the child's next login.
+fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
+    settings::section()
+        .add(
+            settings::item_row(vec![
+                widget::icon::from_name("folder-family").size(32).into(),
+                two_lines(
+                    tr("Family folder"),
+                    tr("{name} can add and change files there. Off: {name} can only open them.")
+                        .replace("{name}", &account.name),
+                ),
+                widget::toggler(rules.family_folder)
+                    .on_toggle(Message::FamilyFolder)
+                    .into(),
+            ])
+            .spacing(theme::spacing().space_s),
+        )
+        .into()
+}
+
 /// A warning in a row: the caption in the theme's warning color
 pub(super) fn warning_caption<'a>(caption: String) -> Element<'a, Message> {
     text::caption(caption)
@@ -512,7 +534,9 @@ impl App {
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(tabs);
         content = match self.tabs.active_data::<Tab>().copied().unwrap_or(Tab::Time) {
             Tab::Time => content.push(screen).push(bedtime),
-            Tab::Apps => content.push(self.apps_section(account, &rules)),
+            Tab::Apps => content
+                .push(self.apps_section(account, &rules))
+                .push(family_section(account, &rules)),
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),
         };

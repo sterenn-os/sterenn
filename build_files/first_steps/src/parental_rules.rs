@@ -57,6 +57,9 @@ pub struct Rules {
     pub block_social: bool,
     /// Only the allowed sites can be reached
     pub only_allowed: bool,
+    /// May add and change files in the Family folder (family_folder.rs);
+    /// off: only open them
+    pub family_folder: bool,
 }
 
 impl Default for Rules {
@@ -78,6 +81,7 @@ impl Default for Rules {
             allowed_sites: BTreeSet::new(),
             block_social: false,
             only_allowed: false,
+            family_folder: true,
         }
     }
 }
@@ -139,6 +143,7 @@ impl Rules {
             allowed_sites: sites(&value["sites"]["allowed"]),
             block_social: value["sites"]["social"].as_bool().unwrap_or(false),
             only_allowed: value["sites"]["only_allowed"].as_bool().unwrap_or(false),
+            family_folder: value["family_folder"].as_bool().unwrap_or(true),
         })
     }
 
@@ -155,6 +160,7 @@ impl Rules {
                 "social": self.block_social,
                 "only_allowed": self.only_allowed,
             },
+            "family_folder": self.family_folder,
         })
         .to_string()
     }
@@ -855,7 +861,12 @@ mod tests {
         sites.exception_sites = ["vikidia.org".to_owned()].into();
         sites.allowed_sites = ["lumni.fr".to_owned()].into();
         sites.block_social = true;
-        assert_eq!(Rules::from_json(&sites.to_json()), Some(sites));
+        assert_eq!(Rules::from_json(&sites.to_json()), Some(sites.clone()));
+        // The Family folder: open only, and writable in rules made before it
+        let mut family = sites;
+        family.family_folder = false;
+        assert_eq!(Rules::from_json(&family.to_json()), Some(family));
+        assert!(Rules::from_json("{}").is_some_and(|rules| rules.family_folder));
         let mut usage = Usage::default();
         for day in 1..=9 {
             let n = Now {

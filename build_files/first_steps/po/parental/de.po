@@ -672,3 +672,10 @@ msgstr "Nov."
 
 msgid "Dec"
 msgstr "Dez."
+
+# The Family folder (parental_view.rs, family_section)
+msgid "Family folder"
+msgstr "Ordner „Familie“"
+
+msgid "{name} can add and change files there. Off: {name} can only open them."
+msgstr "{name} kann dort Dateien ablegen und ändern. Aus: {name} kann sie nur öffnen."

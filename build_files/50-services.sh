@@ -4,6 +4,8 @@ set -euox pipefail
 
 systemctl enable \
     brew-setup.service \
+    sterenn-family-folder.path \
+    sterenn-family-folder.service \
     sterenn-flatpark-off.service \
     sterenn-login-pictures.path \
     sterenn-login-pictures.service \
@@ -63,6 +65,10 @@ systemctl --global enable sterenn-housekeeping.timer
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)
 systemctl --global enable sterenn-games-folder.service
+
+# The Family folder in Files' sidebar once the computer has two accounts,
+# and its files kept writable by the family (/usr/libexec/sterenn-family-folder)
+systemctl --global enable sterenn-family-folder-session.service
 
 # LocalSend (a first-boot app; the tour's "Send without a cable") finds
 # phones on the same network and receives their files on port 53317, which

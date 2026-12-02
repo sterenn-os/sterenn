@@ -74,6 +74,9 @@ GLYPHS = {
     "games": stroke("M-6.5 -6h13a5 5 0 0 1 4.9 4.1l1.3 7.2a3 3 0 0 1-5.1 2.6L4.5 4.5h-9l-3.1 3.4"
                     "a3 3 0 0 1-5.1-2.6l1.3-7.2A5 5 0 0 1-6.5 -6z", 2.1)
     + stroke("M-6 -2.5v5M-8.5 0h5", 2) + dot(5, -2, 1.5) + dot(7.6, 0.8, 1.5),
+    # A grown-up and a child: the Family folder shared by the accounts
+    "family": stroke("M-3.5 -4.2a3.3 3.3 0 1 0 0.01 0zM-10.5 9a7 7 0 0 1 14 0")
+    + stroke("M7.2 -0.4a2.4 2.4 0 1 0 0.01 0zM3.6 9a3.6 3.6 0 0 1 7.2 0"),
     "network": stroke("M0 -9a9 9 0 1 0 0.01 0z")
     + stroke("M-9 0h18M0 -9c-4 4-4 14 0 18M0 -9c4 4 4 14 0 18", 1.8),
     "recent": stroke("M0 -9a9 9 0 1 0 0.01 0z") + stroke("M0 -5v5l4 3"),
@@ -172,6 +175,8 @@ PLACES = {
     # Tela has no icon for the Projects folder (xdg-user-dirs): our own name,
     # which COSMIC Files asks for (build_files/filemanager/patch.py)
     "folder-projects": "code",
+    # The Family folder (/var/home/Family): our own name too
+    "folder-family": "family",
     "default-folder-recent": "recent",
     "default-user-desktop": "desktop",
     "default-user-home": "home",
@@ -707,6 +712,18 @@ ACTIONS = [
 ]
 
 
+# Places' symbolic icons that the icon themes do not have, 16x16 like the
+# session actions: the Family folder in COSMIC Files' sidebar, a grown-up
+# and a child (filled shapes that do not overlap: evenodd)
+PLACES_SYMBOLIC = {
+    "folder-family-symbolic":
+    "M2.6,4.3 a2.6,2.6 0 1 0 5.2,0 a2.6,2.6 0 1 0 -5.2,0 Z"
+    "M0.7,14.5 a4.5,4.5 0 0 1 9,0 Z"
+    "M10.7,7.6 a2,2 0 1 0 4,0 a2,2 0 1 0 -4,0 Z"
+    "M9.8,14.5 a2.9,2.9 0 0 1 5.8,0 Z",
+}
+
+
 def symbolic(d):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
             f'<path fill="{SYMBOLIC_COLOR}" fill-rule="evenodd" d="{d}"/></svg>\n')
@@ -736,6 +753,9 @@ def main():
     for name, symbol in PLACES.items():
         is_open = symbol == "open"
         (places / f"{name}.svg").write_text(folder(None if is_open else symbol, open_=is_open))
+
+    for name, d in PLACES_SYMBOLIC.items():
+        (places / f"{name}.svg").write_text(symbolic(d))
 
     for symbol, (color, names) in MIMETYPES.items():
         (mimetypes / f"{names[0]}.svg").write_text(page(symbol, color))

@@ -510,6 +510,20 @@ systemctl --global is-enabled sterenn-games-folder.service
 test -s /usr/share/icons/sterenn/layer/places/folder-projects.svg
 test -e /usr/share/icons/sterenn/layer/places/folder-games.svg
 grep -q XDG_GAMES_DIR /usr/bin/cosmic-files
+# The Family folder shared by the accounts: its group, the service that
+# makes it and sets who may write there, its part in each session, and its
+# icons and name in Files (patch.py)
+grep -qx 'g sterenn-family -' /usr/lib/sysusers.d/sterenn-family.conf
+test -x /usr/libexec/sterenn-family-folder
+if ldd /usr/libexec/sterenn-family-folder | grep 'not found'; then
+    echo "sterenn-family-folder: missing libraries"; exit 1
+fi
+systemctl is-enabled sterenn-family-folder.service
+systemctl is-enabled sterenn-family-folder.path
+systemctl --global is-enabled sterenn-family-folder-session.service
+test -s /usr/share/icons/sterenn/layer/places/folder-family.svg
+test -s /usr/share/icons/sterenn/layer/places/folder-family-symbolic.svg
+grep -q /var/home/Family /usr/bin/cosmic-files
 # Its warning and the Maintenance page's "Empty" (gio trash --empty)
 command -v notify-send >/dev/null
 command -v gio >/dev/null

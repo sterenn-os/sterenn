@@ -1,0 +1,27 @@
+[Unit]
+Description=Make the Family folder shared by the accounts, and who may write in it
+After=local-fs.target systemd-sysusers.service
+# Before the first logins of a startup: a session gets its groups at login
+Before=systemd-user-sessions.service
+# Also started by sterenn-family-folder.path when an account or a child's
+# rules change, which can come in bursts: a start limit would stop the path
+# unit for good
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-family-folder sync
+# Root, for the folder next to the homes and its group (/etc/group stays
+# writable), but nothing more. No RestrictSUIDSGID: the folder is setgid
+NoNewPrivileges=yes
+ProtectSystem=true
+PrivateTmp=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

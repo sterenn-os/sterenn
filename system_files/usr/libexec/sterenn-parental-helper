@@ -77,7 +77,8 @@ read_rules() {
             allowed: ((.sites.allowed // []) | sites),
             social: ((.sites.social // false) | flag),
             only_allowed: ((.sites.only_allowed // false) | flag)
-          }
+          },
+          family_folder: (if has("family_folder") then (.family_folder | flag) else true end)
         }' <<<"$1" || { echo "Rules not understood: $1" >&2; return 1; }
 }
 
