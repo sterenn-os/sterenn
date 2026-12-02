@@ -1851,7 +1851,7 @@ parental_checks() {
                 16) hours+="$(( seconds * 3 / 10 ))" ;;
                 17) hours+="$(( seconds * 4 / 10 ))" ;;
                 18) hours+="$(( seconds - seconds * 3 / 10 - seconds * 4 / 10 ))" ;;
-                *) hours+=0 ;;
+                *) hours+="0" ;;
             esac
             (( hour < 23 )) && hours+=','
         done
