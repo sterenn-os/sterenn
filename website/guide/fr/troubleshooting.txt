@@ -1,0 +1,118 @@
+title: Dépannage
+head: Dépannage · Guide de Sterenn OS
+description: Que faire si l'ordinateur ou le bureau ne démarre pas, si un problème suit une mise à jour, si une application ne marche pas ou si les mises à jour bloquent.
+lead: La plupart des problèmes sur Sterenn OS se réparent : la version précédente reste installée, et les réglages du bureau peuvent être remis comme avant. Commencez par la première solution de chaque partie.
+
+## L'ordinateur ne démarre pas {#no-boot | Ne démarre pas}
+Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez la version précédente.
+
+1. Allumez l'ordinateur et appuyez plusieurs fois sur [[Échap]] (ou maintenez [[Maj]]) jusqu'à ce que le menu de démarrage s'affiche.
+2. Choisissez la deuxième entrée, marquée `ostree:1` : c'est la version que vous aviez avant la mise à jour.
+3. Une fois sur le bureau, ouvrez le **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), tapez la commande ci-dessous, appuyez sur [[Entrée]] et tapez votre mot de passe, pour que les démarrages suivants utilisent aussi cette version.
+
+```
+sudo bootc rollback
+```
+
+Les mises à jour automatiques pourraient réinstaller la version cassée : mettez-les en pause jusqu'à ce qu'une correction sorte, avec les commandes de [Quelque chose ne va pas depuis une mise à jour](#bad-update).
+
+## Quelque chose ne va pas depuis une mise à jour {#bad-update | Depuis une mise à jour}
+Revenez à la version que vous aviez avant : ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).
+
+Ensuite, [dites-nous ce qui ne va pas](#report), pour que la prochaine version le corrige.
+
+::: expert
+```
+sudo bootc rollback            # utiliser la version précédente au prochain redémarrage
+sudo systemctl reboot
+ujust toggle-updates disable   # mettre en pause les mises à jour automatiques
+ujust toggle-updates enable    # les réactiver plus tard
+```
+:::
+
+## Le bureau ne démarre pas {#no-desktop | Pas de bureau}
+Écran noir, ou retour à l'écran de connexion après avoir tapé votre mot de passe ? Les réglages de votre bureau en sont peut-être la cause.
+
+1. Appuyez sur [[Ctrl]] + [[Alt]] + [[F3]] pour ouvrir une console texte, puis connectez-vous avec votre nom d'utilisateur et votre mot de passe.
+2. Tapez les commandes ci-dessous, chacune suivie de [[Entrée]] : elles remettent à zéro les réglages du bureau (vos fichiers et vos applications ne sont pas touchés), puis redémarrent.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Si le problème est apparu après une mise à jour, revenez plutôt à la version précédente : voir [L'ordinateur ne démarre pas](#no-boot).
+
+## Réparer l'apparence, les réglages ou les applications {#repair | Réparer}
+Un panneau, le dock ou un raccourci ne se comporte plus comme avant, l'apparence de Sterenn OS a disparu, ou une application fournie avec Sterenn OS manque ?
+
+1. Ouvrez **Outils Sterenn OS**, puis **Réparer**.
+2. Cliquez sur le bouton de ce qu'il faut remettre, puis déconnectez-vous et reconnectez-vous pour terminer.
+
+- **L'apparence de Sterenn OS**, **Rétablir** : les couleurs, le thème sombre, les icônes, les polices et le fond d'écran. Le panneau, le dock, le clavier et les raccourcis restent.
+- **Tous les réglages du bureau**, **Réinitialiser** : tous les réglages du bureau reviennent à ceux par défaut. Une copie des réglages actuels est gardée.
+- **Applications fournies avec Sterenn OS**, **Réinstaller** : remet celles qui ont été retirées.
+
+!shot repair | La page Réparer d'Outils Sterenn OS : Applications fournies avec Sterenn OS, toutes installées ; L'apparence de Sterenn OS, avec Rétablir ; Tous les réglages du bureau, avec Réinitialiser. | Réparer, dans Outils Sterenn OS.
+
+## Une application ne marche pas {#apps | Une application}
+1. Fermez l'application, puis rouvrez-la.
+2. Vérifiez qu'elle est à jour : dans **COSMIC Store**, ouvrez **Mises à jour**, puis **Tout mettre à jour**.
+3. Toujours en panne ? Retirez-la, puis réinstallez-la (voir [Retirer une application](../apps/#remove)). Vos documents restent.
+
+::: expert
+Réparer les Flatpaks installés, ou lancer une application avec des réglages neufs en mettant ses données de côté (remettez le dossier en place pour annuler) :
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Une application de FlatPark se comporte mal ? `ujust toggle-flatpark off` retire ses applications et désactive FlatPark.
+:::
+
+## Les mises à jour ne s'installent pas {#no-updates | Mises à jour}
+1. Vérifiez que l'ordinateur est connecté à Internet.
+2. Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, et cliquez sur **Vérifier maintenant**.
+3. La page indique **Les mises à jour sont en pause** ? L'ordinateur reste sur une version que vous avez choisie : cliquez sur **Reprendre les mises à jour**.
+4. Le disque est plein ? Voir [Libérer de l'espace](../files/#free-up-space).
+
+::: expert
+Lancez la mise à jour à la main pour voir l'erreur, et vérifiez que les mises à jour automatiques sont activées :
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Le pilote NVIDIA ne se charge pas {#nvidia | NVIDIA}
+Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu'une fois autorisé. Ouvrez **Outils Sterenn OS**, puis **Pilote NVIDIA** : la page montre quoi faire, étape par étape. Voir [Cartes graphiques NVIDIA](../devices/#nvidia).
+
+Vous avez installé l'édition standard sur un ordinateur avec une carte NVIDIA ? La même page propose l'édition NVIDIA : cliquez sur **L'utiliser**.
+
+## Obtenir de l'aide {#help | Obtenir de l'aide}
+Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide** :
+
+- **Lire le guide** : ce guide.
+- **Poser une question** : d'autres utilisateurs et les créateurs de Sterenn OS répondent, dans les [Discussions](https://github.com/sterenn-os/sterenn/discussions). Il faut un compte GitHub gratuit.
+- **Signaler un problème** : voir ci-dessous.
+
+!shot get-help | La page Obtenir de l'aide d'Outils Sterenn OS : Lire le guide et Revoir Premiers pas, chacun avec un bouton Ouvrir ; sous Parler à quelqu'un, Poser une question avec Ouvrir, et Signaler un problème avec Signaler et Voir les détails. | Obtenir de l'aide, dans Outils Sterenn OS.
+
+## Signaler un problème {#report | Signaler un problème}
+1. Sur l'ordinateur qui a le problème, ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**.
+2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Voir les détails** montre d'abord ce que le rapport contiendra.
+3. Le rapport s'ouvre dans votre navigateur, rempli avec les détails de l'ordinateur, sans données personnelles. Dites ce que vous avez fait et ce qui s'est passé, puis envoyez-le. Il faut un compte GitHub.
+
+::: expert
+Le même rapport depuis un terminal, puis les erreurs du démarrage précédent, si le problème est apparu à ce moment-là :
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Mises à jour](../updates/)
+- [Pour les initiés](../advanced/)
+- [Problèmes de sécurité : les signaler en privé](../privacy/#report)

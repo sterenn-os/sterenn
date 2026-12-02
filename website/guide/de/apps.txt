@@ -1,0 +1,86 @@
+title: Apps
+head: Apps · Anleitung für Sterenn OS
+description: Die bekanntesten Apps mit wenigen Klicks installieren, jede andere App in COSMIC Store finden, Lieblingsseiten als Apps öffnen und Windows-Programme ersetzen.
+lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl in den Sterenn OS Werkzeugen und alle anderen Apps in COSMIC Store.
+
+## Die bekanntesten Apps installieren {#install-apps | Die bekanntesten Apps}
+**Apps installieren** ist eine Auswahl, kein Store: für jeden Bedarf die bekanntesten Apps, kostenlos, die meistgenutzten schon angehakt.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Apps installieren**.
+2. Klicken Sie auf einen Bedarf, zum Beispiel **Büro** oder **Spiele**.
+3. Haken Sie die gewünschten Apps an, entfernen Sie den Haken bei denen, die weg sollen, und klicken Sie auf **Anwenden**.
+
+!shot install-apps | Die Seite Apps installieren der Sterenn OS Werkzeuge: zehn Bereiche, jeder mit einigen App-Namen, von Büro (LibreOffice, OnlyOffice) bis Entwicklung (VS Code, Docker, Zed). Unten Eine andere App? mit der Schaltfläche COSMIC Store öffnen. | Apps installieren, in den Sterenn OS Werkzeugen.
+
+Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek. Eine angehakte, graue App gehört zu Sterenn OS. Die Tour „Erste Schritte“ bietet dieselbe Auswahl.
+
+## Jede andere App finden {#store | Andere Apps}
+**COSMIC Store** bietet Tausende weitere Apps, kostenlos, von Flathub. Sie aktualisieren sich selbst und können dem System nicht schaden.
+
+1. Öffnen Sie **COSMIC Store** im Dock.
+2. Tippen Sie den Namen der App oben links in die Suche und klicken Sie sie an.
+3. Klicken Sie auf **Installieren**.
+
+!shot store | COSMIC Store: links Entdecken, die Kategorien (Erstellen, Arbeiten, Entwickeln, Lernen, Spielen, Entspannen, Kommunikation, Dienstprogramme), Installierte Apps und Aktualisierungen; rechts Empfehlung der Redaktion mit Slack, Telegram, Steam und anderen, dann Beliebte Apps mit Google Chrome, Firefox, Discord und Brave. | COSMIC Store.
+
+> note: **Auf dem Konto eines Kindes** fragt das Installieren einer App nach dem Passwort eines Elternteils, und die App bleibt gesperrt, bis ein Elternteil sie erlaubt. Siehe [Die Anwendungen wählen](../parental/#apps).
+
+## Ihre Lieblingsseiten als Apps {#web-apps | Web-Apps}
+WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fenster öffnen, mit ihrem Symbol bei Ihren Apps, wie eine App.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Web-Apps**.
+2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
+3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
+
+!shot web-apps | Die Seite Web-Apps: vierzehn Websites, jede mit einer Schaltfläche + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Photos), dann Eine andere Seite mit einem Adressfeld und Hinzufügen, und Auch zum Dock hinzufügen. | Web-Apps, in den Sterenn OS Werkzeugen.
+
+Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
+
+## Eine App entfernen {#remove}
+- **Eine App aus Apps installieren**: Entfernen Sie ihren Haken und klicken Sie auf **Anwenden**.
+- **Jede andere App**: Klicken Sie in **COSMIC Store** auf **Installierte Apps** und dann neben der App auf **Deinstallieren**.
+
+Ihre Dokumente bleiben. Wenn Sie ein Spiel entfernen, bleiben Ihre Spiele und Spielstände erhalten.
+
+## Ihre Windows- und Mac-Programme {#alternatives | Windows- und Mac-Programme}
+Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. Fast jedes hat eine kostenlose Entsprechung, oft schon installiert. Andere gibt es in COSMIC Store: Suchen Sie nach ihrem Namen.
+
+| Für | Unter Windows oder Mac | Unter Sterenn OS | Wo |
+| Surfen | Edge, Chrome, Safari | **Firefox** | {{Schon installiert}} · Chrome, Edge: Apps installieren, *Browser* |
+| E-Mail, Kalender | Outlook, Mail | **Thunderbird** | {{Schon installiert}} |
+| Büro | Word, Excel, PowerPoint | **LibreOffice** | Apps installieren, *Büro* |
+| Fotos | Fotos, Paint | **Bildbetrachter, Pinta** | {{Schon installiert}} |
+| Bildbearbeitung, Zeichnen | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Apps installieren, *Grafik und Fotos* |
+| Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Apps installieren, *Video und Streaming* |
+| Musik, Videos | Spotify, VLC | **Spotify, VLC**, ein Mediaplayer | COSMIC Store · Mediaplayer: {{schon installiert}} |
+| Anrufe, Chat | Teams, Zoom, Discord | **Dieselben Apps** | Apps installieren, *E-Mail, Chat und Anrufe* · Teams: COSMIC Store |
+| Spiele | Steam, Epic, GOG | **Steam, Heroic** | Apps installieren, *Spiele* |
+| Dateien, .zip-Archive | Explorer, Finder, 7-Zip | **Dateien** | {{Schon installiert}} |
+| Einstellungen | Systemsteuerung | **Einstellungen** | {{Schon installiert}} |
+| Task-Manager | Task-Manager | **COSMIC Monitor** | {{Schon installiert}} |
+| Updates | Windows Update | **Updates** | {{Schon installiert}} |
+| Sicherungen | Dateiversionsverlauf, Time Machine | **Datensicherung** | {{Schon installiert}} |
+| Passwörter | 1Password, LastPass, iCloud-Schlüsselbund | **Bitwarden, Secrets, KeePassXC** | Apps installieren, *Passwörter* |
+
+Ein Windows-Programm ohne Entsprechung? **Bottles**, in COSMIC Store, führt manche davon aus. Spiele mit Anti-Cheat und Adobe-Programme funktionieren meist nicht.
+
+## Ein heruntergeladenes Programm {#downloaded | Ein heruntergeladenes Programm}
+- **Ein AppImage** (eine Datei, die auf .AppImage endet): Öffnen Sie es. **Gear Lever** fügt es zu Ihren Apps hinzu und hält es aktuell.
+- **Eine .exe-Datei**: siehe [Ihre Windows- und Mac-Programme](#alternatives).
+- **Ein .deb- oder .rpm-Paket**: Es lässt sich unter Sterenn OS nicht installieren. Suchen Sie die App zuerst in COSMIC Store.
+
+Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
+
+## Spiele {#games}
+In **Apps installieren** installiert **Spiele** Steam, Heroic (für Epic Games, GOG und Amazon), Lutris und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+
+Ein Gamepad, per USB angeschlossen oder per Bluetooth gekoppelt, funktioniert in den meisten Spielen sofort.
+
+::: expert
+Kommandozeilenwerkzeuge installieren Sie mit Homebrew, und Pakete für eine andere Linux-Distribution laufen mit Distrobox in einem Container: siehe [Für Erfahrene](../advanced/#homebrew).
+:::
+
+related:
+- [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
+- [Microsoft-Schriften für Dokumente aus Windows](../devices/#fonts)
+- [Worauf jede App zugreifen darf](../privacy/#permissions)

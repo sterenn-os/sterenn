@@ -1,0 +1,118 @@
+title: Solução de problemas
+head: Solução de problemas · Guia do Sterenn OS
+description: O que fazer quando o computador não inicia, algo deu errado após uma atualização, um aplicativo ou a área de trabalho falha, ou as atualizações não instalam.
+lead: A maioria dos problemas no Sterenn OS pode ser desfeita: a versão anterior continua instalada, e as configurações da área de trabalho podem voltar a ser como eram. Comece pela primeira solução de cada parte.
+
+## O computador não inicia {#no-boot | Não inicia}
+Depois de uma atualização, o computador não chega mais à área de trabalho? Inicie a versão anterior.
+
+1. Ligue o computador e pressione [[Esc]] algumas vezes (ou segure [[Shift]]) até o menu de inicialização aparecer.
+2. Escolha a segunda entrada, marcada `ostree:1`: é a versão que você tinha antes da atualização.
+3. Já na área de trabalho, abra o **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), digite o comando abaixo, pressione [[Enter]] e digite sua senha, para que as próximas inicializações também usem essa versão.
+
+```
+sudo bootc rollback
+```
+
+As atualizações automáticas poderiam instalar de novo a versão com defeito: pause-as até sair uma correção, com os comandos de [Algo deu errado desde uma atualização](#bad-update).
+
+## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
+Volte para a versão que você tinha antes: abra as **Ferramentas do Sterenn OS**, depois **Voltar atrás**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e configurações continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).
+
+Depois, [conte para nós o que deu errado](#report), para que a próxima versão corrija.
+
+::: expert
+```
+sudo bootc rollback            # usar a versão anterior na próxima reinicialização
+sudo systemctl reboot
+ujust toggle-updates disable   # pausar as atualizações automáticas
+ujust toggle-updates enable    # reativá-las mais tarde
+```
+:::
+
+## A área de trabalho não inicia {#no-desktop | Sem área de trabalho}
+Tela preta, ou de volta à tela de login depois de digitar a senha? As configurações da sua área de trabalho podem ser a causa.
+
+1. Pressione [[Ctrl]] + [[Alt]] + [[F3]] para abrir um console de texto e entre com seu nome de usuário e sua senha.
+2. Digite os comandos abaixo, cada um seguido de [[Enter]]: eles redefinem as configurações da área de trabalho (seus arquivos e aplicativos não são tocados) e depois reiniciam.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Se começou depois de uma atualização, volte para a versão anterior em vez disso: veja [O computador não inicia](#no-boot).
+
+## Reparar o visual, as configurações ou os aplicativos {#repair | Reparar}
+Um painel, o dock ou um atalho deixou de funcionar direito, o visual do Sterenn OS sumiu, ou falta um aplicativo que vem com o Sterenn OS?
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Reparar**.
+2. Clique no botão do que deve voltar, e encerre a sessão e entre de novo para terminar.
+
+- **O visual do Sterenn OS**, **Restaurar**: as cores, o tema escuro, os ícones, as fontes e o papel de parede. O painel, o dock, o teclado e os atalhos continuam.
+- **Todas as configurações da área de trabalho**, **Redefinir**: todas as configurações da área de trabalho voltam ao padrão. Uma cópia das atuais é guardada.
+- **Aplicativos que vêm com o Sterenn OS**, **Reinstalar**: traz de volta os que foram removidos.
+
+!shot repair | A página Reparar das Ferramentas do Sterenn OS: Aplicativos que vêm com o Sterenn OS, todos instalados; O visual do Sterenn OS, com Restaurar; Todas as configurações da área de trabalho, com Redefinir. | Reparar, nas Ferramentas do Sterenn OS.
+
+## Um aplicativo não funciona {#apps | Um aplicativo}
+1. Feche o aplicativo e abra-o de novo.
+2. Confira se ele está atualizado: na **COSMIC Store**, abra **Atualizações** e depois **Atualizar tudo**.
+3. Ainda com problema? Remova-o e instale-o de novo (veja [Remover um aplicativo](../apps/#remove)). Seus documentos continuam lá.
+
+::: expert
+Reparar os Flatpaks instalados, ou abrir um aplicativo com configurações novas tirando os dados dele do caminho (coloque a pasta de volta para desfazer):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Um aplicativo do FlatPark dá problema? `ujust toggle-flatpark off` remove os aplicativos dele e desativa o FlatPark.
+:::
+
+## As atualizações não se instalam {#no-updates | Atualizações}
+1. Confira se o computador está conectado à internet.
+2. Abra as **Ferramentas do Sterenn OS**, depois **Atualizar**, e clique em **Verificar agora**.
+3. A página diz **As atualizações estão pausadas**? O computador fica numa versão que você escolheu: clique em **Retomar as atualizações**.
+4. O disco está cheio? Veja [Liberar espaço](../files/#free-up-space).
+
+::: expert
+Rode a atualização manualmente para ver o erro, e confira se as atualizações automáticas estão ativadas:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## O driver NVIDIA não carrega {#nvidia | NVIDIA}
+Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra as **Ferramentas do Sterenn OS** e depois **Driver NVIDIA**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
+
+Instalou a edição padrão num computador com placa NVIDIA? A mesma página oferece a edição NVIDIA: clique em **Usar**.
+
+## Obter ajuda {#help | Obter ajuda}
+Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
+
+- **Ler o guia**: este guia.
+- **Fazer uma pergunta**: outros usuários e os criadores do Sterenn OS respondem, nas [Discussões](https://github.com/sterenn-os/sterenn/discussions). É preciso uma conta gratuita do GitHub.
+- **Relatar um problema**: veja abaixo.
+
+!shot get-help | A página Obter ajuda das Ferramentas do Sterenn OS: Ler o guia e Rever Primeiros passos, cada um com um botão Abrir; em Falar com alguém, Fazer uma pergunta com Abrir, e Relatar um problema com Relatar e Ver os detalhes. | Obter ajuda, nas Ferramentas do Sterenn OS.
+
+## Relatar um problema {#report | Relatar um problema}
+1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**.
+2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Ver os detalhes** mostra antes o que o relatório vai conter.
+3. O relatório abre no seu navegador, preenchido com os dados do computador, sem dados pessoais. Conte o que você fez e o que aconteceu, e envie. É preciso uma conta do GitHub.
+
+::: expert
+O mesmo relatório a partir do terminal, e depois os erros da inicialização anterior, se o problema apareceu nela:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Atualizações](../updates/)
+- [Para usuários experientes](../advanced/)
+- [Problemas de segurança: relate em particular](../privacy/#report)

@@ -1,0 +1,63 @@
+title: Updates
+head: Updates · Anleitung für Sterenn OS
+description: Wie sich Sterenn OS aktualisiert, Ihre Version sehen, ein Update abschließen, zu einer vorherigen oder älteren Version zurückgehen, Geräte aktualisieren.
+lead: Sterenn OS aktualisiert sich im Hintergrund, einmal pro Woche, mit einer vorher getesteten Version. Sie müssen nur ab und zu neu starten.
+
+## Wie Updates funktionieren {#how | So funktioniert es}
+- **Das System** lädt einmal pro Woche im Hintergrund eine neue Version herunter. Sie wird geprüft und beim nächsten Start des Computers angewendet, ohne Sie zu unterbrechen.
+- **Die Apps** aus COSMIC Store aktualisieren sich jeden Tag selbst, ebenso Firefox und Thunderbird.
+- **Die vorherige Version** bleibt installiert: Geht etwas schief, kehren Sie mit einem Klick zu ihr zurück, auch ohne Internet.
+
+Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie angetastet.
+
+## Ihre Version sehen {#version | Ihre Version}
+Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die erste Zeile zeigt Ihre Version, etwa **F45.20261124**: Fedora 45, gebaut am 24. November 2026.
+
+!shot update | Die Seite Aktualisieren der Sterenn OS Werkzeuge: die aktuelle Version, wöchentliche Updates, vor dem Erscheinen getestet, mit Jetzt prüfen; Bereit für den nächsten Neustart und die neue Version, mit einer Schaltfläche Neu starten; dann Neuigkeiten, Ihre Apps und Geräte-Updates mit einer Schaltfläche Öffnen. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
+
+- **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
+- **Jetzt prüfen** sucht sofort nach einem Update. Es fragt nach dem Passwort eines Elternteils oder Administrators.
+
+## Ein Update abschließen {#restart | Ein Update abschließen}
+Ist eine neue Version heruntergeladen, zeigt die Seite **Bereit für den nächsten Neustart**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**.
+
+## Zur vorherigen Version zurückgehen {#go-back | Zurückgehen}
+Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Einstellungen bleiben, wie sie sind.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen**.
+2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
+3. Klicken Sie auf **Neu starten**: Der Computer startet wie vor dem letzten Update.
+
+!shot go-back | Die Seite Zurückgehen der Sterenn OS Werkzeuge: die vorherige Version, die vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, dann wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
+
+Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
+
+## Eine ältere Version nutzen {#older | Eine ältere Version}
+Für den seltenen Fall, dass eine Version zurück nicht reicht, können Sie die stabile Version einer vergangenen Woche installieren.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Für Erfahrene**.
+2. Klicken Sie neben **Eine ältere Version** auf **Auswählen…** und dann neben der gewünschten Woche auf **Diese verwenden**.
+3. Starten Sie den Computer neu.
+
+Der Computer bleibt dann auf dieser Version, ohne Updates. Die Seite **Aktualisieren** zeigt **Updates sind pausiert**: Klicken Sie auf **Updates fortsetzen**, um wieder ein getestetes Update pro Woche zu bekommen.
+
+## Neuerungen früher erhalten {#early | Neuerungen früher}
+Schalten Sie in den **Sterenn OS Werkzeugen**, **Für Erfahrene**, die Option **Neuerungen früher erhalten** ein: ein Update jeden Tag statt einmal pro Woche, früher, aber weniger getestet. Lassen Sie sie auf einem Familiencomputer aus.
+
+## Die Geräte aktualisieren {#devices | Geräte-Updates}
+Die Hersteller von Computern und ihren Teilen (BIOS, SSD, Dock…) veröffentlichen neue Versionen ihrer Firmware. Klicken Sie auf der Seite **Aktualisieren** neben **Geräte-Updates** auf **Öffnen**: Die App **Firmware** listet auf, was sich aktualisieren lässt.
+
+::: expert
+```
+ujust update           # System, Apps und Homebrew jetzt aktualisieren
+ujust toggle-updates   # automatische Updates ein- oder ausschalten
+sudo bootc status      # die aktuelle, die nächste und die vorherige Version
+sudo bootc rollback    # beim nächsten Neustart die vorherige Version nutzen
+```
+Die Update-Kanäle und die Versionen vergangener Wochen stehen unter [Für Erfahrene](../advanced/#channels).
+:::
+
+related:
+- [Seit einem Update stimmt etwas nicht](../troubleshooting/#bad-update)
+- [Sicherheitskorrekturen](../privacy/#fixes)
+- [Update-Kanäle und Versionen](../advanced/#channels)

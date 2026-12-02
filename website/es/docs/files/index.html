@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archivos y copias de seguridad · Guía de Sterenn OS</title>
+  <meta name="description" content="Dónde están tus archivos, una copia diaria en una memoria USB, recuperar un archivo, la papelera, liberar espacio, otros discos y cambiar de ordenador.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/es/docs/files/">
+  <meta property="og:title" content="Archivos y copias de seguridad · Guía de Sterenn OS">
+  <meta property="og:description" content="Dónde están tus archivos, una copia diaria en una memoria USB, recuperar un archivo, la papelera, liberar espacio, otros discos y cambiar de ordenador.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/es/docs/files/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/files/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/files/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/files/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/files/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/files/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/files/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/files/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Por qué</a>
+        <a class="text" href="../../install/">Instalar</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Capturas</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Idioma" aria-label="Idioma: Español"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">ES</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/files/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../../docs/files/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/files/" hreflang="es" lang="es" aria-current="page">Español</a></li>
+            <li><a href="../../../fr/docs/files/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../../it/docs/files/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/files/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Descargar</a>
+        <details class="menu">
+          <summary class="icon" title="Menú" aria-label="Menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Por qué</a></li>
+            <li><a class="item" href="../../install/">Instalar</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Capturas</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>En esta página</small><span>Archivos y copias de seguridad</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guía">
+        <h2>Guía</h2>
+        <ul>
+          <li><a href="../">Inicio de la guía</a></li>
+          <li><a href="../start/">Primeros pasos</a></li>
+          <li><a href="../apps/">Aplicaciones</a></li>
+          <li><a href="../family/">Compartir el ordenador</a></li>
+          <li><a href="../parental/">Control parental</a></li>
+          <li><a href="./" aria-current="page">Archivos y copias de seguridad</a>
+            <ul>
+              <li><a href="#where">Tus archivos</a></li>
+              <li><a href="#backup">Proteger tus archivos</a></li>
+              <li><a href="#restore">Recuperar un archivo</a></li>
+              <li><a href="#trash">La papelera</a></li>
+              <li><a href="#free-up-space">Liberar espacio</a></li>
+              <li><a href="#other-disks">Otros discos</a></li>
+              <li><a href="#change-computers">Cambiar de ordenador</a></li>
+              <li><a href="#encryption">Cifrado</a></li>
+            </ul>
+          </li>
+          <li><a href="../updates/">Actualizaciones</a></li>
+          <li><a href="../devices/">Dispositivos y aspecto</a></li>
+          <li><a href="../accessibility/">Accesibilidad</a></li>
+          <li><a href="../privacy/">Privacidad y seguridad</a></li>
+          <li><a href="../advanced/">Para usuarios avanzados</a></li>
+          <li><a href="../troubleshooting/">Solución de problemas</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Ruta de navegación">
+        <li><a href="../">Guía</a></li>
+        <li><a href="./" aria-current="page">Archivos y copias de seguridad</a></li>
+      </ol>
+      <h1>Archivos y copias de seguridad</h1>
+      <p class="lead">Tus documentos y tus fotos solo están en este ordenador hasta que guardes una copia. Basta con una memoria USB y unos clics.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="where">Dónde están tus archivos</h2>
+      <p><b>Archivos</b>, en el dock (<kbd>Super</kbd> + <kbd>E</kbd>), abre tu carpeta personal: <b>Documentos</b>, <b>Descargas</b>, <b>Imágenes</b>, <b>Música</b>, <b>Vídeos</b> y las demás. Cada persona del ordenador tiene la suya.</p>
+      <!-- shot:files -->
+      <figure class="shot">
+        <a href="../../../img/guide/files.webp"><img src="../../../img/guide/files.webp" loading="lazy" alt="La ventana Archivos: a la izquierda, Reciente, Inicio, Documentos, Descargas, Música, Imágenes, Vídeos, la papelera y Redes; a la derecha, las carpetas de la carpeta personal, entre ellas Escritorio, Documentos, Descargas, Juegos, Música e Imágenes."></a>
+        <figcaption>Archivos, en la carpeta personal.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li><b>Las memorias USB y los teléfonos</b> aparecen en la barra lateral de Archivos al conectarlos. Antes de desconectar una memoria, haz clic en <b>Expulsar</b> junto a su nombre.</li>
+        <li>Para compartir archivos con el resto de la familia, consulta <a href="../family/#family-folder">La carpeta Familia</a>.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="backup">Proteger tus archivos</h2>
+      <p>Una copia de tus archivos en una memoria USB u otro disco, que se rehace sola cada día: si el ordenador se rompe o se pierde, no se pierde nada.</p>
+      <ol class="do">
+        <li>Conecta una memoria USB o un disco externo.</li>
+        <li>Abre <b>Herramientas de Sterenn OS</b>, luego <b>Protege tus archivos</b>, y haz clic en <b>Configurar</b>.</li>
+        <li>Se abre la aplicación <b>Copias de seguridad</b>, que te guía: elige la memoria y empieza la primera copia.</li>
+      </ol>
+      <!-- shot:backup -->
+      <figure class="shot">
+        <a href="../../../img/guide/backup.webp"><img src="../../../img/guide/backup.webp" loading="lazy" alt="La página Protege tus archivos de Herramientas de Sterenn OS: Aún sin configurar, tus documentos y fotos solo están en este ordenador, con un botón Configurar, y luego los tres pasos: conecta una memoria USB o un disco externo, elígelo en Copias de seguridad, eso es todo."></a>
+        <figcaption>Protege tus archivos, en Herramientas de Sterenn OS.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Después, las nuevas copias se hacen solas. Deja la memoria conectada, o vuelve a conectarla de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.</p>
+      <p class="note"><strong>Conviene saberlo.</strong> Las copias se pueden cifrar con una contraseña: Copias de seguridad te lo pregunta al configurarlo. Sin esa contraseña, nadie puede leerlas, ni siquiera tú.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="restore">Recuperar un archivo</h2>
+      <ol class="do">
+        <li>Un archivo borrado va primero a la <b>Papelera</b>: consulta <a href="#trash">La papelera</a>.</li>
+        <li>¿Ya no está ahí? Conecta tu memoria de copias, abre <b>Copias de seguridad</b> y luego la pestaña <b>Restaurar</b>.</li>
+        <li>Elige la carpeta o el archivo, el día de la copia, y haz clic en <b>Restaurar</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="trash">La papelera</h2>
+      <p>Un archivo que borras va a la <b>Papelera</b>, en la barra lateral de Archivos. Para devolverlo a su sitio, haz clic con el botón derecho en él dentro de la papelera y luego en <b>Restaurar de la papelera</b>.</p>
+      <p>Los archivos que llevan más de 30 días en la papelera se borran solos. Para conservarlos, desactiva <b>Eliminar los archivos que llevan más de 30 días en la papelera</b> en <b>Liberar espacio</b>, más abajo.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="free-up-space">Liberar espacio</h2>
+      <ol class="do">
+        <li>Abre <b>Herramientas de Sterenn OS</b> y luego <b>Liberar espacio</b>.</li>
+        <li>Haz clic en <b>Limpiar</b>: quita lo que ya nada usa, como lo que dejaron las aplicaciones quitadas y las descargas antiguas del sistema. Tus archivos se quedan como están.</li>
+        <li><b>Vaciar</b> vacía la papelera. <b>Ver qué ocupa espacio</b> muestra qué carpetas son las más grandes.</li>
+      </ol>
+      <!-- shot:free-up-space -->
+      <figure class="shot">
+        <a href="../../../img/guide/free-up-space.webp"><img src="../../../img/guide/free-up-space.webp" loading="lazy" alt="La página Liberar espacio: cuánto disco está usado y libre, con Ver qué ocupa espacio; Limpiar el sistema, con Limpiar; la papelera, vacía. En Automáticamente: Eliminar los archivos que llevan más de 30 días en la papelera, y Avisar cuando el disco esté casi lleno, los dos activados."></a>
+        <figcaption>Liberar espacio, en Herramientas de Sterenn OS.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Cuando queda menos del 10 % del disco libre, una notificación te avisa.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="other-disks">Otros discos</h2>
+      <p>Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse en cada inicio, siempre en el mismo lugar, para que Archivos, Steam y tus aplicaciones lo encuentren.</p>
+      <ol class="do">
+        <li>Abre <b>Herramientas de Sterenn OS</b> y luego <b>Otros discos</b>.</li>
+        <li>Marca los discos que se abren al iniciar y haz clic en <b>Aplicar</b>.</li>
+      </ol>
+      <!-- shot:other-disks -->
+      <figure class="shot">
+        <a href="../../../img/guide/other-disks.webp"><img src="../../../img/guide/other-disks.webp" loading="lazy" alt="La página Otros discos: un disco duro de 1 GB en formato Linux, ideal para una biblioteca de Steam, sin marcar; luego un botón Aplicar."></a>
+        <figcaption>Otros discos, en Herramientas de Sterenn OS.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Un disco en formato Windows (NTFS) solo se abre si Windows se apagó por completo: en Windows, desactiva el inicio rápido. El disco desde el que funciona Windows sigue cerrado, para que nada pueda dañarlo. Las memorias USB no cuentan: se abren al conectarlas.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="change-computers">Cambiar de ordenador</h2>
+      <p>Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Sterenn OS.</p>
+      <ol class="do">
+        <li>En el ordenador antiguo, abre <b>Herramientas de Sterenn OS</b>, luego <b>Cambiar de ordenador</b>, y haz clic en <b>Guardar</b> junto a <b>Guardar mis ajustes</b>. Se guarda un archivo en <b>Documentos</b>: cópialo a una memoria USB.</li>
+        <li>Copia también tus documentos y tus fotos a la memoria USB, o envíalos por wifi con <b>LocalSend</b>, abierto en los dos ordenadores.</li>
+        <li>En el ordenador nuevo, abre la misma página, haz clic en <b>Recuperar…</b>, elige el archivo guardado, marca lo que quieres recuperar y haz clic en <b>Recuperar</b>.</li>
+      </ol>
+      <!-- shot:change-computers -->
+      <figure class="shot">
+        <a href="../../../img/guide/change-computers.webp"><img src="../../../img/guide/change-computers.webp" loading="lazy" alt="La página Cambiar de ordenador: Guardar mis ajustes, con un botón Guardar; Recuperar mis ajustes, con Recuperar…; y Mis archivos, con Abrir LocalSend."></a>
+        <figcaption>Cambiar de ordenador, en Herramientas de Sterenn OS.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>El archivo de ajustes contiene el aspecto, el teclado y los atajos, y la lista de tus aplicaciones, que se vuelven a instalar solas.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="encryption">Cifrar el disco</h2>
+      <p>El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca <b>Cifrar mis datos</b> y elige una frase de contraseña. Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la <a href="../../install/#disk">guía de instalación</a>.</p>
+      <details class="switch expert">
+        <summary><strong>Para usuarios avanzados</strong></summary>
+        <div>
+          <p>Las actualizaciones solo sustituyen el sistema: tu carpeta personal, tus aplicaciones y sus ajustes se quedan, y también tus cambios en <code>/etc</code>. Para copias de seguridad en una terminal, están instalados <code>restic</code>, <code>borg</code> y <code>rclone</code>. Las aplicaciones Flatpak guardan sus datos en <code>~/.var/app</code>.</p>
+        </div>
+      </details>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Ver también</h2>
+      <ul>
+        <li><a href="../family/#family-folder">Compartir archivos en la carpeta Familia</a></li>
+        <li><a href="../advanced/#tpm2">Desbloquear el disco con el chip TPM</a></li>
+        <li><a href="../updates/">Actualizaciones</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Linux sencillo y seguro, para toda la familia.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Descubrir</h2>
+        <ul>
+          <li><a href="../../why/">¿Por qué Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Capturas</a></li>
+          <li><a href="../../#download">Descargar</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Ayuda</h2>
+        <ul>
+          <li><a href="../../install/">Guía de instalación</a></li>
+          <li><a href="../../docs/">Documentación</a></li>
+          <li><a href="../../docs/troubleshooting/">Solución de problemas</a></li>
+          <li><a href="../../#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Proyecto</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Código fuente</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Informar de un problema</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discusiones</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Construido sobre <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> y <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS es un proyecto independiente, no afiliado a estos proyectos ni respaldado por ellos.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

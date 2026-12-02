@@ -1,0 +1,118 @@
+title: Problemlösung
+head: Problemlösung · Anleitung für Sterenn OS
+description: Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.
+lead: Die meisten Probleme unter Sterenn OS lassen sich rückgängig machen: Die vorherige Version bleibt installiert, und die Desktop-Einstellungen lassen sich zurücksetzen. Beginnen Sie mit der ersten Lösung jedes Abschnitts.
+
+## Der Computer startet nicht {#no-boot | Startet nicht}
+Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die vorherige Version.
+
+1. Schalten Sie den Computer ein und drücken Sie mehrmals [[Esc]] (oder halten Sie [[Umschalt]] gedrückt), bis das Startmenü erscheint.
+2. Wählen Sie den zweiten Eintrag, markiert mit `ostree:1`: Das ist die Version, die Sie vor dem Update hatten.
+3. Öffnen Sie auf dem Desktop das **Terminal** ([[Strg]] + [[Alt]] + [[T]]), tippen Sie den Befehl unten ein, drücken Sie [[Eingabe]] und tippen Sie Ihr Passwort ein, damit auch die nächsten Starts diese Version nutzen.
+
+```
+sudo bootc rollback
+```
+
+Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von [Seit einem Update stimmt etwas nicht](#bad-update).
+
+## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+
+Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
+
+::: expert
+```
+sudo bootc rollback            # beim nächsten Neustart die vorherige Version nutzen
+sudo systemctl reboot
+ujust toggle-updates disable   # automatische Updates pausieren
+ujust toggle-updates enable    # später wieder einschalten
+```
+:::
+
+## Der Desktop startet nicht {#no-desktop | Kein Desktop}
+Schwarzer Bildschirm, oder zurück zum Anmeldebildschirm nach dem Eintippen Ihres Passworts? Ihre Desktop-Einstellungen könnten die Ursache sein.
+
+1. Drücken Sie [[Strg]] + [[Alt]] + [[F3]], um eine Textkonsole zu öffnen, und melden Sie sich mit Ihrem Benutzernamen und Passwort an.
+2. Tippen Sie die Befehle unten ein, jeweils gefolgt von [[Eingabe]]: Sie setzen die Desktop-Einstellungen zurück (Ihre Dateien und Apps bleiben unberührt) und starten dann neu.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Fing es nach einem Update an, gehen Sie stattdessen zur vorherigen Version zurück: siehe [Der Computer startet nicht](#no-boot).
+
+## Aussehen, Einstellungen oder Apps reparieren {#repair | Reparieren}
+Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, das Aussehen von Sterenn OS ist weg, oder eine App, die zu Sterenn OS gehört, fehlt?
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Reparieren**.
+2. Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.
+
+- **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Thema, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
+- **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
+- **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
+
+!shot repair | Die Seite Reparieren der Sterenn OS Werkzeuge: Apps, die Sterenn OS mitbringt, alle installiert; Das Aussehen von Sterenn OS, mit Wiederherstellen; Alle Desktop-Einstellungen, mit Zurücksetzen. | Reparieren, in den Sterenn OS Werkzeugen.
+
+## Eine App funktioniert nicht {#apps | Eine App}
+1. Schließen Sie die App und öffnen Sie sie wieder.
+2. Prüfen Sie, ob sie aktuell ist: Öffnen Sie in **COSMIC Store** die **Aktualisierungen** und dann **Alle aktualisieren**.
+3. Immer noch kaputt? Entfernen Sie sie und installieren Sie sie neu (siehe [Eine App entfernen](../apps/#remove)). Ihre Dokumente bleiben.
+
+::: expert
+Die installierten Flatpaks reparieren, oder eine App mit frischen Einstellungen starten, indem Sie ihre Daten beiseitelegen (legen Sie den Ordner zurück, um es rückgängig zu machen):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Eine App aus FlatPark macht Ärger? `ujust toggle-flatpark off` entfernt ihre Apps und schaltet FlatPark aus.
+:::
+
+## Updates installieren sich nicht {#no-updates | Updates}
+1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.
+2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**.
+3. Die Seite zeigt **Updates sind pausiert**? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf **Updates fortsetzen**.
+4. Die Festplatte ist voll? Siehe [Speicherplatz freigeben](../files/#free-up-space).
+
+::: expert
+Führen Sie das Update von Hand aus, um den Fehler zu sehen, und prüfen Sie, ob die automatischen Updates eingeschaltet sind:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Der NVIDIA-Treiber lädt nicht {#nvidia | NVIDIA}
+Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **NVIDIA-Treiber**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
+
+Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
+
+## Hilfe erhalten {#help | Hilfe erhalten}
+Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**:
+
+- **Anleitung lesen**: diese Anleitung.
+- **Eine Frage stellen**: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions). Dafür brauchen Sie ein kostenloses GitHub-Konto.
+- **Ein Problem melden**: siehe unten.
+
+!shot get-help | Die Seite Hilfe erhalten der Sterenn OS Werkzeuge: Anleitung lesen und Erste Schritte erneut ansehen, jeweils mit einer Schaltfläche Öffnen; unter Mit jemandem sprechen Eine Frage stellen mit Öffnen, und Ein Problem melden mit Melden und Angaben anzeigen. | Hilfe erhalten, in den Sterenn OS Werkzeugen.
+
+## Ein Problem melden {#report | Ein Problem melden}
+1. Öffnen Sie auf dem Computer mit dem Problem die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**.
+2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Angaben anzeigen** zeigt vorher, was der Bericht enthalten wird.
+3. Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.
+
+::: expert
+Derselbe Bericht aus einem Terminal, dann die Fehler des vorherigen Starts, falls das Problem dabei auftrat:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Updates](../updates/)
+- [Für Erfahrene](../advanced/)
+- [Sicherheitsprobleme: vertraulich melden](../privacy/#report)

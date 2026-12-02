@@ -1,0 +1,55 @@
+title: Accessibilità
+head: Accessibilità · Guida di Sterenn OS
+description: Ingrandire il testo e le finestre, ingrandire lo schermo, farlo leggere ad alta voce, cambiare contrasto e colori, e usare il computer solo con la tastiera.
+lead: Per chi vede meno bene, sente meno bene o preferisce la tastiera: testo più grande, zoom, un lettore dello schermo e altro, tutto incluso.
+
+Le impostazioni di questa pagina sono in **Impostazioni**, **Accessibilità**. Il pulsante di accessibilità del pannello, la piccola figura a destra, attiva e disattiva quelle più usate.
+
+!shot settings-accessibility | Le Impostazioni, su Accessibilità: in Vista, Lettore schermo, Lente d'ingrandimento, Modalità ad alto contrasto, Inverti colori e Filtri colore; in Udito, Riproduci audio stereo come mono. | Accessibilità, nelle Impostazioni.
+
+## Ingrandire tutto {#bigger | Più grande}
+**Grande** ingrandisce insieme il testo, il puntatore e le finestre. **Normale** torna indietro.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
+2. Accanto a **Visualizzazione**, fai clic su **Grande**.
+
+La stessa scelta è sulla prima pagina del tour dei primi passi. Su uno schermo piccolo, la riga è invece **Scala dello schermo**: fai clic su **Impostazioni dello schermo**. Per passi più fini, apri **Impostazioni**, poi **Schermi**, e cambia la **Scala**.
+
+## Ingrandire lo schermo {#zoom | Zoom}
+- [[Super]] + [[=]] ingrandisce e [[Super]] + [[-]] riduce, ovunque.
+- Oppure tieni premuto [[Super]] e gira la rotellina del mouse, quando **Lente d'ingrandimento** lo permette in **Impostazioni**, **Accessibilità**.
+
+La vista ingrandita segue il puntatore. In **Lente d'ingrandimento** scegli come si muove e di quanto ingrandisce ogni passo.
+
+## Far leggere lo schermo ad alta voce {#screen-reader | Lettore dello schermo}
+Il lettore dello schermo legge ad alta voce ciò che ha il focus della tastiera: pulsanti, menu, testo.
+
+- Premi [[Super]] + [[Alt]] + [[S]] per attivarlo o disattivarlo, ovunque.
+- Oppure attiva **Lettore schermo** in **Impostazioni**, **Accessibilità**.
+
+## Contrasto e colori {#contrast | Contrasto e colori}
+In **Impostazioni**, **Accessibilità**:
+
+- **Modalità ad alto contrasto** fa risaltare il testo e i bordi.
+- **Inverti colori** rende scuro il chiaro e chiaro lo scuro.
+- **Filtri colore** aiuta a distinguere i colori (verde e rosso, blu e giallo), o mostra tutto in scala di grigi.
+
+Il tema scuro si può anche disattivare per avere sfondi chiari: vedi [Scuro o chiaro](../devices/#look).
+
+## Udito {#hearing}
+**Riproduci audio stereo come mono**, in **Impostazioni**, **Accessibilità**, manda tutto il suono a entrambe le orecchie: utile con un solo auricolare, o con una perdita d'udito da un lato.
+
+## Solo con la tastiera {#keyboard | Solo la tastiera}
+Si può fare tutto senza mouse:
+
+- [[Super]] apre il launcher: scrivi il nome di un'app o di un'impostazione, poi [[Invio]].
+- [[Alt]] + [[Tab]] passa da una finestra all'altra, [[Super]] + frecce da una finestra affiancata all'altra.
+- [[Tab]] passa da un pulsante al successivo in una finestra, [[Spazio]] o [[Invio]] lo preme.
+- [[Super]] + [[Alt]] + [[Spazio]] apre il menu rapido, e [[Super]] + [[F1]] mostra tutte le scorciatoie.
+
+Vedi [Scorciatoie da tastiera](../start/#shortcuts).
+
+related:
+- [Scorciatoie da tastiera](../start/#shortcuts)
+- [Schermi](../devices/#displays)
+- [Il tour dei primi passi](../start/#tour)

@@ -1,0 +1,139 @@
+title: Jugendschutz
+head: Jugendschutz · Anleitung für Sterenn OS
+description: Ein Kinderkonto hinzufügen, dann für jedes Kind Bildschirmzeit, Schlafenszeit, Websites und Apps wählen. Mehr Zeit geben und die genutzte Zeit sehen.
+lead: Einfache Regeln für jedes Kind: wie lange, bis wann, welche Websites und welche Apps. Der Computer setzt sie selbst um, auch ohne Internet.
+
+> note: **Bevor Sie beginnen.** Sie brauchen ein Elternkonto, also ein Administratorkonto: Das bei der Installation von Sterenn OS angelegte Konto ist eines. Geben Sie ihm ein Passwort, das Ihre Kinder nicht kennen, sonst könnten sie ihre eigenen Regeln ändern.
+
+Um den **Jugendschutz** zu öffnen, klicken Sie auf seine Kachel in den **Sterenn OS Werkzeugen** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
+
+!shot parental-home | Das Fenster Jugendschutz. Unter Kinderkonten Léa, mit der heute genutzten Bildschirmzeit, dann die Zeile Kinderkonto hinzufügen mit ihrer Schaltfläche Hinzufügen…. Unter Weitere Konten hat das Konto Sterenn eine Schaltfläche Ist ein Kind. | Die Startseite des Jugendschutzes.
+
+## Ein Kinderkonto hinzufügen {#add-child | Ein Kind hinzufügen}
+Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine Regeln.
+
+1. Klicken Sie im **Jugendschutz** neben **Kinderkonto hinzufügen** auf **Hinzufügen…**.
+2. Tippen Sie den Vornamen des Kindes und ein Passwort ein, das es sich merken kann, und wählen Sie ein Bild.
+3. Klicken Sie auf **Erstellen** und bestätigen Sie mit Ihrem Passwort, wenn der Computer danach fragt.
+
+!shot parental-add-child | Die Seite Kinderkonto hinzufügen: die Felder Name und Passwort, die Bilder zur Auswahl, die Regeln, mit denen das Konto beginnt, und die Apps für Kinder, alle angehakt. | Ein Kinderkonto hinzufügen.
+
+Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** werden mit dem Konto installiert und erlaubt: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Entfernen Sie den Haken bei denen, die nicht passen.
+
+> note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Ist ein Kind**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
+
+## Die Bildschirmzeit jedes Tages wählen {#screen-time | Bildschirmzeit}
+Jeder Wochentag hat seine eigene Zeit.
+
+1. Klicken Sie im **Jugendschutz** auf den Namen des Kindes.
+2. Prüfen Sie auf dem Reiter **Bildschirmzeit**, dass **Bildschirmzeit begrenzen** eingeschaltet ist.
+3. Klicken Sie auf einen Tag oder auf eine der Schaltflächen unter den Tagen: **Schultage**, **Wochenende** oder **Jeden Tag**.
+4. Stellen Sie die Zeit mit **−** und **+** ein, oder tippen Sie sie ein, zum Beispiel `45` oder `1:20`.
+
+!shot parental-child | Die Seite von Léa, Reiter Bildschirmzeit: Bildschirmzeit begrenzen ist eingeschaltet, mit 2 Stunden von Montag bis Freitag außer 3 Stunden am Mittwoch, und 3 Stunden am Samstag und Sonntag. Unter den Tagen die Schaltflächen Schultage, Wochenende und Jeden Tag, und die Zeit der gewählten Tage. Darunter ist Kein Computer in der Nacht eingeschaltet: 20:30 vor Schultagen, 21:30 am Freitag und Samstag, bis zum Morgen um 07:00. | Die Seite eines Kindes: die Bildschirmzeit jedes Tages und die Schlafenszeit.
+
+> note: **Gut zu wissen.** Nur die Zeit vor dem Bildschirm zählt: Wenn jemand anderes den Computer nutzt oder der Bildschirm gesperrt ist, hält die Zeit an. Das Kind wird 10, 5 und 1 Minute vor dem Ende gewarnt.
+
+## Die Schlafenszeit festlegen {#bedtime | Schlafenszeit}
+Nachts schließt sich die Sitzung des Kindes, und der Anmeldebildschirm verweigert sie bis zum Morgen.
+
+1. Schalten Sie auf der Seite des Kindes, Reiter **Bildschirmzeit**, **Kein Computer in der Nacht** ein.
+2. Stellen Sie die Uhrzeit für **Vor Schultagen** (Sonntag bis Donnerstag) und für **Freitag und Samstag** ein.
+3. Stellen Sie die Uhrzeit am Morgen unter **Bis zum Morgen, um** ein.
+
+Das Kind wird gewarnt, bevor sich die Sitzung schließt, wie bei der Bildschirmzeit. Erinnern Sie es daran, seine Arbeit zu speichern.
+
+## Die Websites wählen {#websites | Websites}
+Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser und jeder App.
+
+- **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
+- **Gesperrte Websites** fügt eigene Websites hinzu. Die fertige Liste **Soziale Netzwerke** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
+- **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt. Die Websites unter **Kürzlich gesperrt** lassen sich mit einem Klick erlauben.
+- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Onlinespiele, Videoanrufe und VPNs funktionieren nicht.
+
+!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann die Zeilen Gesperrte Websites, Ausnahmen vom Filter und Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
+
+Eine Website wird mit allen ihren Adressen gesperrt: `youtube.com` sperrt auch `m.youtube.com`.
+
+## Die Apps wählen {#apps | Apps}
+Mit **Von Eltern freigegebene Anwendungen** nutzt das Kind nur die Apps, die Sie angehakt haben. Das ist von Anfang an eingeschaltet.
+
+1. Öffnen Sie auf der Seite des Kindes den Reiter **Anwendungen**.
+2. Klicken Sie neben **Erlaubte Anwendungen** auf **Auswählen…**.
+3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
+
+!shot parental-apps | Der Reiter Anwendungen von Léa: Von Eltern freigegebene Anwendungen ist eingeschaltet, die Zahl der erlaubten Anwendungen mit der Schaltfläche Auswählen…, dann Wenn die Bildschirmzeit um ist und Ordner „Familie“. | Der Reiter Anwendungen eines Kindes.
+
+Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
+
+> warn: **Wichtig.** Ein Terminal kann Befehle ausführen, die die Regeln nicht prüfen. Ist eines erlaubt, weist die Seite Sie darauf hin: Klicken Sie auf **Sperren**, wenn das Kind es nicht braucht.
+
+Derselbe Reiter regelt den **Ordner „Familie“**: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe [Der Ordner Familie](../family/#family-folder).
+
+## Hausaufgaben fertig machen lassen {#homework | Hausaufgaben}
+Ist die Bildschirmzeit aufgebraucht, kann die Sitzung nur mit den Apps und Websites für die Schule geöffnet bleiben.
+
+1. Schalten Sie auf der Seite des Kindes, Reiter **Anwendungen**, unter **Wenn die Bildschirmzeit um ist** die Option **Anwendungen für die Schule behalten** ein.
+2. Wählen Sie unter **Immer erlaubte Anwendungen** die Apps für die Schule. Anfangs: LibreOffice, GCompris und Scratch.
+3. Fügen Sie unter **Immer erlaubte Websites** die Websites hinzu, die das Kind braucht, zum Beispiel die Website der Schule.
+
+Die anderen Apps schließen sich, und das Kind wird eine Minute vorher gewarnt. Zur Schlafenszeit schließt sich die Sitzung trotzdem.
+
+## Mehr Zeit geben {#more-time | Mehr Zeit}
+Das Kind bittet darum, und ein Elternteil gibt die Zeit mit seinem Passwort, am Computer des Kindes.
+
+1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm oder in der Warnung.
+2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
+3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer) und tippen Sie Ihr Elternpasswort ein.
+
+!shot parental-more-time | Das Fenster Mehr Zeit: wann sich die Sitzung schließt; 30 Min. ist gewählt, aus 15 Min., 30 Min., 1 Std. und 2 Std.; Heute ohne Limit ist ausgeschaltet; die neue Uhrzeit, zu der sich die Sitzung schließt. Schaltflächen Abbrechen und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
+
+Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
+
+## Die genutzte Zeit sehen {#history | Genutzte Zeit}
+Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
+
+1. Öffnen Sie auf der Seite des Kindes den Reiter **Verlauf**.
+2. Wählen Sie **Tag**, **Woche** oder **Monat** und blättern Sie mit den Pfeilen von einem Zeitraum zum nächsten.
+
+!shot parental-history | Der Reiter Verlauf von Léa, Ansicht Woche: ein Balken für jeden Tag und die Summe der Woche. Darunter die meistgenutzten Anwendungen. | Eine Woche Bildschirmzeit, mit den meistgenutzten Apps.
+
+## Was Ihr Kind sieht {#child-view | Was das Kind sieht}
+Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.
+
+- **Eine eigene Tour** bei der ersten Anmeldung: Das Kind wählt sein Bild und sein Hintergrundbild, entdeckt **Deine Regeln** (seine Zeit, seine Schlafenszeit, wie es um mehr bittet) und seine Apps.
+- **Eine Scheibe in der Leiste**, oben am Bildschirm, die sich mit der Zeit leert. Ein Klick darauf zeigt die Restzeit, wann sich die Sitzung schließt, und die Schaltfläche **Um mehr Zeit bitten**. In den letzten 10 Minuten ändert sie ihre Farbe und zeigt die restlichen Minuten.
+- **Warnungen** 10, 5 und 1 Minute vor dem Ende, um die Arbeit zu speichern.
+
+!shot child-tour-rules | Die Seite Deine Regeln der Tour des Kindes: die Bildschirmzeit jedes Tages und die Restzeit von heute; die Scheibe oben am Bildschirm, die sich im Laufe des Tages leert; die Warnungen vor dem Ende; und Brauchst du mehr Zeit?, mit einer Schaltfläche So geht’s. | Die Seite Deine Regeln der Tour des Kindes.
+
+!shot parental-warning | Eine Benachrichtigung des Jugendschutzes oben rechts am Bildschirm: noch 5 Minuten, die Uhrzeit, zu der sich die Sitzung schließt, und die Arbeit speichern. | Die Warnung, 5 Minuten vor dem Ende.
+
+Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der Anmeldebildschirm sagt, wann das Kind wiederkommen kann.
+
+## Wenn ein Kind groß wird {#grown-up | Ein Kind wird groß}
+Ein groß gewordenes Kind kann sein Konto ohne die Regeln behalten.
+
+1. Klicken Sie oben auf der Seite des Kindes auf **Kein Kind mehr…**.
+2. Lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
+
+Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugebende Apps. Seine Regeln, seine Bildschirmzeit und sein Verlauf werden gelöscht. Das Konto, seine Dateien und seine Apps bleiben.
+
+## Was der Jugendschutz nicht verhindern kann {#limits | Die Grenzen}
+Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Jugendschutz von Sterenn OS abdeckt und was nicht.
+
+- Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern.
+- Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.
+- Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt sie, und **Von Eltern freigegebene Anwendungen** verhindert ihre Installation.
+- Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
+
+> warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
+
+::: expert
+Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in `/etc/sterenn/parental-controls/`, seine Bildschirmzeit in `/var/lib/sterenn/parental-controls/`.
+:::
+
+related:
+- [Ein Konto für jede Person](../family/#accounts)
+- [Die Person wechseln, ohne Ihre Sitzung zu schließen](../family/#switch-user)
+- [Was Sterenn OS sendet, und was nicht](../privacy/)

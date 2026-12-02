@@ -1,0 +1,77 @@
+title: Dateien und Sicherungen
+head: Dateien und Sicherungen · Anleitung für Sterenn OS
+description: Wo Ihre Dateien sind, eine tägliche Kopie auf einem USB-Stick, eine Datei zurückholen, Speicherplatz freigeben, weitere Laufwerke und Computer wechseln.
+lead: Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopie davon aufbewahren. Ein USB-Stick und ein paar Klicks genügen.
+
+## Wo Ihre Dateien sind {#where | Ihre Dateien}
+**Dateien**, im Dock ([[Super]] + [[E]]), öffnet Ihren persönlichen Ordner: **Dokumente**, **Downloads**, **Bilder**, **Musik**, **Videos** und die anderen. Jede Person am Computer hat ihren eigenen.
+
+!shot files | Das Fenster Dateien: links Zuletzt verwendet, der persönliche Ordner, Dokumente, Downloads, Musik, Bilder, Videos, der Papierkorb und das Netzwerk; rechts die Ordner des persönlichen Ordners, darunter Schreibtisch, Dokumente, Downloads, Spiele, Musik und Bilder. | Dateien, im persönlichen Ordner.
+
+- **USB-Sticks und Handys** erscheinen in der Seitenleiste von Dateien, wenn Sie sie anschließen. Klicken Sie vor dem Abziehen eines Sticks neben seinem Namen auf **Auswerfen**.
+- Um Dateien mit dem Rest der Familie zu teilen, siehe [Der Ordner Familie](../family/#family-folder).
+
+## Dateien schützen {#backup | Dateien schützen}
+Eine Kopie Ihrer Dateien auf einem USB-Stick oder einer anderen Festplatte, jeden Tag von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
+
+1. Schließen Sie einen USB-Stick oder eine externe Festplatte an.
+2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**.
+3. Die App **Datensicherung** öffnet sich und führt Sie: Wählen Sie das Laufwerk und starten Sie die erste Kopie.
+
+!shot backup | Die Seite Dateien schützen der Sterenn OS Werkzeuge: noch nicht eingerichtet, Ihre Dokumente und Fotos liegen nur auf diesem Computer, mit einer Schaltfläche Einrichten, dann die drei Schritte: einen USB-Stick oder eine externe Festplatte anschließen, sie in der Datensicherung wählen, das ist alles. | Dateien schützen, in den Sterenn OS Werkzeugen.
+
+Die weiteren Kopien entstehen dann von selbst. Lassen Sie das Laufwerk angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen der Werkzeugkasten.
+
+> note: **Gut zu wissen.** Die Kopien lassen sich mit einem Passwort verschlüsseln: Die Datensicherung fragt beim Einrichten danach. Ohne dieses Passwort kann niemand sie lesen, auch Sie nicht.
+
+## Eine Datei zurückholen {#restore | Eine Datei zurückholen}
+1. Eine gelöschte Datei landet zuerst im **Papierkorb**: siehe [Der Papierkorb](#trash).
+2. Nicht mehr dort? Schließen Sie Ihr Sicherungslaufwerk an, öffnen Sie **Datensicherung** und dann den Reiter **Wiederherstellen**.
+3. Wählen Sie den Ordner oder die Datei und den Tag der Kopie, und klicken Sie auf **Wiederherstellen**.
+
+## Der Papierkorb {#trash}
+Eine gelöschte Datei kommt in den **Papierkorb**, in der Seitenleiste von Dateien. Um sie zurückzulegen, klicken Sie sie im Papierkorb mit der rechten Maustaste an und wählen **Aus dem Papierkorb wiederherstellen**.
+
+Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelöscht. Um sie zu behalten, schalten Sie unten in **Speicherplatz freigeben** die Option **Dateien löschen, die länger als 30 Tage im Papierkorb liegen** aus.
+
+## Speicherplatz freigeben {#free-up-space | Speicherplatz freigeben}
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Speicherplatz freigeben**.
+2. Klicken Sie auf **Aufräumen**: Das entfernt, was nichts mehr nutzt, etwa Reste entfernter Apps und alte Downloads des Systems. Ihre Dateien bleiben, wie sie sind.
+3. **Leeren** leert den Papierkorb. **Anzeigen, was Platz belegt** zeigt die größten Ordner.
+
+!shot free-up-space | Die Seite Speicherplatz freigeben: wie viel des Laufwerks belegt und frei ist, mit Anzeigen, was Platz belegt; System aufräumen, mit Aufräumen; der Papierkorb, leer. Unter Automatisch: Dateien löschen, die länger als 30 Tage im Papierkorb liegen, und Warnen, wenn der Speicher fast voll ist, beide eingeschaltet. | Speicherplatz freigeben, in den Sterenn OS Werkzeugen.
+
+Wenn weniger als 10 % des Laufwerks frei sind, warnt Sie eine Benachrichtigung.
+
+## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
+Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Weitere Laufwerke**.
+2. Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf **Anwenden**.
+
+!shot other-disks | Die Seite Weitere Laufwerke: eine Festplatte mit 1 GB im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt; dann eine Schaltfläche Anwenden. | Weitere Laufwerke, in den Sterenn OS Werkzeugen.
+
+Ein Laufwerk im Windows-Format (NTFS) öffnet sich nur, wenn Windows ganz heruntergefahren wurde: Schalten Sie in Windows den Schnellstart aus. Das Laufwerk, von dem Windows startet, bleibt geschlossen, damit ihm nichts schaden kann. USB-Sticks sind nicht betroffen: Sie öffnen sich, wenn Sie sie anschließen.
+
+## Computer wechseln {#change-computers | Computer wechseln}
+Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Computer mit Sterenn OS mit.
+
+1. Öffnen Sie auf dem alten Computer die **Sterenn OS Werkzeuge**, dann **Computer wechseln**, und klicken Sie neben **Meine Einstellungen speichern** auf **Speichern**. Eine Datei wird in **Dokumente** gespeichert: Kopieren Sie sie auf einen USB-Stick.
+2. Kopieren Sie auch Ihre Dokumente und Fotos auf den USB-Stick, oder schicken Sie sie per WLAN mit **LocalSend**, auf beiden Computern geöffnet.
+3. Öffnen Sie auf dem neuen Computer dieselbe Seite, klicken Sie auf **Übernehmen…**, wählen Sie die gespeicherte Datei, haken Sie an, was Sie zurückhaben möchten, und klicken Sie auf **Übernehmen**.
+
+!shot change-computers | Die Seite Computer wechseln: Meine Einstellungen speichern, mit einer Schaltfläche Speichern; Meine Einstellungen übernehmen, mit Übernehmen…; und Meine Dateien, mit LocalSend öffnen. | Computer wechseln, in den Sterenn OS Werkzeugen.
+
+Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.
+
+## Die Festplatte verschlüsseln {#encryption | Verschlüsselung}
+Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm **Meine Daten verschlüsseln** an und wählen Sie eine Passphrase. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die [Installationsanleitung](../../install/#disk).
+
+::: expert
+Updates ersetzen nur das System: Ihr persönlicher Ordner, Ihre Apps und deren Einstellungen bleiben, ebenso Ihre Änderungen in `/etc`. Für Sicherungen im Terminal sind `restic`, `borg` und `rclone` installiert. Flatpak-Apps speichern ihre Daten in `~/.var/app`.
+:::
+
+related:
+- [Dateien im Ordner Familie teilen](../family/#family-folder)
+- [Die Festplatte mit dem TPM-Chip entsperren](../advanced/#tpm2)
+- [Updates](../updates/)

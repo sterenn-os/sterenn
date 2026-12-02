@@ -1,0 +1,55 @@
+title: Guia do Sterenn OS
+head: Guia · Sterenn OS
+description: O Sterenn OS passo a passo: aplicativos, contas da família, controle parental, arquivos, atualizações, acessibilidade e ajuda quando algo dá errado.
+lead: Respostas passo a passo para o dia a dia, com imagens das telas. Escolha um tema ou pesquise no guia.
+
+::: topics
+start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a caixa de ferramentas.
+- [A área de trabalho num relance](start/#desktop)
+- [Abrir um aplicativo](start/#open-apps)
+- [Organizar suas janelas](start/#windows)
+- [Bloquear, reiniciar ou desligar](start/#power)
+apps | Aplicativos | Os aplicativos de que você precisa, e seus sites favoritos como aplicativos.
+- [Instalar os aplicativos mais conhecidos](apps/#install-apps)
+- [Encontrar qualquer outro aplicativo](apps/#store)
+- [Seus sites favoritos como aplicativos](apps/#web-apps)
+- [Seus programas do Windows e do Mac](apps/#alternatives)
+family | Compartilhar o computador | Uma conta para cada pessoa, e uma pasta para a família toda.
+- [Uma conta para cada pessoa](family/#accounts)
+- [Trocar de pessoa sem fechar sua sessão](family/#switch-user)
+- [Compartilhar arquivos na pasta Família](family/#family-folder)
+parental | Controle parental | Tempo de tela, hora de dormir, sites e aplicativos, para cada criança.
+- [Adicionar uma conta de criança](parental/#add-child)
+- [Escolher o tempo de tela de cada dia](parental/#screen-time)
+- [Escolher os sites](parental/#websites)
+- [Dar mais tempo](parental/#more-time)
+files | Arquivos e backups | Encontrar seus arquivos, guardar uma cópia, levá-los com você.
+- [Onde estão seus arquivos](files/#where)
+- [Proteger seus arquivos](files/#backup)
+- [Liberar espaço](files/#free-up-space)
+- [Trocar de computador](files/#change-computers)
+updates | Atualizações | Como o Sterenn OS se mantém atualizado, e como voltar atrás.
+- [Como funcionam as atualizações](updates/#how)
+- [Concluir uma atualização](updates/#restart)
+- [Voltar para a versão anterior](updates/#go-back)
+devices | Dispositivos e aparência | Impressoras, telas, bateria e a aparência da sua área de trabalho.
+- [Imprimir e digitalizar](devices/#printers)
+- [Renomear o computador](devices/#computer-name)
+- [Escuro ou claro, tamanho e disposição](devices/#look)
+accessibility | Acessibilidade | Texto maior, zoom, um leitor de tela, só o teclado.
+- [Deixar tudo maior](accessibility/#bigger)
+- [Ampliar a tela](accessibility/#zoom)
+- [Ouvir a tela em voz alta](accessibility/#screen-reader)
+privacy | Privacidade e segurança | O que o Sterenn OS envia, e como ele protege você.
+- [O que o Sterenn OS envia](privacy/#sends)
+- [O que cada aplicativo pode acessar](privacy/#permissions)
+- [Correções de segurança](privacy/#fixes)
+advanced | Para usuários experientes | O terminal, os comandos ujust, os canais e as versões.
+- [Comandos ujust](advanced/#ujust)
+- [Ferramentas de linha de comando e contêineres](advanced/#homebrew)
+- [Canais de atualização e versões](advanced/#channels)
+troubleshooting | Solução de problemas | Quando algo não funciona, e onde conseguir ajuda.
+- [O computador não inicia](troubleshooting/#no-boot)
+- [Algo deu errado desde uma atualização](troubleshooting/#bad-update)
+- [Obter ajuda](troubleshooting/#help)
+:::

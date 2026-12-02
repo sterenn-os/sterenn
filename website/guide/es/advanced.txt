@@ -1,0 +1,115 @@
+title: Para usuarios avanzados
+head: Para usuarios avanzados · Guía de Sterenn OS
+description: La terminal, los comandos ujust, Homebrew, Distrobox, herramientas de desarrollo, canales, versiones antiguas, máquinas virtuales, TPM2 y Secure Boot.
+lead: Nada de esta página hace falta en el día a día. Sterenn OS es una imagen atómica creada sobre la base de Universal Blue: el sistema es de solo lectura y se actualiza entero, y tus aplicaciones y herramientas viven aparte.
+
+## Las herramientas para usuarios avanzados {#tools | En Herramientas de Sterenn OS}
+En **Herramientas de Sterenn OS**, el botón **Para usuarios avanzados**, abajo de la caja de herramientas, reúne lo que resulta útil cuando sabes lo que haces.
+
+!shot experienced | La página Para usuarios avanzados: Mostrar los detalles técnicos; Recibir las novedades antes; Una versión anterior, con Elegir…; Ajustes del firmware (BIOS/UEFI), con Reiniciar; Máquinas virtuales, con Instalar; Herramientas de desarrollo, con Mostrar; y FlatPark. | Para usuarios avanzados, en Herramientas de Sterenn OS.
+
+- **Mostrar los detalles técnicos** añade el comando `ujust` correspondiente abajo de cada herramienta, y la versión exacta y el registro de actualizaciones en **Actualizar**.
+- **Ajustes del firmware (BIOS/UEFI)** reinicia en los ajustes propios del ordenador: orden de arranque, virtualización, Secure Boot.
+- **Máquinas virtuales** instala virt-manager, para usar Windows u otro Linux en una ventana.
+- **FlatPark** añade a COSMIC Store aplicaciones de fuera de Flathub. Están menos revisadas: viene desactivado.
+
+## La terminal {#terminal}
+**Terminal** está en el dock, o [[Ctrl]] + [[Alt]] + [[T]]. Cada terminal nueva muestra un mensaje de bienvenida con un consejo: `uwelcome toggle` lo desactiva o lo activa. `fastfetch` muestra la información del sistema.
+
+## Comandos ujust {#ujust}
+`ujust` ejecuta los atajos que vienen con el sistema. Escribe `ujust` para verlos todos, o `ujust --choose` para elegir uno en un menú. Cada comando `install-…` tiene su `remove-…`. Los más útiles:
+
+<dl class="commands">
+<dt><code>ujust update</code></dt>
+<dd>Actualizar ya el sistema, las aplicaciones y Homebrew.</dd>
+<dt><code>ujust toggle-updates</code></dt>
+<dd>Activar o desactivar las actualizaciones automáticas.</dd>
+<dt><code>ujust update-firmware</code></dt>
+<dd>Instalar las actualizaciones del firmware (BIOS/UEFI, SSD, base de conexión…).</dd>
+<dt><code>ujust switch-channel</code></dt>
+<dd>Cambiar de canal de actualización: <code>stable</code>, <code>testing</code> y <code>dev</code>.</dd>
+<dt><code>ujust install-dev-tools</code></dt>
+<dd>Herramientas de desarrollo, elegidas en un menú: Docker, VS Code, Podman Desktop…</dd>
+<dt><code>ujust install-cli-tools</code></dt>
+<dd>Herramientas de línea de comandos: bat, eza, fd, ripgrep, zoxide…</dd>
+<dt><code>ujust install-microsoft-fonts</code></dt>
+<dd>Fuentes de Microsoft: Arial, Times New Roman, Verdana…</dd>
+<dt><code>ujust install-gaming</code></dt>
+<dd>Steam y Heroic (Epic Games, GOG, Amazon).</dd>
+<dt><code>ujust toggle-flatpark</code></dt>
+<dd>Activar o desactivar FlatPark, una fuente de aplicaciones adicional.</dd>
+<dt><code>ujust toggle-dark-mode</code></dt>
+<dd>Cambiar entre el tema oscuro y el claro.</dd>
+<dt><code>ujust reset-cosmic-theme</code></dt>
+<dd>Recuperar el aspecto de Sterenn OS.</dd>
+<dt><code>ujust reset-cosmic-config</code></dt>
+<dd>Restablecer todos los ajustes de COSMIC (se guarda una copia).</dd>
+<dt><code>ujust toggle-battery-limit</code></dt>
+<dd>Detener la carga del portátil al 80 %.</dd>
+<dt><code>ujust clean-system</code></dt>
+<dd>Quitar lo que ya nada usa: entornos de Flatpak, imágenes de contenedores sin usar, descargas antiguas de Homebrew.</dd>
+<dt><code>ujust toggle-tpm2</code></dt>
+<dd>Desbloquear el disco cifrado con el chip TPM2.</dd>
+<dt><code>ujust enroll-secure-boot-key</code></dt>
+<dd>NVIDIA con Secure Boot: registrar la clave del controlador.</dd>
+<dt><code>ujust report-bug</code></dt>
+<dd>Abrir un informe de error con los datos de tu sistema ya rellenados.</dd>
+</dl>
+
+## Herramientas de línea de comandos: Homebrew {#homebrew | Homebrew}
+Las herramientas de línea de comandos se instalan en tu carpeta personal con Homebrew:
+
+```
+brew search ripgrep
+brew install ripgrep
+```
+
+## Paquetes de otras distribuciones: Distrobox {#distrobox | Distrobox}
+Un paquete que solo existe para otra distribución funciona en un contenedor que comparte tu carpeta personal. **DistroShelf** los crea con una ventana, o en una terminal:
+
+```
+distrobox create --name arch --image archlinux:latest
+distrobox enter arch
+```
+
+## Herramientas de desarrollo {#dev-tools | Herramientas de desarrollo}
+En **Instalar aplicaciones**, **Desarrollo** instala editores de código, lenguajes y contenedores: VS Code, Docker, Zed, Neovim y más. En una terminal, `ujust install-dev-tools` ofrece lo mismo en un menú, con Lima.
+
+## Canales de actualización y versiones {#channels | Canales y versiones}
+- `stable`, el predeterminado: una actualización por semana, tras una semana de pruebas en `testing`.
+- `testing`: una actualización cada día. **Recibir las novedades antes**, en Herramientas de Sterenn OS, cambia a este canal.
+- `dev`: cada cambio, para quienes prueban.
+
+```
+ujust switch-channel testing
+```
+
+Cada compilación tiene su propia versión, como `F45.20261130`: Fedora 45, creada el 30 de noviembre de 2026. La [página de versiones](https://github.com/sterenn-os/sterenn/releases) enumera las semanales. Para quedarte en una de ellas y luego volver a las actualizaciones normales (en la imagen NVIDIA, escribe `sterenn-nvidia` en lugar de `sterenn`):
+
+```
+# Quedarse en esta versión
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+# Volver a las actualizaciones semanales
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
+```
+
+**Una versión anterior**, en Herramientas de Sterenn OS, hace lo mismo con una ventana: consulta [Usar una versión anterior](../updates/#older).
+
+## Desbloquear el disco con el chip TPM {#tpm2 | TPM2}
+En un disco cifrado, el chip TPM2 del ordenador puede desbloquear el disco al arrancar en lugar de la frase de contraseña:
+
+```
+ujust toggle-tpm2
+```
+
+## Secure Boot y NVIDIA {#secure-boot | Secure Boot}
+En la imagen NVIDIA con Secure Boot activado, el controlador solo se carga cuando su clave está registrada. **Controlador NVIDIA**, en Herramientas de Sterenn OS, te guía. En una terminal, ejecuta el comando de abajo y reinicia: una pantalla azul pide **Enroll MOK**, con la contraseña `sterennos` (escrita con una distribución QWERTY).
+
+```
+ujust enroll-secure-boot-key
+```
+
+related:
+- [Solución de problemas](../troubleshooting/)
+- [Comprobar una descarga](../privacy/#verify)
+- [Informar de un problema](../troubleshooting/#report)

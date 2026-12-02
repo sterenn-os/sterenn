@@ -1,0 +1,77 @@
+title: Archivos y copias de seguridad
+head: Archivos y copias de seguridad · Guía de Sterenn OS
+description: Dónde están tus archivos, una copia diaria en una memoria USB, recuperar un archivo, la papelera, liberar espacio, otros discos y cambiar de ordenador.
+lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes una copia. Basta con una memoria USB y unos clics.
+
+## Dónde están tus archivos {#where | Tus archivos}
+**Archivos**, en el dock ([[Super]] + [[E]]), abre tu carpeta personal: **Documentos**, **Descargas**, **Imágenes**, **Música**, **Vídeos** y las demás. Cada persona del ordenador tiene la suya.
+
+!shot files | La ventana Archivos: a la izquierda, Reciente, Inicio, Documentos, Descargas, Música, Imágenes, Vídeos, la papelera y Redes; a la derecha, las carpetas de la carpeta personal, entre ellas Escritorio, Documentos, Descargas, Juegos, Música e Imágenes. | Archivos, en la carpeta personal.
+
+- **Las memorias USB y los teléfonos** aparecen en la barra lateral de Archivos al conectarlos. Antes de desconectar una memoria, haz clic en **Expulsar** junto a su nombre.
+- Para compartir archivos con el resto de la familia, consulta [La carpeta Familia](../family/#family-folder).
+
+## Proteger tus archivos {#backup | Proteger tus archivos}
+Una copia de tus archivos en una memoria USB u otro disco, que se rehace sola cada día: si el ordenador se rompe o se pierde, no se pierde nada.
+
+1. Conecta una memoria USB o un disco externo.
+2. Abre **Herramientas de Sterenn OS**, luego **Protege tus archivos**, y haz clic en **Configurar**.
+3. Se abre la aplicación **Copias de seguridad**, que te guía: elige la memoria y empieza la primera copia.
+
+!shot backup | La página Protege tus archivos de Herramientas de Sterenn OS: Aún sin configurar, tus documentos y fotos solo están en este ordenador, con un botón Configurar, y luego los tres pasos: conecta una memoria USB o un disco externo, elígelo en Copias de seguridad, eso es todo. | Protege tus archivos, en Herramientas de Sterenn OS.
+
+Después, las nuevas copias se hacen solas. Deja la memoria conectada, o vuelve a conectarla de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.
+
+> note: **Conviene saberlo.** Las copias se pueden cifrar con una contraseña: Copias de seguridad te lo pregunta al configurarlo. Sin esa contraseña, nadie puede leerlas, ni siquiera tú.
+
+## Recuperar un archivo {#restore | Recuperar un archivo}
+1. Un archivo borrado va primero a la **Papelera**: consulta [La papelera](#trash).
+2. ¿Ya no está ahí? Conecta tu memoria de copias, abre **Copias de seguridad** y luego la pestaña **Restaurar**.
+3. Elige la carpeta o el archivo, el día de la copia, y haz clic en **Restaurar**.
+
+## La papelera {#trash}
+Un archivo que borras va a la **Papelera**, en la barra lateral de Archivos. Para devolverlo a su sitio, haz clic con el botón derecho en él dentro de la papelera y luego en **Restaurar de la papelera**.
+
+Los archivos que llevan más de 30 días en la papelera se borran solos. Para conservarlos, desactiva **Eliminar los archivos que llevan más de 30 días en la papelera** en **Liberar espacio**, más abajo.
+
+## Liberar espacio {#free-up-space | Liberar espacio}
+1. Abre **Herramientas de Sterenn OS** y luego **Liberar espacio**.
+2. Haz clic en **Limpiar**: quita lo que ya nada usa, como lo que dejaron las aplicaciones quitadas y las descargas antiguas del sistema. Tus archivos se quedan como están.
+3. **Vaciar** vacía la papelera. **Ver qué ocupa espacio** muestra qué carpetas son las más grandes.
+
+!shot free-up-space | La página Liberar espacio: cuánto disco está usado y libre, con Ver qué ocupa espacio; Limpiar el sistema, con Limpiar; la papelera, vacía. En Automáticamente: Eliminar los archivos que llevan más de 30 días en la papelera, y Avisar cuando el disco esté casi lleno, los dos activados. | Liberar espacio, en Herramientas de Sterenn OS.
+
+Cuando queda menos del 10 % del disco libre, una notificación te avisa.
+
+## Otros discos {#other-disks | Otros discos}
+Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse en cada inicio, siempre en el mismo lugar, para que Archivos, Steam y tus aplicaciones lo encuentren.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Otros discos**.
+2. Marca los discos que se abren al iniciar y haz clic en **Aplicar**.
+
+!shot other-disks | La página Otros discos: un disco duro de 1 GB en formato Linux, ideal para una biblioteca de Steam, sin marcar; luego un botón Aplicar. | Otros discos, en Herramientas de Sterenn OS.
+
+Un disco en formato Windows (NTFS) solo se abre si Windows se apagó por completo: en Windows, desactiva el inicio rápido. El disco desde el que funciona Windows sigue cerrado, para que nada pueda dañarlo. Las memorias USB no cuentan: se abren al conectarlas.
+
+## Cambiar de ordenador {#change-computers | Cambiar de ordenador}
+Llévate tus ajustes, tus aplicaciones y tus archivos a otro ordenador con Sterenn OS.
+
+1. En el ordenador antiguo, abre **Herramientas de Sterenn OS**, luego **Cambiar de ordenador**, y haz clic en **Guardar** junto a **Guardar mis ajustes**. Se guarda un archivo en **Documentos**: cópialo a una memoria USB.
+2. Copia también tus documentos y tus fotos a la memoria USB, o envíalos por wifi con **LocalSend**, abierto en los dos ordenadores.
+3. En el ordenador nuevo, abre la misma página, haz clic en **Recuperar…**, elige el archivo guardado, marca lo que quieres recuperar y haz clic en **Recuperar**.
+
+!shot change-computers | La página Cambiar de ordenador: Guardar mis ajustes, con un botón Guardar; Recuperar mis ajustes, con Recuperar…; y Mis archivos, con Abrir LocalSend. | Cambiar de ordenador, en Herramientas de Sterenn OS.
+
+El archivo de ajustes contiene el aspecto, el teclado y los atajos, y la lista de tus aplicaciones, que se vuelven a instalar solas.
+
+## Cifrar el disco {#encryption | Cifrado}
+El cifrado hace que tus archivos no se puedan leer sin tu frase de contraseña si el ordenador se pierde o te lo roban. Se elige al instalar Sterenn OS: en el instalador, marca **Cifrar mis datos** y elige una frase de contraseña. Hazlo en un portátil. No se puede activar después sin volver a instalar: consulta la [guía de instalación](../../install/#disk).
+
+::: expert
+Las actualizaciones solo sustituyen el sistema: tu carpeta personal, tus aplicaciones y sus ajustes se quedan, y también tus cambios en `/etc`. Para copias de seguridad en una terminal, están instalados `restic`, `borg` y `rclone`. Las aplicaciones Flatpak guardan sus datos en `~/.var/app`.
+:::
+
+related:
+- [Compartir archivos en la carpeta Familia](../family/#family-folder)
+- [Desbloquear el disco con el chip TPM](../advanced/#tpm2)
+- [Actualizaciones](../updates/)

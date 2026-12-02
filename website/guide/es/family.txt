@@ -1,0 +1,45 @@
+title: Compartir el ordenador
+nav: Compartir el ordenador
+head: Compartir el ordenador · Guía de Sterenn OS
+description: Una cuenta para cada persona de la familia, cambiar de persona sin cerrar una sesión, y la carpeta Familia que comparten todas las cuentas.
+lead: Una cuenta por persona: cada uno encuentra sus propios archivos, su fondo y sus ajustes, y los niños sus propias reglas.
+
+## Una cuenta para cada persona {#accounts | Una cuenta cada uno}
+Da a cada persona su propia cuenta, en vez de compartir una. Sus archivos quedan separados, y cada niño tiene sus propias reglas.
+
+- **Un padre o una madre** necesita una cuenta de administrador: puede instalar aplicaciones, actualizar el ordenador y cambiar el control parental. La cuenta creada al instalar Sterenn OS es una.
+- **Otro adulto** tiene una cuenta estándar, o de administrador si también se ocupa del ordenador.
+- **Un niño** tiene una cuenta infantil, creada en Control parental: consulta [Añadir una cuenta infantil](../parental/#add-child).
+
+Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa este ordenador?**: los adultos y los niños en una sola lista, con **Añadir un adulto** y **Añadir un niño**.
+
+!shot parental-family | La ventana ¿Quién usa este ordenador?: Sterenn, adulto, administrador, eres tú; Léa, niño, entre 2 h y 3 h al día y sin ordenador de 20:30 a 07:00, con un botón Ajustar…. Luego los botones Añadir un adulto y Añadir un niño, y debajo: cada uno elige su cuenta en la pantalla de inicio de sesión, y Super + Ctrl + Esc cambia de persona sin cerrar tu sesión. | ¿Quién usa este ordenador?, al final del recorrido.
+
+## Añadir un adulto {#add-adult}
+1. Abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**.
+2. Haz clic en **Añadir usuario**.
+3. Escribe el nombre completo de la persona y una contraseña que elija ella. Haz la cuenta de administrador solo si esa persona se ocupa del ordenador.
+
+Después, la persona puede cambiar su contraseña y su foto en el mismo lugar.
+
+## Cambiar de persona sin cerrar tu sesión {#switch-user | Cambiar de persona}
+Otra persona puede usar el ordenador mientras tus aplicaciones siguen abiertas.
+
+1. Haz clic en el botón de apagado, en el extremo derecho del panel, y luego en **Otro usuario**. O pulsa [[Super]] + [[Ctrl]] + [[Esc]].
+2. Tu sesión se bloquea y se abre la pantalla de inicio de sesión para la otra persona.
+3. Para volver, elige tu cuenta en la pantalla de inicio de sesión y escribe tu contraseña.
+
+Mientras haya una sesión abierta, la pantalla de inicio de sesión no apaga ni reinicia el ordenador, para no perder trabajo sin guardar: vuelve antes a esa sesión.
+
+## Compartir archivos en la carpeta Familia {#family-folder | La carpeta Familia}
+En cuanto el ordenador tiene dos cuentas, **Archivos** muestra una carpeta **Familia** en su barra lateral, la misma para todas las cuentas. Todos pueden abrir y cambiar las fotos, los deberes o la lista de la compra que se dejen ahí.
+
+- Un niño cuyo padre o madre desactivó **Carpeta Familia** en Control parental solo puede abrir sus archivos.
+- La aplicación **Copias de seguridad** guarda solo tu carpeta personal: para guardar también una copia de la carpeta Familia, añádela a las carpetas que guarda.
+
+> note: **Conviene saberlo.** La carpeta Familia aparece a partir del siguiente inicio de sesión después de añadir la segunda cuenta.
+
+related:
+- [Control parental](../parental/)
+- [Proteger tus archivos](../files/#backup)
+- [Bloquear, reiniciar o apagar](../start/#power)

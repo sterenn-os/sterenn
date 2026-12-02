@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Der Einstieg · Anleitung für Sterenn OS</title>
+  <meta name="description" content="Der Desktop von Sterenn OS: Leiste und Dock, Apps öffnen, Fenster und Arbeitsflächen, das Schnellmenü, Tastenkürzel und die Sterenn OS Werkzeuge.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/de/docs/start/">
+  <meta property="og:title" content="Der Einstieg · Anleitung für Sterenn OS">
+  <meta property="og:description" content="Der Desktop von Sterenn OS: Leiste und Dock, Apps öffnen, Fenster und Arbeitsflächen, das Schnellmenü, Tastenkürzel und die Sterenn OS Werkzeuge.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/de/docs/start/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/start/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/start/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/start/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/start/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/start/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/start/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/start/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Warum</a>
+        <a class="text" href="../../install/">Installieren</a>
+        <a class="text" href="../../docs/" aria-current="page">Doku</a>
+        <a class="text" href="../../screenshots/">Screenshots</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Sprache" aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">DE</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/start/" hreflang="de" lang="de" aria-current="page">Deutsch</a></li>
+            <li><a href="../../../docs/start/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/start/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../../fr/docs/start/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../../it/docs/start/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/start/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Herunterladen</a>
+        <details class="menu">
+          <summary class="icon" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Warum</a></li>
+            <li><a class="item" href="../../install/">Installieren</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Doku</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshots</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Auf dieser Seite</small><span>Der Einstieg</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Anleitung">
+        <h2>Anleitung</h2>
+        <ul>
+          <li><a href="../">Start der Anleitung</a></li>
+          <li><a href="./" aria-current="page">Der Einstieg</a>
+            <ul>
+              <li><a href="#desktop">Der Desktop</a></li>
+              <li><a href="#open-apps">Eine App öffnen</a></li>
+              <li><a href="#windows">Fenster und Arbeitsflächen</a></li>
+              <li><a href="#quick-menu">Das Schnellmenü</a></li>
+              <li><a href="#shortcuts">Tastenkürzel</a></li>
+              <li><a href="#tools">Sterenn OS Werkzeuge</a></li>
+              <li><a href="#power">Sperren oder ausschalten</a></li>
+              <li><a href="#tour">Die Tour „Erste Schritte“</a></li>
+            </ul>
+          </li>
+          <li><a href="../apps/">Apps</a></li>
+          <li><a href="../family/">Den Computer teilen</a></li>
+          <li><a href="../parental/">Jugendschutz</a></li>
+          <li><a href="../files/">Dateien und Sicherungen</a></li>
+          <li><a href="../updates/">Updates</a></li>
+          <li><a href="../devices/">Geräte und Aussehen</a></li>
+          <li><a href="../accessibility/">Barrierefreiheit</a></li>
+          <li><a href="../privacy/">Datenschutz und Sicherheit</a></li>
+          <li><a href="../advanced/">Für Erfahrene</a></li>
+          <li><a href="../troubleshooting/">Problemlösung</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Brotkrümelnavigation">
+        <li><a href="../">Anleitung</a></li>
+        <li><a href="./" aria-current="page">Der Einstieg</a></li>
+      </ol>
+      <h1>Der Einstieg</h1>
+      <p class="lead">Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was ist, wie Sie eine App öffnen und wo Sie ein Werkzeug finden.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="desktop">Der Desktop auf einen Blick</h2>
+      <!-- shot:desktop -->
+      <figure class="shot">
+        <a href="../../../img/guide/desktop.webp"><img src="../../../img/guide/desktop.webp" loading="lazy" alt="Der Desktop von Sterenn OS: ein dunkelblaues Hintergrundbild mit einem Sternbild, eine kurze Leiste oben am Bildschirm und eine Reihe von App-Symbolen unten."></a>
+        <figcaption>Der Desktop, mit der Leiste oben und dem Dock unten.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li><b>Die Leiste</b>, oben. Links: die App-Bibliothek, der Starter und Ihre Arbeitsflächen. In der Mitte: Datum und Uhrzeit. Rechts: Barrierefreiheit, Netzwerk, Ton, Bluetooth, Benachrichtigungen und ganz rechts das Energiemenü.</li>
+        <li><b>Das Dock</b>, unten: Ihre Lieblings-Apps, die Sterenn OS Werkzeuge zuerst. Klicken Sie auf ein Symbol, um seine App zu öffnen.</li>
+      </ul>
+      <p>Viele Tastenkürzel nutzen die Taste <kbd>Super</kbd>: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.</p>
+      <p class="note"><strong>Lieber eine einzige Leiste unten, wie unter Windows?</strong> Wählen Sie <b>Leiste unten</b> unter <a href="../devices/#look">Dunkel oder hell, Größe und Anordnung</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="open-apps">Eine App öffnen</h2>
+      <p>Es gibt drei Wege, eine App zu öffnen:</p>
+      <ul>
+        <li><b>Im Dock</b>: Klicken Sie auf ihr Symbol.</li>
+        <li><b>Mit dem Starter</b>: Drücken Sie <kbd>Super</kbd>, tippen Sie die ersten Buchstaben des App-Namens und drücken Sie dann <kbd>Eingabe</kbd>.</li>
+        <li><b>In der App-Bibliothek</b>: Drücken Sie <kbd>Super</kbd> + <kbd>A</kbd> oder klicken Sie auf die erste Schaltfläche der Leiste, dann auf die App. Die Schaltflächen unten zeigen die Apps nach Gruppen.</li>
+      </ul>
+      <!-- shot:app-library -->
+      <figure class="shot">
+        <a href="../../../img/guide/app-library.webp"><img src="../../../img/guide/app-library.webp" loading="lazy" alt="Die App-Bibliothek, unter der Leiste geöffnet: ein Suchfeld, die Apps in einem Raster (Dateien, Einstellungen, Terminal, Firefox, Pinta, Thunderbird und weitere) und ihre Gruppen unten."></a>
+        <figcaption>Die App-Bibliothek.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Um eine App im Dock zu behalten, öffnen Sie sie, klicken Sie mit der rechten Maustaste auf ihr Symbol im Dock und wählen Sie <b>An App-Übersicht anheften</b>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="windows">Ihre Fenster ordnen</h2>
+      <ul>
+        <li><b>Alle Fenster sehen</b>: <kbd>Super</kbd> + <kbd>W</kbd> zeigt Ihre Fenster und Ihre Arbeitsflächen. Klicken Sie auf eines, um dorthin zu wechseln.</li>
+        <li><b>Zwischen Fenstern wechseln</b>: <kbd>Alt</kbd> + <kbd>Tab</kbd>.</li>
+        <li><b>Ein Fenster schließen</b>: <kbd>Super</kbd> + <kbd>Q</kbd> oder das Kreuz oben rechts im Fenster. <b>Maximieren</b>: <kbd>Super</kbd> + <kbd>M</kbd>.</li>
+        <li><b>Fenster nebeneinander</b>: <kbd>Super</kbd> + <kbd>Y</kbd> schaltet die Kachelung ein oder aus. Gekachelte Fenster teilen sich den Bildschirm, ohne sich zu überlappen. <kbd>Super</kbd> + <kbd>G</kbd> lässt ein Fenster über den anderen schweben.</li>
+      </ul>
+      <p><b>Arbeitsflächen</b> sind getrennte Desktops, einer pro Tätigkeit: Ihre Arbeit auf einem, Ihre Spiele auf einem anderen. <kbd>Super</kbd> + <kbd>Strg</kbd> + Pfeiltasten wechseln von einer zur nächsten, und die dritte Schaltfläche der Leiste zeigt alle.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="quick-menu">Das Schnellmenü</h2>
+      <p>Drücken Sie überall <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Leertaste</kbd> und tippen Sie, was Sie tun möchten: „Drucker“, „WLAN“, „Sicherung“… Das Schnellmenü findet das passende Werkzeug oder die passende Einstellung. Drücken Sie das Tastenkürzel erneut oder <kbd>Esc</kbd>, um es zu schließen.</p>
+      <!-- shot:quick-menu -->
+      <figure class="shot">
+        <a href="../../../img/guide/quick-menu.webp"><img src="../../../img/guide/quick-menu.webp" loading="lazy" alt="Das Schnellmenü: das Suchfeld Was möchten Sie tun?, darunter unter Sofort: Ein Bildschirmfoto aufnehmen, Die Tastenkürzel ansehen und Den Bildschirm sperren, jeweils mit seinem Tastenkürzel; dann unter Werkzeugkasten: Aktualisieren, Apps installieren, Web-Apps, Dateien schützen und Hilfe erhalten; und die Schaltfläche Der ganze Werkzeugkasten…."></a>
+        <figcaption>Das Schnellmenü.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="shortcuts">Tastenkürzel</h2>
+      <p>Drücken Sie <kbd>Super</kbd> + <kbd>F1</kbd>, um alle Tastenkürzel auf einer Seite zu sehen. Die nützlichsten:</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>Um</th><th>Drücken Sie</th></tr></thead>
+          <tbody>
+          <tr><td>Den Starter zu öffnen</td><td><kbd>Super</kbd></td></tr>
+          <tr><td>Alle Apps zu sehen</td><td><kbd>Super</kbd> + <kbd>A</kbd></td></tr>
+          <tr><td>Ein Bildschirmfoto aufzunehmen</td><td><kbd>Super</kbd> + <kbd>Umschalt</kbd> + <kbd>S</kbd></td></tr>
+          <tr><td>Den Bildschirm zu sperren</td><td><kbd>Super</kbd> + <kbd>Esc</kbd></td></tr>
+          <tr><td>Dateien zu öffnen</td><td><kbd>Super</kbd> + <kbd>E</kbd></td></tr>
+          <tr><td>Den Webbrowser zu öffnen</td><td><kbd>Super</kbd> + <kbd>B</kbd></td></tr>
+          <tr><td>Das Terminal zu öffnen</td><td><kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd></td></tr>
+          <tr><td>Den Systemmonitor zu öffnen</td><td><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>Esc</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- shot:shortcuts -->
+      <figure class="shot">
+        <a href="../../../img/guide/shortcuts.webp"><img src="../../../img/guide/shortcuts.webp" loading="lazy" alt="Die Seite der Tastenkürzel, in vier Gruppen: Arbeitsfläche, Fenster, Arbeitsflächen und Apps, dazu Barrierefreiheit, jede Aktion mit ihren Tasten. Unten die Schaltfläche In den Einstellungen ändern."></a>
+        <figcaption>Alle Tastenkürzel auf einer Seite.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf <b>In den Einstellungen ändern</b>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tools">Sterenn OS Werkzeuge</h2>
+      <p><b>Sterenn OS Werkzeuge</b>, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Jede Kachel öffnet ein Werkzeug:</p>
+      <ul>
+        <li><b>Im Alltag</b>: aktualisieren, Apps installieren, Web-Apps, Speicherplatz freigeben, Dateien schützen, drucken und scannen.</li>
+        <li><b>Mein Computer</b>: was drinsteckt, Computer wechseln, der Akku, weitere Laufwerke, das Aussehen, der NVIDIA-Treiber, Microsoft-Schriften, Jugendschutz.</li>
+        <li><b>Wenn etwas nicht stimmt</b>: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.</li>
+      </ul>
+      <!-- shot:toolbox -->
+      <figure class="shot">
+        <a href="../../../img/guide/toolbox.webp"><img src="../../../img/guide/toolbox.webp" loading="lazy" alt="Der Werkzeugkasten der Sterenn OS Werkzeuge: Eine Zeile oben meldet Ihre Dateien sind noch nicht geschützt, mit den Schaltflächen Einrichten und Später; darunter ein Suchfeld und die Kacheln von Im Alltag und Mein Computer, jede mit einem kurzen Zustand, etwa Aktuell oder dem freien Speicherplatz."></a>
+        <figcaption>Der Werkzeugkasten der Sterenn OS Werkzeuge.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li>Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.</li>
+        <li>Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…</li>
+        <li>In jedem Werkzeug öffnet die Schaltfläche <b>?</b> seinen Teil dieser Anleitung.</li>
+        <li>Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administrators fragt.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="power">Sperren, neu starten oder ausschalten</h2>
+      <p>Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:</p>
+      <ul>
+        <li><b>Sperrbildschirm</b> (<kbd>Super</kbd> + <kbd>Esc</kbd>): Ihre Fenster bleiben hinter Ihrem Passwort geöffnet.</li>
+        <li><b>Benutzer wechseln</b>: Jemand anderes nutzt den Computer, während Ihre Sitzung geöffnet bleibt. Siehe <a href="../family/#switch-user">Person wechseln</a>.</li>
+        <li><b>Abmelden</b>: schließt Ihre Sitzung und ihre Apps.</li>
+        <li>Die drei Schaltflächen unten versetzen den Computer in Bereitschaft, starten ihn neu oder schalten ihn aus.</li>
+      </ul>
+      <!-- shot:power-menu -->
+      <figure class="shot">
+        <a href="../../../img/guide/power-menu.webp"><img src="../../../img/guide/power-menu.webp" loading="lazy" alt="Das Energiemenü, unter der Leiste geöffnet: Einstellungen …, dann Sperrbildschirm, Benutzer wechseln und Abmelden mit ihren Tastenkürzeln, und drei runde Schaltflächen für Bereitschaft, Neustart und Ausschalten."></a>
+        <figcaption>Das Energiemenü.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note"><strong>Gut zu wissen.</strong> Ein heruntergeladenes Update wird beim Neustart des Computers installiert. Mehr ist nicht nötig: siehe <a href="../updates/">Updates</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tour">Die Tour „Erste Schritte“</h2>
+      <p>Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS oder Linux), die Größe der Anzeige, Thema und Hintergrundbild, Ihr Bild, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche erledigt die Sache wirklich.</p>
+      <!-- shot:welcome -->
+      <figure class="shot">
+        <a href="../../../img/guide/welcome.webp"><img src="../../../img/guide/welcome.webp" loading="lazy" alt="Die erste Seite der Tour, Willkommen bei Sterenn OS: drei Möglichkeiten, Windows, macOS und Linux; dann Anzeige, mit den Schaltflächen Normal und Groß; dann Barrierefreiheit, mit den Tastenkürzeln des Bildschirmlesers und des Zooms, und eine Schaltfläche Einstellungen."></a>
+        <figcaption>Die erste Seite der Tour.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Um sie erneut zu sehen: Klicken Sie in den <b>Sterenn OS Werkzeugen</b> unten im Werkzeugkasten auf <b>Erste Schritte erneut ansehen</b>.</p>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Siehe auch</h2>
+      <ul>
+        <li><a href="../apps/">Die Apps installieren, die Sie brauchen</a></li>
+        <li><a href="../accessibility/#bigger">Alles größer machen</a></li>
+        <li><a href="../family/#accounts">Ein Konto für jede Person</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Einfaches, sicheres Linux für die ganze Familie.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Entdecken</h2>
+        <ul>
+          <li><a href="../../why/">Warum Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshots</a></li>
+          <li><a href="../../#download">Herunterladen</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Hilfe</h2>
+        <ul>
+          <li><a href="../../install/">Installationsanleitung</a></li>
+          <li><a href="../../docs/">Dokumentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Fehlerbehebung</a></li>
+          <li><a href="../../#faq">Häufige Fragen</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Projekt</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Quellcode</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Problem melden</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Diskussionen</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Aufgebaut auf <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> und <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS ist ein unabhängiges Projekt, nicht mit diesen Projekten verbunden und nicht von ihnen unterstützt.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

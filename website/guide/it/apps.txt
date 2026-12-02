@@ -1,0 +1,86 @@
+title: App
+head: App · Guida di Sterenn OS
+description: Installa le app più conosciute in pochi clic, trova qualsiasi altra app in COSMIC Store, apri i tuoi siti preferiti come app e sostituisci i programmi Windows.
+lead: Firefox, Thunderbird, File e l'essenziale ci sono già. Per il resto, due posti: una breve selezione in Strumenti di Sterenn OS, e tutte le altre app in COSMIC Store.
+
+## Installare le app più conosciute {#install-apps | Le più conosciute}
+**Installare app** è una selezione, non un negozio: per ogni esigenza, le app più conosciute, gratuite, con le più usate già spuntate.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Installare app**.
+2. Fai clic su un'esigenza, per esempio **Ufficio** o **Giochi**.
+3. Spunta le app che vuoi, togli la spunta a quelle da rimuovere, poi fai clic su **Applica**.
+
+!shot install-apps | La pagina Installare app di Strumenti di Sterenn OS: dieci esigenze, ognuna con qualche nome di app, da Ufficio (LibreOffice, OnlyOffice) a Sviluppo (VS Code, Docker, Zed). In basso, Un'altra app? con il pulsante Apri COSMIC Store. | Installare app, in Strumenti di Sterenn OS.
+
+Le app si installano in background e compaiono nella libreria delle app. Un'app spuntata e grigia è inclusa in Sterenn OS. Il tour dei primi passi propone la stessa selezione.
+
+## Trovare qualsiasi altra app {#store | Altre app}
+**COSMIC Store** ha migliaia di altre app, gratuite, da Flathub. Si aggiornano da sole e non possono danneggiare il sistema.
+
+1. Apri **COSMIC Store**, nel dock.
+2. Scrivi il nome dell'app nella ricerca, in alto a sinistra, poi fai clic su di essa.
+3. Fai clic su **Installa**.
+
+!shot store | COSMIC Store: a sinistra, Esplora, le categorie (Creatività, Produttività, Sviluppo, Didattica, Giochi, Relax, Social, Utilità), Applicazioni installate e Aggiornamenti; a destra, Scelta dell'editore con Slack, Telegram, Steam e altre, poi Applicazioni più popolari con Google Chrome, Firefox, Discord e Brave. | COSMIC Store.
+
+> note: **Sull'account di un figlio**, installare un'app chiede la password di un genitore, e l'app resta bloccata finché un genitore non la consente. Vedi [Scegliere le applicazioni](../parental/#apps).
+
+## I tuoi siti preferiti come app {#web-apps | App web}
+WhatsApp, Netflix, Gmail o qualsiasi altro sito può aprirsi nella sua finestra, con la sua icona tra le tue app, come un'app.
+
+1. Apri **Strumenti di Sterenn OS**, poi **App web**.
+2. Fai clic su **+** accanto a un sito. Per un altro, scrivi il suo indirizzo in **Un altro sito**, poi fai clic su **Aggiungi**.
+3. Per averlo anche nel dock, attiva prima **Aggiungi anche al dock**.
+
+!shot web-apps | La pagina App web: quattordici siti, ognuno con un pulsante + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Foto), poi Un altro sito con un campo per l'indirizzo e Aggiungi, e Aggiungi anche al dock. | App web, in Strumenti di Sterenn OS.
+
+Le app web si aprono con Firefox: valgono la sua protezione contro pubblicità e tracciamento, e anche il controllo parentale. Accedi una volta in ognuna.
+
+## Rimuovere un'app {#remove}
+- **Un'app di Installare app**: togli la spunta, poi fai clic su **Applica**.
+- **Qualsiasi altra app**: in **COSMIC Store**, fai clic su **Applicazioni installate**, poi su **Disinstalla** accanto all'app.
+
+I tuoi documenti restano. Rimuovere un gioco conserva i tuoi giochi e i salvataggi.
+
+## I tuoi programmi Windows e Mac {#alternatives | Programmi Windows e Mac}
+I programmi Windows (.exe) e Mac non si installano qui. Quasi tutti hanno un equivalente gratuito, spesso già installato. Altri sono in COSMIC Store: cerca il loro nome.
+
+| Per | Su Windows o Mac | Su Sterenn OS | Dove |
+| Navigare | Edge, Chrome, Safari | **Firefox** | {{Già installata}} · Chrome, Edge: Installare app, *Browser* |
+| Email, calendario | Outlook, Mail | **Thunderbird** | {{Già installata}} |
+| Ufficio | Word, Excel, PowerPoint | **LibreOffice** | Installare app, *Ufficio* |
+| Foto | Foto, Paint | **Visualizzatore di immagini, Pinta** | {{Già installate}} |
+| Fotoritocco, disegno | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Installare app, *Grafica e foto* |
+| Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Installare app, *Video e streaming* |
+| Musica, video | Spotify, VLC | **Spotify, VLC**, un lettore multimediale | COSMIC Store · lettore multimediale: {{già installato}} |
+| Chiamate, chat | Teams, Zoom, Discord | **Le stesse app** | Installare app, *Email, chat e chiamate* · Teams: COSMIC Store |
+| Giochi | Steam, Epic, GOG | **Steam, Heroic** | Installare app, *Giochi* |
+| File, archivi .zip | Esplora file, Finder, 7-Zip | **File** | {{Già installata}} |
+| Impostazioni | Pannello di controllo | **Impostazioni** | {{Già installata}} |
+| Gestione attività | Gestione attività | **COSMIC Monitor** | {{Già installata}} |
+| Aggiornamenti | Windows Update | **Aggiornamenti** | {{Già installata}} |
+| Backup | Cronologia file, Time Machine | **Backup** | {{Già installata}} |
+| Password | 1Password, LastPass, Portachiavi iCloud | **Bitwarden, Secrets, KeePassXC** | Installare app, *Password* |
+
+Un programma Windows senza equivalente? **Bottles**, in COSMIC Store, ne avvia alcuni. I giochi con anti-cheat e i programmi Adobe di solito non funzionano.
+
+## Un programma scaricato {#downloaded | Un programma scaricato}
+- **Un AppImage** (un file che termina in .AppImage): aprilo. **Gear Lever** lo aggiunge alle tue app e lo tiene aggiornato.
+- **Un file .exe**: vedi [I tuoi programmi Windows e Mac](#alternatives).
+- **Un pacchetto .deb o .rpm**: non si installa su Sterenn OS. Cerca prima l'app in COSMIC Store.
+
+Sull'account di un figlio, i programmi scaricati non si avviano.
+
+## Giochi {#games}
+In **Installare app**, **Giochi** installa Steam, Heroic (per Epic Games, GOG e Amazon), Lutris e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).
+
+Un controller collegato via USB o abbinato via Bluetooth funziona subito nella maggior parte dei giochi.
+
+::: expert
+Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti per un'altra distribuzione Linux funzionano in un container con Distrobox: vedi [Per utenti esperti](../advanced/#homebrew).
+:::
+
+related:
+- [Installare app sull'account di un figlio](../parental/#apps)
+- [I caratteri Microsoft per i documenti fatti su Windows](../devices/#fonts)
+- [A cosa può accedere ogni app](../privacy/#permissions)

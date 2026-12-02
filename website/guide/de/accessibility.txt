@@ -1,0 +1,55 @@
+title: Barrierefreiheit
+head: Barrierefreiheit · Anleitung für Sterenn OS
+description: Text und Fenster vergrößern, den Bildschirm zoomen, ihn vorlesen lassen, Kontrast und Farben ändern und den Computer nur mit der Tastatur bedienen.
+lead: Für alle, die schlechter sehen, schlechter hören oder lieber die Tastatur nutzen: größerer Text, Zoom, ein Bildschirmleser und mehr, alles dabei.
+
+Die Einstellungen dieser Seite finden Sie unter **Einstellungen**, **Barrierefreiheit**. Die Schaltfläche für Barrierefreiheit in der Leiste, die kleine Figur rechts, schaltet die meistgenutzten ein und aus.
+
+!shot settings-accessibility | Die Einstellungen, auf Barrierefreiheit: unter Sehen Bildschirmleser, Vergrößerungsglas, Modus für hohen Kontrast, Farben invertieren und Farbfilter; unter Hören Stereo-Audio als Mono abspielen. | Barrierefreiheit, in den Einstellungen.
+
+## Alles größer machen {#bigger | Größer}
+**Groß** vergrößert Text, Mauszeiger und Fenster auf einmal. **Normal** macht es rückgängig.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
+2. Klicken Sie neben **Anzeige** auf **Groß**.
+
+Dieselbe Wahl gibt es auf der ersten Seite der Tour „Erste Schritte“. Auf einem kleinen Bildschirm heißt die Zeile stattdessen **Bildschirmskalierung**: Klicken Sie auf **Anzeigeeinstellungen**. Für feinere Stufen öffnen Sie die **Einstellungen**, dann **Bildschirme**, und ändern die **Skalierung**.
+
+## Den Bildschirm zoomen {#zoom | Zoom}
+- [[Super]] + [[=]] zoomt hinein und [[Super]] + [[-]] heraus, überall.
+- Oder halten Sie [[Super]] gedrückt und drehen Sie das Mausrad, sobald das **Vergrößerungsglas** es unter **Einstellungen**, **Barrierefreiheit** erlaubt.
+
+Die vergrößerte Ansicht folgt dem Mauszeiger. Im **Vergrößerungsglas** wählen Sie, wie sie sich bewegt und wie stark jeder Schritt zoomt.
+
+## Den Bildschirm vorlesen lassen {#screen-reader | Bildschirmleser}
+Der Bildschirmleser liest vor, was den Tastaturfokus hat: Schaltflächen, Menüs, Text.
+
+- Drücken Sie [[Super]] + [[Alt]] + [[S]], um ihn ein- oder auszuschalten, überall.
+- Oder schalten Sie **Bildschirmleser** unter **Einstellungen**, **Barrierefreiheit** ein.
+
+## Kontrast und Farben {#contrast | Kontrast und Farben}
+Unter **Einstellungen**, **Barrierefreiheit**:
+
+- **Modus für hohen Kontrast** hebt Text und Ränder hervor.
+- **Farben invertieren** macht Helles dunkel und Dunkles hell.
+- **Farbfilter** hilft, Farben zu unterscheiden (Grün und Rot, Blau und Gelb), oder zeigt alles in Graustufen.
+
+Das dunkle Thema lässt sich auch für helle Hintergründe ausschalten: siehe [Dunkel oder hell](../devices/#look).
+
+## Hören {#hearing}
+**Stereo-Audio als Mono abspielen**, unter **Einstellungen**, **Barrierefreiheit**, schickt den ganzen Ton auf beide Ohren: nützlich mit einem einzigen Ohrhörer oder bei einem Hörverlust auf einer Seite.
+
+## Nur mit der Tastatur {#keyboard | Nur die Tastatur}
+Alles geht auch ohne Maus:
+
+- [[Super]] öffnet den Starter: Tippen Sie den Namen einer App oder einer Einstellung und dann [[Eingabe]].
+- [[Alt]] + [[Tab]] wechselt von Fenster zu Fenster, [[Super]] + Pfeiltasten von einem gekachelten Fenster zum nächsten.
+- [[Tab]] springt in einem Fenster von Schaltfläche zu Schaltfläche, [[Leertaste]] oder [[Eingabe]] drückt sie.
+- [[Super]] + [[Alt]] + [[Leertaste]] öffnet das Schnellmenü, und [[Super]] + [[F1]] zeigt alle Tastenkürzel.
+
+Siehe [Tastenkürzel](../start/#shortcuts).
+
+related:
+- [Tastenkürzel](../start/#shortcuts)
+- [Bildschirme](../devices/#displays)
+- [Die Tour „Erste Schritte“](../start/#tour)

@@ -1,0 +1,86 @@
+title: Dispositivos e aparência
+head: Dispositivos e aparência · Guia do Sterenn OS
+description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador, placas NVIDIA, fontes da Microsoft e a aparência da área de trabalho.
+lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los, e como mudar a aparência da sua área de trabalho.
+
+## Imprimir e digitalizar {#printers | Imprimir e digitalizar}
+A maioria das impressoras não precisa de nada: ligue a sua, e ela aparece sozinha na janela de impressão de todos os aplicativos, esteja ela ligada por USB ou na mesma rede Wi-Fi que o computador.
+
+1. Ligue a impressora.
+2. Em qualquer aplicativo, escolha **Imprimir** e depois a impressora.
+3. Não aparece? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar**, e clique em **Adicionar ou configurar** para adicioná-la manualmente ou mudar as configurações dela.
+
+!shot print | A página Imprimir e digitalizar das Ferramentas do Sterenn OS: Nenhuma impressora adicionada, a maioria das impressoras não precisa de nada, com os botões Adicionar ou configurar e Digitalizar, depois três passos: ligue a impressora, imprima de qualquer app, não aparece?. | Imprimir e digitalizar, nas Ferramentas do Sterenn OS.
+
+Para digitalizar, clique em **Digitalizar** na mesma página, ou abra o **Digitalizador de documentos**: ele encontra os scanners da rede e os ligados por USB.
+
+## Wi-Fi, som e Bluetooth {#wifi | Wi-Fi, som, Bluetooth}
+Clique nos ícones à direita do painel: a rede para entrar num Wi-Fi, o alto-falante para o volume e a saída, o Bluetooth para parear fones ou um mouse. Todo o resto está nas **Configurações**, em **Rede e conexões sem fio**, **Som** e **Bluetooth**.
+
+## Telas {#displays | Telas}
+Uma segunda tela ou um projetor funciona assim que é conectado. Para posicioná-lo, ou para mudar a resolução ou o tamanho de tudo, abra as **Configurações** e depois **Telas**. **Luz noturna** deixa as cores da tela mais quentes à noite.
+
+## Poupar a bateria {#battery | Bateria}
+Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Poupar a bateria**.
+2. Ative **Limite de carga da bateria**: a carga para em 80 %.
+
+Desative antes de uma viagem, para que a bateria carregue por completo, e ative de novo na volta. A mudança vale na hora e continua depois de reiniciar.
+
+## Renomear o computador {#computer-name | O nome do computador}
+Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth: **sterenn** no início.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **O que há dentro**.
+2. Em **Nome**, clique em **Renomear**, digite o nome que quiser e clique em **Salvar**.
+
+!shot computer-name | A página O que há dentro das Ferramentas do Sterenn OS: o modelo, o processador e a memória, a placa de vídeo, o armazenamento, a versão e como o computador inicia; embaixo, a linha Nome sendo mudada para Léa's laptop, que vai se chamar Leas-laptop: sem espaços nem acentos, para a rede. Botões Cancelar e Salvar. | Renomeando o computador, em O que há dentro.
+
+Espaços e acentos viram o que uma rede aceita: *Léa's laptop* vira `Leas-laptop`. A mesma página mostra do que o computador é feito.
+
+## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
+Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
+
+1. Abra as **Ferramentas do Sterenn OS**, depois **Driver NVIDIA**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
+2. Reinicie quando ela estiver pronta.
+3. Se o computador usa Secure Boot, a página pede depois para permitir o driver uma vez: clique em **Permitir** e reinicie. Na tela azul, escolha **Enroll MOK**, depois **Continue** e **Yes**, digite `sterennos` e escolha **Reboot**.
+
+O teclado da tela azul pode estar em QWERTY americano. Isso só é pedido uma vez: depois, o driver vem com cada nova versão.
+
+## Fontes da Microsoft {#fonts | Fontes da Microsoft}
+Documentos feitos no Windows usam fontes como Arial, Times New Roman ou Verdana. Sem elas, outras fontes as substituem, e o documento pode ficar diferente.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Fontes da Microsoft**.
+2. Clique em **Instalar** e reinicie os aplicativos que estavam abertos.
+
+A licença da Microsoft se aplica a essas fontes.
+
+## Escuro ou claro, tamanho e disposição {#look | A aparência}
+1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
+2. **Exibição**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
+3. **Tema escuro**: texto claro sobre fundos escuros. Desativado: o tema claro.
+4. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
+5. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
+
+!shot make-it-yours | A página Do seu jeito: Exibição, com Normal (escolhido) e Grande; Tema escuro, ativado; Disposição, com duas imagens para escolher, Painel e dock (escolhida) e Barra embaixo; Painel e dock sempre visíveis, desativado; Mais nas Configurações, com um botão Abrir. | Do seu jeito, nas Ferramentas do Sterenn OS.
+
+O papel de parede, a cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Abrir** ao lado de **Mais nas Configurações**.
+
+!shot settings | As Configurações, em Área de trabalho, Aparência: o modo, Estilo escuro ou Estilo claro, depois os temas para escolher, Sterenn Dark primeiro. | A aparência, nas Configurações.
+
+Para trazer de volta a aparência do Sterenn OS depois de muitas mudanças, veja [Reparar](../troubleshooting/#repair).
+
+::: expert
+```
+ujust toggle-battery-limit        # parar a carga em 80 %, ou não
+ujust install-microsoft-fonts     # as fontes da Microsoft
+ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do driver
+ujust update-firmware             # atualizações de firmware
+hostnamectl hostname NOME         # renomear o computador
+```
+:::
+
+related:
+- [Deixar tudo maior](../accessibility/#bigger)
+- [Atualizações dos dispositivos](../updates/#devices)
+- [Atalhos de teclado](../start/#shortcuts)

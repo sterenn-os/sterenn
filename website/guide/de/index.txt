@@ -1,0 +1,55 @@
+title: Anleitung für Sterenn OS
+head: Anleitung · Sterenn OS
+description: Sterenn OS Schritt für Schritt: Apps, Familienkonten, Jugendschutz, Dateien, Updates, Barrierefreiheit und Hilfe, wenn etwas nicht stimmt.
+lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirme. Wählen Sie ein Thema oder durchsuchen Sie die Anleitung.
+
+::: topics
+start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und der Werkzeugkasten.
+- [Der Desktop auf einen Blick](start/#desktop)
+- [Eine App öffnen](start/#open-apps)
+- [Ihre Fenster ordnen](start/#windows)
+- [Sperren, neu starten oder ausschalten](start/#power)
+apps | Apps | Die Apps, die Sie brauchen, und Ihre Lieblingsseiten als Apps.
+- [Die bekanntesten Apps installieren](apps/#install-apps)
+- [Jede andere App finden](apps/#store)
+- [Ihre Lieblingsseiten als Apps](apps/#web-apps)
+- [Ihre Windows- und Mac-Programme](apps/#alternatives)
+family | Den Computer teilen | Ein Konto für jede Person und ein Ordner für die ganze Familie.
+- [Ein Konto für jede Person](family/#accounts)
+- [Die Person wechseln, ohne Ihre Sitzung zu schließen](family/#switch-user)
+- [Dateien im Ordner Familie teilen](family/#family-folder)
+parental | Jugendschutz | Bildschirmzeit, Schlafenszeit, Websites und Apps, für jedes Kind.
+- [Ein Kinderkonto hinzufügen](parental/#add-child)
+- [Die Bildschirmzeit jedes Tages wählen](parental/#screen-time)
+- [Die Websites wählen](parental/#websites)
+- [Mehr Zeit geben](parental/#more-time)
+files | Dateien und Sicherungen | Ihre Dateien finden, eine Kopie aufbewahren, sie mitnehmen.
+- [Wo Ihre Dateien sind](files/#where)
+- [Dateien schützen](files/#backup)
+- [Speicherplatz freigeben](files/#free-up-space)
+- [Computer wechseln](files/#change-computers)
+updates | Updates | Wie Sterenn OS aktuell bleibt, und wie Sie zurückgehen.
+- [Wie Updates funktionieren](updates/#how)
+- [Ein Update abschließen](updates/#restart)
+- [Zur vorherigen Version zurückgehen](updates/#go-back)
+devices | Geräte und Aussehen | Drucker, Bildschirme, Akku und das Aussehen Ihres Desktops.
+- [Drucken und scannen](devices/#printers)
+- [Den Computer umbenennen](devices/#computer-name)
+- [Dunkel oder hell, Größe und Anordnung](devices/#look)
+accessibility | Barrierefreiheit | Größerer Text, Zoom, ein Bildschirmleser, nur die Tastatur.
+- [Alles größer machen](accessibility/#bigger)
+- [Den Bildschirm zoomen](accessibility/#zoom)
+- [Den Bildschirm vorlesen lassen](accessibility/#screen-reader)
+privacy | Datenschutz und Sicherheit | Was Sterenn OS sendet, und wie es Sie schützt.
+- [Was Sterenn OS sendet](privacy/#sends)
+- [Worauf jede App zugreifen darf](privacy/#permissions)
+- [Sicherheitskorrekturen](privacy/#fixes)
+advanced | Für Erfahrene | Das Terminal, ujust-Befehle, Kanäle und Versionen.
+- [ujust-Befehle](advanced/#ujust)
+- [Kommandozeilenwerkzeuge und Container](advanced/#homebrew)
+- [Update-Kanäle und Versionen](advanced/#channels)
+troubleshooting | Problemlösung | Wenn etwas nicht funktioniert, und wo Sie Hilfe finden.
+- [Der Computer startet nicht](troubleshooting/#no-boot)
+- [Seit einem Update stimmt etwas nicht](troubleshooting/#bad-update)
+- [Hilfe erhalten](troubleshooting/#help)
+:::

@@ -1,0 +1,55 @@
+title: Acessibilidade
+head: Acessibilidade · Guia do Sterenn OS
+description: Aumentar o texto e as janelas, ampliar a tela, ouvi-la em voz alta, mudar o contraste e as cores, e usar o computador só com o teclado.
+lead: Para quem enxerga menos, ouve menos ou prefere o teclado: texto maior, zoom, um leitor de tela e mais, tudo incluído.
+
+As configurações desta página estão em **Configurações**, **Acessibilidade**. O botão de acessibilidade do painel, o bonequinho à direita, liga e desliga as mais usadas.
+
+!shot settings-accessibility | As Configurações, em Acessibilidade: em Visão, Leitor de tela, Lupa, Modo de alto contraste, Inverter cores e Filtros de cor; em Audição, Reproduzir áudio estéreo como mono. | Acessibilidade, nas Configurações.
+
+## Deixar tudo maior {#bigger | Maior}
+**Grande** aumenta de uma vez o texto, o ponteiro e as janelas. **Normal** desfaz.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
+2. Ao lado de **Exibição**, clique em **Grande**.
+
+A mesma escolha está na primeira página do tour de primeiros passos. Numa tela pequena, a linha é **Escala da tela**: clique em **Configurações de tela**. Para passos mais finos, abra as **Configurações**, depois **Telas**, e mude a **Escala**.
+
+## Ampliar a tela {#zoom | Zoom}
+- [[Super]] + [[=]] amplia e [[Super]] + [[-]] reduz, em qualquer lugar.
+- Ou segure [[Super]] e gire a roda do mouse, quando a **Lupa** permitir isso em **Configurações**, **Acessibilidade**.
+
+A visão ampliada segue o ponteiro. Na **Lupa**, você escolhe como ela se move e quanto cada passo amplia.
+
+## Ouvir a tela em voz alta {#screen-reader | Leitor de tela}
+O leitor de tela lê em voz alta o que está com o foco do teclado: botões, menus, texto.
+
+- Pressione [[Super]] + [[Alt]] + [[S]] para ligá-lo ou desligá-lo, em qualquer lugar.
+- Ou ative **Leitor de tela** em **Configurações**, **Acessibilidade**.
+
+## Contraste e cores {#contrast | Contraste e cores}
+Em **Configurações**, **Acessibilidade**:
+
+- **Modo de alto contraste** destaca o texto e as bordas.
+- **Inverter cores** deixa o claro escuro e o escuro claro.
+- **Filtros de cor** ajuda a distinguir as cores (verde e vermelho, azul e amarelo), ou mostra tudo em tons de cinza.
+
+O tema escuro também pode ser desativado para ter fundos claros: veja [Escuro ou claro](../devices/#look).
+
+## Audição {#hearing}
+**Reproduzir áudio estéreo como mono**, em **Configurações**, **Acessibilidade**, manda todo o som para os dois ouvidos: útil com um fone só, ou com perda auditiva de um lado.
+
+## Só com o teclado {#keyboard | Só o teclado}
+Dá para fazer tudo sem mouse:
+
+- [[Super]] abre o lançador: digite o nome de um aplicativo ou de uma configuração e pressione [[Enter]].
+- [[Alt]] + [[Tab]] passa de uma janela para a outra, [[Super]] + setas de uma janela lado a lado para outra.
+- [[Tab]] passa de um botão para o próximo numa janela, [[Espaço]] ou [[Enter]] o pressiona.
+- [[Super]] + [[Alt]] + [[Espaço]] abre o menu rápido, e [[Super]] + [[F1]] mostra todos os atalhos.
+
+Veja [Atalhos de teclado](../start/#shortcuts).
+
+related:
+- [Atalhos de teclado](../start/#shortcuts)
+- [Telas](../devices/#displays)
+- [O tour de primeiros passos](../start/#tour)

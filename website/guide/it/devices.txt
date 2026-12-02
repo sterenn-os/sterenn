@@ -1,0 +1,86 @@
+title: Dispositivi e aspetto
+head: Dispositivi e aspetto · Guida di Sterenn OS
+description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer, le schede NVIDIA, i caratteri Microsoft e l'aspetto del desktop.
+lead: La maggior parte dei dispositivi funziona appena collegata. Questa pagina mostra dove configurarli, e come cambiare l'aspetto del tuo desktop.
+
+## Stampare e scansionare {#printers | Stampare e scansionare}
+La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua, e compare da sola nella finestra di stampa di ogni app, che sia collegata via USB o sulla stessa rete Wi-Fi del computer.
+
+1. Accendi la stampante.
+2. In qualsiasi app, scegli **Stampa**, poi la stampante.
+3. Non c'è? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
+
+!shot print | La pagina Stampare e scansionare di Strumenti di Sterenn OS: Nessuna stampante aggiunta, la maggior parte delle stampanti non ha bisogno di nulla, con i pulsanti Aggiungi o configura e Scansiona, poi tre passi: accendi la stampante, stampa da qualsiasi app, non c'è?. | Stampare e scansionare, in Strumenti di Sterenn OS.
+
+Per scansionare, fai clic su **Scansiona** nella stessa pagina, oppure apri **Scanner di documenti**: trova gli scanner in rete e quelli collegati via USB.
+
+## Wi-Fi, audio e Bluetooth {#wifi | Wi-Fi, audio, Bluetooth}
+Fai clic sulle icone a destra del pannello: la rete per collegarti a un Wi-Fi, l'altoparlante per il volume e l'uscita, Bluetooth per abbinare cuffie o un mouse. Tutto il resto è in **Impostazioni**, in **Rete e wireless**, **Suono** e **Bluetooth**.
+
+## Schermi {#displays | Schermi}
+Un secondo schermo o un proiettore funziona appena collegato. Per posizionarlo, o per cambiare la risoluzione o la dimensione di tutto, apri **Impostazioni**, poi **Schermi**. **Modalità notturna** dà allo schermo colori più caldi la sera.
+
+## Preservare la batteria {#battery | Batteria}
+Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Preservare la batteria**.
+2. Attiva **Limite di carica della batteria**: la carica si ferma all'80 %.
+
+Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e riattivalo al ritorno. La modifica vale subito e resta dopo un riavvio.
+
+## Rinominare il computer {#computer-name | Il nome del computer}
+Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth: **sterenn** all'inizio.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Cosa c'è dentro**.
+2. In **Nome**, fai clic su **Rinomina**, scrivi il nome che vuoi, poi fai clic su **Salva**.
+
+!shot computer-name | La pagina Cosa c'è dentro di Strumenti di Sterenn OS: il modello, il processore e la memoria, la scheda grafica, l'archiviazione, la versione e come si avvia il computer; in basso, la riga Nome che viene cambiata in Léa's laptop, che si chiamerà Leas-laptop: senza spazi né accenti, per la rete. Pulsanti Annulla e Salva. | Rinominare il computer, in Cosa c'è dentro.
+
+Spazi e accenti diventano ciò che una rete accetta: *Léa's laptop* diventa `Leas-laptop`. La stessa pagina mostra di cosa è fatto il computer.
+
+## Schede grafiche NVIDIA {#nvidia | NVIDIA}
+Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
+2. Riavvia quando è pronta.
+3. Se il computer usa Secure Boot, la pagina chiede poi di consentire il driver una volta: fai clic su **Consenti**, poi riavvia. Nella schermata blu, scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
+
+La tastiera della schermata blu può essere in QWERTY. Viene chiesto una sola volta: il driver arriva poi con ogni nuova versione.
+
+## Caratteri Microsoft {#fonts | Caratteri Microsoft}
+I documenti fatti su Windows usano caratteri come Arial, Times New Roman o Verdana. Senza di essi, altri caratteri li sostituiscono, e il documento può apparire diverso.
+
+1. Apri **Strumenti di Sterenn OS**, poi **Caratteri Microsoft**.
+2. Fai clic su **Installa**, poi riavvia le app che erano aperte.
+
+A questi caratteri si applica la licenza di Microsoft.
+
+## Scuro o chiaro, dimensione e disposizione {#look | L'aspetto}
+1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
+2. **Visualizzazione**: **Grande** ingrandisce insieme il testo, il puntatore e le finestre.
+3. **Tema scuro**: testo chiaro su sfondi scuri. Disattivato: il tema chiaro.
+4. **Disposizione**: **Pannello e dock**, come sul Mac, o **Barra in basso**, come su Windows.
+5. **Pannello e dock sempre visibili**: se disattivato, si nascondono quando una finestra li copre.
+
+!shot make-it-yours | La pagina Su misura per te: Visualizzazione, con Normale (scelta) e Grande; Tema scuro, attivo; Disposizione, con due immagini tra cui scegliere, Pannello e dock (scelta) e Barra in basso; Pannello e dock sempre visibili, disattivato; Altro nelle Impostazioni, con un pulsante Apri. | Su misura per te, in Strumenti di Sterenn OS.
+
+Lo sfondo, il colore di accento, i caratteri e altro sono nelle **Impostazioni**: fai clic su **Apri** accanto a **Altro nelle Impostazioni**.
+
+!shot settings | Impostazioni, su Desktop, Aspetto: la modalità, Scuro o Chiaro, poi i temi tra cui scegliere, Sterenn Dark per primo. | L'aspetto, nelle Impostazioni.
+
+Per riavere l'aspetto di Sterenn OS dopo molte modifiche, vedi [Riparare](../troubleshooting/#repair).
+
+::: expert
+```
+ujust toggle-battery-limit        # fermare la carica all'80 %, o no
+ujust install-microsoft-fonts     # i caratteri Microsoft
+ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave del driver
+ujust update-firmware             # aggiornamenti del firmware
+hostnamectl hostname NOME         # rinominare il computer
+```
+:::
+
+related:
+- [Ingrandire tutto](../accessibility/#bigger)
+- [Aggiornamenti dei dispositivi](../updates/#devices)
+- [Scorciatoie da tastiera](../start/#shortcuts)

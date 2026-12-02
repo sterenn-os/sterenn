@@ -1,0 +1,44 @@
+title: Den Computer teilen
+head: Den Computer teilen · Anleitung für Sterenn OS
+description: Ein Konto für jede Person der Familie, die Person wechseln, ohne eine Sitzung zu schließen, und der Ordner Familie, den alle Konten teilen.
+lead: Ein Konto pro Person: Alle finden ihre eigenen Dateien, ihr Hintergrundbild und ihre Einstellungen, und die Kinder ihre eigenen Regeln.
+
+## Ein Konto für jede Person {#accounts | Ein Konto für jeden}
+Geben Sie jeder Person ein eigenes Konto, statt eines zu teilen. Ihre Dateien bleiben getrennt, und jedes Kind bekommt eigene Regeln.
+
+- **Ein Elternteil** braucht ein Administratorkonto: Damit lassen sich Apps installieren, der Computer aktualisieren und der Jugendschutz ändern. Das Konto, das bei der Installation von Sterenn OS angelegt wurde, ist eines.
+- **Eine weitere erwachsene Person** bekommt ein Standardkonto, oder ein Administratorkonto, wenn sie sich auch um den Computer kümmert.
+- **Ein Kind** bekommt ein Kinderkonto, angelegt im Jugendschutz: siehe [Ein Kinderkonto hinzufügen](../parental/#add-child).
+
+Am Ende der Tour „Erste Schritte“ sieht ein Elternteil **Wer nutzt diesen Computer?**: die Erwachsenen und die Kinder in einer Liste, mit **Erwachsene Person hinzufügen** und **Kind hinzufügen**.
+
+!shot parental-family | Das Fenster Wer nutzt diesen Computer?: Sterenn, erwachsen, Administrator, das sind Sie; Léa, Kind, zwischen 2 und 3 Stunden am Tag und kein Computer von 20:30 bis 07:00, mit einer Schaltfläche Einstellen…. Dann die Schaltflächen Erwachsene Person hinzufügen und Kind hinzufügen, und darunter: Alle wählen ihr Konto auf dem Anmeldebildschirm, und Super + Strg + Esc wechselt die Person, ohne Ihre Sitzung zu schließen. | Wer nutzt diesen Computer?, am Ende der Tour.
+
+## Eine erwachsene Person hinzufügen {#add-adult | Erwachsene hinzufügen}
+1. Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**.
+2. Klicken Sie auf **Benutzer hinzufügen**.
+3. Tippen Sie den vollständigen Namen der Person und ein Passwort ein, das sie wählt. Machen Sie das Konto nur dann zum Administratorkonto, wenn diese Person sich um den Computer kümmert.
+
+Die Person kann danach an derselben Stelle ihr Passwort und ihr Bild ändern.
+
+## Die Person wechseln, ohne Ihre Sitzung zu schließen {#switch-user | Person wechseln}
+Jemand anderes kann den Computer nutzen, während Ihre Apps geöffnet bleiben.
+
+1. Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste und dann auf **Benutzer wechseln**. Oder drücken Sie [[Super]] + [[Strg]] + [[Esc]].
+2. Ihre Sitzung wird gesperrt, und der Anmeldebildschirm öffnet sich für die andere Person.
+3. Um zurückzukommen, wählen Sie Ihr Konto auf dem Anmeldebildschirm und tippen Ihr Passwort ein.
+
+Solange eine Sitzung geöffnet ist, fährt der Anmeldebildschirm den Computer nicht herunter und startet ihn nicht neu, damit keine ungespeicherte Arbeit verloren geht: Gehen Sie zuerst zurück in die Sitzung.
+
+## Dateien im Ordner Familie teilen {#family-folder | Der Ordner Familie}
+Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste einen Ordner **Familie**, für alle Konten derselbe. Fotos, Hausaufgaben oder die Einkaufsliste, die dort liegen, können alle öffnen und ändern.
+
+- Ein Kind, bei dem ein Elternteil **Ordner „Familie“** im Jugendschutz ausgeschaltet hat, kann seine Dateien nur öffnen.
+- Die App **Datensicherung** sichert nur Ihren persönlichen Ordner: Um auch vom Ordner Familie eine Kopie zu behalten, fügen Sie ihn zu den gesicherten Ordnern hinzu.
+
+> note: **Gut zu wissen.** Der Ordner Familie erscheint ab der nächsten Anmeldung, nachdem das zweite Konto hinzugefügt wurde.
+
+related:
+- [Jugendschutz](../parental/)
+- [Dateien schützen](../files/#backup)
+- [Sperren, neu starten oder ausschalten](../start/#power)

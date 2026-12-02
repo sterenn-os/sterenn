@@ -1,0 +1,77 @@
+title: Arquivos e backups
+head: Arquivos e backups · Guia do Sterenn OS
+description: Onde estão seus arquivos, uma cópia diária num pendrive, recuperar um arquivo, a lixeira, liberar espaço, outros discos e trocar de computador.
+lead: Seus documentos e fotos estão só neste computador até você guardar uma cópia deles. Um pendrive e alguns cliques bastam.
+
+## Onde estão seus arquivos {#where | Seus arquivos}
+O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documentos**, **Downloads**, **Imagens**, **Música**, **Vídeos** e as outras. Cada pessoa do computador tem a sua.
+
+!shot files | A janela do Arquivos: à esquerda, Recentes, Pasta pessoal, Documentos, Downloads, Música, Imagens, Vídeos, a Lixeira e Redes; à direita, as pastas da pasta pessoal, entre elas Área de trabalho, Documentos, Downloads, Jogos, Música e Imagens. | O Arquivos, na pasta pessoal.
+
+- **Pendrives e celulares** aparecem na barra lateral do Arquivos quando você os conecta. Antes de desconectar um pendrive, clique em **Desmontar** ao lado do nome dele.
+- Para compartilhar arquivos com o resto da família, veja [A pasta Família](../family/#family-folder).
+
+## Proteger seus arquivos {#backup | Proteger seus arquivos}
+Uma cópia dos seus arquivos num pendrive ou em outro disco, refeita sozinha todos os dias: se o computador quebrar ou for perdido, nada se perde.
+
+1. Conecte um pendrive ou um disco externo.
+2. Abra as **Ferramentas do Sterenn OS**, depois **Proteja seus arquivos**, e clique em **Configurar**.
+3. O aplicativo **Backups** abre e guia você: escolha o pendrive e comece a primeira cópia.
+
+!shot backup | A página Proteja seus arquivos das Ferramentas do Sterenn OS: Ainda não configurado, seus documentos e fotos estão só neste computador, com um botão Configurar, depois os três passos: conecte um pendrive ou um disco externo, escolha-o no Backups, é só isso. | Proteja seus arquivos, nas Ferramentas do Sterenn OS.
+
+Depois, as novas cópias são feitas sozinhas. Deixe o pendrive conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a caixa de ferramentas avisa.
+
+> note: **Bom saber.** As cópias podem ser criptografadas com uma senha: o Backups pergunta na configuração. Sem essa senha, ninguém consegue lê-las, nem você.
+
+## Recuperar um arquivo {#restore | Recuperar um arquivo}
+1. Um arquivo excluído vai primeiro para a **Lixeira**: veja [A lixeira](#trash).
+2. Não está mais lá? Conecte o pendrive dos backups, abra o **Backups** e depois a aba **Restaurar**.
+3. Escolha a pasta ou o arquivo, o dia da cópia, e clique em **Restaurar**.
+
+## A lixeira {#trash}
+Um arquivo que você exclui vai para a **Lixeira**, na barra lateral do Arquivos. Para colocá-lo de volta, clique nele com o botão direito na lixeira e depois em **Restaurar da lixeira**.
+
+Os arquivos que ficam na lixeira por mais de 30 dias são excluídos sozinhos. Para mantê-los, desative **Excluir os arquivos que estão na lixeira há mais de 30 dias** em **Liberar espaço**, abaixo.
+
+## Liberar espaço {#free-up-space | Liberar espaço}
+1. Abra as **Ferramentas do Sterenn OS** e depois **Liberar espaço**.
+2. Clique em **Limpar**: isso remove o que nada mais usa, como o que os aplicativos removidos deixaram para trás e os downloads antigos do sistema. Seus arquivos continuam como estão.
+3. **Esvaziar** esvazia a lixeira. **Ver o que ocupa espaço** mostra quais pastas são as maiores.
+
+!shot free-up-space | A página Liberar espaço: quanto do disco está usado e livre, com Ver o que ocupa espaço; Limpar o sistema, com Limpar; a lixeira, vazia. Em Automaticamente: Excluir os arquivos que estão na lixeira há mais de 30 dias, e Avisar quando o disco estiver quase cheio, os dois ativados. | Liberar espaço, nas Ferramentas do Sterenn OS.
+
+Quando menos de 10 % do disco está livre, uma notificação avisa você.
+
+## Outros discos {#other-disks | Outros discos}
+Um segundo disco dentro do computador, ou a unidade D: do Windows, pode abrir a cada inicialização, sempre no mesmo lugar, para que o Arquivos, a Steam e seus aplicativos o encontrem.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Outros discos**.
+2. Marque os discos que devem abrir na inicialização e clique em **Aplicar**.
+
+!shot other-disks | A página Outros discos: um disco rígido de 1 GB em formato Linux, ótimo para uma biblioteca do Steam, desmarcado; depois um botão Aplicar. | Outros discos, nas Ferramentas do Sterenn OS.
+
+Um disco em formato Windows (NTFS) só abre se o Windows foi desligado por completo: no Windows, desative a Inicialização rápida. O disco de onde o Windows roda continua fechado, para que nada possa danificá-lo. Pendrives não entram nisso: eles abrem quando você os conecta.
+
+## Trocar de computador {#change-computers | Trocar de computador}
+Leve suas configurações, seus aplicativos e seus arquivos para outro computador com Sterenn OS.
+
+1. No computador antigo, abra as **Ferramentas do Sterenn OS**, depois **Trocar de computador**, e clique em **Salvar** ao lado de **Salvar minhas configurações**. Um arquivo é salvo em **Documentos**: copie-o para um pendrive.
+2. Copie também seus documentos e fotos para o pendrive, ou envie-os pelo Wi-Fi com o **LocalSend**, aberto nos dois computadores.
+3. No computador novo, abra a mesma página, clique em **Recuperar…**, escolha o arquivo salvo, marque o que quer de volta e clique em **Recuperar**.
+
+!shot change-computers | A página Trocar de computador: Salvar minhas configurações, com um botão Salvar; Recuperar minhas configurações, com Recuperar…; e Meus arquivos, com Abrir o LocalSend. | Trocar de computador, nas Ferramentas do Sterenn OS.
+
+O arquivo de configurações guarda a aparência, o teclado e os atalhos, e a lista dos seus aplicativos, que se instalam de novo sozinhos.
+
+## Criptografar o disco {#encryption | Criptografia}
+A criptografia deixa seus arquivos ilegíveis sem a sua frase secreta se o computador for perdido ou roubado. Ela é escolhida na instalação do Sterenn OS: no instalador, marque **Criptografar meus dados** e escolha uma frase secreta. Faça isso num notebook. Não dá para ativar depois sem instalar de novo: veja o [guia de instalação](../../install/#disk).
+
+::: expert
+As atualizações só substituem o sistema: sua pasta pessoal, seus aplicativos e as configurações deles continuam, e suas mudanças em `/etc` também. Para backups no terminal, `restic`, `borg` e `rclone` estão instalados. Os aplicativos Flatpak guardam seus dados em `~/.var/app`.
+:::
+
+related:
+- [Compartilhar arquivos na pasta Família](../family/#family-folder)
+- [Desbloquear o disco com o chip TPM](../advanced/#tpm2)
+- [Atualizações](../updates/)

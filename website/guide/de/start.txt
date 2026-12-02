@@ -1,0 +1,93 @@
+title: Der Einstieg
+head: Der Einstieg · Anleitung für Sterenn OS
+description: Der Desktop von Sterenn OS: Leiste und Dock, Apps öffnen, Fenster und Arbeitsflächen, das Schnellmenü, Tastenkürzel und die Sterenn OS Werkzeuge.
+lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was ist, wie Sie eine App öffnen und wo Sie ein Werkzeug finden.
+
+## Der Desktop auf einen Blick {#desktop | Der Desktop}
+!shot desktop | Der Desktop von Sterenn OS: ein dunkelblaues Hintergrundbild mit einem Sternbild, eine kurze Leiste oben am Bildschirm und eine Reihe von App-Symbolen unten. | Der Desktop, mit der Leiste oben und dem Dock unten.
+
+- **Die Leiste**, oben. Links: die App-Bibliothek, der Starter und Ihre Arbeitsflächen. In der Mitte: Datum und Uhrzeit. Rechts: Barrierefreiheit, Netzwerk, Ton, Bluetooth, Benachrichtigungen und ganz rechts das Energiemenü.
+- **Das Dock**, unten: Ihre Lieblings-Apps, die Sterenn OS Werkzeuge zuerst. Klicken Sie auf ein Symbol, um seine App zu öffnen.
+
+Viele Tastenkürzel nutzen die Taste [[Super]]: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.
+
+> note: **Lieber eine einzige Leiste unten, wie unter Windows?** Wählen Sie **Leiste unten** unter [Dunkel oder hell, Größe und Anordnung](../devices/#look).
+
+## Eine App öffnen {#open-apps | Eine App öffnen}
+Es gibt drei Wege, eine App zu öffnen:
+
+- **Im Dock**: Klicken Sie auf ihr Symbol.
+- **Mit dem Starter**: Drücken Sie [[Super]], tippen Sie die ersten Buchstaben des App-Namens und drücken Sie dann [[Eingabe]].
+- **In der App-Bibliothek**: Drücken Sie [[Super]] + [[A]] oder klicken Sie auf die erste Schaltfläche der Leiste, dann auf die App. Die Schaltflächen unten zeigen die Apps nach Gruppen.
+
+!shot app-library | Die App-Bibliothek, unter der Leiste geöffnet: ein Suchfeld, die Apps in einem Raster (Dateien, Einstellungen, Terminal, Firefox, Pinta, Thunderbird und weitere) und ihre Gruppen unten. | Die App-Bibliothek.
+
+Um eine App im Dock zu behalten, öffnen Sie sie, klicken Sie mit der rechten Maustaste auf ihr Symbol im Dock und wählen Sie **An App-Übersicht anheften**.
+
+## Ihre Fenster ordnen {#windows | Fenster und Arbeitsflächen}
+- **Alle Fenster sehen**: [[Super]] + [[W]] zeigt Ihre Fenster und Ihre Arbeitsflächen. Klicken Sie auf eines, um dorthin zu wechseln.
+- **Zwischen Fenstern wechseln**: [[Alt]] + [[Tab]].
+- **Ein Fenster schließen**: [[Super]] + [[Q]] oder das Kreuz oben rechts im Fenster. **Maximieren**: [[Super]] + [[M]].
+- **Fenster nebeneinander**: [[Super]] + [[Y]] schaltet die Kachelung ein oder aus. Gekachelte Fenster teilen sich den Bildschirm, ohne sich zu überlappen. [[Super]] + [[G]] lässt ein Fenster über den anderen schweben.
+
+**Arbeitsflächen** sind getrennte Desktops, einer pro Tätigkeit: Ihre Arbeit auf einem, Ihre Spiele auf einem anderen. [[Super]] + [[Strg]] + Pfeiltasten wechseln von einer zur nächsten, und die dritte Schaltfläche der Leiste zeigt alle.
+
+## Das Schnellmenü {#quick-menu}
+Drücken Sie überall [[Super]] + [[Alt]] + [[Leertaste]] und tippen Sie, was Sie tun möchten: „Drucker“, „WLAN“, „Sicherung“… Das Schnellmenü findet das passende Werkzeug oder die passende Einstellung. Drücken Sie das Tastenkürzel erneut oder [[Esc]], um es zu schließen.
+
+!shot quick-menu | Das Schnellmenü: das Suchfeld Was möchten Sie tun?, darunter unter Sofort: Ein Bildschirmfoto aufnehmen, Die Tastenkürzel ansehen und Den Bildschirm sperren, jeweils mit seinem Tastenkürzel; dann unter Werkzeugkasten: Aktualisieren, Apps installieren, Web-Apps, Dateien schützen und Hilfe erhalten; und die Schaltfläche Der ganze Werkzeugkasten…. | Das Schnellmenü.
+
+## Tastenkürzel {#shortcuts}
+Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen. Die nützlichsten:
+
+| Um | Drücken Sie |
+| Den Starter zu öffnen | [[Super]] |
+| Alle Apps zu sehen | [[Super]] + [[A]] |
+| Ein Bildschirmfoto aufzunehmen | [[Super]] + [[Umschalt]] + [[S]] |
+| Den Bildschirm zu sperren | [[Super]] + [[Esc]] |
+| Dateien zu öffnen | [[Super]] + [[E]] |
+| Den Webbrowser zu öffnen | [[Super]] + [[B]] |
+| Das Terminal zu öffnen | [[Strg]] + [[Alt]] + [[T]] |
+| Den Systemmonitor zu öffnen | [[Strg]] + [[Umschalt]] + [[Esc]] |
+
+!shot shortcuts | Die Seite der Tastenkürzel, in vier Gruppen: Arbeitsfläche, Fenster, Arbeitsflächen und Apps, dazu Barrierefreiheit, jede Aktion mit ihren Tasten. Unten die Schaltfläche In den Einstellungen ändern. | Alle Tastenkürzel auf einer Seite.
+
+Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
+
+## Sterenn OS Werkzeuge {#tools}
+**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Jede Kachel öffnet ein Werkzeug:
+
+- **Im Alltag**: aktualisieren, Apps installieren, Web-Apps, Speicherplatz freigeben, Dateien schützen, drucken und scannen.
+- **Mein Computer**: was drinsteckt, Computer wechseln, der Akku, weitere Laufwerke, das Aussehen, der NVIDIA-Treiber, Microsoft-Schriften, Jugendschutz.
+- **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
+
+!shot toolbox | Der Werkzeugkasten der Sterenn OS Werkzeuge: Eine Zeile oben meldet Ihre Dateien sind noch nicht geschützt, mit den Schaltflächen Einrichten und Später; darunter ein Suchfeld und die Kacheln von Im Alltag und Mein Computer, jede mit einem kurzen Zustand, etwa Aktuell oder dem freien Speicherplatz. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
+
+- Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.
+- Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
+- In jedem Werkzeug öffnet die Schaltfläche **?** seinen Teil dieser Anleitung.
+- Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administrators fragt.
+
+## Sperren, neu starten oder ausschalten {#power | Sperren oder ausschalten}
+Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:
+
+- **Sperrbildschirm** ([[Super]] + [[Esc]]): Ihre Fenster bleiben hinter Ihrem Passwort geöffnet.
+- **Benutzer wechseln**: Jemand anderes nutzt den Computer, während Ihre Sitzung geöffnet bleibt. Siehe [Person wechseln](../family/#switch-user).
+- **Abmelden**: schließt Ihre Sitzung und ihre Apps.
+- Die drei Schaltflächen unten versetzen den Computer in Bereitschaft, starten ihn neu oder schalten ihn aus.
+
+!shot power-menu | Das Energiemenü, unter der Leiste geöffnet: Einstellungen …, dann Sperrbildschirm, Benutzer wechseln und Abmelden mit ihren Tastenkürzeln, und drei runde Schaltflächen für Bereitschaft, Neustart und Ausschalten. | Das Energiemenü.
+
+> note: **Gut zu wissen.** Ein heruntergeladenes Update wird beim Neustart des Computers installiert. Mehr ist nicht nötig: siehe [Updates](../updates/).
+
+## Die Tour „Erste Schritte“ {#tour | Die Tour „Erste Schritte“}
+Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS oder Linux), die Größe der Anzeige, Thema und Hintergrundbild, Ihr Bild, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche erledigt die Sache wirklich.
+
+!shot welcome | Die erste Seite der Tour, Willkommen bei Sterenn OS: drei Möglichkeiten, Windows, macOS und Linux; dann Anzeige, mit den Schaltflächen Normal und Groß; dann Barrierefreiheit, mit den Tastenkürzeln des Bildschirmlesers und des Zooms, und eine Schaltfläche Einstellungen. | Die erste Seite der Tour.
+
+Um sie erneut zu sehen: Klicken Sie in den **Sterenn OS Werkzeugen** unten im Werkzeugkasten auf **Erste Schritte erneut ansehen**.
+
+related:
+- [Die Apps installieren, die Sie brauchen](../apps/)
+- [Alles größer machen](../accessibility/#bigger)
+- [Ein Konto für jede Person](../family/#accounts)

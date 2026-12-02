@@ -1,0 +1,86 @@
+title: Geräte und Aussehen
+head: Geräte und Aussehen · Anleitung für Sterenn OS
+description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers, NVIDIA-Karten, Microsoft-Schriften und das Aussehen des Desktops.
+lead: Die meisten Geräte funktionieren, sobald sie angeschlossen sind. Diese Seite zeigt, wo Sie sie einrichten und wie Sie das Aussehen Ihres Desktops ändern.
+
+## Drucken und scannen {#printers | Drucken und scannen}
+Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint von selbst im Druckfenster jeder App, ob per USB angeschlossen oder im selben WLAN wie der Computer.
+
+1. Schalten Sie den Drucker ein.
+2. Wählen Sie in einer beliebigen App **Drucken** und dann den Drucker.
+3. Nicht da? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen**, und klicken Sie auf **Hinzufügen oder einrichten**, um ihn von Hand hinzuzufügen oder seine Einstellungen zu ändern.
+
+!shot print | Die Seite Drucken und Scannen der Sterenn OS Werkzeuge: noch kein Drucker hinzugefügt, die meisten Drucker brauchen nichts, mit den Schaltflächen Hinzufügen oder einrichten und Scannen, dann drei Schritte: den Drucker einschalten, aus einer beliebigen App drucken, nicht da?. | Drucken und Scannen, in den Sterenn OS Werkzeugen.
+
+Zum Scannen klicken Sie auf derselben Seite auf **Scannen** oder öffnen den **Dokumentenscanner**: Er findet die Scanner im Netzwerk und die per USB angeschlossenen.
+
+## WLAN, Ton und Bluetooth {#wifi | WLAN, Ton, Bluetooth}
+Klicken Sie auf die Symbole rechts in der Leiste: das Netzwerk, um einem WLAN beizutreten, den Lautsprecher für die Lautstärke und die Ausgabe, Bluetooth, um Kopfhörer oder eine Maus zu koppeln. Alles andere steht in den **Einstellungen**, unter **Netzwerk & Drahtlos**, **Ton** und **Bluetooth**.
+
+## Bildschirme {#displays | Bildschirme}
+Ein zweiter Bildschirm oder ein Beamer funktioniert, sobald er angeschlossen ist. Um ihn anzuordnen oder die Auflösung oder die Größe von allem zu ändern, öffnen Sie die **Einstellungen** und dann **Bildschirme**. Das **Nachtlicht** gibt dem Bildschirm abends wärmere Farben.
+
+## Den Akku schonen {#battery | Akku}
+Ein Laptop, der den ganzen Tag am Netz hängt, hält seinen Akku länger, wenn er ihn nicht auf 100 % lädt.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Akku schonen**.
+2. Schalten Sie **Ladegrenze des Akkus** ein: Das Laden hört bei 80 % auf.
+
+Schalten Sie sie vor einer Reise aus, damit der Akku voll lädt, und danach wieder ein. Die Änderung wirkt sofort und bleibt nach einem Neustart erhalten.
+
+## Den Computer umbenennen {#computer-name | Der Name des Computers}
+Andere Geräte sehen den Computer unter seinem Namen, im Netzwerk und per Bluetooth: anfangs **sterenn**.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Was drinsteckt**.
+2. Klicken Sie unter **Name** auf **Umbenennen**, tippen Sie den gewünschten Namen ein und klicken Sie auf **Speichern**.
+
+!shot computer-name | Die Seite Was drinsteckt der Sterenn OS Werkzeuge: das Modell, Prozessor und Arbeitsspeicher, die Grafikkarte, der Speicher, die Version und wie der Computer startet; unten die Zeile Name, die gerade in Léa's laptop geändert wird, was Leas-laptop ergibt: ohne Leerzeichen und Akzente, für das Netzwerk. Schaltflächen Abbrechen und Speichern. | Den Computer umbenennen, in Was drinsteckt.
+
+Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Laptop* wird `Leas-Laptop`. Dieselbe Seite zeigt, woraus der Computer besteht.
+
+## NVIDIA-Grafikkarten {#nvidia | NVIDIA}
+Mit einer NVIDIA-Karte laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, der mit der NVIDIA-Ausgabe von Sterenn OS kommt.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **NVIDIA-Treiber**, und klicken Sie auf **Verwenden**. Die NVIDIA-Ausgabe wird im Hintergrund heruntergeladen. Ihre Dateien und Apps bleiben, wie sie sind.
+2. Starten Sie neu, wenn sie bereit ist.
+3. Nutzt der Computer Secure Boot, bittet die Seite danach, den Treiber einmal zu erlauben: Klicken Sie auf **Erlauben** und starten Sie neu. Wählen Sie auf dem blauen Bildschirm **Enroll MOK**, dann **Continue** und **Yes**, tippen Sie `sterennos` ein und wählen Sie **Reboot**.
+
+Die Tastatur des blauen Bildschirms kann auf QWERTY stehen. Das wird nur einmal gefragt: Der Treiber kommt danach mit jeder neuen Version.
+
+## Microsoft-Schriften {#fonts | Microsoft-Schriften}
+Unter Windows erstellte Dokumente nutzen Schriften wie Arial, Times New Roman oder Verdana. Ohne sie springen andere Schriften ein, und das Dokument kann anders aussehen.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Microsoft-Schriften**.
+2. Klicken Sie auf **Installieren** und starten Sie die Apps neu, die geöffnet waren.
+
+Für diese Schriften gilt die Lizenz von Microsoft.
+
+## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
+2. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
+3. **Dunkles Thema**: heller Text auf dunklem Hintergrund. Aus: das helle Thema.
+4. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
+5. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
+
+!shot make-it-yours | Die Seite Nach Ihrem Geschmack: Anzeige, mit Normal (gewählt) und Groß; Dunkles Thema, eingeschaltet; Anordnung, mit zwei Bildern zur Wahl, Leiste und Dock (gewählt) und Leiste unten; Leiste und Dock immer sichtbar, ausgeschaltet; Mehr in den Einstellungen, mit einer Schaltfläche Öffnen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
+
+Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie neben **Mehr in den Einstellungen** auf **Öffnen**.
+
+!shot settings | Die Einstellungen, auf Desktop, Aussehen: Modus, Dunkel oder Hell, dann die Themen zur Wahl, Sterenn Dark zuerst. | Das Aussehen, in den Einstellungen.
+
+Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Reparieren](../troubleshooting/#repair).
+
+::: expert
+```
+ujust toggle-battery-limit        # bei 80 % aufhören zu laden, oder nicht
+ujust install-microsoft-fonts     # die Microsoft-Schriften
+ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des Treibers registrieren
+ujust update-firmware             # Firmware-Updates
+hostnamectl hostname NAME         # den Computer umbenennen
+```
+:::
+
+related:
+- [Alles größer machen](../accessibility/#bigger)
+- [Geräte-Updates](../updates/#devices)
+- [Tastenkürzel](../start/#shortcuts)

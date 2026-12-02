@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dateien und Sicherungen · Anleitung für Sterenn OS</title>
+  <meta name="description" content="Wo Ihre Dateien sind, eine tägliche Kopie auf einem USB-Stick, eine Datei zurückholen, Speicherplatz freigeben, weitere Laufwerke und Computer wechseln.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/de/docs/files/">
+  <meta property="og:title" content="Dateien und Sicherungen · Anleitung für Sterenn OS">
+  <meta property="og:description" content="Wo Ihre Dateien sind, eine tägliche Kopie auf einem USB-Stick, eine Datei zurückholen, Speicherplatz freigeben, weitere Laufwerke und Computer wechseln.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/de/docs/files/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/files/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/files/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/files/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/files/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/files/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/files/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/files/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Zum Inhalt springen</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Warum</a>
+        <a class="text" href="../../install/">Installieren</a>
+        <a class="text" href="../../docs/" aria-current="page">Doku</a>
+        <a class="text" href="../../screenshots/">Screenshots</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Sprache" aria-label="Sprache: Deutsch"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">DE</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/files/" hreflang="de" lang="de" aria-current="page">Deutsch</a></li>
+            <li><a href="../../../docs/files/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/files/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../../fr/docs/files/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../../it/docs/files/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/files/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Herunterladen</a>
+        <details class="menu">
+          <summary class="icon" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Warum</a></li>
+            <li><a class="item" href="../../install/">Installieren</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Doku</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshots</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Auf dieser Seite</small><span>Dateien und Sicherungen</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Anleitung">
+        <h2>Anleitung</h2>
+        <ul>
+          <li><a href="../">Start der Anleitung</a></li>
+          <li><a href="../start/">Der Einstieg</a></li>
+          <li><a href="../apps/">Apps</a></li>
+          <li><a href="../family/">Den Computer teilen</a></li>
+          <li><a href="../parental/">Jugendschutz</a></li>
+          <li><a href="./" aria-current="page">Dateien und Sicherungen</a>
+            <ul>
+              <li><a href="#where">Ihre Dateien</a></li>
+              <li><a href="#backup">Dateien schützen</a></li>
+              <li><a href="#restore">Eine Datei zurückholen</a></li>
+              <li><a href="#trash">Der Papierkorb</a></li>
+              <li><a href="#free-up-space">Speicherplatz freigeben</a></li>
+              <li><a href="#other-disks">Weitere Laufwerke</a></li>
+              <li><a href="#change-computers">Computer wechseln</a></li>
+              <li><a href="#encryption">Verschlüsselung</a></li>
+            </ul>
+          </li>
+          <li><a href="../updates/">Updates</a></li>
+          <li><a href="../devices/">Geräte und Aussehen</a></li>
+          <li><a href="../accessibility/">Barrierefreiheit</a></li>
+          <li><a href="../privacy/">Datenschutz und Sicherheit</a></li>
+          <li><a href="../advanced/">Für Erfahrene</a></li>
+          <li><a href="../troubleshooting/">Problemlösung</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Brotkrümelnavigation">
+        <li><a href="../">Anleitung</a></li>
+        <li><a href="./" aria-current="page">Dateien und Sicherungen</a></li>
+      </ol>
+      <h1>Dateien und Sicherungen</h1>
+      <p class="lead">Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopie davon aufbewahren. Ein USB-Stick und ein paar Klicks genügen.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="where">Wo Ihre Dateien sind</h2>
+      <p><b>Dateien</b>, im Dock (<kbd>Super</kbd> + <kbd>E</kbd>), öffnet Ihren persönlichen Ordner: <b>Dokumente</b>, <b>Downloads</b>, <b>Bilder</b>, <b>Musik</b>, <b>Videos</b> und die anderen. Jede Person am Computer hat ihren eigenen.</p>
+      <!-- shot:files -->
+      <figure class="shot">
+        <a href="../../../img/guide/files.webp"><img src="../../../img/guide/files.webp" loading="lazy" alt="Das Fenster Dateien: links Zuletzt verwendet, der persönliche Ordner, Dokumente, Downloads, Musik, Bilder, Videos, der Papierkorb und das Netzwerk; rechts die Ordner des persönlichen Ordners, darunter Schreibtisch, Dokumente, Downloads, Spiele, Musik und Bilder."></a>
+        <figcaption>Dateien, im persönlichen Ordner.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li><b>USB-Sticks und Handys</b> erscheinen in der Seitenleiste von Dateien, wenn Sie sie anschließen. Klicken Sie vor dem Abziehen eines Sticks neben seinem Namen auf <b>Auswerfen</b>.</li>
+        <li>Um Dateien mit dem Rest der Familie zu teilen, siehe <a href="../family/#family-folder">Der Ordner Familie</a>.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="backup">Dateien schützen</h2>
+      <p>Eine Kopie Ihrer Dateien auf einem USB-Stick oder einer anderen Festplatte, jeden Tag von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.</p>
+      <ol class="do">
+        <li>Schließen Sie einen USB-Stick oder eine externe Festplatte an.</li>
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Dateien schützen</b>, und klicken Sie auf <b>Einrichten</b>.</li>
+        <li>Die App <b>Datensicherung</b> öffnet sich und führt Sie: Wählen Sie das Laufwerk und starten Sie die erste Kopie.</li>
+      </ol>
+      <!-- shot:backup -->
+      <figure class="shot">
+        <a href="../../../img/guide/backup.webp"><img src="../../../img/guide/backup.webp" loading="lazy" alt="Die Seite Dateien schützen der Sterenn OS Werkzeuge: noch nicht eingerichtet, Ihre Dokumente und Fotos liegen nur auf diesem Computer, mit einer Schaltfläche Einrichten, dann die drei Schritte: einen USB-Stick oder eine externe Festplatte anschließen, sie in der Datensicherung wählen, das ist alles."></a>
+        <figcaption>Dateien schützen, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Die weiteren Kopien entstehen dann von selbst. Lassen Sie das Laufwerk angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen der Werkzeugkasten.</p>
+      <p class="note"><strong>Gut zu wissen.</strong> Die Kopien lassen sich mit einem Passwort verschlüsseln: Die Datensicherung fragt beim Einrichten danach. Ohne dieses Passwort kann niemand sie lesen, auch Sie nicht.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="restore">Eine Datei zurückholen</h2>
+      <ol class="do">
+        <li>Eine gelöschte Datei landet zuerst im <b>Papierkorb</b>: siehe <a href="#trash">Der Papierkorb</a>.</li>
+        <li>Nicht mehr dort? Schließen Sie Ihr Sicherungslaufwerk an, öffnen Sie <b>Datensicherung</b> und dann den Reiter <b>Wiederherstellen</b>.</li>
+        <li>Wählen Sie den Ordner oder die Datei und den Tag der Kopie, und klicken Sie auf <b>Wiederherstellen</b>.</li>
+      </ol>
+    </section>
+
+    <section class="block">
+      <h2 id="trash">Der Papierkorb</h2>
+      <p>Eine gelöschte Datei kommt in den <b>Papierkorb</b>, in der Seitenleiste von Dateien. Um sie zurückzulegen, klicken Sie sie im Papierkorb mit der rechten Maustaste an und wählen <b>Aus dem Papierkorb wiederherstellen</b>.</p>
+      <p>Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelöscht. Um sie zu behalten, schalten Sie unten in <b>Speicherplatz freigeben</b> die Option <b>Dateien löschen, die länger als 30 Tage im Papierkorb liegen</b> aus.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="free-up-space">Speicherplatz freigeben</h2>
+      <ol class="do">
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Speicherplatz freigeben</b>.</li>
+        <li>Klicken Sie auf <b>Aufräumen</b>: Das entfernt, was nichts mehr nutzt, etwa Reste entfernter Apps und alte Downloads des Systems. Ihre Dateien bleiben, wie sie sind.</li>
+        <li><b>Leeren</b> leert den Papierkorb. <b>Anzeigen, was Platz belegt</b> zeigt die größten Ordner.</li>
+      </ol>
+      <!-- shot:free-up-space -->
+      <figure class="shot">
+        <a href="../../../img/guide/free-up-space.webp"><img src="../../../img/guide/free-up-space.webp" loading="lazy" alt="Die Seite Speicherplatz freigeben: wie viel des Laufwerks belegt und frei ist, mit Anzeigen, was Platz belegt; System aufräumen, mit Aufräumen; der Papierkorb, leer. Unter Automatisch: Dateien löschen, die länger als 30 Tage im Papierkorb liegen, und Warnen, wenn der Speicher fast voll ist, beide eingeschaltet."></a>
+        <figcaption>Speicherplatz freigeben, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Wenn weniger als 10 % des Laufwerks frei sind, warnt Sie eine Benachrichtigung.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="other-disks">Weitere Laufwerke</h2>
+      <p>Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.</p>
+      <ol class="do">
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Weitere Laufwerke</b>.</li>
+        <li>Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf <b>Anwenden</b>.</li>
+      </ol>
+      <!-- shot:other-disks -->
+      <figure class="shot">
+        <a href="../../../img/guide/other-disks.webp"><img src="../../../img/guide/other-disks.webp" loading="lazy" alt="Die Seite Weitere Laufwerke: eine Festplatte mit 1 GB im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt; dann eine Schaltfläche Anwenden."></a>
+        <figcaption>Weitere Laufwerke, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Ein Laufwerk im Windows-Format (NTFS) öffnet sich nur, wenn Windows ganz heruntergefahren wurde: Schalten Sie in Windows den Schnellstart aus. Das Laufwerk, von dem Windows startet, bleibt geschlossen, damit ihm nichts schaden kann. USB-Sticks sind nicht betroffen: Sie öffnen sich, wenn Sie sie anschließen.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="change-computers">Computer wechseln</h2>
+      <p>Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Computer mit Sterenn OS mit.</p>
+      <ol class="do">
+        <li>Öffnen Sie auf dem alten Computer die <b>Sterenn OS Werkzeuge</b>, dann <b>Computer wechseln</b>, und klicken Sie neben <b>Meine Einstellungen speichern</b> auf <b>Speichern</b>. Eine Datei wird in <b>Dokumente</b> gespeichert: Kopieren Sie sie auf einen USB-Stick.</li>
+        <li>Kopieren Sie auch Ihre Dokumente und Fotos auf den USB-Stick, oder schicken Sie sie per WLAN mit <b>LocalSend</b>, auf beiden Computern geöffnet.</li>
+        <li>Öffnen Sie auf dem neuen Computer dieselbe Seite, klicken Sie auf <b>Übernehmen…</b>, wählen Sie die gespeicherte Datei, haken Sie an, was Sie zurückhaben möchten, und klicken Sie auf <b>Übernehmen</b>.</li>
+      </ol>
+      <!-- shot:change-computers -->
+      <figure class="shot">
+        <a href="../../../img/guide/change-computers.webp"><img src="../../../img/guide/change-computers.webp" loading="lazy" alt="Die Seite Computer wechseln: Meine Einstellungen speichern, mit einer Schaltfläche Speichern; Meine Einstellungen übernehmen, mit Übernehmen…; und Meine Dateien, mit LocalSend öffnen."></a>
+        <figcaption>Computer wechseln, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="encryption">Die Festplatte verschlüsseln</h2>
+      <p>Die Verschlüsselung macht Ihre Dateien ohne Ihre Passphrase unlesbar, wenn der Computer verloren geht oder gestohlen wird. Sie wird bei der Installation von Sterenn OS gewählt: Haken Sie im Installationsprogramm <b>Meine Daten verschlüsseln</b> an und wählen Sie eine Passphrase. Tun Sie das auf einem Laptop. Sie lässt sich später nicht ohne Neuinstallation einschalten: siehe die <a href="../../install/#disk">Installationsanleitung</a>.</p>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <p>Updates ersetzen nur das System: Ihr persönlicher Ordner, Ihre Apps und deren Einstellungen bleiben, ebenso Ihre Änderungen in <code>/etc</code>. Für Sicherungen im Terminal sind <code>restic</code>, <code>borg</code> und <code>rclone</code> installiert. Flatpak-Apps speichern ihre Daten in <code>~/.var/app</code>.</p>
+        </div>
+      </details>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Siehe auch</h2>
+      <ul>
+        <li><a href="../family/#family-folder">Dateien im Ordner Familie teilen</a></li>
+        <li><a href="../advanced/#tpm2">Die Festplatte mit dem TPM-Chip entsperren</a></li>
+        <li><a href="../updates/">Updates</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Einfaches, sicheres Linux für die ganze Familie.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Entdecken</h2>
+        <ul>
+          <li><a href="../../why/">Warum Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshots</a></li>
+          <li><a href="../../#download">Herunterladen</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Hilfe</h2>
+        <ul>
+          <li><a href="../../install/">Installationsanleitung</a></li>
+          <li><a href="../../docs/">Dokumentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Fehlerbehebung</a></li>
+          <li><a href="../../#faq">Häufige Fragen</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Projekt</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Quellcode</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Problem melden</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Diskussionen</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Aufgebaut auf <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> und <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS ist ein unabhängiges Projekt, nicht mit diesen Projekten verbunden und nicht von ihnen unterstützt.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

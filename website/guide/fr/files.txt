@@ -1,0 +1,77 @@
+title: Fichiers et sauvegardes
+head: Fichiers et sauvegardes · Guide de Sterenn OS
+description: Où sont vos fichiers, une copie chaque jour sur une clé USB, récupérer un fichier, la corbeille, libérer de l'espace, les autres disques, changer d'ordinateur.
+lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n'en gardez pas une copie. Une clé USB et quelques clics suffisent.
+
+## Où sont vos fichiers {#where | Vos fichiers}
+**Fichiers**, dans le dock ([[Super]] + [[E]]), ouvre votre dossier personnel : **Documents**, **Téléchargements**, **Images**, **Musique**, **Vidéos** et les autres. Chaque personne de l'ordinateur a le sien.
+
+!shot files | La fenêtre Fichiers : à gauche, Récents, le dossier personnel, Documents, Téléchargements, Musique, Images, Vidéos, la corbeille et le réseau ; à droite, les dossiers du dossier personnel, dont Bureau, Documents, Téléchargements, Jeux, Musique et Images. | Fichiers, sur le dossier personnel.
+
+- **Les clés USB et les téléphones** apparaissent dans la barre latérale de Fichiers quand vous les branchez. Avant de débrancher une clé, cliquez sur **Éjecter** à côté de son nom.
+- Pour partager des fichiers avec le reste de la famille, voir [Le dossier Famille](../family/#family-folder).
+
+## Protéger vos fichiers {#backup | Protéger vos fichiers}
+Une copie de vos fichiers sur une clé USB ou un autre disque, refaite toute seule chaque jour : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
+
+1. Branchez une clé USB ou un disque externe.
+2. Ouvrez **Outils Sterenn OS**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**.
+3. L'application **Sauvegardes** s'ouvre et vous guide : choisissez le disque, puis lancez la première copie.
+
+!shot backup | La page Protéger vos fichiers d'Outils Sterenn OS : pas encore en place, vos documents et vos photos ne sont que sur cet ordinateur, avec un bouton Mettre en place, puis les trois étapes : brancher une clé USB ou un disque externe, le choisir dans Sauvegardes, c'est tout. | Protéger vos fichiers, dans Outils Sterenn OS.
+
+Les copies suivantes se font ensuite toutes seules. Laissez le disque branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.
+
+> note: **Bon à savoir.** Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.
+
+## Récupérer un fichier {#restore | Récupérer un fichier}
+1. Un fichier supprimé va d'abord dans la **Corbeille** : voir [La corbeille](#trash).
+2. Il n'y est plus ? Branchez votre disque de sauvegarde, ouvrez **Sauvegardes**, puis l'onglet **Restaurer**.
+3. Choisissez le dossier ou le fichier, le jour de la copie, puis cliquez sur **Restaurer**.
+
+## La corbeille {#trash}
+Un fichier que vous supprimez va dans la **Corbeille**, dans la barre latérale de Fichiers. Pour le remettre en place, faites un clic droit dessus dans la corbeille, puis **Restaurer depuis la corbeille**.
+
+Les fichiers restés plus de 30 jours dans la corbeille sont supprimés tout seuls. Pour les garder, désactivez **Supprimer les fichiers restés plus de 30 jours dans la corbeille** dans **Libérer de l'espace**, plus bas.
+
+## Libérer de l'espace {#free-up-space | Libérer de l'espace}
+1. Ouvrez **Outils Sterenn OS**, puis **Libérer de l'espace**.
+2. Cliquez sur **Nettoyer** : cela retire ce qui ne sert plus à rien, comme ce que les applications retirées ont laissé et les anciens téléchargements du système. Vos fichiers restent tels quels.
+3. **Vider** vide la corbeille. **Voir ce qui prend de la place** montre les dossiers les plus gros.
+
+!shot free-up-space | La page Libérer de l'espace : la place utilisée et libre sur le disque, avec Voir ce qui prend de la place ; Nettoyer le système, avec Nettoyer ; la corbeille, vide. Sous Automatiquement : Supprimer les fichiers restés plus de 30 jours dans la corbeille, et Prévenir quand le disque est presque plein, tous deux activés. | Libérer de l'espace, dans Outils Sterenn OS.
+
+Quand il reste moins de 10 % de place sur le disque, une notification vous prévient.
+
+## Autres disques {#other-disks | Autres disques}
+Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Autres disques**.
+2. Cochez les disques à ouvrir au démarrage, puis cliquez sur **Appliquer**.
+
+!shot other-disks | La page Autres disques : un disque dur de 1 Go au format Linux, bien pour une bibliothèque Steam, non coché ; puis un bouton Appliquer. | Autres disques, dans Outils Sterenn OS.
+
+Un disque au format Windows (NTFS) ne s'ouvre que si Windows a été complètement arrêté : dans Windows, désactivez le démarrage rapide. Le disque où Windows est installé reste fermé, pour que rien ne puisse l'abîmer. Les clés USB ne sont pas concernées : elles s'ouvrent quand vous les branchez.
+
+## Changer d'ordinateur {#change-computers | Changer d'ordinateur}
+Emportez vos réglages, vos applications et vos fichiers sur un autre ordinateur sous Sterenn OS.
+
+1. Sur l'ancien ordinateur, ouvrez **Outils Sterenn OS**, puis **Changer d'ordinateur**, et cliquez sur **Enregistrer** à côté de **Enregistrer mes réglages**. Un fichier est enregistré dans **Documents** : copiez-le sur une clé USB.
+2. Copiez aussi vos documents et vos photos sur la clé USB, ou envoyez-les par Wi-Fi avec **LocalSend**, ouvert sur les deux ordinateurs.
+3. Sur le nouvel ordinateur, ouvrez la même page, cliquez sur **Reprendre…**, choisissez le fichier enregistré, cochez ce que vous voulez reprendre, puis cliquez sur **Reprendre**.
+
+!shot change-computers | La page Changer d'ordinateur : Enregistrer mes réglages, avec un bouton Enregistrer ; Reprendre mes réglages, avec Reprendre… ; et Mes fichiers, avec Ouvrir LocalSend. | Changer d'ordinateur, dans Outils Sterenn OS.
+
+Le fichier de réglages contient l'apparence, le clavier et les raccourcis, et la liste de vos applications, qui se réinstallent toutes seules.
+
+## Chiffrer le disque {#encryption | Chiffrement}
+Le chiffrement rend vos fichiers illisibles sans votre phrase de passe si l'ordinateur est perdu ou volé. Il se choisit à l'installation de Sterenn OS : dans l'installateur, cochez **Chiffrer mes données** et choisissez une phrase de passe. Faites-le sur un ordinateur portable. Il ne peut pas être activé plus tard sans réinstaller : voir le [guide d'installation](../../install/#disk).
+
+::: expert
+Les mises à jour ne remplacent que le système : votre dossier personnel, vos applications et leurs réglages restent, ainsi que vos changements dans `/etc`. Pour des sauvegardes dans un terminal, `restic`, `borg` et `rclone` sont installés. Les applications Flatpak gardent leurs données dans `~/.var/app`.
+:::
+
+related:
+- [Partager des fichiers dans le dossier Famille](../family/#family-folder)
+- [Déverrouiller le disque avec la puce TPM](../advanced/#tpm2)
+- [Mises à jour](../updates/)

@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fehlerbehebung · Sterenn OS</title>
-  <meta name="description" content="Häufige Probleme mit Sterenn OS lösen: nach einem fehlerhaften Update zurückgehen, den Desktop zurücksetzen, Apps reparieren und einen Fehler melden.">
+  <title>Problemlösung · Anleitung für Sterenn OS</title>
+  <meta name="description" content="Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/de/docs/troubleshooting/">
-  <meta property="og:title" content="Fehlerbehebung · Sterenn OS">
-  <meta property="og:description" content="Häufige Probleme mit Sterenn OS lösen: nach einem fehlerhaften Update zurückgehen, den Desktop zurücksetzen, Apps reparieren und einen Fehler melden.">
+  <meta property="og:title" content="Problemlösung · Anleitung für Sterenn OS">
+  <meta property="og:description" content="Was tun, wenn der Computer nicht startet, seit einem Update etwas nicht stimmt, der Desktop oder eine App nicht geht oder Updates sich nicht installieren.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -71,144 +71,209 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Suchen<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Auf dieser Seite</small><span></span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Inhalt">
-        <h2>Fehlerbehebung</h2>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Auf dieser Seite</small><span>Problemlösung</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Anleitung">
+        <h2>Anleitung</h2>
         <ul>
-          <li><a href="#no-boot">Der Computer startet nicht</a></li>
-          <li><a href="#bad-update">Ein Update hat etwas kaputt gemacht</a></li>
-          <li><a href="#no-desktop">Der Desktop startet nicht</a></li>
-          <li><a href="#settings">Aussehen und Einstellungen</a></li>
-          <li><a href="#apps">Eine App funktioniert nicht</a></li>
-          <li><a href="#no-updates">Updates werden nicht installiert</a></li>
-          <li><a href="#nvidia">NVIDIA-Treiber</a></li>
-          <li><a href="#report">Ein Problem melden</a></li>
-        </ul>
-        <ul>
-          <li><a href="../">← Dokumentation</a></li>
+          <li><a href="../">Start der Anleitung</a></li>
+          <li><a href="../start/">Der Einstieg</a></li>
+          <li><a href="../apps/">Apps</a></li>
+          <li><a href="../family/">Den Computer teilen</a></li>
+          <li><a href="../parental/">Jugendschutz</a></li>
+          <li><a href="../files/">Dateien und Sicherungen</a></li>
+          <li><a href="../updates/">Updates</a></li>
+          <li><a href="../devices/">Geräte und Aussehen</a></li>
+          <li><a href="../accessibility/">Barrierefreiheit</a></li>
+          <li><a href="../privacy/">Datenschutz und Sicherheit</a></li>
+          <li><a href="../advanced/">Für Erfahrene</a></li>
+          <li><a href="./" aria-current="page">Problemlösung</a>
+            <ul>
+              <li><a href="#no-boot">Startet nicht</a></li>
+              <li><a href="#bad-update">Seit einem Update</a></li>
+              <li><a href="#no-desktop">Kein Desktop</a></li>
+              <li><a href="#repair">Reparieren</a></li>
+              <li><a href="#apps">Eine App</a></li>
+              <li><a href="#no-updates">Updates</a></li>
+              <li><a href="#nvidia">NVIDIA</a></li>
+              <li><a href="#help">Hilfe erhalten</a></li>
+              <li><a href="#report">Ein Problem melden</a></li>
+            </ul>
+          </li>
         </ul>
       </nav>
     </aside>
     <div class="doc-body" data-pagefind-body>
     <section class="block">
-      <h1>Fehlerbehebung</h1>
-      <p>Etwas ist schiefgegangen? Die meisten Probleme mit Sterenn OS lassen sich rückgängig machen: Die vorherige Systemversion bleibt installiert, und Ihre COSMIC-Einstellungen lassen sich auf die Standardwerte zurücksetzen. Die Befehle gehören in ein Terminal. Siehe auch die <a href="../">Dokumentation</a>.</p>
+      <ol class="crumbs" aria-label="Brotkrümelnavigation">
+        <li><a href="../">Anleitung</a></li>
+        <li><a href="./" aria-current="page">Problemlösung</a></li>
+      </ol>
+      <h1>Problemlösung</h1>
+      <p class="lead">Die meisten Probleme unter Sterenn OS lassen sich rückgängig machen: Die vorherige Version bleibt installiert, und die Desktop-Einstellungen lassen sich zurücksetzen. Beginnen Sie mit der ersten Lösung jedes Abschnitts.</p>
     </section>
 
     <section class="block">
-      <h2 id="no-boot">Der Computer startet nach einem Update nicht</h2>
-      <ol>
+      <h2 id="no-boot">Der Computer startet nicht</h2>
+      <p>Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die vorherige Version.</p>
+      <ol class="do">
         <li>Schalten Sie den Computer ein und drücken Sie mehrmals <kbd>Esc</kbd> (oder halten Sie <kbd>Umschalt</kbd> gedrückt), bis das Startmenü erscheint.</li>
         <li>Wählen Sie den zweiten Eintrag, markiert mit <code>ostree:1</code>: Das ist die Version, die Sie vor dem Update hatten.</li>
-        <li>Behalten Sie diese Version, sobald Sie auf dem Desktop sind, auch für die nächsten Starts:</li>
+        <li>Öffnen Sie auf dem Desktop das <b>Terminal</b> (<kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>), tippen Sie den Befehl unten ein, drücken Sie <kbd>Eingabe</kbd> und tippen Sie Ihr Passwort ein, damit auch die nächsten Starts diese Version nutzen.</li>
       </ol>
       <div class="code">
         <pre><code>sudo bootc rollback</code></pre>
         <button type="button" class="copy" data-copy>Kopieren</button>
       </div>
-      <p>Folgen Sie dann dem nächsten Abschnitt, damit die kaputte Version nicht zurückkommt.</p>
+      <p>Die automatischen Updates könnten die kaputte Version wieder installieren: Pausieren Sie sie, bis eine Korrektur erscheint, mit den Befehlen von <a href="#bad-update">Seit einem Update stimmt etwas nicht</a>.</p>
     </section>
 
     <section class="block">
-      <h2 id="bad-update">Ein Update hat etwas kaputt gemacht</h2>
-      <p>Kehren Sie zur Version zurück, die Sie vorher hatten. Sie bleibt bis zum nächsten Update installiert, das funktioniert also auch offline:</p>
-      <div class="code">
-        <pre><code>sudo bootc rollback    # beim nächsten Start die vorherige Version nutzen
-sudo systemctl reboot</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Die automatischen Updates würden die kaputte Version wieder installieren. Pausieren Sie sie, <a href="#report">melden Sie das Problem</a> und schalten Sie sie wieder ein, sobald eine Korrektur erschienen ist:</p>
-      <div class="code">
-        <pre><code>ujust toggle-updates disable   # automatische Updates pausieren
+      <h2 id="bad-update">Seit einem Update stimmt etwas nicht</h2>
+      <p>Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Zurückgehen</b>, klicken Sie auf <b>Zu dieser zurück</b> und dann auf <b>Neu starten</b>. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe <a href="../updates/#go-back">Zur vorherigen Version zurückgehen</a>.</p>
+      <p>Dann <a href="#report">sagen Sie uns, was nicht stimmt</a>, damit die nächste Version es behebt.</p>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <div class="code">
+            <pre><code>sudo bootc rollback            # beim nächsten Neustart die vorherige Version nutzen
+sudo systemctl reboot
+ujust toggle-updates disable   # automatische Updates pausieren
 ujust toggle-updates enable    # später wieder einschalten</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <h3>Weiter zurückgehen</h3>
-      <p>Jeder Build hat seine eigene Version, etwa <code>F45.20261130</code>: Fedora 45, gebaut am 30. November 2026. Die App <strong>Updates</strong> zeigt Ihre an, und die <a href="https://github.com/sterenn-os/sterenn/releases">Release-Seite</a> listet die wöchentlichen auf. Sie können eine davon installieren und später zu den normalen Updates zurückkehren: Schreiben Sie ihre Version ohne das F. Auf dem NVIDIA-Image schreiben Sie <code>sterenn-nvidia</code> statt <code>sterenn</code>.</p>
-      <div class="code">
-        <pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130   # bei dieser Version bleiben
-sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable        # zurück zu den wöchentlichen Updates</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="block">
       <h2 id="no-desktop">Der Desktop startet nicht</h2>
-      <p>Schwarzer Bildschirm, oder zurück zum Anmeldebildschirm nach Eingabe des Passworts? Ihre COSMIC-Einstellungen könnten die Ursache sein.</p>
-      <ol>
-        <li>Drücken Sie <kbd>Strg</kbd>+<kbd>Alt</kbd>+<kbd>F3</kbd>, um eine Textkonsole zu öffnen, und melden Sie sich mit Benutzername und Passwort an.</li>
-        <li>Setzen Sie die COSMIC-Einstellungen zurück (Ihre Dateien und Apps bleiben unberührt) und starten Sie neu:</li>
+      <p>Schwarzer Bildschirm, oder zurück zum Anmeldebildschirm nach dem Eintippen Ihres Passworts? Ihre Desktop-Einstellungen könnten die Ursache sein.</p>
+      <ol class="do">
+        <li>Drücken Sie <kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>F3</kbd>, um eine Textkonsole zu öffnen, und melden Sie sich mit Ihrem Benutzernamen und Passwort an.</li>
+        <li>Tippen Sie die Befehle unten ein, jeweils gefolgt von <kbd>Eingabe</kbd>: Sie setzen die Desktop-Einstellungen zurück (Ihre Dateien und Apps bleiben unberührt) und starten dann neu.</li>
       </ol>
       <div class="code">
         <pre><code>ujust reset-cosmic-config
 sudo systemctl reboot</code></pre>
         <button type="button" class="copy" data-copy>Kopieren</button>
       </div>
-      <p>Wenn es nach einem Update anfing, <a href="#bad-update">kehren Sie stattdessen</a> von derselben Konsole aus zur vorherigen Version zurück.</p>
+      <p>Fing es nach einem Update an, gehen Sie stattdessen zur vorherigen Version zurück: siehe <a href="#no-boot">Der Computer startet nicht</a>.</p>
     </section>
 
     <section class="block">
-      <h2 id="settings">Aussehen und Einstellungen</h2>
-      <p>Das Sterenn-OS-Aussehen ist weg, oder eine Leiste, das Dock oder ein Tastenkürzel verhält sich seltsam? Setzen Sie nur das Aussehen oder alle COSMIC-Einstellungen zurück. Melden Sie sich danach ab und wieder an.</p>
-      <dl class="commands">
-        <dt><code>ujust reset-cosmic-theme</code></dt>
-        <dd>Farben, dunkles Theme, Icons, Schriften und Hintergrundbild wiederherstellen. Leiste, Dock, Tastatur und Tastenkürzel bleiben erhalten.</dd>
-        <dt><code>ujust reset-cosmic-config</code></dt>
-        <dd>Alle COSMIC-Einstellungen zurücksetzen, aber Tastaturbelegung und Uhrzeitformat behalten. Die alten Einstellungen werden in einen Ordner <code>~/.config/cosmic.backup-</code> verschoben, und der Befehl zeigt, wie man sie zurückholt.</dd>
-      </dl>
+      <h2 id="repair">Aussehen, Einstellungen oder Apps reparieren</h2>
+      <p>Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, das Aussehen von Sterenn OS ist weg, oder eine App, die zu Sterenn OS gehört, fehlt?</p>
+      <ol class="do">
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Reparieren</b>.</li>
+        <li>Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.</li>
+      </ol>
+      <ul>
+        <li><b>Das Aussehen von Sterenn OS</b>, <b>Wiederherstellen</b>: die Farben, das dunkle Thema, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.</li>
+        <li><b>Alle Desktop-Einstellungen</b>, <b>Zurücksetzen</b>: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.</li>
+        <li><b>Apps, die Sterenn OS mitbringt</b>, <b>Neu installieren</b>: holt die entfernten zurück.</li>
+      </ul>
+      <!-- shot:repair -->
+      <figure class="shot">
+        <a href="../../../img/guide/repair.webp"><img src="../../../img/guide/repair.webp" loading="lazy" alt="Die Seite Reparieren der Sterenn OS Werkzeuge: Apps, die Sterenn OS mitbringt, alle installiert; Das Aussehen von Sterenn OS, mit Wiederherstellen; Alle Desktop-Einstellungen, mit Zurücksetzen."></a>
+        <figcaption>Reparieren, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
     </section>
 
     <section class="block">
       <h2 id="apps">Eine App funktioniert nicht</h2>
-      <p>Apps aus dem COSMIC Store sind Flatpaks. Aktualisieren Sie sie und reparieren Sie zuerst die installierten Dateien:</p>
-      <div class="code">
-        <pre><code>flatpak update
-sudo flatpak repair</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Immer noch kaputt? Starten Sie die App mit frischen Einstellungen. Suchen Sie ihre ID und verschieben Sie ihre Daten zur Seite (Ordner zurücklegen, um es rückgängig zu machen):</p>
-      <div class="code">
-        <pre><code>flatpak list --app
+      <ol class="do">
+        <li>Schließen Sie die App und öffnen Sie sie wieder.</li>
+        <li>Prüfen Sie, ob sie aktuell ist: Öffnen Sie in <b>COSMIC Store</b> die <b>Aktualisierungen</b> und dann <b>Alle aktualisieren</b>.</li>
+        <li>Immer noch kaputt? Entfernen Sie sie und installieren Sie sie neu (siehe <a href="../apps/#remove">Eine App entfernen</a>). Ihre Dokumente bleiben.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <p>Die installierten Flatpaks reparieren, oder eine App mit frischen Einstellungen starten, indem Sie ihre Daten beiseitelegen (legen Sie den Ordner zurück, um es rückgängig zu machen):</p>
+          <div class="code">
+            <pre><code>flatpak update
+sudo flatpak repair
+flatpak list --app
 mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Eine App aus FlatPark macht Probleme? <code>ujust toggle-flatpark off</code> deinstalliert seine Apps und schaltet FlatPark ab.</p>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+          <p>Eine App aus FlatPark macht Ärger? <code>ujust toggle-flatpark off</code> entfernt ihre Apps und schaltet FlatPark aus.</p>
+        </div>
+      </details>
     </section>
 
     <section class="block">
-      <h2 id="no-updates">Updates werden nicht installiert</h2>
-      <p>Starten Sie das Update von Hand, um den Fehler zu sehen, und prüfen Sie, ob die automatischen Updates eingeschaltet sind:</p>
-      <div class="code">
-        <pre><code>ujust update
+      <h2 id="no-updates">Updates installieren sich nicht</h2>
+      <ol class="do">
+        <li>Prüfen Sie, ob der Computer mit dem Internet verbunden ist.</li>
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Aktualisieren</b>, und klicken Sie auf <b>Jetzt prüfen</b>.</li>
+        <li>Die Seite zeigt <b>Updates sind pausiert</b>? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf <b>Updates fortsetzen</b>.</li>
+        <li>Die Festplatte ist voll? Siehe <a href="../files/#free-up-space">Speicherplatz freigeben</a>.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <p>Führen Sie das Update von Hand aus, um den Fehler zu sehen, und prüfen Sie, ob die automatischen Updates eingeschaltet sind:</p>
+          <div class="code">
+            <pre><code>ujust update
 ujust toggle-updates</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Festplatte voll? In <strong>Sterenn OS Werkzeuge</strong>, <em>Speicherplatz freigeben</em>, entfernt <em>Aufräumen</em>, was nichts mehr braucht: Flatpak-Laufzeiten, ungenutzte Container-Images, alte Homebrew-Downloads. Ihre Dateien, Container und deren Volumes bleiben. Im Terminal: <code>ujust clean-system</code>.</p>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="block">
-      <h2 id="nvidia">NVIDIA-Treiber</h2>
-      <p>Auf dem NVIDIA-Image mit eingeschaltetem Secure Boot wird der Treiber erst geladen, wenn sein Schlüssel registriert ist. Führen Sie den Befehl unten aus und starten Sie neu: Ein blauer Bildschirm fragt nach <strong>Enroll MOK</strong>, mit dem Passwort <code>sterennos</code> (auf QWERTY-Belegung eingegeben).</p>
-      <div class="code">
-        <pre><code>ujust enroll-secure-boot-key</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
-      <p>Das Standard-Image auf einem Computer mit NVIDIA-Karte installiert? Wechseln Sie zum NVIDIA-Image:</p>
-      <div class="code">
-        <pre><code>sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn-nvidia:stable</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
+      <h2 id="nvidia">Der NVIDIA-Treiber lädt nicht</h2>
+      <p>Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>NVIDIA-Treiber</b>: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe <a href="../devices/#nvidia">NVIDIA-Grafikkarten</a>.</p>
+      <p>Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf <b>Verwenden</b>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="help">Hilfe erhalten</h2>
+      <p>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b>:</p>
+      <ul>
+        <li><b>Anleitung lesen</b>: diese Anleitung.</li>
+        <li><b>Eine Frage stellen</b>: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den <a href="https://github.com/sterenn-os/sterenn/discussions">Diskussionen</a>. Dafür brauchen Sie ein kostenloses GitHub-Konto.</li>
+        <li><b>Ein Problem melden</b>: siehe unten.</li>
+      </ul>
+      <!-- shot:get-help -->
+      <figure class="shot">
+        <a href="../../../img/guide/get-help.webp"><img src="../../../img/guide/get-help.webp" loading="lazy" alt="Die Seite Hilfe erhalten der Sterenn OS Werkzeuge: Anleitung lesen und Erste Schritte erneut ansehen, jeweils mit einer Schaltfläche Öffnen; unter Mit jemandem sprechen Eine Frage stellen mit Öffnen, und Ein Problem melden mit Melden und Angaben anzeigen."></a>
+        <figcaption>Hilfe erhalten, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
     </section>
 
     <section class="block">
       <h2 id="report">Ein Problem melden</h2>
-      <p>Führen Sie den ersten Befehl unten auf dem betroffenen Computer aus: Er sammelt die Systemdaten (keine persönlichen Daten) und öffnet einen <a href="https://github.com/sterenn-os/sterenn/issues/new/choose">Fehlerbericht</a>, in dem sie schon eingetragen sind. Beschreiben Sie, was Sie getan haben und was passiert ist. Trat das Problem beim vorherigen Start auf, fügen Sie die protokollierten Fehler hinzu (zweiter Befehl). Fragen gehören in die <a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a>.</p>
-      <div class="code">
-        <pre><code>ujust report-bug
+      <ol class="do">
+        <li>Öffnen Sie auf dem Computer mit dem Problem die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b>.</li>
+        <li>Klicken Sie neben <b>Ein Problem melden</b> auf <b>Melden</b>. <b>Angaben anzeigen</b> zeigt vorher, was der Bericht enthalten wird.</li>
+        <li>Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.</li>
+      </ol>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <p>Derselbe Bericht aus einem Terminal, dann die Fehler des vorherigen Starts, falls das Problem dabei auftrat:</p>
+          <div class="code">
+            <pre><code>ujust report-bug
 sudo journalctl -b -1 -p err --no-pager</code></pre>
-        <button type="button" class="copy" data-copy>Kopieren</button>
-      </div>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+        </div>
+      </details>
     </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Siehe auch</h2>
+      <ul>
+        <li><a href="../updates/">Updates</a></li>
+        <li><a href="../advanced/">Für Erfahrene</a></li>
+        <li><a href="../privacy/#report">Sicherheitsprobleme: vertraulich melden</a></li>
+      </ul>
+    </nav>
     </div>
   </main>
 

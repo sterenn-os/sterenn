@@ -1,0 +1,86 @@
+title: Aplicativos
+head: Aplicativos · Guia do Sterenn OS
+description: Instale os aplicativos mais conhecidos em poucos cliques, encontre outros na COSMIC Store, abra sites favoritos como aplicativos e substitua seus programas.
+lead: Firefox, Thunderbird, Arquivos e o essencial já estão lá. Para o resto, dois lugares: uma pequena seleção nas Ferramentas do Sterenn OS, e todos os outros aplicativos na COSMIC Store.
+
+## Instalar os aplicativos mais conhecidos {#install-apps | Os mais conhecidos}
+**Instalar aplicativos** é uma seleção, não uma loja: para cada necessidade, os aplicativos mais conhecidos, gratuitos, com os mais usados já marcados.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Instalar aplicativos**.
+2. Clique em uma necessidade, por exemplo **Escritório** ou **Jogos**.
+3. Marque os aplicativos que quer, desmarque os que quer remover e clique em **Aplicar**.
+
+!shot install-apps | A página Instalar aplicativos das Ferramentas do Sterenn OS: dez necessidades, cada uma com alguns nomes de aplicativos, de Escritório (LibreOffice, OnlyOffice) a Desenvolvimento (VS Code, Docker, Zed). Embaixo, Outro aplicativo? com o botão Abrir a COSMIC Store. | Instalar aplicativos, nas Ferramentas do Sterenn OS.
+
+Os aplicativos são instalados em segundo plano e aparecem na biblioteca de aplicativos. Um aplicativo marcado e cinza vem com o Sterenn OS. O tour de primeiros passos oferece a mesma seleção.
+
+## Encontrar qualquer outro aplicativo {#store | Outros aplicativos}
+A **COSMIC Store** tem milhares de outros aplicativos, gratuitos, do Flathub. Eles se atualizam sozinhos e não podem danificar o sistema.
+
+1. Abra a **COSMIC Store**, no dock.
+2. Digite o nome do aplicativo na busca, no canto superior esquerdo, e clique nele.
+3. Clique em **Instalar**.
+
+!shot store | A COSMIC Store: à esquerda, Explorar, as categorias (Criar, Trabalho, Desenvolvimento, Educação, Jogos, Áudio e Vídeo, Rede e Internet, Utilitários), Instalados e Atualizações; à direita, Escolha dos editores com Slack, Telegram, Steam e outros, depois Aplicativos populares com Google Chrome, Firefox, Discord e Brave. | A COSMIC Store.
+
+> note: **Na conta de uma criança**, instalar um aplicativo pede a senha de um responsável, e o aplicativo fica bloqueado até que um responsável o permita. Veja [Escolher os aplicativos](../parental/#apps).
+
+## Seus sites favoritos como aplicativos {#web-apps | Apps da web}
+WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, com seu ícone entre os seus aplicativos, como um aplicativo.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Apps da web**.
+2. Clique em **+** ao lado de um site. Para outro, digite o endereço em **Outro site** e clique em **Adicionar**.
+3. Para tê-lo também no dock, ative antes **Adicionar também ao dock**.
+
+!shot web-apps | A página Apps da web: catorze sites, cada um com um botão + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Fotos), depois Outro site com um campo de endereço e Adicionar, e Adicionar também ao dock. | Apps da web, nas Ferramentas do Sterenn OS.
+
+Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
+
+## Remover um aplicativo {#remove}
+- **Um aplicativo de Instalar aplicativos**: desmarque-o e clique em **Aplicar**.
+- **Qualquer outro aplicativo**: na **COSMIC Store**, clique em **Instalados** e depois em **Desinstalar** ao lado do aplicativo.
+
+Seus documentos continuam lá. Remover um jogo mantém seus jogos e seus saves.
+
+## Seus programas do Windows e do Mac {#alternatives | Programas do Windows e do Mac}
+Programas do Windows (.exe) e do Mac não se instalam aqui. Quase todos têm um equivalente gratuito, muitas vezes já instalado. Outros estão na COSMIC Store: busque pelo nome.
+
+| Para | No Windows ou Mac | No Sterenn OS | Onde |
+| Navegar | Edge, Chrome, Safari | **Firefox** | {{Já instalado}} · Chrome, Edge: Instalar aplicativos, *Navegadores* |
+| E-mail, agenda | Outlook, Mail | **Thunderbird** | {{Já instalado}} |
+| Escritório | Word, Excel, PowerPoint | **LibreOffice** | Instalar aplicativos, *Escritório* |
+| Fotos | Fotos, Paint | **Visualizador de imagens, Pinta** | {{Já instalados}} |
+| Edição de fotos, desenho | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Instalar aplicativos, *Gráficos e fotos* |
+| Vídeo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Instalar aplicativos, *Vídeo e streaming* |
+| Música, vídeos | Spotify, VLC | **Spotify, VLC**, um reprodutor de mídia | COSMIC Store · reprodutor de mídia: {{já instalado}} |
+| Chamadas, chat | Teams, Zoom, Discord | **Os mesmos aplicativos** | Instalar aplicativos, *E-mail, chat e chamadas* · Teams: COSMIC Store |
+| Jogos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicativos, *Jogos* |
+| Arquivos, arquivos .zip | Explorador de Arquivos, Finder, 7-Zip | **Arquivos** | {{Já instalado}} |
+| Configurações | Painel de Controle | **Configurações** | {{Já instalado}} |
+| Gerenciador de tarefas | Gerenciador de Tarefas | **COSMIC Monitor** | {{Já instalado}} |
+| Atualizações | Windows Update | **Atualizações** | {{Já instalado}} |
+| Backups | Histórico de Arquivos, Time Machine | **Backups** | {{Já instalado}} |
+| Senhas | 1Password, LastPass, Chaves do iCloud | **Bitwarden, Secrets, KeePassXC** | Instalar aplicativos, *Senhas* |
+
+Um programa do Windows sem equivalente? O **Bottles**, na COSMIC Store, roda alguns deles. Jogos com antitrapaça e programas da Adobe geralmente não funcionam.
+
+## Um programa baixado {#downloaded | Um programa baixado}
+- **Um AppImage** (um arquivo que termina em .AppImage): abra-o. O **Gear Lever** o adiciona aos seus aplicativos e o mantém atualizado.
+- **Um arquivo .exe**: veja [Seus programas do Windows e do Mac](#alternatives).
+- **Um pacote .deb ou .rpm**: não se instala no Sterenn OS. Procure o aplicativo primeiro na COSMIC Store.
+
+Na conta de uma criança, programas baixados não rodam.
+
+## Jogos {#games}
+Em **Instalar aplicativos**, **Jogos** instala Steam, Heroic (para Epic Games, GOG e Amazon), Lutris e Discord. A maioria dos jogos de Windows na Steam roda do jeito que está: a Steam cuida disso. Jogos com antitrapaça podem não funcionar: confira antes no [ProtonDB](https://www.protondb.com/).
+
+Um controle ligado por USB ou pareado por Bluetooth funciona na hora na maioria dos jogos.
+
+::: expert
+As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feitos para outra distribuição Linux rodam em um contêiner com o Distrobox: veja [Para usuários experientes](../advanced/#homebrew).
+:::
+
+related:
+- [Instalar aplicativos na conta de uma criança](../parental/#apps)
+- [Fontes da Microsoft para documentos feitos no Windows](../devices/#fonts)
+- [O que cada aplicativo pode acessar](../privacy/#permissions)

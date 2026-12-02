@@ -1,0 +1,63 @@
+title: Mises à jour
+head: Mises à jour · Guide de Sterenn OS
+description: Comment Sterenn OS se met à jour, voir votre version, terminer une mise à jour, revenir à la version précédente ou plus ancienne, mettre à jour les appareils.
+lead: Sterenn OS se met à jour en arrière-plan, une fois par semaine, avec une version testée avant. Vous n'avez rien d'autre à faire que redémarrer de temps en temps.
+
+## Comment marchent les mises à jour {#how | Comment ça marche}
+- **Le système** télécharge une nouvelle version une fois par semaine, en arrière-plan. Elle est vérifiée, puis appliquée au prochain démarrage de l'ordinateur, sans vous interrompre.
+- **Les applications** de COSMIC Store se mettent à jour toutes seules chaque jour, tout comme Firefox et Thunderbird.
+- **La version précédente** reste installée : si quelque chose ne va pas, vous y revenez en un clic, même sans Internet.
+
+Vos fichiers, vos applications et vos réglages ne sont jamais touchés par une mise à jour.
+
+## Voir votre version {#version | Votre version}
+Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, ou l'application **Mises à jour**. La première ligne indique votre version, par exemple **F45.20261124** : Fedora 45, construite le 24 novembre 2026.
+
+!shot update | La page Mettre à jour d'Outils Sterenn OS : la version actuelle, des mises à jour chaque semaine testées avant de sortir, avec Vérifier maintenant ; Prête pour le prochain redémarrage et la nouvelle version, avec un bouton Redémarrer ; puis Nouveautés, Vos applications, et Mises à jour des appareils avec un bouton Ouvrir. | Mettre à jour, dans Outils Sterenn OS : une nouvelle version est prête.
+
+- **Nouveautés**, **Lire** : les derniers changements, en quelques lignes.
+- **Vérifier maintenant** cherche une mise à jour tout de suite. Il demande le mot de passe d'un parent ou d'un administrateur.
+
+## Terminer une mise à jour {#restart | Terminer une mise à jour}
+Quand une nouvelle version est téléchargée, la page indique **Prête pour le prochain redémarrage**. Rien ne presse : elle s'installe la prochaine fois que vous redémarrez ou allumez l'ordinateur. Pour le faire maintenant, cliquez sur **Redémarrer**, après avoir enregistré votre travail.
+
+## Revenir à la version précédente {#go-back | Revenir en arrière}
+Quelque chose ne va pas depuis la dernière mise à jour ? Revenez à la version que vous aviez avant. Vos fichiers et vos réglages restent tels quels.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**.
+2. Cliquez sur **Revenir à celle-ci**, puis tapez le mot de passe d'un parent ou d'un administrateur.
+3. Cliquez sur **Redémarrer** : l'ordinateur démarre comme avant la dernière mise à jour.
+
+!shot go-back | La page Revenir en arrière d'Outils Sterenn OS : la version précédente, celle d'avant la dernière mise à jour, avec un bouton Revenir à celle-ci, puis comment cela marche en trois étapes. | Revenir en arrière, dans Outils Sterenn OS.
+
+La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Voir [Dépannage](../troubleshooting/#no-boot).
+
+## Utiliser une version plus ancienne {#older | Une version plus ancienne}
+Pour le cas rare où revenir d'une version ne suffit pas, vous pouvez installer la version stable d'une semaine passée.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Pour les initiés**.
+2. À côté de **Une version plus ancienne**, cliquez sur **Choisir…**, puis sur **Utiliser celle-ci** à côté de la semaine voulue.
+3. Redémarrez l'ordinateur.
+
+L'ordinateur reste alors sur cette version, sans mises à jour. La page **Mettre à jour** indique **Les mises à jour sont en pause** : cliquez sur **Reprendre les mises à jour** pour retrouver une mise à jour testée chaque semaine.
+
+## Recevoir les nouveautés en avance {#early | Nouveautés en avance}
+Dans **Outils Sterenn OS**, **Pour les initiés**, activez **Recevoir les nouveautés en avance** : une mise à jour chaque jour au lieu d'une par semaine, plus tôt mais moins testée. Laissez-le désactivé sur un ordinateur familial.
+
+## Mettre à jour les appareils {#devices | Mises à jour des appareils}
+Les fabricants d'ordinateurs et de leurs composants (BIOS, SSD, station d'accueil…) publient de nouvelles versions de leur micrologiciel. Sur la page **Mettre à jour**, à côté de **Mises à jour des appareils**, cliquez sur **Ouvrir** : l'application **Firmware** liste ce qui peut être mis à jour.
+
+::: expert
+```
+ujust update           # mettre à jour le système, les applications et Homebrew maintenant
+ujust toggle-updates   # activer ou désactiver les mises à jour automatiques
+sudo bootc status      # les versions actuelle, suivante et précédente
+sudo bootc rollback    # utiliser la version précédente au prochain redémarrage
+```
+Les canaux de mise à jour et les versions des semaines passées sont dans [Pour les initiés](../advanced/#channels).
+:::
+
+related:
+- [Quelque chose ne va pas depuis une mise à jour](../troubleshooting/#bad-update)
+- [Les correctifs de sécurité](../privacy/#fixes)
+- [Canaux de mise à jour et versions](../advanced/#channels)

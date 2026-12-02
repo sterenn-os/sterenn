@@ -1,0 +1,44 @@
+title: Partager l'ordinateur
+head: Partager l'ordinateur · Guide de Sterenn OS
+description: Un compte pour chaque personne de la famille, changer de personne sans fermer de session, et le dossier Famille que tous les comptes partagent.
+lead: Un compte par personne : chacun retrouve ses fichiers, son fond d'écran et ses réglages, et les enfants leurs propres règles.
+
+## Un compte pour chaque personne {#accounts | Un compte chacun}
+Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses fichiers restent à part, et chaque enfant a ses propres règles.
+
+- **Un parent** a besoin d'un compte administrateur : il peut installer des applications, mettre à jour l'ordinateur et changer le contrôle parental. Le compte créé à l'installation de Sterenn OS en est un.
+- **Un autre adulte** reçoit un compte standard, ou administrateur s'il s'occupe aussi de l'ordinateur.
+- **Un enfant** reçoit un compte enfant, créé dans Contrôle parental : voir [Ajouter un compte enfant](../parental/#add-child).
+
+À la fin du tour Premiers pas, un parent voit **Qui utilise cet ordinateur ?** : les adultes et les enfants dans une seule liste, avec **Ajouter un adulte** et **Ajouter un enfant**.
+
+!shot parental-family | La fenêtre Qui utilise cet ordinateur ? : Sterenn, adulte, administrateur, c'est vous ; Léa, enfant, entre 2 h et 3 h par jour et pas d'ordinateur de 20:30 à 07:00, avec un bouton Régler…. Puis les boutons Ajouter un adulte et Ajouter un enfant, et en dessous : chacun choisit son compte sur l'écran de connexion, et Super + Ctrl + Échap change de personne sans fermer votre session. | Qui utilise cet ordinateur ?, à la fin du tour.
+
+## Ajouter un adulte {#add-adult}
+1. Ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**.
+2. Cliquez sur **Ajouter l'utilisateur**.
+3. Tapez le nom complet de la personne et un mot de passe qu'elle choisit. Faites du compte un administrateur seulement si cette personne s'occupe de l'ordinateur.
+
+La personne peut ensuite changer son mot de passe et son image au même endroit.
+
+## Changer de personne sans fermer votre session {#switch-user | Changer de personne}
+Quelqu'un d'autre peut utiliser l'ordinateur pendant que vos applications restent ouvertes.
+
+1. Cliquez sur le bouton d'alimentation, tout à droite du panneau, puis sur **Autre utilisateur**. Ou appuyez sur [[Super]] + [[Ctrl]] + [[Échap]].
+2. Votre session se verrouille, et l'écran de connexion s'ouvre pour l'autre personne.
+3. Pour revenir, choisissez votre compte sur l'écran de connexion et tapez votre mot de passe.
+
+Tant qu'une session est ouverte, l'écran de connexion n'éteint pas et ne redémarre pas l'ordinateur, pour qu'aucun travail non enregistré ne soit perdu : revenez d'abord dans la session.
+
+## Partager des fichiers dans le dossier Famille {#family-folder | Le dossier Famille}
+Dès que l'ordinateur a deux comptes, **Fichiers** montre un dossier **Famille** dans sa barre latérale, le même pour tous les comptes. Les photos, les devoirs ou la liste de courses qu'on y met peuvent être ouverts et modifiés par tout le monde.
+
+- Un enfant dont le parent a désactivé **Dossier Famille** dans Contrôle parental peut seulement ouvrir ses fichiers.
+- L'application **Sauvegardes** enregistre seulement votre dossier personnel : pour garder aussi une copie du dossier Famille, ajoutez-le aux dossiers qu'elle sauvegarde.
+
+> note: **Bon à savoir.** Le dossier Famille apparaît à la connexion suivante, une fois le deuxième compte ajouté.
+
+related:
+- [Contrôle parental](../parental/)
+- [Protéger vos fichiers](../files/#backup)
+- [Verrouiller, redémarrer ou éteindre](../start/#power)

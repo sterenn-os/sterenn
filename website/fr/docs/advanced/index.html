@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pour les initiés · Guide de Sterenn OS</title>
+  <meta name="description" content="Le terminal, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/fr/docs/advanced/">
+  <meta property="og:title" content="Pour les initiés · Guide de Sterenn OS">
+  <meta property="og:description" content="Le terminal, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/fr/docs/advanced/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/advanced/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/advanced/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/advanced/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/advanced/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/advanced/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/advanced/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/advanced/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Pourquoi</a>
+        <a class="text" href="../../install/">Installer</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Captures</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Langue" aria-label="Langue: Français"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">FR</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/advanced/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../../docs/advanced/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/advanced/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../../fr/docs/advanced/" hreflang="fr" lang="fr" aria-current="page">Français</a></li>
+            <li><a href="../../../it/docs/advanced/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/advanced/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Télécharger</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Pourquoi</a></li>
+            <li><a class="item" href="../../install/">Installer</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Captures</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Pour les initiés</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
+        <h2>Guide</h2>
+        <ul>
+          <li><a href="../">Accueil du guide</a></li>
+          <li><a href="../start/">Bien démarrer</a></li>
+          <li><a href="../apps/">Applications</a></li>
+          <li><a href="../family/">Partager l’ordinateur</a></li>
+          <li><a href="../parental/">Contrôle parental</a></li>
+          <li><a href="../files/">Fichiers et sauvegardes</a></li>
+          <li><a href="../updates/">Mises à jour</a></li>
+          <li><a href="../devices/">Appareils et apparence</a></li>
+          <li><a href="../accessibility/">Accessibilité</a></li>
+          <li><a href="../privacy/">Confidentialité et sécurité</a></li>
+          <li><a href="./" aria-current="page">Pour les initiés</a>
+            <ul>
+              <li><a href="#tools">Dans Outils Sterenn OS</a></li>
+              <li><a href="#terminal">Le terminal</a></li>
+              <li><a href="#ujust">Les commandes ujust</a></li>
+              <li><a href="#homebrew">Homebrew</a></li>
+              <li><a href="#distrobox">Distrobox</a></li>
+              <li><a href="#dev-tools">Outils de développement</a></li>
+              <li><a href="#channels">Canaux et versions</a></li>
+              <li><a href="#tpm2">TPM2</a></li>
+              <li><a href="#secure-boot">Secure Boot</a></li>
+            </ul>
+          </li>
+          <li><a href="../troubleshooting/">Dépannage</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Fil d’Ariane">
+        <li><a href="../">Guide</a></li>
+        <li><a href="./" aria-current="page">Pour les initiés</a></li>
+      </ol>
+      <h1>Pour les initiés</h1>
+      <p class="lead">Rien sur cette page n’est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d’un bloc, et vos applications et vos outils vivent à part.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tools">Les outils pour les initiés</h2>
+      <p>Dans <b>Outils Sterenn OS</b>, le bouton <b>Pour les initiés</b>, en bas de la boîte à outils, rassemble ce qui sert quand on sait ce qu’on fait.</p>
+      <!-- shot:experienced -->
+      <figure class="shot">
+        <a href="../../../img/guide/experienced.webp"><img src="../../../img/guide/experienced.webp" loading="lazy" alt="La page Pour les initiés : Afficher les détails techniques ; Recevoir les nouveautés en avance ; Une version plus ancienne, avec Choisir… ; Réglages du micrologiciel (BIOS/UEFI), avec Redémarrer ; Machines virtuelles, avec Installer ; Outils de développement, avec Afficher ; et FlatPark."></a>
+        <figcaption>Pour les initiés, dans Outils Sterenn OS.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li><b>Afficher les détails techniques</b> ajoute la commande <code>ujust</code> correspondante en bas de chaque outil, et la version exacte et le journal de mise à jour à <b>Mettre à jour</b>.</li>
+        <li><b>Réglages du micrologiciel (BIOS/UEFI)</b> redémarre dans les réglages propres de l’ordinateur : ordre de démarrage, virtualisation, Secure Boot.</li>
+        <li><b>Machines virtuelles</b> installe virt-manager, pour faire tourner Windows ou un autre Linux dans une fenêtre.</li>
+        <li><b>FlatPark</b> ajoute à COSMIC Store des applications venues d’ailleurs que Flathub. Elles sont moins vérifiées : c’est désactivé par défaut.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="terminal">Le terminal</h2>
+      <p><b>Terminal</b> est dans le dock, ou <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>. Chaque nouveau terminal affiche un message d’accueil avec une astuce : <code>uwelcome toggle</code> le désactive ou le réactive. <code>fastfetch</code> affiche les informations du système.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="ujust">Les commandes ujust</h2>
+      <p><code>ujust</code> lance les raccourcis fournis avec le système. Tapez <code>ujust</code> pour tous les lister, ou <code>ujust --choose</code> pour en choisir un dans un menu. Chaque commande <code>install-…</code> a sa commande <code>remove-…</code>. Les plus utiles :</p>
+      <dl class="commands">
+      <dt><code>ujust update</code></dt>
+      <dd>Mettre à jour le système, les applications et Homebrew maintenant.</dd>
+      <dt><code>ujust toggle-updates</code></dt>
+      <dd>Activer ou désactiver les mises à jour automatiques.</dd>
+      <dt><code>ujust update-firmware</code></dt>
+      <dd>Installer les mises à jour du micrologiciel (BIOS/UEFI, SSD, station d’accueil…).</dd>
+      <dt><code>ujust switch-channel</code></dt>
+      <dd>Passer d’un canal de mise à jour à l’autre : <code>stable</code>, <code>testing</code> et <code>dev</code>.</dd>
+      <dt><code>ujust install-dev-tools</code></dt>
+      <dd>Des outils de développement, choisis dans un menu : Docker, VS Code, Podman Desktop…</dd>
+      <dt><code>ujust install-cli-tools</code></dt>
+      <dd>Des outils en ligne de commande : bat, eza, fd, ripgrep, zoxide…</dd>
+      <dt><code>ujust install-microsoft-fonts</code></dt>
+      <dd>Les polices Microsoft : Arial, Times New Roman, Verdana…</dd>
+      <dt><code>ujust install-gaming</code></dt>
+      <dd>Steam et Heroic (Epic Games, GOG, Amazon).</dd>
+      <dt><code>ujust toggle-flatpark</code></dt>
+      <dd>Activer ou désactiver FlatPark, une source d’applications en plus.</dd>
+      <dt><code>ujust toggle-dark-mode</code></dt>
+      <dd>Passer du thème sombre au thème clair, et inversement.</dd>
+      <dt><code>ujust reset-cosmic-theme</code></dt>
+      <dd>Retrouver l’apparence de Sterenn OS.</dd>
+      <dt><code>ujust reset-cosmic-config</code></dt>
+      <dd>Remettre à zéro tous les réglages de COSMIC (une copie est gardée).</dd>
+      <dt><code>ujust toggle-battery-limit</code></dt>
+      <dd>Arrêter la charge du portable à 80 %.</dd>
+      <dt><code>ujust clean-system</code></dt>
+      <dd>Retirer ce qui ne sert plus : runtimes Flatpak, images de conteneurs inutilisées, anciens téléchargements de Homebrew.</dd>
+      <dt><code>ujust toggle-tpm2</code></dt>
+      <dd>Déverrouiller le disque chiffré avec la puce TPM2.</dd>
+      <dt><code>ujust enroll-secure-boot-key</code></dt>
+      <dd>NVIDIA avec Secure Boot : inscrire la clé du pilote.</dd>
+      <dt><code>ujust report-bug</code></dt>
+      <dd>Ouvrir un rapport de bug avec les détails de votre système déjà remplis.</dd>
+      </dl>
+    </section>
+
+    <section class="block">
+      <h2 id="homebrew">Outils en ligne de commande : Homebrew</h2>
+      <p>Les outils en ligne de commande s’installent dans votre dossier personnel avec Homebrew :</p>
+      <div class="code">
+        <pre><code>brew search ripgrep
+brew install ripgrep</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="distrobox">Paquets d’autres distributions : Distrobox</h2>
+      <p>Un paquet qui n’existe que pour une autre distribution tourne dans un conteneur qui partage votre dossier personnel. <b>DistroShelf</b> les crée avec une fenêtre, ou dans un terminal :</p>
+      <div class="code">
+        <pre><code>distrobox create --name arch --image archlinux:latest
+distrobox enter arch</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="dev-tools">Outils de développement</h2>
+      <p>Dans <b>Installer des applications</b>, <b>Développement</b> installe des éditeurs de code, des langages et des conteneurs : VS Code, Docker, Zed, Neovim et d’autres. Dans un terminal, <code>ujust install-dev-tools</code> propose la même chose dans un menu, avec Lima.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="channels">Canaux de mise à jour et versions</h2>
+      <ul>
+        <li><code>stable</code>, par défaut : une mise à jour par semaine, après une semaine de tests sur <code>testing</code>.</li>
+        <li><code>testing</code> : une mise à jour chaque jour. <b>Recevoir les nouveautés en avance</b> dans Outils Sterenn OS y fait passer.</li>
+        <li><code>dev</code> : chaque changement, pour les testeurs.</li>
+      </ul>
+      <div class="code">
+        <pre><code>ujust switch-channel testing</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+      <p>Chaque build a sa propre version, comme <code>F45.20261130</code> : Fedora 45, construite le 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases">page des versions</a> liste celles de chaque semaine. Pour rester sur l’une d’elles, puis revenir aux mises à jour normales (sur l’image NVIDIA, écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>) :</p>
+      <div class="code">
+        <pre><code># Rester sur cette version
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+# Revenir aux mises à jour de chaque semaine
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+      <p><b>Une version plus ancienne</b>, dans Outils Sterenn OS, fait la même chose avec une fenêtre : voir <a href="../updates/#older">Utiliser une version plus ancienne</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tpm2">Déverrouiller le disque avec la puce TPM</h2>
+      <p>Sur un disque chiffré, la puce TPM2 de l’ordinateur peut déverrouiller le disque au démarrage à la place de la phrase de passe :</p>
+      <div class="code">
+        <pre><code>ujust toggle-tpm2</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="secure-boot">Secure Boot et NVIDIA</h2>
+      <p>Sur l’image NVIDIA avec Secure Boot activé, le pilote ne se charge qu’une fois sa clé inscrite. <b>Pilote NVIDIA</b>, dans Outils Sterenn OS, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande <b>Enroll MOK</b>, avec le mot de passe <code>sterennos</code> (tapé sur une disposition QWERTY).</p>
+      <div class="code">
+        <pre><code>ujust enroll-secure-boot-key</code></pre>
+        <button type="button" class="copy" data-copy>Copier</button>
+      </div>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Voir aussi</h2>
+      <ul>
+        <li><a href="../troubleshooting/">Dépannage</a></li>
+        <li><a href="../privacy/#verify">Vérifier un téléchargement</a></li>
+        <li><a href="../troubleshooting/#report">Signaler un problème</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Un Linux simple et sûr, pour toute la famille.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Découvrir</h2>
+        <ul>
+          <li><a href="../../why/">Pourquoi Sterenn OS ?</a></li>
+          <li><a href="../../screenshots/">Captures d’écran</a></li>
+          <li><a href="../../#download">Télécharger</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Aide</h2>
+        <ul>
+          <li><a href="../../install/">Guide d’installation</a></li>
+          <li><a href="../../docs/">Documentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Dépannage</a></li>
+          <li><a href="../../#faq">Questions fréquentes</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Projet</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Code source</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Signaler un problème</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Construit sur <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> et <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS est un projet indépendant, sans lien avec ces projets ni soutien de leur part.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

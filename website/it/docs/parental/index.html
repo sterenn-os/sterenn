@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controllo parentale · Guida di Sterenn OS</title>
+  <meta name="description" content="Aggiungi un account per un figlio e scegli per ognuno il tempo di utilizzo, l’ora di andare a letto, i siti e le app. Dai più tempo e guarda il tempo usato.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/it/docs/parental/">
+  <meta property="og:title" content="Controllo parentale · Guida di Sterenn OS">
+  <meta property="og:description" content="Aggiungi un account per un figlio e scegli per ognuno il tempo di utilizzo, l’ora di andare a letto, i siti e le app. Dai più tempo e guarda il tempo usato.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/it/docs/parental/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/parental/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/parental/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/parental/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/parental/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/parental/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/parental/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/parental/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Perché</a>
+        <a class="text" href="../../install/">Installare</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Screenshot</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Lingua" aria-label="Lingua: Italiano"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">IT</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/parental/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../../docs/parental/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/parental/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../../fr/docs/parental/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../../it/docs/parental/" hreflang="it" lang="it" aria-current="page">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/parental/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Scarica</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Perché</a></li>
+            <li><a class="item" href="../../install/">Installare</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshot</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Cerca<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>In questa pagina</small><span>Controllo parentale</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guida">
+        <h2>Guida</h2>
+        <ul>
+          <li><a href="../">Inizio della guida</a></li>
+          <li><a href="../start/">Primi passi</a></li>
+          <li><a href="../apps/">App</a></li>
+          <li><a href="../family/">Condividere il computer</a></li>
+          <li><a href="./" aria-current="page">Controllo parentale</a>
+            <ul>
+              <li><a href="#add-child">Aggiungere un figlio</a></li>
+              <li><a href="#screen-time">Tempo di utilizzo</a></li>
+              <li><a href="#bedtime">Ora di andare a letto</a></li>
+              <li><a href="#websites">Siti web</a></li>
+              <li><a href="#apps">Applicazioni</a></li>
+              <li><a href="#homework">Compiti</a></li>
+              <li><a href="#more-time">Più tempo</a></li>
+              <li><a href="#history">Tempo usato</a></li>
+              <li><a href="#child-view">Cosa vede il figlio</a></li>
+              <li><a href="#grown-up">Un figlio cresce</a></li>
+              <li><a href="#limits">I limiti</a></li>
+            </ul>
+          </li>
+          <li><a href="../files/">File e backup</a></li>
+          <li><a href="../updates/">Aggiornamenti</a></li>
+          <li><a href="../devices/">Dispositivi e aspetto</a></li>
+          <li><a href="../accessibility/">Accessibilità</a></li>
+          <li><a href="../privacy/">Privacy e sicurezza</a></li>
+          <li><a href="../advanced/">Per utenti esperti</a></li>
+          <li><a href="../troubleshooting/">Risoluzione dei problemi</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Percorso">
+        <li><a href="../">Guida</a></li>
+        <li><a href="./" aria-current="page">Controllo parentale</a></li>
+      </ol>
+      <h1>Controllo parentale</h1>
+      <p class="lead">Regole semplici per ogni figlio: quanto tempo, fino a che ora, quali siti web e quali app. Il computer le applica da solo, anche senza internet.</p>
+      <p class="note"><strong>Prima di iniziare.</strong> Ti serve un account da genitore, cioè un account amministratore: quello creato durante l’installazione di Sterenn OS lo è. Dagli una password che i tuoi figli non conoscono, altrimenti potrebbero cambiare le proprie regole.</p>
+      <p>Per aprire <b>Controllo parentale</b>, fai clic sul suo riquadro in <b>Strumenti di Sterenn OS</b>, oppure cercalo nella libreria delle app (<kbd>Super</kbd> + <kbd>A</kbd>).</p>
+      <!-- shot:parental-home -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-home.webp"><img src="../../../img/guide/parental-home.webp" loading="lazy" alt="La finestra Controllo parentale. In Account dei figli, Léa, con il tempo di utilizzo di oggi, poi la riga Aggiungi un account per un figlio con il suo pulsante Aggiungi…. In Altri account, l’account Sterenn ha un pulsante È un bambino."></a>
+        <figcaption>La pagina iniziale di Controllo parentale.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="add-child">Aggiungere un account per un figlio</h2>
+      <p>Ogni figlio ha il suo account: i suoi file, il suo sfondo e le sue regole.</p>
+      <ol class="do">
+        <li>In <b>Controllo parentale</b>, fai clic su <b>Aggiungi…</b> accanto a <b>Aggiungi un account per un figlio</b>.</li>
+        <li>Scrivi il nome del figlio e una password che possa ricordare, poi scegli un’immagine.</li>
+        <li>Fai clic su <b>Crea</b>, poi conferma con la tua password se il computer la chiede.</li>
+      </ol>
+      <!-- shot:parental-add-child -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-add-child.webp"><img src="../../../img/guide/parental-add-child.webp" loading="lazy" alt="La pagina Aggiungi un account per un figlio: i campi Nome e Password, le immagini tra cui scegliere, le regole con cui parte e le app per bambini, tutte spuntate."></a>
+        <figcaption>Aggiungere un account per un figlio.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>L’account compare nella schermata di accesso. Parte con regole già pronte, che cambi dopo: 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. Le <b>App per bambini</b> vengono installate e consentite con l’account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Togli la spunta a quelle che non vanno bene.</p>
+      <p class="note"><strong>Un account che esiste già?</strong> In <b>Altri account</b>, fai clic su <b>È un bambino</b> accanto a esso. Per aggiungere anche gli adulti di casa, vedi <a href="../family/#accounts">Un account per ogni persona</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="screen-time">Scegliere il tempo di utilizzo di ogni giorno</h2>
+      <p>Ogni giorno della settimana ha il suo tempo.</p>
+      <ol class="do">
+        <li>In <b>Controllo parentale</b>, fai clic sul nome del figlio.</li>
+        <li>Nella scheda <b>Tempo di utilizzo</b>, controlla che <b>Limita il tempo di utilizzo</b> sia attivo.</li>
+        <li>Fai clic su un giorno, o su uno dei pulsanti sotto i giorni: <b>Giorni di scuola</b>, <b>Fine settimana</b> o <b>Tutti i giorni</b>.</li>
+        <li>Regola il tempo con <b>−</b> e <b>+</b>, o scrivilo, per esempio <code>45</code> o <code>1:20</code>.</li>
+      </ol>
+      <!-- shot:parental-child -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-child.webp"><img src="../../../img/guide/parental-child.webp" loading="lazy" alt="La pagina di Léa, scheda Tempo di utilizzo: Limita il tempo di utilizzo è attivo, con 2 h dal lunedì al venerdì tranne 3 h il mercoledì, e 3 h il sabato e la domenica. Sotto i giorni, i pulsanti Giorni di scuola, Fine settimana e Tutti i giorni, e il tempo dei giorni scelti. Più in basso, Niente computer di notte è attivo: 20:30 le sere prima della scuola, 21:30 il venerdì e il sabato, fino al mattino alle 07:00."></a>
+        <figcaption>La pagina di un figlio: il tempo di utilizzo di ogni giorno, e l’ora di andare a letto.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note"><strong>Buono a sapersi.</strong> Conta solo il tempo davanti allo schermo: quando un’altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il figlio viene avvisato 10, 5 e 1 minuto prima della fine.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="bedtime">Fissare l’ora di andare a letto</h2>
+      <p>Di notte, la sessione del figlio si chiude e la schermata di accesso la rifiuta fino al mattino.</p>
+      <ol class="do">
+        <li>Nella pagina del figlio, scheda <b>Tempo di utilizzo</b>, attiva <b>Niente computer di notte</b>.</li>
+        <li>Regola l’ora delle <b>Sere prima della scuola</b> (dalla domenica al giovedì) e quella di <b>Venerdì e sabato</b>.</li>
+        <li>Regola l’ora del mattino in <b>Fino al mattino, alle</b>.</li>
+      </ol>
+      <p>Il figlio viene avvisato prima che la sessione si chiuda, come per il tempo di utilizzo. Ricordagli di salvare il suo lavoro.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="websites">Scegliere i siti web</h2>
+      <p>La scheda <b>Internet</b> stabilisce cosa può aprire il figlio, in ogni browser e in ogni app.</p>
+      <ul>
+        <li><b>Blocca i siti non adatti</b> è attivo fin dall’inizio: i contenuti per adulti, il gioco d’azzardo e i siti malevoli sono bloccati, e la ricerca sicura è imposta.</li>
+        <li><b>Siti bloccati</b> aggiunge siti a tua scelta. L’elenco già pronto <b>Social network</b> blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.</li>
+        <li><b>Eccezioni al filtro</b> lascia passare un sito che il filtro blocca per errore. I siti <b>Bloccati di recente</b> si possono consentire con un clic.</li>
+        <li><b>Solo siti consentiti</b>, per i più piccoli: il figlio apre solo i siti del tuo elenco. I giochi online, le videochiamate e le VPN non funzionano.</li>
+      </ul>
+      <!-- shot:parental-internet -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-internet.webp"><img src="../../../img/guide/parental-internet.webp" loading="lazy" alt="La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi le righe Siti bloccati, Eccezioni al filtro e Solo siti consentiti."></a>
+        <figcaption>La scheda Internet di un figlio.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Un sito viene bloccato con tutti i suoi indirizzi: <code>youtube.com</code> blocca anche <code>m.youtube.com</code>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="apps">Scegliere le applicazioni</h2>
+      <p>Con <b>Applicazioni approvate da un genitore</b>, il figlio usa solo le app che hai spuntato. È attivo fin dall’inizio.</p>
+      <ol class="do">
+        <li>Nella pagina del figlio, apri la scheda <b>Applicazioni</b>.</li>
+        <li>Fai clic su <b>Scegli…</b> accanto a <b>Applicazioni consentite</b>.</li>
+        <li>Spunta le app da consentire e togli la spunta alle altre. <b>Consenti tutte</b> e <b>Blocca tutte</b> fanno prima.</li>
+      </ol>
+      <!-- shot:parental-apps -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-apps.webp"><img src="../../../img/guide/parental-apps.webp" loading="lazy" alt="La scheda Applicazioni di Léa: Applicazioni approvate da un genitore è attivo, il numero di applicazioni consentite con il pulsante Scegli…, poi Quando il tempo davanti allo schermo è finito e Cartella Famiglia."></a>
+        <figcaption>La scheda Applicazioni di un figlio.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Un’app installata più tardi resta bloccata finché non la spunti, e installare un’app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull’account di un figlio.</p>
+      <p class="note warn"><strong>Importante.</strong> Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su <b>Bloccalo</b> se al figlio non serve.</p>
+      <p>La stessa scheda regola la <b>Cartella Famiglia</b>: se è disattivata, il figlio può solo aprirne i file. Vedi <a href="../family/#family-folder">La cartella Famiglia</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="homework">Lasciar finire i compiti</h2>
+      <p>Finito il tempo di utilizzo, la sessione può restare aperta solo con le app e i siti per la scuola.</p>
+      <ol class="do">
+        <li>Nella pagina del figlio, scheda <b>Applicazioni</b>, in <b>Quando il tempo davanti allo schermo è finito</b>, attiva <b>Mantenere le applicazioni per la scuola</b>.</li>
+        <li>In <b>Applicazioni sempre consentite</b>, scegli le app per la scuola. All’inizio: LibreOffice, GCompris e Scratch.</li>
+        <li>In <b>Siti sempre consentiti</b>, aggiungi i siti di cui il figlio ha bisogno, per esempio il sito della scuola.</li>
+      </ol>
+      <p>Le altre app si chiudono, e il figlio viene avvisato un minuto prima. All’ora di andare a letto, la sessione si chiude comunque.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="more-time">Dare più tempo</h2>
+      <p>Il figlio lo chiede, e un genitore lo concede con la sua password, sul computer del figlio.</p>
+      <ol class="do">
+        <li>Il figlio fa clic su <b>Chiedi più tempo</b>, nel tempo rimasto in alto sullo schermo o nell’avviso.</li>
+        <li>Nella finestra <b>Più tempo per</b> seguito dal nome del figlio, scegli una durata: <b>15 min</b>, <b>30 min</b>, <b>1 h</b>, <b>2 h</b>, o scrivila. Per il resto della giornata, attiva <b>Nessun limite oggi</b>.</li>
+        <li>Fai clic su <b>Dai 30 min</b> (il pulsante indica la durata scelta), poi scrivi la tua password da genitore.</li>
+      </ol>
+      <!-- shot:parental-more-time -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-more-time.webp"><img src="../../../img/guide/parental-more-time.webp" loading="lazy" alt="La finestra Più tempo: quando si chiude la sessione; 30 min è scelto tra 15 min, 30 min, 1 h e 2 h; Nessun limite oggi è disattivato; la nuova ora di chiusura della sessione. Pulsanti Annulla e Dai 30 min."></a>
+        <figcaption>La finestra Più tempo, sullo schermo del figlio.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Si possono dare al massimo 4 h alla volta. Quando il tempo concesso supera l’ora di andare a letto, <b>Rispetta l’ora di andare a letto</b> sceglie se la sessione si chiude comunque a quell’ora.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="history">Vedere il tempo usato</h2>
+      <p>La scheda <b>Cronologia</b> conserva un anno di tempo di utilizzo.</p>
+      <ol class="do">
+        <li>Nella pagina del figlio, apri la scheda <b>Cronologia</b>.</li>
+        <li>Scegli <b>Giorno</b>, <b>Settimana</b> o <b>Mese</b>, poi passa da un periodo all’altro con le frecce.</li>
+      </ol>
+      <!-- shot:parental-history -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-history.webp"><img src="../../../img/guide/parental-history.webp" loading="lazy" alt="La scheda Cronologia di Léa, vista Settimana: una barra per giorno, e il totale della settimana. Sotto, le applicazioni più usate."></a>
+        <figcaption>Una settimana di tempo di utilizzo, con le app più usate.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="child-view">Cosa vede tuo figlio</h2>
+      <p>Le regole non sono una sorpresa per il figlio: il computer gliele spiega con parole semplici.</p>
+      <ul>
+        <li><b>Un tour tutto suo</b> al primo accesso: sceglie la sua immagine e il suo sfondo, scopre <b>Le tue regole</b> (il suo tempo, la sua ora di andare a letto, come chiedere di più) e le sue app.</li>
+        <li><b>Un disco nel pannello</b>, in alto sullo schermo, che si svuota con il passare del tempo. Facendo clic si vedono il tempo rimasto, quando si chiude la sessione e il pulsante <b>Chiedi più tempo</b>. Negli ultimi 10 minuti cambia colore e mostra i minuti che restano.</li>
+        <li><b>Avvisi</b> 10, 5 e 1 minuto prima della fine, per salvare il suo lavoro.</li>
+      </ul>
+      <!-- shot:child-tour-rules -->
+      <figure class="shot">
+        <a href="../../../img/guide/child-tour-rules.webp"><img src="../../../img/guide/child-tour-rules.webp" loading="lazy" alt="La pagina Le tue regole del tour del figlio: il tempo di utilizzo di ogni giorno e il tempo che resta oggi; il disco in alto sullo schermo, che si svuota durante la giornata; gli avvisi prima della fine; e Ti serve più tempo?, con un pulsante Vedi come."></a>
+        <figcaption>La pagina Le tue regole del tour del figlio.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <!-- shot:parental-warning -->
+      <figure class="shot">
+        <a href="../../../img/guide/parental-warning.webp"><img src="../../../img/guide/parental-warning.webp" loading="lazy" alt="Una notifica di Controllo parentale in alto a destra dello schermo: mancano 5 minuti, l’ora di chiusura della sessione, e salva il tuo lavoro."></a>
+        <figcaption>L’avviso, 5 minuti prima della fine.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Quando il tempo è finito o è ora di andare a letto, la sessione si chiude, e la schermata di accesso dice quando il figlio potrà tornare.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="grown-up">Quando un figlio cresce</h2>
+      <p>Un figlio cresciuto può tenere il suo account senza le regole.</p>
+      <ol class="do">
+        <li>Fai clic su <b>Non è più un bambino…</b>, in alto nella pagina del figlio.</li>
+        <li>Leggi cosa cambia, poi fai clic su <b>Rimuovi le regole</b>.</li>
+      </ol>
+      <p>L’account diventa un account standard, senza limite di tempo, senza filtro e senza app da approvare. Le sue regole, il suo tempo di utilizzo e la sua cronologia vengono eliminati. L’account, i suoi file e le sue app restano.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="limits">Cosa il controllo parentale non può impedire</h2>
+      <p>Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.</p>
+      <ul>
+        <li>Il tempo di utilizzo, l’ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un figlio non può cambiare l’ora né il fuso orario senza la password di un genitore.</li>
+        <li>Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso resolver pubblici e le VPN che un figlio aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.</li>
+        <li>Un’app che maschera il suo traffico da normale navigazione web, come Tor Browser o un’estensione VPN del browser, supera il filtro. <b>Solo siti consentiti</b> la ferma, e <b>Applicazioni approvate da un genitore</b> ne impedisce l’installazione.</li>
+        <li>Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.</li>
+      </ul>
+      <p class="note warn"><strong>Perché le regole tengano.</strong> Scegli una password da genitore che il figlio non conosce: digitata nella sessione del figlio, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l’avvio da USB.</p>
+      <details class="switch expert">
+        <summary><strong>Per utenti esperti</strong></summary>
+        <div>
+          <p>Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull’account del figlio vengono inviati a lui invece che al solito server DNS. Le regole di ogni figlio sono in <code>/etc/sterenn/parental-controls/</code>, il loro tempo di utilizzo in <code>/var/lib/sterenn/parental-controls/</code>.</p>
+        </div>
+      </details>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Vedi anche</h2>
+      <ul>
+        <li><a href="../family/#accounts">Un account per ogni persona</a></li>
+        <li><a href="../family/#switch-user">Cambiare persona senza chiudere la sessione</a></li>
+        <li><a href="../privacy/">Cosa invia Sterenn OS, e cosa no</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Linux semplice e sicuro, per tutta la famiglia.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Scopri</h2>
+        <ul>
+          <li><a href="../../why/">Perché Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshot</a></li>
+          <li><a href="../../#download">Scarica</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Aiuto</h2>
+        <ul>
+          <li><a href="../../install/">Guida all’installazione</a></li>
+          <li><a href="../../docs/">Documentazione</a></li>
+          <li><a href="../../docs/troubleshooting/">Risoluzione dei problemi</a></li>
+          <li><a href="../../#faq">Domande frequenti</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Progetto</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Codice sorgente</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Segnala un problema</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussioni</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Costruito su <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> e <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS è un progetto indipendente, non affiliato a questi progetti né approvato da essi.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

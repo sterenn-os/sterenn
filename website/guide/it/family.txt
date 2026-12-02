@@ -1,0 +1,45 @@
+title: Condividere il computer
+nav: Condividere il computer
+head: Condividere il computer · Guida di Sterenn OS
+description: Un account per ogni persona della famiglia, cambiare persona senza chiudere una sessione, e la cartella Famiglia che tutti gli account condividono.
+lead: Un account per persona: ognuno ritrova i suoi file, il suo sfondo e le sue impostazioni, e i figli le loro regole.
+
+## Un account per ogni persona {#accounts | Un account a testa}
+Dai a ogni persona il suo account, invece di condividerne uno. I suoi file restano separati, e ogni figlio ha regole tutte sue.
+
+- **Un genitore** ha bisogno di un account amministratore: può installare app, aggiornare il computer e cambiare il controllo parentale. L'account creato durante l'installazione di Sterenn OS è uno di questi.
+- **Un altro adulto** ha un account standard, o amministratore se si occupa anche lui del computer.
+- **Un figlio** ha un account per bambini, creato in Controllo parentale: vedi [Aggiungere un account per un figlio](../parental/#add-child).
+
+Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i figli in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino**.
+
+!shot parental-family | La finestra Chi usa questo computer?: Sterenn, adulto, amministratore, sei tu; Léa, bambino, tra 2 h e 3 h al giorno e niente computer dalle 20:30 alle 07:00, con un pulsante Imposta…. Poi i pulsanti Aggiungi un adulto e Aggiungi un bambino, e sotto: ognuno sceglie il proprio account nella schermata di accesso, e Super + Ctrl + Esc cambia persona senza chiudere la tua sessione. | Chi usa questo computer?, alla fine del tour.
+
+## Aggiungere un adulto {#add-adult}
+1. Apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**.
+2. Fai clic su **Aggiungi utente**.
+3. Scrivi il nome completo della persona e una password scelta da lei. Rendi l'account amministratore solo se questa persona si occupa del computer.
+
+La persona può poi cambiare la sua password e la sua immagine nello stesso posto.
+
+## Cambiare persona senza chiudere la sessione {#switch-user | Cambiare persona}
+Un'altra persona può usare il computer mentre le tue app restano aperte.
+
+1. Fai clic sul pulsante di spegnimento, all'estrema destra del pannello, poi su **Cambia utente**. Oppure premi [[Super]] + [[Ctrl]] + [[Esc]].
+2. La tua sessione si blocca, e la schermata di accesso si apre per l'altra persona.
+3. Per tornare, scegli il tuo account nella schermata di accesso e scrivi la tua password.
+
+Finché una sessione è aperta, la schermata di accesso non spegne né riavvia il computer, per non perdere lavoro non salvato: torna prima a quella sessione.
+
+## Condividere file nella cartella Famiglia {#family-folder | La cartella Famiglia}
+Appena il computer ha due account, **File** mostra una cartella **Famiglia** nella sua barra laterale, la stessa per tutti gli account. Foto, compiti o la lista della spesa messi lì possono essere aperti e modificati da tutti.
+
+- Un figlio il cui genitore ha disattivato **Cartella Famiglia** in Controllo parentale può solo aprirne i file.
+- L'app **Backup** salva solo la tua cartella home: per tenere una copia anche della cartella Famiglia, aggiungila alle cartelle che salva.
+
+> note: **Buono a sapersi.** La cartella Famiglia compare dall'accesso successivo all'aggiunta del secondo account.
+
+related:
+- [Controllo parentale](../parental/)
+- [Proteggere i tuoi file](../files/#backup)
+- [Bloccare, riavviare o spegnere](../start/#power)

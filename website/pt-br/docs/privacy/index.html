@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacidade e segurança · Guia do Sterenn OS</title>
+  <meta name="description" content="O que o Sterenn OS envia e o que não envia, o que cada aplicativo acessa, quando chegam as correções de segurança, verificar um download e relatar uma falha.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/pt-br/docs/privacy/">
+  <meta property="og:title" content="Privacidade e segurança · Guia do Sterenn OS">
+  <meta property="og:description" content="O que o Sterenn OS envia e o que não envia, o que cada aplicativo acessa, quando chegam as correções de segurança, verificar um download e relatar uma falha.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/pt-br/docs/privacy/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/privacy/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/privacy/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/privacy/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/privacy/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/privacy/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/privacy/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/privacy/">
+  <link rel="icon" href="../../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Pular para o conteúdo</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Por quê</a>
+        <a class="text" href="../../install/">Instalar</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Capturas</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Idioma" aria-label="Idioma: Português"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">PT</span></summary>
+          <ul>
+            <li><a href="../../../de/docs/privacy/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../../docs/privacy/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../../es/docs/privacy/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../../fr/docs/privacy/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../../it/docs/privacy/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../../pt-br/docs/privacy/" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Baixar</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Por quê</a></li>
+            <li><a class="item" href="../../install/">Instalar</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Capturas</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Nesta página</small><span>Privacidade e segurança</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guia">
+        <h2>Guia</h2>
+        <ul>
+          <li><a href="../">Início do guia</a></li>
+          <li><a href="../start/">Primeiros passos</a></li>
+          <li><a href="../apps/">Aplicativos</a></li>
+          <li><a href="../family/">Compartilhar o computador</a></li>
+          <li><a href="../parental/">Controle parental</a></li>
+          <li><a href="../files/">Arquivos e backups</a></li>
+          <li><a href="../updates/">Atualizações</a></li>
+          <li><a href="../devices/">Dispositivos e aparência</a></li>
+          <li><a href="../accessibility/">Acessibilidade</a></li>
+          <li><a href="./" aria-current="page">Privacidade e segurança</a>
+            <ul>
+              <li><a href="#sends">O que ele envia</a></li>
+              <li><a href="#permissions">Permissões dos aplicativos</a></li>
+              <li><a href="#fixes">Correções de segurança</a></li>
+              <li><a href="#verify">Verificar um download</a></li>
+              <li><a href="#report">Relatar um problema de segurança</a></li>
+            </ul>
+          </li>
+          <li><a href="../advanced/">Para usuários experientes</a></li>
+          <li><a href="../troubleshooting/">Solução de problemas</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Trilha de navegação">
+        <li><a href="../">Guia</a></li>
+        <li><a href="./" aria-current="page">Privacidade e segurança</a></li>
+      </ol>
+      <h1>Privacidade e segurança</h1>
+      <p class="lead">O Sterenn OS não coleta nada sobre você. Esta página lista o pouco que ele contata por conta própria, e como ele mantém o computador seguro.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="sends">O que o Sterenn OS envia</h2>
+      <p>Sem conta, sem publicidade, sem rastreamento. O que o sistema contata por conta própria:</p>
+      <ul>
+        <li><b>Atualizações</b>, uma vez por dia: as imagens do Sterenn OS no GitHub, o Flathub e o repositório de aplicativos do COSMIC, e o Homebrew se você o usa, com as estatísticas de uso do Homebrew desativadas.</li>
+        <li><b>A contagem semanal do Fedora</b>: uma solicitação anônima por semana aos servidores do Fedora, com a versão do Fedora e uma idade aproximada do sistema, mas sem nenhum identificador, para que o Fedora saiba quantos sistemas o usam.</li>
+        <li><b>Firefox</b>: telemetria, estudos, conteúdo patrocinado e medição de anúncios estão desativados. O uBlock Origin bloqueia anúncios e rastreadores, e os sites abrem por HTTPS sempre que possível.</li>
+        <li><b>Apps da web</b>: na primeira vez que essa ferramenta abre, ela busca o logotipo de cada site oferecido no próprio site, ou, se não der, no serviço de ícones do Google. Para um site que você adiciona, só esse site é consultado para o nome e o logotipo.</li>
+        <li><b>Contas infantis com o filtro da web ativado</b>: para bloquear sites, os nomes dos sites que elas abrem são enviados ao filtro familiar do CleanBrowsing em vez do servidor DNS de sempre.</li>
+        <li><b>Tailscale</b> está instalado, mas não entra em nenhuma rede até você fazer login nele.</li>
+      </ul>
+      <details class="switch expert">
+        <summary><strong>Para usuários experientes</strong></summary>
+        <div>
+          <p>Para parar a contagem do Fedora, ou o serviço do Tailscale se você não o usa:</p>
+          <div class="code">
+            <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
+sudo systemctl disable --now tailscaled.service</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="permissions">O que cada aplicativo pode acessar</h2>
+      <p>Os aplicativos da COSMIC Store rodam separados do sistema, e só alcançam o que lhes é permitido: seus arquivos, sua câmera, a rede…</p>
+      <ul>
+        <li><b>Flatseal</b>, na biblioteca de aplicativos, mostra e muda o que cada aplicativo pode acessar.</li>
+        <li><b>O firewall</b> está ativado e bloqueia as conexões de fora que nada pediu. O aplicativo <b>Firewall</b> muda as configurações dele.</li>
+        <li><b>O próprio sistema</b> é somente leitura: os aplicativos não podem mudá-lo, e uma atualização o substitui por inteiro.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="fixes">Correções de segurança</h2>
+      <ul>
+        <li><b>O sistema</b> recebe uma atualização testada por semana, na terça-feira. Uma correção do Fedora, incluindo as de segurança, chega de 8 a 14 dias depois de o Fedora lançá-la, e uma correção urgente pode chegar antes.</li>
+        <li><b>Firefox, Thunderbird e os outros aplicativos</b> da COSMIC Store não esperam: eles se atualizam todos os dias.</li>
+        <li>Só as versões atuais recebem correções. Um computador mantido numa versão mais antiga (veja <a href="../updates/#older">Usar uma versão mais antiga</a>) deixa de recebê-las: retome as atualizações assim que puder.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="verify">Verificar um download</h2>
+      <p>O checksum de cada ISO live é assinado com a chave do projeto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub">cosign.pub</a>. Baixe a ISO, o arquivo <code>.sha256</code> dela e a assinatura <code>.sha256.sigstore.json</code> na mesma pasta, e verifique-os com o <a href="https://github.com/sigstore/cosign">cosign</a>. Para a ISO NVIDIA, use os nomes <code>sterenn-nvidia-live-amd64</code>.</p>
+      <details class="switch expert">
+        <summary><strong>Para usuários experientes</strong></summary>
+        <div>
+          <div class="code">
+            <pre><code>cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+          <p>As imagens do sistema também são assinadas, e os sistemas instalados recusam atualizações não assinadas. Cada imagem traz também uma lista assinada dos seus pacotes (um SBOM SPDX):</p>
+          <div class="code">
+            <pre><code>cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="report">Relatar um problema de segurança</h2>
+      <p>Encontrou um problema de segurança no Sterenn OS? Relate-o em particular, como explica a <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">política de segurança</a>, e não numa discussão pública.</p>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">Veja também</h2>
+      <ul>
+        <li><a href="../parental/#limits">Controle parental: o que ele não consegue impedir</a></li>
+        <li><a href="../files/#encryption">Criptografar o disco</a></li>
+        <li><a href="../updates/">Atualizações</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Linux simples e seguro, para toda a família.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Conhecer</h2>
+        <ul>
+          <li><a href="../../why/">Por que Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Capturas de tela</a></li>
+          <li><a href="../../#download">Baixar</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Ajuda</h2>
+        <ul>
+          <li><a href="../../install/">Guia de instalação</a></li>
+          <li><a href="../../docs/">Documentação</a></li>
+          <li><a href="../../docs/troubleshooting/">Solução de problemas</a></li>
+          <li><a href="../../#faq">Perguntas frequentes</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Projeto</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Código-fonte</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Relatar um problema</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussões</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Construído sobre <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> e <a href="https://system76.com/cosmic">COSMIC</a>. O Sterenn OS é um projeto independente, sem afiliação nem endosso desses projetos.</p>
+  </footer>
+
+  <script src="../../../site.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+title: Appareils et apparence
+head: Appareils et apparence · Guide de Sterenn OS
+description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur, cartes NVIDIA, polices Microsoft et apparence du bureau.
+lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler, et comment changer l'apparence de votre bureau.
+
+## Imprimer et numériser {#printers | Imprimer et numériser}
+La plupart des imprimantes n'ont besoin de rien : allumez la vôtre, et elle apparaît toute seule dans la fenêtre d'impression de chaque application, qu'elle soit branchée en USB ou sur le même Wi-Fi que l'ordinateur.
+
+1. Allumez l'imprimante.
+2. Dans n'importe quelle application, choisissez **Imprimer**, puis l'imprimante.
+3. Elle n'y est pas ? Ouvrez **Outils Sterenn OS**, puis **Imprimer et numériser**, et cliquez sur **Ajouter ou régler** pour l'ajouter à la main ou changer ses réglages.
+
+!shot print | La page Imprimer et numériser d'Outils Sterenn OS : aucune imprimante ajoutée pour l'instant, la plupart des imprimantes n'ont besoin de rien, avec les boutons Ajouter ou régler et Numériser, puis trois étapes : allumer l'imprimante, imprimer depuis n'importe quelle application, elle n'y est pas ?. | Imprimer et numériser, dans Outils Sterenn OS.
+
+Pour numériser, cliquez sur **Numériser** sur la même page, ou ouvrez **Numériseur de documents** : il trouve les scanners du réseau et ceux branchés en USB.
+
+## Wi-Fi, son et Bluetooth {#wifi | Wi-Fi, son, Bluetooth}
+Cliquez sur les icônes à droite du panneau : le réseau pour rejoindre un Wi-Fi, le haut-parleur pour le volume et la sortie du son, Bluetooth pour appairer un casque ou une souris. Tout le reste est dans **Paramètres**, sous **Réseau et sans fil**, **Son** et **Bluetooth**.
+
+## Écrans {#displays | Écrans}
+Un deuxième écran ou un vidéoprojecteur marche dès qu'il est branché. Pour le placer, ou pour changer la résolution ou la taille de tout, ouvrez **Paramètres**, puis **Écrans**. Le **Mode nuit** donne à l'écran des couleurs plus chaudes le soir.
+
+## Ménager la batterie {#battery | Batterie}
+Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Ménager la batterie**.
+2. Activez **Limite de charge de la batterie** : la charge s'arrête à 80 %.
+
+Désactivez-la avant un voyage, pour que la batterie se charge complètement, et réactivez-la au retour. Le changement prend effet tout de suite et reste après un redémarrage.
+
+## Renommer l'ordinateur {#computer-name | Le nom de l'ordinateur}
+Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Bluetooth : **sterenn** au départ.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Ce qu'il y a dedans**.
+2. Sous **Nom**, cliquez sur **Renommer**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
+
+!shot computer-name | La page Ce qu'il y a dedans d'Outils Sterenn OS : le modèle, le processeur et la mémoire, la carte graphique, le stockage, la version et la façon dont l'ordinateur démarre ; en bas, la ligne Nom en train d'être changée en Léa's laptop, qui s'appellera Leas-laptop : sans espaces ni accents, pour le réseau. Boutons Annuler et Enregistrer. | Renommer l'ordinateur, dans Ce qu'il y a dedans.
+
+Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`. La même page montre de quoi l'ordinateur est fait.
+
+## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
+Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Pilote NVIDIA**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
+2. Redémarrez quand elle est prête.
+3. Si l'ordinateur utilise Secure Boot, la page demande ensuite d'autoriser le pilote une fois : cliquez sur **Autoriser**, puis redémarrez. Sur l'écran bleu, choisissez **Enroll MOK**, puis **Continue** et **Yes**, tapez `sterennos`, et choisissez **Reboot**.
+
+Le clavier de l'écran bleu peut être en QWERTY. Cela n'est demandé qu'une fois : le pilote vient ensuite avec chaque nouvelle version.
+
+## Polices Microsoft {#fonts | Polices Microsoft}
+Les documents faits sur Windows utilisent des polices comme Arial, Times New Roman ou Verdana. Sans elles, d'autres polices les remplacent, et le document peut paraître différent.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft**.
+2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
+
+La licence de Microsoft s'applique à ces polices.
+
+## Sombre ou clair, taille et disposition {#look | L'apparence}
+1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
+2. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
+3. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
+4. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
+5. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
+
+!shot make-it-yours | La page À votre goût : Affichage, avec Normal (choisi) et Grand ; Thème sombre, activé ; Disposition, avec deux images au choix, Panneau et dock (choisi) et Barre en bas ; Panneau et dock toujours visibles, désactivé ; Plus dans les Paramètres, avec un bouton Ouvrir. | À votre goût, dans Outils Sterenn OS.
+
+Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Ouvrir** à côté de **Plus dans les Paramètres**.
+
+!shot settings | Paramètres, sur Bureau, Apparence : Mode, Sombre ou Clair, puis les thèmes au choix, Sterenn Dark en premier. | L'apparence, dans Paramètres.
+
+Pour retrouver l'apparence de Sterenn OS après beaucoup de changements, voir [Réparer](../troubleshooting/#repair).
+
+::: expert
+```
+ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
+ujust install-microsoft-fonts     # les polices Microsoft
+ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé du pilote
+ujust update-firmware             # mises à jour du micrologiciel
+hostnamectl hostname NOM          # renommer l'ordinateur
+```
+:::
+
+related:
+- [Tout agrandir](../accessibility/#bigger)
+- [Mises à jour des appareils](../updates/#devices)
+- [Raccourcis clavier](../start/#shortcuts)

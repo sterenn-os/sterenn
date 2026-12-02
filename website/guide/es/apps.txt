@@ -1,0 +1,86 @@
+title: Aplicaciones
+head: Aplicaciones · Guía de Sterenn OS
+description: Instala las aplicaciones más conocidas en pocos clics, encuentra otras en COSMIC Store, abre tus sitios favoritos como aplicaciones y sustituye tus programas.
+lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, dos lugares: una breve selección en Herramientas de Sterenn OS, y todas las demás aplicaciones en COSMIC Store.
+
+## Instalar las aplicaciones más conocidas {#install-apps | Las más conocidas}
+**Instalar aplicaciones** es una selección, no una tienda: para cada necesidad, las aplicaciones más conocidas, gratuitas, con las más usadas ya marcadas.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Instalar aplicaciones**.
+2. Haz clic en una necesidad, por ejemplo **Ofimática** o **Juegos**.
+3. Marca las aplicaciones que quieres, desmarca las que quieres quitar y haz clic en **Aplicar**.
+
+!shot install-apps | La página Instalar aplicaciones de Herramientas de Sterenn OS: diez necesidades, cada una con algunos nombres de aplicaciones, desde Ofimática (LibreOffice, OnlyOffice) hasta Desarrollo (VS Code, Docker, Zed). Abajo, ¿Otra aplicación? con el botón Abrir COSMIC Store. | Instalar aplicaciones, en Herramientas de Sterenn OS.
+
+Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de aplicaciones. Una aplicación marcada y en gris viene con Sterenn OS. El recorrido de primeros pasos ofrece la misma selección.
+
+## Encontrar cualquier otra aplicación {#store | Otras aplicaciones}
+**COSMIC Store** tiene miles de aplicaciones más, gratuitas, de Flathub. Se actualizan solas y no pueden dañar el sistema.
+
+1. Abre **COSMIC Store**, en el dock.
+2. Escribe el nombre de la aplicación en la búsqueda, arriba a la izquierda, y haz clic en ella.
+3. Haz clic en **Instalar**.
+
+!shot store | COSMIC Store: a la izquierda, Explorar, las categorías (Creación, Trabajo, Desarrollo, Aprendizaje, Juegos, Relajación, Socialización, Utilidades), Aplicaciones instaladas y Actualizaciones; a la derecha, Selección del editor con Slack, Telegram, Steam y otras, y luego Aplicaciones populares con Google Chrome, Firefox, Discord y Brave. | COSMIC Store.
+
+> note: **En la cuenta de un niño**, instalar una aplicación pide la contraseña de un padre o una madre, y la aplicación queda bloqueada hasta que un adulto la permita. Consulta [Elegir las aplicaciones](../parental/#apps).
+
+## Tus sitios favoritos como aplicaciones {#web-apps | Aplicaciones web}
+WhatsApp, Netflix, Gmail o cualquier otro sitio puede abrirse en su propia ventana, con su icono entre tus aplicaciones, como una aplicación.
+
+1. Abre **Herramientas de Sterenn OS** y luego **Aplicaciones web**.
+2. Haz clic en **+** junto a un sitio. Para otro, escribe su dirección en **Otro sitio** y haz clic en **Añadir**.
+3. Para tenerlo también en el dock, activa antes **Añadir también al dock**.
+
+!shot web-apps | La página Aplicaciones web: catorce sitios, cada uno con un botón + (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Fotos), luego Otro sitio con un campo de dirección y Añadir, y Añadir también al dock. | Aplicaciones web, en Herramientas de Sterenn OS.
+
+Las aplicaciones web se abren con Firefox: se aplican su protección contra anuncios y rastreadores, y también el control parental. Inicia sesión una vez en cada una.
+
+## Quitar una aplicación {#remove}
+- **Una aplicación de Instalar aplicaciones**: desmárcala y haz clic en **Aplicar**.
+- **Cualquier otra aplicación**: en **COSMIC Store**, haz clic en **Aplicaciones instaladas** y luego en **Desinstalar** junto a la aplicación.
+
+Tus documentos se quedan. Quitar un juego conserva tus juegos y tus partidas guardadas.
+
+## Tus programas de Windows y Mac {#alternatives | Programas de Windows y Mac}
+Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen un equivalente gratuito, a menudo ya instalado. Otros están en COSMIC Store: busca su nombre.
+
+| Para | En Windows o Mac | En Sterenn OS | Dónde |
+| Navegar | Edge, Chrome, Safari | **Firefox** | {{Ya instalada}} · Chrome, Edge: Instalar aplicaciones, *Navegadores* |
+| Correo, calendario | Outlook, Mail | **Thunderbird** | {{Ya instalada}} |
+| Ofimática | Word, Excel, PowerPoint | **LibreOffice** | Instalar aplicaciones, *Ofimática* |
+| Fotos | Fotos, Paint | **Visor de imágenes, Pinta** | {{Ya instaladas}} |
+| Retoque, dibujo | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Instalar aplicaciones, *Gráficos y fotos* |
+| Vídeo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Instalar aplicaciones, *Vídeo y streaming* |
+| Música, vídeos | Spotify, VLC | **Spotify, VLC**, un reproductor multimedia | COSMIC Store · reproductor multimedia: {{ya instalado}} |
+| Llamadas, chat | Teams, Zoom, Discord | **Las mismas aplicaciones** | Instalar aplicaciones, *Correo, chat y llamadas* · Teams: COSMIC Store |
+| Juegos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicaciones, *Juegos* |
+| Archivos, archivos .zip | Explorador, Finder, 7-Zip | **Archivos** | {{Ya instalada}} |
+| Ajustes | Panel de control | **Configuración** | {{Ya instalada}} |
+| Administrador de tareas | Administrador de tareas | **COSMIC Monitor** | {{Ya instalada}} |
+| Actualizaciones | Windows Update | **Actualizaciones** | {{Ya instalada}} |
+| Copias de seguridad | Historial de archivos, Time Machine | **Copias de seguridad** | {{Ya instalada}} |
+| Contraseñas | 1Password, LastPass, Llavero de iCloud | **Bitwarden, Secrets, KeePassXC** | Instalar aplicaciones, *Contraseñas* |
+
+¿Un programa de Windows sin equivalente? **Bottles**, en COSMIC Store, ejecuta algunos. Los juegos con antitrampas y los programas de Adobe no suelen funcionar.
+
+## Un programa que has descargado {#downloaded | Un programa descargado}
+- **Un AppImage** (un archivo que termina en .AppImage): ábrelo. **Gear Lever** lo añade a tus aplicaciones y lo mantiene actualizado.
+- **Un archivo .exe**: consulta [Tus programas de Windows y Mac](#alternatives).
+- **Un paquete .deb o .rpm**: no se instala en Sterenn OS. Busca primero la aplicación en COSMIC Store.
+
+En la cuenta de un niño, los programas descargados no se ejecutan.
+
+## Juegos {#games}
+En **Instalar aplicaciones**, **Juegos** instala Steam, Heroic (para Epic Games, GOG y Amazon), Lutris y Discord. La mayoría de los juegos de Windows de Steam funcionan tal cual: Steam se encarga. Los juegos con antitrampas pueden no funcionar: compruébalos antes en [ProtonDB](https://www.protondb.com/).
+
+Un mando conectado por USB o emparejado por Bluetooth funciona enseguida en la mayoría de los juegos.
+
+::: expert
+Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes hechos para otra distribución de Linux funcionan en un contenedor con Distrobox: consulta [Para usuarios avanzados](../advanced/#homebrew).
+:::
+
+related:
+- [Instalar aplicaciones en la cuenta de un niño](../parental/#apps)
+- [Fuentes de Microsoft para documentos hechos en Windows](../devices/#fonts)
+- [A qué puede acceder cada aplicación](../privacy/#permissions)

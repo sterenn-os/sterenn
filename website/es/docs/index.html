@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Documentación · Sterenn OS</title>
-  <meta name="description" content="Cómo usar Sterenn OS: actualizaciones y vuelta atrás, instalar programas, comandos ujust, el aspecto y cómo obtener ayuda.">
+  <title>Guía · Sterenn OS</title>
+  <meta name="description" content="Cómo usar Sterenn OS, paso a paso: aplicaciones, cuentas familiares, control parental, archivos, actualizaciones, accesibilidad y ayuda cuando algo va mal.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.github.io/sterenn/es/docs/">
-  <meta property="og:title" content="Documentación · Sterenn OS">
-  <meta property="og:description" content="Cómo usar Sterenn OS: actualizaciones y vuelta atrás, instalar programas, comandos ujust, el aspecto y cómo obtener ayuda.">
+  <meta property="og:title" content="Guía · Sterenn OS">
+  <meta property="og:description" content="Cómo usar Sterenn OS, paso a paso: aplicaciones, cuentas familiares, control parental, archivos, actualizaciones, accesibilidad y ayuda cuando algo va mal.">
   <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -71,297 +71,134 @@
       <button type="button" class="search-open" data-search hidden>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Buscar<kbd>/</kbd>
       </button>
-      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>En esta página</small><span></span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Contenido">
-        <h2>Primeros pasos</h2>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>En esta página</small><span>Guía</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guía">
+        <h2>Guía</h2>
         <ul>
-          <li><a href="#updates">Actualizaciones y vuelta atrás</a></li>
-          <li><a href="#apps">Instalar programas</a></li>
-          <li><a href="#alternatives">Tus programas de Windows y Mac</a></li>
-          <li><a href="#hardware">Impresoras, firmware, batería</a></li>
-        </ul>
-        <h2>Tu sistema</h2>
-        <ul>
-          <li><a href="#tools">Herramientas de Sterenn OS</a></li>
-          <li><a href="#switch-user">Cambiar de usuario</a></li>
-          <li><a href="#parental">Control parental</a></li>
-          <li><a href="#ujust">Comandos ujust</a></li>
-          <li><a href="#look">El aspecto</a></li>
-          <li><a href="#terminal">Terminal</a></li>
-        </ul>
-        <h2>Datos y seguridad</h2>
-        <ul>
-          <li><a href="#data">Tus datos</a></li>
-          <li><a href="#privacy">Privacidad</a></li>
-          <li><a href="#support">Versiones y correcciones de seguridad</a></li>
-          <li><a href="#verify">Comprobar las descargas</a></li>
-        </ul>
-        <h2>Ayuda</h2>
-        <ul>
-          <li><a href="#help">Obtener ayuda</a></li>
+          <li><a href="./" aria-current="page">Inicio de la guía</a>
+          </li>
+          <li><a href="start/">Primeros pasos</a></li>
+          <li><a href="apps/">Aplicaciones</a></li>
+          <li><a href="family/">Compartir el ordenador</a></li>
+          <li><a href="parental/">Control parental</a></li>
+          <li><a href="files/">Archivos y copias de seguridad</a></li>
+          <li><a href="updates/">Actualizaciones</a></li>
+          <li><a href="devices/">Dispositivos y aspecto</a></li>
+          <li><a href="accessibility/">Accesibilidad</a></li>
+          <li><a href="privacy/">Privacidad y seguridad</a></li>
+          <li><a href="advanced/">Para usuarios avanzados</a></li>
           <li><a href="troubleshooting/">Solución de problemas</a></li>
         </ul>
       </nav>
     </aside>
     <div class="doc-body" data-pagefind-body>
     <section class="block">
-      <h1>Documentación</h1>
-      <p>Lo que necesitas saber para usar Sterenn OS en el día a día. Sterenn OS es una imagen atómica independiente construida sobre la base de Universal Blue: el sistema es de solo lectura y se actualiza como un todo, y tus aplicaciones y archivos viven aparte.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="updates">Actualizaciones y vuelta atrás</h2>
-      <p>La aplicación <strong>Actualizaciones</strong> dice si tu ordenador está al día, de qué día es su versión y cuándo se comprobó por última vez. Si algo va mal tras una actualización, <em>Volver atrás</em>, en Herramientas de Sterenn OS, vuelve a la versión anterior en el próximo reinicio, sin tocar tus archivos, y la versión que deja no se vuelve a instalar. <em>Recibir las novedades antes</em>, en <em>Para usuarios avanzados…</em>, trae una actualización cada día en lugar de una actualización probada por semana.</p>
-      <p>El sistema, las aplicaciones Flatpak, los paquetes de Homebrew y los AppImage añadidos con Gear Lever se actualizan solos en segundo plano. Una actualización del sistema se aplica en el siguiente arranque. Para actualizar ahora, o para desactivar las actualizaciones automáticas:</p>
-      <div class="code">
-        <pre><code>ujust update           # actualizar todo ahora
-ujust toggle-updates   # activar o desactivar las actualizaciones automáticas</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>Si una actualización rompe algo, vuelve a la versión anterior. Sigue instalada hasta la próxima actualización, así que funciona sin conexión:</p>
-      <div class="code">
-        <pre><code>sudo bootc rollback    # usar la versión anterior en el próximo arranque
-sudo systemctl reboot
-sudo bootc status      # ver la versión actual y la anterior</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>¿El equipo ya no arranca, o la versión rota vuelve una y otra vez? Consulta <a href="troubleshooting/">Solución de problemas</a>.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="apps">Instalar programas</h2>
-      <h3>Las aplicaciones más conocidas: Instalar aplicaciones</h3>
-      <p>Herramientas de Sterenn OS, <em>Instalar aplicaciones</em>, no es una tienda más: para cada uso (ofimática, mensajería, juegos, escuela…), una breve selección de las aplicaciones más conocidas, con las más usadas ya marcadas. Marca, y luego <em>Aplicar</em>. Todas las demás aplicaciones están en COSMIC Store.</p>
-      <h3>Aplicaciones: COSMIC Store</h3>
-      <p>Las aplicaciones gráficas llegan como Flatpak desde <strong>COSMIC Store</strong>, que muestra Flathub y las aplicaciones de COSMIC. Se actualizan con el sistema y no lo modifican.</p>
-      <h3>AppImage: Gear Lever</h3>
-      <p>Abre un AppImage descargado: <strong>Gear Lever</strong> lo añade a la lista de aplicaciones y lo mantiene al día.</p>
-      <h3>Aplicaciones web</h3>
-      <p>WhatsApp, Netflix, Gmail o cualquier otro sitio pueden abrirse en su propia ventana, con su icono en la lista de aplicaciones, como una aplicación: Herramientas de Sterenn OS, <em>Aplicaciones web</em>. Usan Firefox, así que su protección contra anuncios y rastreo y el control parental se aplican. Inicia sesión una vez en cada una. <em>Añadir también al dock</em> mantiene su icono en el dock.</p>
-      <h3>Herramientas de línea de comandos: Homebrew</h3>
-      <p>Las herramientas de línea de comandos se instalan en tu carpeta personal con Homebrew:</p>
-      <div class="code">
-        <pre><code>brew search ripgrep
-brew install ripgrep</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <h3>Paquetes de otras distribuciones: Distrobox</h3>
-      <p>¿Necesitas un paquete que solo existe para otra distribución? Distrobox lo ejecuta en un contenedor que comparte tu carpeta personal:</p>
-      <div class="code">
-        <pre><code>distrobox create --name arch --image archlinux:latest
-distrobox enter arch</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <h3>Herramientas de desarrollo</h3>
-      <p>El modo desarrollador añade Docker, Podman Desktop, VS Code y otros IDE, Lima y más. Elige lo que quieras en un menú:</p>
-      <div class="code">
-        <pre><code>ujust install-dev-tools</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 id="alternatives">Tus programas de Windows y Mac, aquí</h2>
-      <p>Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen un equivalente gratuito, a menudo ya instalado. Los demás están en <strong>COSMIC Store</strong>: busca su nombre.</p>
-      <div class="table">
-        <table>
-          <thead><tr><th>Para</th><th>En Windows o Mac</th><th>En Sterenn OS</th><th>Dónde</th></tr></thead>
-          <tbody>
-          <tr><td>Navegar</td><td>Edge, Chrome, Safari</td><td><strong>Firefox</strong></td><td><span class="here">Ya instalado</span> · Chrome, Edge: Recorrido o Herramientas de Sterenn OS, <em>Navegadores</em></td></tr>
-          <tr><td>Correo, calendario</td><td>Outlook, Mail</td><td><strong>Thunderbird</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Ofimática</td><td>Word, Excel, PowerPoint</td><td><strong>LibreOffice</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Ofimática</em></td></tr>
-          <tr><td>Fotos</td><td>Fotos, Paint</td><td><strong>Visor de imágenes, Pinta</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Retoque, dibujo</td><td>Photoshop, Illustrator</td><td><strong>GIMP, Inkscape, Krita</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Gráficos y fotos</em></td></tr>
-          <tr><td>Vídeo</td><td>Premiere, iMovie, OBS</td><td><strong>Kdenlive, OBS Studio</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Vídeo y streaming</em></td></tr>
-          <tr><td>Música, vídeos</td><td>Spotify, VLC</td><td><strong>Spotify, VLC, COSMIC Player</strong></td><td>COSMIC Store · COSMIC Player: <span class="here">ya instalado</span></td></tr>
-          <tr><td>Llamadas, chat</td><td>Teams, Zoom, Discord</td><td><strong>Las mismas apps</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Correo, chat y llamadas</em> · Teams: COSMIC Store</td></tr>
-          <tr><td>Juegos</td><td>Steam, Epic, GOG</td><td><strong>Steam, Heroic</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Juegos</em></td></tr>
-          <tr><td>Archivos, .zip</td><td>Explorador, Finder, 7-Zip</td><td><strong>Archivos</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Ajustes</td><td>Panel de control</td><td><strong>Configuración</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Administrador de tareas</td><td>Administrador de tareas</td><td><strong>COSMIC Monitor</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Actualizaciones</td><td>Windows Update</td><td><strong>Actualizaciones</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Copias de seguridad</td><td>Historial de archivos, Time Machine</td><td><strong>Copias de seguridad Déjà Dup</strong></td><td><span class="here">Ya instalado</span></td></tr>
-          <tr><td>Contraseñas</td><td>1Password, LastPass, Llavero de iCloud</td><td><strong>Bitwarden, Secrets, KeePassXC</strong></td><td>Recorrido o Herramientas de Sterenn OS, <em>Contraseñas</em></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>¿Un programa de Windows sin equivalente? <strong>Bottles</strong>, en COSMIC Store, hace funcionar algunos. Los juegos con antitrampas y los programas de Adobe no suelen funcionar.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="hardware">Impresoras, firmware, batería</h2>
-      <h3 id="computer-name">El nombre del ordenador</h3>
-      <p>Los demás dispositivos ven este ordenador con su nombre, en la red y por Bluetooth: <code>sterenn</code> al principio. Para cambiarlo: en las <strong>Herramientas de Sterenn OS</strong>, <em>Qué hay dentro</em>, <em>Cambiar nombre</em>. Escribe el nombre que quieras: los espacios y las tildes se convierten en lo que acepta una red, <em>Portátil de Lucía</em> pasa a ser <code>Portatil-de-Lucia</code>.</p>
-      <h3>Impresoras y escáneres</h3>
-      <p>La mayoría de las impresoras de red y USB funcionan al instante, sin controlador. Para añadir una a mano, abre <strong>Configuración de impresión</strong>: hay controladores instalados para HP, Epson, Brother, Canon y otras. <strong>Escáner de documentos</strong> escanea con escáneres de red y USB.</p>
-      <h3>Otros discos</h3>
-      <p>Un segundo disco interno, o la unidad D: de Windows, puede abrirse en cada inicio: en las <strong>Herramientas de Sterenn OS</strong>, <em>Otros discos</em>. Entonces está siempre en el mismo lugar, <code>/mnt/&lt;su nombre&gt;</code>, en Archivos y para Steam, que puede guardar allí una biblioteca. Un disco en formato Windows (NTFS) solo se abre si Windows se apagó por completo: desactive el inicio rápido de Windows. El disco donde funciona Windows y los discos cifrados no se ofrecen.</p>
-      <h3>Actualizaciones de firmware</h3>
-      <p>La aplicación <strong>Firmware</strong> actualiza el firmware del equipo y de sus dispositivos (BIOS/UEFI, SSD, dock…), cuando el fabricante lo publica en fwupd.org. O desde la terminal:</p>
-      <div class="code">
-        <pre><code>ujust update-firmware</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <h3>Batería del portátil</h3>
-      <p>Una batería que siempre está enchufada dura más si no está siempre llena. En los portátiles que lo permiten, esto detiene la carga al 80&nbsp;%:</p>
-      <div class="code">
-        <pre><code>ujust toggle-battery-limit</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 id="tools">Herramientas de Sterenn OS</h2>
-      <p><strong>Herramientas de Sterenn OS</strong> es una caja de herramientas: cada mosaico abre una herramienta. <em>Día a día</em>: actualizar, instalar aplicaciones, aplicaciones web, liberar espacio, proteger tus archivos, imprimir, cambiar de ordenador. <em>Mi ordenador</em>: qué hay dentro, la batería, otros discos, el aspecto, el controlador NVIDIA, las fuentes de Microsoft. <em>Cuando algo va mal</em>: volver atrás, reparar, obtener ayuda. Una línea arriba indica lo que necesita tu atención, y <em>Para usuarios avanzados…</em> reúne el canal de actualizaciones, las versiones anteriores, el firmware, las máquinas virtuales y las herramientas de desarrollo. Allí, <em>Mostrar los detalles técnicos</em> añade abajo de cada herramienta el comando <code>ujust</code> correspondiente, y en Actualizar la versión exacta y el registro de actualizaciones. El botón <strong>?</strong> de cada herramienta abre su parte de esta guía. Los cambios del sistema piden la contraseña de un administrador: en otra cuenta, un candado marca lo que la pide.</p>
-      <p>Desde cualquier lugar, <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Espacio</kbd> abre el <strong>Menú rápido</strong>: hacer una captura de pantalla, ver los atajos de teclado, bloquear la pantalla o escribir lo que quieres hacer para encontrar la herramienta adecuada. Vuelve a pulsar el atajo, o pulsa <kbd>Esc</kbd>, para cerrarlo.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="switch-user">Cambiar de usuario</h2>
-      <p>Otra persona puede usar el ordenador sin cerrar tu sesión. Abre el menú de apagado del panel y elige <strong>Otro usuario</strong>, o pulsa <kbd>Super</kbd> + <kbd>Ctrl</kbd> + <kbd>Esc</kbd>: tu sesión se bloquea y sigue abierta con sus ventanas, y la pantalla de inicio de sesión se abre para la otra persona. La pantalla de bloqueo tiene el mismo botón. Para volver, elige tu cuenta en la pantalla de inicio de sesión y escribe tu contraseña.</p>
-      <p>Esta opción aparece cuando el ordenador tiene al menos dos cuentas. Mientras haya una sesión abierta, la pantalla de inicio de sesión no apaga ni reinicia el ordenador, para no perder ningún trabajo sin guardar: retoma primero la sesión.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="parental">Control parental</h2>
-      <p>La app <strong>Control parental</strong> crea cuentas infantiles y fija para cada una un tiempo de pantalla para cada día de la semana, horas de dormir (más tarde los viernes y sábados por la noche), un filtro web familiar y las apps que puede usar (al principio las habituales, sin terminal ni herramientas del sistema). Solo cuenta el tiempo frente a la pantalla. En el panel, un disco que se vacía muestra al niño o la niña el tiempo que le queda hoy. Las familias ven un año de tiempo de pantalla por día, semana o mes, con las apps más usadas. El niño o la niña recibe un aviso 10, 5 y 1 minuto antes de que se cierre la sesión, y puede pedir más tiempo, que un padre o una madre concede con su contraseña. Cuando se acaba el tiempo de pantalla, un padre o una madre puede dejar abiertas las apps y los sitios para la escuela hasta la hora de dormir, para terminar los deberes. En su primer inicio de sesión, el niño o la niña tiene su propio recorrido: su imagen y su fondo de pantalla, sus reglas explicadas con sencillez y sus apps. Para los padres, la última página del recorrido abre <em>¿Quién usa este ordenador?</em>: los adultos y los niños en una sola lista, con un botón para añadir a cada uno. Una nueva cuenta infantil recibe aplicaciones para niños (Scratch, GCompris, Tux Paint, Tux Typing, Tux Math y SuperTuxKart), instaladas desde Flathub y permitidas. El padre o la madre desmarca las que no convienen.</p>
-      <h3>Lo que no puede impedir</h3>
-      <p>El filtro web bloquea contenido para adultos, apuestas y sitios maliciosos en todos los navegadores de la cuenta infantil, e impone la búsqueda segura. También rechaza los rodeos habituales: otros servidores DNS, DNS cifrado hacia resolvedores públicos y conexiones VPN que el niño o la niña añadiría. Los sitios que añade un padre o una madre, y las redes sociales si se pide, también se bloquean, y las <strong>Excepciones al filtro</strong> que añade un padre o una madre pasan. No puede bloquearlo todo: una app que hace pasar su tráfico por navegación web normal, como Tor Browser o una extensión VPN del navegador, lo esquiva, y quien tiene el ordenador en las manos puede arrancar otro sistema desde una memoria USB. <strong>Solo sitios permitidos</strong>, para los más pequeños, también frena esas apps: el niño o la niña solo llega a los sitios de una lista. <strong>Aplicaciones validadas por un padre o una madre</strong> cierra en cuanto se inician las apps que no se han marcado, los programas que descarga un niño o una niña (AppImages, archivos ejecutables), sus propios scripts y los programas de un contenedor. Una terminal permitida por un padre o una madre sigue ejecutando los comandos que se escriben en ella. Vigila las apps que instala un niño o una niña.</p>
-      <p>El tiempo de pantalla, las horas de dormir y las apps permitidas funcionan sin Internet: el ordenador las comprueba por sí mismo. Si el filtro familiar no responde, la cuenta infantil solo llega a las excepciones al filtro: los demás sitios no se abren sin filtro. Un niño o una niña no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre, así que el tiempo de pantalla y las horas de dormir no se mueven.</p>
-      <p>Para que las reglas se cumplan, elige una contraseña de padre o madre que el niño o la niña no conozca. Escrita en su sesión, la contraseña de un padre o una madre solo vale para un cambio. Contra otro sistema arrancado desde una memoria USB, pon una contraseña en la BIOS (UEFI) del ordenador y desactiva ahí el arranque desde USB.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="ujust">Comandos ujust</h2>
-      <p><code>ujust</code> ejecuta los atajos que trae el sistema. Escribe <code>ujust</code> para verlos todos, o <code>ujust --choose</code> para elegir uno en un menú. Cada comando <code>install-…</code> tiene su <code>remove-…</code>. Los más útiles:</p>
-      <dl class="commands">
-        <dt><code>ujust update</code></dt>
-        <dd>Actualizar ahora el sistema, las aplicaciones y los paquetes de Homebrew.</dd>
-        <dt><code>ujust toggle-updates</code></dt>
-        <dd>Activar o desactivar las actualizaciones automáticas.</dd>
-        <dt><code>ujust update-firmware</code></dt>
-        <dd>Instalar actualizaciones de firmware (BIOS/UEFI, SSD, dock…).</dd>
-        <dt><code>ujust switch-channel</code></dt>
-        <dd>Cambiar entre las imágenes <code>stable</code> (semanal, la predeterminada), <code>testing</code> (diaria) y <code>dev</code> (cada cambio fusionado).</dd>
-        <dt><code>ujust install-dev-tools</code></dt>
-        <dd>Herramientas de desarrollo, elegidas en un menú: Docker, VS Code, Podman Desktop…</dd>
-        <dt><code>ujust install-cli-tools</code></dt>
-        <dd>Herramientas de línea de comandos: bat, eza, fd, ripgrep, zoxide…</dd>
-        <dt><code>ujust install-microsoft-fonts</code></dt>
-        <dd>Fuentes de Microsoft: Arial, Times New Roman, Verdana…</dd>
-        <dt><code>ujust install-gaming</code></dt>
-        <dd>Steam y Heroic (Epic Games, GOG, Amazon).</dd>
-        <dt><code>ujust toggle-flatpark</code></dt>
-        <dd>Activar o desactivar FlatPark, una fuente extra de aplicaciones. Desactivado por defecto: sus aplicaciones no se revisan como las de Flathub.</dd>
-        <dt><code>ujust toggle-dark-mode</code></dt>
-        <dd>Cambiar entre el tema oscuro y el claro.</dd>
-        <dt><code>ujust reset-cosmic-theme</code></dt>
-        <dd>Recuperar el aspecto de Sterenn OS.</dd>
-        <dt><code>ujust reset-cosmic-config</code></dt>
-        <dd>Restablecer toda la configuración de COSMIC (se guarda una copia).</dd>
-        <dt><code>ujust toggle-battery-limit</code></dt>
-        <dd>Detener la carga del portátil al 80&nbsp;% para que la batería dure más.</dd>
-        <dt><code>ujust toggle-tpm2</code></dt>
-        <dd>Desbloquear el disco cifrado con el chip TPM2, sin contraseña.</dd>
-        <dt><code>ujust enroll-secure-boot-key</code></dt>
-        <dd>NVIDIA con Secure Boot: registrar la clave del controlador.</dd>
-        <dt><code>ujust report-bug</code></dt>
-        <dd>Abrir un informe de error con los datos de tu sistema ya rellenados.</dd>
-      </dl>
-    </section>
-
-    <section class="block">
-      <h2 id="look">El aspecto</h2>
-      <p>Sterenn OS trae un tema azul de COSMIC, paneles de vidrio esmerilado y fondos de pantalla, iconos y cursores propios. Cámbialo todo en <strong>Configuración</strong>. Si quieres recuperar el aspecto original:</p>
-      <div class="code">
-        <pre><code>ujust reset-cosmic-theme</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>Para ver todos los atajos de teclado del escritorio en una sola página, pulsa <kbd>Super</kbd> + <kbd>F1</kbd>. Vuelve a pulsarlo, o pulsa <kbd>Esc</kbd>, para cerrarla.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="terminal">Terminal</h2>
-      <p>Cada nueva terminal muestra un mensaje de bienvenida con un consejo. <code>fastfetch</code> muestra la información del sistema. Para desactivar el mensaje de bienvenida, o volver a activarlo:</p>
-      <div class="code">
-        <pre><code>uwelcome toggle</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 id="data">Tus datos</h2>
-      <p>Las actualizaciones solo sustituyen el sistema: tu carpeta personal, tus aplicaciones y su configuración se conservan, igual que tus cambios en <code>/etc</code>.</p>
-      <h3>Cifrado del disco</h3>
-      <p>El cifrado se elige en el instalador: en <em>Installation Destination</em>, marca <em>Encrypt my data</em> y elige una frase de contraseña. Hazlo en un portátil, que se puede perder o te pueden robar. No se puede activar más tarde sin reinstalar. Una vez instalado, el chip TPM2 puede desbloquear el disco al arrancar en lugar de la frase de contraseña:</p>
-      <div class="code">
-        <pre><code>ujust toggle-tpm2</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <h3>Copias de seguridad</h3>
-      <p>La aplicación <strong>Copias de seguridad</strong> (Déjà Dup) está instalada: guarda tu carpeta personal en un disco externo, una carpeta compartida en red o un almacenamiento en la nube, cifrada si quieres, y restaura archivos sueltos o todo. Para la terminal, también están instalados <code>restic</code>, <code>borg</code> y <code>rclone</code>.</p>
-      <h3>Papelera</h3>
-      <p>Los archivos que llevan más de 30 días en la papelera se eliminan solos. Para conservarlos, desactiva <em>Eliminar los archivos que llevan más de 30 días en la papelera</em> en Herramientas de Sterenn OS, en <em>Liberar espacio</em>. Solo afecta a la papelera de tu carpeta personal, no a la de las memorias USB.</p>
-      <h3>La carpeta Familia</h3>
-      <p>En cuanto el ordenador tiene dos cuentas, <strong>Archivos</strong> muestra una carpeta <strong>Familia</strong> en su barra lateral, la misma para todas las cuentas: las fotos, los deberes o la lista de la compra que se dejan en ella los puede abrir y cambiar todo el mundo. Un niño o una niña a quien un padre o una madre le ha desactivado <em>Carpeta Familia</em> en Control parental solo puede abrirlos. La aplicación Copias de seguridad guarda solo tu carpeta personal: añade esta carpeta a las que guarda para conservarla también.</p>
-      <h3>Si vienes de otro sistema</h3>
-      <p>Primero haz una copia de tus archivos (con Copias de seguridad, o copiándolos a un disco externo), instala Sterenn OS y luego cópialos de vuelta a tu carpeta personal. Vuelve a instalar tus aplicaciones desde COSMIC Store; las aplicaciones Flatpak guardan sus datos en <code>~/.var/app</code>, que puedes copiar desde otro sistema que usara los mismos Flatpak.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="privacy">Privacidad</h2>
-      <p>Sterenn OS no recopila nada sobre ti. Lo que el sistema contacta por su cuenta:</p>
-      <ul>
-        <li>Actualizaciones, una vez al día: las imágenes de Sterenn OS en GitHub, Flathub y el repositorio de aplicaciones de COSMIC, y Homebrew si lo usas (con sus estadísticas de uso desactivadas).</li>
-        <li>El recuento semanal anónimo de Fedora (<code>rpm-ostree-countme</code>): una petición por semana a los servidores de Fedora, con la versión de Fedora y la antigüedad aproximada del sistema pero sin ningún identificador, para que Fedora sepa cuántos sistemas la usan.</li>
-        <li>Firefox: la telemetría, los estudios, el contenido patrocinado y la medición publicitaria están desactivados. uBlock Origin bloquea anuncios y rastreadores, y los sitios se abren por HTTPS siempre que es posible.</li>
-        <li>La herramienta <em>Aplicaciones web</em>: la primera vez que se abre, descarga el logotipo de cada sitio que ofrece desde ese mismo sitio y lo guarda en el ordenador. Un sitio que añadas tú se contacta de la misma forma.</li>
-        <li>Cuentas infantiles con el filtro web activado (Control parental): para bloquear sitios, los nombres de los sitios que abren se envían al filtro familiar de CleanBrowsing en lugar del servidor DNS habitual.</li>
-        <li>Tailscale está instalado, para <code>sudo tailscale up</code>: su servicio se ejecuta pero no se une a ninguna red hasta que inicias sesión.</li>
-      </ul>
-      <p>Para detener el recuento de Fedora, o el servicio de Tailscale si no lo usas:</p>
-      <div class="code">
-        <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
-sudo systemctl disable --now tailscaled.service</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>El cortafuegos (firewalld) está activado; la aplicación <strong>Cortafuegos</strong> cambia su configuración. <strong>Flatseal</strong> muestra y cambia a qué puede acceder cada aplicación Flatpak (archivos, dispositivos, red).</p>
-    </section>
-
-    <section class="block">
-      <h2 id="support">Versiones y correcciones de seguridad</h2>
-      <p>Solo las imágenes actuales reciben actualizaciones: <code>stable</code>, <code>testing</code> y <code>dev</code>. Una versión más antigua elegida con <code>bootc switch</code> ya no recibe correcciones: vuelve a <code>stable</code> en cuanto puedas.</p>
-      <p>El canal <code>stable</code> avanza cada martes a una compilación que ha pasado una semana en <code>testing</code>. Una corrección de Fedora, incluidas las de seguridad, llega a <code>testing</code> al día siguiente de publicarse, y a <code>stable</code> entre 8 y 14 días después. Firefox, Thunderbird y las demás aplicaciones Flatpak no esperan: se actualizan cada día desde Flathub, sea cual sea el canal. Una corrección urgente puede llegar a <code>stable</code> antes del martes.</p>
-      <p>Para informar en privado de un problema de seguridad, consulta la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">política de seguridad</a>. Si una actualización rompe algo, consulta <a href="#updates">Actualizaciones y vuelta atrás</a>.</p>
-    </section>
-
-    <section class="block">
-      <h2 id="verify">Comprobar las descargas</h2>
-      <p>La suma de comprobación de cada ISO live está firmada con la clave del proyecto, <a href="https://github.com/sterenn-os/sterenn/blob/main/cosign.pub">cosign.pub</a>. Descarga la ISO, su archivo <code>.sha256</code> y su firma <code>.sha256.sigstore.json</code> en la misma carpeta y compruébalos con <a href="https://github.com/sigstore/cosign">cosign</a> (para la ISO de NVIDIA, usa los nombres <code>sterenn-nvidia-live-amd64</code>):</p>
-      <div class="code">
-        <pre><code>cosign verify-blob --key cosign.pub \
-  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
-  sterenn-live-amd64.iso.sha256
-sha256sum -c sterenn-live-amd64.iso.sha256</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-      <p>Las imágenes del sistema también están firmadas, y los sistemas instalados rechazan las actualizaciones sin firmar. Cada imagen incluye además una lista firmada de sus paquetes (un SBOM SPDX):</p>
-      <div class="code">
-        <pre><code>cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
-cosign verify-attestation --key cosign.pub --type spdxjson \
-  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
-      </div>
-    </section>
-
-    <section class="block">
-      <h2 id="help">Obtener ayuda</h2>
-      <p>¿Algo no funciona? La página de <a href="troubleshooting/">solución de problemas</a> cubre los problemas habituales.</p>
-      <p>¿Una pregunta, o algo que no queda claro? Pregunta en <a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a>.</p>
-      <p>¿Has encontrado un error? Ejecuta esto en una terminal del equipo con el problema: recopila los datos del sistema (ningún dato personal) y abre un <a href="https://github.com/sterenn-os/sterenn/issues/new/choose">informe de error</a> con ellos ya rellenados. Después cuenta qué hiciste y qué pasó.</p>
-      <div class="code">
-        <pre><code>ujust report-bug</code></pre>
-        <button type="button" class="copy" data-copy>Copiar</button>
+      <h1>Guía de Sterenn OS</h1>
+      <p class="lead">Respuestas paso a paso para el día a día, con imágenes de las pantallas. Elige un tema o busca en la guía.</p>
+      <div class="topics">
+        <section class="topic" aria-labelledby="topic-start">
+        <h2 id="topic-start"><a href="start/">Primeros pasos</a></h2>
+        <p>El escritorio, tus aplicaciones, tus ventanas y la caja de herramientas.</p>
+        <ul>
+          <li><a href="start/#desktop">El escritorio de un vistazo</a></li>
+          <li><a href="start/#open-apps">Abrir una aplicación</a></li>
+          <li><a href="start/#windows">Organizar tus ventanas</a></li>
+          <li><a href="start/#power">Bloquear, reiniciar o apagar</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-apps">
+        <h2 id="topic-apps"><a href="apps/">Aplicaciones</a></h2>
+        <p>Las aplicaciones que necesitas, y tus sitios favoritos como aplicaciones.</p>
+        <ul>
+          <li><a href="apps/#install-apps">Instalar las aplicaciones más conocidas</a></li>
+          <li><a href="apps/#store">Encontrar cualquier otra aplicación</a></li>
+          <li><a href="apps/#web-apps">Tus sitios favoritos como aplicaciones</a></li>
+          <li><a href="apps/#alternatives">Tus programas de Windows y Mac</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-family">
+        <h2 id="topic-family"><a href="family/">Compartir el ordenador</a></h2>
+        <p>Una cuenta para cada persona, y una carpeta para toda la familia.</p>
+        <ul>
+          <li><a href="family/#accounts">Una cuenta para cada persona</a></li>
+          <li><a href="family/#switch-user">Cambiar de persona sin cerrar tu sesión</a></li>
+          <li><a href="family/#family-folder">Compartir archivos en la carpeta Familia</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-parental">
+        <h2 id="topic-parental"><a href="parental/">Control parental</a></h2>
+        <p>Tiempo de pantalla, hora de dormir, sitios web y aplicaciones, para cada niño.</p>
+        <ul>
+          <li><a href="parental/#add-child">Añadir una cuenta infantil</a></li>
+          <li><a href="parental/#screen-time">Elegir el tiempo de pantalla de cada día</a></li>
+          <li><a href="parental/#websites">Elegir los sitios web</a></li>
+          <li><a href="parental/#more-time">Dar más tiempo</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-files">
+        <h2 id="topic-files"><a href="files/">Archivos y copias de seguridad</a></h2>
+        <p>Encontrar tus archivos, guardar una copia, llevártelos.</p>
+        <ul>
+          <li><a href="files/#where">Dónde están tus archivos</a></li>
+          <li><a href="files/#backup">Proteger tus archivos</a></li>
+          <li><a href="files/#free-up-space">Liberar espacio</a></li>
+          <li><a href="files/#change-computers">Cambiar de ordenador</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-updates">
+        <h2 id="topic-updates"><a href="updates/">Actualizaciones</a></h2>
+        <p>Cómo se mantiene al día Sterenn OS, y cómo volver atrás.</p>
+        <ul>
+          <li><a href="updates/#how">Cómo funcionan las actualizaciones</a></li>
+          <li><a href="updates/#restart">Terminar una actualización</a></li>
+          <li><a href="updates/#go-back">Volver a la versión anterior</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-devices">
+        <h2 id="topic-devices"><a href="devices/">Dispositivos y aspecto</a></h2>
+        <p>Impresoras, pantallas, batería y el aspecto de tu escritorio.</p>
+        <ul>
+          <li><a href="devices/#printers">Imprimir y escanear</a></li>
+          <li><a href="devices/#computer-name">Cambiar el nombre del ordenador</a></li>
+          <li><a href="devices/#look">Oscuro o claro, tamaño y disposición</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-accessibility">
+        <h2 id="topic-accessibility"><a href="accessibility/">Accesibilidad</a></h2>
+        <p>Texto más grande, zoom, un lector de pantalla, solo el teclado.</p>
+        <ul>
+          <li><a href="accessibility/#bigger">Hacerlo todo más grande</a></li>
+          <li><a href="accessibility/#zoom">Ampliar la pantalla</a></li>
+          <li><a href="accessibility/#screen-reader">Que se lea la pantalla en voz alta</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-privacy">
+        <h2 id="topic-privacy"><a href="privacy/">Privacidad y seguridad</a></h2>
+        <p>Lo que envía Sterenn OS, y cómo te protege.</p>
+        <ul>
+          <li><a href="privacy/#sends">Lo que envía Sterenn OS</a></li>
+          <li><a href="privacy/#permissions">A qué puede acceder cada aplicación</a></li>
+          <li><a href="privacy/#fixes">Correcciones de seguridad</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-advanced">
+        <h2 id="topic-advanced"><a href="advanced/">Para usuarios avanzados</a></h2>
+        <p>La terminal, los comandos ujust, los canales y las versiones.</p>
+        <ul>
+          <li><a href="advanced/#ujust">Comandos ujust</a></li>
+          <li><a href="advanced/#homebrew">Herramientas de línea de comandos y contenedores</a></li>
+          <li><a href="advanced/#channels">Canales de actualización y versiones</a></li>
+        </ul>
+        </section>
+        <section class="topic" aria-labelledby="topic-troubleshooting">
+        <h2 id="topic-troubleshooting"><a href="troubleshooting/">Solución de problemas</a></h2>
+        <p>Cuando algo no funciona, y dónde pedir ayuda.</p>
+        <ul>
+          <li><a href="troubleshooting/#no-boot">El ordenador no arranca</a></li>
+          <li><a href="troubleshooting/#bad-update">Algo va mal desde una actualización</a></li>
+          <li><a href="troubleshooting/#help">Obtener ayuda</a></li>
+        </ul>
+        </section>
       </div>
     </section>
     </div>

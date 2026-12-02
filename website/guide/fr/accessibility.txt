@@ -1,0 +1,55 @@
+title: Accessibilité
+head: Accessibilité · Guide de Sterenn OS
+description: Agrandir le texte et les fenêtres, zoomer sur l'écran, le faire lire à voix haute, changer le contraste et les couleurs, et se servir du clavier seul.
+lead: Pour ceux qui voient moins bien, entendent moins bien, ou préfèrent le clavier : texte plus grand, zoom, lecteur d'écran et plus encore, tout est inclus.
+
+Les réglages de cette page sont dans **Paramètres**, **Accessibilité**. Le bouton d'accessibilité du panneau, le petit personnage sur sa droite, active et désactive les plus utilisés.
+
+!shot settings-accessibility | Paramètres, sur Accessibilité : sous Vue, Lecteur d'écran, Loupe, Mode contraste élevé, Inverser les couleurs et Filtres de couleurs ; sous Audition, Jouer l'audio stéréo en mono. | Accessibilité, dans Paramètres.
+
+## Tout agrandir {#bigger | Plus grand}
+**Grand** agrandit le texte, le pointeur et les fenêtres d'un coup. **Normal** revient en arrière.
+
+1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
+2. À côté de **Affichage**, cliquez sur **Grand**.
+
+Le même choix est sur la première page du tour Premiers pas. Sur un petit écran, la ligne est **Échelle de l'écran** à la place : cliquez sur **Paramètres d'affichage**. Pour des pas plus fins, ouvrez **Paramètres**, puis **Écrans**, et changez l'**Échelle**.
+
+## Zoomer sur l'écran {#zoom | Zoom}
+- [[Super]] + [[=]] zoome et [[Super]] + [[-]] dézoome, partout.
+- Ou maintenez [[Super]] et tournez la molette de la souris, une fois que **Loupe** le permet dans **Paramètres**, **Accessibilité**.
+
+La vue zoomée suit le pointeur. Dans **Loupe**, vous choisissez comment elle se déplace et de combien chaque cran zoome.
+
+## Faire lire l'écran à voix haute {#screen-reader | Lecteur d'écran}
+Le lecteur d'écran lit à voix haute ce qui a le focus du clavier : boutons, menus, texte.
+
+- Appuyez sur [[Super]] + [[Alt]] + [[S]] pour l'activer ou le désactiver, partout.
+- Ou activez **Lecteur d'écran** dans **Paramètres**, **Accessibilité**.
+
+## Contraste et couleurs {#contrast | Contraste et couleurs}
+Dans **Paramètres**, **Accessibilité** :
+
+- **Mode contraste élevé** fait ressortir le texte et les bordures.
+- **Inverser les couleurs** change le clair en sombre et le sombre en clair.
+- **Filtres de couleurs** aide à distinguer les couleurs (vert et rouge, bleu et jaune), ou montre tout en niveaux de gris.
+
+Le thème sombre peut aussi être désactivé pour des fonds clairs : voir [Sombre ou clair](../devices/#look).
+
+## Audition {#hearing}
+**Jouer l'audio stéréo en mono**, dans **Paramètres**, **Accessibilité**, envoie tout le son dans les deux oreilles : utile avec un seul écouteur, ou avec une perte d'audition d'un côté.
+
+## Utiliser le clavier seul {#keyboard | Le clavier seul}
+Tout peut se faire sans souris :
+
+- [[Super]] ouvre le lanceur : tapez le nom d'une application ou d'un réglage, puis [[Entrée]].
+- [[Alt]] + [[Tab]] passe d'une fenêtre à l'autre, [[Super]] + les flèches d'une fenêtre en mosaïque à l'autre.
+- [[Tab]] passe d'un bouton au suivant dans une fenêtre, [[Espace]] ou [[Entrée]] l'actionne.
+- [[Super]] + [[Alt]] + [[Espace]] ouvre le menu rapide, et [[Super]] + [[F1]] montre tous les raccourcis.
+
+Voir [Raccourcis clavier](../start/#shortcuts).
+
+related:
+- [Raccourcis clavier](../start/#shortcuts)
+- [Écrans](../devices/#displays)
+- [Le tour Premiers pas](../start/#tour)

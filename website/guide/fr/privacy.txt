@@ -1,0 +1,60 @@
+title: Confidentialité et sécurité
+head: Confidentialité et sécurité · Guide de Sterenn OS
+description: Ce que Sterenn OS envoie et n'envoie pas, ce à quoi chaque application accède, les correctifs de sécurité, vérifier un téléchargement, signaler une faille.
+lead: Sterenn OS ne collecte rien sur vous. Cette page liste le peu qu'il contacte de lui-même, et comment il garde l'ordinateur en sécurité.
+
+## Ce que Sterenn OS envoie {#sends | Ce qu'il envoie}
+Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de lui-même :
+
+- **Les mises à jour**, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d'applications de COSMIC, et Homebrew si vous l'utilisez, avec les statistiques d'utilisation de Homebrew désactivées.
+- **Le comptage hebdomadaire de Fedora** : une requête anonyme par semaine aux serveurs de Fedora, avec la version de Fedora et un âge approximatif du système mais aucun identifiant, pour que Fedora sache combien de systèmes l'utilisent.
+- **Firefox** : la télémétrie, les études, le contenu sponsorisé et la mesure publicitaire sont désactivés. uBlock Origin bloque les publicités et les traqueurs, et les sites s'ouvrent en HTTPS dès que possible.
+- **Applis web** : à la première ouverture de cet outil, il récupère le logo de chaque site proposé auprès de ce site, ou à défaut auprès du service d'icônes de Google. Pour un site que vous ajoutez, seul ce site est interrogé, pour son nom et son logo.
+- **Les comptes enfants avec le filtre web activé** : pour bloquer les sites, les noms des sites qu'ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel.
+- **Tailscale** est installé mais ne rejoint aucun réseau tant que vous ne vous y connectez pas.
+
+::: expert
+Pour arrêter le comptage de Fedora, ou le service Tailscale si vous ne l'utilisez pas :
+```
+sudo systemctl mask --now rpm-ostree-countme.timer
+sudo systemctl disable --now tailscaled.service
+```
+:::
+
+## Ce à quoi chaque application peut accéder {#permissions | Les permissions}
+Les applications de COSMIC Store tournent à l'écart du système, et n'atteignent que ce qui leur est permis : vos fichiers, votre caméra, le réseau…
+
+- **Flatseal**, dans la bibliothèque d'applications, montre et change ce à quoi chaque application peut accéder.
+- **Le pare-feu** est activé, et bloque les connexions venues de l'extérieur que rien n'a demandées. L'application **Pare-feu** change ses réglages.
+- **Le système lui-même** est en lecture seule : les applications ne peuvent pas le modifier, et une mise à jour le remplace en entier.
+
+## Les correctifs de sécurité {#fixes | Correctifs de sécurité}
+- **Le système** reçoit une mise à jour testée par semaine, le mardi. Un correctif de Fedora, correctifs de sécurité compris, y arrive 8 à 14 jours après sa sortie chez Fedora, et un correctif urgent peut arriver plus tôt.
+- **Firefox, Thunderbird et les autres applications** de COSMIC Store n'attendent pas : elles se mettent à jour chaque jour.
+- Seules les versions actuelles reçoivent des correctifs. Un ordinateur gardé sur une version plus ancienne (voir [Utiliser une version plus ancienne](../updates/#older)) n'en reçoit plus : reprenez les mises à jour dès que possible.
+
+## Vérifier un téléchargement {#verify | Vérifier un téléchargement}
+La somme de contrôle de chaque ISO live est signée avec la clé du projet, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Téléchargez l'ISO, son fichier `.sha256` et sa signature `.sha256.sigstore.json` dans le même dossier, puis vérifiez-les avec [cosign](https://github.com/sigstore/cosign). Pour l'ISO NVIDIA, utilisez les noms `sterenn-nvidia-live-amd64`.
+
+::: expert
+```
+cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256
+```
+Les images du système sont signées aussi, et les systèmes installés refusent les mises à jour non signées. Chaque image porte aussi une liste signée de ses paquets (un SBOM SPDX) :
+```
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+```
+:::
+
+## Signaler un problème de sécurité {#report | Signaler un problème de sécurité}
+Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l'explique la [politique de sécurité](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), plutôt que dans une discussion publique.
+
+related:
+- [Contrôle parental : ce qu'il ne peut pas empêcher](../parental/#limits)
+- [Chiffrer le disque](../files/#encryption)
+- [Mises à jour](../updates/)

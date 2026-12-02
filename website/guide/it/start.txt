@@ -1,0 +1,93 @@
+title: Primi passi
+head: Primi passi · Guida di Sterenn OS
+description: Il desktop di Sterenn OS: il pannello e il dock, aprire un'app, finestre e spazi di lavoro, il menu rapido, le scorciatoie e Strumenti di Sterenn OS.
+lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come aprire un'app e dove trovare uno strumento.
+
+## Il desktop in breve {#desktop | Il desktop}
+!shot desktop | Il desktop di Sterenn OS: uno sfondo blu scuro con una costellazione, una barra corta in alto sullo schermo e una fila di icone di app in basso. | Il desktop, con il pannello in alto e il dock in basso.
+
+- **Il pannello**, in alto. A sinistra: la libreria delle app, il launcher e i tuoi spazi di lavoro. Al centro: la data e l'ora. A destra: accessibilità, rete, audio, Bluetooth, notifiche e, all'estrema destra, il menu di spegnimento.
+- **Il dock**, in basso: le tue app preferite, con Strumenti di Sterenn OS al primo posto. Fai clic su un'icona per aprire la sua app.
+
+Molte scorciatoie usano il tasto [[Super]]: sulla maggior parte delle tastiere, è il tasto con il logo di Windows.
+
+> note: **Preferisci una sola barra in basso, come su Windows?** Scegli **Barra in basso** in [Scuro o chiaro, dimensione e disposizione](../devices/#look).
+
+## Aprire un'app {#open-apps | Aprire un'app}
+Ci sono tre modi per aprire un'app:
+
+- **Nel dock**: fai clic sulla sua icona.
+- **Con il launcher**: premi [[Super]], scrivi le prime lettere del nome dell'app, poi premi [[Invio]].
+- **Nella libreria delle app**: premi [[Super]] + [[A]], o fai clic sul primo pulsante del pannello, poi sull'app. I pulsanti in basso mostrano le app per gruppi.
+
+!shot app-library | La libreria delle app aperta sotto il pannello: un campo di ricerca, le app in una griglia (File, Impostazioni, Terminale, Firefox, Pinta, Thunderbird e altre) e i suoi gruppi in basso. | La libreria delle app.
+
+Per tenere un'app nel dock, aprila, fai clic con il tasto destro sulla sua icona nel dock, poi scegli **Fissa nella barra delle applicazioni**.
+
+## Sistemare le finestre {#windows | Finestre e spazi di lavoro}
+- **Vedere tutte le finestre**: [[Super]] + [[W]] mostra le tue finestre e i tuoi spazi di lavoro. Fai clic su una per andarci.
+- **Passare da una finestra all'altra**: [[Alt]] + [[Tab]].
+- **Chiudere una finestra**: [[Super]] + [[Q]], o la croce in alto a destra della finestra. **Ingrandirla**: [[Super]] + [[M]].
+- **Finestre affiancate**: [[Super]] + [[Y]] attiva o disattiva l'affiancamento. Le finestre affiancate si dividono lo schermo senza sovrapporsi. [[Super]] + [[G]] lascia una finestra fluttuare sopra le altre.
+
+Gli **spazi di lavoro** sono desktop separati, uno per attività: il lavoro su uno, i giochi su un altro. [[Super]] + [[Ctrl]] + frecce passano dall'uno all'altro, e il terzo pulsante del pannello li mostra tutti.
+
+## Il menu rapido {#quick-menu}
+Premi [[Super]] + [[Alt]] + [[Spazio]] da qualsiasi punto, poi scrivi cosa vuoi fare: «stampante», «wifi», «backup»… Il menu rapido trova lo strumento o l'impostazione giusta. Premi di nuovo la scorciatoia, o [[Esc]], per chiuderlo.
+
+!shot quick-menu | Il menu rapido: il campo di ricerca Cosa vuoi fare?, poi sotto Subito: Fare uno screenshot, Vedere le scorciatoie da tastiera e Bloccare lo schermo, ognuno con la sua scorciatoia; poi sotto Cassetta degli attrezzi: Aggiornare, Installare app, App web, Proteggi i tuoi file e Ottenere aiuto; e il pulsante Tutta la cassetta degli attrezzi…. | Il menu rapido.
+
+## Scorciatoie da tastiera {#shortcuts}
+Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le più utili:
+
+| Per | Premi |
+| Aprire il launcher | [[Super]] |
+| Vedere tutte le app | [[Super]] + [[A]] |
+| Fare uno screenshot | [[Super]] + [[Maiusc]] + [[S]] |
+| Bloccare lo schermo | [[Super]] + [[Esc]] |
+| Aprire File | [[Super]] + [[E]] |
+| Aprire il browser web | [[Super]] + [[B]] |
+| Aprire il terminale | [[Ctrl]] + [[Alt]] + [[T]] |
+| Aprire il monitor di sistema | [[Ctrl]] + [[Maiusc]] + [[Esc]] |
+
+!shot shortcuts | La pagina delle scorciatoie da tastiera, in quattro gruppi: Desktop, Finestre, Spazi di lavoro e App, più Accessibilità, ogni azione con i suoi tasti. In basso, il pulsante Modificale nelle Impostazioni. | Tutte le scorciatoie da tastiera in una sola pagina.
+
+Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in fondo a quella pagina.
+
+## Strumenti di Sterenn OS {#tools}
+**Strumenti di Sterenn OS**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Ogni riquadro apre uno strumento:
+
+- **Ogni giorno**: aggiornare, installare app, app web, liberare spazio, proteggere i tuoi file, stampare e scansionare.
+- **Il mio computer**: cosa c'è dentro, cambiare computer, la batteria, altri dischi, l'aspetto, il driver NVIDIA, i caratteri Microsoft, il controllo parentale.
+- **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
+
+!shot toolbox | La cassetta degli attrezzi di Strumenti di Sterenn OS: una riga in alto dice I tuoi file non sono ancora protetti, con i pulsanti Configura e Più tardi; sotto, un campo di ricerca e i riquadri di Ogni giorno e Il mio computer, ognuno con un breve stato, come Aggiornato o lo spazio libero. | La cassetta degli attrezzi di Strumenti di Sterenn OS.
+
+- Una riga in alto avvisa quando qualcosa richiede la tua attenzione, con il pulsante che lo risolve.
+- Scrivi nel campo di ricerca per trovare uno strumento: «stampante», «backup»…
+- In ogni strumento, il pulsante **?** apre la sua parte di questa guida.
+- Un lucchetto indica ciò che chiede la password di un genitore o di un amministratore.
+
+## Bloccare, riavviare o spegnere {#power | Bloccare o spegnere}
+Fai clic sul pulsante di spegnimento, all'estrema destra del pannello:
+
+- **Schermata di blocco** ([[Super]] + [[Esc]]): le tue finestre restano aperte dietro la tua password.
+- **Cambia utente**: un'altra persona usa il computer mentre la tua sessione resta aperta. Vedi [Cambiare persona](../family/#switch-user).
+- **Disconnetti**: chiude la tua sessione e le sue app.
+- I tre pulsanti in basso sospendono, riavviano o spengono il computer.
+
+!shot power-menu | Il menu di spegnimento aperto sotto il pannello: Impostazioni…, poi Schermata di blocco, Cambia utente e Disconnetti con le loro scorciatoie, e tre pulsanti rotondi per sospendere, riavviare e spegnere. | Il menu di spegnimento.
+
+> note: **Buono a sapersi.** Un aggiornamento scaricato si installa al riavvio del computer. Non serve altro: vedi [Aggiornamenti](../updates/).
+
+## Il tour dei primi passi {#tour | Il tour dei primi passi}
+Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS o Linux), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, le app da installare e qualche cosa da provare. Ogni pulsante fa davvero l'azione.
+
+!shot welcome | La prima pagina del tour, Ti diamo il benvenuto in Sterenn OS: tre scelte, Windows, macOS e Linux; poi Visualizzazione, con i pulsanti Normale e Grande; poi Accessibilità, con le scorciatoie del lettore dello schermo e dello zoom, e un pulsante Impostazioni. | La prima pagina del tour.
+
+Per rivederlo: in **Strumenti di Sterenn OS**, fai clic su **Rivedi Primi passi**, in fondo alla cassetta degli attrezzi.
+
+related:
+- [Installare le app che ti servono](../apps/)
+- [Ingrandire tutto](../accessibility/#bigger)
+- [Aggiungere un account per ogni persona](../family/#accounts)
