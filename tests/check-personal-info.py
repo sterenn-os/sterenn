@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
-"""The repository is public: no personal information goes in it. Checks every
-file for email addresses, home folders, phone numbers and the metadata of
-pictures (EXIF, XMP, editor paths), and the commits of a range for author and
-committer addresses that are not noreply ones. Test accounts use invented
-names (TEST_ACCOUNTS).
+"""Keeps personal information out of this public repository: email addresses,
+home folders, phone numbers, picture metadata, and commits not made with a
+noreply address. PERSONAL_TERMS (a secret, one word per line) adds private
+words; a match shows where, never the word.
 
-PERSONAL_TERMS (one per line, from a repository secret) adds words that must
-never appear: a name, a town, a street. A match gives its place, never the word.
-
-Usage: tests/check-personal-info.py [BASE..HEAD], from the root of the repository
+Usage: tests/check-personal-info.py [BASE..HEAD]
 """
 import os
 import re
@@ -25,7 +21,7 @@ SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creat
 
 TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
                  "marie", "me", "paul", "runner", "tom", "user"}
-# Look like addresses but are not anyone's: add-on ids, URLs of the site filter's tests
+# Not anyone's address: an add-on id and URLs from the site filter's tests
 NOT_ADDRESSES = {"ublock0@raymondhill.net", "user@m.youtube.com", "evil.com@laposte.fr"}
 SYSTEMD_UNITS = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope"}
 EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net", "localhost", ".example",
@@ -39,14 +35,15 @@ def noreply(address):
 
 
 def allowed_address(address):
+    if noreply(address) or address.lower() in NOT_ADDRESSES:
+        return True
     domain = address.rsplit("@", 1)[1].lower()
-    return (noreply(address) or address.lower() in NOT_ADDRESSES
-            or domain.rsplit(".", 1)[-1] in SYSTEMD_UNITS
-            or domain == "localhost" or domain.endswith(EXAMPLE_DOMAINS))
+    unit_type = domain.rsplit(".", 1)[-1]  # sterenn-login-screen@7.service
+    return unit_type in SYSTEMD_UNITS or domain.endswith(EXAMPLE_DOMAINS)
 
 
 def fold(text):
-    """Lower case without accents, so that "Zoé" also finds "zoe"."""
+    """Lower case without accents: "Zoé" matches "zoe"."""
     text = unicodedata.normalize("NFKD", text)
     return "".join(c for c in text if not unicodedata.combining(c)).casefold()
 
@@ -75,7 +72,7 @@ def text_problems(text, terms):
 
 
 def picture_metadata(data):
-    """Whether a PNG, JPEG or WebP picture carries text, EXIF, XMP or IPTC data."""
+    """Whether a PNG, JPEG or WebP picture holds text, EXIF, XMP or IPTC data."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         position = 8
         while position + 8 <= len(data):
@@ -148,7 +145,7 @@ def main():
     problems = list(check_files(terms))
     if len(sys.argv) > 1:
         problems += check_commits(sys.argv[1], terms)
-    # The pull request's title and text become the message of its squash commit
+    # A pull request's title and text become its squash commit's message
     pull_request = os.environ.get("PR_TITLE", "") + "\n" + os.environ.get("PR_BODY", "")
     problems += (f"pull request text, line {n}: {what}"
                  for n, what in text_problems(pull_request, terms))

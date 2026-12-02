@@ -1,10 +1,6 @@
 name: Personal info
-# Every pull request, in a few seconds: no email address, home folder, phone
-# number or picture metadata in the repository, commits made with noreply
-# addresses, and none of this in the pull request's text either, which becomes
-# the squash commit's message (tests/check-personal-info.py). The repository
-# secret PERSONAL_TERMS can add private words to look for; pull requests from
-# forks are checked without it.
+# No personal information in the files, commits or pull request text
+# (tests/check-personal-info.py). Fork pull requests run without PERSONAL_TERMS.
 on:
   pull_request:
     branches:
@@ -26,7 +22,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # The commits, for the pull request's range; file contents only for its head
+      # Full history for the commit range, files only for the head
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -34,7 +30,7 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      # A bot's pull request text quotes upstream release notes: not ours
+      # Bots' pull request text quotes upstream release notes
       - name: Check the files, the commits and the pull request's text
         env:
           PERSONAL_TERMS: ${{ secrets.PERSONAL_TERMS }}
