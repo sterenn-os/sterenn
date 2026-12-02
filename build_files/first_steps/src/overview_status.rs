@@ -47,6 +47,18 @@ pub struct Alert {
     pub action: Message,
 }
 
+/// The buttons an alert can have: one kept for the next window
+/// (overview_kept.rs) finds its text of the catalogs again here
+pub const BUTTONS: &[&str] = &["Open", "Set up", "Free up space", "Repair"];
+
+/// Two alerts that say the same (what their button does follows from it)
+impl PartialEq for Alert {
+    fn eq(&self, other: &Self) -> bool {
+        (self.tool, &self.title, &self.caption, self.button)
+            == (other.tool, &other.title, &other.caption, other.button)
+    }
+}
+
 /// The warnings put aside (tool's name: until when, in seconds since 1970),
 /// in the state folder
 fn later_path() -> PathBuf {
@@ -376,6 +388,7 @@ mod tests {
         assert!(matches!(backup.action, Message::Backups));
         let space = page.own_alert(Tool::Space).expect("no disk space alert");
         assert!(matches!(space.action, Message::Go(Tool::Space)));
+        assert!(BUTTONS.contains(&backup.button) && BUTTONS.contains(&space.button));
         page.facts = Some(Facts {
             backup: Some(Backup::Last(BACKUP_DAYS)),
             disk: Some(Disk {
