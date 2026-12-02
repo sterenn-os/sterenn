@@ -1131,7 +1131,7 @@ msgstr ""
 msgid "Firefox is missing. Put it back in Repair."
 msgstr ""
 
-msgid "For example laposte.fr"
+msgid "For example wikipedia.org"
 msgstr ""
 
 msgid "Its name and icon are found by themselves."
@@ -1159,7 +1159,7 @@ msgstr ""
 msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
 msgstr ""
 
-msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr ""
 
 msgid "Videos"

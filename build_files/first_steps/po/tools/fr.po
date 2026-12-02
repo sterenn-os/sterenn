@@ -1133,7 +1133,7 @@ msgstr "Films et séries"
 msgid "Firefox is missing. Put it back in Repair."
 msgstr "Firefox est absent. Remettez-le dans Réparer."
 
-msgid "For example laposte.fr"
+msgid "For example wikipedia.org"
 msgstr "Par exemple laposte.fr"
 
 msgid "Its name and icon are found by themselves."
@@ -1161,7 +1161,7 @@ msgstr "Il faudra vous reconnecter si vous l’ajoutez à nouveau."
 msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
 msgstr "Elles s’ouvrent avec Firefox : la protection contre les pubs et le pistage, et le contrôle parental, s’appliquent aussi. Connectez-vous une fois dans chacune."
 
-msgid "This address does not look right. Type it as in the address bar, for example laposte.fr."
+msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Cette adresse ne semble pas correcte. Tapez-la comme dans la barre d’adresse, par exemple laposte.fr."
 
 msgid "Videos"

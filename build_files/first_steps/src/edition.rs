@@ -25,9 +25,12 @@ fn release_name_of(codename: &str) -> Option<String> {
     Some(first.to_uppercase().chain(chars).collect())
 }
 
-/// A value of /usr/lib/os-release, None when missing or empty
+/// A value of /usr/lib/os-release (or of the file STERENN_OS_RELEASE names,
+/// for the image build's screenshots), None when missing or empty
 fn os_release(key: &str) -> Option<String> {
-    value_of(&std::fs::read_to_string("/usr/lib/os-release").ok()?, key)
+    let path =
+        std::env::var_os("STERENN_OS_RELEASE").unwrap_or_else(|| "/usr/lib/os-release".into());
+    value_of(&std::fs::read_to_string(path).ok()?, key)
 }
 
 fn value_of(os_release: &str, key: &str) -> Option<String> {

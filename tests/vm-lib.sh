@@ -494,7 +494,7 @@ desktop_problem() { warn "$*"; DESKTOP_PROBLEMS+=("$*"); }
 # login screen reads the accounts when it starts)
 demo_user() {
     if ! vm "id ${DEMO_USER}" >/dev/null 2>&1; then
-        vm "useradd -m -c Sterenn ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd" \
+        vm "useradd -m -c Alex ${DEMO_USER} && echo ${DEMO_USER}:${DEMO_PASSWORD} | chpasswd" \
             || { warn "could not create the test user"; return 1; }
     fi
     # The computer's name, shown in the terminal screenshot: Sterenn OS's
@@ -567,6 +567,26 @@ desktop_login() {
     screenshot "${SHOTS}/02-first-login"
 }
 
+# What's inside and For experienced users as a computer on the stable
+# channel shows them: this image's version without the test build's own
+# suffix, from a made-up os-release and rpm-ostree status
+# (STERENN_OS_RELEASE, STERENN_UPDATES_STATUS_JSON). Prints the settings to
+# put before the command, or nothing.
+STABLE_IMAGE="ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable"
+stable_preview() {
+    local booted version
+    booted="$(vm 'rpm-ostree status --json' \
+        | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
+    [[ "${booted}" =~ ^([0-9]+\.[0-9]{8}) ]] || return 0
+    version="${BASH_REMATCH[1]}"
+    vm "mkdir -p /run/sterenn && sed 's/^IMAGE_VERSION=.*/IMAGE_VERSION=\"${version}\"/' /usr/lib/os-release \
+            > /run/sterenn/preview-os-release" || return 0
+    jq -n --arg version "${version}" --arg image "${STABLE_IMAGE}" \
+        '{deployments: [{version: $version, "container-image-reference": $image, booted: true, staged: false}]}' \
+        | vm "cat > /run/sterenn/preview-status.json && chmod 644 /run/sterenn/preview-*" || return 0
+    echo "STERENN_OS_RELEASE=/run/sterenn/preview-os-release STERENN_UPDATES_STATUS_JSON=/run/sterenn/preview-status.json "
+}
+
 # The whole tour: login screen, first login, desktop, App Library, a few apps
 # and the lock screen
 desktop_tour() {
@@ -626,30 +646,33 @@ desktop_tour() {
     # (accent, theme), COSMIC Store (our rebuild, which no other step starts:
     # a crash fails vm_check_crashes), Sterenn OS Tools (its home, tools, the
     # computer's name being changed, a failure card, the developer tools
-    # list, Change computers, Web apps
+    # and games lists, Change computers, Web apps
     # without its sites' logos for the screenshot comparison, then with the
-    # logos that came in the usual wait, which shows they come quickly) and
-    # Keyboard shortcuts
+    # logos that came in the usual wait, which shows they come quickly),
+    # Backups and Keyboard shortcuts
     # (Sterenn OS's own apps; images before them skip them). A command may
     # start with VARIABLE=value settings.
-    local entry name cmd program settings fixed
+    local entry name cmd program settings fixed stable
+    stable="$(stable_preview)"
     for entry in "05-files|cosmic-files /home/${DEMO_USER}" "06-settings|cosmic-settings appearance" \
         "06-settings-accessibility|cosmic-settings accessibility" "06-store|cosmic-store" \
         "06-tools-overview|/usr/libexec/sterenn-tools" \
         "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
-        "06-tools-inside|/usr/libexec/sterenn-tools --tool inside" \
+        "06-tools-inside|${stable}/usr/libexec/sterenn-tools --tool inside" \
         "06-tools-rename|STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools --tool inside" \
         "06-tools-software|/usr/libexec/sterenn-tools --tool apps" \
         "06-tools-look|/usr/libexec/sterenn-tools --tool look" \
         "06-tools-repair|/usr/libexec/sterenn-tools --tool repair" \
-        "06-tools-advanced|/usr/libexec/sterenn-tools --tool advanced" \
+        "06-tools-advanced|${stable}/usr/libexec/sterenn-tools --tool advanced" \
         "06-tools-help|/usr/libexec/sterenn-tools --tool help" \
         "06-tools-failure|STERENN_TOOLS_PREVIEW=failure /usr/libexec/sterenn-tools --tool space" \
         "06-tools-developer|STERENN_TOOLS_PREVIEW=developer-tools /usr/libexec/sterenn-tools --tool apps" \
+        "06-tools-games|STERENN_TOOLS_PREVIEW=games /usr/libexec/sterenn-tools --tool apps" \
         "06-tools-disks|/usr/libexec/sterenn-tools --tool disks" \
         "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
         "06-tools-backup|/usr/libexec/sterenn-tools --tool backup" \
         "06-tools-print|/usr/libexec/sterenn-tools --tool print" \
+        "06-backups|deja-dup" \
         "06-tools-web-apps|STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps" \
         "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \
         "06-quick-menu|/usr/libexec/sterenn-tools --quick" \
@@ -716,6 +739,7 @@ desktop_tour() {
         # Files applet
         close_app "^(/usr/bin/)?${program}( |\$)"
     done
+    vm "rm -f /run/sterenn/preview-*" || true
 
     # Tools' toolbox opened again: from its first frame, its tiles say what
     # they said when it was last read in full (opened above), so nothing
@@ -762,7 +786,7 @@ desktop_tour() {
         status="$(jq -n --arg ready "${major}.${day}" \
             --arg current "${major}.$(date -u -d "${day} -7 days" +%Y%m%d)" \
             --arg previous "${major}.$(date -u -d "${day} -14 days" +%Y%m%d)" \
-            --arg image "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable" \
+            --arg image "${STABLE_IMAGE}" \
             '{deployments: [
                 {version: $ready, "container-image-reference": $image, booted: false, staged: true},
                 {version: $current, "container-image-reference": $image, booted: true, staged: false},
@@ -1475,7 +1499,7 @@ disks_checks() {
 # parental checks use the boot console's (two login screens at once).
 # Returns 1 when something is wrong; a missing screenshot is a warning.
 # The login screen lists the accounts by full name: the second account's
-# ("Tom") must sort after the test user's ("Sterenn"), which stays first.
+# ("Tom") must sort after the test user's ("Alex"), which stays first.
 SWITCH_USER=tom
 SWITCH_PASSWORD=sterenntom  # letters only, as DEMO_PASSWORD
 switch_user_checks() {
@@ -2008,6 +2032,20 @@ PROBE
         sleep 8
     fi
 
+    # The Family folder in Files, with what a family keeps there
+    local family=/var/home/Family
+    if vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${family}/Holidays ${family}/Recipes \
+                && echo milk > \"${family}/Shopping list.txt\"'" \
+        && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+                setsid -f cosmic-files ${family} >/dev/null 2>&1 </dev/null"; then
+        sleep 10
+        screenshot "${SHOTS}/09-family-folder"
+        close_app '^(/usr/bin/)?cosmic-files( |$)'
+    else
+        warn "could not show the Family folder in Files"
+    fi
+    vm "rm -rf ${family}/Holidays ${family}/Recipes \"${family}/Shopping list.txt\"" || true
+
     # The app: home, the child's page (its screen time, each day), its
     # applications, its sites, its history (last week), adding a child, and
     # "Who uses this computer?" (from the tour)
@@ -2051,7 +2089,9 @@ PROBE
     esac
 
     # The test user becomes a child with 10 minutes a day, 4 min 40 s left:
-    # the agent of its session warns
+    # the agent of its session warns. From here on it is Tom, the family's
+    # second child (the screenshots show one family: Alex, Léa and Tom)
+    vm "usermod -c Tom ${DEMO_USER}" || warn "could not rename the test user Tom"
     demo_rules() { # <more rules, each after a comma>
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
@@ -2169,8 +2209,8 @@ parental_time_up_checks() {
     demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # Each account gets its own picture, as a family would choose them
-    local extra family_users=(hugo nina) more_users=(ana ben chloe david)
-    local -A pictures=([hugo]=astronaut [nina]=moon [ana]=alien [ben]=satellite
+    local extra family_users=(alex nina) more_users=(ana ben chloe david)
+    local -A pictures=([alex]=astronaut [nina]=moon [ana]=alien [ben]=satellite
         [chloe]=comet [david]=rover ["${DEMO_USER}"]=telescope)
     account_pictures() {
         local user

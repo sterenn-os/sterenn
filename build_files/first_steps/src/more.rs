@@ -8,7 +8,7 @@
 // edition, a license) asks first, in a dialog. more_state.rs reads what the
 // rows show, more_jobs.rs lists the changes the buttons make.
 
-use crate::apps::{self, CATEGORIES, DEVELOPMENT, PASSWORDS};
+use crate::apps::{self, CATEGORIES, DEVELOPMENT, GAMES, PASSWORDS};
 use crate::common::{
     Back, Standing, Summary, ToastAsk, fill, label, open_title, row_title, spawn, standing_icon,
     state_icon, two_lines,
@@ -371,7 +371,11 @@ impl Page {
             chosen: vec![BTreeSet::new(); CATEGORIES.len()],
             applying: None,
             failed: None,
-            preview_list: crate::common::preview("developer-tools").then_some(DEVELOPMENT),
+            preview_list: if crate::common::preview("games") {
+                Some(GAMES)
+            } else {
+                crate::common::preview("developer-tools").then_some(DEVELOPMENT)
+            },
             saving: false,
             restore: None,
             restored: None,

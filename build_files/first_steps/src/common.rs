@@ -173,7 +173,8 @@ pub fn label<'a, M: 'static>(title: &'static str, caption: String) -> Element<'a
 
 /// What the image's screenshot test asks a page to show at once, from
 /// STERENN_TOOLS_PREVIEW (tests/vm-lib.sh): "failure" (a failure card in
-/// Free up space), "developer-tools" (the list open in Install apps) or
+/// Free up space), "developer-tools" or "games" (that list open in Install
+/// apps) or
 /// "offline" (Web apps without fetching its sites' icons)
 pub fn preview(what: &str) -> bool {
     std::env::var("STERENN_TOOLS_PREVIEW").is_ok_and(|value| value == what)

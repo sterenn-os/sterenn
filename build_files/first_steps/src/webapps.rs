@@ -78,7 +78,7 @@ pub const TEXTS: &[&str] = &[
     "Adding…",
     "Another site",
     "Its name and icon are found by themselves.",
-    "For example laposte.fr",
+    "For example wikipedia.org",
     "Add",
     "Also add to the dock",
     "Otherwise its icon shows in the dock while it is open.",
@@ -90,7 +90,7 @@ pub const TEXTS: &[&str] = &[
     "You will have to sign in again if you add it back.",
     "Cancel",
     "{} was removed.",
-    "This address does not look right. Type it as in the address bar, for example laposte.fr.",
+    "This address does not look right. Type it as in the address bar, for example wikipedia.org.",
     "Add {}",
     "{} does not answer. Check its address, then try again.",
     "Firefox is missing. Put it back in Repair.",
@@ -264,7 +264,7 @@ impl Page {
                     self.add(None, url)
                 }
                 None => toast(
-                    tr("This address does not look right. Type it as in the address bar, for example laposte.fr.")
+                    tr("This address does not look right. Type it as in the address bar, for example wikipedia.org.")
                         .to_owned(),
                     None,
                     Message::Toast,
@@ -484,7 +484,7 @@ impl Page {
                 tr("Another site"),
                 tr("Its name and icon are found by themselves.").to_owned(),
             ),
-            widget::text_input(tr("For example laposte.fr"), &self.address)
+            widget::text_input(tr("For example wikipedia.org"), &self.address)
                 .on_input(Message::Address)
                 .on_submit(|_| Message::AddAddress)
                 .width(Length::Fixed(200.0))
