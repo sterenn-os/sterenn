@@ -189,6 +189,29 @@ sys.exit(1)
 EOF_PANEL
 }
 
+# time_left_x <screenshot>
+#   The x of the middle of a child's time left in the panel, in its last
+#   10 minutes: the only thing between the panel's ends drawn in the theme's
+#   warning color (far more red than blue).
+time_left_x() {
+    python3 -I - "$1" <<'EOF_TIME_LEFT'
+import sys
+from PIL import Image
+
+image = Image.open(sys.argv[1]).convert("RGB")
+found = []
+for x in range(image.width // 4, image.width * 3 // 4):
+    for y in range(12, 38, 2):
+        red, green, blue = image.getpixel((x, y))
+        if red >= 170 and green >= 90 and blue <= red - 90:
+            found.append(x)
+            break
+if not found:
+    sys.exit(1)
+print((min(found) + max(found)) // 2)
+EOF_TIME_LEFT
+}
+
 # Usage: screenshot <name>
 #   The screen as ${OUT}/<name>.png. QEMU may still be writing the file when
 #   the monitor answers: waits until it is whole (a PNG ends with its IEND
@@ -1902,6 +1925,36 @@ family_folder_checks() {
         || problem "sterenn-parental-helper set failed"
 }
 
+# The time left in the test user's panel, open as a child opens it: a click
+# on its disc, then another to close it. Part of parental_checks; a missing
+# screenshot is a warning.
+time_left_shot() {
+    local shot x try
+    for try in 1 2; do
+        pointer 960 0
+        sleep 1
+        screenshot panel
+        for shot in "${OUT}/panel.png" "${OUT}/panel.ppm"; do
+            [[ -s "${shot}" ]] && break
+        done
+        x="$(time_left_x "${shot}")" || x=""
+        rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
+        [[ -n "${x}" ]] && break
+        sleep 5
+    done
+    if [[ -z "${x}" ]]; then
+        warn "the time left was not found in the panel"
+        return 0
+    fi
+    pointer "${x}" 24 click
+    sleep 3
+    screenshot "${SHOTS}/09-parental-time-left"
+    pointer "${x}" 24 click
+    sleep 1
+    pointer 0 0
+    sleep 2
+}
+
 # The child's tour (tour_child.rs), with the test user as a child on screen:
 # three pages, where Enter turns the page and closes the last one (the
 # adults' tour has five). Part of parental_checks (problem).
@@ -2124,8 +2177,15 @@ PROBE
         sleep 8
     fi
 
-    # The Family folder in Files, with what a family keeps there
+    # The Family folder in Files, with what a family keeps there. Files'
+    # sidebar shows it once the computer has two accounts: from the next
+    # login, or here when the session's service starts again
     local family=/var/home/Family
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            systemctl --user restart sterenn-family-folder-session.service" \
+        || problem "could not start the Family folder's service of the session again"
+    wait_for 20 "grep -qF '${family}' /home/${DEMO_USER}/.config/cosmic/com.system76.CosmicFiles/v1/favorites" \
+        || problem "Files' sidebar does not show the Family folder once the computer has two accounts"
     if vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${family}/Holidays ${family}/Recipes \
                 && echo milk > \"${family}/Shopping list.txt\"'" \
         && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
@@ -2239,6 +2299,7 @@ PROBE
     # (its window's threads)
     wait_for 70 "[ \"\$(${threads})\" -gt 1 ]" \
         || problem "the time left does not show in the panel of an account that became a child's"
+    time_left_shot
 
     # The more time window, and more time given (as a parent would)
     if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \

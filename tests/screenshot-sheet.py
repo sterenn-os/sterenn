@@ -50,6 +50,8 @@ CAPTIONS = {
     "parental-controls-child": "Parental controls: a child's rules",
     "parental-warning": "Parental controls: warning before the session closes",
     "parental-more-time": "Parental controls: asking for more time",
+    "parental-time-left": "Parental controls: the time left, open from a child's panel",
+    "family-folder": "Files: the Family folder, in the sidebar for every account",
     "login-family": "Login screen: a family of four, one row of avatars",
     "parental-refused": "Parental controls: login refused after the time is up",
     "login-users": "Login screen: eight accounts, two rows of avatars",
