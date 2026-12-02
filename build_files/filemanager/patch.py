@@ -17,10 +17,15 @@ Sterenn OS icon theme (branding/icons/build.py). The Family folder shared
 by the accounts (/var/home/Family, made by /usr/libexec/sterenn-family-folder)
 gets its icon too, and its name in the user's language in the path bar,
 where it is a place of its own, like the home.
+
+It also keeps the desktop icons from panicking when the scale changes in a
+session drawn without a graphics card (see the end of this file).
 Each replacement must match exactly once, so the build fails loudly when a
 new upstream version changes this code. Usage: patch.py <source dir>
 """
 
+import hashlib
+import json
 import pathlib
 import sys
 
@@ -135,3 +140,25 @@ replace(
             } else {
 """,
 )
+
+
+# A frame drawn without a graphics card (tiny-skia, as in a VM without 3D)
+# panicked ("Create pixel map") when it came between a scale change and the
+# new size of the window's buffer: the desktop icons (cosmic-files-applet)
+# closed as "Large" was chosen. iced's own answer to that case, "Outdated",
+# makes it set the buffer's size again and draw the next frame.
+TINY_SKIA = "vendor/iced_tiny_skia"
+replace(
+    [f"{TINY_SKIA}/src/window/compositor.rs"],
+    """        .expect("Create pixel map");
+""",
+    """        .ok_or(compositor::SurfaceError::Outdated)?;
+""",
+)
+# cargo checks the files of a vendored crate against its checksums
+checksums = src / TINY_SKIA / ".cargo-checksum.json"
+data = json.loads(checksums.read_text())
+data["files"]["src/window/compositor.rs"] = hashlib.sha256(
+    (src / TINY_SKIA / "src/window/compositor.rs").read_bytes()
+).hexdigest()
+checksums.write_text(json.dumps(data))
