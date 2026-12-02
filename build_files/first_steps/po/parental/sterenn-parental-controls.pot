@@ -717,6 +717,105 @@ msgstr ""
 msgid "Until the morning, at"
 msgstr ""
 
+# Who uses this computer? (parental_family.rs): the adults and the children
+msgid "Who uses this computer?"
+msgstr ""
+
+msgid "One account per person: everyone finds their own files, wallpaper and settings."
+msgstr ""
+
+msgid "Administrator · this is you"
+msgstr ""
+
+msgid "Adult"
+msgstr ""
+
+msgid "Child"
+msgstr ""
+
+msgid "Set up…"
+msgstr ""
+
+msgid "Add an adult"
+msgstr ""
+
+msgid "Add a child"
+msgstr ""
+
+msgid "Everyone picks their account on the login screen."
+msgstr ""
+
+msgid "Switch person without closing your session:"
+msgstr ""
+
+msgid "Ctrl"
+msgstr ""
+
+msgid "Escape"
+msgstr ""
+
+msgid "{} a day"
+msgstr ""
+
+msgid "{} a day, {} at the weekend"
+msgstr ""
+
+msgid "Between {} and {} a day"
+msgstr ""
+
+msgid "no computer from {start} to {end}"
+msgstr ""
+
+msgid "No time limits"
+msgstr ""
+
+# The apps for children of a new child's account (parental_kids.rs)
+msgid "Apps for children"
+msgstr ""
+
+msgid "Installed and allowed for {name}: {apps}."
+msgstr ""
+
+msgid "Installed and allowed: {}."
+msgstr ""
+
+msgid "None. You can install some later from COSMIC Store."
+msgstr ""
+
+msgid "Free apps from Flathub, installed with the account and allowed for the child."
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Games and stories made with blocks"
+msgstr ""
+
+msgid "More than 100 educational activities"
+msgstr ""
+
+msgid "Drawing, with stamps and sounds"
+msgstr ""
+
+msgid "Learning to type, as a game"
+msgstr ""
+
+msgid "Arithmetic, as a game"
+msgstr ""
+
+msgid "Kart racing"
+msgstr ""
+
+msgid "Installing the apps for children…"
+msgstr ""
+
+msgid "Apps for children installed"
+msgstr ""
+
+# Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
+msgid "Standard account · this is you"
+msgstr ""
+
 msgid "School days"
 msgstr ""
 

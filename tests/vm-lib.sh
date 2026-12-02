@@ -2078,16 +2078,16 @@ PROBE
         sleep 8
     fi
 
-    # The app: home, the child's page (its screen time, each day), and its
-    # history (last week)
+    # The app: home, the child's page (its screen time, each day), its
+    # history (last week), and "Who uses this computer?" (from the tour)
     local entry
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
-        "09-parental-history|--user ${PARENTAL_CHILD} --history"; do
+        "09-parental-history|--user ${PARENTAL_CHILD} --history" "09-parental-family|--family"; do
         if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
                 setsid -f /usr/libexec/sterenn-parental-controls ${entry#*|} >/dev/null 2>&1 </dev/null"; then
             sleep 12
             screenshot "${SHOTS}/${entry%%|*}"
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user|$)'" || true
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --family|$)'" || true
             sleep 3
         else
             warn "could not open Parental controls"
