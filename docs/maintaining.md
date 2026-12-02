@@ -14,8 +14,8 @@ together, [architecture.md](architecture.md).
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
 | Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew |
-| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, after an update test |
-| After each promotion | `release-notes.yml`, `build-live-iso.yml`, `pages.yml` | Release notes and README versions, live ISOs, website (text and screenshots), all from the new `stable` |
+| Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, once its update tests and live ISOs pass, then publishes those ISOs |
+| After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
 
@@ -24,10 +24,19 @@ signal to look: nothing else needs watching.
 
 ## The weekly stable promotion
 
-`stable` moves on its own on Tuesdays. Before it moves, an update test
-installs the current `stable` in a virtual machine, updates it to the new
-image, reboots, checks the desktop and rolls back. If that test fails,
-`stable` stays where it is.
+`stable` moves on its own on Tuesdays, both images together and to the
+same version. Before it moves, for each image:
+
+- An update test installs the current `stable` in a virtual machine (before
+  the first stable release, the testing build before the new one), lets its
+  automatic update (uupd) download the new image, reboots, checks the
+  desktop and rolls back.
+- Its live ISO is built from the new image, installed in a virtual machine
+  with the installer and started.
+
+If any of these fails, `stable` stays where it is and an issue opens. The
+run summary lists what was checked. Once `stable` has moved, the ISOs that
+passed go online, then the release notes and the website follow.
 
 - **Before a promotion**, merge or hold the pull requests in progress: the
   website and README screenshots are taken from the new `stable`, so they
@@ -43,8 +52,9 @@ image, reboots, checks the desktop and rolls back. If that test fails,
   hand with `source_tag` set to `testing`.
 - **To roll `stable` back** after a bad week: run `promote-stable.yml` by hand
   with `source_tag` set to a known good date tag (for example `20261117`),
-  with "skip update test" ticked if it is urgent. Then run
-  `release-notes.yml` by hand with no input to refresh the README versions.
+  with "skip tests" ticked if it is urgent (the ISOs are then rebuilt from
+  the new `stable` afterwards). Then run `release-notes.yml` by hand with no
+  input to refresh the README versions.
 - **To freeze `stable`**: disable `promote-stable.yml` in the Actions tab
   until the problem is fixed.
 
@@ -52,10 +62,12 @@ Tags are copied by digest, so the signature made by the build stays valid.
 
 ## Live ISOs
 
-`build-live-iso.yml` builds one ISO per image from `stable` (with the live
-session files, `iso_files/`, of the commit `stable` was built from),
-installs each in a virtual machine, and uploads it to Cloudflare R2 only if
-the installed system starts.
+`build-live-iso.yml` builds one ISO per image (with the live session files,
+`iso_files/`, of the commit the image was built from) and installs each in
+a virtual machine. `promote-stable.yml` runs it on the image about to become
+`stable` and uploads the ISOs to Cloudflare R2 once `stable` has moved. Run
+by hand, it rebuilds the ISOs of the current `stable` and uploads them if
+the installed systems start.
 
 - Each ISO should stay under **5 GB**: the R2 free tier is 10 GB for both.
   Over that, the run warns and opens an issue. Find what grew before
