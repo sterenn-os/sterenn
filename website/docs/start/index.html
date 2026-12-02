@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Getting started · Sterenn OS guide</title>
+  <meta name="description" content="The Sterenn OS desktop: the panel and the dock, opening an app, windows and workspaces, the quick menu, keyboard shortcuts and Sterenn OS Tools.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/docs/start/">
+  <meta property="og:title" content="Getting started · Sterenn OS guide">
+  <meta property="og:description" content="The Sterenn OS desktop: the panel and the dock, opening an app, windows and workspaces, the quick menu, keyboard shortcuts and Sterenn OS Tools.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/docs/start/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/start/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/start/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/start/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/start/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/start/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/start/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/start/">
+  <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Why</a>
+        <a class="text" href="../../install/">Install</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Screenshots</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Language" aria-label="Language: English"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">EN</span></summary>
+          <ul>
+            <li><a href="../../de/docs/start/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../docs/start/" hreflang="en" lang="en" aria-current="page">English</a></li>
+            <li><a href="../../es/docs/start/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../fr/docs/start/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../it/docs/start/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../pt-br/docs/start/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Download</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Why</a></li>
+            <li><a class="item" href="../../install/">Install</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshots</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>On this page</small><span>Getting started</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
+        <h2>Guide</h2>
+        <ul>
+          <li><a href="../">Guide home</a></li>
+          <li><a href="./" aria-current="page">Getting started</a>
+            <ul>
+              <li><a href="#desktop">The desktop</a></li>
+              <li><a href="#open-apps">Open an app</a></li>
+              <li><a href="#windows">Windows and workspaces</a></li>
+              <li><a href="#quick-menu">The quick menu</a></li>
+              <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+              <li><a href="#tools">Sterenn OS Tools</a></li>
+              <li><a href="#power">Lock or shut down</a></li>
+              <li><a href="#tour">The first steps tour</a></li>
+            </ul>
+          </li>
+          <li><a href="../apps/">Apps</a></li>
+          <li><a href="../family/">Sharing the computer</a></li>
+          <li><a href="../parental/">Parental controls</a></li>
+          <li><a href="../files/">Files and backups</a></li>
+          <li><a href="../updates/">Updates</a></li>
+          <li><a href="../devices/">Devices and look</a></li>
+          <li><a href="../accessibility/">Accessibility</a></li>
+          <li><a href="../privacy/">Privacy and security</a></li>
+          <li><a href="../advanced/">Experienced users</a></li>
+          <li><a href="../troubleshooting/">Troubleshooting</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Breadcrumb">
+        <li><a href="../">Guide</a></li>
+        <li><a href="./" aria-current="page">Getting started</a></li>
+      </ol>
+      <h1>Getting started</h1>
+      <p class="lead">The few things to know to feel at home: where things are, how to open an app, and where to find a tool.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="desktop">The desktop at a glance</h2>
+      <!-- shot:desktop -->
+      <figure class="shot">
+        <a href="../../img/guide/desktop.webp"><img src="../../img/guide/desktop.webp" loading="lazy" alt="The Sterenn OS desktop: a dark blue wallpaper with a constellation, a short bar at the top of the screen and a row of app icons at the bottom."></a>
+        <figcaption>The desktop, with the panel at the top and the dock at the bottom.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li><b>The panel</b>, at the top. On its left: the App Library, the launcher and your workspaces. In the middle: the date and time. On its right: accessibility, network, sound, Bluetooth, notifications and, at the far right, the power menu.</li>
+        <li><b>The dock</b>, at the bottom: your favourite apps, Sterenn OS Tools first. Click an icon to open its app.</li>
+      </ul>
+      <p>Many shortcuts use the <kbd>Super</kbd> key: on most keyboards, it is the key with the Windows logo.</p>
+      <p class="note"><strong>Rather one bar at the bottom, like Windows?</strong> Choose <b>Bar at the bottom</b> in <a href="../devices/#look">Dark or light, size and layout</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="open-apps">Open an app</h2>
+      <p>There are three ways to open an app:</p>
+      <ul>
+        <li><b>In the dock</b>: click its icon.</li>
+        <li><b>With the launcher</b>: press <kbd>Super</kbd>, type the first letters of the app's name, then press <kbd>Enter</kbd>.</li>
+        <li><b>In the App Library</b>: press <kbd>Super</kbd> + <kbd>A</kbd>, or click the first button of the panel, then click the app. The buttons at the bottom show the apps by group.</li>
+      </ul>
+      <!-- shot:app-library -->
+      <figure class="shot">
+        <a href="../../img/guide/app-library.webp"><img src="../../img/guide/app-library.webp" loading="lazy" alt="The App Library open under the panel: a search field, the apps in a grid (Files, Media Player, Settings, Store, Terminal, Text Editor, Camera, Document Scanner, Firefox, Image Viewer, Pinta and Thunderbird), and its groups at the bottom."></a>
+        <figcaption>The App Library.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>To keep an app in the dock, open it, right-click its icon in the dock, then choose <b>Pin to app tray</b>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="windows">Arrange your windows</h2>
+      <ul>
+        <li><b>See all your windows</b>: <kbd>Super</kbd> + <kbd>W</kbd> shows your windows and your workspaces. Click one to go to it.</li>
+        <li><b>Go from one window to the next</b>: <kbd>Alt</kbd> + <kbd>Tab</kbd>.</li>
+        <li><b>Close a window</b>: <kbd>Super</kbd> + <kbd>Q</kbd>, or the cross at the top right of the window. <b>Maximize it</b>: <kbd>Super</kbd> + <kbd>M</kbd>.</li>
+        <li><b>Windows side by side</b>: <kbd>Super</kbd> + <kbd>Y</kbd> turns tiling on or off. Tiled windows share the screen without overlapping. <kbd>Super</kbd> + <kbd>G</kbd> lets one window float above the others.</li>
+      </ul>
+      <p><b>Workspaces</b> are separate desktops, one per activity: your work on one, your games on another. <kbd>Super</kbd> + <kbd>Ctrl</kbd> + arrow keys go from one to the next, and the third button of the panel shows them all.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="quick-menu">The quick menu</h2>
+      <p>Press <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> from anywhere, then type what you want to do: "printer", "wifi", "backup"… The quick menu finds the right tool or setting. Press the shortcut again, or <kbd>Escape</kbd>, to close it.</p>
+      <!-- shot:quick-menu -->
+      <figure class="shot">
+        <a href="../../img/guide/quick-menu.webp"><img src="../../img/guide/quick-menu.webp" loading="lazy" alt="The quick menu: the search field What do you want to do?, then under Right away: Take a screenshot, See the keyboard shortcuts and Lock the screen, each with its shortcut; then under Toolbox: Update, Install apps, Web apps, Protect your files and Get help; and the button The whole toolbox…."></a>
+        <figcaption>The quick menu.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="shortcuts">Keyboard shortcuts</h2>
+      <p>Press <kbd>Super</kbd> + <kbd>F1</kbd> to see every shortcut on one page. The most useful:</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>To</th><th>Press</th></tr></thead>
+          <tbody>
+          <tr><td>Open the launcher</td><td><kbd>Super</kbd></td></tr>
+          <tr><td>See all your apps</td><td><kbd>Super</kbd> + <kbd>A</kbd></td></tr>
+          <tr><td>Take a screenshot</td><td><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></td></tr>
+          <tr><td>Lock the screen</td><td><kbd>Super</kbd> + <kbd>Escape</kbd></td></tr>
+          <tr><td>Open Files</td><td><kbd>Super</kbd> + <kbd>E</kbd></td></tr>
+          <tr><td>Open the web browser</td><td><kbd>Super</kbd> + <kbd>B</kbd></td></tr>
+          <tr><td>Open the terminal</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd></td></tr>
+          <tr><td>Open the system monitor</td><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Escape</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- shot:shortcuts -->
+      <figure class="shot">
+        <a href="../../img/guide/shortcuts.webp"><img src="../../img/guide/shortcuts.webp" loading="lazy" alt="The keyboard shortcuts page, in four groups: Desktop, Windows, Workspaces and Apps, plus Accessibility, each action with its keys. At the bottom, the button Change them in Settings."></a>
+        <figcaption>Every keyboard shortcut on one page.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>To change a shortcut, click <b>Change them in Settings</b> at the bottom of that page.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tools">Sterenn OS Tools</h2>
+      <p><b>Sterenn OS Tools</b>, first in the dock, gathers what you need to look after the computer, without a terminal. Each tile opens one tool:</p>
+      <ul>
+        <li><b>Every day</b>: update, install apps, web apps, free up space, protect your files, print and scan.</li>
+        <li><b>My computer</b>: what's inside, change computers, the battery, other disks, the look, the NVIDIA driver, Microsoft fonts, parental controls.</li>
+        <li><b>When something is wrong</b>: go back to the previous version, repair, get help.</li>
+      </ul>
+      <!-- shot:toolbox -->
+      <figure class="shot">
+        <a href="../../img/guide/toolbox.webp"><img src="../../img/guide/toolbox.webp" loading="lazy" alt="The Sterenn OS Tools toolbox: a line at the top says Your files are not protected yet, with the buttons Set up and Later; under it, a search field and the tiles of Every day and My computer, each with a short state, such as Up to date or the free space."></a>
+        <figcaption>The toolbox of Sterenn OS Tools.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <ul>
+        <li>A line at the top says when something needs your attention, with the button that fixes it.</li>
+        <li>Type in the search field to find a tool: "printer", "backup"…</li>
+        <li>In each tool, the <b>?</b> button opens its part of this guide.</li>
+        <li>A padlock marks what asks for the password of a parent or an administrator.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="power">Lock, restart or shut down</h2>
+      <p>Click the power button, at the far right of the panel:</p>
+      <ul>
+        <li><b>Lock Screen</b> (<kbd>Super</kbd> + <kbd>Escape</kbd>): your windows stay open behind your password.</li>
+        <li><b>Switch User</b>: someone else uses the computer while your session stays open. See <a href="../family/#switch-user">Switch person</a>.</li>
+        <li><b>Log Out</b>: closes your session and its apps.</li>
+        <li>The three buttons at the bottom put the computer to sleep, restart it or shut it down.</li>
+      </ul>
+      <!-- shot:power-menu -->
+      <figure class="shot">
+        <a href="../../img/guide/power-menu.webp"><img src="../../img/guide/power-menu.webp" loading="lazy" alt="The power menu open under the panel: Settings…, then Lock Screen, Switch User and Log Out with their shortcuts, and three round buttons for sleep, restart and shut down."></a>
+        <figcaption>The power menu.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note"><strong>Good to know.</strong> A downloaded update is installed when the computer restarts. Nothing else is needed: see <a href="../updates/">Updates</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="tour">The first steps tour</h2>
+      <p>At your first login, a short tour opens: where you come from (Windows, macOS or Linux), the display size, the theme and wallpaper, your picture, apps to install and a few things to try. Each button does the real thing.</p>
+      <!-- shot:welcome -->
+      <figure class="shot">
+        <a href="../../img/guide/welcome.webp"><img src="../../img/guide/welcome.webp" loading="lazy" alt="The first page of the tour, Welcome to Sterenn OS: three choices, Windows, macOS and Linux; then Display, with the buttons Normal and Large; then Accessibility, with the shortcuts of the screen reader and of the zoom, and a Settings button."></a>
+        <figcaption>The first page of the tour.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>To see it again: in <b>Sterenn OS Tools</b>, click <b>First steps again</b> at the bottom of the toolbox.</p>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">See also</h2>
+      <ul>
+        <li><a href="../apps/">Install the apps you need</a></li>
+        <li><a href="../accessibility/#bigger">Make everything bigger</a></li>
+        <li><a href="../family/#accounts">Add an account for each person</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Simple, safe Linux for the whole family.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Discover</h2>
+        <ul>
+          <li><a href="../../why/">Why Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshots</a></li>
+          <li><a href="../../#download">Download</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Help</h2>
+        <ul>
+          <li><a href="../../install/">Installation guide</a></li>
+          <li><a href="../../docs/">Documentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Troubleshooting</a></li>
+          <li><a href="../../#faq">Common questions</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Source code</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Report a problem</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Built on <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> and <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS is an independent project, not affiliated with or endorsed by these projects.</p>
+  </footer>
+
+  <script src="../../site.js"></script>
+</body>
+</html>

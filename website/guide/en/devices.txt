@@ -1,0 +1,86 @@
+title: Devices and look
+head: Devices and look · Sterenn OS guide
+description: Printers and scanners, Wi-Fi, sound, Bluetooth, screens, the battery, the computer's name, NVIDIA cards, Microsoft fonts and the look of the desktop.
+lead: Most devices work as soon as they are plugged in. This page shows where to set them up, and how to change the look of your desktop.
+
+## Print and scan {#printers | Print and scan}
+Most printers need nothing: turn yours on, and it shows up by itself in the print window of every app, whether it is plugged in by USB or on the same Wi-Fi as the computer.
+
+1. Turn the printer on.
+2. In any app, choose **Print**, then pick the printer.
+3. Not there? Open **Sterenn OS Tools**, then **Print and scan**, and click **Add or set up** to add it by hand or change its settings.
+
+!shot print | The Print and scan page of Sterenn OS Tools: No printer added yet, most printers need nothing, with the buttons Add or set up and Scan, then three steps: turn the printer on, print from any app, not there?. | Print and scan, in Sterenn OS Tools.
+
+To scan, click **Scan** on the same page, or open **Document Scanner**: it finds the scanners on the network and plugged in by USB.
+
+## Wi-Fi, sound and Bluetooth {#wifi | Wi-Fi, sound, Bluetooth}
+Click the icons on the right of the panel: the network to join a Wi-Fi, the speaker for the volume and the output, Bluetooth to pair headphones or a mouse. Everything else is in **Settings**, under **Network & wireless**, **Sound** and **Bluetooth**.
+
+## Screens {#displays | Screens}
+A second screen or a projector works as soon as it is plugged in. To place it, or to change the resolution or the size of everything, open **Settings**, then **Displays**. **Night light** gives the screen warmer colors in the evening.
+
+## Spare the battery {#battery | Battery}
+A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100 %.
+
+1. Open **Sterenn OS Tools**, then **Spare the battery**.
+2. Turn on **Battery charge limit**: charging stops at 80 %.
+
+Turn it off before a trip, so that the battery charges fully, and on again once back. The change takes effect at once and stays after a restart.
+
+## Rename the computer {#computer-name | The computer's name}
+Other devices see the computer under its name, on the network and in Bluetooth: **sterenn** at first.
+
+1. Open **Sterenn OS Tools**, then **What's inside**.
+2. Under **Name**, click **Rename**, type the name you want, then click **Save**.
+
+!shot computer-name | The What's inside page of Sterenn OS Tools: the model, the processor and memory, the graphics card, the storage, the version and how the computer starts; at the bottom, the Name row being changed to Léa's laptop, which will be called Leas-laptop: no spaces or accents, for the network. Buttons Cancel and Save. | Renaming the computer, in What's inside.
+
+Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`. The same page shows what the computer is made of.
+
+## NVIDIA graphics cards {#nvidia | NVIDIA}
+With an NVIDIA card, games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS.
+
+1. Open **Sterenn OS Tools**, then **NVIDIA driver**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
+2. Restart when it is ready.
+3. If the computer uses Secure Boot, the page then asks to allow the driver once: click **Allow**, then restart. On the blue screen, choose **Enroll MOK**, then **Continue** and **Yes**, type `sterennos`, and choose **Reboot**.
+
+The keyboard of the blue screen may be in QWERTY. This is asked only once: the driver then comes with each new version.
+
+## Microsoft fonts {#fonts | Microsoft fonts}
+Documents made on Windows use fonts such as Arial, Times New Roman or Verdana. Without them, other fonts stand in, and the document can look different.
+
+1. Open **Sterenn OS Tools**, then **Microsoft fonts**.
+2. Click **Install**, then restart the apps that were open.
+
+Microsoft's license applies to these fonts.
+
+## Dark or light, size and layout {#look | The look}
+1. Open **Sterenn OS Tools**, then **Make it yours**.
+2. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
+3. **Dark theme**: light text on dark backgrounds. Off: the light theme.
+4. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
+5. **Panel and dock always visible**: off, they hide when a window covers them.
+
+!shot make-it-yours | The Make it yours page: Display, with Normal (chosen) and Large; Dark theme, on; Layout, with two pictures to choose from, Panel and dock (chosen) and Bar at the bottom; Panel and dock always visible, off; More in Settings, with an Open button. | Make it yours, in Sterenn OS Tools.
+
+The wallpaper, the accent color, the fonts and more are in **Settings**: click **Open** next to **More in Settings**.
+
+!shot settings | Settings, on Desktop, Appearance: Mode, Dark or Light, then the themes to choose from, Sterenn Dark first. | The look, in Settings.
+
+To bring the Sterenn OS look back after many changes, see [Repair](../troubleshooting/#repair).
+
+::: expert
+```
+ujust toggle-battery-limit        # stop charging at 80 %, or not
+ujust install-microsoft-fonts     # the Microsoft fonts
+ujust enroll-secure-boot-key      # NVIDIA with Secure Boot: enroll the driver's key
+ujust update-firmware             # firmware updates
+hostnamectl hostname NAME         # rename the computer
+```
+:::
+
+related:
+- [Make everything bigger](../accessibility/#bigger)
+- [Device updates](../updates/#devices)
+- [Keyboard shortcuts](../start/#shortcuts)

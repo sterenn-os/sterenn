@@ -1,0 +1,139 @@
+title: Parental controls
+head: Parental controls · Sterenn OS guide
+description: Add a child account, then choose for each child the screen time of each day, bedtime, websites and apps. Give more time, and see the time spent.
+lead: Simple rules for each child: how long, until what time, which websites and which apps. The computer applies them by itself, even without the internet.
+
+> note: **Before you start.** You need a parent account, that is an administrator account: the one made when Sterenn OS was installed is one. Give it a password your children do not know, or they could change their own rules.
+
+To open **Parental controls**, click its tile in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
+
+!shot parental-home | The Parental controls window. Under Child accounts, Léa, with the screen time used today, then the row Add a child account with its button Add…. Under Other accounts, the account Sterenn has a button This is a child. | The home of Parental controls.
+
+## Add a child account {#add-child | Add a child}
+Each child has their own account: their files, their wallpaper and their rules.
+
+1. In **Parental controls**, click **Add…** next to **Add a child account**.
+2. Type the child's first name and a password they can remember, then pick a picture.
+3. Click **Create**, then confirm with your password if the computer asks for it.
+
+!shot parental-add-child | The page Add a child account: the fields Name and Password, the pictures to choose from, the rules it starts with, and the apps for children, all ticked. | Adding a child account.
+
+The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** are installed and allowed with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Untick those that do not fit.
+
+> note: **An account that already exists?** Under **Other accounts**, click **This is a child** next to it. To add the adults of the house too, see [An account for each person](../family/#accounts).
+
+## Choose the screen time of each day {#screen-time | Screen time}
+Each day of the week has its own amount of time.
+
+1. In **Parental controls**, click the child's name.
+2. On the **Screen time** tab, check that **Limit screen time** is on.
+3. Click a day, or one of the buttons under the days: **School days**, **Weekend** or **All week**.
+4. Set the time with **−** and **+**, or type it, for example `45` or `1:20`.
+
+!shot parental-child | Léa's page, Screen time tab: Limit screen time is on, with 2 h from Monday to Friday except 3 h on Wednesday, and 3 h on Saturday and Sunday. Under the days, the buttons School days, Weekend and All week, and the time of the days picked. Below, No computer at night is on: 20:30 on school nights, 21:30 on Friday and Saturday, until the morning at 07:00. | A child's page: the screen time of each day, and bedtime.
+
+> note: **Good to know.** Only the time in front of the screen counts: when someone else uses the computer, or when the screen is locked, the time stops. The child is warned 10, 5 and 1 minutes before the end.
+
+## Set bedtime {#bedtime | Bedtime}
+At night, the child's session closes and the login screen refuses it until the morning.
+
+1. On the child's page, **Screen time** tab, turn on **No computer at night**.
+2. Set the time of **School nights** (Sunday to Thursday) and of **Friday and Saturday**.
+3. Set the morning time in **Until the morning, at**.
+
+The child is warned before the session closes, as for screen time. Remind them to save their work.
+
+## Choose the websites {#websites | Websites}
+The **Internet** tab sets what the child can open, in every browser and every app.
+
+- **Block unsuitable websites** is on from the start: adult content, gambling and malicious sites are blocked, and safe search is forced.
+- **Blocked sites** adds sites of your own. The ready-made list **Social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps.
+- **Filter exceptions** lets through a site the filter blocks by mistake. The sites **Recently blocked** can be allowed in one click.
+- **Only allowed sites**, for the youngest: the child opens only the sites of your list. Online games, video calls and VPNs do not work.
+
+!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then the rows Blocked sites, Filter exceptions and Only allowed sites. | A child's Internet tab.
+
+A site is blocked with all its addresses: `youtube.com` also blocks `m.youtube.com`.
+
+## Choose the apps {#apps | Apps}
+With **Applications validated by a parent**, the child only uses the apps you ticked. It is on from the start.
+
+1. On the child's page, open the **Applications** tab.
+2. Click **Choose…** next to **Allowed applications**.
+3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster.
+
+!shot parental-apps | Léa's Applications tab: Applications validated by a parent is on, the number of allowed applications with the button Choose…, then When screen time is up and Family folder. | A child's Applications tab.
+
+An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
+
+> warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it.
+
+The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
+
+## Let homework be finished {#homework | Homework}
+Once the screen time is used up, the session can stay open with the apps and sites for school only.
+
+1. On the child's page, **Applications** tab, under **When screen time is up**, turn on **Keep the applications for school**.
+2. In **Applications always allowed**, choose the apps for school. At first: LibreOffice, GCompris and Scratch.
+3. In **Sites always allowed**, add the sites the child needs, for example the school's website.
+
+The other apps close, and the child is warned one minute before. At bedtime, the session closes all the same.
+
+## Give more time {#more-time | More time}
+The child asks, and a parent gives it with their password, on the child's computer.
+
+1. The child clicks **Ask for more time**, in the time left at the top of the screen or in the warning.
+2. In the window **More time for** followed by the child's name, choose an amount: **15 min**, **30 min**, **1 h**, **2 h**, or type it. For the rest of the day, turn on **No limit today**.
+3. Click **Give 30 min** (the button says the amount chosen), then type your parent password.
+
+!shot parental-more-time | The More time window: when the session closes; 30 min is chosen among 15 min, 30 min, 1 h and 2 h; No limit today is off; the new time the session will close. Buttons Cancel and Give 30 min. | The More time window, on the child's screen.
+
+At most 4 h can be given at once. When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
+
+## See the time spent {#history | Time spent}
+The **History** tab keeps a year of screen time.
+
+1. On the child's page, open the **History** tab.
+2. Choose **Day**, **Week** or **Month**, then go from one period to the next with the arrows.
+
+!shot parental-history | Léa's History tab, Week view: a bar for each day, and the total of the week. Below, the most used applications. | A week of screen time, with the most used apps.
+
+## What your child sees {#child-view | What the child sees}
+The rules are no surprise for the child: the computer explains them in simple words.
+
+- **A tour of their own** at their first login: they pick their picture and wallpaper, discover **Your rules** (their time, their bedtime, how to ask for more) and their apps.
+- **A disc in the panel**, at the top of the screen, that empties as the time goes. Clicking it shows the time left, when the session closes, and the button **Ask for more time**. In the last 10 minutes, it changes color and shows the minutes left.
+- **Warnings** 10, 5 and 1 minutes before the end, to save their work.
+
+!shot child-tour-rules | The page Your rules of the child's tour: the screen time of each day and the time left today; the disc at the top of the screen, which empties during the day; the warnings before the end; and Need more time?, with a See how button. | The page Your rules of the child's tour.
+
+!shot parental-warning | A Parental controls notification at the top right of the screen: 5 minutes left, the time the session closes, and save your work. | The warning, 5 minutes before the end.
+
+When the time is up or it is bedtime, the session closes, and the login screen says when the child can come back.
+
+## When a child grows up {#grown-up | A child grows up}
+A child who has grown up can keep their account without the rules.
+
+1. Click **No longer a child…** at the top of the child's page.
+2. Read what changes, then click **Remove the rules**.
+
+The account becomes a standard account, with no time limit, no filter and no apps to validate. Its rules, screen time and history are deleted. The account, its files and its apps stay.
+
+## What parental controls cannot stop {#limits | The limits}
+No parental control replaces talking with your child. Here is what Sterenn OS's parental controls cover, and what they do not.
+
+- Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password.
+- The filter refuses the usual ways around it: other DNS servers, encrypted DNS to public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.
+- An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops it, and **Applications validated by a parent** keeps it from being installed.
+- Someone with the computer in hand can start it from a USB stick, with another system.
+
+> warn: **For the rules to hold.** Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.
+
+::: expert
+The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/etc/sterenn/parental-controls/`, their screen time in `/var/lib/sterenn/parental-controls/`.
+:::
+
+related:
+- [An account for each person](../family/#accounts)
+- [Switch person without closing your session](../family/#switch-user)
+- [What Sterenn OS sends, and does not send](../privacy/)

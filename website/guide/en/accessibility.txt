@@ -1,0 +1,55 @@
+title: Accessibility
+head: Accessibility · Sterenn OS guide
+description: Make the text and windows bigger, zoom in on the screen, have it read aloud, change the contrast and colors, and use the computer with the keyboard alone.
+lead: For those who see less well, hear less well, or prefer the keyboard: bigger text, zoom, a screen reader and more, all included.
+
+The settings of this page are in **Settings**, **Accessibility**. The accessibility button of the panel, the little figure on its right, turns the most used ones on and off.
+
+!shot settings-accessibility | Settings, on Accessibility: under Vision, Screen reader, Magnifier, High contrast mode, Invert colors and Color filters; under Hearing, Play stereo audio as mono. | Accessibility, in Settings.
+
+## Make everything bigger {#bigger | Bigger}
+**Large** makes the text, the pointer and the windows bigger at once. **Normal** takes it back.
+
+1. Open **Sterenn OS Tools**, then **Make it yours**.
+2. Next to **Display**, click **Large**.
+
+The same choice is on the first page of the first steps tour. On a small screen, the row is **Screen scale** instead: click **Display settings**. For finer steps, open **Settings**, then **Displays**, and change the **Scale**.
+
+## Zoom in on the screen {#zoom | Zoom}
+- [[Super]] + [[=]] zooms in and [[Super]] + [[-]] zooms out, anywhere.
+- Or hold [[Super]] and turn the mouse wheel, once **Magnifier** allows it in **Settings**, **Accessibility**.
+
+The zoomed view follows the pointer. In **Magnifier**, you choose how it moves and how much each step zooms.
+
+## Have the screen read aloud {#screen-reader | Screen reader}
+The screen reader reads aloud what is under the keyboard focus: buttons, menus, text.
+
+- Press [[Super]] + [[Alt]] + [[S]] to turn it on or off, anywhere.
+- Or turn on **Screen reader** in **Settings**, **Accessibility**.
+
+## Contrast and colors {#contrast | Contrast and colors}
+In **Settings**, **Accessibility**:
+
+- **High contrast mode** makes text and borders stand out.
+- **Invert colors** turns light into dark and dark into light.
+- **Color filters** helps tell colors apart (green and red, blue and yellow), or shows everything in shades of grey.
+
+The dark theme can also be turned off for light backgrounds: see [Dark or light](../devices/#look).
+
+## Hearing {#hearing}
+**Play stereo audio as mono**, in **Settings**, **Accessibility**, sends all the sound to both ears: useful with one earphone, or with a hearing loss in one ear.
+
+## Use the keyboard alone {#keyboard | The keyboard alone}
+Everything can be done without a mouse:
+
+- [[Super]] opens the launcher: type the name of an app or a setting, then [[Enter]].
+- [[Alt]] + [[Tab]] goes from one window to the next, [[Super]] + arrow keys from one tiled window to another.
+- [[Tab]] moves from one button to the next in a window, [[Space]] or [[Enter]] presses it.
+- [[Super]] + [[Alt]] + [[Space]] opens the quick menu, and [[Super]] + [[F1]] shows every shortcut.
+
+See [Keyboard shortcuts](../start/#shortcuts).
+
+related:
+- [Keyboard shortcuts](../start/#shortcuts)
+- [Screens](../devices/#displays)
+- [The first steps tour](../start/#tour)

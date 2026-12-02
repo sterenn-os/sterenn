@@ -1,0 +1,118 @@
+title: Troubleshooting
+head: Troubleshooting · Sterenn OS guide
+description: What to do when the computer does not start, something is wrong since an update, the desktop or an app does not work, or updates do not install.
+lead: Most problems on Sterenn OS can be undone: the previous version stays installed, and the desktop settings can be put back as they were. Start with the first solution of each part.
+
+## The computer does not start {#no-boot | Does not start}
+After an update, the computer no longer reaches the desktop? Start the previous version.
+
+1. Turn the computer on and press [[Escape]] a few times (or hold [[Shift]]) until the boot menu shows.
+2. Pick the second entry, marked `ostree:1`: it is the version you had before the update.
+3. Once on the desktop, open the **Terminal** ([[Ctrl]] + [[Alt]] + [[T]]), type the command below, press [[Enter]] and type your password, so that the next startups use this version too.
+
+```
+sudo bootc rollback
+```
+
+Automatic updates could install the broken version again: pause them until a fix is out, with the commands of [Something is wrong since an update](#bad-update).
+
+## Something is wrong since an update {#bad-update | Since an update}
+Go back to the version you had before: open **Sterenn OS Tools**, then **Go back**, click **Go back to it**, then **Restart**. Your files and settings stay as they are. See [Go back to the previous version](../updates/#go-back).
+
+Then [tell us what goes wrong](#report), so that the next version fixes it.
+
+::: expert
+```
+sudo bootc rollback            # use the previous version at the next restart
+sudo systemctl reboot
+ujust toggle-updates disable   # pause automatic updates
+ujust toggle-updates enable    # turn them back on later
+```
+:::
+
+## The desktop does not start {#no-desktop | No desktop}
+Black screen, or back to the login screen after typing your password? Your desktop settings may be the cause.
+
+1. Press [[Ctrl]] + [[Alt]] + [[F3]] to open a text console, then log in with your user name and password.
+2. Type the commands below, each followed by [[Enter]]: they reset the desktop settings (your files and apps are not touched), then restart.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+If it started after an update, go back to the previous version instead: see [The computer does not start](#no-boot).
+
+## Repair the look, the settings or the apps {#repair | Repair}
+A panel, the dock or a shortcut stopped behaving, the Sterenn OS look is gone, or an app that comes with Sterenn OS is missing?
+
+1. Open **Sterenn OS Tools**, then **Repair**.
+2. Click the button of what to put back, then log out and back in to finish.
+
+- **The Sterenn OS look**, **Restore**: the colors, the dark theme, the icons, the fonts and the wallpaper. The panel, the dock, the keyboard and the shortcuts stay.
+- **All desktop settings**, **Reset**: every desktop setting back to the defaults. A copy of the current ones is kept.
+- **Apps that come with Sterenn OS**, **Reinstall**: puts back those that were removed.
+
+!shot repair | The Repair page of Sterenn OS Tools: Apps that come with Sterenn OS, all of them installed; The Sterenn OS look, with Restore; All desktop settings, with Reset. | Repair, in Sterenn OS Tools.
+
+## An app does not work {#apps | An app}
+1. Close the app, then open it again.
+2. Make sure it is up to date: in **COSMIC Store**, open **Updates**, then **Update all**.
+3. Still broken? Remove it, then install it again (see [Remove an app](../apps/#remove)). Your documents stay.
+
+::: expert
+Repair the installed Flatpaks, or start an app with fresh settings by moving its data aside (put the folder back to undo):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+An app from FlatPark misbehaves? `ujust toggle-flatpark off` removes its apps and turns FlatPark off.
+:::
+
+## Updates do not install {#no-updates | Updates}
+1. Check that the computer is connected to the internet.
+2. Open **Sterenn OS Tools**, then **Update**, and click **Check now**.
+3. The page says **Updates are paused**? The computer stays on a version you chose: click **Resume updates**.
+4. The disk is full? See [Free up space](../files/#free-up-space).
+
+::: expert
+Run the update by hand to see the error, and check that automatic updates are on:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## The NVIDIA driver does not load {#nvidia | NVIDIA}
+On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Sterenn OS Tools**, then **NVIDIA driver**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
+
+Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
+
+## Get help {#help | Get help}
+Open **Sterenn OS Tools**, then **Get help**:
+
+- **Read the guide**: this guide.
+- **Ask a question**: other users and the makers of Sterenn OS answer, in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). Needs a free GitHub account.
+- **Report a problem**: see below.
+
+!shot get-help | The Get help page of Sterenn OS Tools: Read the guide and First steps again, each with an Open button; under Talk to someone, Ask a question with Open, and Report a problem with Report and Show the details. | Get help, in Sterenn OS Tools.
+
+## Report a problem {#report | Report a problem}
+1. On the computer with the problem, open **Sterenn OS Tools**, then **Get help**.
+2. Next to **Report a problem**, click **Report**. **Show the details** shows what the report will hold first.
+3. The report opens in your browser, filled in with the details of the computer, without personal data. Say what you did and what happened, then send it. It needs a GitHub account.
+
+::: expert
+The same report from a terminal, then the errors of the previous boot, if the problem showed up then:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Updates](../updates/)
+- [For experienced users](../advanced/)
+- [Security problems: report them privately](../privacy/#report)

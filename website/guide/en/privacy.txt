@@ -1,0 +1,60 @@
+title: Privacy and security
+head: Privacy and security · Sterenn OS guide
+description: What Sterenn OS sends and does not send, what each app may access, how fast security fixes arrive, checking a download and reporting a security problem.
+lead: Sterenn OS collects nothing about you. This page lists the little it contacts on its own, and how it keeps the computer safe.
+
+## What Sterenn OS sends {#sends | What it sends}
+No account, no advertising, no tracking. What the system contacts on its own:
+
+- **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew if you use it, with Homebrew's usage statistics turned off.
+- **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
+- **Firefox**: telemetry, studies, sponsored content and ad measurement are off. uBlock Origin blocks ads and trackers, and sites open over HTTPS whenever they can.
+- **Web apps**: the first time this tool opens, it fetches the logo of each site it offers from that site, or failing that from Google's icon service. For a site you add, only that site is asked for its name and logo.
+- **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server.
+- **Tailscale** is installed but joins no network until you sign in to it.
+
+::: expert
+To stop Fedora's count, or the Tailscale service if you do not use it:
+```
+sudo systemctl mask --now rpm-ostree-countme.timer
+sudo systemctl disable --now tailscaled.service
+```
+:::
+
+## What each app may access {#permissions | App permissions}
+Apps from COSMIC Store run apart from the system, and only reach what they are allowed to: your files, your camera, the network…
+
+- **Flatseal**, in the App Library, shows and changes what each app may access.
+- **The firewall** is on, and blocks connections from outside that nothing asked for. The **Firewall** app changes its settings.
+- **The system itself** is read-only: apps cannot change it, and an update replaces it as a whole.
+
+## Security fixes {#fixes | Security fixes}
+- **The system** gets one tested update a week, on Tuesday. A Fedora fix, security fixes included, reaches it 8 to 14 days after Fedora ships it, and an urgent fix can come sooner.
+- **Firefox, Thunderbird and the other apps** from COSMIC Store do not wait: they update every day.
+- Only the current versions get fixes. A computer kept on an older version (see [Use an older version](../updates/#older)) no longer gets them: resume the updates as soon as you can.
+
+## Check a download {#verify | Check a download}
+The checksum of each live ISO is signed with the project key, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download the ISO, its `.sha256` file and its `.sha256.sigstore.json` signature into the same folder, then check them with [cosign](https://github.com/sigstore/cosign). For the NVIDIA ISO, use the `sterenn-nvidia-live-amd64` names.
+
+::: expert
+```
+cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256
+```
+System images are signed too, and installed systems refuse unsigned updates. Each image also carries a signed list of its packages (an SPDX SBOM):
+```
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+```
+:::
+
+## Report a security problem {#report | Report a security problem}
+Found a security problem in Sterenn OS? Report it privately, as the [security policy](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) explains, rather than in a public discussion.
+
+related:
+- [Parental controls: what they cannot stop](../parental/#limits)
+- [Encrypt the disk](../files/#encryption)
+- [Updates](../updates/)

@@ -1,0 +1,77 @@
+title: Files and backups
+head: Files and backups · Sterenn OS guide
+description: Where your files are, a copy of them made every day on a USB drive, getting a file back, the trash, freeing up space, other disks and changing computers.
+lead: Your documents and photos are only on this computer until you keep a copy of them. A USB drive and a few clicks are enough.
+
+## Where your files are {#where | Your files}
+**Files**, in the dock ([[Super]] + [[E]]), opens your home folder: **Documents**, **Downloads**, **Pictures**, **Music**, **Videos** and the others. Every person on the computer has their own.
+
+!shot files | The Files window: on the left, Recents, Home, Documents, Downloads, Music, Pictures, Videos, Trash and Networks; on the right, the folders of the home folder: Desktop, Documents, Downloads, Games, Music, Pictures, Projects, Public, Templates and Videos. | Files, on the home folder.
+
+- **USB drives and phones** show in the sidebar of Files when you plug them in. Before unplugging a drive, click **Eject** next to its name.
+- To share files with the rest of the family, see [The Family folder](../family/#family-folder).
+
+## Protect your files {#backup | Protect your files}
+A copy of your files on a USB drive or another disk, made again by itself every day: if the computer breaks or is lost, nothing is lost.
+
+1. Plug in a USB drive or an external disk.
+2. Open **Sterenn OS Tools**, then **Protect your files**, and click **Set up**.
+3. The **Backups** app opens and guides you: choose the drive, then start the first copy.
+
+!shot backup | The Protect your files page of Sterenn OS Tools: Not set up yet, your documents and photos are only on this computer, with a Set up button, then the three steps: plug in a USB drive or an external disk, choose it in Backups, that's all. | Protect your files, in Sterenn OS Tools.
+
+New copies are then made on their own. Leave the drive plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
+
+> note: **Good to know.** The copies can be encrypted with a password: Backups asks when you set it up. Without that password, nobody can read them, you included.
+
+## Get a file back {#restore | Get a file back}
+1. A deleted file goes to the **Trash** first: see [The trash](#trash).
+2. Not there any more? Plug in your backup drive, open **Backups**, then the **Restore** tab.
+3. Pick the folder or the file, choose the day of the copy, then click **Restore**.
+
+## The trash {#trash}
+A file you delete goes to the **Trash**, in the sidebar of Files. To put it back, right-click it in the trash, then **Restore from trash**.
+
+Files that stay in the trash for more than 30 days are deleted on their own. To keep them, turn off **Delete files that stayed in the trash for more than 30 days** in **Free up space**, below.
+
+## Free up space {#free-up-space | Free up space}
+1. Open **Sterenn OS Tools**, then **Free up space**.
+2. Click **Clean up**: this removes what nothing uses any more, such as what removed apps left behind and old downloads of the system. Your files stay as they are.
+3. **Empty** empties the trash. **See what takes space** shows which folders are the biggest.
+
+!shot free-up-space | The Free up space page: how much of the disk is used and free, with See what takes space; Clean up the system, with Clean up; the trash, empty. Under Automatically: Delete files that stayed in the trash for more than 30 days, and Warn when the disk is almost full, both on. | Free up space, in Sterenn OS Tools.
+
+When less than 10 % of the disk is free, a notification warns you.
+
+## Other disks {#other-disks | Other disks}
+A second disk inside the computer, or Windows' D: drive, can open at every startup, always at the same place, so that Files, Steam and your apps find it.
+
+1. Open **Sterenn OS Tools**, then **Other disks**.
+2. Tick the disks to open at startup, then click **Apply**.
+
+!shot other-disks | The Other disks page: one 1 GB hard disk in Linux format, good for a Steam library, not ticked; then an Apply button. | Other disks, in Sterenn OS Tools.
+
+A disk in Windows format (NTFS) only opens if Windows was fully shut down: in Windows, turn off Fast Startup. The disk Windows runs from stays closed, so that nothing can harm it. USB drives are not concerned: they open when you plug them in.
+
+## Change computers {#change-computers | Change computers}
+Take your settings, your apps and your files to another Sterenn OS computer.
+
+1. On the old computer, open **Sterenn OS Tools**, then **Change computers**, and click **Save** next to **Save my settings**. A file is saved in **Documents**: copy it to a USB drive.
+2. Copy your documents and photos to the USB drive too, or send them over Wi-Fi with **LocalSend**, open on both computers.
+3. On the new computer, open the same page, click **Restore…**, choose the saved file, tick what you want back, then click **Take them back**.
+
+!shot change-computers | The Change computers page: Save my settings, with a Save button; Restore my settings, with Restore…; and My files, with Open LocalSend. | Change computers, in Sterenn OS Tools.
+
+The settings file holds the look, the keyboard and shortcuts, and the list of your apps, which install again by themselves.
+
+## Encrypt the disk {#encryption | Encryption}
+Encryption keeps your files unreadable without your passphrase if the computer is lost or stolen. It is chosen when Sterenn OS is installed: in the installer, tick **Encrypt my data** and pick a passphrase. Do it on a laptop. It cannot be turned on later without installing again: see the [installation guide](../../install/#disk).
+
+::: expert
+Updates replace the system only: your home folder, your apps and their settings stay, and so do your changes to `/etc`. For backups in a terminal, `restic`, `borg` and `rclone` are installed. Flatpak apps keep their data in `~/.var/app`.
+:::
+
+related:
+- [Share files in the Family folder](../family/#family-folder)
+- [Unlock the disk with the TPM chip](../advanced/#tpm2)
+- [Updates](../updates/)

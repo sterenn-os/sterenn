@@ -1,0 +1,63 @@
+title: Updates
+head: Updates · Sterenn OS guide
+description: How Sterenn OS updates itself, seeing your version, finishing an update, going back to the previous version, older versions and device updates.
+lead: Sterenn OS updates itself in the background, once a week, with a version tested beforehand. You have nothing to do but restart from time to time.
+
+## How updates work {#how | How it works}
+- **The system** downloads a new version once a week, in the background. It is checked, then applied the next time the computer starts, without interrupting you.
+- **The apps** from COSMIC Store update by themselves every day, and so do Firefox and Thunderbird.
+- **The previous version** stays installed: if something goes wrong, you go back to it in one click, even without the internet.
+
+Your files, your apps and your settings are never touched by an update.
+
+## See your version {#version | Your version}
+Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The first line shows your version, such as **F45.20261124**: Fedora 45, built on 24 November 2026.
+
+!shot update | The Update page of Sterenn OS Tools: the current version, weekly updates tested before they come out, with Check now; Ready for the next restart and the new version, with a Restart button; then What's new, Your apps, and Device updates with an Open button. | Update, in Sterenn OS Tools: a new version is ready.
+
+- **What's new**, **Read**: the latest changes, in a few lines.
+- **Check now** looks for an update right away. It asks for the password of a parent or an administrator.
+
+## Finish an update {#restart | Finish an update}
+When a new version is downloaded, the page says **Ready for the next restart**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, click **Restart**, after saving your work.
+
+## Go back to the previous version {#go-back | Go back}
+Something wrong since the last update? Go back to the version you had before. Your files and settings stay as they are.
+
+1. Open **Sterenn OS Tools**, then **Go back**.
+2. Click **Go back to it**, then type the password of a parent or an administrator.
+3. Click **Restart**: the computer starts as it was before the last update.
+
+!shot go-back | The Go back page of Sterenn OS Tools: the previous version, the one before the last update, with a Go back to it button, then how it works in three steps. | Go back, in Sterenn OS Tools.
+
+The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
+
+## Use an older version {#older | An older version}
+For the rare case where going back one version is not enough, you can install the stable version of a past week.
+
+1. Open **Sterenn OS Tools**, then **For experienced users**.
+2. Next to **An older version**, click **Choose…**, then **Use this one** next to the week you want.
+3. Restart the computer.
+
+The computer then stays on that version, without updates. The **Update** page says **Updates are paused**: click **Resume updates** to get one tested update a week again.
+
+## Get new features early {#early | New features early}
+In **Sterenn OS Tools**, **For experienced users**, turn on **Get new features early**: an update every day instead of once a week, sooner but less tested. Leave it off on a family computer.
+
+## Update the devices {#devices | Device updates}
+The makers of computers and of their parts (BIOS, SSD, dock…) publish new versions of their firmware. On the **Update** page, next to **Device updates**, click **Open**: the **Firmware** app lists what can be updated.
+
+::: expert
+```
+ujust update           # update the system, apps and Homebrew now
+ujust toggle-updates   # turn automatic updates on or off
+sudo bootc status      # the current, next and previous versions
+sudo bootc rollback    # use the previous version at the next restart
+```
+The update channels and the versions of past weeks are in [For experienced users](../advanced/#channels).
+:::
+
+related:
+- [Something is wrong since an update](../troubleshooting/#bad-update)
+- [Security fixes](../privacy/#fixes)
+- [Update channels and versions](../advanced/#channels)

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibility · Sterenn OS guide</title>
+  <meta name="description" content="Make the text and windows bigger, zoom in on the screen, have it read aloud, change the contrast and colors, and use the computer with the keyboard alone.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://sterenn-os.github.io/sterenn/docs/accessibility/">
+  <meta property="og:title" content="Accessibility · Sterenn OS guide">
+  <meta property="og:description" content="Make the text and windows bigger, zoom in on the screen, have it read aloud, change the contrast and colors, and use the computer with the keyboard alone.">
+  <meta property="og:image" content="https://sterenn-os.github.io/sterenn/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="https://sterenn-os.github.io/sterenn/docs/accessibility/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Sterenn OS">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="de" href="https://sterenn-os.github.io/sterenn/de/docs/accessibility/">
+  <link rel="alternate" hreflang="en" href="https://sterenn-os.github.io/sterenn/docs/accessibility/">
+  <link rel="alternate" hreflang="es" href="https://sterenn-os.github.io/sterenn/es/docs/accessibility/">
+  <link rel="alternate" hreflang="fr" href="https://sterenn-os.github.io/sterenn/fr/docs/accessibility/">
+  <link rel="alternate" hreflang="it" href="https://sterenn-os.github.io/sterenn/it/docs/accessibility/">
+  <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.github.io/sterenn/pt-br/docs/accessibility/">
+  <link rel="alternate" hreflang="x-default" href="https://sterenn-os.github.io/sterenn/docs/accessibility/">
+  <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <span class="links">
+        <a class="text" href="../../why/">Why</a>
+        <a class="text" href="../../install/">Install</a>
+        <a class="text" href="../../docs/" aria-current="page">Docs</a>
+        <a class="text" href="../../screenshots/">Screenshots</a>
+      </span>
+      <span class="tools">
+        <details class="lang">
+          <summary class="icon" title="Language" aria-label="Language: English"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">EN</span></summary>
+          <ul>
+            <li><a href="../../de/docs/accessibility/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../docs/accessibility/" hreflang="en" lang="en" aria-current="page">English</a></li>
+            <li><a href="../../es/docs/accessibility/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../fr/docs/accessibility/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../it/docs/accessibility/" hreflang="it" lang="it">Italiano</a></li>
+            <li><a href="../../pt-br/docs/accessibility/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+          </ul>
+        </details>
+        <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+        <a class="button primary small" href="../../#download">Download</a>
+        <details class="menu">
+          <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+          <ul>
+            <li><a class="item" href="../../why/">Why</a></li>
+            <li><a class="item" href="../../install/">Install</a></li>
+            <li><a class="item" href="../../docs/" aria-current="page">Docs</a></li>
+            <li><a class="item" href="../../screenshots/">Screenshots</a></li>
+          </ul>
+        </details>
+      </span>
+    </nav>
+  </header>
+
+  <main id="main" class="docs doc-layout">
+    <aside class="doc-side">
+      <button type="button" class="search-open" data-search hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search<kbd>/</kbd>
+      </button>
+      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>On this page</small><span>Accessibility</span></button>
+      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
+        <h2>Guide</h2>
+        <ul>
+          <li><a href="../">Guide home</a></li>
+          <li><a href="../start/">Getting started</a></li>
+          <li><a href="../apps/">Apps</a></li>
+          <li><a href="../family/">Sharing the computer</a></li>
+          <li><a href="../parental/">Parental controls</a></li>
+          <li><a href="../files/">Files and backups</a></li>
+          <li><a href="../updates/">Updates</a></li>
+          <li><a href="../devices/">Devices and look</a></li>
+          <li><a href="./" aria-current="page">Accessibility</a>
+            <ul>
+              <li><a href="#bigger">Bigger</a></li>
+              <li><a href="#zoom">Zoom</a></li>
+              <li><a href="#screen-reader">Screen reader</a></li>
+              <li><a href="#contrast">Contrast and colors</a></li>
+              <li><a href="#hearing">Hearing</a></li>
+              <li><a href="#keyboard">The keyboard alone</a></li>
+            </ul>
+          </li>
+          <li><a href="../privacy/">Privacy and security</a></li>
+          <li><a href="../advanced/">Experienced users</a></li>
+          <li><a href="../troubleshooting/">Troubleshooting</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="doc-body" data-pagefind-body>
+    <section class="block">
+      <ol class="crumbs" aria-label="Breadcrumb">
+        <li><a href="../">Guide</a></li>
+        <li><a href="./" aria-current="page">Accessibility</a></li>
+      </ol>
+      <h1>Accessibility</h1>
+      <p class="lead">For those who see less well, hear less well, or prefer the keyboard: bigger text, zoom, a screen reader and more, all included.</p>
+      <p>The settings of this page are in <b>Settings</b>, <b>Accessibility</b>. The accessibility button of the panel, the little figure on its right, turns the most used ones on and off.</p>
+      <!-- shot:settings-accessibility -->
+      <figure class="shot">
+        <a href="../../img/guide/settings-accessibility.webp"><img src="../../img/guide/settings-accessibility.webp" loading="lazy" alt="Settings, on Accessibility: under Vision, Screen reader, Magnifier, High contrast mode, Invert colors and Color filters; under Hearing, Play stereo audio as mono."></a>
+        <figcaption>Accessibility, in Settings.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="bigger">Make everything bigger</h2>
+      <p><b>Large</b> makes the text, the pointer and the windows bigger at once. <b>Normal</b> takes it back.</p>
+      <ol class="do">
+        <li>Open <b>Sterenn OS Tools</b>, then <b>Make it yours</b>.</li>
+        <li>Next to <b>Display</b>, click <b>Large</b>.</li>
+      </ol>
+      <p>The same choice is on the first page of the first steps tour. On a small screen, the row is <b>Screen scale</b> instead: click <b>Display settings</b>. For finer steps, open <b>Settings</b>, then <b>Displays</b>, and change the <b>Scale</b>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="zoom">Zoom in on the screen</h2>
+      <ul>
+        <li><kbd>Super</kbd> + <kbd>=</kbd> zooms in and <kbd>Super</kbd> + <kbd>-</kbd> zooms out, anywhere.</li>
+        <li>Or hold <kbd>Super</kbd> and turn the mouse wheel, once <b>Magnifier</b> allows it in <b>Settings</b>, <b>Accessibility</b>.</li>
+      </ul>
+      <p>The zoomed view follows the pointer. In <b>Magnifier</b>, you choose how it moves and how much each step zooms.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="screen-reader">Have the screen read aloud</h2>
+      <p>The screen reader reads aloud what is under the keyboard focus: buttons, menus, text.</p>
+      <ul>
+        <li>Press <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> to turn it on or off, anywhere.</li>
+        <li>Or turn on <b>Screen reader</b> in <b>Settings</b>, <b>Accessibility</b>.</li>
+      </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="contrast">Contrast and colors</h2>
+      <p>In <b>Settings</b>, <b>Accessibility</b>:</p>
+      <ul>
+        <li><b>High contrast mode</b> makes text and borders stand out.</li>
+        <li><b>Invert colors</b> turns light into dark and dark into light.</li>
+        <li><b>Color filters</b> helps tell colors apart (green and red, blue and yellow), or shows everything in shades of grey.</li>
+      </ul>
+      <p>The dark theme can also be turned off for light backgrounds: see <a href="../devices/#look">Dark or light</a>.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="hearing">Hearing</h2>
+      <p><b>Play stereo audio as mono</b>, in <b>Settings</b>, <b>Accessibility</b>, sends all the sound to both ears: useful with one earphone, or with a hearing loss in one ear.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="keyboard">Use the keyboard alone</h2>
+      <p>Everything can be done without a mouse:</p>
+      <ul>
+        <li><kbd>Super</kbd> opens the launcher: type the name of an app or a setting, then <kbd>Enter</kbd>.</li>
+        <li><kbd>Alt</kbd> + <kbd>Tab</kbd> goes from one window to the next, <kbd>Super</kbd> + arrow keys from one tiled window to another.</li>
+        <li><kbd>Tab</kbd> moves from one button to the next in a window, <kbd>Space</kbd> or <kbd>Enter</kbd> presses it.</li>
+        <li><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd> opens the quick menu, and <kbd>Super</kbd> + <kbd>F1</kbd> shows every shortcut.</li>
+      </ul>
+      <p>See <a href="../start/#shortcuts">Keyboard shortcuts</a>.</p>
+    </section>
+
+    <nav class="block related" aria-labelledby="related">
+      <h2 id="related">See also</h2>
+      <ul>
+        <li><a href="../start/#shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="../devices/#displays">Screens</a></li>
+        <li><a href="../start/#tour">The first steps tour</a></li>
+      </ul>
+    </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <p>Simple, safe Linux for the whole family.</p>
+      </div>
+      <nav aria-labelledby="footer-discover">
+        <h2 id="footer-discover">Discover</h2>
+        <ul>
+          <li><a href="../../why/">Why Sterenn OS?</a></li>
+          <li><a href="../../screenshots/">Screenshots</a></li>
+          <li><a href="../../#download">Download</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-help">
+        <h2 id="footer-help">Help</h2>
+        <ul>
+          <li><a href="../../install/">Installation guide</a></li>
+          <li><a href="../../docs/">Documentation</a></li>
+          <li><a href="../../docs/troubleshooting/">Troubleshooting</a></li>
+          <li><a href="../../#faq">Common questions</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="footer-project">
+        <h2 id="footer-project">Project</h2>
+        <ul>
+          <li><a href="https://github.com/sterenn-os/sterenn">Source code</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/issues">Report a problem</a></li>
+          <li><a href="https://github.com/sterenn-os/sterenn/discussions">Discussions</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="legal">Built on <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> and <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS is an independent project, not affiliated with or endorsed by these projects.</p>
+  </footer>
+
+  <script src="../../site.js"></script>
+</body>
+</html>

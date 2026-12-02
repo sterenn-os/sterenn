@@ -1,0 +1,86 @@
+title: Apps
+head: Apps · Sterenn OS guide
+description: Install the best-known apps in a few clicks, find any other app in COSMIC Store, open your favourite sites as apps, and replace your Windows software.
+lead: Firefox, Thunderbird, Files and the essentials are already there. For the rest, two places: a short selection in Sterenn OS Tools, and every other app in COSMIC Store.
+
+## Install the best-known apps {#install-apps | The best-known apps}
+**Install apps** is a selection, not a store: for each need, the best-known apps, free, the most used ones already ticked.
+
+1. Open **Sterenn OS Tools**, then **Install apps**.
+2. Click a need, for example **Office** or **Games**.
+3. Tick the apps you want, untick those to remove, then click **Apply**.
+
+!shot install-apps | The Install apps page of Sterenn OS Tools: ten needs, each with a few app names, from Office (LibreOffice, OnlyOffice) to Development (VS Code, Docker, Zed). At the bottom, Another app? with the button Open COSMIC Store. | Install apps, in Sterenn OS Tools.
+
+The apps install in the background and show in the App Library. An app ticked and grey comes with Sterenn OS. The first steps tour offers the same selection.
+
+## Find any other app {#store | Other apps}
+**COSMIC Store** has thousands of other apps, free, from Flathub. They update by themselves and cannot harm the system.
+
+1. Open **COSMIC Store**, in the dock.
+2. Type the app's name in the search, at the top left, then click it.
+3. Click **Install**.
+
+!shot store | COSMIC Store: on the left, Explore, the categories (Create, Work, Develop, Learn, Game, Relax, Socialize, Utilities), Installed apps and Updates; on the right, Editor's choice with Slack, Telegram, Steam and others, then Popular apps with Google Chrome, Firefox, Discord and Brave. | COSMIC Store.
+
+> note: **On a child's account**, installing an app asks for a parent's password, and the app stays blocked until a parent allows it. See [Choose the applications](../parental/#apps).
+
+## Your favourite sites as apps {#web-apps | Web apps}
+WhatsApp, Netflix, Gmail or any other site can open in its own window, with its icon in your apps, like an app.
+
+1. Open **Sterenn OS Tools**, then **Web apps**.
+2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
+3. To keep it in the dock too, turn on **Also add to the dock** first.
+
+!shot web-apps | The Web apps page: fourteen sites, each with a + button (WhatsApp, Messenger, Instagram, Gmail, Outlook, Netflix, Disney+, YouTube, Spotify, Deezer, Microsoft 365, Google Docs, Canva, Google Photos), then Another site with an address field and Add, and Also add to the dock. | Web apps, in Sterenn OS Tools.
+
+Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
+
+## Remove an app {#remove}
+- **An app of Install apps**: untick it, then click **Apply**.
+- **Any other app**: in **COSMIC Store**, click **Installed apps**, then **Uninstall** next to the app.
+
+Your documents stay. Removing a game keeps your games and saves.
+
+## Your Windows and Mac software {#alternatives | Windows and Mac software}
+Windows (.exe) and Mac programs do not install here. Almost every one has a free equivalent, often already installed. Others are in COSMIC Store: search for their name.
+
+| For | On Windows or Mac | On Sterenn OS | Where |
+| Browsing | Edge, Chrome, Safari | **Firefox** | {{Already installed}} · Chrome, Edge: Install apps, *Browsers* |
+| Email, calendar | Outlook, Mail | **Thunderbird** | {{Already installed}} |
+| Office | Word, Excel, PowerPoint | **LibreOffice** | Install apps, *Office* |
+| Photos | Photos, Paint | **Image Viewer, Pinta** | {{Already installed}} |
+| Photo editing, drawing | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Install apps, *Graphics and photos* |
+| Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Install apps, *Videos and streaming* |
+| Music, videos | Spotify, VLC | **Spotify, VLC, Media Player** | COSMIC Store · Media Player: {{already installed}} |
+| Calls, chat | Teams, Zoom, Discord | **The same apps** | Install apps, *Email, chat and video calls* · Teams: COSMIC Store |
+| Games | Steam, Epic, GOG | **Steam, Heroic** | Install apps, *Games* |
+| Files, .zip archives | Explorer, Finder, 7-Zip | **Files** | {{Already installed}} |
+| Settings | Control Panel | **Settings** | {{Already installed}} |
+| Task manager | Task Manager | **COSMIC Monitor** | {{Already installed}} |
+| Updates | Windows Update | **Updates** | {{Already installed}} |
+| Backups | File History, Time Machine | **Backups** | {{Already installed}} |
+| Passwords | 1Password, LastPass, iCloud Keychain | **Bitwarden, Secrets, KeePassXC** | Install apps, *Passwords* |
+
+A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of them. Games with anti-cheat and Adobe software usually do not work.
+
+## A program you downloaded {#downloaded | A downloaded program}
+- **An AppImage** (a file ending in .AppImage): open it. **Gear Lever** adds it to your apps and keeps it up to date.
+- **An .exe file**: see [Your Windows and Mac software](#alternatives).
+- **A .deb or .rpm package**: it does not install on Sterenn OS. Look for the app in COSMIC Store first.
+
+On a child's account, downloaded programs do not run.
+
+## Games {#games}
+In **Install apps**, **Games** installs Steam, Heroic (for Epic Games, GOG and Amazon), Lutris and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+
+A game controller plugged in by USB or paired in Bluetooth works right away in most games.
+
+::: expert
+Command line tools install with Homebrew, and packages made for another Linux distribution run in a container with Distrobox: see [For experienced users](../advanced/#homebrew).
+:::
+
+related:
+- [Install apps on a child's account](../parental/#apps)
+- [Microsoft fonts for documents made on Windows](../devices/#fonts)
+- [What each app may access](../privacy/#permissions)

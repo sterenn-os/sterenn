@@ -1,0 +1,45 @@
+title: Sharing the computer
+nav: Sharing the computer
+head: Sharing the computer · Sterenn OS guide
+description: One account for each person of the family, switching person without closing a session, and the Family folder that every account shares.
+lead: One account per person: everyone finds their own files, wallpaper and settings, and the children their own rules.
+
+## An account for each person {#accounts | One account each}
+Give each person their own account, rather than sharing one. Their files stay apart, and each child gets rules of their own.
+
+- **A parent** needs an administrator account: it can install apps, update the computer and change the parental controls. The account made when Sterenn OS was installed is one.
+- **Another adult** gets a standard account, or an administrator one if they look after the computer too.
+- **A child** gets a child account, made in Parental controls: see [Add a child account](../parental/#add-child).
+
+At the end of the first steps tour, a parent sees **Who uses this computer?**: the adults and the children in one list, with **Add an adult** and **Add a child**.
+
+!shot parental-family | The window Who uses this computer?: Sterenn, adult, administrator, this is you; Léa, child, between 2 h and 3 h a day and no computer from 20:30 to 07:00, with a Set up… button. Then the buttons Add an adult and Add a child, and under them: everyone picks their account on the login screen, and Super + Ctrl + Escape switches person without closing your session. | Who uses this computer?, at the end of the tour.
+
+## Add an adult {#add-adult}
+1. Open **Settings**, then **System & accounts**, then **Users**.
+2. Click **Add user**.
+3. Type the person's full name and a password they choose. Make the account an administrator only if this person looks after the computer.
+
+The person can then change their password and picture in the same place.
+
+## Switch person without closing your session {#switch-user | Switch person}
+Someone else can use the computer while your apps stay open.
+
+1. Click the power button, at the far right of the panel, then **Switch User**. Or press [[Super]] + [[Ctrl]] + [[Escape]].
+2. Your session locks, and the login screen opens for the other person.
+3. To come back, pick your account on the login screen and type your password.
+
+While a session is open, the login screen does not shut down or restart the computer, so that no unsaved work is lost: go back to the session first.
+
+## Share files in the Family folder {#family-folder | The Family folder}
+Once the computer has two accounts, **Files** shows a **Family** folder in its sidebar, the same for every account. Photos, homework or the shopping list put there can be opened and changed by everyone.
+
+- A child whose parent turned off **Family folder** in Parental controls can only open its files.
+- The **Backups** app saves your home folder only: to keep a copy of the Family folder too, add it to the folders it saves.
+
+> note: **Good to know.** The Family folder shows from the next login after the second account is added.
+
+related:
+- [Parental controls](../parental/)
+- [Protect your files](../files/#backup)
+- [Lock, restart or shut down](../start/#power)
