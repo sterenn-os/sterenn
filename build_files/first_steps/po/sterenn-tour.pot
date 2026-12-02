@@ -1164,6 +1164,16 @@ msgstr ""
 msgid "Only on Friday and Saturday evenings."
 msgstr ""
 
+# A child's first steps tour (tour_child.rs): the apps for school once the screen time is used up
+msgid "Then, for school, you can still use {} until bedtime."
+msgstr ""
+
+msgid "Then, for school, you can still use {}."
+msgstr ""
+
+msgid "{first} and {last}"
+msgstr ""
+
 msgid "The disc at the top of the screen"
 msgstr ""
 

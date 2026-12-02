@@ -1163,6 +1163,16 @@ msgstr "Pas le vendredi ni le samedi soir."
 msgid "Only on Friday and Saturday evenings."
 msgstr "Seulement le vendredi et le samedi soir."
 
+# A child's first steps tour (tour_child.rs): the apps for school once the screen time is used up
+msgid "Then, for school, you can still use {} until bedtime."
+msgstr "Ensuite, pour l’école, tu peux encore utiliser {} jusqu’à l’heure du coucher."
+
+msgid "Then, for school, you can still use {}."
+msgstr "Ensuite, pour l’école, tu peux encore utiliser {}."
+
+msgid "{first} and {last}"
+msgstr "{first} et {last}"
+
 msgid "The disc at the top of the screen"
 msgstr "Le disque en haut de l’écran"
 

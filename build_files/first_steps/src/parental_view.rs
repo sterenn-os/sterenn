@@ -1,6 +1,6 @@
 // Parental controls: what the parent's window shows (App::view's pages and
 // the widgets they are made of). The History tab is parental_history.rs, the
-// applications parental_apps_page.rs, the lists of sites
+// applications parental_apps_page.rs and parental_school.rs, the lists of sites
 // parental_site_lists.rs, the "more time" window parental_more_time.rs.
 
 use super::*;
@@ -707,6 +707,11 @@ impl App {
             Tab::Time => content.push(screen).push(bedtime),
             Tab::Apps => content
                 .push(self.apps_section(account, &rules))
+                .push_maybe(
+                    rules
+                        .limit_enabled
+                        .then(|| self.school_section(account, &rules)),
+                )
                 .push(family_section(account, &rules)),
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),

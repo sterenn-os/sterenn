@@ -1,5 +1,6 @@
 // Parental controls, in a child's session: the agent that warns before the
-// session closes and tells the service which app is in front
+// session closes (or before only the apps for school stay open) and tells
+// the service which app is in front
 
 use super::*;
 
@@ -39,6 +40,8 @@ pub(super) fn agent() {
         return;
     }
     let mut warned: BTreeSet<u64> = BTreeSet::new();
+    // Told that only the apps for school stay open (the time is up)
+    let mut told_school = false;
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
@@ -57,12 +60,20 @@ pub(super) fn agent() {
         write_focus(&focus_file, active.as_deref());
         // Rules can be added or removed while the session runs
         let rules = Rules::load(&user);
+        let now = Now::read();
+        let verdict = rules.as_ref().zip(now.as_ref()).map(|(rules, now)| {
+            let usage = Usage::load(&user);
+            let extra = parental_rules::load_extra(&user);
+            parental_rules::verdict(rules, usage.used_today(now), &extra, now)
+        });
+        let school = verdict.as_ref().is_some_and(|verdict| verdict.school);
         // The applications not allowed, hidden (again every minute: some
-        // may have been installed)
+        // may have been installed); the time up, all but those for school
         let allowed = rules
             .as_ref()
+            .map(|r| if school { r.for_school() } else { r.clone() })
             .filter(|r| r.apps_enabled)
-            .map(|r| r.allowed_apps.clone());
+            .map(|r| r.allowed_apps);
         if hidden.as_ref() != Some(&allowed) || (allowed.is_some() && rounds.is_multiple_of(6)) {
             // With the Flatpaks installed for the child alone (never
             // allowed: the parent's list only has the system's)
@@ -85,10 +96,27 @@ pub(super) fn agent() {
             more_time_launcher(limited);
             launcher = Some(limited);
         }
-        if let (Some(rules), Some(now)) = (rules, Now::read()) {
-            let usage = Usage::load(&user);
-            let extra = parental_rules::load_extra(&user);
-            let verdict = parental_rules::verdict(&rules, usage.used_today(&now), &extra, &now);
+        if let (Some(rules), Some(now), Some(verdict)) = (rules, now, verdict) {
+            // The time just ran out: what stays open, and until when
+            let end_at = |remaining: u64| {
+                parental_rules::clock((now.minute + remaining.div_ceil(60) as u32) % (24 * 60))
+            };
+            if school && !told_school {
+                told_school = true;
+                let lang = std::env::var("LANG").unwrap_or_default();
+                let kept = rules.school_apps_kept();
+                let names: Vec<String> = parental_apps::installed(&lang)
+                    .into_iter()
+                    .filter(|app| kept.contains(&app.id))
+                    .map(|app| app.name)
+                    .collect();
+                notify(
+                    tr("Your screen time is over").to_owned(),
+                    school_body(&names, verdict.remaining.map(end_at)),
+                );
+            } else if !school {
+                told_school = false;
+            }
             if let Some(remaining) = verdict.remaining.filter(|r| *r > 0) {
                 // More time given: warn again before the new end
                 warned.retain(|threshold| remaining <= threshold + 30);
@@ -99,8 +127,26 @@ pub(super) fn agent() {
                     .collect();
                 if !due.is_empty() {
                     warned.extend(due);
-                    let end = (now.minute + remaining.div_ceil(60) as u32) % (24 * 60);
-                    notify(remaining, &parental_rules::clock(end));
+                    let minutes = remaining.div_ceil(60);
+                    let title = if minutes <= 1 {
+                        tr("1 minute left").to_owned()
+                    } else {
+                        fill(tr("{} minutes left"), &minutes.to_string())
+                    };
+                    let body = if verdict.school_next {
+                        fill(
+                            tr(
+                                "At {}, only the apps for school stay open. Save your work in the others.",
+                            ),
+                            &end_at(remaining),
+                        )
+                    } else {
+                        fill(
+                            tr("Your session closes at {}. Save your work."),
+                            &end_at(remaining),
+                        )
+                    };
+                    notify(title, body);
                 }
             }
         }
@@ -136,16 +182,32 @@ pub(super) fn more_time_launcher(show: bool) {
     }
 }
 
+/// What the child is told when the time is up and the apps for school stay
+/// open: which ones, until when (bedtime; None: the rest of the day)
+pub(super) fn school_body(names: &[String], until: Option<String>) -> String {
+    let close = tr("The other apps close in 1 minute.");
+    let Some((last, first)) = names.split_last() else {
+        return tr("Your apps close in 1 minute.").to_owned();
+    };
+    let apps = if first.is_empty() {
+        last.clone()
+    } else {
+        tr("{first} and {last}")
+            .replace("{first}", &first.join(", "))
+            .replace("{last}", last)
+    };
+    let can = match until {
+        Some(until) => tr("You can still use {apps} until {time}.")
+            .replace("{apps}", &apps)
+            .replace("{time}", &until),
+        None => fill(tr("You can still use {}."), &apps),
+    };
+    format!("{can} {close}")
+}
+
 /// A notification with an "Ask for more time" button, which opens the
 /// window where a parent gives it
-pub(super) fn notify(remaining: u64, end: &str) {
-    let minutes = remaining.div_ceil(60);
-    let title = if minutes <= 1 {
-        tr("1 minute left").to_owned()
-    } else {
-        fill(tr("{} minutes left"), &minutes.to_string())
-    };
-    let body = fill(tr("Your session closes at {}. Save your work."), end);
+pub(super) fn notify(title: String, body: String) {
     let action = format!("more={}", tr("Ask for more time"));
     // The notification shown, if any: the next warning replaces it in place
     // (no pile of warnings), and its notify-send, which waits for a click on
@@ -227,3 +289,43 @@ pub(super) fn notify(remaining: u64, end: &str) {
 /// The warning notification shown: its id, and the notify-send waiting on it
 pub(super) static SHOWN: std::sync::Mutex<(Option<u32>, Option<u32>)> =
     std::sync::Mutex::new((None, None));
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_child_is_told_which_apps_stay() {
+        let names = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();
+        assert_eq!(school_body(&[], None), "Your apps close in 1 minute.");
+        assert_eq!(
+            school_body(&names(&["GCompris"]), None),
+            "You can still use GCompris. The other apps close in 1 minute."
+        );
+        assert_eq!(
+            school_body(
+                &names(&["LibreOffice", "GCompris", "Scratch"]),
+                Some("20:30".to_owned())
+            ),
+            "You can still use LibreOffice, GCompris and Scratch until 20:30. The other apps close in 1 minute."
+        );
+    }
+
+    #[test]
+    fn the_app_in_front_is_written_for_the_service() {
+        let dir = std::env::temp_dir().join(format!("sterenn-focus-{}", std::process::id()));
+        let path = dir.join("parental-focus");
+        write_focus(&path, Some("org.mozilla.firefox"));
+        assert_eq!(
+            std::fs::read_to_string(&path).ok().as_deref(),
+            Some("org.mozilla.firefox")
+        );
+        // Not an app id: nothing in front, as with no window
+        write_focus(&path, Some("../../etc/passwd"));
+        assert!(!path.exists());
+        write_focus(&path, Some("org.mozilla.firefox"));
+        write_focus(&path, None);
+        assert!(!path.exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}

@@ -236,8 +236,8 @@ msgstr "{} solo usa las aplicaciones que has marcado. Instalar una aplicación r
 msgid "Allowed applications"
 msgstr "Aplicaciones permitidas"
 
-msgid "{} of {}"
-msgstr "{} de {}"
+msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
+msgstr "{allowed} de {total}. Los programas descargados y los scripts están bloqueados."
 
 msgid "Choose…"
 msgstr "Elegir…"
@@ -811,6 +811,85 @@ msgstr "Instalando las aplicaciones para niños…"
 
 msgid "Apps for children installed"
 msgstr "Aplicaciones para niños instaladas"
+
+# Once the screen time is used up, the applications and sites for school (parental_school.rs, the service, the child's notifications and panel)
+msgid "{} is closed for now"
+msgstr "La aplicación {} está cerrada por ahora"
+
+msgid "Your screen time is over: only the apps for school stay open."
+msgstr "Tu tiempo de pantalla ha terminado: solo siguen abiertas las apps para la escuela."
+
+msgid "Your screen time is over"
+msgstr "Tu tiempo de pantalla ha terminado"
+
+msgid "At {}, only the apps for school stay open. Save your work in the others."
+msgstr "A las {}, solo seguirán abiertas las apps para la escuela. Guarda tu trabajo en las demás."
+
+msgid "The other apps close in 1 minute."
+msgstr "Las demás apps se cierran en 1 minuto."
+
+msgid "Your apps close in 1 minute."
+msgstr "Tus apps se cierran en 1 minuto."
+
+msgid "{first} and {last}"
+msgstr "{first} y {last}"
+
+msgid "You can still use {apps} until {time}."
+msgstr "Todavía puedes usar {apps} hasta las {time}."
+
+msgid "You can still use {}."
+msgstr "Todavía puedes usar {}."
+
+msgid "Only the apps for school stay open"
+msgstr "Solo siguen abiertas las apps para la escuela"
+
+msgid "At {}, only the apps for school stay open"
+msgstr "A las {}, solo siguen abiertas las apps para la escuela"
+
+msgid "Only the apps for school are open."
+msgstr "Solo están abiertas las apps para la escuela."
+
+msgid "Screen time ends in {}."
+msgstr "El tiempo de pantalla termina en {}."
+
+msgid "Screen time will end at {}."
+msgstr "El tiempo de pantalla terminará a las {}."
+
+msgid "Sites for school for {}"
+msgstr "Sitios para la escuela de {}"
+
+msgid "Once the screen time is used up, only these sites open, with the fonts and libraries many sites load from elsewhere."
+msgstr "Cuando se acaba el tiempo de pantalla, solo se abren estos sitios, con las fuentes y bibliotecas que muchos sitios cargan de otra parte."
+
+msgid "When screen time is up"
+msgstr "Cuando se acaba el tiempo de pantalla"
+
+msgid "Keep the applications for school"
+msgstr "Mantener las aplicaciones para la escuela"
+
+msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+msgstr "Para terminar los deberes: la sesión sigue abierta, solo con estas aplicaciones. A la hora de dormir, se cierra igualmente."
+
+msgid "Applications always allowed"
+msgstr "Aplicaciones siempre permitidas"
+
+msgid "Sites always allowed"
+msgstr "Sitios siempre permitidos"
+
+msgid "None: no site opens"
+msgstr "Ninguno: no se abre ningún sitio"
+
+msgid "Applications for school for {}"
+msgstr "Aplicaciones para la escuela de {}"
+
+msgid "Once the screen time is used up, only these stay open, until bedtime."
+msgstr "Cuando se acaba el tiempo de pantalla, solo estas siguen abiertas, hasta la hora de dormir."
+
+msgid "No application found."
+msgstr "No se encontró ninguna aplicación."
+
+msgid "Only the applications allowed to this account are listed."
+msgstr "Solo se muestran las aplicaciones permitidas para esta cuenta."
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
 msgid "Standard account · this is you"

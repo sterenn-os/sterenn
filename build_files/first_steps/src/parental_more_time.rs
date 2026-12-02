@@ -213,9 +213,15 @@ impl ChildTime {
         })
     }
 
-    /// When the session closes, in minutes after midnight (None: not today)
+    fn verdict(&self, extra: &[parental_rules::Grant]) -> parental_rules::Verdict {
+        parental_rules::verdict(&self.rules, self.used, extra, &self.now)
+    }
+
+    /// When the session closes (or only the apps for school stay open), in
+    /// minutes after midnight (None: not today)
     pub(super) fn end(&self, extra: &[parental_rules::Grant]) -> Option<(u64, u32)> {
-        let remaining = parental_rules::verdict(&self.rules, self.used, extra, &self.now)
+        let remaining = self
+            .verdict(extra)
             .remaining
             .filter(|remaining| *remaining > 0)?;
         let end = (self.now.minute + remaining.div_ceil(60) as u32) % (24 * 60);
@@ -230,8 +236,19 @@ impl ChildTime {
         keep_bedtime: bool,
     ) -> (Option<String>, Option<String>) {
         let before = self.end(&self.extra);
-        let status = before
-            .map(|(remaining, _)| fill(tr("The session closes in {}."), &duration(remaining)));
+        let now = self.verdict(&self.extra);
+        let status = if now.school {
+            Some(tr("Only the apps for school are open.").to_owned())
+        } else {
+            before.map(|(remaining, _)| {
+                let text = if now.school_next {
+                    tr("Screen time ends in {}.")
+                } else {
+                    tr("The session closes in {}.")
+                };
+                fill(text, &duration(remaining))
+            })
+        };
         let after = if no_limit {
             if self.rules.bedtime_tonight(self.now.weekday).is_some() {
                 fill(
@@ -248,7 +265,12 @@ impl ChildTime {
                 minutes,
                 !keep_bedtime,
             ));
+            let school_next = self.verdict(&extra).school_next;
             match (self.end(&extra), before) {
+                (Some((_, new)), _) if school_next => fill(
+                    tr("Screen time will end at {}."),
+                    &parental_rules::clock(new),
+                ),
                 (Some((_, new)), Some((_, old))) if new != old => {
                     tr("The session will close at {new} instead of {old}.")
                         .replace("{new}", &parental_rules::clock(new))
@@ -262,5 +284,72 @@ impl ChildTime {
             }
         };
         (status, Some(after))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// 1 h a day, 50 min used, at 17:00 on a Tuesday
+    fn child(rules: Rules) -> ChildTime {
+        ChildTime {
+            rules,
+            used: 50 * 60,
+            extra: Vec::new(),
+            now: Now {
+                date: "2026-12-01".into(),
+                minute: 17 * 60,
+                weekday: 2,
+                unix: 1_764_547_200 + 17 * 3600,
+            },
+        }
+    }
+
+    fn rules() -> Rules {
+        let mut rules = Rules::none();
+        rules.limit_enabled = true;
+        rules.limits = [60; 7];
+        rules
+    }
+
+    #[test]
+    fn more_time_moves_the_end_of_the_session() {
+        let child = child(rules());
+        assert_eq!(child.end(&child.extra), Some((600, 17 * 60 + 10)));
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("The session closes in 10 min."));
+        assert_eq!(
+            after.as_deref(),
+            Some("The session will close at 17:25 instead of 17:10.")
+        );
+    }
+
+    #[test]
+    fn no_limit_today_lasts_until_the_next_morning_with_a_bedtime() {
+        let mut with_bedtime = rules();
+        with_bedtime.bedtime_enabled = true;
+        with_bedtime.bedtime_start = 21 * 60;
+        with_bedtime.bedtime_start_weekend = 21 * 60;
+        with_bedtime.bedtime_end = 7 * 60;
+        let (_, after) = child(with_bedtime).texts(true, 0, true);
+        assert_eq!(after.as_deref(), Some("No limit until tomorrow at 07:00."));
+        let (_, after) = child(rules()).texts(true, 0, true);
+        assert_eq!(after.as_deref(), Some("No limit for the rest of the day."));
+    }
+
+    #[test]
+    fn with_the_apps_for_school_the_screen_time_ends_not_the_session() {
+        let mut school = rules();
+        school.school_enabled = true;
+        let mut child = child(school);
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Screen time ends in 10 min."));
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:25."));
+        // The time is up: the apps for school, until more time is given
+        child.used = 61 * 60;
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Only the apps for school are open."));
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:14."));
     }
 }

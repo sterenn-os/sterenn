@@ -29,6 +29,12 @@ use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
 const TICK: Duration = Duration::from_secs(15);
+/// The time is up, the applications for school kept: the others close this
+/// long after (the child is told, in its session)
+const SCHOOL_GRACE: u64 = 60;
+/// The children with only their applications for school now, for the
+/// applications thread (parental_watch.rs)
+static SCHOOL: std::sync::Mutex<BTreeSet<String>> = std::sync::Mutex::new(BTreeSet::new());
 fn main() {
     // The texts of the login check are the app's (po/parental)
     i18n::init(&i18n::PARENTAL);
@@ -401,6 +407,7 @@ fn protect_usage() {
 fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
+    let mut schooling = BTreeSet::new();
     for user in parental_rules::children() {
         let Some(uid) = uid(&user) else {
             // An account deleted in COSMIC Settings: an account made later
@@ -416,9 +423,6 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
-        if rules.filters_web() {
-            filtered.insert(uid, (user.clone(), rules.clone()));
-        }
         let mine = sessions(&user);
         let locker = mine.iter().any(|s| s.shown && s.locked) && locker_running(uid);
         for id in applied.sessions_to_lock(&mine, locker) {
@@ -472,6 +476,19 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
 
         let extra = parental_rules::load_extra(&user);
         let verdict = parental_rules::verdict(&rules, usage.today.seconds, &extra, now);
+        // Only the applications and the sites for school, a minute after
+        // the time is up
+        let school = verdict.school
+            && verdict
+                .allowed_today
+                .is_some_and(|allowed| usage.today.seconds >= allowed + SCHOOL_GRACE);
+        if school {
+            schooling.insert(user.clone());
+        }
+        let rules = if school { rules.for_school() } else { rules };
+        if rules.filters_web() {
+            filtered.insert(uid, (user.clone(), rules.clone()));
+        }
         if let Some(block) = verdict.blocked
             && !mine.is_empty()
         {
@@ -490,6 +507,16 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 eprintln!("{user}: could not close the sessions");
             }
         }
+    }
+    {
+        let mut school = SCHOOL.lock().unwrap_or_else(|e| e.into_inner());
+        for user in schooling.difference(&school) {
+            println!("{user}: screen time used up, only the applications for school");
+        }
+        for user in school.difference(&schooling) {
+            println!("{user}: no longer only the applications for school");
+        }
+        *school = schooling;
     }
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
@@ -653,6 +680,7 @@ fn status() {
             match verdict.blocked {
                 Some(Block::Limit) => "limit",
                 Some(Block::Bedtime) => "bedtime",
+                None if verdict.school => "no (only the applications for school)",
                 None => "no",
             },
             if rules.web_filter { "on" } else { "off" },

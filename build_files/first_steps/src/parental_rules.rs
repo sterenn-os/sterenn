@@ -70,7 +70,23 @@ pub struct Rules {
     /// May add and change files in the Family folder (family_folder.rs);
     /// off: only open them
     pub family_folder: bool,
+    /// Once the screen time is used up, the session stays open with only
+    /// the applications and the sites for school, to finish homework
+    /// (bedtime closes it all the same); off: it closes
+    pub school_enabled: bool,
+    /// Launcher ids; only those the child may use at all count (see
+    /// school_apps_kept)
+    pub school_apps: BTreeSet<String>,
+    pub school_sites: BTreeSet<String>,
 }
+
+/// The applications for school at first: an office suite and two apps for
+/// children (parental_kids.rs), those installed
+pub const SCHOOL_APPS: &[&str] = &[
+    "org.libreoffice.LibreOffice",
+    "org.kde.gcompris",
+    "edu.mit.Scratch",
+];
 
 impl Default for Rules {
     /// The limits a new child account gets, and those of a rules file that
@@ -92,6 +108,9 @@ impl Default for Rules {
             block_social: false,
             only_allowed: false,
             family_folder: true,
+            school_enabled: false,
+            school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
+            school_sites: BTreeSet::new(),
         }
     }
 }
@@ -154,21 +173,16 @@ impl Rules {
             bedtime_end: minutes(&value["bedtime"]["end"], 24 * 60 - 1, default.bedtime_end),
             web_filter: value["web_filter"].as_bool().unwrap_or(false),
             apps_enabled: value["apps"]["enabled"].as_bool().unwrap_or(false),
-            allowed_apps: value["apps"]["allowed"]
-                .as_array()
-                .map(|ids| {
-                    ids.iter()
-                        .filter_map(|id| id.as_str())
-                        .map(str::to_owned)
-                        .collect()
-                })
-                .unwrap_or_default(),
+            allowed_apps: app_ids(&value["apps"]["allowed"]).unwrap_or_default(),
             blocked_sites: sites(&value["sites"]["blocked"]),
             exception_sites: sites(&value["sites"]["exceptions"]),
             allowed_sites: sites(&value["sites"]["allowed"]),
             block_social: value["sites"]["social"].as_bool().unwrap_or(false),
             only_allowed: value["sites"]["only_allowed"].as_bool().unwrap_or(false),
             family_folder: value["family_folder"].as_bool().unwrap_or(true),
+            school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
+            school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
+            school_sites: sites(&value["school"]["sites"]),
         })
     }
 
@@ -198,8 +212,35 @@ impl Rules {
                 "only_allowed": self.only_allowed,
             },
             "family_folder": self.family_folder,
+            "school": {
+                "enabled": self.school_enabled,
+                "apps": self.school_apps,
+                "sites": self.school_sites,
+            },
         })
         .to_string()
+    }
+
+    /// The applications for school that stay once the screen time is used
+    /// up: those picked that the child may use at all
+    pub fn school_apps_kept(&self) -> BTreeSet<String> {
+        self.school_apps
+            .iter()
+            .filter(|id| !self.apps_enabled || self.allowed_apps.contains(*id))
+            .cloned()
+            .collect()
+    }
+
+    /// The rules that apply while only the applications for school stay
+    /// open: those applications, and only the sites for school
+    pub fn for_school(&self) -> Rules {
+        Rules {
+            apps_enabled: true,
+            allowed_apps: self.school_apps_kept(),
+            only_allowed: true,
+            allowed_sites: self.school_sites.clone(),
+            ..self.clone()
+        }
     }
 
     /// Whether the account's DNS goes through a filter of its own
@@ -289,6 +330,16 @@ pub fn valid_user(user: &str) -> bool {
 
 /// A list of sites: only names as parental_sites::site writes them (the
 /// filter's options are made of them), at most MAX_SITES
+/// A list of launcher ids (None: not a list)
+fn app_ids(value: &Value) -> Option<BTreeSet<String>> {
+    value.as_array().map(|ids| {
+        ids.iter()
+            .filter_map(|id| id.as_str())
+            .map(str::to_owned)
+            .collect()
+    })
+}
+
 fn sites(value: &Value) -> BTreeSet<String> {
     value
         .as_array()
@@ -624,6 +675,27 @@ mod tests {
     }
 
     #[test]
+    fn for_school() {
+        let mut rules = Rules::default();
+        rules.school_sites.insert("vikidia.org".to_owned());
+        // Every application allowed: the applications for school picked
+        let school = rules.for_school();
+        assert!(school.apps_enabled && school.only_allowed);
+        assert_eq!(school.allowed_apps, rules.school_apps);
+        assert_eq!(school.allowed_sites, rules.school_sites);
+        // Only some allowed: those of them
+        rules.apps_enabled = true;
+        rules.allowed_apps = ["org.kde.gcompris", "org.mozilla.firefox"]
+            .map(str::to_owned)
+            .into();
+        assert_eq!(
+            rules.school_apps_kept(),
+            ["org.kde.gcompris".to_owned()].into()
+        );
+        assert_eq!(rules.for_school().allowed_apps, rules.school_apps_kept());
+    }
+
+    #[test]
     fn new_child() {
         let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
         let rules = Rules::new_child(usual.clone());
@@ -665,6 +737,18 @@ mod tests {
         family.family_folder = false;
         assert_eq!(Rules::from_json(&family.to_json()), Some(family));
         assert!(Rules::from_json("{}").is_some_and(|rules| rules.family_folder));
+        // The applications and sites for school; rules from before: off,
+        // with the first applications
+        let mut school = Rules {
+            school_enabled: true,
+            ..Rules::default()
+        };
+        school.school_apps.remove("edu.mit.Scratch");
+        school.school_sites.insert("vikidia.org".to_owned());
+        assert_eq!(Rules::from_json(&school.to_json()), Some(school.clone()));
+        let old = Rules::from_json("{}").unwrap();
+        assert!(!old.school_enabled && old.school_sites.is_empty());
+        assert_eq!(old.school_apps, Rules::default().school_apps);
         let mut usage = Usage::default();
         for day in 1..=9 {
             let n = Now {

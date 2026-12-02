@@ -36,6 +36,7 @@ mod parental_kids;
 mod parental_more_time;
 mod parental_panel;
 mod parental_remove;
+mod parental_school;
 mod parental_site_lists;
 mod parental_texts;
 mod parental_view;
@@ -149,6 +150,8 @@ enum Page {
     Child(String),
     /// The applications a child may use
     Apps(String),
+    /// The applications that stay once the screen time is used up
+    SchoolApps(String),
     /// A child's list of sites: blocked, exceptions or allowed
     Sites(String, SiteList),
     Add,
@@ -162,6 +165,9 @@ enum SiteList {
     Exceptions,
     /// The only sites that open, with "Only allowed sites"
     Allowed,
+    /// The only sites that open once the screen time is used up, with
+    /// "Keep the applications for school"
+    School,
 }
 
 /// The tabs of a child's page
@@ -241,6 +247,11 @@ enum Message {
     FamilyFolder(bool),
     /// An application ticked or unticked
     Allow(String, bool),
+    /// "Keep the applications for school" turned on or off, the page of those
+    /// applications, one ticked or unticked
+    SchoolEnabled(bool),
+    OpenSchoolApps(String),
+    SchoolApp(String, bool),
     /// "Block it": the terminals allowed, unticked
     BlockTerminals,
     /// "Allow all" (true) or "Block all": the applications the search finds
@@ -381,7 +392,10 @@ impl App {
     /// The child account shown
     fn shown_user(&self) -> Option<&str> {
         match &self.page {
-            Page::Child(user) | Page::Apps(user) | Page::Sites(user, _) => Some(user),
+            Page::Child(user)
+            | Page::Apps(user)
+            | Page::SchoolApps(user)
+            | Page::Sites(user, _) => Some(user),
             _ => None,
         }
     }
@@ -541,7 +555,8 @@ impl Application for App {
             Message::Back => {
                 self.editing = None;
                 // From the applications or the sites, back to the child's page
-                if let Page::Apps(user) | Page::Sites(user, _) = &self.page {
+                if let Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) = &self.page
+                {
                     self.page = Page::Child(user.clone());
                     return Task::none();
                 }
@@ -828,6 +843,15 @@ impl Application for App {
                     return load_apps();
                 }
             }
+            Message::OpenSchoolApps(user) => {
+                self.search.clear();
+                self.page = Page::SchoolApps(user);
+                if self.apps.is_none() {
+                    return load_apps();
+                }
+            }
+            Message::SchoolEnabled(on) => return self.school_enabled(on),
+            Message::SchoolApp(id, on) => return self.school_app(id, on),
             Message::Search(search) => self.search = search,
             Message::OpenSites(user, list) => {
                 self.site.clear();
@@ -839,38 +863,8 @@ impl Application for App {
                 self.site = site;
                 self.site_invalid = false;
             }
-            Message::AddSite => {
-                let (Page::Sites(_, list), Some(mut rules)) = (&self.page, self.shown_rules())
-                else {
-                    return Task::none();
-                };
-                let Some(site) = parental_sites::site(&self.site) else {
-                    self.site_invalid = !self.site.trim().is_empty();
-                    return Task::none();
-                };
-                let sites = match list {
-                    SiteList::Blocked => &mut rules.blocked_sites,
-                    SiteList::Exceptions => &mut rules.exception_sites,
-                    SiteList::Allowed => &mut rules.allowed_sites,
-                };
-                self.site.clear();
-                if sites.len() >= parental_sites::MAX_SITES || !sites.insert(site) {
-                    return Task::none();
-                }
-                return self.update(Message::Rules(rules));
-            }
-            Message::RemoveSite(site) => {
-                let (Page::Sites(_, list), Some(mut rules)) = (&self.page, self.shown_rules())
-                else {
-                    return Task::none();
-                };
-                match list {
-                    SiteList::Blocked => rules.blocked_sites.remove(&site),
-                    SiteList::Exceptions => rules.exception_sites.remove(&site),
-                    SiteList::Allowed => rules.allowed_sites.remove(&site),
-                };
-                return self.update(Message::Rules(rules));
-            }
+            Message::AddSite => return self.add_site(),
+            Message::RemoveSite(site) => return self.remove_site(site),
             Message::BlockSocial(on) => {
                 let Some(mut rules) = self.shown_rules() else {
                     return Task::none();
@@ -879,16 +873,7 @@ impl Application for App {
                 return self.update(Message::Rules(rules));
             }
             Message::History(message) => return self.history_update(message),
-            Message::AllowRefused(site) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                self.refused.retain(|(refused, _)| *refused != site);
-                if rules.allowed_sites.len() < parental_sites::MAX_SITES {
-                    rules.allowed_sites.insert(site);
-                }
-                return self.update(Message::Rules(rules));
-            }
+            Message::AllowRefused(site) => return self.allow_refused(site),
             Message::AppsEnabled(on) => return self.apps_enabled(on),
             Message::FamilyFolder(on) => {
                 let Some(mut rules) = self.shown_rules() else {
@@ -915,6 +900,7 @@ impl Application for App {
             (Mode::Parent { .. }, Page::Family) => self.family(),
             (Mode::Parent { .. }, Page::Child(user)) => self.child(user),
             (Mode::Parent { .. }, Page::Apps(user)) => self.apps_page(user),
+            (Mode::Parent { .. }, Page::SchoolApps(user)) => self.school_apps_page(user),
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
         };

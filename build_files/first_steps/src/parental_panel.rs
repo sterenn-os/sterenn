@@ -33,6 +33,8 @@ pub(super) const TEXTS: &[&str] = &[
     "{used} used out of {allowed} today",
     "Your session closes at {}",
     "No computer from {}",
+    "Only the apps for school stay open",
+    "At {}, only the apps for school stay open",
 ];
 
 /// `--panel`: the applet for a child. An account without rules waits
@@ -64,6 +66,10 @@ pub(super) struct TimeLeft {
     bedtime: Option<u32>,
     /// A parent gave "No limit today"
     lifted: bool,
+    /// The time is up, only the apps for school stay open (until `end`);
+    /// or that comes at `end`
+    school: bool,
+    school_next: bool,
 }
 
 impl TimeLeft {
@@ -100,6 +106,8 @@ impl TimeLeft {
             lifted: extra
                 .iter()
                 .any(|grant| grant.at >= day_start && grant.minutes == 0),
+            school: verdict.school,
+            school_next: verdict.school_next,
         })
     }
 
@@ -113,6 +121,13 @@ impl TimeLeft {
     /// The panel's icon
     pub(super) fn look(&self) -> Look {
         let low = self.remaining.is_some_and(|remaining| remaining <= LOW);
+        // The time is up: an empty disc, whatever the time to bedtime
+        if self.school {
+            return Look::Disc {
+                left: 0.0,
+                low: true,
+            };
+        }
         match (self.remaining, self.allowed) {
             (None, _) => Look::Full,
             (Some(_), _) if self.bedtime_ends => Look::Moon { low },
@@ -130,6 +145,9 @@ impl TimeLeft {
 
     /// The popup's title
     fn title(&self) -> String {
+        if self.school {
+            return tr("Your time is up").to_owned();
+        }
         match self.remaining {
             None => tr("No time limit today").to_owned(),
             Some(0) => tr("Your time is up").to_owned(),
@@ -161,11 +179,29 @@ impl TimeLeft {
     /// it is not that same time (none once a parent lifted it for tonight)
     fn lines(&self) -> Vec<(Glyph, String)> {
         let mut lines = Vec::new();
-        if let Some(end) = self.end {
+        if self.school {
             lines.push((
                 Glyph::Clock,
-                fill(tr("Your session closes at {}"), &parental_rules::clock(end)),
+                tr("Only the apps for school stay open").to_owned(),
             ));
+        }
+        if let Some(end) = self.end {
+            let at = parental_rules::clock(end);
+            lines.push(if self.school_next {
+                (
+                    Glyph::Clock,
+                    fill(tr("At {}, only the apps for school stay open"), &at),
+                )
+            } else {
+                (
+                    if self.school {
+                        Glyph::Moon
+                    } else {
+                        Glyph::Clock
+                    },
+                    fill(tr("Your session closes at {}"), &at),
+                )
+            });
         }
         if let Some(start) = self
             .bedtime
@@ -183,13 +219,13 @@ impl TimeLeft {
     /// and once the time is up)
     fn last_minutes(&self) -> Option<String> {
         self.remaining
-            .filter(|remaining| (1..=LOW).contains(remaining))
+            .filter(|remaining| !self.school && (1..=LOW).contains(remaining))
             .map(duration_left)
     }
 
     /// "Ask for more time": while the session has an end today
     fn can_ask(&self) -> bool {
-        self.remaining.is_some()
+        self.remaining.is_some() || self.school
     }
 }
 
@@ -632,6 +668,37 @@ mod tests {
         assert_eq!(time.bar(), Some(left));
         assert!(time.can_ask());
         assert_eq!(time.lines().len(), 1);
+    }
+
+    #[test]
+    fn the_apps_for_school_once_the_time_is_up() {
+        // 1 h a day, bedtime at 21:00, the apps for school kept
+        let mut rules = rules(Some(60), Some((21 * 60, 7 * 60)));
+        rules.school_enabled = true;
+        let before = TimeLeft::new(&rules, 1800, &[], &now(17 * 60)).expect("a limit");
+        assert!(before.school_next && !before.school);
+        assert_eq!(
+            before.lines()[0].1,
+            "At 17:30, only the apps for school stay open"
+        );
+        let after = TimeLeft::new(&rules, 3600, &[], &now(18 * 60)).expect("a limit");
+        assert!(after.school && after.can_ask());
+        assert_eq!(after.title(), "Your time is up");
+        assert!(matches!(
+            after.look(),
+            Look::Disc {
+                left: 0.0,
+                low: true
+            }
+        ));
+        let lines: Vec<String> = after.lines().into_iter().map(|(_, line)| line).collect();
+        assert_eq!(
+            lines,
+            [
+                "Only the apps for school stay open",
+                "Your session closes at 21:00"
+            ]
+        );
     }
 
     #[test]

@@ -72,6 +72,8 @@ read_rules() {
             map(select(type == "string" and length <= 253
                 and test("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")))
             | unique | .[:500] else error("not a list") end;
+        def app_ids: if type == "array" then . else error("not a list") end
+            | map(select(type == "string" and test("^[A-Za-z0-9._+-]{1,255}$"))) | unique;
         {
           limit: {
             enabled: (.limit.enabled | flag),
@@ -91,8 +93,7 @@ read_rules() {
           web_filter: (.web_filter | flag),
           apps: {
             enabled: ((.apps.enabled // false) | flag),
-            allowed: ((.apps.allowed // []) | if type == "array" then . else error("not a list") end
-                | map(select(type == "string" and test("^[A-Za-z0-9._+-]{1,255}$"))) | unique)
+            allowed: ((.apps.allowed // []) | app_ids)
           },
           sites: {
             blocked: ((.sites.blocked // []) | sites),
@@ -101,7 +102,14 @@ read_rules() {
             social: ((.sites.social // false) | flag),
             only_allowed: ((.sites.only_allowed // false) | flag)
           },
-          family_folder: (if has("family_folder") then (.family_folder | flag) else true end)
+          family_folder: (if has("family_folder") then (.family_folder | flag) else true end),
+          # Once the screen time is used up: the applications and sites for
+          # school (rules from before: off, with the first applications)
+          school: {
+            enabled: ((.school.enabled // false) | flag),
+            apps: ((.school.apps // ["org.libreoffice.LibreOffice", "org.kde.gcompris", "edu.mit.Scratch"]) | app_ids),
+            sites: ((.school.sites // []) | sites)
+          }
         }' <<<"$1" || { echo "Rules not understood: $1" >&2; return 1; }
 }
 
