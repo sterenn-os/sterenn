@@ -181,7 +181,7 @@ step. The usual causes:
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
-| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). A commit with another address than a noreply one is made again with a noreply address |
+| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.

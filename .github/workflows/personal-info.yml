@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # Every commit, for the pull request's range, but no old file contents
+      # The commits, for the pull request's range; file contents only for its head
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
