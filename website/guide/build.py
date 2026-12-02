@@ -18,7 +18,7 @@ Markup, blocks separated by blank lines:
   ::: topics  …  :::            the cards of the guide home
   ```  …  ```                   commands, with a Copy button
   | a | b |                     a table, its first row is the header
-  <…>                           raw HTML, kept as is (write ’ in fr and it)
+  <…>                           raw HTML, only its text gets the typography
   related:                      the "See also" links, as a list
 Inline: **bold**, *em*, `code`, [text](link), [[Key]], {{label}}.
 
@@ -47,24 +47,32 @@ LANGS = {
 # The words of the page frame
 WORDS = {
     "en": dict(guide="Guide", home="Guide home", crumbs="Breadcrumb", expert="For experienced users",
-               related="See also", copy="Copy"),
+               related="See also", copy="Copy", enlarge="Enlarge the image"),
     "fr": dict(guide="Guide", home="Accueil du guide", crumbs="Fil d’Ariane",
-               expert="Pour les initiés", related="Voir aussi", copy="Copier"),
+               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image"),
     "de": dict(guide="Anleitung", home="Start der Anleitung", crumbs="Brotkrümelnavigation",
-               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren"),
+               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern"),
     "es": dict(guide="Guía", home="Inicio de la guía", crumbs="Ruta de navegación",
-               expert="Para usuarios avanzados", related="Ver también", copy="Copiar"),
+               expert="Para usuarios avanzados", related="Ver también", copy="Copiar",
+               enlarge="Ampliar la imagen"),
     "it": dict(guide="Guida", home="Inizio della guida", crumbs="Percorso", expert="Per utenti esperti",
-               related="Vedi anche", copy="Copia"),
+               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine"),
     "pt-br": dict(guide="Guia", home="Início do guia", crumbs="Trilha de navegação",
-                  expert="Para usuários experientes", related="Veja também", copy="Copiar"),
+                  expert="Para usuários experientes", related="Veja também", copy="Copiar",
+                  enlarge="Ampliar a imagem"),
 }
 IND = "      "
 
 
-def typographic(text):
-    """The typographic apostrophe between letters"""
-    return re.sub(r"(?<=\w)'(?=\w)", "’", text)
+def typographic(text, lang):
+    """The typographic apostrophe between letters, and in French the spaces
+    that keep : ; ! ? % » on the line of the word before (and « on the next)"""
+    if LANGS[lang]["typo"]:
+        text = re.sub(r"(?<=\w)'(?=\w)", "’", text)
+    if lang == "fr":
+        # A plain no-break space: the site's font has no narrow one
+        text = re.sub(r" ([:;!?%»])", "\u00a0\\1", text).replace("« ", "«\u00a0")
+    return text
 
 
 def inline(text, lang, strong_first=False):
@@ -76,8 +84,7 @@ def inline(text, lang, strong_first=False):
             out.append(f"<code>{html.escape(part[1:-1], quote=False)}</code>")
             continue
         part = html.escape(part, quote=False)
-        if LANGS[lang]["typo"]:
-            part = typographic(part)
+        part = typographic(part, lang)
         part = re.sub(r"\[\[([^\]]+)\]\]", r"<kbd>\1</kbd>", part)
         part = re.sub(r"\{\{(.+?)\}\}", r'<span class="here">\1</span>', part)
         part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', part)
@@ -90,8 +97,7 @@ def inline(text, lang, strong_first=False):
 
 
 def attr(text, lang):
-    if LANGS[lang]["typo"]:
-        text = typographic(text)
+    text = typographic(text, lang)
     return html.escape(text, quote=False).replace('"', "&quot;")
 
 
@@ -227,12 +233,15 @@ class Page:
         if line.startswith("!shot "):
             flush()
             name, alt, caption = [p.strip() for p in line[6:].split(" | ")]
-            # build.sh drops the figure while the image does not exist
+            src = f"{self.img}{name}.webp"
+            # The link has its own words: around the image, it would be named
+            # by the whole description. build.sh drops the figure while the
+            # image does not exist.
+            enlarge = f'<a class="enlarge" href="{src}">{WORDS[lang]["enlarge"]}</a>'
             out += [f"{IND}<!-- shot:{name} -->",
                     f'{IND}<figure class="shot">',
-                    f'{IND}  <a href="{self.img}{name}.webp"><img src="{self.img}{name}.webp" '
-                    f'loading="lazy" alt="{attr(alt, lang)}"></a>',
-                    f"{IND}  <figcaption>{inline(caption, lang)}</figcaption>",
+                    f'{IND}  <img src="{src}" loading="lazy" alt="{attr(alt, lang)}">',
+                    f"{IND}  <figcaption>{inline(caption, lang)} {enlarge}</figcaption>",
                     f"{IND}</figure>",
                     f"{IND}<!-- /shot -->"]
             return i + 1
@@ -275,6 +284,7 @@ class Page:
             return i
         if line.startswith("<"):
             flush()
+            line = re.sub(r">([^<]+)", lambda m: ">" + typographic(m[1], self.lang), line)
             out.append(f"{IND}{line}")
             return i + 1
         return None
@@ -327,8 +337,9 @@ def frame(home, page_path, depth):
 def nav(lang, pages, current):
     """The side nav: every page, and the sections of this one"""
     w = WORDS[lang]
-    out = [f'      <nav id="doc-nav" class="doc-nav" aria-label="{w["guide"]}">',
-           f'        <h2>{w["guide"]}</h2>',
+    # Its title is not a heading: it would come before the page's own
+    out = [f'      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">',
+           f'        <p id="doc-nav-title" class="nav-title">{w["guide"]}</p>',
            "        <ul>"]
     for name, page in pages.items():
         if current == "index":

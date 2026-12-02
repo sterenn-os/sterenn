@@ -220,7 +220,7 @@ if (searchButton) {
 
 // Screenshots, and the guide's pictures: a full size viewer instead of
 // opening the image alone; the link still works without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a, .shot > a")];
+const shotLinks = [...document.querySelectorAll(".gallery figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
@@ -245,15 +245,26 @@ if (shotLinks.length && window.HTMLDialogElement) {
     const link = shotLinks[index];
     setZoom(false);
     image.src = link.href;
-    image.alt = (link.querySelector("img") || link.parentElement.querySelector("img")).alt;
-    const figcaption = link.parentElement.querySelector("figcaption");
-    caption.innerHTML = figcaption ? figcaption.innerHTML : "";
+    const figure = link.closest("figure");
+    image.alt = figure.querySelector("img").alt;
+    const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
+    figcaption?.querySelector(".enlarge")?.remove();
+    caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
   };
-  shotLinks.forEach((link, i) => link.addEventListener("click", (event) => {
-    event.preventDefault();
-    show(i);
-    viewer.showModal();
-  }));
+  shotLinks.forEach((link, i) => {
+    const open = (event) => {
+      event.preventDefault();
+      show(i);
+      viewer.showModal();
+    };
+    link.addEventListener("click", open);
+    // In the guide, the picture opens it too (its link is for the keyboard)
+    if (link.matches(".enlarge")) {
+      const picture = link.closest("figure").querySelector("img");
+      picture.classList.add("opens");
+      picture.addEventListener("click", open);
+    }
+  });
   viewer.addEventListener("click", (event) => {
     const step = event.target.closest("[data-step]");
     if (step) show(index + Number(step.dataset.step));

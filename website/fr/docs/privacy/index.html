@@ -72,8 +72,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
       <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Confidentialité et sécurité</span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
-        <h2>Guide</h2>
+      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
+        <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
@@ -110,19 +110,19 @@
 
     <section class="block">
       <h2 id="sends">Ce que Sterenn OS envoie</h2>
-      <p>Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de lui-même :</p>
+      <p>Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de lui-même :</p>
       <ul>
-        <li><b>Les mises à jour</b>, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d’applications de COSMIC, et Homebrew si vous l’utilisez, avec les statistiques d’utilisation de Homebrew désactivées.</li>
-        <li><b>Le comptage hebdomadaire de Fedora</b> : une requête anonyme par semaine aux serveurs de Fedora, avec la version de Fedora et un âge approximatif du système mais aucun identifiant, pour que Fedora sache combien de systèmes l’utilisent.</li>
-        <li><b>Firefox</b> : la télémétrie, les études, le contenu sponsorisé et la mesure publicitaire sont désactivés. uBlock Origin bloque les publicités et les traqueurs, et les sites s’ouvrent en HTTPS dès que possible.</li>
-        <li><b>Applis web</b> : à la première ouverture de cet outil, il récupère le logo de chaque site proposé auprès de ce site, ou à défaut auprès du service d’icônes de Google. Pour un site que vous ajoutez, seul ce site est interrogé, pour son nom et son logo.</li>
-        <li><b>Les comptes enfants avec le filtre web activé</b> : pour bloquer les sites, les noms des sites qu’ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel.</li>
+        <li><b>Les mises à jour</b>, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d’applications de COSMIC, et Homebrew si vous l’utilisez, avec les statistiques d’utilisation de Homebrew désactivées.</li>
+        <li><b>Le comptage hebdomadaire de Fedora</b> : une requête anonyme par semaine aux serveurs de Fedora, avec la version de Fedora et un âge approximatif du système mais aucun identifiant, pour que Fedora sache combien de systèmes l’utilisent.</li>
+        <li><b>Firefox</b> : la télémétrie, les études, le contenu sponsorisé et la mesure publicitaire sont désactivés. uBlock Origin bloque les publicités et les traqueurs, et les sites s’ouvrent en HTTPS dès que possible.</li>
+        <li><b>Applis web</b> : à la première ouverture de cet outil, il récupère le logo de chaque site proposé auprès de ce site, ou à défaut auprès du service d’icônes de Google. Pour un site que vous ajoutez, seul ce site est interrogé, pour son nom et son logo.</li>
+        <li><b>Les comptes enfants avec le filtre web activé</b> : pour bloquer les sites, les noms des sites qu’ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel.</li>
         <li><b>Tailscale</b> est installé mais ne rejoint aucun réseau tant que vous ne vous y connectez pas.</li>
       </ul>
       <details class="switch expert">
         <summary><strong>Pour les initiés</strong></summary>
         <div>
-          <p>Pour arrêter le comptage de Fedora, ou le service Tailscale si vous ne l’utilisez pas :</p>
+          <p>Pour arrêter le comptage de Fedora, ou le service Tailscale si vous ne l’utilisez pas :</p>
           <div class="code">
             <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
 sudo systemctl disable --now tailscaled.service</code></pre>
@@ -134,11 +134,11 @@ sudo systemctl disable --now tailscaled.service</code></pre>
 
     <section class="block">
       <h2 id="permissions">Ce à quoi chaque application peut accéder</h2>
-      <p>Les applications de COSMIC Store tournent à l’écart du système, et n’atteignent que ce qui leur est permis : vos fichiers, votre caméra, le réseau…</p>
+      <p>Les applications de COSMIC Store tournent à l’écart du système, et n’atteignent que ce qui leur est permis : vos fichiers, votre caméra, le réseau…</p>
       <ul>
         <li><b>Flatseal</b>, dans la bibliothèque d’applications, montre et change ce à quoi chaque application peut accéder.</li>
         <li><b>Le pare-feu</b> est activé, et bloque les connexions venues de l’extérieur que rien n’a demandées. L’application <b>Pare-feu</b> change ses réglages.</li>
-        <li><b>Le système lui-même</b> est en lecture seule : les applications ne peuvent pas le modifier, et une mise à jour le remplace en entier.</li>
+        <li><b>Le système lui-même</b> est en lecture seule : les applications ne peuvent pas le modifier, et une mise à jour le remplace en entier.</li>
       </ul>
     </section>
 
@@ -146,8 +146,8 @@ sudo systemctl disable --now tailscaled.service</code></pre>
       <h2 id="fixes">Les correctifs de sécurité</h2>
       <ul>
         <li><b>Le système</b> reçoit une mise à jour testée par semaine, le mardi. Un correctif de Fedora, correctifs de sécurité compris, y arrive 8 à 14 jours après sa sortie chez Fedora, et un correctif urgent peut arriver plus tôt.</li>
-        <li><b>Firefox, Thunderbird et les autres applications</b> de COSMIC Store n’attendent pas : elles se mettent à jour chaque jour.</li>
-        <li>Seules les versions actuelles reçoivent des correctifs. Un ordinateur gardé sur une version plus ancienne (voir <a href="../updates/#older">Utiliser une version plus ancienne</a>) n’en reçoit plus : reprenez les mises à jour dès que possible.</li>
+        <li><b>Firefox, Thunderbird et les autres applications</b> de COSMIC Store n’attendent pas : elles se mettent à jour chaque jour.</li>
+        <li>Seules les versions actuelles reçoivent des correctifs. Un ordinateur gardé sur une version plus ancienne (voir <a href="../updates/#older">Utiliser une version plus ancienne</a>) n’en reçoit plus : reprenez les mises à jour dès que possible.</li>
       </ul>
     </section>
 
@@ -164,7 +164,7 @@ sudo systemctl disable --now tailscaled.service</code></pre>
 sha256sum -c sterenn-live-amd64.iso.sha256</code></pre>
             <button type="button" class="copy" data-copy>Copier</button>
           </div>
-          <p>Les images du système sont signées aussi, et les systèmes installés refusent les mises à jour non signées. Chaque image porte aussi une liste signée de ses paquets (un SBOM SPDX) :</p>
+          <p>Les images du système sont signées aussi, et les systèmes installés refusent les mises à jour non signées. Chaque image porte aussi une liste signée de ses paquets (un SBOM SPDX) :</p>
           <div class="code">
             <pre><code>cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
 cosign verify-attestation --key cosign.pub --type spdxjson \
@@ -177,13 +177,13 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
     <section class="block">
       <h2 id="report">Signaler un problème de sécurité</h2>
-      <p>Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l’explique la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">politique de sécurité</a>, plutôt que dans une discussion publique.</p>
+      <p>Vous avez trouvé un problème de sécurité dans Sterenn OS ? Signalez-le en privé, comme l’explique la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md">politique de sécurité</a>, plutôt que dans une discussion publique.</p>
     </section>
 
     <nav class="block related" aria-labelledby="related">
       <h2 id="related">Voir aussi</h2>
       <ul>
-        <li><a href="../parental/#limits">Contrôle parental : ce qu’il ne peut pas empêcher</a></li>
+        <li><a href="../parental/#limits">Contrôle parental : ce qu’il ne peut pas empêcher</a></li>
         <li><a href="../files/#encryption">Chiffrer le disque</a></li>
         <li><a href="../updates/">Mises à jour</a></li>
       </ul>

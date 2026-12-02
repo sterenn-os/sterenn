@@ -72,8 +72,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
       <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Fichiers et sauvegardes</span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
-        <h2>Guide</h2>
+      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
+        <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
@@ -113,11 +113,11 @@
 
     <section class="block">
       <h2 id="where">Où sont vos fichiers</h2>
-      <p><b>Fichiers</b>, dans le dock (<kbd>Super</kbd> + <kbd>E</kbd>), ouvre votre dossier personnel : <b>Documents</b>, <b>Téléchargements</b>, <b>Images</b>, <b>Musique</b>, <b>Vidéos</b> et les autres. Chaque personne de l’ordinateur a le sien.</p>
+      <p><b>Fichiers</b>, dans le dock (<kbd>Super</kbd> + <kbd>E</kbd>), ouvre votre dossier personnel : <b>Documents</b>, <b>Téléchargements</b>, <b>Images</b>, <b>Musique</b>, <b>Vidéos</b> et les autres. Chaque personne de l’ordinateur a le sien.</p>
       <!-- shot:files -->
       <figure class="shot">
-        <a href="../../../img/guide/files.webp"><img src="../../../img/guide/files.webp" loading="lazy" alt="La fenêtre Fichiers : à gauche, Récents, le dossier personnel, Documents, Téléchargements, Musique, Images, Vidéos, la corbeille et le réseau ; à droite, les dossiers du dossier personnel, dont Bureau, Documents, Téléchargements, Jeux, Musique et Images."></a>
-        <figcaption>Fichiers, sur le dossier personnel.</figcaption>
+        <img src="../../../img/guide/files.webp" loading="lazy" alt="La fenêtre Fichiers : à gauche, Récents, le dossier personnel, Documents, Téléchargements, Musique, Images, Vidéos, la corbeille et le réseau ; à droite, les dossiers du dossier personnel, dont Bureau, Documents, Téléchargements, Jeux, Musique et Images.">
+        <figcaption>Fichiers, sur le dossier personnel. <a class="enlarge" href="../../../img/guide/files.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
@@ -128,27 +128,27 @@
 
     <section class="block">
       <h2 id="backup">Protéger vos fichiers</h2>
-      <p>Une copie de vos fichiers sur une clé USB ou un autre disque, refaite toute seule chaque jour : si l’ordinateur tombe en panne ou est perdu, rien n’est perdu.</p>
+      <p>Une copie de vos fichiers sur une clé USB ou un autre disque, refaite toute seule chaque jour : si l’ordinateur tombe en panne ou est perdu, rien n’est perdu.</p>
       <ol class="do">
         <li>Branchez une clé USB ou un disque externe.</li>
         <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Protéger vos fichiers</b>, et cliquez sur <b>Mettre en place</b>.</li>
-        <li>L’application <b>Sauvegardes</b> s’ouvre et vous guide : choisissez le disque, puis lancez la première copie.</li>
+        <li>L’application <b>Sauvegardes</b> s’ouvre et vous guide : choisissez le disque, puis lancez la première copie.</li>
       </ol>
       <!-- shot:backup -->
       <figure class="shot">
-        <a href="../../../img/guide/backup.webp"><img src="../../../img/guide/backup.webp" loading="lazy" alt="La page Protéger vos fichiers d’Outils Sterenn OS : pas encore en place, vos documents et vos photos ne sont que sur cet ordinateur, avec un bouton Mettre en place, puis les trois étapes : brancher une clé USB ou un disque externe, le choisir dans Sauvegardes, c’est tout."></a>
-        <figcaption>Protéger vos fichiers, dans Outils Sterenn OS.</figcaption>
+        <img src="../../../img/guide/backup.webp" loading="lazy" alt="La page Protéger vos fichiers d’Outils Sterenn OS : pas encore en place, vos documents et vos photos ne sont que sur cet ordinateur, avec un bouton Mettre en place, puis les trois étapes : brancher une clé USB ou un disque externe, le choisir dans Sauvegardes, c’est tout.">
+        <figcaption>Protéger vos fichiers, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/backup.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Les copies suivantes se font ensuite toutes seules. Laissez le disque branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.</p>
-      <p class="note"><strong>Bon à savoir.</strong> Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.</p>
+      <p>Les copies suivantes se font ensuite toutes seules. Laissez le disque branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.</p>
+      <p class="note"><strong>Bon à savoir.</strong> Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.</p>
     </section>
 
     <section class="block">
       <h2 id="restore">Récupérer un fichier</h2>
       <ol class="do">
-        <li>Un fichier supprimé va d’abord dans la <b>Corbeille</b> : voir <a href="#trash">La corbeille</a>.</li>
-        <li>Il n’y est plus ? Branchez votre disque de sauvegarde, ouvrez <b>Sauvegardes</b>, puis l’onglet <b>Restaurer</b>.</li>
+        <li>Un fichier supprimé va d’abord dans la <b>Corbeille</b> : voir <a href="#trash">La corbeille</a>.</li>
+        <li>Il n’y est plus ? Branchez votre disque de sauvegarde, ouvrez <b>Sauvegardes</b>, puis l’onglet <b>Restaurer</b>.</li>
         <li>Choisissez le dossier ou le fichier, le jour de la copie, puis cliquez sur <b>Restaurer</b>.</li>
       </ol>
     </section>
@@ -163,16 +163,16 @@
       <h2 id="free-up-space">Libérer de l’espace</h2>
       <ol class="do">
         <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Libérer de l’espace</b>.</li>
-        <li>Cliquez sur <b>Nettoyer</b> : cela retire ce qui ne sert plus à rien, comme ce que les applications retirées ont laissé et les anciens téléchargements du système. Vos fichiers restent tels quels.</li>
+        <li>Cliquez sur <b>Nettoyer</b> : cela retire ce qui ne sert plus à rien, comme ce que les applications retirées ont laissé et les anciens téléchargements du système. Vos fichiers restent tels quels.</li>
         <li><b>Vider</b> vide la corbeille. <b>Voir ce qui prend de la place</b> montre les dossiers les plus gros.</li>
       </ol>
       <!-- shot:free-up-space -->
       <figure class="shot">
-        <a href="../../../img/guide/free-up-space.webp"><img src="../../../img/guide/free-up-space.webp" loading="lazy" alt="La page Libérer de l’espace : la place utilisée et libre sur le disque, avec Voir ce qui prend de la place ; Nettoyer le système, avec Nettoyer ; la corbeille, vide. Sous Automatiquement : Supprimer les fichiers restés plus de 30 jours dans la corbeille, et Prévenir quand le disque est presque plein, tous deux activés."></a>
-        <figcaption>Libérer de l’espace, dans Outils Sterenn OS.</figcaption>
+        <img src="../../../img/guide/free-up-space.webp" loading="lazy" alt="La page Libérer de l’espace : la place utilisée et libre sur le disque, avec Voir ce qui prend de la place ; Nettoyer le système, avec Nettoyer ; la corbeille, vide. Sous Automatiquement : Supprimer les fichiers restés plus de 30 jours dans la corbeille, et Prévenir quand le disque est presque plein, tous deux activés.">
+        <figcaption>Libérer de l’espace, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/free-up-space.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s’affiche pas sur le compte d’un enfant.</p>
+      <p>Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s’affiche pas sur le compte d’un enfant.</p>
     </section>
 
     <section class="block">
@@ -184,25 +184,25 @@
       </ol>
       <!-- shot:other-disks -->
       <figure class="shot">
-        <a href="../../../img/guide/other-disks.webp"><img src="../../../img/guide/other-disks.webp" loading="lazy" alt="La page Autres disques : un disque dur de 1 Go au format Linux, bien pour une bibliothèque Steam, non coché ; puis un bouton Appliquer."></a>
-        <figcaption>Autres disques, dans Outils Sterenn OS.</figcaption>
+        <img src="../../../img/guide/other-disks.webp" loading="lazy" alt="La page Autres disques : un disque dur de 1 Go au format Linux, bien pour une bibliothèque Steam, non coché ; puis un bouton Appliquer.">
+        <figcaption>Autres disques, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/other-disks.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Un disque au format Windows (NTFS) ne s’ouvre que si Windows a été complètement arrêté : dans Windows, désactivez le démarrage rapide. Le disque où Windows est installé reste fermé, pour que rien ne puisse l’abîmer. Les clés USB ne sont pas concernées : elles s’ouvrent quand vous les branchez.</p>
+      <p>Un disque au format Windows (NTFS) ne s’ouvre que si Windows a été complètement arrêté : dans Windows, désactivez le démarrage rapide. Le disque où Windows est installé reste fermé, pour que rien ne puisse l’abîmer. Les clés USB ne sont pas concernées : elles s’ouvrent quand vous les branchez.</p>
     </section>
 
     <section class="block">
       <h2 id="change-computers">Changer d’ordinateur</h2>
       <p>Emportez vos réglages, vos applications et vos fichiers sur un autre ordinateur sous Sterenn OS.</p>
       <ol class="do">
-        <li>Sur l’ancien ordinateur, ouvrez <b>Outils Sterenn OS</b>, puis <b>Changer d’ordinateur</b>, et cliquez sur <b>Enregistrer</b> à côté de <b>Enregistrer mes réglages</b>. Un fichier est enregistré dans <b>Documents</b> : copiez-le sur une clé USB.</li>
+        <li>Sur l’ancien ordinateur, ouvrez <b>Outils Sterenn OS</b>, puis <b>Changer d’ordinateur</b>, et cliquez sur <b>Enregistrer</b> à côté de <b>Enregistrer mes réglages</b>. Un fichier est enregistré dans <b>Documents</b> : copiez-le sur une clé USB.</li>
         <li>Copiez aussi vos documents et vos photos sur la clé USB, ou envoyez-les par Wi-Fi avec <b>LocalSend</b>, ouvert sur les deux ordinateurs.</li>
         <li>Sur le nouvel ordinateur, ouvrez la même page, cliquez sur <b>Reprendre…</b>, choisissez le fichier enregistré, cochez ce que vous voulez reprendre, puis cliquez sur <b>Reprendre</b>.</li>
       </ol>
       <!-- shot:change-computers -->
       <figure class="shot">
-        <a href="../../../img/guide/change-computers.webp"><img src="../../../img/guide/change-computers.webp" loading="lazy" alt="La page Changer d’ordinateur : Enregistrer mes réglages, avec un bouton Enregistrer ; Reprendre mes réglages, avec Reprendre… ; et Mes fichiers, avec Ouvrir LocalSend."></a>
-        <figcaption>Changer d’ordinateur, dans Outils Sterenn OS.</figcaption>
+        <img src="../../../img/guide/change-computers.webp" loading="lazy" alt="La page Changer d’ordinateur : Enregistrer mes réglages, avec un bouton Enregistrer ; Reprendre mes réglages, avec Reprendre… ; et Mes fichiers, avec Ouvrir LocalSend.">
+        <figcaption>Changer d’ordinateur, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/change-computers.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
       <p>Le fichier de réglages contient l’apparence, le clavier et les raccourcis, et la liste de vos applications, qui se réinstallent toutes seules.</p>
@@ -210,11 +210,11 @@
 
     <section class="block">
       <h2 id="encryption">Chiffrer le disque</h2>
-      <p>Le chiffrement rend vos fichiers illisibles sans votre phrase de passe si l’ordinateur est perdu ou volé. Il se choisit à l’installation de Sterenn OS : dans l’installateur, cochez <b>Chiffrer mes données</b> et choisissez une phrase de passe. Faites-le sur un ordinateur portable. Il ne peut pas être activé plus tard sans réinstaller : voir le <a href="../../install/">guide d’installation</a>.</p>
+      <p>Le chiffrement rend vos fichiers illisibles sans votre phrase de passe si l’ordinateur est perdu ou volé. Il se choisit à l’installation de Sterenn OS : dans l’installateur, cochez <b>Chiffrer mes données</b> et choisissez une phrase de passe. Faites-le sur un ordinateur portable. Il ne peut pas être activé plus tard sans réinstaller : voir le <a href="../../install/">guide d’installation</a>.</p>
       <details class="switch expert">
         <summary><strong>Pour les initiés</strong></summary>
         <div>
-          <p>Les mises à jour ne remplacent que le système : votre dossier personnel, vos applications et leurs réglages restent, ainsi que vos changements dans <code>/etc</code>. Pour des sauvegardes dans un terminal, <code>restic</code>, <code>borg</code> et <code>rclone</code> sont installés. Les applications Flatpak gardent leurs données dans <code>~/.var/app</code>.</p>
+          <p>Les mises à jour ne remplacent que le système : votre dossier personnel, vos applications et leurs réglages restent, ainsi que vos changements dans <code>/etc</code>. Pour des sauvegardes dans un terminal, <code>restic</code>, <code>borg</code> et <code>rclone</code> sont installés. Les applications Flatpak gardent leurs données dans <code>~/.var/app</code>.</p>
         </div>
       </details>
     </section>

@@ -837,8 +837,8 @@ main {
 .search-open kbd { margin-left: auto; font-size: .75rem; }
 .search-open[hidden] { display: none; }
 
-.doc-nav h2 {
-  margin: 20px 0 6px;
+.doc-nav .nav-title {
+  margin: 0 0 6px;
   padding: 0 10px;
   color: var(--text);
   font-size: .74rem;
@@ -846,8 +846,6 @@ main {
   letter-spacing: .09em;
   text-transform: uppercase;
 }
-
-.doc-nav h2:first-child { margin-top: 0; }
 
 .doc-nav ul { margin: 0; padding: 0; list-style: none; }
 
@@ -1073,17 +1071,11 @@ main {
 
 .shot { margin: 24px 0 32px; }
 
-.shot a {
-  display: block;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 auto;
-}
-
 .shot img {
   display: block;
   max-width: 100%;
   height: auto;
+  margin: 0 auto;
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 12px 32px rgb(0 0 0 / .35);
@@ -1095,6 +1087,9 @@ main {
   font-size: .9rem;
   text-align: center;
 }
+
+.shot img.opens { cursor: zoom-in; }
+.shot .enlarge { margin-left: 6px; white-space: nowrap; }
 
 .block .note { margin: 16px 0; }
 .note strong:first-child { color: var(--text); }

@@ -72,8 +72,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
       <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Accessibilité</span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
-        <h2>Guide</h2>
+      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
+        <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
@@ -106,12 +106,12 @@
         <li><a href="./" aria-current="page">Accessibilité</a></li>
       </ol>
       <h1>Accessibilité</h1>
-      <p class="lead">Pour ceux qui voient moins bien, entendent moins bien, ou préfèrent le clavier : texte plus grand, zoom, lecteur d’écran et plus encore, tout est inclus.</p>
+      <p class="lead">Pour ceux qui voient moins bien, entendent moins bien, ou préfèrent le clavier : texte plus grand, zoom, lecteur d’écran et plus encore, tout est inclus.</p>
       <p>Les réglages de cette page sont dans <b>Paramètres</b>, <b>Accessibilité</b>. Le bouton d’accessibilité du panneau, le petit personnage sur sa droite, active et désactive les plus utilisés.</p>
       <!-- shot:settings-accessibility -->
       <figure class="shot">
-        <a href="../../../img/guide/settings-accessibility.webp"><img src="../../../img/guide/settings-accessibility.webp" loading="lazy" alt="Paramètres, sur Accessibilité : sous Vue, Lecteur d’écran, Loupe, Mode contraste élevé, Inverser les couleurs et Filtres de couleurs ; sous Audition, Jouer l’audio stéréo en mono."></a>
-        <figcaption>Accessibilité, dans Paramètres.</figcaption>
+        <img src="../../../img/guide/settings-accessibility.webp" loading="lazy" alt="Paramètres, sur Accessibilité : sous Vue, Lecteur d’écran, Loupe, Mode contraste élevé, Inverser les couleurs et Filtres de couleurs ; sous Audition, Jouer l’audio stéréo en mono.">
+        <figcaption>Accessibilité, dans Paramètres. <a class="enlarge" href="../../../img/guide/settings-accessibility.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -123,7 +123,7 @@
         <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>À votre goût</b>.</li>
         <li>À côté de <b>Affichage</b>, cliquez sur <b>Grand</b>.</li>
       </ol>
-      <p>Le même choix est sur la première page du tour Premiers pas. Sur un petit écran, la ligne est <b>Échelle de l’écran</b> à la place : cliquez sur <b>Paramètres d’affichage</b>. Pour des pas plus fins, ouvrez <b>Paramètres</b>, puis <b>Écrans</b>, et changez l'<b>Échelle</b>.</p>
+      <p>Le même choix est sur la première page du tour Premiers pas. Sur un petit écran, la ligne est <b>Échelle de l’écran</b> à la place : cliquez sur <b>Paramètres d’affichage</b>. Pour des pas plus fins, ouvrez <b>Paramètres</b>, puis <b>Écrans</b>, et changez l'<b>Échelle</b>.</p>
     </section>
 
     <section class="block">
@@ -137,7 +137,7 @@
 
     <section class="block">
       <h2 id="screen-reader">Faire lire l’écran à voix haute</h2>
-      <p>Le lecteur d’écran lit à voix haute ce qui a le focus du clavier : boutons, menus, texte.</p>
+      <p>Le lecteur d’écran lit à voix haute ce qui a le focus du clavier : boutons, menus, texte.</p>
       <ul>
         <li>Appuyez sur <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd> pour l’activer ou le désactiver, partout.</li>
         <li>Ou activez <b>Lecteur d’écran</b> dans <b>Paramètres</b>, <b>Accessibilité</b>.</li>
@@ -146,25 +146,25 @@
 
     <section class="block">
       <h2 id="contrast">Contraste et couleurs</h2>
-      <p>Dans <b>Paramètres</b>, <b>Accessibilité</b> :</p>
+      <p>Dans <b>Paramètres</b>, <b>Accessibilité</b> :</p>
       <ul>
         <li><b>Mode contraste élevé</b> fait ressortir le texte et les bordures.</li>
         <li><b>Inverser les couleurs</b> change le clair en sombre et le sombre en clair.</li>
         <li><b>Filtres de couleurs</b> aide à distinguer les couleurs (vert et rouge, bleu et jaune), ou montre tout en niveaux de gris.</li>
       </ul>
-      <p>Le thème sombre peut aussi être désactivé pour des fonds clairs : voir <a href="../devices/#look">Sombre ou clair</a>.</p>
+      <p>Le thème sombre peut aussi être désactivé pour des fonds clairs : voir <a href="../devices/#look">Sombre ou clair</a>.</p>
     </section>
 
     <section class="block">
       <h2 id="hearing">Audition</h2>
-      <p><b>Jouer l’audio stéréo en mono</b>, dans <b>Paramètres</b>, <b>Accessibilité</b>, envoie tout le son dans les deux oreilles : utile avec un seul écouteur, ou avec une perte d’audition d’un côté.</p>
+      <p><b>Jouer l’audio stéréo en mono</b>, dans <b>Paramètres</b>, <b>Accessibilité</b>, envoie tout le son dans les deux oreilles : utile avec un seul écouteur, ou avec une perte d’audition d’un côté.</p>
     </section>
 
     <section class="block">
       <h2 id="keyboard">Utiliser le clavier seul</h2>
-      <p>Tout peut se faire sans souris :</p>
+      <p>Tout peut se faire sans souris :</p>
       <ul>
-        <li><kbd>Super</kbd> ouvre le lanceur : tapez le nom d’une application ou d’un réglage, puis <kbd>Entrée</kbd>.</li>
+        <li><kbd>Super</kbd> ouvre le lanceur : tapez le nom d’une application ou d’un réglage, puis <kbd>Entrée</kbd>.</li>
         <li><kbd>Alt</kbd> + <kbd>Tab</kbd> passe d’une fenêtre à l’autre, <kbd>Super</kbd> + les flèches d’une fenêtre en mosaïque à l’autre.</li>
         <li><kbd>Tab</kbd> passe d’un bouton au suivant dans une fenêtre, <kbd>Espace</kbd> ou <kbd>Entrée</kbd> l’actionne.</li>
         <li><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Espace</kbd> ouvre le menu rapide, et <kbd>Super</kbd> + <kbd>F1</kbd> montre tous les raccourcis.</li>

@@ -72,8 +72,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
       <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Pour les initiés</span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
-        <h2>Guide</h2>
+      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
+        <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
@@ -109,7 +109,7 @@
         <li><a href="./" aria-current="page">Pour les initiés</a></li>
       </ol>
       <h1>Pour les initiés</h1>
-      <p class="lead">Rien sur cette page n’est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d’un bloc, et vos applications et vos outils vivent à part.</p>
+      <p class="lead">Rien sur cette page n’est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d’un bloc, et vos applications et vos outils vivent à part.</p>
     </section>
 
     <section class="block">
@@ -117,26 +117,26 @@
       <p>Dans <b>Outils Sterenn OS</b>, le bouton <b>Pour les initiés</b>, en bas de la boîte à outils, rassemble ce qui sert quand on sait ce qu’on fait.</p>
       <!-- shot:experienced -->
       <figure class="shot">
-        <a href="../../../img/guide/experienced.webp"><img src="../../../img/guide/experienced.webp" loading="lazy" alt="La page Pour les initiés : Afficher les détails techniques ; Recevoir les nouveautés en avance ; Une version plus ancienne, avec Choisir… ; Réglages du micrologiciel (BIOS/UEFI), avec Redémarrer ; Machines virtuelles, avec Installer ; Outils de développement, avec Afficher ; et FlatPark."></a>
-        <figcaption>Pour les initiés, dans Outils Sterenn OS.</figcaption>
+        <img src="../../../img/guide/experienced.webp" loading="lazy" alt="La page Pour les initiés : Afficher les détails techniques ; Recevoir les nouveautés en avance ; Une version plus ancienne, avec Choisir… ; Réglages du micrologiciel (BIOS/UEFI), avec Redémarrer ; Machines virtuelles, avec Installer ; Outils de développement, avec Afficher ; et FlatPark.">
+        <figcaption>Pour les initiés, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/experienced.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
         <li><b>Afficher les détails techniques</b> ajoute la commande <code>ujust</code> correspondante en bas de chaque outil, et la version exacte et le journal de mise à jour à <b>Mettre à jour</b>.</li>
-        <li><b>Réglages du micrologiciel (BIOS/UEFI)</b> redémarre dans les réglages propres de l’ordinateur : ordre de démarrage, virtualisation, Secure Boot.</li>
+        <li><b>Réglages du micrologiciel (BIOS/UEFI)</b> redémarre dans les réglages propres de l’ordinateur : ordre de démarrage, virtualisation, Secure Boot.</li>
         <li><b>Machines virtuelles</b> installe virt-manager, pour faire tourner Windows ou un autre Linux dans une fenêtre.</li>
-        <li><b>FlatPark</b> ajoute à COSMIC Store des applications venues d’ailleurs que Flathub. Elles sont moins vérifiées : c’est désactivé par défaut.</li>
+        <li><b>FlatPark</b> ajoute à COSMIC Store des applications venues d’ailleurs que Flathub. Elles sont moins vérifiées : c’est désactivé par défaut.</li>
       </ul>
     </section>
 
     <section class="block">
       <h2 id="terminal">Le terminal</h2>
-      <p><b>Terminal</b> est dans le dock, ou <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>. Chaque nouveau terminal affiche un message d’accueil avec une astuce : <code>uwelcome toggle</code> le désactive ou le réactive. <code>fastfetch</code> affiche les informations du système.</p>
+      <p><b>Terminal</b> est dans le dock, ou <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>. Chaque nouveau terminal affiche un message d’accueil avec une astuce : <code>uwelcome toggle</code> le désactive ou le réactive. <code>fastfetch</code> affiche les informations du système.</p>
     </section>
 
     <section class="block">
       <h2 id="ujust">Les commandes ujust</h2>
-      <p><code>ujust</code> lance les raccourcis fournis avec le système. Tapez <code>ujust</code> pour tous les lister, ou <code>ujust --choose</code> pour en choisir un dans un menu. Chaque commande <code>install-…</code> a sa commande <code>remove-…</code>. Les plus utiles :</p>
+      <p><code>ujust</code> lance les raccourcis fournis avec le système. Tapez <code>ujust</code> pour tous les lister, ou <code>ujust --choose</code> pour en choisir un dans un menu. Chaque commande <code>install-…</code> a sa commande <code>remove-…</code>. Les plus utiles :</p>
       <dl class="commands">
       <dt><code>ujust update</code></dt>
       <dd>Mettre à jour le système, les applications et Homebrew maintenant.</dd>
@@ -145,13 +145,13 @@
       <dt><code>ujust update-firmware</code></dt>
       <dd>Installer les mises à jour du micrologiciel (BIOS/UEFI, SSD, station d’accueil…).</dd>
       <dt><code>ujust switch-channel</code></dt>
-      <dd>Passer d’un canal de mise à jour à l’autre : <code>stable</code>, <code>testing</code> et <code>dev</code>.</dd>
+      <dd>Passer d’un canal de mise à jour à l’autre : <code>stable</code>, <code>testing</code> et <code>dev</code>.</dd>
       <dt><code>ujust install-dev-tools</code></dt>
-      <dd>Des outils de développement, choisis dans un menu : Docker, VS Code, Podman Desktop…</dd>
+      <dd>Des outils de développement, choisis dans un menu : Docker, VS Code, Podman Desktop…</dd>
       <dt><code>ujust install-cli-tools</code></dt>
-      <dd>Des outils en ligne de commande : bat, eza, fd, ripgrep, zoxide…</dd>
+      <dd>Des outils en ligne de commande : bat, eza, fd, ripgrep, zoxide…</dd>
       <dt><code>ujust install-microsoft-fonts</code></dt>
-      <dd>Les polices Microsoft : Arial, Times New Roman, Verdana…</dd>
+      <dd>Les polices Microsoft : Arial, Times New Roman, Verdana…</dd>
       <dt><code>ujust install-gaming</code></dt>
       <dd>Steam et Heroic (Epic Games, GOG, Amazon).</dd>
       <dt><code>ujust toggle-flatpark</code></dt>
@@ -163,21 +163,21 @@
       <dt><code>ujust reset-cosmic-config</code></dt>
       <dd>Remettre à zéro tous les réglages de COSMIC (une copie est gardée).</dd>
       <dt><code>ujust toggle-battery-limit</code></dt>
-      <dd>Arrêter la charge du portable à 80 %.</dd>
+      <dd>Arrêter la charge du portable à 80 %.</dd>
       <dt><code>ujust clean-system</code></dt>
-      <dd>Retirer ce qui ne sert plus : runtimes Flatpak, images de conteneurs inutilisées, anciens téléchargements de Homebrew.</dd>
+      <dd>Retirer ce qui ne sert plus : runtimes Flatpak, images de conteneurs inutilisées, anciens téléchargements de Homebrew.</dd>
       <dt><code>ujust toggle-tpm2</code></dt>
       <dd>Déverrouiller le disque chiffré avec la puce TPM2.</dd>
       <dt><code>ujust enroll-secure-boot-key</code></dt>
-      <dd>NVIDIA avec Secure Boot : inscrire la clé du pilote.</dd>
+      <dd>NVIDIA avec Secure Boot : inscrire la clé du pilote.</dd>
       <dt><code>ujust report-bug</code></dt>
       <dd>Ouvrir un rapport de bug avec les détails de votre système déjà remplis.</dd>
       </dl>
     </section>
 
     <section class="block">
-      <h2 id="homebrew">Outils en ligne de commande : Homebrew</h2>
-      <p>Les outils en ligne de commande s’installent dans votre dossier personnel avec Homebrew :</p>
+      <h2 id="homebrew">Outils en ligne de commande : Homebrew</h2>
+      <p>Les outils en ligne de commande s’installent dans votre dossier personnel avec Homebrew :</p>
       <div class="code">
         <pre><code>brew search ripgrep
 brew install ripgrep</code></pre>
@@ -186,8 +186,8 @@ brew install ripgrep</code></pre>
     </section>
 
     <section class="block">
-      <h2 id="distrobox">Paquets d’autres distributions : Distrobox</h2>
-      <p>Un paquet qui n’existe que pour une autre distribution tourne dans un conteneur qui partage votre dossier personnel. <b>DistroShelf</b> les crée avec une fenêtre, ou dans un terminal :</p>
+      <h2 id="distrobox">Paquets d’autres distributions : Distrobox</h2>
+      <p>Un paquet qui n’existe que pour une autre distribution tourne dans un conteneur qui partage votre dossier personnel. <b>DistroShelf</b> les crée avec une fenêtre, ou dans un terminal :</p>
       <div class="code">
         <pre><code>distrobox create --name arch --image archlinux:latest
 distrobox enter arch</code></pre>
@@ -197,21 +197,21 @@ distrobox enter arch</code></pre>
 
     <section class="block">
       <h2 id="dev-tools">Outils de développement</h2>
-      <p>Dans <b>Installer des applications</b>, <b>Développement</b> installe des éditeurs de code, des langages et des conteneurs : VS Code, Docker, Zed, Neovim et d’autres. Dans un terminal, <code>ujust install-dev-tools</code> propose la même chose dans un menu, avec Lima.</p>
+      <p>Dans <b>Installer des applications</b>, <b>Développement</b> installe des éditeurs de code, des langages et des conteneurs : VS Code, Docker, Zed, Neovim et d’autres. Dans un terminal, <code>ujust install-dev-tools</code> propose la même chose dans un menu, avec Lima.</p>
     </section>
 
     <section class="block">
       <h2 id="channels">Canaux de mise à jour et versions</h2>
       <ul>
-        <li><code>stable</code>, par défaut : une mise à jour par semaine, après une semaine de tests sur <code>testing</code>.</li>
-        <li><code>testing</code> : une mise à jour chaque jour. <b>Recevoir les nouveautés en avance</b> dans Outils Sterenn OS y fait passer.</li>
-        <li><code>dev</code> : chaque changement, pour les testeurs.</li>
+        <li><code>stable</code>, par défaut : une mise à jour par semaine, après une semaine de tests sur <code>testing</code>.</li>
+        <li><code>testing</code> : une mise à jour chaque jour. <b>Recevoir les nouveautés en avance</b> dans Outils Sterenn OS y fait passer.</li>
+        <li><code>dev</code> : chaque changement, pour les testeurs.</li>
       </ul>
       <div class="code">
         <pre><code>ujust switch-channel testing</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
       </div>
-      <p>Chaque build a sa propre version, comme <code>F45.20261130</code> : Fedora 45, construite le 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases">page des versions</a> liste celles de chaque semaine. Pour rester sur l’une d’elles, puis revenir aux mises à jour normales (sur l’image NVIDIA, écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>) :</p>
+      <p>Chaque build a sa propre version, comme <code>F45.20261130</code> : Fedora 45, construite le 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases">page des versions</a> liste celles de chaque semaine. Pour rester sur l’une d’elles, puis revenir aux mises à jour normales (sur l’image NVIDIA, écrivez <code>sterenn-nvidia</code> au lieu de <code>sterenn</code>) :</p>
       <div class="code">
         <pre><code># Rester sur cette version
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
@@ -219,12 +219,12 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
       </div>
-      <p><b>Une version plus ancienne</b>, dans Outils Sterenn OS, fait la même chose avec une fenêtre : voir <a href="../updates/#older">Utiliser une version plus ancienne</a>.</p>
+      <p><b>Une version plus ancienne</b>, dans Outils Sterenn OS, fait la même chose avec une fenêtre : voir <a href="../updates/#older">Utiliser une version plus ancienne</a>.</p>
     </section>
 
     <section class="block">
       <h2 id="tpm2">Déverrouiller le disque avec la puce TPM</h2>
-      <p>Sur un disque chiffré, la puce TPM2 de l’ordinateur peut déverrouiller le disque au démarrage à la place de la phrase de passe :</p>
+      <p>Sur un disque chiffré, la puce TPM2 de l’ordinateur peut déverrouiller le disque au démarrage à la place de la phrase de passe :</p>
       <div class="code">
         <pre><code>ujust toggle-tpm2</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
@@ -233,7 +233,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
 
     <section class="block">
       <h2 id="secure-boot">Secure Boot et NVIDIA</h2>
-      <p>Sur l’image NVIDIA avec Secure Boot activé, le pilote ne se charge qu’une fois sa clé inscrite. <b>Pilote NVIDIA</b>, dans Outils Sterenn OS, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande <b>Enroll MOK</b>, avec le mot de passe <code>sterennos</code> (tapé sur une disposition QWERTY).</p>
+      <p>Sur l’image NVIDIA avec Secure Boot activé, le pilote ne se charge qu’une fois sa clé inscrite. <b>Pilote NVIDIA</b>, dans Outils Sterenn OS, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande <b>Enroll MOK</b>, avec le mot de passe <code>sterennos</code> (tapé sur une disposition QWERTY).</p>
       <div class="code">
         <pre><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>

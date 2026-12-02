@@ -72,8 +72,8 @@
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Rechercher<kbd>/</kbd>
       </button>
       <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav"><small>Sur cette page</small><span>Partager l’ordinateur</span></button>
-      <nav id="doc-nav" class="doc-nav" aria-label="Guide">
-        <h2>Guide</h2>
+      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">
+        <p id="doc-nav-title" class="nav-title">Guide</p>
         <ul>
           <li><a href="../">Accueil du guide</a></li>
           <li><a href="../start/">Bien démarrer</a></li>
@@ -104,22 +104,22 @@
         <li><a href="./" aria-current="page">Partager l’ordinateur</a></li>
       </ol>
       <h1>Partager l’ordinateur</h1>
-      <p class="lead">Un compte par personne : chacun retrouve ses fichiers, son fond d’écran et ses réglages, et les enfants leurs propres règles.</p>
+      <p class="lead">Un compte par personne : chacun retrouve ses fichiers, son fond d’écran et ses réglages, et les enfants leurs propres règles.</p>
     </section>
 
     <section class="block">
       <h2 id="accounts">Un compte pour chaque personne</h2>
       <p>Donnez à chaque personne son propre compte, plutôt que d’en partager un. Ses fichiers restent à part, et chaque enfant a ses propres règles.</p>
       <ul>
-        <li><b>Un parent</b> a besoin d’un compte administrateur : il peut installer des applications, mettre à jour l’ordinateur et changer le contrôle parental. Le compte créé à l’installation de Sterenn OS en est un.</li>
+        <li><b>Un parent</b> a besoin d’un compte administrateur : il peut installer des applications, mettre à jour l’ordinateur et changer le contrôle parental. Le compte créé à l’installation de Sterenn OS en est un.</li>
         <li><b>Un autre adulte</b> reçoit un compte standard, ou administrateur s’il s’occupe aussi de l’ordinateur.</li>
-        <li><b>Un enfant</b> reçoit un compte enfant, créé dans Contrôle parental : voir <a href="../parental/#add-child">Ajouter un compte enfant</a>.</li>
+        <li><b>Un enfant</b> reçoit un compte enfant, créé dans Contrôle parental : voir <a href="../parental/#add-child">Ajouter un compte enfant</a>.</li>
       </ul>
-      <p>À la fin du tour Premiers pas, un parent voit <b>Qui utilise cet ordinateur ?</b> : les adultes et les enfants dans une seule liste, avec <b>Ajouter un adulte</b> et <b>Ajouter un enfant</b>.</p>
+      <p>À la fin du tour Premiers pas, un parent voit <b>Qui utilise cet ordinateur ?</b> : les adultes et les enfants dans une seule liste, avec <b>Ajouter un adulte</b> et <b>Ajouter un enfant</b>.</p>
       <!-- shot:parental-family -->
       <figure class="shot">
-        <a href="../../../img/guide/parental-family.webp"><img src="../../../img/guide/parental-family.webp" loading="lazy" alt="La fenêtre Qui utilise cet ordinateur ? : Sterenn, adulte, administrateur, c’est vous ; Léa, enfant, entre 2 h et 3 h par jour et pas d’ordinateur de 20:30 à 07:00, avec un bouton Régler…. Puis les boutons Ajouter un adulte et Ajouter un enfant, et en dessous : chacun choisit son compte sur l’écran de connexion, et Super + Ctrl + Échap change de personne sans fermer votre session."></a>
-        <figcaption>Qui utilise cet ordinateur ?, à la fin du tour.</figcaption>
+        <img src="../../../img/guide/parental-family.webp" loading="lazy" alt="La fenêtre Qui utilise cet ordinateur ? : Sterenn, adulte, administrateur, c’est vous ; Léa, enfant, entre 2 h et 3 h par jour et pas d’ordinateur de 20:30 à 07:00, avec un bouton Régler…. Puis les boutons Ajouter un adulte et Ajouter un enfant, et en dessous : chacun choisit son compte sur l’écran de connexion, et Super + Ctrl + Échap change de personne sans fermer votre session.">
+        <figcaption>Qui utilise cet ordinateur ?, à la fin du tour. <a class="enlarge" href="../../../img/guide/parental-family.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -142,7 +142,7 @@
         <li>Votre session se verrouille, et l’écran de connexion s’ouvre pour l’autre personne.</li>
         <li>Pour revenir, choisissez votre compte sur l’écran de connexion et tapez votre mot de passe.</li>
       </ol>
-      <p>Tant qu’une session est ouverte, l’écran de connexion n’éteint pas et ne redémarre pas l’ordinateur, pour qu’aucun travail non enregistré ne soit perdu : revenez d’abord dans la session.</p>
+      <p>Tant qu’une session est ouverte, l’écran de connexion n’éteint pas et ne redémarre pas l’ordinateur, pour qu’aucun travail non enregistré ne soit perdu : revenez d’abord dans la session.</p>
     </section>
 
     <section class="block">
@@ -150,7 +150,7 @@
       <p>Dès que l’ordinateur a deux comptes, <b>Fichiers</b> montre un dossier <b>Famille</b> dans sa barre latérale, le même pour tous les comptes. Les photos, les devoirs ou la liste de courses qu’on y met peuvent être ouverts et modifiés par tout le monde.</p>
       <ul>
         <li>Un enfant dont le parent a désactivé <b>Dossier Famille</b> dans Contrôle parental peut seulement ouvrir ses fichiers.</li>
-        <li>L’application <b>Sauvegardes</b> enregistre seulement votre dossier personnel : pour garder aussi une copie du dossier Famille, ajoutez-le aux dossiers qu’elle sauvegarde.</li>
+        <li>L’application <b>Sauvegardes</b> enregistre seulement votre dossier personnel : pour garder aussi une copie du dossier Famille, ajoutez-le aux dossiers qu’elle sauvegarde.</li>
       </ul>
       <p class="note"><strong>Bon à savoir.</strong> Le dossier Famille apparaît à la connexion suivante, une fois le deuxième compte ajouté.</p>
     </section>
