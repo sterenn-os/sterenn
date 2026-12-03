@@ -268,6 +268,8 @@ elif (( errors == 0 )); then
     fi
     # The website and the README show some of these screenshots: dark ones
     python3 -I "${TESTS_DIR}/check-site-shots.py" "${OUT}/${SHOTS}" || errors=1
+    # A picked account picture's ring: round and centered on it
+    python3 -I "${TESTS_DIR}/check-avatar-rings.py" "${OUT}/${SHOTS}" || errors=1
     demo_journal
 fi
 

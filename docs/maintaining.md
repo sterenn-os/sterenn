@@ -95,9 +95,9 @@ changes to COSMIC no longer fitting the new code:
   fuzz). What it changes on the login and lock screens, to check again after
   regenerating it:
   - With 2 to 8 accounts, a row of account pictures under the password field
-    (the users menu stays). Every picture is a rounded square (21 % of its
-    side, as in the tour and Parental controls), and an account without one
-    gets COSMIC's default picture.
+    (the users menu stays). Every picture is a disc, as in the tour and
+    Parental controls, its selection ring centered on it, and an account
+    without one gets COSMIC's default picture.
   - A login message (wrong password, login refused by parental controls)
     shows in a light box with an icon instead of red text, and is cleared
     when another account is selected.

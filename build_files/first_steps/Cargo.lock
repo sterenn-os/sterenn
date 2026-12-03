@@ -4751,6 +4751,7 @@ version = "0.1.0"
 name = "sterenn-tour"
 version = "0.1.0"
 dependencies = [
+ "iced_accessibility",
  "image",
  "libcosmic",
  "ron",

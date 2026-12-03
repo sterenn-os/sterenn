@@ -177,23 +177,12 @@ pub fn tile_style(selected: bool) -> theme::Button {
     }
 }
 
-/// How round the corners of a person's picture are, as a share of its side:
-/// the same shape at every size (9 px at 43 px, like the wallpapers'
-/// thumbnails in the tour). The login and lock screens use the same share
-/// (PICTURE_CORNER in build_files/greeter/user-switch.patch)
-const CORNER: f32 = 0.21;
-
-/// The corner radius of a person's picture `size` pixels wide
-fn corner(size: f32) -> f32 {
-    (size * CORNER).round()
-}
-
-/// A person's picture (a PNG or JPEG file) as a square with rounded corners
-/// and a smooth edge, at `size` pixels a side: the image widget's own
-/// rounding has a jagged edge. COSMIC Settings shows these pictures round;
-/// the login and lock screens show them in this same shape. None when the
-/// file cannot be read.
-pub fn rounded_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
+/// A person's picture (a PNG or JPEG file) as a disc with a smooth edge,
+/// `size` pixels wide: the image widget's own rounding has a jagged edge.
+/// COSMIC Settings, the login and lock screens show these pictures round
+/// too (build_files/greeter/user-switch.patch). None when the file cannot
+/// be read.
+pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
     // The format from the content: AccountsService's copies
     // (/var/lib/AccountsService/icons/<user>) have no extension
     let picture = image::ImageReader::open(path)
@@ -206,7 +195,7 @@ pub fn rounded_picture(path: &std::path::Path, size: u32) -> Option<widget::imag
         .resize_to_fill(size, size, image::imageops::FilterType::CatmullRom)
         .into_rgba8();
     for (x, y, pixel) in picture.enumerate_pixels_mut() {
-        let coverage = rounded_coverage(size as f32, x as f32 + 0.5, y as f32 + 0.5);
+        let coverage = disc_coverage(size as f32, x as f32 + 0.5, y as f32 + 0.5);
         pixel[3] = (f32::from(pixel[3]) * coverage).round() as u8;
     }
     Some(widget::image::Handle::from_rgba(
@@ -216,32 +205,30 @@ pub fn rounded_picture(path: &std::path::Path, size: u32) -> Option<widget::imag
     ))
 }
 
-/// How much of the pixel centred on (x, y) lies inside a rounded square
-/// `size` pixels wide (0 to 1): its signed distance to the edge, so that
+/// How much of the pixel centred on (x, y) lies inside the disc that fills
+/// a square `size` pixels wide (0 to 1): its distance to the edge, so that
 /// the edge is smooth
-fn rounded_coverage(size: f32, x: f32, y: f32) -> f32 {
+fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
     let half = size / 2.0;
-    let radius = corner(size);
-    let qx = (x - half).abs() - (half - radius);
-    let qy = (y - half).abs() - (half - radius);
-    let outside = qx.max(0.0).hypot(qy.max(0.0));
-    let distance = outside + qx.max(qy).min(0.0) - radius;
+    let distance = (x - half).hypot(y - half) - half;
     (0.5 - distance).clamp(0.0, 1.0)
 }
 
 /// A button for a person's picture, `size` pixels wide: the selected (or
 /// focused) one outlined in the accent color, a fainter outline on hover,
-/// drawn over the picture's edge in its rounded shape, as the image buttons
-/// of the wallpapers
+/// a ring drawn over the picture's edge. `name` is what screen readers say.
+/// On whole pixels, so that the picture keeps its size and its ring stays
+/// centered on it.
 pub fn picture_button<'a, M: Clone + 'a>(
     handle: widget::image::Handle,
     size: u16,
     selected: bool,
+    name: String,
     on_press: M,
-) -> widget::Button<'a, M> {
+) -> cosmic::Element<'a, M> {
     let ring = move |width: f32, alpha: f32, theme: &cosmic::Theme| {
         let mut style = widget::button::Style::new();
-        style.border_radius = corner(f32::from(size)).into();
+        style.border_radius = (f32::from(size) / 2.0).into();
         style.border_width = width;
         let mut color: cosmic::iced::Color = theme.cosmic().accent.base.into();
         color.a = alpha;
@@ -259,6 +246,8 @@ pub fn picture_button<'a, M: Clone + 'a>(
         })
         .padding(0)
         .on_press(on_press)
+        .name(name)
+        .apply(crate::whole_pixels::whole_pixels)
 }
 
 /// One of two choices, as two joined buttons ("Normal | Large"): the one
@@ -369,7 +358,7 @@ pub fn layout_cards<'a, M: Clone + 'static>(
 
 #[cfg(test)]
 mod tests {
-    use super::{rounded_coverage, rounded_picture};
+    use super::{disc_coverage, round_picture};
 
     #[test]
     fn picture_without_extension() {
@@ -379,25 +368,30 @@ mod tests {
         image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
             .save_with_format(&path, image::ImageFormat::Png)
             .unwrap();
-        let picture = rounded_picture(&path, 8);
+        let picture = round_picture(&path, 8);
         std::fs::remove_file(&path).unwrap();
         assert!(picture.is_some());
     }
 
     #[test]
-    fn rounded_square_edges() {
-        // The middle and the middle of each side are covered
-        assert_eq!(rounded_coverage(43.0, 21.5, 21.5), 1.0);
-        assert_eq!(rounded_coverage(43.0, 0.5, 21.5), 1.0);
-        assert_eq!(rounded_coverage(43.0, 21.5, 42.5), 1.0);
-        // The corner pixel is outside, the rounding is symmetric
-        assert_eq!(rounded_coverage(43.0, 0.5, 0.5), 0.0);
-        assert_eq!(
-            rounded_coverage(43.0, 2.5, 4.5),
-            rounded_coverage(43.0, 40.5, 38.5)
-        );
-        // The edge of the rounding is partly covered (smooth)
-        let edge = rounded_coverage(43.0, 1.5, 4.5);
+    fn disc_edges() {
+        // The middle and the middle of each side are covered, at an odd
+        // size (the tour's 43 px) as at an even one
+        for size in [43.0, 56.0] {
+            let half = size / 2.0;
+            assert_eq!(disc_coverage(size, half, half), 1.0);
+            assert_eq!(disc_coverage(size, 1.5, half), 1.0);
+            assert_eq!(disc_coverage(size, half, size - 1.5), 1.0);
+            // The corner pixel is outside, the disc is symmetric
+            assert_eq!(disc_coverage(size, 0.5, 0.5), 0.0);
+            assert_eq!(
+                disc_coverage(size, 3.5, 9.5),
+                disc_coverage(size, size - 3.5, size - 9.5)
+            );
+            assert_eq!(disc_coverage(size, 3.5, 9.5), disc_coverage(size, 9.5, 3.5));
+        }
+        // The edge is partly covered (smooth)
+        let edge = disc_coverage(43.0, 1.5, 14.5);
         assert!(edge > 0.0 && edge < 1.0, "{edge}");
     }
 }
