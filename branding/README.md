@@ -236,12 +236,14 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 ## Avatars
 
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
-`system_files/usr/share/pixmaps/faces/`: a white drawing on a colored
-gradient with a few faint stars, in the style of the dock icons, one hue per
-avatar. `pop-robot.png`, the picture COSMIC Settings gives accounts without
-one, is a link to `planet.png`.
+`system_files/usr/share/pixmaps/faces/`: a white drawing on a gradient with
+a few faint stars, in the style of the dock icons. Each avatar has a color of
+its own, lively without being loud and spread over the hue wheel, at a
+contrast of at least 3:1 with the drawing. `pop-robot.png`, the picture
+COSMIC Settings gives accounts without one, is a link to `planet.png`.
 
-- `avatars/make.py`: draws the SVGs into `avatars/svg/`
+- `avatars/make.py`: draws the SVGs into `avatars/svg/`; `avatars/oklch.py`
+  finds each color at the contrast it asks for
 - `avatars/bbox.js` measures each drawing; `avatars/offsets.json` holds the
   shifts that center it
 - `avatars/earth-ortho.py`: the land of the Earth avatar

@@ -9,28 +9,22 @@ shifts that centre it in the picture (ground lines excluded).
 import json, math, random, pathlib
 OUT = pathlib.Path(__file__).parent / "svg"; OUT.mkdir(exist_ok=True)
 W = "#fff"
-# One hue per avatar, spread around the colour wheel (degrees), so that no two
-# accounts look alike; the shooting
-# star is neutral (slate), the radio dish too (stone). Gradient from light (top left) to dark.
-import colorsys
-HUES = {"astronaut": 0, "rover": 15, "rocket": 32, "constellation": 46, "ufo": 75,
-        "alien": 100, "telescope": 128, "comet": 152, "earth": 175, "aurora": 193,
-        "planet": 220, "galaxy": 243, "moon": 263, "black-hole": 283, "orbit": 303,
-        "satellite": 325, "eclipse": 345, "star": 60, "lander": 140, "capsule": 207}
-def hsl(h, s, l):
-    r, g, b = colorsys.hls_to_rgb(h / 360, l, s)
-    return "#%02x%02x%02x" % (round(r * 255), round(g * 255), round(b * 255))
+# One colour per avatar, spread over the wheel and lively without being loud,
+# like the tints of a nebula: OKLCH hue, mostly close to what the drawing evokes.
+# Deep yellows and limes are left out: at this contrast they turn khaki
+from oklch import at_contrast
+HUES = {"rocket": 12, "eclipse": 27, "rover": 40.5, "lander": 53.5, "star": 66, "ufo": 145, "alien": 157.5,
+        "station": 170.5, "comet": 188.5, "radio-dish": 207.5, "satellite": 226, "earth": 238.5,
+        "astronaut": 250, "planet": 262, "moon": 275, "constellation": 287.5, "black-hole": 299,
+        "telescope": 310.5, "galaxy": 321.5, "orbit": 333, "shooting-star": 345.5, "capsule": 358}
+CHROMA = .15
+RATIO = 3.25  # contrast of the white drawing with the colour: 3:1 even on the light top
 def colors(name):
-    if name == "shooting-star":
-        return ("#94a3b8", "#1e293b")
-    if name == "radio-dish":
-        return ("#a8a29e", "#292524")
+    """The gradient (light top left, the colour, deeper bottom right, as the
+    dock icons) and the deep shade of the details"""
     h = HUES[name]
-    # yellows and greens look lighter: darker so the white drawing stands out
-    dim = .06 if 40 <= h <= 140 else 0
-    # Muted, night-sky tones: moderate saturation, same depth for all
-    sat = .36 if 90 <= h <= 150 else .44
-    return (hsl(h, sat, .56 - dim), hsl(h, sat + .06, .26 - dim / 2))
+    return ((at_contrast(h, CHROMA, RATIO / 1.22), at_contrast(h, CHROMA, RATIO), at_contrast(h, CHROMA, RATIO * 1.4)),
+            at_contrast(h, CHROMA, 9.0))
 def planet(d): return f'''<ellipse cx="128" cy="128" rx="84" ry="22" fill="none" stroke="{W}" stroke-width="9" opacity=".55" transform="rotate(-18 128 128)"/>
 <circle cx="128" cy="128" r="46" fill="{W}"/><path d="M96 110c8-10 20-15 32-15" stroke="{d}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".2"/>
 <path d="M44 128A84 22 0 0 0 212 128" fill="none" stroke="{W}" stroke-width="9" stroke-linecap="round" transform="rotate(-18 128 128)"/>'''
@@ -79,18 +73,12 @@ def galaxy(d):
         arms += f'<path d="{path}" fill="{W}" opacity=".9" transform="rotate(-25 128 128)"/>'
     return (f'<ellipse cx="128" cy="128" rx="44" ry="26" fill="{W}" opacity=".2" transform="rotate(-25 128 128)"/>'
             + arms + f'<circle cx="128" cy="128" r="17" fill="{W}"/>')
-def ribbon(x0, x1, y, amp, thick, phase):
-    # Wavy band with tapered ends
-    top, bot = [], []
-    for i in range(41):
-        x = x0 + (x1 - x0) * i / 40
-        c = y + amp * math.sin(phase + (x - x0) / (x1 - x0) * 2.4 * math.pi) - (x - x0) * 0.25
-        t = thick * math.sin(math.pi * i / 40) ** 0.6
-        top.append((x, c - t / 2)); bot.append((x, c + t / 2))
-    return "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in top + bot[::-1]) + "z"
-def aurora(d): return (f'<path d="{ribbon(50, 206, 112, 9, 26, 0.3)}" fill="{W}" opacity=".3"/>'
-    f'<path d="{ribbon(56, 200, 132, 8, 14, 0.8)}" fill="{W}" opacity=".6"/>'
-    f'<path d="M50 196l48-62 24 28 30-42 54 76z" fill="{W}" stroke="{W}" stroke-width="6" stroke-linejoin="round"/>')
+def station(d): return f'''<rect x="40" y="124" width="176" height="8" rx="3" fill="{W}"/>
+<g fill="{W}" opacity=".8"><rect x="46" y="74" width="30" height="46" rx="3"/><rect x="46" y="136" width="30" height="46" rx="3"/>
+<rect x="180" y="74" width="30" height="46" rx="3"/><rect x="180" y="136" width="30" height="46" rx="3"/></g>
+<path d="M46 97h30M46 159h30M180 97h30M180 159h30M61 74v46M61 136v46M195 74v46M195 136v46" stroke="{d}" stroke-width="3" opacity=".3"/>
+<rect x="112" y="94" width="32" height="68" rx="12" fill="{W}"/><rect x="92" y="118" width="72" height="20" rx="8" fill="{W}"/>
+<circle cx="128" cy="112" r="5" fill="{d}" opacity=".5"/>'''
 def orbit(d): return f'''<ellipse cx="128" cy="128" rx="88" ry="40" fill="none" stroke="{W}" stroke-width="6" opacity=".5" transform="rotate(-25 128 128)"/>
 <ellipse cx="128" cy="128" rx="58" ry="24" fill="none" stroke="{W}" stroke-width="5" opacity=".75" transform="rotate(30 128 128)"/>
 <circle cx="128" cy="128" r="24" fill="{W}"/><circle cx="206" cy="92" r="12" fill="{W}"/><circle cx="82" cy="100" r="8" fill="{W}"/>'''
@@ -140,15 +128,15 @@ def radiodish(d): return f'''<g transform="rotate(-30 120 120)"><path d="M58 104
 <path d="M120 150l-26 56h52z" fill="{W}" opacity=".75"/><rect x="80" y="204" width="80" height="10" rx="5" fill="{W}"/>
 <path d="M166 66a26 26 0 0 1 22 22M172 46a46 46 0 0 1 38 38" stroke="{W}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>'''
 GLYPHS=[("planet",planet),("moon",moon),("comet",comet),("rocket",rocket),("satellite",satellite),("telescope",telescope),
-        ("astronaut",helmet),("constellation",constellation),("galaxy",galaxy),("aurora",aurora),("orbit",orbit),("shooting-star",shooting),("ufo",ufo),("eclipse",eclipse),("black-hole",blackhole),("rover",rover),("earth",earth),("alien",alien),
+        ("astronaut",helmet),("constellation",constellation),("galaxy",galaxy),("station",station),("orbit",orbit),("shooting-star",shooting),("ufo",ufo),("eclipse",eclipse),("black-hole",blackhole),("rover",rover),("earth",earth),("alien",alien),
         ("star",star),("lander",lander),("capsule",capsule),("radio-dish",radiodish)]
 # Ground drawn edge to edge, outside the centred drawing
 GROUND={"rover":'<path d="M-10 190c50-16 90-10 140-4s80 4 136-8v90H-10z" fill="#fff" opacity=".3"/>'}
 OFF={k:tuple(v) for k,v in json.loads((pathlib.Path(__file__).parent/"offsets.json").read_text()).items()} if (pathlib.Path(__file__).parent/"offsets.json").exists() else {}
 for name,fn in GLYPHS:
-    c1,c2=colors(name)
+    (c1,c2,c3),d=colors(name)
     random.seed(name); stars="".join(f'<circle cx="{random.uniform(8,248):.0f}" cy="{random.uniform(8,248):.0f}" r="{random.choice([1,1.3,1.8])}" fill="#fff" opacity="{random.uniform(.25,.6):.2f}"/>' for _ in range(22))
-    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></radialGradient></defs>
-<rect width="256" height="256" fill="url(#g)"/>{stars}<g class="ground">{GROUND.get(name,"").replace("{d}",c2)}</g><g transform="translate({OFF.get(name,(0,0))[0]} {OFF.get(name,(0,0))[1]})">{fn(c2)}</g></svg>'''
+    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="g" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset=".55" stop-color="{c2}"/><stop offset="1" stop-color="{c3}"/></linearGradient></defs>
+<rect width="256" height="256" fill="url(#g)"/>{stars}<g class="ground">{GROUND.get(name,"").replace("{d}",d)}</g><g transform="translate({OFF.get(name,(0,0))[0]} {OFF.get(name,(0,0))[1]})">{fn(d)}</g></svg>'''
     (OUT/f"{name}.svg").write_text(svg)
 print("ok")
