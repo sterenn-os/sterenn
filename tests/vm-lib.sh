@@ -707,6 +707,10 @@ desktop_tour() {
         vm "pkill -u ${DEMO_USER} -f cosmic-initial-setup" || true
         sleep 8
     fi
+    # The top of the screen starts with a band of dots, as high as the
+    # panel, that stays until the desktop is drawn again (this VM draws
+    # without a GPU): the light theme and back draw it again
+    redraw_desktop || warn "could not draw the desktop again before the screenshots"
     if [[ "${first_steps}" == true ]]; then
         first_steps_shots || true
     fi
@@ -1131,6 +1135,17 @@ PY
     vm 'journalctl -b --no-pager -u fprintd.service | tail -n 6; systemctl unmask --runtime fprintd.service' || true
     vm 'systemctl restart cosmic-greeter.service' || true
     wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
+}
+
+# Switches the test user's desktop to the light theme and back, which draws
+# the whole desktop again
+redraw_desktop() {
+    local mode_dir="~${DEMO_USER}/.config/cosmic/com.system76.CosmicTheme.Mode/v1"
+    vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${mode_dir} && printf false > ${mode_dir}/is_dark'" \
+        || return 1
+    sleep 5
+    vm "runuser -u ${DEMO_USER} -- sh -c 'printf true > ${mode_dir}/is_dark'" || return 1
+    sleep 5
 }
 
 # Sterenn OS's first steps tour, which opens at the first login of a new
