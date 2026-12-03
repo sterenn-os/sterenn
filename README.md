@@ -1,10 +1,10 @@
 <p align="center"><img src="branding/logo/sterenn-readme-banner.svg" alt="Sterenn OS" width="720"></p>
 
-Sterenn OS is an independent Fedora Atomic image with the
-[COSMIC](https://system76.com/cosmic) desktop. It is built on the
-[Universal Blue](https://universal-blue.org/) base images and inspired by
-Bluefin, but it is not part of, affiliated with or endorsed by Universal Blue
-or Bluefin.
+Sterenn OS is an independent image with the
+[COSMIC](https://system76.com/cosmic) desktop. It is built on Fedora Atomic
+and the [Universal Blue](https://universal-blue.org/) base images, and
+inspired by Bluefin, but it is not part of, affiliated with or endorsed by
+Fedora, Universal Blue or Bluefin.
 
 It is an atomic (bootc) system: updates are applied in the background, take
 effect on the next reboot, and can be rolled back.
