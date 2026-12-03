@@ -339,13 +339,14 @@ pub(super) fn stepper<'a>(
         .into()
 }
 
-/// Today's screen time of an account, as a caption and a gauge (0 to 1)
-pub(super) fn today(account: &Account) -> (String, Option<f32>) {
+/// Today's screen time of an account, as a caption and a gauge (0 to 1),
+/// and past the limit with only a warning, by how much ("25 min over")
+pub(super) fn today(account: &Account) -> (String, Option<f32>, Option<String>) {
     let Some(rules) = &account.rules else {
-        return (tr("No limits").to_owned(), None);
+        return (tr("No limits").to_owned(), None, None);
     };
     let Some(now) = Now::read() else {
-        return (String::new(), None);
+        return (String::new(), None, None);
     };
     let used = account.usage.used_today(&now);
     let verdict = parental_rules::verdict(rules, used, &account.extra, &now);
@@ -359,12 +360,27 @@ pub(super) fn today(account: &Account) -> (String, Option<f32>) {
             } else {
                 (used as f32 / allowed as f32).min(1.0)
             }),
+            verdict
+                .over
+                .then(|| fill(tr("{} over"), &duration(used.saturating_sub(allowed)))),
         ),
         None if rules.bedtime_enabled || rules.web_filter => {
-            (fill(tr("Today: {}"), &duration(used)), None)
+            (fill(tr("Today: {}"), &duration(used)), None, None)
         }
-        None => (tr("No limits").to_owned(), None),
+        None => (tr("No limits").to_owned(), None, None),
     }
+}
+
+/// A caption in the warning color, as wide as its text
+fn warning_word<'a>(caption: String) -> Element<'a, Message> {
+    text::caption(caption)
+        .class(theme::Text::Custom(|theme| {
+            cosmic::iced::widget::text::Style {
+                color: Some(theme.cosmic().warning_color().into()),
+                ..Default::default()
+            }
+        }))
+        .into()
 }
 
 impl App {
@@ -397,19 +413,31 @@ impl App {
             .collect();
         let mut section = settings::section().title(tr("Child accounts"));
         for account in children {
-            let (caption, gauge) = today(account);
+            let (caption, gauge, over) = today(account);
+            // Past the limit with only a warning: "· 25 min over" after the
+            // time, and the bar, in the warning color
+            let mut line = widget::row::with_capacity(2).push(style::dim_caption(caption.clone()));
+            if let Some(over) = &over {
+                line = line.push(warning_word(format!(" · {over}")));
+            }
             let mut lines = widget::column::with_capacity(3)
                 .spacing(2)
                 .push(style::row_title(account.name.clone()))
-                .push(style::dim_caption(caption.clone()))
+                .push(line)
                 .width(Length::Fill);
             if let Some(gauge) = gauge {
-                lines = lines.push(widget::space::vertical().height(4)).push(
-                    widget::progress_bar::determinate_linear(gauge)
-                        .width(Length::Fill)
-                        .girth(6),
-                );
+                let mut bar = widget::progress_bar::determinate_linear(gauge)
+                    .width(Length::Fill)
+                    .girth(6);
+                if over.is_some() {
+                    bar = bar.bar_color(theme::active().cosmic().warning_color());
+                }
+                lines = lines.push(widget::space::vertical().height(4)).push(bar);
             }
+            let caption = match over {
+                Some(over) => format!("{caption} · {over}"),
+                None => caption,
+            };
             section = section.add(
                 widget::button::custom(
                     settings::item_row(vec![
@@ -716,7 +744,11 @@ impl App {
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),
         };
-        let (caption, _) = today(account);
+        let (caption, _, over) = today(account);
+        let caption = match over {
+            Some(over) => format!("{caption} · {over}"),
+            None => caption,
+        };
         frame_with(
             avatar(account, 52),
             account.name.clone(),

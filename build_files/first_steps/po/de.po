@@ -1226,3 +1226,10 @@ msgstr "Um alle zu sehen, klick oben am Bildschirm auf {}."
 
 msgid "To see them all, click {} at the bottom of the screen."
 msgstr "Um alle zu sehen, klick unten am Bildschirm auf {}."
+
+# The child's rules, with only a warning once the screen time is used up (tour_child.rs)
+msgid "Then, your session stays open until bedtime, and your parents see the extra time."
+msgstr "Danach bleibt deine Sitzung bis zur Schlafenszeit offen, und deine Eltern sehen die zusätzliche Zeit."
+
+msgid "Then, your session stays open, and your parents see the extra time."
+msgstr "Danach bleibt deine Sitzung offen, und deine Eltern sehen die zusätzliche Zeit."

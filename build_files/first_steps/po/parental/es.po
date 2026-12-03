@@ -864,9 +864,6 @@ msgstr "Cuando se acaba el tiempo de pantalla, solo se abren estos sitios, con l
 msgid "When screen time is up"
 msgstr "Cuando se acaba el tiempo de pantalla"
 
-msgid "Keep the applications for school"
-msgstr "Mantener las aplicaciones para la escuela"
-
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
 msgstr "Para terminar los deberes: la sesión sigue abierta, solo con estas aplicaciones. A la hora de dormir, se cierra igualmente."
 
@@ -903,3 +900,50 @@ msgstr "Fin de semana"
 
 msgid "All week"
 msgstr "Todos los días"
+
+# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
+msgid "End of screen time"
+msgstr "Fin del tiempo de pantalla"
+
+msgid "Close the session"
+msgstr "Cerrar la sesión"
+
+msgid "Applications for school"
+msgstr "Aplicaciones para la escuela"
+
+msgid "Only warn"
+msgstr "Solo avisar"
+
+msgid "The session closes. A parent can give more time."
+msgstr "La sesión se cierra. Un padre o una madre puede dar más tiempo."
+
+msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+msgstr "La sesión sigue abierta con solo un aviso, y el tiempo de más aparece en el historial. A la hora de dormir, se cierra igualmente."
+
+# Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
+msgid "Your session stays open. The extra time is noted in the history."
+msgstr "Tu sesión sigue abierta. El tiempo de más queda anotado en el historial."
+
+msgid "Your screen time ends at {}. Your session stays open."
+msgstr "Tu tiempo de pantalla termina a las {}. Tu sesión sigue abierta."
+
+msgid "Screen time is over by {}."
+msgstr "Tiempo de pantalla superado en {}."
+
+msgid "{} over"
+msgstr "{} de más"
+
+msgid "Time over by {}"
+msgstr "Tiempo superado en {}"
+
+msgid "Your session stays open"
+msgstr "Tu sesión sigue abierta"
+
+msgid "Your screen time ends at {}"
+msgstr "Tu tiempo de pantalla termina a las {}"
+
+msgid "1 day over the limit, {} in all"
+msgstr "1 día por encima del límite, {} en total"
+
+msgid "{days} days over the limit, {time} in all"
+msgstr "{days} días por encima del límite, {time} en total"

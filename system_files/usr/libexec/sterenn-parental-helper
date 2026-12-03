@@ -81,7 +81,9 @@ read_rules() {
             weekend: (.limit.weekend | minutes(1440)),
             # One a day, Monday first (rules from before: weekdays, weekend)
             days: ((.limit.days // [range(5) as $_ | .limit.weekdays] + [range(2) as $_ | .limit.weekend])
-                | if type == "array" and length == 7 then map(minutes(1440)) else error("not seven days") end)
+                | if type == "array" and length == 7 then map(minutes(1440)) else error("not seven days") end),
+            # Once it is used up, only a warning (rules from before: closed)
+            warn_only: ((.limit.warn_only // false) | flag)
           },
           bedtime: {
             enabled: (.bedtime.enabled | flag),

@@ -237,11 +237,23 @@ impl ChildTime {
     ) -> (Option<String>, Option<String>) {
         let before = self.end(&self.extra);
         let now = self.verdict(&self.extra);
+        // Past the limit with only a warning: by how much
+        let over = |verdict: &parental_rules::Verdict| {
+            verdict.over.then(|| {
+                let allowed = verdict.allowed_today.unwrap_or(self.used);
+                fill(
+                    tr("Screen time is over by {}."),
+                    &duration(self.used.saturating_sub(allowed)),
+                )
+            })
+        };
         let status = if now.school {
             Some(tr("Only the apps for school are open.").to_owned())
+        } else if now.over {
+            over(&now)
         } else {
             before.map(|(remaining, _)| {
-                let text = if now.school_next {
+                let text = if now.school_next || now.warn_next {
                     tr("Screen time ends in {}.")
                 } else {
                     tr("The session closes in {}.")
@@ -265,9 +277,12 @@ impl ChildTime {
                 minutes,
                 !keep_bedtime,
             ));
-            let school_next = self.verdict(&extra).school_next;
+            let then = self.verdict(&extra);
+            if let Some(still) = over(&then) {
+                return (status, Some(still));
+            }
             match (self.end(&extra), before) {
-                (Some((_, new)), _) if school_next => fill(
+                (Some((_, new)), _) if then.school_next || then.warn_next => fill(
                     tr("Screen time will end at {}."),
                     &parental_rules::clock(new),
                 ),
@@ -351,5 +366,22 @@ mod tests {
         let (now, after) = child.texts(false, 15, true);
         assert_eq!(now.as_deref(), Some("Only the apps for school are open."));
         assert_eq!(after.as_deref(), Some("Screen time will end at 17:14."));
+    }
+
+    #[test]
+    fn with_only_a_warning_the_screen_time_ends_not_the_session() {
+        let mut warn = rules();
+        warn.warn_only = true;
+        let mut child = child(warn);
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Screen time ends in 10 min."));
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:25."));
+        // 25 min over: 15 more minutes are not enough, 30 are
+        child.used = 85 * 60;
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Screen time is over by 25 min."));
+        assert_eq!(after.as_deref(), Some("Screen time is over by 10 min."));
+        let (_, after) = child.texts(false, 30, true);
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:05."));
     }
 }

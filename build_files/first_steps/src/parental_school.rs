@@ -1,37 +1,53 @@
-// Parental controls: "When screen time is up", in a child's Applications
-// tab. With "Keep the applications for school", the session stays open once the
-// screen time is used up, with only the applications and the sites picked
-// for school, until bedtime (the service applies it, parental_daemon.rs;
-// the child is told, parental_agent.rs). The applications are picked on a
-// page of their own, among those the child may use; the sites are a list
-// of sites (parental_site_lists.rs).
+// Parental controls: "End of screen time", in a child's Applications tab:
+// what happens once the screen time is used up. The session closes, or it
+// stays open with only the applications and the sites picked for school, or
+// it stays open and the child is only told (for teenagers); bedtime closes
+// it all the same. The service applies it (parental_daemon.rs), the child is
+// told (parental_agent.rs). The applications for school are picked on a page
+// of their own, among those the child may use; the sites are a list of sites
+// (parental_site_lists.rs).
 
 use super::*;
 
+/// The choices once the screen time is used up, in their order
+pub(super) const LIMIT_ENDS: [(LimitEnd, &str); 3] = [
+    (LimitEnd::Close, "Close the session"),
+    (LimitEnd::School, "Applications for school"),
+    (LimitEnd::Warn, "Only warn"),
+];
+
 impl App {
-    /// The "When screen time is up" section
+    /// The "End of screen time" section
     pub(super) fn school_section<'a>(
         &'a self,
         account: &Account,
         rules: &Rules,
     ) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
-        let mut section = settings::section()
-            .title(tr("When screen time is up"))
-            .add(
-                settings::item_row(vec![
-                    two_lines(
-                        tr("Keep the applications for school"),
-                        tr("To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same.")
-                            .to_owned(),
-                    ),
-                    widget::toggler(rules.school_enabled)
-                        .on_toggle(Message::SchoolEnabled)
-                        .into(),
-                ])
-                .spacing(space_s),
-            );
-        if rules.school_enabled {
+        let end = rules.limit_end();
+        let caption = match end {
+            LimitEnd::Close => tr("The session closes. A parent can give more time."),
+            LimitEnd::School => tr(
+                "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same.",
+            ),
+            LimitEnd::Warn => tr(
+                "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same.",
+            ),
+        };
+        let selected = LIMIT_ENDS.iter().position(|(choice, _)| *choice == end);
+        let mut section = settings::section().title(tr("End of screen time")).add(
+            settings::item_row(vec![
+                two_lines(tr("When screen time is up"), caption.to_owned()),
+                widget::dropdown(
+                    LIMIT_ENDS.map(|(_, name)| tr(name)).to_vec(),
+                    selected,
+                    |index| Message::LimitEnd(LIMIT_ENDS[index].0),
+                )
+                .into(),
+            ])
+            .spacing(space_s),
+        );
+        if end == LimitEnd::School {
             // The applications kept, by name (those installed)
             let kept = rules.school_apps_kept();
             let names: Vec<&str> = self
@@ -149,12 +165,12 @@ impl App {
         frame(avatar(account, 52), title, caption, content.into())
     }
 
-    /// "Keep the applications for school" turned on or off
-    pub(super) fn school_enabled(&mut self, on: bool) -> Task<Message> {
+    /// What happens once the screen time is used up, chosen
+    pub(super) fn limit_end(&mut self, end: LimitEnd) -> Task<Message> {
         let Some(mut rules) = self.shown_rules() else {
             return Task::none();
         };
-        rules.school_enabled = on;
+        rules.set_limit_end(end);
         self.update(Message::Rules(rules))
     }
 

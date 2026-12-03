@@ -1,0 +1,98 @@
+// Parental controls: what the windows' controls send to the app
+// (parental.rs)
+
+use super::*;
+
+#[derive(Clone, Debug)]
+pub(super) enum Message {
+    Accounts(Vec<Account>),
+    Open(String),
+    /// A tab of the child's page
+    Tab(segmented_button::Entity),
+    /// A picture picked for the new child account
+    Face(PathBuf),
+    Back,
+    ShowAdd,
+    /// "Add an adult": COSMIC Settings' Users page
+    AddAdult,
+    /// The window back in front: the accounts read again (one made in
+    /// COSMIC Settings meanwhile)
+    Focused,
+    /// The list of the apps for children opened (true) or closed, an app
+    /// picked or not, and the end of their install
+    KidsChoose(bool),
+    Kid(String, bool),
+    KidsInstalled(Vec<String>, Outcome),
+    /// A change to the rules of the account shown
+    Rules(Rules),
+    /// End of saving the rules: whether it worked (None: cancelled)
+    Saved(String, Rules, Outcome),
+    Name(String),
+    Password(String),
+    TogglePassword,
+    Create,
+    Created(String, Outcome),
+    /// More time: a ready-made amount, - or +, typed (then done with it)
+    Extra(u32),
+    ExtraStep(bool),
+    ExtraEdit(String),
+    ExtraCommit,
+    /// "No limit today" turned on or off
+    NoLimit(bool),
+    /// "Keep to bedtime" turned on or off
+    KeepBedtime(bool),
+    Give,
+    Given(Outcome),
+    Card(CardMessage),
+    Close,
+    CloseToast(widget::ToastId),
+    /// A click on a day of the week, to set its screen time
+    Day(u32),
+    /// "School days", "Weekend" or "All week": those days at once
+    Days(Days),
+    /// Shift pressed or released (a click on a day adds it)
+    Shift(bool),
+    /// - or + next to a time setting
+    Step(Field, bool),
+    /// Typing in a time setting, then done with it (Enter or elsewhere)
+    Edit(Field, String),
+    Commit,
+    /// The installed applications, read
+    /// The applications list, and every launcher (names of the windows in
+    /// front)
+    AppsLoaded(Vec<parental_apps::App>, Vec<parental_apps::App>),
+    OpenApps(String),
+    Search(String),
+    /// "Applications validated by a parent" turned on or off
+    AppsEnabled(bool),
+    /// May add and change files in the Family folder
+    FamilyFolder(bool),
+    /// An application ticked or unticked
+    Allow(String, bool),
+    /// What happens once the screen time is used up; the page of the
+    /// applications for school, one ticked or unticked
+    LimitEnd(LimitEnd),
+    OpenSchoolApps(String),
+    SchoolApp(String, bool),
+    /// "Block it": the terminals allowed, unticked
+    BlockTerminals,
+    /// "Allow all" (true) or "Block all": the applications the search finds
+    AllowAll(bool),
+    /// A toast's Undo: the allowed applications as they were
+    Undo(widget::ToastId, BTreeSet<String>),
+    /// "Modify…": a child's list of sites
+    OpenSites(String, SiteList),
+    /// Typing a site, then adding it to the list shown
+    SiteInput(String),
+    AddSite,
+    /// A site removed from the list shown
+    RemoveSite(String),
+    /// "Social networks" ticked or unticked
+    BlockSocial(bool),
+    /// "Allow" next to a site refused lately
+    AllowRefused(String),
+    /// "No longer a child…"
+    Remove(parental_remove::Remove),
+    /// The history tab's controls
+    History(parental_history::HistoryMessage),
+}

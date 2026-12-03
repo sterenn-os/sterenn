@@ -864,9 +864,6 @@ msgstr ""
 msgid "When screen time is up"
 msgstr ""
 
-msgid "Keep the applications for school"
-msgstr ""
-
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
 msgstr ""
 
@@ -902,4 +899,51 @@ msgid "Weekend"
 msgstr ""
 
 msgid "All week"
+msgstr ""
+
+# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
+msgid "End of screen time"
+msgstr ""
+
+msgid "Close the session"
+msgstr ""
+
+msgid "Applications for school"
+msgstr ""
+
+msgid "Only warn"
+msgstr ""
+
+msgid "The session closes. A parent can give more time."
+msgstr ""
+
+msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+msgstr ""
+
+# Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
+msgid "Your session stays open. The extra time is noted in the history."
+msgstr ""
+
+msgid "Your screen time ends at {}. Your session stays open."
+msgstr ""
+
+msgid "Screen time is over by {}."
+msgstr ""
+
+msgid "{} over"
+msgstr ""
+
+msgid "Time over by {}"
+msgstr ""
+
+msgid "Your session stays open"
+msgstr ""
+
+msgid "Your screen time ends at {}"
+msgstr ""
+
+msgid "1 day over the limit, {} in all"
+msgstr ""
+
+msgid "{days} days over the limit, {time} in all"
 msgstr ""

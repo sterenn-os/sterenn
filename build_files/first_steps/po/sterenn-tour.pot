@@ -1227,3 +1227,10 @@ msgstr ""
 
 msgid "To see them all, click {} at the bottom of the screen."
 msgstr ""
+
+# The child's rules, with only a warning once the screen time is used up (tour_child.rs)
+msgid "Then, your session stays open until bedtime, and your parents see the extra time."
+msgstr ""
+
+msgid "Then, your session stays open, and your parents see the extra time."
+msgstr ""

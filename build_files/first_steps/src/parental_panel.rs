@@ -35,6 +35,9 @@ pub(super) const TEXTS: &[&str] = &[
     "No computer from {}",
     "Only the apps for school stay open",
     "At {}, only the apps for school stay open",
+    "Time over by {}",
+    "Your session stays open",
+    "Your screen time ends at {}",
 ];
 
 /// `--panel`: the applet for a child. An account without rules waits
@@ -70,6 +73,10 @@ pub(super) struct TimeLeft {
     /// or that comes at `end`
     school: bool,
     school_next: bool,
+    /// The time is up, the session stays open with only a warning (until
+    /// `end`); or the screen time ends at `end`, with only a warning
+    over: bool,
+    warn_next: bool,
 }
 
 impl TimeLeft {
@@ -108,6 +115,8 @@ impl TimeLeft {
                 .any(|grant| grant.at >= day_start && grant.minutes == 0),
             school: verdict.school,
             school_next: verdict.school_next,
+            over: verdict.over,
+            warn_next: verdict.warn_next,
         })
     }
 
@@ -122,7 +131,7 @@ impl TimeLeft {
     pub(super) fn look(&self) -> Look {
         let low = self.remaining.is_some_and(|remaining| remaining <= LOW);
         // The time is up: an empty disc, whatever the time to bedtime
-        if self.school {
+        if self.school || self.over {
             return Look::Disc {
                 left: 0.0,
                 low: true,
@@ -148,6 +157,12 @@ impl TimeLeft {
         if self.school {
             return tr("Your time is up").to_owned();
         }
+        if self.over {
+            let over = self
+                .allowed
+                .map_or(0, |allowed| self.used.saturating_sub(allowed));
+            return fill(tr("Time over by {}"), &duration(over));
+        }
         match self.remaining {
             None => tr("No time limit today").to_owned(),
             Some(0) => tr("Your time is up").to_owned(),
@@ -169,8 +184,12 @@ impl TimeLeft {
         }
     }
 
-    /// The part of the bar still to use (None: no bar, no limit today)
+    /// The part of the bar still to use (None: no bar, no limit today);
+    /// past the limit with only a warning, a full bar in the warning color
     fn bar(&self) -> Option<f32> {
+        if self.over {
+            return Some(1.0);
+        }
         let allowed = self.allowed.filter(|allowed| *allowed > 0)?;
         Some(allowed.saturating_sub(self.used) as f32 / allowed as f32)
     }
@@ -185,13 +204,19 @@ impl TimeLeft {
                 tr("Only the apps for school stay open").to_owned(),
             ));
         }
-        if let Some(end) = self.end {
+        // Past the limit: the session stays open, then bedtime closes it
+        if self.over {
+            lines.push((Glyph::Clock, tr("Your session stays open").to_owned()));
+        }
+        if let Some(end) = self.end.filter(|_| !self.over) {
             let at = parental_rules::clock(end);
             lines.push(if self.school_next {
                 (
                     Glyph::Clock,
                     fill(tr("At {}, only the apps for school stay open"), &at),
                 )
+            } else if self.warn_next {
+                (Glyph::Clock, fill(tr("Your screen time ends at {}"), &at))
             } else {
                 (
                     if self.school {
@@ -205,7 +230,7 @@ impl TimeLeft {
         }
         if let Some(start) = self
             .bedtime
-            .filter(|start| self.remaining.is_some() && self.end != Some(*start))
+            .filter(|start| self.remaining.is_some() && (self.over || self.end != Some(*start)))
         {
             lines.push((
                 Glyph::Moon,
@@ -219,13 +244,13 @@ impl TimeLeft {
     /// and once the time is up)
     fn last_minutes(&self) -> Option<String> {
         self.remaining
-            .filter(|remaining| !self.school && (1..=LOW).contains(remaining))
+            .filter(|remaining| !self.school && !self.over && (1..=LOW).contains(remaining))
             .map(duration_left)
     }
 
     /// "Ask for more time": while the session has an end today
     fn can_ask(&self) -> bool {
-        self.remaining.is_some() || self.school
+        self.remaining.is_some() || self.school || self.over
     }
 }
 
@@ -526,11 +551,13 @@ pub(super) fn popup<'a, M: Clone + 'static>(time: &TimeLeft, ask: M) -> Element<
         .spacing(space_xs)
         .push(text::title3(time.title()));
     if let Some(left) = time.bar() {
-        head = head.push(
-            widget::progress_bar::determinate_linear(left)
-                .width(Length::Fill)
-                .girth(6),
-        );
+        let mut bar = widget::progress_bar::determinate_linear(left)
+            .width(Length::Fill)
+            .girth(6);
+        if time.over {
+            bar = bar.bar_color(theme::active().cosmic().warning_color());
+        }
+        head = head.push(bar);
     }
     if let Some(caption) = time.caption() {
         head = head.push(style::dim_caption(caption).wrapping(Wrapping::Word));
@@ -699,6 +726,29 @@ mod tests {
                 "Your session closes at 21:00"
             ]
         );
+    }
+
+    #[test]
+    fn only_a_warning_once_the_time_is_up() {
+        // 1 h a day, bedtime at 21:00, only a warning
+        let mut rules = rules(Some(60), Some((21 * 60, 7 * 60)));
+        rules.warn_only = true;
+        let before = TimeLeft::new(&rules, 1800, &[], &now(17 * 60)).expect("a limit");
+        let lines: Vec<String> = before.lines().into_iter().map(|(_, line)| line).collect();
+        assert_eq!(
+            lines,
+            ["Your screen time ends at 17:30", "No computer from 21:00"]
+        );
+        let after = TimeLeft::new(&rules, 3600 + 25 * 60, &[], &now(18 * 60)).expect("a limit");
+        assert!(after.over && after.can_ask());
+        assert_eq!(after.title(), "Time over by 25 min");
+        assert_eq!(after.bar(), Some(1.0));
+        assert!(matches!(after.look(), Look::Disc { low: true, .. }));
+        let lines: Vec<String> = after.lines().into_iter().map(|(_, line)| line).collect();
+        assert_eq!(lines, ["Your session stays open", "No computer from 21:00"]);
+        // The last minutes before bedtime are not said beside the disc
+        let late = TimeLeft::new(&rules, 4 * 3600, &[], &now(20 * 60 + 55)).expect("a limit");
+        assert_eq!(late.last_minutes(), None);
     }
 
     #[test]
