@@ -1,5 +1,5 @@
 """Profile pictures (avatars) of Sterenn OS: a white drawing on a coloured
-gradient with a few faint stars, in the style of the dock icons.
+gradient lit from the top left, like a small sphere, with a few faint stars.
 
 Writes svg/<name>.svg. export.js renders them to the 512x512 PNGs of
 system_files/usr/share/pixmaps/faces (the size COSMIC Settings resizes
@@ -18,12 +18,14 @@ HUES = {"rocket": 12, "eclipse": 27, "rover": 40.5, "lander": 53.5, "star": 66, 
         "astronaut": 250, "planet": 262, "moon": 275, "constellation": 287.5, "black-hole": 299,
         "telescope": 310.5, "galaxy": 321.5, "orbit": 333, "shooting-star": 345.5, "capsule": 358}
 CHROMA = .15
-RATIO = 3.25  # contrast of the white drawing with the colour: 3:1 even on the light top
+# Contrast of the white drawing with the light spot; the drawing, nearer the
+# centre, keeps at least 3:1
+RATIO = 2.85
 def colors(name):
-    """The gradient (light top left, the colour, deeper bottom right, as the
-    dock icons) and the deep shade of the details"""
+    """The gradient (light spot, the colour, deeper edges) and the deep shade
+    of the details"""
     h = HUES[name]
-    return ((at_contrast(h, CHROMA, RATIO / 1.22), at_contrast(h, CHROMA, RATIO), at_contrast(h, CHROMA, RATIO * 1.4)),
+    return ((at_contrast(h, CHROMA, RATIO), at_contrast(h, CHROMA, RATIO * 1.6), at_contrast(h, CHROMA, RATIO * 2.9)),
             at_contrast(h, CHROMA, 9.0))
 def planet(d): return f'''<ellipse cx="128" cy="128" rx="84" ry="22" fill="none" stroke="{W}" stroke-width="9" opacity=".55" transform="rotate(-18 128 128)"/>
 <circle cx="128" cy="128" r="46" fill="{W}"/><path d="M96 110c8-10 20-15 32-15" stroke="{d}" stroke-width="6" stroke-linecap="round" fill="none" opacity=".2"/>
@@ -136,7 +138,7 @@ OFF={k:tuple(v) for k,v in json.loads((pathlib.Path(__file__).parent/"offsets.js
 for name,fn in GLYPHS:
     (c1,c2,c3),d=colors(name)
     random.seed(name); stars="".join(f'<circle cx="{random.uniform(8,248):.0f}" cy="{random.uniform(8,248):.0f}" r="{random.choice([1,1.3,1.8])}" fill="#fff" opacity="{random.uniform(.25,.6):.2f}"/>' for _ in range(22))
-    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><linearGradient id="g" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset=".55" stop-color="{c2}"/><stop offset="1" stop-color="{c3}"/></linearGradient></defs>
+    svg=f'''<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs><radialGradient id="g" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="{c1}"/><stop offset=".55" stop-color="{c2}"/><stop offset="1" stop-color="{c3}"/></radialGradient></defs>
 <rect width="256" height="256" fill="url(#g)"/>{stars}<g class="ground">{GROUND.get(name,"").replace("{d}",d)}</g><g transform="translate({OFF.get(name,(0,0))[0]} {OFF.get(name,(0,0))[1]})">{fn(d)}</g></svg>'''
     (OUT/f"{name}.svg").write_text(svg)
 print("ok")
