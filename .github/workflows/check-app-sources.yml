@@ -2,8 +2,9 @@ name: Check app sources
 # Every week, checks that the apps and tools the image installs on request
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
 # exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
-# download too much to run in the boot test. Runs on Mondays, the day before
-# the stable promotion; a failure opens a "CI failure" issue.
+# download too much to run in the boot test. Also looks for vulnerabilities
+# published since in the crates of our Rust programs. Runs on Mondays, the
+# day before the stable promotion; a failure opens a "CI failure" issue.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -67,9 +68,35 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: '1'
         run: ${{ github.workspace }}/tests/check-app-sources.sh "${RUNNER_TEMP}/image"
 
+  # The lint runs cargo deny when a Cargo file changes; a vulnerability
+  # published later shows up here
+  advisories:
+    name: Rust advisories
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: cargo deny, the apps
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/first_steps/Cargo.toml
+          command-arguments: advisories
+
+      - name: cargo deny, the theme tool
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/theme/Cargo.toml
+          command-arguments: advisories
+
   report:
     name: Report the result
-    needs: check
+    needs: [check, advisories]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -88,4 +115,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ needs.check.result }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.check.result == 'success' && needs.advisories.result == 'success' && 'success' || 'none') }}
