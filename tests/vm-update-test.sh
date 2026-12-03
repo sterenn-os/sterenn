@@ -80,7 +80,11 @@ log "Updating to ${TO}"
 # Updates app while it runs: a watcher keeps the last copy it saw.
 progress=false
 vm "grep -q update-progress /usr/libexec/sterenn-bootc" 2>/dev/null && progress=true
-vm "bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}" \
+# The new image is recorded in the running deployment's origin, under the
+# read-only /sysroot: like bootc's other commands, it is made writable in a
+# mount namespace of its own, which the rest of the system does not see.
+vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
+        && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
     || fail "bootc could not point the system at ${TO}"
 vm "mkdir -p /run/systemd/system/uupd.service.d \
     && cat > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload" <<'EOF'
