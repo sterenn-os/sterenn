@@ -38,10 +38,12 @@ fi
 # there (blocks between <!-- shot:NAME --> and <!-- /shot -->).
 shots_dir="${SCREENSHOTS_DIR:-}"
 shots=""
-zoom_shots="parental-controls-child parental-more-time first-steps-1 first-steps-4 tools-overview tools-software updates"
+zoom_shots="parental-controls-child parental-history parental-tour-2 parental-more-time first-steps-1 first-steps-4 tools-overview tools-software updates"
 # The home page shows these app windows alone, at their real size, cut out
 # along their border (window_box)
 win_shots="first-steps-1 updates parental-controls-child parental-more-time tools-overview"
+# ... and the child's time left, open from the panel: its popup alone
+pop_shots="parental-time-left"
 # shellcheck source=website/crop.sh
 source "${root}/website/crop.sh"
 if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
@@ -69,6 +71,14 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
       convert "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
         +repage -strip -quality 88 -define webp:method=6 "${out}/img/screenshots/${name}-win.webp"
     fi
+    if [[ " ${pop_shots} " == *" ${name} "* ]]; then
+      if ! box="$(time_left_box "${file}")"; then
+        echo "::error file=website/build.sh::no time left popup found in screenshot ${name}"
+        exit 1
+      fi
+      convert "${file}" -crop "${box}" +repage -strip -quality 88 -define webp:method=6 \
+        "${out}/img/screenshots/${name}-pop.webp"
+    fi
     shots+=" ${name}"
   done
   # The guide's images (website/guide/images.txt), cut from them
@@ -82,13 +92,13 @@ elif [[ -n "${shots_dir}" ]]; then
 fi
 # The "Why Sterenn OS" page needs its screenshots: fail when the boot test
 # no longer takes one (renamed or removed) rather than drop it silently
-for name in ${zoom_shots} ${win_shots}; do
+for name in ${zoom_shots} ${win_shots} ${pop_shots}; do
   if ! grep -qE "[0-9]{2}-${name%-[0-9]}" "${root}/tests/vm-lib.sh"; then
-    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots or win_shots) is not taken by tests/vm-lib.sh"
+    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots, win_shots or pop_shots) is not taken by tests/vm-lib.sh"
     exit 1
   fi
   if [[ -n "${shots}" && " ${shots} " != *" ${name} "* ]]; then
-    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots or win_shots) is missing from the latest boot test"
+    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots, win_shots or pop_shots) is missing from the latest boot test"
     exit 1
   fi
 done
