@@ -97,7 +97,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::WebApps,
-        "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer",
+        "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video",
     ),
     (
         Tool::Space,
@@ -779,6 +779,7 @@ mod tests {
             ("excel", &["apps"]),
             ("whatsapp", &["web-apps"]),
             ("netflix", &["web-apps"]),
+            ("prime video", &["web-apps"]),
             ("enfant", &["parental-controls"]),
             ("parental", &["parental-controls"]),
             ("batterie", &["battery"]),
@@ -814,7 +815,7 @@ mod tests {
             ("mail", &["apps", "settings:default-apps"]),
             ("email", &["apps", "settings:default-apps"]),
         ];
-        assert_eq!(cases.len(), 61);
+        assert_eq!(cases.len(), 62);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {

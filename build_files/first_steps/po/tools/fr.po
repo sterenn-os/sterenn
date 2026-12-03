@@ -477,14 +477,17 @@ msgstr "Les outils développeur sont prêts."
 msgid "Stores"
 msgstr "Boutiques"
 
+msgid "Cloud gaming"
+msgstr "Jeux en streaming"
+
 msgid "Windows games"
 msgstr "Jeux Windows"
 
 msgid "And also"
 msgstr "Et aussi"
 
-msgid "Steam, Heroic, Lutris, Discord…"
-msgstr "Steam, Heroic, Lutris, Discord…"
+msgid "Steam, Heroic, GeForce NOW…"
+msgstr "Steam, Heroic, GeForce NOW…"
 
 msgid "Your game apps are ready."
 msgstr "Vos applications de jeu sont prêtes."
@@ -639,8 +642,8 @@ msgstr "Fichiers PDF"
 msgid "Photos"
 msgstr "Photos"
 
-msgid "Removing an app keeps your games and saves."
-msgstr "Retirer une application garde vos jeux et vos sauvegardes."
+msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
+msgstr "Retirer une application garde vos jeux et vos sauvegardes. Fortnite : avec GeForce NOW."
 
 msgid "School and science"
 msgstr "École et sciences"
@@ -1436,8 +1439,8 @@ msgstr "mise à jour, mises à jour, mettre à jour, nouvelle version, système,
 msgid "app, apps, application, program, software, install, uninstall, remove, store, Word, Excel, PowerPoint"
 msgstr "application, applications, appli, logiciel, programme, installer, désinstaller, enlever, magasin, Word, Excel, PowerPoint"
 
-msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
-msgstr "site, site web, page web, raccourci, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video"
+msgstr "site, site web, page web, raccourci, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video"
 
 msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
 msgstr "disque, espace, stockage, plein, nettoyer, nettoyage, supprimer, effacer, corbeille, lent, cache"

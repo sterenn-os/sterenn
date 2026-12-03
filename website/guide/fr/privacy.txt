@@ -6,7 +6,7 @@ lead: Sterenn OS ne collecte rien sur vous. Cette page liste le peu qu'il contac
 ## Ce que Sterenn OS envoie {#sends | Ce qu'il envoie}
 Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de lui-même :
 
-- **Les mises à jour**, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d'applications de COSMIC, et la liste des outils en ligne de commande de Homebrew, avec les statistiques d'utilisation de Homebrew désactivées.
+- **Les mises à jour**, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d'applications de COSMIC, et la liste des outils en ligne de commande de Homebrew, avec les statistiques d'utilisation de Homebrew désactivées. Une fois GeForce NOW installé, le dépôt d'applications de NVIDIA aussi.
 - **Le comptage hebdomadaire de Fedora** : une requête anonyme par semaine aux serveurs de Fedora, avec la version de Fedora et un âge approximatif du système mais aucun identifiant, pour que Fedora sache combien de systèmes l'utilisent.
 - **La vérification de la connexion** : toutes les 5 minutes, l'ordinateur demande une minuscule page de test à fedoraproject.org, pour repérer un réseau Wi-Fi qui demande de se connecter d'abord, comme dans un hôtel ou une gare.
 - **L'horloge** : l'heure se règle auprès des serveurs de temps publics du pool NTP.

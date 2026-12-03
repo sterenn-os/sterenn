@@ -17,6 +17,7 @@ pub mod devtools;
 pub mod display_size;
 pub mod edition;
 pub mod failure;
+pub mod flatpaks;
 pub mod hardware;
 pub mod layout;
 pub mod style;

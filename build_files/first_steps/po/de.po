@@ -884,17 +884,20 @@ msgstr "Ihre Video-Apps sind bereit."
 msgid "Video"
 msgstr "Video"
 
-msgid "Steam, Heroic, Lutris, Discord…"
-msgstr "Steam, Heroic, Lutris, Discord…"
+msgid "Steam, Heroic, GeForce NOW…"
+msgstr "Steam, Heroic, GeForce NOW…"
 
 msgid "Your game apps are ready."
 msgstr "Ihre Spiele-Apps sind bereit."
 
-msgid "Removing an app keeps your games and saves."
-msgstr "Wenn Sie eine App entfernen, bleiben Ihre Spiele und Spielstände erhalten."
+msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
+msgstr "Wenn Sie eine App entfernen, bleiben Ihre Spiele und Spielstände erhalten. Fortnite: mit GeForce NOW."
 
 msgid "Stores"
 msgstr "Shops"
+
+msgid "Cloud gaming"
+msgstr "Cloud-Gaming"
 
 msgid "Windows games"
 msgstr "Windows-Spiele"

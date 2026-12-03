@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fen
 2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
 3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
 
-!shot web-apps | Web-Apps: vierzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
+!shot web-apps | Web-Apps: fünfzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
 
 Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
 
@@ -72,7 +72,9 @@ Ein Windows-Programm ohne Entsprechung? **Bottles**, in COSMIC Store, führt man
 Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
 
 ## Spiele {#games}
-In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** lässt die Spiele auf den Servern von NVIDIA laufen und zeigt sie auf Ihrem Bildschirm: Ein einfacher Computer und eine gute Internetverbindung genügen, und Fortnite läuft dort. Sie brauchen ein NVIDIA-Konto, kostenlos mit Werbung und Wartezeiten oder kostenpflichtig. Die App kommt aus der App-Quelle von NVIDIA, die mit ihr hinzugefügt und wieder entfernt wird.
 
 !shot games | Apps installieren, Spiele: Steam und Heroic angehakt, die anderen Spiele-Apps zum Anhaken, dann Zurück zur Liste und Anwenden. | Spiele, in Apps installieren.
 
