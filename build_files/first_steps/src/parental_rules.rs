@@ -475,6 +475,14 @@ impl Now {
             unix,
         })
     }
+
+    /// The minute (after midnight) at which `seconds` from now falls,
+    /// counted from the second: the same minute whenever it is asked, and
+    /// never one the session closes before
+    pub fn minute_in(&self, seconds: u64) -> u32 {
+        let into_minute = self.unix.rem_euclid(60) as u64;
+        ((u64::from(self.minute) + (into_minute + seconds) / 60) % (24 * 60)) as u32
+    }
 }
 
 /// One day of use
@@ -662,6 +670,18 @@ pub fn clock(minute: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_end_is_the_same_minute_whenever_asked() {
+        // 21:04:05 with 20 min 25 s left, then 21:04:58 with 19 min 32 s:
+        // both end at 21:24:30
+        let early = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
+        let late = Now::parse("2025-12-03 21 04 3 1764792298").unwrap();
+        assert_eq!(early.minute_in(1225), 21 * 60 + 24);
+        assert_eq!(late.minute_in(1172), 21 * 60 + 24);
+        // Past midnight
+        assert_eq!(late.minute_in(3 * 3600), 4);
+    }
 
     #[test]
     fn app_ids_from_the_child_are_checked() {

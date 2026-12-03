@@ -108,7 +108,7 @@ impl TimeLeft {
                 .is_some_and(|remaining| left_today.is_none_or(|left| remaining < left)),
             end: remaining
                 .filter(|remaining| *remaining > 0)
-                .map(|remaining| (now.minute + remaining.div_ceil(60) as u32) % (24 * 60)),
+                .map(|remaining| now.minute_in(remaining)),
             bedtime: rules.bedtime_tonight(now.weekday),
             lifted: extra
                 .iter()

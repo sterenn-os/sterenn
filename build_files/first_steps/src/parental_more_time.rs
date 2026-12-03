@@ -256,8 +256,7 @@ impl ChildTime {
             .verdict(extra)
             .remaining
             .filter(|remaining| *remaining > 0)?;
-        let end = (self.now.minute + remaining.div_ceil(60) as u32) % (24 * 60);
-        Some((remaining, end))
+        Some((remaining, self.now.minute_in(remaining)))
     }
 
     /// What the window says now, and once the time is given

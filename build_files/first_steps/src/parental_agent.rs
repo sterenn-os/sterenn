@@ -102,9 +102,7 @@ pub(super) fn agent() {
         }
         if let (Some(rules), Some(now), Some(verdict)) = (rules, now, verdict) {
             // The time just ran out: what stays open, and until when
-            let end_at = |remaining: u64| {
-                parental_rules::clock((now.minute + remaining.div_ceil(60) as u32) % (24 * 60))
-            };
+            let end_at = |remaining: u64| parental_rules::clock(now.minute_in(remaining));
             if school && !told_school {
                 told_school = true;
                 let lang = std::env::var("LANG").unwrap_or_default();
