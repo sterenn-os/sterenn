@@ -1943,6 +1943,9 @@ time_left_shot() {
     fi
     pointer "${x}" 24 click
     sleep 3
+    # (the pointer away from the minutes it covers)
+    pointer 1500 700
+    sleep 1
     screenshot "${SHOTS}/09-parental-time-left"
     pointer "${x}" 24 click
     sleep 1
@@ -2323,6 +2326,11 @@ PROBE
     # shows its rules); parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
     set_used 2700
+    # The warning of the last minutes stays until it is closed: the child
+    # closes it, its tour says the time left today
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} sh -c 'for id in \$(seq 1 300); do busctl --user call \
+        org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications \
+        CloseNotification u \$id; done' >/dev/null 2>&1" || true
     child_tour_checks
     return "${parental_failed}"
 }
