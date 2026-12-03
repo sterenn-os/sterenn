@@ -453,6 +453,13 @@ impl Application for App {
         if matches!(app.mode, Mode::MoreTime) {
             app.child = ChildTime::read();
             app.code.exists = parental_code::has_code();
+            // The code step at once: the VM test's screenshot of it
+            // (tests/vm-lib.sh)
+            if app.code.exists
+                && std::env::var("STERENN_PARENTAL_PREVIEW").is_ok_and(|what| what == "code")
+            {
+                app.open_code_step();
+            }
             // A small dialog: only its close button
             app.core.window.show_maximize = false;
             app.core.window.show_minimize = false;

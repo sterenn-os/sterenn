@@ -1955,8 +1955,8 @@ family_folder_checks() {
 # The time left in the test user's panel, open as a child opens it: a click
 # on its disc, then another to close it. Part of parental_checks; a missing
 # screenshot is a warning.
-time_left_shot() {
-    local shot x try
+time_left_shot() { # [screenshot name]
+    local shot x try name="${1:-09-parental-time-left}"
     for try in 1 2; do
         pointer 960 0
         sleep 1
@@ -1978,7 +1978,7 @@ time_left_shot() {
     # (the pointer away from the minutes it covers)
     pointer 1500 700
     sleep 1
-    screenshot "${SHOTS}/09-parental-time-left"
+    screenshot "${SHOTS}/${name}"
     pointer "${x}" 24 click
     sleep 1
     pointer 0 0
@@ -2369,6 +2369,12 @@ PROBE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    # The more time window's step where a parent types the code
+    if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
+        sleep 10
+        screenshot "${SHOTS}/09-parental-code"
+        vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
+    fi
     vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
@@ -2430,6 +2436,22 @@ parental_time_up_checks() {
             || problem "the time past the limit is not counted with only a warning"
         vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
             || problem "the session was closed although the rules only warn"
+        # As the website shows it: 2 h a day, 25 min over (with the more time
+        # given before)
+        vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+            || problem "sterenn-parental-helper set failed for a usual day with only a warning"
+        local allowed
+        allowed="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
+            | sed -n "s/^${DEMO_USER}: .*allowed \([0-9]*\)s.*/\1/p")" || allowed=""
+        if [[ -n "${allowed}" ]]; then
+            set_used $((allowed + 1500))
+            # (the applet reads it every 10 s)
+            sleep 12
+            time_left_shot 09-parental-time-over
+        else
+            warn "the time allowed was not found for the screenshot of the time over"
+        fi
     else
         problem "the service did not keep the session open with only a warning"
         vm '/usr/libexec/sterenn-parental-daemon status' || true

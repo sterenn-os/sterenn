@@ -80,6 +80,8 @@ Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite d
 - **Anwendungen für die Schule**, damit die Hausaufgaben fertig werden: Die Sitzung bleibt nur mit den Apps und Websites für die Schule geöffnet. Wählen Sie sie unter **Immer erlaubte Anwendungen** (anfangs: LibreOffice, GCompris und Scratch) und unter **Immer erlaubte Websites**, zum Beispiel die Website der Schule. Die anderen Apps schließen sich, und das Kind wird eine Minute vorher gewarnt.
 - **Nur warnen**, für Jugendliche: Die Sitzung bleibt geöffnet, und das Kind erfährt, dass die Zeit um ist. Die Zeit über dem Limit erscheint gelb im Reiter **Verlauf**.
 
+!shot parental-time-over | Die Restzeit, oben auf Toms Bildschirm geöffnet: Zeit um 25 Min. überschritten, der Balken gelb, und Um mehr Zeit bitten. | Nur warnen, auf dem Bildschirm des Kindes.
+
 Zur Schlafenszeit schließt sich die Sitzung trotzdem.
 
 ## Mehr Zeit geben {#more-time | Mehr Zeit}
@@ -95,6 +97,8 @@ Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit übe
 
 ### Mit einem Elterncode
 Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+
+!shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Das Passwort verwenden, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
 
 Nach 3 falschen Codes kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 
@@ -115,6 +119,8 @@ Unten auf der Startseite von **Jugendschutz** sagt eine Zeile, ob alles in Ordnu
 - Der Webfilter läuft für jedes Kind, das ihn hat.
 - Eine aktuelle Sicherung Ihrer eigenen Dateien.
 - Die falschen Elterncodes des Tages.
+
+!shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
 Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Den Start des Computers (ein BIOS-Passwort, kein Start von USB) stellen Sie selbst ein: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
 

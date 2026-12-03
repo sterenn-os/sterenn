@@ -37,7 +37,10 @@ parental-child       parental-controls-child    window
 parental-apps        parental-apps              window
 parental-internet    parental-internet          window
 parental-history     parental-history           window
+parental-checkup     parental-checkup           window
 parental-more-time   parental-more-time         window
+parental-code        parental-code              window
+parental-time-over   parental-time-over         part
 parental-warning     parental-warning           part
 child-tour-rules     parental-tour-2            window
 

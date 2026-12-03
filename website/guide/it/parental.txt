@@ -80,6 +80,8 @@ Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del figlio, sch
 - **Applicazioni per la scuola**, per lasciar finire i compiti: la sessione resta aperta solo con le app e i siti per la scuola. Sceglili in **Applicazioni sempre consentite** (all'inizio: LibreOffice, GCompris e Scratch) e in **Siti sempre consentiti**, per esempio il sito della scuola. Le altre app si chiudono, e il figlio viene avvisato un minuto prima.
 - **Solo avvisare**, per gli adolescenti: la sessione resta aperta, e il figlio viene avvisato che il tempo è finito. Il tempo oltre il limite appare in giallo nella scheda **Cronologia**.
 
+!shot parental-time-over | Il tempo rimasto, aperto in alto sullo schermo di Tom: tempo superato di 25 min, la barra in giallo, e Chiedi più tempo. | Solo avvisare, sullo schermo del figlio.
+
 All'ora di andare a letto, la sessione si chiude comunque.
 
 ## Dare più tempo {#more-time | Più tempo}
@@ -95,6 +97,8 @@ Si possono dare al massimo 4 h alla volta. Quando il tempo concesso supera l'ora
 
 ### Con un codice genitori
 Per non digitare la tua password davanti al figlio, scegli un codice genitori: in **Controllo parentale**, fai clic su **Codice genitori…** in alto, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del figlio, dopo **Dai 30 min**. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
+
+!shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Usare la password, Indietro e Conferma. | Un genitore digita il codice sullo schermo del figlio.
 
 Dopo 3 codici errati arriva un'attesa, ogni volta più lunga: 15 min, poi 30 min, fino a un giorno. Il controllo della famiglia mostra i codici errati del giorno.
 
@@ -115,6 +119,8 @@ In fondo alla pagina iniziale di **Controllo parentale**, una riga dice se è tu
 - Il filtro web attivo per ogni figlio che lo ha.
 - Un backup recente dei tuoi file.
 - I codici genitori errati del giorno.
+
+!shot parental-checkup | Il controllo della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il controllo della famiglia.
 
 Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. L'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
 

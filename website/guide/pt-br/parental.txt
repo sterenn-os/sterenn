@@ -80,6 +80,8 @@ Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **
 - **Aplicativos para a escola**, para deixar terminar a lição de casa: a sessão continua aberta só com os aplicativos e sites da escola. Escolha-os em **Aplicativos sempre permitidos** (no início: LibreOffice, GCompris e Scratch) e em **Sites sempre permitidos**, por exemplo o site da escola. Os outros aplicativos se fecham, e a criança é avisada um minuto antes.
 - **Só avisar**, para adolescentes: a sessão continua aberta, e a criança é avisada de que o tempo acabou. O tempo acima do limite aparece em amarelo na aba **Histórico**.
 
+!shot parental-time-over | O tempo restante, aberto no alto da tela do Tom: tempo excedido em 25 min, a barra em amarelo, e Pedir mais tempo. | Só avisar, na tela da criança.
+
 Na hora de dormir, a sessão se fecha do mesmo jeito.
 
 ## Dar mais tempo {#more-time | Mais tempo}
@@ -95,6 +97,8 @@ A criança pede, e um responsável concede com a própria senha, no computador d
 
 ### Com um código dos responsáveis
 Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+
+!shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
 Depois de 3 códigos errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
@@ -115,6 +119,8 @@ Na parte de baixo do início do **Controle parental**, uma linha diz se está tu
 - O filtro da web funcionando para cada criança que o tem.
 - Um backup recente dos seus próprios arquivos.
 - Os códigos dos responsáveis errados do dia.
+
+!shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
 Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. A inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
 
