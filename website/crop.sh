@@ -82,10 +82,14 @@ cut_window() {
   (( w >= 300 && h >= 200 )) || return 1
   local window="${TMPDIR:-/tmp}/cut-window-$$.png" last keep edge=24
   convert "$1" -crop "${w}x${h}+${x}+${y}" +repage "${window}"
-  # The last row with text: bright pixels, away from the side borders
+  # The last row with text: bright pixels, away from the side borders. A
+  # row's value is the first in its brackets (ImageMagick 7 writes one for a
+  # gray image, ImageMagick 6 three)
   last="$(convert "${window}" -crop "$(( w - 16 ))x$(( h - 8 ))+8+0" +repage -colorspace Gray \
     -threshold 72% -scale "1x$(( h - 8 ))!" -depth 16 txt:- \
-    | awk -F'[,:() ]+' 'NR > 1 && $4 + 0 > 260 { last = $2 } END { print last + 0 }')"
+    | awk -F'[,:() ]+' 'NR > 1 && $3 + 0 > 260 { last = $2 } END { print last + 0 }')"
+  # No text under the title bar: the window would be cut to a strip
+  (( last >= 80 )) || { rm -f "${window}"; return 1; }
   keep=$(( last + 40 ))
   local status=0
   if (( keep + edge >= h )); then

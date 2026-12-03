@@ -125,6 +125,13 @@ for name in $(find "${root}/website" -name '*.html' -exec grep -ohE 'img/guide/[
     guide_errors=1
   fi
 done
+# The Web apps without their sites' logos are for the screenshot comparison
+# only (tools-web-apps): the pages show them with their logos
+if grep -qE '^[a-z0-9-]+ +tools-web-apps( |$)' "${guide_list}" \
+    || grep -rqF --include='*.html' '<!-- shot:tools-web-apps -->' "${root}/website"; then
+  echo "::error file=website/guide/images.txt::tools-web-apps has no logos: show tools-web-apps-logos"
+  guide_errors=1
+fi
 (( guide_errors == 0 )) || exit 1
 [[ -n "${guide_images:-}" ]] && shots+=" ${guide_images}"
 
