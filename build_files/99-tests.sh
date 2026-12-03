@@ -998,6 +998,8 @@ test -n "$(find /usr/share/icons/sterenn/cosmic -name '*-symbolic.svg' -print -q
 for app in CosmicEdit CosmicMonitor CosmicPlayer CosmicScreenshot CosmicTerm; do
     test -n "$(find /usr/share/icons/sterenn/tela -name "com.system76.${app}.svg" -print -quit)"
 done
+# ... and GeForce NOW Tela's NVIDIA icon (OFFERED_APPS)
+test -n "$(find /usr/share/icons/sterenn/tela -name com.nvidia.geforcenow.svg -print -quit)"
 # Sterenn OS layer (branding/icons/build.py) in front of Tela, with Tela's aliases
 grep -q '^\[layer/places\]' /usr/share/icons/sterenn/index.theme
 grep -q '^\[layer/mimetypes\]' /usr/share/icons/sterenn/index.theme
