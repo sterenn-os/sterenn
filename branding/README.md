@@ -237,10 +237,11 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: retro mission patches, each a single
-motif drawn in cream on a field of its own color, inside a stitched rim. The
-22 colors stay far apart from one another, at a contrast of at least 3:1 with
-the drawing (`make.py` checks both). `pop-robot.png`, the picture COSMIC
-Settings gives accounts without one, is a link to `planet.png`.
+motif drawn in cream on a field of its own color, with the raised, sewn edge
+of an embroidered patch. The 22 colors stay far apart from one another, at a
+contrast of at least 3:1 with the drawing (`make.py` checks both).
+`pop-robot.png`, the picture COSMIC Settings gives accounts without one, is a
+link to `planet.png`.
 
 - `avatars/make.py`: draws the SVGs into `avatars/svg/`
 - `avatars/layout.py` measures each motif and writes `avatars/offsets.json`:
@@ -267,7 +268,7 @@ node avatars/export.js avatars/svg ../system_files/usr/share/pixmaps/faces
 
 then compress them losslessly with
 `oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`
-(the same pixels in about half the size).
+(the same pixels, 40% lighter).
 
 ## Licenses
 

@@ -1,5 +1,6 @@
 """Profile pictures (avatars) of Sterenn OS: retro mission patches, each a
-single motif on a field of its own colour, inside a stitched rim.
+single motif on a field of its own colour, with the sewn edge of an
+embroidered patch.
 
 Writes svg/<name>.svg, or with `--motifs DIR` the motifs alone, which
 layout.py measures into offsets.json: the shift that centres each motif and
@@ -294,7 +295,22 @@ MOTIFS = {"rocket": rocket, "ufo": ufo, "planet": planet, "satellite": satellite
 # A halftone shade in the bottom right corner, the light coming from the top left
 DEFS = (f'<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4.5" cy="4.5" r="1.7" fill="{INK}"/></pattern>'
         '<radialGradient id="fade" cx=".75" cy=".8" r=".6"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'
-        '<mask id="shade"><rect width="256" height="256" fill="url(#fade)"/></mask>')
+        '<mask id="shade"><rect width="256" height="256" fill="url(#fade)"/></mask>'
+        '<linearGradient id="lit" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/>'
+        '<stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>')
+
+
+def sewn_edge(inner=109, outer=127):
+    """The raised edge of an embroidered patch: cream thread wrapped round
+    it in slanted stitches, lit from the top left"""
+    middle, width = (inner + outer) / 2, outer - inner
+    stitches = ""
+    for k in range(170):
+        (x0, y0), (x1, y1) = polar(inner, 360 * k / 170), polar(outer, 360 * k / 170 + 8)
+        stitches += f'<path d="M{x0:.1f} {y0:.1f}L{x1:.1f} {y1:.1f}" stroke="{CREAM}" stroke-width="2.7" stroke-linecap="round"/>'
+    return (f'<circle cx="128" cy="128" r="{middle}" fill="none" stroke="#a8977a" stroke-width="{width}"/>' + stitches
+            + f'<circle cx="128" cy="128" r="{middle}" fill="none" stroke="url(#lit)" stroke-width="{width}"/>'
+            + f'<circle cx="128" cy="128" r="{inner - 1.5}" fill="none" stroke="#000" stroke-width="3" opacity=".22"/>')
 
 
 def svg(body, defs=""):
@@ -305,11 +321,9 @@ def patch(name, layout):
     dx, dy = layout["shift"]
     sparkles = "".join(spark(*SPARKLES[i], MUSTARD if n == 0 and contrast(FIELDS[name], CREAM) > 6 else CREAM)
                        for n, i in enumerate(layout["sparkles"]))
-    return svg(f'<rect width="256" height="256" fill="{NAVY}"/><circle cx="128" cy="128" r="110" fill="{FIELDS[name]}"/>'
+    return svg(f'<circle cx="128" cy="128" r="112" fill="{FIELDS[name]}"/>'
                f'<rect width="256" height="256" fill="url(#dots)" opacity=".16" mask="url(#shade)"/>{sparkles}'
-               f'<g transform="translate({dx} {dy})">{MOTIFS[name]()}</g>'
-               f'<circle cx="128" cy="128" r="110" fill="none" stroke="{CREAM}" stroke-width="3"/>'
-               f'<circle cx="128" cy="128" r="119" fill="none" stroke="{CREAM}" stroke-width="2.5" stroke-dasharray="5 5" opacity=".8"/>', DEFS)
+               f'<g transform="translate({dx} {dy})">{MOTIFS[name]()}</g>' + sewn_edge(), DEFS)
 
 
 def main():
