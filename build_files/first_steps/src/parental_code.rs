@@ -131,9 +131,14 @@ pub fn lock(attempts: &[Attempt], now: i64) -> Lock {
     Lock::Open(TRIES - count % TRIES)
 }
 
-/// The wrong codes typed since `since` (unix time), and the last of them
+/// The wrong codes typed since `since` (unix time), and the last of them;
+/// none from before a new code (the parent saw to them)
 pub fn wrong_since(attempts: &[Attempt], since: i64) -> Option<(usize, &Attempt)> {
-    let wrong: Vec<&Attempt> = attempts
+    let after_new = attempts
+        .iter()
+        .rposition(|attempt| attempt.outcome == Outcome::New)
+        .map_or(0, |new| new + 1);
+    let wrong: Vec<&Attempt> = attempts[after_new..]
         .iter()
         .filter(|attempt| attempt.outcome == Outcome::Wrong && attempt.at >= since)
         .collect();
@@ -195,5 +200,7 @@ mod tests {
         let (count, last) = wrong_since(&two, 0).expect("two");
         assert_eq!((count, last.user.as_str()), (2, "tom"));
         assert_eq!(wrong_since(&attempts, 10), None);
+        let changed = parse("5 lea wrong\n7 - new\n9 tom wrong\n");
+        assert_eq!(wrong_since(&changed, 0).map(|(count, _)| count), Some(1));
     }
 }

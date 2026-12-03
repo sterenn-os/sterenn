@@ -45,6 +45,8 @@ pub(super) enum Message {
     Given(Outcome),
     /// The parental code: the parent's dialog, the child's step
     Code(CodeMessage),
+    /// The family check-up
+    Checkup(CheckupMessage),
     Card(CardMessage),
     Close,
     CloseToast(widget::ToastId),
@@ -59,7 +61,6 @@ pub(super) enum Message {
     /// Typing in a time setting, then done with it (Enter or elsewhere)
     Edit(Field, String),
     Commit,
-    /// The installed applications, read
     /// The applications list, and every launcher (names of the windows in
     /// front)
     AppsLoaded(Vec<parental_apps::App>, Vec<parental_apps::App>),

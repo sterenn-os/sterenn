@@ -1,18 +1,14 @@
 #!/usr/bin/bash
 # More screen time given with the parental code instead of a parent's
-# password, from the child's session ("Ask for more time", run through
-# pkexec: polkit action io.github.sterenn_os.parental.extend-code, which asks
-# for no password). The code a parent typed comes on the standard input and
-# is checked by the service, which notes it: wrong codes lead to a wait.
-# Only for the account that runs it.
+# password, from the child's own session (pkexec, polkit action
+# io.github.sterenn_os.parental.extend-code, no password asked). The code
+# comes on the standard input; the service checks and notes it.
 #
-#   sterenn-parental-extend-code <user> MINUTES [bedtime|late]
-#   sterenn-parental-extend-code <user> day
+#   sterenn-parental-extend-code <user> MINUTES [bedtime|late] | day
 #
-# The arguments are sterenn-parental-extend's. Exit status: 0 given, 10 a
-# wrong code (the tries left before a wait on the standard output), 11 too
-# many wrong codes (when a code can be typed again, unix time), 12 no
-# parental code; else sterenn-parental-extend's.
+# Exit status: 0 given, 10 a wrong code (tries left on the standard output),
+# 11 too many wrong codes (when to try again, unix time), 12 no parental
+# code; else sterenn-parental-extend's.
 set -euo pipefail
 
 user="${1:-}"

@@ -53,6 +53,9 @@ pub(super) struct Code {
     pub(super) step: bool,
     typed: String,
     answer: Option<Check>,
+    /// When a code can be typed again, "17:48" (read once, not at each
+    /// drawing of the window)
+    wait_clock: String,
 }
 
 /// pkexec with the code on its standard input: the exit status says how it
@@ -117,27 +120,6 @@ fn clock_at(unix: i64) -> String {
     parental_rules::clock(minutes.rem_euclid(24 * 60) as u32)
 }
 
-/// The wrong codes typed today, when a parent should know: "3 wrong
-/// parental codes today at 17:48, in Tom's session"
-pub(super) fn wrong_codes(app: &App) -> Option<String> {
-    let now = Now::read()?;
-    let day_start = now.unix - i64::from(now.minute) * 60;
-    let attempts = parental_code::load();
-    let (count, last) = parental_code::wrong_since(&attempts, day_start)?;
-    if count < parental_code::TOLD {
-        return None;
-    }
-    let name = app
-        .account(&last.user)
-        .map_or(last.user.clone(), |account| account.name.clone());
-    Some(
-        tr("{count} wrong parental codes today at {time}, in {name}'s session.")
-            .replace("{count}", &count.to_string())
-            .replace("{time}", &clock_at(last.at))
-            .replace("{name}", &name),
-    )
-}
-
 impl App {
     pub(super) fn code_update(&mut self, message: CodeMessage) -> Task<Message> {
         match message {
@@ -174,11 +156,13 @@ impl App {
                 self.busy = false;
                 match result {
                     Some(Ok(())) => {
-                        return self.toast(if saved {
+                        let toast = self.toast(if saved {
                             "Parental code saved"
                         } else {
                             "Parental code removed"
                         });
+                        // The check-up's wrong codes are dealt with
+                        return Task::batch([toast, self.read_checkup()]);
                     }
                     Some(Err(failure)) => {
                         self.card = Some(Card::new(tr("Parental code"), failure, Retry::Code));
@@ -217,7 +201,12 @@ impl App {
                     Check::Failed(failure) => {
                         self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
                     }
-                    answer => self.code.answer = Some(answer),
+                    answer => {
+                        if let Check::Wait(until) = answer {
+                            self.code.wait_clock = clock_at(until);
+                        }
+                        self.code.answer = Some(answer);
+                    }
                 }
             }
             CodeMessage::Back => {
@@ -361,21 +350,18 @@ impl App {
                 .replace("{time}", &duration(u64::from(self.extra) * 60))
                 .replace("{name}", name)
         };
-        let waiting = match self.code.answer {
-            Some(Check::Wait(until)) if until > now_unix() => Some(until),
-            _ => None,
-        };
+        let waiting = matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix());
         let mut field = widget::secure_input("", self.code.typed.clone(), None, true)
             .width(Length::Fixed(200.0));
-        if waiting.is_none() && !self.busy {
+        if !waiting && !self.busy {
             field = field
                 .on_input(|typed| Message::Code(CodeMessage::Typed(typed)))
                 .on_submit(|_| Message::Code(CodeMessage::Confirm));
         }
         let said: Element<'_, Message> = match (&self.code.answer, waiting) {
-            (_, Some(until)) => error_caption(fill(
+            (_, true) => error_caption(fill(
                 tr("Too many tries. A new code is possible at {}."),
-                &clock_at(until),
+                &self.code.wait_clock,
             )),
             (Some(Check::Wrong(1)), _) => error_caption(tr("Wrong code. 1 try left.").to_owned()),
             (Some(Check::Wrong(tries)), _) => {
@@ -386,7 +372,7 @@ impl App {
                 .width(Length::Fill)
                 .into(),
         };
-        if matches!(self.code.answer, Some(Check::Wrong(_))) || waiting.is_some() {
+        if matches!(self.code.answer, Some(Check::Wrong(_))) || waiting {
             field = field.error("");
         }
         let confirm: Element<'_, Message> = if self.busy {
@@ -394,7 +380,7 @@ impl App {
         } else {
             widget::button::suggested(tr("Confirm"))
                 .on_press_maybe(
-                    (parental_code::valid(&self.code.typed) && waiting.is_none())
+                    (parental_code::valid(&self.code.typed) && !waiting)
                         .then_some(Message::Code(CodeMessage::Confirm)),
                 )
                 .into()
@@ -473,7 +459,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Remove the code",
     "Parental code saved",
     "Parental code removed",
-    "{count} wrong parental codes today at {time}, in {name}'s session.",
     "A parent confirms with the parental code.",
     "To give {time} to {name}.",
     "To remove today's limit for {}.",

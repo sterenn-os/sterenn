@@ -1,7 +1,7 @@
 // Sterenn OS Parental controls: how long and when children can use the
 // computer, their applications and a web filter.
 //
-//   sterenn-parental-controls               the parent's window (--add: adding a child)
+//   sterenn-parental-controls               the parent's window (--add, --checkup)
 //   sterenn-parental-controls --user NAME   a child's page (--tab apps|internet|history)
 //   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
@@ -29,6 +29,7 @@ use sterenn_apps::{
 mod parental_accounts;
 mod parental_agent;
 mod parental_apps_page;
+mod parental_checkup;
 mod parental_code_view;
 mod parental_family;
 mod parental_fields;
@@ -47,6 +48,7 @@ use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
+use parental_checkup::CheckupMessage;
 use parental_code_view::{Code, CodeMessage};
 use parental_fields::*;
 use parental_kids::*;
@@ -84,6 +86,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             parental_history::TEXTS,
             parental_panel::TEXTS,
             parental_code_view::TEXTS,
+            parental_checkup::TEXTS,
             failure::TEXTS,
             units::TEXTS,
         ]
@@ -114,6 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .and_then(|name| Tab::named(name)),
             family: args.iter().any(|arg| arg == "--family"),
             add: args.iter().any(|arg| arg == "--add"),
+            checkup: args.iter().any(|arg| arg == "--checkup"),
         }
     };
     let size = match mode {
@@ -149,6 +153,7 @@ enum Mode {
         tab: Option<Tab>,
         family: bool,
         add: bool,
+        checkup: bool,
     },
     /// The "more time" window, in a child's session
     MoreTime,
@@ -167,6 +172,8 @@ enum Page {
     /// A child's list of sites: blocked, exceptions or allowed
     Sites(String, SiteList),
     Add,
+    /// The family check-up (parental_checkup.rs)
+    Checkup,
 }
 
 /// A child's lists of sites
@@ -264,6 +271,8 @@ struct App {
     history: parental_history::History,
     /// The parental code: the parent's dialog, the child's step
     code: Code,
+    /// What the family check-up read in the background
+    facts: Option<parental_checkup::Facts>,
 }
 
 /// What a card's "Try again" does again
@@ -392,6 +401,7 @@ impl Application for App {
                 user: Some(user), ..
             } => Page::Child(user.clone()),
             Mode::Parent { family: true, .. } => Page::Family,
+            Mode::Parent { checkup: true, .. } => Page::Checkup,
             _ => Page::Home,
         };
         let mut app = App {
@@ -435,6 +445,7 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             history: parental_history::History::new(),
             code: Code::default(),
+            facts: None,
         };
         if matches!(app.mode, Mode::MoreTime) {
             app.child = ChildTime::read();
@@ -488,6 +499,17 @@ impl Application for App {
                         return Task::batch([shown, before]);
                     }
                 }
+                // The home page's check-up line, and its page
+                if matches!(self.mode, Mode::Parent { .. })
+                    && matches!(self.page, Page::Home | Page::Checkup)
+                {
+                    let apps = if self.apps.is_none() {
+                        load_apps()
+                    } else {
+                        Task::none()
+                    };
+                    return Task::batch([self.read_checkup(), apps]);
+                }
             }
             Message::Open(user) => {
                 self.page = Page::Child(user);
@@ -524,7 +546,9 @@ impl Application for App {
             }
             Message::AddAdult => process::spawn("cosmic-settings", &["users"]),
             Message::Focused => {
-                if self.accounts_read && matches!(self.page, Page::Home | Page::Family) {
+                if self.accounts_read
+                    && matches!(self.page, Page::Home | Page::Family | Page::Checkup)
+                {
                     return load();
                 }
             }
@@ -694,6 +718,7 @@ impl Application for App {
                 return self.give_with_password();
             }
             Message::Code(message) => return self.code_update(message),
+            Message::Checkup(message) => return self.checkup_update(message),
             Message::Given(result) => {
                 self.busy = false;
                 match result {
@@ -843,6 +868,7 @@ impl Application for App {
             (Mode::Parent { .. }, Page::SchoolApps(user)) => self.school_apps_page(user),
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
+            (Mode::Parent { .. }, Page::Checkup) => self.checkup(),
         };
         widget::toaster(&self.toasts, page)
     }

@@ -47,9 +47,6 @@ msgstr "Ein Konto ohne Administratorrechte, mit einem Klick bereit"
 msgid "Add…"
 msgstr "Hinzufügen…"
 
-msgid "Only a parent (an administrator account) can change these settings."
-msgstr "Nur ein Elternteil (Administratorkonto) kann diese Einstellungen ändern."
-
 msgid "Back"
 msgstr "Zurück"
 
@@ -994,9 +991,6 @@ msgstr "Elterncode gespeichert"
 msgid "Parental code removed"
 msgstr "Elterncode entfernt"
 
-msgid "{count} wrong parental codes today at {time}, in {name}'s session."
-msgstr "{count} falsche Elterncodes heute um {time}, in der Sitzung von {name}."
-
 msgid "A parent confirms with the parental code."
 msgstr "Ein Elternteil bestätigt mit dem Elterncode."
 
@@ -1023,3 +1017,128 @@ msgstr "Falscher Code. Noch {} Versuche."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Zu viele Versuche. Ein neuer Code ist um {} möglich."
+
+# The family check-up: its page, and its line on the home page
+msgid "Family check-up"
+msgstr "Familien-Check"
+
+msgid "What Sterenn OS could check on this computer."
+msgstr "Was Sterenn OS auf diesem Computer prüfen konnte."
+
+msgid "Everything is in order"
+msgstr "Alles in Ordnung"
+
+msgid "1 point to check"
+msgstr "1 Punkt zu prüfen"
+
+msgid "{} points to check"
+msgstr "{} Punkte zu prüfen"
+
+msgid "See the check-up"
+msgstr "Check ansehen"
+
+# The parent's account is the only administrator
+msgid "Only one administrator"
+msgstr "Nur ein Administrator"
+
+msgid "If {} forgets their password, no one can change it."
+msgstr "Wenn {} das Passwort vergisst, kann es niemand ändern."
+
+msgid "Several administrators"
+msgstr "Mehrere Administratoren"
+
+msgid "If one forgets their password, another can change it."
+msgstr "Vergisst einer sein Passwort, kann ein anderer es ändern."
+
+msgid "Passwords"
+msgstr "Passwörter"
+
+msgid "Every adult has one: a child cannot open their account."
+msgstr "Jeder Erwachsene hat eines: Ein Kind kann sein Konto nicht öffnen."
+
+# {}: an adult's name, or several names
+msgid "{} has no password"
+msgstr "{} hat kein Passwort"
+
+msgid "{} have no password"
+msgstr "{} haben kein Passwort"
+
+msgid "A child can open this account from the login screen."
+msgstr "Ein Kind kann dieses Konto über den Anmeldebildschirm öffnen."
+
+msgid "A child can open these accounts from the login screen."
+msgstr "Ein Kind kann diese Konten über den Anmeldebildschirm öffnen."
+
+# Opens COSMIC Settings' Users page, to set a password
+msgid "Set one…"
+msgstr "Festlegen…"
+
+msgid "{} can open a terminal"
+msgstr "{} kann ein Terminal öffnen"
+
+msgid "Commands typed there get around the rules."
+msgstr "Dort eingegebene Befehle umgehen die Regeln."
+
+msgid "Terminals"
+msgstr "Terminals"
+
+msgid "None among the applications you allowed."
+msgstr "Keines unter den Anwendungen, die Sie erlaubt haben."
+
+msgid "Web filter"
+msgstr "Webfilter"
+
+msgid "Off for every child."
+msgstr "Für alle Kinder aus."
+
+# {}: a child's name, or several names
+msgid "On for {}."
+msgstr "Aktiv für {}."
+
+msgid "The web filter does not run for {}"
+msgstr "Der Webfilter läuft nicht für {}"
+
+msgid "Restart the computer. If it lasts, report the problem."
+msgstr "Starten Sie den Computer neu. Bleibt es so, melden Sie das Problem."
+
+# The parent's own backup (Déjà Dup)
+msgid "No backup of your files"
+msgstr "Keine Sicherung Ihrer Dateien"
+
+msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgstr "Eine Kopie auf einem USB-Laufwerk bewahrt sie, falls der Computer ausfällt."
+
+msgid "Backup"
+msgstr "Sicherung"
+
+msgid "Back up…"
+msgstr "Sichern…"
+
+msgid "Last copy of your files: today."
+msgstr "Letzte Kopie Ihrer Dateien: heute."
+
+msgid "Last copy of your files: yesterday."
+msgstr "Letzte Kopie Ihrer Dateien: gestern."
+
+msgid "Last copy of your files: {} days ago."
+msgstr "Letzte Kopie Ihrer Dateien: vor {} Tagen."
+
+msgid "Wrong parental codes"
+msgstr "Falsche Elterncodes"
+
+# {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
+msgid "{count} today, the last at {time}, in {name}'s session."
+msgstr "{count} heute, der letzte um {time}, in der Sitzung von {name}."
+
+# Opens the parental code's dialog
+msgid "Change it…"
+msgstr "Ändern…"
+
+msgid "Computer start"
+msgstr "Start des Computers"
+
+msgid "A BIOS password, no starting from USB: for you to set."
+msgstr "Ein BIOS-Passwort, kein Start von USB: von Ihnen einzustellen."
+
+msgid "Open the guide"
+msgstr "Anleitung öffnen"

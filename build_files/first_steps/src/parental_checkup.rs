@@ -1,0 +1,577 @@
+// Parental controls: the family check-up. What Sterenn OS can check on this
+// computer for the family: two administrators, a password on each adult's
+// account, no terminal a child can open, the web filters running, the
+// parent's own backup, wrong parental codes; then what it cannot check (the
+// BIOS). The points to check come first, each with its button. The home
+// page says how many there are, in place of its note (the page does not
+// grow).
+
+use super::*;
+use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
+use sterenn_apps::parental_code;
+
+#[derive(Clone, Debug)]
+pub(super) enum CheckupMessage {
+    Open,
+    Facts(Facts),
+    /// "Block": the terminals a child may open
+    BlockTerminals(String),
+    OpenBackup,
+    OpenGuide,
+}
+
+/// What is read in the background, as an account that is not root can
+#[derive(Clone, Debug, Default)]
+pub(super) struct Facts {
+    /// The adults' accounts without a password (AccountsService)
+    no_password: BTreeSet<String>,
+    /// The children whose web filter does not run
+    filter_down: BTreeSet<String>,
+    /// The parent's own backup (None: Déjà Dup is not installed)
+    backup: Option<Backup>,
+    /// Wrong parental codes today, when a parent should know: how many,
+    /// when the last one was typed ("17:48"), in whose session
+    wrong_codes: Option<(usize, String, String)>,
+}
+
+/// Reads the facts: `adults` for their password, `filtered` (the children
+/// with a web filter) for their filter
+pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Message> {
+    Task::perform(
+        async move {
+            tokio::task::spawn_blocking(move || Facts {
+                no_password: adults
+                    .into_iter()
+                    .filter(|user| password_mode(user) == Some(NO_PASSWORD))
+                    .collect(),
+                filter_down: filtered
+                    .into_iter()
+                    .filter(|user| !filter_runs(user))
+                    .collect(),
+                backup: last_backup(),
+                wrong_codes: wrong_codes(),
+            })
+            .await
+            .unwrap_or_default()
+        },
+        |facts| cosmic::Action::App(Message::Checkup(CheckupMessage::Facts(facts))),
+    )
+}
+
+/// AccountsService's PasswordMode of an account without a password
+const NO_PASSWORD: i32 = 2;
+
+fn output(program: &str, args: &[&str]) -> Option<String> {
+    let output = std::process::Command::new(program)
+        .args(args)
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    output
+        .status
+        .success()
+        .then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+}
+
+fn password_mode(user: &str) -> Option<i32> {
+    // o "/org/freedesktop/Accounts/User1000"
+    let path = output(
+        "busctl",
+        &[
+            "--system",
+            "call",
+            "org.freedesktop.Accounts",
+            "/org/freedesktop/Accounts",
+            "org.freedesktop.Accounts",
+            "FindUserByName",
+            "s",
+            user,
+        ],
+    )?;
+    let path = path.split('"').nth(1)?.to_owned();
+    // i 0
+    let mode = output(
+        "busctl",
+        &[
+            "--system",
+            "get-property",
+            "org.freedesktop.Accounts",
+            &path,
+            "org.freedesktop.Accounts.User",
+            "PasswordMode",
+        ],
+    )?;
+    mode.strip_prefix("i ")?.parse().ok()
+}
+
+fn filter_runs(user: &str) -> bool {
+    let Some(uid) = output("id", &["-u", user]) else {
+        return false;
+    };
+    output(
+        "systemctl",
+        &["is-active", &format!("sterenn-family-dns@{uid}.service")],
+    )
+    .is_some()
+}
+
+/// The wrong codes typed today, from TOLD on (one wait at least), while a
+/// code is chosen
+fn wrong_codes() -> Option<(usize, String, String)> {
+    if !parental_code::has_code() {
+        return None;
+    }
+    let now = Now::read()?;
+    let day_start = now.unix - i64::from(now.minute) * 60;
+    let attempts = parental_code::load();
+    let (count, last) = parental_code::wrong_since(&attempts, day_start)?;
+    if count < parental_code::TOLD {
+        return None;
+    }
+    let minute = i64::from(now.minute) + (last.at - now.unix).div_euclid(60);
+    let time = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
+    Some((count, time, last.user.clone()))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Level {
+    /// A point to check
+    Warn,
+    Fine,
+    /// Not checked: for the parent to see to
+    Info,
+}
+
+/// A row of the check-up
+struct Point {
+    level: Level,
+    title: String,
+    caption: String,
+    action: Option<(&'static str, Message)>,
+}
+
+impl Point {
+    fn new(level: Level, title: impl Into<String>, caption: impl Into<String>) -> Point {
+        Point {
+            level,
+            title: title.into(),
+            caption: caption.into(),
+            action: None,
+        }
+    }
+
+    fn action(mut self, label: &'static str, message: Message) -> Point {
+        self.action = Some((label, message));
+        self
+    }
+}
+
+/// "Léa", "Léa and Tom", "Léa, Tom and Zoé"
+fn names(names: &[String]) -> String {
+    match names.split_last() {
+        None => String::new(),
+        Some((last, [])) => last.clone(),
+        Some((last, first)) => tr("{first} and {last}")
+            .replace("{first}", &first.join(", "))
+            .replace("{last}", last),
+    }
+}
+
+/// The guide's page on what parental controls cannot stop, in the
+/// session's language
+fn guide_url() -> String {
+    format!(
+        "https://sterenn-os.github.io/sterenn/{}docs/parental/#limits",
+        i18n::site_folder()
+    )
+}
+
+impl App {
+    pub(super) fn checkup_update(&mut self, message: CheckupMessage) -> Task<Message> {
+        match message {
+            CheckupMessage::Open => {
+                self.page = Page::Checkup;
+                let apps = if self.apps.is_none() {
+                    load_apps()
+                } else {
+                    Task::none()
+                };
+                return Task::batch([self.read_checkup(), apps]);
+            }
+            CheckupMessage::Facts(facts) => self.facts = Some(facts),
+            CheckupMessage::BlockTerminals(user) => {
+                let Some(mut rules) = self.account(&user).and_then(|a| a.rules.clone()) else {
+                    return Task::none();
+                };
+                let terminals: Vec<String> = self
+                    .allowed_terminals(&rules)
+                    .into_iter()
+                    .map(|app| app.id.clone())
+                    .collect();
+                for id in terminals {
+                    rules.allowed_apps.remove(&id);
+                }
+                if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
+                    account.rules = Some(rules.clone());
+                }
+                self.saving = true;
+                return save(user, rules);
+            }
+            CheckupMessage::OpenBackup => process::spawn(DEJA_DUP, &[]),
+            CheckupMessage::OpenGuide => process::spawn("xdg-open", &[&guide_url()]),
+        }
+        Task::none()
+    }
+
+    /// Reads the facts again: the adults' passwords, the web filters
+    pub(super) fn read_checkup(&self) -> Task<Message> {
+        let adults = self
+            .accounts
+            .iter()
+            .filter(|a| a.admin || a.rules.is_none())
+            .map(|a| a.user.clone())
+            .collect();
+        let filtered = self
+            .accounts
+            .iter()
+            .filter(|a| !a.admin && a.rules.as_ref().is_some_and(Rules::filters_web))
+            .map(|a| a.user.clone())
+            .collect();
+        read_facts(adults, filtered)
+    }
+
+    /// The rows, the points to check first; none before the facts and the
+    /// applications are read (the count would change under the parent's eyes)
+    fn points(&self) -> Vec<Point> {
+        let (Some(facts), Some(_)) = (&self.facts, &self.apps) else {
+            return Vec::new();
+        };
+        let mut points = Vec::new();
+        let admins: Vec<&Account> = self.accounts.iter().filter(|a| a.admin).collect();
+        match admins.as_slice() {
+            [] => {}
+            [only] => points.push(
+                Point::new(
+                    Level::Warn,
+                    tr("Only one administrator"),
+                    fill(
+                        tr("If {} forgets their password, no one can change it."),
+                        &only.name,
+                    ),
+                )
+                .action("Add…", Message::AddAdult),
+            ),
+            _ => points.push(Point::new(
+                Level::Fine,
+                tr("Several administrators"),
+                tr("If one forgets their password, another can change it."),
+            )),
+        }
+        let no_password: Vec<String> = self
+            .accounts
+            .iter()
+            .filter(|a| facts.no_password.contains(&a.user))
+            .map(|a| a.name.clone())
+            .collect();
+        points.push(match no_password.as_slice() {
+            [] => Point::new(
+                Level::Fine,
+                tr("Passwords"),
+                tr("Every adult has one: a child cannot open their account."),
+            ),
+            [one] => Point::new(
+                Level::Warn,
+                fill(tr("{} has no password"), one),
+                tr("A child can open this account from the login screen."),
+            )
+            .action("Set one…", Message::AddAdult),
+            many => Point::new(
+                Level::Warn,
+                fill(tr("{} have no password"), &names(many)),
+                tr("A child can open these accounts from the login screen."),
+            )
+            .action("Set one…", Message::AddAdult),
+        });
+        let children: Vec<(&Account, &Rules)> = self
+            .accounts
+            .iter()
+            .filter(|a| !a.admin)
+            .filter_map(|a| Some((a, a.rules.as_ref()?)))
+            .collect();
+        if children.is_empty() {
+            return finish(points, facts, self);
+        }
+        // A terminal gets around the applications' rules: for the children
+        // who have some
+        let validated: Vec<&(&Account, &Rules)> = children
+            .iter()
+            .filter(|(_, rules)| rules.apps_enabled)
+            .collect();
+        let mut any = false;
+        for (account, rules) in &validated {
+            if !self.allowed_terminals(rules).is_empty() {
+                any = true;
+                points.push(
+                    Point::new(
+                        Level::Warn,
+                        fill(tr("{} can open a terminal"), &account.name),
+                        tr("Commands typed there get around the rules."),
+                    )
+                    .action(
+                        "Block it",
+                        Message::Checkup(CheckupMessage::BlockTerminals(account.user.clone())),
+                    ),
+                );
+            }
+        }
+        if !validated.is_empty() && !any {
+            points.push(Point::new(
+                Level::Fine,
+                tr("Terminals"),
+                tr("None among the applications you allowed."),
+            ));
+        }
+        let filtered: Vec<&Account> = children
+            .iter()
+            .filter(|(_, rules)| rules.filters_web())
+            .map(|(account, _)| *account)
+            .collect();
+        let down: Vec<String> = filtered
+            .iter()
+            .filter(|a| facts.filter_down.contains(&a.user))
+            .map(|a| a.name.clone())
+            .collect();
+        let on: Vec<String> = filtered.iter().map(|a| a.name.clone()).collect();
+        points.push(if filtered.is_empty() {
+            Point::new(Level::Info, tr("Web filter"), tr("Off for every child."))
+        } else if down.is_empty() {
+            Point::new(
+                Level::Fine,
+                tr("Web filter"),
+                fill(tr("On for {}."), &names(&on)),
+            )
+        } else {
+            Point::new(
+                Level::Warn,
+                fill(tr("The web filter does not run for {}"), &names(&down)),
+                tr("Restart the computer. If it lasts, report the problem."),
+            )
+        });
+        finish(points, facts, self)
+    }
+
+    /// The home page's line, in place of its note: how many points to
+    /// check (nothing before the facts are read)
+    pub(super) fn checkup_line(&self) -> Element<'_, Message> {
+        let space_xs = theme::spacing().space_xs;
+        let points = self.points();
+        if points.is_empty() {
+            return widget::space::vertical().height(Length::Fixed(32.0)).into();
+        }
+        let warnings = points.iter().filter(|p| p.level == Level::Warn).count();
+        let said = match warnings {
+            0 => tr("Everything is in order").to_owned(),
+            1 => tr("1 point to check").to_owned(),
+            count => fill(tr("{} points to check"), &count.to_string()),
+        };
+        widget::row::with_capacity(3)
+            .spacing(space_xs)
+            .align_y(Alignment::Center)
+            .push(status_icon(if warnings > 0 {
+                Level::Warn
+            } else {
+                Level::Fine
+            }))
+            .push(text::body(said))
+            .push(
+                widget::button::link(tr("See the check-up"))
+                    .on_press(Message::Checkup(CheckupMessage::Open)),
+            )
+            .apply(widget::container)
+            .center_x(Length::Fill)
+            .into()
+    }
+
+    /// The page: one card of one-line rows
+    pub(super) fn checkup(&self) -> Element<'_, Message> {
+        let space_s = theme::spacing().space_s;
+        let mut section = settings::section();
+        for point in self.points() {
+            let mut row = vec![
+                status_icon(point.level),
+                two_lines(point.title, point.caption),
+            ];
+            if let Some((label, message)) = point.action {
+                let ready = !self.saving && !self.busy;
+                row.push(
+                    widget::button::standard(tr(label))
+                        .on_press_maybe(ready.then_some(message))
+                        .into(),
+                );
+            }
+            section = section.add(settings::item_row(row).spacing(space_s));
+        }
+        frame(
+            app_icon(),
+            tr("Family check-up").to_owned(),
+            Some(tr("What Sterenn OS could check on this computer.").to_owned()),
+            section.into(),
+        )
+    }
+}
+
+/// The points every family gets: the parent's backup, wrong parental codes,
+/// the computer's start; the points to check first
+fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
+    match facts.backup {
+        None => {}
+        Some(Backup::Never) => points.push(
+            Point::new(
+                Level::Warn,
+                tr("No backup of your files"),
+                tr("A copy on a USB disk keeps them if the computer breaks down."),
+            )
+            .action("Set up…", Message::Checkup(CheckupMessage::OpenBackup)),
+        ),
+        Some(Backup::Last(days)) => {
+            let caption = match days {
+                0 => tr("Last copy of your files: today.").to_owned(),
+                1 => tr("Last copy of your files: yesterday.").to_owned(),
+                days => fill(
+                    tr("Last copy of your files: {} days ago."),
+                    &days.to_string(),
+                ),
+            };
+            points.push(if days > BACKUP_DAYS {
+                Point::new(Level::Warn, tr("Backup"), caption)
+                    .action("Back up…", Message::Checkup(CheckupMessage::OpenBackup))
+            } else {
+                Point::new(Level::Fine, tr("Backup"), caption)
+            });
+        }
+    }
+    if let Some((count, time, user)) = &facts.wrong_codes {
+        let name = app
+            .account(user)
+            .map_or(user.clone(), |account| account.name.clone());
+        points.push(
+            Point::new(
+                Level::Warn,
+                tr("Wrong parental codes"),
+                tr("{count} today, the last at {time}, in {name}'s session.")
+                    .replace("{count}", &count.to_string())
+                    .replace("{time}", time)
+                    .replace("{name}", &name),
+            )
+            .action("Change it…", Message::Code(CodeMessage::Open)),
+        );
+    }
+    points.push(
+        Point::new(
+            Level::Info,
+            tr("Computer start"),
+            tr("A BIOS password, no starting from USB: for you to set."),
+        )
+        .action(
+            "Open the guide",
+            Message::Checkup(CheckupMessage::OpenGuide),
+        ),
+    );
+    // Stable: the points to check first, then in their order
+    points.sort_by_key(|point| point.level);
+    points
+}
+
+/// A point's mark: in the warning color, the success color, or dimmed
+fn status_icon<'a>(level: Level) -> Element<'a, Message> {
+    let name = match level {
+        Level::Warn => "dialog-warning-symbolic",
+        Level::Fine => "emblem-ok-symbolic",
+        Level::Info => "dialog-information-symbolic",
+    };
+    style::symbol(name, 20)
+        .apply(widget::container)
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let color = match level {
+                Level::Warn => cosmic.warning_color(),
+                Level::Fine => cosmic.success_color(),
+                Level::Info => {
+                    let mut color = cosmic.on_bg_color();
+                    color.alpha = 0.6;
+                    color
+                }
+            };
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(color.into()),
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
+/// Every text of the check-up, for the translation check
+pub(super) const TEXTS: &[&str] = &[
+    "Family check-up",
+    "What Sterenn OS could check on this computer.",
+    "Everything is in order",
+    "1 point to check",
+    "{} points to check",
+    "See the check-up",
+    "Only one administrator",
+    "If {} forgets their password, no one can change it.",
+    "Add…",
+    "Several administrators",
+    "If one forgets their password, another can change it.",
+    "Passwords",
+    "Every adult has one: a child cannot open their account.",
+    "{} has no password",
+    "{} have no password",
+    "A child can open this account from the login screen.",
+    "A child can open these accounts from the login screen.",
+    "Set one…",
+    "{} can open a terminal",
+    "Commands typed there get around the rules.",
+    "Block it",
+    "Terminals",
+    "None among the applications you allowed.",
+    "Web filter",
+    "Off for every child.",
+    "On for {}.",
+    "The web filter does not run for {}",
+    "Restart the computer. If it lasts, report the problem.",
+    "No backup of your files",
+    "A copy on a USB disk keeps them if the computer breaks down.",
+    "Set up…",
+    "Backup",
+    "Back up…",
+    "Last copy of your files: today.",
+    "Last copy of your files: yesterday.",
+    "Last copy of your files: {} days ago.",
+    "Wrong parental codes",
+    "{count} today, the last at {time}, in {name}'s session.",
+    "Change it…",
+    "Computer start",
+    "A BIOS password, no starting from USB: for you to set.",
+    "Open the guide",
+    "{first} and {last}",
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_are_listed() {
+        assert_eq!(names(&["Léa".into()]), "Léa");
+        assert_eq!(
+            names(&["Léa".into(), "Tom".into(), "Zoé".into()]),
+            "Léa, Tom and Zoé"
+        );
+    }
+
+    #[test]
+    fn the_guide_is_in_the_session_language() {
+        assert!(guide_url().ends_with("docs/parental/#limits"));
+    }
+}

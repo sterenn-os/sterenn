@@ -17,7 +17,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Add a child account",
     "An account without administrator rights, ready in one click",
     "Add…",
-    "Only a parent (an administrator account) can change these settings.",
     "Back",
     "Screen time",
     "Limit screen time",

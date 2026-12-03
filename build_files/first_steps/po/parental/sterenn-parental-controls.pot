@@ -47,9 +47,6 @@ msgstr ""
 msgid "Add…"
 msgstr ""
 
-msgid "Only a parent (an administrator account) can change these settings."
-msgstr ""
-
 msgid "Back"
 msgstr ""
 
@@ -994,9 +991,6 @@ msgstr ""
 msgid "Parental code removed"
 msgstr ""
 
-msgid "{count} wrong parental codes today at {time}, in {name}'s session."
-msgstr ""
-
 msgid "A parent confirms with the parental code."
 msgstr ""
 
@@ -1022,4 +1016,129 @@ msgid "Wrong code. {} tries left."
 msgstr ""
 
 msgid "Too many tries. A new code is possible at {}."
+msgstr ""
+
+# The family check-up: its page, and its line on the home page
+msgid "Family check-up"
+msgstr ""
+
+msgid "What Sterenn OS could check on this computer."
+msgstr ""
+
+msgid "Everything is in order"
+msgstr ""
+
+msgid "1 point to check"
+msgstr ""
+
+msgid "{} points to check"
+msgstr ""
+
+msgid "See the check-up"
+msgstr ""
+
+# The parent's account is the only administrator
+msgid "Only one administrator"
+msgstr ""
+
+msgid "If {} forgets their password, no one can change it."
+msgstr ""
+
+msgid "Several administrators"
+msgstr ""
+
+msgid "If one forgets their password, another can change it."
+msgstr ""
+
+msgid "Passwords"
+msgstr ""
+
+msgid "Every adult has one: a child cannot open their account."
+msgstr ""
+
+# {}: an adult's name, or several names
+msgid "{} has no password"
+msgstr ""
+
+msgid "{} have no password"
+msgstr ""
+
+msgid "A child can open this account from the login screen."
+msgstr ""
+
+msgid "A child can open these accounts from the login screen."
+msgstr ""
+
+# Opens COSMIC Settings' Users page, to set a password
+msgid "Set one…"
+msgstr ""
+
+msgid "{} can open a terminal"
+msgstr ""
+
+msgid "Commands typed there get around the rules."
+msgstr ""
+
+msgid "Terminals"
+msgstr ""
+
+msgid "None among the applications you allowed."
+msgstr ""
+
+msgid "Web filter"
+msgstr ""
+
+msgid "Off for every child."
+msgstr ""
+
+# {}: a child's name, or several names
+msgid "On for {}."
+msgstr ""
+
+msgid "The web filter does not run for {}"
+msgstr ""
+
+msgid "Restart the computer. If it lasts, report the problem."
+msgstr ""
+
+# The parent's own backup (Déjà Dup)
+msgid "No backup of your files"
+msgstr ""
+
+msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Back up…"
+msgstr ""
+
+msgid "Last copy of your files: today."
+msgstr ""
+
+msgid "Last copy of your files: yesterday."
+msgstr ""
+
+msgid "Last copy of your files: {} days ago."
+msgstr ""
+
+msgid "Wrong parental codes"
+msgstr ""
+
+# {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
+msgid "{count} today, the last at {time}, in {name}'s session."
+msgstr ""
+
+# Opens the parental code's dialog
+msgid "Change it…"
+msgstr ""
+
+msgid "Computer start"
+msgstr ""
+
+msgid "A BIOS password, no starting from USB: for you to set."
+msgstr ""
+
+msgid "Open the guide"
 msgstr ""

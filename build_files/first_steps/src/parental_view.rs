@@ -384,12 +384,12 @@ fn warning_word<'a>(caption: String) -> Element<'a, Message> {
 }
 
 impl App {
-    pub(super) fn home(&self) -> Element<'_, Message> {
+    pub(super) fn home<'a>(&'a self) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let mut content = widget::column::with_capacity(4).spacing(space_m);
         // The parental code in the header: the page does not grow
-        let framed = |content: Element<'static, Message>| {
+        let framed = |content: Element<'a, Message>| {
             frame_with(
                 app_icon(),
                 tr("Parental controls").to_owned(),
@@ -503,26 +503,8 @@ impl App {
             }
             content = content.push(section);
         }
-        // Wrong parental codes today, in place of the note: no row added
-        content = content.push(match parental_code_view::wrong_codes(self) {
-            Some(wrong) => text::caption(wrong)
-                .class(theme::Text::Custom(|theme| {
-                    cosmic::iced::widget::text::Style {
-                        color: Some(theme.cosmic().warning_color().into()),
-                        ..Default::default()
-                    }
-                }))
-                .align_x(Alignment::Center)
-                .width(Length::Fill)
-                .into(),
-            None => Element::from(
-                style::dim_caption(tr(
-                    "Only a parent (an administrator account) can change these settings.",
-                ))
-                .align_x(Alignment::Center)
-                .width(Length::Fill),
-            ),
-        });
+        // The family check-up, in place of a note: the page does not grow
+        content = content.push(self.checkup_line());
         framed(content.into())
     }
 

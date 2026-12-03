@@ -2227,19 +2227,20 @@ PROBE
     vm "rm -rf ${family}/Holidays ${family}/Recipes \"${family}/Shopping list.txt\"" || true
 
     # The app: home, the child's page (its screen time, each day), its
-    # applications, its sites, its history (last week), adding a child, and
-    # "Who uses this computer?" (from the tour)
+    # applications, its sites, its history (last week), adding a child,
+    # "Who uses this computer?" (from the tour) and the family check-up
     local entry
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
         "09-parental-apps|--user ${PARENTAL_CHILD} --tab apps" \
         "09-parental-internet|--user ${PARENTAL_CHILD} --tab internet" \
         "09-parental-history|--user ${PARENTAL_CHILD} --tab history" \
-        "09-parental-add-child|--add" "09-parental-family|--family"; do
+        "09-parental-add-child|--add" "09-parental-family|--family" \
+        "09-parental-checkup|--checkup"; do
         # shellcheck disable=SC2086 # the arguments, one word each
         if demo_start /usr/libexec/sterenn-parental-controls ${entry#*|}; then
             sleep 12
             screenshot "${SHOTS}/${entry%%|*}"
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family|$)'" || true
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family| --checkup|$)'" || true
             sleep 3
         else
             warn "could not open Parental controls"
