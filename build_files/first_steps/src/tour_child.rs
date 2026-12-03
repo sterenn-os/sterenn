@@ -419,14 +419,9 @@ impl<T: Tour> App<T> {
                     handle.clone(),
                     CHILD_AVATAR,
                     self.avatar == Some(i),
+                    format!("{}: {}", tr("Your own picture"), style::image_name(path)),
                     Message::Avatar(i),
                 )
-                .name(format!(
-                    "{}: {}",
-                    tr("Your own picture"),
-                    style::image_name(path)
-                ))
-                .into()
             })
             .collect();
         let thumbs: Vec<Element<'a, Message>> = self

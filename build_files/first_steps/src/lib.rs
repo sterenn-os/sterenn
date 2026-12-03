@@ -22,6 +22,7 @@ pub mod layout;
 pub mod style;
 pub mod system;
 pub mod toggle;
+mod whole_pixels;
 
 /// Ends the app once its window is closed, without libcosmic's own exit:
 /// its Wayland thread can destroy a window's rounded corners after the

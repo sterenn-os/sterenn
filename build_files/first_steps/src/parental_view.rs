@@ -57,7 +57,7 @@ pub(super) fn app_icon<'a>() -> Element<'a, Message> {
 }
 
 /// Sterenn OS's profile pictures, to pick one for a new child account, cut
-/// as rounded squares (the links, such as COSMIC's default picture, are not listed
+/// round (the links, such as COSMIC's default picture, are not listed
 /// twice)
 pub(super) fn faces() -> Vec<(PathBuf, widget::image::Handle)> {
     let mut faces: Vec<PathBuf> = std::fs::read_dir(FACES)
@@ -72,7 +72,7 @@ pub(super) fn faces() -> Vec<(PathBuf, widget::image::Handle)> {
     faces
         .into_iter()
         .filter_map(|face| {
-            let handle = style::rounded_picture(&face, 72)?;
+            let handle = style::round_picture(&face, 72)?;
             Some((face, handle))
         })
         .collect()
@@ -747,20 +747,14 @@ impl App {
         for chunk in self.faces.chunks(self.faces.len().div_ceil(2).max(1)) {
             let mut row = widget::row::with_capacity(chunk.len()).spacing(8);
             for (face, handle) in chunk {
-                row = row.push(
-                    style::picture_button(
-                        handle.clone(),
-                        36,
-                        self.face.as_ref() == Some(face),
-                        Message::Face(face.clone()),
-                    )
+                row = row.push(style::picture_button(
+                    handle.clone(),
+                    36,
+                    self.face.as_ref() == Some(face),
                     // For screen readers: "Picture: rocket"
-                    .name(format!(
-                        "{}: {}",
-                        tr("Picture"),
-                        style::image_name(face)
-                    )),
-                );
+                    format!("{}: {}", tr("Picture"), style::image_name(face)),
+                    Message::Face(face.clone()),
+                ));
             }
             pictures = pictures.push(row);
         }

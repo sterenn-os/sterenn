@@ -179,11 +179,11 @@ index 0a768cf..9c7e0f5 100644
 +const DEFAULT_PICTURE: &str = "/usr/share/pixmaps/faces/pop-robot.png";
 +
 +/// Sterenn OS: how round the corners of an account picture are, as a share of
-+/// its side, as in the Sterenn OS apps (the tour, parental controls)
-+pub const PICTURE_CORNER: f32 = 0.21;
++/// its side: half of it, a disc, as in the Sterenn OS apps (the tour, Tools)
++pub const PICTURE_CORNER: f32 = 0.5;
 +
 +/// Sterenn OS: an account picture (COSMIC's default one for an account
-+/// without a picture) as a square with rounded corners and a smooth edge: the
++/// without a picture) as a disc (PICTURE_CORNER) with a smooth edge: the
 +/// image widget's own rounding has a jagged one. A picture that is not square
 +/// is cut to its middle square instead of being stretched. The picture as it
 +/// is when it cannot be read
@@ -214,8 +214,8 @@ index 0a768cf..9c7e0f5 100644
 +    ))
 +}
 +
-+/// Sterenn OS: how much of the pixel centered on (x, y) lies inside a rounded
-+/// square `size` pixels wide (0 to 1), from its signed distance to the edge,
++/// Sterenn OS: how much of the pixel centered on (x, y) lies inside the picture's
++/// shape, `size` pixels wide (0 to 1), from its signed distance to the edge,
 +/// so that the edge is smooth
 +fn rounded_coverage(size: f32, x: f32, y: f32) -> f32 {
 +    let half = size / 2.0;
@@ -234,7 +234,7 @@ index 2ca3ff2..adc0081 100644
          user_icons: user_datas
              .iter_mut()
 -            .map(|d| d.icon_opt.take().map(widget::image::Handle::from_bytes))
-+            // Sterenn OS: pictures with rounded corners, and COSMIC's default
++            // Sterenn OS: round pictures, and COSMIC's default
 +            // one for an account without a picture
 +            .map(|d| common::account_picture(d.icon_opt.take()))
              .collect(),
@@ -245,7 +245,7 @@ index 2ca3ff2..adc0081 100644
  }
  
 +/// Sterenn OS: the 2 px ring around an account avatar (64 px picture, 4 px
-+/// padding), following the picture's rounded corners 2 px away from its edge,
++/// padding), following the picture's round edge 2 px away from it,
 +/// colored with the accent color when drawn
 +static USER_RING: LazyLock<widget::svg::Handle> = LazyLock::new(|| {
 +    let radius = 64.0 * common::PICTURE_CORNER + 3.0;
@@ -1106,7 +1106,7 @@ index 23f538c..5ce6ee9 100644
 -            .icon_opt
 -            .take()
 -            .map(widget::image::Handle::from_bytes),
-+        // Sterenn OS: the picture with rounded corners, as on the login
++        // Sterenn OS: the round picture, as on the login
 +        // screen, and COSMIC's default one for an account without a picture
 +        user_icon: common::account_picture(user_data.icon_opt.take()),
          user_data,

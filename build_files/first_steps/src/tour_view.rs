@@ -385,19 +385,14 @@ impl<T: Tour> App<T> {
                 .map(|(i, (path, handle))| {
                     // 11 per row, as wide as the 6 wallpapers above
                     // (6 x 92 + 5 gaps = 11 x 43 + 10 gaps, to a pixel),
-                    // rounded squares outlined like the wallpapers
+                    // round, outlined like the wallpapers
                     style::picture_button(
                         handle.clone(),
                         43,
                         self.avatar == Some(i),
+                        format!("{}: {}", tr("Your picture"), style::image_name(path)),
                         Message::Avatar(i),
                     )
-                    .name(format!(
-                        "{}: {}",
-                        tr("Your picture"),
-                        style::image_name(path)
-                    ))
-                    .into()
                 })
                 .collect();
             column = column.push(heading("Your picture")).push(

@@ -526,7 +526,7 @@ impl<T: Tour> Application for App<T> {
                 system::avatars()
                     .into_iter()
                     .filter_map(|path| {
-                        let handle = style::rounded_picture(&path, avatar_size)?;
+                        let handle = style::round_picture(&path, avatar_size)?;
                         Some((path, handle))
                     })
                     .collect(),
