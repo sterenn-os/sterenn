@@ -2358,6 +2358,17 @@ PROBE
         || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
+    # The parental code (parental_code_check.rs): saved through the helper,
+    # its hash root's alone, checked by the service, a wrong one refused
+    vm "echo 2468 | /usr/libexec/sterenn-parental-helper set-code" \
+        || problem "sterenn-parental-helper set-code failed"
+    [[ "$(vm 'stat -c %a /etc/sterenn/parental-controls/code.hash' 2>/dev/null)" == 600 ]] \
+        || problem "the parental code's hash is not root's alone"
+    vm "echo 2468 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}" >/dev/null \
+        || problem "the parental code was refused"
+    [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
+        | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"

@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Tests of the helpers that run as root through pkexec (system_files/usr/
 # libexec: sterenn-tools-helper, sterenn-updates-helper, sterenn-parental-helper,
-# sterenn-parental-extend). They are the privilege boundary: whatever the
+# sterenn-parental-extend, sterenn-parental-extend-code). They are the privilege boundary: whatever the
 # calling user passes, a helper must only do the few changes it documents.
 #
 # Each helper runs from a copy whose system paths point into a temporary
@@ -40,9 +40,13 @@ done
 # Fail on request: FAILING="chpasswd" or "systemctl"
 stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
 stub chpasswd '[[ " ${FAILING:-} " != *" chpasswd "* ]]'
-# What the service keeps about an account: forget erases it, unless it fails
+# What the service keeps about an account: forget erases it, unless it fails;
+# a parental code is saved as it came (code-set) and checked against it
+# (code-check: 10 when wrong)
 stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
-[[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"'
+[[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
+[[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
+if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi'
 # The accounts useradd made are known to id (below)
 stub useradd 'echo "${@: -1}" >> "${T}/created"'
 stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
@@ -62,6 +66,7 @@ case "$1" in
         if grep -qxF -- "$2" "${T}/created" 2>/dev/null; then echo 1002; exit 0; fi
         [[ -n "${!var:-}" ]] || exit 1; echo "${!var}" ;;
     -nG) var="GROUPS_$2"; echo "$2 ${!var:-}" ;;
+    -nu) var="NAME_$2"; [[ -n "${!var:-}" ]] || exit 1; echo "${!var}" ;;
     -g) echo "$2" ;;
 esac'
 
@@ -91,6 +96,9 @@ copy sterenn-parental-helper \
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|/etc/sterenn/parental-controls/|${T}/rules/|"
+copy sterenn-parental-extend-code \
+    -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
+    -e "s|/usr/libexec/sterenn-parental-extend|${T}/sterenn-parental-extend|"
 touch "${T}/key.der"
 
 # Runs a helper copy with the stubs: sets $status and $output, empties the log
@@ -155,6 +163,8 @@ refused sterenn-parental-helper install-apps org.evil.App
 refused sterenn-parental-helper install-apps edu.mit.Scratch "edu.mit.Scratch;id"
 refused sterenn-parental-helper install-apps edu.mit.Scratch --user
 refused sterenn-parental-helper install-apps "edu.mit.Scratch net.supertuxkart.SuperTuxKart"
+refused sterenn-parental-helper set-code 1234
+refused sterenn-parental-helper remove-code now
 refused sterenn-parental-extend
 refused sterenn-parental-extend bob
 refused sterenn-parental-extend bob 4
@@ -383,6 +393,17 @@ helper_list="$(sed -n '/^KIDS_APPS=(/,/)/p' "${LIBEXEC}/sterenn-parental-helper"
 [[ -n "${app_list}" && "${app_list}" == "${helper_list}" ]] \
     && ok || fail "install-apps: the helper's list ($(echo ${helper_list})) is not the app's ($(echo ${app_list}))"
 
+# The parental code: 4 to 6 digits, nothing else reaches the service
+for code in 123 1234567 12a4 "1234 x" ""; do
+    printf '%s\n' "${code}" > "${T}/input"
+    INPUT="${T}/input" run sterenn-parental-helper set-code
+    { [[ "${status}" == 1 ]] && ! grep -q . "${LOG}"; } && ok || fail "set-code ${code}: ${output}"
+done
+printf '2468\n' > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-helper set-code
+{ [[ "${status}" == 0 && "$(cat "${T}/rules/code.hash")" == 2468 ]] && logged "sterenn-parental-daemon code-set"; } \
+    && ok || fail "set-code 2468: ${output}"
+
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
@@ -397,6 +418,23 @@ for user in lea ../bob; do
     run sterenn-parental-extend "${user}" 30
     { [[ "${status}" == 1 ]] && [[ ! -e "${T}/state/${user}.extra" ]]; } && ok || fail "extend ${user}: ${output}"
 done
+
+# --- sterenn-parental-extend-code --------------------------------------------
+# Only for the account that runs it, through pkexec; then the code decides
+export NAME_1001=bob
+printf '2468\n' > "${T}/input"
+INPUT="${T}/input" run sterenn-parental-extend-code bob 30
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code without pkexec: ${output}"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code lea 30
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code for another account: ${output}"
+lines_before="$(wc -l < "${T}/state/bob.extra")"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob 30
+{ [[ "${status}" == 0 && "$(wc -l < "${T}/state/bob.extra")" == $((lines_before + 1)) ]] \
+    && logged "sterenn-parental-daemon code-check bob"; } && ok || fail "extend-code with the code: ${output}"
+printf '1357\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob 30
+{ [[ "${status}" == 10 && "${output}" == 2 && "$(wc -l < "${T}/state/bob.extra")" == $((lines_before + 1)) ]]; } \
+    && ok || fail "extend-code with a wrong code: ${status} ${output}"
 
 echo "helpers: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

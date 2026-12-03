@@ -1,11 +1,35 @@
 // Parental controls: the "more time" window, opened in a child's session by
 // the warning before it closes (parental_agent.rs). A parent gives some more
-// time, or no limit for the day, with their password; the window shows when
-// the session will close.
+// time, or no limit for the day, with their password or the parental code
+// (parental_code_view.rs); the window shows when the session will close.
 
 use super::*;
 
 impl App {
+    /// What sterenn-parental-extend (or -extend-code) gets: the child, then
+    /// the amount, or no limit today
+    pub(super) fn extend_args(&self) -> Vec<String> {
+        let mut args = vec![user_name()];
+        if self.no_limit {
+            args.push("day".to_owned());
+        } else {
+            args.push(self.extra.to_string());
+            args.push(if self.keep_bedtime { "bedtime" } else { "late" }.to_owned());
+        }
+        args
+    }
+
+    /// Gives the time chosen, with a parent's password
+    pub(super) fn give_with_password(&mut self) -> Task<Message> {
+        self.busy = true;
+        self.card = None;
+        let mut args = vec![EXTEND.to_owned()];
+        args.extend(self.extend_args());
+        Task::perform(failure::run("pkexec", args, None), |result| {
+            cosmic::Action::App(Message::Given(result))
+        })
+    }
+
     /// The more time typed, taken; Some: it was wrong (a toast says why)
     pub(super) fn commit_extra(&mut self) -> Option<Task<Message>> {
         let typed = self.extra_typed.take()?;
@@ -37,6 +61,9 @@ impl App {
             Some(account) => avatar(account, 64),
             None => widget::icon::from_name(ICON).size(64).into(),
         };
+        if self.code.step {
+            return self.code_step(picture, &name);
+        }
         let on = !self.no_limit && !self.busy;
         // The amount: - and +, a field to type it in, then ready-made ones
         let shown = self
@@ -173,7 +200,12 @@ impl App {
         }
         column
             .push(centered(
-                tr("A parent confirms with their password.").to_owned(),
+                if self.code.exists {
+                    tr("A parent confirms with the parental code.")
+                } else {
+                    tr("A parent confirms with their password.")
+                }
+                .to_owned(),
             ))
             .push(
                 widget::row::with_capacity(3)

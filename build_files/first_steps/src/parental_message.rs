@@ -43,6 +43,8 @@ pub(super) enum Message {
     KeepBedtime(bool),
     Give,
     Given(Outcome),
+    /// The parental code: the parent's dialog, the child's step
+    Code(CodeMessage),
     Card(CardMessage),
     Close,
     CloseToast(widget::ToastId),

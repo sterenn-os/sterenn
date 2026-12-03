@@ -947,3 +947,79 @@ msgstr "1 dia acima do limite, {} no total"
 
 msgid "{days} days over the limit, {time} in all"
 msgstr "{days} dias acima do limite, {time} no total"
+
+# The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
+msgid "Parental code…"
+msgstr "Código dos responsáveis…"
+
+msgid "Parental code"
+msgstr "Código dos responsáveis"
+
+msgid "Choose a parental code"
+msgstr "Escolher um código dos responsáveis"
+
+msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgstr "Ele serve só para dar mais tempo a uma criança. Para mudar uma regra, sua senha continua sendo pedida."
+
+msgid "A code is chosen. It only gives more time to a child."
+msgstr "Um código foi escolhido. Ele serve só para dar mais tempo a uma criança."
+
+msgid "Code"
+msgstr "Código"
+
+msgid "New code"
+msgstr "Novo código"
+
+msgid "4 to 6 digits"
+msgstr "De 4 a 6 dígitos"
+
+msgid "Once more"
+msgstr "Mais uma vez"
+
+msgid "The two codes are not the same."
+msgstr "Os dois códigos não são iguais."
+
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgstr "Evite o código do seu celular e datas de nascimento. Depois de 3 códigos errados, é preciso esperar, e você vê isso aqui."
+
+msgid "Save"
+msgstr "Salvar"
+
+msgid "Remove the code"
+msgstr "Remover o código"
+
+msgid "Parental code saved"
+msgstr "Código dos responsáveis salvo"
+
+msgid "Parental code removed"
+msgstr "Código dos responsáveis removido"
+
+msgid "{count} wrong parental codes today at {time}, in {name}'s session."
+msgstr "{count} códigos dos responsáveis errados hoje às {time}, na sessão de {name}."
+
+msgid "A parent confirms with the parental code."
+msgstr "Um responsável confirma com o código dos responsáveis."
+
+msgid "To give {time} to {name}."
+msgstr "Para dar {time} a {name}."
+
+msgid "To remove today's limit for {}."
+msgstr "Para tirar o limite de hoje de {}."
+
+msgid "A parent types their code."
+msgstr "Um responsável digita o código dele."
+
+msgid "Use the password"
+msgstr "Usar a senha"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Wrong code. 1 try left."
+msgstr "Código errado. Resta 1 tentativa."
+
+msgid "Wrong code. {} tries left."
+msgstr "Código errado. Restam {} tentativas."
+
+msgid "Too many tries. A new code is possible at {}."
+msgstr "Tentativas demais. Um novo código é possível às {}."

@@ -14,14 +14,14 @@ KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.t
 
 usage() {
     echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \
-        "| remove <user> | install-apps <app id>..." >&2
+        "| remove <user> | install-apps <app id>... | set-code | remove-code" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
 Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
-       | remove <user> | install-apps <app id>...
+       | remove <user> | install-apps <app id>... | set-code | remove-code
   set <user>    the rules of a child account, as JSON on the standard input
                 (build_files/first_steps/src/parental_rules.rs)
   add-child <user> <full name> [<picture>]
@@ -38,6 +38,11 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
                 install apps for children from Flathub (only those of
                 KIDS_APPS), with the password just typed for add-child, which
                 polkit remembers a few minutes
+  set-code      the parental code, 4 to 6 digits on the standard input: it
+                gives more time from a child's session, and nothing else
+                (sterenn-parental-extend-code)
+  remove-code   no parental code any more: more time needs a parent's
+                password again
 EOF
     exit 0
 fi
@@ -215,6 +220,21 @@ case "${1:-} $#" in
             [[ "${known}" == yes ]] || usage
         done
         flatpak install --system --noninteractive -y flathub "${@:2}"
+        ;;
+    "set-code 1")
+        IFS= read -r code || true
+        if [[ ! "${code}" =~ ^[0-9]{4,6}$ ]]; then
+            echo "A parental code is 4 to 6 digits." >&2
+            exit 1
+        fi
+        install -d -m 0755 "${CONFIG_DIR}"
+        # Only its hash is kept, readable by root alone
+        printf '%s\n' "${code}" | /usr/libexec/sterenn-parental-daemon code-set
+        echo "Parental code saved."
+        ;;
+    "remove-code 1")
+        rm -f "${CONFIG_DIR}/code.hash"
+        echo "Parental code removed."
         ;;
     *) usage ;;
 esac

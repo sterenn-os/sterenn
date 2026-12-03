@@ -947,3 +947,79 @@ msgstr "1 Tag über der Grenze, {} insgesamt"
 
 msgid "{days} days over the limit, {time} in all"
 msgstr "{days} Tage über der Grenze, {time} insgesamt"
+
+# The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
+msgid "Parental code…"
+msgstr "Elterncode…"
+
+msgid "Parental code"
+msgstr "Elterncode"
+
+msgid "Choose a parental code"
+msgstr "Einen Elterncode wählen"
+
+msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgstr "Er dient nur dazu, einem Kind mehr Zeit zu geben. Um eine Regel zu ändern, wird weiterhin Ihr Passwort verlangt."
+
+msgid "A code is chosen. It only gives more time to a child."
+msgstr "Ein Code ist gewählt. Er dient nur dazu, einem Kind mehr Zeit zu geben."
+
+msgid "Code"
+msgstr "Code"
+
+msgid "New code"
+msgstr "Neuer Code"
+
+msgid "4 to 6 digits"
+msgstr "4 bis 6 Ziffern"
+
+msgid "Once more"
+msgstr "Noch einmal"
+
+msgid "The two codes are not the same."
+msgstr "Die beiden Codes sind nicht gleich."
+
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgstr "Vermeiden Sie den Code Ihres Telefons und Geburtsdaten. Nach 3 falschen Codes heißt es warten, und Sie sehen es hier."
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Remove the code"
+msgstr "Code entfernen"
+
+msgid "Parental code saved"
+msgstr "Elterncode gespeichert"
+
+msgid "Parental code removed"
+msgstr "Elterncode entfernt"
+
+msgid "{count} wrong parental codes today at {time}, in {name}'s session."
+msgstr "{count} falsche Elterncodes heute um {time}, in der Sitzung von {name}."
+
+msgid "A parent confirms with the parental code."
+msgstr "Ein Elternteil bestätigt mit dem Elterncode."
+
+msgid "To give {time} to {name}."
+msgstr "Um {name} {time} zu geben."
+
+msgid "To remove today's limit for {}."
+msgstr "Um die heutige Grenze von {} aufzuheben."
+
+msgid "A parent types their code."
+msgstr "Ein Elternteil gibt seinen Code ein."
+
+msgid "Use the password"
+msgstr "Das Passwort verwenden"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Wrong code. 1 try left."
+msgstr "Falscher Code. Noch 1 Versuch."
+
+msgid "Wrong code. {} tries left."
+msgstr "Falscher Code. Noch {} Versuche."
+
+msgid "Too many tries. A new code is possible at {}."
+msgstr "Zu viele Versuche. Ein neuer Code ist um {} möglich."

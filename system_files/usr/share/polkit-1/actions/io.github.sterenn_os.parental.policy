@@ -5,7 +5,9 @@
      helpers as root with pkexec. Changing the rules: an administrator
      password, remembered for a few minutes (one per change would be too
      many). More time, asked from a child's session: an administrator
-     password every time, so that the child cannot ask again on its own. -->
+     password every time, so that the child cannot ask again on its own; or
+     the parental code, which the program itself checks (no password: wrong
+     codes lead to a wait). -->
 <policyconfig>
   <vendor>Sterenn OS</vendor>
   <vendor_url>https://sterenn-os.github.io/sterenn/</vendor_url>
@@ -50,5 +52,26 @@
       <allow_active>auth_admin</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-parental-extend</annotate>
+  </action>
+  <action id="io.github.sterenn_os.parental.extend-code">
+    <description>Give more screen time with the parental code</description>
+    <description xml:lang="fr">Accorder plus de temps d’écran avec le code parental</description>
+    <description xml:lang="de">Mehr Bildschirmzeit mit dem Elterncode gewähren</description>
+    <description xml:lang="es">Conceder más tiempo de pantalla con el código parental</description>
+    <description xml:lang="it">Concedere più tempo di utilizzo con il codice genitori</description>
+    <description xml:lang="pt_BR">Conceder mais tempo de tela com o código dos responsáveis</description>
+    <message>The parental code is required to give more screen time</message>
+    <message xml:lang="fr">Le code parental est nécessaire pour accorder plus de temps d’écran</message>
+    <message xml:lang="de">Für mehr Bildschirmzeit ist der Elterncode erforderlich</message>
+    <message xml:lang="es">Se necesita el código parental para conceder más tiempo de pantalla</message>
+    <message xml:lang="it">Serve il codice genitori per concedere più tempo di utilizzo</message>
+    <message xml:lang="pt_BR">É necessário o código dos responsáveis para conceder mais tempo de tela</message>
+    <icon_name>sterenn-parental-controls</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-parental-extend-code</annotate>
   </action>
 </policyconfig>

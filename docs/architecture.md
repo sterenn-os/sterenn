@@ -126,15 +126,18 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --family` | The parent | "Who uses this computer?": the adults and the children in one list, a button to add each (`parental_family.rs`) |
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
-| `sterenn-parental-controls --more-time` | The child, with a parent's password | Gives more time there and then |
+| `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
+| `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
 
 Rules are JSON files in `/etc/sterenn/parental-controls/<user>.json`; what
 the service keeps (screen time, more time, sites refused) is in
 `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's. A year of days is kept for the History tab, one
-file a month in `<user>.history/`, which only the adults read.
+file a month in `<user>.history/`, which only the adults read, as the codes
+typed (`code-attempts`).
+
 
 ### The Family folder (`family_folder.rs`)
 
@@ -195,8 +198,9 @@ administrator's password. Each script accepts only the changes it lists
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key |
-| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code |
 | `sterenn-parental-extend` | "More time" | More time today, asked with a password every time |
+| `sterenn-parental-extend-code` | "More time" | The same with the parental code: no password asked, the service checks the code |
 
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.

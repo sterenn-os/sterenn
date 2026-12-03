@@ -22,12 +22,14 @@ use std::path::{Path, PathBuf};
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, i18n, parental_apps, parental_rules, parental_sites, process, style, units,
+    failure, i18n, parental_apps, parental_code, parental_rules, parental_sites, process, style,
+    units,
 };
 
 mod parental_accounts;
 mod parental_agent;
 mod parental_apps_page;
+mod parental_code_view;
 mod parental_family;
 mod parental_fields;
 mod parental_focus;
@@ -45,6 +47,7 @@ use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
+use parental_code_view::{Code, CodeMessage};
 use parental_fields::*;
 use parental_kids::*;
 use parental_message::Message;
@@ -80,6 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             TEXTS,
             parental_history::TEXTS,
             parental_panel::TEXTS,
+            parental_code_view::TEXTS,
             failure::TEXTS,
             units::TEXTS,
         ]
@@ -258,6 +262,8 @@ struct App {
     toasts: Toasts<Message>,
     /// The history tab: what it shows, the days kept
     history: parental_history::History,
+    /// The parental code: the parent's dialog, the child's step
+    code: Code,
 }
 
 /// What a card's "Try again" does again
@@ -269,6 +275,8 @@ enum Retry {
     Remove(String),
     /// Installing the apps for children
     Kids(Vec<String>),
+    /// Choosing the parental code (typed again)
+    Code,
 }
 
 fn load() -> Task<Message> {
@@ -426,9 +434,11 @@ impl Application for App {
             card: None,
             toasts: Toasts::new(Message::CloseToast),
             history: parental_history::History::new(),
+            code: Code::default(),
         };
         if matches!(app.mode, Mode::MoreTime) {
             app.child = ChildTime::read();
+            app.code.exists = parental_code::has_code();
             // A small dialog: only its close button
             app.core.window.show_maximize = false;
             app.core.window.show_minimize = false;
@@ -676,19 +686,14 @@ impl Application for App {
                 if let Some(wrong) = self.commit_extra() {
                     return wrong;
                 }
-                self.busy = true;
-                let mut args = vec![EXTEND.to_owned(), user_name()];
-                if self.no_limit {
-                    args.push("day".to_owned());
-                } else {
-                    args.push(self.extra.to_string());
-                    args.push(if self.keep_bedtime { "bedtime" } else { "late" }.to_owned());
+                // With a parental code: typed in a step of this window
+                if parental_code::has_code() {
+                    self.open_code_step();
+                    return Task::none();
                 }
-                self.card = None;
-                return Task::perform(failure::run("pkexec", args, None), |result| {
-                    cosmic::Action::App(Message::Given(result))
-                });
+                return self.give_with_password();
             }
+            Message::Code(message) => return self.code_update(message),
             Message::Given(result) => {
                 self.busy = false;
                 match result {
@@ -715,6 +720,7 @@ impl Application for App {
                             }
                             Retry::Create => return self.update(Message::Create),
                             Retry::Give => return self.update(Message::Give),
+                            Retry::Code => return self.update(Message::Code(CodeMessage::Open)),
                             Retry::Remove(user) => {
                                 return self.remove(parental_remove::Remove::Confirm(user));
                             }
@@ -852,6 +858,7 @@ impl Application for App {
             .as_ref()
             .map(|card| card.dialog(Message::Card))
             .or_else(|| self.remove_dialog())
+            .or_else(|| self.code_dialog())
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
@@ -872,7 +879,7 @@ impl Application for App {
         self.card = None;
         self.removing = None;
         self.kids_open = false;
-        Task::none()
+        self.code_update(CodeMessage::Close)
     }
 
     /// Closing the window ends the app (lib.rs, quit)

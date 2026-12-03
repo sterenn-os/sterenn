@@ -388,16 +388,18 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let mut content = widget::column::with_capacity(4).spacing(space_m);
-        fn framed(content: Element<'_, Message>) -> Element<'_, Message> {
-            frame(
+        // The parental code in the header: the page does not grow
+        let framed = |content: Element<'static, Message>| {
+            frame_with(
                 app_icon(),
                 tr("Parental controls").to_owned(),
                 Some(
                     tr("Choose how long and when your children can use this computer.").to_owned(),
                 ),
+                Some(self.code_button()),
                 content,
             )
-        }
+        };
         // Until the accounts are read: the header only, so that the rows
         // come together (the children's would push the others down)
         if !self.accounts_read {
@@ -501,13 +503,26 @@ impl App {
             }
             content = content.push(section);
         }
-        content = content.push(
-            style::dim_caption(tr(
-                "Only a parent (an administrator account) can change these settings.",
-            ))
-            .align_x(Alignment::Center)
-            .width(Length::Fill),
-        );
+        // Wrong parental codes today, in place of the note: no row added
+        content = content.push(match parental_code_view::wrong_codes(self) {
+            Some(wrong) => text::caption(wrong)
+                .class(theme::Text::Custom(|theme| {
+                    cosmic::iced::widget::text::Style {
+                        color: Some(theme.cosmic().warning_color().into()),
+                        ..Default::default()
+                    }
+                }))
+                .align_x(Alignment::Center)
+                .width(Length::Fill)
+                .into(),
+            None => Element::from(
+                style::dim_caption(tr(
+                    "Only a parent (an administrator account) can change these settings.",
+                ))
+                .align_x(Alignment::Center)
+                .width(Length::Fill),
+            ),
+        });
         framed(content.into())
     }
 

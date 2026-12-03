@@ -947,3 +947,79 @@ msgstr ""
 
 msgid "{days} days over the limit, {time} in all"
 msgstr ""
+
+# The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
+msgid "Parental code…"
+msgstr ""
+
+msgid "Parental code"
+msgstr ""
+
+msgid "Choose a parental code"
+msgstr ""
+
+msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgstr ""
+
+msgid "A code is chosen. It only gives more time to a child."
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "New code"
+msgstr ""
+
+msgid "4 to 6 digits"
+msgstr ""
+
+msgid "Once more"
+msgstr ""
+
+msgid "The two codes are not the same."
+msgstr ""
+
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Remove the code"
+msgstr ""
+
+msgid "Parental code saved"
+msgstr ""
+
+msgid "Parental code removed"
+msgstr ""
+
+msgid "{count} wrong parental codes today at {time}, in {name}'s session."
+msgstr ""
+
+msgid "A parent confirms with the parental code."
+msgstr ""
+
+msgid "To give {time} to {name}."
+msgstr ""
+
+msgid "To remove today's limit for {}."
+msgstr ""
+
+msgid "A parent types their code."
+msgstr ""
+
+msgid "Use the password"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Wrong code. 1 try left."
+msgstr ""
+
+msgid "Wrong code. {} tries left."
+msgstr ""
+
+msgid "Too many tries. A new code is possible at {}."
+msgstr ""
