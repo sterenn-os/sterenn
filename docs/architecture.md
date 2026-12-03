@@ -89,7 +89,7 @@ state live in a few pages, and a tool may show parts of several.
 | Group | Tools | Page |
 | --- | --- | --- |
 | Every day | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Install apps | `more.rs`, `apps.rs`, `devtools.rs` |
+| | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
 | | Web apps | `webapps.rs`, `webapp_*.rs` |
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Protect your files | `overview.rs` |

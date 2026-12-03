@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail or any other site can open in its own window, with its 
 2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
 3. To keep it in the dock too, turn on **Also add to the dock** first.
 
-!shot web-apps | Web apps: fourteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
+!shot web-apps | Web apps: fifteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
 
 Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
 
@@ -72,7 +72,9 @@ A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of
 On a child's account, downloaded programs do not run.
 
 ## Games {#games}
-In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+
+**GeForce NOW** runs the games on NVIDIA's servers and shows them on your screen: a modest computer and a good internet connection are enough, and Fortnite works there. It needs an NVIDIA account, free with ads and waiting times, or paid. The app comes from NVIDIA's own app repository, added with it and removed with it.
 
 !shot games | Install apps, Games: Steam and Heroic ticked, the other games apps to tick, then Back to the list and Apply. | Games, in Install apps.
 

@@ -52,6 +52,11 @@ COSMIC_APPS = {
     "com.system76.CosmicScreenshot": "applets-screenshooter",
     "com.system76.CosmicTerm": "utilities-terminal",
 }
+# Apps the lists offer whose id Tela doesn't know, though it has their icon:
+# GeForce NOW (NVIDIA's own Flatpak) takes Tela's NVIDIA one
+OFFERED_APPS = {
+    "com.nvidia.geforcenow": "nvidia",
+}
 
 
 def read_index(theme):
@@ -144,7 +149,7 @@ def main():
         subdir = subdir.strip()
         if not subdir.endswith("/apps") or "symbolic" in subdir:
             continue
-        for app_id, icon in COSMIC_APPS.items():
+        for app_id, icon in [*COSMIC_APPS.items(), *OFFERED_APPS.items()]:
             target = os.path.join(ICONS, TELA, subdir, f"{icon}.svg")
             if not os.path.exists(target):
                 continue

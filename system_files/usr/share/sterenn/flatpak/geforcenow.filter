@@ -1,0 +1,6 @@
+# NVIDIA's Flatpak repository, added with GeForce NOW by the tour or Tools
+# (first_steps/src/flatpaks.rs): only the app and its own extensions come
+# from it, its runtime comes from Flathub
+deny *
+allow app/com.nvidia.geforcenow
+allow runtime/com.nvidia.geforcenow.*

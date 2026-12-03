@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail ou n'importe quel autre site peut s'ouvrir dans sa prop
 2. Cliquez sur **+** à côté d'un site. Pour un autre, tapez son adresse sous **Un autre site**, puis cliquez sur **Ajouter**.
 3. Pour le garder aussi dans le dock, activez d'abord **Ajouter aussi au dock**.
 
-!shot web-apps | Applis web : quatorze sites connus, chacun avec un bouton +, puis un champ pour ajouter un autre site. | Applis web, dans Outils Sterenn OS.
+!shot web-apps | Applis web : quinze sites connus, chacun avec un bouton +, puis un champ pour ajouter un autre site. | Applis web, dans Outils Sterenn OS.
 
 Les applis web s'ouvrent avec Firefox : sa protection contre les publicités et le pistage s'applique, et le contrôle parental aussi. Connectez-vous une fois dans chacune.
 
@@ -72,7 +72,9 @@ Un programme Windows sans équivalent ? **Bottles**, dans COSMIC Store, en fait 
 Sur le compte d'un enfant, les programmes téléchargés ne se lancent pas.
 
 ## Jeux {#games}
-Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), déjà cochés, puis Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
+Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), déjà cochés, puis Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** fait tourner les jeux sur les serveurs de NVIDIA et les affiche sur votre écran : un ordinateur modeste et une bonne connexion internet suffisent, et Fortnite y fonctionne. Il faut un compte NVIDIA, gratuit avec publicités et temps d'attente, ou payant. L'application vient du dépôt d'applications de NVIDIA, ajouté et retiré avec elle.
 
 !shot games | Installer des applications, Jeux : Steam et Heroic cochés, les autres applications de jeux à cocher, puis Retour à la liste et Appliquer. | Jeux, dans Installer des applications.
 

@@ -15,6 +15,7 @@ use crate::common::{
 };
 use crate::devtools::{self, ToolKind};
 use crate::failure::{self, Failed, Outcome};
+use crate::flatpaks;
 use crate::hardware::Boot;
 use crate::i18n::tr;
 use cosmic::app::Task;
@@ -906,8 +907,8 @@ impl Page {
 
 /// Installs the apps ticked and removes the ones unticked, as the first
 /// steps tour installs developer tools (devtools.rs): Homebrew for the user,
-/// Flathub for everyone. None: the password prompt was dismissed; the
-/// last failure otherwise
+/// Flatpak for everyone (flatpaks.rs). None: the password prompt was
+/// dismissed; the last failure otherwise
 pub(crate) async fn apply_list(
     list: usize,
     installed: BTreeSet<usize>,
@@ -942,22 +943,15 @@ pub(crate) async fn apply_list(
     {
         result = Err(failure::failure(&error));
     }
-    for (verb, apps) in [("install", apps), ("uninstall", old_apps)] {
-        if apps.is_empty() {
-            continue;
-        }
-        let mut args: Vec<String> = [verb, "--system", "--noninteractive", "-y"]
-            .map(str::to_owned)
-            .to_vec();
-        if verb == "install" {
-            args.push("flathub".to_owned());
-        }
-        args.extend(apps);
-        match failure::run("flatpak", args, None).await {
-            Some(Ok(())) => {}
-            Some(Err(failure)) => result = Err(failure),
-            None => return None,
-        }
+    match flatpaks::install(apps).await {
+        Some(Ok(())) => {}
+        Some(Err(failure)) => result = Err(failure),
+        None => return None,
+    }
+    match flatpaks::uninstall(old_apps).await {
+        Some(Ok(())) => {}
+        Some(Err(failure)) => result = Err(failure),
+        None => return None,
     }
     Some(result)
 }

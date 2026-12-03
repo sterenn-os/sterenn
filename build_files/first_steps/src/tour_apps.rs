@@ -113,15 +113,9 @@ impl<T: Tour> App<T> {
         }
         let mut tasks = Vec::new();
         if !apps.is_empty() {
-            let mut args: Vec<String> =
-                ["install", "--system", "--noninteractive", "-y", "flathub"]
-                    .map(str::to_owned)
-                    .to_vec();
-            args.extend(apps.iter().cloned());
-            tasks.push(Task::perform(
-                failure::run("flatpak", args, None),
-                |outcome| cosmic::Action::App(Message::InstallDone(outcome)),
-            ));
+            tasks.push(Task::perform(flatpaks::install(apps.clone()), |outcome| {
+                cosmic::Action::App(Message::InstallDone(outcome))
+            }));
         }
         if !tools.is_empty() {
             let mut formulas: Vec<&'static str> = Vec::new();

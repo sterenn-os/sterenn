@@ -9,7 +9,7 @@ Fedora, Universal Blue or Bluefin.
 It is an atomic (bootc) system: updates are applied in the background, take
 effect on the next reboot, and can be rolled back.
 
-[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.github.io/sterenn/img/screenshots/first-steps-1.webp?v=45.20261202.1)](https://sterenn-os.github.io/sterenn/screenshots/)
+[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.github.io/sterenn/img/screenshots/first-steps-1.webp?v=45.20261203.2)](https://sterenn-os.github.io/sterenn/screenshots/)
 
 It comes with its own apps: a guided tour at first login, parental controls,
 Sterenn OS Tools (system tools and extra software, without a terminal) and
@@ -18,7 +18,7 @@ Updates. See [why Sterenn OS](https://sterenn-os.github.io/sterenn/why/).
 ## Versions
 
 <!-- versions:start (written by release-notes.yml on each stable release) -->
-In the current `stable` image (Sterenn OS Polaris, F45.20261202.1):
+In the current `stable` image (Sterenn OS Polaris, F45.20261203.2):
 
 ![Fedora 45](https://img.shields.io/badge/Fedora-45-4f8dff)
 ![Kernel 7.3.6](https://img.shields.io/badge/Kernel-7.3.6-4f8dff)
