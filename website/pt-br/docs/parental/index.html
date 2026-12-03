@@ -87,9 +87,10 @@
               <li><a href="#bedtime">Hora de dormir</a></li>
               <li><a href="#websites">Sites</a></li>
               <li><a href="#apps">Aplicativos</a></li>
-              <li><a href="#homework">Lição de casa</a></li>
+              <li><a href="#homework">Tempo acabado</a></li>
               <li><a href="#more-time">Mais tempo</a></li>
               <li><a href="#history">Tempo usado</a></li>
+              <li><a href="#checkup">Verificação da família</a></li>
               <li><a href="#child-view">O que a criança vê</a></li>
               <li><a href="#grown-up">A criança cresce</a></li>
               <li><a href="#limits">Os limites</a></li>
@@ -207,19 +208,19 @@
       </figure>
       <!-- /shot -->
       <p>Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.</p>
+      <p>Ao lado de alguns aplicativos, uma idade como 15+ é a idade recomendada pela loja de aplicativos (Flathub), de acordo com o que o aplicativo declara mostrar: violência, compras, conversas com desconhecidos… Ela descreve o conteúdo dele, não o que ele permite abrir: um navegador não tem idade e, mesmo assim, abre qualquer site.</p>
       <p class="note warn"><strong>Importante.</strong> Um terminal pode executar comandos que as regras não verificam. Quando um está permitido, a página avisa: clique em <b>Bloquear</b> se a criança não precisar dele.</p>
       <p>A mesma aba define a <b>Pasta Família</b>: desativada, a criança só pode abrir os arquivos que estão nela. Veja <a href="../family/#family-folder">A pasta Família</a>.</p>
     </section>
 
     <section class="block">
-      <h2 id="homework">Deixar terminar a lição de casa</h2>
-      <p>Quando o tempo de tela acaba, a sessão pode continuar aberta só com os aplicativos e sites da escola.</p>
-      <ol class="do">
-        <li>Na página da criança, aba <b>Aplicativos</b>, em <b>Quando o tempo de tela acaba</b>, ative <b>Manter os aplicativos para a escola</b>.</li>
-        <li>Em <b>Aplicativos sempre permitidos</b>, escolha os aplicativos da escola. No início: LibreOffice, GCompris e Scratch.</li>
-        <li>Em <b>Sites sempre permitidos</b>, adicione os sites de que a criança precisa, por exemplo o site da escola.</li>
-      </ol>
-      <p>Os outros aplicativos se fecham, e a criança é avisada um minuto antes. Na hora de dormir, a sessão se fecha do mesmo jeito.</p>
+      <h2 id="homework">Quando o tempo de tela acaba</h2>
+      <p>Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba <b>Aplicativos</b>, <b>Quando o tempo de tela acaba</b> oferece duas outras opções:</p>
+      <ul>
+        <li><b>Aplicativos para a escola</b>, para deixar terminar a lição de casa: a sessão continua aberta só com os aplicativos e sites da escola. Escolha-os em <b>Aplicativos sempre permitidos</b> (no início: LibreOffice, GCompris e Scratch) e em <b>Sites sempre permitidos</b>, por exemplo o site da escola. Os outros aplicativos se fecham, e a criança é avisada um minuto antes.</li>
+        <li><b>Só avisar</b>, para adolescentes: a sessão continua aberta, e a criança é avisada de que o tempo acabou. O tempo acima do limite aparece em amarelo na aba <b>Histórico</b>.</li>
+      </ul>
+      <p>Na hora de dormir, a sessão se fecha do mesmo jeito.</p>
     </section>
 
     <section class="block">
@@ -237,6 +238,9 @@
       </figure>
       <!-- /shot -->
       <p>É possível dar no máximo 4 h de uma vez. Quando o tempo dado passa da hora de dormir, <b>Respeitar a hora de dormir</b> escolhe se a sessão ainda se fecha na hora de dormir.</p>
+      <h3>Com um código dos responsáveis</h3>
+      <p>Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em <b>Controle parental</b>, clique em <b>Código dos responsáveis…</b> no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após <b>Dar 30 min</b>. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.</p>
+      <p>Depois de 3 códigos errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.</p>
     </section>
 
     <section class="block">
@@ -252,6 +256,20 @@
         <figcaption>Uma semana de tempo de tela, com os aplicativos mais usados. <a class="enlarge" href="../../../img/guide/parental-history.webp">Ampliar a imagem</a></figcaption>
       </figure>
       <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="checkup">Verificar a configuração da família</h2>
+      <p>Na parte de baixo do início do <b>Controle parental</b>, uma linha diz se está tudo em ordem ou quantos pontos há a verificar. Clique em <b>Ver a verificação</b> para vê-los, primeiro os pontos a verificar:</p>
+      <ul>
+        <li>Dois administradores, para que uma senha esquecida possa ser alterada.</li>
+        <li>Uma senha na conta de cada adulto, para que uma criança não possa abri-la na tela de login.</li>
+        <li>Nenhum terminal entre os aplicativos que uma criança pode usar.</li>
+        <li>O filtro da web funcionando para cada criança que o tem.</li>
+        <li>Um backup recente dos seus próprios arquivos.</li>
+        <li>Os códigos dos responsáveis errados do dia.</li>
+      </ul>
+      <p>Cada ponto a verificar tem seu botão, por exemplo <b>Bloquear</b> para um terminal. A inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja <a href="#limits">O que o controle parental não consegue impedir</a>.</p>
     </section>
 
     <section class="block">
@@ -274,7 +292,7 @@
         <figcaption>O aviso, 5 minutos antes do fim. <a class="enlarge" href="../../../img/guide/parental-warning.webp">Ampliar a imagem</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de login diz quando a criança pode voltar.</p>
+      <p>Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de login diz quando a criança pode voltar. Com <b>Só avisar</b>, a sessão continua aberta, e o disco mostra o tempo acima do limite.</p>
     </section>
 
     <section class="block">

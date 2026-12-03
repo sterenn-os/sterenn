@@ -87,9 +87,10 @@
               <li><a href="#bedtime">Schlafenszeit</a></li>
               <li><a href="#websites">Websites</a></li>
               <li><a href="#apps">Apps</a></li>
-              <li><a href="#homework">Hausaufgaben</a></li>
+              <li><a href="#homework">Zeit um</a></li>
               <li><a href="#more-time">Mehr Zeit</a></li>
               <li><a href="#history">Genutzte Zeit</a></li>
+              <li><a href="#checkup">Familien-Check</a></li>
               <li><a href="#child-view">Was das Kind sieht</a></li>
               <li><a href="#grown-up">Ein Kind wird groß</a></li>
               <li><a href="#limits">Die Grenzen</a></li>
@@ -207,19 +208,19 @@
       </figure>
       <!-- /shot -->
       <p>Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.</p>
+      <p>Neben manchen Apps steht ein Alter wie 15+: das vom App-Store (Flathub) empfohlene Alter, nach dem, was die App laut eigener Angabe zeigt: Gewalt, Käufe, Chats mit Fremden… Es beschreibt ihren Inhalt, nicht das, was sie öffnen lässt: Ein Webbrowser hat kein Alter und öffnet doch jede Website.</p>
       <p class="note warn"><strong>Wichtig.</strong> Ein Terminal kann Befehle ausführen, die die Regeln nicht prüfen. Ist eines erlaubt, weist die Seite Sie darauf hin: Klicken Sie auf <b>Sperren</b>, wenn das Kind es nicht braucht.</p>
       <p>Derselbe Reiter regelt den <b>Ordner „Familie“</b>: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe <a href="../family/#family-folder">Der Ordner Familie</a>.</p>
     </section>
 
     <section class="block">
-      <h2 id="homework">Hausaufgaben fertig machen lassen</h2>
-      <p>Ist die Bildschirmzeit aufgebraucht, kann die Sitzung nur mit den Apps und Websites für die Schule geöffnet bleiben.</p>
-      <ol class="do">
-        <li>Schalten Sie auf der Seite des Kindes, Reiter <b>Anwendungen</b>, unter <b>Wenn die Bildschirmzeit um ist</b> die Option <b>Anwendungen für die Schule behalten</b> ein.</li>
-        <li>Wählen Sie unter <b>Immer erlaubte Anwendungen</b> die Apps für die Schule. Anfangs: LibreOffice, GCompris und Scratch.</li>
-        <li>Fügen Sie unter <b>Immer erlaubte Websites</b> die Websites hinzu, die das Kind braucht, zum Beispiel die Website der Schule.</li>
-      </ol>
-      <p>Die anderen Apps schließen sich, und das Kind wird eine Minute vorher gewarnt. Zur Schlafenszeit schließt sich die Sitzung trotzdem.</p>
+      <h2 id="homework">Wenn die Bildschirmzeit um ist</h2>
+      <p>Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite des Kindes, Reiter <b>Anwendungen</b>, bietet <b>Wenn die Bildschirmzeit um ist</b> zwei andere Möglichkeiten:</p>
+      <ul>
+        <li><b>Anwendungen für die Schule</b>, damit die Hausaufgaben fertig werden: Die Sitzung bleibt nur mit den Apps und Websites für die Schule geöffnet. Wählen Sie sie unter <b>Immer erlaubte Anwendungen</b> (anfangs: LibreOffice, GCompris und Scratch) und unter <b>Immer erlaubte Websites</b>, zum Beispiel die Website der Schule. Die anderen Apps schließen sich, und das Kind wird eine Minute vorher gewarnt.</li>
+        <li><b>Nur warnen</b>, für Jugendliche: Die Sitzung bleibt geöffnet, und das Kind erfährt, dass die Zeit um ist. Die Zeit über dem Limit erscheint gelb im Reiter <b>Verlauf</b>.</li>
+      </ul>
+      <p>Zur Schlafenszeit schließt sich die Sitzung trotzdem.</p>
     </section>
 
     <section class="block">
@@ -237,6 +238,9 @@
       </figure>
       <!-- /shot -->
       <p>Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt <b>Schlafenszeit einhalten</b>, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.</p>
+      <h3>Mit einem Elterncode</h3>
+      <p>Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in <b>Jugendschutz</b> oben auf <b>Elterncode…</b> und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach <b>30 Min. gewähren</b>. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.</p>
+      <p>Nach 3 falschen Codes kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.</p>
     </section>
 
     <section class="block">
@@ -252,6 +256,20 @@
         <figcaption>Eine Woche Bildschirmzeit, mit den meistgenutzten Apps. <a class="enlarge" href="../../../img/guide/parental-history.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
+    </section>
+
+    <section class="block">
+      <h2 id="checkup">Die Einrichtung der Familie prüfen</h2>
+      <p>Unten auf der Startseite von <b>Jugendschutz</b> sagt eine Zeile, ob alles in Ordnung ist oder wie viele Punkte zu prüfen sind. Klicken Sie auf <b>Check ansehen</b>, um sie zu sehen, die zu prüfenden Punkte zuerst:</p>
+      <ul>
+        <li>Zwei Administratoren, damit ein vergessenes Passwort geändert werden kann.</li>
+        <li>Ein Passwort auf dem Konto jedes Erwachsenen, damit ein Kind es nicht über den Anmeldebildschirm öffnen kann.</li>
+        <li>Kein Terminal unter den Apps, die ein Kind benutzen darf.</li>
+        <li>Der Webfilter läuft für jedes Kind, das ihn hat.</li>
+        <li>Eine aktuelle Sicherung Ihrer eigenen Dateien.</li>
+        <li>Die falschen Elterncodes des Tages.</li>
+      </ul>
+      <p>Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel <b>Sperren</b> für ein Terminal. Den Start des Computers (ein BIOS-Passwort, kein Start von USB) stellen Sie selbst ein: siehe <a href="#limits">Was der Jugendschutz nicht verhindern kann</a>.</p>
     </section>
 
     <section class="block">
@@ -274,7 +292,7 @@
         <figcaption>Die Warnung, 5 Minuten vor dem Ende. <a class="enlarge" href="../../../img/guide/parental-warning.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der Anmeldebildschirm sagt, wann das Kind wiederkommen kann.</p>
+      <p>Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der Anmeldebildschirm sagt, wann das Kind wiederkommen kann. Mit <b>Nur warnen</b> bleibt die Sitzung geöffnet, und die Scheibe zeigt die Zeit über dem Limit.</p>
     </section>
 
     <section class="block">

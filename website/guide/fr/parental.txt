@@ -68,18 +68,19 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
+À côté de certaines applications, un âge comme 15+ est l'âge conseillé par le magasin d'applications (Flathub), d'après ce que l'application déclare montrer : violence, achats, discussions avec des inconnus… Il décrit son contenu, pas ce qu'elle permet d'ouvrir : un navigateur web n'a pas d'âge, et pourtant il ouvre n'importe quel site.
+
 > warn: **Important.** Un terminal peut lancer des commandes que les règles ne contrôlent pas. Quand un terminal est autorisé, la page vous le signale : cliquez sur **Le bloquer** si l'enfant n'en a pas besoin.
 
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
 
-## Laisser finir les devoirs {#homework | Devoirs}
-Une fois le temps d'écran écoulé, la session peut rester ouverte avec seulement les applications et les sites pour l'école.
+## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
+Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Applications**, **Quand le temps d'écran est écoulé** propose deux autres choix :
 
-1. Sur la page de l'enfant, onglet **Applications**, sous **Quand le temps d'écran est écoulé**, activez **Garder les applications pour l'école**.
-2. Dans **Applications toujours permises**, choisissez les applications pour l'école. Au départ : LibreOffice, GCompris et Scratch.
-3. Dans **Sites toujours permis**, ajoutez les sites dont l'enfant a besoin, par exemple l'espace numérique de son école.
+- **Applications pour l'école**, pour laisser finir les devoirs : la session reste ouverte avec seulement les applications et les sites pour l'école. Choisissez-les dans **Applications toujours permises** (au départ : LibreOffice, GCompris et Scratch) et dans **Sites toujours permis**, par exemple l'espace numérique de son école. Les autres applications se ferment, et l'enfant est prévenu une minute avant.
+- **Seulement prévenir**, pour les adolescents : la session reste ouverte, et l'enfant est prévenu que le temps est écoulé. Le temps au-delà de la limite apparaît en jaune dans l'onglet **Historique**.
 
-Les autres applications se ferment, et l'enfant est prévenu une minute avant. À l'heure du coucher, la session se ferme quand même.
+À l'heure du coucher, la session se ferme quand même.
 
 ## Donner plus de temps {#more-time | Plus de temps}
 L'enfant demande, et un parent accorde le temps avec son mot de passe, sur l'ordinateur de l'enfant.
@@ -92,6 +93,11 @@ L'enfant demande, et un parent accorde le temps avec son mot de passe, sur l'ord
 
 On peut donner 4 h au plus d'un coup. Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
 
+### Avec un code parental
+Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parental : dans **Contrôle parental**, cliquez sur **Code parental…** en haut, puis tapez deux fois 4 à 6 chiffres. Un parent tape ensuite ce code dans la fenêtre de l'enfant, après **Donner 30 min**. Le code donne seulement plus de temps : changer une règle demande toujours votre mot de passe.
+
+Après 3 codes erronés, une attente vient, plus longue à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
+
 ## Voir le temps passé {#history | Temps passé}
 L'onglet **Historique** garde un an de temps d'écran.
 
@@ -99,6 +105,18 @@ L'onglet **Historique** garde un an de temps d'écran.
 2. Choisissez **Jour**, **Semaine** ou **Mois**, puis passez d'une période à l'autre avec les flèches.
 
 !shot parental-history | L'onglet Historique de Léa, par semaine : une barre par jour, le total de la semaine et les applications les plus utilisées. | Une semaine de temps d'écran, avec les applications les plus utilisées.
+
+## Vérifier la configuration de la famille {#checkup | Bilan de la famille}
+En bas de l'accueil de **Contrôle parental**, une ligne indique si tout est en ordre, ou combien de points sont à vérifier. Cliquez sur **Voir le bilan** pour les voir, les points à vérifier en premier :
+
+- Deux administrateurs, pour qu'un mot de passe oublié puisse être changé.
+- Un mot de passe sur le compte de chaque adulte, pour qu'un enfant ne puisse pas l'ouvrir depuis l'écran de connexion.
+- Aucun terminal parmi les applications qu'un enfant peut utiliser.
+- Le filtre web qui fonctionne pour chaque enfant qui l'a.
+- Une sauvegarde récente de vos propres fichiers.
+- Les codes parentaux erronés du jour.
+
+Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un terminal. Le démarrage de l'ordinateur (un mot de passe du BIOS, pas de démarrage sur USB) est à régler par vous : voir [Ce que le contrôle parental ne peut pas empêcher](#limits).
 
 ## Ce que voit votre enfant {#child-view | Ce que voit l'enfant}
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.
@@ -111,7 +129,7 @@ Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui expliq
 
 !shot parental-warning | Une notification en haut à droite de l'écran : 5 minutes restantes, l'heure où la session se ferme, et enregistrer son travail. | L'avertissement, 5 minutes avant la fin.
 
-Quand le temps est écoulé ou qu'il est l'heure du coucher, la session se ferme, et l'écran de connexion indique quand l'enfant pourra revenir.
+Quand le temps est écoulé ou qu'il est l'heure du coucher, la session se ferme, et l'écran de connexion indique quand l'enfant pourra revenir. Avec **Seulement prévenir**, la session reste ouverte, et le disque montre le temps au-delà de la limite.
 
 ## Quand un enfant grandit {#grown-up | Un enfant grandit}
 Un enfant devenu grand peut garder son compte sans les règles.

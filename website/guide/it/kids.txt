@@ -17,11 +17,11 @@ La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire
 
 !shot child-tour-rules | Le tue regole, nel tuo tour: il tuo tempo di ogni giorno, il disco in alto sullo schermo, gli avvisi e come chiedere più tempo. | Le tue regole, nel tuo tour dei primi passi.
 
-Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando il tempo è finito, così puoi finire i compiti.
+Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando il tempo è finito, così puoi finire i compiti. Oppure la tua sessione resta aperta con solo un messaggio, e il tempo in più viene annotato per i tuoi genitori.
 
 ## Chiedere più tempo {#more-time | Più tempo}
 1. Fai clic sul disco in alto sullo schermo, o sull'avviso, poi su **Chiedi più tempo**.
-2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password sul tuo computer.
+2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password o il codice genitori sul tuo computer.
 
 ## Un sito non si apre {#websites | Siti web}
 Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Un sito che ti serve, per la scuola per esempio, non si apre? Chiedi a un genitore: può permetterlo.

@@ -17,11 +17,11 @@ La carpeta **Familia**, en Archivos, es la excepción: toda la familia puede abr
 
 !shot child-tour-rules | Tus reglas, en tu recorrido: tu tiempo de cada día, el disco de arriba de la pantalla, los avisos y cómo pedir más tiempo. | Tus reglas, en tu recorrido de primeros pasos.
 
-Si tus padres lo permitieron, las aplicaciones del colegio siguen abiertas cuando se acaba el tiempo, para que puedas terminar los deberes.
+Si tus padres lo permitieron, las aplicaciones del colegio siguen abiertas cuando se acaba el tiempo, para que puedas terminar los deberes. O tu sesión sigue abierta solo con un mensaje, y el tiempo de más queda anotado para tus padres.
 
 ## Pedir más tiempo {#more-time | Más tiempo}
 1. Haz clic en el disco de arriba de la pantalla, o en el aviso, y luego en **Pedir más tiempo**.
-2. Tu padre o tu madre viene, elige cuánto tiempo darte y escribe su contraseña en tu ordenador.
+2. Tu padre o tu madre viene, elige cuánto tiempo darte y escribe su contraseña o el código parental en tu ordenador.
 
 ## Un sitio web no se abre {#websites | Sitios web}
 Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. ¿Un sitio que necesitas, para el colegio por ejemplo, no se abre? Pídeselo a tu padre o a tu madre: pueden permitirlo.

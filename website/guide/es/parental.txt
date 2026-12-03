@@ -68,18 +68,19 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 
 Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
 
+Junto a algunas aplicaciones, una edad como 15+ es la edad recomendada por la tienda de aplicaciones (Flathub), según lo que la aplicación declara mostrar: violencia, compras, chats con desconocidos… Describe su contenido, no lo que permite abrir: un navegador web no tiene edad y, sin embargo, abre cualquier sitio.
+
 > warn: **Importante.** Una terminal puede ejecutar comandos que las reglas no comprueban. Cuando hay una permitida, la página te lo dice: haz clic en **Bloquearla** si el niño no la necesita.
 
 La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño solo puede abrir los archivos que contiene. Consulta [La carpeta Familia](../family/#family-folder).
 
-## Dejar terminar los deberes {#homework | Deberes}
-Cuando se acaba el tiempo de pantalla, la sesión puede seguir abierta solo con las aplicaciones y los sitios para la escuela.
+## Cuando se acaba el tiempo de pantalla {#homework | Tiempo acabado}
+Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del niño, pestaña **Aplicaciones**, **Cuando se acaba el tiempo de pantalla** ofrece otras dos opciones:
 
-1. En la página del niño, pestaña **Aplicaciones**, en **Cuando se acaba el tiempo de pantalla**, activa **Mantener las aplicaciones para la escuela**.
-2. En **Aplicaciones siempre permitidas**, elige las aplicaciones para la escuela. Al principio: LibreOffice, GCompris y Scratch.
-3. En **Sitios siempre permitidos**, añade los sitios que el niño necesita, por ejemplo el sitio web del colegio.
+- **Aplicaciones para la escuela**, para dejar terminar los deberes: la sesión sigue abierta solo con las aplicaciones y los sitios para la escuela. Elígelos en **Aplicaciones siempre permitidas** (al principio: LibreOffice, GCompris y Scratch) y en **Sitios siempre permitidos**, por ejemplo el sitio web del colegio. Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes.
+- **Solo avisar**, para adolescentes: la sesión sigue abierta, y el niño recibe un aviso de que se acabó el tiempo. El tiempo por encima del límite aparece en amarillo en la pestaña **Historial**.
 
-Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes. A la hora de dormir, la sesión se cierra de todos modos.
+A la hora de dormir, la sesión se cierra de todos modos.
 
 ## Dar más tiempo {#more-time | Más tiempo}
 El niño lo pide, y un padre o una madre se lo da con su contraseña, en el ordenador del niño.
@@ -92,6 +93,11 @@ El niño lo pide, y un padre o una madre se lo da con su contraseña, en el orde
 
 Se pueden dar como mucho 4 h de una vez. Cuando el tiempo dado pasa de la hora de dormir, **Respetar la hora de dormir** elige si la sesión se cierra igualmente a la hora de dormir.
 
+### Con un código parental
+Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
+
+Tras 3 códigos incorrectos, llega una espera, cada vez más larga: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
+
 ## Ver el tiempo usado {#history | Tiempo usado}
 La pestaña **Historial** guarda un año de tiempo de pantalla.
 
@@ -99,6 +105,18 @@ La pestaña **Historial** guarda un año de tiempo de pantalla.
 2. Elige **Día**, **Semana** o **Mes**, y pasa de un periodo al siguiente con las flechas.
 
 !shot parental-history | La pestaña Historial de Léa, por semana: una barra por día, el total de la semana y las aplicaciones más usadas. | Una semana de tiempo de pantalla, con las aplicaciones más usadas.
+
+## Revisar la configuración de la familia {#checkup | Revisión familiar}
+Abajo en el inicio de **Control parental**, una línea dice si todo está en orden o cuántos puntos hay que revisar. Haz clic en **Ver la revisión** para verlos, primero los puntos que revisar:
+
+- Dos administradores, para que una contraseña olvidada se pueda cambiar.
+- Una contraseña en la cuenta de cada adulto, para que un niño no pueda abrirla desde la pantalla de inicio de sesión.
+- Ninguna terminal entre las aplicaciones que un niño puede usar.
+- El filtro web funcionando para cada niño que lo tiene.
+- Una copia de seguridad reciente de tus propios archivos.
+- Los códigos parentales incorrectos del día.
+
+Cada punto que revisar tiene su botón, por ejemplo **Bloquearla** para una terminal. El arranque del ordenador (una contraseña de la BIOS, sin arranque desde USB) lo ajustas tú: consulta [Lo que el control parental no puede impedir](#limits).
 
 ## Lo que ve tu hijo {#child-view | Lo que ve el niño}
 Las reglas no son una sorpresa para el niño: el ordenador se las explica con palabras sencillas.
@@ -111,7 +129,7 @@ Las reglas no son una sorpresa para el niño: el ordenador se las explica con pa
 
 !shot parental-warning | Una notificación arriba a la derecha de la pantalla: quedan 5 minutos, la hora de cierre de la sesión, y guarda tu trabajo. | El aviso, 5 minutos antes del final.
 
-Cuando se acaba el tiempo o llega la hora de dormir, la sesión se cierra, y la pantalla de inicio de sesión dice cuándo puede volver el niño.
+Cuando se acaba el tiempo o llega la hora de dormir, la sesión se cierra, y la pantalla de inicio de sesión dice cuándo puede volver el niño. Con **Solo avisar**, la sesión sigue abierta, y el disco muestra el tiempo por encima del límite.
 
 ## Cuando un niño crece {#grown-up | Un niño crece}
 Un niño que ya es mayor puede conservar su cuenta sin las reglas.
