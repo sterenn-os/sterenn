@@ -1142,3 +1142,7 @@ msgstr "Uma senha do BIOS, sem inicialização por USB: cabe a você configurar.
 
 msgid "Open the guide"
 msgstr "Abrir o guia"
+
+# Above the list of applications, once one shows a suggested age (12+)
+msgid "Suggested age: the one each application states in the app store (Flathub). It describes its content, not what it lets the child open."
+msgstr "Idade recomendada: a que cada aplicativo declara na loja de aplicativos (Flathub). Ela descreve o conteúdo dele, não o que ele permite abrir."

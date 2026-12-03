@@ -16,7 +16,7 @@ use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length, Limits};
 use cosmic::widget::{self, segmented_button, settings, text, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 // What the apps share (lib.rs), reached from this program's own modules as
@@ -28,6 +28,7 @@ use sterenn_apps::{
 
 mod parental_accounts;
 mod parental_agent;
+mod parental_ages;
 mod parental_apps_page;
 mod parental_checkup;
 mod parental_code_view;
@@ -254,6 +255,8 @@ struct App {
     apps: Option<Vec<parental_apps::App>>,
     /// Every launcher, also those not in the applications list
     launchers: Vec<parental_apps::App>,
+    /// The suggested age of the applications that declare one, by id
+    ages: BTreeMap<String, u8>,
     search: String,
     /// A site being typed in a list of sites, and whether it was not a
     /// site's name when added
@@ -304,15 +307,14 @@ fn load_apps() -> Task<Message> {
         async {
             tokio::task::spawn_blocking(|| {
                 let lang = std::env::var("LANG").unwrap_or_default();
-                (
-                    parental_apps::installed(&lang),
-                    parental_apps::launchers(&lang),
-                )
+                let apps = parental_apps::installed(&lang);
+                let ages = parental_ages::ages(&apps);
+                (apps, parental_apps::launchers(&lang), ages)
             })
             .await
             .unwrap_or_default()
         },
-        |(apps, launchers)| cosmic::Action::App(Message::AppsLoaded(apps, launchers)),
+        |(apps, launchers, ages)| cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages)),
     )
 }
 
@@ -436,6 +438,7 @@ impl Application for App {
             shift: false,
             apps: None,
             launchers: Vec::new(),
+            ages: BTreeMap::new(),
             search: String::new(),
             site: String::new(),
             site_invalid: false,
@@ -797,9 +800,10 @@ impl Application for App {
                     }
                 }
             }
-            Message::AppsLoaded(apps, launchers) => {
+            Message::AppsLoaded(apps, launchers, ages) => {
                 self.apps = Some(apps);
                 self.launchers = launchers;
+                self.ages = ages;
             }
             Message::OpenApps(user) => {
                 self.search.clear();

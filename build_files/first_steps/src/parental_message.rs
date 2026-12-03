@@ -61,9 +61,13 @@ pub(super) enum Message {
     /// Typing in a time setting, then done with it (Enter or elsewhere)
     Edit(Field, String),
     Commit,
-    /// The applications list, and every launcher (names of the windows in
-    /// front)
-    AppsLoaded(Vec<parental_apps::App>, Vec<parental_apps::App>),
+    /// The applications list, every launcher (names of the windows in
+    /// front), and the suggested ages
+    AppsLoaded(
+        Vec<parental_apps::App>,
+        Vec<parental_apps::App>,
+        BTreeMap<String, u8>,
+    ),
     OpenApps(String),
     Search(String),
     /// "Applications validated by a parent" turned on or off

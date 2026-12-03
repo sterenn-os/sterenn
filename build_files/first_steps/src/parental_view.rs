@@ -285,7 +285,12 @@ pub(super) fn warning_icon<'a>() -> Element<'a, Message> {
 /// A word in a small rounded box next to a row's title: "Recommended",
 /// "Child" (on the accent color), "Adult"
 pub(super) fn pill<'a>(label: &'static str, accent: bool) -> Element<'a, Message> {
-    text::caption(tr(label))
+    pill_text(tr(label).to_owned(), accent)
+}
+
+/// ... or a suggested age, "12+"
+pub(super) fn pill_text<'a>(label: String, accent: bool) -> Element<'a, Message> {
+    text::caption(label)
         .apply(widget::container)
         .padding([1, 8])
         .class(theme::Container::custom(move |theme| {

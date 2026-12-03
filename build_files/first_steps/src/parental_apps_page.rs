@@ -1,6 +1,6 @@
 // Parental controls: the applications a child may use. Their section on
-// the child's page, the page that lists them to tick, and what its buttons
-// do.
+// the child's page, the page that lists them to tick (with the age each
+// suggests, parental_ages.rs), and what its buttons do.
 
 use super::*;
 
@@ -163,6 +163,20 @@ impl App {
                         .on_press_maybe((allowed_found > 0).then_some(Message::AllowAll(false))),
                 ),
         );
+        // Where the ages come from, before the first one is seen
+        if self
+            .ages
+            .values()
+            .any(|age| *age >= parental_ages::SHOWN_FROM)
+        {
+            content = content.push(
+                style::dim_caption(tr(
+                    "Suggested age: the one each application states in the app store (Flathub). It describes its content, not what it lets the child open.",
+                ))
+                .wrapping(Wrapping::Word)
+                .width(Length::Fill),
+            );
+        }
         for (heading, allowed) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
             let mut section = settings::section().title(heading);
             let mut any = false;
@@ -177,29 +191,36 @@ impl App {
                     widget::icon::from_name(app.icon.clone()).size(32).handle()
                 };
                 let id = app.id.clone();
-                section = section.add(
-                    settings::item_row(vec![
-                        widget::icon(icon).size(32).into(),
-                        // A terminal: its warning, ticked or not, instead
-                        // of its description
-                        if app.is_terminal() {
-                            widget::column::with_capacity(2)
-                                .spacing(2)
-                                .push(style::row_title(app.name.clone()))
-                                .push(warning_caption(
-                                    tr("Can run commands that the rules do not check.").to_owned(),
-                                ))
-                                .width(Length::Fill)
-                                .into()
-                        } else {
-                            two_lines(app.name.clone(), app.comment.clone())
-                        },
-                        widget::checkbox(allowed)
-                            .on_toggle(move |on| Message::Allow(id.clone(), on))
-                            .into(),
-                    ])
-                    .spacing(space_s),
+                let age = self
+                    .ages
+                    .get(&app.id)
+                    .filter(|age| **age >= parental_ages::SHOWN_FROM);
+                let mut row = vec![
+                    widget::icon(icon).size(32).into(),
+                    // A terminal: its warning, ticked or not, instead of its
+                    // description
+                    if app.is_terminal() {
+                        widget::column::with_capacity(2)
+                            .spacing(2)
+                            .push(style::row_title(app.name.clone()))
+                            .push(warning_caption(
+                                tr("Can run commands that the rules do not check.").to_owned(),
+                            ))
+                            .width(Length::Fill)
+                            .into()
+                    } else {
+                        two_lines(app.name.clone(), app.comment.clone())
+                    },
+                ];
+                if let Some(age) = age {
+                    row.push(pill_text(format!("{age}+"), false));
+                }
+                row.push(
+                    widget::checkbox(allowed)
+                        .on_toggle(move |on| Message::Allow(id.clone(), on))
+                        .into(),
                 );
+                section = section.add(settings::item_row(row).spacing(space_s));
             }
             if any {
                 content = content.push(section);
