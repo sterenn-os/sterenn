@@ -171,7 +171,7 @@ impl App {
         {
             content = content.push(
                 style::dim_caption(tr(
-                    "Suggested age: the one each application states in the app store (Flathub). It describes its content, not what it lets the child open.",
+                    "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open.",
                 ))
                 .wrapping(Wrapping::Word)
                 .width(Length::Fill),

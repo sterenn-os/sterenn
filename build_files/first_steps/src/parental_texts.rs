@@ -120,7 +120,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Allowed",
     "Blocked",
     "Applications installed later are blocked until you tick them.",
-    "Suggested age: the one each application states in the app store (Flathub). It describes its content, not what it lets the child open.",
+    "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open.",
     "{} is not allowed",
     "A parent must allow it first in Parental controls.",
     "Program blocked",
