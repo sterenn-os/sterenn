@@ -66,14 +66,17 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
 - `sterenn-crescent.jpg`: a large night-blue planet lit from behind, only a
   thin crescent showing on its left, opening to the right, with a small
   moon in the opening, offered in Settings
-- `sterenn-galaxy.jpg`: a tilted spiral galaxy, offered in Settings
-- `sterenn-line-orbits.jpg`: line art, bundles of orbit lines from two
-  corners, offered in Settings
 - `sterenn-milky-way.jpg`: the Milky Way rising above the curve of a deep
   blue planet along the bottom, its thin atmosphere glowing where its star
   is about to rise, offered in Settings
 - `sterenn-ringed-planet.jpg`: a giant ringed planet towards the lower
   right, its thin rings sweeping across the frame, offered in Settings
+- `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
+  from the same point of the sky, over the night-blue field and flat stars
+  of the arcs wallpaper, offered in Settings
+- `sterenn-star-trails.jpg`: a long exposure in fine lines, the stars
+  turning around the place of the release wallpapers' star, offered in
+  Settings
 - `sterenn-waves.jpg`: waves of fine lines, cyan to blue, over the
   night-blue field and flat stars of the arcs wallpaper, offered in Settings
 
@@ -143,13 +146,15 @@ The shader wallpapers are GLSL fragment shaders in `wallpaper/shaders/`
 rendered tile by tile with WebGL 2 in Playwright's headless Chromium by
 `wallpaper/shaders/render.js NAME OUT.png [WIDTH HEIGHT]`. They keep the
 top panel and the dock readable: no black edges, nothing dazzling behind
-them. The sky behind them (`skyBase` in `common.glsl`) is the logo's blue,
+them. Nothing bright sits in the middle either: the windows' frosted glass
+lets it through, behind their text. The sky behind them (`skyBase` in `common.glsl`) is the logo's blue,
 lighter at the top, as on the arcs and the release wallpapers.
 
-The waves are drawn as SVG by `wallpaper/concept.py`, rendered by
-`wallpaper/render.js` and laid over their field (`wallpaper/shaders/waves.frag`)
-by `wallpaper/compose.py waves`, with a fine grain against banding. The
-night-blue field of the arcs, release and waves wallpapers is `nightField` in
+The line wallpapers (waves, shooting stars, star trails) are drawn as SVG by
+`wallpaper/concept.py`, rendered by `wallpaper/render.js` and laid over their
+field (`wallpaper/shaders/field.frag`, lighter around its `GLOW`) by
+`wallpaper/compose.py lines`, with a fine grain against banding. The
+night-blue field of the arcs, release and line wallpapers is `nightField` in
 `common.glsl`.
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
