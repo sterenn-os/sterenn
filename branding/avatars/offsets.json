@@ -1,86 +1,24 @@
 {
- "alien": [
-  0,
-  8
- ],
- "astronaut": [
-  0,
-  -3
- ],
- "black-hole": [
-  0,
-  0
- ],
- "comet": [
-  10,
-  -6
- ],
- "constellation": [
-  -3,
-  -8
- ],
- "eclipse": [
-  0,
-  0
- ],
- "moon": [
-  -5,
-  -4
- ],
- "orbit": [
-  -2,
-  0
- ],
- "planet": [
-  0,
-  0
- ],
- "satellite": [
-  0,
-  0
- ],
- "shooting-star": [
-  6,
-  -8
- ],
- "telescope": [
-  2,
-  -4
- ],
- "ufo": [
-  0,
-  -23
- ],
- "rover": [
-  2,
-  -10
- ],
- "earth": [
-  -10,
-  6
- ],
- "aurora": [
-  0,
-  -5
- ],
- "rocket": [
-  6,
-  5
- ],
- "capsule": [
-  0,
-  2
- ],
- "lander": [
-  0,
-  1
- ],
- "radio-dish": [
-  -7,
-  0
- ],
- "star": [
-  -1,
-  1
- ]
+ "rocket": {"shift": [12.0, -3.0], "sparkles": [0, 2, 3]},
+ "ufo": {"shift": [0.0, -14.0], "sparkles": [0, 1, 2]},
+ "planet": {"shift": [2.0, 0.0], "sparkles": [0, 1, 2]},
+ "satellite": {"shift": [25.5, 0.0], "sparkles": [3, 4, 5]},
+ "astronaut": {"shift": [0.0, 9.0], "sparkles": [1, 4, 5]},
+ "moon": {"shift": [6.0, 1.0], "sparkles": [0, 1, 2]},
+ "comet": {"shift": [6.5, -4.5], "sparkles": [0, 3, 4]},
+ "orbit": {"shift": [-2.0, 0.0], "sparkles": [4, 5]},
+ "earth": {"shift": [0.0, 0.0], "sparkles": [0, 1, 2]},
+ "rover": {"shift": [0.0, -7.5], "sparkles": [0, 4, 5]},
+ "lander": {"shift": [0.0, -6.0], "sparkles": [0, 1, 4]},
+ "star": {"shift": [0.0, 0.0], "sparkles": [0, 1, 2]},
+ "eclipse": {"shift": [-2.5, 0.0], "sparkles": [2, 6]},
+ "station": {"shift": [0.0, 0.0], "sparkles": [3, 4, 5]},
+ "radio-dish": {"shift": [-7.5, 0.5], "sparkles": [3, 4, 6]},
+ "constellation": {"shift": [-2.0, -4.0], "sparkles": [1, 2, 4]},
+ "black-hole": {"shift": [0.0, 2.0], "sparkles": [0, 1, 2]},
+ "telescope": {"shift": [5.0, -9.0], "sparkles": [0, 2, 3]},
+ "galaxy": {"shift": [0.0, 0.0], "sparkles": [0, 3, 4]},
+ "shooting-star": {"shift": [0.0, 2.0], "sparkles": [0, 3, 4]},
+ "capsule": {"shift": [0.0, 0.0], "sparkles": [2, 3, 6]},
+ "alien": {"shift": [0.0, 8.5], "sparkles": [4, 6, 7]}
 }
