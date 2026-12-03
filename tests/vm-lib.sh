@@ -915,19 +915,14 @@ desktop_tour() {
 
     # Updates once more with the light theme: its symbols and accent must
     # read on both (COSMIC apps follow the setting as it changes)
-    local mode_dir="~${DEMO_USER}/.config/cosmic/com.system76.CosmicTheme.Mode/v1"
-    if vm "test -x /usr/libexec/sterenn-updates" \
-        && vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${mode_dir} && printf false > ${mode_dir}/is_dark'"; then
-        sleep 5
+    if vm "test -x /usr/libexec/sterenn-updates" && demo_dark_theme false; then
         if demo_start /usr/libexec/sterenn-updates; then
             sleep 12
             app_shown /usr/libexec/sterenn-updates
             screenshot "${SHOTS}/06-updates-light"
             close_app '^/usr/libexec/sterenn-updates'
         fi
-        vm "runuser -u ${DEMO_USER} -- sh -c 'printf true > ${mode_dir}/is_dark'" \
-            || warn "could not switch back to the dark theme"
-        sleep 5
+        demo_dark_theme true || warn "could not switch back to the dark theme"
     fi
 
     # Firefox, a first-boot flatpak in the dock, with the Sterenn OS
@@ -1137,15 +1132,37 @@ PY
     wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
 }
 
-# Switches the test user's desktop to the light theme and back, which draws
-# the whole desktop again
+# Writes one of the test user's COSMIC settings the way COSMIC does: a new
+# file renamed over the old one, never read half written
+# Usage: demo_cosmic_write <component/vN/key> <value>
+demo_cosmic_write() {
+    local file="~${DEMO_USER}/.config/cosmic/$1"
+    printf '%s' "$2" \
+        | vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${file%/*} && cat > ${file}.tmp && mv -f ${file}.tmp ${file}'"
+}
+
+# Usage: demo_dark_theme <true|false>
+#   Turns the test user's dark theme on or off. COSMIC 1.12's compositor
+#   only takes a theme that differs from the one it started with: back to
+#   the dark theme, the outline of the active window would keep the light
+#   theme's blue until the next login. Under another name (shown nowhere),
+#   the dark theme differs, the time for the compositor to take it.
+demo_dark_theme() {
+    local name=com.system76.CosmicTheme.Dark/v2/name
+    if [[ "$1" == true ]]; then
+        demo_cosmic_write "${name}" '"Sterenn Dark (test)"' || return 1
+    fi
+    demo_cosmic_write com.system76.CosmicTheme.Mode/v1/is_dark "$1" || return 1
+    sleep 5
+    if [[ "$1" == true ]]; then
+        vm "rm -f ~${DEMO_USER}/.config/cosmic/${name}" || return 1
+        sleep 2
+    fi
+}
+
+# Draws the whole desktop again: the light theme, then the dark one back
 redraw_desktop() {
-    local mode_dir="~${DEMO_USER}/.config/cosmic/com.system76.CosmicTheme.Mode/v1"
-    vm "runuser -u ${DEMO_USER} -- sh -c 'mkdir -p ${mode_dir} && printf false > ${mode_dir}/is_dark'" \
-        || return 1
-    sleep 5
-    vm "runuser -u ${DEMO_USER} -- sh -c 'printf true > ${mode_dir}/is_dark'" || return 1
-    sleep 5
+    demo_dark_theme false && demo_dark_theme true
 }
 
 # Sterenn OS's first steps tour, which opens at the first login of a new
