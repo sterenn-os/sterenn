@@ -32,6 +32,7 @@ mod readiness;
 mod shortcuts;
 mod tour_apps;
 mod tour_child;
+mod tour_desktop;
 mod tour_frame;
 mod tour_keys;
 mod tour_pages;
@@ -96,6 +97,7 @@ fn all_texts() -> Vec<&'static str> {
     texts.extend(readiness::TEXTS);
     texts.extend(tour_child::TEXTS);
     texts.extend(tour_child::app_captions());
+    texts.extend(tour_desktop::texts());
     for origin in Origin::ALL {
         // (names of operating systems are not translated)
         texts.push(origin.card().2);

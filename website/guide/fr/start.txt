@@ -108,7 +108,7 @@ Cliquez sur le bouton d'alimentation, tout à droite du panneau :
 > note: **Bon à savoir.** Une mise à jour téléchargée s'installe quand l'ordinateur redémarre. Rien d'autre à faire : voir [Mises à jour](../updates/).
 
 ## Le tour Premiers pas {#tour | Le tour Premiers pas}
-À votre première connexion, un court tour s'ouvre : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage, le thème et le fond d'écran, votre image, des applications à installer et quelques choses à essayer. Chaque bouton fait la chose pour de vrai.
+À votre première connexion, un court tour s'ouvre : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage, le thème et le fond d'écran, votre image, où sont vos applications et les Outils Sterenn OS, des applications à installer et quelques choses à essayer. Chaque bouton fait la chose pour de vrai.
 
 !shot welcome | La première page du tour : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage et les raccourcis d'accessibilité. | La première page du tour.
 

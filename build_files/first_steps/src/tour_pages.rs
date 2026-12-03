@@ -69,6 +69,10 @@ impl Try {
         Try::Screenshot,
     ];
 
+    /// The "Try it" page's rows: the launcher and the app library are on
+    /// the desktop page, just before
+    pub(super) const ON_PAGE: [Try; 3] = [Try::Workspaces, Try::Tiling, Try::Screenshot];
+
     pub(super) fn texts(self) -> (&'static str, &'static str) {
         match self {
             Try::Launcher => (
@@ -234,6 +238,9 @@ pub(super) enum Body {
     Origin,
     /// Theme, wallpaper, avatar, dock: applied at once
     Look,
+    /// The desktop drawn small, and where the apps, the search and Sterenn
+    /// OS Tools are (tour_desktop.rs)
+    Desktop,
     /// The kinds of apps, as tiles that open a list to tick (apps.rs)
     Profiles,
     /// The experienced tour's page: what is different here (rows), then
@@ -537,6 +544,12 @@ pub(super) fn pages(
             // No description: the wallpapers and pictures need
             // the room (each choice applies at once, which says it all)
             let look = Page::new("Make it yours", None, Body::Look);
+            // Right after the layout is chosen, so that it shows as chosen
+            let desktop = Page::new(
+                tour_desktop::TITLE,
+                Some(tour_desktop::DESCRIPTION),
+                Body::Desktop,
+            );
             let apps = Page {
                 note: Some("Thousands of other apps are in COSMIC Store."),
                 ..Page::new(
@@ -559,7 +572,7 @@ pub(super) fn pages(
                     )
                 },
             };
-            vec![welcome, look, apps, bearings, ready]
+            vec![welcome, look, desktop, apps, bearings, ready]
         }
         Mode::Live => vec![
             Page::new(
