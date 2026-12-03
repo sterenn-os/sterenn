@@ -2242,10 +2242,15 @@ PROBE
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
     }
     demo_rules "" || problem "sterenn-parental-helper set failed"
+    # A usual day for the screenshots the website shows: 2 h a day
+    usual_rules() {
+        vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
+    }
     # The service adds the time on screen to the same file every 15 s: when
     # it read the file just before this write, its own count lands after it
     # (and a busy VM may miss one ssh call), so the file is written again
-    # until the service reports at least that much
+    # until the service reports that much, give or take its last count
     set_used() {
         local try used=""
         for try in 1 2 3; do
@@ -2254,7 +2259,7 @@ PROBE
             sleep 2
             used="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
                 | sed -n "s/^${DEMO_USER}: used \([0-9]*\)s.*/\1/p")" || true
-            ((${used:-0} >= $1)) && return 0
+            ((${used:-0} >= $1 && ${used:-0} < $1 + 60)) && return 0
             log "Parental controls: the time used is ${used:-unknown} s after writing $1 s (try ${try})"
         done
         problem "the time used could not be set to $1 s (the service reports ${used:-nothing})"
@@ -2286,13 +2291,22 @@ PROBE
     [[ "${readers}" == $'root sterenn-children\nown\nclosed' ]] \
         || problem "a child's screen time is not readable by that child alone among the children (${readers//$'\n'/, })"
     fake_lock_checks
-    # (back to the time used before them, for the more time window)
+    # (back to the time used before them)
     set_used 320
     # The time left shows by now: the applet looks for rules every minute
     # (its window's threads)
     wait_for 70 "[ \"\$(${threads})\" -gt 1 ]" \
         || problem "the time left does not show in the panel of an account that became a child's"
+    # Open on a usual day, as the website shows it: 2 h, the last 5 min left
+    usual_rules || problem "sterenn-parental-helper set failed for a usual day"
+    set_used 6920
+    # (the applet reads it every 10 s)
+    sleep 12
     time_left_shot
+    # (back to the test's 10 minutes and the time used before, for the more
+    # time window: the time first, so that it is never up)
+    set_used 320
+    demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # The more time window, and more time given (as a parent would)
     if demo_start /usr/libexec/sterenn-parental-controls --more-time; then
@@ -2307,9 +2321,7 @@ PROBE
         && problem "sterenn-parental-extend accepted 600 minutes"
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
-    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
-        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
-        || problem "sterenn-parental-helper set failed for the tour's rules"
+    usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
     set_used 2700
     child_tour_checks
     return "${parental_failed}"

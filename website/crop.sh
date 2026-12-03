@@ -169,18 +169,17 @@ cut_bar() {
     return 1
   fi
   # The bar with wallpaper around it, and room for the circles
-  local top bottom cy c dx n=0 circles=() numbers=()
+  local top bottom cy c n=0 circles=()
   if [[ "$2" == panel ]]; then top=0 bottom=$(( y + h + 40 )) cy=$(( y + h + 20 ))
   else top=$(( y - 40 )) bottom=1080 cy=20; fi
   for c in "${centers[@]}"; do
-    n=$(( n + 1 )) c=$(( c - x + 16 )) dx=$(( c - (w + 32) / 2 ))
-    circles+=(-draw "circle ${c},${cy} $(( c + 13 )),${cy}")
-    (( dx >= 0 )) && dx="+${dx}"
-    numbers+=(-annotate "${dx}+$(( cy - 9 ))" "${n}")
+    n=$(( n + 1 )) c=$(( c - x + 16 ))
+    # Each number centered on its own ink (trim), not on its line of text
+    circles+=('(' -size 29x29 xc:none -fill '#13306f' -stroke '#8db4ff' -strokewidth 1.5 -draw 'circle 14,14 27,14'
+      '(' -background none -stroke none -fill '#dce7ff' -font DejaVu-Sans-Bold -pointsize 13 "label:${n}" -trim +repage ')'
+      -gravity center -composite ')' -gravity northwest -geometry "+$(( c - 14 ))+$(( cy - 14 ))" -composite)
   done
-  webp "$1" -crop "$(( w + 32 ))x$(( bottom - top ))+$(( x - 16 ))+${top}" +repage \
-    -fill '#13306f' -stroke '#8db4ff' -strokewidth 1.5 "${circles[@]}" \
-    -stroke none -fill '#dce7ff' -font DejaVu-Sans-Bold -pointsize 13 -gravity north "${numbers[@]}" "$4"
+  webp "$1" -crop "$(( w + 32 ))x$(( bottom - top ))+$(( x - 16 ))+${top}" +repage "${circles[@]}" "$4"
 }
 
 # The first of the given files that exists (an unmatched glob stays as is)
