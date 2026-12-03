@@ -236,26 +236,38 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 ## Avatars
 
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
-`system_files/usr/share/pixmaps/faces/`: a white drawing on a gradient lit
-from the top left, like a small sphere, with a few faint stars. Each avatar
-has a color of its own, lively without being loud and spread over the hue
-wheel, at a contrast of at least 3:1 with the drawing. `pop-robot.png`, the
-picture COSMIC Settings gives accounts without one, is a link to
-`planet.png`.
+`system_files/usr/share/pixmaps/faces/`: retro mission patches, each a single
+motif drawn in cream on a field of its own color, inside a stitched rim. The
+22 colors stay far apart from one another, at a contrast of at least 3:1 with
+the drawing (`make.py` checks both). `pop-robot.png`, the picture COSMIC
+Settings gives accounts without one, is a link to `planet.png`.
 
-- `avatars/make.py`: draws the SVGs into `avatars/svg/`; `avatars/oklch.py`
-  finds each color at the contrast it asks for
-- `avatars/bbox.js` measures each drawing; `avatars/offsets.json` holds the
-  shifts that center it
+- `avatars/make.py`: draws the SVGs into `avatars/svg/`
+- `avatars/layout.py` measures each motif and writes `avatars/offsets.json`:
+  the shift that centers it and the sparkles that keep clear of it
 - `avatars/earth-ortho.py`: the land of the Earth avatar
   (`avatars/earth-land.txt`), from Natural Earth
-- `avatars/export.js`: renders the PNGs with Playwright's Chromium
+- `avatars/export.js`: renders SVGs to PNGs with Playwright's Chromium
 
-Regenerate them with `python3 avatars/make.py` then
-`node avatars/export.js ../system_files/usr/share/pixmaps/faces`, and
-compress them losslessly with
+Regenerate them from `branding/`. After changing a motif, measure the motifs
+again first:
+
+```sh
+python3 avatars/make.py --motifs /tmp/motifs
+node avatars/export.js /tmp/motifs /tmp/motifs
+python3 avatars/layout.py /tmp/motifs
+```
+
+Then draw and render the pictures:
+
+```sh
+python3 avatars/make.py
+node avatars/export.js avatars/svg ../system_files/usr/share/pixmaps/faces
+```
+
+then compress them losslessly with
 `oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`
-(the same pixels in under a third of the size).
+(the same pixels in about half the size).
 
 ## Licenses
 
