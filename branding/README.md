@@ -112,14 +112,17 @@ they make a series:
   COSMIC crops the wallpaper to fill (4:3, 5:4 and 21:9 screens cut part of
   it), with no stars next to them
 
-The names follow the same idea: after Polaris, the brightest stars seen from
-Europe, one per constellation, so that no two release wallpapers show the
-same one. A new release name needs its constellation in `wallpaper/stars.py`
-(lint checks it); a new Fedora release in the Containerfile needs its
-wallpaper rendered and set as the default (`wallpaper/build.sh`, then the
-three `com.system76.CosmicBackground*` defaults, `Containerfile.helpers` and
-the `Justfile`; lint checks them too). The previous releases' wallpapers stay
-in the image for the accounts that picked them.
+The names follow the sky of each release's season: after Polaris, an April
+release (even Fedora number) takes a star of the spring and summer sky, an
+October one a star of the autumn and winter sky, the best known names first. A
+constellation comes back no sooner than 3 years later, with another of its
+stars in the middle, so that the wallpapers keep changing. A new release name
+needs its constellation in `wallpaper/stars.py` (lint checks it); a new Fedora
+release in the Containerfile needs its wallpaper rendered and set as the
+default (`wallpaper/build.sh`, then the three `com.system76.CosmicBackground*`
+defaults, `Containerfile.helpers` and the `Justfile`; lint checks them too).
+The previous releases' wallpapers stay in the image for the accounts that
+picked them.
 
 Keep the main elements inside the centre so they survive cropping to 16:10,
 4:3 and 21:9. `wallpaper/build.sh` renders them all; the output is
