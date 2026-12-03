@@ -26,7 +26,8 @@ pub(super) fn write_focus(path: &Path, app: Option<&str>) {
 
 /// Runs for the whole session of an account with rules: warns 10, 5 and 1
 /// minutes before the session closes (the service closes it). Granting more
-/// time makes the warnings come again before the new end.
+/// time takes the warning on screen away, and the warnings come again
+/// before the new end.
 pub(super) fn agent() {
     let user = user_name();
     // Administrators cannot have rules (see sterenn-parental-helper)
@@ -118,8 +119,11 @@ pub(super) fn agent() {
                 told_school = false;
             }
             if let Some(remaining) = verdict.remaining.filter(|r| *r > 0) {
-                // More time given: warn again before the new end
-                warned.retain(|threshold| remaining <= threshold + 30);
+                // More time given: warn again before the new end, and the
+                // warning on screen, with the old end, goes
+                if more_time_given(&mut warned, remaining) {
+                    close_warning();
+                }
                 let due: Vec<u64> = WARNINGS
                     .iter()
                     .copied()
@@ -286,6 +290,38 @@ pub(super) fn notify(title: String, body: String) {
     });
 }
 
+/// Forgets the warnings that came before the end moved later (more time
+/// given); true when there were some
+fn more_time_given(warned: &mut BTreeSet<u64>, remaining: u64) -> bool {
+    let before = warned.len();
+    warned.retain(|threshold| remaining <= threshold + 30);
+    warned.len() < before
+}
+
+/// Closes the warning shown, if any (its notify-send then ends by itself)
+fn close_warning() {
+    let id = SHOWN.lock().unwrap_or_else(|e| e.into_inner()).0.take();
+    let Some(id) = id else {
+        return;
+    };
+    let closed = std::process::Command::new("busctl")
+        .args([
+            "--user",
+            "call",
+            "org.freedesktop.Notifications",
+            "/org/freedesktop/Notifications",
+            "org.freedesktop.Notifications",
+            "CloseNotification",
+            "u",
+            &id.to_string(),
+        ])
+        .stdout(std::process::Stdio::null())
+        .status();
+    if !closed.is_ok_and(|status| status.success()) {
+        eprintln!("Could not close the warning {id}");
+    }
+}
+
 /// The warning notification shown: its id, and the notify-send waiting on it
 pub(super) static SHOWN: std::sync::Mutex<(Option<u32>, Option<u32>)> =
     std::sync::Mutex::new((None, None));
@@ -309,6 +345,22 @@ mod tests {
             ),
             "You can still use LibreOffice, GCompris and Scratch until 20:30. The other apps close in 1 minute."
         );
+    }
+
+    #[test]
+    fn more_time_takes_back_the_warnings_before_the_new_end() {
+        let mut warned: BTreeSet<u64> = [600, 300].into();
+        // The minutes go by: nothing to take back
+        assert!(!more_time_given(&mut warned, 250));
+        assert_eq!(warned, [600, 300].into());
+        // 15 minutes given with 4 left: both warnings come again
+        assert!(more_time_given(&mut warned, 19 * 60));
+        assert!(warned.is_empty());
+        assert!(!more_time_given(&mut warned, 19 * 60));
+        // 3 minutes given with 5 left: the 10 minutes one stays
+        let mut warned: BTreeSet<u64> = [600, 300].into();
+        assert!(more_time_given(&mut warned, 8 * 60));
+        assert_eq!(warned, [600].into());
     }
 
     #[test]

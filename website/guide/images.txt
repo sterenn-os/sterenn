@@ -25,7 +25,7 @@ welcome              first-steps-1              window
 install-apps         tools-software             page
 games                tools-games                page
 store                store                      window
-web-apps             tools-web-apps             page
+web-apps             tools-web-apps-logos       page
 
 # Family and parental controls
 parental-family      parental-family            page
