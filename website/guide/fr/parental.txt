@@ -70,6 +70,8 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 
 À côté de certaines applications, un âge comme 15+ est l'âge conseillé par le magasin d'applications (Flathub), d'après ce que l'application déclare montrer : violence, achats, discussions avec des inconnus… Il décrit son contenu, pas ce qu'elle permet d'ouvrir : un navigateur web n'a pas d'âge, et pourtant il ouvre n'importe quel site.
 
+!shot parental-apps-list | Les applications de Léa : Firefox, OpenTTD avec 13+ et Thunderbird autorisées, puis celles qui sont bloquées. | Les applications d'un enfant, avec l'âge conseillé par le magasin d'applications.
+
 > warn: **Important.** Un terminal peut lancer des commandes que les règles ne contrôlent pas. Quand un terminal est autorisé, la page vous le signale : cliquez sur **Le bloquer** si l'enfant n'en a pas besoin.
 
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).

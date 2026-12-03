@@ -70,6 +70,8 @@ Un'app installata più tardi resta bloccata finché non la spunti, e installare 
 
 Accanto ad alcune app, un'età come 15+ è l'età consigliata dal negozio di applicazioni (Flathub), in base a ciò che l'app dichiara di mostrare: violenza, acquisti, chat con sconosciuti… Descrive il suo contenuto, non ciò che permette di aprire: un browser web non ha un'età, eppure apre qualsiasi sito.
 
+!shot parental-apps-list | Le applicazioni di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate. | Le applicazioni di un figlio, con l'età consigliata dal negozio di applicazioni.
+
 > warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al figlio non serve.
 
 La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il figlio può solo aprirne i file. Vedi [La cartella Famiglia](../family/#family-folder).

@@ -70,6 +70,8 @@ An app installed later stays blocked until you tick it, and installing an app as
 
 Next to some apps, an age such as 15+ is the age suggested by the app store (Flathub), from what the app declares it shows: violence, purchases, chatting with strangers… It describes the app's content, not what it lets the child open: a web browser has no age, yet opens any site.
 
+!shot parental-apps-list | Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones. | A child's applications, with the age the app store suggests.
+
 > warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it.
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).

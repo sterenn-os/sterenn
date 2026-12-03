@@ -2,7 +2,7 @@
 // computer, their applications and a web filter.
 //
 //   sterenn-parental-controls               the parent's window (--add, --checkup)
-//   sterenn-parental-controls --user NAME   a child's page (--tab apps|internet|history)
+//   sterenn-parental-controls --user NAME   a child's page (--tab apps|internet|history) or apps (--apps)
 //   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
 //   sterenn-parental-controls --agent       the warnings in a child's session
@@ -119,6 +119,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             family: args.iter().any(|arg| arg == "--family"),
             add: args.iter().any(|arg| arg == "--add"),
             checkup: args.iter().any(|arg| arg == "--checkup"),
+            apps: args.iter().any(|arg| arg == "--apps"),
         }
     };
     let size = match mode {
@@ -147,14 +148,16 @@ fn user_name() -> String {
 
 #[derive(Clone, Debug)]
 enum Mode {
-    /// The parent's window, maybe on a tab of a child's page or adding a
-    /// child; or "Who uses this computer?" (the family page first)
+    /// The parent's window, maybe on a tab of a child's page, its list of
+    /// applications or adding a child; or "Who uses this computer?" (the
+    /// family page first)
     Parent {
         user: Option<String>,
         tab: Option<Tab>,
         family: bool,
         add: bool,
         checkup: bool,
+        apps: bool,
     },
     /// The "more time" window, in a child's session
     MoreTime,
@@ -400,6 +403,11 @@ impl Application for App {
     fn init(core: Core, mode: Mode) -> (Self, Task<Message>) {
         let page = match &mode {
             Mode::Parent {
+                user: Some(user),
+                apps: true,
+                ..
+            } => Page::Apps(user.clone()),
+            Mode::Parent {
                 user: Some(user), ..
             } => Page::Child(user.clone()),
             Mode::Parent { family: true, .. } => Page::Family,
@@ -472,7 +480,7 @@ impl Application for App {
             (_, None) => Task::none(),
         };
         let apps = match (&app.page, &app.mode) {
-            (Page::Child(_), _) => load_apps(),
+            (Page::Child(_) | Page::Apps(_), _) => load_apps(),
             // Opened to add a child: its page, as from the button
             (_, Mode::Parent { add: true, .. }) => {
                 Task::done(cosmic::Action::App(Message::ShowAdd))

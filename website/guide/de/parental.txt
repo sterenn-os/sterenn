@@ -70,6 +70,8 @@ Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Inst
 
 Neben manchen Apps steht ein Alter wie 15+: das vom App-Store (Flathub) empfohlene Alter, nach dem, was die App laut eigener Angabe zeigt: Gewalt, Käufe, Chats mit Fremden… Es beschreibt ihren Inhalt, nicht das, was sie öffnen lässt: Ein Webbrowser hat kein Alter und öffnet doch jede Website.
 
+!shot parental-apps-list | Die Anwendungen von Léa: Firefox, OpenTTD mit 13+ und Thunderbird erlaubt, dann die blockierten. | Die Anwendungen eines Kindes, mit dem vom App-Store empfohlenen Alter.
+
 > warn: **Wichtig.** Ein Terminal kann Befehle ausführen, die die Regeln nicht prüfen. Ist eines erlaubt, weist die Seite Sie darauf hin: Klicken Sie auf **Sperren**, wenn das Kind es nicht braucht.
 
 Derselbe Reiter regelt den **Ordner „Familie“**: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe [Der Ordner Familie](../family/#family-folder).

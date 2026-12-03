@@ -159,6 +159,11 @@ pointer() {
     done
 }
 
+# Usage: park_pointer
+#   The pointer in the bottom-right corner, out of the screenshots but for
+#   its tip (the dock is centered)
+park_pointer() { pointer 1919 1079; }
+
 # power_button_x <screenshot>
 #   The x of the middle of the panel's last button (the power menu). The
 #   panel is centered at the top, as wide as its applets: going right from
@@ -711,6 +716,7 @@ desktop_tour() {
     # panel, that stays until the desktop is drawn again (this VM draws
     # without a GPU): the light theme and back draw it again
     redraw_desktop || warn "could not draw the desktop again before the screenshots"
+    park_pointer
     if [[ "${first_steps}" == true ]]; then
         first_steps_shots || true
     fi
@@ -998,7 +1004,7 @@ EOF_CHANGE
     fi
     monitor "sendkey esc"
     sleep 2
-    pointer 0 0
+    park_pointer
 }
 
 # Usage: vm_check_crashes <label>
@@ -1573,7 +1579,7 @@ web_apps_address_checks() {
 
     vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-tools( |\$)'" || true
     vm "pkill -u ${DEMO_USER} -x wl-copy" || true
-    pointer 0 0
+    park_pointer
     sleep 3
 }
 
@@ -1732,7 +1738,7 @@ switch_user_steps() {
     sleep 3
     screenshot "${SHOTS}/08-switch-user-1-menu"
     pointer 1700 700 click
-    pointer 0 0
+    park_pointer
     sleep 2
 
     # The lock screen, which counts the accounts again at each lock
@@ -1758,7 +1764,7 @@ switch_user_steps() {
     # panel stays in place
     login_frames 08-switch-user-4-pick-frames 3 0 click:1216,516
     login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,516
-    pointer 0 0
+    park_pointer
     resume "first time" || return 1
     vm 'systemctl -q is-active sterenn-login-screen@7.service' \
         || problem "the login screen of console 7 ended when the session was resumed"
@@ -1797,6 +1803,8 @@ name_checks() {
 }
 
 PARENTAL_CHILD=lea
+# A game Flathub rates 13+ (OARS), for the ages in the list of applications
+RATED_APP=org.openttd.OpenTTD
 # Python scripts of the system that the checks run as the child
 PROBES=/usr/local/share/sterenn-tests
 # A child's session that only says it is locked (logind's LockedHint, which
@@ -1975,13 +1983,12 @@ time_left_shot() { # [screenshot name]
     fi
     pointer "${x}" 24 click
     sleep 3
-    # (the pointer away from the minutes it covers)
-    pointer 1500 700
+    park_pointer
     sleep 1
     screenshot "${SHOTS}/${name}"
     pointer "${x}" 24 click
     sleep 1
-    pointer 0 0
+    park_pointer
     sleep 2
 }
 
@@ -2019,11 +2026,17 @@ parental_checks() {
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
     # (3 h on Wednesday and at the weekend, bedtime later on Friday and
     # Saturday: the child's page shows a time for each day)
-    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180,"days":[120,120,180,120,120,180,180]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird"]}}'
+    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180,"days":[120,120,180,120,120,180,180]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird","'"${RATED_APP}"'"]}}'
     vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${rules}' \
             | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
         || { problem "sterenn-parental-helper could not create a child account"; return 1; }
     vm "id -nG ${PARENTAL_CHILD} | grep -qw wheel" && problem "the child account is an administrator"
+    # A game from Flathub, allowed to Léa: her list of applications shows the
+    # age it declares (screenshot below). It downloads during the checks
+    vm "rm -f /var/tmp/rated-app.done; setsid -f sh -c 'timeout 900 flatpak install --system \
+            --noninteractive -y flathub ${RATED_APP} >/var/tmp/rated-app.log 2>&1; \
+            touch /var/tmp/rated-app.done' </dev/null >/dev/null 2>&1" \
+        || warn "could not start installing ${RATED_APP}"
     # Its avatar, one of the system's own, is copied where the login screen
     # reads it (sterenn-login-pictures.path)
     if ! wait_for 15 "cmp -s /usr/share/pixmaps/faces/rocket.png /var/lib/AccountsService/icons/${PARENTAL_CHILD}"; then
@@ -2227,11 +2240,18 @@ PROBE
     vm "rm -rf ${family}/Holidays ${family}/Recipes \"${family}/Shopping list.txt\"" || true
 
     # The app: home, the child's page (its screen time, each day), its
-    # applications, its sites, its history (last week), adding a child,
-    # "Who uses this computer?" (from the tour) and the family check-up
+    # applications and their list, its sites, its history (last week),
+    # adding a child, "Who uses this computer?" (from the tour) and the
+    # family check-up
+    wait_for 600 'test -e /var/tmp/rated-app.done' || true
+    if ! vm "flatpak info --system ${RATED_APP}" >/dev/null 2>&1; then
+        warn "${RATED_APP} was not installed: no age in the list of applications"
+        vm 'tail -n 5 /var/tmp/rated-app.log' || true
+    fi
     local entry
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
         "09-parental-apps|--user ${PARENTAL_CHILD} --tab apps" \
+        "09-parental-apps-list|--user ${PARENTAL_CHILD} --tab apps --apps" \
         "09-parental-internet|--user ${PARENTAL_CHILD} --tab internet" \
         "09-parental-history|--user ${PARENTAL_CHILD} --tab history" \
         "09-parental-add-child|--add" "09-parental-family|--family" \

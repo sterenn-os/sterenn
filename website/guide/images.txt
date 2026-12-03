@@ -35,6 +35,7 @@ parental-home        parental-controls          window
 parental-add-child   parental-add-child         window
 parental-child       parental-controls-child    window
 parental-apps        parental-apps              window
+parental-apps-list   parental-apps-list         window
 parental-internet    parental-internet          window
 parental-history     parental-history           window
 parental-checkup     parental-checkup           window
