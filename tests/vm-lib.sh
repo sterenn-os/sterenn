@@ -891,8 +891,7 @@ desktop_tour() {
         # Go back, in Sterenn OS Tools: the same computer once that update
         # is installed, the version before it still there
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
-            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
-                setsid -f /usr/libexec/sterenn-tools --tool rollback >/dev/null 2>&1 </dev/null"; then
+            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             sleep 12
             screenshot "${SHOTS}/06-tools-rollback"
             close_app '^/usr/libexec/sterenn-tools'
@@ -900,8 +899,7 @@ desktop_tour() {
         # Go back once the version before the update was chosen in the boot
         # menu: the update still starts at the next restart, unless kept
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= [(.[0] | .staged = false), .[1]]' <<< "${status}")" \
-            && vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} STERENN_UPDATES_STATUS_JSON=${ready} \
-                setsid -f /usr/libexec/sterenn-tools --tool rollback >/dev/null 2>&1 </dev/null"; then
+            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             sleep 12
             screenshot "${SHOTS}/06-tools-keep"
             close_app '^/usr/libexec/sterenn-tools'
@@ -1957,9 +1955,7 @@ time_left_shot() {
 # adults' tour has five). Part of parental_checks (problem).
 child_tour_checks() {
     local page
-    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-            setsid -f /usr/libexec/sterenn-tour >/dev/null 2>&1 </dev/null" \
-        || { problem "could not open the tour as a child"; return; }
+    demo_start /usr/libexec/sterenn-tour || { problem "could not open the tour as a child"; return; }
     sleep 10
     for page in 1 2 3; do
         screenshot "${SHOTS}/09-parental-tour-${page}"
@@ -2204,8 +2200,8 @@ PROBE
         "09-parental-internet|--user ${PARENTAL_CHILD} --tab internet" \
         "09-parental-history|--user ${PARENTAL_CHILD} --tab history" \
         "09-parental-add-child|--add" "09-parental-family|--family"; do
-        if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-                setsid -f /usr/libexec/sterenn-parental-controls ${entry#*|} >/dev/null 2>&1 </dev/null"; then
+        # shellcheck disable=SC2086 # the arguments, one word each
+        if demo_start /usr/libexec/sterenn-parental-controls ${entry#*|}; then
             sleep 12
             screenshot "${SHOTS}/${entry%%|*}"
             vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family|$)'" || true
@@ -2299,8 +2295,7 @@ PROBE
     time_left_shot
 
     # The more time window, and more time given (as a parent would)
-    if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-            setsid -f /usr/libexec/sterenn-parental-controls --more-time >/dev/null 2>&1 </dev/null"; then
+    if demo_start /usr/libexec/sterenn-parental-controls --more-time; then
         sleep 10
         screenshot "${SHOTS}/09-parental-more-time"
         vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
