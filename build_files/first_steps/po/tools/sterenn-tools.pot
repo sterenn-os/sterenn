@@ -1434,7 +1434,7 @@ msgstr ""
 msgid "app, apps, application, program, software, install, uninstall, remove, store, Word, Excel, PowerPoint"
 msgstr ""
 
-msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video"
 msgstr ""
 
 msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"

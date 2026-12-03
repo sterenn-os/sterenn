@@ -46,6 +46,11 @@ pub const SITES: &[(&str, &str, &str)] = &[
     ("Outlook", "https://outlook.live.com/mail/", "Email"),
     ("Netflix", "https://www.netflix.com/", "Films and series"),
     ("Disney+", "https://www.disneyplus.com/", "Films and series"),
+    (
+        "Prime Video",
+        "https://www.primevideo.com/",
+        "Films and series",
+    ),
     ("YouTube", "https://www.youtube.com/", "Videos"),
     ("Spotify", "https://open.spotify.com/", "Music"),
     ("Deezer", "https://www.deezer.com/", "Music"),

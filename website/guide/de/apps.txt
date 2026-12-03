@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fen
 2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
 3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
 
-!shot web-apps | Web-Apps: vierzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
+!shot web-apps | Web-Apps: fünfzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
 
 Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
 

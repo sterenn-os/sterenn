@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail or any other site can open in its own window, with its 
 2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
 3. To keep it in the dock too, turn on **Also add to the dock** first.
 
-!shot web-apps | Web apps: fourteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
+!shot web-apps | Web apps: fifteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
 
 Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
 

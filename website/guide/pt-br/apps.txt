@@ -32,7 +32,7 @@ WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, c
 2. Clique em **+** ao lado de um site. Para outro, digite o endereço em **Outro site** e clique em **Adicionar**.
 3. Para tê-lo também no dock, ative antes **Adicionar também ao dock**.
 
-!shot web-apps | Apps da web: catorze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Apps da web, nas Ferramentas do Sterenn OS.
+!shot web-apps | Apps da web: quinze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Apps da web, nas Ferramentas do Sterenn OS.
 
 Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
 

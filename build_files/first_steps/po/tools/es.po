@@ -1436,8 +1436,8 @@ msgstr "actualizar, actualización, actualizaciones, nueva versión, sistema, se
 msgid "app, apps, application, program, software, install, uninstall, remove, store, Word, Excel, PowerPoint"
 msgstr "aplicación, aplicaciones, app, programa, software, instalar, desinstalar, quitar, tienda, Word, Excel, PowerPoint"
 
-msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
-msgstr "sitio, sitio web, página web, acceso directo, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer"
+msgid "site, website, web page, shortcut, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video"
+msgstr "sitio, sitio web, página web, acceso directo, YouTube, Facebook, Instagram, Spotify, Outlook, Deezer, Disney+, Prime Video"
 
 msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
 msgstr "disco, espacio, almacenamiento, lleno, limpiar, limpieza, borrar, eliminar, papelera, lento, caché"
