@@ -675,9 +675,20 @@ DISTROSHELF = tela_app(
     + tile(22, 21.5, 8, ".75", 1.4) + tile(32, 21.5, 8, ".45", 1.4)
     + tile(22, 34.5, 8, ".45", 1.4) + tile(32, 34.5, 8, ".75", 1.4)
     + '</g>', "#e0823d")
+# GeForce NOW (games streamed from NVIDIA's servers): a cloud with a play
+# button, in a green near NVIDIA's
+GEFORCE_NOW = tela_app(
+    '<g transform="translate(32 32) scale(1.1) translate(-32 -30)">'
+    '<g fill="#fff">'
+    '<circle cx="23.5" cy="34" r="8"/><circle cx="33" cy="27.5" r="10.5"/>'
+    '<circle cx="42" cy="35" r="7"/><rect x="15.5" y="34" width="33.5" height="9" rx="4.5"/>'
+    '</g>'
+    '<path d="M29 29.5v10.5l9-5.25z" fill="#4e9a06" stroke="#4e9a06" stroke-width="1.5" '
+    'stroke-linejoin="round"/></g>', "#5fae0f")
 OFFERED = {
     "kalzium": (KALZIUM, ["org.kde.kalzium"]),
     "distroshelf": (DISTROSHELF, ["com.ranfdev.DistroShelf"]),
+    "geforce-now": (GEFORCE_NOW, ["com.nvidia.geforcenow"]),
 }
 
 DOCK = {
