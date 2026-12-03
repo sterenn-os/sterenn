@@ -516,6 +516,42 @@ msgstr ""
 msgid "Make it yours"
 msgstr ""
 
+msgid "Your desktop"
+msgstr ""
+
+msgid "Where your apps and settings are. Each button does the real thing."
+msgstr ""
+
+msgid "All your apps"
+msgstr ""
+
+msgid "The first button of the panel, at the top. Super + A opens it too."
+msgstr ""
+
+msgid "The first button of the bar, at the bottom left. Super + A opens it too."
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "The button next to it, or the Super key: type the name of an app, then Enter."
+msgstr ""
+
+msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
+msgstr ""
+
+msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
+msgstr ""
+
+msgid "Wi-Fi, sound and shutting down"
+msgstr ""
+
+msgid "On the right of the panel: click an icon to open its menu."
+msgstr ""
+
+msgid "On the right of the bar: click an icon to open its menu."
+msgstr ""
+
 msgid "Thousands of other apps are in COSMIC Store."
 msgstr ""
 

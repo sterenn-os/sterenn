@@ -38,7 +38,7 @@ fi
 # there (blocks between <!-- shot:NAME --> and <!-- /shot -->).
 shots_dir="${SCREENSHOTS_DIR:-}"
 shots=""
-zoom_shots="parental-controls-child parental-history parental-tour-2 parental-more-time first-steps-1 first-steps-4 tools-overview tools-software updates"
+zoom_shots="parental-controls-child parental-history parental-tour-2 parental-more-time first-steps-1 first-steps-5 tools-overview tools-software updates"
 # The home page shows these app windows alone, at their real size, cut out
 # along their border (window_box)
 win_shots="first-steps-1 updates parental-controls-child parental-more-time tools-overview"

@@ -515,6 +515,42 @@ msgstr "Il sistema è installato e pronto. Da dove arrivi? La presentazione si a
 msgid "Make it yours"
 msgstr "Su misura per te"
 
+msgid "Your desktop"
+msgstr "Il tuo desktop"
+
+msgid "Where your apps and settings are. Each button does the real thing."
+msgstr "Dove sono le tue app e le impostazioni. Ogni pulsante lo fa davvero."
+
+msgid "All your apps"
+msgstr "Tutte le tue app"
+
+msgid "The first button of the panel, at the top. Super + A opens it too."
+msgstr "Il primo pulsante del pannello, in alto. Anche Super + A lo apre."
+
+msgid "The first button of the bar, at the bottom left. Super + A opens it too."
+msgstr "Il primo pulsante della barra, in basso a sinistra. Anche Super + A lo apre."
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "The button next to it, or the Super key: type the name of an app, then Enter."
+msgstr "Il pulsante accanto, o il tasto Super: digita il nome di un’app, poi Invio."
+
+msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
+msgstr "L’icona di Sterenn OS, la prima del dock: aggiornamenti, backup, stampanti e aiuto."
+
+msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
+msgstr "L’icona di Sterenn OS, la prima app della barra: aggiornamenti, backup, stampanti e aiuto."
+
+msgid "Wi-Fi, sound and shutting down"
+msgstr "Wi-Fi, audio e spegnimento"
+
+msgid "On the right of the panel: click an icon to open its menu."
+msgstr "A destra del pannello: fai clic su un’icona per aprire il suo menu."
+
+msgid "On the right of the bar: click an icon to open its menu."
+msgstr "A destra della barra: fai clic su un’icona per aprire il suo menu."
+
 msgid "Thousands of other apps are in COSMIC Store."
 msgstr "Migliaia di altre app sono in COSMIC Store."
 

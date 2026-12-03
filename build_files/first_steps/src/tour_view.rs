@@ -166,6 +166,7 @@ impl<T: Tour> App<T> {
             }
             Body::Origin => return self.origin_view(space_s),
             Body::Look => return self.look_view(space_s),
+            Body::Desktop => return self.desktop_view(space_s),
             Body::Profiles => {
                 let body = match self.sub {
                     Some(n) => self.category_list(n, space_s),
@@ -193,7 +194,7 @@ impl<T: Tour> App<T> {
                 };
                 return widget::column::with_children(body).spacing(space_s).into();
             }
-            Body::Try => Try::ALL
+            Body::Try => Try::ON_PAGE
                 .iter()
                 .map(|thing| {
                     let (title, caption) = thing.texts();
