@@ -72,7 +72,9 @@ Ein Windows-Programm ohne Entsprechung? **Bottles**, in COSMIC Store, führt man
 Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
 
 ## Spiele {#games}
-In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** lässt die Spiele auf den Servern von NVIDIA laufen und zeigt sie auf Ihrem Bildschirm: Ein einfacher Computer und eine gute Internetverbindung genügen, und Fortnite läuft dort. Sie brauchen ein NVIDIA-Konto, kostenlos mit Werbung und Wartezeiten oder kostenpflichtig. Die App kommt aus der App-Quelle von NVIDIA, die mit ihr hinzugefügt und wieder entfernt wird.
 
 !shot games | Apps installieren, Spiele: Steam und Heroic angehakt, die anderen Spiele-Apps zum Anhaken, dann Zurück zur Liste und Anwenden. | Spiele, in Apps installieren.
 

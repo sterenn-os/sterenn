@@ -72,7 +72,9 @@ A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of
 On a child's account, downloaded programs do not run.
 
 ## Games {#games}
-In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+
+**GeForce NOW** runs the games on NVIDIA's servers and shows them on your screen: a modest computer and a good internet connection are enough, and Fortnite works there. It needs an NVIDIA account, free with ads and waiting times, or paid. The app comes from NVIDIA's own app repository, added with it and removed with it.
 
 !shot games | Install apps, Games: Steam and Heroic ticked, the other games apps to tick, then Back to the list and Apply. | Games, in Install apps.
 

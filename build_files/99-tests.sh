@@ -398,6 +398,15 @@ test "${filter}" = /usr/share/flatpak/flatpark.filter
 grep -q '^deny ' "${filter}"
 grep -qw toggle-flatpark <<<"${recipes}"
 test ! -e /usr/lib/systemd/system/flatpark-filter-copy.path
+# GeForce NOW's repository (NVIDIA's): signed, kept aside until the app is
+# installed, its filter letting only that app come from it
+GFN=/usr/share/sterenn/flatpak/geforcenow.flatpakrepo
+grep -q '^\[Flatpak Repo\]' "${GFN}"
+grep -q '^GPGKey=.' "${GFN}"
+grep -qx 'allow app/com.nvidia.geforcenow' /usr/share/sterenn/flatpak/geforcenow.filter
+grep -qx 'deny \*' /usr/share/sterenn/flatpak/geforcenow.filter
+if flatpak remotes --system --columns=name | grep -qx GeForceNOW; then echo "GeForce NOW's repository is on"; exit 1; fi
+grep -q "${GFN}" /usr/libexec/sterenn-tools
 if grep -q flatpark /usr/lib/systemd/system-preset/*.preset; then exit 1; fi
 systemctl is-enabled --quiet sterenn-flatpark-off.service
 # Bluefin leftovers removed in 10-system-files.sh

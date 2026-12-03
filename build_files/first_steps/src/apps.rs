@@ -3,7 +3,8 @@
 // same categories in the same order, as tiles that open a list to tick.
 // The recommended apps are ticked the first time: for each need, the ones
 // most used on Linux, all free. Everything comes from Flathub, except the
-// developer tools (Homebrew, devtools.rs).
+// developer tools (Homebrew, devtools.rs) and GeForce NOW (NVIDIA's own
+// repository, flatpaks.rs).
 //
 // The order goes from everyday use to the more specialised: office,
 // messaging, the web apps tile and the browsers, passwords, creating,
@@ -200,7 +201,7 @@ pub const CATEGORIES: &[Category] = &[
     },
     Category {
         title: "Games",
-        caption: "Steam, Heroic, Lutris, Discord…",
+        caption: "Steam, Heroic, GeForce NOW…",
         icon: "input-gaming-symbolic",
         groups: &[
             (
@@ -211,6 +212,9 @@ pub const CATEGORIES: &[Category] = &[
                     flatpak("Lutris", "net.lutris.Lutris"),
                 ],
             ),
+            // Games that run on NVIDIA's servers (Fortnite too): a modest
+            // computer is enough
+            ("Cloud gaming", &[flatpak("GeForce NOW", GEFORCE_NOW_APP)]),
             (
                 "Windows games",
                 &[
@@ -228,7 +232,7 @@ pub const CATEGORIES: &[Category] = &[
             ),
         ],
         recommended: &["Steam", "Heroic"],
-        note: "Removing an app keeps your games and saves.",
+        note: "Removing an app keeps your games and saves. Fortnite: with GeForce NOW.",
         done: "Your game apps are ready.",
     },
     Category {
@@ -282,6 +286,8 @@ pub const BROWSERS: usize = 2;
 /// Firefox's and Thunderbird's Flatpaks
 pub const FIREFOX_APP: &str = "org.mozilla.firefox";
 pub const THUNDERBIRD_APP: &str = "org.mozilla.thunderbird";
+/// Not on Flathub: from NVIDIA's own repository (flatpaks.rs)
+pub const GEFORCE_NOW_APP: &str = "com.nvidia.geforcenow";
 
 /// Apps that come with Sterenn OS (first-boot apps) and stay: once
 /// installed, their box stays ticked and grey in the lists of Tools too

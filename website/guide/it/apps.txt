@@ -72,7 +72,9 @@ Un programma Windows senza equivalente? **Bottles**, in COSMIC Store, ne avvia a
 Sull'account di un figlio, i programmi scaricati non si avviano.
 
 ## Giochi {#games}
-In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e Amazon), già spuntati, poi Lutris, Bottles, ProtonPlus, RetroArch, Prism Launcher (per Minecraft) e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).
+In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e Amazon), già spuntati, poi Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (per Minecraft) e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** fa girare i giochi sui server di NVIDIA e li mostra sul tuo schermo: bastano un computer modesto e una buona connessione a internet, e Fortnite funziona. Serve un account NVIDIA, gratuito con pubblicità e attese, oppure a pagamento. L'app arriva dal repository di app di NVIDIA, aggiunto e rimosso insieme a lei.
 
 !shot games | Installare app, Giochi: Steam e Heroic spuntati, le altre app di giochi da spuntare, poi Torna all'elenco e Applica. | Giochi, in Installare app.
 

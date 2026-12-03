@@ -113,6 +113,11 @@ for remote in flathub cosmic; do
     flatpak remote-add --system --if-not-exists "${remote}" \
         "/usr/share/flatpak/remotes.d/${remote}.flatpakrepo"
 done
+# NVIDIA's repository for GeForce NOW (not on Flathub): kept aside, Sterenn
+# OS Tools adds it only with the app (flatpaks.rs)
+install -d /usr/share/sterenn/flatpak
+curl --fail --retry 5 --retry-delay 10 --retry-all-errors -sSL -o /usr/share/sterenn/flatpak/geforcenow.flatpakrepo \
+    https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo
 systemctl disable flatpak-add-fedora-repos.service || true
 rm -f /usr/lib/systemd/system/flatpak-add-fedora-repos.service
 
