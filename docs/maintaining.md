@@ -181,6 +181,7 @@ step. The usual causes:
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
 | NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
+| "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
@@ -198,6 +199,9 @@ every `msgid` still has its `msgstr` and that no text appears twice.
 - The private key (`SIGNING_SECRET`) and the R2 keys (`R2_ACCESS_KEY_ID`,
   `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`) are only in the GitHub environment
   `release`, which only `main` can use. Pull requests never see them.
+- `PERSONAL_TERMS`, an optional repository secret: private words that the
+  personal info check also looks for (a name, a town), one per line. Only
+  where a word is found shows in the log, never the word.
 - Losing or changing the signing key breaks updates for every installed
   system: a new key would need a release that trusts both keys first.
 - The NVIDIA image's kernel modules are signed with Universal Blue's akmods

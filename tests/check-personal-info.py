@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Keeps personal information out of this public repository: email addresses,
+home folders, phone numbers, picture metadata, and commits not made with a
+noreply address. PERSONAL_TERMS (a secret, one word per line) adds private
+words; a match shows where, never the word.
+
+Usage: tests/check-personal-info.py [BASE..HEAD]
+"""
+import os
+import re
+import struct
+import subprocess
+import sys
+import unicodedata
+
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+HOME = re.compile(r"(?:/var)?/home/([^/\s\"'`)\\:;,]+)|/Users/([^/\s\"'`)]+)"
+                  r"|[A-Za-z]:\\{1,2}Users\\{1,2}([^\\\s\"'`)]+)")
+PHONE = re.compile(r"(?<![\w.+])\+[1-9]\d{0,2}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,5}(?!\d)")
+SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creator|rights|publisher)>")
+
+TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
+                 "marie", "me", "paul", "runner", "tom", "user"}
+# Not anyone's address: an add-on id and URLs from the site filter's tests
+NOT_ADDRESSES = {"ublock0@raymondhill.net", "user@m.youtube.com", "evil.com@laposte.fr"}
+SYSTEMD_UNITS = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope"}
+EXAMPLE_DOMAINS = ("example.com", "example.org", "example.net", "localhost", ".example",
+                   ".test", ".invalid", ".localhost", "sterenn-os.github.io")
+
+
+def noreply(address):
+    address = address.lower()
+    return (address.endswith("@users.noreply.github.com")
+            or address in ("noreply@github.com", "noreply@anthropic.com"))
+
+
+def allowed_address(address):
+    if noreply(address) or address.lower() in NOT_ADDRESSES:
+        return True
+    domain = address.rsplit("@", 1)[1].lower()
+    unit_type = domain.rsplit(".", 1)[-1]  # sterenn-login-screen@7.service
+    return unit_type in SYSTEMD_UNITS or domain.endswith(EXAMPLE_DOMAINS)
+
+
+def fold(text):
+    """Lower case without accents: "Zoé" matches "zoe"."""
+    text = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in text if not unicodedata.combining(c)).casefold()
+
+
+def private_terms():
+    terms = [fold(t.strip()) for t in os.environ.get("PERSONAL_TERMS", "").splitlines()]
+    return [re.compile(r"(?<!\w)" + re.escape(t) + r"(?!\w)") for t in terms if t]
+
+
+def text_problems(text, terms):
+    """(line number, what) for each piece of personal information in a text."""
+    for number, line in enumerate(text.split("\n"), 1):
+        for address in EMAIL.findall(line):
+            if not allowed_address(address):
+                yield number, "an email address"
+        for match in HOME.finditer(line):
+            name = next(g for g in match.groups() if g is not None)
+            # ${USER}, <user>, * and the like are placeholders
+            if name[0].isalnum() and name.lower() not in TEST_ACCOUNTS:
+                yield number, "a home folder of an account that is not a test one (TEST_ACCOUNTS)"
+        if PHONE.search(line):
+            yield number, "a phone number"
+        folded = fold(line)
+        if any(term.search(folded) for term in terms):
+            yield number, "a private term (PERSONAL_TERMS)"
+
+
+def picture_metadata(data):
+    """Whether a PNG, JPEG or WebP picture holds text, EXIF, XMP or IPTC data."""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        position = 8
+        while position + 8 <= len(data):
+            length, kind = struct.unpack(">I4s", data[position:position + 8])
+            if kind in (b"tEXt", b"iTXt", b"zTXt", b"eXIf"):
+                return True
+            if kind == b"IEND":
+                break
+            position += 12 + length
+    elif data.startswith(b"\xff\xd8"):
+        position = 2
+        while position + 4 <= len(data) and data[position] == 0xFF:
+            marker = data[position + 1]
+            if marker in (0xE1, 0xED, 0xFE):  # EXIF or XMP, IPTC, comment
+                return True
+            if marker == 0xDA:  # the image itself
+                break
+            position += 2 + struct.unpack(">H", data[position + 2:position + 4])[0]
+    elif data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        position = 12
+        while position + 8 <= len(data):
+            kind, length = struct.unpack("<4sI", data[position:position + 8])
+            if kind in (b"EXIF", b"XMP "):
+                return True
+            position += 8 + length + length % 2
+    return False
+
+
+def check_files(terms):
+    files = subprocess.run(["git", "ls-files", "-z"], capture_output=True, check=True,
+                           text=True).stdout.split("\0")
+    for path in filter(None, files):
+        try:
+            with open(path, "rb") as source:
+                data = source.read()
+        except OSError:
+            continue
+        if picture_metadata(data):
+            yield f"{path}: a picture with metadata: strip it (exiftool -all= or mogrify -strip)"
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            text = data.decode("latin-1")
+            if any(term.search(fold(text)) for term in terms):
+                yield f"{path}: a private term (PERSONAL_TERMS)"
+            continue
+        if path.endswith(".svg") and SVG_EDITOR.search(text):
+            yield f"{path}: an editor's metadata (file path or author): save it as plain SVG"
+        for number, what in text_problems(text, terms):
+            yield f"{path}:{number}: {what}"
+
+
+def check_commits(span, terms):
+    log = subprocess.run(["git", "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01", span],
+                         capture_output=True, check=True, text=True).stdout
+    for entry in filter(str.strip, log.split("\x01")):
+        commit, author, author_mail, committer, committer_mail, message = entry.strip().split("\0", 5)
+        for role, mail in (("author", author_mail), ("committer", committer_mail)):
+            if not noreply(mail):
+                yield (f"commit {commit}: the {role}'s address is not a noreply one: commit with "
+                       "your GitHub noreply address (github.com/settings/emails)")
+        if any(term.search(fold(name)) for name in (author, committer) for term in terms):
+            yield f"commit {commit}: a private term (PERSONAL_TERMS) in the author or committer name"
+        for number, what in text_problems(message, terms):
+            yield f"commit {commit}, message line {number}: {what}"
+
+
+def main():
+    terms = private_terms()
+    problems = list(check_files(terms))
+    if len(sys.argv) > 1:
+        problems += check_commits(sys.argv[1], terms)
+    # A pull request's title and text become its squash commit's message
+    pull_request = os.environ.get("PR_TITLE", "") + "\n" + os.environ.get("PR_BODY", "")
+    problems += (f"pull request text, line {n}: {what}"
+                 for n, what in text_problems(pull_request, terms))
+    for problem in problems:
+        print(problem)
+    print(f"personal info: {len(problems)} problem(s) found"
+          + ("" if terms else " (no PERSONAL_TERMS given)"))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

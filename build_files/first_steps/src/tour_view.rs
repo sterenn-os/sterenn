@@ -722,7 +722,7 @@ impl<T: Tour> App<T> {
             (Install::Done, _) => done.push(check(tr("Your apps are installed").to_owned(), None)),
             _ => {}
         }
-        // From the former "Good to know" page: what works differently
+        // What works differently from other systems
         done.push(check(
             tr("Everything updates by itself").to_owned(),
             Some(

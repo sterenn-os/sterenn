@@ -3,14 +3,20 @@
 is a page of documentation, which belongs in docs/ or in a script's --help.
 A block that has to be longer (a table, a file format) says why on a line
 of its own: "long comment: <reason>".
+A comment describes the code as it is: words that tell its history
+(HISTORY) are refused, git keeps it.
 
 Usage: tests/check-comments.py, from the root of the repository (tests/lint.sh)
 """
+import re
 import subprocess
 import sys
 
 LIMIT = 12
 MARK = "long comment:"
+HISTORY = re.compile(r"\b(formerly|previously|the former|until now|used to be|in the past"
+                     r"|(was|were) renamed|renamed from|the old (name|version|code|page|layout|way)"
+                     r"|celenn|cosmic[- ]blue)\b", re.IGNORECASE)
 # Not code: translations, pages, pictures, data
 SKIPPED = (".po", ".pot", ".patch", ".md", ".html", ".css", ".svg", ".json",
            ".lock", ".txt", ".list", ".ftl", ".xml", ".policy")
@@ -52,6 +58,11 @@ def main():
                 print(f"{path}:{first}: a comment of {len(block)} lines, more than {LIMIT}: "
                       "shorten it, or move it to docs/ or to --help")
                 problems += 1
+            for number, line in enumerate(block, first):
+                if match := HISTORY.search(line):
+                    print(f"{path}:{number}: \"{match.group(0)}\" tells history: describe "
+                          "the code as it is (git keeps the history)")
+                    problems += 1
     print(f"comments: {problems} problem(s) found")
     return 1 if problems else 0
 
