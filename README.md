@@ -9,7 +9,7 @@ or Bluefin.
 It is an atomic (bootc) system: updates are applied in the background, take
 effect on the next reboot, and can be rolled back.
 
-[![Sterenn OS login screen with the accounts of a whole family](https://sterenn-os.github.io/sterenn/img/screenshots/login-family.webp)](https://sterenn-os.github.io/sterenn/screenshots/)
+[![Sterenn OS login screen with the accounts of a whole family](https://sterenn-os.github.io/sterenn/img/screenshots/login-family.webp?v=45.20261202.1)](https://sterenn-os.github.io/sterenn/screenshots/)
 
 It comes with its own apps: a guided tour at first login, parental controls,
 Sterenn OS Tools (system tools and extra software, without a terminal) and
@@ -18,7 +18,13 @@ Updates. See [why Sterenn OS](https://sterenn-os.github.io/sterenn/why/).
 ## Versions
 
 <!-- versions:start (written by release-notes.yml on each stable release) -->
-No `stable` image yet: the first one comes soon.
+In the current `stable` image (Sterenn OS Polaris, F45.20261202.1):
+
+![Fedora 45](https://img.shields.io/badge/Fedora-45-4f8dff)
+![Kernel 7.3.6](https://img.shields.io/badge/Kernel-7.3.6-4f8dff)
+![COSMIC 1.12.0](https://img.shields.io/badge/COSMIC-1.12.0-4f8dff)
+![Mesa 26.2.8](https://img.shields.io/badge/Mesa-26.2.8-4f8dff)
+![NVIDIA 620.73.04](https://img.shields.io/badge/NVIDIA-620.73.04-4f8dff)
 <!-- versions:end -->
 
 What changed in each `stable` version (packages, COSMIC, Sterenn OS):
