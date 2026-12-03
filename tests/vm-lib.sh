@@ -2320,17 +2320,16 @@ PROBE
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 15" || problem "sterenn-parental-extend failed"
     state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
+    # The warning on screen said the old end: it goes (its notify-send,
+    # which waits on it, ends)
+    wait_for 30 "! pgrep -u ${DEMO_USER} -x notify-send" \
+        || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
     set_used 2700
-    # The warning of the last minutes stays until it is closed: the child
-    # closes it, its tour says the time left today
-    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} sh -c 'for id in \$(seq 1 300); do busctl --user call \
-        org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications \
-        CloseNotification u \$id; done' >/dev/null 2>&1" || true
     child_tour_checks
     return "${parental_failed}"
 }
