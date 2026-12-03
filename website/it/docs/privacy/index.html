@@ -115,19 +115,25 @@
       <h2 id="sends">Cosa invia Sterenn OS</h2>
       <p>Nessun account, nessuna pubblicità, nessun tracciamento. Cosa contatta il sistema da solo:</p>
       <ul>
-        <li><b>Aggiornamenti</b>, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e Homebrew se lo usi, con le statistiche d’uso di Homebrew disattivate.</li>
+        <li><b>Aggiornamenti</b>, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e l’elenco degli strumenti da riga di comando di Homebrew, con le statistiche d’uso di Homebrew disattivate.</li>
         <li><b>Il conteggio settimanale di Fedora</b>: una richiesta anonima a settimana ai server di Fedora, con la versione di Fedora e un’età approssimativa del sistema ma nessun identificativo, perché Fedora sappia quanti sistemi la usano.</li>
-        <li><b>Firefox</b>: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati. uBlock Origin blocca pubblicità e tracker, e i siti si aprono in HTTPS ogni volta che è possibile.</li>
+        <li><b>Il controllo della connessione</b>: ogni 5 minuti, il computer chiede una minuscola pagina di prova a fedoraproject.org, per accorgersi di una rete Wi-Fi che chiede prima di accedere, come in un hotel o in stazione.</li>
+        <li><b>L’orologio</b>: l’ora si regola con i server orari pubblici del pool NTP.</li>
+        <li><b>Firefox</b>: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati, e i siti si aprono in HTTPS ogni volta che è possibile. Firefox chiede comunque a Mozilla gli aggiornamenti dei suoi componenti aggiuntivi e i suoi elenchi di siti pericolosi e di tracker.</li>
+        <li><b>uBlock Origin</b>, che blocca pubblicità e tracker in Firefox, arriva dal sito dei componenti aggiuntivi di Mozilla al primo avvio di Firefox, poi aggiorna i suoi elenchi di blocco dai siti dei loro autori.</li>
         <li><b>App web</b>: la prima volta che questo strumento si apre, scarica il logo di ogni sito proposto da quel sito, o in mancanza dal servizio di icone di Google. Per un sito che aggiungi, il nome e il logo vengono chiesti solo a quel sito.</li>
         <li><b>Gli account dei figli con il filtro web attivo</b>: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS.</li>
-        <li><b>Tailscale</b> è installato ma non si unisce a nessuna rete finché non vi accedi.</li>
+        <li><b>Tailscale</b> è installato ma non si unisce a nessuna rete finché non vi accedi, e i suoi registri di diagnostica non vengono mai inviati a Tailscale.</li>
+        <li><b>Sulla tua rete locale</b>, il computer annuncia il suo nome, perché stampanti e altri dispositivi lo trovino.</li>
       </ul>
       <details class="switch expert">
         <summary><strong>Per utenti esperti</strong></summary>
         <div>
-          <p>Per fermare il conteggio di Fedora, o il servizio Tailscale se non lo usi:</p>
+          <p>Per fermare il conteggio di Fedora, il controllo della connessione, o il servizio Tailscale se non lo usi:</p>
           <div class="code">
             <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
+sudo nmcli general reload conf
 sudo systemctl disable --now tailscaled.service</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>

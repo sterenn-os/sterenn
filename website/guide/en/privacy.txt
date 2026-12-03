@@ -6,17 +6,23 @@ lead: Sterenn OS collects nothing about you. This page lists the little it conta
 ## What Sterenn OS sends {#sends | What it sends}
 No account, no advertising, no tracking. What the system contacts on its own:
 
-- **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew if you use it, with Homebrew's usage statistics turned off.
+- **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off.
 - **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
-- **Firefox**: telemetry, studies, sponsored content and ad measurement are off. uBlock Origin blocks ads and trackers, and sites open over HTTPS whenever they can.
+- **Internet check**: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.
+- **Clock**: the time is set from the public time servers of the NTP pool.
+- **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. Firefox still asks Mozilla for updates of its add-ons and for its lists of dangerous sites and trackers.
+- **uBlock Origin**, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.
 - **Web apps**: the first time this tool opens, it fetches the logo of each site it offers from that site, or failing that from Google's icon service. For a site you add, only that site is asked for its name and logo.
 - **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server.
-- **Tailscale** is installed but joins no network until you sign in to it.
+- **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
+- **On your local network**, the computer announces its name, so that printers and other devices can find it.
 
 ::: expert
-To stop Fedora's count, or the Tailscale service if you do not use it:
+To stop Fedora's count, the internet check, or the Tailscale service if you do not use it:
 ```
 sudo systemctl mask --now rpm-ostree-countme.timer
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
+sudo nmcli general reload conf
 sudo systemctl disable --now tailscaled.service
 ```
 :::

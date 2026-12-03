@@ -83,6 +83,12 @@ if [[ -n "${unexpected}" ]]; then
     errors=1
 fi
 
+# Tailscale sends nothing before someone signs in: its log uploads are off
+# (tailscaled.service.d/sterenn-no-logs.conf)
+tailscale_env="$(vm "systemctl show -P Environment tailscaled.service")" || tailscale_env=""
+grep -qw 'TS_NO_LOGS_NO_SUPPORT=true' <<<"${tailscale_env}" \
+    || { echo "::error::tailscaled would upload its logs to log.tailscale.com (environment: ${tailscale_env})"; errors=1; }
+
 # First-boot apps (flatpak-preinstall.service): every app of the image's list
 # (this checkout's, which the image was built from) is installed, and every
 # default application (Papers, Loupe, Gear Lever for AppImages...) has its
