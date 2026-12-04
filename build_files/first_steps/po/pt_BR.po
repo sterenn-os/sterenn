@@ -1110,8 +1110,8 @@ msgstr "Precisa de mais tempo?"
 msgid "Ask a parent: they confirm with their password."
 msgstr "Peça a um responsável: ele confirma com a senha dele."
 
-msgid "Ask a parent: they confirm with the parental code."
-msgstr "Peça a um responsável: ele confirma com o código dos responsáveis."
+msgid "Ask a parent: they confirm with the parental code or their password."
+msgstr "Peça a um responsável: ele confirma com o código dos responsáveis ou a senha dele."
 
 msgid "See how"
 msgstr "Ver como"

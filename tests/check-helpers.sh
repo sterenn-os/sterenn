@@ -46,7 +46,8 @@ stub chpasswd '[[ " ${FAILING:-} " != *" chpasswd "* ]]'
 stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
 [[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
-if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi'
+if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
+if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi'
 # The accounts useradd made are known to id (below)
 stub useradd 'echo "${@: -1}" >> "${T}/created"'
 stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
@@ -487,6 +488,16 @@ printf '1357\n' > "${T}/input"
 PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob 30
 { [[ "${status}" == 10 && "${output}" == 2 && "$(wc -l < "${T}/state/bob.extra")" == $((lines_before + 1)) ]]; } \
     && ok || fail "extend-code with a wrong code: ${status} ${output}"
+# Or a parent's password, the parent chosen in the window
+printf 'secret\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code --parent marie bob 30
+{ [[ "${status}" == 0 && "$(wc -l < "${T}/state/bob.extra")" == $((lines_before + 2)) ]] \
+    && logged "sterenn-parental-daemon password-check bob marie"; } && ok || fail "extend-code with a password: ${output}"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code --parent alex bob 30
+{ [[ "${status}" == 10 && "$(wc -l < "${T}/state/bob.extra")" == $((lines_before + 2)) ]]; } \
+    && ok || fail "extend-code with another parent's password: ${status} ${output}"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code --parent marie lea 30
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code with a password for another account: ${output}"
 
 echo "helpers: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

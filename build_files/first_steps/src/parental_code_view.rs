@@ -1,7 +1,8 @@
 // Parental controls: the parental code (parental_code.rs). The parent
 // chooses it from the home page's header, in a dialog; in the child's "More
-// time" window, a parent then types it instead of their password, in a step
-// of the same window. The service checks it (parental_code_check.rs).
+// time" window, a parent then types it in a step of the same window, or
+// their password (parental_password_view.rs). The service checks it
+// (parental_code_check.rs).
 
 use super::*;
 use sterenn_apps::parental_code;
@@ -21,12 +22,16 @@ pub(super) enum CodeMessage {
     Close,
     Done(bool, Outcome),
     /// The child's window: the code typed, confirmed, what the service
-    /// said; back to the amount (once a code exists, it is the only way in
-    /// the child's session: a password typed there is not asked for)
+    /// said; back to the amount
     Typed(String),
     Confirm,
     Checked(Check),
     Back,
+    /// Or a parent's password: that step, the parent chosen, the password
+    /// typed (confirmed and checked as the code)
+    UsePassword,
+    Parent(String),
+    Password(String),
 }
 
 /// What the service said of a code typed
@@ -51,11 +56,14 @@ pub(super) struct Code {
     /// The child's window: the code step shown, what is typed, and what
     /// the service said of the last code
     pub(super) step: bool,
-    typed: String,
-    answer: Option<Check>,
+    pub(super) typed: String,
+    pub(super) answer: Option<Check>,
     /// When a code can be typed again, "17:48" (read once, not at each
     /// drawing of the window)
-    wait_clock: String,
+    pub(super) wait_clock: String,
+    /// The password step instead: the parent chosen (else the first one)
+    /// and the password typed
+    pub(super) password: Option<(Option<String>, String)>,
 }
 
 /// pkexec with the code on its standard input: the exit status says how it
@@ -98,7 +106,7 @@ async fn check(args: Vec<String>, code: String) -> Check {
 }
 
 /// A caption in the theme's error color
-fn error_caption<'a>(caption: String) -> Element<'a, Message> {
+pub(super) fn error_caption<'a>(caption: String) -> Element<'a, Message> {
     text::caption(caption)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
@@ -172,20 +180,48 @@ impl App {
             }
             CodeMessage::Typed(typed) => {
                 self.code.typed = digits(typed);
-                // A new code typed: the last answer goes, but not the wait
-                if !matches!(self.code.answer, Some(Check::Wait(_))) {
-                    self.code.answer = None;
+                self.forget_answer();
+            }
+            CodeMessage::UsePassword => self.open_password_step(),
+            CodeMessage::Parent(user) => {
+                if let Some((chosen, typed)) = &mut self.code.password {
+                    *chosen = Some(user);
+                    typed.clear();
                 }
+                self.forget_answer();
+            }
+            CodeMessage::Password(password) => {
+                if let Some((_, typed)) = &mut self.code.password {
+                    *typed = password.chars().filter(|c| *c != '\n').take(512).collect();
+                }
+                self.forget_answer();
             }
             CodeMessage::Confirm => {
-                if !parental_code::valid(&self.code.typed) || self.busy {
+                if self.busy {
                     return Task::none();
                 }
-                self.busy = true;
                 let mut args = vec![EXTEND_CODE.to_owned()];
+                // The parent's password, or the code
+                let secret = if self.code.password.is_some() {
+                    let Some(parent) = self.parent_chosen().map(|parent| parent.user.clone())
+                    else {
+                        return Task::none();
+                    };
+                    match &mut self.code.password {
+                        Some((_, typed)) if !typed.is_empty() => {
+                            args.extend(["--parent".to_owned(), parent]);
+                            std::mem::take(typed)
+                        }
+                        _ => return Task::none(),
+                    }
+                } else if parental_code::valid(&self.code.typed) {
+                    std::mem::take(&mut self.code.typed)
+                } else {
+                    return Task::none();
+                };
+                self.busy = true;
                 args.extend(self.extend_args());
-                let code = std::mem::take(&mut self.code.typed);
-                return Task::perform(check(args, code), |answer| {
+                return Task::perform(check(args, secret), |answer| {
                     cosmic::Action::App(Message::Code(CodeMessage::Checked(answer)))
                 });
             }
@@ -193,11 +229,8 @@ impl App {
                 self.busy = false;
                 match answer {
                     Check::Given => sterenn_apps::quit(),
-                    // Removed meanwhile: a parent's password, as before
-                    Check::NoCode => {
-                        self.code.step = false;
-                        return self.give_with_password();
-                    }
+                    // Removed meanwhile: a parent's password
+                    Check::NoCode => self.open_password_step(),
                     Check::Failed(failure) => {
                         self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
                     }
@@ -209,17 +242,27 @@ impl App {
                     }
                 }
             }
+            // From the password, back to the code when there is one
             CodeMessage::Back => {
-                self.code.step = false;
+                let to_code = self.code.password.take().is_some() && parental_code::has_code();
+                self.code.step = to_code;
                 self.code.typed.clear();
             }
         }
         Task::none()
     }
 
+    /// Something new typed or chosen: the last answer goes, but not the wait
+    fn forget_answer(&mut self) {
+        if !matches!(self.code.answer, Some(Check::Wait(_))) {
+            self.code.answer = None;
+        }
+    }
+
     /// The code step of the "More time" window, for the amount chosen
     pub(super) fn open_code_step(&mut self) {
         self.code.step = true;
+        self.code.password = None;
         self.code.typed.clear();
         if !matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix()) {
             self.code.answer = None;
@@ -338,13 +381,7 @@ impl App {
             space_m,
             ..
         } = theme::spacing();
-        let what = if self.no_limit {
-            fill(tr("To remove today's limit for {}."), name)
-        } else {
-            tr("To give {time} to {name}.")
-                .replace("{time}", &duration(u64::from(self.extra) * 60))
-                .replace("{name}", name)
-        };
+        let what = parental_password_view::what_for(self, name);
         let waiting = matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix());
         let mut field = widget::secure_input("", self.code.typed.clone(), None, true)
             .width(Length::Fixed(200.0));
@@ -380,7 +417,7 @@ impl App {
                 )
                 .into()
         };
-        widget::column::with_capacity(7)
+        widget::column::with_capacity(8)
             .spacing(space_s)
             .padding([0, space_m, space_m, space_m])
             .align_x(Alignment::Center)
@@ -398,6 +435,11 @@ impl App {
             .push(widget::space::vertical().height(space_s))
             .push(field)
             .push(said)
+            .push(
+                widget::button::link(tr("Use a parent's password")).on_press_maybe(
+                    (!self.busy).then_some(Message::Code(CodeMessage::UsePassword)),
+                ),
+            )
             .push(widget::space::vertical().height(Length::Fill))
             .push(
                 widget::row::with_capacity(3)
@@ -426,7 +468,7 @@ fn digits(typed: String) -> String {
         .collect()
 }
 
-fn now_unix() -> i64 {
+pub(super) fn now_unix() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |since| since.as_secs() as i64)
@@ -449,7 +491,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Remove the code",
     "Parental code saved",
     "Parental code removed",
-    "A parent confirms with the parental code.",
+    "A parent confirms with the parental code or their password.",
     "To give {time} to {name}.",
     "To remove today's limit for {}.",
     "A parent types their code.",

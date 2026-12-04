@@ -138,6 +138,9 @@ impl App {
             Some(account) => avatar(account, 64),
             None => widget::icon::from_name(ICON).size(64).into(),
         };
+        if self.code.password.is_some() {
+            return self.password_step(picture, &name);
+        }
         if self.code.step {
             return self.code_step(picture, &name);
         }
@@ -288,7 +291,7 @@ impl App {
             if matches!(self.page, Page::MoreTime(_)) {
                 tr("You confirm with your password.")
             } else if self.code.exists {
-                tr("A parent confirms with the parental code.")
+                tr("A parent confirms with the parental code or their password.")
             } else {
                 tr("A parent confirms with their password.")
             }

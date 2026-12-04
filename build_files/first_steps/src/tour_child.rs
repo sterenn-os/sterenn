@@ -95,7 +95,8 @@ const WARNED: &str = "You are warned before the end";
 const WARNED_CAPTION: &str = "10, 5 and 1 minute before.";
 const MORE_TIME: &str = "Need more time?";
 const MORE_TIME_CAPTION: &str = "Ask a parent: they confirm with their password.";
-const MORE_TIME_CODE_CAPTION: &str = "Ask a parent: they confirm with the parental code.";
+const MORE_TIME_CODE_CAPTION: &str =
+    "Ask a parent: they confirm with the parental code or their password.";
 const SEE_HOW: &str = "See how";
 const WEB: &str = "Protected internet";
 const WEB_CAPTION: &str = "Some sites do not open. A useful site is blocked? Tell a parent.";

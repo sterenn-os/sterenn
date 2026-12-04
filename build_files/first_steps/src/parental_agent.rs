@@ -195,7 +195,7 @@ pub(super) fn more_time_launcher(show: bool) {
         "[Desktop Entry]\nType=Application\nName={}\nComment={}\nIcon={ICON}\nExec=/usr/libexec/sterenn-parental-controls --more-time\nCategories=Utility;\nTerminal=false\n",
         tr("Ask for more time"),
         if parental_code::has_code() {
-            tr("A parent confirms with the parental code.")
+            tr("A parent confirms with the parental code or their password.")
         } else {
             tr("A parent confirms with their password.")
         },

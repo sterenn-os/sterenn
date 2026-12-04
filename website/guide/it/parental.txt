@@ -91,7 +91,7 @@ Il bambino lo chiede, e un genitore lo concede sul computer del bambino, o dal p
 
 1. Il bambino fa clic su **Chiedi più tempo**, nel tempo rimasto in alto sullo schermo o nell'avviso.
 2. Nella finestra **Più tempo per** seguito dal nome del bambino, scegli una durata: **15 min**, **30 min**, **1 h**, **2 h**, o scrivila. Per il resto della giornata, attiva **Nessun limite oggi**.
-3. Fai clic su **Dai 30 min** (il pulsante indica la durata scelta), poi scrivi la tua password da genitore.
+3. Fai clic su **Dai 30 min** (il pulsante indica la durata scelta), poi scegli il tuo account e scrivi la tua password.
 
 !shot parental-more-time | Più tempo per Tom: 30 min scelto tra 15 min, 30 min, 1 h e 2 h, la nuova ora di chiusura e Dai 30 min. | La finestra Più tempo, sullo schermo del bambino.
 
@@ -101,11 +101,11 @@ Si possono dare al massimo 4 h alla volta. Quando il tempo concesso supera l'ora
 La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Si apre la stessa finestra, e confermi con la tua password.
 
 ### Con un codice genitori
-Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Codice genitori…** in alto, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**: la tua password non viene più digitata lì. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
+Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Codice genitori…** in alto, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
 
-!shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Indietro e Conferma. | Un genitore digita il codice sullo schermo del bambino.
+!shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Usa la password di un genitore, Indietro e Conferma. | Un genitore digita il codice sullo schermo del bambino.
 
-Dopo 3 codici errati arriva un'attesa, ogni volta più lunga: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
+Dopo 3 codici o password errati arriva un'attesa, ogni volta più lunga: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
 
 Hai dimenticato il codice o ne vuoi un altro? Fai di nuovo clic su **Codice genitori…** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 

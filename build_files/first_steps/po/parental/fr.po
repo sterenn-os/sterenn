@@ -1012,8 +1012,8 @@ msgstr "Code parental enregistré"
 msgid "Parental code removed"
 msgstr "Code parental retiré"
 
-msgid "A parent confirms with the parental code."
-msgstr "Un parent confirme avec le code parental."
+msgid "A parent confirms with the parental code or their password."
+msgstr "Un parent confirme avec le code parental ou son mot de passe."
 
 msgid "To give {time} to {name}."
 msgstr "Pour donner {time} à {name}."
@@ -1035,6 +1035,27 @@ msgstr "Code incorrect. Encore {} essais."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Trop d’essais. Nouveau code possible à {}."
+
+msgid "Use a parent's password"
+msgstr "Utiliser le mot de passe d’un parent"
+
+msgid "A parent's password"
+msgstr "Mot de passe d’un parent"
+
+msgid "The parent chosen types their password."
+msgstr "Le parent choisi tape son mot de passe."
+
+msgid "{} types their password."
+msgstr "{} tape son mot de passe."
+
+msgid "Wrong password. 1 try left."
+msgstr "Mot de passe incorrect. Encore 1 essai."
+
+msgid "Wrong password. {} tries left."
+msgstr "Mot de passe incorrect. Encore {} essais."
+
+msgid "Too many tries. A new try is possible at {}."
+msgstr "Trop d’essais. Nouvel essai possible à {}."
 
 # The family check-up: its page, and its line on the home page
 msgid "Family check-up"

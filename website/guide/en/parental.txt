@@ -91,7 +91,7 @@ The child asks, and a parent gives it on the child's computer, or from their own
 
 1. The child clicks **Ask for more time**, in the time left at the top of the screen or in the warning.
 2. In the window **More time for** followed by the child's name, choose an amount: **15 min**, **30 min**, **1 h**, **2 h**, or type it. For the rest of the day, turn on **No limit today**.
-3. Click **Give 30 min** (the button says the amount chosen), then type your parent password.
+3. Click **Give 30 min** (the button says the amount chosen), then choose your account and type your password.
 
 !shot parental-more-time | More time for Tom: 30 min chosen among 15 min, 30 min, 1 h and 2 h, the new closing time, and Give 30 min. | The More time window, on the child's screen.
 
@@ -101,11 +101,11 @@ At most 4 h can be given at once. When the time given goes past bedtime, **Keep 
 The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same window opens, and you confirm with your password.
 
 ### With a parental code
-So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Parental code…** at the top, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**: your password is no longer typed there. The code only gives more time: changing a rule still asks for your password.
+So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Parental code…** at the top, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**. Forgot it? **Use a parent's password**, under the field, asks for your password instead. The code only gives more time: changing a rule still asks for your password.
 
-!shot parental-code | Parental code, to give 30 min to Tom: a field for the code, Back and Confirm. | A parent types the code on the child's screen.
+!shot parental-code | Parental code, to give 30 min to Tom: a field for the code, Use a parent's password, Back and Confirm. | A parent types the code on the child's screen.
 
-After 3 wrong codes, a wait comes, longer each time: 15 min, then 30 min, up to a day. The family check-up shows the wrong codes of the day.
+After 3 wrong codes or passwords, a wait comes, longer each time: 15 min, then 30 min, up to a day. The family check-up shows the wrong codes of the day.
 
 Forgot the code, or want another one? Click **Parental code…** again and type a new one twice. **Remove the code** goes back to the password alone.
 

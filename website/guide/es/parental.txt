@@ -91,7 +91,7 @@ El niño lo pide, y un padre o una madre se lo da en el ordenador del niño, o d
 
 1. El niño hace clic en **Pedir más tiempo**, en el tiempo restante arriba de la pantalla o en el aviso.
 2. En la ventana **Más tiempo para** seguido del nombre del niño, elige una duración: **15 min**, **30 min**, **1 h**, **2 h**, o escríbela. Para el resto del día, activa **Sin límite hoy**.
-3. Haz clic en **Dar 30 min** (el botón indica la duración elegida) y escribe tu contraseña de padre o madre.
+3. Haz clic en **Dar 30 min** (el botón indica la duración elegida), elige tu cuenta y escribe tu contraseña.
 
 !shot parental-more-time | Más tiempo para Tom: 30 min elegido entre 15 min, 30 min, 1 h y 2 h, la nueva hora de cierre y Dar 30 min. | La ventana Más tiempo, en la pantalla del niño.
 
@@ -101,11 +101,11 @@ Se pueden dar como mucho 4 h de una vez. Cuando el tiempo dado pasa de la hora d
 ¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Se abre la misma ventana, y confirmas con tu contraseña.
 
 ### Con un código parental
-Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**: tu contraseña ya no se escribe allí. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
+Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. ¿Olvidaste el código? **Usar la contraseña de un padre o una madre**, bajo el campo, pide tu contraseña en su lugar. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
 
-!shot parental-code | Código parental, para dar 30 min a Tom: un campo para el código, Atrás y Confirmar. | Un padre o una madre escribe el código en la pantalla del niño.
+!shot parental-code | Código parental, para dar 30 min a Tom: un campo para el código, Usar la contraseña de un padre o una madre, Atrás y Confirmar. | Un padre o una madre escribe el código en la pantalla del niño.
 
-Tras 3 códigos incorrectos, llega una espera, cada vez más larga: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
+Tras 3 códigos o contraseñas incorrectos, llega una espera, cada vez más larga: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
 
 ¿Olvidaste el código o prefieres otro? Haz clic otra vez en **Código parental…** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
 

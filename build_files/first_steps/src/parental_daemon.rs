@@ -9,7 +9,7 @@
 //   sterenn-parental-daemon status         what the rules allow now (tests)
 //   sterenn-parental-daemon forget <user>  erases an account's rules and
 //                                          what the service kept about it
-//   sterenn-parental-daemon code-set | code-check <user>   (helpers)
+//   sterenn-parental-daemon code-set | code-check <user> | password-check <user> <parent>
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
@@ -49,6 +49,10 @@ fn main() {
         Some("forget") => std::process::exit(forget(args.get(1))),
         Some("code-set") => std::process::exit(parental_code_check::set()),
         Some("code-check") => std::process::exit(parental_code_check::check(args.get(1))),
+        Some("password-check") => std::process::exit(parental_code_check::check_password(
+            args.get(1),
+            args.get(2),
+        )),
         Some("refusal") => {
             // The login screen's message when the check gives no reason
             system_language();
@@ -59,7 +63,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user>"
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent>"
             );
             std::process::exit(2);
         }

@@ -91,7 +91,7 @@ A criança pede, e um responsável concede no computador da criança, ou da pró
 
 1. A criança clica em **Pedir mais tempo**, no tempo restante no alto da tela ou no aviso.
 2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h**, **2 h**, ou digite-a. Para o resto do dia, ative **Sem limite hoje**.
-3. Clique em **Dar 30 min** (o botão mostra a duração escolhida) e digite sua senha de responsável.
+3. Clique em **Dar 30 min** (o botão mostra a duração escolhida), escolha sua conta e digite sua senha.
 
 !shot parental-more-time | Mais tempo para Tom: 30 min escolhido entre 15 min, 30 min, 1 h e 2 h, o novo horário de fechamento e Dar 30 min. | A janela Mais tempo, na tela da criança.
 
@@ -101,11 +101,11 @@ A criança pede, e um responsável concede no computador da criança, ou da pró
 A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
 
 ### Com um código dos responsáveis
-Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**: sua senha não é mais digitada lá. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
 
-!shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
+!shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha de um responsável, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
-Depois de 3 códigos errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
+Depois de 3 códigos ou senhas errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
 Esqueceu o código ou quer outro? Clique de novo em **Código dos responsáveis…** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
 

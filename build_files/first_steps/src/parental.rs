@@ -40,6 +40,7 @@ mod parental_kids;
 mod parental_message;
 mod parental_more_time;
 mod parental_panel;
+mod parental_password_view;
 mod parental_remove;
 mod parental_school;
 mod parental_site_lists;
@@ -87,6 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             parental_history::TEXTS,
             parental_panel::TEXTS,
             parental_code_view::TEXTS,
+            parental_password_view::TEXTS,
             parental_checkup::TEXTS,
             failure::TEXTS,
             units::TEXTS,
@@ -470,12 +472,12 @@ impl Application for App {
         if matches!(app.mode, Mode::MoreTime) {
             app.child = ChildTime::read(&user_name());
             app.code.exists = parental_code::has_code();
-            // The code step at once: the VM test's screenshot of it
-            // (tests/vm-lib.sh)
-            if app.code.exists
-                && std::env::var("STERENN_PARENTAL_PREVIEW").is_ok_and(|what| what == "code")
-            {
-                app.open_code_step();
+            // The code or password step at once: the VM test's screenshots
+            // of them (tests/vm-lib.sh)
+            match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {
+                Ok("code") if app.code.exists => app.open_code_step(),
+                Ok("password") => app.open_password_step(),
+                _ => {}
             }
             // A small dialog: only its close button
             app.core.window.show_maximize = false;
@@ -746,12 +748,18 @@ impl Application for App {
                 if !self.commit_extra() {
                     return Task::none();
                 }
-                // With a parental code, in the child's session: typed in a
-                // step of this window (the parent's own account asks for
-                // their password)
-                if matches!(self.mode, Mode::MoreTime) && parental_code::has_code() {
-                    self.open_code_step();
-                    return Task::none();
+                // In the child's session: the parental code, or a parent's
+                // password, in a step of this window (the parent's own
+                // account asks for their password as usual)
+                if matches!(self.mode, Mode::MoreTime) {
+                    if parental_code::has_code() {
+                        self.open_code_step();
+                        return Task::none();
+                    }
+                    if !self.parents().is_empty() {
+                        self.open_password_step();
+                        return Task::none();
+                    }
                 }
                 return self.give_with_password();
             }

@@ -91,7 +91,7 @@ Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes o
 
 1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm oder in der Warnung.
 2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
-3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer) und tippen Sie Ihr Elternpasswort ein.
+3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer), wählen Sie dann Ihr Konto und tippen Sie Ihr Passwort ein.
 
 !shot parental-more-time | Mehr Zeit für Tom: 30 Min. gewählt, aus 15 Min., 30 Min., 1 Std. und 2 Std., die neue Uhrzeit des Endes und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
 
@@ -101,11 +101,11 @@ Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit übe
 Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.
 
 ### Mit einem Elterncode
-Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**: Ihr Passwort wird dort nicht mehr eingetippt. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
 
-!shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
+!shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Passwort eines Elternteils verwenden, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
 
-Nach 3 falschen Codes kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
+Nach 3 falschen Codes oder Passwörtern kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 
 Code vergessen oder lieber einen anderen? Klicken Sie wieder auf **Elterncode…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
 
