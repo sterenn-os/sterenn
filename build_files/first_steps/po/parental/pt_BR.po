@@ -56,7 +56,7 @@ msgstr "Tempo de tela"
 msgid "Limit screen time"
 msgstr "Limitar o tempo de tela"
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Só conta o tempo em frente à tela. Avisos 10, 5 e 1 minuto antes do fim."
 
 msgid "Monday to Friday"
@@ -266,10 +266,10 @@ msgstr "Um responsável precisa permiti-lo primeiro no Controle parental."
 msgid "Program blocked"
 msgstr "Programa bloqueado"
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
 msgstr "“{}” não pode abrir nesta conta: programas baixados não são permitidos."
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
+msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "“{}” não pode abrir nesta conta: scripts não são permitidos."
 
 msgid "To start with"
@@ -316,6 +316,9 @@ msgstr "Redes sociais e outro site"
 
 msgid "Social networks and {} other sites"
 msgstr "Redes sociais e mais {} sites"
+
+msgid "No app"
+msgstr "Nenhum aplicativo"
 
 msgid "None"
 msgstr "Nenhum"
@@ -903,7 +906,7 @@ msgid "End of screen time"
 msgstr "Fim do tempo de tela"
 
 msgid "Close the session"
-msgstr "Fechar a sessão"
+msgstr "Encerrar a sessão"
 
 msgid "Applications for school"
 msgstr "Aplicativos para a escola"
@@ -976,8 +979,8 @@ msgstr "Mais uma vez"
 msgid "The two codes are not the same."
 msgstr "Os dois códigos não são iguais."
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
-msgstr "Evite o código do seu celular e datas de nascimento. Depois de 3 códigos errados, é preciso esperar, e você vê isso aqui."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgstr "Evite o código do seu celular e datas de nascimento. Depois de 3 códigos errados, é preciso esperar para tentar de novo."
 
 msgid "Save"
 msgstr "Salvar"
@@ -1105,8 +1108,8 @@ msgstr "Reinicie o computador. Se continuar, relate o problema."
 msgid "No backup of your files"
 msgstr "Nenhum backup dos seus arquivos"
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
-msgstr "Uma cópia em um disco USB os guarda se o computador quebrar."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgstr "Uma cópia em um pendrive os guarda se o computador quebrar."
 
 msgid "Backup"
 msgstr "Backup"
@@ -1137,8 +1140,8 @@ msgstr "Alterar…"
 msgid "Computer start"
 msgstr "Inicialização do computador"
 
-msgid "A BIOS password, no starting from USB: for you to set."
-msgstr "Uma senha do BIOS, sem inicialização por USB: cabe a você configurar."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgstr "Uma senha para as configurações de inicialização (BIOS), sem inicialização por USB: cabe a você configurar."
 
 msgid "Open the guide"
 msgstr "Abrir o guia"

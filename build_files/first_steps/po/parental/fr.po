@@ -33,10 +33,10 @@ msgid "No limits"
 msgstr "Aucune limite"
 
 msgid "Today: {} of {}"
-msgstr "Aujourd’hui : {} sur {}"
+msgstr "Aujourd’hui : {} sur {}"
 
 msgid "Today: {}"
-msgstr "Aujourd’hui : {}"
+msgstr "Aujourd’hui : {}"
 
 msgid "Add a child account"
 msgstr "Ajouter un compte enfant"
@@ -56,7 +56,7 @@ msgstr "Temps d’écran"
 msgid "Limit screen time"
 msgstr "Limiter le temps d’écran"
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Seul le temps passé devant l’écran compte. Avertissements 10, 5 et 1 min avant la fin."
 
 msgid "Monday to Friday"
@@ -87,7 +87,7 @@ msgid "This week"
 msgstr "Cette semaine"
 
 msgid "Average: {} a day"
-msgstr "Moyenne : {} par jour"
+msgstr "Moyenne : {} par jour"
 
 msgid "Mon"
 msgstr "lun"
@@ -186,7 +186,7 @@ msgid "Saving the settings"
 msgstr "Enregistrer les réglages"
 
 msgid "“{}” did not work"
-msgstr "« {} » n’a pas abouti"
+msgstr "« {} » n’a pas abouti"
 
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Pas de connexion à Internet. Connectez-vous à un réseau, puis réessayez. Rien n’a été modifié."
@@ -213,7 +213,7 @@ msgid "Technical details"
 msgstr "Détails techniques"
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
-msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
+msgstr "Le rapport s’ouvre dans votre navigateur, déjà rempli : la version de Sterenn OS, le matériel et cette erreur. Aucun fichier ni donnée personnelle. Vous le relisez avant de l’envoyer ; écrivez dans votre langue. L’envoi demande un compte GitHub."
 
 msgid "Open the report"
 msgstr "Ouvrir le rapport"
@@ -266,11 +266,11 @@ msgstr "Un parent doit d’abord l’autoriser dans le Contrôle parental."
 msgid "Program blocked"
 msgstr "Programme bloqué"
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
-msgstr "« {} » ne peut pas se lancer sur ce compte : les programmes téléchargés ne sont pas autorisés."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
+msgstr "« {} » ne peut pas se lancer sur ce compte : les programmes téléchargés ne sont pas autorisés."
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
-msgstr "« {} » ne peut pas se lancer sur ce compte : les scripts ne sont pas autorisés."
+msgid "“{}” cannot run on this account: scripts are not allowed."
+msgstr "« {} » ne peut pas se lancer sur ce compte : les scripts ne sont pas autorisés."
 
 msgid "To start with"
 msgstr "Au départ"
@@ -294,7 +294,7 @@ msgid "Only allowed sites"
 msgstr "Seulement les sites autorisés"
 
 msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
-msgstr "Pour les plus jeunes : {} n’ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas."
+msgstr "Pour les plus jeunes : {} n’ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas."
 
 msgid "Modify…"
 msgstr "Modifier…"
@@ -317,6 +317,9 @@ msgstr "Réseaux sociaux et un autre site"
 msgid "Social networks and {} other sites"
 msgstr "Réseaux sociaux et {} autres sites"
 
+msgid "No app"
+msgstr "Aucune application"
+
 msgid "None"
 msgstr "Aucun"
 
@@ -327,13 +330,13 @@ msgid "{} sites"
 msgstr "{} sites"
 
 msgid "None: {} cannot open any site"
-msgstr "Aucun : {} ne peut ouvrir aucun site"
+msgstr "Aucun : {} ne peut ouvrir aucun site"
 
 msgid "The only site {} can open"
 msgstr "Le seul site que {} peut ouvrir"
 
 msgid "The only sites {name} can open: {count}"
-msgstr "Les seuls sites que {name} peut ouvrir : {count}"
+msgstr "Les seuls sites que {name} peut ouvrir : {count}"
 
 msgid "Filter exceptions"
 msgstr "Exceptions au filtre"
@@ -393,7 +396,7 @@ msgid "Allow"
 msgstr "Autoriser"
 
 msgid "A site is blocked with all its addresses: youtube.com also blocks m.youtube.com."
-msgstr "Un site est bloqué avec toutes ses adresses : youtube.com bloque aussi m.youtube.com."
+msgstr "Un site est bloqué avec toutes ses adresses : youtube.com bloque aussi m.youtube.com."
 
 msgid "These sites open even if the filter blocks them."
 msgstr "Ces sites s’ouvrent même si le filtre les bloque."
@@ -513,7 +516,7 @@ msgid "No longer a child"
 msgstr "Ce n’est plus un enfant"
 
 msgid "Remove the rules of {}?"
-msgstr "Retirer les règles de {} ?"
+msgstr "Retirer les règles de {} ?"
 
 msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
 msgstr "Son compte devient un compte standard, sans limite de temps, sans filtre et sans applications à valider."
@@ -584,10 +587,10 @@ msgid "{}:00"
 msgstr "{} h"
 
 msgid "Total: {}"
-msgstr "Total : {}"
+msgstr "Total : {}"
 
 msgid "Total: {used} of {allowed}"
-msgstr "Total : {used} sur {allowed}"
+msgstr "Total : {used} sur {allowed}"
 
 msgid "No detail by hour for this day."
 msgstr "Pas de détail par heure pour ce jour."
@@ -669,7 +672,7 @@ msgid "Family folder"
 msgstr "Dossier Famille"
 
 msgid "{name} can add and change files there. Off: {name} can only open them."
-msgstr "{name} peut y déposer et modifier des fichiers. Désactivé : {name} peut seulement les ouvrir."
+msgstr "{name} peut y déposer et modifier des fichiers. Désactivé : {name} peut seulement les ouvrir."
 
 # A screen time for each day, and a later bedtime on Friday and Saturday
 msgid "Monday"
@@ -716,10 +719,10 @@ msgstr "Jusqu’au matin, à"
 
 # Who uses this computer? (parental_family.rs): the adults and the children
 msgid "Who uses this computer?"
-msgstr "Qui utilise cet ordinateur ?"
+msgstr "Qui utilise cet ordinateur ?"
 
 msgid "One account per person: everyone finds their own files, wallpaper and settings."
-msgstr "Un compte par personne : chacun retrouve ses fichiers, son fond d’écran et ses réglages."
+msgstr "Un compte par personne : chacun retrouve ses fichiers, son fond d’écran et ses réglages."
 
 msgid "Administrator · this is you"
 msgstr "Administrateur · c’est vous"
@@ -743,7 +746,7 @@ msgid "Everyone picks their account on the login screen."
 msgstr "Chacun choisit son compte sur l’écran de connexion."
 
 msgid "Switch person without closing your session:"
-msgstr "Changer de personne sans fermer sa session :"
+msgstr "Changer de personne sans fermer sa session :"
 
 msgid "Ctrl"
 msgstr "Ctrl"
@@ -768,19 +771,19 @@ msgstr "Pas de limite de temps"
 
 # The apps for children of a new child's account (parental_kids.rs)
 msgid "Apps for children"
-msgstr "Applis pour enfants"
+msgstr "Applications pour enfants"
 
 msgid "Installed and allowed for {name}: {apps}."
-msgstr "Installées et autorisées pour {name} : {apps}."
+msgstr "Installées et autorisées pour {name} : {apps}."
 
 msgid "Installed and allowed: {}."
-msgstr "Installées et autorisées : {}."
+msgstr "Installées et autorisées : {}."
 
 msgid "None. You can install some later from COSMIC Store."
 msgstr "Aucune. Vous pourrez en installer plus tard depuis COSMIC Store."
 
 msgid "Free apps from Flathub, installed with the account and allowed for the child."
-msgstr "Des applis libres de Flathub, installées avec le compte et autorisées pour l’enfant."
+msgstr "Des applications libres de Flathub, installées avec le compte et autorisées pour l’enfant."
 
 msgid "Done"
 msgstr "Terminé"
@@ -804,17 +807,17 @@ msgid "Kart racing"
 msgstr "Course de karts"
 
 msgid "Installing the apps for children…"
-msgstr "Installation des applis pour enfants…"
+msgstr "Installation des applications pour enfants…"
 
 msgid "Apps for children installed"
-msgstr "Applis pour enfants installées"
+msgstr "Applications pour enfants installées"
 
 # Once the screen time is used up, the applications and sites for school (parental_school.rs, the service, the child's notifications and panel)
 msgid "{} is closed for now"
 msgstr "L’application {} est fermée pour l’instant"
 
 msgid "Your screen time is over: only the apps for school stay open."
-msgstr "Ton temps d’écran est terminé : seules les applis pour l’école restent ouvertes."
+msgstr "Ton temps d’écran est terminé : seules les applis pour l’école restent ouvertes."
 
 msgid "Your screen time is over"
 msgstr "Ton temps d’écran est terminé"
@@ -862,16 +865,16 @@ msgid "When screen time is up"
 msgstr "Quand le temps d’écran est écoulé"
 
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
-msgstr "Pour finir un devoir : la session reste ouverte, avec ces applications seulement. À l’heure du coucher, elle se ferme quand même."
+msgstr "Pour finir un devoir : la session reste ouverte, avec ces applications seulement. À l’heure du coucher, elle se ferme quand même."
 
 msgid "Applications always allowed"
-msgstr "Applications toujours permises"
+msgstr "Applications toujours autorisées"
 
 msgid "Sites always allowed"
-msgstr "Sites toujours permis"
+msgstr "Sites toujours autorisés"
 
 msgid "None: no site opens"
-msgstr "Aucun : aucun site ne s’ouvre"
+msgstr "Aucun : aucun site ne s’ouvre"
 
 msgid "Applications for school for {}"
 msgstr "Applications pour l’école de {}"
@@ -976,8 +979,8 @@ msgstr "Encore une fois"
 msgid "The two codes are not the same."
 msgstr "Les deux codes ne sont pas les mêmes."
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
-msgstr "Évitez le code de votre téléphone et les dates de naissance. Après 3 codes faux, il faut attendre, et vous le voyez ici."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgstr "Évitez le code de votre téléphone et les dates de naissance. Après 3 codes incorrects, il faut attendre avant de réessayer."
 
 msgid "Save"
 msgstr "Enregistrer"
@@ -1010,10 +1013,10 @@ msgid "Confirm"
 msgstr "Confirmer"
 
 msgid "Wrong code. 1 try left."
-msgstr "Code faux. Encore 1 essai."
+msgstr "Code incorrect. Encore 1 essai."
 
 msgid "Wrong code. {} tries left."
-msgstr "Code faux. Encore {} essais."
+msgstr "Code incorrect. Encore {} essais."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Trop d’essais. Nouveau code possible à {}."
@@ -1054,7 +1057,7 @@ msgid "Passwords"
 msgstr "Mots de passe"
 
 msgid "Every adult has one: a child cannot open their account."
-msgstr "Chaque adulte en a un : un enfant ne peut pas ouvrir son compte."
+msgstr "Chaque adulte en a un : un enfant ne peut pas ouvrir son compte."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1083,7 +1086,7 @@ msgid "Terminals"
 msgstr "Terminaux"
 
 msgid "None among the applications you allowed."
-msgstr "Aucun parmi les applications que vous avez autorisées."
+msgstr "Aucune parmi les applications que vous avez autorisées."
 
 msgid "Web filter"
 msgstr "Filtre web"
@@ -1105,8 +1108,8 @@ msgstr "Redémarrez l’ordinateur. Si cela dure, signalez le problème."
 msgid "No backup of your files"
 msgstr "Aucune sauvegarde de vos fichiers"
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
-msgstr "Une copie sur un disque USB les garde si l’ordinateur tombe en panne."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgstr "Une copie sur une clé USB les garde si l’ordinateur tombe en panne."
 
 msgid "Backup"
 msgstr "Sauvegarde"
@@ -1115,16 +1118,16 @@ msgid "Back up…"
 msgstr "Sauvegarder…"
 
 msgid "Last copy of your files: today."
-msgstr "Dernière copie de vos fichiers : aujourd’hui."
+msgstr "Dernière copie de vos fichiers : aujourd’hui."
 
 msgid "Last copy of your files: yesterday."
-msgstr "Dernière copie de vos fichiers : hier."
+msgstr "Dernière copie de vos fichiers : hier."
 
 msgid "Last copy of your files: {} days ago."
-msgstr "Dernière copie de vos fichiers : il y a {} jours."
+msgstr "Dernière copie de vos fichiers : il y a {} jours."
 
 msgid "Wrong parental codes"
-msgstr "Codes parentaux erronés"
+msgstr "Codes parentaux incorrects"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
 msgid "{count} today, the last at {time}, in {name}'s session."
@@ -1137,8 +1140,8 @@ msgstr "Le changer…"
 msgid "Computer start"
 msgstr "Démarrage de l’ordinateur"
 
-msgid "A BIOS password, no starting from USB: for you to set."
-msgstr "Un mot de passe du BIOS, pas de démarrage sur USB : à régler par vous."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgstr "Un mot de passe pour les réglages de démarrage (BIOS), pas de démarrage sur USB : à régler par vous."
 
 msgid "Open the guide"
 msgstr "Ouvrir le guide"

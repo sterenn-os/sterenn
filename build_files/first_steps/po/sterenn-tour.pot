@@ -1,7 +1,8 @@
 # Texts of the Sterenn OS tours (build_files/first_steps/src/main.rs).
-# To add a language: copy this file to po/<language>.po (pt_BR for a
-# regional variant), fill in every msgstr and list the file in LANGUAGES
-# (src/main.rs). The image build fails when a text has no translation.
+# To add a language: copy this file to <language>.po in this folder (pt_BR
+# for a regional variant), fill in every msgstr and add the file to the
+# catalog TOUR in src/i18n.rs. The image build fails when a text has no
+# translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -816,7 +817,7 @@ msgstr ""
 msgid "Restore…"
 msgstr ""
 
-msgid "Ticked and grey: already installed."
+msgid "Ticked and gray: already installed."
 msgstr ""
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."

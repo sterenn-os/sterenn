@@ -8,7 +8,8 @@ completes. A text is also defined only once in each template and
 translation: gettext's own tools (msgfmt, translation editors) refuse a
 file with a text twice. A text that two programs share reads the same in
 both (the same button, the same name), French and Italian use the
-typographic apostrophe (l’écran), and no space comes before "…". A
+typographic apostrophe (l’écran), French puts a no-break space before
+? ! : ; and inside « » (as the website does), and no space comes before "…". A
 translation keeps the places of its text that the app fills ({}, {name}):
 without one, the version, the name or the time it stands for is not shown.
 Run by tests/lint.sh."""
@@ -55,6 +56,8 @@ SHARED_EXCEPTIONS = {
     ("Take a screenshot", "it"): "tour",
 }
 STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_])'(?=[^\W_])")
+# A space that can break a line before French ? ! : ; or inside « »
+FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 # A place the app fills: {} or {name}
 FILLED = re.compile(r"\{[a-z]*\}")
 
@@ -114,6 +117,9 @@ for lang in languages:
         for text, translation in found.items():
             if lang in ("fr", "it") and STRAIGHT_APOSTROPHE.search(translation):
                 print(f"{where}: straight apostrophe, use ’: {translation!r}")
+                errors += 1
+            if lang == "fr" and FRENCH_SPACE.search(translation):
+                print(f"{where}: breakable space, use a no-break space (U+00A0): {translation!r}")
                 errors += 1
             if " …" in translation:
                 print(f"{where}: space before …: {translation!r}")

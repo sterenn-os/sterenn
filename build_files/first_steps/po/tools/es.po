@@ -291,6 +291,9 @@ msgstr "Desconocido"
 msgid "Processor and memory"
 msgstr "Procesador y memoria"
 
+msgid "1 core"
+msgstr "1 núcleo"
+
 msgid "{} cores"
 msgstr "{} núcleos"
 
@@ -463,7 +466,7 @@ msgid "Other tools"
 msgstr "Otras herramientas"
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las apps de Flathub."
+msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las aplicaciones de Flathub."
 
 msgid "The developer tools are ready."
 msgstr "Las herramientas de desarrollo están listas."
@@ -604,7 +607,7 @@ msgid "Graphics and photos"
 msgstr "Gráficos y fotos"
 
 msgid "Installed: {}"
-msgstr "Instalado: {}"
+msgstr "Instaladas: {}"
 
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
 msgstr "LibreOffice y OnlyOffice abren y guardan archivos de Word, Excel y PowerPoint."
@@ -745,10 +748,10 @@ msgid "Restore these settings"
 msgstr "Recuperar estos ajustes"
 
 msgid "Saved on {} on “{}”. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
-msgstr "Guardados el {} en «{}». Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la app Copias de seguridad o LocalSend para ellos."
+msgstr "Guardados el {} en «{}». Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la aplicación Copias de seguridad o LocalSend para ellos."
 
 msgid "Saved on {}. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
-msgstr "Guardados el {}. Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la app Copias de seguridad o LocalSend para ellos."
+msgstr "Guardados el {}. Marca lo que quieres recuperar. Tus archivos no están en este archivo: usa la aplicación Copias de seguridad o LocalSend para ellos."
 
 msgid "Look"
 msgstr "Apariencia"
@@ -794,8 +797,14 @@ msgstr "{} atajos abren un programa: por seguridad, vuelve a añadirlos en Confi
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Un atajo abre un programa: por seguridad, vuelve a añadirlo en Configuración."
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr "Se ha omitido un ajuste que esta versión de Sterenn OS no conoce."
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
 msgstr "Se han omitido {} ajustes que esta versión de Sterenn OS no conoce."
+
+msgid "One app name was not valid and was left out."
+msgstr "Un nombre de aplicación no era válido y se ha omitido."
 
 msgid "{} app names were not valid and were left out."
 msgstr "{} nombres de aplicaciones no eran válidos y se han omitido."
@@ -1029,7 +1038,7 @@ msgid "Could not read the version."
 msgstr "No se pudo leer la versión."
 
 msgid "System, apps and devices"
-msgstr "Sistema, apps y dispositivos"
+msgstr "Sistema, aplicaciones y dispositivos"
 
 msgid "Theme and layout"
 msgstr "Tema y disposición"
@@ -1173,7 +1182,7 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word and Excel online"
 msgstr "Word y Excel en línea"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Tus sitios favoritos en su propia ventana, con su icono en tus aplicaciones y en el dock."
 
 
@@ -1193,7 +1202,7 @@ msgid "{} is in your apps."
 msgstr "{} está en tus aplicaciones."
 
 msgid "{} was removed."
-msgstr "Se quitó {}."
+msgstr "Se ha quitado {}."
 
 msgid "Quick menu"
 msgstr "Menú rápido"
@@ -1262,7 +1271,7 @@ msgstr "Tiempo de pantalla, hora de dormir, sitios y aplicaciones, para cada ni�
 msgid "Screen time, bedtime, websites"
 msgstr "Tiempo de pantalla, sueño, sitios"
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr "Marcado y en gris: viene con Sterenn OS."
 
 msgid "Your browsers are ready."
@@ -1620,13 +1629,13 @@ msgid "Most printers need nothing: turn yours on and print."
 msgstr "La mayoría de las impresoras no necesitan nada: enciende la tuya e imprime."
 
 msgid "They show in the print window of every app."
-msgstr "Aparecen en la ventana de impresión de cada app."
+msgstr "Aparecen en la ventana de impresión de cada aplicación."
 
 msgid "Not installed"
 msgstr "No instaladas"
 
 msgid "Every app of your account can use them."
-msgstr "Todas las apps de tu cuenta pueden usarlas."
+msgstr "Todas las aplicaciones de tu cuenta pueden usarlas."
 
 msgid "Other fonts stand in for them: documents made on Windows can look different."
 msgstr "Otras fuentes las sustituyen: los documentos hechos en Windows pueden verse distintos."
@@ -1656,13 +1665,13 @@ msgid "Choose it in Backups"
 msgstr "Elígelo en Copias de seguridad"
 
 msgid "The button above opens the Backups app, which guides you."
-msgstr "El botón de arriba abre la app Copias de seguridad, que te guía."
+msgstr "El botón de arriba abre la aplicación Copias de seguridad, que te guía."
 
 msgid "That's all"
 msgstr "Eso es todo"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
-msgstr "Las copias nuevas se hacen luego solas. Un archivo perdido o borrado se recupera en la app Copias de seguridad."
+msgstr "Las copias nuevas se hacen luego solas. Un archivo perdido o borrado se recupera en la aplicación Copias de seguridad."
 
 msgid "Turn the printer on"
 msgstr "Enciende la impresora"
@@ -1671,7 +1680,7 @@ msgid "Plugged in by USB, or on the same Wi-Fi as this computer."
 msgstr "Conectada por USB o en la misma wifi que este ordenador."
 
 msgid "Print from any app"
-msgstr "Imprime desde cualquier app"
+msgstr "Imprime desde cualquier aplicación"
 
 msgid "It shows up by itself in the print window: most printers need no driver."
 msgstr "Aparece sola en la ventana de impresión: la mayoría de las impresoras no necesitan controlador."
@@ -1710,10 +1719,10 @@ msgid "Documents made on Windows look as they should"
 msgstr "Los documentos hechos en Windows se ven como deben"
 
 msgid "In LibreOffice, the browser and every other app."
-msgstr "En LibreOffice, el navegador y todas las demás apps."
+msgstr "En LibreOffice, el navegador y todas las demás aplicaciones."
 
 msgid "Restart the apps that were open"
-msgstr "Reinicia las apps que estaban abiertas"
+msgstr "Reinicia las aplicaciones que estaban abiertas"
 
 msgid "They see the new fonts once started again."
 msgstr "Ven las nuevas fuentes al volver a abrirse."
@@ -1722,7 +1731,7 @@ msgid "Click “Use it”"
 msgstr "Pulsa «Usarla»"
 
 msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
-msgstr "Sterenn OS descarga su edición NVIDIA en segundo plano. Tus archivos y apps se quedan como están."
+msgstr "Sterenn OS descarga su edición NVIDIA en segundo plano. Tus archivos y aplicaciones se quedan como están."
 
 msgid "Restart when it is ready"
 msgstr "Reinicia cuando esté lista"
@@ -1818,7 +1827,7 @@ msgid "Updates, software, tips: most answers are there."
 msgstr "Actualizaciones, software, consejos: ahí están casi todas las respuestas."
 
 msgid "The guided tour of the first start."
-msgstr "La visita guiada del primer arranque."
+msgstr "El recorrido guiado del primer arranque."
 
 msgid "Talk to someone"
 msgstr "Hablar con alguien"

@@ -195,7 +195,7 @@ msgid "Parental controls"
 msgstr "Controllo parentale"
 
 msgid "Screen time, bedtime, a family web filter and the apps you allow."
-msgstr "Tempo di utilizzo, ora di dormire, filtro web per famiglie e app permesse."
+msgstr "Tempo di utilizzo, ora di andare a letto, filtro web per famiglie e app permesse."
 
 msgid "A guided tour"
 msgstr "Un tour guidato"
@@ -384,7 +384,7 @@ msgid "Set up backups"
 msgstr "Configura i backup"
 
 msgid "This tour and the Keyboard shortcuts app stay in the app library."
-msgstr "Questa presentazione e l’app Scorciatoie da tastiera restano nella libreria delle app."
+msgstr "Questo tour e l’app Scorciatoie da tastiera restano nella libreria delle app."
 
 msgid "“{}” does not install here"
 msgstr "«{}» non si installa qui"
@@ -510,7 +510,7 @@ msgid "Zoom in and out"
 msgstr "Ingrandisci e riduci"
 
 msgid "Your system is installed and ready. Where do you come from? The tour adapts to you."
-msgstr "Il sistema è installato e pronto. Da dove arrivi? La presentazione si adatta a te."
+msgstr "Il sistema è installato e pronto. Da dove arrivi? Il tour si adatta a te."
 
 msgid "Make it yours"
 msgstr "Su misura per te"
@@ -519,7 +519,7 @@ msgid "Your desktop"
 msgstr "Il tuo desktop"
 
 msgid "Where your apps and settings are. Each button does the real thing."
-msgstr "Dove sono le tue app e le impostazioni. Ogni pulsante lo fa davvero."
+msgstr "Dove sono le tue app e le impostazioni. Ogni pulsante funziona davvero."
 
 msgid "All your apps"
 msgstr "Tutte le tue app"
@@ -558,7 +558,7 @@ msgid "Try it, it is safe"
 msgstr "Prova, non c’è rischio"
 
 msgid "Each button does the real thing."
-msgstr "Ogni pulsante lo fa davvero."
+msgstr "Ogni pulsante funziona davvero."
 
 msgid "Bring your things"
 msgstr "Porta le tue cose"
@@ -606,7 +606,7 @@ msgid "Open Flatseal"
 msgstr "Apri Flatseal"
 
 msgid "You are ready"
-msgstr "Sei pronto"
+msgstr "Tutto pronto"
 
 msgid "Windows key → the Super key"
 msgstr "Tasto Windows → il tasto Super"
@@ -660,7 +660,7 @@ msgid "Your windows and workspaces at a glance"
 msgstr "Finestre e spazi di lavoro a colpo d’occhio"
 
 msgid "Chosen: {}"
-msgstr "Scelti: {}"
+msgstr "Scelte: {}"
 
 msgid "Install and continue"
 msgstr "Installa e continua"
@@ -774,7 +774,7 @@ msgid "Passwords"
 msgstr "Password"
 
 msgid "Installed: {}"
-msgstr "Installato: {}"
+msgstr "Installate: {}"
 
 msgid "Everything updates by itself"
 msgstr "Tutto si aggiorna da solo"
@@ -815,7 +815,7 @@ msgstr "Le tue impostazioni e l’elenco delle tue app, con il file salvato lì 
 msgid "Restore…"
 msgstr "Riprendi…"
 
-msgid "Ticked and grey: already installed."
+msgid "Ticked and gray: already installed."
 msgstr "Spuntato e grigio: già installato."
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
@@ -1023,7 +1023,7 @@ msgid "Who uses this computer?"
 msgstr "Chi usa questo computer?"
 
 msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr "Un account per ciascuno e, per i bambini: tempo davanti allo schermo, ora di andare a letto, siti filtrati e le app che consenti."
+msgstr "Un account per ciascuno e, per i bambini: tempo di utilizzo, ora di andare a letto, siti filtrati e le app che consenti."
 
 msgid "Configure"
 msgstr "Configura"
@@ -1181,7 +1181,7 @@ msgstr "Calcolare"
 
 # The welcome page's Display row (tour_view.rs, display_size.rs)
 msgid "Display"
-msgstr "Visualizzazione"
+msgstr "Schermo"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
 msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
