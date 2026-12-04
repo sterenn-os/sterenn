@@ -87,6 +87,18 @@ else
     echo "::warning::The live session did not start a COSMIC desktop"
 fi
 screenshot "${SHOTS}/00-live-session"
+# The live session starts as one from the login screen does (start-cosmic,
+# see iso_files/configure_live_iso.sh)
+live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ" \
+    | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
+[[ "${live_desktop}" == COSMIC ]] \
+    || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
+# DEBUG (temporary): how the compositor found the graphics card
+vm 'journalctl -b -o short-monotonic --no-pager _COMM=cosmic-comp | head -n 40
+    journalctl -b -o short-monotonic --no-pager -k | grep -iE "drm|virtio.gpu|simpledrm|fb0|fbcon" | head -n 30
+    journalctl -b -o short-monotonic --no-pager -u cosmic-greeter -u plymouth-quit -u plymouth-quit-wait \
+        -u livesys -u livesys-late -u systemd-udev-settle | head -n 40
+    ls -l /dev/dri/by-path; grep -H . /sys/class/drm/card*/device/boot_vga' || true
 # The panel's Workspaces button opens the overview in the live session too,
 # whose session livesys starts in its own way (it logs the live user in)
 workspaces_shot liveuser 00-live-workspaces
