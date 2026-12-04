@@ -12,7 +12,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
 LIBEXEC="${PWD}/system_files/usr/libexec"
-SITE="https://sterenn-os.github.io/sterenn/"
+SITE="https://sterenn-os.org/"
 
 T="$(mktemp -d)"
 trap 'rm -rf "${T}"' EXIT

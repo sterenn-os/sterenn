@@ -7,7 +7,7 @@
      remembered for a few minutes. -->
 <policyconfig>
   <vendor>Sterenn OS</vendor>
-  <vendor_url>https://sterenn-os.github.io/sterenn/</vendor_url>
+  <vendor_url>https://sterenn-os.org/</vendor_url>
   <action id="io.github.sterenn_os.updates.manage">
     <description>Change the version of the system</description>
     <description xml:lang="fr">Changer la version du système</description>

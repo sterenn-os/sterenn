@@ -34,7 +34,7 @@ Each day of the week has its own amount of time.
 
 !shot parental-child | Léa's Screen time tab: 2 h a day on school days, 3 h on Wednesday and at the weekend, then No computer at night. | A child's page: the screen time of each day, and bedtime.
 
-> note: **Good to know.** Only the time in front of the screen counts: when someone else uses the computer, or when the screen is locked, the time stops. The child is warned 10, 5 and 1 minutes before the end.
+> note: **Good to know.** Only the time in front of the screen counts: when someone else uses the computer, or when the screen is locked, the time stops. The child is warned 10, 5 and 1 minute before the end.
 
 ## Set bedtime {#bedtime | Bedtime}
 At night, the child's session closes and the login screen refuses it until the morning.
@@ -133,7 +133,7 @@ The rules are no surprise for the child: the computer explains them in simple wo
 
 - **A tour of their own** at their first login: they pick their picture and wallpaper, discover **Your rules** (their time, their bedtime, how to ask for more) and their apps.
 - **A disc in the panel**, at the top of the screen, that empties as the time goes. Clicking it shows the time left, when the session closes, and the button **Ask for more time**. In the last 10 minutes, it changes color and shows the minutes left.
-- **Warnings** 10, 5 and 1 minutes before the end, to save their work.
+- **Warnings** 10, 5 and 1 minute before the end, to save their work.
 
 !shot child-tour-rules | Your rules, in the child's tour: the time for each day, the disc at the top of the screen, the warnings, and how to ask for more time. | The page Your rules of the child's tour.
 

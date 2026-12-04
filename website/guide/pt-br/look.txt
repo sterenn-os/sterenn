@@ -6,7 +6,7 @@ lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 
 ## Escuro ou claro, tamanho e disposição {#look | A aparência}
 1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
-2. **Exibição**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
+2. **Tela**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
 3. **Tema escuro**: texto claro sobre fundos escuros. Desativado: o tema claro.
 4. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
 5. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.

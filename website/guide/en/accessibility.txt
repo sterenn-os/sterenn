@@ -34,7 +34,7 @@ In **Settings**, **Accessibility**:
 
 - **High contrast mode** makes text and borders stand out.
 - **Invert colors** turns light into dark and dark into light.
-- **Color filters** helps tell colors apart (green and red, blue and yellow), or shows everything in shades of grey.
+- **Color filters** helps tell colors apart (green and red, blue and yellow), or shows everything in shades of gray.
 
 The dark theme can also be turned off for light backgrounds: see [Dark or light](../look/#look).
 

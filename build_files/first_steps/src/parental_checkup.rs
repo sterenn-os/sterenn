@@ -181,7 +181,7 @@ fn names(names: &[String]) -> String {
 /// session's language
 fn guide_url() -> String {
     format!(
-        "https://sterenn-os.github.io/sterenn/{}docs/parental/#limits",
+        "https://sterenn-os.org/{}docs/parental/#limits",
         i18n::site_folder()
     )
 }
@@ -429,7 +429,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Warn,
                 tr("No backup of your files"),
-                tr("A copy on a USB disk keeps them if the computer breaks down."),
+                tr("A copy on a USB drive keeps them if the computer breaks down."),
             )
             .action("Set up…", Message::Checkup(CheckupMessage::OpenBackup)),
         ),
@@ -470,7 +470,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
         Point::new(
             Level::Info,
             tr("Computer start"),
-            tr("A BIOS password, no starting from USB: for you to set."),
+            tr("A password for the start-up settings (BIOS), no starting from USB: for you to set."),
         )
         .action(
             "Open the guide",
@@ -541,7 +541,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The web filter does not run for {}",
     "Restart the computer. If it lasts, report the problem.",
     "No backup of your files",
-    "A copy on a USB disk keeps them if the computer breaks down.",
+    "A copy on a USB drive keeps them if the computer breaks down.",
     "Set up…",
     "Backup",
     "Back up…",
@@ -552,7 +552,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{count} today, the last at {time}, in {name}'s session.",
     "Change it…",
     "Computer start",
-    "A BIOS password, no starting from USB: for you to set.",
+    "A password for the start-up settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",
     "{first} and {last}",
 ];

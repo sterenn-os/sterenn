@@ -103,7 +103,7 @@ grep -q "alias ff='ublue-fastfetch'" /etc/profile.d/sterenn-fastfetch.sh
 test ! -e /etc/uwelcome/config.json
 [[ "$(grep -E '^url = ' /etc/uwelcome/config.toml)" == 'url = "https://github.com/sterenn-os/sterenn/issues"
 url = "https://github.com/sterenn-os/sterenn/discussions"
-url = "https://sterenn-os.github.io/sterenn/docs/"' ]]
+url = "https://sterenn-os.org/docs/"' ]]
 grep -qx 'commands = \["sterenn-tips"\]' /etc/uwelcome/config.toml
 # The banner's guard is only set in interactive shells (not in the shell
 # that starts the desktop session, whose environment every terminal inherits)

@@ -85,6 +85,7 @@ pub const TEXTS: &[&str] = &[
     "Virtual machine ({})",
     "Unknown",
     "Processor and memory",
+    "1 core",
     "{} cores",
     "{} GB of memory",
     "Graphics card",

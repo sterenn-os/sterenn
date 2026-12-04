@@ -3,9 +3,9 @@
 # disk and installs Sterenn OS with the live session's Anaconda installer
 # (a kickstart that keeps the ISO's own installer settings). Then boots the
 # installed system, Secure Boot on, and checks it the way a person would see
-# it: clean boot, image followed for updates, btrfs layout, keyboard layout
-# and clock format chosen in the installer, the installer's user able to log
-# in.
+# it: clean boot, image followed for updates, btrfs layout, time zone,
+# keyboard layout and clock format chosen in the installer, the installer's
+# user able to log in.
 #
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
@@ -92,15 +92,39 @@ while IFS= read -r line; do
     [[ "${line}" == "FAIL "* ]] && echo "::warning::Live session: ${line#FAIL }"
 done <<< "${live_banner}"
 
+# The live session's time zone, found from the network with Fedora's GeoIP
+# service: the installer starts on it. That service is outside Sterenn OS,
+# so no answer from it is only a warning.
+live_zone=""
+if vm 'systemctl cat sterenn-live-timezone.service' >/dev/null 2>&1; then
+    wait_for 180 '! systemctl is-active --quiet sterenn-live-timezone.service' || true
+    vm 'journalctl -b -u sterenn-live-timezone.service --no-pager -o cat' || true
+    if vm 'systemctl is-failed --quiet sterenn-live-timezone.service'; then
+        error "sterenn-live-timezone.service failed in the live session"
+    fi
+    live_zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
+    case "${live_zone}" in
+        "" | UTC | Etc/UTC)
+            echo "::warning::The live session found no time zone: the installer falls back on its own lookup"
+            live_zone=""
+            ;;
+        *) echo "Time zone of the live session: ${live_zone}" ;;
+    esac
+else
+    echo "::notice::The ISO has no sterenn-live-timezone.service yet"
+fi
+
 # 2. Automated install. The kickstart includes the installer settings of the
 # live ISO (iso_files/configure_live_iso.sh), then gives the answers a person
-# would give in the installer.
+# would give in the installer. The time zone comes before those settings: a
+# person keeps the one the installer offers, the live session's, and
+# Europe/Zurich only stays when the live session found none.
 cat > "${WORK}/ks.cfg" <<EOF
+timezone Europe/Zurich --utc
 %include /usr/share/anaconda/interactive-defaults.ks
 
 lang ${KS_LANG}
 keyboard --xlayouts='${KS_XLAYOUT}'
-timezone Europe/Zurich --utc
 ignoredisk --only-use=vda
 zerombr
 clearpart --all --initlabel --disklabel=gpt
@@ -245,6 +269,12 @@ if ! vm 'findmnt -n -o OPTIONS /var | grep -q compress=zstd:1'; then
 fi
 vm 'findmnt -n -o FSTYPE /var/home | grep -qx btrfs' || error "/var/home is not on btrfs"
 vm 'cat /etc/fstab; findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS -R /sysroot; findmnt /; findmnt /var; findmnt /var/home; lsblk -f' || true
+
+# The time zone the installer started on
+expected_zone="${live_zone:-Europe/Zurich}"
+zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
+[[ "${zone}" == "${expected_zone}" ]] \
+    || error "The installed system uses the time zone '${zone}', not ${expected_zone}"
 
 # Keyboard layout and clock format from the installer, given to COSMIC by
 # sterenn-user-defaults before the login screen

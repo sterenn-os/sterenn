@@ -9,11 +9,11 @@ Fedora, Universal Blue or Bluefin.
 It is an atomic (bootc) system: updates are applied in the background, take
 effect on the next reboot, and can be rolled back.
 
-[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.github.io/sterenn/img/screenshots/first-steps-1.webp?v=45.20261203.2)](https://sterenn-os.github.io/sterenn/screenshots/)
+[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261203.2)](https://sterenn-os.org/screenshots/)
 
 It comes with its own apps: a guided tour at first login, parental controls,
 Sterenn OS Tools (system tools and extra software, without a terminal) and
-Updates. See [why Sterenn OS](https://sterenn-os.github.io/sterenn/why/).
+Updates. See [why Sterenn OS](https://sterenn-os.org/why/).
 
 ## Versions
 
@@ -33,7 +33,7 @@ What changed in each `stable` version (packages, COSMIC, Sterenn OS):
 ## Install
 
 **New install:** download the live ISO from the
-[website](https://sterenn-os.github.io/sterenn/), write it to a USB
+[website](https://sterenn-os.org/), write it to a USB
 stick with [Fedora Media Writer](https://fedoraproject.org/workstation/download),
 boot it and start the installer from the desktop icon.
 
