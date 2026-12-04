@@ -47,8 +47,8 @@ msgstr "Revenir à celle-ci"
 msgid "Back to {} at the next restart"
 msgstr "Retour à {} au prochain redémarrage"
 
-msgid "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one."
-msgstr "Vos fichiers et réglages ne changent pas. La version que vous quittez ne sera pas réinstallée : les mises à jour reprennent avec la suivante."
+msgid "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one."
+msgstr "Vos fichiers et vos réglages personnels ne changent pas. Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis reviennent à leur état d’alors. La version que vous quittez ne sera pas réinstallée : les mises à jour reprennent avec la suivante."
 
 msgid "Version {} is set aside"
 msgstr "La version {} est mise de côté"
@@ -1013,8 +1013,8 @@ msgstr "Supprimer ce qui ne sert plus. Vos fichiers restent tels quels."
 msgid "Repair"
 msgstr "Réparer"
 
-msgid "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are."
-msgstr "Un souci depuis la dernière mise à jour ? Revenez à la version précédente. Vos fichiers et réglages restent tels quels."
+msgid "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are."
+msgstr "Un souci depuis la dernière mise à jour ? Revenez à la version précédente. Vos fichiers et vos réglages personnels restent tels quels."
 
 msgid "Spare the battery"
 msgstr "Ménager la batterie"
@@ -1933,3 +1933,33 @@ msgstr "La garder"
 
 msgid "{month} 1"
 msgstr "1er {month}"
+
+msgid "Not checked yet"
+msgstr "Pas encore vérifié"
+
+msgid "It looks for an update every day, once online."
+msgstr "Il cherche une mise à jour chaque jour, une fois connecté."
+
+msgid "Updates are not going through"
+msgstr "Les mises à jour ne passent plus"
+
+msgid "No check has gone through since {}."
+msgstr "Aucune vérification réussie depuis le {}."
+
+msgid "No check has gone through yet."
+msgstr "Aucune vérification n’a encore réussi."
+
+msgid "Automatic updates are turned off"
+msgstr "Les mises à jour automatiques sont coupées"
+
+msgid "Security fixes no longer arrive by themselves."
+msgstr "Les correctifs de sécurité n’arrivent plus d’eux-mêmes."
+
+msgid "Turn them back on"
+msgstr "Les réactiver"
+
+msgid "Update problem"
+msgstr "Problème de mise à jour"
+
+msgid "The last check that went through was {} days ago."
+msgstr "Dernière vérification réussie il y a {} jours."

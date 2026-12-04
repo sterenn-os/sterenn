@@ -18,11 +18,13 @@ Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamen
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
 - **Controlla ora** cerca subito un aggiornamento. Chiede la password di un genitore o di un amministratore.
 
+Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la parte alta della cassetta degli attrezzi. **Riattivali** chiede la password di un genitore o di un amministratore.
+
 ## Completare un aggiornamento {#restart | Completare un aggiornamento}
-Quando una nuova versione è scaricata, la pagina dice **Pronta per il prossimo riavvio**. Non c'è fretta: si installa la prossima volta che riavvii o accendi il computer. Per farlo subito, salva il tuo lavoro e fai clic su **Riavvia**.
+Quando una nuova versione è scaricata, la pagina dice **Pronta per il prossimo riavvio**. Non c'è fretta: si installa la prossima volta che riavvii o accendi il computer. Per farlo subito, salva il tuo lavoro e fai clic su **Riavvia**, poi su **Riavvia ora**.
 
 ## Tornare alla versione precedente {#go-back | Tornare indietro}
-Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. I tuoi file e le tue impostazioni restano come sono.
+Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. I tuoi file e le tue impostazioni personali restano come sono.
 
 1. Apri **Strumenti di Sterenn OS**, poi **Tornare indietro**.
 2. Fai clic su **Torna a questa**, poi scrivi la password di un genitore o di un amministratore.
@@ -30,7 +32,7 @@ Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. 
 
 !shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, in Strumenti di Sterenn OS.
 
-La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
+Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 
 ## Usare una versione più vecchia {#older | Una versione più vecchia}
 Per il raro caso in cui tornare indietro di una versione non basta, puoi installare la versione stabile di una settimana passata.

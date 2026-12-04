@@ -16,28 +16,47 @@ set -euo pipefail
 BOOTC=/usr/bin/bootc
 HOLD=/var/lib/sterenn/update-hold
 PROGRESS=/run/sterenn/update-progress.jsonl
+# Touched by an `upgrade` that finds the system up to date or downloads the
+# update: the Updates app tells from it when updates last went through,
+# even after a restart
+CHECKED=/var/lib/sterenn/update-checked
+
+up_to_date() {
+    { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || true
+}
 
 # Runs bootc and exits with its status, copying the progress of a download
 # (the copy is removed when bootc ends, which hides the bar)
 run_bootc() {
-    local download=false status=0
+    local download=false status=0 output
     case "${1:-}" in
         upgrade) [[ " $* " == *" --check "* ]] || download=true ;;
         switch) download=true ;;
     esac
-    if [[ "${download}" != true ]] || ! { mkdir -p "${PROGRESS%/*}" && : > "${PROGRESS}"; }; then
+    if [[ "${1:-}" == upgrade && "${download}" != true ]]; then
+        output="$("${BOOTC}" "$@")" || status=$?
+        printf '%s\n' "${output}"
+        [[ "${status}" -ne 0 || "${output}" != *"No changes in:"* ]] || up_to_date
+        exit "${status}"
+    fi
+    if [[ "${download}" != true ]]; then
         exec "${BOOTC}" "$@"
     fi
-    chmod 0644 "${PROGRESS}"
-    if [[ " $* " == *" --progress-fd 3 "* ]]; then
-        # uupd's pipe stays on fd 4 for the copy
-        exec 4>&3
-        "${BOOTC}" "$@" 3> >(tee -a "${PROGRESS}" >&4) || status=$?
+    if ! { mkdir -p "${PROGRESS%/*}" && : > "${PROGRESS}"; }; then
+        "${BOOTC}" "$@" || status=$?
     else
-        # bootc wants a pipe there
-        "${BOOTC}" "$@" --progress-fd 3 3> >(cat >> "${PROGRESS}") || status=$?
+        chmod 0644 "${PROGRESS}"
+        if [[ " $* " == *" --progress-fd 3 "* ]]; then
+            # uupd's pipe stays on fd 4 for the copy
+            exec 4>&3
+            "${BOOTC}" "$@" 3> >(tee -a "${PROGRESS}" >&4) || status=$?
+        else
+            # bootc wants a pipe there
+            "${BOOTC}" "$@" --progress-fd 3 3> >(cat >> "${PROGRESS}") || status=$?
+        fi
+        rm -f "${PROGRESS}"
     fi
-    rm -f "${PROGRESS}"
+    [[ "${status}" -ne 0 || "$1" != upgrade ]] || up_to_date
     exit "${status}"
 }
 
@@ -61,6 +80,13 @@ if ! check="$("${BOOTC}" upgrade --check 2>&1)"; then
     # Offline or registry error: let bootc report it
     run_bootc "$@"
 fi
+# Nothing newer than the last download. Right after Go back, that download
+# is the version set aside (still the rollback): an upgrade would stage it.
+if [[ "${check}" == *"No changes in:"* ]]; then
+    echo "${check}"
+    up_to_date
+    exit 0
+fi
 # The digest found, from bootc's status (JSON: the check caches it), else
 # from what the check printed
 available="$("${BOOTC}" status --json 2>/dev/null \
@@ -73,6 +99,7 @@ if [[ "${available}" == "${held}" ]]; then
     [[ -n "${image}" ]] || image="$(sed -n 's/^Update available for: //p' <<<"${check}" | head -n 1)"
     # The words uupd looks for when it checks for an update
     echo "No changes in: ${image} (version ${version:-?} was set aside after going back to the previous one)"
+    up_to_date
     exit 0
 fi
 # A newer image (or none at all): the version set aside is behind us

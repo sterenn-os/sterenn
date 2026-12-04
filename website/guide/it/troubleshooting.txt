@@ -15,7 +15,7 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
 
 ## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
-Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
+Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni personali restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
 
 Poi [dicci cosa non va](#report), perché la prossima versione lo corregga.
 

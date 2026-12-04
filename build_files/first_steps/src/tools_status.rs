@@ -122,6 +122,20 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                     "This computer stays on the version you chose, without updates.",
                 ),
             )),
+            Some(Ok(system)) if system.health.warns() && system.staged.is_none() => {
+                updates_page::health_alert(&system.health).map(|(title, caption)| {
+                    (
+                        1,
+                        Alert {
+                            tool,
+                            title: title.to_owned(),
+                            caption,
+                            button: "Open",
+                            action: overview::Message::Go(tool),
+                        },
+                    )
+                })
+            }
             Some(Ok(_)) => match known.devices {
                 Some(1) => Some((
                     6,
@@ -200,6 +214,7 @@ mod tests {
             version: "45.20261127".to_owned(),
             staged: None,
             paused,
+            health: Default::default(),
         }))
     }
 
@@ -267,6 +282,43 @@ mod tests {
         ];
         assert!(ranks.is_sorted(), "{ranks:?}");
         assert!(ranks[0] < ranks[1] && ranks[5] < ranks[6] && ranks[6] < ranks[7]);
+    }
+
+    #[test]
+    fn updates_that_do_not_go_through_are_said() {
+        use crate::updates_checked::{Checked, Health};
+        let with = |health: Health| {
+            alert_for(
+                Tool::Update,
+                "",
+                Known {
+                    system: Some(Ok(updates_status::Summary {
+                        health,
+                        ..system(false).unwrap().unwrap()
+                    })),
+                    ..known()
+                },
+            )
+        };
+        let since = Checked {
+            month: 11,
+            day: 21,
+            time: "04:02".to_owned(),
+            days_ago: 13,
+        };
+        let (rank, failing) = with(Health::Failing(Some(since)));
+        assert_eq!(rank, 1);
+        assert_eq!(failing.title, "Updates are not going through");
+        assert_eq!(
+            failing.caption,
+            "The last check that went through was 13 days ago."
+        );
+        assert_eq!(
+            with(Health::Off).1.title,
+            "Automatic updates are turned off"
+        );
+        // Fine or not checked yet: only the tile's own caption, if it warns
+        assert_eq!(with(Health::NotYet).0, 7);
     }
 
     #[test]

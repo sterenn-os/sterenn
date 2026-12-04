@@ -15,7 +15,7 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
-Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
 
 Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
 

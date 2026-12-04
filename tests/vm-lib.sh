@@ -340,7 +340,9 @@ vm_check_system() {
     local label="$1" level="${CHECK_LEVEL:-error}" errors=0
     local state all_failed failed unit deadline
 
-    state="$(vm 'timeout 300 systemctl is-system-running --wait' || true)"
+    # The first boot's apps (flatpak-preinstall.service) keep the startup
+    # going for 3 to 5 minutes in CI: up to 10, as the boot test allows them
+    state="$(vm 'timeout 600 systemctl is-system-running --wait' || true)"
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"
@@ -2403,7 +2405,7 @@ PROBE
     # its hash root's alone, checked by the service, a wrong one refused
     vm "echo 2468 | /usr/libexec/sterenn-parental-helper set-code" \
         || problem "sterenn-parental-helper set-code failed"
-    [[ "$(vm 'stat -c %a /etc/sterenn/parental-controls/code.hash' 2>/dev/null)" == 600 ]] \
+    [[ "$(vm 'stat -c %a /var/lib/sterenn/parental-rules/code.hash' 2>/dev/null)" == 600 ]] \
         || problem "the parental code's hash is not root's alone"
     vm "echo 2468 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}" >/dev/null \
         || problem "the parental code was refused"
@@ -2557,7 +2559,7 @@ parental_time_up_checks() {
     account_pictures "${more_users[@]}"
     # One of them is a child, deleted below as COSMIC Settings would
     local gone="${more_users[-1]}" gone_rules
-    gone_rules="/etc/sterenn/parental-controls/${gone}.json"
+    gone_rules="/var/lib/sterenn/parental-rules/${gone}.json"
     vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":60,\"weekend\":60},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
             | /usr/libexec/sterenn-parental-helper set ${gone}" \
         || problem "sterenn-parental-helper set failed for ${gone}"
@@ -2578,7 +2580,7 @@ parental_time_up_checks() {
     vm "/usr/libexec/sterenn-parental-helper remove ${DEMO_USER}" \
         || problem "sterenn-parental-helper remove failed"
     local kept
-    kept="$(vm "ls /etc/sterenn/parental-controls /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
+    kept="$(vm "ls /var/lib/sterenn/parental-rules /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
         id -nG ${DEMO_USER} | tr ' ' '\n' | grep -x sterenn-children; id -u ${DEMO_USER} >/dev/null || echo 'no account'" 2>&1)" || true
     [[ -z "${kept}" ]] || problem "an account that is no longer a child keeps ${kept//$'\n'/, }"
     for extra in "${family_users[@]}" "${more_users[@]}"; do

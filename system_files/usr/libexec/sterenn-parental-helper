@@ -6,7 +6,7 @@
 # sterenn-parental-controls.service, started here.
 set -euo pipefail
 
-CONFIG_DIR=/etc/sterenn/parental-controls
+CONFIG_DIR=/var/lib/sterenn/parental-rules
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype

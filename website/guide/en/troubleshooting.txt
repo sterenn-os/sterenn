@@ -15,7 +15,7 @@ After an update, the computer no longer reaches the desktop? Start the previous 
 The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.
 
 ## Something is wrong since an update {#bad-update | Since an update}
-Go back to the version you had before: open **Sterenn OS Tools**, then **Go back**, click **Go back to it**, then **Restart**. Your files and settings stay as they are. See [Go back to the previous version](../updates/#go-back).
+Go back to the version you had before: open **Sterenn OS Tools**, then **Go back**, click **Go back to it**, then **Restart**. Your files and your own settings stay as they are. See [Go back to the previous version](../updates/#go-back).
 
 Then [tell us what goes wrong](#report), so that the next version fixes it.
 

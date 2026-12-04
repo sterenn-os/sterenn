@@ -54,8 +54,13 @@ stub systemd-escape 'echo "unit.mount"'
 stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1; the driver key never enrolled
 stub mokutil '[[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
-# bootc status prints $BOOTC_STATUS
-stub bootc '[[ "$1" != status ]] || printf "%s\n" "${BOOTC_STATUS}"'
+# bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS; FAILING="rollback"
+# or "upgrade"
+stub bootc 'case "$1" in
+    status) printf "%s\n" "${BOOTC_STATUS}" ;;
+    rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
+    upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"; [[ " ${FAILING:-} " != *" upgrade "* ]] ;;
+esac'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
 # Accounts: uid from UID_<name> (none: no such account), groups from
@@ -91,14 +96,19 @@ copy sterenn-updates-helper \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
-    -e "s|^CONFIG_DIR=/etc/sterenn/parental-controls$|CONFIG_DIR=${T}/rules|" \
+    -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
-    -e "s|/etc/sterenn/parental-controls/|${T}/rules/|"
+    -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|"
 copy sterenn-parental-extend-code \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-parental-extend|${T}/sterenn-parental-extend|"
+copy sterenn-bootc \
+    -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${STUBS}/bootc|" \
+    -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/bootc-hold|" \
+    -e "s|^PROGRESS=/run/sterenn/update-progress.jsonl$|PROGRESS=${T}/progress/update-progress.jsonl|" \
+    -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|"
 touch "${T}/key.der"
 
 # Runs a helper copy with the stubs: sets $status and $output, empties the log
@@ -148,6 +158,8 @@ refused sterenn-updates-helper pin stable-2026
 refused sterenn-updates-helper pin latest
 refused sterenn-updates-helper pin "stable-20261124 x"
 refused sterenn-updates-helper edition amd
+refused sterenn-updates-helper automatic
+refused sterenn-updates-helper automatic off
 refused sterenn-parental-helper
 refused sterenn-parental-helper set
 refused sterenn-parental-helper set Bob
@@ -275,6 +287,10 @@ SECURE_BOOT=1 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" r
 logged "mokutil --import ${T}/key.der" && ok || fail "driver key not queued with Secure Boot: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run sterenn-updates-helper edition nvidia
 { [[ "${status}" == 0 ]] && ! grep -q sterenn-bootc "${LOG}"; } && ok || fail "nvidia again: ${output}"
+# The automatic updates turned back on, even when masked
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic on
+{ [[ "${status}" == 0 ]] && logged "systemctl unmask uupd.timer" && logged "systemctl enable --now uupd.timer"; } \
+    && ok || fail "automatic on: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
 { logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
     && ok || fail "rollback: ${output}"
@@ -289,6 +305,42 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous tr
     && ok || fail "keep: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper keep
 { [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "keep the version that starts anyway: ${output}"
+# A rollback that fails leaves the note as it was
+echo "sha256:older 45.20261120" > "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:older 45.20261120" ]]; } \
+    && ok || fail "failed rollback, note kept: ${output}"
+rm -f "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" ]]; } && ok || fail "failed rollback, no note: ${output}"
+
+# --- sterenn-bootc -------------------------------------------------------------
+# A check that finds no update, or a download that went well, is noted for
+# the Updates app; an update found or a failure is not
+checked="${T}/checked/update-checked"
+BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "No changes in: "* && -e "${checked}" ]]; } \
+    && ok || fail "bootc check, up to date: ${output}"
+rm -f "${checked}"
+BOOTC_SAYS="Update available for: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
+    && ok || fail "bootc check, update found: ${output}"
+FAILING=upgrade run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 1 && ! -e "${checked}" && ! -e "${T}/progress/update-progress.jsonl" ]]; } \
+    && ok || fail "bootc download failed: ${output}"
+run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && -e "${checked}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "bootc download: ${output}"
+# Right after Go back, the registry still serves the version set aside, which
+# bootc already has: no upgrade, the note stays
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" \
+    BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:left)" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" ]] \
+    && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "bootc after Go back: ${output}"
+rm -f "${T}/bootc-hold"
 
 # --- sterenn-parental-helper -------------------------------------------------
 export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2

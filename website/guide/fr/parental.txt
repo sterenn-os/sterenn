@@ -161,7 +161,7 @@ Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que
 > warn: **Pour que les règles tiennent.** Choisissez un mot de passe de parent que l'enfant ne connaît pas : tapé dans la session de l'enfant, il ne vaut que pour une seule modification. Mettez aussi un mot de passe dans le BIOS (UEFI) de l'ordinateur, et désactivez-y le démarrage depuis USB.
 
 ::: expert
-Le filtre web passe par le filtre familial CleanBrowsing : pour bloquer les sites, les noms des sites ouverts sur le compte de l'enfant lui sont envoyés à la place du serveur DNS habituel. Les règles de chaque enfant sont dans `/etc/sterenn/parental-controls/`, son temps d'écran dans `/var/lib/sterenn/parental-controls/`.
+Le filtre web passe par le filtre familial CleanBrowsing : pour bloquer les sites, les noms des sites ouverts sur le compte de l'enfant lui sont envoyés à la place du serveur DNS habituel. Les règles de chaque enfant sont dans `/var/lib/sterenn/parental-rules/`, son temps d'écran dans `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

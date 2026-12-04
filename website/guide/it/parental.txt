@@ -161,7 +161,7 @@ Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copr
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il figlio non conosce: digitata nella sessione del figlio, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
 ::: expert
-Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del figlio vengono inviati a lui invece che al solito server DNS. Le regole di ogni figlio sono in `/etc/sterenn/parental-controls/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
+Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del figlio vengono inviati a lui invece che al solito server DNS. Le regole di ogni figlio sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:
