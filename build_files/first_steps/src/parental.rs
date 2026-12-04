@@ -314,7 +314,7 @@ fn load_apps() -> Task<Message> {
     Task::perform(
         async {
             tokio::task::spawn_blocking(|| {
-                let lang = std::env::var("LANG").unwrap_or_default();
+                let lang = i18n::locale();
                 let apps = parental_apps::installed(&lang);
                 let ages = parental_ages::ages(&apps);
                 (apps, parental_apps::launchers(&lang), ages)

@@ -11,7 +11,7 @@ Le impostazioni di questa pagina sono in **Impostazioni**, **Accessibilità**. I
 **Grande** ingrandisce insieme il testo, il puntatore e le finestre. **Normale** torna indietro.
 
 1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
-2. Accanto a **Visualizzazione**, fai clic su **Grande**.
+2. Accanto a **Schermo**, fai clic su **Grande**.
 
 La stessa scelta è sulla prima pagina del tour dei primi passi. Su uno schermo piccolo, la riga è invece **Scala dello schermo**: fai clic su **Impostazioni dello schermo**. Per passi più fini, apri **Impostazioni**, poi **Schermi**, e cambia la **Scala**.
 

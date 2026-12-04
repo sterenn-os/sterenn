@@ -644,7 +644,7 @@ pub(super) const TEXTS: &[&str] = &[
     // Your apps (the categories: apps.rs)
     "Install and continue",
     "Installing: {} of {}",
-    "Ticked and grey: already installed.",
+    "Ticked and gray: already installed.",
     "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes.",
     "Back to the list",
     // What the computer needs (last page)

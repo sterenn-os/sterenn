@@ -272,7 +272,7 @@ impl<T: Tour> App<T> {
         let brew = Path::new(devtools::BREW).exists();
         let mut notes: Vec<&str> = Vec::new();
         if !installed.is_empty() {
-            notes.push(tr("Ticked and grey: already installed."));
+            notes.push(tr("Ticked and gray: already installed."));
         }
         if n == DEVELOPMENT && !brew {
             notes.push(tr(

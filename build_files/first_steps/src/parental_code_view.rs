@@ -291,7 +291,7 @@ impl App {
             error_caption(tr("The two codes are not the same.").to_owned())
         } else {
             style::dim_caption(tr(
-                "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here.",
+                "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait.",
             ))
             .center()
             .width(Length::Fill)
@@ -454,7 +454,7 @@ pub(super) const TEXTS: &[&str] = &[
     "4 to 6 digits",
     "Once more",
     "The two codes are not the same.",
-    "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here.",
+    "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait.",
     "Save",
     "Remove the code",
     "Parental code saved",

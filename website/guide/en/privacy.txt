@@ -11,6 +11,7 @@ No account, no advertising, no tracking. What the system contacts on its own:
 - **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
 - **Internet check**: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.
 - **Clock**: the time is set from the public time servers of the NTP pool.
+- **Installation**: from the USB stick, the computer asks Fedora's location service which time zone its internet address is in, to set the clock and suggest that time zone in the installer. The installed system no longer asks.
 - **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. Firefox still asks Mozilla for updates of its add-ons and for its lists of dangerous sites and trackers.
 - **uBlock Origin**, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.
 - **Web apps**: the logos of the sites this tool offers are fetched in the background, once for each account, from Google's icon service, or from the site itself when that service has none. For a site you add, only that site is asked for its name and logo.

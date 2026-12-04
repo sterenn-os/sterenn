@@ -58,7 +58,7 @@ impl App {
                 .map(|app| app.name.as_str())
                 .collect();
             let apps = if names.is_empty() {
-                tr("None").to_owned()
+                tr("No app").to_owned()
             } else {
                 names.join(", ")
             };

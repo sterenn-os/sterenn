@@ -18,7 +18,7 @@ Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règl
 
 !shot parental-add-child | Ajouter un compte enfant : le nom, le mot de passe, une image, les règles de départ et les applications pour enfants. | Ajouter un compte enfant.
 
-Le compte apparaît sur l'écran de connexion. Il commence avec des règles toutes prêtes, que vous changez ensuite : 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. Des **Applis pour enfants** sont installées et autorisées avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Décochez celles qui ne conviennent pas.
+Le compte apparaît sur l'écran de connexion. Il commence avec des règles toutes prêtes, que vous changez ensuite : 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. Des **Applications pour enfants** sont installées et autorisées avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Décochez celles qui ne conviennent pas.
 
 > note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **C'est un enfant** à côté de lui. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
 
@@ -79,7 +79,7 @@ Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seule
 ## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
 Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Applications**, **Quand le temps d'écran est écoulé** propose deux autres choix :
 
-- **Applications pour l'école**, pour laisser finir les devoirs : la session reste ouverte avec seulement les applications et les sites pour l'école. Choisissez-les dans **Applications toujours permises** (au départ : LibreOffice, GCompris et Scratch) et dans **Sites toujours permis**, par exemple l'espace numérique de son école. Les autres applications se ferment, et l'enfant est prévenu une minute avant.
+- **Applications pour l'école**, pour laisser finir les devoirs : la session reste ouverte avec seulement les applications et les sites pour l'école. Choisissez-les dans **Applications toujours autorisées** (au départ : LibreOffice, GCompris et Scratch) et dans **Sites toujours autorisés**, par exemple l'espace numérique de son école. Les autres applications se ferment, et l'enfant est prévenu une minute avant.
 - **Seulement prévenir**, pour les adolescents : la session reste ouverte, et l'enfant est prévenu que le temps est écoulé. Le temps au-delà de la limite apparaît en jaune dans l'onglet **Historique**.
 
 !shot parental-time-over | Le temps restant, ouvert en haut de l'écran de Tom : temps dépassé de 25 min, la barre en jaune, et Demander plus de temps. | Seulement prévenir, sur l'écran de l'enfant.
