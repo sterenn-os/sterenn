@@ -1,0 +1,65 @@
+#!/usr/bin/python3
+"""What a program can check of the rules every window of Sterenn OS follows
+(docs/interface.md): a button showing only a symbol has a name for screen
+readers; the way back to the page before is the link above the title, and
+"Back" is only a wizard's button; every app window closes its dialogs with
+Escape and goes back with Alt + Left and the mouse's back button; colors
+come from the theme; one scale of titles; windows end through
+sterenn_apps::quit. Run by tests/lint.sh."""
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / "build_files/first_steps/src"
+# The wizards, whose steps keep Back next to Next at the bottom
+WIZARDS = {"tour_frame.rs", "parental_code_view.rs", "parental_password_view.rs"}
+# The chevron: the link above a title (style.rs); the history's arrows,
+# which change the period shown, not the page
+CHEVRON = {"style.rs", "parental_history.rs"}
+# Windows of a single page: Escape closes them, there is nothing to go back to
+ONE_PAGE = {"quick.rs": "the quick menu"}
+COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(")
+
+errors = []
+
+
+def fail(path, source, at, message):
+    line = source.count("\n", 0, at) + 1
+    errors.append(f"{path.relative_to(ROOT)}:{line}: {message}")
+
+
+for path in sorted(SRC.glob("*.rs")):
+    # Not the unit tests
+    source = path.read_text().split("#[cfg(test)]")[0]
+    name = path.name
+    for match in re.finditer(r"\bbutton::icon\(", source):
+        chain = source[match.end() :].split(";")[0][:600]
+        if ".name(" not in chain:
+            fail(path, source, match.start(), "a button with only a symbol needs .name(...)")
+    if name not in CHEVRON:
+        for match in re.finditer(r'"go-previous-symbolic"', source):
+            fail(path, source, match.start(), "the way back is style::up_link, above the title")
+    if name not in WIZARDS:
+        for match in re.finditer(r'\btr\(\s*"Back(?: to the list)?"', source):
+            fail(path, source, match.start(), "only a wizard's step has Back: use style::up_link")
+    for match in COLOR.finditer(source):
+        fail(path, source, match.start(), "colors come from the theme (dark and light)")
+    for match in re.finditer(r"\btext::title[14]\(", source):
+        fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
+    for match in re.finditer(r"\biced::exit\(", source):
+        fail(path, source, match.start(), "a window ends through sterenn_apps::quit (lib.rs)")
+    window = re.search(r"\bimpl\b[^{]*\bApplication for\b", source)
+    # (an applet's popup is the panel's: it has no window of its own)
+    if window and "applet::" not in source:
+        if "fn on_escape" not in source:
+            fail(path, source, window.start(), "Escape: closes a dialog, then goes back")
+        if name not in ONE_PAGE and not (
+            "Button::Back" in source and "ArrowLeft" in source
+        ):
+            fail(path, source, window.start(), "Alt + Left and the mouse's back button go back")
+
+print("\n".join(errors))
+print(f"interface: {len(errors)} problem(s) found")
+sys.exit(1 if errors else 0)
