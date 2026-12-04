@@ -25,9 +25,19 @@ La persona può poi cambiare la sua password e la sua immagine nello stesso post
 ## Cambiare o reimpostare una password {#password | Password}
 - **La tua password**: apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**. Fai clic sul tuo nome, poi su **Cambia password**.
 - **Qualcuno ha dimenticato la sua**, un figlio o un adulto: un genitore apre la stessa pagina con il suo account amministratore, fa clic sul nome della persona, poi su **Cambia password**, e ne scrive una nuova.
-- **Hai dimenticato la tua, e nessun altro è amministratore**: non si può reimpostare dal desktop. Chiedi aiuto nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Un secondo adulto con un account amministratore evita questo caso.
+- **Hai dimenticato la tua, e nessun altro è amministratore**: se ne imposta una nuova dalla chiavetta USB, vedi [Hai dimenticato la password](#forgot-password). Un secondo adulto con un account amministratore evita questo caso.
 
 > warn: **La passphrase del disco.** Se il disco è cifrato, viene chiesta una passphrase prima che Sterenn OS si avvii. Nessuno può recuperarla se va persa: scrivila e conservala in un posto sicuro.
+
+## Hai dimenticato la password {#forgot-password | Password dimenticata}
+Quando nessun altro è amministratore, una nuova password si imposta dalla chiavetta USB con cui è stato installato Sterenn OS, o da una nuova: vedi la [guida all'installazione](../../install/). Se il disco è cifrato, serve la sua passphrase.
+
+1. Inserisci la chiavetta USB e avvia il computer da lì, come per l'installazione.
+2. Quando compare il desktop di Sterenn OS, e se la tua tastiera non è americana, aggiungi prima il suo layout: vedi [Cambiare il layout della tastiera](../look/#keyboard-layout). Poi apri **Terminale** con [[Ctrl]] + [[Alt]] + [[T]]. Scrivi `sterenn-reset-password`, poi premi [[Invio]].
+3. Scrivi la passphrase del disco se viene chiesta. Scegli il tuo account, poi scrivi due volte la nuova password.
+4. Riavvia il computer e togli la chiavetta USB. Accedi con la nuova password.
+
+> warn: **Un bambino potrebbe fare lo stesso.** Chiunque avvii il computer da una chiavetta USB può impostare una nuova password. Imposta una password nel BIOS (UEFI) e disattiva l'avvio da USB: vedi [Controllo parentale: cosa non può impedire](../parental/#limits).
 
 ## Cambiare persona senza chiudere la sessione {#switch-user | Cambiare persona}
 Un'altra persona può usare il computer mentre le tue app restano aperte.

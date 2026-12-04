@@ -15,7 +15,7 @@ lead: Seus arquivos, fotos, favoritos e e-mails vêm junto em poucos passos. Fa�
 
 ## As fotos do celular {#phone | Fotos do celular}
 - **Um celular Android**: conecte-o com o cabo USB, desbloqueie-o e escolha a transferência de arquivos na notificação que ele mostra. O celular abre no Arquivos: as fotos estão na pasta **DCIM**.
-- **Um iPhone, ou sem cabo**: instale o **LocalSend** pela COSMIC Store, e o aplicativo gratuito LocalSend no celular. No mesmo Wi-Fi, envie as fotos a partir do celular: o computador as recebe em **Downloads**.
+- **Um iPhone, ou sem cabo**: abra o **LocalSend**, já instalado, e instale o aplicativo gratuito LocalSend no celular. No mesmo Wi-Fi, envie as fotos a partir do celular: o computador as recebe em **Downloads**.
 - **Fotos que já estão on-line** (Google Fotos, iCloud): abra o site do serviço no Firefox para vê-las ou baixá-las.
 
 ## Favoritos e senhas {#browser | Favoritos e senhas}

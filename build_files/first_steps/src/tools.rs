@@ -182,7 +182,7 @@ fn first_tool(args: &[String]) -> Option<Tool> {
             .into_iter()
             .find(|tool| tool.name() == name && *tool != Tool::Parental);
     }
-    // The options of the pages before the toolbox
+    // One option per tool, for launchers and links that open it directly
     options.iter().find_map(|arg| match arg.as_str() {
         "--updates" => Some(Tool::Update),
         "--maintenance" => Some(Tool::Space),

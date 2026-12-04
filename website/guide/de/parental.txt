@@ -50,8 +50,8 @@ Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser u
 
 - **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
 - **Gesperrte Websites** fügt eigene Websites hinzu. Die fertige Liste **Soziale Netzwerke** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
-- **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt. Die Websites unter **Kürzlich gesperrt** lassen sich mit einem Klick erlauben.
-- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Onlinespiele, Videoanrufe und VPNs funktionieren nicht.
+- **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt.
+- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht.
 
 !shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites. | Der Reiter Internet eines Kindes.
 

@@ -50,8 +50,8 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 
 - **Bloquer les sites inadaptés** est activé dès le départ : les contenus pour adultes, les jeux d'argent et les sites malveillants sont bloqués, et la recherche sécurisée est imposée.
 - **Sites bloqués** ajoute vos propres sites. La liste toute prête **Réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
-- **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur. Les sites **Bloqués récemment** s'y autorisent d'un clic.
-- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas.
+- **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
+- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas.
 
 !shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Exceptions au filtre, Seulement les sites autorisés et Sites bloqués. | L'onglet Internet d'un enfant.
 

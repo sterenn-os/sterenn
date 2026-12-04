@@ -11,6 +11,9 @@ built, tested and published by CI from this repository.
 - Questions and ideas: [Discussions](https://github.com/sterenn-os/sterenn/discussions).
 - Security problems: privately, see [SECURITY.md](SECURITY.md).
 
+Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md); how
+decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
+
 ## Changes
 
 1. Open a pull request against `main`. Everything in the repository is in
@@ -57,7 +60,7 @@ its service) are one Rust workspace in `build_files/first_steps`. On Fedora,
 or in a Fedora toolbox on Sterenn OS:
 
 ```bash
-sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel
+sudo dnf install cargo rust clippy rustfmt gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel libxcrypt-devel python3
 cd build_files/first_steps
 cargo test --locked                                  # the unit tests
 cargo clippy --locked --all-targets -- -D warnings   # a warning fails the image build
@@ -68,7 +71,8 @@ cargo run --locked --bin sterenn-tools -- --check    # every text has its transl
 From the root of the repository:
 
 ```bash
-just lint    # the static checks of pull requests (needs shellcheck)
+sudo dnf install just ShellCheck
+just lint    # the static checks of pull requests
 just build   # the whole image, with podman
 ```
 
@@ -112,7 +116,13 @@ every language. To add a language:
   `hreflang` links of every page. Add its copy button labels to
   `website/site.js`. For the guide, translate `website/guide/en/` into
   `website/guide/<language>/` and add the language to `LANGS` and `WORDS`
-  in `website/guide/build.py`.
+  in `website/guide/build.py`, and to `LANGS` in
+  `tests/check-guide-labels.py`.
+- The documentation in the session language: add the language's website
+  folder to `site_folder_of` in `build_files/first_steps/src/i18n.rs` (the
+  apps' "?" buttons) and to the `case` of `system_files/usr/bin/sterenn-docs`
+  (the Documentation launcher and the tips), and a line for it in the
+  `docs` checks of `tests/check-scripts.sh`.
 
 A new text in an app goes through `tr("…")` and into its program's
 template and every `.po` file. The pull request lint fails if a `tr("…")`

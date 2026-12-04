@@ -370,6 +370,11 @@ mod tests {
             ("sterenn", "sterenn"),
             ("Portable de Léa", "Portable-de-Lea"),
             ("Léa's laptop", "Leas-laptop"),
+            // (the other examples of the guide, devices.txt)
+            ("Léas Laptop", "Leas-Laptop"),
+            ("Portátil de Léa", "Portatil-de-Lea"),
+            ("Portatile di Léa", "Portatile-di-Lea"),
+            ("Notebook da Léa", "Notebook-da-Lea"),
             ("L’ordi de Zoé", "Lordi-de-Zoe"),
             ("  PC   du salon  ", "PC-du-salon"),
             ("Bureau.maison", "Bureau-maison"),

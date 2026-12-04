@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
 """Checks that a selected account picture's ring is round and centered on it.
 
-Account pictures are discs, the one picked outlined by a 2 px ring in the
-accent color: on the login screen (a ring 2 px outside the picture) and in
-Parental controls' "Add a child account" (a ring over the picture's edge).
-A picture drawn half a pixel off puts its ring a pixel beside it
-(build_files/first_steps/src/whole_pixels.rs).
+The picked picture is outlined by a 2 px ring in the accent color: on the
+login screen (2 px outside it) and in Parental controls' "Add a child
+account" (over its edge). A picture drawn half a pixel off puts its ring a
+pixel beside it (build_files/first_steps/src/whole_pixels.rs).
 
-In each screenshot below, the ring is the hollow, square-sized patch of the
-accent color. It must be:
+The ring is the hollow, square-sized patch of the accent color. It must be:
 - As wide as it is high, and as thick on each side.
-- Round: each of its pixels lies at most its radius from its middle (the
-  corners of a rounded square lie further out), all around.
-- Centered: just outside it, left and right look alike, and top and bottom
-  too (a ring a pixel off leaves a line of the picture on one side).
+- Round: no pixel further than its radius from its middle.
+- Centered: just outside it, left and right look alike, top and bottom too.
 
 Usage: tests/check-avatar-rings.py <screenshot dir>
 Exits 1 when a screenshot lacks its ring or the ring is off.

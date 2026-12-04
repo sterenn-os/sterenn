@@ -1,24 +1,19 @@
 #!/usr/bin/env python3
 """The release wallpapers: one per Sterenn OS release, after its star
-(build_files/release-names), each the default wallpaper of its release. They
-follow the same rules, so that they make a series:
-- the release's star sits where the logo sits on the arcs wallpaper, left of
-  centre, the only star with four thin rays
-- its constellation, from the stars' real positions (stars.py), drawn as on
-  a sky chart (azimuthal equidistant projection around the star, north up
-  and east left as seen looking up), turned so that it unfolds from the star
-  towards the lower right, the same size for every release, inside BOX:
-  clear of the panel, the dock and the name, and whole on 4:3 screens
-- circles around the star, as far apart on every release, that echo the
-  orbits of the arcs wallpaper, over its night-blue field
-  (shaders/release.frag); only the scatter of the small stars changes
-- "Sterenn OS" and the release's name in the bottom right corner, where
-  the arcs wallpaper had its name, the release's name in Manrope Regular,
-  pale blue (release-glyphs.json, written by release_glyphs.py)
+(build_files/release-names), each its release's default wallpaper. They
+make a series:
+- the star sits where the logo sits on the arcs wallpaper, with four rays;
+- its constellation (stars.py) is drawn as on a sky chart around it, turned
+  to unfold towards the lower right, the same size every time, inside BOX
+  (clear of the panel, the dock and the name, whole on 4:3 screens);
+- circles around the star echo the arcs' orbits on its night-blue field
+  (shaders/release.frag); only the small stars' scatter changes;
+- "Sterenn OS" and the release's name in the bottom right corner, the name in
+  Manrope Regular, pale blue (release-glyphs.json, from release_glyphs.py).
+Needs numpy, pillow and scipy, and node with playwright.
 Usage: release.py OUT_DIR   (sterenn-<Fedora release>-<name>.jpg for each
                              release up to Containerfile's BASE_TAG)
        release.py --defines NAME   (the shader's defines, to try changes)
-Needs numpy, pillow and scipy, and node with playwright.
 """
 import json
 import math

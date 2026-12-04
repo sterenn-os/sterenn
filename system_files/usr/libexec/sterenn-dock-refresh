@@ -7,7 +7,7 @@
 # starts: a pinned app whose launcher is not there yet keeps a blank icon
 # that opens nothing until the next login. Once such a launcher appears, the
 # applet is stopped; COSMIC's panel starts it again at once, and it reads
-# the launchers anew.
+# the launchers anew. Goes once cosmic-app-list follows new launchers itself.
 #
 # Runs at every login (/etc/xdg/autostart/io.github.sterenn_os.DockRefresh.desktop)
 # and ends at once when no pinned app is missing.

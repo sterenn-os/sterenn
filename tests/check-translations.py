@@ -1,17 +1,17 @@
 #!/usr/bin/python3
-"""Every text the apps translate in place, tr("..."), is in the template
-(.pot) of each program that compiles it, so that it cannot slip through
-untranslated. The programs' own `--check` (run by the image build) then
-makes sure every template text is translated in every language; it only
-sees the lists of texts the programs keep (TEXTS), which this check
-completes. A text is also defined only once in each template and
-translation: gettext's own tools (msgfmt, translation editors) refuse a
-file with a text twice. A text that two programs share reads the same in
-both (the same button, the same name), French and Italian use the
-typographic apostrophe (l’écran), and no space comes before "…". A
-translation keeps the places of its text that the app fills ({}, {name}):
-without one, the version, the name or the time it stands for is not shown.
-Run by tests/lint.sh."""
+"""Checks the apps' translations beyond what each program's own `--check`
+(run by the image build) sees:
+- Every text translated in place, tr("..."), is in the template (.pot) of
+  each program that compiles it, so it cannot slip through untranslated.
+- A text is defined once in each template and translation (msgfmt and
+  translation editors refuse a text twice).
+- A text two programs share reads the same in both.
+- French and Italian use the typographic apostrophe (l’écran), and no space
+  comes before "…".
+- A translation keeps the places its text fills ({}, {name}), or the
+  version, name or time they stand for is not shown.
+Run by tests/lint.sh.
+"""
 
 import pathlib
 import re

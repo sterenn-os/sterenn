@@ -44,4 +44,8 @@ if ! mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
     gum confirm --default=false "Continue anyway?" || exit 0
 fi
 
+echo
+echo "Keep the disk passphrase written down somewhere safe: the TPM can refuse"
+echo "to unlock the disk one day (after a firmware update, or with Secure Boot"
+echo "turned off), and the passphrase is then the only way in."
 exec "${UPSTREAM}"

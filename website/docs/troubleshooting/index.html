@@ -32,7 +32,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Why</a>
         <a class="text" href="../../install/">Install</a>
@@ -146,7 +146,7 @@
         <summary><strong>For experienced users</strong></summary>
         <div>
           <div class="code">
-            <pre><code>sudo bootc rollback            # use the previous version at the next restart
+            <pre tabindex="0"><code>sudo bootc rollback            # use the previous version at the next restart
 sudo systemctl reboot
 ujust toggle-updates disable   # pause automatic updates
 ujust toggle-updates enable    # turn them back on later</code></pre>
@@ -164,7 +164,7 @@ ujust toggle-updates enable    # turn them back on later</code></pre>
         <li>Type the commands below, each followed by <kbd>Enter</kbd>: they reset the desktop settings (your files and apps are not touched), then restart.</li>
       </ol>
       <div class="code">
-        <pre><code>ujust reset-cosmic-config
+        <pre tabindex="0"><code>ujust reset-cosmic-config
 sudo systemctl reboot</code></pre>
         <button type="button" class="copy" data-copy>Copy</button>
       </div>
@@ -203,7 +203,7 @@ sudo systemctl reboot</code></pre>
         <div>
           <p>Repair the installed Flatpaks, or start an app with fresh settings by moving its data aside (put the folder back to undo):</p>
           <div class="code">
-            <pre><code>flatpak update
+            <pre tabindex="0"><code>flatpak update
 sudo flatpak repair
 flatpak list --app
 mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
@@ -226,7 +226,7 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
         <div>
           <p>Close a Flatpak app that does not answer any more:</p>
           <div class="code">
-            <pre><code>flatpak ps
+            <pre tabindex="0"><code>flatpak ps
 flatpak kill org.example.App</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>
@@ -298,7 +298,7 @@ flatpak kill org.example.App</code></pre>
         <div>
           <p>Run the update by hand to see the error, and check that automatic updates are on:</p>
           <div class="code">
-            <pre><code>ujust update
+            <pre tabindex="0"><code>ujust update
 ujust toggle-updates</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>
@@ -340,7 +340,7 @@ ujust toggle-updates</code></pre>
         <div>
           <p>The same report from a terminal, then the errors of the previous boot, if the problem showed up then:</p>
           <div class="code">
-            <pre><code>ujust report-bug
+            <pre tabindex="0"><code>ujust report-bug
 sudo journalctl -b -1 -p err --no-pager</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>
@@ -367,7 +367,7 @@ sudo journalctl -b -1 -p err --no-pager</code></pre>
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Simple, safe Linux for the whole family.</p>
       </div>
       <nav aria-labelledby="footer-discover">

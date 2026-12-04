@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
 """Waits until a window has opened on the virtual machine's screen and the
-screen stands still.
+screen stands still: for the desktop tour, between starting a program and
+its screenshot.
 
-For the desktop tour, between starting a program and its screenshot. A
-window shows within a second or two and most pages are filled soon after, so
-this waits for that rather than for a fixed time:
-- for a window to show: a large change since the first frame, taken as the
-  program starts;
-- then for the screen to stand still for <still> seconds;
-- and for <least> seconds in all, for what a page reads a little late.
-After <most> seconds it stops waiting, for a screen that keeps moving or a
-window that did not show.
-
-Changes are looked for between the top panel (its clock) and the dock (the
-app's running dot). A change of NOISE pixels or less does not count: a
-blinking text cursor is smaller. A few frames a second are enough, and leave
-the processor to the virtual machine.
+It waits for a large change since the first frame (the window showing),
+then for the screen to stand still for <still> seconds, and for <least>
+seconds in all, for what a page reads a little late. After <most> seconds it
+stops. Changes are looked for between the top panel (its clock) and the dock
+(the app's running dot); NOISE pixels or fewer do not count (a blinking
+cursor is smaller). A few frames a second leave the processor to the VM.
 
 Usage: tests/wait-still.py <QMP socket> <work dir> <least> <still> <most>
 Prints "still after <s> s (window shown at <s> s, last change at <s> s)",

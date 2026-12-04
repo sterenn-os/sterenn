@@ -32,7 +32,7 @@
   <a class="skip" href="#main">Saltar al contenido</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Por qué</a>
         <a class="text" href="../../install/">Instalar</a>
@@ -84,6 +84,7 @@
               <li><a href="#accounts">Una cuenta cada uno</a></li>
               <li><a href="#add-adult">Añadir un adulto</a></li>
               <li><a href="#password">Contraseñas</a></li>
+              <li><a href="#forgot-password">Contraseña olvidada</a></li>
               <li><a href="#switch-user">Cambiar de persona</a></li>
               <li><a href="#family-folder">La carpeta Familia</a></li>
             </ul>
@@ -144,9 +145,21 @@
       <ul>
         <li><b>Tu propia contraseña</b>: abre <b>Configuración</b>, luego <b>Sistema y Cuentas</b> y luego <b>Usuarios</b>. Haz clic en tu nombre y luego en <b>Cambiar la contraseña</b>.</li>
         <li><b>Alguien ha olvidado la suya</b>, un niño o un adulto: un padre abre la misma página con su cuenta de administrador, hace clic en el nombre de la persona y luego en <b>Cambiar la contraseña</b>, y escribe una nueva.</li>
-        <li><b>Has olvidado la tuya, y nadie más es administrador</b>: no se puede restablecer desde el escritorio. Pide ayuda en las <a href="https://github.com/sterenn-os/sterenn/discussions" hreflang="en">Discusiones</a> (en inglés). Un segundo adulto con una cuenta de administrador evita este caso.</li>
+        <li><b>Has olvidado la tuya, y nadie más es administrador</b>: se pone una nueva desde la memoria USB, consulta <a href="#forgot-password">Has olvidado tu contraseña</a>. Un segundo adulto con una cuenta de administrador evita este caso.</li>
       </ul>
       <p class="note warn"><strong>La frase de contraseña del disco.</strong> Si el disco está cifrado, se pide una frase de contraseña antes de que arranque Sterenn OS. Nadie puede recuperarla si se pierde: apúntala y guárdala en un lugar seguro.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="forgot-password">Has olvidado tu contraseña</h2>
+      <p>Cuando nadie más es administrador, se pone una contraseña nueva desde la memoria USB con la que se instaló Sterenn OS, o desde una nueva: consulta la <a href="../../install/">guía de instalación</a>. Si el disco está cifrado, hace falta su frase de contraseña.</p>
+      <ol class="do">
+        <li>Conecta la memoria USB y arranca el ordenador desde ella, como para la instalación.</li>
+        <li>Cuando aparezca el escritorio de Sterenn OS, y si tu teclado no es estadounidense, añade primero su distribución: consulta <a href="../look/#keyboard-layout">Cambiar la distribución del teclado</a>. Luego abre <b>Terminal</b> con <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>. Escribe <code>sterenn-reset-password</code> y pulsa <kbd>Intro</kbd>.</li>
+        <li>Escribe la frase de contraseña del disco si se pide. Elige tu cuenta y escribe dos veces la contraseña nueva.</li>
+        <li>Reinicia el ordenador y quita la memoria USB. Inicia sesión con la contraseña nueva.</li>
+      </ol>
+      <p class="note warn"><strong>Un niño podría hacer lo mismo.</strong> Cualquiera que arranque el ordenador desde una memoria USB puede poner una contraseña nueva. Pon una contraseña en la BIOS (UEFI) y desactiva el arranque desde USB: consulta <a href="../parental/#limits">Control parental: lo que no puede impedir</a>.</p>
     </section>
 
     <section class="block">
@@ -202,7 +215,7 @@
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Linux sencillo y seguro, para toda la familia.</p>
       </div>
       <nav aria-labelledby="footer-discover">

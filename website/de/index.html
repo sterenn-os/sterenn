@@ -32,7 +32,7 @@
   <a class="skip" href="#main">Zum Inhalt springen</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="./"><img src="../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="./"><img src="../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="./why/">Warum</a>
         <a class="text" href="./install/">Installieren</a>
@@ -66,6 +66,7 @@
     </nav>
   </header>
 
+  <main id="main">
 <section class="hero">
     <div class="hero-text">
       <h1>Einfaches, sicheres Linux <span class="soft">für die ganze Familie</span></h1>
@@ -89,7 +90,6 @@
     </ul>
   </section>
 
-  <main id="main">
     <section class="section center" aria-labelledby="features">
       <p class="eyebrow">Für alle gemacht</p>
       <h2 id="features">Alles, was Sie brauchen, ohne Terminal</h2>
@@ -200,7 +200,7 @@
         <summary><span><strong>Schon auf Bluefin, Aurora, Bazzite oder Fedora Atomic?</strong> Direkt umsteigen.</span></summary>
         <div>
           <div class="code">
-            <pre><code><span data-nvidia-only hidden>ujust enroll-secure-boot-key   # nur wenn Secure Boot an ist
+            <pre tabindex="0"><code><span data-nvidia-only hidden>ujust enroll-secure-boot-key   # nur wenn Secure Boot an ist
 </span>sudo bootc switch ghcr.io/sterenn-os/<span data-image>sterenn</span>:stable
 sudo systemctl reboot</code></pre>
             <button type="button" class="copy" data-copy>Kopieren</button>
@@ -262,7 +262,7 @@ sudo systemctl reboot</code></pre>
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="./"><img src="../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="./"><img src="../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Einfaches, sicheres Linux für die ganze Familie.</p>
       </div>
       <nav aria-labelledby="footer-discover">

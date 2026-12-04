@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A comment stays short enough to be read: more than LIMIT lines in a row
 is a page of documentation, which belongs in docs/ or in a script's --help.
+Python docstrings count too, up to their "Usage" text, which is the help.
 A block that has to be longer (a table, a file format) says why on a line
 of its own: "long comment: <reason>".
 A comment describes the code as it is: words that tell its history
@@ -8,6 +9,7 @@ A comment describes the code as it is: words that tell its history
 
 Usage: tests/check-comments.py, from the root of the repository (tests/lint.sh)
 """
+import ast
 import re
 import subprocess
 import sys
@@ -41,6 +43,29 @@ def blocks(path, lines):
             block = []
 
 
+def docstrings(path, text):
+    """The docstrings of a Python file, without their usage text and the
+    blank lines before it: (first line number, their lines)."""
+    if not (path.endswith(".py") or re.match(r"#!.*python", text)):
+        return
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            doc = ast.get_docstring(node, clean=False)
+            if doc is None:
+                continue
+            lines = doc.strip("\n").split("\n")
+            usage = next((i for i, line in enumerate(lines) if line.strip().startswith("Usage")),
+                         len(lines))
+            lines = lines[:usage]
+            while lines and not lines[-1].strip():
+                lines.pop()
+            yield node.body[0].lineno, lines
+
+
 def main():
     files = subprocess.run(["git", "ls-files"], capture_output=True, text=True,
                            check=True).stdout.splitlines()
@@ -50,10 +75,10 @@ def main():
             continue
         try:
             with open(path, encoding="utf-8") as source:
-                lines = source.read().split("\n")
+                text = source.read()
         except (UnicodeDecodeError, OSError):
             continue
-        for first, block in blocks(path, lines):
+        for first, block in [*blocks(path, text.split("\n")), *docstrings(path, text)]:
             if len(block) > LIMIT and not any(MARK in line for line in block):
                 print(f"{path}:{first}: a comment of {len(block)} lines, more than {LIMIT}: "
                       "shorten it, or move it to docs/ or to --help")

@@ -96,7 +96,7 @@ fi
 grep -q "alias ff='ublue-fastfetch'" /etc/profile.d/sterenn-fastfetch.sh
 # Terminal welcome banner (uwelcome): Sterenn OS links and tips, no
 # Bluefin links, launchers or commands left
-# (uwelcome only reads config.toml since projectbluefin/common #1662)
+# (uwelcome reads only config.toml, projectbluefin/common #1662)
 test ! -e /etc/uwelcome/config.json
 [[ "$(grep -E '^url = ' /etc/uwelcome/config.toml)" == 'url = "https://github.com/sterenn-os/sterenn/issues"
 url = "https://github.com/sterenn-os/sterenn/discussions"
@@ -372,12 +372,14 @@ for f in bin/ujust share/ublue-os/just/00-entry.just share/ublue-os/just/apps.ju
          share/ublue-os/just/default.just share/ublue-os/just/update.just; do
     test -e "/usr/${f}"
 done
-# Sterenn OS recipes (60-custom.just) parse and are listed by ujust
-recipes="$(just --justfile /usr/share/ublue-os/just/00-entry.just --summary)"
+# Sterenn OS recipes (60-custom.just) parse and are listed by ujust, and so
+# are the inherited ones the guide names
+recipes="$(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n')"
 for recipe in toggle-dark-mode reset-cosmic-theme reset-cosmic-config export-cosmic-config \
-              install-microsoft-fonts install-cli-tools report-bug enroll-secure-boot-key \
-              switch-channel install-gaming clean-system; do
-    grep -qw -- "${recipe}" <<<"${recipes}"
+              install-microsoft-fonts install-cli-tools install-dev-tools report-bug \
+              enroll-secure-boot-key switch-channel install-gaming clean-system \
+              toggle-battery-limit toggle-flatpark toggle-tpm2 toggle-updates update update-firmware; do
+    grep -qx -- "${recipe}" <<<"${recipes}" || { echo "ujust has no recipe ${recipe}"; exit 1; }
 done
 
 # `ujust report-bug`: the system details script runs anywhere (here without

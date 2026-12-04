@@ -2,18 +2,15 @@
 """Write the Sterenn OS logo as terminal art for fastfetch.
 
 Writes system_files/usr/share/ublue-os/fastfetch/sterenn-{dark,light}.txt
-(24-bit color art, shown by `fastfetch` through ublue-fastfetch). The light
-version uses the mark's colors for light backgrounds (branding/logo/mark.py),
-where its palest blue would fade away.
+(24-bit color art for ublue-fastfetch); the light one uses the mark's
+colors for light backgrounds (branding/logo/mark.py).
 
-The art is text: each cell that holds part of the mark is one glyph of the
-Sterenn Prompt font (branding/prompt-font), which draws the mark's exact
-shape inside that cell, in the cell's color. So the disc is as round and its
-edges as smooth as text, at any zoom. Cells keep the terminal's own
-background (no background colors): the Sterenn OS terminal is translucent,
-and an opaque background would show as dark squares around the shapes.
+Each cell holding part of the mark is one glyph of the Sterenn Prompt font
+(branding/prompt-font), which draws the mark's exact shape in that cell: as
+round and smooth as text, at any zoom. Cells keep the terminal's background,
+as the translucent terminal would show opaque ones as dark squares.
 
-Needs fontTools: python3 branding/fastfetch/build.py
+Usage: python3 branding/fastfetch/build.py   (needs fontTools)
 """
 
 import importlib.util

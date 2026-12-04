@@ -15,7 +15,7 @@ lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den R
 Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek. Eine angehakte, graue App gehört zu Sterenn OS. Die Tour „Erste Schritte“ bietet dieselbe Auswahl.
 
 ## Jede andere App finden {#store | Andere Apps}
-**COSMIC Store** bietet Tausende weitere Apps, kostenlos, von Flathub. Sie aktualisieren sich selbst und können dem System nicht schaden.
+**COSMIC Store** bietet Tausende weitere Apps, kostenlos, von Flathub. Sie aktualisieren sich selbst und können das System nicht verändern. Manche können Ihre Dateien öffnen: [Worauf jede App zugreifen darf](../privacy/#permissions) zeigt, wie Sie das prüfen.
 
 1. Öffnen Sie **COSMIC Store** im Dock.
 2. Tippen Sie den Namen der App oben links in die Suche und klicken Sie sie an.

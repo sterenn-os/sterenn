@@ -9,7 +9,7 @@
 # fixed dark gray (CLEAR_COLOR in src/backend/render/mod.rs, "TODO use a
 # theme neutral color" upstream), a gray flash between the black boot screen
 # and the wallpaper at startup and at each login. Black continues the boot
-# screen instead.
+# screen instead. Goes once upstream's color is black or follows the theme.
 set -euox pipefail
 
 TOPDIR=/rpmbuild

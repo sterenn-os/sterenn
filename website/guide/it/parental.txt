@@ -50,8 +50,8 @@ La scheda **Internet** stabilisce cosa può aprire il figlio, in ogni browser e 
 
 - **Blocca i siti non adatti** è attivo fin dall'inizio: i contenuti per adulti, il gioco d'azzardo e i siti malevoli sono bloccati, e la ricerca sicura è imposta.
 - **Siti bloccati** aggiunge siti a tua scelta. L'elenco già pronto **Social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
-- **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore. I siti **Bloccati di recente** si possono consentire con un clic.
-- **Solo siti consentiti**, per i più piccoli: il figlio apre solo i siti del tuo elenco. I giochi online, le videochiamate e le VPN non funzionano.
+- **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
+- **Solo siti consentiti**, per i più piccoli: il figlio apre solo i siti del tuo elenco. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano.
 
 !shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati. | La scheda Internet di un figlio.
 

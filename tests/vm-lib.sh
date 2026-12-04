@@ -2044,6 +2044,11 @@ parental_checks() {
             | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
         || { problem "sterenn-parental-helper could not create a child account"; return 1; }
     vm "id -nG ${PARENTAL_CHILD} | grep -qw wheel" && problem "the child account is an administrator"
+    # Its folder is its own: another account cannot open it (the guide says so)
+    vm "home=\$(getent passwd ${PARENTAL_CHILD} | cut -d: -f6) \
+            && [ \"\$(stat -c %a \"\${home}\")\" = 700 ] \
+            && ! runuser -u ${DEMO_USER} -- ls \"\${home}\" >/dev/null 2>&1" \
+        || problem "another account can open the child's folder"
     # A game from Flathub, allowed to Léa: her list of applications shows the
     # age it declares (screenshot below). It downloads during the checks
     vm "rm -f /var/tmp/rated-app.done; setsid -f sh -c 'timeout 900 flatpak install --system \
@@ -2306,11 +2311,22 @@ PROBE
     # the agent of its session warns. From here on it is Tom, the family's
     # second child (the screenshots show one family: Alex, Léa and Tom)
     vm "usermod -c Tom ${DEMO_USER}" || warn "could not rename the test user Tom"
+    # The time zone: an adult's session changes it, a child's asks a parent
+    # (polkit's answer for a program of the session: 0 yes, 2 a password)
+    local zone="runuser -u ${DEMO_USER} -- sh -c \
+        'pkcheck --action-id org.freedesktop.timedate1.set-timezone --process \$\$'"
+    local adult_zone=1
+    vm "${zone}" >/dev/null 2>&1 \
+        || { adult_zone=0; warn "polkit does not let the adult change the time zone: the child's check is skipped"; }
     demo_rules() { # <more rules, each after a comma>
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false$1}' \
             | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}"
     }
     demo_rules "" || problem "sterenn-parental-helper set failed"
+    if ((adult_zone)) && wait_for 30 "id -nG ${DEMO_USER} | grep -qw sterenn-children" \
+        && vm "${zone}" >/dev/null 2>&1; then
+        problem "a child can change the time zone without a parent"
+    fi
     # A usual day for the screenshots the website shows: 2 h a day
     usual_rules() {
         vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \

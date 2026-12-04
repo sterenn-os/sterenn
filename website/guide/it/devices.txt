@@ -37,7 +37,7 @@ Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth
 
 !shot computer-name | Cosa c'è dentro: il modello, il processore, la memoria, la scheda grafica, l'archiviazione e la versione, e il nome del computer mentre viene cambiato. | Rinominare il computer, in Cosa c'è dentro.
 
-Spazi e accenti diventano ciò che una rete accetta: *Léa's laptop* diventa `Leas-laptop`. La stessa pagina mostra di cosa è fatto il computer.
+Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa `Portatile-di-Lea`. La stessa pagina mostra di cosa è fatto il computer.
 
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
 Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.

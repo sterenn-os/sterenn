@@ -3,13 +3,11 @@
 programs to the website.
 
 - Every link of a page to another page of the site, or to a part of a page
-  ("#updates"), leads to a page and a part that exist. The site's own
-  address written in full (the links between languages, the address given to
-  search engines) is checked the same way.
-- Every page of the site that a program of the image opens exists, with its
-  part: the "?" buttons of Sterenn OS Tools, the tours, the Documentation
-  launcher, the tips of the terminal. The apps open the page of the session
-  language, so it must be there in every language.
+  ("#updates"), leads to a page and a part that exist, the site's own
+  address written in full included.
+- Every page a program of the image opens exists in every language, with
+  its part: the "?" buttons of Sterenn OS Tools, the tours, the
+  Documentation launcher, the tips of the terminal.
 
 website/build.sh checks the rest: the images, and that the pages of every
 language have the same parts. Run by tests/lint.sh.

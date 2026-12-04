@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """Write release-glyphs.json: the outlines of every release name of
-build_files/release-names ("Polaris"...) in Manrope Regular (weight 400), for
-the release wallpapers' corner (release.py), where the name follows
-"Sterenn OS" (logo/glyphs.json, SemiBold). Same units and layout as
-logo/glyphs.py: the font's (2000 per em), y down, the baseline at 0, the
-first letter's left edge at 0, a slightly tighter tracking. "space" is the
-gap from the ink of the "S" that ends "Sterenn OS" to the next word's pen
-position (the S's right side bearing and a SemiBold space), "lead" the left
-side bearing of each name's first letter: together, the usual word gap.
+build_files/release-names in Manrope Regular, for the release wallpapers'
+corner (release.py), after "Sterenn OS" (logo/glyphs.json, SemiBold).
+Same units and layout as logo/glyphs.py (2000 per em, y down, baseline and
+first letter's left edge at 0, a slightly tighter tracking). "space" (from
+the ink of the last "S" to the next pen position) and "lead" (the name's
+first left side bearing) make the usual word gap together.
 
-Needs fontTools and Manrope's variable font from Google Fonts:
+Usage (needs fontTools and Manrope's variable font from Google Fonts):
   curl -fsSLo Manrope.ttf 'https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf'
   python3 release_glyphs.py Manrope.ttf
 """
