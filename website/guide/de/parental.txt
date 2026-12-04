@@ -51,7 +51,7 @@ Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser u
 - **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
 - **Gesperrte Websites** fügt eigene Websites hinzu. Die fertige Liste **Soziale Netzwerke** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt. Die Websites unter **Kürzlich gesperrt** lassen sich mit einem Klick erlauben.
-- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Onlinespiele, Videoanrufe und VPNs funktionieren nicht.
+- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
 
 !shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites. | Der Reiter Internet eines Kindes.
 
@@ -87,7 +87,7 @@ Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite d
 Zur Schlafenszeit schließt sich die Sitzung trotzdem.
 
 ## Mehr Zeit geben {#more-time | Mehr Zeit}
-Das Kind bittet darum, und ein Elternteil gibt die Zeit mit seinem Passwort, am Computer des Kindes.
+Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes oder von seinem eigenen Konto aus.
 
 1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm oder in der Warnung.
 2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
@@ -97,10 +97,13 @@ Das Kind bittet darum, und ein Elternteil gibt die Zeit mit seinem Passwort, am 
 
 Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
 
-### Mit einem Elterncode
-Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+### Von Ihrem Konto aus
+Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.
 
-!shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Das Passwort verwenden, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
+### Mit einem Elterncode
+Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**: Ihr Passwort wird dort nicht mehr eingetippt. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+
+!shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
 
 Nach 3 falschen Codes kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 

@@ -143,6 +143,18 @@ msgstr "Plus de temps pour {}"
 msgid "A parent confirms with their password."
 msgstr "Un parent confirme avec son mot de passe."
 
+msgid "You confirm with your password."
+msgstr "Vous confirmez avec votre mot de passe."
+
+msgid "More time…"
+msgstr "Plus de temps…"
+
+msgid "More time given to {}."
+msgstr "Temps en plus donné à {}."
+
+msgid "Screen time is used up for today."
+msgstr "Le temps d’écran est épuisé pour aujourd’hui."
+
 msgid "{} minutes left"
 msgstr "Plus que {} minutes"
 
@@ -262,6 +274,12 @@ msgstr "L’application {} n’est pas autorisée"
 
 msgid "A parent must allow it first in Parental controls."
 msgstr "Un parent doit d’abord l’autoriser dans le Contrôle parental."
+
+msgid "The site {} is not allowed"
+msgstr "Le site {} n’est pas autorisé"
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr "Sur ce compte, seuls les sites autorisés par un parent s’ouvrent. Demande à un parent si tu en as besoin."
 
 msgid "Program blocked"
 msgstr "Programme bloqué"
@@ -1005,9 +1023,6 @@ msgstr "Pour lever la limite d’aujourd’hui de {}."
 
 msgid "A parent types their code."
 msgstr "Un parent tape son code."
-
-msgid "Use the password"
-msgstr "Utiliser le mot de passe"
 
 msgid "Confirm"
 msgstr "Confirmer"

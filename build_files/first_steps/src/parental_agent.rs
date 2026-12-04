@@ -194,7 +194,11 @@ pub(super) fn more_time_launcher(show: bool) {
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName={}\nComment={}\nIcon={ICON}\nExec=/usr/libexec/sterenn-parental-controls --more-time\nCategories=Utility;\nTerminal=false\n",
         tr("Ask for more time"),
-        tr("A parent confirms with their password."),
+        if parental_code::has_code() {
+            tr("A parent confirms with the parental code.")
+        } else {
+            tr("A parent confirms with their password.")
+        },
     );
     if std::fs::read_to_string(&path).ok().as_deref() == Some(entry.as_str()) {
         return;

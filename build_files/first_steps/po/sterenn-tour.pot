@@ -1112,6 +1112,9 @@ msgstr ""
 msgid "Ask a parent: they confirm with their password."
 msgstr ""
 
+msgid "Ask a parent: they confirm with the parental code."
+msgstr ""
+
 msgid "See how"
 msgstr ""
 

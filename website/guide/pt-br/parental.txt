@@ -51,7 +51,7 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 - **Bloquear sites inadequados** fica ativado desde o início: conteúdo adulto, apostas e sites maliciosos são bloqueados, e a busca segura é obrigatória.
 - **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano. Os sites **Bloqueados recentemente** podem ser permitidos com um clique.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Jogos online, chamadas de vídeo e VPNs não funcionam.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
 !shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Exceções ao filtro, Só sites permitidos e Sites bloqueados. | A aba Internet de uma criança.
 
@@ -87,7 +87,7 @@ Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **
 Na hora de dormir, a sessão se fecha do mesmo jeito.
 
 ## Dar mais tempo {#more-time | Mais tempo}
-A criança pede, e um responsável concede com a própria senha, no computador da criança.
+A criança pede, e um responsável concede no computador da criança, ou da própria conta.
 
 1. A criança clica em **Pedir mais tempo**, no tempo restante no alto da tela ou no aviso.
 2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h**, **2 h**, ou digite-a. Para o resto do dia, ative **Sem limite hoje**.
@@ -97,10 +97,13 @@ A criança pede, e um responsável concede com a própria senha, no computador d
 
 É possível dar no máximo 4 h de uma vez. Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
 
-### Com um código dos responsáveis
-Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+### Da sua conta
+A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
 
-!shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
+### Com um código dos responsáveis
+Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**: sua senha não é mais digitada lá. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+
+!shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
 Depois de 3 códigos errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 

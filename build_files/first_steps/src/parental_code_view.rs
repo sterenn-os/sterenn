@@ -21,12 +21,12 @@ pub(super) enum CodeMessage {
     Close,
     Done(bool, Outcome),
     /// The child's window: the code typed, confirmed, what the service
-    /// said; back to the amount, or the password instead
+    /// said; back to the amount (once a code exists, it is the only way in
+    /// the child's session: a password typed there is not asked for)
     Typed(String),
     Confirm,
     Checked(Check),
     Back,
-    UsePassword,
 }
 
 /// What the service said of a code typed
@@ -213,11 +213,6 @@ impl App {
                 self.code.step = false;
                 self.code.typed.clear();
             }
-            CodeMessage::UsePassword => {
-                self.code.step = false;
-                self.code.typed.clear();
-                return self.give_with_password();
-            }
         }
         Task::none()
     }
@@ -403,11 +398,6 @@ impl App {
             .push(widget::space::vertical().height(space_s))
             .push(field)
             .push(said)
-            .push(
-                widget::button::link(tr("Use the password")).on_press_maybe(
-                    (!self.busy).then_some(Message::Code(CodeMessage::UsePassword)),
-                ),
-            )
             .push(widget::space::vertical().height(Length::Fill))
             .push(
                 widget::row::with_capacity(3)
@@ -463,7 +453,6 @@ pub(super) const TEXTS: &[&str] = &[
     "To give {time} to {name}.",
     "To remove today's limit for {}.",
     "A parent types their code.",
-    "Use the password",
     "Confirm",
     "Wrong code. 1 try left.",
     "Wrong code. {} tries left.",
