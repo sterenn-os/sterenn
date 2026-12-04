@@ -27,6 +27,7 @@ use parental_web_filter::Filtered;
 use sterenn_core::i18n::{self, tr};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_days;
+use sterenn_core::parental_ids::{self, Ids};
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
@@ -210,6 +211,45 @@ fn session(id: &str, props: &str) -> Session {
     }
 }
 
+/// The accounts with rules that are not administrators: the children the
+/// rules apply to
+fn children() -> Vec<String> {
+    let admins = admins();
+    parental_rules::children()
+        .into_iter()
+        .filter(|user| !admins.contains(user))
+        .collect()
+}
+
+/// The administrators (group wheel); none when that cannot be read, so that
+/// the rules still apply
+fn admins() -> BTreeSet<String> {
+    Command::new("getent")
+        .args(["group", ADMINS])
+        .output()
+        .map(|output| {
+            String::from_utf8_lossy(&output.stdout)
+                .trim()
+                .rsplit(':')
+                .next()
+                .unwrap_or_default()
+                .split(',')
+                .filter(|member| !member.is_empty())
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Whether network time set the clock (asked only when the date went back,
+/// see Usage::roll)
+fn clock_set() -> bool {
+    Command::new("timedatectl")
+        .args(["show", "-p", "NTPSynchronized", "--value"])
+        .output()
+        .is_ok_and(|output| output.stdout.trim_ascii() == b"yes")
+}
+
 /// Whether an account exists; None when that could not be found out
 /// (getent's status 2 alone says there is no such account)
 fn account_exists(user: &str) -> Option<bool> {
@@ -282,19 +322,23 @@ fn write_for(
     std::fs::rename(tmp, path)
 }
 
-/// Writes a file readable by root and the parents (group wheel) only
+/// The administrators' group: the parents
+const ADMINS: &str = "wheel";
+
+/// Writes a file readable by root and the parents only
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    write_for(path, text, 0o640, "wheel", None)
+    write_for(path, text, 0o640, ADMINS, None)
 }
 
-/// Writes the time a child used: readable by the child and by the adults,
-/// not by the other children (the file's group, which gets nothing)
+/// Writes the time a child used: readable by the child and by the parents
+/// only. Rights are given, not taken from the children's group: a process
+/// can leave its groups behind (in a container), not join one.
 fn write_usage(user: &str, uid: u32, usage: &Usage) -> std::io::Result<()> {
     write_for(
         &parental_rules::usage_path(user),
         &usage.to_json(),
-        0o604,
-        GROUP,
+        0o640,
+        ADMINS,
         Some(uid),
     )
 }
@@ -319,14 +363,19 @@ struct Applied {
     /// Whether each child account was on screen at the last tick (logged
     /// when it changes)
     on_screen: std::collections::BTreeMap<String, bool>,
-    /// The sessions on screen that said they were locked, and were locked
-    /// for real once since (until they say they are unlocked)
+    /// The sessions on screen seen saying they are locked, logged once
+    /// (until they say they are unlocked)
     lock_checked: BTreeSet<String>,
     /// The accounts with rules that do not exist, and for how many ticks
     missing: BTreeMap<String, u32>,
     /// The accounts past their screen time with only a warning (logged
     /// when it changes)
     over: BTreeSet<String>,
+    /// The time used that could not be written (a full disk): counted on
+    /// from here until a write works again
+    unsaved: BTreeMap<String, Usage>,
+    /// The accounts with rules that are administrators (logged once)
+    admins: BTreeSet<String>,
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
@@ -335,17 +384,20 @@ const GONE_TICKS: u32 = 2;
 
 impl Applied {
     /// The sessions to lock for real: those on screen that say they are
-    /// locked, once per lock while the lock screen runs (a no-op for a
-    /// session the lock screen locked, the lock screen for one whose owner
-    /// only set the LockedHint). While it does not run (stopped), they are
-    /// not marked: once it runs again, they are locked for real.
-    fn sessions_to_lock(&mut self, sessions: &[Session], locker: bool) -> Vec<String> {
+    /// locked, at every tick while the lock screen runs. A no-op for a
+    /// session the lock screen locked; one whose owner only set the
+    /// LockedHint, even again right after unlocking, gets the lock screen
+    /// within a tick. Each comes with whether it is newly seen, to log it
+    /// once. While the lock screen does not run (stopped), the time counts
+    /// (see counts) and they are seen anew once it runs again.
+    fn sessions_to_lock(&mut self, sessions: &[Session], locker: bool) -> Vec<(String, bool)> {
         let mut ids = Vec::new();
         for session in sessions.iter().filter(|s| s.shown && s.locked) {
-            if !locker {
+            if locker {
+                let new = self.lock_checked.insert(session.id.clone());
+                ids.push((session.id.clone(), new));
+            } else {
                 self.lock_checked.remove(&session.id);
-            } else if self.lock_checked.insert(session.id.clone()) {
-                ids.push(session.id.clone());
             }
         }
         ids
@@ -377,7 +429,13 @@ fn run() {
     // Before the second thread starts: the environment is only safe to
     // change while nothing else reads it
     system_language();
-    std::thread::spawn(watch_apps);
+    std::thread::spawn(|| {
+        let _ = std::panic::catch_unwind(watch_apps);
+        // It never ends otherwise: the whole service stops, and systemd
+        // starts it again (Restart=always), rather than going on without it
+        eprintln!("The applications check stopped: starting again");
+        std::process::exit(1);
+    });
     protect_usage();
     let mut applied = Applied::default();
     let mut last = Instant::now();
@@ -392,21 +450,25 @@ fn run() {
     }
 }
 
-/// The other children do not read a child's screen time: a file that is
-/// not in their group yet is written again
+/// The other children do not read a child's screen time nor its history:
+/// files written before (open to the accounts outside the children's
+/// group) are written again, or given the parents' group
 fn protect_usage() {
     use std::os::unix::fs::MetadataExt;
-    let Some(group) = gid(GROUP) else {
+    let Some(group) = gid(ADMINS) else {
         return;
     };
     for user in parental_rules::children() {
         let open = std::fs::metadata(parental_rules::usage_path(&user))
-            .is_ok_and(|metadata| metadata.gid() != group);
+            .is_ok_and(|metadata| metadata.gid() != group || metadata.mode() & 0o007 != 0);
         if open
             && let Some(uid) = uid(&user)
             && let Err(error) = write_usage(&user, uid, &Usage::load(&user))
         {
             eprintln!("{user}: could not protect the time used: {error}");
+        }
+        if let Err(error) = parental_days::restrict_history(&user, Some(group)) {
+            eprintln!("{user}: could not protect the history: {error}");
         }
     }
 }
@@ -415,7 +477,17 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
     let mut schooling = BTreeSet::new();
+    let children = children();
     for user in parental_rules::children() {
+        // Made an administrator since (COSMIC Settings): an adult is never
+        // held by rules, which it could remove anyway
+        if !children.contains(&user) {
+            if applied.admins.insert(user.clone()) {
+                println!("{user}: an administrator now, its rules are not applied");
+            }
+            continue;
+        }
+        applied.admins.remove(&user);
         let Some(uid) = uid(&user) else {
             // An account deleted in COSMIC Settings: an account made later
             // with the same name must not get its rules
@@ -432,8 +504,10 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         };
         let mine = sessions(&user);
         let locker = mine.iter().any(|s| s.shown && s.locked) && locker_running(uid);
-        for id in applied.sessions_to_lock(&mine, locker) {
-            println!("{user}: session {id} says it is locked: locking it");
+        for (id, new) in applied.sessions_to_lock(&mine, locker) {
+            if new {
+                println!("{user}: session {id} says it is locked: locking it");
+            }
             if !run_quiet("loginctl", &["lock-session", &id]) {
                 eprintln!("{user}: could not lock the session {id}");
             }
@@ -460,11 +534,18 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
 
         let mut usage = Usage::load(&user);
-        let mut changed = usage.roll(now);
+        if let Some(kept) = applied.unsaved.get(&user)
+            && kept.today.date == usage.today.date
+            && kept.today.seconds > usage.today.seconds
+        {
+            usage = kept.clone();
+        }
+        let mut changed = usage.roll(now, clock_set);
         // A day ended: the week's days go in the history too, kept a year
         // (parental_days.rs; again each day, so a failure is made up for)
         if changed
-            && let Err(error) = parental_days::archive(&user, &usage.history, &now.date, gid(GROUP))
+            && let Err(error) =
+                parental_days::archive(&user, &usage.history, &now.date, gid(ADMINS))
         {
             eprintln!("{user}: could not save the history: {error}");
         }
@@ -486,8 +567,20 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             }
             changed = true;
         }
-        if changed && let Err(error) = write_usage(&user, uid, &usage) {
-            eprintln!("{user}: could not save the time used: {error}");
+        if changed {
+            match write_usage(&user, uid, &usage) {
+                Ok(()) => {
+                    applied.unsaved.remove(&user);
+                }
+                Err(error) => {
+                    if !applied.unsaved.contains_key(&user) {
+                        eprintln!(
+                            "{user}: could not save the time used, counting on in memory: {error}"
+                        );
+                    }
+                    applied.unsaved.insert(user.clone(), usage.clone());
+                }
+            }
         }
 
         let verdict = parental_rules::verdict(&rules, usage.today.seconds, &extra, now);
@@ -510,7 +603,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         }
         let rules = if school { rules.for_school() } else { rules };
         if rules.filters_web() {
-            filtered.insert(uid, (user.clone(), rules.clone()));
+            filtered.insert(uid, (user.clone(), rules.clone(), Ids::of(&user, uid)));
         }
         if let Some(block) = verdict.blocked
             && !mine.is_empty()
@@ -543,7 +636,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     }
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
-    sync_group(&parental_rules::children());
+    sync_group(&children);
 }
 
 /// The group of the child accounts, which polkit and D-Bus rules use: no
@@ -648,6 +741,9 @@ fn login_check() -> i32 {
         return 0;
     };
     system_language();
+    if admins().contains(&user) {
+        return 0;
+    }
     // stderr goes to the journal of the login screen
     match refusal(&user) {
         Some(message) => {
@@ -846,20 +942,26 @@ mod tests {
         assert!(applied.gone("lea", Some(false)));
     }
 
-    /// A session that says it is locked is locked for real once per lock,
-    /// and again once its lock screen runs again after being stopped
+    /// A session that says it is locked is locked for real at every tick
+    /// while its lock screen runs (logged once per lock), and seen anew once
+    /// its lock screen runs again after being stopped
     #[test]
     fn locks_for_real_while_the_lock_screen_runs() {
         let mut applied = Applied::default();
         let locked = [test_session(true, true)];
-        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
-        assert!(applied.sessions_to_lock(&locked, true).is_empty());
+        let first = ("2".to_owned(), true);
+        let again = ("2".to_owned(), false);
+        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
+        // Still saying it is locked, even if it was unlocked and said so
+        // again between two ticks: asked again
+        assert_eq!(applied.sessions_to_lock(&locked, true), vec![again.clone()]);
+        assert_eq!(applied.sessions_to_lock(&locked, true), vec![again]);
         // The lock screen stopped, then running again
         assert!(applied.sessions_to_lock(&locked, false).is_empty());
-        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
+        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first.clone()]);
         // Unlocked, then locked again
         applied.forget_locks(&BTreeSet::new());
-        assert_eq!(applied.sessions_to_lock(&locked, true), ["2"]);
+        assert_eq!(applied.sessions_to_lock(&locked, true), vec![first]);
         // Not on screen, or not locked
         let mut applied = Applied::default();
         let others = [test_session(false, true), test_session(true, false)];

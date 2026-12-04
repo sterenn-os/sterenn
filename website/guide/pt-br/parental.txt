@@ -152,9 +152,10 @@ A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativo
 ## O que o controle parental não consegue impedir {#limits | Os limites}
 Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.
 
-- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável.
-- O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para resolvedores públicos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
+- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável, e o tempo já usado continua contado mesmo se o relógio estiver errado ao ligar.
+- O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede isso, e **Aplicativos aprovados por um responsável** impede que ele seja instalado.
+- Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
 
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.

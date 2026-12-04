@@ -1809,12 +1809,12 @@ RATED_APP=org.openttd.OpenTTD
 PROBES=/usr/local/share/sterenn-tests
 # A child's session that only says it is locked (logind's LockedHint, which
 # the session's owner can set: busctl ... SetLockedHint) is locked for real by
-# the service, and its time still counts while its lock screen does not run
-# (stopped), then is locked for real again once it runs again. Part of
-# parental_checks (problem), with the test user as a child on screen; leaves
-# its session unlocked.
+# the service, also when it says so again right after an unlock, and its time
+# still counts while its lock screen does not run (stopped), then is locked
+# for real again once it runs again. Part of parental_checks (problem), with
+# the test user as a child on screen; leaves its session unlocked.
 fake_lock_checks() {
-    local session object used before
+    local session object used before logged
     session="$(vm "loginctl show-user ${DEMO_USER} -p Display --value")" || session=""
     [[ -n "${session}" ]] || { problem "the test user has no graphical session"; return; }
     object="$(vm "busctl call org.freedesktop.login1 /org/freedesktop/login1 \
@@ -1832,6 +1832,10 @@ fake_lock_checks() {
         wait_for 20 "loginctl show-session ${session} -p LockedHint --value | grep -qx no" \
             || problem "the test user's session stays locked"
     }
+    locks() { # the service's "locking it" lines for this session
+        vm "journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l"
+    }
     hint true || { problem "the test user could not set its session's LockedHint"; return; }
     if wait_for 40 "journalctl -b --no-pager -u sterenn-parental-controls.service \
             -g '${DEMO_USER}: session ${session} says it is locked: locking it'"; then
@@ -1840,6 +1844,12 @@ fake_lock_checks() {
     else
         problem "the service did not lock a session that said it was locked"
     fi
+    unlocked
+    # Said locked again at once, before the service looks: its lock screen
+    # still comes up within a tick (else the LockedHint the test user set
+    # stays, as nothing unlocks it)
+    hint true || problem "the test user could not set its session's LockedHint after unlocking"
+    sleep 35
     unlocked
     # The lock screen stopped: the session says it is locked, the time counts
     vm "pkill -STOP -u ${DEMO_USER} -x cosmic-greeter" \
@@ -1852,9 +1862,10 @@ fake_lock_checks() {
     ((${used:-0} >= ${before:-0} + 15)) \
         || problem "the time stops counting when the session only says it is locked (${before:-?} s, then ${used:-?} s)"
     # The lock screen running again: the session is locked for real again
+    logged="$(locks)" || logged=0
     vm "pkill -CONT -u ${DEMO_USER} -x cosmic-greeter" || true
     if wait_for 40 "[ \"\$(journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service \
-            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l)\" -ge 2 ]"; then
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l)\" -gt ${logged} ]"; then
         sleep 5
         screenshot "${SHOTS}/09-parental-fake-lock-again"
     else
@@ -2339,12 +2350,12 @@ PROBE
     echo "${state}"
     grep -q "^${DEMO_USER}: .*blocked no" <<<"${state}" || problem "the test user is blocked too early"
     # The time a child used, as the service writes it: for the child and the
-    # adults to read, not for the other children
+    # parents (administrators) to read, not for the other children
     local used_file="/var/lib/sterenn/parental-controls/${DEMO_USER}.json" readers
     readers="$(vm "stat -c '%U %G' ${used_file}; \
         runuser -u ${DEMO_USER} -- cat ${used_file} >/dev/null 2>&1 && echo own; \
         runuser -u ${PARENTAL_CHILD} -- cat ${used_file} >/dev/null 2>&1 || echo closed" 2>&1)" || true
-    [[ "${readers}" == $'root sterenn-children\nown\nclosed' ]] \
+    [[ "${readers}" == $'root wheel\nown\nclosed' ]] \
         || problem "a child's screen time is not readable by that child alone among the children (${readers//$'\n'/, })"
     fake_lock_checks
     # (back to the time used before them)

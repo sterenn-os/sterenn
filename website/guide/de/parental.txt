@@ -152,9 +152,10 @@ Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugeb
 ## Was der Jugendschutz nicht verhindern kann {#limits | Die Grenzen}
 Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Jugendschutz von Sterenn OS abdeckt und was nicht.
 
-- Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern.
-- Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.
+- Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern, und die bereits genutzte Zeit bleibt erhalten, auch wenn die Uhr beim Start falsch geht.
+- Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu den bekanntesten öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.
 - Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt sie, und **Von Eltern freigegebene Anwendungen** verhindert ihre Installation.
+- Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.
 - Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
 
 > warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
