@@ -1,6 +1,9 @@
 # Texts of Sterenn OS Parental controls (build_files/first_steps/src/parental.rs,
 # and the login check of src/parental_daemon.rs).
-# Each language has a copy with its translations: <language>.po
+# To add a language: copy this file to <language>.po in this folder (pt_BR
+# for a regional variant), fill in every msgstr and add the file to the
+# catalog PARENTAL in src/i18n.rs. The image build fails when a text has no
+# translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -56,7 +59,7 @@ msgstr ""
 msgid "Limit screen time"
 msgstr ""
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr ""
 
 msgid "Monday to Friday"
@@ -141,6 +144,18 @@ msgid "More time for {}"
 msgstr ""
 
 msgid "A parent confirms with their password."
+msgstr ""
+
+msgid "You confirm with your password."
+msgstr ""
+
+msgid "More time…"
+msgstr ""
+
+msgid "More time given to {}."
+msgstr ""
+
+msgid "Screen time is used up for today."
 msgstr ""
 
 msgid "{} minutes left"
@@ -263,13 +278,19 @@ msgstr ""
 msgid "A parent must allow it first in Parental controls."
 msgstr ""
 
+msgid "The site {} is not allowed"
+msgstr ""
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr ""
+
 msgid "Program blocked"
 msgstr ""
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
 msgstr ""
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
+msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr ""
 
 msgid "To start with"
@@ -315,6 +336,9 @@ msgid "Social networks and one other site"
 msgstr ""
 
 msgid "Social networks and {} other sites"
+msgstr ""
+
+msgid "No app"
 msgstr ""
 
 msgid "None"
@@ -976,7 +1000,7 @@ msgstr ""
 msgid "The two codes are not the same."
 msgstr ""
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
 msgstr ""
 
 msgid "Save"
@@ -991,7 +1015,7 @@ msgstr ""
 msgid "Parental code removed"
 msgstr ""
 
-msgid "A parent confirms with the parental code."
+msgid "A parent confirms with the parental code or their password."
 msgstr ""
 
 msgid "To give {time} to {name}."
@@ -1001,9 +1025,6 @@ msgid "To remove today's limit for {}."
 msgstr ""
 
 msgid "A parent types their code."
-msgstr ""
-
-msgid "Use the password"
 msgstr ""
 
 msgid "Confirm"
@@ -1016,6 +1037,27 @@ msgid "Wrong code. {} tries left."
 msgstr ""
 
 msgid "Too many tries. A new code is possible at {}."
+msgstr ""
+
+msgid "Use a parent's password"
+msgstr ""
+
+msgid "A parent's password"
+msgstr ""
+
+msgid "The parent chosen types their password."
+msgstr ""
+
+msgid "{} types their password."
+msgstr ""
+
+msgid "Wrong password. 1 try left."
+msgstr ""
+
+msgid "Wrong password. {} tries left."
+msgstr ""
+
+msgid "Too many tries. A new try is possible at {}."
 msgstr ""
 
 # The family check-up: its page, and its line on the home page
@@ -1105,7 +1147,7 @@ msgstr ""
 msgid "No backup of your files"
 msgstr ""
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
 msgstr ""
 
 msgid "Backup"
@@ -1137,7 +1179,7 @@ msgstr ""
 msgid "Computer start"
 msgstr ""
 
-msgid "A BIOS password, no starting from USB: for you to set."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
 msgstr ""
 
 msgid "Open the guide"

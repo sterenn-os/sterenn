@@ -14,7 +14,7 @@ pub(super) fn watch_apps() {
     /// The installed applications are read again after this (new ones)
     const APPS_AGAIN: Duration = Duration::from_secs(60);
     // (the system language was set by run(), before this thread started)
-    let lang = std::env::var("LANG").unwrap_or_default();
+    let lang = i18n::locale();
     let (events, started) = std::sync::mpsc::channel();
     std::thread::spawn(move || exec_events::forward(events));
     let mut started = Some(started);
@@ -235,21 +235,26 @@ fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
         ),
         parental_apps::Stop::Downloaded(name) => (
             tr("Program blocked").to_owned(),
-            tr("«{}» cannot run on this account: downloaded programs are not allowed.")
+            tr("“{}” cannot run on this account: downloaded programs are not allowed.")
                 .replacen("{}", name, 1),
         ),
         parental_apps::Stop::Code(name) => (
             tr("Program blocked").to_owned(),
-            tr("«{}» cannot run on this account: scripts are not allowed.").replacen("{}", name, 1),
+            tr("“{}” cannot run on this account: scripts are not allowed.").replacen("{}", name, 1),
         ),
     };
+    notify_child(user, uid, &title, &body);
+}
+
+/// A notification in a child's session (the parental controls' icon)
+pub(super) fn notify_child(user: &str, uid: u32, title: &str, body: &str) {
     let bus = format!("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus");
     // Not waited for here, and ended after a few seconds: the session's
     // bus is the child's, and checking goes on whatever it does
     let notify = Command::new("timeout")
         .args(["5", "runuser", "-u", user, "--", "env", &bus])
         .args(["notify-send", "--app-name", tr("Parental controls")])
-        .args(["--icon", "sterenn-parental-controls", &title, &body])
+        .args(["--icon", "sterenn-parental-controls", title, body])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();

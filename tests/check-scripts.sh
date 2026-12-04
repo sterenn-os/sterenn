@@ -9,12 +9,13 @@
 #   locked, and says so when it could not lock it.
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
+# - sterenn-report-bug leaves no name in the error of the public report.
 # Run by tests/lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
 LIBEXEC="${PWD}/system_files/usr/libexec"
-SITE="https://sterenn-os.github.io/sterenn/"
+SITE="https://sterenn-os.org/"
 
 T="$(mktemp -d)"
 trap 'rm -rf "${T}"' EXIT
@@ -214,6 +215,21 @@ reset_password $'a\nb\nc' PASSPHRASE=secret
 reset_password $'secret\n2\none\ntwo\nthree\nthree' PASSPHRASE=secret
 { [[ "${status}" == 0 ]] && grep -q "not the same" <<<"${output}" \
     && grep -q "Done: lea" <<<"${output}"; } && ok || fail "reset password, two passwords: ${output}"
+
+# --- sterenn-report-bug: no account or person's name in the report ---------
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|" \
+    "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
+chmod +x "${T}/sterenn-report-bug"
+stub system-info 'echo "Image: test"'
+stub getent 'printf "%s\n" "root:x:0:0:root:/root:/bin/bash" \
+    "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash"'
+run HOME=/home/marie \
+    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by Marie; /root kept" \
+    "${T}/sterenn-report-bug" url
+report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")"
+{ [[ "${status}" == 0 && "${report}" == *"/root kept"* ]] \
+    && ! grep -qiE "lea|léa|marie|dupont" <<<"${report}"; } \
+    && ok || fail "report-bug keeps a name: ${report}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

@@ -716,7 +716,14 @@ desktop_tour() {
     fi
     # The top of the screen starts with a band of dots, as high as the
     # panel, that stays until the desktop is drawn again (this VM draws
-    # without a GPU): the light theme and back draw it again
+    # without a GPU): the light theme and back draw it again, once the apps
+    # that open at login are there. One still starting during the switch can
+    # miss the way back and stay light.
+    if [[ "${first_steps}" == true ]]; then
+        wait_for 60 "pgrep -u ${DEMO_USER} -f sterenn-tour\$" || true
+    fi
+    wait_for 30 "pgrep -u ${DEMO_USER} -f cosmic-app-library" || true
+    sleep 5
     redraw_desktop || warn "could not draw the desktop again before the screenshots"
     park_pointer
     if [[ "${first_steps}" == true ]]; then
@@ -1168,9 +1175,36 @@ demo_dark_theme() {
     fi
 }
 
-# Draws the whole desktop again: the light theme, then the dark one back
+# Draws the whole desktop again: the light theme, then the dark one back.
+# Once more if a window in the middle of the screen (the tour) stayed light.
 redraw_desktop() {
-    demo_dark_theme false && demo_dark_theme true
+    demo_dark_theme false && demo_dark_theme true || return 1
+    screen_light || return 0
+    warn "a window stayed light after the dark theme came back: once more"
+    demo_dark_theme false && demo_dark_theme true || return 1
+    ! screen_light
+}
+
+# Succeeds when the middle of the screen is light, as a light window makes it
+# (the measure of tests/check-site-shots.py)
+screen_light() {
+    local shot light
+    screenshot theme-check
+    for shot in "${OUT}/theme-check.png" "${OUT}/theme-check.ppm"; do
+        [[ -s "${shot}" ]] && break
+    done
+    light="$(python3 -I - "${TESTS_DIR}/check-site-shots.py" "${shot}" <<'EOF_LIGHT' || true
+import importlib.util
+import sys
+
+spec = importlib.util.spec_from_file_location("site_shots", sys.argv[1])
+shots = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(shots)
+print("light" if shots.light_share(sys.argv[2]) > shots.LIGHT_SHARE else "dark")
+EOF_LIGHT
+)"
+    rm -f "${OUT}/theme-check.png" "${OUT}/theme-check.ppm"
+    [[ "${light}" == light ]]
 }
 
 # Sterenn OS's first steps tour, which opens at the first login of a new
@@ -2427,6 +2461,17 @@ PROBE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    # Or a parent's password, the parent chosen in the window: checked by
+    # the service against the account's own. A system account, so no list
+    # or login screen shows it.
+    vm "useradd -r -M -G wheel -s /sbin/nologin sterenn-parent-test \
+            && echo sterenn-parent-test:${DEMO_PASSWORD} | chpasswd" \
+        || problem "could not add a parent for the password check"
+    vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} sterenn-parent-test" \
+        >/dev/null || problem "a parent's password was refused"
+    [[ "$(vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} ${PARENTAL_CHILD}; echo \$?" \
+        2>/dev/null | tail -n 1)" == 13 ]] || problem "a child's password was taken for a parent's"
+    vm "userdel sterenn-parent-test" || true
     # The more time window's step where a parent types the code
     if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
         sleep 10

@@ -51,7 +51,7 @@ La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegado
 - **Bloquear sitios web inapropiados** está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.
 - **Sitios bloqueados** añade tus propios sitios. La lista ya preparada **Redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
-- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan.
+- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
 
 !shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Excepciones al filtro, Solo sitios permitidos y Sitios bloqueados. | La pestaña Internet de un niño.
 
@@ -79,7 +79,7 @@ La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño 
 ## Cuando se acaba el tiempo de pantalla {#homework | Tiempo acabado}
 Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del niño, pestaña **Aplicaciones**, **Cuando se acaba el tiempo de pantalla** ofrece otras dos opciones:
 
-- **Aplicaciones para la escuela**, para dejar terminar los deberes: la sesión sigue abierta solo con las aplicaciones y los sitios para la escuela. Elígelos en **Aplicaciones siempre permitidas** (al principio: LibreOffice, GCompris y Scratch) y en **Sitios siempre permitidos**, por ejemplo el sitio web del colegio. Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes.
+- **Aplicaciones para la escuela**, para dejar terminar los deberes: la sesión sigue abierta solo con las aplicaciones y los sitios para la escuela. Elígelos en **Aplicaciones siempre permitidas** (al principio: LibreOffice, GCompris y Scratch) y en **Sitios siempre permitidos**, por ejemplo el sitio web de la escuela. Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes.
 - **Solo avisar**, para adolescentes: la sesión sigue abierta, y el niño recibe un aviso de que se acabó el tiempo. El tiempo por encima del límite aparece en amarillo en la pestaña **Historial**.
 
 !shot parental-time-over | El tiempo restante, abierto arriba en la pantalla de Tom: tiempo superado en 25 min, la barra en amarillo, y Pedir más tiempo. | Solo avisar, en la pantalla del niño.
@@ -87,22 +87,25 @@ Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del n
 A la hora de dormir, la sesión se cierra de todos modos.
 
 ## Dar más tiempo {#more-time | Más tiempo}
-El niño lo pide, y un padre o una madre se lo da con su contraseña, en el ordenador del niño.
+El niño lo pide, y un padre o una madre se lo da en el ordenador del niño, o desde su propia cuenta.
 
 1. El niño hace clic en **Pedir más tiempo**, en el tiempo restante arriba de la pantalla o en el aviso.
 2. En la ventana **Más tiempo para** seguido del nombre del niño, elige una duración: **15 min**, **30 min**, **1 h**, **2 h**, o escríbela. Para el resto del día, activa **Sin límite hoy**.
-3. Haz clic en **Dar 30 min** (el botón indica la duración elegida) y escribe tu contraseña de padre o madre.
+3. Haz clic en **Dar 30 min** (el botón indica la duración elegida), elige tu cuenta y escribe tu contraseña.
 
 !shot parental-more-time | Más tiempo para Tom: 30 min elegido entre 15 min, 30 min, 1 h y 2 h, la nueva hora de cierre y Dar 30 min. | La ventana Más tiempo, en la pantalla del niño.
 
 Se pueden dar como mucho 4 h de una vez. Cuando el tiempo dado pasa de la hora de dormir, **Respetar la hora de dormir** elige si la sesión se cierra igualmente a la hora de dormir.
 
+### Desde tu cuenta
+¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Se abre la misma ventana, y confirmas con tu contraseña.
+
 ### Con un código parental
-Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
+Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. ¿Olvidaste el código? **Usar la contraseña de un padre o una madre**, bajo el campo, pide tu contraseña en su lugar. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
 
-!shot parental-code | Código parental, para dar 30 min a Tom: un campo para el código, Usar la contraseña, Atrás y Confirmar. | Un padre o una madre escribe el código en la pantalla del niño.
+!shot parental-code | Código parental, para dar 30 min a Tom: un campo para el código, Usar la contraseña de un padre o una madre, Atrás y Confirmar. | Un padre o una madre escribe el código en la pantalla del niño.
 
-Tras 3 códigos incorrectos, llega una espera, cada vez más larga: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
+Tras 3 códigos o contraseñas incorrectos, hay que esperar antes de volver a intentarlo, cada vez más: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
 
 ¿Olvidaste el código o prefieres otro? Haz clic otra vez en **Código parental…** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
 

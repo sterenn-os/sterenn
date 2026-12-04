@@ -6,11 +6,10 @@
 - A text is defined once in each template and translation (msgfmt and
   translation editors refuse a text twice).
 - A text two programs share reads the same in both.
-- French and Italian use the typographic apostrophe (l’écran), and no space
-  comes before "…".
+- French and Italian use the typographic apostrophe (l’écran), French a
+  no-break space before ? ! : ; and inside « », and no space comes before "…".
 - A translation keeps the places its text fills ({}, {name}), or the
-  version, name or time they stand for is not shown.
-Run by tests/lint.sh.
+  version, name or time they stand for is not shown. Run by tests/lint.sh.
 """
 
 import pathlib
@@ -55,6 +54,8 @@ SHARED_EXCEPTIONS = {
     ("Take a screenshot", "it"): "tour",
 }
 STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_])'(?=[^\W_])")
+# A space that can break a line before French ? ! : ; or inside « »
+FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 # A place the app fills: {} or {name}
 FILLED = re.compile(r"\{[a-z]*\}")
 
@@ -114,6 +115,9 @@ for lang in languages:
         for text, translation in found.items():
             if lang in ("fr", "it") and STRAIGHT_APOSTROPHE.search(translation):
                 print(f"{where}: straight apostrophe, use ’: {translation!r}")
+                errors += 1
+            if lang == "fr" and FRENCH_SPACE.search(translation):
+                print(f"{where}: breakable space, use a no-break space (U+00A0): {translation!r}")
                 errors += 1
             if " …" in translation:
                 print(f"{where}: space before …: {translation!r}")

@@ -2,7 +2,7 @@ title: Condividere il computer
 nav: Condividere il computer
 head: Condividere il computer · Guida di Sterenn OS
 description: Un account per ogni persona della famiglia, cambiare persona senza chiudere una sessione, e la cartella Famiglia che tutti gli account condividono.
-lead: Un account per persona: ognuno ritrova i suoi file, il suo sfondo e le sue impostazioni, e i figli le loro regole.
+lead: Un account per persona: ognuno ritrova i suoi file, il suo sfondo e le sue impostazioni, e i bambini le loro regole.
 
 ## Un account per ogni persona {#accounts | Un account a testa}
 Dai a ogni persona il suo account, invece di condividerne uno. I suoi file restano separati, e ogni figlio ha regole tutte sue.
@@ -11,7 +11,7 @@ Dai a ogni persona il suo account, invece di condividerne uno. I suoi file resta
 - **Un altro adulto** ha un account standard, o amministratore se si occupa anche lui del computer.
 - **Un figlio** ha un account per bambini, creato in Controllo parentale: vedi [Aggiungere un account per un figlio](../parental/#add-child).
 
-Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i figli in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino**.
+Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i bambini in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino**.
 
 !shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Imposta…; poi Aggiungi un adulto e Aggiungi un bambino. | Chi usa questo computer?, alla fine del tour.
 

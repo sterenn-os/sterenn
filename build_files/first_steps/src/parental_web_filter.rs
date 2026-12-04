@@ -3,7 +3,7 @@
 // (sterenn-family-dns@<uid>.service; its options are in parental_sites.rs),
 // nftables sends the account's DNS queries to it and refuses the ways
 // around it, and with "Only allowed sites" the sites it refused are kept
-// for the parents.
+// for the parents (and the child is told).
 
 use super::*;
 
@@ -126,6 +126,7 @@ impl Applied {
             let _ = std::fs::remove_file(log_path(uid));
             self.filters.remove(&uid);
             self.logs.remove(&uid);
+            self.told.remove(&uid);
         }
         if uids.is_empty() {
             if !previous.is_empty() || first {
@@ -250,21 +251,32 @@ impl Applied {
         }
         self.logs.insert(uid, offset);
         let reachable = parental_sites::reachable(rules);
-        let refused: BTreeSet<String> =
-            parental_sites::queried_names(&String::from_utf8_lossy(&bytes))
-                .iter()
-                .filter_map(|name| parental_sites::refused_site(name, &reachable))
-                .collect();
+        let queries = parental_sites::queries(&String::from_utf8_lossy(&bytes));
+        let refused: BTreeSet<String> = queries
+            .iter()
+            .filter_map(|(_, name)| parental_sites::refused_site(name, &reachable))
+            .collect();
+        let unix = u64::try_from(now.unix).unwrap_or(0);
+        // The child is told, or a site refused looks like the internet is down
+        let asked = parental_sites::asked_for(&queries, &reachable);
+        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
+        {
+            parental_watch::notify_child(
+                user,
+                uid,
+                &tr("The site {} is not allowed").replacen("{}", &site, 1),
+                tr(
+                    "This account only opens the sites a parent allowed. Ask a parent if you need it.",
+                ),
+            );
+        }
         let mut attempts = parental_sites::load_attempts(user);
-        if parental_sites::record(
-            &mut attempts,
-            &refused,
-            &reachable,
-            u64::try_from(now.unix).unwrap_or(0),
-        ) && let Err(error) = write_private(
-            &parental_sites::attempts_path(user),
-            &parental_sites::attempts_json(&attempts),
-        ) {
+        if parental_sites::record(&mut attempts, &refused, &reachable, unix)
+            && let Err(error) = write_private(
+                &parental_sites::attempts_path(user),
+                &parental_sites::attempts_json(&attempts),
+            )
+        {
             eprintln!("{user}: could not keep the sites refused: {error}");
         }
     }

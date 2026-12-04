@@ -19,7 +19,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its welcome launcher and installer settings |
+| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings and time zone from the network |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 

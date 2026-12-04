@@ -378,7 +378,7 @@ msgid "Your apps are installed"
 msgstr "Ihre Apps sind installiert"
 
 msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
-msgstr "Schließen Sie einen USB-Datenträger an und schalten Sie automatische Sicherungen ein: Déjà Dup bewahrt eine Kopie Ihres persönlichen Ordners auf."
+msgstr "Schließen Sie einen USB-Stick an und schalten Sie automatische Sicherungen ein: Déjà Dup bewahrt eine Kopie Ihres persönlichen Ordners auf."
 
 msgid "Set up backups"
 msgstr "Sicherungen einrichten"
@@ -399,7 +399,7 @@ msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: a
 msgstr "Dies ist ein Paket für Fedora. Das System von Sterenn OS ist ein schreibgeschütztes Abbild: Apps kommen stattdessen aus COSMIC Store. Die meisten bekannten Apps sind dort, oder eine gute Alternative."
 
 msgid "Search for “{}” in COSMIC Store"
-msgstr "In COSMIC Store nach „{}“ suchen"
+msgstr "Im COSMIC Store nach „{}“ suchen"
 
 msgid "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them."
 msgstr "Ein Windows-Programm ohne Gegenstück? Bottles aus COSMIC Store kann einige davon ausführen."
@@ -408,7 +408,7 @@ msgid "Open with Bottles"
 msgstr "Mit Bottles öffnen"
 
 msgid "See the equivalents of Windows programs"
-msgstr "Gleichwertige Programme für Windows-Programme ansehen"
+msgstr "Alternativen zu Windows-Programmen ansehen"
 
 msgid "For advanced users: distrobox installs it in a container of another distribution."
 msgstr "Für Fortgeschrittene: distrobox installiert es in einem Container einer anderen Distribution."
@@ -519,7 +519,7 @@ msgid "Your desktop"
 msgstr "Ihr Desktop"
 
 msgid "Where your apps and settings are. Each button does the real thing."
-msgstr "Wo Ihre Apps und Einstellungen sind. Jede Schaltfläche tut es wirklich."
+msgstr "Wo Ihre Apps und Einstellungen sind. Jede Schaltfläche funktioniert wirklich."
 
 msgid "All your apps"
 msgstr "Alle Ihre Apps"
@@ -552,13 +552,13 @@ msgid "On the right of the bar: click an icon to open its menu."
 msgstr "Rechts in der Leiste: ein Symbol anklicken, um sein Menü zu öffnen."
 
 msgid "Thousands of other apps are in COSMIC Store."
-msgstr "Tausende weitere Apps gibt es in COSMIC Store."
+msgstr "Tausende weitere Apps gibt es im COSMIC Store."
 
 msgid "Try it, it is safe"
 msgstr "Probieren Sie es aus, es ist sicher"
 
 msgid "Each button does the real thing."
-msgstr "Jede Schaltfläche tut es wirklich."
+msgstr "Jede Schaltfläche funktioniert wirklich."
 
 msgid "Bring your things"
 msgstr "Ihre Sachen mitbringen"
@@ -597,7 +597,7 @@ msgid "Updates"
 msgstr "Updates"
 
 msgid "An app cannot see a folder or a USB drive?"
-msgstr "Eine App sieht einen Ordner oder USB-Datenträger nicht?"
+msgstr "Eine App sieht einen Ordner oder USB-Stick nicht?"
 
 msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
 msgstr "Apps laufen getrennt vom System und sehen nur, was sie brauchen. Flatseal gibt ihnen Zugriff auf mehr."
@@ -815,7 +815,7 @@ msgstr "Ihre Einstellungen und die Liste Ihrer Apps, mit der dort in Sterenn OS 
 msgid "Restore…"
 msgstr "Übernehmen…"
 
-msgid "Ticked and grey: already installed."
+msgid "Ticked and gray: already installed."
 msgstr "Angehakt und grau: bereits installiert."
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
@@ -1109,6 +1109,9 @@ msgstr "Brauchst du mehr Zeit?"
 
 msgid "Ask a parent: they confirm with their password."
 msgstr "Frag einen Elternteil: Er bestätigt mit seinem Passwort."
+
+msgid "Ask a parent: they confirm with the parental code or their password."
+msgstr "Frag einen Elternteil: Er bestätigt mit dem Elterncode oder seinem Passwort."
 
 msgid "See how"
 msgstr "So geht’s"

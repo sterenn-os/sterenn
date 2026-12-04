@@ -56,7 +56,7 @@ msgstr "Tiempo de pantalla"
 msgid "Limit screen time"
 msgstr "Limitar el tiempo de pantalla"
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Solo cuenta el tiempo frente a la pantalla. Avisos 10, 5 y 1 minuto antes del final."
 
 msgid "Monday to Friday"
@@ -142,6 +142,18 @@ msgstr "Más tiempo para {}"
 
 msgid "A parent confirms with their password."
 msgstr "Un padre o una madre confirma con su contraseña."
+
+msgid "You confirm with your password."
+msgstr "Confirmas con tu contraseña."
+
+msgid "More time…"
+msgstr "Más tiempo…"
+
+msgid "More time given to {}."
+msgstr "Tiempo extra dado a {}."
+
+msgid "Screen time is used up for today."
+msgstr "El tiempo de pantalla se ha agotado por hoy."
 
 msgid "{} minutes left"
 msgstr "Quedan {} minutos"
@@ -263,13 +275,19 @@ msgstr "La aplicación {} no está permitida"
 msgid "A parent must allow it first in Parental controls."
 msgstr "Un padre o una madre debe permitirla primero en el Control parental."
 
+msgid "The site {} is not allowed"
+msgstr "El sitio web {} no está permitido"
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr "En esta cuenta solo se abren los sitios web que un padre o una madre ha permitido. Pídeselo si lo necesitas."
+
 msgid "Program blocked"
 msgstr "Programa bloqueado"
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
 msgstr "«{}» no puede abrirse en esta cuenta: los programas descargados no están permitidos."
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
+msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "«{}» no puede abrirse en esta cuenta: los scripts no están permitidos."
 
 msgid "To start with"
@@ -316,6 +334,9 @@ msgstr "Redes sociales y otro sitio"
 
 msgid "Social networks and {} other sites"
 msgstr "Redes sociales y {} sitios más"
+
+msgid "No app"
+msgstr "Ninguna aplicación"
 
 msgid "None"
 msgstr "Ninguno"
@@ -535,10 +556,10 @@ msgid "No time limit today"
 msgstr "Hoy no hay límite de tiempo"
 
 msgid "A parent removed today's limit."
-msgstr "Un padre o una madre quitó el límite de hoy."
+msgstr "Un padre o una madre ha quitado el límite de hoy."
 
 msgid "{used} used out of {allowed} today"
-msgstr "{used} usados de {allowed} hoy"
+msgstr "Hoy: {used} de {allowed}"
 
 msgid "Your session closes at {}"
 msgstr "Tu sesión se cierra a las {}"
@@ -976,8 +997,8 @@ msgstr "Otra vez"
 msgid "The two codes are not the same."
 msgstr "Los dos códigos no son iguales."
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
-msgstr "Evita el código de tu teléfono y las fechas de nacimiento. Tras 3 códigos erróneos, hay que esperar, y lo ves aquí."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgstr "Evita el código de tu teléfono y las fechas de nacimiento. Tras 3 códigos incorrectos, hay que esperar para volver a intentarlo."
 
 msgid "Save"
 msgstr "Guardar"
@@ -991,8 +1012,8 @@ msgstr "Código parental guardado"
 msgid "Parental code removed"
 msgstr "Código parental quitado"
 
-msgid "A parent confirms with the parental code."
-msgstr "Un padre o una madre confirma con el código parental."
+msgid "A parent confirms with the parental code or their password."
+msgstr "Un padre o una madre confirma con el código parental o su contraseña."
 
 msgid "To give {time} to {name}."
 msgstr "Para dar {time} a {name}."
@@ -1003,20 +1024,38 @@ msgstr "Para quitar el límite de hoy de {}."
 msgid "A parent types their code."
 msgstr "Un padre o una madre escribe su código."
 
-msgid "Use the password"
-msgstr "Usar la contraseña"
-
 msgid "Confirm"
 msgstr "Confirmar"
 
 msgid "Wrong code. 1 try left."
-msgstr "Código erróneo. Queda 1 intento."
+msgstr "Código incorrecto. Queda 1 intento."
 
 msgid "Wrong code. {} tries left."
-msgstr "Código erróneo. Quedan {} intentos."
+msgstr "Código incorrecto. Quedan {} intentos."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Demasiados intentos. Se podrá probar otro código a las {}."
+
+msgid "Use a parent's password"
+msgstr "Usar la contraseña de un padre o una madre"
+
+msgid "A parent's password"
+msgstr "Contraseña de un padre o una madre"
+
+msgid "The parent chosen types their password."
+msgstr "La persona elegida escribe su contraseña."
+
+msgid "{} types their password."
+msgstr "{} escribe su contraseña."
+
+msgid "Wrong password. 1 try left."
+msgstr "Contraseña incorrecta. Queda 1 intento."
+
+msgid "Wrong password. {} tries left."
+msgstr "Contraseña incorrecta. Quedan {} intentos."
+
+msgid "Too many tries. A new try is possible at {}."
+msgstr "Demasiados intentos. Se podrá volver a probar a las {}."
 
 # The family check-up: its page, and its line on the home page
 msgid "Family check-up"
@@ -1105,8 +1144,8 @@ msgstr "Reinicia el ordenador. Si sigue así, informa del problema."
 msgid "No backup of your files"
 msgstr "Ninguna copia de seguridad de tus archivos"
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
-msgstr "Una copia en un disco USB los conserva si el ordenador se estropea."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgstr "Una copia en una memoria USB los conserva si el ordenador se estropea."
 
 msgid "Backup"
 msgstr "Copia de seguridad"
@@ -1137,8 +1176,8 @@ msgstr "Cambiarlo…"
 msgid "Computer start"
 msgstr "Arranque del ordenador"
 
-msgid "A BIOS password, no starting from USB: for you to set."
-msgstr "Una contraseña de la BIOS, sin arranque desde USB: lo ajustas tú."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgstr "Una contraseña para los ajustes de arranque (BIOS), sin arranque desde USB: lo ajustas tú."
 
 msgid "Open the guide"
 msgstr "Abrir la guía"

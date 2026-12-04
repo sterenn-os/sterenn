@@ -1,6 +1,9 @@
 # Texts of Sterenn OS Tools (build_files/first_steps/src/tools.rs and its
 # pages: updates_page.rs, maintenance.rs, help.rs).
-# Each language has a copy with its translations: <language>.po
+# To add a language: copy this file to <language>.po in this folder (pt_BR
+# for a regional variant), fill in every msgstr and add the file to the
+# catalog TOOLS in src/i18n.rs. The image build fails when a text has no
+# translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -169,6 +172,12 @@ msgstr ""
 msgid "Empty"
 msgstr ""
 
+msgid "Empty the trash?"
+msgstr ""
+
+msgid "The files in it are deleted for good."
+msgstr ""
+
 msgid "Emptying…"
 msgstr ""
 
@@ -289,6 +298,9 @@ msgstr ""
 msgid "Processor and memory"
 msgstr ""
 
+msgid "1 core"
+msgstr ""
+
 msgid "{} cores"
 msgstr ""
 
@@ -332,6 +344,9 @@ msgid "Dark theme"
 msgstr ""
 
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
+msgstr ""
+
+msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
 msgstr ""
 
 msgid "Firmware settings (BIOS/UEFI)"
@@ -792,7 +807,13 @@ msgstr ""
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr ""
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr ""
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
+msgstr ""
+
+msgid "One app name was not valid and was left out."
 msgstr ""
 
 msgid "{} app names were not valid and were left out."
@@ -1150,6 +1171,9 @@ msgstr ""
 msgid "Remove {}?"
 msgstr ""
 
+msgid "Remove {}"
+msgstr ""
+
 msgid "You will have to sign in again if you add it back."
 msgstr ""
 
@@ -1171,7 +1195,7 @@ msgstr ""
 msgid "Word and Excel online"
 msgstr ""
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr ""
 
 
@@ -1260,7 +1284,7 @@ msgstr ""
 msgid "Screen time, bedtime, websites"
 msgstr ""
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr ""
 
 msgid "Your browsers are ready."
@@ -1290,7 +1314,7 @@ msgstr ""
 msgid "Use at least one letter or digit."
 msgstr ""
 
-msgid "Could not switch user: the screen could not be locked."
+msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
 msgstr ""
 
 msgid "Open the guide"
@@ -1821,10 +1845,10 @@ msgstr ""
 msgid "Talk to someone"
 msgstr ""
 
-msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
 msgstr ""
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
+msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
 msgstr ""
 
 msgid "Open Files"

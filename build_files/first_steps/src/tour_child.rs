@@ -95,6 +95,8 @@ const WARNED: &str = "You are warned before the end";
 const WARNED_CAPTION: &str = "10, 5 and 1 minute before.";
 const MORE_TIME: &str = "Need more time?";
 const MORE_TIME_CAPTION: &str = "Ask a parent: they confirm with their password.";
+const MORE_TIME_CODE_CAPTION: &str =
+    "Ask a parent: they confirm with the parental code or their password.";
 const SEE_HOW: &str = "See how";
 const WEB: &str = "Protected internet";
 const WEB_CAPTION: &str = "Some sites do not open. A useful site is blocked? Tell a parent.";
@@ -133,6 +135,7 @@ pub(super) const TEXTS: &[&str] = &[
     WARNED_CAPTION,
     MORE_TIME,
     MORE_TIME_CAPTION,
+    MORE_TIME_CODE_CAPTION,
     SEE_HOW,
     WEB,
     WEB_CAPTION,
@@ -167,7 +170,7 @@ impl Child {
                 .allowed_today
                 .map(|allowed| allowed.saturating_sub(used))
         });
-        let lang = std::env::var("LANG").unwrap_or_default();
+        let lang = i18n::locale();
         let installed = parental_apps::installed(&lang);
         let apps = apps_shown(&installed, &rules);
         let kept = rules.school_apps_kept();
@@ -369,7 +372,12 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
         rows.push(RuleRow {
             icon: "sterenn-tour-more-time",
             title: tr(MORE_TIME).to_owned(),
-            caption: tr(MORE_TIME_CAPTION).to_owned(),
+            caption: tr(if sterenn_apps::parental_code::has_code() {
+                MORE_TIME_CODE_CAPTION
+            } else {
+                MORE_TIME_CAPTION
+            })
+            .to_owned(),
             more_time: true,
         });
     }

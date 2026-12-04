@@ -92,6 +92,7 @@ pub const TEXTS: &[&str] = &[
     "{} is in your apps.",
     "Open",
     "Remove {}?",
+    "Remove {}",
     "You will have to sign in again if you add it back.",
     "Cancel",
     "{} was removed.",
@@ -118,8 +119,8 @@ pub enum Message {
     /// Not after all
     Keep,
     Remove(String),
-    /// Removed in the background (its name)
-    Removed(Option<String>),
+    /// Removed in the background, or why not: its id, its name, the outcome
+    Removed(String, Option<String>, Result<(), Failure>),
     Launch(String),
     /// It did not open
     Failed(Box<Failed<Message>>),
@@ -325,17 +326,33 @@ impl Page {
                 self.apps.retain(|app| app.id != id);
                 Task::perform(
                     async move {
-                        let _ = tokio::task::spawn_blocking(move || remove(&id)).await;
-                        name
+                        let removing = id.clone();
+                        let result = tokio::task::spawn_blocking(move || remove(&removing))
+                            .await
+                            .unwrap_or_else(|error| Err(failure::local(&error.to_string())));
+                        (id, name, result)
                     },
-                    |name| cosmic::Action::App(Message::Removed(name)),
+                    |(id, name, result)| cosmic::Action::App(Message::Removed(id, name, result)),
                 )
             }
-            Message::Removed(name) => {
+            Message::Removed(id, name, result) => {
                 self.apps = installed();
-                match name {
-                    Some(name) => toast(fill(tr("{} was removed."), &name), None, Message::Toast),
-                    None => Task::none(),
+                match (result, name) {
+                    (Ok(()), Some(name)) => {
+                        toast(fill(tr("{} was removed."), &name), None, Message::Toast)
+                    }
+                    (Ok(()), None) => Task::none(),
+                    // Its sign-ins may still be on the disk: said, and tried
+                    // again from the card
+                    (Err(failure), name) => {
+                        let name = name.unwrap_or_else(|| id.clone());
+                        self.failed = Some(Failed::new(
+                            fill(tr("Remove {}"), &name),
+                            failure,
+                            Message::Remove(id),
+                        ));
+                        Task::none()
+                    }
                 }
             }
             Message::Read(apps, missing) => {
@@ -638,7 +655,7 @@ fn create(name: Option<&str>, url: &str, dock: bool) -> Result<WebApp, Failure> 
     if let Some(dir) = launcher_file.parent() {
         std::fs::create_dir_all(dir).map_err(fail(dir))?;
     }
-    std::fs::write(&launcher_file, desktop_entry(&id, &name, url, &profile))
+    crate::system::write_whole(&launcher_file, desktop_entry(&id, &name, url, &profile))
         .map_err(fail(&launcher_file))?;
     if dock {
         pin(&id, true);
@@ -659,20 +676,30 @@ fn create(name: Option<&str>, url: &str, dock: bool) -> Result<WebApp, Failure> 
 }
 
 /// Removes a web app: launcher, icon, profile (its sign-ins), dock pin
-fn remove(id: &str) {
+fn remove(id: &str) -> Result<(), Failure> {
     // (an id names folders that are deleted: only this tool's own)
     if !valid_id(id) {
-        return;
+        return Ok(());
     }
-    let _ = std::fs::remove_file(launcher(id));
+    // Gone already counts as removed; the icons are only pictures
+    let gone = |path: &std::path::Path, result: std::io::Result<()>| match result {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(failure::local(&format!("{}: {error}", path.display())))
+        }
+        _ => Ok(()),
+    };
+    let launcher = launcher(id);
+    let launcher_gone = gone(&launcher, std::fs::remove_file(&launcher));
     for icon in icon_paths(id) {
         let _ = std::fs::remove_file(icon);
     }
-    let _ = std::fs::remove_dir_all(profile(id));
+    let profile = profile(id);
+    let profile_gone = gone(&profile, std::fs::remove_dir_all(&profile));
     pin(id, false);
     if update_folder() {
         restart_app_library();
     }
+    launcher_gone.and(profile_gone)
 }
 
 /// What web apps made by an older version lack, made once per account
@@ -703,7 +730,7 @@ pub fn update_older() {
             let file = launcher(&app.id);
             let entry = desktop_entry(&app.id, &app.name, &app.url, &profile(&app.id));
             if std::fs::read_to_string(&file).is_ok_and(|content| content != entry) {
-                let _ = std::fs::write(&file, entry);
+                let _ = crate::system::write_whole(&file, entry);
             }
             let source = cached_icon(&app.url).or_else(|| icon_file(&app.id));
             if let Some(source) = source {

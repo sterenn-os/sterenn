@@ -46,8 +46,9 @@ def unquote(first, rest):
 
 
 def same(text):
-    """Apostrophes are typographic in some pages and catalogs, not others"""
-    return text.replace("’", "'")
+    """Apostrophes are typographic in some pages and catalogs, not others;
+    the pages get their no-break spaces when built"""
+    return text.replace("’", "'").replace("\u00a0", " ")
 
 
 def quotes(bold, wanted):

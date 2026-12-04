@@ -578,7 +578,7 @@ impl App {
             settings::item_row(vec![
                 two_lines(
                     tr("Limit screen time"),
-                    tr("Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end.").to_owned(),
+                    tr("Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end.").to_owned(),
                 ),
                 toggle(rules.limit_enabled, |r, v| r.limit_enabled = v).into(),
             ])
@@ -789,7 +789,7 @@ impl App {
             avatar(account, 52),
             account.name.clone(),
             Some(caption),
-            self.remove_button(account),
+            self.header_actions(account),
             content.into(),
         )
     }

@@ -21,4 +21,4 @@ for name in "${names[@]}"; do
     esac
     break
 done
-exec xdg-open "https://sterenn-os.github.io/sterenn/${folder}docs/"
+exec xdg-open "https://sterenn-os.org/${folder}docs/"

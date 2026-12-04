@@ -25,16 +25,16 @@ Les applications s'installent en arrière-plan et apparaissent dans la biblioth�
 
 > note: **Sur le compte d'un enfant**, installer une application demande le mot de passe d'un parent, et l'application reste bloquée tant qu'un parent ne l'a pas autorisée. Voir [Choisir les applications](../parental/#apps).
 
-## Vos sites préférés comme des applications {#web-apps | Applis web}
+## Vos sites préférés comme des applications {#web-apps | Applications web}
 WhatsApp, Netflix, Gmail ou n'importe quel autre site peut s'ouvrir dans sa propre fenêtre, avec son icône parmi vos applications, comme une application.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Applis web**.
+1. Ouvrez **Outils Sterenn OS**, puis **Applications web**.
 2. Cliquez sur **+** à côté d'un site. Pour un autre, tapez son adresse sous **Un autre site**, puis cliquez sur **Ajouter**.
 3. Pour le garder aussi dans le dock, activez d'abord **Ajouter aussi au dock**.
 
-!shot web-apps | Applis web : quinze sites connus, chacun avec un bouton +, puis un champ pour ajouter un autre site. | Applis web, dans Outils Sterenn OS.
+!shot web-apps | Applications web : quinze sites connus, chacun avec un bouton +, puis un champ pour ajouter un autre site. | Applications web, dans Outils Sterenn OS.
 
-Les applis web s'ouvrent avec Firefox : sa protection contre les publicités et le pistage s'applique, et le contrôle parental aussi. Connectez-vous une fois dans chacune.
+Les applications web s'ouvrent avec Firefox : sa protection contre les publicités et le pistage s'applique, et le contrôle parental aussi. Connectez-vous une fois dans chacune.
 
 ## Retirer une application {#remove}
 - **Une application d'Installer des applications** : décochez-la, puis cliquez sur **Appliquer**.

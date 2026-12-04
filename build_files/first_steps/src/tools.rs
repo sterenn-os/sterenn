@@ -74,7 +74,7 @@ const TEXTS: &[&str] = &[
 ];
 
 /// What `sterenn-switch-user` says when it cannot lock the screen
-const SWITCH_USER_FAILED: &str = "Could not switch user: the screen could not be locked.";
+const SWITCH_USER_FAILED: &str = "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user.";
 
 /// `sterenn-tools --switch-user-failed`, run by /usr/libexec/sterenn-switch-user
 /// when the screen could not be locked: says so in the session's language, in
@@ -656,11 +656,17 @@ impl Application for App {
         if let Some(card) = self.cards.first() {
             return Some(card.dialog(Message::Card));
         }
-        // (Web apps: the question before one is removed)
+        // (Web apps: the question before one is removed; Free up space:
+        // the one before the trash is emptied)
         if self.tool == Some(Tool::WebApps)
             && let Some(dialog) = self.webapps.dialog()
         {
             return Some(dialog.map(Message::WebApps));
+        }
+        if self.tool == Some(Tool::Space)
+            && let Some(dialog) = self.maintenance.dialog()
+        {
+            return Some(dialog.map(Message::Maintenance));
         }
         // (the question before a restart: Update, Go back, the toolbox's card)
         if let Some(dialog) = self.updates.dialog() {
@@ -894,6 +900,7 @@ mod tests {
             more::Job::Nvidia,
             more::Job::Firmware,
             more::Job::Fonts(true),
+            more::Job::ResetTheme,
             more::Job::ResetConfig,
         ] {
             let _ = page.update(more::Message::Ask(job));
@@ -906,6 +913,22 @@ mod tests {
             assert!(matches!(page.back(None), Back::Leave));
             assert!(page.dialog().is_none());
         }
+    }
+
+    /// Emptying the trash asks first too; Escape takes the question back
+    #[test]
+    fn asks_before_emptying_the_trash() {
+        let (mut page, _) = maintenance::Page::new();
+        assert!(page.dialog().is_none());
+        let _ = page.update(maintenance::Message::AskEmpty);
+        assert!(page.dialog().is_some());
+        assert!(matches!(
+            page.back(),
+            Back::Page(maintenance::Message::KeepTrash)
+        ));
+        let _ = page.update(maintenance::Message::KeepTrash);
+        assert!(page.dialog().is_none());
+        assert!(matches!(page.back(), Back::Leave));
     }
 
     /// Escape, Alt + Left and the mouse's back button step back: what a

@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "website"
-ADDRESS = "https://sterenn-os.github.io/sterenn/"
+ADDRESS = "https://sterenn-os.org/"
 # The folders of the languages ("" is English, at the root)
 LANGUAGES = ["", "fr/", "de/", "es/", "it/", "pt-br/"]
 # Files the build adds or copies (website/build.sh checks the images)

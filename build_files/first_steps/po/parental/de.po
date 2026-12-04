@@ -18,7 +18,7 @@ msgid "Other accounts"
 msgstr "Weitere Konten"
 
 msgid "Administrator · no limits"
-msgstr "Administrator · keine Einschränkungen"
+msgstr "Administrator · keine Limits"
 
 msgid "Standard account · no limits"
 msgstr "Standardkonto · keine Limits"
@@ -30,7 +30,7 @@ msgid "Picture"
 msgstr "Bild"
 
 msgid "No limits"
-msgstr "Keine Einschränkungen"
+msgstr "Keine Limits"
 
 msgid "Today: {} of {}"
 msgstr "Heute: {} von {}"
@@ -56,7 +56,7 @@ msgstr "Bildschirmzeit"
 msgid "Limit screen time"
 msgstr "Bildschirmzeit begrenzen"
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Nur die Zeit vor dem Bildschirm zählt. Hinweise 10, 5 und 1 Minute vor dem Ende."
 
 msgid "Monday to Friday"
@@ -143,6 +143,18 @@ msgstr "Mehr Zeit für {}"
 msgid "A parent confirms with their password."
 msgstr "Ein Elternteil bestätigt mit seinem Passwort."
 
+msgid "You confirm with your password."
+msgstr "Sie bestätigen mit Ihrem Passwort."
+
+msgid "More time…"
+msgstr "Mehr Zeit…"
+
+msgid "More time given to {}."
+msgstr "{} hat mehr Zeit bekommen."
+
+msgid "Screen time is used up for today."
+msgstr "Die Bildschirmzeit ist für heute aufgebraucht."
+
 msgid "{} minutes left"
 msgstr "Noch {} Minuten"
 
@@ -222,16 +234,16 @@ msgid "Close"
 msgstr "Schließen"
 
 msgid "Applications"
-msgstr "Anwendungen"
+msgstr "Apps"
 
 msgid "Applications validated by a parent"
-msgstr "Von Eltern freigegebene Anwendungen"
+msgstr "Von Eltern freigegebene Apps"
 
 msgid "{} only uses the applications you ticked. Installing an application needs a parent's password."
-msgstr "{} nutzt nur die Anwendungen, die Sie angekreuzt haben. Zum Installieren einer Anwendung ist das Passwort eines Elternteils nötig."
+msgstr "{} nutzt nur die Apps, die Sie angekreuzt haben. Zum Installieren einer App ist das Passwort eines Elternteils nötig."
 
 msgid "Allowed applications"
-msgstr "Erlaubte Anwendungen"
+msgstr "Erlaubte Apps"
 
 msgid "{allowed} of {total}. Downloaded programs and scripts are blocked."
 msgstr "{allowed} von {total}. Heruntergeladene Programme und Skripte sind gesperrt."
@@ -243,10 +255,10 @@ msgid "Downloaded programs (AppImages, executable files) and scripts do not run 
 msgstr "Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf diesem Konto nicht."
 
 msgid "Applications of {}"
-msgstr "Anwendungen von {}"
+msgstr "Apps von {}"
 
 msgid "Search for an application"
-msgstr "Nach einer Anwendung suchen"
+msgstr "Nach einer App suchen"
 
 msgid "Allowed"
 msgstr "Erlaubt"
@@ -255,28 +267,34 @@ msgid "Blocked"
 msgstr "Gesperrt"
 
 msgid "Applications installed later are blocked until you tick them."
-msgstr "Später installierte Anwendungen bleiben gesperrt, bis Sie sie ankreuzen."
+msgstr "Später installierte Apps bleiben gesperrt, bis Sie sie ankreuzen."
 
 msgid "{} is not allowed"
-msgstr "Die Anwendung {} ist nicht erlaubt"
+msgstr "Die App {} ist nicht erlaubt"
 
 msgid "A parent must allow it first in Parental controls."
 msgstr "Ein Elternteil muss sie zuerst im Jugendschutz erlauben."
 
+msgid "The site {} is not allowed"
+msgstr "Die Website {} ist nicht erlaubt"
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr "Auf diesem Konto öffnen sich nur die Websites, die ein Elternteil erlaubt hat. Frag einen Elternteil, wenn du sie brauchst."
+
 msgid "Program blocked"
 msgstr "Programm gesperrt"
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
 msgstr "„{}“ kann auf diesem Konto nicht starten: Heruntergeladene Programme sind nicht erlaubt."
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
+msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "„{}“ kann auf diesem Konto nicht starten: Skripte sind nicht erlaubt."
 
 msgid "To start with"
 msgstr "Zu Beginn"
 
 msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
-msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end} ({late} freitags und samstags), ungeeignete Websites gesperrt, nur die üblichen Anwendungen. Alles lässt sich danach ändern."
+msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end} ({late} freitags und samstags), ungeeignete Websites gesperrt, nur die üblichen Apps. Alles lässt sich danach ändern."
 
 msgid "Can run commands that the rules do not check."
 msgstr "Kann Befehle ausführen, die die Regeln nicht prüfen."
@@ -316,6 +334,9 @@ msgstr "Soziale Netzwerke und eine weitere Website"
 
 msgid "Social networks and {} other sites"
 msgstr "Soziale Netzwerke und {} weitere Websites"
+
+msgid "No app"
+msgstr "Keine App"
 
 msgid "None"
 msgstr "Keine"
@@ -372,7 +393,7 @@ msgid "Ready to use"
 msgstr "Fertige Auswahl"
 
 msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
-msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Anwendungen"
+msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps"
 
 msgid "Your sites"
 msgstr "Ihre Websites"
@@ -420,31 +441,31 @@ msgid "{allowed} allowed out of {total}"
 msgstr "{allowed} von {total} erlaubt"
 
 msgid "One application found"
-msgstr "Eine Anwendung gefunden"
+msgstr "Eine App gefunden"
 
 msgid "{} applications found"
-msgstr "{} Anwendungen gefunden"
+msgstr "{} Apps gefunden"
 
 msgid "One application allowed"
-msgstr "Eine Anwendung erlaubt"
+msgstr "Eine App erlaubt"
 
 msgid "One application blocked"
-msgstr "Eine Anwendung gesperrt"
+msgstr "Eine App gesperrt"
 
 msgid "{} applications allowed"
-msgstr "{} Anwendungen erlaubt"
+msgstr "{} Apps erlaubt"
 
 msgid "{} applications blocked"
-msgstr "{} Anwendungen gesperrt"
+msgstr "{} Apps gesperrt"
 
 msgid "Today"
 msgstr "Heute"
 
 msgid "Most used applications"
-msgstr "Meistgenutzte Anwendungen"
+msgstr "Meistgenutzte Apps"
 
 msgid "Desktop, menus and other applications"
-msgstr "Arbeitsfläche, Menüs und andere Anwendungen"
+msgstr "Arbeitsfläche, Menüs und andere Apps"
 
 msgid "Extra time"
 msgstr "Zusätzliche Zeit"
@@ -453,7 +474,7 @@ msgid "Bedtime included, until tomorrow morning"
 msgstr "Schlafenszeit inbegriffen, bis morgen früh"
 
 msgid "The session closes in {}."
-msgstr "Die Sitzung endet in {}."
+msgstr "In {} endet die Sitzung."
 
 msgid "The session will close at {new} instead of {old}."
 msgstr "Die Sitzung endet um {new} statt um {old}."
@@ -516,10 +537,10 @@ msgid "Remove the rules of {}?"
 msgstr "Regeln von {} entfernen?"
 
 msgid "The account becomes a standard account, with no time limit, no web filter and no applications to validate."
-msgstr "Das Konto wird zu einem Standardkonto: ohne Zeitlimit, ohne Webfilter und ohne freizugebende Anwendungen."
+msgstr "Das Konto wird zu einem Standardkonto: ohne Zeitlimit, ohne Webfilter und ohne freizugebende Apps."
 
 msgid "Its rules, its screen time and its history are erased. The account, its files and its applications stay."
-msgstr "Regeln, Bildschirmzeit und Verlauf werden gelöscht. Das Konto, seine Dateien und seine Anwendungen bleiben erhalten."
+msgstr "Regeln, Bildschirmzeit und Verlauf werden gelöscht. Das Konto, seine Dateien und seine Apps bleiben erhalten."
 
 msgid "Remove the rules"
 msgstr "Regeln entfernen"
@@ -532,10 +553,10 @@ msgid "Your time is up"
 msgstr "Deine Zeit ist um"
 
 msgid "No time limit today"
-msgstr "Heute keine Zeitgrenze"
+msgstr "Heute kein Zeitlimit"
 
 msgid "A parent removed today's limit."
-msgstr "Ein Elternteil hat die Grenze für heute aufgehoben."
+msgstr "Ein Elternteil hat das Limit für heute aufgehoben."
 
 msgid "{used} used out of {allowed} today"
 msgstr "Heute {used} von {allowed} genutzt"
@@ -725,7 +746,7 @@ msgid "Administrator · this is you"
 msgstr "Administrator · das sind Sie"
 
 msgid "Adult"
-msgstr "Erwachsen"
+msgstr "Erwachsene Person"
 
 msgid "Child"
 msgstr "Kind"
@@ -764,7 +785,7 @@ msgid "no computer from {start} to {end}"
 msgstr "kein Computer von {start} bis {end}"
 
 msgid "No time limits"
-msgstr "Keine Zeitgrenzen"
+msgstr "Keine Zeitlimits"
 
 # The apps for children of a new child's account (parental_kids.rs)
 msgid "Apps for children"
@@ -811,7 +832,7 @@ msgstr "Apps für Kinder installiert"
 
 # Once the screen time is used up, the applications and sites for school (parental_school.rs, the service, the child's notifications and panel)
 msgid "{} is closed for now"
-msgstr "Die Anwendung {} ist vorerst geschlossen"
+msgstr "Die App {} ist vorerst geschlossen"
 
 msgid "Your screen time is over: only the apps for school stay open."
 msgstr "Deine Bildschirmzeit ist vorbei: Nur die Apps für die Schule bleiben offen."
@@ -847,7 +868,7 @@ msgid "Only the apps for school are open."
 msgstr "Nur die Apps für die Schule sind offen."
 
 msgid "Screen time ends in {}."
-msgstr "Die Bildschirmzeit endet in {}."
+msgstr "In {} endet die Bildschirmzeit."
 
 msgid "Screen time will end at {}."
 msgstr "Die Bildschirmzeit endet um {}."
@@ -862,10 +883,10 @@ msgid "When screen time is up"
 msgstr "Wenn die Bildschirmzeit um ist"
 
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
-msgstr "Um Hausaufgaben fertig zu machen: Die Sitzung bleibt offen, nur mit diesen Anwendungen. Zur Schlafenszeit endet sie trotzdem."
+msgstr "Um Hausaufgaben fertig zu machen: Die Sitzung bleibt offen, nur mit diesen Apps. Zur Schlafenszeit endet sie trotzdem."
 
 msgid "Applications always allowed"
-msgstr "Immer erlaubte Anwendungen"
+msgstr "Immer erlaubte Apps"
 
 msgid "Sites always allowed"
 msgstr "Immer erlaubte Websites"
@@ -874,16 +895,16 @@ msgid "None: no site opens"
 msgstr "Keine: Keine Website öffnet sich"
 
 msgid "Applications for school for {}"
-msgstr "Anwendungen für die Schule für {}"
+msgstr "Apps für die Schule für {}"
 
 msgid "Once the screen time is used up, only these stay open, until bedtime."
 msgstr "Ist die Bildschirmzeit aufgebraucht, bleiben nur diese offen, bis zur Schlafenszeit."
 
 msgid "No application found."
-msgstr "Keine Anwendung gefunden."
+msgstr "Keine App gefunden."
 
 msgid "Only the applications allowed to this account are listed."
-msgstr "Nur die für dieses Konto erlaubten Anwendungen sind aufgeführt."
+msgstr "Nur die für dieses Konto erlaubten Apps sind aufgeführt."
 
 # Who uses this computer? (parental_family.rs): the account in use, when it is not an administrator
 msgid "Standard account · this is you"
@@ -906,7 +927,7 @@ msgid "Close the session"
 msgstr "Sitzung beenden"
 
 msgid "Applications for school"
-msgstr "Anwendungen für die Schule"
+msgstr "Apps für die Schule"
 
 msgid "Only warn"
 msgstr "Nur warnen"
@@ -940,10 +961,10 @@ msgid "Your screen time ends at {}"
 msgstr "Deine Bildschirmzeit endet um {}"
 
 msgid "1 day over the limit, {} in all"
-msgstr "1 Tag über der Grenze, {} insgesamt"
+msgstr "1 Tag über dem Limit, {} insgesamt"
 
 msgid "{days} days over the limit, {time} in all"
-msgstr "{days} Tage über der Grenze, {time} insgesamt"
+msgstr "{days} Tage über dem Limit, {time} insgesamt"
 
 # The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
 msgid "Parental code…"
@@ -976,8 +997,8 @@ msgstr "Noch einmal"
 msgid "The two codes are not the same."
 msgstr "Die beiden Codes sind nicht gleich."
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
-msgstr "Vermeiden Sie den Code Ihres Telefons und Geburtsdaten. Nach 3 falschen Codes heißt es warten, und Sie sehen es hier."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgstr "Vermeiden Sie den Code Ihres Telefons und Geburtsdaten. Nach 3 falschen Codes muss der nächste Versuch warten."
 
 msgid "Save"
 msgstr "Speichern"
@@ -991,20 +1012,17 @@ msgstr "Elterncode gespeichert"
 msgid "Parental code removed"
 msgstr "Elterncode entfernt"
 
-msgid "A parent confirms with the parental code."
-msgstr "Ein Elternteil bestätigt mit dem Elterncode."
+msgid "A parent confirms with the parental code or their password."
+msgstr "Ein Elternteil bestätigt mit dem Elterncode oder seinem Passwort."
 
 msgid "To give {time} to {name}."
 msgstr "Um {name} {time} zu geben."
 
 msgid "To remove today's limit for {}."
-msgstr "Um die heutige Grenze von {} aufzuheben."
+msgstr "Um das heutige Limit von {} aufzuheben."
 
 msgid "A parent types their code."
 msgstr "Ein Elternteil gibt seinen Code ein."
-
-msgid "Use the password"
-msgstr "Das Passwort verwenden"
 
 msgid "Confirm"
 msgstr "Bestätigen"
@@ -1017,6 +1035,27 @@ msgstr "Falscher Code. Noch {} Versuche."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Zu viele Versuche. Ein neuer Code ist um {} möglich."
+
+msgid "Use a parent's password"
+msgstr "Passwort eines Elternteils verwenden"
+
+msgid "A parent's password"
+msgstr "Passwort eines Elternteils"
+
+msgid "The parent chosen types their password."
+msgstr "Das gewählte Elternteil gibt sein Passwort ein."
+
+msgid "{} types their password."
+msgstr "{} gibt das eigene Passwort ein."
+
+msgid "Wrong password. 1 try left."
+msgstr "Falsches Passwort. Noch 1 Versuch."
+
+msgid "Wrong password. {} tries left."
+msgstr "Falsches Passwort. Noch {} Versuche."
+
+msgid "Too many tries. A new try is possible at {}."
+msgstr "Zu viele Versuche. Ein neuer Versuch ist um {} möglich."
 
 # The family check-up: its page, and its line on the home page
 msgid "Family check-up"
@@ -1083,7 +1122,7 @@ msgid "Terminals"
 msgstr "Terminals"
 
 msgid "None among the applications you allowed."
-msgstr "Keines unter den Anwendungen, die Sie erlaubt haben."
+msgstr "Keine der Apps, die Sie erlaubt haben."
 
 msgid "Web filter"
 msgstr "Webfilter"
@@ -1105,8 +1144,8 @@ msgstr "Starten Sie den Computer neu. Bleibt es so, melden Sie das Problem."
 msgid "No backup of your files"
 msgstr "Keine Sicherung Ihrer Dateien"
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
-msgstr "Eine Kopie auf einem USB-Laufwerk bewahrt sie, falls der Computer ausfällt."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgstr "Eine Kopie auf einem USB-Stick bewahrt sie, falls der Computer ausfällt."
 
 msgid "Backup"
 msgstr "Sicherung"
@@ -1137,12 +1176,12 @@ msgstr "Ändern…"
 msgid "Computer start"
 msgstr "Start des Computers"
 
-msgid "A BIOS password, no starting from USB: for you to set."
-msgstr "Ein BIOS-Passwort, kein Start von USB: von Ihnen einzustellen."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgstr "Ein Passwort für die Starteinstellungen (BIOS), kein Start von USB: Das stellen Sie selbst ein."
 
 msgid "Open the guide"
 msgstr "Anleitung öffnen"
 
 # Above the list of applications, once one shows a suggested age (12+)
 msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
-msgstr "Vom App-Store (Flathub) empfohlenes Alter, nach den Angaben jeder Anwendung. Es beschreibt ihren Inhalt, nicht das, was sie öffnen lässt."
+msgstr "Vom App-Store (Flathub) empfohlenes Alter, nach den Angaben jeder App. Es beschreibt ihren Inhalt, nicht das, was sie öffnen lässt."

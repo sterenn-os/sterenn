@@ -1,7 +1,7 @@
 title: Apps
 head: Apps · Anleitung für Sterenn OS
-description: Die bekanntesten Apps mit wenigen Klicks installieren, jede andere App in COSMIC Store finden, Lieblingsseiten als Apps öffnen und Windows-Programme ersetzen.
-lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl in den Sterenn OS Werkzeugen und alle anderen Apps in COSMIC Store.
+description: Die bekanntesten Apps mit wenigen Klicks installieren, jede andere App im COSMIC Store finden, Lieblingsseiten als Apps öffnen und Windows-Programme ersetzen.
+lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl in den Sterenn OS Werkzeugen und alle anderen Apps im COSMIC Store.
 
 ## Die bekanntesten Apps installieren {#install-apps | Die bekanntesten Apps}
 **Apps installieren** ist eine Auswahl, kein Store: für jeden Bedarf die bekanntesten Apps, kostenlos, die meistgenutzten schon angehakt.
@@ -23,7 +23,7 @@ Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek.
 
 !shot store | COSMIC Store: links die Kategorien, rechts Apps wie Steam, Spotify, Firefox und Discord. | COSMIC Store.
 
-> note: **Auf dem Konto eines Kindes** fragt das Installieren einer App nach dem Passwort eines Elternteils, und die App bleibt gesperrt, bis ein Elternteil sie erlaubt. Siehe [Die Anwendungen wählen](../parental/#apps).
+> note: **Auf dem Konto eines Kindes** fragt das Installieren einer App nach dem Passwort eines Elternteils, und die App bleibt gesperrt, bis ein Elternteil sie erlaubt. Siehe [Die Apps wählen](../parental/#apps).
 
 ## Ihre Lieblingsseiten als Apps {#web-apps | Web-Apps}
 WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fenster öffnen, mit ihrem Symbol bei Ihren Apps, wie eine App.
@@ -38,12 +38,12 @@ Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, eb
 
 ## Eine App entfernen {#remove}
 - **Eine App aus Apps installieren**: Entfernen Sie ihren Haken und klicken Sie auf **Anwenden**.
-- **Jede andere App**: Klicken Sie in **COSMIC Store** auf **Installierte Apps** und dann neben der App auf **Deinstallieren**.
+- **Jede andere App**: Klicken Sie im **COSMIC Store** auf **Installierte Apps** und dann neben der App auf **Deinstallieren**.
 
 Ihre Dokumente bleiben. Wenn Sie eine Spiele-App wie Steam entfernen, bleiben Ihre Spiele und Spielstände erhalten.
 
 ## Ihre Windows- und Mac-Programme {#alternatives | Windows- und Mac-Programme}
-Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. Fast jedes hat eine kostenlose Entsprechung, oft schon installiert. Andere gibt es in COSMIC Store: Suchen Sie nach ihrem Namen.
+Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. Fast jedes hat eine kostenlose Entsprechung, oft schon installiert. Andere gibt es im COSMIC Store: Suchen Sie nach ihrem Namen.
 
 | Für | Unter Windows oder Mac | Unter Sterenn OS | Wo |
 | Surfen | Edge, Chrome, Safari | **Firefox** | {{Schon installiert}} · Chrome, Edge: Apps installieren, *Browser* |
@@ -62,12 +62,12 @@ Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. 
 | Sicherungen | Dateiversionsverlauf, Time Machine | **Datensicherung** | {{Schon installiert}} |
 | Passwörter | 1Password, LastPass, iCloud-Schlüsselbund | **Bitwarden, Secrets, KeePassXC** | Apps installieren, *Passwörter* |
 
-Ein Windows-Programm ohne Entsprechung? **Bottles**, in COSMIC Store, führt manche davon aus. Spiele mit Anti-Cheat und Adobe-Programme funktionieren meist nicht.
+Ein Windows-Programm ohne Entsprechung? **Bottles**, im COSMIC Store, führt manche davon aus. Spiele mit Anti-Cheat und Adobe-Programme funktionieren meist nicht.
 
 ## Ein heruntergeladenes Programm {#downloaded | Ein heruntergeladenes Programm}
 - **Ein AppImage** (eine Datei, die auf .AppImage endet): Öffnen Sie es. **Gear Lever** fügt es zu Ihren Apps hinzu und hält es aktuell.
 - **Eine .exe-Datei**: siehe [Ihre Windows- und Mac-Programme](#alternatives).
-- **Ein .deb- oder .rpm-Paket**: Es lässt sich unter Sterenn OS nicht installieren. Suchen Sie die App zuerst in COSMIC Store.
+- **Ein .deb- oder .rpm-Paket**: Es lässt sich unter Sterenn OS nicht installieren. Suchen Sie die App zuerst im COSMIC Store.
 
 Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
 

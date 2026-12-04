@@ -171,6 +171,12 @@ msgstr "Der Papierkorb ist leer."
 msgid "Empty"
 msgstr "Leeren"
 
+msgid "Empty the trash?"
+msgstr "Papierkorb leeren?"
+
+msgid "The files in it are deleted for good."
+msgstr "Die Dateien darin werden endgültig gelöscht."
+
 msgid "Emptying…"
 msgstr "Wird geleert…"
 
@@ -268,7 +274,7 @@ msgid "Arial, Times New Roman, Verdana… for documents made on Windows."
 msgstr "Arial, Times New Roman, Verdana… für Dokumente aus Windows."
 
 msgid "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay."
-msgstr "Zurück zu den Farben, dem dunklen Thema, den Symbolen, Schriften und dem Hintergrund von Sterenn OS. Leiste, Dock, Tastatur und Tastenkürzel bleiben."
+msgstr "Zurück zu den Farben, dem dunklen Design, den Symbolen, Schriften und dem Hintergrund von Sterenn OS. Leiste, Dock, Tastatur und Tastenkürzel bleiben."
 
 msgid "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept."
 msgstr "Zurück zu den Vorgaben von Sterenn OS, für jede Einstellung. Eine Kopie der aktuellen bleibt erhalten."
@@ -290,6 +296,9 @@ msgstr "Unbekannt"
 
 msgid "Processor and memory"
 msgstr "Prozessor und Arbeitsspeicher"
+
+msgid "1 core"
+msgstr "1 Kern"
 
 msgid "{} cores"
 msgstr "{} Kerne"
@@ -331,10 +340,13 @@ msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays pl
 msgstr "Das Laden stoppt bei 80 %: Der Akku hält länger, wenn der Laptop eingesteckt bleibt."
 
 msgid "Dark theme"
-msgstr "Dunkles Thema"
+msgstr "Dunkles Design"
 
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Alle Desktop-Einstellungen gehen auf die Vorgaben zurück. Eine Kopie bleibt in Ihrem Einstellungsordner."
+
+msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
+msgstr "Farben, Thema, Schriften und Hintergrund werden wieder die von Sterenn OS."
 
 msgid "Firmware settings (BIOS/UEFI)"
 msgstr "Firmware-Einstellungen (BIOS/UEFI)"
@@ -352,7 +364,7 @@ msgid "Installed. Restart open apps to see them."
 msgstr "Installiert. Starten Sie offene Apps neu, um sie zu sehen."
 
 msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Heller Text auf dunklem Grund. Aus: das helle Thema."
+msgstr "Heller Text auf dunklem Grund. Aus: das helle Design."
 
 msgid "Panel and dock always visible"
 msgstr "Leiste und Dock immer sichtbar"
@@ -562,7 +574,7 @@ msgid "Nothing found."
 msgstr "Nichts gefunden."
 
 msgid "Light theme"
-msgstr "Helles Thema"
+msgstr "Helles Design"
 
 msgid "Undo"
 msgstr "Rückgängig"
@@ -685,7 +697,7 @@ msgid "Another app?"
 msgstr "Eine andere App?"
 
 msgid "Thousands of other apps are in COSMIC Store."
-msgstr "Tausende weitere Apps gibt es in COSMIC Store."
+msgstr "Tausende weitere Apps gibt es im COSMIC Store."
 
 msgid "Printers and scanners"
 msgstr "Drucker und Scanner"
@@ -794,8 +806,14 @@ msgstr "{} Tastenkürzel starten ein Programm: Legen Sie sie zur Sicherheit in d
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Ein Tastenkürzel startet ein Programm: Legen Sie es zur Sicherheit in den Einstellungen neu an."
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr "Eine Einstellung, die diese Sterenn-OS-Version nicht kennt, wurde ausgelassen."
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
 msgstr "{} Einstellungen, die diese Sterenn-OS-Version nicht kennt, wurden ausgelassen."
+
+msgid "One app name was not valid and was left out."
+msgstr "Ein App-Name war ungültig und wurde ausgelassen."
 
 msgid "{} app names were not valid and were left out."
 msgstr "{} App-Namen waren ungültig und wurden ausgelassen."
@@ -1032,7 +1050,7 @@ msgid "System, apps and devices"
 msgstr "System, Apps und Geräte"
 
 msgid "Theme and layout"
-msgstr "Thema und Anordnung"
+msgstr "Design und Anordnung"
 
 msgid "To the previous version"
 msgstr "Zur vorherigen Version"
@@ -1152,11 +1170,14 @@ msgstr "Plakate und Karten"
 msgid "Remove {}?"
 msgstr "{} entfernen?"
 
+msgid "Remove {}"
+msgstr "{} entfernen"
+
 msgid "You will have to sign in again if you add it back."
 msgstr "Wenn Sie sie wieder hinzufügen, müssen Sie sich erneut anmelden."
 
 msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
-msgstr "Sie öffnen sich mit Firefox: Der Schutz vor Werbung und Tracking und die Kindersicherung gelten auch für sie. Melden Sie sich in jeder einmal an."
+msgstr "Sie öffnen sich mit Firefox: Der Schutz vor Werbung und Tracking und der Jugendschutz gelten auch für sie. Melden Sie sich in jeder einmal an."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Diese Adresse scheint nicht zu stimmen. Geben Sie sie wie in der Adressleiste ein, zum Beispiel bahn.de."
@@ -1173,7 +1194,7 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word and Excel online"
 msgstr "Word und Excel online"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "Ihre Lieblingsseiten in einem eigenen Fenster, mit ihrem Symbol in Ihren Apps und im Dock."
 
 
@@ -1260,9 +1281,9 @@ msgid "Screen time, bedtime, websites and apps, for each child."
 msgstr "Bildschirmzeit, Schlafenszeit, Websites und Apps, für jedes Kind."
 
 msgid "Screen time, bedtime, websites"
-msgstr "Bildschirmzeit, Bettzeit, Websites"
+msgstr "Bildschirmzeit, Schlafenszeit, Seiten"
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr "Angehakt und grau: gehört zu Sterenn OS."
 
 msgid "Your browsers are ready."
@@ -1292,8 +1313,8 @@ msgstr "Er heißt dann {}: ohne Leerzeichen und Akzente, höchstens 30 Zeichen."
 msgid "Use at least one letter or digit."
 msgstr "Verwenden Sie mindestens einen Buchstaben oder eine Ziffer."
 
-msgid "Could not switch user: the screen could not be locked."
-msgstr "Benutzerwechsel nicht möglich: Der Bildschirm konnte nicht gesperrt werden."
+msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
+msgstr "Benutzerwechsel nicht möglich: Der Bildschirm konnte nicht gesperrt werden. Sperren Sie ihn mit Super + Esc und wählen Sie dann Benutzer wechseln."
 
 msgid "Open the guide"
 msgstr "Anleitung öffnen"
@@ -1823,11 +1844,11 @@ msgstr "Die geführte Tour vom ersten Start."
 msgid "Talk to someone"
 msgstr "Mit jemandem sprechen"
 
-msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
-msgstr "Andere Nutzer und die Macher von Sterenn OS antworten. Braucht ein kostenloses GitHub-Konto."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgstr "Andere Nutzer und die Macher von Sterenn OS antworten, auf GitHub, der Website, auf der es entsteht. Braucht ein kostenloses Konto: Eine E-Mail-Adresse genügt."
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
-msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten. Braucht ein GitHub-Konto."
+msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
+msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten. Braucht dasselbe kostenlose GitHub-Konto."
 
 msgid "Open Files"
 msgstr "Dateien öffnen"

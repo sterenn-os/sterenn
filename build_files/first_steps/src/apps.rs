@@ -297,7 +297,7 @@ pub const GEFORCE_NOW_APP: &str = "com.nvidia.geforcenow";
 pub const KEPT: &[&str] = &[FIREFOX_APP, THUNDERBIRD_APP];
 
 /// Said under a list of Tools that has one of them (in more.rs's texts)
-pub const KEPT_NOTE: &str = "Ticked and grey: comes with Sterenn OS.";
+pub const KEPT_NOTE: &str = "Ticked and gray: comes with Sterenn OS.";
 
 /// Whether an app stays once installed (KEPT)
 pub fn kept(tool: &DevTool) -> bool {

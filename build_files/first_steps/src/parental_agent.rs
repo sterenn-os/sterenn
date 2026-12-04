@@ -49,7 +49,7 @@ pub(super) fn agent() {
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
-    let lang = std::env::var("LANG").unwrap_or_default();
+    let lang = i18n::locale();
     let mut hidden: Option<Option<BTreeSet<String>>> = None;
     let mut rounds: u32 = 0;
     // The application in front, for the parent's "Most used applications":
@@ -110,7 +110,7 @@ pub(super) fn agent() {
             let end_at = |remaining: u64| parental_rules::clock(now.minute_in(remaining));
             if school && !told_school {
                 told_school = true;
-                let lang = std::env::var("LANG").unwrap_or_default();
+                let lang = i18n::locale();
                 let kept = rules.school_apps_kept();
                 let names: Vec<String> = parental_apps::installed(&lang)
                     .into_iter()
@@ -194,7 +194,11 @@ pub(super) fn more_time_launcher(show: bool) {
     let entry = format!(
         "[Desktop Entry]\nType=Application\nName={}\nComment={}\nIcon={ICON}\nExec=/usr/libexec/sterenn-parental-controls --more-time\nCategories=Utility;\nTerminal=false\n",
         tr("Ask for more time"),
-        tr("A parent confirms with their password."),
+        if parental_code::has_code() {
+            tr("A parent confirms with the parental code or their password.")
+        } else {
+            tr("A parent confirms with their password.")
+        },
     );
     if std::fs::read_to_string(&path).ok().as_deref() == Some(entry.as_str()) {
         return;
