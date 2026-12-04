@@ -47,6 +47,11 @@ passed go online, then the release notes and the website follow.
   the `stable` that contains it. Running `pages.yml` by hand deploys
   `stable`'s commit again; for a change needed online sooner, promote
   sooner (below).
+- **The website's address** is `https://sterenn-os.org/`, the custom domain
+  set in the repository's Pages settings (no CNAME file: the site is
+  deployed by a workflow). The domain's DNS is on Cloudflare, with the
+  GitHub Pages records set to "DNS only". The old
+  `sterenn-os.github.io/sterenn/` address redirects to it.
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
   hand with `source_tag` set to `testing`.
@@ -73,11 +78,13 @@ the installed systems start.
   Over that, the run warns and opens an issue. Find what grew before
   publishing anything else.
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
-  which the website's download buttons use, is `ISO_BASE_URL`. To move the
-  ISOs to another bucket: give the R2 keys access to it, change both
-  variables, run this workflow by hand, then run the website workflow. Once
-  the website links to the new bucket, delete the old one within a few days:
-  the 10 GB free tier counts every bucket of the account.
+  which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
+  custom domain, `https://download.sterenn-os.org`. Its r2.dev address is
+  rate limited and stays off. To move the ISOs to another bucket: give the
+  R2 keys access to it, connect the custom domain to it, change
+  `R2_BUCKET`, run this workflow by hand, then run the website workflow.
+  Once the website links to the new bucket, delete the old one within a few
+  days: the 10 GB free tier counts every bucket of the account.
 - The ISO tool (titanoboa) is pinned to an older commit on purpose, and its
   Renovate rule is paused. Its newer versions work differently. Move only
   when Bluefin's own ISO build moves, and turn the Renovate rule back on then.

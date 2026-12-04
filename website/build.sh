@@ -310,16 +310,14 @@ for page in "${all_pages[@]}"; do
   # Absolute addresses of this site (og:image) are checked too
   while read -r ref; do
     ref="${ref%%\?*}"
-    [[ -f "${out}/${ref#https://sterenn-os.github.io/sterenn/}" ]] && continue
+    [[ -f "${out}/${ref#https://sterenn-os.org/}" ]] && continue
     echo "::error file=website/${page}::image ${ref} is not in the site"
     broken=1
-  done < <(grep -oE 'https://sterenn-os\.github\.io/sterenn/[^" ]+\.(webp|png|jpe?g|svg|gif)' "${out}/${page}" || true)
+  done < <(grep -oE 'https://sterenn-os\.org/[^" ]+\.(webp|png|jpe?g|svg|gif)' "${out}/${page}" || true)
 done
 (( broken == 0 )) || exit 1
 
-# sitemap.xml: every page at its canonical address. Search engines do not
-# read a robots.txt in a folder of github.io, so the sitemap is given to them
-# by hand (their webmaster tools).
+# sitemap.xml: every page at its canonical address, named in robots.txt
 {
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -333,6 +331,8 @@ done
   done
   echo '</urlset>'
 } > "${out}/sitemap.xml"
+site="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/index.html" | cut -d '"' -f 4)"
+printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "${site}" > "${out}/robots.txt"
 
 # Stop GitHub Pages from running Jekyll on the files
 touch "${out}/.nojekyll"
