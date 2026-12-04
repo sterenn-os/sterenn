@@ -35,7 +35,7 @@ from urllib.parse import quote
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parent
 ROOT = SITE.parent
-SITE_URL = "https://sterenn-os.github.io/sterenn/"
+SITE_URL = "https://sterenn-os.org/"
 # Problems with a page: the issue form of the guide, with the page filled in
 REPORT_URL = "https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&page="
 PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
@@ -372,7 +372,7 @@ def frame(home, page_path, depth):
     # The language menu and the page's addresses lead to this page
     if page_path:
         head = re.sub(r'(<a href="[^"]*docs/)(" hreflang=)', rf"\g<1>{page_path}\2", head)
-        head = re.sub(r'((?:href|content)="https://sterenn-os\.github\.io/sterenn/(?:[a-z-]+/)?docs/)(")',
+        head = re.sub(r'((?:href|content)="https://sterenn-os\.org/(?:[a-z-]+/)?docs/)(")',
                       rf"\g<1>{page_path}\2", head)
     return head, foot
 

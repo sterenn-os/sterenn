@@ -310,16 +310,14 @@ for page in "${all_pages[@]}"; do
   # Absolute addresses of this site (og:image) are checked too
   while read -r ref; do
     ref="${ref%%\?*}"
-    [[ -f "${out}/${ref#https://sterenn-os.github.io/sterenn/}" ]] && continue
+    [[ -f "${out}/${ref#https://sterenn-os.org/}" ]] && continue
     echo "::error file=website/${page}::image ${ref} is not in the site"
     broken=1
-  done < <(grep -oE 'https://sterenn-os\.github\.io/sterenn/[^" ]+\.(webp|png|jpe?g|svg|gif)' "${out}/${page}" || true)
+  done < <(grep -oE 'https://sterenn-os\.org/[^" ]+\.(webp|png|jpe?g|svg|gif)' "${out}/${page}" || true)
 done
 (( broken == 0 )) || exit 1
 
-# sitemap.xml: every page at its canonical address. Search engines do not
-# read a robots.txt in a folder of github.io, so the sitemap is given to them
-# by hand (their webmaster tools).
+# sitemap.xml: every page at its canonical address, named in robots.txt
 {
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -333,6 +331,19 @@ done
   done
   echo '</urlset>'
 } > "${out}/sitemap.xml"
+site="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/index.html" | cut -d '"' -f 4)"
+printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "${site}" > "${out}/robots.txt"
+
+# security.txt (RFC 9116): where to report a vulnerability, as SECURITY.md
+# says. It expires; each stable promotion deploys a new one.
+mkdir -p "${out}/.well-known"
+cat > "${out}/.well-known/security.txt" <<EOF
+Contact: https://github.com/sterenn-os/sterenn/security/advisories/new
+Expires: $(date -u -d '+180 days' +%Y-%m-%dT00:00:00Z)
+Preferred-Languages: en, fr
+Canonical: ${site}.well-known/security.txt
+Policy: https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md
+EOF
 
 # Stop GitHub Pages from running Jekyll on the files
 touch "${out}/.nojekyll"
