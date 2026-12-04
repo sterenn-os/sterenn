@@ -568,6 +568,17 @@ done
 # uupd is built in Containerfile.helpers, not installed from a package
 uupd --version >/dev/null
 
+# The licence texts of what is built or downloaded here, not by a package:
+# ours, the crates built into our programs (with the GPL-3.0 of COSMIC's
+# panel crates, see docs/architecture.md), uupd's and Starship's
+licenses=/usr/share/licenses
+grep -q "Apache License" "${licenses}/sterenn-os/LICENSE"
+grep -q "^  cosmic-panel-config " "${licenses}/sterenn-os/THIRD-PARTY.txt"
+grep -q "GNU GENERAL PUBLIC LICENSE" "${licenses}/sterenn-os/THIRD-PARTY.txt"
+grep -q "source" "${licenses}/sterenn-os/README"
+test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
+test -s "${licenses}/starship/LICENSE"
+
 # Everyday pieces: printing, scanning, codecs, fonts, disks, file previews
 rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     gutenprint-cups \

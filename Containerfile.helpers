@@ -55,15 +55,17 @@ COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
     /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
-# warnings fail the build
+# warnings fail the build. THIRD-PARTY.txt: the crates built in, with their
+# licence texts (licenses.py), for /usr/share/licenses/sterenn-os
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
-        libxcrypt-devel \
+        libxcrypt-devel python3 \
     && cd /tour && cargo build --release --locked \
     && /cargo/target/release/sterenn-tour --check \
     && /cargo/target/release/sterenn-tools --check \
     && /cargo/target/release/sterenn-parental-controls --check \
     && cargo test --release --locked \
     && cargo clippy --release --locked --all-targets -- -D warnings \
+    && python3 /tour/licenses.py /out/THIRD-PARTY.txt \
     && install -D -m 0755 /cargo/target/release/sterenn-tour /out/sterenn-tour \
     && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
