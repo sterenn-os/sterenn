@@ -236,7 +236,7 @@ impl ChildTime {
         let user = user_name();
         let rules = Rules::load(&user)?;
         let now = Now::read()?;
-        let used = Usage::load(&user).used_today(&now);
+        let used = parental_rules::used_now(&user, &now);
         Some(ChildTime {
             rules,
             used,

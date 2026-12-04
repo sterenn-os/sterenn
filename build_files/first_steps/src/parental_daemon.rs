@@ -30,7 +30,7 @@ use sterenn_core::parental_days;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
-const TICK: Duration = Duration::from_secs(15);
+const TICK: Duration = Duration::from_secs(parental_rules::TICK_SECONDS);
 /// The time is up, the applications for school kept: the others close this
 /// long after (the child is told, in its session)
 const SCHOOL_GRACE: u64 = 60;

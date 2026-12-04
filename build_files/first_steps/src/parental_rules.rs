@@ -396,6 +396,32 @@ pub fn usage_path(user: &str) -> PathBuf {
     PathBuf::from(STATE_DIR).join(format!("{user}.json"))
 }
 
+/// How often the service counts the time used and writes it
+pub const TICK_SECONDS: u64 = 15;
+
+/// Seconds a child used today, up to now: the time since the service last
+/// wrote them is added (at most a tick: nothing counts while the child is
+/// away), so that the warnings, the panel and More time find the same end
+/// whenever they ask
+pub fn used_now(user: &str, now: &Now) -> u64 {
+    let usage = Usage::load(user);
+    let written = std::fs::metadata(usage_path(user))
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok());
+    match written {
+        Some(written) if usage.today.date == now.date => {
+            usage.today.seconds + uncounted(written.as_secs() as i64, now)
+        }
+        _ => usage.used_today(now),
+    }
+}
+
+/// The seconds since the time used was written, at most a tick
+fn uncounted(written: i64, now: &Now) -> u64 {
+    (now.unix - written).clamp(0, TICK_SECONDS as i64) as u64
+}
+
 pub fn extra_path(user: &str) -> PathBuf {
     PathBuf::from(STATE_DIR).join(format!("{user}.extra"))
 }
@@ -681,6 +707,10 @@ mod tests {
         assert_eq!(late.minute_in(1172), 21 * 60 + 24);
         // Past midnight
         assert_eq!(late.minute_in(3 * 3600), 4);
+        // The time since the service counted, at most a tick
+        assert_eq!(uncounted(1764792240, &early), 5);
+        assert_eq!(uncounted(1764792240, &late), TICK_SECONDS);
+        assert_eq!(uncounted(1764792300, &late), 0);
     }
 
     #[test]

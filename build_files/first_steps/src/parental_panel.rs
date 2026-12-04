@@ -123,7 +123,7 @@ impl TimeLeft {
     fn read(user: &str) -> Option<TimeLeft> {
         let rules = Rules::load(user)?;
         let now = Now::read()?;
-        let used = Usage::load(user).used_today(&now);
+        let used = parental_rules::used_now(user, &now);
         TimeLeft::new(&rules, used, &parental_rules::load_extra(user), &now)
     }
 

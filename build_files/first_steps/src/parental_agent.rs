@@ -66,9 +66,8 @@ pub(super) fn agent() {
         let rules = Rules::load(&user);
         let now = Now::read();
         let verdict = rules.as_ref().zip(now.as_ref()).map(|(rules, now)| {
-            let usage = Usage::load(&user);
             let extra = parental_rules::load_extra(&user);
-            parental_rules::verdict(rules, usage.used_today(now), &extra, now)
+            parental_rules::verdict(rules, parental_rules::used_now(&user, now), &extra, now)
         });
         let school = verdict.as_ref().is_some_and(|verdict| verdict.school);
         // The applications not allowed, hidden (again every minute: some
