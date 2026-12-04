@@ -104,6 +104,8 @@ Para no escribir tu contraseña delante del niño, elige un código parental: en
 
 Tras 3 códigos incorrectos, llega una espera, cada vez más larga: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
 
+¿Olvidaste el código o prefieres otro? Haz clic otra vez en **Código parental…** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
+
 ## Ver el tiempo usado {#history | Tiempo usado}
 La pestaña **Historial** guarda un año de tiempo de pantalla.
 

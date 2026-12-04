@@ -104,6 +104,8 @@ Per non digitare la tua password davanti al figlio, scegli un codice genitori: i
 
 Dopo 3 codici errati arriva un'attesa, ogni volta più lunga: 15 min, poi 30 min, fino a un giorno. Il controllo della famiglia mostra i codici errati del giorno.
 
+Hai dimenticato il codice o ne vuoi un altro? Fai di nuovo clic su **Codice genitori…** e digitane due volte uno nuovo. Con **Togliere il codice** torna a valere solo la password.
+
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
 

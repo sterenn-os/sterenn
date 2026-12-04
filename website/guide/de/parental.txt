@@ -104,6 +104,8 @@ Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncod
 
 Nach 3 falschen Codes kommt eine Wartezeit, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 
+Code vergessen oder lieber einen anderen? Klicken Sie wieder auf **Elterncode…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
+
 ## Die genutzte Zeit sehen {#history | Genutzte Zeit}
 Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
 
