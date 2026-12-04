@@ -56,7 +56,7 @@ use tour_pages::*;
 use tour_view::*;
 use tour_windows::*;
 
-const SITE: &str = "https://sterenn-os.github.io/sterenn/";
+const SITE: &str = "https://sterenn-os.org/";
 const LOGO: &str = "/usr/share/icons/hicolor/scalable/apps/sterenn-logo.svg";
 /// Welcome page illustration of the live tour: the default wallpaper in
 /// miniature (branding/tour/build.py)

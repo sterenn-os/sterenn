@@ -267,13 +267,18 @@ fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
             tr("“{}” cannot run on this account: scripts are not allowed.").replacen("{}", name, 1),
         ),
     };
+    notify_child(user, uid, &title, &body);
+}
+
+/// A notification in a child's session (the parental controls' icon)
+pub(super) fn notify_child(user: &str, uid: u32, title: &str, body: &str) {
     let bus = format!("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus");
     // Not waited for here, and ended after a few seconds: the session's
     // bus is the child's, and checking goes on whatever it does
     let notify = Command::new("timeout")
         .args(["5", "runuser", "-u", user, "--", "env", &bus])
         .args(["notify-send", "--app-name", tr("Parental controls")])
-        .args(["--icon", "sterenn-parental-controls", &title, &body])
+        .args(["--icon", "sterenn-parental-controls", title, body])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();

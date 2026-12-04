@@ -1,11 +1,12 @@
 // Parental controls' service: the parental code (parental_code.rs) saved
 // for sterenn-parental-helper set-code, and checked for
-// sterenn-parental-extend-code, as root. libxcrypt's yescrypt, as for the
-// accounts' passwords.
+// sterenn-parental-extend-code, as root, with a parent's password instead
+// when the parent chooses it (the same tries). libxcrypt's yescrypt, as for
+// the accounts' passwords.
 
 use super::write_private;
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong, c_void};
-use std::io::BufRead;
+use std::io::{BufRead, Read};
 use sterenn_core::parental_code::{self, Attempt, Lock, Outcome};
 use sterenn_core::parental_rules;
 
@@ -69,12 +70,55 @@ fn same(a: &[u8], b: &[u8]) -> bool {
     a.len() == b.len() && a.iter().zip(b).fold(0, |diff, (x, y)| diff | (x ^ y)) == 0
 }
 
+/// The first line of the standard input
+fn read_line() -> Option<String> {
+    let mut line = String::new();
+    std::io::stdin()
+        .lock()
+        .take(4096)
+        .read_line(&mut line)
+        .ok()?;
+    Some(line.trim_end_matches(['\n', '\r']).to_owned())
+}
+
 /// The code on the first line of the standard input
 fn read_code() -> Option<String> {
-    let mut line = String::new();
-    std::io::stdin().lock().read_line(&mut line).ok()?;
-    let code = line.trim_end_matches(['\n', '\r']).to_owned();
-    parental_code::valid(&code).then_some(code)
+    read_line().filter(|code| parental_code::valid(code))
+}
+
+/// Whether a phrase gives a stored hash
+fn matches(phrase: Option<String>, stored: &str) -> bool {
+    match (phrase, CString::new(stored)) {
+        (Some(phrase), Ok(setting)) => crypt(&phrase, &setting)
+            .is_some_and(|hashed| same(hashed.as_bytes(), stored.as_bytes())),
+        _ => false,
+    }
+}
+
+/// The members of a group, from a group file
+fn members<'a>(groups: &'a str, group: &str) -> Vec<&'a str> {
+    groups
+        .lines()
+        .find(|line| line.split(':').next() == Some(group))
+        .and_then(|line| line.split(':').nth(3))
+        .map(|list| list.split(',').filter(|name| !name.is_empty()).collect())
+        .unwrap_or_default()
+}
+
+/// A parent's password hash: an administrator who is not a child, with a
+/// password (not locked)
+fn parent_hash(parent: &str, groups: &str, shadow: &str) -> Option<String> {
+    if !members(groups, super::ADMINS).contains(&parent)
+        || members(groups, super::GROUP).contains(&parent)
+    {
+        return None;
+    }
+    shadow
+        .lines()
+        .find(|line| line.split(':').next() == Some(parent))
+        .and_then(|line| line.split(':').nth(1))
+        .filter(|hash| hash.starts_with('$'))
+        .map(str::to_owned)
 }
 
 fn unix_now() -> i64 {
@@ -123,6 +167,7 @@ pub(super) fn set() -> i32 {
 const WRONG: i32 = 10;
 const WAIT: i32 = 11;
 const NO_CODE: i32 = 12;
+const NOT_A_PARENT: i32 = 13;
 
 /// `code-check <user>`: checks the code on the standard input, typed in
 /// that account's session, and notes it. Prints the tries left after a
@@ -136,6 +181,30 @@ pub(super) fn check(user: Option<&String>) -> i32 {
         eprintln!("No parental code");
         return NO_CODE;
     };
+    attempt(user, || matches(read_code(), stored.trim()))
+}
+
+/// `password-check <user> <parent>`: as code-check, with that parent's
+/// password on the standard input
+pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> i32 {
+    let (Some(user), Some(parent)) = (
+        user.filter(|user| parental_rules::valid_user(user)),
+        parent.filter(|parent| parental_rules::valid_user(parent)),
+    ) else {
+        eprintln!("Usage: sterenn-parental-daemon password-check <user> <parent>");
+        return 2;
+    };
+    let read = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
+    let Some(stored) = parent_hash(parent, &read("/etc/group"), &read("/etc/shadow")) else {
+        eprintln!("{parent} is not a parent with a password");
+        return NOT_A_PARENT;
+    };
+    attempt(user, || matches(read_line(), &stored))
+}
+
+/// Checks what was typed in that account's session and notes it: right, or
+/// the tries left, or a wait
+fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
     // One check at a time: two at once would both be let in by the count
     let _ = std::fs::create_dir_all(parental_rules::STATE_DIR);
     let lock_path = parental_code::attempts_path().with_extension("lock");
@@ -152,16 +221,10 @@ pub(super) fn check(user: Option<&String>) -> i32 {
         println!("{at}");
         return WAIT;
     }
-    let stored = stored.trim();
-    let right = match (read_code(), CString::new(stored)) {
-        (Some(code), Ok(setting)) => {
-            crypt(&code, &setting).is_some_and(|hashed| same(hashed.as_bytes(), stored.as_bytes()))
-        }
-        _ => false,
-    };
+    let right = right();
     let attempt = Attempt {
         at: now,
-        user: user.clone(),
+        user: user.to_owned(),
         outcome: if right {
             Outcome::Right
         } else {
@@ -201,7 +264,25 @@ mod tests {
         assert_eq!(crypt("2468", &setting).as_deref(), Some(hashed.as_str()));
         assert_ne!(crypt("2469", &setting).as_deref(), Some(hashed.as_str()));
         // A new salt each time
-        assert_ne!(hash("2468"), Some(hashed));
+        assert_ne!(hash("2468").as_ref(), Some(&hashed));
         assert!(same(b"abc", b"abc") && !same(b"abc", b"abd") && !same(b"abc", b"ab"));
+        assert!(matches(Some("2468".into()), &hashed) && !matches(None, &hashed));
+    }
+
+    #[test]
+    fn only_a_parent_with_a_password_can_give_time() {
+        let groups = "wheel:x:10:marie,alex,tom\nsterenn-children:x:975:lea,tom\n";
+        let shadow = "marie:$y$j9T$salt$hash:20000::::::\nalex:!$y$locked:20000::::::\n\
+                      tom:$y$j9T$x$y:20000::::::\nlea:$y$j9T$a$b:20000::::::\n";
+        assert_eq!(
+            parent_hash("marie", groups, shadow).as_deref(),
+            Some("$y$j9T$salt$hash")
+        );
+        // Locked, a child made administrator, a child, nobody
+        for user in ["alex", "tom", "lea", "bob"] {
+            assert_eq!(parent_hash(user, groups, shadow), None, "{user}");
+        }
+        assert_eq!(members(groups, "wheel"), ["marie", "alex", "tom"]);
+        assert!(members("wheel:x:10:\n", "wheel").is_empty());
     }
 }

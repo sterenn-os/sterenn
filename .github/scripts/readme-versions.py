@@ -13,7 +13,7 @@ import sys
 
 START = "<!-- versions:start"
 END = "<!-- versions:end -->"
-SHOT = re.compile(r"(https://sterenn-os\.github\.io/sterenn/img/screenshots/[a-z0-9-]+\.webp)(\?v=[A-Za-z0-9._-]*)?")
+SHOT = re.compile(r"(https://sterenn-os\.org/img/screenshots/[a-z0-9-]+\.webp)(\?v=[A-Za-z0-9._-]*)?")
 
 
 def main():

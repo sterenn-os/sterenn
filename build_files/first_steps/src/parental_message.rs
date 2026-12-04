@@ -34,6 +34,8 @@ pub(super) enum Message {
     TogglePassword,
     Create,
     Created(String, Outcome),
+    /// "More time…" on a child's page: the parent gives some from there
+    OpenMoreTime(String),
     /// More time: a ready-made amount, - or +, typed (then done with it)
     Extra(u32),
     ExtraStep(bool),

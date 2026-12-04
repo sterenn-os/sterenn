@@ -40,6 +40,7 @@ mod parental_kids;
 mod parental_message;
 mod parental_more_time;
 mod parental_panel;
+mod parental_password_view;
 mod parental_remove;
 mod parental_school;
 mod parental_site_lists;
@@ -87,6 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             parental_history::TEXTS,
             parental_panel::TEXTS,
             parental_code_view::TEXTS,
+            parental_password_view::TEXTS,
             parental_checkup::TEXTS,
             failure::TEXTS,
             units::TEXTS,
@@ -178,6 +180,8 @@ enum Page {
     Add,
     /// The family check-up (parental_checkup.rs)
     Checkup,
+    /// More time for a child, given from the parent's account
+    MoreTime(String),
 }
 
 /// A child's lists of sites
@@ -466,14 +470,14 @@ impl Application for App {
             facts: None,
         };
         if matches!(app.mode, Mode::MoreTime) {
-            app.child = ChildTime::read();
+            app.child = ChildTime::read(&user_name());
             app.code.exists = parental_code::has_code();
-            // The code step at once: the VM test's screenshot of it
-            // (tests/vm-lib.sh)
-            if app.code.exists
-                && std::env::var("STERENN_PARENTAL_PREVIEW").is_ok_and(|what| what == "code")
-            {
-                app.open_code_step();
+            // The code or password step at once: the VM test's screenshots
+            // of them (tests/vm-lib.sh)
+            match std::env::var("STERENN_PARENTAL_PREVIEW").as_deref() {
+                Ok("code") if app.code.exists => app.open_code_step(),
+                Ok("password") => app.open_password_step(),
+                _ => {}
             }
             // A small dialog: only its close button
             app.core.window.show_maximize = false;
@@ -546,7 +550,10 @@ impl Application for App {
             Message::Back => {
                 self.editing = None;
                 // From the applications or the sites, back to the child's page
-                if let Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) = &self.page
+                if let Page::Apps(user)
+                | Page::SchoolApps(user)
+                | Page::Sites(user, _)
+                | Page::MoreTime(user) = &self.page
                 {
                     self.page = Page::Child(user.clone());
                     return Task::none();
@@ -714,40 +721,48 @@ impl Application for App {
                 self.extra_typed = None;
                 self.extra_wrong = None;
                 self.extra = minutes;
-                self.child = ChildTime::read();
+                self.child = ChildTime::read(&self.more_time_user());
             }
             Message::ExtraStep(up) => {
                 self.extra_typed = None;
                 self.extra_wrong = None;
                 self.extra = extra_step(self.extra, up);
-                self.child = ChildTime::read();
+                self.child = ChildTime::read(&self.more_time_user());
             }
             Message::ExtraEdit(typed) => {
                 self.extra_typed = Some(typed);
                 self.extra_wrong = None;
             }
             Message::ExtraCommit => {
-                self.child = ChildTime::read();
+                self.child = ChildTime::read(&self.more_time_user());
                 self.commit_extra();
             }
             Message::KeepBedtime(on) => {
                 self.keep_bedtime = on;
-                self.child = ChildTime::read();
+                self.child = ChildTime::read(&self.more_time_user());
             }
             Message::NoLimit(on) => {
                 self.no_limit = on;
                 self.extra_wrong = None;
-                self.child = ChildTime::read();
+                self.child = ChildTime::read(&self.more_time_user());
             }
             Message::Give => {
                 // What was typed and not done with yet counts
                 if !self.commit_extra() {
                     return Task::none();
                 }
-                // With a parental code: typed in a step of this window
-                if parental_code::has_code() {
-                    self.open_code_step();
-                    return Task::none();
+                // In the child's session: the parental code, or a parent's
+                // password, in a step of this window (the parent's own
+                // account asks for their password as usual)
+                if matches!(self.mode, Mode::MoreTime) {
+                    if parental_code::has_code() {
+                        self.open_code_step();
+                        return Task::none();
+                    }
+                    if !self.parents().is_empty() {
+                        self.open_password_step();
+                        return Task::none();
+                    }
                 }
                 return self.give_with_password();
             }
@@ -756,7 +771,7 @@ impl Application for App {
             Message::Given(result) => {
                 self.busy = false;
                 match result {
-                    Some(Ok(())) => sterenn_apps::quit(),
+                    Some(Ok(())) => return self.more_time_given(),
                     Some(Err(failure)) => {
                         self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
                     }
@@ -860,6 +875,7 @@ impl Application for App {
             Message::LimitEnd(end) => return self.limit_end(end),
             Message::SchoolApp(id, on) => return self.school_app(id, on),
             Message::Search(search) => self.search = search,
+            Message::OpenMoreTime(user) => self.open_more_time(user),
             Message::OpenSites(user, list) => {
                 self.site.clear();
                 self.site_invalid = false;
@@ -894,7 +910,7 @@ impl Application for App {
             Message::BlockTerminals => return self.block_terminals(),
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
-            Message::Close => sterenn_apps::quit(),
+            Message::Close => return self.more_time_close(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
         Task::none()
@@ -911,6 +927,7 @@ impl Application for App {
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
             (Mode::Parent { .. }, Page::Checkup) => self.checkup(),
+            (Mode::Parent { .. }, Page::MoreTime(_)) => self.more_time(),
         };
         widget::toaster(&self.toasts, page)
     }

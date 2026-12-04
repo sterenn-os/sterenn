@@ -23,13 +23,22 @@ esac
 
 info="$(/usr/libexec/sterenn-system-info)"
 if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
-    # The error may name the home folder or the account: hide them, the
-    # report is public
+    # The error may name the home folder or an account, a child's first
+    # name among them: hide every person's account and name, the report is
+    # public
     error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}"/'~'}"
-    user="$(id -un)"
-    if [[ ${#user} -ge 3 ]]; then
-        error="${error//"${user}"/<user>}"
-    fi
+    while IFS=: read -r name _ uid _ gecos _; do
+        if ! [[ "${uid}" =~ ^[0-9]+$ ]] || (( uid < 1000 || uid >= 60000 )); then
+            continue
+        fi
+        full="${gecos%%,*}"
+        read -ra words <<<"${full}"
+        for word in "${name}" "${full}" "${words[@]}"; do
+            if [[ ${#word} -ge 3 ]]; then
+                error="${error//"${word}"/<user>}"
+            fi
+        done
+    done < <(getent passwd)
     info+=$'\n\nError:\n'"${error}"
 fi
 url="${form}&system-info=$(printf '%s\n' "${info}" | jq -sRr @uri)"
