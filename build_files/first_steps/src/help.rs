@@ -29,9 +29,9 @@ pub const TEXTS: &[&str] = &[
     "The guided tour of the first start.",
     "Talk to someone",
     "Ask a question",
-    "Other users and the makers of Sterenn OS answer. Needs a free GitHub account.",
+    "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough.",
     "Report a problem",
-    "Prepares a report with the details of this computer, without personal data. Needs a GitHub account.",
+    "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account.",
     "Report",
     "Copy",
     "Copied.",
@@ -182,7 +182,7 @@ impl Page {
             .add(row(
                 "dialog-question-symbolic",
                 tr("Ask a question"),
-                "Other users and the makers of Sterenn OS answer. Needs a free GitHub account.",
+                "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough.",
                 open(Message::Questions),
             ))
             .add(
@@ -190,7 +190,7 @@ impl Page {
                 state_icon("mail-message-new-symbolic", false),
                 label(
                     tr("Report a problem"),
-                    tr("Prepares a report with the details of this computer, without personal data. Needs a GitHub account.").to_owned(),
+                    tr("Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account.").to_owned(),
                 ),
                 // The details as in a failure's card
                 widget::button::standard(tr("Technical details"))

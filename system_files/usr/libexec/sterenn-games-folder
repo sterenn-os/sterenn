@@ -9,8 +9,8 @@
 # translation of its name: the website's languages are here, the others get
 # "Games". Like xdg-user-dirs, it is done once: a folder the user removes or
 # renames is not made again, and a Games folder already in the home is kept.
-# Steam, Heroic and Bottles (Flatpaks) only see the folders they are given:
-# they get this one, so that it can hold their games.
+# The game launchers (Flatpaks, GAME_APPS of sterenn-tools-helper) only see
+# the folders they are given: they get this one, for their games.
 set -euo pipefail
 
 config="${XDG_CONFIG_HOME:-${HOME}/.config}/user-dirs.dirs"
@@ -40,7 +40,7 @@ mkdir -p -- "${HOME}/${name}"
 xdg-user-dirs-update --set GAMES "${HOME}/${name}"
 
 # (~ is Flatpak's: the home of whoever runs the app)
-for app in com.valvesoftware.Steam com.heroicgameslauncher.hgl com.usebottles.bottles; do
+for app in com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris com.usebottles.bottles; do
     flatpak override --user --filesystem="~/${name}" "${app}" \
         || echo "Could not give ${app} the ${name} folder" >&2
 done

@@ -19,6 +19,7 @@ impl App {
         let back = match self.tool {
             None => self.overview.back().map(Message::Overview),
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
+            Some(Tool::Space) => self.maintenance.back().map(Message::Maintenance),
             // (the other tools: only the questions of more.rs)
             Some(tool) => {
                 let part = match tool {
