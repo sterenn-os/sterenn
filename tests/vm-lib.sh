@@ -340,7 +340,9 @@ vm_check_system() {
     local label="$1" level="${CHECK_LEVEL:-error}" errors=0
     local state all_failed failed unit deadline
 
-    state="$(vm 'timeout 300 systemctl is-system-running --wait' || true)"
+    # The first boot's apps (flatpak-preinstall.service) keep the startup
+    # going for 3 to 5 minutes in CI: up to 10, as the boot test allows them
+    state="$(vm 'timeout 600 systemctl is-system-running --wait' || true)"
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"
