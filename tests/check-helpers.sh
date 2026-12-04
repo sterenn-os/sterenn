@@ -445,6 +445,18 @@ helper_list="$(sed -n '/^KIDS_APPS=(/,/)/p' "${LIBEXEC}/sterenn-parental-helper"
     | tr -d '()' | sed 's/^KIDS_APPS=//' | tr -s ' ' '\n' | grep . | sort)"
 [[ -n "${app_list}" && "${app_list}" == "${helper_list}" ]] \
     && ok || fail "install-apps: the helper's list ($(echo ${helper_list})) is not the app's ($(echo ${app_list}))"
+# The same first apps for school in the app (SCHOOL_APPS) and in the
+# helper's default; the same game launchers given the Games folder in the
+# home and on other disks
+app_ids() { grep -oE '[a-z0-9]+(\.[A-Za-z0-9]+){2,}' | sort -u; }
+app_list="$(sed -n '/^pub const SCHOOL_APPS/,/^];/p' build_files/first_steps/src/parental_rules.rs | app_ids)"
+helper_list="$(grep -o '\.school\.apps // \[[^]]*\]' "${LIBEXEC}/sterenn-parental-helper" | app_ids)"
+[[ -n "${app_list}" && "${app_list}" == "${helper_list}" ]] \
+    && ok || fail "school apps: the helper's ($(echo ${helper_list})) are not the app's ($(echo ${app_list}))"
+tools_list="$(grep '^GAME_APPS=(' "${LIBEXEC}/sterenn-tools-helper" | app_ids)"
+folder_list="$(grep '^for app in ' "${LIBEXEC}/sterenn-games-folder" | app_ids)"
+[[ -n "${tools_list}" && "${tools_list}" == "${folder_list}" ]] \
+    && ok || fail "game launchers: sterenn-games-folder ($(echo ${folder_list})) is not GAME_APPS ($(echo ${tools_list}))"
 
 # The parental code: 4 to 6 digits, nothing else reaches the service
 for code in 123 1234567 12a4 "1234 x" ""; do

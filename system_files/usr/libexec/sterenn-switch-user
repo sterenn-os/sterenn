@@ -26,7 +26,7 @@ locked() {
 # (its catalog): a notification, and the same text on the error output
 failed() {
     /usr/libexec/sterenn-tools --switch-user-failed || [[ $? == 1 ]] \
-        || echo "Could not switch user: the screen could not be locked." >&2
+        || echo "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user." >&2
     exit 1
 }
 

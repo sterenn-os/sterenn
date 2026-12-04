@@ -63,7 +63,7 @@ pub fn set(on: bool) -> Result<(), String> {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         }
-        std::fs::write(&path, format!("{factor}\n")).map_err(|e| e.to_string())
+        crate::system::write_whole(&path, format!("{factor}\n")).map_err(|e| e.to_string())
     } else {
         apply(&screens, 1.0 / large().unwrap_or(1.0))?;
         match std::fs::remove_file(&path) {

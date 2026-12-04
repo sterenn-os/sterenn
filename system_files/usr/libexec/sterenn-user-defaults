@@ -62,13 +62,15 @@ if [[ -n "${layout}" && "${layout}" != "us" ]] || [[ -n "${variant}" ]]; then
 )"
 fi
 
-# Writes a setting in a COSMIC config dir if it is not there yet
-# (-L: a dangling symbolic link counts as there)
+# Writes a setting in a COSMIC config dir if it is not there yet, in one
+# go (-L: a dangling symbolic link counts as there; an empty file, as a
+# power cut can leave, does not)
 write_missing() { # config_dir key value
     local file="$1/$2"
-    [[ -n "$3" && ! -e "${file}" && ! -L "${file}" ]] || return 0
+    [[ -n "$3" && ! -s "${file}" && ! -L "${file}" ]] || return 0
     install -d -m 0755 "$(dirname "${file}")"
-    printf '%s' "$3" >"${file}"
+    printf '%s' "$3" >"${file}.tmp"
+    mv -f "${file}.tmp" "${file}"
 }
 
 configure() { # home

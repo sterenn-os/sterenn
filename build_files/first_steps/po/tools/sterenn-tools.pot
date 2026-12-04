@@ -172,6 +172,12 @@ msgstr ""
 msgid "Empty"
 msgstr ""
 
+msgid "Empty the trash?"
+msgstr ""
+
+msgid "The files in it are deleted for good."
+msgstr ""
+
 msgid "Emptying…"
 msgstr ""
 
@@ -338,6 +344,9 @@ msgid "Dark theme"
 msgstr ""
 
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
+msgstr ""
+
+msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
 msgstr ""
 
 msgid "Firmware settings (BIOS/UEFI)"
@@ -1162,6 +1171,9 @@ msgstr ""
 msgid "Remove {}?"
 msgstr ""
 
+msgid "Remove {}"
+msgstr ""
+
 msgid "You will have to sign in again if you add it back."
 msgstr ""
 
@@ -1302,7 +1314,7 @@ msgstr ""
 msgid "Use at least one letter or digit."
 msgstr ""
 
-msgid "Could not switch user: the screen could not be locked."
+msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
 msgstr ""
 
 msgid "Open the guide"
@@ -1833,10 +1845,10 @@ msgstr ""
 msgid "Talk to someone"
 msgstr ""
 
-msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
 msgstr ""
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
+msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
 msgstr ""
 
 msgid "Open Files"
