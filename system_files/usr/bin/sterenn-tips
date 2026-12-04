@@ -11,7 +11,7 @@
 set -euo pipefail
 
 dir="${STERENN_TIPS_DIR:-/usr/share/sterenn/tips}"
-site="https://sterenn-os.github.io/sterenn/"
+site="https://sterenn-os.org/"
 
 # The file of a locale name (de_CH.UTF-8): same language and region, else
 # same language, else another region of that language

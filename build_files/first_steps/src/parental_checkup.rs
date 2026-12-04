@@ -181,7 +181,7 @@ fn names(names: &[String]) -> String {
 /// session's language
 fn guide_url() -> String {
     format!(
-        "https://sterenn-os.github.io/sterenn/{}docs/parental/#limits",
+        "https://sterenn-os.org/{}docs/parental/#limits",
         i18n::site_folder()
     )
 }
