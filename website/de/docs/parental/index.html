@@ -334,16 +334,17 @@
       <h2 id="limits">Was der Jugendschutz nicht verhindern kann</h2>
       <p>Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Jugendschutz von Sterenn OS abdeckt und was nicht.</p>
       <ul>
-        <li>Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern.</li>
-        <li>Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.</li>
+        <li>Bildschirmzeit, Schlafenszeit und die erlaubten Apps funktionieren ohne Internet: Der Computer prüft sie selbst. Ein Kind kann die Uhr oder die Zeitzone nicht ohne das Passwort eines Elternteils ändern, und die bereits genutzte Zeit bleibt erhalten, auch wenn die Uhr beim Start falsch geht.</li>
+        <li>Der Filter verweigert die üblichen Umwege: andere DNS-Server, verschlüsseltes DNS zu den bekanntesten öffentlichen Resolvern und VPNs, die ein Kind hinzufügen würde. Antwortet der Filter nicht, öffnen sich nur die Ausnahmen vom Filter.</li>
         <li>Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. <b>Nur erlaubte Websites</b> stoppt sie, und <b>Von Eltern freigegebene Anwendungen</b> verhindert ihre Installation.</li>
+        <li>Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.</li>
         <li>Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.</li>
       </ul>
       <p class="note warn"><strong>Damit die Regeln halten.</strong> Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.</p>
       <details class="switch expert">
         <summary><strong>Für Erfahrene</strong></summary>
         <div>
-          <p>Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in <code>/etc/sterenn/parental-controls/</code>, seine Bildschirmzeit in <code>/var/lib/sterenn/parental-controls/</code>.</p>
+          <p>Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in <code>/var/lib/sterenn/parental-rules/</code>, seine Bildschirmzeit in <code>/var/lib/sterenn/parental-controls/</code>.</p>
         </div>
       </details>
     </section>
@@ -397,7 +398,7 @@
         </ul>
       </nav>
     </div>
-    <p class="legal">Aufgebaut auf <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> und <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS ist ein unabhängiges Projekt, nicht mit diesen Projekten verbunden und nicht von ihnen unterstützt.</p>
+    <p class="legal">Aufgebaut auf <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> und <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS ist ein unabhängiges Projekt, nicht mit diesen Projekten verbunden und nicht von ihnen unterstützt. Andere Namen und Logos sind Marken ihrer jeweiligen Inhaber.</p>
   </footer>
 
   <script src="../../../site.js"></script>

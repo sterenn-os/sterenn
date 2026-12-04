@@ -136,16 +136,19 @@ impl App {
                 widget::icon::from_name(app.icon.clone()).size(32).handle()
             };
             let id = app.id.clone();
-            section = section.add(
+            let ticked = rules.school_apps.contains(&app.id);
+            section = section.add(style::switch_row(
                 settings::item_row(vec![
                     widget::icon(icon).size(32).into(),
                     two_lines(app.name.clone(), app.comment.clone()),
-                    widget::checkbox(rules.school_apps.contains(&app.id))
+                    widget::checkbox(ticked)
                         .on_toggle(move |on| Message::SchoolApp(id.clone(), on))
                         .into(),
                 ])
                 .spacing(space_s),
-            );
+                app.name.clone(),
+                Some(Message::SchoolApp(app.id.clone(), !ticked)),
+            ));
         }
         if !any {
             section = section.add(settings::item_row(vec![

@@ -1,0 +1,19 @@
+Sterenn OS
+https://github.com/sterenn-os/sterenn
+
+Sterenn OS's own files (scripts, settings, artwork) are under the Apache
+License 2.0, in LICENSE.
+
+Its programs sterenn-tour, sterenn-tools, sterenn-parental-controls,
+sterenn-parental-daemon, sterenn-family-folder (in /usr/libexec) and
+pam_sterenn_parental.so (in /usr/lib64/security) are built from the source
+in that repository, at the commit the image's
+org.opencontainers.image.revision label names. They include the Rust crates
+listed in THIRD-PARTY.txt, with their licence texts. Two of these crates,
+from COSMIC's panel, are under the GNU General Public License 3.0: as built,
+the programs are conveyed under the GPL-3.0, whose text is in
+THIRD-PARTY.txt. Their source stays under the Apache License 2.0.
+
+The other programs of the image come from Fedora, Universal Blue and the
+projects named in the repository's README, each with its own licence in
+/usr/share/licenses or /usr/share/doc.

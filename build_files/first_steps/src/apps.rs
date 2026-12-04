@@ -495,19 +495,15 @@ pub fn checklist<'a, M: Clone + 'static>(
                 let tick = on_tick(i, !on);
                 move |_| tick.clone()
             }));
-            // The app's name ticks the box too
-            let label = text::body(tool.name).apply(widget::mouse_area);
-            let label = if enabled {
-                label.on_press(on_tick(i, !on))
-            } else {
-                label
-            };
+            // The app's name ticks the box too, and the keyboard reaches it
+            let cell = widget::row::with_capacity(2)
+                .spacing(space_xxs)
+                .align_y(Alignment::Center)
+                .push(checkbox)
+                .push(text::body(tool.name));
             cells.push(
-                widget::row::with_capacity(2)
-                    .spacing(space_xxs)
-                    .align_y(Alignment::Center)
-                    .push(checkbox)
-                    .push(label)
+                crate::style::switch_row(cell, tool.name, enabled.then(|| on_tick(i, !on)))
+                    .apply(widget::container)
                     .width(Length::Fixed(140.0))
                     .into(),
             );

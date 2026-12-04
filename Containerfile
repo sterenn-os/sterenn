@@ -1,5 +1,6 @@
-# Sterenn OS: an independent Fedora Atomic image with the COSMIC desktop, built
-# on Universal Blue base images (not affiliated with Universal Blue or Bluefin).
+# Sterenn OS: an independent image with the COSMIC desktop, built on the
+# Universal Blue base, inspired by Bluefin (not affiliated with or endorsed by
+# Universal Blue or Bluefin).
 
 # Fedora release: the one of Bluefin's stable tag. check-cosmic-version.yml
 # opens the pull request that moves BASE_TAG and BASE_IMAGE together when
@@ -40,6 +41,8 @@ COPY --chown=0:0 --from=helpers /tour/sterenn-parental-controls /system_files/st
 COPY --chown=0:0 --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
 COPY --chown=0:0 --from=helpers /tour/sterenn-family-folder /system_files/sterenn/usr/libexec/sterenn-family-folder
 COPY --chown=0:0 --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so
+COPY --chown=0:0 --from=helpers /tour/THIRD-PARTY.txt /system_files/sterenn/usr/share/licenses/sterenn-os/THIRD-PARTY.txt
+COPY LICENSE /system_files/sterenn/usr/share/licenses/sterenn-os/LICENSE
 COPY --chown=0:0 --from=helpers /greeter /greeter
 COPY --chown=0:0 --from=helpers /compositor /compositor
 COPY --chown=0:0 --from=helpers /store /store

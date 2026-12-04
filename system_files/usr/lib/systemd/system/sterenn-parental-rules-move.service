@@ -1,0 +1,19 @@
+# The parental rules of older images, in /etc: each version installed has
+# its own /etc, while /var is the same whichever version starts. The newer
+# copy of each file wins, so an update made from an older version keeps
+# the rules changed there.
+[Unit]
+Description=Move the parental rules to /var/lib/sterenn
+After=local-fs.target
+Before=systemd-user-sessions.service sterenn-parental-controls.service sterenn-family-folder.service
+ConditionDirectoryNotEmpty=/etc/sterenn/parental-controls
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/install -d -m 0755 /var/lib/sterenn/parental-rules
+ExecStart=/usr/bin/cp -r --preserve=mode,timestamps --update=older \
+    /etc/sterenn/parental-controls/. /var/lib/sterenn/parental-rules/
+ExecStart=/usr/bin/rm -rf /etc/sterenn/parental-controls
+
+[Install]
+WantedBy=multi-user.target

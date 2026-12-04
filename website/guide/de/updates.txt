@@ -18,11 +18,13 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
 - **Jetzt prüfen** sucht sofort nach einem Update. Es fragt nach dem Passwort eines Elternteils oder Administrators.
 
+Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso der obere Rand des Werkzeugkastens. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
+
 ## Ein Update abschließen {#restart | Ein Update abschließen}
-Ist eine neue Version heruntergeladen, zeigt die Seite **Bereit für den nächsten Neustart**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**.
+Ist eine neue Version heruntergeladen, zeigt die Seite **Bereit für den nächsten Neustart**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**, dann auf **Jetzt neu starten**.
 
 ## Zur vorherigen Version zurückgehen {#go-back | Zurückgehen}
-Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Einstellungen bleiben, wie sie sind.
+Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind.
 
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen**.
 2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
@@ -30,7 +32,7 @@ Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die S
 
 !shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
 
-Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
+Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
 
 ## Eine ältere Version nutzen {#older | Eine ältere Version}
 Für den seltenen Fall, dass eine Version zurück nicht reicht, können Sie die stabile Version einer vergangenen Woche installieren.

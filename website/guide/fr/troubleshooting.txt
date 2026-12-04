@@ -15,7 +15,7 @@ Après une mise à jour, l'ordinateur n'arrive plus jusqu'au bureau ? Démarrez 
 La nouvelle version est alors mise de côté : les mises à jour ne la réinstallent pas et reprennent avec la suivante, qui corrige en général le problème.
 
 ## Quelque chose ne va pas depuis une mise à jour {#bad-update | Depuis une mise à jour}
-Revenez à la version que vous aviez avant : ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).
+Revenez à la version que vous aviez avant : ouvrez **Outils Sterenn OS**, puis **Revenir en arrière**, cliquez sur **Revenir à celle-ci**, puis sur **Redémarrer**. Vos fichiers et vos réglages personnels restent tels quels. Voir [Revenir à la version précédente](../updates/#go-back).
 
 Ensuite, [dites-nous ce qui ne va pas](#report), pour que la prochaine version le corrige.
 
@@ -144,7 +144,7 @@ Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide** :
 
 ## Signaler un problème {#report | Signaler un problème}
 1. Sur l'ordinateur qui a le problème, ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**.
-2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Voir les détails** montre d'abord ce que le rapport contiendra.
+2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Détails techniques** montre d'abord ce que le rapport contiendra.
 3. Le rapport s'ouvre dans votre navigateur, rempli avec les détails de l'ordinateur, sans données personnelles. Dites ce que vous avez fait et ce qui s'est passé, puis envoyez-le. Il faut un compte GitHub.
 
 ::: expert

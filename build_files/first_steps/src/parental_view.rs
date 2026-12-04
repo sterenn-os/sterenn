@@ -238,7 +238,7 @@ fn short_duration(minutes: u32) -> String {
 /// counts from the child's next login.
 fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
     settings::section()
-        .add(
+        .add(style::switch_row(
             settings::item_row(vec![
                 widget::icon::from_name("folder-family").size(32).into(),
                 two_lines(
@@ -251,7 +251,9 @@ fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> 
                     .into(),
             ])
             .spacing(theme::spacing().space_s),
-        )
+            tr("Family folder"),
+            Some(Message::FamilyFolder(!rules.family_folder)),
+        ))
         .into()
 }
 
@@ -533,6 +535,12 @@ impl App {
                 Message::Rules(rules)
             })
         };
+        // The same change from the whole row (style::switch_row)
+        let flip = |on: bool, change: fn(&mut Rules, bool)| {
+            let mut rules = rules.clone();
+            change(&mut rules, !on);
+            Some(Message::Rules(rules))
+        };
         // - and + by 15 minutes, and the value itself can be typed in
         let minutes_button = |field: Field| -> Element<'_, Message> {
             let shown = match &self.editing {
@@ -558,7 +566,15 @@ impl App {
             )
         };
 
-        let mut screen = settings::section().title(tr("Screen time")).add(
+        // What to type instead, under a time that could not be read
+        let wrong = |field: Field| {
+            self.wrong
+                .as_ref()
+                .filter(|(child, wrong, _)| *child == user && *wrong == field)
+                .map(|(_, _, instead)| instead.as_str())
+        };
+
+        let mut screen = settings::section().title(tr("Screen time")).add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
                     tr("Limit screen time"),
@@ -567,7 +583,9 @@ impl App {
                 toggle(rules.limit_enabled, |r, v| r.limit_enabled = v).into(),
             ])
             .spacing(space_s),
-        );
+            tr("Limit screen time"),
+            flip(rules.limit_enabled, |r, v| r.limit_enabled = v),
+        ));
         if rules.limit_enabled {
             // The days, each with its screen time; the days picked are set
             // under them
@@ -586,7 +604,8 @@ impl App {
                     .on_press(Message::Day(weekday))
                     .into()
             });
-            // Several days at once, without the keyboard
+            // Several days at once, without the keyboard, as high as the
+            // buttons (32 pixels)
             let groups = [
                 ("School days", Days::WEEKDAYS),
                 ("Weekend", Days::WEEKEND),
@@ -596,7 +615,7 @@ impl App {
                 widget::button::custom(text::body(tr(label)).wrapping(Wrapping::None))
                     .name(tr(label))
                     .class(day_style(self.days == days, true))
-                    .padding([1, 10])
+                    .padding([5.5, 12.0])
                     .on_press(Message::Days(days))
                     .into()
             });
@@ -606,7 +625,7 @@ impl App {
                         .spacing(theme::spacing().space_xxs)
                         .into(),
                 ]))
-                .add(
+                .add(style::with_field_error(
                     settings::item_row(vec![
                         widget::column::with_capacity(2)
                             .spacing(theme::spacing().space_xxxs)
@@ -620,27 +639,35 @@ impl App {
                         minutes_button(Field::Limit(self.days)),
                     ])
                     .spacing(space_s),
-                );
+                    wrong(Field::Limit(self.days)),
+                ));
         }
 
-        let mut bedtime = settings::section().title(tr("Bedtime")).add(
-            settings::item_row(vec![
-                two_lines(
-                    tr("No computer at night"),
-                    tr("The session closes and logging in is refused during these hours.")
-                        .to_owned(),
-                ),
-                toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
-            ])
-            .spacing(space_s),
-        );
+        let mut bedtime = settings::section()
+            .title(tr("Bedtime"))
+            .add(style::switch_row(
+                settings::item_row(vec![
+                    two_lines(
+                        tr("No computer at night"),
+                        tr("The session closes and logging in is refused during these hours.")
+                            .to_owned(),
+                    ),
+                    toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
+                ])
+                .spacing(space_s),
+                tr("No computer at night"),
+                flip(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v),
+            ));
         if rules.bedtime_enabled {
             let start = |title: &str, caption: &str, field: Field| {
-                settings::item_row(vec![
-                    two_lines(title, caption.to_owned()),
-                    minutes_button(field),
-                ])
-                .spacing(space_s)
+                style::with_field_error(
+                    settings::item_row(vec![
+                        two_lines(title, caption.to_owned()),
+                        minutes_button(field),
+                    ])
+                    .spacing(space_s),
+                    wrong(field),
+                )
             };
             bedtime = bedtime
                 .add(start(
@@ -653,9 +680,12 @@ impl App {
                     tr("No school the next day"),
                     Field::BedtimeStartWeekend,
                 ))
-                .add(settings::item(
-                    tr("Until the morning, at"),
-                    minutes_button(Field::BedtimeEnd),
+                .add(style::with_field_error(
+                    settings::item(
+                        tr("Until the morning, at"),
+                        minutes_button(Field::BedtimeEnd),
+                    ),
+                    wrong(Field::BedtimeEnd),
                 ));
         }
 
@@ -665,7 +695,7 @@ impl App {
                 .on_press(Message::OpenSites(account.user.clone(), list))
                 .into()
         };
-        let internet = settings::section().title(tr("Internet")).add(
+        let internet = settings::section().title(tr("Internet")).add(style::switch_row(
             settings::item_row(vec![
                 widget::column::with_capacity(2)
                     .spacing(2)
@@ -685,7 +715,9 @@ impl App {
                 toggle(rules.web_filter, |r, v| r.web_filter = v).into(),
             ])
             .spacing(space_s),
-        )
+            tr("Block unsuitable websites"),
+            flip(rules.web_filter, |r, v| r.web_filter = v),
+        ))
         // The filter's exceptions, under it: only while it decides what
         // opens (with "Only allowed sites", the list does)
         .add_maybe((rules.web_filter && !rules.only_allowed).then(|| {
@@ -695,7 +727,7 @@ impl App {
             ])
             .spacing(space_s)
         }))
-        .add(
+        .add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
                     tr("Only allowed sites"),
@@ -707,7 +739,9 @@ impl App {
                 toggle(rules.only_allowed, |r, v| r.only_allowed = v).into(),
             ])
             .spacing(space_s),
-        );
+            tr("Only allowed sites"),
+            flip(rules.only_allowed, |r, v| r.only_allowed = v),
+        ));
         // One list, after the way Internet works: everything opens but the
         // blocked sites, or only the allowed ones (with "Only allowed sites")
         let chosen = settings::section().title(tr("Chosen sites")).add(

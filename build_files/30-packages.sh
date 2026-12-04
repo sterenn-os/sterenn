@@ -159,7 +159,11 @@ curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "/tmp/${STARSHIP_ASS
 echo "$(tr -d '[:space:]' <"/tmp/${STARSHIP_ASSET}.sha256")  /tmp/${STARSHIP_ASSET}" | sha256sum -c -
 tar -xzf "/tmp/${STARSHIP_ASSET}" -C /tmp starship
 install -m 0755 /tmp/starship /usr/bin/starship
-rm -f "/tmp/${STARSHIP_ASSET}" "/tmp/${STARSHIP_ASSET}.sha256" /tmp/starship
+# Its licence, from the same release (the archive holds the binary only)
+curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/starship-LICENSE \
+    "https://raw.githubusercontent.com/starship/starship/${STARSHIP_VERSION}/LICENSE"
+install -Dpm 0644 /tmp/starship-LICENSE /usr/share/licenses/starship/LICENSE
+rm -f "/tmp/${STARSHIP_ASSET}" "/tmp/${STARSHIP_ASSET}.sha256" /tmp/starship /tmp/starship-LICENSE
 starship --version | grep -Fx "starship ${STARSHIP_VERSION#v}"
 
 # Removed packages, as in Bluefin (Firefox comes as a flatpak)

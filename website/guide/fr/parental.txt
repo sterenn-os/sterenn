@@ -152,15 +152,16 @@ Le compte devient un compte standard, sans limite de temps, sans filtre et sans 
 ## Ce que le contrôle parental ne peut pas empêcher {#limits | Les limites}
 Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que couvre le contrôle parental de Sterenn OS, et ce qu'il ne couvre pas.
 
-- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent.
-- Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers des résolveurs publics, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
+- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent, et le temps déjà utilisé reste compté même si l'horloge est fausse au démarrage.
+- Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
 - Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou une extension VPN de navigateur, passe le filtre. **Seulement les sites autorisés** l'arrête, et **Applications validées par un parent** empêche de l'installer.
+- Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.
 - Quelqu'un qui a l'ordinateur en main peut le démarrer depuis une clé USB, avec un autre système.
 
 > warn: **Pour que les règles tiennent.** Choisissez un mot de passe de parent que l'enfant ne connaît pas : tapé dans la session de l'enfant, il ne vaut que pour une seule modification. Mettez aussi un mot de passe dans le BIOS (UEFI) de l'ordinateur, et désactivez-y le démarrage depuis USB.
 
 ::: expert
-Le filtre web passe par le filtre familial CleanBrowsing : pour bloquer les sites, les noms des sites ouverts sur le compte de l'enfant lui sont envoyés à la place du serveur DNS habituel. Les règles de chaque enfant sont dans `/etc/sterenn/parental-controls/`, son temps d'écran dans `/var/lib/sterenn/parental-controls/`.
+Le filtre web passe par le filtre familial CleanBrowsing : pour bloquer les sites, les noms des sites ouverts sur le compte de l'enfant lui sont envoyés à la place du serveur DNS habituel. Les règles de chaque enfant sont dans `/var/lib/sterenn/parental-rules/`, son temps d'écran dans `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

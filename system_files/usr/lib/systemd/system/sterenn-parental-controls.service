@@ -1,11 +1,11 @@
 # Parental controls: screen time, bedtime and web filter of the child accounts
-# (rules in /etc/sterenn/parental-controls, set with the Parental controls
+# (rules in /var/lib/sterenn/parental-rules, set with the Parental controls
 # app; see build_files/first_steps/src/parental_daemon.rs). Starts only on
 # systems with child accounts: the app's helper starts it with the first one.
 [Unit]
 Description=Sterenn OS parental controls
-ConditionDirectoryNotEmpty=/etc/sterenn/parental-controls
-After=systemd-logind.service
+ConditionDirectoryNotEmpty=/var/lib/sterenn/parental-rules
+After=systemd-logind.service sterenn-parental-rules-move.service
 
 [Service]
 ExecStart=/usr/libexec/sterenn-parental-daemon run

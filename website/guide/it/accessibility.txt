@@ -27,6 +27,8 @@ Il lettore dello schermo legge ad alta voce ciò che ha il focus della tastiera:
 - Premi [[Super]] + [[Alt]] + [[S]] per attivarlo o disattivarlo, ovunque.
 - Oppure attiva **Lettore schermo** in **Impostazioni**, **Accessibilità**.
 
+Le app proprie di Sterenn OS, Strumenti di Sterenn OS, Controllo parentale e la visita Primi passi, non vengono ancora lette ad alta voce: il toolkit con cui sono fatte non passa ciò che mostrano al lettore dello schermo. Tutti i loro pulsanti, interruttori e caselle si raggiungono con [[Tab]], e [[Invio]] li preme.
+
 ## Contrasto e colori {#contrast | Contrasto e colori}
 In **Impostazioni**, **Accessibilità**:
 
@@ -44,7 +46,7 @@ Si può fare tutto senza mouse:
 
 - [[Super]] apre il launcher: scrivi il nome di un'app o di un'impostazione, poi [[Invio]].
 - [[Alt]] + [[Tab]] passa da una finestra all'altra, [[Super]] + frecce da una finestra affiancata all'altra.
-- [[Tab]] passa da un pulsante al successivo in una finestra, [[Spazio]] o [[Invio]] lo preme.
+- [[Tab]] passa da un pulsante al successivo in una finestra, [[Invio]] lo preme.
 - [[Super]] + [[Alt]] + [[Spazio]] apre il menu rapido, e [[Super]] + [[F1]] mostra tutte le scorciatoie.
 
 Vedi [Scorciatoie da tastiera](../start/#shortcuts).

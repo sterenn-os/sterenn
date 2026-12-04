@@ -152,15 +152,16 @@ L'account diventa un account standard, senza limite di tempo, senza filtro e sen
 ## Cosa il controllo parentale non può impedire {#limits | I limiti}
 Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.
 
-- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un figlio non può cambiare l'ora né il fuso orario senza la password di un genitore.
-- Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso resolver pubblici e le VPN che un figlio aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
+- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un figlio non può cambiare l'ora né il fuso orario senza la password di un genitore, e il tempo già usato resta conteggiato anche se l'orologio è sbagliato all'avvio.
+- Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un figlio aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
 - Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** la ferma, e **Applicazioni approvate da un genitore** ne impedisce l'installazione.
+- Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
 
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il figlio non conosce: digitata nella sessione del figlio, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 
 ::: expert
-Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del figlio vengono inviati a lui invece che al solito server DNS. Le regole di ogni figlio sono in `/etc/sterenn/parental-controls/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
+Il filtro web usa il filtro per famiglie di CleanBrowsing: per bloccare i siti, i nomi dei siti aperti sull'account del figlio vengono inviati a lui invece che al solito server DNS. Le regole di ogni figlio sono in `/var/lib/sterenn/parental-rules/`, il loro tempo di utilizzo in `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

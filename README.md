@@ -102,4 +102,7 @@ and [COSMIC](https://github.com/pop-os/cosmic-epoch), from the
 [ublue-os/image-template](https://github.com/ublue-os/image-template) repository.
 
 Sterenn OS is an independent project, not affiliated with any of the projects
-above.
+above. Other names and logos, COSMIC (System76) and Fedora (Red Hat) among
+them, are trademarks of their owners. The licences of what the image ships
+are in `/usr/share/licenses`, ours and those of the crates in our programs in
+`/usr/share/licenses/sterenn-os`.

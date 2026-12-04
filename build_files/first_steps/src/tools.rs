@@ -106,6 +106,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             TEXTS,
             updates_page::TEXTS,
             updates_page::DETAILS_TEXTS,
+            updates_page::RESTART_TEXTS,
+            updates_page::HEALTH_TEXTS,
             update_progress::TEXTS,
             units::TEXTS,
             maintenance::TEXTS,
@@ -301,10 +303,13 @@ impl App {
         wrap: fn(M) -> Message,
     ) -> Task<Message> {
         let mut toast = widget::toaster::Toast::new(ask.text);
+        // A button to reach in time (Undo, Open): 15 seconds, not 5
         if let Some((label, message)) = ask.action {
-            toast = toast.action(label, move |id| {
-                Message::ToastAction(id, Box::new(wrap((*message).clone())))
-            });
+            toast = toast
+                .action(label, move |id| {
+                    Message::ToastAction(id, Box::new(wrap((*message).clone())))
+                })
+                .duration(widget::toaster::Duration::Long);
         }
         self.toasts.push(toast).map(cosmic::Action::App)
     }
@@ -645,8 +650,8 @@ impl Application for App {
     }
 
     /// What did not work, until it is answered; else a tool's own dialog
-    /// (Web apps' question, the question before a change, Change computers
-    /// taking a settings file back)
+    /// (Web apps' question, the question before a change or a restart,
+    /// Change computers taking a settings file back)
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
             return Some(card.dialog(Message::Card));
@@ -656,6 +661,10 @@ impl Application for App {
             && let Some(dialog) = self.webapps.dialog()
         {
             return Some(dialog.map(Message::WebApps));
+        }
+        // (the question before a restart: Update, Go back, the toolbox's card)
+        if let Some(dialog) = self.updates.dialog() {
+            return Some(dialog.map(Message::Updates));
         }
         self.more.dialog().map(|dialog| dialog.map(Message::More))
     }

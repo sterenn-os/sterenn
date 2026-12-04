@@ -174,7 +174,7 @@ vm "/usr/libexec/sterenn-updates-helper pin testing" 2>/dev/null \
 # (through sterenn-bootc), until a newer one is out. The published
 # image of TARGET_IMGREF is an update for this test build: set it aside as
 # the Updates app's helper would, then pretend another version was.
-hold=/var/lib/sterenn/update-hold
+hold=/var/lib/sterenn/update-hold checked=/var/lib/sterenn/update-checked
 upgrade_check="$(vm "bootc upgrade --check" 2>&1)" || upgrade_check=""
 available="$(sed -n 's/^  Digest: //p' <<<"${upgrade_check}" | head -n 1)"
 if [[ -n "${available}" ]]; then
@@ -183,9 +183,13 @@ if [[ -n "${available}" ]]; then
     echo "${held_check}"
     grep -q '^No changes in: ' <<<"${held_check}" && vm "test -s ${hold}" \
         || { echo "::error::sterenn-bootc offers the version set aside again"; errors=1; }
+    # Up to date: noted for the Updates app (updates_checked.rs), an update
+    # found is not
+    vm "test -e ${checked}" || { echo "::error::sterenn-bootc did not note the check"; errors=1; }
+    vm "rm -f ${checked}"
     vm "echo 'sha256:0000000000000000000000000000000000000000000000000000000000000000 44.old' > ${hold}"
     new_check="$(vm "/usr/libexec/sterenn-bootc upgrade --check" 2>&1)" || new_check=""
-    grep -q '^Update available for: ' <<<"${new_check}" && vm "test ! -e ${hold}" \
+    grep -q '^Update available for: ' <<<"${new_check}" && vm "test ! -e ${hold} && test ! -e ${checked}" \
         || { echo "::error::sterenn-bootc does not offer a newer version after one was set aside"; errors=1; }
     vm "rm -f ${hold}"
 else

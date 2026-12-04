@@ -340,7 +340,9 @@ vm_check_system() {
     local label="$1" level="${CHECK_LEVEL:-error}" errors=0
     local state all_failed failed unit deadline
 
-    state="$(vm 'timeout 300 systemctl is-system-running --wait' || true)"
+    # The first boot's apps (flatpak-preinstall.service) keep the startup
+    # going for 3 to 5 minutes in CI: up to 10, as the boot test allows them
+    state="$(vm 'timeout 600 systemctl is-system-running --wait' || true)"
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"
@@ -1843,12 +1845,12 @@ RATED_APP=org.openttd.OpenTTD
 PROBES=/usr/local/share/sterenn-tests
 # A child's session that only says it is locked (logind's LockedHint, which
 # the session's owner can set: busctl ... SetLockedHint) is locked for real by
-# the service, and its time still counts while its lock screen does not run
-# (stopped), then is locked for real again once it runs again. Part of
-# parental_checks (problem), with the test user as a child on screen; leaves
-# its session unlocked.
+# the service, also when it says so again right after an unlock, and its time
+# still counts while its lock screen does not run (stopped), then is locked
+# for real again once it runs again. Part of parental_checks (problem), with
+# the test user as a child on screen; leaves its session unlocked.
 fake_lock_checks() {
-    local session object used before
+    local session object used before logged
     session="$(vm "loginctl show-user ${DEMO_USER} -p Display --value")" || session=""
     [[ -n "${session}" ]] || { problem "the test user has no graphical session"; return; }
     object="$(vm "busctl call org.freedesktop.login1 /org/freedesktop/login1 \
@@ -1866,6 +1868,10 @@ fake_lock_checks() {
         wait_for 20 "loginctl show-session ${session} -p LockedHint --value | grep -qx no" \
             || problem "the test user's session stays locked"
     }
+    locks() { # the service's "locking it" lines for this session
+        vm "journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l"
+    }
     hint true || { problem "the test user could not set its session's LockedHint"; return; }
     if wait_for 40 "journalctl -b --no-pager -u sterenn-parental-controls.service \
             -g '${DEMO_USER}: session ${session} says it is locked: locking it'"; then
@@ -1874,6 +1880,12 @@ fake_lock_checks() {
     else
         problem "the service did not lock a session that said it was locked"
     fi
+    unlocked
+    # Said locked again at once, before the service looks: its lock screen
+    # still comes up within a tick (else the LockedHint the test user set
+    # stays, as nothing unlocks it)
+    hint true || problem "the test user could not set its session's LockedHint after unlocking"
+    sleep 35
     unlocked
     # The lock screen stopped: the session says it is locked, the time counts
     vm "pkill -STOP -u ${DEMO_USER} -x cosmic-greeter" \
@@ -1886,9 +1898,10 @@ fake_lock_checks() {
     ((${used:-0} >= ${before:-0} + 15)) \
         || problem "the time stops counting when the session only says it is locked (${before:-?} s, then ${used:-?} s)"
     # The lock screen running again: the session is locked for real again
+    logged="$(locks)" || logged=0
     vm "pkill -CONT -u ${DEMO_USER} -x cosmic-greeter" || true
     if wait_for 40 "[ \"\$(journalctl -b -q --no-pager -o cat -u sterenn-parental-controls.service \
-            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l)\" -ge 2 ]"; then
+            -g '${DEMO_USER}: session ${session} says it is locked: locking it' | wc -l)\" -gt ${logged} ]"; then
         sleep 5
         screenshot "${SHOTS}/09-parental-fake-lock-again"
     else
@@ -2373,12 +2386,12 @@ PROBE
     echo "${state}"
     grep -q "^${DEMO_USER}: .*blocked no" <<<"${state}" || problem "the test user is blocked too early"
     # The time a child used, as the service writes it: for the child and the
-    # adults to read, not for the other children
+    # parents (administrators) to read, not for the other children
     local used_file="/var/lib/sterenn/parental-controls/${DEMO_USER}.json" readers
     readers="$(vm "stat -c '%U %G' ${used_file}; \
         runuser -u ${DEMO_USER} -- cat ${used_file} >/dev/null 2>&1 && echo own; \
         runuser -u ${PARENTAL_CHILD} -- cat ${used_file} >/dev/null 2>&1 || echo closed" 2>&1)" || true
-    [[ "${readers}" == $'root sterenn-children\nown\nclosed' ]] \
+    [[ "${readers}" == $'root wheel\nown\nclosed' ]] \
         || problem "a child's screen time is not readable by that child alone among the children (${readers//$'\n'/, })"
     fake_lock_checks
     # (back to the time used before them)
@@ -2426,7 +2439,7 @@ PROBE
     # its hash root's alone, checked by the service, a wrong one refused
     vm "echo 2468 | /usr/libexec/sterenn-parental-helper set-code" \
         || problem "sterenn-parental-helper set-code failed"
-    [[ "$(vm 'stat -c %a /etc/sterenn/parental-controls/code.hash' 2>/dev/null)" == 600 ]] \
+    [[ "$(vm 'stat -c %a /var/lib/sterenn/parental-rules/code.hash' 2>/dev/null)" == 600 ]] \
         || problem "the parental code's hash is not root's alone"
     vm "echo 2468 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}" >/dev/null \
         || problem "the parental code was refused"
@@ -2580,7 +2593,7 @@ parental_time_up_checks() {
     account_pictures "${more_users[@]}"
     # One of them is a child, deleted below as COSMIC Settings would
     local gone="${more_users[-1]}" gone_rules
-    gone_rules="/etc/sterenn/parental-controls/${gone}.json"
+    gone_rules="/var/lib/sterenn/parental-rules/${gone}.json"
     vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":60,\"weekend\":60},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
             | /usr/libexec/sterenn-parental-helper set ${gone}" \
         || problem "sterenn-parental-helper set failed for ${gone}"
@@ -2601,7 +2614,7 @@ parental_time_up_checks() {
     vm "/usr/libexec/sterenn-parental-helper remove ${DEMO_USER}" \
         || problem "sterenn-parental-helper remove failed"
     local kept
-    kept="$(vm "ls /etc/sterenn/parental-controls /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
+    kept="$(vm "ls /var/lib/sterenn/parental-rules /var/lib/sterenn/parental-controls | grep -E '^${DEMO_USER}\\.' ; \
         id -nG ${DEMO_USER} | tr ' ' '\n' | grep -x sterenn-children; id -u ${DEMO_USER} >/dev/null || echo 'no account'" 2>&1)" || true
     [[ -z "${kept}" ]] || problem "an account that is no longer a child keeps ${kept//$'\n'/, }"
     for extra in "${family_users[@]}" "${more_users[@]}"; do

@@ -11,7 +11,7 @@
 use crate::apps::{self, CATEGORIES, DEVELOPMENT, GAMES, PASSWORDS};
 use crate::common::{
     Back, Standing, Summary, ToastAsk, fill, label, open_title, row_title, spawn, standing_icon,
-    state_icon, two_lines,
+    state_icon, switch_row, two_lines,
 };
 use crate::devtools::{self, ToolKind};
 use crate::failure::{self, Failed, Outcome};
@@ -692,6 +692,28 @@ impl Page {
         } else {
             toggler.into()
         }
+    }
+
+    /// A row with a switch for `job`, which the keyboard reaches too
+    /// (common::switch_row)
+    fn switch<'a>(
+        &self,
+        icon: &'static str,
+        title: &'static str,
+        caption: &'static str,
+        on: bool,
+        job: fn(bool) -> Job,
+    ) -> Element<'a, Message> {
+        switch_row(
+            self.row(icon, title, caption, self.toggler(on, job)),
+            tr(title),
+            self.flip(on, job),
+        )
+    }
+
+    /// What flipping a switch for `job` sends (None while a change runs)
+    fn flip(&self, on: bool, job: fn(bool) -> Job) -> Option<Message> {
+        self.busy.is_none().then(|| Message::Run(job(!on)))
     }
 
     /// A row: its symbol, its text, its button. While its change waits for

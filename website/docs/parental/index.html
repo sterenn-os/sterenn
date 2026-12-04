@@ -333,16 +333,17 @@
       <h2 id="limits">What parental controls cannot stop</h2>
       <p>No parental control replaces talking with your child. Here is what Sterenn OS's parental controls cover, and what they do not.</p>
       <ul>
-        <li>Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password.</li>
-        <li>The filter refuses the usual ways around it: other DNS servers, encrypted DNS to public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.</li>
+        <li>Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password, and the time already used is kept even if the clock is wrong at start-up.</li>
+        <li>The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.</li>
         <li>An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. <b>Only allowed sites</b> stops it, and <b>Applications validated by a parent</b> keeps it from being installed.</li>
+        <li>An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.</li>
         <li>Someone with the computer in hand can start it from a USB stick, with another system.</li>
       </ul>
       <p class="note warn"><strong>For the rules to hold.</strong> Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.</p>
       <details class="switch expert">
         <summary><strong>For experienced users</strong></summary>
         <div>
-          <p>The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in <code>/etc/sterenn/parental-controls/</code>, their screen time in <code>/var/lib/sterenn/parental-controls/</code>.</p>
+          <p>The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in <code>/var/lib/sterenn/parental-rules/</code>, their screen time in <code>/var/lib/sterenn/parental-controls/</code>.</p>
         </div>
       </details>
     </section>
@@ -396,7 +397,7 @@
         </ul>
       </nav>
     </div>
-    <p class="legal">Built on <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> and <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS is an independent project, not affiliated with or endorsed by these projects.</p>
+    <p class="legal">Built on <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> and <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS is an independent project, not affiliated with or endorsed by these projects. Other names and logos are trademarks of their owners.</p>
   </footer>
 
   <script src="../../site.js"></script>

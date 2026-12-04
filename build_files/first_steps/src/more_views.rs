@@ -105,16 +105,20 @@ impl Page {
     pub(super) fn battery<'a>(&self, state: &State) -> Element<'a, Message> {
         match state.battery_limit {
             Some(on) => with_steps(
-                state_row(
-                    Standing::Plain("battery-level-80-symbolic"),
-                    tr("Battery charge limit").to_owned(),
-                    tr(if on {
-                        "Charging stops at 80 %."
-                    } else {
-                        "Off: charges to 100 %."
-                    })
-                    .to_owned(),
-                    self.toggler(on, Job::BatteryLimit),
+                switch_row(
+                    state_row(
+                        Standing::Plain("battery-level-80-symbolic"),
+                        tr("Battery charge limit").to_owned(),
+                        tr(if on {
+                            "Charging stops at 80 %."
+                        } else {
+                            "Off: charges to 100 %."
+                        })
+                        .to_owned(),
+                        self.toggler(on, Job::BatteryLimit),
+                    ),
+                    tr("Battery charge limit"),
+                    self.flip(on, Job::BatteryLimit),
                 ),
                 crate::tool_steps::BATTERY,
             ),
@@ -246,11 +250,12 @@ impl Page {
                         .into(),
                 ),
             )
-            .add(self.row(
+            .add(self.switch(
                 "software-store-symbolic",
                 "FlatPark",
                 "More apps in COSMIC Store, from outside Flathub. Less checked.",
-                self.toggler(state.flatpark, Job::FlatPark),
+                state.flatpark,
+                Job::FlatPark,
             ))
             .into()
     }
@@ -422,17 +427,18 @@ impl Page {
         };
         let mut look = settings::section()
             .add(display)
-            .add(self.row(
+            .add(self.switch(
                 "weather-clear-night-symbolic",
                 "Dark theme",
                 "Light text on dark backgrounds. Off: the light theme.",
-                self.toggler(state.dark, Job::Dark),
+                state.dark,
+                Job::Dark,
             ))
             .add(layout);
         // The dock only exists with the panel at the top (the bar at the
         // bottom always stays visible)
         if !state.bottom_bar {
-            look = look.add(
+            look = look.add(switch_row(
                 self.row(
                     "view-app-grid-symbolic",
                     "Panel and dock always visible",
@@ -441,7 +447,9 @@ impl Page {
                         .on_toggle(Message::BarsVisible)
                         .into(),
                 ),
-            );
+                tr("Panel and dock always visible"),
+                Some(Message::BarsVisible(!state.bars_visible)),
+            ));
         }
         let look = look.add(
             self.row(

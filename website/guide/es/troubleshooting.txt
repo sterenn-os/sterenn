@@ -15,7 +15,7 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
 
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
-Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
+Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
 
 Después, [cuéntanos qué va mal](#report), para que la próxima versión lo corrija.
 
@@ -144,7 +144,7 @@ Abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**:
 
 ## Informar de un problema {#report | Informar de un problema}
 1. En el ordenador con el problema, abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**.
-2. Junto a **Informar de un problema**, haz clic en **Informar**. **Ver los datos** muestra antes lo que contendrá el informe.
+2. Junto a **Informar de un problema**, haz clic en **Informar**. **Detalles técnicos** muestra antes lo que contendrá el informe.
 3. El informe se abre en tu navegador, rellenado con los datos del ordenador, sin datos personales. Cuenta lo que hiciste y lo que pasó, y envíalo. Necesitas una cuenta de GitHub.
 
 ::: expert

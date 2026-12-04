@@ -27,6 +27,8 @@ O leitor de tela lê em voz alta o que está com o foco do teclado: botões, men
 - Pressione [[Super]] + [[Alt]] + [[S]] para ligá-lo ou desligá-lo, em qualquer lugar.
 - Ou ative **Leitor de tela** em **Configurações**, **Acessibilidade**.
 
+Os aplicativos próprios do Sterenn OS, Ferramentas do Sterenn OS, Controle parental e o tour Primeiros passos, ainda não são lidos em voz alta: o kit de ferramentas com que são feitos não passa o que mostram ao leitor de tela. Todos os botões, chaves e caixas deles são alcançados com [[Tab]], e [[Enter]] os pressiona.
+
 ## Contraste e cores {#contrast | Contraste e cores}
 Em **Configurações**, **Acessibilidade**:
 
@@ -44,7 +46,7 @@ Dá para fazer tudo sem mouse:
 
 - [[Super]] abre o lançador: digite o nome de um aplicativo ou de uma configuração e pressione [[Enter]].
 - [[Alt]] + [[Tab]] passa de uma janela para a outra, [[Super]] + setas de uma janela lado a lado para outra.
-- [[Tab]] passa de um botão para o próximo numa janela, [[Espaço]] ou [[Enter]] o pressiona.
+- [[Tab]] passa de um botão para o próximo numa janela, [[Enter]] o pressiona.
 - [[Super]] + [[Alt]] + [[Espaço]] abre o menu rápido, e [[Super]] + [[F1]] mostra todos os atalhos.
 
 Veja [Atalhos de teclado](../start/#shortcuts).

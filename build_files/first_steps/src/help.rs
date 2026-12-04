@@ -32,8 +32,6 @@ pub const TEXTS: &[&str] = &[
     "Other users and the makers of Sterenn OS answer. Needs a free GitHub account.",
     "Report a problem",
     "Prepares a report with the details of this computer, without personal data. Needs a GitHub account.",
-    "Show the details",
-    "Hide the details",
     "Report",
     "Copy",
     "Copied.",
@@ -194,18 +192,20 @@ impl Page {
                     tr("Report a problem"),
                     tr("Prepares a report with the details of this computer, without personal data. Needs a GitHub account.").to_owned(),
                 ),
-                widget::column::with_capacity(2)
-                    .spacing(space_xxs)
-                    .align_x(Alignment::End)
-                    .push(widget::button::standard(tr("Report")).on_press(Message::Report))
-                    .push(
-                        widget::button::link(tr(if self.details.is_some() {
-                            "Hide the details"
+                // The details as in a failure's card
+                widget::button::standard(tr("Technical details"))
+                    .trailing_icon(crate::style::symbol_handle(
+                        if self.details.is_some() {
+                            "go-up-symbolic"
                         } else {
-                            "Show the details"
-                        }))
-                        .on_press(Message::Details),
-                    )
+                            "go-down-symbolic"
+                        },
+                        0,
+                    ))
+                    .on_press(Message::Details)
+                    .into(),
+                widget::button::standard(tr("Report"))
+                    .on_press(Message::Report)
                     .into(),
             ])
             .spacing(space_s),

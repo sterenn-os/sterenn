@@ -20,7 +20,7 @@ use cosmic::app::Task;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
-use cosmic::{Apply, Element, theme};
+use cosmic::{Element, theme};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
@@ -427,7 +427,7 @@ impl Page {
                 for group in restore.groups() {
                     let (title, caption) = group_text(restore, group);
                     let on = ticked.contains(&group);
-                    section = section.add(
+                    section = section.add(crate::common::switch_row(
                         settings::item_row(vec![
                             widget::checkbox(on)
                                 .on_toggle(move |on| {
@@ -436,15 +436,15 @@ impl Page {
                                 .into(),
                             widget::column::with_capacity(2)
                                 .spacing(2)
-                                .push(text::heading(title))
+                                .push(text::heading(title.clone()))
                                 .push(text::caption(caption).wrapping(Wrapping::Word))
                                 .width(Length::Fill)
-                                .apply(widget::mouse_area)
-                                .on_press(Message::Transfer(TransferMessage::Tick(group, !on)))
                                 .into(),
                         ])
                         .spacing(theme::spacing().space_s),
-                    );
+                        title,
+                        Some(Message::Transfer(TransferMessage::Tick(group, !on))),
+                    ));
                 }
                 widget::dialog()
                     .title(tr("Restore these settings"))

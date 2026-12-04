@@ -568,6 +568,17 @@ done
 # uupd is built in Containerfile.helpers, not installed from a package
 uupd --version >/dev/null
 
+# The licence texts of what is built or downloaded here, not by a package:
+# ours, the crates built into our programs (with the GPL-3.0 of COSMIC's
+# panel crates, see docs/architecture.md), uupd's and Starship's
+licenses=/usr/share/licenses
+grep -q "Apache License" "${licenses}/sterenn-os/LICENSE"
+grep -q "^  cosmic-panel-config " "${licenses}/sterenn-os/THIRD-PARTY.txt"
+grep -q "GNU GENERAL PUBLIC LICENSE" "${licenses}/sterenn-os/THIRD-PARTY.txt"
+grep -q "source" "${licenses}/sterenn-os/README"
+test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
+test -s "${licenses}/starship/LICENSE"
+
 # Everyday pieces: printing, scanning, codecs, fonts, disks, file previews
 rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     gutenprint-cups \
@@ -578,6 +589,7 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     liberation-sans-fonts google-carlito-fonts google-crosextra-caladea-fonts \
     gnome-disk-utility papers-thumbnailer gnome-epub-thumbnailer cabextract
 systemctl is-enabled cups.socket
+systemctl is-enabled fwupd-refresh.timer
 systemctl is-enabled avahi-daemon.service
 # Printers are added without the terminal: Print Settings
 # (system-config-printer, through cups-pk-helper) is in the app list
@@ -849,7 +861,7 @@ action = root.find("action[@id='io.github.sterenn_os.parental.extend-code']")
 defaults = {key: action.findtext(f"defaults/{key}") for key in ("allow_any", "allow_inactive", "allow_active")}
 assert defaults == {"allow_any": "no", "allow_inactive": "no", "allow_active": "yes"}, defaults
 PY
-systemctl is-enabled sterenn-parental-controls.service
+systemctl is-enabled sterenn-parental-controls.service sterenn-parental-rules-move.service
 command -v dnsmasq nft setfacl notify-send >/dev/null
 # Each child's web filter: "Only allowed sites" needs dnsmasq's nftset option
 dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; exit 1; }
@@ -883,6 +895,7 @@ if echo 1234 | /usr/libexec/sterenn-parental-daemon code-check root 2>/dev/null;
     echo "sterenn-parental-daemon accepted a code without one chosen"; exit 1
 fi
 test ! -e /etc/sterenn/parental-controls
+test ! -e /var/lib/sterenn/parental-rules
 # The child accounts' group and what it restricts: polkit (no VPN of their
 # own, no time zone change) and D-Bus (no lookups around the filter)
 grep -qx 'g sterenn-children -' /usr/lib/sysusers.d/sterenn-parental.conf

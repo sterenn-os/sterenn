@@ -120,7 +120,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
             } else {
                 grant
                     .past_bedtime
-                    .then_some(grant.at + i64::from(grant.minutes) * 60)
+                    .then_some(grant.at.saturating_add(i64::from(grant.minutes) * 60))
             }
         })
         .max()

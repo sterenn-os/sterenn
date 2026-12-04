@@ -42,7 +42,7 @@ impl App {
     /// The switch, first on For experienced users' page, in the section
     /// of the update channel (updates_page.rs)
     pub(super) fn details_row(&self) -> Element<'_, Message> {
-        widget::settings::item_row(vec![
+        let row = widget::settings::item_row(vec![
             common::state_icon("view-reveal-symbolic", false),
             common::label(
                 tr("Show technical details"),
@@ -52,8 +52,12 @@ impl App {
                 .on_toggle(Message::Details)
                 .into(),
         ])
-        .spacing(theme::spacing().space_s)
-        .into()
+        .spacing(theme::spacing().space_s);
+        common::switch_row(
+            row,
+            tr("Show technical details"),
+            Some(Message::Details(!self.details)),
+        )
     }
 
     /// The switch was turned: saved for the next time, shown at once. Not

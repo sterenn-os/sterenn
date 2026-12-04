@@ -334,16 +334,17 @@
       <h2 id="limits">Lo que el control parental no puede impedir</h2>
       <p>Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el control parental de Sterenn OS, y lo que no.</p>
       <ul>
-        <li>El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre.</li>
-        <li>El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia resolutores públicos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.</li>
+        <li>El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre, y el tiempo ya usado se mantiene aunque el reloj esté mal al arrancar.</li>
+        <li>El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.</li>
         <li>Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. <b>Solo sitios permitidos</b> lo impide, y <b>Aplicaciones validadas por un padre o una madre</b> evita que se instale.</li>
+        <li>Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y un terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.</li>
         <li>Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.</li>
       </ul>
       <p class="note warn"><strong>Para que las reglas se cumplan.</strong> Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.</p>
       <details class="switch expert">
         <summary><strong>Para usuarios avanzados</strong></summary>
         <div>
-          <p>El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en <code>/etc/sterenn/parental-controls/</code>, su tiempo de pantalla en <code>/var/lib/sterenn/parental-controls/</code>.</p>
+          <p>El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en <code>/var/lib/sterenn/parental-rules/</code>, su tiempo de pantalla en <code>/var/lib/sterenn/parental-controls/</code>.</p>
         </div>
       </details>
     </section>
@@ -397,7 +398,7 @@
         </ul>
       </nav>
     </div>
-    <p class="legal">Construido sobre <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> y <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS es un proyecto independiente, no afiliado a estos proyectos ni respaldado por ellos.</p>
+    <p class="legal">Construido sobre <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> y <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS es un proyecto independiente, no afiliado a estos proyectos ni respaldado por ellos. Los demás nombres y logotipos son marcas de sus respectivos propietarios.</p>
   </footer>
 
   <script src="../../../site.js"></script>

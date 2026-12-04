@@ -28,7 +28,7 @@ else
     usage
 fi
 user="$1"
-if [[ ! "${user}" =~ ^[a-z_][a-z0-9_-]{0,31}$ || ! -f "/etc/sterenn/parental-controls/${user}.json" ]]; then
+if [[ ! "${user}" =~ ^[a-z_][a-z0-9_-]{0,31}$ || ! -f "/var/lib/sterenn/parental-rules/${user}.json" ]]; then
     echo "${user} has no parental controls." >&2
     exit 1
 fi

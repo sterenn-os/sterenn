@@ -116,12 +116,13 @@
       <p>Pas de compte, pas de publicité, pas de pistage. Ce que le système contacte de lui-même :</p>
       <ul>
         <li><b>Les mises à jour</b>, une fois par jour : les images de Sterenn OS sur GitHub, Flathub et le dépôt d’applications de COSMIC, et la liste des outils en ligne de commande de Homebrew, avec les statistiques d’utilisation de Homebrew désactivées. Une fois GeForce NOW installé, le dépôt d’applications de NVIDIA aussi.</li>
+        <li><b>Les micrologiciels</b> : une fois par jour, la liste des mises à jour de micrologiciels du LVFS, le service où les fabricants d’ordinateurs les publient, pour qu’Outils Sterenn OS puisse dire quand un appareil en a une. Rien n’est envoyé sur vos appareils.</li>
         <li><b>Le comptage hebdomadaire de Fedora</b> : une requête anonyme par semaine aux serveurs de Fedora, avec la version de Fedora et un âge approximatif du système mais aucun identifiant, pour que Fedora sache combien de systèmes l’utilisent.</li>
         <li><b>La vérification de la connexion</b> : toutes les 5 minutes, l’ordinateur demande une minuscule page de test à fedoraproject.org, pour repérer un réseau Wi-Fi qui demande de se connecter d’abord, comme dans un hôtel ou une gare.</li>
         <li><b>L’horloge</b> : l’heure se règle auprès des serveurs de temps publics du pool NTP.</li>
         <li><b>Firefox</b> : la télémétrie, les études, le contenu sponsorisé et la mesure publicitaire sont désactivés, et les sites s’ouvrent en HTTPS dès que possible. Firefox demande toujours à Mozilla les mises à jour de ses extensions et ses listes de sites dangereux et de traqueurs.</li>
         <li><b>uBlock Origin</b>, qui bloque les publicités et les traqueurs dans Firefox, vient du site des extensions de Mozilla au premier lancement de Firefox, puis met à jour ses listes de blocage depuis les sites de leurs auteurs.</li>
-        <li><b>Applis web</b> : à la première ouverture de cet outil, il récupère le logo de chaque site proposé auprès de ce site, ou à défaut auprès du service d’icônes de Google. Pour un site que vous ajoutez, seul ce site est interrogé, pour son nom et son logo.</li>
+        <li><b>Applis web</b> : les logos des sites que propose cet outil sont récupérés en arrière-plan, une fois pour chaque compte, auprès du service d’icônes de Google, ou auprès du site lui-même quand ce service n’en a pas. Pour un site que vous ajoutez, seul ce site est interrogé, pour son nom et son logo.</li>
         <li><b>Les comptes enfants avec le filtre web activé</b> : pour bloquer les sites, les noms des sites qu’ils ouvrent sont envoyés au filtre familial CleanBrowsing au lieu du serveur DNS habituel.</li>
         <li><b>Tailscale</b> est installé mais ne rejoint aucun réseau tant que vous ne vous y connectez pas, et ses journaux de diagnostic ne sont jamais envoyés à Tailscale.</li>
         <li><b>Sur votre réseau local</b>, l’ordinateur annonce son nom, pour que les imprimantes et les autres appareils le trouvent.</li>
@@ -129,11 +130,12 @@
       <details class="switch expert">
         <summary><strong>Pour les initiés</strong></summary>
         <div>
-          <p>Pour arrêter le comptage de Fedora, la vérification de la connexion, ou le service Tailscale si vous ne l’utilisez pas :</p>
+          <p>Pour arrêter le comptage de Fedora, la vérification de la connexion, la liste des micrologiciels, ou le service Tailscale si vous ne l’utilisez pas :</p>
           <div class="code">
             <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
 printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
 sudo nmcli general reload conf
+sudo systemctl disable --now fwupd-refresh.timer
 sudo systemctl disable --now tailscaled.service</code></pre>
             <button type="button" class="copy" data-copy>Copier</button>
           </div>
@@ -238,7 +240,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
         </ul>
       </nav>
     </div>
-    <p class="legal">Construit sur <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> et <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS est un projet indépendant, sans lien avec ces projets ni soutien de leur part.</p>
+    <p class="legal">Construit sur <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> et <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS est un projet indépendant, sans lien avec ces projets ni soutien de leur part. Les autres noms et logos sont des marques de leurs propriétaires.</p>
   </footer>
 
   <script src="../../../site.js"></script>

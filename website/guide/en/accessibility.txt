@@ -27,6 +27,8 @@ The screen reader reads aloud what is under the keyboard focus: buttons, menus, 
 - Press [[Super]] + [[Alt]] + [[S]] to turn it on or off, anywhere.
 - Or turn on **Screen reader** in **Settings**, **Accessibility**.
 
+Sterenn OS's own apps, Sterenn OS Tools, Parental controls and the first steps tour, are not read aloud yet: the toolkit they are built with does not pass what they show to the screen reader. All their buttons, switches and boxes can be reached with [[Tab]], and [[Enter]] presses them.
+
 ## Contrast and colors {#contrast | Contrast and colors}
 In **Settings**, **Accessibility**:
 
@@ -44,7 +46,7 @@ Everything can be done without a mouse:
 
 - [[Super]] opens the launcher: type the name of an app or a setting, then [[Enter]].
 - [[Alt]] + [[Tab]] goes from one window to the next, [[Super]] + arrow keys from one tiled window to another.
-- [[Tab]] moves from one button to the next in a window, [[Space]] or [[Enter]] presses it.
+- [[Tab]] moves from one button to the next in a window, [[Enter]] presses it.
 - [[Super]] + [[Alt]] + [[Space]] opens the quick menu, and [[Super]] + [[F1]] shows every shortcut.
 
 See [Keyboard shortcuts](../start/#shortcuts).

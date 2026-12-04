@@ -244,6 +244,8 @@ struct App {
     extra: u32,
     extra_typed: Option<String>,
     no_limit: bool,
+    /// Why the more time typed was not taken, said under its field
+    extra_wrong: Option<String>,
     /// "Keep to bedtime": the more time does not go past it
     keep_bedtime: bool,
     /// The child's rules and time, for the "more time" window (read again
@@ -251,6 +253,9 @@ struct App {
     child: Option<ChildTime>,
     /// The time setting being typed in, and what is typed
     editing: Option<(Field, String)>,
+    /// A time typed that could not be read: the child, the setting, and
+    /// what to type instead, said under it
+    wrong: Option<(String, Field, String)>,
     /// The days whose screen time is shown, and whether Shift is pressed
     days: Days,
     shift: bool,
@@ -439,9 +444,11 @@ impl Application for App {
             extra: 30,
             extra_typed: None,
             no_limit: false,
+            extra_wrong: None,
             keep_bedtime: true,
             child: None,
             editing: None,
+            wrong: None,
             days: Now::read().map_or(Days::WEEKDAYS, |now| Days::one(now.weekday)),
             shift: false,
             apps: None,
@@ -702,18 +709,23 @@ impl Application for App {
             },
             Message::Extra(minutes) => {
                 self.extra_typed = None;
+                self.extra_wrong = None;
                 self.extra = minutes;
                 self.child = ChildTime::read();
             }
             Message::ExtraStep(up) => {
                 self.extra_typed = None;
+                self.extra_wrong = None;
                 self.extra = extra_step(self.extra, up);
                 self.child = ChildTime::read();
             }
-            Message::ExtraEdit(typed) => self.extra_typed = Some(typed),
+            Message::ExtraEdit(typed) => {
+                self.extra_typed = Some(typed);
+                self.extra_wrong = None;
+            }
             Message::ExtraCommit => {
                 self.child = ChildTime::read();
-                return self.commit_extra().unwrap_or_else(Task::none);
+                self.commit_extra();
             }
             Message::KeepBedtime(on) => {
                 self.keep_bedtime = on;
@@ -721,12 +733,13 @@ impl Application for App {
             }
             Message::NoLimit(on) => {
                 self.no_limit = on;
+                self.extra_wrong = None;
                 self.child = ChildTime::read();
             }
             Message::Give => {
                 // What was typed and not done with yet counts
-                if let Some(wrong) = self.commit_extra() {
-                    return wrong;
+                if !self.commit_extra() {
+                    return Task::none();
                 }
                 // With a parental code: typed in a step of this window
                 if parental_code::has_code() {
@@ -777,6 +790,7 @@ impl Application for App {
             }
             Message::Step(field, up) => {
                 self.editing = None;
+                self.wrong = None;
                 if let Some(mut rules) = self.shown_rules() {
                     let value = field.step(field.get(&rules), up);
                     field.set(&mut rules, value);
@@ -792,7 +806,10 @@ impl Application for App {
                 return self.update(Message::Commit);
             }
             Message::Shift(pressed) => self.shift = pressed,
-            Message::Edit(field, typed) => self.editing = Some((field, typed)),
+            Message::Edit(field, typed) => {
+                self.editing = Some((field, typed));
+                self.wrong = None;
+            }
             Message::Commit => {
                 let Some((field, typed)) = self.editing.take() else {
                     return Task::none();
@@ -807,11 +824,14 @@ impl Application for App {
                         return self.update(Message::Rules(rules));
                     }
                     None => {
-                        return self.toast(if field.is_clock() {
-                            "Type a time, for example 20:45."
+                        let instead = if field.is_clock() {
+                            tr("Type a time, for example 20:45.")
                         } else {
-                            "Type a duration, for example 45 or 1:20."
-                        });
+                            tr("Type a duration, for example 45 or 1:20.")
+                        };
+                        self.wrong = self
+                            .shown_user()
+                            .map(|user| (user.to_owned(), field, instead.to_owned()));
                     }
                 }
             }

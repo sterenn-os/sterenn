@@ -15,7 +15,7 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
-Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
 
 Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
 
@@ -144,7 +144,7 @@ Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? D
 
 ## Ein Problem melden {#report | Ein Problem melden}
 1. Öffnen Sie auf dem Computer mit dem Problem die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**.
-2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Angaben anzeigen** zeigt vorher, was der Bericht enthalten wird.
+2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Technische Details** zeigt vorher, was der Bericht enthalten wird.
 3. Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.
 
 ::: expert
