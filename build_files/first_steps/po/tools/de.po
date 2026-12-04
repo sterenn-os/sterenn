@@ -582,9 +582,6 @@ msgstr "Rückgängig"
 msgid "The panel and dock hide when a window covers them."
 msgstr "Leiste und Dock verschwinden, wenn ein Fenster sie verdeckt."
 
-msgid "Back to the list"
-msgstr "Zurück zur Liste"
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -862,9 +859,6 @@ msgstr "Schalten Sie die ein, die bei jedem Start geöffnet sein sollen, ohne si
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
 msgstr "Sie werden bei jedem Start geöffnet, schon vor der Anmeldung, und immer am selben Ort: Dateien, Steam und Ihre Apps finden sie. USB-Sticks sind nicht betroffen."
-
-msgid "Back"
-msgstr "Zurück"
 
 msgid "{} disk"
 msgstr "{}-Laufwerk"

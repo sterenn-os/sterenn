@@ -583,9 +583,6 @@ msgstr ""
 msgid "The panel and dock hide when a window covers them."
 msgstr ""
 
-msgid "Back to the list"
-msgstr ""
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr ""
 
@@ -862,9 +859,6 @@ msgid "Turn on the ones you want open at every startup, without clicking them in
 msgstr ""
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
-msgstr ""
-
-msgid "Back"
 msgstr ""
 
 msgid "{} disk"

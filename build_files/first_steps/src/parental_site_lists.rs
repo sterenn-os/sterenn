@@ -90,7 +90,7 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let Some(account) = self.account(user) else {
-            return frame(
+            return self.frame(
                 app_icon(),
                 user.to_owned(),
                 None,
@@ -227,7 +227,7 @@ impl App {
                 .align_x(Alignment::Center)
                 .width(Length::Fill),
         );
-        frame(
+        self.frame(
             avatar(account, 52),
             fill(title, &account.name),
             None,

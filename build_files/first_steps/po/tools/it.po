@@ -582,9 +582,6 @@ msgstr "Annulla"
 msgid "The panel and dock hide when a window covers them."
 msgstr "Il pannello e il dock si nascondono quando una finestra li copre."
 
-msgid "Back to the list"
-msgstr "Torna all’elenco"
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -862,9 +859,6 @@ msgstr "Attiva quelli che vuoi trovare aperti a ogni avvio, senza cliccarci sopr
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
 msgstr "Si aprono a ogni avvio, ancora prima dell’accesso, e sempre nello stesso posto: File, Steam e le tue app li ritrovano. Le chiavette USB non sono interessate."
-
-msgid "Back"
-msgstr "Indietro"
 
 msgid "{} disk"
 msgstr "Disco da {}"

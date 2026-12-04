@@ -379,6 +379,40 @@ impl App {
             _ => Page::Home,
         }
     }
+
+    /// The title of the first page (the window's)
+    fn first_title(&self) -> &'static str {
+        match self.mode {
+            Mode::Parent { family: true, .. } => "Who uses this computer?",
+            _ => "Parental controls",
+        }
+    }
+
+    /// Escape, Alt + Left, the mouse's back button and the link above a
+    /// page's title: a dialog closes first, then one level up, from a
+    /// child's lists to the child's page, from the others to the first page
+    fn back(&mut self) -> Task<Message> {
+        if self.dialog().is_some() || matches!(self.mode, Mode::MoreTime) {
+            self.card = None;
+            self.removing = None;
+            self.kids_open = false;
+            return self.code_update(CodeMessage::Close);
+        }
+        self.editing = None;
+        if let Page::Apps(user)
+        | Page::SchoolApps(user)
+        | Page::Sites(user, _)
+        | Page::MoreTime(user) = &self.page
+        {
+            self.page = Page::Child(user.clone());
+            return Task::none();
+        }
+        if self.page == self.first_page() {
+            return Task::none();
+        }
+        self.page = self.first_page();
+        load()
+    }
 }
 
 impl Application for App {
@@ -393,20 +427,6 @@ impl Application for App {
 
     fn core_mut(&mut self) -> &mut Core {
         &mut self.core
-    }
-
-    /// "Back" in the header bar, on every page but the first
-    fn header_start(&self) -> Vec<Element<'_, Message>> {
-        if matches!(self.mode, Mode::Parent { .. }) && self.page != self.first_page() {
-            vec![
-                widget::button::text(tr("Back"))
-                    .leading_icon(widget::icon::from_name("go-previous-symbolic"))
-                    .on_press(Message::Back)
-                    .into(),
-            ]
-        } else {
-            Vec::new()
-        }
     }
 
     fn init(core: Core, mode: Mode) -> (Self, Task<Message>) {
@@ -483,13 +503,15 @@ impl Application for App {
             app.core.window.show_maximize = false;
             app.core.window.show_minimize = false;
         }
-        let title = match (&app.mode, app.core.main_window_id()) {
-            (Mode::Parent { family: true, .. }, Some(id)) => {
-                app.set_window_title(tr("Who uses this computer?").to_owned(), id)
-            }
-            (_, Some(id)) => app.set_window_title(tr("Parental controls").to_owned(), id),
-            (_, None) => Task::none(),
+        let title = match app.core.main_window_id() {
+            Some(id) => app.set_window_title(tr(app.first_title()).to_owned(), id),
+            None => Task::none(),
         };
+        // The app's name in the header bar, as in Tools (the child's small
+        // window has only its close button)
+        if matches!(app.mode, Mode::Parent { .. }) {
+            app.set_header_title(tr("Parental controls").to_owned());
+        }
         let apps = match (&app.page, &app.mode) {
             (Page::Child(_) | Page::Apps(_), _) => load_apps(),
             // Opened to add a child: its page, as from the button
@@ -547,20 +569,7 @@ impl Application for App {
                     return load_apps();
                 }
             }
-            Message::Back => {
-                self.editing = None;
-                // From the applications or the sites, back to the child's page
-                if let Page::Apps(user)
-                | Page::SchoolApps(user)
-                | Page::Sites(user, _)
-                | Page::MoreTime(user) = &self.page
-                {
-                    self.page = Page::Child(user.clone());
-                    return Task::none();
-                }
-                self.page = self.first_page();
-                return load();
-            }
+            Message::Back => return self.back(),
             Message::Tab(entity) => {
                 self.tabs.activate(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
@@ -944,24 +953,27 @@ impl Application for App {
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
-    /// back in front
+    /// back in front; back as in a web browser, Alt + Left (not when a
+    /// field has it) and the mouse's back button, as in Tools
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
-        use cosmic::iced::{Event, event, keyboard, window};
-        event::listen_with(|event, _, _| match event {
+        use cosmic::iced::{Event, event, keyboard, mouse, window};
+        event::listen_with(|event, status, _| match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 Some(Message::Shift(modifiers.shift()))
             }
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
+                modifiers,
+                ..
+            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
             _ => None,
         })
     }
 
-    /// Escape closes that dialog
     fn on_escape(&mut self) -> Task<Message> {
-        self.card = None;
-        self.removing = None;
-        self.kids_open = false;
-        self.code_update(CodeMessage::Close)
+        self.back()
     }
 
     /// Closing the window ends the app (lib.rs, quit)
