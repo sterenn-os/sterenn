@@ -1204,8 +1204,17 @@ first_steps_shots() {
 # (tests/screenshot-sheet.py).
 TERMINAL_PROJECT=projects/hello
 
+# The welcome banner as a terminal of user $1's desktop prints it
+# (tests/vm-banner-check.sh): its log, with "FAIL <reason>" lines
+banner_check() {
+    local log
+    log="$(vm "bash -s -- $1" < "${TESTS_DIR}/vm-banner-check.sh" 2>&1)" \
+        || log="FAIL could not check the welcome banner: ${log}"
+    echo "${log}"
+}
+
 terminal_checks() {
-    local result line
+    local result line banner
     result="$(vm "runuser -u ${DEMO_USER} -- bash -l -s -- ${TERMINAL_PROJECT}" \
         < "${TESTS_DIR}/vm-terminal-checks.sh" 2>&1)" \
         || result="FAIL could not run the checks as ${DEMO_USER}: ${result}"
@@ -1215,6 +1224,9 @@ terminal_checks() {
             | grep -q '^UWELCOME_SHOWN='; then
         result+=$'\nFAIL the desktop session exports UWELCOME_SHOWN, so terminals show no welcome banner'
     fi
+    banner="$(banner_check "${DEMO_USER}")"
+    echo "${banner}"
+    result+=$'\n'"${banner}"
     while IFS= read -r line; do
         [[ "${line}" == "FAIL "* ]] && warn "terminal: ${line#FAIL }"
     done <<< "${result}"

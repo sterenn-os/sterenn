@@ -85,6 +85,12 @@ else
     echo "::warning::The live session did not start a COSMIC desktop"
 fi
 screenshot "${SHOTS}/00-live-session"
+# The terminal's welcome banner, as the live session's first terminal prints it
+live_banner="$(banner_check liveuser)"
+echo "${live_banner}"
+while IFS= read -r line; do
+    [[ "${line}" == "FAIL "* ]] && echo "::warning::Live session: ${line#FAIL }"
+done <<< "${live_banner}"
 
 # 2. Automated install. The kickstart includes the installer settings of the
 # live ISO (iso_files/configure_live_iso.sh), then gives the answers a person
