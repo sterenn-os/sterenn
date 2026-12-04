@@ -105,7 +105,7 @@ Per non digitare la tua password davanti al bambino, scegli un codice genitori: 
 
 !shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Usa la password di un genitore, Indietro e Conferma. | Un genitore digita il codice sullo schermo del bambino.
 
-Dopo 3 codici o password errati arriva un'attesa, ogni volta più lunga: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
+Dopo 3 codici o password errati bisogna aspettare prima di riprovare, ogni volta più a lungo: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
 
 Hai dimenticato il codice o ne vuoi un altro? Fai di nuovo clic su **Codice genitori…** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 

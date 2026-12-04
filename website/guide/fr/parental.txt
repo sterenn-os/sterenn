@@ -105,7 +105,7 @@ Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parenta
 
 !shot parental-code | Code parental, pour donner 30 min à Tom : un champ pour le code, Utiliser le mot de passe d’un parent, Retour et Confirmer. | Un parent tape le code sur l'écran de l'enfant.
 
-Après 3 codes ou mots de passe erronés, une attente vient, plus longue à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
+Après 3 codes ou mots de passe erronés, il faut attendre avant de réessayer, plus longtemps à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
 
 Code oublié, ou envie d'en changer ? Cliquez de nouveau sur **Code parental…** et tapez deux fois un nouveau code. **Retirer le code** revient au mot de passe seul.
 

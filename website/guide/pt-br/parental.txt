@@ -105,7 +105,7 @@ Para não digitar sua senha na frente da criança, escolha um código dos respon
 
 !shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha de um responsável, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
-Depois de 3 códigos ou senhas errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
+Depois de 3 códigos ou senhas errados, é preciso esperar para tentar de novo, cada vez mais: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
 Esqueceu o código ou quer outro? Clique de novo em **Código dos responsáveis…** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
 
