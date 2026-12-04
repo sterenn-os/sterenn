@@ -1,7 +1,8 @@
 #!/usr/bin/bash
 # Replaces Fedora's cosmic-comp binary (the COSMIC compositor, also used by the
 # login screen) with the one rebuilt from the same source package with a black
-# background until the wallpaper is drawn (see build_files/compositor/build.sh).
+# background until the wallpaper is drawn and window captures that work
+# without a graphics card (see build_files/compositor/build.sh).
 set -euox pipefail
 
 installed="$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' cosmic-comp)"

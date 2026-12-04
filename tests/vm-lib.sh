@@ -835,6 +835,12 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
+        # The workspaces overview again, with a window in it: on a screen
+        # drawn by the processor, as in this VM, window captures need the
+        # compositor change in build_files/compositor/build.sh
+        if [[ "${name}" == 05-files ]]; then
+            workspaces_shot 05-workspaces-window
+        fi
         # The whole program name: "cosmic-settings" alone would also stop
         # cosmic-settings-daemon (COSMIC 1.12's session does not start it again,
         # and every app then misses setting changes), "cosmic-files" the
@@ -958,12 +964,10 @@ desktop_tour() {
 # panel must change (the overview's strip of workspaces); if it does not,
 # says which copies of cosmic-workspaces run, who owns its D-Bus name and
 # what it logged.
-# Usage: workspaces_shot [user] [screenshot name]
-#   The session of the test user (04-workspaces) by default; the ISO install
-#   test checks the live user's.
+# Usage: workspaces_shot [screenshot name, 04-workspaces by default]
 workspaces_shot() {
-    local user="${1:-${DEMO_USER}}" name="${2:-04-workspaces}" running x shot before change run_dir
-    running="ps -o pid=,ppid=,etimes=,args= -u ${user} | grep '[c]osmic-workspaces' || true"
+    local name="${1:-04-workspaces}" running x shot before change
+    running="ps -o pid=,ppid=,etimes=,args= -u ${DEMO_USER} | grep '[c]osmic-workspaces' || true"
     vm "${running}" | grep -q . \
         || desktop_problem "cosmic-workspaces, which draws the workspaces overview, was not running in the session"
     pointer 960 0
@@ -1002,11 +1006,9 @@ EOF_CHANGE
     elif ! python3 -c "import sys; sys.exit(float(sys.argv[1]) < 1)" "${change}"; then
         desktop_problem "the panel's Workspaces button (at x ${x}) did not open the workspaces overview (screen change ${change})"
         log "Workspaces overview: $(vm "${running}" | tr '\n' ' ')"
-        run_dir="/run/user/$(vm "id -u ${user}" || true)"
-        log "Workspaces overview, D-Bus name: $(vm "runuser -u ${user} -- env XDG_RUNTIME_DIR=${run_dir} \
-            DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus busctl --user status com.system76.CosmicWorkspaces 2>&1 \
-            | grep -E '^(PID|Comm|CommandLine|Failed)' | tr '\n' ' '" || true)"
-        log "Workspaces overview, its log: $(vm "journalctl -b _UID=\$(id -u ${user}) --no-pager -o cat \
+        log "Workspaces overview, D-Bus name: $(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
+            busctl --user status com.system76.CosmicWorkspaces 2>&1 | grep -E '^(PID|Comm|CommandLine|Failed)' | tr '\n' ' '" || true)"
+        log "Workspaces overview, its log: $(vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o cat \
             | grep -iE 'workspaces|panel-button' | tail -n 20 | tr '\n' ' '" || true)"
     fi
     monitor "sendkey esc"

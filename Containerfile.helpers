@@ -87,7 +87,8 @@ FROM scratch AS greeter
 COPY --from=greeter-build /out /
 
 # COSMIC compositor, rebuilt from Fedora's source package with a black
-# background until the wallpaper is drawn (see build_files/compositor/build.sh)
+# background until the wallpaper is drawn and window captures that work
+# without a graphics card (see build_files/compositor/build.sh)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS compositor-build
 COPY build_files/compositor /compositor
 ENV CARGO_CACHE_DIR=/cargo

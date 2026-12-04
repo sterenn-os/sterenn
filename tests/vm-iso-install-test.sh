@@ -69,9 +69,7 @@ mcopy -n -i "${esp}" ::/EFI/BOOT/grub.cfg - | grep -q 'systemd.wants=sshd.servic
 # The smallest disk the welcome accepts without a red mark
 truncate -s 40G "${WORK}/disk.raw"
 export VM_CDROM="${LIVE_ISO}" VM_MEMORY=12288 VM_CPUS=4 VM_SERIAL=serial-live.log
-# A tablet to click on the live session's panel (pointer in vm-lib.sh)
-VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}"
-    -device virtio-tablet-pci)
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
 vm_start
 vm_wait_ssh no-ssh-live
 vm 'cat /proc/cmdline; findmnt -n -o SOURCE,FSTYPE /run/rootfsbase || true'
@@ -93,68 +91,6 @@ live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel 
     | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
 [[ "${live_desktop}" == COSMIC ]] \
     || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
-# DEBUG (temporary): how the compositor found the graphics card
-vm 'journalctl -b -o short-monotonic --no-pager _COMM=cosmic-comp | head -n 40
-    journalctl -b -o short-monotonic --no-pager -k | grep -iE "drm|virtio.gpu|simpledrm|fb0|fbcon" | head -n 30
-    journalctl -b -o short-monotonic --no-pager -u cosmic-greeter -u plymouth-quit -u plymouth-quit-wait \
-        -u livesys -u livesys-late -u systemd-udev-settle | head -n 40
-    ls -l /dev/dri/by-path; grep -H . /sys/class/drm/card*/device/boot_vga' || true
-# The panel's Workspaces button opens the overview in the live session too,
-# whose session livesys starts in its own way (it logs the live user in)
-workspaces_shot liveuser 00-live-workspaces
-for problem in ${DESKTOP_PROBLEMS[@]+"${DESKTOP_PROBLEMS[@]}"}; do
-    error "Live session: ${problem}"
-done
-
-# DEBUG (temporary, removed before merge): how the live session started,
-# and the overview from Super+W, before and after a screen size change as
-# sterenn-vm-display makes in a VM window
-vm 'loginctl list-sessions --no-legend
-    for s in $(loginctl list-sessions --no-legend | awk "{print \$1}"); do
-        loginctl show-session "$s" -p Name -p Type -p Class -p Service -p State -p Desktop; done
-    head -n 40 /etc/greetd/*.toml 2>/dev/null; cat /etc/sysconfig/livesys 2>/dev/null
-    ls /usr/libexec/livesys/sessions.d/ 2>/dev/null; cat /usr/libexec/livesys/sessions.d/livesys-cosmic 2>/dev/null
-    ps -o pid,ppid,etimes,args -u liveuser | cut -c 1-200
-    journalctl -b _UID=$(id -u liveuser) --no-pager -o short-monotonic \
-        | grep -iE "workspaces|cosmic-session|panic|segfault|panel-button" | tail -n 60
-    coredumpctl list --no-pager 2>/dev/null | tail -n 20
-    ls -l /dev/dri
-    tr "\0" "\n" < /proc/$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ | sort' || true
-debug_overview_key() {
-    local label="$1" change
-    screenshot "debug-${label}-before"
-    monitor "sendkey meta_l-w"
-    sleep 4
-    screenshot "${SHOTS}/debug-${label}"
-    change="$(python3 -I - "${OUT}/debug-${label}-before.png" "${OUT}/${SHOTS}/debug-${label}.png" <<'EOF_DEBUG' || true
-import sys
-from PIL import Image, ImageChops, ImageStat
-
-before, after = (Image.open(path).convert("L") for path in sys.argv[1:3])
-box = (0, 60, before.width, before.height)
-print(before.size, round(ImageStat.Stat(ImageChops.difference(before.crop(box), after.crop(box))).mean[0], 2))
-EOF_DEBUG
-)"
-    echo "::notice::DEBUG overview from Super+W (${label}): size and screen change ${change}"
-    monitor "sendkey esc"
-    sleep 2
-}
-debug_overview_key key-1920
-live_uid="$(vm 'id -u liveuser')"
-live_env="XDG_RUNTIME_DIR=/run/user/${live_uid} WAYLAND_DISPLAY=$(vm "ls /run/user/${live_uid} | grep -E '^wayland-[0-9]+\$' | head -n 1")"
-live_output="$(vm "runuser -u liveuser -- env ${live_env} wlr-randr --json | jq -r '.[0].name'" || true)"
-echo "DEBUG live output: ${live_output}"
-vm "runuser -u liveuser -- env ${live_env} wlr-randr --output ${live_output} --custom-mode 1600x900" || true
-sleep 5
-debug_overview_key key-1600
-vm "runuser -u liveuser -- env ${live_env} wlr-randr --output ${live_output} --custom-mode 1920x1080" || true
-sleep 5
-debug_overview_key key-back-1920
-DESKTOP_PROBLEMS=()
-workspaces_shot liveuser debug-click-after-resize
-echo "::notice::DEBUG click after the size change: ${DESKTOP_PROBLEMS[*]:-overview opened}"
-vm 'journalctl -b _UID=$(id -u liveuser) --no-pager -o short-monotonic \
-    | grep -iE "workspaces|panic|segfault" | tail -n 30; coredumpctl list --no-pager 2>/dev/null | tail -n 5' || true
 
 # The live session's time zone, found from the network with Fedora's GeoIP
 # service: the installer starts on it. That service is outside Sterenn OS,
