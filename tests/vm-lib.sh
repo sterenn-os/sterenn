@@ -2358,8 +2358,14 @@ PROBE
     # (the warnings agent first sees the time grow: it closes the warning
     # of the test's 10 minutes, with its older end, and warns again below)
     sleep 12
-    set_used 6920
-    # (the applet reads it every 10 s)
+    # 5 min 20 s left, then the service counts down to 5 min itself: the
+    # warning and the panel count from its last count (used_now), a time
+    # written here between two would give them different ends
+    set_used 6880
+    wait_for 60 "/usr/libexec/sterenn-parental-daemon status \
+            | grep -qE '^${DEMO_USER}: used (69[0-9]{2}|7[01][0-9]{2})s'" \
+        || warn "the service did not count down to 5 min left for the screenshot of the time left"
+    # (the warnings agent and the applet read it every 10 s)
     sleep 12
     time_left_shot
     # (back to the test's 10 minutes and the time used before, for the more
