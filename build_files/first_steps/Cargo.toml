@@ -82,3 +82,6 @@ features = ["a11y", "applet", "applet-token", "dbus-config", "tokio", "winit", "
 
 [profile.release]
 lto = "thin"
+# Without their symbol tables, the six programs are a quarter smaller in the
+# image (a panic still says where it happened)
+strip = "symbols"

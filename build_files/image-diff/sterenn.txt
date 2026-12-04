@@ -1,0 +1,8 @@
+# What the sterenn image changes in its base image (ghcr.io/ublue-os/base-main),
+# and the files of Bluefin's shared trees that run or give rights, as
+# build_files/99-tests.sh finds them: "+ " added, "- " taken away, "bluefin "
+# copied from projectbluefin/common or ublue-os/brew. Lines: packages, units
+# started by themselves (system, user), setuid and setgid files with their
+# mode, file capabilities, Flatpak repository keys. A change fails the build
+# until it has had a look and is written here (the build log prints the new
+# list).

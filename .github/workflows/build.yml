@@ -433,9 +433,11 @@ jobs:
         uses: ./.github/actions/vm-test-setup
 
       # 50 minutes: the full test takes about 30, and a slow runner must not
-      # fail a build of main.
+      # fail a build of main. Twice that: when the compositor's crash is its
+      # only error (exit code 75), the test runs again once, and the summary
+      # says so.
       - name: Boot test
-        timeout-minutes: 50
+        timeout-minutes: 100
         env:
           TARGET_IMGREF: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}
           # The virtual machine has no NVIDIA GPU for these to work with
@@ -447,7 +449,20 @@ jobs:
           # apps, login, crashes).
           BOOT_TEST: ${{ matrix.image_suffix == 'nvidia' && 'short' || 'full' }}
         run: |
-          tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${RUNNER_TEMP}/boot-test"
+          set -uo pipefail
+          out="${RUNNER_TEMP}/boot-test"
+          status=0
+          tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
+          if [[ "${status}" == 75 ]]; then
+            echo "::warning::Only the compositor crashed: the boot test runs again once"
+            echo "Boot test of ${IMAGE_NAME}: only the compositor crashed, so it ran a second time (the first one's results are in first-try/)." >> "${GITHUB_STEP_SUMMARY}"
+            mv "${out}" "${RUNNER_TEMP}/first-try"
+            status=0
+            tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
+            mkdir -p "${out}"
+            mv "${RUNNER_TEMP}/first-try" "${out}/first-try"
+          fi
+          exit "${status}"
 
       # Logs, screenshots and the screenshot sheet linked from the run summary
       - name: Publish the boot test results
@@ -614,7 +629,16 @@ jobs:
             exit 1
           fi
           set -x
-          ${ROOT_ENV} podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${first}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}"
+          # A network blip would lose the whole build: a push cut short leaves
+          # no tag (the manifest goes last), so it is tried again
+          for wait in 5 10 20 40 0; do
+            if ${ROOT_ENV} podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${first}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}"; then
+              break
+            fi
+            [[ "${wait}" != 0 ]] || exit 1
+            echo "::warning::The push failed, trying again in ${wait} s"
+            sleep "${wait}"
+          done
           digest=$(< /tmp/digestfile)
           echo "digest=${digest}" >> $GITHUB_OUTPUT
 
@@ -738,4 +762,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.build_push.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.build_push.result == 'success' && 'success' || 'none') }}

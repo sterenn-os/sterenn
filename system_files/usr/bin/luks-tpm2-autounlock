@@ -9,6 +9,9 @@
 # (e.g. GNOME Boxes VMs), and warns when Secure Boot is off, since the PCR 7
 # binding then protects nothing.
 
+# No -e or -u: the upstream functions sourced below are not written for them
+set -o pipefail
+
 UPSTREAM=/usr/libexec/ublue-luks-tpm2-autounlock
 # shellcheck source=/dev/null
 source "${UPSTREAM}" # functions only (get_luks_uuid, resolve_crypt_disk...)
@@ -22,7 +25,11 @@ fi
 CRYPT_DISK="$(resolve_crypt_disk "${LUKS_UUID}")"
 
 echo "Encrypted disk: ${CRYPT_DISK}"
-if sudo cryptsetup luksDump "${CRYPT_DISK}" | grep -q 'systemd-tpm2'; then
+if ! header="$(sudo cryptsetup luksDump "${CRYPT_DISK}")"; then
+    echo "Could not read the encrypted disk's header: nothing was changed."
+    exit 1
+fi
+if grep -q 'systemd-tpm2' <<< "${header}"; then
     echo "TPM2 auto-unlock is currently ON."
     exec "${UPSTREAM}"
 fi

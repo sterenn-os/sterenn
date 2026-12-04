@@ -630,7 +630,12 @@ demo_login() {
         fi
         type_text "${DEMO_PASSWORD}"
         monitor "sendkey ret"
-        wait_for 120 "pgrep -u ${DEMO_USER} -x cosmic-panel" && break
+        local typed="${SECONDS}"
+        if wait_for 120 "pgrep -u ${DEMO_USER} -x cosmic-panel"; then
+            # To follow over time (to within a second or two: SSH checks)
+            log "Session: the panel ran $((SECONDS - typed)) s after the password"
+            break
+        fi
         if (( try == 2 )); then
             screenshot "${SHOTS}/$1"
             warn "the test user did not get a COSMIC session"
@@ -1014,8 +1019,10 @@ EOF_CHANGE
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
 #   a warning. So are a panic in the test user's session and the app problems
 #   of the tour. Run after desktop_tour, which starts the session and some apps.
+#   Returns 3 when the compositor's crash is the only error: under the
+#   virtual machine's software renderer it crashes now and then by itself.
 vm_check_crashes() {
-    local label="$1" errors=0 crashes line name panics
+    local label="$1" errors=0 crashes line name panics compositor=0
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
     crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
@@ -1023,7 +1030,10 @@ vm_check_crashes() {
         [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
         name="${BASH_REMATCH[1]}"
         # (names are cut to 15 characters: sterenn-tou)
-        if ours_or_cosmic "${name}"; then
+        if [[ "${name}" == cosmic-comp ]]; then
+            echo "::error::${label}: ${name} crashed (${line})"
+            compositor=1
+        elif ours_or_cosmic "${name}"; then
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else
@@ -1058,7 +1068,10 @@ vm_check_crashes() {
         echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
         errors=1
     fi
-    return "${errors}"
+    if (( errors == 0 && compositor == 1 )); then
+        return 3
+    fi
+    return "$(( errors || compositor ))"
 }
 
 # How long the login screen waits for the password field after an account is
@@ -1216,7 +1229,7 @@ terminal_checks() {
         result+=$'\nFAIL the desktop session exports UWELCOME_SHOWN, so terminals show no welcome banner'
     fi
     while IFS= read -r line; do
-        [[ "${line}" == "FAIL "* ]] && warn "terminal: ${line#FAIL }"
+        [[ "${line}" != "FAIL "* ]] || desktop_problem "terminal: ${line#FAIL }"
     done <<< "${result}"
     [[ "${result}" != *"FAIL "* ]]
 }
@@ -1258,7 +1271,7 @@ firefox_shot() {
     addons="$(vm "find /home/${DEMO_USER}/.var/app/${FIREFOX} -name extensions.json \
         -exec cat {} +" 2>/dev/null)" || addons=""
     if [[ -z "${addons}" ]]; then
-        warn "Firefox wrote no extensions.json, the Sterenn theme was not checked"
+        desktop_problem "Firefox wrote no extensions.json: the Sterenn theme could not be checked"
     elif ! jq -se 'any(.[].addons[]; .id == "theme@sterenn-os.github.io" and .active)' \
             <<<"${addons}" >/dev/null 2>&1; then
         desktop_problem "Firefox did not turn on the Sterenn theme"
@@ -1273,7 +1286,7 @@ firefox_shot() {
         <<<"${prefs}" | jq -rs 'first // empty' 2>/dev/null \
         | jq -c '.placements."nav-bar"' 2>/dev/null)" || navbar=""
     if [[ -z "${navbar}" || "${navbar}" == null ]]; then
-        warn "Firefox wrote no toolbar layout, the Home button was not checked"
+        desktop_problem "Firefox wrote no toolbar layout: the Home button could not be checked"
     elif ! jq -e 'index("stop-reload-button") as $reload
             | $reload != null and .[$reload + 1] == "home-button"' \
             <<<"${navbar}" >/dev/null 2>&1; then
@@ -2339,7 +2352,7 @@ PROBE
     as_child="$(remembered)"
     echo "polkit for the test user, a child: ${as_child}"
     if ! grep -q 'retains_authorization_after_challenge' <<<"${before_child}"; then
-        echo "::warning::Parental controls: polkit did not say it remembers a password before the test user became a child (check skipped)"
+        problem "polkit did not say it remembers a password before the test user became a child: the check in a child's session cannot run"
     elif grep -q 'retains_authorization_after_challenge' <<<"${as_child}"; then
         problem "polkit remembers a parent's password for a few minutes in a child's session"
     fi

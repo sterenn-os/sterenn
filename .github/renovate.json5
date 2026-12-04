@@ -93,6 +93,12 @@
       "schedule": ["* 0-7 * * 1"]
     },
     {
+      "description": "Homebrew's installer, used by the weekly app check (no releases: latest main commit), once a week",
+      "matchDepNames": ["https://github.com/Homebrew/install"],
+      "groupName": "GitHub Actions",
+      "schedule": ["* 0-7 * * 1"]
+    },
+    {
       // Paused: titanoboa's main (5c457c3, "Only use container images")
       // dropped the Justfile build-live-iso.yml runs, and Bluefin's ISOs stay
       // on the same commit as ours. The weekly open-PR check reports when
@@ -132,7 +138,7 @@
   // .github/workflows/build-live-iso.yml, Renovate (config validator) at a
   // pinned version in .github/workflows/lint.yml, chunkah at a pinned digest
   // in the Justfile, just at a pinned release in the workflows that install
-  // it
+  // it, Homebrew's installer at a pinned commit in check-app-sources.yml
   "customManagers": [
     {
       "customType": "regex",
@@ -161,7 +167,7 @@
       "customType": "regex",
       "managerFilePatterns": ["/^build_files/uupd/build\\.sh$/"],
       "matchStrings": [
-        "UUPD_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+UUPD_VERSION=\"(?<currentValue>[^\"]+)\""
+        "UUPD_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+UUPD_VERSION=\"(?<currentValue>[^\"]+)\"\\s+UUPD_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""
       ],
       "datasourceTemplate": "github-tags"
     },
@@ -173,6 +179,15 @@
       ],
       "datasourceTemplate": "git-refs",
       "currentValueTemplate": "master"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/check-app-sources\\.yml$/"],
+      "matchStrings": [
+        "BREW_INSTALL_REPO: \"(?<depName>[^\"]+)\"\\s+BREW_INSTALL_COMMIT: \"(?<currentDigest>[0-9a-f]{40})\""
+      ],
+      "datasourceTemplate": "git-refs",
+      "currentValueTemplate": "main"
     },
     {
       "customType": "regex",

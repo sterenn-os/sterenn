@@ -275,6 +275,15 @@ sed -i 's|https://docs.projectbluefin.io/[^"]*|https://sterenn-os.github.io/ster
 install -d "${STAGE}/usr/libexec"
 mv "${STAGE}/usr/bin/luks-tpm2-autounlock" "${STAGE}/usr/libexec/ublue-luks-tpm2-autounlock"
 
+# Bluefin's files that run or give rights (units, setup hooks, polkit,
+# sudoers, programs, udev, container policy, ujust recipes): a new one in a
+# weekly update of these trees fails 99-tests.sh until it has had a look
+(cd "${STAGE}" && find usr/lib/systemd usr/lib/udev usr/lib/tmpfiles.d usr/lib/sysusers.d \
+    usr/share/ublue-os usr/share/polkit-1 usr/bin usr/sbin usr/libexec \
+    etc/systemd etc/polkit-1 etc/sudoers.d etc/containers etc/udev etc/profile.d \
+    \( -type f -o -type l \) -printf 'bluefin /%p\n' 2>/dev/null || true) \
+    | LC_ALL=C sort > /tmp/image-state/bluefin
+
 cp -a "${STAGE}/." /
 # Only Sterenn OS's avatars in the profile picture folder
 rm -rf /usr/share/pixmaps/faces

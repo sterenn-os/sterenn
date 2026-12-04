@@ -197,6 +197,11 @@ run sterenn-tools-helper hostname Leas-laptop
 run sterenn-tools-helper hostname "$(printf 'a%.0s' {1..63})"
 [[ "${status}" == 0 ]] && ok || fail "hostname of 63 characters: ${output}"
 
+# The driver key: queued for Secure Boot with mokutil, nothing else
+run sterenn-tools-helper driver-key
+{ [[ "${status}" == 0 ]] && logged "mokutil --import ${T}/key.der" && ! grep -qv '^mokutil ' "${LOG}"; } \
+    && ok || fail "driver-key: ${output}"
+
 # A disk that is not there
 printf 'UUID=0000-1111 / ext4 defaults 0 1\n' > "${T}/fstab"
 run sterenn-tools-helper disks 1234-ABCD=on
@@ -455,6 +460,14 @@ printf '2468\n' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set-code
 { [[ "${status}" == 0 && "$(cat "${T}/rules/code.hash")" == 2468 ]] && logged "sterenn-parental-daemon code-set"; } \
     && ok || fail "set-code 2468: ${output}"
+# No code any more: its file goes, and nothing else changes (the code is
+# kept for the tests below)
+cp "${T}/rules/code.hash" "${T}/code.hash"
+before="$(ls "${T}/rules" | wc -l)"
+run sterenn-parental-helper remove-code
+{ [[ "${status}" == 0 && ! -e "${T}/rules/code.hash" && ! -s "${LOG}" \
+    && "$(ls "${T}/rules" | wc -l)" == "$((before - 1))" ]]; } && ok || fail "remove-code: ${output}"
+mv "${T}/code.hash" "${T}/rules/code.hash"
 
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"

@@ -6,15 +6,18 @@
 # depend on the COPR servers.
 set -euxo pipefail
 
-# Release built. Renovate (see .github/renovate.json5) opens a pull request
-# on a new release tag.
+# Release built, and the commit of its tag, checked after the clone (a tag
+# can be moved). Renovate (see .github/renovate.json5) opens a pull request
+# on a new release tag, with both.
 UUPD_REPO="https://github.com/ublue-os/uupd.git"
 UUPD_VERSION="v1.5.9"
+UUPD_COMMIT="85f18951a2a8a8dbabf35d8fb157d7106813302e"
 
 dnf5 -y install git golang make
 
 git clone --quiet --depth 1 --branch "${UUPD_VERSION}" "${UUPD_REPO}" /src
 cd /src
+test "$(git rev-parse HEAD)" = "${UUPD_COMMIT}"
 # Go modules come from the vendor directory of the repository: no download
 make build VERSION="${UUPD_VERSION#v}" GO_BUILD_FLAGS="-trimpath -mod=vendor"
 make install DESTDIR=/out PREFIX=/usr

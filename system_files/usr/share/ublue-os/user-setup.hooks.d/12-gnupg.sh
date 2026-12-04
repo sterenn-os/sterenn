@@ -1,4 +1,5 @@
 #!/usr/bin/bash
+# Kept as projectbluefin/common wrote it (no strict mode), to follow its changes
 # Configure gpg-agent to find scdaemon, which moved to /usr/libexec in Fedora 43+
 if [[ -f /usr/libexec/scdaemon ]]; then
     mkdir -p "${HOME}/.gnupg"

@@ -5,6 +5,7 @@
 # COSMIC accent color (ublue-bling-fastfetch).
 # A user's own config (~/.config/fastfetch/config.jsonc) is used instead when
 # it exists.
+set -euo pipefail
 
 if ! type -P fastfetch >/dev/null 2>&1; then
     exit 0

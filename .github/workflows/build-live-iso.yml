@@ -34,8 +34,8 @@ env:
   # The images put in the ISOs: the followed tag's, or promote-stable.yml's
   IMAGE_TAG: ${{ inputs.image_tag || (github.event_name == 'pull_request' && 'testing' || 'stable') }}
   # The tool that builds the live ISO, at a pinned commit (it has no
-  # releases), moved to the latest main commit by Renovate once a week; the
-  # update pull request builds and install-tests the ISO.
+  # releases). Its Renovate update is paused until Bluefin's ISOs move to its
+  # rewrite (see .github/renovate.json5).
   TITANOBOA_REPO: "https://github.com/ublue-os/titanoboa"
   TITANOBOA_REF: "840217d97bd0bc9a52466508c54d8dda5c5ba2fd"
 
@@ -114,6 +114,12 @@ jobs:
             echo "published=false" >> "${GITHUB_OUTPUT}"
           fi
 
+      - name: Install cosign
+        if: steps.image.outputs.published == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
       - name: Maximize build space
         if: steps.image.outputs.published == 'true'
         uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
@@ -160,6 +166,11 @@ jobs:
         run: |
           set -euo pipefail
           image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
+          # The image put in the ISO is signed with our key (cosign.pub): its
+          # digest checked before the build, and still the tag's after it
+          digest_of() { skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${image_ref}"; }
+          digest="$(digest_of)"
+          cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
           titanoboa_dir="${RUNNER_TEMP}/titanoboa"
           git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
           git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
@@ -189,6 +200,10 @@ jobs:
             "$(command -v just)" -f "${titanoboa_dir}/Justfile" build \
             "${image_ref}" 1 NONE squashfs NONE "${image_ref}" 1
           sudo chown "$(id -u):$(id -g)" "${titanoboa_dir}/output.iso"
+          if [[ "$(digest_of)" != "${digest}" ]]; then
+            echo "::error::${image_ref} moved during the build: the ISO may hold an image whose signature was not checked"
+            exit 1
+          fi
 
           # e.g. artifact sterenn-live-amd64-iso holding sterenn-live-amd64.iso
           name="${IMAGE_NAME,,}-live-amd64"
@@ -380,4 +395,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.install_test.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.install_test.result == 'success' && 'success' || 'none') }}

@@ -10,6 +10,10 @@ export IMAGE_NAME IMAGE_VENDOR UBLUE_IMAGE_TAG VERSION
 FEDORA_MAJOR_VERSION="$(rpm -E %fedora)"
 export FEDORA_MAJOR_VERSION
 
+# The base image as it comes, for 99-tests.sh
+mkdir -p /tmp/image-state
+/ctx/build_files/image-state.sh > /tmp/image-state/base
+
 for step in \
     10-system-files.sh \
     20-cosmic.sh \

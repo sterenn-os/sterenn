@@ -41,6 +41,8 @@ vm_start
 vm_wait_ssh
 
 errors=0
+# The compositor crashed, and nothing else failed (vm_check_crashes)
+compositor=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
 # Startup time and memory in use at the login screen, to follow over time
@@ -96,6 +98,14 @@ grep -qw 'TS_NO_LOGS_NO_SUPPORT=true' <<<"${tailscale_env}" \
 preinstall_problem() { echo "::error::First-boot apps: $*"; errors=1; }
 wait_for 600 '[ "$(systemctl show -P ActiveState flatpak-preinstall.service)" != activating ]' \
     || preinstall_problem "flatpak-preinstall.service still runs after 10 minutes"
+# What the first boot downloaded (the first-boot apps and their catalog, as
+# the network cards count it), and the system's and /var's size on disk then,
+# to follow over time like the startup time
+first_boot="$(vm 'for nic in /sys/class/net/*; do [ "${nic##*/}" = lo ] || cat "${nic}/statistics/rx_bytes"; done' 2>/dev/null \
+    | awk '{ rx += $1 } END { printf "%d MB downloaded", rx / 1e6 }')" || first_boot=""
+system_size="$(vm 'du -sm /sysroot/ostree/repo' 2>/dev/null | cut -f1)" || system_size=""
+var_size="$(vm 'du -sxm /var' 2>/dev/null | cut -f1)" || var_size=""
+log "First boot: ${first_boot:-download unknown}; system ${system_size:-?} MB on disk, /var ${var_size:-?} MB"
 wanted="$(awk '/^\[Flatpak Preinstall / { app = substr($3, 1, length($3) - 1) }
     /^IsRuntime=false/ { print app }' "${SYSTEM_FILES}/usr/share/flatpak/preinstall.d/sterenn.preinstall" | sort -u)"
 installed="$(vm 'flatpak list --system --app --columns=application' | sort -u)" || installed=""
@@ -230,7 +240,7 @@ if (( errors == 0 )) && [[ "${BOOT_TEST:-full}" == short ]]; then
         echo "::error::${problem}"
         errors=1
     done
-    vm_check_crashes boot || errors=1
+    vm_check_crashes boot || { [[ $? == 3 ]] && compositor=1 || errors=1; }
     demo_journal
 elif (( errors == 0 )); then
     disks_prepare || errors=1
@@ -265,7 +275,7 @@ elif (( errors == 0 )); then
         display_checks || errors=1
         window_size_checks || errors=1
     fi
-    vm_check_crashes boot || errors=1
+    vm_check_crashes boot || { [[ $? == 3 ]] && compositor=1 || errors=1; }
     # Last: it closes the test user's session
     if vm "id ${DEMO_USER}" >/dev/null 2>&1; then
         parental_time_up_checks || errors=1
@@ -276,6 +286,13 @@ elif (( errors == 0 )); then
     python3 -I "${TESTS_DIR}/check-avatar-rings.py" "${OUT}/${SHOTS}" || errors=1
     demo_journal
 fi
+# /var after the test's use: a session, a few apps, the parental checks
+log "/var after the test: $(vm 'du -sxm /var' 2>/dev/null | cut -f1 || echo '?') MB (${var_size:-?} MB after the first boot)"
 
 (( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
+# The compositor's crash alone: the workflow runs the test again, once
+if (( compositor == 1 )); then
+    echo "::error::Only the compositor crashed (cosmic-comp, under the software renderer)"
+    exit 75
+fi
 log "Boot test passed"

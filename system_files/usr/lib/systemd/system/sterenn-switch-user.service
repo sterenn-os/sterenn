@@ -6,5 +6,7 @@
 Description=Login screen for switching user
 
 [Service]
+# No sandboxing: it locks the sessions and starts the login screen on a
+# console of its own
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-login-screen

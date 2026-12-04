@@ -5,6 +5,8 @@
 # Makes a small git project for the terminal screenshot, then checks the
 # Sterenn OS prompt (Starship) and fastfetch. Prints one "FAIL <reason>" line
 # per problem; always exits 0.
+# No -e: every check runs and prints its own FAIL line
+set -uo pipefail
 export LC_ALL=C.UTF-8
 project="$1"
 
