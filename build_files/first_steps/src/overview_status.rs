@@ -2,8 +2,8 @@
 // top, in a zone of a fixed height so that nothing under it moves as the
 // window opens. All well: a green tick and a sentence. Something to do: a
 // card that says it in plain words, with the button that does it and
-// "Later"; with more than one, the most urgent, and the next one as a link.
-// A new version ready for the next restart: the same card, without the
+// "Later"; with more than one, the most urgent, the next one named under
+// it. A new version ready for the next restart: the same card, without the
 // warning color (it is not a problem). Nothing before the tiles are known.
 // The window lists what needs attention (tools_status.rs); "Later" puts one
 // aside for a week, the tool's tile with it: its caption then shows without
@@ -192,7 +192,7 @@ impl Page {
         let content: Element<'a, Message> = if !settled {
             widget::space::horizontal().width(Length::Shrink).into()
         } else if let Some(first) = shown.first() {
-            let next = shown.get(1).map(|next| (next.tool, continued(&next.title)));
+            let next = shown.get(1).map(|next| continued(&next.title));
             alert_card(first, next)
         } else if staged {
             staged_card()
@@ -261,34 +261,23 @@ fn card_row<'a>(
         .into()
 }
 
-/// The most urgent alert, the next one as a link under it
-fn alert_card<'a>(alert: &Alert, next: Option<(Tool, String)>) -> Element<'a, Message> {
+/// The most urgent alert, the next one named under it
+fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
     let space_xxs = theme::spacing().space_xxs;
     let caption: Element<'a, Message> = match next {
         None => dim_caption(alert.caption.clone())
             .ellipsize(ONE_LINE)
             .into(),
-        Some((tool, title)) => {
-            let (before, after) = tr("Also: {}").split_once("{}").unwrap_or(("", ""));
-            widget::row::with_capacity(3)
-                .align_y(Alignment::Center)
-                .push(dim_caption(before))
-                .push(
-                    widget::button::link(title)
-                        .font_size(12)
-                        .line_height(16)
-                        .padding(0)
-                        .on_press(Message::Go(tool)),
-                )
-                .push(dim_caption(after))
-                .into()
-        }
+        // Named only: its tile shows it too, and "Later" brings it here
+        Some(title) => dim_caption(tr("Also: {}").replacen("{}", &title, 1))
+            .ellipsize(ONE_LINE)
+            .into(),
     };
     let buttons = widget::row::with_capacity(2)
         .spacing(space_xxs)
         .align_y(Alignment::Center)
         .push(widget::button::suggested(tr(alert.button)).on_press(alert.action.clone()))
-        .push(widget::button::text(tr("Later")).on_press(Message::Later(alert.tool)));
+        .push(widget::button::standard(tr("Later")).on_press(Message::Later(alert.tool)));
     let symbol = warning(crate::common::symbol("dialog-warning-symbolic", 24).into());
     card(
         card_row(

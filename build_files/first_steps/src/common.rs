@@ -153,7 +153,9 @@ pub fn standing_icon<'a, M: 'static>(standing: Standing) -> Element<'a, M> {
         .into()
 }
 
-pub use crate::style::{dim_caption, row_title, symbol, symbol_handle};
+pub use crate::style::{
+    dim_caption, row_title, switch_row, symbol, symbol_handle, with_field_error,
+};
 
 /// A row's text: a first line (usually its title, `row_title`), and a
 /// dimmed caption under it

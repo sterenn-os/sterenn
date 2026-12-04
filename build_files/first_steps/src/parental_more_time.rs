@@ -30,20 +30,25 @@ impl App {
         })
     }
 
-    /// The more time typed, taken; Some: it was wrong (a toast says why)
-    pub(super) fn commit_extra(&mut self) -> Option<Task<Message>> {
-        let typed = self.extra_typed.take()?;
-        match Field::Limit(Days::ALL).parse(&typed) {
+    /// The more time typed, taken; false: it was wrong (said under its
+    /// field)
+    pub(super) fn commit_extra(&mut self) -> bool {
+        let Some(typed) = self.extra_typed.take() else {
+            return true;
+        };
+        let wrong = match Field::Limit(Days::ALL).parse(&typed) {
             Some(minutes) if minutes > EXTRA_MAX => {
                 self.extra = EXTRA_MAX;
-                Some(self.toast("At most 4 h. For more, turn on No limit today."))
+                Some(tr("At most 4 h. For more, turn on No limit today."))
             }
             Some(minutes) => {
                 self.extra = minutes.max(EXTRA_MIN);
                 None
             }
-            None => Some(self.toast("Type a duration, for example 45 or 1:20.")),
-        }
+            None => Some(tr("Type a duration, for example 45 or 1:20.")),
+        };
+        self.extra_wrong = wrong.map(str::to_owned);
+        wrong.is_none()
     }
 
     /// The child's window: a parent gives more time with their password
@@ -104,7 +109,8 @@ impl App {
                 |row, minutes| {
                     let label = duration(u64::from(minutes) * 60);
                     let picked = self.extra_typed.is_none() && self.extra == minutes;
-                    // Same width each, the text centered
+                    // Same width each, the text centered, as high as the
+                    // buttons (32 pixels)
                     let class = if picked {
                         theme::Button::Suggested
                     } else {
@@ -114,7 +120,7 @@ impl App {
                         widget::button::custom(
                             text::body(label.clone()).center().width(Length::Fill),
                         )
-                        .padding([5, 8])
+                        .padding([5.5, 8.0])
                         .width(Length::Fill)
                         .class(class)
                         .name(label)
@@ -123,16 +129,20 @@ impl App {
                 },
             )
             .width(Length::Fill);
-        let no_limit = settings::item_row(vec![
-            two_lines(
-                tr("No limit today"),
-                tr("Bedtime included, until tomorrow morning").to_owned(),
-            ),
-            widget::toggler(self.no_limit)
-                .on_toggle_maybe((!self.busy).then_some(Message::NoLimit))
-                .into(),
-        ])
-        .spacing(space_s);
+        let no_limit = style::switch_row(
+            settings::item_row(vec![
+                two_lines(
+                    tr("No limit today"),
+                    tr("Bedtime included, until tomorrow morning").to_owned(),
+                ),
+                widget::toggler(self.no_limit)
+                    .on_toggle_maybe((!self.busy).then_some(Message::NoLimit))
+                    .into(),
+            ])
+            .spacing(space_s),
+            tr("No limit today"),
+            (!self.busy).then_some(Message::NoLimit(!self.no_limit)),
+        );
         // Only with bedtime hours: whether the more time goes past them
         let bedtime = self
             .child
@@ -145,16 +155,20 @@ impl App {
                 } else {
                     fill(tr("Bedtime ({}) does not apply to this time."), &start)
                 };
-                settings::item_row(vec![
-                    two_lines(tr("Keep to bedtime"), caption),
-                    widget::toggler(self.keep_bedtime)
-                        .on_toggle_maybe(on.then_some(Message::KeepBedtime))
-                        .into(),
-                ])
-                .spacing(space_s)
+                style::switch_row(
+                    settings::item_row(vec![
+                        two_lines(tr("Keep to bedtime"), caption),
+                        widget::toggler(self.keep_bedtime)
+                            .on_toggle_maybe(on.then_some(Message::KeepBedtime))
+                            .into(),
+                    ])
+                    .spacing(space_s),
+                    tr("Keep to bedtime"),
+                    on.then_some(Message::KeepBedtime(!self.keep_bedtime)),
+                )
             });
         let section = settings::section()
-            .add(amount)
+            .add(style::with_field_error(amount, self.extra_wrong.as_deref()))
             .add(choices)
             .add_maybe(bedtime)
             .add(no_limit);
@@ -181,7 +195,7 @@ impl App {
         let centered = |line: String| style::dim_caption(line).center().width(Length::Fill);
         let mut column = widget::column::with_capacity(8)
             .spacing(space_s)
-            .padding([0, space_m, space_m, space_m])
+            .padding([0, space_m])
             .align_x(Alignment::Center)
             .push(picture)
             .push(
@@ -198,25 +212,32 @@ impl App {
         if let Some(after) = after {
             column = column.push(text::body(after).center().width(Length::Fill));
         }
-        column
-            .push(centered(
-                if self.code.exists {
-                    tr("A parent confirms with the parental code.")
-                } else {
-                    tr("A parent confirms with their password.")
-                }
-                .to_owned(),
-            ))
-            .push(
-                widget::row::with_capacity(3)
-                    .spacing(space_s)
-                    .push(widget::space::horizontal().width(Length::Fill))
-                    .push(widget::button::standard(tr("Cancel")).on_press(Message::Close))
-                    .push(give),
-            )
-            .max_width(420.0)
-            .apply(widget::container)
-            .center_x(Length::Fill)
+        let column = column.push(centered(
+            if self.code.exists {
+                tr("A parent confirms with the parental code.")
+            } else {
+                tr("A parent confirms with their password.")
+            }
+            .to_owned(),
+        ));
+        let buttons = widget::row::with_capacity(3)
+            .spacing(space_s)
+            .padding([space_s, space_m, space_m, space_m])
+            .push(widget::space::horizontal().width(Length::Fill))
+            .push(widget::button::standard(tr("Cancel")).on_press(Message::Close))
+            .push(give);
+        // On a small screen or a large scale the rows scroll, the buttons
+        // stay in sight below them
+        fn fit<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+            widget::container(content)
+                .max_width(420.0)
+                .apply(widget::container)
+                .center_x(Length::Fill)
+                .into()
+        }
+        widget::column::with_capacity(2)
+            .push(widget::scrollable(fit(column)).height(Length::Fill))
+            .push(fit(buttons))
             .into()
     }
 }

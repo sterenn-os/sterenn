@@ -27,6 +27,8 @@ Le lecteur d'écran lit à voix haute ce qui a le focus du clavier : boutons, me
 - Appuyez sur [[Super]] + [[Alt]] + [[S]] pour l'activer ou le désactiver, partout.
 - Ou activez **Lecteur d'écran** dans **Paramètres**, **Accessibilité**.
 
+Les applications propres à Sterenn OS, Outils Sterenn OS, Contrôle parental et la visite Premiers pas, ne sont pas encore lues à voix haute : la boîte à outils avec laquelle elles sont faites ne transmet pas ce qu'elles affichent au lecteur d'écran. Tous leurs boutons, interrupteurs et cases s'atteignent avec [[Tab]], et [[Entrée]] les actionne.
+
 ## Contraste et couleurs {#contrast | Contraste et couleurs}
 Dans **Paramètres**, **Accessibilité** :
 
@@ -44,7 +46,7 @@ Tout peut se faire sans souris :
 
 - [[Super]] ouvre le lanceur : tapez le nom d'une application ou d'un réglage, puis [[Entrée]].
 - [[Alt]] + [[Tab]] passe d'une fenêtre à l'autre, [[Super]] + les flèches d'une fenêtre en mosaïque à l'autre.
-- [[Tab]] passe d'un bouton au suivant dans une fenêtre, [[Espace]] ou [[Entrée]] l'actionne.
+- [[Tab]] passe d'un bouton au suivant dans une fenêtre, [[Entrée]] l'actionne.
 - [[Super]] + [[Alt]] + [[Espace]] ouvre le menu rapide, et [[Super]] + [[F1]] montre tous les raccourcis.
 
 Voir [Raccourcis clavier](../start/#shortcuts).

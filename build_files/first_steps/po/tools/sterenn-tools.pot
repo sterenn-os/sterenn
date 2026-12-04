@@ -232,12 +232,6 @@ msgstr ""
 msgid "Report a problem"
 msgstr ""
 
-msgid "Show the details"
-msgstr ""
-
-msgid "Hide the details"
-msgstr ""
-
 msgid "Report"
 msgstr ""
 

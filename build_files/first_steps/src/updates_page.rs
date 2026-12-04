@@ -705,8 +705,7 @@ impl Page {
                         row_title(tr("What's new")).into(),
                         tr("The latest changes, in a few lines.").to_owned(),
                     ),
-                    widget::button::link(tr("Read"))
-                        .trailing_icon(true)
+                    widget::button::standard(tr("Read"))
                         .on_press(Message::OpenReleases)
                         .into(),
                 ])
@@ -825,13 +824,14 @@ impl Page {
             Some(Busy::Switching(early)) => early,
             _ => channel != Channel::Stable,
         };
+        let can_flip = self.busy.is_none() && !status.rollback_queued;
         let toggler = widget::toggler(on);
-        let toggler = if self.busy.is_none() && !status.rollback_queued {
+        let toggler = if can_flip {
             toggler.on_toggle(Message::Early)
         } else {
             toggler
         };
-        let mut rows = vec![
+        let mut rows = vec![crate::common::switch_row(
             settings::item_row(vec![
                 state_icon("applications-science-symbolic", false),
                 two_lines(
@@ -840,9 +840,10 @@ impl Page {
                 ),
                 crate::common::admin_only(toggler.into()),
             ])
-            .spacing(space_s)
-            .into(),
-        ];
+            .spacing(space_s),
+            tr("Get new features early"),
+            can_flip.then_some(Message::Early(!on)),
+        )];
         if self.downloading() {
             if let Some(row) = self.progress_row(space_xxs, space_s) {
                 rows.push(row);

@@ -301,10 +301,13 @@ impl App {
         wrap: fn(M) -> Message,
     ) -> Task<Message> {
         let mut toast = widget::toaster::Toast::new(ask.text);
+        // A button to reach in time (Undo, Open): 15 seconds, not 5
         if let Some((label, message)) = ask.action {
-            toast = toast.action(label, move |id| {
-                Message::ToastAction(id, Box::new(wrap((*message).clone())))
-            });
+            toast = toast
+                .action(label, move |id| {
+                    Message::ToastAction(id, Box::new(wrap((*message).clone())))
+                })
+                .duration(widget::toaster::Duration::Long);
         }
         self.toasts.push(toast).map(cosmic::Action::App)
     }

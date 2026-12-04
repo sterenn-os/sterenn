@@ -223,9 +223,10 @@ impl Page {
                 Status::Encrypted { .. } => "system-lock-screen-symbolic",
                 _ => "drive-harddisk-symbolic",
             };
+            let ticked = self.disks.on.contains(&disk.uuid);
             let control: Element<'a, Message> = if disk.switchable() {
                 let uuid = disk.uuid.clone();
-                widget::checkbox(self.disks.on.contains(&disk.uuid))
+                widget::checkbox(ticked)
                     .on_toggle_maybe(idle.then_some(move |on| {
                         Message::Disks(DisksMessage::Switch(uuid.clone(), on))
                     }))
@@ -235,17 +236,24 @@ impl Page {
             } else {
                 text::caption(tr("Not offered")).into()
             };
-            section.add(
-                settings::item_row(vec![
-                    state_icon(icon, disk.problem()),
-                    crate::common::two_lines(
-                        crate::common::row_title(disk.name.clone()).into(),
-                        disk.caption(),
-                    ),
-                    control,
-                ])
-                .spacing(space_s),
-            )
+            let row = settings::item_row(vec![
+                state_icon(icon, disk.problem()),
+                crate::common::two_lines(
+                    crate::common::row_title(disk.name.clone()).into(),
+                    disk.caption(),
+                ),
+                control,
+            ])
+            .spacing(space_s);
+            if disk.switchable() {
+                section.add(crate::common::switch_row(
+                    row,
+                    disk.name.clone(),
+                    idle.then(|| Message::Disks(DisksMessage::Switch(disk.uuid.clone(), !ticked))),
+                ))
+            } else {
+                section.add(row)
+            }
         });
         let changed = self.disks.on != switched_on(disks);
         let apply: Element<'a, Message> = if self.disks.applying {

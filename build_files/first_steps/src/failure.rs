@@ -434,7 +434,7 @@ impl<J: Clone> Card<J> {
 
     /// The card, as a dialog over the window: the reason, Try again and
     /// Close, the network settings or the report as a third button, and
-    /// the technical details under a link
+    /// the technical details under a button
     pub fn dialog<'a, M: Clone + 'static>(
         &'a self,
         map: impl Fn(CardMessage) -> M + 'a,
@@ -481,12 +481,15 @@ impl<J: Clone> Card<J> {
             let mut details = widget::column::with_capacity(2)
                 .spacing(theme::spacing().space_xxs)
                 .push(
-                    widget::button::text(tr("Technical details"))
-                        .trailing_icon(widget::icon::from_name(if self.details {
-                            "go-up-symbolic"
-                        } else {
-                            "go-down-symbolic"
-                        }))
+                    widget::button::standard(tr("Technical details"))
+                        .trailing_icon(crate::style::symbol_handle(
+                            if self.details {
+                                "go-up-symbolic"
+                            } else {
+                                "go-down-symbolic"
+                            },
+                            0,
+                        ))
                         .on_press(map(CardMessage::Details)),
                 );
             if self.details {
@@ -546,7 +549,7 @@ impl<J: Clone> Card<J> {
             );
         if !self.failure.details.is_empty() {
             title = title.push(
-                widget::button::text(tr("Technical details"))
+                widget::button::standard(tr("Technical details"))
                     .trailing_icon(crate::style::symbol_handle(
                         if self.details {
                             "go-up-symbolic"

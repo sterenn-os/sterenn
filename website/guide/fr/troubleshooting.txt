@@ -144,7 +144,7 @@ Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide** :
 
 ## Signaler un problème {#report | Signaler un problème}
 1. Sur l'ordinateur qui a le problème, ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**.
-2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Voir les détails** montre d'abord ce que le rapport contiendra.
+2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Détails techniques** montre d'abord ce que le rapport contiendra.
 3. Le rapport s'ouvre dans votre navigateur, rempli avec les détails de l'ordinateur, sans données personnelles. Dites ce que vous avez fait et ce qui s'est passé, puis envoyez-le. Il faut un compte GitHub.
 
 ::: expert
