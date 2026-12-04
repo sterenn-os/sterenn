@@ -56,9 +56,8 @@ fn frosted(mut builder: ThemeBuilder) -> ThemeBuilder {
 /// - "Thickness" Low: the arcs stay visible as soft lines behind windows,
 ///   the panel and the dock;
 /// - "Glass opacity" 0.2 in the dark theme (surfaces about 45 % opaque),
-///   1.0 in the light theme (about 91 %, the most COSMIC Settings allows):
-///   over the dark blue wallpaper, a thinner light glass turns mid-blue and
-///   colored text on it (links, the terminal's colors) falls below 4.5:1.
+///   1.0 in the light theme (about 91 %, the most COSMIC allows): thinner,
+///   it turns mid-blue over the wallpaper and colored text falls below 4.5:1.
 ///
 /// The panel and the dock use the theme's background: the same glass.
 const THICKNESS: BlurStrength = BlurStrength::Low;
