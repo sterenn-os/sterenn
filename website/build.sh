@@ -334,5 +334,16 @@ done
 site="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/index.html" | cut -d '"' -f 4)"
 printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "${site}" > "${out}/robots.txt"
 
+# security.txt (RFC 9116): where to report a vulnerability, as SECURITY.md
+# says. It expires; each stable promotion deploys a new one.
+mkdir -p "${out}/.well-known"
+cat > "${out}/.well-known/security.txt" <<EOF
+Contact: https://github.com/sterenn-os/sterenn/security/advisories/new
+Expires: $(date -u -d '+180 days' +%Y-%m-%dT00:00:00Z)
+Preferred-Languages: en, fr
+Canonical: ${site}.well-known/security.txt
+Policy: https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md
+EOF
+
 # Stop GitHub Pages from running Jekyll on the files
 touch "${out}/.nojekyll"
