@@ -2445,6 +2445,17 @@ PROBE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    # Or a parent's password, the parent chosen in the window: checked by
+    # the service against the account's own. A system account, so no list
+    # or login screen shows it.
+    vm "useradd -r -M -G wheel -s /sbin/nologin sterenn-parent-test \
+            && echo sterenn-parent-test:${DEMO_PASSWORD} | chpasswd" \
+        || problem "could not add a parent for the password check"
+    vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} sterenn-parent-test" \
+        >/dev/null || problem "a parent's password was refused"
+    [[ "$(vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} ${PARENTAL_CHILD}; echo \$?" \
+        2>/dev/null | tail -n 1)" == 13 ]] || problem "a child's password was taken for a parent's"
+    vm "userdel sterenn-parent-test" || true
     # The more time window's step where a parent types the code
     if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
         sleep 10

@@ -789,7 +789,7 @@ impl App {
             avatar(account, 52),
             account.name.clone(),
             Some(caption),
-            self.remove_button(account),
+            self.header_actions(account),
             content.into(),
         )
     }
