@@ -35,8 +35,8 @@ stub() { # name [body]
 }
 logged() { grep -qxF -- "$1" "${LOG}"; }
 
-# Runs a script with the stubs and only the given variables of the locale:
-# sets $status and $output, empties the log
+# Runs a script with the stubs, only the given variables of the locale and
+# none of the runner's XDG folders: sets $status and $output, empties the log
 run() { # [VAR=value...] script args...
     local env=()
     while [[ "$1" == *=* ]]; do
@@ -46,6 +46,7 @@ run() { # [VAR=value...] script args...
     : > "${LOG}"
     status=0
     output="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES -u LANG -u XDG_SESSION_ID \
+        -u XDG_CONFIG_HOME -u XDG_STATE_HOME \
         PATH="${STUBS}:${PATH}" "${env[@]}" "$@" 2>&1 < /dev/null)" || status=$?
 }
 
