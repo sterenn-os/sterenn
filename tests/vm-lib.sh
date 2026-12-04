@@ -2355,6 +2355,9 @@ PROBE
         || problem "the time left does not show in the panel of an account that became a child's"
     # Open on a usual day, as the website shows it: 2 h, the last 5 min left
     usual_rules || problem "sterenn-parental-helper set failed for a usual day"
+    # (the warnings agent first sees the time grow: it closes the warning
+    # of the test's 10 minutes, with its older end, and warns again below)
+    sleep 12
     set_used 6920
     # (the applet reads it every 10 s)
     sleep 12
