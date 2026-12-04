@@ -80,6 +80,13 @@ if ! check="$("${BOOTC}" upgrade --check 2>&1)"; then
     # Offline or registry error: let bootc report it
     run_bootc "$@"
 fi
+# Nothing newer than the last download. Right after Go back, that download
+# is the version set aside (still the rollback): an upgrade would stage it.
+if [[ "${check}" == *"No changes in:"* ]]; then
+    echo "${check}"
+    up_to_date
+    exit 0
+fi
 # The digest found, from bootc's status (JSON: the check caches it), else
 # from what the check printed
 available="$("${BOOTC}" status --json 2>/dev/null \
@@ -99,7 +106,6 @@ fi
 [[ -z "${available}" ]] || rm -f "${HOLD}"
 if [[ " $* " == *" --check "* ]]; then
     echo "${check}"
-    [[ "${check}" != *"No changes in:"* ]] || up_to_date
     exit 0
 fi
 run_bootc "$@"

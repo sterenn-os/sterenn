@@ -333,6 +333,14 @@ FAILING=upgrade run sterenn-bootc upgrade --quiet
 run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && -e "${checked}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
     && ok || fail "bootc download: ${output}"
+# Right after Go back, the registry still serves the version set aside, which
+# bootc already has: no upgrade, the note stays
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" \
+    BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:left)" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" ]] \
+    && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "bootc after Go back: ${output}"
+rm -f "${T}/bootc-hold"
 
 # --- sterenn-parental-helper -------------------------------------------------
 export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2

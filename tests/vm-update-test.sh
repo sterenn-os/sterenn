@@ -172,14 +172,15 @@ vm_reboot
 CHECK_LEVEL=warning vm_check_system after-rollback || true
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the rollback"; errors=1; }
-# While the channel still serves the version left, the automatic update
-# (sterenn-bootc upgrade, as uupd runs it) does not bring it back. The
-# channel is ${TO} here, recorded as before the update.
+# While the channel still serves the version left, the automatic update does
+# not bring it back: sterenn-bootc as uupd runs it, a check and then an
+# upgrade if the check finds one. The channel is ${TO} since the update.
 if vm "grep -q update-hold /usr/libexec/sterenn-bootc"; then
-    vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
-            && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
-        || { echo "::error::bootc could not point the system at ${TO} again"; errors=1; }
-    log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
+    check="$(vm '/usr/libexec/sterenn-bootc upgrade --check 2>&1' || true)"
+    log "Update check after going back: $(tail -n 1 <<<"${check}")"
+    if [[ "${check}" != *"No changes in:"* ]]; then
+        log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
+    fi
     staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
     [[ -z "${staged}" ]] \
         || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
