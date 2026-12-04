@@ -199,6 +199,9 @@ curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o /tmp/cosmic-theme-bu
     "${bundles_base}/archive/${THEME_BUNDLES_COMMIT}.tar.gz"
 tar -xzf /tmp/cosmic-theme-bundles.tar.gz -C "${bundles_src}" --strip-components=1
 rm -f /tmp/cosmic-theme-bundles.tar.gz
+# Their licence files, if the repository has any
+find "${bundles_src}" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print \
+    -exec install -Dpm 0644 -t /usr/share/licenses/cosmic-theme-bundles {} +
 bundle_wallpapers=()
 bundles_media="https://media.githubusercontent.com/media/${bundles_base#https://github.com/}/${THEME_BUNDLES_COMMIT}"
 while IFS= read -r -d '' image; do

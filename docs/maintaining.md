@@ -182,10 +182,29 @@ step. The usual causes:
 | NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
+| "Rust advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` has a published vulnerability | See "A vulnerable crate" below |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
+
+### A vulnerable crate
+
+The apps' `Cargo.lock` is COSMIC's own, refreshed with each COSMIC version
+(`build_files/first_steps/Cargo.toml`). When a crate of it, or of
+`build_files/theme`, has an advisory:
+
+1. Read the advisory: whether our programs use the affected part, and
+   whether a fixed version exists.
+2. With a fixed version, update that crate alone, in the folder of its
+   `Cargo.lock`: `cargo update -p <crate> --precise <version>`, then
+   `cargo test` and `cargo clippy --all-targets -- -D warnings`. Until the
+   next COSMIC update the lock differs from COSMIC's: check that the lock
+   that update brings has the fixed version too.
+3. Without a fixed version, or one libcosmic does not build with yet: add
+   the advisory to `[advisories] ignore` in `deny.toml`, with the reason
+   and a date to look again (the next COSMIC update at the latest), and
+   remove it then.
 
 When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
