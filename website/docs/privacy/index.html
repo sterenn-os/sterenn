@@ -116,12 +116,13 @@
       <p>No account, no advertising, no tracking. What the system contacts on its own:</p>
       <ul>
         <li><b>Updates</b>, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off. Once GeForce NOW is installed, NVIDIA's app repository too.</li>
+        <li><b>Firmware</b>: once a day, the list of firmware updates from the LVFS, the service where computer makers publish them, so that Sterenn OS Tools can say when a device has one. Nothing about your devices is sent.</li>
         <li><b>Fedora's weekly count</b>: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.</li>
         <li><b>Internet check</b>: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.</li>
         <li><b>Clock</b>: the time is set from the public time servers of the NTP pool.</li>
         <li><b>Firefox</b>: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. Firefox still asks Mozilla for updates of its add-ons and for its lists of dangerous sites and trackers.</li>
         <li><b>uBlock Origin</b>, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.</li>
-        <li><b>Web apps</b>: the first time this tool opens, it fetches the logo of each site it offers from that site, or failing that from Google's icon service. For a site you add, only that site is asked for its name and logo.</li>
+        <li><b>Web apps</b>: the logos of the sites this tool offers are fetched in the background, once for each account, from Google's icon service, or from the site itself when that service has none. For a site you add, only that site is asked for its name and logo.</li>
         <li><b>Child accounts with the web filter on</b>: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server.</li>
         <li><b>Tailscale</b> is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.</li>
         <li><b>On your local network</b>, the computer announces its name, so that printers and other devices can find it.</li>
@@ -129,11 +130,12 @@
       <details class="switch expert">
         <summary><strong>For experienced users</strong></summary>
         <div>
-          <p>To stop Fedora's count, the internet check, or the Tailscale service if you do not use it:</p>
+          <p>To stop Fedora's count, the internet check, the firmware list, or the Tailscale service if you do not use it:</p>
           <div class="code">
             <pre><code>sudo systemctl mask --now rpm-ostree-countme.timer
 printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
 sudo nmcli general reload conf
+sudo systemctl disable --now fwupd-refresh.timer
 sudo systemctl disable --now tailscaled.service</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>
