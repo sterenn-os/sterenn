@@ -75,7 +75,10 @@ test ! -e /usr/share/ublue-os/bluefin-logos
 test ! -e /etc/ublue-os/fastfetch.json
 test -s /usr/share/ublue-os/fastfetch/sterenn-dark.txt
 test -s /usr/share/ublue-os/fastfetch/sterenn-light.txt
-grep -q 'sterenn-${MODE}.txt' /usr/bin/ublue-fastfetch
+grep -qF 'sterenn-$(ublue-bling-fastfetch --mode).txt' /usr/bin/ublue-fastfetch
+# The report, counted without a logo to centre the logo beside it
+test "$(HOME=/tmp/fastfetch-test fastfetch --config /usr/share/ublue-os/fastfetch.jsonc \
+    --logo none --pipe true | wc -l)" -gt 5
 sed '/^ *\/\//d' /usr/share/ublue-os/fastfetch.jsonc | jq empty
 if grep -qE 'fastfetch-user-count|bazaar' /usr/share/ublue-os/fastfetch.jsonc; then
     echo "Bluefin fastfetch config left in place"; exit 1
