@@ -104,6 +104,8 @@ Para não digitar sua senha na frente da criança, escolha um código dos respon
 
 Depois de 3 códigos errados, vem uma espera, cada vez mais longa: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
+Esqueceu o código ou quer outro? Clique de novo em **Código dos responsáveis…** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
+
 ## Ver o tempo usado {#history | Tempo usado}
 A aba **Histórico** guarda um ano de tempo de tela.
 

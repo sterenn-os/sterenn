@@ -104,6 +104,8 @@ So as not to type your password in front of the child, choose a parental code: i
 
 After 3 wrong codes, a wait comes, longer each time: 15 min, then 30 min, up to a day. The family check-up shows the wrong codes of the day.
 
+Forgot the code, or want another one? Click **Parental code…** again and type a new one twice. **Remove the code** goes back to the password alone.
+
 ## See the time spent {#history | Time spent}
 The **History** tab keeps a year of screen time.
 
