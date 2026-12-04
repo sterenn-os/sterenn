@@ -578,10 +578,12 @@ impl Application for App {
                 }
             }
             Message::Face(face) => self.face = Some(face),
+            Message::Faces(faces) => self.faces = faces,
             Message::ShowAdd => {
                 self.name.clear();
                 self.password.clear();
-                self.faces = faces();
+                let (waiting, faces) = faces();
+                self.faces = waiting;
                 // A different picture for each new child, to change at will
                 self.face = self
                     .faces
@@ -592,8 +594,9 @@ impl Application for App {
                 self.page = Page::Add;
                 // The usual applications are ticked for the new account
                 if self.apps.is_none() {
-                    return load_apps();
+                    return Task::batch([faces, load_apps()]);
                 }
+                return faces;
             }
             Message::Rules(rules) => {
                 let Some(user) = self.shown_user().map(str::to_owned) else {

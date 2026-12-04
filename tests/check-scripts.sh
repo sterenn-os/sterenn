@@ -153,5 +153,26 @@ run XDG_SESSION_ID=3 LOCKS=fail TOOLS=missing "${T}/sterenn-switch-user"
 { [[ "${status}" == 1 ]] && grep -q "Could not switch user" <<<"${output}" \
     && ! grep -q "^systemctl" "${LOG}"; } && ok || fail "switch user without Tools: ${output}"
 
+# --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
+H="${T}/home"
+mkdir -p "${H}/.config/cosmic/com.system76.CosmicBackground/v1" \
+    "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1"
+old="/usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
+printf '(source: Path("%s"))\n' "${old}" > "${H}/.config/cosmic/com.system76.CosmicBackground/v1/all"
+printf '(source: Path("/home/me/cat.png"))\n' > "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers"
+cp "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers" "${T}/own"
+# Only the function and its list: the rest of the script works on the image
+sed -n '/^REPLACED_WALLPAPERS=(/,/^)/p; /^replace_wallpapers() {/,/^}/p' \
+    "${LIBEXEC}/sterenn-migrate-defaults" > "${T}/wallpapers.sh"
+run HOME="${H}" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
+{ [[ "${status}" == 0 ]] \
+    && grep -qF '"/usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"' \
+        "${H}/.config/cosmic/com.system76.CosmicBackground/v1/all" \
+    && cmp -s "${T}/own" "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers"; } \
+    && ok || fail "wallpapers: not replaced, or the own one changed (${output})"
+# No settings at all: nothing to do, no error
+run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
+
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

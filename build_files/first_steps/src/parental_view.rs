@@ -56,10 +56,10 @@ pub(super) fn app_icon<'a>() -> Element<'a, Message> {
     widget::icon::from_name(ICON).size(44).into()
 }
 
-/// Sterenn OS's profile pictures, to pick one for a new child account, cut
-/// round (the links, such as COSMIC's default picture, are not listed
-/// twice)
-pub(super) fn faces() -> Vec<(PathBuf, widget::image::Handle)> {
+/// Sterenn OS's profile pictures, to pick one for a new child account (the
+/// links, such as COSMIC's default picture, are not listed twice): empty
+/// places at first, then cut round in the background (Message::Faces)
+pub(super) fn faces() -> (Vec<(PathBuf, widget::image::Handle)>, Task<Message>) {
     let mut faces: Vec<PathBuf> = std::fs::read_dir(FACES)
         .into_iter()
         .flatten()
@@ -69,13 +69,16 @@ pub(super) fn faces() -> Vec<(PathBuf, widget::image::Handle)> {
         .filter(|path| path.extension().is_some_and(|ext| ext == "png"))
         .collect();
     faces.sort();
-    faces
-        .into_iter()
-        .filter_map(|face| {
-            let handle = style::round_picture(&face, 72)?;
-            Some((face, handle))
-        })
-        .collect()
+    let waiting = style::waiting_pictures(&faces);
+    let task = Task::perform(
+        async move {
+            tokio::task::spawn_blocking(move || style::round_pictures(faces, 72))
+                .await
+                .unwrap_or_default()
+        },
+        |faces| cosmic::Action::App(Message::Faces(faces)),
+    );
+    (waiting, task)
 }
 
 /// A row's text: a first line, and a caption under it

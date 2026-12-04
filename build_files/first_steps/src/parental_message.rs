@@ -11,6 +11,8 @@ pub(super) enum Message {
     Tab(segmented_button::Entity),
     /// A picture picked for the new child account
     Face(PathBuf),
+    /// The pictures to pick from, cut round
+    Faces(Vec<(PathBuf, widget::image::Handle)>),
     Back,
     ShowAdd,
     /// "Add an adult": COSMIC Settings' Users page
