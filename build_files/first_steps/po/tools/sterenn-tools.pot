@@ -1,6 +1,9 @@
 # Texts of Sterenn OS Tools (build_files/first_steps/src/tools.rs and its
 # pages: updates_page.rs, maintenance.rs, help.rs).
-# Each language has a copy with its translations: <language>.po
+# To add a language: copy this file to <language>.po in this folder (pt_BR
+# for a regional variant), fill in every msgstr and add the file to the
+# catalog TOOLS in src/i18n.rs. The image build fails when a text has no
+# translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -287,6 +290,9 @@ msgid "Unknown"
 msgstr ""
 
 msgid "Processor and memory"
+msgstr ""
+
+msgid "1 core"
 msgstr ""
 
 msgid "{} cores"
@@ -792,7 +798,13 @@ msgstr ""
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr ""
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr ""
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
+msgstr ""
+
+msgid "One app name was not valid and was left out."
 msgstr ""
 
 msgid "{} app names were not valid and were left out."
@@ -1171,7 +1183,7 @@ msgstr ""
 msgid "Word and Excel online"
 msgstr ""
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr ""
 
 
@@ -1260,7 +1272,7 @@ msgstr ""
 msgid "Screen time, bedtime, websites"
 msgstr ""
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr ""
 
 msgid "Your browsers are ready."

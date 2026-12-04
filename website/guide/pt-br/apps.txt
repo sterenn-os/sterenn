@@ -25,14 +25,14 @@ A **COSMIC Store** tem milhares de outros aplicativos, gratuitos, do Flathub. El
 
 > note: **Na conta de uma criança**, instalar um aplicativo pede a senha de um responsável, e o aplicativo fica bloqueado até que um responsável o permita. Veja [Escolher os aplicativos](../parental/#apps).
 
-## Seus sites favoritos como aplicativos {#web-apps | Apps da web}
+## Seus sites favoritos como aplicativos {#web-apps | Aplicativos web}
 WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, com seu ícone entre os seus aplicativos, como um aplicativo.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Apps da web**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Aplicativos web**.
 2. Clique em **+** ao lado de um site. Para outro, digite o endereço em **Outro site** e clique em **Adicionar**.
 3. Para tê-lo também no dock, ative antes **Adicionar também ao dock**.
 
-!shot web-apps | Apps da web: quinze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Apps da web, nas Ferramentas do Sterenn OS.
+!shot web-apps | Aplicativos web: quinze sites conhecidos, cada um com um botão +, depois um campo para adicionar outro site. | Aplicativos web, nas Ferramentas do Sterenn OS.
 
 Os apps da web abrem com o Firefox: a proteção dele contra anúncios e rastreadores vale, e o controle parental também. Entre na sua conta uma vez em cada um.
 

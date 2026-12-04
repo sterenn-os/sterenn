@@ -1,6 +1,9 @@
 # Texts of Sterenn OS Parental controls (build_files/first_steps/src/parental.rs,
 # and the login check of src/parental_daemon.rs).
-# Each language has a copy with its translations: <language>.po
+# To add a language: copy this file to <language>.po in this folder (pt_BR
+# for a regional variant), fill in every msgstr and add the file to the
+# catalog PARENTAL in src/i18n.rs. The image build fails when a text has no
+# translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -56,7 +59,7 @@ msgstr ""
 msgid "Limit screen time"
 msgstr ""
 
-msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minutes before the end."
+msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr ""
 
 msgid "Monday to Friday"
@@ -266,10 +269,10 @@ msgstr ""
 msgid "Program blocked"
 msgstr ""
 
-msgid "«{}» cannot run on this account: downloaded programs are not allowed."
+msgid "“{}” cannot run on this account: downloaded programs are not allowed."
 msgstr ""
 
-msgid "«{}» cannot run on this account: scripts are not allowed."
+msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr ""
 
 msgid "To start with"
@@ -315,6 +318,9 @@ msgid "Social networks and one other site"
 msgstr ""
 
 msgid "Social networks and {} other sites"
+msgstr ""
+
+msgid "No app"
 msgstr ""
 
 msgid "None"
@@ -976,7 +982,7 @@ msgstr ""
 msgid "The two codes are not the same."
 msgstr ""
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
 msgstr ""
 
 msgid "Save"
@@ -1105,7 +1111,7 @@ msgstr ""
 msgid "No backup of your files"
 msgstr ""
 
-msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgid "A copy on a USB drive keeps them if the computer breaks down."
 msgstr ""
 
 msgid "Backup"
@@ -1137,7 +1143,7 @@ msgstr ""
 msgid "Computer start"
 msgstr ""
 
-msgid "A BIOS password, no starting from USB: for you to set."
+msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
 msgstr ""
 
 msgid "Open the guide"

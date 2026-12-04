@@ -291,6 +291,9 @@ msgstr "Desconhecido"
 msgid "Processor and memory"
 msgstr "Processador e memória"
 
+msgid "1 core"
+msgstr "1 núcleo"
+
 msgid "{} cores"
 msgstr "{} núcleos"
 
@@ -463,7 +466,7 @@ msgid "Other tools"
 msgstr "Outras ferramentas"
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "O Homebrew ainda não está pronto: por enquanto só os apps do Flathub podem ser instalados."
+msgstr "O Homebrew ainda não está pronto: por enquanto só os aplicativos do Flathub podem ser instalados."
 
 msgid "The developer tools are ready."
 msgstr "As ferramentas de desenvolvimento estão prontas."
@@ -580,7 +583,7 @@ msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. S
 msgstr "Bitwarden: uma conta gratuita, neste computador, no seu celular e no Firefox. Secrets e KeePassXC: um arquivo criptografado, sem conta."
 
 msgid "Chosen: {}"
-msgstr "Escolhidas: {}"
+msgstr "Escolhidos: {}"
 
 msgid "Development"
 msgstr "Desenvolvimento"
@@ -604,7 +607,7 @@ msgid "Graphics and photos"
 msgstr "Gráficos e fotos"
 
 msgid "Installed: {}"
-msgstr "Instalado: {}"
+msgstr "Instalados: {}"
 
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
 msgstr "LibreOffice e OnlyOffice abrem e salvam arquivos do Word, Excel e PowerPoint."
@@ -703,13 +706,13 @@ msgid "Change computers"
 msgstr "Trocar de computador"
 
 msgid "Take your settings, your apps and your files to another Sterenn OS computer."
-msgstr "Leve suas configurações, seus apps e seus arquivos para outro computador Sterenn OS."
+msgstr "Leve suas configurações, seus aplicativos e seus arquivos para outro computador Sterenn OS."
 
 msgid "Save my settings"
 msgstr "Salvar minhas configurações"
 
 msgid "Look, keyboard, shortcuts and the list of your apps, in a file in Documents. Copy it to a USB drive to take it along."
-msgstr "Aparência, teclado, atalhos e a lista dos seus apps, em um arquivo na pasta Documentos. Copie-o para um pendrive para levá-lo com você."
+msgstr "Aparência, teclado, atalhos e a lista dos seus aplicativos, em um arquivo na pasta Documentos. Copie-o para um pendrive para levá-lo com você."
 
 msgid "Restore my settings"
 msgstr "Recuperar minhas configurações"
@@ -745,10 +748,10 @@ msgid "Restore these settings"
 msgstr "Recuperar estas configurações"
 
 msgid "Saved on {} on “{}”. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
-msgstr "Salvas em {} em “{}”. Marque o que deseja recuperar. Seus arquivos não estão neste arquivo: use o app Backups ou o LocalSend para eles."
+msgstr "Salvas em {} em “{}”. Marque o que deseja recuperar. Seus arquivos não estão neste arquivo: use o aplicativo Backups ou o LocalSend para eles."
 
 msgid "Saved on {}. Tick what you want back. Your files are not in this file: use the Backups app or LocalSend for them."
-msgstr "Salvas em {}. Marque o que deseja recuperar. Seus arquivos não estão neste arquivo: use o app Backups ou o LocalSend para eles."
+msgstr "Salvas em {}. Marque o que deseja recuperar. Seus arquivos não estão neste arquivo: use o aplicativo Backups ou o LocalSend para eles."
 
 msgid "Look"
 msgstr "Aparência"
@@ -763,7 +766,7 @@ msgid "Keyboard layout and the shortcuts you changed."
 msgstr "Layout do teclado e os atalhos que você mudou."
 
 msgid "Apps ({})"
-msgstr "Apps ({})"
+msgstr "Aplicativos ({})"
 
 msgid "{} and {} more, from Flathub."
 msgstr "{} e mais {}, do Flathub."
@@ -794,14 +797,20 @@ msgstr "{} atalhos abrem um programa: por segurança, adicione-os de novo nas Co
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Um atalho abre um programa: por segurança, adicione-o de novo nas Configurações."
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr "Uma configuração desconhecida desta versão do Sterenn OS foi deixada de fora."
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
 msgstr "{} configurações desconhecidas desta versão do Sterenn OS foram deixadas de fora."
 
+msgid "One app name was not valid and was left out."
+msgstr "Um nome de aplicativo não era válido e foi deixado de fora."
+
 msgid "{} app names were not valid and were left out."
-msgstr "{} nomes de apps não eram válidos e foram deixados de fora."
+msgstr "{} nomes de aplicativos não eram válidos e foram deixados de fora."
 
 msgid "The apps could not be installed."
-msgstr "Não foi possível instalar os apps."
+msgstr "Não foi possível instalar os aplicativos."
 
 msgid "A copy of your previous settings is in {}."
 msgstr "Uma cópia das suas configurações anteriores está em {}."
@@ -843,7 +852,7 @@ msgid "Turn on the ones you want open at every startup, without clicking them in
 msgstr "Ative os que você quer encontrar abertos a cada inicialização, sem clicar neles no Arquivos."
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
-msgstr "Eles são abertos a cada inicialização, antes mesmo do login, e sempre no mesmo lugar: o Arquivos, o Steam e seus apps os encontram. Pen drives não estão incluídos."
+msgstr "Eles são abertos a cada inicialização, antes mesmo do login, e sempre no mesmo lugar: o Arquivos, o Steam e seus aplicativos os encontram. Pen drives não estão incluídos."
 
 msgid "Back"
 msgstr "Voltar"
@@ -933,7 +942,7 @@ msgid "A copy of your files on a USB drive or another disk, made by itself every
 msgstr "Uma cópia dos seus arquivos num pendrive ou outro disco, feita sozinha todos os dias."
 
 msgid "Apps, look, settings"
-msgstr "Apps, aparência, ajustes"
+msgstr "Aplicativos, aparência, ajustes"
 
 msgid "Arial, Times New Roman, Verdana…"
 msgstr "Arial, Times New Roman, Verdana…"
@@ -1029,10 +1038,10 @@ msgid "Could not read the version."
 msgstr "Versão não encontrada."
 
 msgid "System, apps and devices"
-msgstr "Sistema, apps e dispositivos"
+msgstr "Sistema, aplicativos e dispositivos"
 
 msgid "Theme and layout"
-msgstr "Tema e layout"
+msgstr "Tema e disposição"
 
 msgid "To the previous version"
 msgstr "Para a versão anterior"
@@ -1062,7 +1071,7 @@ msgid "When something is wrong"
 msgstr "Quando algo dá errado"
 
 msgid "Settings, apps and files"
-msgstr "Configurações, apps e arquivos"
+msgstr "Ajustes, aplicativos e arquivos"
 
 msgid "Sterenn OS updates itself in the background. A new version starts at the next restart, without interrupting you."
 msgstr "O Sterenn OS se atualiza em segundo plano. Uma nova versão inicia na próxima reinicialização, sem interromper você."
@@ -1131,7 +1140,7 @@ msgid "Firefox is missing. Put it back in Repair."
 msgstr "O Firefox está faltando. Coloque-o de volta em Reparar."
 
 msgid "For example wikipedia.org"
-msgstr "Por exemplo correios.com.br"
+msgstr "Ex.: g1.com.br"
 
 msgid "Its name and icon are found by themselves."
 msgstr "O nome e o ícone são encontrados sozinhos."
@@ -1159,13 +1168,13 @@ msgid "They open with Firefox: the protection against ads and tracking, and the 
 msgstr "Eles abrem com o Firefox: a proteção contra anúncios e rastreamento e o controle parental também valem para eles. Entre uma vez em cada um."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
-msgstr "Este endereço não parece certo. Digite-o como na barra de endereços, por exemplo correios.com.br."
+msgstr "Este endereço não parece certo. Digite-o como na barra de endereços, por exemplo g1.com.br."
 
 msgid "Videos"
 msgstr "Vídeos"
 
 msgid "Web apps"
-msgstr "Apps da web"
+msgstr "Aplicativos web"
 
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
@@ -1173,8 +1182,8 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word and Excel online"
 msgstr "Word e Excel on-line"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
-msgstr "Seus sites favoritos em uma janela própria, com o ícone deles nos seus apps e no dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
+msgstr "Seus sites favoritos em uma janela própria, com o ícone deles nos seus aplicativos e no dock."
 
 
 msgid "Your photos"
@@ -1190,7 +1199,7 @@ msgid "{} does not answer. Check its address, then try again."
 msgstr "{} não responde. Verifique o endereço e tente de novo."
 
 msgid "{} is in your apps."
-msgstr "{} está nos seus apps."
+msgstr "{} está nos seus aplicativos."
 
 msgid "{} was removed."
 msgstr "{} foi removido."
@@ -1262,7 +1271,7 @@ msgstr "Tempo de tela, hora de dormir, sites e aplicativos, para cada criança."
 msgid "Screen time, bedtime, websites"
 msgstr "Tempo de tela, sono, sites"
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr "Marcado e cinza: vem com o Sterenn OS."
 
 msgid "Your browsers are ready."
@@ -1620,13 +1629,13 @@ msgid "Most printers need nothing: turn yours on and print."
 msgstr "A maioria das impressoras não precisa de nada: ligue a sua e imprima."
 
 msgid "They show in the print window of every app."
-msgstr "Elas aparecem na janela de impressão de todos os apps."
+msgstr "Elas aparecem na janela de impressão de todos os aplicativos."
 
 msgid "Not installed"
 msgstr "Não instaladas"
 
 msgid "Every app of your account can use them."
-msgstr "Todos os apps da sua conta podem usá-las."
+msgstr "Todos os aplicativos da sua conta podem usá-las."
 
 msgid "Other fonts stand in for them: documents made on Windows can look different."
 msgstr "Outras fontes as substituem: documentos feitos no Windows podem ficar diferentes."
@@ -1656,13 +1665,13 @@ msgid "Choose it in Backups"
 msgstr "Escolha-o em Backups"
 
 msgid "The button above opens the Backups app, which guides you."
-msgstr "O botão acima abre o app Backups, que guia você."
+msgstr "O botão acima abre o aplicativo Backups, que guia você."
 
 msgid "That's all"
 msgstr "É só isso"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
-msgstr "Depois, novas cópias são feitas sozinhas. Um arquivo perdido ou apagado volta pelo app Backups."
+msgstr "Depois, novas cópias são feitas sozinhas. Um arquivo perdido ou apagado volta pelo aplicativo Backups."
 
 msgid "Turn the printer on"
 msgstr "Ligue a impressora"
@@ -1671,7 +1680,7 @@ msgid "Plugged in by USB, or on the same Wi-Fi as this computer."
 msgstr "Conectada por USB ou na mesma rede Wi-Fi deste computador."
 
 msgid "Print from any app"
-msgstr "Imprima de qualquer app"
+msgstr "Imprima de qualquer aplicativo"
 
 msgid "It shows up by itself in the print window: most printers need no driver."
 msgstr "Ela aparece sozinha na janela de impressão: a maioria das impressoras não precisa de driver."
@@ -1710,10 +1719,10 @@ msgid "Documents made on Windows look as they should"
 msgstr "Documentos feitos no Windows ficam como deveriam"
 
 msgid "In LibreOffice, the browser and every other app."
-msgstr "No LibreOffice, no navegador e em todos os outros apps."
+msgstr "No LibreOffice, no navegador e em todos os outros aplicativos."
 
 msgid "Restart the apps that were open"
-msgstr "Reinicie os apps que estavam abertos"
+msgstr "Reinicie os aplicativos que estavam abertos"
 
 msgid "They see the new fonts once started again."
 msgstr "Eles veem as novas fontes depois de abertos de novo."
@@ -1722,7 +1731,7 @@ msgid "Click “Use it”"
 msgstr "Clique em “Usar”"
 
 msgid "Sterenn OS downloads its NVIDIA edition in the background. Your files and apps stay as they are."
-msgstr "O Sterenn OS baixa a edição NVIDIA em segundo plano. Seus arquivos e apps continuam como estão."
+msgstr "O Sterenn OS baixa a edição NVIDIA em segundo plano. Seus arquivos e aplicativos continuam como estão."
 
 msgid "Restart when it is ready"
 msgstr "Reinicie quando estiver pronta"
@@ -1878,7 +1887,7 @@ msgid "Child account"
 msgstr "Conta infantil"
 
 msgid "Display"
-msgstr "Exibição"
+msgstr "Tela"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
 msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."
@@ -1899,7 +1908,7 @@ msgid "Display settings"
 msgstr "Configurações de tela"
 
 msgid "Dark or light, the size of the display and the layout of the desktop."
-msgstr "Escuro ou claro, o tamanho da exibição e o layout da área de trabalho."
+msgstr "Escuro ou claro, o tamanho da exibição e a disposição da área de trabalho."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, escuro, claro, layout, painel, dock, barra de tarefas, papel de parede, fundo, cores, aparência, tamanho do texto, maior, aumentar, pequeno demais"

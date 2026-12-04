@@ -108,7 +108,7 @@ Fai clic sul pulsante di spegnimento, all'estrema destra del pannello:
 > note: **Buono a sapersi.** Un aggiornamento scaricato si installa al riavvio del computer. Non serve altro: vedi [Aggiornamenti](../updates/).
 
 ## Il tour dei primi passi {#tour | Il tour dei primi passi}
-Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS o Linux), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e gli Strumenti di Sterenn OS, le app da installare e qualche cosa da provare. Ogni pulsante fa davvero l'azione.
+Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS o Linux), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e gli Strumenti di Sterenn OS, le app da installare e qualche cosa da provare. Ogni pulsante funziona davvero.
 
 !shot welcome | La prima pagina del tour: da dove vieni (Windows, macOS o Linux), la grandezza della visualizzazione e le scorciatoie di accessibilità. | La prima pagina del tour.
 

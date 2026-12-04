@@ -23,7 +23,7 @@ Le app si installano in background e compaiono nella libreria delle app. Un'app 
 
 !shot store | COSMIC Store: le categorie a sinistra, e app come Steam, Spotify, Firefox e Discord a destra. | COSMIC Store.
 
-> note: **Sull'account di un figlio**, installare un'app chiede la password di un genitore, e l'app resta bloccata finché un genitore non la consente. Vedi [Scegliere le applicazioni](../parental/#apps).
+> note: **Sull'account di un bambino**, installare un'app chiede la password di un genitore, e l'app resta bloccata finché un genitore non la consente. Vedi [Scegliere le app](../parental/#apps).
 
 ## I tuoi siti preferiti come app {#web-apps | App web}
 WhatsApp, Netflix, Gmail o qualsiasi altro sito può aprirsi nella sua finestra, con la sua icona tra le tue app, come un'app.
@@ -69,7 +69,7 @@ Un programma Windows senza equivalente? **Bottles**, in COSMIC Store, ne avvia a
 - **Un file .exe**: vedi [I tuoi programmi Windows e Mac](#alternatives).
 - **Un pacchetto .deb o .rpm**: non si installa su Sterenn OS. Cerca prima l'app in COSMIC Store.
 
-Sull'account di un figlio, i programmi scaricati non si avviano.
+Sull'account di un bambino, i programmi scaricati non si avviano.
 
 ## Giochi {#games}
 In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e Amazon), già spuntati, poi Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (per Minecraft) e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).

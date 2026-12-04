@@ -49,7 +49,7 @@ pub(super) fn agent() {
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
-    let lang = std::env::var("LANG").unwrap_or_default();
+    let lang = i18n::locale();
     let mut hidden: Option<Option<BTreeSet<String>>> = None;
     let mut rounds: u32 = 0;
     // The application in front, for the parent's "Most used applications":
@@ -110,7 +110,7 @@ pub(super) fn agent() {
             let end_at = |remaining: u64| parental_rules::clock(now.minute_in(remaining));
             if school && !told_school {
                 told_school = true;
-                let lang = std::env::var("LANG").unwrap_or_default();
+                let lang = i18n::locale();
                 let kept = rules.school_apps_kept();
                 let names: Vec<String> = parental_apps::installed(&lang)
                     .into_iter()

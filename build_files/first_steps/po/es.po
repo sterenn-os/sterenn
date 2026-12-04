@@ -42,7 +42,7 @@ msgid "Protect your files"
 msgstr "Protege tus archivos"
 
 msgid "Tile your windows"
-msgstr "Organiza tus ventanas en mosaico"
+msgstr "Organizar tus ventanas en mosaico"
 
 msgid "Turn tiling on or off"
 msgstr "Activar o desactivar el mosaico"
@@ -195,13 +195,13 @@ msgid "Parental controls"
 msgstr "Control parental"
 
 msgid "Screen time, bedtime, a family web filter and the apps you allow."
-msgstr "Tiempo de pantalla, hora de dormir, filtro web familiar y apps permitidas."
+msgstr "Tiempo de pantalla, hora de dormir, filtro web familiar y aplicaciones permitidas."
 
 msgid "A guided tour"
-msgstr "Una visita guiada"
+msgstr "Un recorrido guiado"
 
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
-msgstr "Tema, apps del día a día y tus referencias de Windows o Mac."
+msgstr "Tema, aplicaciones del día a día y tus referencias de Windows o Mac."
 
 msgid "Sterenn OS Tools"
 msgstr "Herramientas de Sterenn OS"
@@ -519,7 +519,7 @@ msgid "Your desktop"
 msgstr "Tu escritorio"
 
 msgid "Where your apps and settings are. Each button does the real thing."
-msgstr "Dónde están tus aplicaciones y tus ajustes. Cada botón lo hace de verdad."
+msgstr "Dónde están tus aplicaciones y tus ajustes. Cada botón funciona de verdad."
 
 msgid "All your apps"
 msgstr "Todas tus aplicaciones"
@@ -558,7 +558,7 @@ msgid "Try it, it is safe"
 msgstr "Pruébalo, no hay riesgo"
 
 msgid "Each button does the real thing."
-msgstr "Cada botón lo hace de verdad."
+msgstr "Cada botón funciona de verdad."
 
 msgid "Bring your things"
 msgstr "Trae tus cosas"
@@ -606,7 +606,7 @@ msgid "Open Flatseal"
 msgstr "Abrir Flatseal"
 
 msgid "You are ready"
-msgstr "Ya estás listo"
+msgstr "Todo listo"
 
 msgid "Windows key → the Super key"
 msgstr "Tecla Windows → la tecla Super"
@@ -774,7 +774,7 @@ msgid "Passwords"
 msgstr "Contraseñas"
 
 msgid "Installed: {}"
-msgstr "Instalado: {}"
+msgstr "Instaladas: {}"
 
 msgid "Everything updates by itself"
 msgstr "Todo se actualiza solo"
@@ -815,11 +815,11 @@ msgstr "Tus ajustes y la lista de tus aplicaciones, con el archivo guardado all�
 msgid "Restore…"
 msgstr "Recuperar…"
 
-msgid "Ticked and grey: already installed."
+msgid "Ticked and gray: already installed."
 msgstr "Marcado y en gris: ya instalado."
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las apps de Flathub."
+msgstr "Homebrew aún no está listo: por ahora solo se pueden instalar las aplicaciones de Flathub."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
