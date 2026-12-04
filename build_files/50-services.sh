@@ -43,6 +43,12 @@ systemctl enable \
     avahi-daemon.service \
     cups.socket
 
+# Firmware: fwupd's list of updates from the LVFS, fetched again once a day
+# (fwupd-refresh.timer, which checks hourly), so that Sterenn OS Tools can
+# say when a device has one. Fedora turns it on for its server editions only:
+# on Workstation, GNOME Software does it.
+systemctl enable fwupd-refresh.timer
+
 # podman.socket: rootless Docker-compatible API, used by the docker CLI through
 # the "podman" context (user-setup hook 30-docker-podman.sh)
 systemctl --global enable \

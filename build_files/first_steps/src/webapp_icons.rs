@@ -3,8 +3,9 @@
 // letter when the site has none; framed with the margin that the system's
 // icons have (a site's logo fills its whole square), at the icon theme's
 // place (webapp_launcher.rs). The popular sites' icons are fetched once
-// into ~/.cache/sterenn/site-icons when the tool opens: nothing is shipped
-// in the image.
+// into ~/.cache/sterenn/site-icons, by the daily housekeeping or when the
+// tool opens, from Google's icon service first (as the privacy page says):
+// nothing is shipped in the image.
 
 use crate::webapp_launcher::{ID_PREFIX, app_id, icon_paths, launcher, refresh_app_list};
 use crate::webapp_site::{absolute, attribute, download, fetch, icon_candidates};
