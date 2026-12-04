@@ -144,7 +144,7 @@ Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
 
 ## Relatar um problema {#report | Relatar um problema}
 1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**.
-2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Ver os detalhes** mostra antes o que o relatório vai conter.
+2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Detalhes técnicos** mostra antes o que o relatório vai conter.
 3. O relatório abre no seu navegador, preenchido com os dados do computador, sem dados pessoais. Conte o que você fez e o que aconteceu, e envie. É preciso uma conta do GitHub.
 
 ::: expert

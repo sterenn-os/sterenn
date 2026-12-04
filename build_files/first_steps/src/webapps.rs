@@ -135,6 +135,8 @@ pub enum Message {
 pub struct Page {
     apps: Vec<WebApp>,
     address: String,
+    /// The address typed could not be read (said under it until changed)
+    wrong_address: bool,
     dock: bool,
     /// Addresses being added
     adding: Vec<String>,
@@ -153,6 +155,7 @@ impl Page {
         Page {
             apps: installed(),
             address: String::new(),
+            wrong_address: false,
             dock: false,
             adding: Vec::new(),
             site_icons: site_icons(),
@@ -261,6 +264,7 @@ impl Page {
             }
             Message::Address(address) => {
                 self.address = address;
+                self.wrong_address = false;
                 Task::none()
             }
             Message::AddAddress => match normalize(&self.address) {
@@ -268,12 +272,10 @@ impl Page {
                     self.address.clear();
                     self.add(None, url)
                 }
-                None => toast(
-                    tr("This address does not look right. Type it as in the address bar, for example wikipedia.org.")
-                        .to_owned(),
-                    None,
-                    Message::Toast,
-                ),
+                None => {
+                    self.wrong_address = true;
+                    Task::none()
+                }
             },
             Message::Dock(on) => {
                 self.dock = on;
@@ -499,18 +501,31 @@ impl Page {
                 .into(),
         ])
         .spacing(space_s);
-        let dock = settings::item_row(vec![
-            label(
-                tr("Also add to the dock"),
-                tr("Otherwise its icon shows in the dock while it is open.").to_owned(),
-            ),
-            widget::toggler(self.dock).on_toggle(Message::Dock).into(),
-        ])
-        .spacing(space_s);
+        let dock = crate::common::switch_row(
+            settings::item_row(vec![
+                label(
+                    tr("Also add to the dock"),
+                    tr("Otherwise its icon shows in the dock while it is open.").to_owned(),
+                ),
+                widget::toggler(self.dock).on_toggle(Message::Dock).into(),
+            ])
+            .spacing(space_s),
+            tr("Also add to the dock"),
+            Some(Message::Dock(!self.dock)),
+        );
         widget::column::with_capacity(4)
             .spacing(space_s)
             .push(grid)
-            .push(settings::section().add(other).add(dock))
+            .push(
+                settings::section()
+                    .add(crate::common::with_field_error(
+                        other,
+                        self.wrong_address.then(|| {
+                            tr("This address does not look right. Type it as in the address bar, for example wikipedia.org.")
+                        }),
+                    ))
+                    .add(dock),
+            )
             .push(
                 dim_caption(tr(
                     "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one.",

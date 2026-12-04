@@ -104,16 +104,19 @@ impl App {
             |list, (id, name, caption)| {
                 let id = (*id).to_owned();
                 let picked = self.kids.contains(&id);
-                list.push(
+                list.push(style::switch_row(
                     widget::row::with_capacity(2)
                         .spacing(theme::spacing().space_s)
                         .align_y(Alignment::Center)
                         .push(two_lines(*name, tr(caption).to_owned()))
-                        .push(
+                        .push({
+                            let id = id.clone();
                             widget::checkbox(picked)
-                                .on_toggle(move |on| Message::Kid(id.clone(), on)),
-                        ),
-                )
+                                .on_toggle(move |on| Message::Kid(id.clone(), on))
+                        }),
+                    *name,
+                    Some(Message::Kid(id, !picked)),
+                ))
             },
         );
         widget::dialog()

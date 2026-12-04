@@ -46,7 +46,7 @@ impl App {
         rules: &Rules,
     ) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
-        let mut section = settings::section().title(tr("Applications")).add(
+        let mut section = settings::section().title(tr("Applications")).add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
                     tr("Applications validated by a parent"),
@@ -60,7 +60,9 @@ impl App {
                     .into(),
             ])
             .spacing(space_s),
-        );
+            tr("Applications validated by a parent"),
+            Some(Message::AppsEnabled(!rules.apps_enabled)),
+        ));
         if rules.apps_enabled {
             // How many, and what never runs (more on the applications page)
             let caption = match &self.apps {
@@ -220,7 +222,11 @@ impl App {
                         .on_toggle(move |on| Message::Allow(id.clone(), on))
                         .into(),
                 );
-                section = section.add(settings::item_row(row).spacing(space_s));
+                section = section.add(style::switch_row(
+                    settings::item_row(row).spacing(space_s),
+                    app.name.clone(),
+                    Some(Message::Allow(app.id.clone(), !allowed)),
+                ));
             }
             if any {
                 content = content.push(section);
@@ -313,9 +319,12 @@ impl App {
         let toast = self
             .toasts
             .push(
-                widget::toaster::Toast::new(text).action(tr("Undo").to_owned(), move |id| {
-                    Message::Undo(id, before.clone())
-                }),
+                // The only way back to the ticks before: 15 seconds, not 5
+                widget::toaster::Toast::new(text)
+                    .action(tr("Undo").to_owned(), move |id| {
+                        Message::Undo(id, before.clone())
+                    })
+                    .duration(widget::toaster::Duration::Long),
             )
             .map(cosmic::Action::App);
         Task::batch([toast, self.update(Message::Rules(rules))])

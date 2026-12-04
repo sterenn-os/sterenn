@@ -234,12 +234,6 @@ msgstr "Fazer uma pergunta"
 msgid "Report a problem"
 msgstr "Relatar um problema"
 
-msgid "Show the details"
-msgstr "Ver os detalhes"
-
-msgid "Hide the details"
-msgstr "Ocultar os detalhes"
-
 msgid "Report"
 msgstr "Relatar"
 

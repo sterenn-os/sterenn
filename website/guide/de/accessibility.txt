@@ -27,6 +27,8 @@ Der Bildschirmleser liest vor, was den Tastaturfokus hat: Schaltflächen, Menüs
 - Drücken Sie [[Super]] + [[Alt]] + [[S]], um ihn ein- oder auszuschalten, überall.
 - Oder schalten Sie **Bildschirmleser** unter **Einstellungen**, **Barrierefreiheit** ein.
 
+Die eigenen Apps von Sterenn OS, Sterenn OS Werkzeuge, Jugendschutz und die Tour Erste Schritte, werden noch nicht vorgelesen: Das Toolkit, mit dem sie gebaut sind, gibt ihren Inhalt nicht an den Bildschirmleser weiter. Alle ihre Schaltflächen, Schalter und Kästchen erreichen Sie mit [[Tab]], und [[Eingabe]] betätigt sie.
+
 ## Kontrast und Farben {#contrast | Kontrast und Farben}
 Unter **Einstellungen**, **Barrierefreiheit**:
 
@@ -44,7 +46,7 @@ Alles geht auch ohne Maus:
 
 - [[Super]] öffnet den Starter: Tippen Sie den Namen einer App oder einer Einstellung und dann [[Eingabe]].
 - [[Alt]] + [[Tab]] wechselt von Fenster zu Fenster, [[Super]] + Pfeiltasten von einem gekachelten Fenster zum nächsten.
-- [[Tab]] springt in einem Fenster von Schaltfläche zu Schaltfläche, [[Leertaste]] oder [[Eingabe]] drückt sie.
+- [[Tab]] springt in einem Fenster von Schaltfläche zu Schaltfläche, [[Eingabe]] drückt sie.
 - [[Super]] + [[Alt]] + [[Leertaste]] öffnet das Schnellmenü, und [[Super]] + [[F1]] zeigt alle Tastenkürzel.
 
 Siehe [Tastenkürzel](../start/#shortcuts).

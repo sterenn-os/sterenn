@@ -538,7 +538,7 @@ impl<T: Tour> App<T> {
             ));
         }
         if let Some(on) = computer.battery_limit {
-            rows.push(
+            rows.push(style::switch_row(
                 settings::item_row(vec![
                     row_icon("battery-level-80-symbolic"),
                     two_lines(
@@ -547,9 +547,10 @@ impl<T: Tour> App<T> {
                     ),
                     widget::toggler(on).on_toggle(Message::Battery).into(),
                 ])
-                .spacing(space_s)
-                .into(),
-            );
+                .spacing(space_s),
+                tr("Take care of the battery"),
+                Some(Message::Battery(!on)),
+            ));
         }
         rows
     }

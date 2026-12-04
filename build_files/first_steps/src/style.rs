@@ -45,6 +45,33 @@ pub fn dim_caption<'a>(caption: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a
     text::caption(caption).class(theme::Text::Custom(dimmed))
 }
 
+/// A row with a box, and under it, in the warning color, why what was
+/// typed could not be taken, until the next change: as in the site lists
+/// of Parental controls (a toast goes away before it is read)
+pub fn with_field_error<'a, M: 'a>(
+    row: impl Into<cosmic::Element<'a, M>>,
+    error: Option<impl Into<Cow<'a, str>> + 'a>,
+) -> cosmic::Element<'a, M> {
+    let Some(error) = error else {
+        return row.into();
+    };
+    widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_s)
+        .push(row)
+        .push(
+            text::caption(error)
+                .class(theme::Text::Custom(|theme| {
+                    cosmic::iced::widget::text::Style {
+                        color: Some(theme.cosmic().warning_color().into()),
+                        ..Default::default()
+                    }
+                }))
+                .wrapping(Wrapping::Word)
+                .width(cosmic::iced::Length::Fill),
+        )
+        .into()
+}
+
 /// A few words next to a name, at the size of the text and dimmed
 pub fn dim_text<'a>(words: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
     text::body(words).class(theme::Text::Custom(dimmed))
@@ -339,7 +366,7 @@ pub fn layout_cards<'a, M: Clone + 'static>(
                 None,
             )
             .selected(bottom_bar == bottom)
-            .class(theme::Button::Image)
+            .class(card_style(bottom_bar == bottom))
             .padding(0)
             // For screen readers: the card's name, shown under it
             .name(crate::i18n::tr(label))
@@ -354,6 +381,70 @@ pub fn layout_cards<'a, M: Clone + 'static>(
         },
     )
     .into()
+}
+
+/// A row with a switch or a tick box, made one button so that the keyboard
+/// reaches it (Tab, then Enter) and a click anywhere on it flips
+/// it: COSMIC's switch and box take only the mouse. The switch keeps its
+/// own click. `flip` is what flipping sends (None: it cannot be flipped
+/// now).
+pub fn switch_row<'a, M: Clone + 'static>(
+    row: impl Into<cosmic::Element<'a, M>>,
+    name: impl Into<Cow<'a, str>>,
+    flip: Option<M>,
+) -> cosmic::Element<'a, M> {
+    fn style(theme: &cosmic::Theme, focused: bool) -> button::Style {
+        let cosmic = theme.cosmic();
+        let mut style = button::Style::new();
+        style.border_radius = cosmic.corner_radii.radius_s.into();
+        style.text_color = Some(theme.current_container().component.on.into());
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
+    widget::button::custom(row)
+        .class(theme::Button::Custom {
+            active: Box::new(|focused, theme| style(theme, focused)),
+            disabled: Box::new(|theme| style(theme, false)),
+            hovered: Box::new(|focused, theme| style(theme, focused)),
+            pressed: Box::new(|focused, theme| style(theme, focused)),
+        })
+        .padding(0)
+        .width(cosmic::iced::Length::Fill)
+        .name(name)
+        .on_press_maybe(flip)
+        .into()
+}
+
+/// A layout card: COSMIC's image button (an accent border when chosen),
+/// with the ring of its other buttons around it when the keyboard is on it:
+/// the image button draws focus as the same border, unseen on the card
+/// already chosen
+fn card_style(chosen: bool) -> theme::Button {
+    fn style(chosen: bool, theme: &cosmic::Theme, focused: bool) -> button::Style {
+        let cosmic = theme.cosmic();
+        let mut style = button::Style::new();
+        style.border_radius = cosmic.corner_radii.radius_s.into();
+        style.icon_color = Some(cosmic.accent.base.into());
+        if chosen {
+            style.border_width = 2.0;
+            style.border_color = cosmic.accent.base.into();
+        }
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
+    theme::Button::Custom {
+        active: Box::new(move |focused, theme| style(chosen, theme, focused)),
+        disabled: Box::new(move |theme| style(chosen, theme, false)),
+        // (under the mouse: the border, as COSMIC's)
+        hovered: Box::new(move |focused, theme| style(true, theme, focused)),
+        pressed: Box::new(move |focused, theme| style(true, theme, focused)),
+    }
 }
 
 #[cfg(test)]

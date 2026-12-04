@@ -156,7 +156,7 @@ impl App {
             .push(settings::section().add(settings::item_row(vec![adding.into()])));
         if blocked {
             content = content.push(
-                settings::section().title(tr("Ready to use")).add(
+                settings::section().title(tr("Ready to use")).add(style::switch_row(
                     settings::item_row(vec![
                         two_lines(
                             tr("Social networks"),
@@ -167,7 +167,9 @@ impl App {
                             .into(),
                     ])
                     .spacing(space_s),
-                ),
+                    tr("Social networks"),
+                    Some(Message::BlockSocial(!rules.block_social)),
+                )),
             );
         }
         let mut yours = settings::section().title(tr("Your sites"));
@@ -210,7 +212,7 @@ impl App {
                             .width(Length::Fill)
                             .into(),
                         style::dim_caption(when.clone()).into(),
-                        widget::button::text(tr("Allow"))
+                        widget::button::standard(tr("Allow"))
                             .on_press(Message::AllowRefused(site.clone()))
                             .into(),
                     ])

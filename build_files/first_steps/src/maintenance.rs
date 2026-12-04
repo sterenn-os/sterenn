@@ -4,7 +4,8 @@
 // were removed, and firmware updates (GNOME Firmware).
 
 use crate::common::{
-    Standing, ToastAsk, dim_caption, fill, label, row_title, standing_icon, state_icon, two_lines,
+    Standing, ToastAsk, dim_caption, fill, label, row_title, standing_icon, state_icon, switch_row,
+    two_lines,
 };
 use crate::failure::{self, Failed, Outcome};
 use crate::housekeeping;
@@ -469,7 +470,7 @@ impl Page {
         // What happens by itself (housekeeping.rs)
         let automatic = settings::section()
             .title(tr("Automatically"))
-            .add(
+            .add(switch_row(
                 settings::item_row(vec![
                     label(
                         tr("Delete files that stayed in the trash for more than 30 days"),
@@ -481,8 +482,10 @@ impl Page {
                         .into(),
                 ])
                 .spacing(space_s),
-            )
-            .add(
+                tr("Delete files that stayed in the trash for more than 30 days"),
+                Some(Message::TrashAuto(!state.trash_auto)),
+            ))
+            .add(switch_row(
                 settings::item_row(vec![
                     label(
                         tr("Warn when the disk is almost full"),
@@ -494,7 +497,9 @@ impl Page {
                         .into(),
                 ])
                 .spacing(space_s),
-            );
+                tr("Warn when the disk is almost full"),
+                Some(Message::DiskWarning(!state.disk_warning)),
+            ));
         content.push(disk).push(automatic).into()
     }
 
