@@ -45,6 +45,13 @@ for unit in podman-auto-update.timer ublue-user-setup.service; do
     systemctl --global disable "$unit" || true
 done
 
+# The clock's time zone, from the network (iso_files/live). The workflow
+# copies that folder into the titanoboa checkout, mounted at /app.
+install -D -m 0755 /app/sterenn-live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone
+install -D -m 0644 /app/sterenn-live/sterenn-live-timezone.service \
+    /usr/lib/systemd/system/sterenn-live-timezone.service
+systemctl enable sterenn-live-timezone.service
+
 ### Anaconda
 
 # Anaconda mounts the target system at /mnt/sysroot and runs the live
@@ -115,6 +122,7 @@ hidden_spokes =
     NetworkSpoke
 
 [Localization]
+# The installer's network lookup sets the time zone only, not the language
 use_geolocation = False
 EOF
 
@@ -152,6 +160,21 @@ if [[ "${IMAGE_FLAVOR}" == nvidia* ]]; then
     echo '%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks' \
         >> /usr/share/anaconda/interactive-defaults.ks
 fi
+
+# The installer starts on the live session's time zone: the one
+# sterenn-live-timezone found (above) or one chosen in COSMIC Settings. Still
+# UTC means nothing is known, and the installer's own lookup decides. %pre
+# runs before the rest of the file is read, so the include sees what it wrote.
+tee -a /usr/share/anaconda/interactive-defaults.ks <<'EOF'
+%pre
+zone="$(timedatectl show --property=Timezone --value 2>/dev/null)" || zone=""
+case "${zone}" in
+    "" | UTC | Etc/UTC) : > /tmp/sterenn-installer-timezone.ks ;;
+    *) echo "timezone ${zone}" > /tmp/sterenn-installer-timezone.ks ;;
+esac
+%end
+%include /tmp/sterenn-installer-timezone.ks
+EOF
 
 tee /usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<EOF
 %post --erroronfail
