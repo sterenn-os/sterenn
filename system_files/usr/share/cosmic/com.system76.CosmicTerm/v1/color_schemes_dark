@@ -1,6 +1,8 @@
 // Sterenn OS dark terminal colors, the default of COSMIC Terminal.
-// The blue is the Sterenn OS accent; the other colors share its cool
-// tint and a matching lightness (OKLCH), readable on the theme background.
+// The blues are lighter tints of the Sterenn OS accent; the other colors
+// share its cool tint and a matching lightness (OKLCH). The text colors
+// (black and the faint ones aside) reach 4.5:1 or more on the frosted glass
+// over the default wallpaper (about #183473).
 // The background is left unset, so the terminal keeps the theme's night
 // blue (and its frosted glass) like COSMIC's own built-in schemes.
 {
@@ -9,23 +11,23 @@
         foreground: "#D7DEEC",
         cursor: "#4F8DFF",
         bright_foreground: "#EEF2F9",
-        dim_foreground: "#808693",
+        dim_foreground: "#9CA2AF",
         normal: (
             black: "#2A3342",
             red: "#FB817A",
             green: "#69C27E",
             yellow: "#EBC75E",
-            blue: "#4F8DFF",
+            blue: "#7BAAFE",
             magenta: "#C190F6",
             cyan: "#45BCD6",
             white: "#BDC4D1",
         ),
         bright: (
-            black: "#7B879C",
+            black: "#97A3B9",
             red: "#FEABA4",
             green: "#8FD99E",
             yellow: "#FFE295",
-            blue: "#86B1FF",
+            blue: "#A9C8FF",
             magenta: "#D5B2FE",
             cyan: "#77D4EA",
             white: "#EEF2F9",
@@ -38,7 +40,7 @@
             blue: "#3860AC",
             magenta: "#7D59A4",
             cyan: "#18798C",
-            white: "#808693",
+            white: "#9CA2AF",
         ),
     ),
 }
