@@ -1,11 +1,35 @@
 // Parental controls: the "more time" window, opened in a child's session by
 // the warning before it closes (parental_agent.rs). A parent gives some more
-// time, or no limit for the day, with their password; the window shows when
-// the session will close.
+// time, or no limit for the day, with their password or the parental code
+// (parental_code_view.rs); the window shows when the session will close.
 
 use super::*;
 
 impl App {
+    /// What sterenn-parental-extend (or -extend-code) gets: the child, then
+    /// the amount, or no limit today
+    pub(super) fn extend_args(&self) -> Vec<String> {
+        let mut args = vec![user_name()];
+        if self.no_limit {
+            args.push("day".to_owned());
+        } else {
+            args.push(self.extra.to_string());
+            args.push(if self.keep_bedtime { "bedtime" } else { "late" }.to_owned());
+        }
+        args
+    }
+
+    /// Gives the time chosen, with a parent's password
+    pub(super) fn give_with_password(&mut self) -> Task<Message> {
+        self.busy = true;
+        self.card = None;
+        let mut args = vec![EXTEND.to_owned()];
+        args.extend(self.extend_args());
+        Task::perform(failure::run("pkexec", args, None), |result| {
+            cosmic::Action::App(Message::Given(result))
+        })
+    }
+
     /// The more time typed, taken; Some: it was wrong (a toast says why)
     pub(super) fn commit_extra(&mut self) -> Option<Task<Message>> {
         let typed = self.extra_typed.take()?;
@@ -37,6 +61,9 @@ impl App {
             Some(account) => avatar(account, 64),
             None => widget::icon::from_name(ICON).size(64).into(),
         };
+        if self.code.step {
+            return self.code_step(picture, &name);
+        }
         let on = !self.no_limit && !self.busy;
         // The amount: - and +, a field to type it in, then ready-made ones
         let shown = self
@@ -173,7 +200,12 @@ impl App {
         }
         column
             .push(centered(
-                tr("A parent confirms with their password.").to_owned(),
+                if self.code.exists {
+                    tr("A parent confirms with the parental code.")
+                } else {
+                    tr("A parent confirms with their password.")
+                }
+                .to_owned(),
             ))
             .push(
                 widget::row::with_capacity(3)
@@ -204,7 +236,7 @@ impl ChildTime {
         let user = user_name();
         let rules = Rules::load(&user)?;
         let now = Now::read()?;
-        let used = Usage::load(&user).used_today(&now);
+        let used = parental_rules::used_now(&user, &now);
         Some(ChildTime {
             rules,
             used,
@@ -224,8 +256,7 @@ impl ChildTime {
             .verdict(extra)
             .remaining
             .filter(|remaining| *remaining > 0)?;
-        let end = (self.now.minute + remaining.div_ceil(60) as u32) % (24 * 60);
-        Some((remaining, end))
+        Some((remaining, self.now.minute_in(remaining)))
     }
 
     /// What the window says now, and once the time is given
@@ -237,11 +268,23 @@ impl ChildTime {
     ) -> (Option<String>, Option<String>) {
         let before = self.end(&self.extra);
         let now = self.verdict(&self.extra);
+        // Past the limit with only a warning: by how much
+        let over = |verdict: &parental_rules::Verdict| {
+            verdict.over.then(|| {
+                let allowed = verdict.allowed_today.unwrap_or(self.used);
+                fill(
+                    tr("Screen time is over by {}."),
+                    &duration(self.used.saturating_sub(allowed)),
+                )
+            })
+        };
         let status = if now.school {
             Some(tr("Only the apps for school are open.").to_owned())
+        } else if now.over {
+            over(&now)
         } else {
             before.map(|(remaining, _)| {
-                let text = if now.school_next {
+                let text = if now.school_next || now.warn_next {
                     tr("Screen time ends in {}.")
                 } else {
                     tr("The session closes in {}.")
@@ -265,9 +308,12 @@ impl ChildTime {
                 minutes,
                 !keep_bedtime,
             ));
-            let school_next = self.verdict(&extra).school_next;
+            let then = self.verdict(&extra);
+            if let Some(still) = over(&then) {
+                return (status, Some(still));
+            }
             match (self.end(&extra), before) {
-                (Some((_, new)), _) if school_next => fill(
+                (Some((_, new)), _) if then.school_next || then.warn_next => fill(
                     tr("Screen time will end at {}."),
                     &parental_rules::clock(new),
                 ),
@@ -351,5 +397,22 @@ mod tests {
         let (now, after) = child.texts(false, 15, true);
         assert_eq!(now.as_deref(), Some("Only the apps for school are open."));
         assert_eq!(after.as_deref(), Some("Screen time will end at 17:14."));
+    }
+
+    #[test]
+    fn with_only_a_warning_the_screen_time_ends_not_the_session() {
+        let mut warn = rules();
+        warn.warn_only = true;
+        let mut child = child(warn);
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Screen time ends in 10 min."));
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:25."));
+        // 25 min over: 15 more minutes are not enough, 30 are
+        child.used = 85 * 60;
+        let (now, after) = child.texts(false, 15, true);
+        assert_eq!(now.as_deref(), Some("Screen time is over by 25 min."));
+        assert_eq!(after.as_deref(), Some("Screen time is over by 10 min."));
+        let (_, after) = child.texts(false, 30, true);
+        assert_eq!(after.as_deref(), Some("Screen time will end at 17:05."));
     }
 }

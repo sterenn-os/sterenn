@@ -17,11 +17,11 @@ A pasta **Família**, no Arquivos, é a exceção: toda a família pode abrir o 
 
 !shot child-tour-rules | Suas regras, no seu tour: seu tempo de cada dia, o disco no alto da tela, os avisos e como pedir mais tempo. | Suas regras, no seu tour de primeiros passos.
 
-Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tempo acaba, para você terminar a lição de casa.
+Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tempo acaba, para você terminar a lição de casa. Ou sua sessão continua aberta só com uma mensagem, e o tempo a mais fica anotado para seus pais.
 
 ## Pedir mais tempo {#more-time | Mais tempo}
 1. Clique no disco no alto da tela, ou no aviso, e depois em **Pedir mais tempo**.
-2. Seu pai ou sua mãe vem, escolhe quanto tempo dar e digita a senha no seu computador.
+2. Seu pai ou sua mãe vem, escolhe quanto tempo dar e digita a senha ou o código dos responsáveis no seu computador.
 
 ## Um site não abre {#websites | Sites}
 Alguns sites são bloqueados na sua conta, como os feitos para adultos. Um site de que você precisa, para a escola por exemplo, não abre? Peça ao seu pai ou à sua mãe: eles podem liberá-lo.

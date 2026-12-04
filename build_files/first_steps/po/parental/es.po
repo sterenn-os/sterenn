@@ -47,9 +47,6 @@ msgstr "Una cuenta sin derechos de administrador, lista con un clic"
 msgid "Add…"
 msgstr "Añadir…"
 
-msgid "Only a parent (an administrator account) can change these settings."
-msgstr "Solo un padre o una madre (cuenta de administrador) puede cambiar estos ajustes."
-
 msgid "Back"
 msgstr "Atrás"
 
@@ -864,9 +861,6 @@ msgstr "Cuando se acaba el tiempo de pantalla, solo se abren estos sitios, con l
 msgid "When screen time is up"
 msgstr "Cuando se acaba el tiempo de pantalla"
 
-msgid "Keep the applications for school"
-msgstr "Mantener las aplicaciones para la escuela"
-
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
 msgstr "Para terminar los deberes: la sesión sigue abierta, solo con estas aplicaciones. A la hora de dormir, se cierra igualmente."
 
@@ -903,3 +897,252 @@ msgstr "Fin de semana"
 
 msgid "All week"
 msgstr "Todos los días"
+
+# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
+msgid "End of screen time"
+msgstr "Fin del tiempo de pantalla"
+
+msgid "Close the session"
+msgstr "Cerrar la sesión"
+
+msgid "Applications for school"
+msgstr "Aplicaciones para la escuela"
+
+msgid "Only warn"
+msgstr "Solo avisar"
+
+msgid "The session closes. A parent can give more time."
+msgstr "La sesión se cierra. Un padre o una madre puede dar más tiempo."
+
+msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+msgstr "La sesión sigue abierta con solo un aviso, y el tiempo de más aparece en el historial. A la hora de dormir, se cierra igualmente."
+
+# Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
+msgid "Your session stays open. The extra time is noted in the history."
+msgstr "Tu sesión sigue abierta. El tiempo de más queda anotado en el historial."
+
+msgid "Your screen time ends at {}. Your session stays open."
+msgstr "Tu tiempo de pantalla termina a las {}. Tu sesión sigue abierta."
+
+msgid "Screen time is over by {}."
+msgstr "Tiempo de pantalla superado en {}."
+
+msgid "{} over"
+msgstr "{} de más"
+
+msgid "Time over by {}"
+msgstr "Tiempo superado en {}"
+
+msgid "Your session stays open"
+msgstr "Tu sesión sigue abierta"
+
+msgid "Your screen time ends at {}"
+msgstr "Tu tiempo de pantalla termina a las {}"
+
+msgid "1 day over the limit, {} in all"
+msgstr "1 día por encima del límite, {} en total"
+
+msgid "{days} days over the limit, {time} in all"
+msgstr "{days} días por encima del límite, {time} en total"
+
+# The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
+msgid "Parental code…"
+msgstr "Código parental…"
+
+msgid "Parental code"
+msgstr "Código parental"
+
+msgid "Choose a parental code"
+msgstr "Elegir un código parental"
+
+msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgstr "Solo sirve para dar más tiempo a un niño. Para cambiar una regla, se sigue pidiendo tu contraseña."
+
+msgid "A code is chosen. It only gives more time to a child."
+msgstr "Hay un código elegido. Solo sirve para dar más tiempo a un niño."
+
+msgid "Code"
+msgstr "Código"
+
+msgid "New code"
+msgstr "Código nuevo"
+
+msgid "4 to 6 digits"
+msgstr "De 4 a 6 cifras"
+
+msgid "Once more"
+msgstr "Otra vez"
+
+msgid "The two codes are not the same."
+msgstr "Los dos códigos no son iguales."
+
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgstr "Evita el código de tu teléfono y las fechas de nacimiento. Tras 3 códigos erróneos, hay que esperar, y lo ves aquí."
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Remove the code"
+msgstr "Quitar el código"
+
+msgid "Parental code saved"
+msgstr "Código parental guardado"
+
+msgid "Parental code removed"
+msgstr "Código parental quitado"
+
+msgid "A parent confirms with the parental code."
+msgstr "Un padre o una madre confirma con el código parental."
+
+msgid "To give {time} to {name}."
+msgstr "Para dar {time} a {name}."
+
+msgid "To remove today's limit for {}."
+msgstr "Para quitar el límite de hoy de {}."
+
+msgid "A parent types their code."
+msgstr "Un padre o una madre escribe su código."
+
+msgid "Use the password"
+msgstr "Usar la contraseña"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Wrong code. 1 try left."
+msgstr "Código erróneo. Queda 1 intento."
+
+msgid "Wrong code. {} tries left."
+msgstr "Código erróneo. Quedan {} intentos."
+
+msgid "Too many tries. A new code is possible at {}."
+msgstr "Demasiados intentos. Se podrá probar otro código a las {}."
+
+# The family check-up: its page, and its line on the home page
+msgid "Family check-up"
+msgstr "Revisión familiar"
+
+msgid "What Sterenn OS could check on this computer."
+msgstr "Lo que Sterenn OS ha podido comprobar en este ordenador."
+
+msgid "Everything is in order"
+msgstr "Todo está en orden"
+
+msgid "1 point to check"
+msgstr "1 punto que revisar"
+
+msgid "{} points to check"
+msgstr "{} puntos que revisar"
+
+msgid "See the check-up"
+msgstr "Ver la revisión"
+
+# The parent's account is the only administrator
+msgid "Only one administrator"
+msgstr "Un solo administrador"
+
+msgid "If {} forgets their password, no one can change it."
+msgstr "Si {} olvida su contraseña, nadie podrá cambiarla."
+
+msgid "Several administrators"
+msgstr "Varios administradores"
+
+msgid "If one forgets their password, another can change it."
+msgstr "Si uno olvida su contraseña, otro puede cambiarla."
+
+msgid "Passwords"
+msgstr "Contraseñas"
+
+msgid "Every adult has one: a child cannot open their account."
+msgstr "Cada adulto tiene una: un niño no puede abrir su cuenta."
+
+# {}: an adult's name, or several names
+msgid "{} has no password"
+msgstr "{} no tiene contraseña"
+
+msgid "{} have no password"
+msgstr "{} no tienen contraseña"
+
+msgid "A child can open this account from the login screen."
+msgstr "Un niño puede abrir esta cuenta desde la pantalla de inicio de sesión."
+
+msgid "A child can open these accounts from the login screen."
+msgstr "Un niño puede abrir estas cuentas desde la pantalla de inicio de sesión."
+
+# Opens COSMIC Settings' Users page, to set a password
+msgid "Set one…"
+msgstr "Poner una…"
+
+msgid "{} can open a terminal"
+msgstr "{} puede abrir un terminal"
+
+msgid "Commands typed there get around the rules."
+msgstr "Los comandos que se escriben ahí se saltan las reglas."
+
+msgid "Terminals"
+msgstr "Terminales"
+
+msgid "None among the applications you allowed."
+msgstr "Ninguno entre las aplicaciones que has permitido."
+
+msgid "Web filter"
+msgstr "Filtro web"
+
+msgid "Off for every child."
+msgstr "Desactivado para todos los niños."
+
+# {}: a child's name, or several names
+msgid "On for {}."
+msgstr "Activado para {}."
+
+msgid "The web filter does not run for {}"
+msgstr "El filtro web no funciona para {}"
+
+msgid "Restart the computer. If it lasts, report the problem."
+msgstr "Reinicia el ordenador. Si sigue así, informa del problema."
+
+# The parent's own backup (Déjà Dup)
+msgid "No backup of your files"
+msgstr "Ninguna copia de seguridad de tus archivos"
+
+msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgstr "Una copia en un disco USB los conserva si el ordenador se estropea."
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Back up…"
+msgstr "Hacer copia…"
+
+msgid "Last copy of your files: today."
+msgstr "Última copia de tus archivos: hoy."
+
+msgid "Last copy of your files: yesterday."
+msgstr "Última copia de tus archivos: ayer."
+
+msgid "Last copy of your files: {} days ago."
+msgstr "Última copia de tus archivos: hace {} días."
+
+msgid "Wrong parental codes"
+msgstr "Códigos parentales incorrectos"
+
+# {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
+msgid "{count} today, the last at {time}, in {name}'s session."
+msgstr "{count} hoy, el último a las {time}, en la sesión de {name}."
+
+# Opens the parental code's dialog
+msgid "Change it…"
+msgstr "Cambiarlo…"
+
+msgid "Computer start"
+msgstr "Arranque del ordenador"
+
+msgid "A BIOS password, no starting from USB: for you to set."
+msgstr "Una contraseña de la BIOS, sin arranque desde USB: lo ajustas tú."
+
+msgid "Open the guide"
+msgstr "Abrir la guía"
+
+# Above the list of applications, once one shows a suggested age (12+)
+msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
+msgstr "Edad recomendada por la tienda de aplicaciones (Flathub), según lo que declara cada aplicación. Describe su contenido, no lo que permite abrir."

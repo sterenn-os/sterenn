@@ -68,18 +68,23 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
+Next to some apps, an age such as 15+ is the age suggested by the app store (Flathub), from what the app declares it shows: violence, purchases, chatting with strangers… It describes the app's content, not what it lets the child open: a web browser has no age, yet opens any site.
+
+!shot parental-apps-list | Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones. | A child's applications, with the age the app store suggests.
+
 > warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it.
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
-## Let homework be finished {#homework | Homework}
-Once the screen time is used up, the session can stay open with the apps and sites for school only.
+## When the screen time is up {#homework | Time up}
+Once the screen time is used up, the session closes. On the child's page, **Applications** tab, **When screen time is up** offers two other choices:
 
-1. On the child's page, **Applications** tab, under **When screen time is up**, turn on **Keep the applications for school**.
-2. In **Applications always allowed**, choose the apps for school. At first: LibreOffice, GCompris and Scratch.
-3. In **Sites always allowed**, add the sites the child needs, for example the school's website.
+- **Applications for school**, to let homework be finished: the session stays open with the apps and sites for school only. Choose them in **Applications always allowed** (at first: LibreOffice, GCompris and Scratch) and in **Sites always allowed**, for example the school's website. The other apps close, and the child is warned one minute before.
+- **Only warn**, for teenagers: the session stays open, and the child is told that the time is up. The time over the limit shows in yellow in the **History** tab.
 
-The other apps close, and the child is warned one minute before. At bedtime, the session closes all the same.
+!shot parental-time-over | The time left, opened at the top of Tom's screen: time over by 25 min, the bar in yellow, and Ask for more time. | Only warn, on the child's screen.
+
+At bedtime, the session closes all the same.
 
 ## Give more time {#more-time | More time}
 The child asks, and a parent gives it with their password, on the child's computer.
@@ -92,6 +97,13 @@ The child asks, and a parent gives it with their password, on the child's comput
 
 At most 4 h can be given at once. When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
 
+### With a parental code
+So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Parental code…** at the top, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**. The code only gives more time: changing a rule still asks for your password.
+
+!shot parental-code | Parental code, to give 30 min to Tom: a field for the code, Use the password, Back and Confirm. | A parent types the code on the child's screen.
+
+After 3 wrong codes, a wait comes, longer each time: 15 min, then 30 min, up to a day. The family check-up shows the wrong codes of the day.
+
 ## See the time spent {#history | Time spent}
 The **History** tab keeps a year of screen time.
 
@@ -99,6 +111,20 @@ The **History** tab keeps a year of screen time.
 2. Choose **Day**, **Week** or **Month**, then go from one period to the next with the arrows.
 
 !shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used applications. | A week of screen time, with the most used apps.
+
+## Check the family's setup {#checkup | Family check-up}
+At the bottom of the home of **Parental controls**, a line says whether everything is in order, or how many points to check. Click **See the check-up** to see them, the points to check first:
+
+- Two administrators, so that a forgotten password can be changed.
+- A password on each adult's account, so that a child cannot open it from the login screen.
+- No terminal among the apps a child may use.
+- The web filter running for each child who has it.
+- A recent backup of your own files.
+- The wrong parental codes of the day.
+
+!shot parental-checkup | The family check-up: the points to check first, each with its button, then what is in order and the computer's start. | The family check-up.
+
+Each point to check has its button, for example **Block it** for a terminal. The computer's start (a BIOS password, no starting from USB) is for you to set: see [What parental controls cannot stop](#limits).
 
 ## What your child sees {#child-view | What the child sees}
 The rules are no surprise for the child: the computer explains them in simple words.
@@ -111,7 +137,7 @@ The rules are no surprise for the child: the computer explains them in simple wo
 
 !shot parental-warning | A notification at the top right of the screen: 5 minutes left, the time the session closes, and save your work. | The warning, 5 minutes before the end.
 
-When the time is up or it is bedtime, the session closes, and the login screen says when the child can come back.
+When the time is up or it is bedtime, the session closes, and the login screen says when the child can come back. With **Only warn**, the session stays open, and the disc shows the time over the limit.
 
 ## When a child grows up {#grown-up | A child grows up}
 A child who has grown up can keep their account without the rules.

@@ -82,6 +82,9 @@ const DISC_CAPTION: &str =
     "It empties during the day. Click it to see how much time you have left.";
 const SCHOOL_UNTIL_BEDTIME: &str = "Then, for school, you can still use {} until bedtime.";
 const SCHOOL_DAY: &str = "Then, for school, you can still use {}.";
+const WARN_UNTIL_BEDTIME: &str =
+    "Then, your session stays open until bedtime, and your parents see the extra time.";
+const WARN_DAY: &str = "Then, your session stays open, and your parents see the extra time.";
 const AND: &str = "{first} and {last}";
 const BEDTIME: &str = "No computer from {} to {}";
 const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save your work before.";
@@ -118,6 +121,8 @@ pub(super) const TEXTS: &[&str] = &[
     DISC_CAPTION,
     SCHOOL_UNTIL_BEDTIME,
     SCHOOL_DAY,
+    WARN_UNTIL_BEDTIME,
+    WARN_DAY,
     AND,
     BEDTIME,
     BEDTIME_CAPTION,
@@ -295,6 +300,16 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
             };
             caption.push(' ');
             caption.push_str(&fill(then, &apps));
+        }
+        // Or only a warning, when a parent chose it
+        if rules.warn_only {
+            let warn = if bedtime {
+                WARN_UNTIL_BEDTIME
+            } else {
+                WARN_DAY
+            };
+            caption.push(' ');
+            caption.push_str(tr(warn));
         }
         rows.push(RuleRow {
             icon: "sterenn-tour-time",
@@ -744,6 +759,19 @@ mod tests {
         assert_eq!(
             rule_rows(&lea)[0].caption,
             format!("{LIMIT_CAPTION} Then, for school, you can still use LibreOffice.")
+        );
+    }
+
+    #[test]
+    fn says_the_session_stays_open_with_only_a_warning() {
+        let mut lea = child(Rules {
+            warn_only: true,
+            ..Rules::default()
+        });
+        lea.left_today = None;
+        assert_eq!(
+            rule_rows(&lea)[0].caption,
+            format!("{LIMIT_CAPTION} {WARN_UNTIL_BEDTIME}")
         );
     }
 

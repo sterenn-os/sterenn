@@ -159,6 +159,11 @@ pointer() {
     done
 }
 
+# Usage: park_pointer
+#   The pointer in the bottom-right corner, out of the screenshots but for
+#   its tip (the dock is centered)
+park_pointer() { pointer 1919 1079; }
+
 # power_button_x <screenshot>
 #   The x of the middle of the panel's last button (the power menu). The
 #   panel is centered at the top, as wide as its applets: going right from
@@ -711,6 +716,7 @@ desktop_tour() {
     # panel, that stays until the desktop is drawn again (this VM draws
     # without a GPU): the light theme and back draw it again
     redraw_desktop || warn "could not draw the desktop again before the screenshots"
+    park_pointer
     if [[ "${first_steps}" == true ]]; then
         first_steps_shots || true
     fi
@@ -998,7 +1004,7 @@ EOF_CHANGE
     fi
     monitor "sendkey esc"
     sleep 2
-    pointer 0 0
+    park_pointer
 }
 
 # Usage: vm_check_crashes <label>
@@ -1573,7 +1579,7 @@ web_apps_address_checks() {
 
     vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-tools( |\$)'" || true
     vm "pkill -u ${DEMO_USER} -x wl-copy" || true
-    pointer 0 0
+    park_pointer
     sleep 3
 }
 
@@ -1732,7 +1738,7 @@ switch_user_steps() {
     sleep 3
     screenshot "${SHOTS}/08-switch-user-1-menu"
     pointer 1700 700 click
-    pointer 0 0
+    park_pointer
     sleep 2
 
     # The lock screen, which counts the accounts again at each lock
@@ -1758,7 +1764,7 @@ switch_user_steps() {
     # panel stays in place
     login_frames 08-switch-user-4-pick-frames 3 0 click:1216,516
     login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,516
-    pointer 0 0
+    park_pointer
     resume "first time" || return 1
     vm 'systemctl -q is-active sterenn-login-screen@7.service' \
         || problem "the login screen of console 7 ended when the session was resumed"
@@ -1797,6 +1803,8 @@ name_checks() {
 }
 
 PARENTAL_CHILD=lea
+# A game Flathub rates 13+ (OARS), for the ages in the list of applications
+RATED_APP=org.openttd.OpenTTD
 # Python scripts of the system that the checks run as the child
 PROBES=/usr/local/share/sterenn-tests
 # A child's session that only says it is locked (logind's LockedHint, which
@@ -1955,8 +1963,8 @@ family_folder_checks() {
 # The time left in the test user's panel, open as a child opens it: a click
 # on its disc, then another to close it. Part of parental_checks; a missing
 # screenshot is a warning.
-time_left_shot() {
-    local shot x try
+time_left_shot() { # [screenshot name]
+    local shot x try name="${1:-09-parental-time-left}"
     for try in 1 2; do
         pointer 960 0
         sleep 1
@@ -1975,13 +1983,12 @@ time_left_shot() {
     fi
     pointer "${x}" 24 click
     sleep 3
-    # (the pointer away from the minutes it covers)
-    pointer 1500 700
+    park_pointer
     sleep 1
-    screenshot "${SHOTS}/09-parental-time-left"
+    screenshot "${SHOTS}/${name}"
     pointer "${x}" 24 click
     sleep 1
-    pointer 0 0
+    park_pointer
     sleep 2
 }
 
@@ -2019,11 +2026,17 @@ parental_checks() {
     problem() { echo "::error::Parental controls: $*"; parental_failed=1; }
     # (3 h on Wednesday and at the weekend, bedtime later on Friday and
     # Saturday: the child's page shows a time for each day)
-    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180,"days":[120,120,180,120,120,180,180]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird"]}}'
+    rules='{"limit":{"enabled":true,"weekdays":120,"weekend":180,"days":[120,120,180,120,120,180,180]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":true,"apps":{"enabled":true,"allowed":["org.mozilla.firefox","org.mozilla.thunderbird","'"${RATED_APP}"'"]}}'
     vm "printf '%s\n%s\n' ${DEMO_PASSWORD} '${rules}' \
             | /usr/libexec/sterenn-parental-helper add-child ${PARENTAL_CHILD} 'Léa' /usr/share/pixmaps/faces/rocket.png" \
         || { problem "sterenn-parental-helper could not create a child account"; return 1; }
     vm "id -nG ${PARENTAL_CHILD} | grep -qw wheel" && problem "the child account is an administrator"
+    # A game from Flathub, allowed to Léa: her list of applications shows the
+    # age it declares (screenshot below). It downloads during the checks
+    vm "rm -f /var/tmp/rated-app.done; setsid -f sh -c 'timeout 900 flatpak install --system \
+            --noninteractive -y flathub ${RATED_APP} >/var/tmp/rated-app.log 2>&1; \
+            touch /var/tmp/rated-app.done' </dev/null >/dev/null 2>&1" \
+        || warn "could not start installing ${RATED_APP}"
     # Its avatar, one of the system's own, is copied where the login screen
     # reads it (sterenn-login-pictures.path)
     if ! wait_for 15 "cmp -s /usr/share/pixmaps/faces/rocket.png /var/lib/AccountsService/icons/${PARENTAL_CHILD}"; then
@@ -2227,19 +2240,27 @@ PROBE
     vm "rm -rf ${family}/Holidays ${family}/Recipes \"${family}/Shopping list.txt\"" || true
 
     # The app: home, the child's page (its screen time, each day), its
-    # applications, its sites, its history (last week), adding a child, and
-    # "Who uses this computer?" (from the tour)
+    # applications and their list, its sites, its history (last week),
+    # adding a child, "Who uses this computer?" (from the tour) and the
+    # family check-up
+    wait_for 600 'test -e /var/tmp/rated-app.done' || true
+    if ! vm "flatpak info --system ${RATED_APP}" >/dev/null 2>&1; then
+        warn "${RATED_APP} was not installed: no age in the list of applications"
+        vm 'tail -n 5 /var/tmp/rated-app.log' || true
+    fi
     local entry
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
         "09-parental-apps|--user ${PARENTAL_CHILD} --tab apps" \
+        "09-parental-apps-list|--user ${PARENTAL_CHILD} --tab apps --apps" \
         "09-parental-internet|--user ${PARENTAL_CHILD} --tab internet" \
         "09-parental-history|--user ${PARENTAL_CHILD} --tab history" \
-        "09-parental-add-child|--add" "09-parental-family|--family"; do
+        "09-parental-add-child|--add" "09-parental-family|--family" \
+        "09-parental-checkup|--checkup"; do
         # shellcheck disable=SC2086 # the arguments, one word each
         if demo_start /usr/libexec/sterenn-parental-controls ${entry#*|}; then
             sleep 12
             screenshot "${SHOTS}/${entry%%|*}"
-            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family|$)'" || true
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family| --checkup|$)'" || true
             sleep 3
         else
             warn "could not open Parental controls"
@@ -2334,8 +2355,17 @@ PROBE
         || problem "the time left does not show in the panel of an account that became a child's"
     # Open on a usual day, as the website shows it: 2 h, the last 5 min left
     usual_rules || problem "sterenn-parental-helper set failed for a usual day"
-    set_used 6920
-    # (the applet reads it every 10 s)
+    # (the warnings agent first sees the time grow: it closes the warning
+    # of the test's 10 minutes, with its older end, and warns again below)
+    sleep 12
+    # 5 min 20 s left, then the service counts down to 5 min itself: the
+    # warning and the panel count from its last count (used_now), a time
+    # written here between two would give them different ends
+    set_used 6880
+    wait_for 60 "/usr/libexec/sterenn-parental-daemon status \
+            | grep -qE '^${DEMO_USER}: used (69[0-9]{2}|7[01][0-9]{2})s'" \
+        || warn "the service did not count down to 5 min left for the screenshot of the time left"
+    # (the warnings agent and the applet read it every 10 s)
     sleep 12
     time_left_shot
     # (back to the test's 10 minutes and the time used before, for the more
@@ -2358,6 +2388,23 @@ PROBE
         || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"
+    # The parental code (parental_code_check.rs): saved through the helper,
+    # its hash root's alone, checked by the service, a wrong one refused
+    vm "echo 2468 | /usr/libexec/sterenn-parental-helper set-code" \
+        || problem "sterenn-parental-helper set-code failed"
+    [[ "$(vm 'stat -c %a /etc/sterenn/parental-controls/code.hash' 2>/dev/null)" == 600 ]] \
+        || problem "the parental code's hash is not root's alone"
+    vm "echo 2468 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}" >/dev/null \
+        || problem "the parental code was refused"
+    [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
+        | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    # The more time window's step where a parent types the code
+    if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
+        sleep 10
+        screenshot "${SHOTS}/09-parental-code"
+        vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
+    fi
+    vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
@@ -2407,7 +2454,38 @@ parental_time_up_checks() {
         problem "the service did not leave only the applications for school when the time was up"
         vm '/usr/libexec/sterenn-parental-daemon status' || true
     fi
-    # Without them again: the session closes, below
+    # Only a warning (Rules::warn_only): the session stays open past the
+    # limit, and the time over it is counted for the parent's history
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+        || problem "sterenn-parental-helper set failed for only a warning"
+    if wait_for 45 "journalctl -b --no-pager -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: screen time used up, the session stays open'"; then
+        wait_for 40 "jq -e '.today.over > 0' /var/lib/sterenn/parental-controls/${DEMO_USER}.json" \
+            || problem "the time past the limit is not counted with only a warning"
+        vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
+            || problem "the session was closed although the rules only warn"
+        # As the website shows it: 2 h a day, 25 min over (with the more time
+        # given before)
+        vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+            || problem "sterenn-parental-helper set failed for a usual day with only a warning"
+        local allowed
+        allowed="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
+            | sed -n "s/^${DEMO_USER}: .*allowed \([0-9]*\)s.*/\1/p")" || allowed=""
+        if [[ -n "${allowed}" ]]; then
+            set_used $((allowed + 1500))
+            # (the applet reads it every 10 s)
+            sleep 12
+            time_left_shot 09-parental-time-over
+        else
+            warn "the time allowed was not found for the screenshot of the time over"
+        fi
+    else
+        problem "the service did not keep the session open with only a warning"
+        vm '/usr/libexec/sterenn-parental-daemon status' || true
+    fi
+    # Without either again: the session closes, below
     demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # Each account gets its own picture, as a family would choose them

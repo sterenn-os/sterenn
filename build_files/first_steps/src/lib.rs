@@ -9,10 +9,12 @@
 // crate::i18n in this crate, and in a program that imports it at its root.
 
 pub use sterenn_core::{
-    i18n, network, parental_apps, parental_days, parental_rules, parental_sites, process, units,
+    i18n, network, parental_apps, parental_code, parental_days, parental_rules, parental_sites,
+    process, units,
 };
 
 pub mod apps;
+pub mod backup_status;
 pub mod devtools;
 pub mod display_size;
 pub mod edition;

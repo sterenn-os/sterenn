@@ -24,6 +24,7 @@ use cosmic::{Apply, Element, cosmic_theme, theme};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup as backup};
 
 // What the tiles said last time, kept for the next window
 #[path = "overview_kept.rs"]
@@ -63,22 +64,10 @@ pub const TEXTS: &[&str] = &[
     "Version {}",
 ];
 
-/// A backup older than this many days asks for attention
-const BACKUP_DAYS: u64 = 14;
-
-const DEJA_DUP: &str = "deja-dup";
-
 /// fwupd's list is asked for again when the toolbox is shown once the last
 /// answer is older than this: fwupd takes a moment, and its list changes
 /// on its own timer, not from one minute to the next
 const FIRMWARE_STALE: Duration = Duration::from_secs(10 * 60);
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum Backup {
-    Never,
-    /// Days since the last one
-    Last(u64),
-}
 
 /// What the toolbox reads each time it is shown, in a few milliseconds (the
 /// system version comes from the Update tool, updates_page.rs; the devices
@@ -156,37 +145,6 @@ pub struct Page {
     later: std::collections::BTreeMap<String, u64>,
     /// What did not work, until the window takes it for its dialog
     failed: Option<Failed<Message>>,
-}
-
-fn backup() -> Option<Backup> {
-    if !crate::system::in_path(DEJA_DUP) {
-        return None;
-    }
-    let output = Command::new("gsettings")
-        .args(["get", "org.gnome.DejaDup", "last-backup"])
-        .stderr(Stdio::null())
-        .output()
-        .ok()?;
-    let last = String::from_utf8_lossy(&output.stdout)
-        .trim()
-        .trim_matches('\'')
-        .to_owned();
-    if last.is_empty() {
-        return Some(Backup::Never);
-    }
-    let output = Command::new("date")
-        .args(["-d", &last, "+%s"])
-        .stderr(Stdio::null())
-        .output()
-        .ok()?;
-    let then: u64 = String::from_utf8_lossy(&output.stdout)
-        .trim()
-        .parse()
-        .ok()?;
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(then, |now| now.as_secs());
-    Some(Backup::Last(now.saturating_sub(then) / 86_400))
 }
 
 /// The devices with a firmware update, from fwupd's own list (no

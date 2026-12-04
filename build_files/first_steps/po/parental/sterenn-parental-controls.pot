@@ -47,9 +47,6 @@ msgstr ""
 msgid "Add…"
 msgstr ""
 
-msgid "Only a parent (an administrator account) can change these settings."
-msgstr ""
-
 msgid "Back"
 msgstr ""
 
@@ -864,9 +861,6 @@ msgstr ""
 msgid "When screen time is up"
 msgstr ""
 
-msgid "Keep the applications for school"
-msgstr ""
-
 msgid "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
 msgstr ""
 
@@ -902,4 +896,253 @@ msgid "Weekend"
 msgstr ""
 
 msgid "All week"
+msgstr ""
+
+# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
+msgid "End of screen time"
+msgstr ""
+
+msgid "Close the session"
+msgstr ""
+
+msgid "Applications for school"
+msgstr ""
+
+msgid "Only warn"
+msgstr ""
+
+msgid "The session closes. A parent can give more time."
+msgstr ""
+
+msgid "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+msgstr ""
+
+# Once the screen time is used up, with only a warning: what the child is told (parental_agent.rs, parental_panel.rs, parental_more_time.rs) and what the parent sees (parental_view.rs, parental_history.rs)
+msgid "Your session stays open. The extra time is noted in the history."
+msgstr ""
+
+msgid "Your screen time ends at {}. Your session stays open."
+msgstr ""
+
+msgid "Screen time is over by {}."
+msgstr ""
+
+msgid "{} over"
+msgstr ""
+
+msgid "Time over by {}"
+msgstr ""
+
+msgid "Your session stays open"
+msgstr ""
+
+msgid "Your screen time ends at {}"
+msgstr ""
+
+msgid "1 day over the limit, {} in all"
+msgstr ""
+
+msgid "{days} days over the limit, {time} in all"
+msgstr ""
+
+# The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
+msgid "Parental code…"
+msgstr ""
+
+msgid "Parental code"
+msgstr ""
+
+msgid "Choose a parental code"
+msgstr ""
+
+msgid "It only gives more time to a child. To change a rule, your password is still asked."
+msgstr ""
+
+msgid "A code is chosen. It only gives more time to a child."
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "New code"
+msgstr ""
+
+msgid "4 to 6 digits"
+msgstr ""
+
+msgid "Once more"
+msgstr ""
+
+msgid "The two codes are not the same."
+msgstr ""
+
+msgid "Avoid your phone's code and birth dates. After 3 wrong codes, a wait comes, and you see it here."
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Remove the code"
+msgstr ""
+
+msgid "Parental code saved"
+msgstr ""
+
+msgid "Parental code removed"
+msgstr ""
+
+msgid "A parent confirms with the parental code."
+msgstr ""
+
+msgid "To give {time} to {name}."
+msgstr ""
+
+msgid "To remove today's limit for {}."
+msgstr ""
+
+msgid "A parent types their code."
+msgstr ""
+
+msgid "Use the password"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Wrong code. 1 try left."
+msgstr ""
+
+msgid "Wrong code. {} tries left."
+msgstr ""
+
+msgid "Too many tries. A new code is possible at {}."
+msgstr ""
+
+# The family check-up: its page, and its line on the home page
+msgid "Family check-up"
+msgstr ""
+
+msgid "What Sterenn OS could check on this computer."
+msgstr ""
+
+msgid "Everything is in order"
+msgstr ""
+
+msgid "1 point to check"
+msgstr ""
+
+msgid "{} points to check"
+msgstr ""
+
+msgid "See the check-up"
+msgstr ""
+
+# The parent's account is the only administrator
+msgid "Only one administrator"
+msgstr ""
+
+msgid "If {} forgets their password, no one can change it."
+msgstr ""
+
+msgid "Several administrators"
+msgstr ""
+
+msgid "If one forgets their password, another can change it."
+msgstr ""
+
+msgid "Passwords"
+msgstr ""
+
+msgid "Every adult has one: a child cannot open their account."
+msgstr ""
+
+# {}: an adult's name, or several names
+msgid "{} has no password"
+msgstr ""
+
+msgid "{} have no password"
+msgstr ""
+
+msgid "A child can open this account from the login screen."
+msgstr ""
+
+msgid "A child can open these accounts from the login screen."
+msgstr ""
+
+# Opens COSMIC Settings' Users page, to set a password
+msgid "Set one…"
+msgstr ""
+
+msgid "{} can open a terminal"
+msgstr ""
+
+msgid "Commands typed there get around the rules."
+msgstr ""
+
+msgid "Terminals"
+msgstr ""
+
+msgid "None among the applications you allowed."
+msgstr ""
+
+msgid "Web filter"
+msgstr ""
+
+msgid "Off for every child."
+msgstr ""
+
+# {}: a child's name, or several names
+msgid "On for {}."
+msgstr ""
+
+msgid "The web filter does not run for {}"
+msgstr ""
+
+msgid "Restart the computer. If it lasts, report the problem."
+msgstr ""
+
+# The parent's own backup (Déjà Dup)
+msgid "No backup of your files"
+msgstr ""
+
+msgid "A copy on a USB disk keeps them if the computer breaks down."
+msgstr ""
+
+msgid "Backup"
+msgstr ""
+
+msgid "Back up…"
+msgstr ""
+
+msgid "Last copy of your files: today."
+msgstr ""
+
+msgid "Last copy of your files: yesterday."
+msgstr ""
+
+msgid "Last copy of your files: {} days ago."
+msgstr ""
+
+msgid "Wrong parental codes"
+msgstr ""
+
+# {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
+msgid "{count} today, the last at {time}, in {name}'s session."
+msgstr ""
+
+# Opens the parental code's dialog
+msgid "Change it…"
+msgstr ""
+
+msgid "Computer start"
+msgstr ""
+
+msgid "A BIOS password, no starting from USB: for you to set."
+msgstr ""
+
+msgid "Open the guide"
+msgstr ""
+
+# Above the list of applications, once one shows a suggested age (12+)
+msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
 msgstr ""

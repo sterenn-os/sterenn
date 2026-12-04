@@ -17,11 +17,11 @@ The **Family** folder, in Files, is the exception: everyone in the family can op
 
 !shot child-tour-rules | Your rules, in your tour: your time for each day, the disc at the top of the screen, the warnings, and how to ask for more time. | Your rules, in your first steps tour.
 
-If your parents allowed it, the apps for school stay open after the time is up, so that you can finish your homework.
+If your parents allowed it, the apps for school stay open after the time is up, so that you can finish your homework. Or your session stays open with only a message, and the extra time is noted for your parents.
 
 ## Ask for more time {#more-time | More time}
 1. Click the disc at the top of the screen, or the warning, then **Ask for more time**.
-2. A parent comes, chooses how much time to give, and types their password on your computer.
+2. A parent comes, chooses how much time to give, and types their password or the parental code on your computer.
 
 ## A website does not open {#websites | Websites}
 Some websites are blocked on your account, such as those made for adults. A site you need, for school for example, does not open? Ask a parent: they can allow it.

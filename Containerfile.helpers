@@ -57,6 +57,7 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
+        libxcrypt-devel \
     && cd /tour && cargo build --release --locked \
     && /cargo/target/release/sterenn-tour --check \
     && /cargo/target/release/sterenn-tools --check \

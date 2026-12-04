@@ -9,6 +9,7 @@
 //   sterenn-parental-daemon status         what the rules allow now (tests)
 //   sterenn-parental-daemon forget <user>  erases an account's rules and
 //                                          what the service kept about it
+//   sterenn-parental-daemon code-set | code-check <user>   (helpers)
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
@@ -17,6 +18,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 mod exec_events;
+mod parental_code_check;
 mod parental_watch;
 mod parental_web_filter;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
@@ -28,7 +30,7 @@ use sterenn_core::parental_days;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
-const TICK: Duration = Duration::from_secs(15);
+const TICK: Duration = Duration::from_secs(parental_rules::TICK_SECONDS);
 /// The time is up, the applications for school kept: the others close this
 /// long after (the child is told, in its session)
 const SCHOOL_GRACE: u64 = 60;
@@ -44,6 +46,8 @@ fn main() {
         Some("login-check") => std::process::exit(login_check()),
         Some("status") => status(),
         Some("forget") => std::process::exit(forget(args.get(1))),
+        Some("code-set") => std::process::exit(parental_code_check::set()),
+        Some("code-check") => std::process::exit(parental_code_check::check(args.get(1))),
         Some("refusal") => {
             // The login screen's message when the check gives no reason
             system_language();
@@ -54,7 +58,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user>"
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user>"
             );
             std::process::exit(2);
         }
@@ -320,6 +324,9 @@ struct Applied {
     lock_checked: BTreeSet<String>,
     /// The accounts with rules that do not exist, and for how many ticks
     missing: BTreeMap<String, u32>,
+    /// The accounts past their screen time with only a warning (logged
+    /// when it changes)
+    over: BTreeSet<String>,
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
@@ -461,6 +468,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         {
             eprintln!("{user}: could not save the history: {error}");
         }
+        let extra = parental_rules::load_extra(&user);
         if on_screen && elapsed > 0 {
             usage.today.add(now.minute / 60, elapsed);
             // The same time for the application in front, as the child's
@@ -468,14 +476,29 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             if let Some(app) = focused_app(&user) {
                 *usage.today.apps.entry(app).or_default() += elapsed;
             }
+            // With only a warning, the time past the limit is counted apart
+            // too, for the parent's history
+            if rules.warn_only
+                && let Some(allowed) =
+                    parental_rules::verdict(&rules, usage.today.seconds, &extra, now).allowed_today
+            {
+                usage.today.over += elapsed.min(usage.today.seconds.saturating_sub(allowed));
+            }
             changed = true;
         }
         if changed && let Err(error) = write_usage(&user, uid, &usage) {
             eprintln!("{user}: could not save the time used: {error}");
         }
 
-        let extra = parental_rules::load_extra(&user);
         let verdict = parental_rules::verdict(&rules, usage.today.seconds, &extra, now);
+        if verdict.over != applied.over.contains(&user) {
+            if verdict.over {
+                println!("{user}: screen time used up, the session stays open (only a warning)");
+                applied.over.insert(user.clone());
+            } else {
+                applied.over.remove(&user);
+            }
+        }
         // Only the applications and the sites for school, a minute after
         // the time is up
         let school = verdict.school
@@ -681,6 +704,7 @@ fn status() {
                 Some(Block::Limit) => "limit",
                 Some(Block::Bedtime) => "bedtime",
                 None if verdict.school => "no (only the applications for school)",
+                None if verdict.over => "no (only a warning)",
                 None => "no",
             },
             if rules.web_filter { "on" } else { "off" },

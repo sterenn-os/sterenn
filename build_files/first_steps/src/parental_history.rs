@@ -208,24 +208,42 @@ pub(super) fn time_by_app(
     (apps, rest)
 }
 
-/// A rounded bar in the accent color (or a faint one)
-fn bar<'a>(width: f32, height: f32, accent: bool) -> Element<'a, Message> {
+/// The color of a bar
+#[derive(Clone, Copy)]
+enum Fill {
+    Accent,
+    Faint,
+    /// The time past the limit with only a warning
+    Over,
+}
+
+/// A rounded bar (its top or its bottom only, as part of a bar)
+fn bar<'a>(width: f32, height: f32, fill: Fill, corners: [bool; 2]) -> Element<'a, Message> {
+    let round = |on: bool| if on { 3.0 } else { 0.0 };
+    let radius = [
+        round(corners[0]),
+        round(corners[0]),
+        round(corners[1]),
+        round(corners[1]),
+    ];
     widget::container(widget::space::horizontal().width(Length::Fixed(0.0)))
         .width(Length::Fixed(width))
         .height(Length::Fixed(height))
         .class(theme::Container::custom(move |theme| {
             let cosmic = theme.cosmic();
-            let color = if accent {
-                cosmic.accent_color()
-            } else {
-                let mut color = cosmic.on_bg_color();
-                color.alpha = 0.15;
-                color
+            let color = match fill {
+                Fill::Accent => cosmic.accent_color(),
+                Fill::Over => cosmic.warning_color(),
+                Fill::Faint => {
+                    let mut color = cosmic.on_bg_color();
+                    color.alpha = 0.15;
+                    color
+                }
             };
             cosmic::iced::widget::container::Style {
                 background: Some(cosmic::iced::Color::from(color).into()),
                 border: cosmic::iced::Border {
-                    radius: 3.0.into(),
+                    radius: radius.into(),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -234,9 +252,27 @@ fn bar<'a>(width: f32, height: f32, accent: bool) -> Element<'a, Message> {
         .into()
 }
 
+/// A caption in the warning color (bold for a bar's value)
+fn over_caption<'a>(caption: String, bold: bool) -> Element<'a, Message> {
+    let style = |theme: &cosmic::Theme| cosmic::iced::widget::text::Style {
+        color: Some(theme.cosmic().warning_color().into()),
+        ..Default::default()
+    };
+    if bold {
+        text::caption_heading(caption)
+    } else {
+        text::caption(caption)
+    }
+    .wrapping(Wrapping::None)
+    .class(theme::Text::Custom(style))
+    .into()
+}
+
 /// One bar of the chart
 struct Slot {
     seconds: u64,
+    /// Of that time, what went past the limit with only a warning
+    over: u64,
     label: String,
     /// The day to open on a click (a day of a week or a month, until today)
     open: Option<i64>,
@@ -298,6 +334,7 @@ impl App {
         let at = self.history.at.unwrap_or(today).clamp(first_known, today);
         let (first, last) = range(period, at);
         let seconds = |number: i64| days.get(&number).map_or(0, |day| day.seconds);
+        let over = |number: i64| days.get(&number).map_or(0, |day| day.over.min(day.seconds));
 
         // The bars: the hours of a day, or the days of a week or a month
         let slots: Vec<Slot> = match period {
@@ -305,6 +342,7 @@ impl App {
                 let hours = days.get(&first).map(|day| day.hours.clone());
                 (0..24u32)
                     .map(|hour| Slot {
+                        over: 0,
                         seconds: hours
                             .as_ref()
                             .and_then(|hours| hours.get(hour as usize).copied())
@@ -330,6 +368,7 @@ impl App {
                     };
                     Slot {
                         seconds: seconds(number),
+                        over: over(number),
                         label,
                         open: (number <= today).then_some(number),
                         today: number == today,
@@ -356,17 +395,39 @@ impl App {
                 .width(Length::Fill);
             if values && slot.seconds >= 60 {
                 // (on one line: "1 Std. 40 Min." just fits its column)
-                column = column.push(
+                column = column.push(if slot.over >= 60 {
+                    over_caption(duration(slot.seconds), true)
+                } else {
                     if slot.today {
                         text::caption_heading(duration(slot.seconds))
                     } else {
                         text::caption(duration(slot.seconds))
                     }
-                    .wrapping(Wrapping::None),
-                );
+                    .wrapping(Wrapping::None)
+                    .into()
+                });
             }
             let height = (slot.seconds as f32 / highest * HEIGHT).max(4.0);
-            column = column.push(bar(bar_width, height, slot.seconds > 0));
+            // The time past the limit on top, in the warning color
+            let over_height = (slot.over as f32 / highest * HEIGHT).min(height);
+            column = if over_height >= 1.0 {
+                column.push(
+                    widget::column::with_capacity(2)
+                        .push(bar(bar_width, over_height, Fill::Over, [true, false]))
+                        .push_maybe((height - over_height >= 1.0).then(|| {
+                            bar(bar_width, height - over_height, Fill::Accent, [false, true])
+                        }))
+                        .apply(widget::container)
+                        .clip(true),
+                )
+            } else {
+                let fill = if slot.seconds > 0 {
+                    Fill::Accent
+                } else {
+                    Fill::Faint
+                };
+                column.push(bar(bar_width, height, fill, [true, true]))
+            };
             bars = bars.push(match slot.open {
                 // The whole column opens the day (the bar alone is small)
                 Some(day) => Element::from(
@@ -398,8 +459,24 @@ impl App {
             );
         }
 
-        // Under the chart: the total, and a day's limit or the average
+        // Under the chart: the total, and a day's limit or the average;
+        // then the time past the limit with only a warning
         let total: u64 = (first..=last).map(seconds).sum();
+        let over_days = (first..=last).filter(|day| over(*day) >= 60).count();
+        let over_total: u64 = (first..=last).map(over).sum();
+        let over_text = match (period, over_days) {
+            (_, 0) => None,
+            (Period::Day, _) => Some(fill(tr("{} over"), &duration(over_total))),
+            (_, 1) => Some(fill(
+                tr("1 day over the limit, {} in all"),
+                &duration(over_total),
+            )),
+            _ => Some(
+                tr("{days} days over the limit, {time} in all")
+                    .replace("{days}", &over_days.to_string())
+                    .replace("{time}", &duration(over_total)),
+            ),
+        };
         let summary = match period {
             Period::Day => {
                 let allowed = (first == today)
@@ -444,7 +521,10 @@ impl App {
                     .center_x(Length::Fill),
             );
         }
-        chart = chart.push(widget::container(style::dim_caption(summary)).center_x(Length::Fill));
+        let summary = widget::row::with_capacity(2)
+            .push(style::dim_caption(summary))
+            .push_maybe(over_text.map(|over| over_caption(format!(" · {over}"), false)));
+        chart = chart.push(widget::container(summary).center_x(Length::Fill));
 
         // The controls: Day, Week, Month; "Today"; the arrows and the period
         let message = |m: HistoryMessage| Message::History(m);
@@ -624,6 +704,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Total: {}",
     "Total: {used} of {allowed}",
     "No detail by hour for this day.",
+    "1 day over the limit, {} in all",
+    "{days} days over the limit, {time} in all",
     // The 1st of a month in a date ("1er" in French)
     "1",
     "Jan",

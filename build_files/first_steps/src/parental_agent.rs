@@ -1,6 +1,7 @@
 // Parental controls, in a child's session: the agent that warns before the
-// session closes (or before only the apps for school stay open) and tells
-// the service which app is in front
+// session closes (or before only the apps for school stay open, or before
+// the screen time is up with only a warning) and tells the service which
+// app is in front
 
 use super::*;
 
@@ -41,8 +42,10 @@ pub(super) fn agent() {
         return;
     }
     let mut warned: BTreeSet<u64> = BTreeSet::new();
-    // Told that only the apps for school stay open (the time is up)
+    // Told that only the apps for school stay open, or that the session
+    // stays open with only a warning (the time is up)
     let mut told_school = false;
+    let mut told_over = false;
     let mut launcher = None;
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let applications = home.join(".local/share/applications");
@@ -63,9 +66,8 @@ pub(super) fn agent() {
         let rules = Rules::load(&user);
         let now = Now::read();
         let verdict = rules.as_ref().zip(now.as_ref()).map(|(rules, now)| {
-            let usage = Usage::load(&user);
             let extra = parental_rules::load_extra(&user);
-            parental_rules::verdict(rules, usage.used_today(now), &extra, now)
+            parental_rules::verdict(rules, parental_rules::used_now(&user, now), &extra, now)
         });
         let school = verdict.as_ref().is_some_and(|verdict| verdict.school);
         // The applications not allowed, hidden (again every minute: some
@@ -99,9 +101,7 @@ pub(super) fn agent() {
         }
         if let (Some(rules), Some(now), Some(verdict)) = (rules, now, verdict) {
             // The time just ran out: what stays open, and until when
-            let end_at = |remaining: u64| {
-                parental_rules::clock((now.minute + remaining.div_ceil(60) as u32) % (24 * 60))
-            };
+            let end_at = |remaining: u64| parental_rules::clock(now.minute_in(remaining));
             if school && !told_school {
                 told_school = true;
                 let lang = std::env::var("LANG").unwrap_or_default();
@@ -117,6 +117,16 @@ pub(super) fn agent() {
                 );
             } else if !school {
                 told_school = false;
+            }
+            if verdict.over && !told_over {
+                told_over = true;
+                notify(
+                    tr("Your screen time is over").to_owned(),
+                    tr("Your session stays open. The extra time is noted in the history.")
+                        .to_owned(),
+                );
+            } else if !verdict.over {
+                told_over = false;
             }
             if let Some(remaining) = verdict.remaining.filter(|r| *r > 0) {
                 // More time given: warn again before the new end, and the
@@ -142,6 +152,11 @@ pub(super) fn agent() {
                             tr(
                                 "At {}, only the apps for school stay open. Save your work in the others.",
                             ),
+                            &end_at(remaining),
+                        )
+                    } else if verdict.warn_next {
+                        fill(
+                            tr("Your screen time ends at {}. Your session stays open."),
                             &end_at(remaining),
                         )
                     } else {

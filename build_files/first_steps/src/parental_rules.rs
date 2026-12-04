@@ -27,7 +27,8 @@ pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 pub const HISTORY_DAYS: usize = 7;
 
 /// The rules of an account. Their file:
-/// {"limit": {"enabled": true, "days": [120, 120, 180, 120, 120, 180, 180]},
+/// {"limit": {"enabled": true, "days": [120, 120, 180, 120, 120, 180, 180],
+///            "warn_only": false},
 ///  "bedtime": {"enabled": true, "start": 1230, "start_weekend": 1290,
 ///              "end": 420},
 ///  "web_filter": true,
@@ -41,6 +42,10 @@ pub struct Rules {
     pub limit_enabled: bool,
     /// Minutes a day, Monday first
     pub limits: [u32; 7],
+    /// Once the screen time is used up, the session stays open and the child
+    /// is only told; the time over the limit is counted apart (Day::over).
+    /// Bedtime closes the session all the same.
+    pub warn_only: bool,
     pub bedtime_enabled: bool,
     /// Minutes after midnight: when the bedtime hours start on school
     /// nights (Sunday to Thursday evenings), on Friday and Saturday
@@ -80,6 +85,17 @@ pub struct Rules {
     pub school_sites: BTreeSet<String>,
 }
 
+/// What happens once the screen time is used up
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LimitEnd {
+    /// The session closes (a parent can give more time)
+    Close,
+    /// Only the applications and the sites for school stay (school_enabled)
+    School,
+    /// The session stays open, the child is told (warn_only)
+    Warn,
+}
+
 /// The applications for school at first: an office suite and two apps for
 /// children (parental_kids.rs), those installed
 pub const SCHOOL_APPS: &[&str] = &[
@@ -95,6 +111,7 @@ impl Default for Rules {
         Rules {
             limit_enabled: true,
             limits: [120, 120, 120, 120, 120, 180, 180],
+            warn_only: false,
             bedtime_enabled: true,
             bedtime_start: 20 * 60 + 30,
             bedtime_start_weekend: 21 * 60 + 30,
@@ -167,6 +184,7 @@ impl Rules {
         Some(Rules {
             limit_enabled: value["limit"]["enabled"].as_bool().unwrap_or(false),
             limits,
+            warn_only: value["limit"]["warn_only"].as_bool().unwrap_or(false),
             bedtime_enabled: value["bedtime"]["enabled"].as_bool().unwrap_or(false),
             bedtime_start: start,
             bedtime_start_weekend: minutes(&value["bedtime"]["start_weekend"], 24 * 60 - 1, start),
@@ -195,6 +213,7 @@ impl Rules {
                 "days": self.limits,
                 "weekdays": self.limits[0],
                 "weekend": self.limits[5],
+                "warn_only": self.warn_only,
             },
             "bedtime": {
                 "enabled": self.bedtime_enabled,
@@ -219,6 +238,23 @@ impl Rules {
             },
         })
         .to_string()
+    }
+
+    /// What happens once the screen time is used up
+    pub fn limit_end(&self) -> LimitEnd {
+        if self.warn_only {
+            LimitEnd::Warn
+        } else if self.school_enabled {
+            LimitEnd::School
+        } else {
+            LimitEnd::Close
+        }
+    }
+
+    /// The same, chosen by a parent
+    pub fn set_limit_end(&mut self, end: LimitEnd) {
+        self.warn_only = end == LimitEnd::Warn;
+        self.school_enabled = end == LimitEnd::School;
     }
 
     /// The applications for school that stay once the screen time is used
@@ -360,6 +396,32 @@ pub fn usage_path(user: &str) -> PathBuf {
     PathBuf::from(STATE_DIR).join(format!("{user}.json"))
 }
 
+/// How often the service counts the time used and writes it
+pub const TICK_SECONDS: u64 = 15;
+
+/// Seconds a child used today, up to now: the time since the service last
+/// wrote them is added (at most a tick: nothing counts while the child is
+/// away), so that the warnings, the panel and More time find the same end
+/// whenever they ask
+pub fn used_now(user: &str, now: &Now) -> u64 {
+    let usage = Usage::load(user);
+    let written = std::fs::metadata(usage_path(user))
+        .and_then(|meta| meta.modified())
+        .ok()
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok());
+    match written {
+        Some(written) if usage.today.date == now.date => {
+            usage.today.seconds + uncounted(written.as_secs() as i64, now)
+        }
+        _ => usage.used_today(now),
+    }
+}
+
+/// The seconds since the time used was written, at most a tick
+fn uncounted(written: i64, now: &Now) -> u64 {
+    (now.unix - written).clamp(0, TICK_SECONDS as i64) as u64
+}
+
 pub fn extra_path(user: &str) -> PathBuf {
     PathBuf::from(STATE_DIR).join(format!("{user}.extra"))
 }
@@ -439,6 +501,14 @@ impl Now {
             unix,
         })
     }
+
+    /// The minute (after midnight) at which `seconds` from now falls,
+    /// counted from the second: the same minute whenever it is asked, and
+    /// never one the session closes before
+    pub fn minute_in(&self, seconds: u64) -> u32 {
+        let into_minute = self.unix.rem_euclid(60) as u64;
+        ((u64::from(self.minute) + (into_minute + seconds) / 60) % (24 * 60)) as u32
+    }
 }
 
 /// One day of use
@@ -455,6 +525,9 @@ pub struct Day {
     /// The same time by hour (24 of them; none for the days counted before
     /// the hours were)
     pub hours: Vec<u64>,
+    /// Of that time, what went over the limit with "Only warn"
+    /// (Rules::warn_only)
+    pub over: u64,
 }
 
 impl Day {
@@ -487,6 +560,7 @@ impl Day {
                 .filter_map(|(id, seconds)| Some((clean_app_id(id)?, seconds.as_u64()?)))
                 .collect(),
             hours: if hours.len() == 24 { hours } else { Vec::new() },
+            over: v["over"].as_u64().unwrap_or(0),
         }
     }
 
@@ -494,6 +568,9 @@ impl Day {
         let mut value = json!({"date": self.date, "weekday": self.weekday, "seconds": self.seconds, "apps": self.apps});
         if self.hours.len() == 24 {
             value["hours"] = json!(self.hours);
+        }
+        if self.over > 0 {
+            value["over"] = json!(self.over);
         }
         value
     }
@@ -621,6 +698,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_end_is_the_same_minute_whenever_asked() {
+        // 21:04:05 with 20 min 25 s left, then 21:04:58 with 19 min 32 s:
+        // both end at 21:24:30
+        let early = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
+        let late = Now::parse("2025-12-03 21 04 3 1764792298").unwrap();
+        assert_eq!(early.minute_in(1225), 21 * 60 + 24);
+        assert_eq!(late.minute_in(1172), 21 * 60 + 24);
+        // Past midnight
+        assert_eq!(late.minute_in(3 * 3600), 4);
+        // The time since the service counted, at most a tick
+        assert_eq!(uncounted(1764792240, &early), 5);
+        assert_eq!(uncounted(1764792240, &late), TICK_SECONDS);
+        assert_eq!(uncounted(1764792300, &late), 0);
+    }
+
+    #[test]
     fn app_ids_from_the_child_are_checked() {
         assert_eq!(
             clean_app_id(" org.mozilla.firefox\n").as_deref(),
@@ -644,6 +737,9 @@ mod tests {
         // By hour, from the first time counted with them
         usage.today.add(16, 30);
         assert_eq!((usage.today.seconds, usage.today.hours[16]), (630, 30));
+        assert_eq!(Usage::from_json(&usage.to_json()), usage);
+        // The time over the limit, kept when there is some
+        usage.today.over = 30;
         assert_eq!(Usage::from_json(&usage.to_json()), usage);
         // A file from before application times
         let old = Usage::from_json(
@@ -748,6 +844,14 @@ mod tests {
         assert_eq!(Rules::from_json(&school.to_json()), Some(school.clone()));
         let old = Rules::from_json("{}").unwrap();
         assert!(!old.school_enabled && old.school_sites.is_empty());
+        // Only a warning once the time is up; rules from before: closed
+        let mut warn = school.clone();
+        warn.set_limit_end(LimitEnd::Warn);
+        assert!(warn.warn_only && !warn.school_enabled);
+        assert_eq!(Rules::from_json(&warn.to_json()), Some(warn.clone()));
+        assert_eq!(warn.limit_end(), LimitEnd::Warn);
+        assert_eq!(old.limit_end(), LimitEnd::Close);
+        assert_eq!(school.limit_end(), LimitEnd::School);
         assert_eq!(old.school_apps, Rules::default().school_apps);
         let mut usage = Usage::default();
         for day in 1..=9 {
