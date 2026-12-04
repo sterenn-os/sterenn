@@ -52,19 +52,25 @@ pub(super) fn agent() {
     let lang = std::env::var("LANG").unwrap_or_default();
     let mut hidden: Option<Option<BTreeSet<String>>> = None;
     let mut rounds: u32 = 0;
-    // The application in front, for the parent's "Most used applications"
-    let focus = parental_focus::Focus::default();
-    {
-        let focus = focus.clone();
-        std::thread::spawn(move || parental_focus::watch(focus));
-    }
+    // The application in front, for the parent's "Most used applications":
+    // only once the account has rules
+    let mut focus: Option<parental_focus::Focus> = None;
     let focus_file = home.join(parental_rules::FOCUS);
     loop {
-        let active = focus.lock().ok().and_then(|focus| focus.clone());
-        write_focus(&focus_file, active.as_deref());
         // Rules can be added or removed while the session runs
         let rules = Rules::load(&user);
-        let now = Now::read();
+        if rules.is_some() && focus.is_none() {
+            let watched = parental_focus::Focus::default();
+            let shared = watched.clone();
+            std::thread::spawn(move || parental_focus::watch(shared));
+            focus = Some(watched);
+        }
+        let active = focus
+            .as_ref()
+            .filter(|_| rules.is_some())
+            .and_then(|focus| focus.lock().ok().and_then(|focus| focus.clone()));
+        write_focus(&focus_file, active.as_deref());
+        let now = rules.as_ref().and_then(|_| Now::read());
         let verdict = rules.as_ref().zip(now.as_ref()).map(|(rules, now)| {
             let extra = parental_rules::load_extra(&user);
             parental_rules::verdict(rules, parental_rules::used_now(&user, now), &extra, now)

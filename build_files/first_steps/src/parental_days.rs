@@ -65,18 +65,32 @@ fn month_days(path: &Path) -> Vec<Day> {
 
 /// Puts days in the history (the service, once a day: the days of the
 /// time used file, which keeps only a week), each in its month's file, and
-/// removes the months older than HISTORY_MONTHS before `today`'s. A day
-/// already there is replaced, so this can be done again. `children`: the
-/// group of the child accounts, which may not read it (a child reads
+/// removes the months older than HISTORY_MONTHS before `today`'s. Not when
+/// `today` is more than a month after the days put in: the clock may be
+/// wrong, and nothing is removed until a day of `today`'s month is put in.
+/// A day already there is replaced, so this can be done again. `readers`: the
+/// administrators' group, the only one that reads it (a child reads
 /// neither another child's history nor its own, which only the parent's
 /// window shows).
-pub fn archive(
-    user: &str,
-    days: &[Day],
-    today: &str,
-    children: Option<u32>,
-) -> std::io::Result<()> {
-    archive_in(&history_dir(user), days, today, children)
+pub fn archive(user: &str, days: &[Day], today: &str, readers: Option<u32>) -> std::io::Result<()> {
+    archive_in(&history_dir(user), days, today, readers)
+}
+
+/// Makes an account's history readable by root and `readers` only (see
+/// archive), as the service starts: histories written before were open
+/// to the accounts outside the children's group
+pub fn restrict_history(user: &str, readers: Option<u32>) -> std::io::Result<()> {
+    let dir = history_dir(user);
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    restrict(&dir, 0o750, readers)?;
+    for entry in std::fs::read_dir(&dir)?.flatten() {
+        if entry.file_type().is_ok_and(|kind| kind.is_file()) {
+            restrict(&entry.path(), 0o640, readers)?;
+        }
+    }
+    Ok(())
 }
 
 /// The month of a day, "2026-11" (None for a date not written that way)
@@ -87,27 +101,33 @@ fn month_of(day: &Day) -> Option<&str> {
         .filter(|month| month_number(month).is_some())
 }
 
-/// Gives a file or a folder to the children's group, with nothing for it
-/// in `mode`: the others read it
-fn keep_from(path: &Path, mode: u32, children: Option<u32>) -> std::io::Result<()> {
+/// Gives a file or a folder this mode, and to the `readers` group when it
+/// is known. Rights are given, never taken from a group: a process can
+/// leave its groups behind (in a container), not join one.
+fn restrict(path: &Path, mode: u32, readers: Option<u32>) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt;
-    let Some(group) = children else {
-        return Ok(());
-    };
-    std::os::unix::fs::chown(path, None, Some(group))?;
+    if readers.is_some() {
+        std::os::unix::fs::chown(path, Some(0), readers)?;
+    }
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode))
 }
 
-fn archive_in(dir: &Path, days: &[Day], today: &str, children: Option<u32>) -> std::io::Result<()> {
+fn archive_in(dir: &Path, days: &[Day], today: &str, readers: Option<u32>) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    keep_from(dir, 0o705, children)?;
+    restrict(dir, 0o750, readers)?;
     let mut months: BTreeMap<&str, Vec<&Day>> = BTreeMap::new();
     for day in days {
         if let Some(month) = month_of(day) {
             months.entry(month).or_default().push(day);
         }
     }
-    let oldest = month_number(today.get(..7).unwrap_or_default()).map(|m| m - HISTORY_MONTHS);
+    let newest = days
+        .iter()
+        .filter_map(|day| month_number(month_of(day)?))
+        .max();
+    let oldest = month_number(today.get(..7).unwrap_or_default())
+        .filter(|month| newest.is_some_and(|newest| *month <= newest + 1))
+        .map(|m| m - HISTORY_MONTHS);
     for (month, new) in months {
         if oldest.is_some_and(|oldest| month_number(month).is_none_or(|m| m < oldest)) {
             continue;
@@ -123,7 +143,7 @@ fn archive_in(dir: &Path, days: &[Day], today: &str, children: Option<u32>) -> s
         let text = Value::Array(kept.values().map(Day::to_value).collect()).to_string();
         let tmp = path.with_extension("tmp");
         std::fs::write(&tmp, text)?;
-        keep_from(&tmp, 0o604, children)?;
+        restrict(&tmp, 0o640, readers)?;
         std::fs::rename(&tmp, &path)?;
     }
     for entry in std::fs::read_dir(dir)?.flatten() {
@@ -221,9 +241,18 @@ mod tests {
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0].seconds, 900);
         assert_eq!(kept[0].hours[16], 900);
+        // A clock far ahead (more than a month after the days put in):
+        // nothing is removed
+        archive_in(&dir, &[day("2026-11-21", 60)], "2028-01-05", None).expect("archive");
+        assert!(dir.join("2025-11.json").exists());
         // A month later than a year: the old month goes
-        archive_in(&dir, &[], "2026-12-01", None).expect("archive");
+        archive_in(&dir, &[day("2026-11-21", 60)], "2026-12-01", None).expect("archive");
         assert!(!dir.join("2025-11.json").exists());
+        // Readable by its owner and the readers' group only
+        use std::os::unix::fs::PermissionsExt;
+        let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
+        assert_eq!(mode(&dir), 0o750);
+        assert_eq!(mode(&dir.join("2026-11.json")), 0o640);
         // Every day, the time used file's last
         let usage = Usage {
             today: day("2026-11-21", 60),

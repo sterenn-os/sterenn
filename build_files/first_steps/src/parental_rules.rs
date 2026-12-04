@@ -4,13 +4,15 @@
 // written by root only. An account without a rules file has no limits.
 
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 // What the rules allow now, and the more time a parent gives, are in
 // parental_verdict.rs; the same names here, for the programs that read the
 // rules
 pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, verdict};
+// And the time used, in parental_usage.rs
+pub use crate::parental_usage::{Day, Usage, day_number};
 
 /// The rules, `<user>.json`, set by a parent in the app (through
 /// sterenn-parental-helper) and readable by everyone
@@ -291,13 +293,24 @@ impl Rules {
             return None;
         }
         let text = std::fs::read_to_string(config_path(user)).ok()?;
-        // A rules file that cannot be read (only root writes it, checked)
-        // gets the default rules rather than none: a damaged file must not
-        // lift every limit
-        Some(Rules::from_json(&text).unwrap_or_else(|| {
-            eprintln!("A rules file was not understood: default rules applied");
-            Rules::default()
-        }))
+        Some(Rules::from_file(&text))
+    }
+
+    /// The rules of a rules file. One that cannot be read (only root writes
+    /// it, checked), or without the switches every version wrote, gets the
+    /// default rules rather than none: a damaged file must not lift every
+    /// limit.
+    fn from_file(text: &str) -> Rules {
+        let complete = serde_json::from_str::<Value>(text).is_ok_and(|value| {
+            value["limit"]["enabled"].is_boolean() && value["bedtime"]["enabled"].is_boolean()
+        });
+        match Rules::from_json(text).filter(|_| complete) {
+            Some(rules) => rules,
+            None => {
+                eprintln!("A rules file was not understood: default rules applied");
+                Rules::default()
+            }
+        }
     }
 
     /// Minutes allowed on a day (1 = Monday ... 7 = Sunday)
@@ -477,22 +490,36 @@ pub struct Now {
 }
 
 impl Now {
-    /// From date(1), which knows the time zone
+    /// From date(1), which knows the time zone. Read again at most once a
+    /// second: windows ask at each redraw.
     pub fn read() -> Option<Now> {
+        use std::time::{Duration, Instant};
+        static LAST: std::sync::Mutex<Option<(Instant, Now)>> = std::sync::Mutex::new(None);
+        let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some((at, now)) = last.as_ref()
+            && at.elapsed() < Duration::from_secs(1)
+        {
+            return Some(now.clone());
+        }
         let output = std::process::Command::new("date")
             .arg("+%F %H %M %u %s")
             .output()
             .ok()?;
-        let text = String::from_utf8_lossy(&output.stdout).into_owned();
-        Now::parse(&text)
+        let now = Now::parse(&String::from_utf8_lossy(&output.stdout))?;
+        *last = Some((Instant::now(), now.clone()));
+        Some(now)
     }
 
     pub fn parse(text: &str) -> Option<Now> {
         let mut parts = text.split_whitespace();
         let date = parts.next()?.to_owned();
-        let hour: u32 = parts.next()?.parse().ok()?;
-        let minute: u32 = parts.next()?.parse().ok()?;
-        let weekday: u32 = parts.next()?.parse().ok()?;
+        let hour: u32 = parts.next()?.parse().ok().filter(|hour| *hour < 24)?;
+        let minute: u32 = parts.next()?.parse().ok().filter(|minute| *minute < 60)?;
+        let weekday: u32 = parts
+            .next()?
+            .parse()
+            .ok()
+            .filter(|day| (1..=7).contains(day))?;
         let unix: i64 = parts.next()?.parse().ok()?;
         Some(Now {
             date,
@@ -508,71 +535,6 @@ impl Now {
     pub fn minute_in(&self, seconds: u64) -> u32 {
         let into_minute = self.unix.rem_euclid(60) as u64;
         ((u64::from(self.minute) + (into_minute + seconds) / 60) % (24 * 60)) as u32
-    }
-}
-
-/// One day of use
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Day {
-    pub date: String,
-    /// 1 = Monday ... 7 = Sunday
-    pub weekday: u32,
-    pub seconds: u64,
-    /// The same time by application in front (its Wayland app id, see
-    /// FOCUS): what the session's agent said was in front when the time
-    /// was counted
-    pub apps: BTreeMap<String, u64>,
-    /// The same time by hour (24 of them; none for the days counted before
-    /// the hours were)
-    pub hours: Vec<u64>,
-    /// Of that time, what went over the limit with "Only warn"
-    /// (Rules::warn_only)
-    pub over: u64,
-}
-
-impl Day {
-    /// Adds time used, during `hour` (0 to 23)
-    pub fn add(&mut self, hour: u32, seconds: u64) {
-        self.seconds += seconds;
-        if self.hours.len() != 24 {
-            self.hours = vec![0; 24];
-        }
-        if let Some(slot) = self.hours.get_mut(hour as usize) {
-            *slot += seconds;
-        }
-    }
-
-    pub(crate) fn from_value(v: &Value) -> Day {
-        let hours: Vec<u64> = v["hours"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .map(|seconds| seconds.as_u64().unwrap_or(0).min(3600))
-            .collect();
-        Day {
-            date: v["date"].as_str().unwrap_or_default().to_owned(),
-            weekday: v["weekday"].as_u64().unwrap_or(0) as u32,
-            seconds: v["seconds"].as_u64().unwrap_or(0),
-            apps: v["apps"]
-                .as_object()
-                .into_iter()
-                .flatten()
-                .filter_map(|(id, seconds)| Some((clean_app_id(id)?, seconds.as_u64()?)))
-                .collect(),
-            hours: if hours.len() == 24 { hours } else { Vec::new() },
-            over: v["over"].as_u64().unwrap_or(0),
-        }
-    }
-
-    pub(crate) fn to_value(&self) -> Value {
-        let mut value = json!({"date": self.date, "weekday": self.weekday, "seconds": self.seconds, "apps": self.apps});
-        if self.hours.len() == 24 {
-            value["hours"] = json!(self.hours);
-        }
-        if self.over > 0 {
-            value["over"] = json!(self.over);
-        }
-        value
     }
 }
 
@@ -593,99 +555,6 @@ pub fn clean_app_id(text: &str) -> Option<String> {
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')))
     .then(|| id.to_owned())
-}
-
-/// The time an account used: today, and the days before (oldest first)
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Usage {
-    pub today: Day,
-    pub history: Vec<Day>,
-}
-
-impl Usage {
-    pub fn from_json(text: &str) -> Usage {
-        let value: Value = serde_json::from_str(text).unwrap_or_default();
-        Usage {
-            today: Day::from_value(&value["today"]),
-            history: value["history"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(Day::from_value)
-                .collect(),
-        }
-    }
-
-    pub fn to_json(&self) -> String {
-        json!({
-            "today": self.today.to_value(),
-            "history": self.history.iter().map(Day::to_value).collect::<Vec<_>>(),
-        })
-        .to_string()
-    }
-
-    pub fn load(user: &str) -> Usage {
-        std::fs::read_to_string(usage_path(user))
-            .map(|text| Usage::from_json(&text))
-            .unwrap_or_default()
-    }
-
-    /// Starts a new day when the date changed; true when it did
-    pub fn roll(&mut self, now: &Now) -> bool {
-        if self.today.date == now.date || self.clock_went_back(now) {
-            return false;
-        }
-        if !self.today.date.is_empty() {
-            self.history.push(std::mem::take(&mut self.today));
-        }
-        // Only the days of the last week, for the chart
-        let keep = HISTORY_DAYS - 1;
-        if self.history.len() > keep {
-            self.history.drain(..self.history.len() - keep);
-        }
-        self.today = Day {
-            date: now.date.clone(),
-            weekday: now.weekday,
-            ..Default::default()
-        };
-        true
-    }
-
-    /// The date is one day before the day being counted: the time zone (or
-    /// the clock) moved back over midnight. That day goes on, so that
-    /// changing the time zone does not start a new day with nothing used.
-    /// (Further back: a clock that was wrong, the days start again.)
-    fn clock_went_back(&self, now: &Now) -> bool {
-        match (day_number(&self.today.date), day_number(&now.date)) {
-            (Some(counted), Some(today)) => counted - today == 1,
-            _ => false,
-        }
-    }
-
-    /// Seconds used today (0 when the file is from another day)
-    pub fn used_today(&self, now: &Now) -> u64 {
-        if self.today.date == now.date || self.clock_went_back(now) {
-            self.today.seconds
-        } else {
-            0
-        }
-    }
-}
-
-/// Days since 1970-01-01 of a "2026-11-21" date
-pub fn day_number(date: &str) -> Option<i64> {
-    let mut parts = date.splitn(3, '-').map(|part| part.parse::<i64>().ok());
-    let (y, m, d) = (parts.next()??, parts.next()??, parts.next()??);
-    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
-        return None;
-    }
-    // Howard Hinnant's days_from_civil
-    let y = if m <= 2 { y - 1 } else { y };
-    let era = y.div_euclid(400);
-    let yoe = y - era * 400;
-    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    Some(era * 146_097 + doe - 719_468)
 }
 
 /// "20:30"
@@ -711,6 +580,13 @@ mod tests {
         assert_eq!(uncounted(1764792240, &early), 5);
         assert_eq!(uncounted(1764792240, &late), TICK_SECONDS);
         assert_eq!(uncounted(1764792300, &late), 0);
+        // Out of range: nothing, rather than a sum that overflows
+        assert!(Now::parse("2025-12-03 4294967295 04 3 1764792245").is_none());
+        assert!(Now::parse("2025-12-03 21 60 3 1764792245").is_none());
+        assert!(Now::parse("2025-12-03 21 04 8 1764792245").is_none());
+        assert_eq!(day_number("9223372036854775807-12-31"), None);
+        assert_eq!(day_number("0-01-01"), None);
+        assert_eq!(day_number("9999-12-31"), Some(2_932_896));
     }
 
     #[test]
@@ -724,50 +600,6 @@ mod tests {
         assert_eq!(clean_app_id("../../etc"), None);
         assert_eq!(clean_app_id("a b"), None);
         assert_eq!(clean_app_id(&"x".repeat(129)), None);
-    }
-
-    #[test]
-    fn application_times_are_kept() {
-        let mut usage = Usage::default();
-        usage.today.date = "2026-11-20".into();
-        usage.today.seconds = 600;
-        usage.today.apps.insert("org.mozilla.firefox".into(), 600);
-        let again = Usage::from_json(&usage.to_json());
-        assert_eq!(again, usage);
-        // By hour, from the first time counted with them
-        usage.today.add(16, 30);
-        assert_eq!((usage.today.seconds, usage.today.hours[16]), (630, 30));
-        assert_eq!(Usage::from_json(&usage.to_json()), usage);
-        // The time over the limit, kept when there is some
-        usage.today.over = 30;
-        assert_eq!(Usage::from_json(&usage.to_json()), usage);
-        // A file from before application times
-        let old = Usage::from_json(
-            r#"{"today":{"date":"2026-11-20","weekday":5,"seconds":60},"history":[]}"#,
-        );
-        assert!(old.today.apps.is_empty());
-    }
-
-    #[test]
-    fn time_zone_moved_back() {
-        let day = |date: &str| Now {
-            date: date.into(),
-            minute: 0,
-            weekday: 6,
-            unix: 0,
-        };
-        let mut usage = Usage::default();
-        usage.roll(&day("2026-11-21"));
-        usage.today.seconds = 3600;
-        // Back over midnight (another time zone): the same day goes on
-        assert!(!usage.roll(&day("2026-11-20")));
-        assert_eq!(usage.used_today(&day("2026-11-20")), 3600);
-        // The next day starts as usual
-        assert!(usage.roll(&day("2026-11-22")));
-        assert_eq!(usage.used_today(&day("2026-11-22")), 0);
-        // Far back (a clock that was wrong): the days start again
-        assert!(usage.roll(&day("2026-11-01")));
-        assert_eq!(usage.today.seconds, 0);
     }
 
     #[test]
@@ -831,8 +663,24 @@ mod tests {
         // The Family folder: open only, and writable in rules made before it
         let mut family = sites;
         family.family_folder = false;
-        assert_eq!(Rules::from_json(&family.to_json()), Some(family));
+        assert_eq!(Rules::from_json(&family.to_json()), Some(family.clone()));
         assert!(Rules::from_json("{}").is_some_and(|rules| rules.family_folder));
+        // A file that is not JSON, or JSON of another shape: the default
+        // rules, never none
+        for damaged in [
+            "",
+            "{",
+            "{}",
+            "[]",
+            r#"{"limit":{},"bedtime":{}}"#,
+            r#"{"web_filter":false}"#,
+        ] {
+            assert_eq!(Rules::from_file(damaged), Rules::default(), "{damaged}");
+        }
+        let off = r#"{"limit":{"enabled":false},"bedtime":{"enabled":false},"web_filter":false}"#;
+        let off = Rules::from_file(off);
+        assert!(!off.limit_enabled && !off.bedtime_enabled && !off.web_filter);
+        assert_eq!(Rules::from_file(&family.to_json()), family);
         // The applications and sites for school; rules from before: off,
         // with the first applications
         let mut school = Rules {
@@ -861,7 +709,7 @@ mod tests {
                 weekday: 1,
                 unix: 0,
             };
-            usage.roll(&n);
+            usage.roll(&n, || true);
             usage.today.seconds = day;
         }
         assert_eq!(usage.history.len(), HISTORY_DAYS - 1);

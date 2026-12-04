@@ -16,3 +16,24 @@ EnvironmentFile=/run/sterenn/parental-dns/%i.env
 ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-file \
     --bind-interfaces --port=53 --no-resolv --no-hosts --cache-size=1000 $DNSMASQ_ARGS
 Restart=on-failure
+# It answers the child's programs: as little of the system as it needs (it
+# writes only its log, in /run/sterenn/parental-dns, and fills nftables
+# sets through netlink)
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native

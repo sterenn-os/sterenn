@@ -5,6 +5,8 @@
 
 use std::process::{Command, Stdio};
 
+use sterenn_apps::parental_rules::day_number;
+
 /// The last check that went well, in local time
 #[derive(Clone, Debug, PartialEq)]
 pub struct Checked {
@@ -75,22 +77,6 @@ fn parse(show: &str, today: &str) -> Option<Checked> {
                 time,
             })
         })
-}
-
-/// The days from 1970-01-01 to a date written 2026-11-30
-fn day_number(date: &str) -> Option<i64> {
-    let mut parts = date.split('-').map(|part| part.parse::<i64>().ok());
-    let (year, month, day) = (parts.next()??, parts.next()??, parts.next()??);
-    if !(1..=12).contains(&month) || !(1..=31).contains(&day) || parts.next().is_some() {
-        return None;
-    }
-    // The year counted from March, so that February's length comes last
-    let year = if month <= 2 { year - 1 } else { year };
-    let era = year.div_euclid(400);
-    let year_of_era = year - era * 400;
-    let day_of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
-    let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-    Some(era * 146_097 + day_of_era - 719_468)
 }
 
 #[cfg(test)]

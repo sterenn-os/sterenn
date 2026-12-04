@@ -19,6 +19,11 @@ pub(super) fn watch_apps() {
     std::thread::spawn(move || exec_events::forward(events));
     let mut started = Some(started);
     let mut apps: Option<(Instant, Vec<parental_apps::App>)> = None;
+    // The children's ids (theirs and their containers'), read again with
+    // the applications: not one program started per child every 2 s
+    let mut ids: (Instant, BTreeMap<String, Ids>) = (Instant::now(), BTreeMap::new());
+    // Administrators are never held by rules (see tick)
+    let mut admins = admins();
     let mut watcher = Watcher::default();
     loop {
         // The programs started meanwhile, at once
@@ -33,14 +38,27 @@ pub(super) fn watch_apps() {
         std::thread::sleep(next.saturating_duration_since(Instant::now()));
 
         let school = SCHOOL.lock().unwrap_or_else(|e| e.into_inner()).clone();
-        let children: Vec<(String, u32, Rules, bool)> = parental_rules::children()
+        if ids.0.elapsed() > APPS_AGAIN {
+            ids = (Instant::now(), BTreeMap::new());
+            admins = super::admins();
+        }
+        let children: Vec<(String, Ids, Rules, bool)> = parental_rules::children()
             .into_iter()
+            .filter(|user| !admins.contains(user))
             .filter_map(|user| {
                 let in_school = school.contains(&user);
                 let rules = Rules::load(&user)
                     .map(|rules| if in_school { rules.for_school() } else { rules })
                     .filter(|rules| rules.apps_enabled)?;
-                Some((user.clone(), uid(&user)?, rules, in_school))
+                let known = match ids.1.get(&user) {
+                    Some(known) => known.clone(),
+                    None => {
+                        let known = Ids::of(&user, uid(&user)?);
+                        ids.1.insert(user.clone(), known.clone());
+                        known
+                    }
+                };
+                Some((user, known, rules, in_school))
             })
             .collect();
         if children.is_empty() {
@@ -56,11 +74,12 @@ pub(super) fn watch_apps() {
         let Some((_, list)) = &apps else {
             continue;
         };
+        watcher.ids = children.iter().map(|(_, ids, _, _)| ids.clone()).collect();
         watcher.children = children
             .into_iter()
-            .map(|(user, uid, rules, in_school)| {
+            .map(|(user, ids, rules, in_school)| {
                 let policy = parental_apps::Policy::new(list, &rules.allowed_apps);
-                (uid, (user, policy, in_school))
+                (ids.uid, (user, policy, in_school))
             })
             .collect();
         watcher.scan();
@@ -73,7 +92,10 @@ pub(super) fn watch_apps() {
 struct Watcher {
     /// By user id: the account's name, what it may run, and whether it is
     /// only its applications for school (the time is up)
-    children: std::collections::BTreeMap<u32, (String, parental_apps::Policy, bool)>,
+    children: BTreeMap<u32, (String, parental_apps::Policy, bool)>,
+    /// Their ids: a program of a child's containers runs as one of its
+    /// subordinate ids, and is the child's as much as its own
+    ids: Vec<Ids>,
     /// Last message per child and reason, not to repeat it every 2 s
     told: std::collections::BTreeMap<(u32, parental_apps::Stop), Instant>,
     /// The processes asked to quit (see how), and when
@@ -110,26 +132,35 @@ fn how(stop: &parental_apps::Stop, school: bool, at_start: bool, asked: Option<D
 }
 
 impl Watcher {
+    /// The child a process is of (its user id), and the id it runs as
+    fn child_of(&self, pid: u32) -> Option<(u32, u32)> {
+        use std::os::unix::fs::MetadataExt;
+        let owner = std::fs::metadata(format!("/proc/{pid}")).ok()?.uid();
+        let child = self.ids.iter().find(|ids| ids.contains(owner))?;
+        Some((child.uid, owner))
+    }
+
     /// A process that just started a program
     fn started(&mut self, pid: u32) {
-        use std::os::unix::fs::MetadataExt;
-        let Some(uid) = std::fs::metadata(format!("/proc/{pid}"))
-            .ok()
-            .map(|m| m.uid())
-            .filter(|uid| self.children.contains_key(uid))
-        else {
-            return;
-        };
-        if let Some(process) = parental_apps::Process::read(pid, uid) {
+        if let Some((uid, owner)) = self.child_of(pid)
+            && let Some(process) = parental_apps::Process::read(pid, owner)
+        {
             self.check(uid, &process, true);
         }
     }
 
     /// Every process of the children
     fn scan(&mut self) {
-        let uids: Vec<u32> = self.children.keys().copied().collect();
-        for uid in uids {
-            for process in parental_apps::processes(uid) {
+        let pids: Vec<u32> = std::fs::read_dir("/proc")
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|entry| entry.file_name().to_str()?.parse().ok())
+            .collect();
+        for pid in pids {
+            if let Some((uid, owner)) = self.child_of(pid)
+                && let Some(process) = parental_apps::Process::read(pid, owner)
+            {
                 self.check(uid, &process, false);
             }
         }
@@ -213,22 +244,18 @@ fn tell_child(user: &str, uid: u32, stop: &parental_apps::Stop, school: bool) {
         ),
     };
     let bus = format!("DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus");
-    let _ = Command::new("runuser")
-        .args([
-            "-u",
-            user,
-            "--",
-            "env",
-            &bus,
-            "notify-send",
-            "--app-name",
-            tr("Parental controls"),
-        ])
+    // Not waited for here, and ended after a few seconds: the session's
+    // bus is the child's, and checking goes on whatever it does
+    let notify = Command::new("timeout")
+        .args(["5", "runuser", "-u", user, "--", "env", &bus])
+        .args(["notify-send", "--app-name", tr("Parental controls")])
         .args(["--icon", "sterenn-parental-controls", &title, &body])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
-        .spawn()
-        .and_then(|mut child| child.wait());
+        .spawn();
+    if let Ok(mut child) = notify {
+        std::thread::spawn(move || child.wait());
+    }
 }
 
 #[cfg(test)]

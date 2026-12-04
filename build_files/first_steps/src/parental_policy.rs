@@ -71,12 +71,16 @@ impl Policy {
     /// arguments names is, as the process sees it (see [`Process::place`]).
     pub fn check(&self, process: &Process, place: &dyn Fn(&str) -> Place) -> Option<Stop> {
         // A Flatpak's processes (games of Steam included, whatever their
-        // files) go with the Flatpak
+        // files) go with the Flatpak. For an allowed one, only what runs in
+        // its sandbox: the name of a control group is the session's to
+        // choose, so a program of the system there is checked as any other.
         if let Some(id) = flatpak_of(&process.cgroup) {
-            if self.flatpaks.contains(&id) {
+            if !self.flatpaks.contains(&id) {
+                return Some(Stop::App(self.names.get(&id).cloned().unwrap_or(id)));
+            }
+            if !process.host_root && !process.host_program {
                 return None;
             }
-            return Some(Stop::App(self.names.get(&id).cloned().unwrap_or(id)));
         }
         let exe = process.exe.as_deref()?;
         // In a folder the child can write to, or a file of its own wherever
@@ -356,6 +360,11 @@ pub struct Process {
     pub cgroup: String,
     /// Its command line, its program's name first
     pub args: Vec<String>,
+    /// It sees the system's own root folder (it is in no sandbox)
+    pub host_root: bool,
+    /// Its program is the system's file at that path, root's (not a file of
+    /// a sandbox that has the same path)
+    pub host_program: bool,
 }
 
 impl Process {
@@ -377,6 +386,16 @@ impl Process {
         // (through the link: the file itself, in the process's own mount
         // namespace)
         let exe_owner = std::fs::metadata(dir.join("exe")).ok().map(|m| m.uid());
+        let same = |a: std::io::Result<std::fs::Metadata>,
+                    b: std::io::Result<std::fs::Metadata>| {
+            matches!((a, b), (Ok(a), Ok(b)) if a.dev() == b.dev() && a.ino() == b.ino())
+        };
+        let host_root = same(std::fs::metadata(dir.join("root")), std::fs::metadata("/"));
+        let host_program = exe_owner == Some(0)
+            && exe.as_ref().is_some_and(|exe| {
+                exe.is_absolute()
+                    && same(std::fs::metadata(exe), std::fs::metadata(dir.join("exe")))
+            });
         let cgroup = std::fs::read_to_string(dir.join("cgroup")).unwrap_or_default();
         let args = std::fs::read(dir.join("cmdline"))
             .map(|bytes| {
@@ -393,6 +412,8 @@ impl Process {
             exe_owner,
             cgroup,
             args,
+            host_root,
+            host_program,
         })
     }
 
@@ -483,6 +504,7 @@ mod tests {
             exe_owner: exe.map(|_| owner),
             cgroup: cgroup.to_owned(),
             args: args.iter().map(|a| a.to_string()).collect(),
+            ..Default::default()
         }
     }
 
@@ -542,6 +564,23 @@ mod tests {
             check(None, 0, &scope("org.torproject.torbrowser-launcher"), &[]),
             Some(Stop::App("org.torproject.torbrowser-launcher".to_owned()))
         );
+        // In a control group named as an allowed Flatpak's, but outside any
+        // sandbox, or a program of the system: checked as any other
+        let outside = |exe: &str, host_root: bool, host_program: bool| {
+            let process = Process {
+                host_root,
+                host_program,
+                ..process(Some(exe), 0, &scope("org.mozilla.firefox"), &[])
+            };
+            policy.check(&process, &place)
+        };
+        let term = Some(Stop::App("TERM".to_owned()));
+        assert_eq!(outside("/usr/bin/cosmic-term", true, true), term);
+        assert_eq!(outside("/usr/bin/cosmic-term", false, true), term);
+        assert_eq!(outside("/usr/bin/cosmic-term", true, false), term);
+        assert_eq!(outside("/usr/bin/cosmic-files", true, true), None);
+        // Flatpak's own helpers there (bwrap) are the system's, and run
+        assert_eq!(outside("/usr/bin/bwrap", false, true), None);
         // A game of an allowed Flatpak, in the child's files, and a script
         // inside an allowed Flatpak
         assert_eq!(

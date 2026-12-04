@@ -46,23 +46,22 @@ const DOH_V6: &str = "2606:4700:4700::1111, 2606:4700:4700::1001, \
 const VPN_UDP: &str = "51820, 1194, 500, 4500, 1701";
 const VPN_TCP: &str = "1194, 1723";
 
-/// The nftables rules for the accounts with a web filter (user id -> "Only
-/// allowed sites"): their DNS queries to systemd-resolved's stub go to
-/// their filter, and DNS straight to other servers, DNS over TLS, DNS over
-/// HTTPS to the public resolvers and the usual VPN ports are refused. With
-/// "Only allowed sites", every connection but to the addresses the filter
-/// put in the account's sets is refused too (direct IP addresses, Tor, VPN).
-fn filter_rules(filters: &BTreeMap<u32, bool>) -> String {
-    let set = filters
-        .keys()
-        .map(u32::to_string)
-        .collect::<Vec<_>>()
-        .join(", ");
+/// The nftables rules for the accounts with a web filter (user id -> its
+/// ids with those of its containers, "Only allowed sites"): their DNS
+/// queries to systemd-resolved's stub go to their filter, and DNS straight
+/// to other servers, DNS over TLS, DNS over HTTPS to the public resolvers
+/// and the usual VPN ports are refused. With "Only allowed sites", every
+/// connection but to the addresses the filter put in the account's sets is
+/// refused too (direct IP addresses, Tor, VPN).
+fn filter_rules(filters: &BTreeMap<u32, (Ids, bool)>) -> String {
+    let all: Vec<Ids> = filters.values().map(|(ids, _)| ids.clone()).collect();
+    let set = parental_ids::nft_set(&all);
     let (mut sets, mut nat, mut only) = (String::new(), String::new(), String::new());
-    for (&id, only_allowed) in filters {
+    for (&id, (ids, only_allowed)) in filters {
         let address = parental_sites::address(id);
+        let ids = ids.nft();
         nat += &format!(
-            "        meta skuid {id} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {address}:53\n"
+            "        meta skuid {ids} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {address}:53\n"
         );
         if *only_allowed {
             let (v4, v6) = parental_sites::address_sets(id);
@@ -70,7 +69,7 @@ fn filter_rules(filters: &BTreeMap<u32, bool>) -> String {
                 "    set {v4} {{\n        type ipv4_addr\n    }}\n    set {v6} {{\n        type ipv6_addr\n    }}\n"
             );
             only += &format!(
-                "        meta skuid {id} ip daddr != 127.0.0.0/8 ip daddr != @{v4} reject\n        meta skuid {id} ip6 daddr != ::1 ip6 daddr != @{v6} reject\n"
+                "        meta skuid {ids} ip daddr != 127.0.0.0/8 ip daddr != @{v4} reject\n        meta skuid {ids} ip6 daddr != ::1 ip6 daddr != @{v6} reject\n"
             );
         }
     }
@@ -83,20 +82,20 @@ table inet {TABLE} {{
 {nat}    }}
     chain dns_filter {{
         type filter hook output priority filter; policy accept;
-        meta skuid {{ {set} }} ip daddr != 127.0.0.0/8 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
-        meta skuid {{ {set} }} ip6 daddr != ::1 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
-        meta skuid {{ {set} }} ip daddr {{ {DOH_V4} }} meta l4proto {{ tcp, udp }} th dport 443 reject
-        meta skuid {{ {set} }} ip6 daddr {{ {DOH_V6} }} meta l4proto {{ tcp, udp }} th dport 443 reject
-        meta skuid {{ {set} }} udp dport {{ {VPN_UDP} }} reject
-        meta skuid {{ {set} }} tcp dport {{ {VPN_TCP} }} reject
+        meta skuid {set} ip daddr != 127.0.0.0/8 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
+        meta skuid {set} ip6 daddr != ::1 meta l4proto {{ tcp, udp }} th dport {{ 53, 853 }} reject
+        meta skuid {set} ip daddr {{ {DOH_V4} }} meta l4proto {{ tcp, udp }} th dport 443 reject
+        meta skuid {set} ip6 daddr {{ {DOH_V6} }} meta l4proto {{ tcp, udp }} th dport 443 reject
+        meta skuid {set} udp dport {{ {VPN_UDP} }} reject
+        meta skuid {set} tcp dport {{ {VPN_TCP} }} reject
 {only}    }}
 }}
 "
     )
 }
 
-/// The children with a web filter: user id -> account, rules
-pub(super) type Filtered = BTreeMap<u32, (String, Rules)>;
+/// The children with a web filter: user id -> account, rules, its ids
+pub(super) type Filtered = BTreeMap<u32, (String, Rules, Ids)>;
 
 fn log_path(uid: u32) -> String {
     format!("{FILTER_DIR}/{uid}.log")
@@ -139,7 +138,7 @@ impl Applied {
         // nftables first: the sets exist before the filters fill them
         let modes = children
             .iter()
-            .map(|(uid, (_, rules))| (*uid, rules.only_allowed))
+            .map(|(uid, (_, rules, ids))| (*uid, (ids.clone(), rules.only_allowed)))
             .collect();
         let rules = filter_rules(&modes);
         let present = run_quiet("nft", &["list", "table", "inet", TABLE]);
@@ -153,7 +152,7 @@ impl Applied {
                 self.nft = None;
             }
         }
-        for (uid, (user, rules)) in &children {
+        for (uid, (user, rules, _)) in &children {
             self.child_filter(*uid, user, rules, renewed);
             if rules.only_allowed {
                 self.refused_sites(*uid, user, rules, now);
@@ -290,9 +289,16 @@ mod tests {
     /// The web filter's rules only ever apply to the filtered accounts:
     /// every rule that redirects or refuses starts with their ids, and each
     /// child's DNS goes to their own filter
+    /// Children without subordinate ids, user id -> "Only allowed sites"
+    fn children(list: &[(u32, bool)]) -> BTreeMap<u32, (Ids, bool)> {
+        list.iter()
+            .map(|&(id, only)| (id, (Ids::parse("", "", id), only)))
+            .collect()
+    }
+
     #[test]
     fn filters_only_the_chosen_accounts() {
-        let rules = filter_rules(&BTreeMap::from([(1002, false), (1001, false)]));
+        let rules = filter_rules(&children(&[(1002, false), (1001, false)]));
         let acting: Vec<&str> = rules
             .lines()
             .map(str::trim)
@@ -333,10 +339,10 @@ mod tests {
         // Without "Only allowed sites", no other address is refused
         assert!(!rules.contains("@allowed"));
         // One account
-        assert!(filter_rules(&BTreeMap::from([(1001, false)])).contains("meta skuid { 1001 } "));
+        assert!(filter_rules(&children(&[(1001, false)])).contains("meta skuid { 1001 } "));
         // "Only allowed sites" for one of two: only the addresses their
         // filter gave are reachable, for them alone
-        let strict = filter_rules(&BTreeMap::from([(1001, false), (1002, true)]));
+        let strict = filter_rules(&children(&[(1001, false), (1002, true)]));
         assert!(strict.contains("    set allowed4_1002 {\n        type ipv4_addr\n    }\n"));
         assert!(strict.contains("    set allowed6_1002 {\n        type ipv6_addr\n    }\n"));
         assert!(strict.contains(
@@ -348,6 +354,24 @@ mod tests {
         );
         assert!(!strict.contains("_1001"));
         assert_eq!(strict.matches('{').count(), strict.matches('}').count());
+        // The programs of a child's containers (subordinate ids) are
+        // filtered as the child's own, with its filter
+        let subuid = "lea:589824:65536\ntom:524288:65536\n";
+        let mut filters = children(&[(1001, false)]);
+        filters.insert(1002, (Ids::parse(subuid, "lea", 1002), true));
+        filters.insert(1003, (Ids::parse(subuid, "tom", 1003), false));
+        let with_ids = filter_rules(&filters);
+        assert!(with_ids.contains(
+            "meta skuid { 1001, 1002, 1003, 524288-589823, 589824-655359 } ip daddr != 127.0.0.0/8"
+        ));
+        assert!(with_ids.contains(&format!(
+            "meta skuid {{ 1002, 589824-655359 }} ip daddr {{ 127.0.0.53, 127.0.0.54 }} meta l4proto {{ tcp, udp }} th dport 53 dnat ip to {}:53\n",
+            parental_sites::address(1002)
+        )));
+        assert!(with_ids.contains("meta skuid { 1002, 589824-655359 } ip daddr != 127.0.0.0/8 ip daddr != @allowed4_1002 reject\n"));
+        assert!(with_ids.contains("meta skuid { 1003, 524288-589823 } ip daddr { 127.0.0.53"));
+        assert!(with_ids.contains("meta skuid 1001 ip daddr { 127.0.0.53"));
+        assert_eq!(with_ids.matches('{').count(), with_ids.matches('}').count());
     }
 
     /// The lists of public resolvers and VPN ports are well formed (one
