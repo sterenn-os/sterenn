@@ -956,9 +956,12 @@ desktop_tour() {
 # panel must change (the overview's strip of workspaces); if it does not,
 # says which copies of cosmic-workspaces run, who owns its D-Bus name and
 # what it logged.
+# Usage: workspaces_shot [user] [screenshot name]
+#   The session of the test user (04-workspaces) by default; the ISO install
+#   test checks the live user's.
 workspaces_shot() {
-    local running x shot before change
-    running="ps -o pid=,ppid=,etimes=,args= -u ${DEMO_USER} | grep '[c]osmic-workspaces' || true"
+    local user="${1:-${DEMO_USER}}" name="${2:-04-workspaces}" running x shot before change run_dir
+    running="ps -o pid=,ppid=,etimes=,args= -u ${user} | grep '[c]osmic-workspaces' || true"
     vm "${running}" | grep -q . \
         || desktop_problem "cosmic-workspaces, which draws the workspaces overview, was not running in the session"
     pointer 960 0
@@ -977,8 +980,8 @@ workspaces_shot() {
     x=$(( 1920 - (x + 22) + 24 + 2 * 48 ))
     pointer "${x}" 24 click
     sleep 4
-    screenshot "${SHOTS}/04-workspaces"
-    for shot in "${OUT}/${SHOTS}/04-workspaces.png" "${OUT}/${SHOTS}/04-workspaces.ppm"; do
+    screenshot "${SHOTS}/${name}"
+    for shot in "${OUT}/${SHOTS}/${name}.png" "${OUT}/${SHOTS}/${name}.ppm"; do
         [[ -s "${shot}" ]] && break
     done
     # The mean change of the screen below the panel, from 0 to 255: about 3
@@ -997,9 +1000,11 @@ EOF_CHANGE
     elif ! python3 -c "import sys; sys.exit(float(sys.argv[1]) < 1)" "${change}"; then
         desktop_problem "the panel's Workspaces button (at x ${x}) did not open the workspaces overview (screen change ${change})"
         log "Workspaces overview: $(vm "${running}" | tr '\n' ' ')"
-        log "Workspaces overview, D-Bus name: $(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} \
-            busctl --user status com.system76.CosmicWorkspaces 2>&1 | grep -E '^(PID|Comm|CommandLine|Failed)' | tr '\n' ' '" || true)"
-        log "Workspaces overview, its log: $(vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o cat \
+        run_dir="/run/user/$(vm "id -u ${user}" || true)"
+        log "Workspaces overview, D-Bus name: $(vm "runuser -u ${user} -- env XDG_RUNTIME_DIR=${run_dir} \
+            DBUS_SESSION_BUS_ADDRESS=unix:path=${run_dir}/bus busctl --user status com.system76.CosmicWorkspaces 2>&1 \
+            | grep -E '^(PID|Comm|CommandLine|Failed)' | tr '\n' ' '" || true)"
+        log "Workspaces overview, its log: $(vm "journalctl -b _UID=\$(id -u ${user}) --no-pager -o cat \
             | grep -iE 'workspaces|panel-button' | tail -n 20 | tr '\n' ' '" || true)"
     fi
     monitor "sendkey esc"
