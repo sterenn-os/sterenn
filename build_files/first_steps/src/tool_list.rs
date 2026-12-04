@@ -123,7 +123,7 @@ impl Tool {
             ),
             Tool::WebApps => (
                 "Web apps",
-                "Your favourite sites in their own window, with their icon in your apps and the dock.",
+                "Your favorite sites in their own window, with their icon in your apps and the dock.",
                 "WhatsApp, Netflix, Gmail…",
             ),
             Tool::Space => (
@@ -183,7 +183,7 @@ impl Tool {
             ),
             Tool::Rollback => (
                 "Go back",
-                "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are.",
+                "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are.",
                 "To the previous version",
             ),
             Tool::Repair => (

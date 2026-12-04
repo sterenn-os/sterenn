@@ -3,8 +3,9 @@ name: Check app sources
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
 # exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
 # download too much to run in the boot test. Also looks for vulnerabilities
-# published since in the crates of our Rust programs. Runs on Mondays, the
-# day before the stable promotion; a failure opens a "CI failure" issue.
+# published since in the crates of our Rust programs, and for a stable
+# image that stopped moving. Runs on Mondays, the day before the stable
+# promotion; a failure opens a "CI failure" issue.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -94,9 +95,36 @@ jobs:
           manifest-path: build_files/theme/Cargo.toml
           command-arguments: advisories
 
+  # stable moves every Tuesday to a build 7 to 14 days old
+  # (promote-stable.yml): on Monday it is at most 21 days old. Older, a
+  # promotion did not happen and Fedora's fixes wait.
+  stable-age:
+    name: Stable image age
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions: {}
+    steps:
+      - name: The stable image is at most 21 days old
+        env:
+          STABLE: ghcr.io/sterenn-os/sterenn:stable
+        run: |
+          version="$(skopeo inspect --retry-times 3 \
+            --format '{{ index .Labels "org.opencontainers.image.version" }}' "docker://${STABLE}")"
+          day="$(sed -n 's/^[0-9]*\.\([0-9]\{8\}\).*/\1/p' <<< "${version}")"
+          if [[ -z "${day}" ]]; then
+            echo "::error::${STABLE}: no date in its version (${version})"
+            exit 1
+          fi
+          age=$(( ($(date -u +%s) - $(date -u -d "${day}" +%s)) / 86400 ))
+          echo "${STABLE}: version ${version}, ${age} days old"
+          if (( age > 21 )); then
+            echo "::error::stable is ${age} days old: a promotion did not happen (see promote-stable.yml)"
+            exit 1
+          fi
+
   report:
     name: Report the result
-    needs: [check, advisories]
+    needs: [check, advisories, stable-age]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -115,4 +143,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.check.result == 'success' && needs.advisories.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.check.result == 'success' && needs.advisories.result == 'success' && needs.stable-age.result == 'success' && 'success' || 'none') }}

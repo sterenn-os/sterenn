@@ -11,7 +11,7 @@ As configurações desta página estão em **Configurações**, **Acessibilidade
 **Grande** aumenta de uma vez o texto, o ponteiro e as janelas. **Normal** desfaz.
 
 1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
-2. Ao lado de **Exibição**, clique em **Grande**.
+2. Ao lado de **Tela**, clique em **Grande**.
 
 A mesma escolha está na primeira página do tour de primeiros passos. Numa tela pequena, a linha é **Escala da tela**: clique em **Configurações de tela**. Para passos mais finos, abra as **Configurações**, depois **Telas**, e mude a **Escala**.
 

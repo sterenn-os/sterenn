@@ -93,7 +93,7 @@ impl Page {
                     state_icon("system-reboot-symbolic", false),
                     two_lines(
                         row_title(back_to(&previous.version)).into(),
-                        tr("Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
+                        tr("Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
                     ),
                     widget::button::suggested(tr("Restart"))
                         .on_press(Message::Restart)

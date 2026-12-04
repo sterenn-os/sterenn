@@ -167,6 +167,12 @@ merging, run `build-live-iso.yml` by hand on the branch (or right after the
 merge) and check the install test. A Fedora release that ships an older
 COSMIC than the pinned one is never proposed.
 
+Each Fedora release gets fixes for about 13 months: its last day is
+`SUPPORT_END` in the image's `/usr/lib/os-release` (Fedora 45: around
+December 2027). Merge the next release's pull request at least a month
+before that day. If Bluefin's `stable` has not moved by then, open the
+pull request by hand (`BASE_TAG` and `BASE_IMAGE` in the Containerfile).
+
 ## When CI fails
 
 Open the failed run from the issue or the pull request, then the first red

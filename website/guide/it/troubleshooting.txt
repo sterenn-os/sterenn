@@ -15,7 +15,7 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
 
 ## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
-Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
+Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni personali restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
 
 Poi [dicci cosa non va](#report), perché la prossima versione lo corregga.
 
@@ -48,10 +48,10 @@ Un pannello, il dock o una scorciatoia non funziona più bene, l'aspetto di Ster
 2. Fai clic sul pulsante di ciò che vuoi rimettere, poi esci e rientra per finire.
 
 - **L'aspetto di Sterenn OS**, **Ripristina**: i colori, il tema scuro, le icone, i caratteri e lo sfondo. Il pannello, il dock, la tastiera e le scorciatoie restano.
-- **Tutte le impostazioni del desktop**, **Ripristina**: ogni impostazione del desktop torna a quella predefinita. Viene tenuta una copia di quelle attuali.
+- **Tutte le impostazioni del desktop**, **Reimposta**: ogni impostazione del desktop torna a quella predefinita. Viene tenuta una copia di quelle attuali.
 - **App incluse in Sterenn OS**, **Reinstalla**: rimette quelle che sono state rimosse.
 
-!shot repair | Riparare: le app incluse in Sterenn OS, l'aspetto di Sterenn OS con Ripristina e tutte le impostazioni del desktop con Ripristina. | Riparare, in Strumenti di Sterenn OS.
+!shot repair | Riparare: le app incluse in Sterenn OS, l'aspetto di Sterenn OS con Ripristina e tutte le impostazioni del desktop con Reimposta. | Riparare, in Strumenti di Sterenn OS.
 
 ## Un'app non funziona {#apps | Un'app}
 1. Chiudi l'app, poi riaprila.

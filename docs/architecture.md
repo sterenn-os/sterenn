@@ -19,7 +19,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its welcome launcher and installer settings |
+| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings and time zone from the network |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 
@@ -132,9 +132,11 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
 
-Rules are JSON files in `/etc/sterenn/parental-controls/<user>.json`; what
-the service keeps (screen time, more time, sites refused) is in
-`/var/lib/sterenn/parental-controls/`. A child can read its own screen
+Rules are JSON files in `/var/lib/sterenn/parental-rules/<user>.json`, the
+same whichever version of the system starts (older images kept them in
+`/etc/sterenn/parental-controls/`, moved at boot by
+`sterenn-parental-rules-move.service`); what the service keeps (screen time,
+more time, sites refused) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
@@ -212,7 +214,7 @@ refuse everything else.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back", and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`) |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |

@@ -169,6 +169,23 @@ fn language_index() -> Option<usize> {
     })
 }
 
+/// The session language as the system names it ("fr_CH.UTF-8"), in the
+/// same order as the texts: for the names of the apps in their launchers
+pub fn locale() -> String {
+    let first = std::env::var("LANGUAGE").ok().and_then(|list| {
+        list.split(':')
+            .find(|name| !name.is_empty())
+            .map(str::to_owned)
+    });
+    first
+        .or_else(|| {
+            ["LC_ALL", "LC_MESSAGES", "LANG"]
+                .iter()
+                .find_map(|var| std::env::var(var).ok().filter(|value| !value.is_empty()))
+        })
+        .unwrap_or_default()
+}
+
 /// The session language code ("fr", "pt_BR"), when it has a translation
 pub fn language() -> Option<&'static str> {
     let catalog = CATALOG.get()?;

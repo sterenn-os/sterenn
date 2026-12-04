@@ -167,7 +167,7 @@ impl Child {
                 .allowed_today
                 .map(|allowed| allowed.saturating_sub(used))
         });
-        let lang = std::env::var("LANG").unwrap_or_default();
+        let lang = i18n::locale();
         let installed = parental_apps::installed(&lang);
         let apps = apps_shown(&installed, &rules);
         let kept = rules.school_apps_kept();

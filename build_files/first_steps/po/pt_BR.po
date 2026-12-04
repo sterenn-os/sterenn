@@ -195,13 +195,13 @@ msgid "Parental controls"
 msgstr "Controle parental"
 
 msgid "Screen time, bedtime, a family web filter and the apps you allow."
-msgstr "Tempo de tela, hora de dormir, filtro web familiar e apps permitidos."
+msgstr "Tempo de tela, hora de dormir, filtro web familiar e aplicativos permitidos."
 
 msgid "A guided tour"
 msgstr "Um tour guiado"
 
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
-msgstr "Tema, apps do dia a dia e suas referências do Windows ou do Mac."
+msgstr "Tema, aplicativos do dia a dia e suas referências do Windows ou do Mac."
 
 msgid "Sterenn OS Tools"
 msgstr "Ferramentas do Sterenn OS"
@@ -210,13 +210,13 @@ msgid "Backups, printers, changing computers… all without a terminal."
 msgstr "Backups, impressoras, troca de computador… tudo sem terminal."
 
 msgid "Thousands of apps"
-msgstr "Milhares de apps"
+msgstr "Milhares de aplicativos"
 
 msgid "Firefox, Thunderbird and more are installed. COSMIC Store has the rest."
 msgstr "Firefox, Thunderbird e mais já instalados. O resto na COSMIC Store."
 
 msgid "WhatsApp, Netflix, Gmail… in their own window, like an app."
-msgstr "WhatsApp, Netflix, Gmail… em janela própria, como um app."
+msgstr "WhatsApp, Netflix, Gmail… em janela própria, como um aplicativo."
 
 msgid "Firefox protects your privacy"
 msgstr "Firefox protege sua privacidade"
@@ -606,7 +606,7 @@ msgid "Open Flatseal"
 msgstr "Abrir o Flatseal"
 
 msgid "You are ready"
-msgstr "Você está pronto"
+msgstr "Tudo pronto"
 
 msgid "Windows key → the Super key"
 msgstr "Tecla Windows → a tecla Super"
@@ -660,7 +660,7 @@ msgid "Your windows and workspaces at a glance"
 msgstr "Suas janelas e espaços de trabalho num relance"
 
 msgid "Chosen: {}"
-msgstr "Escolhidas: {}"
+msgstr "Escolhidos: {}"
 
 msgid "Install and continue"
 msgstr "Instalar e continuar"
@@ -774,7 +774,7 @@ msgid "Passwords"
 msgstr "Senhas"
 
 msgid "Installed: {}"
-msgstr "Instalado: {}"
+msgstr "Instalados: {}"
 
 msgid "Everything updates by itself"
 msgstr "Tudo se atualiza sozinho"
@@ -810,16 +810,16 @@ msgid "From another Sterenn OS computer"
 msgstr "De outro computador Sterenn OS"
 
 msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
-msgstr "Suas configurações e a lista dos seus apps, com o arquivo salvo lá em Ferramentas do Sterenn OS → Trocar de computador."
+msgstr "Suas configurações e a lista dos seus aplicativos, com o arquivo salvo lá em Ferramentas do Sterenn OS → Trocar de computador."
 
 msgid "Restore…"
 msgstr "Recuperar…"
 
-msgid "Ticked and grey: already installed."
+msgid "Ticked and gray: already installed."
 msgstr "Marcado e cinza: já instalado."
 
 msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
-msgstr "O Homebrew ainda não está pronto: por enquanto só os apps do Flathub podem ser instalados."
+msgstr "O Homebrew ainda não está pronto: por enquanto só os aplicativos do Flathub podem ser instalados."
 
 msgid "LibreOffice, OnlyOffice…"
 msgstr "LibreOffice, OnlyOffice…"
@@ -1014,7 +1014,7 @@ msgid "Best known"
 msgstr "Os mais conhecidos"
 
 msgid "Web apps"
-msgstr "Apps da web"
+msgstr "Aplicativos web"
 
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
@@ -1181,7 +1181,7 @@ msgstr "Calcular"
 
 # The welcome page's Display row (tour_view.rs, display_size.rs)
 msgid "Display"
-msgstr "Exibição"
+msgstr "Tela"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
 msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."

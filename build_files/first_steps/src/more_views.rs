@@ -20,8 +20,10 @@ impl Page {
         if !hw.cpu.is_empty() {
             processor.push(hw.cpu.clone());
         }
-        if hw.cores > 0 {
-            processor.push(fill(tr("{} cores"), &hw.cores.to_string()));
+        match hw.cores {
+            0 => {}
+            1 => processor.push(tr("1 core").to_owned()),
+            n => processor.push(fill(tr("{} cores"), &n.to_string())),
         }
         if hw.memory_gb > 0 {
             processor.push(fill(tr("{} GB of memory"), &hw.memory_gb.to_string()));

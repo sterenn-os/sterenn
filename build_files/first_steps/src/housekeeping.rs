@@ -14,6 +14,7 @@ use crate::system::xdg;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
+use sterenn_apps::parental_rules;
 
 /// Days a file stays in the trash before it is deleted
 pub const TRASH_DAYS: u64 = 30;
@@ -25,7 +26,6 @@ const LOW_SHARE: u64 = 10;
 const LOW_MAX: u64 = 20_000_000_000;
 /// A warning comes back after a week when nothing changed
 const AGAIN: Duration = Duration::from_secs(7 * 24 * 3600);
-const PARENTAL_RULES: &str = "/etc/sterenn/parental-controls";
 const ICON: &str = "sterenn-tools";
 
 pub const TEXTS: &[&str] = &[
@@ -188,11 +188,7 @@ fn last_warning() -> Option<(u8, SystemTime)> {
 
 /// Whether this account is a child of Parental controls (it has rules)
 pub fn is_child() -> bool {
-    std::env::var("USER").is_ok_and(|user| {
-        Path::new(PARENTAL_RULES)
-            .join(format!("{user}.json"))
-            .exists()
-    })
+    std::env::var("USER").is_ok_and(|user| parental_rules::config_path(&user).exists())
 }
 
 /// One notification, with a button that opens the Free up space tool. Waits

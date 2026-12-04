@@ -15,7 +15,7 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
-Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
 
 Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
 
@@ -47,7 +47,7 @@ Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, d
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Reparieren**.
 2. Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.
 
-- **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Thema, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
+- **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Design, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
 - **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
 - **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
 
@@ -55,7 +55,7 @@ Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, d
 
 ## Eine App funktioniert nicht {#apps | Eine App}
 1. Schließen Sie die App und öffnen Sie sie wieder.
-2. Prüfen Sie, ob sie aktuell ist: Öffnen Sie in **COSMIC Store** die **Aktualisierungen** und dann **Alle aktualisieren**.
+2. Prüfen Sie, ob sie aktuell ist: Öffnen Sie im **COSMIC Store** die **Aktualisierungen** und dann **Alle aktualisieren**.
 3. Immer noch kaputt? Entfernen Sie sie und installieren Sie sie neu (siehe [Eine App entfernen](../apps/#remove)). Ihre Dokumente bleiben.
 
 ::: expert

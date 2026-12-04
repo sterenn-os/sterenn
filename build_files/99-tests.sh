@@ -861,7 +861,7 @@ action = root.find("action[@id='io.github.sterenn_os.parental.extend-code']")
 defaults = {key: action.findtext(f"defaults/{key}") for key in ("allow_any", "allow_inactive", "allow_active")}
 assert defaults == {"allow_any": "no", "allow_inactive": "no", "allow_active": "yes"}, defaults
 PY
-systemctl is-enabled sterenn-parental-controls.service
+systemctl is-enabled sterenn-parental-controls.service sterenn-parental-rules-move.service
 command -v dnsmasq nft setfacl notify-send >/dev/null
 # Each child's web filter: "Only allowed sites" needs dnsmasq's nftset option
 dnsmasq --version | grep -qw nftset || { echo "dnsmasq has no nftset support"; exit 1; }
@@ -895,6 +895,7 @@ if echo 1234 | /usr/libexec/sterenn-parental-daemon code-check root 2>/dev/null;
     echo "sterenn-parental-daemon accepted a code without one chosen"; exit 1
 fi
 test ! -e /etc/sterenn/parental-controls
+test ! -e /var/lib/sterenn/parental-rules
 # The child accounts' group and what it restricts: polkit (no VPN of their
 # own, no time zone change) and D-Bus (no lookups around the filter)
 grep -qx 'g sterenn-children -' /usr/lib/sysusers.d/sterenn-parental.conf

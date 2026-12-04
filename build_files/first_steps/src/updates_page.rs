@@ -28,6 +28,14 @@ mod rollback;
 #[path = "updates_details.rs"]
 mod details;
 pub use details::TEXTS as DETAILS_TEXTS;
+// Whether updates go through, the first row's words and the toolbox's
+#[path = "updates_health.rs"]
+mod health;
+pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert};
+// The question before a restart
+#[path = "updates_restart.rs"]
+mod restart;
+pub use restart::TEXTS as RESTART_TEXTS;
 
 const HELPER: &str = "/usr/libexec/sterenn-updates-helper";
 const RELEASES: &str = "https://github.com/sterenn-os/sterenn/releases";
@@ -48,7 +56,7 @@ pub const TEXTS: &[&str] = &[
     "Restart",
     "Go back to it",
     "Back to {} at the next restart",
-    "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one.",
+    "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one.",
     "Version {} is set aside",
     "Back to the version of {} at the next restart",
     "The version of {} is set aside",
@@ -111,6 +119,8 @@ pub enum Busy {
     Keeping,
     /// Switching to an older stable version
     Pinning,
+    /// Turning the automatic updates back on
+    TurningOn,
 }
 
 /// A change asked from the page, which "Try again" runs again when it fails
@@ -122,6 +132,8 @@ pub enum Job {
     Rollback,
     Keep,
     Pin(String),
+    /// Turn the automatic updates back on
+    Automatic,
 }
 
 impl Job {
@@ -132,6 +144,7 @@ impl Job {
             Job::Rollback => Busy::RollingBack,
             Job::Keep => Busy::Keeping,
             Job::Pin(_) => Busy::Pinning,
+            Job::Automatic => Busy::TurningOn,
         }
     }
 
@@ -143,6 +156,7 @@ impl Job {
             Job::Rollback => tr("Go back to it"),
             Job::Keep => tr("Keep it"),
             Job::Pin(_) => tr("Use this one"),
+            Job::Automatic => tr("Turn them back on"),
         }
     }
 
@@ -153,6 +167,7 @@ impl Job {
             Job::Rollback => Message::Rollback,
             Job::Keep => Message::Keep,
             Job::Pin(tag) => Message::Pin(tag.clone()),
+            Job::Automatic => Message::AutomaticOn,
         }
     }
 }
@@ -171,12 +186,16 @@ pub enum Message {
     Older(Result<Vec<String>, String>),
     /// Stay on an older stable version (its tag)
     Pin(String),
+    AutomaticOn,
     /// End of a background command: what it was, and whether it worked
     /// (None: the password prompt was cancelled)
     Done(Job, Outcome),
     /// The card shown in place of a version that cannot be read
     StatusCard(CardMessage),
+    /// Restart: asks first (updates_restart.rs), then restarts or not
     Restart,
+    RestartNow,
+    CancelRestart,
     OpenReleases,
     /// A program a button starts did not start
     Failed(Box<Failed<Message>>),
@@ -215,6 +234,8 @@ pub struct Page {
     status_card: Option<Card<()>>,
     /// The update log, once shown (updates_details.rs)
     log: Option<String>,
+    /// "Restart" pressed: the question before it is shown
+    asking_restart: bool,
 }
 
 /// The parts of the page, each in its own tool (tools.rs): the version and
@@ -263,6 +284,7 @@ fn background(job: Job) -> Task<Message> {
                 Job::Rollback => helper(&["rollback"]).await,
                 Job::Keep => helper(&["keep"]).await,
                 Job::Pin(tag) => helper(&["pin", tag]).await,
+                Job::Automatic => helper(&["automatic", "on"]).await,
             }
         },
         move |result| cosmic::Action::App(Message::Done(job.clone(), result)),
@@ -339,6 +361,7 @@ impl Page {
             failed: None,
             status_card: None,
             log: None,
+            asking_restart: false,
         };
         (page, refresh())
     }
@@ -350,6 +373,7 @@ impl Page {
             Message::Rollback => return self.start(Job::Rollback),
             Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
+            Message::AutomaticOn => return self.start(Job::Automatic),
             Message::ShowOlder => {
                 if self.older.take().is_none() {
                     let image = self
@@ -436,14 +460,8 @@ impl Page {
                     return self.refresh();
                 }
             }
-            Message::Restart => {
-                return failure::launch(
-                    "systemctl",
-                    &["reboot"],
-                    tr("Restart"),
-                    Message::Restart,
-                    Message::Failed,
-                );
+            Message::Restart | Message::RestartNow | Message::CancelRestart => {
+                return self.restart(message);
             }
             Message::OpenReleases => {
                 return failure::launch(
@@ -519,6 +537,7 @@ impl Page {
                 paused: status.channel() == Some(Channel::Pinned),
                 staged: status.staged.as_ref().map(|d| d.version.clone()),
                 version: status.booted.version.clone(),
+                health: status.health.clone(),
             }),
             Err(error) => Err(error.clone()),
         })
@@ -640,19 +659,7 @@ impl Page {
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
             );
         section = section.add(if up_to_date {
-            let mut caption = format!("{}.", crate::when::version(&status.booted.version));
-            if status.booted.channel() != Some(Channel::Stable) {
-                caption = format!("{caption} {channel_text}.");
-            }
-            if let Some(checked) = status.checked.as_ref().and_then(checked_text) {
-                caption = format!("{caption} {checked}");
-            }
-            settings::item_row(vec![
-                standing_icon(Standing::Good),
-                two_lines(row_title(tr("Your computer is up to date")).into(), caption),
-                check,
-            ])
-            .spacing(space_s)
+            self.health_row(status, channel_text, check, space_s)
         } else {
             settings::item_row(vec![
                 state_icon("emblem-ok-symbolic", true),
@@ -667,6 +674,7 @@ impl Page {
                 check,
             ])
             .spacing(space_s)
+            .into()
         });
 
         if let Some(row) = self.progress_row(space_xxs, space_s) {

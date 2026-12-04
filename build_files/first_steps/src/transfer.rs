@@ -51,7 +51,9 @@ pub const TEXTS: &[&str] = &[
     "Your own wallpaper is not in the file: copy the picture, then choose it in Settings.",
     "{} shortcuts start a program: for safety, add them again in Settings.",
     "One shortcut starts a program: for safety, add it again in Settings.",
+    "One setting unknown to this version of Sterenn OS was left out.",
     "{} settings unknown to this version of Sterenn OS were left out.",
+    "One app name was not valid and was left out.",
     "{} app names were not valid and were left out.",
     "The apps could not be installed.",
     "A copy of your previous settings is in {}.",
@@ -661,18 +663,22 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
             &n.to_string(),
         )),
     }
-    let unknown = restore.unknown_settings + report.failed;
-    if unknown > 0 {
-        lines.push(fill(
+    match restore.unknown_settings + report.failed {
+        0 => {}
+        1 => lines
+            .push(tr("One setting unknown to this version of Sterenn OS was left out.").to_owned()),
+        n => lines.push(fill(
             tr("{} settings unknown to this version of Sterenn OS were left out."),
-            &unknown.to_string(),
-        ));
+            &n.to_string(),
+        )),
     }
-    if restore.invalid_apps > 0 {
-        lines.push(fill(
+    match restore.invalid_apps {
+        0 => {}
+        1 => lines.push(tr("One app name was not valid and was left out.").to_owned()),
+        n => lines.push(fill(
             tr("{} app names were not valid and were left out."),
-            &restore.invalid_apps.to_string(),
-        ));
+            &n.to_string(),
+        )),
     }
     lines
 }

@@ -79,7 +79,7 @@ La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño 
 ## Cuando se acaba el tiempo de pantalla {#homework | Tiempo acabado}
 Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del niño, pestaña **Aplicaciones**, **Cuando se acaba el tiempo de pantalla** ofrece otras dos opciones:
 
-- **Aplicaciones para la escuela**, para dejar terminar los deberes: la sesión sigue abierta solo con las aplicaciones y los sitios para la escuela. Elígelos en **Aplicaciones siempre permitidas** (al principio: LibreOffice, GCompris y Scratch) y en **Sitios siempre permitidos**, por ejemplo el sitio web del colegio. Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes.
+- **Aplicaciones para la escuela**, para dejar terminar los deberes: la sesión sigue abierta solo con las aplicaciones y los sitios para la escuela. Elígelos en **Aplicaciones siempre permitidas** (al principio: LibreOffice, GCompris y Scratch) y en **Sitios siempre permitidos**, por ejemplo el sitio web de la escuela. Las demás aplicaciones se cierran, y el niño recibe un aviso un minuto antes.
 - **Solo avisar**, para adolescentes: la sesión sigue abierta, y el niño recibe un aviso de que se acabó el tiempo. El tiempo por encima del límite aparece en amarillo en la pestaña **Historial**.
 
 !shot parental-time-over | El tiempo restante, abierto arriba en la pantalla de Tom: tiempo superado en 25 min, la barra en amarillo, y Pedir más tiempo. | Solo avisar, en la pantalla del niño.
@@ -161,7 +161,7 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.
 
 ::: expert
-El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/etc/sterenn/parental-controls/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`.
+El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/var/lib/sterenn/parental-rules/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

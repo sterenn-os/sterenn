@@ -47,8 +47,8 @@ msgstr "Torna a questa"
 msgid "Back to {} at the next restart"
 msgstr "Ritorno a {} al prossimo riavvio"
 
-msgid "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one."
-msgstr "I tuoi file e le tue impostazioni restano come sono. La versione che lasci non verrà reinstallata: gli aggiornamenti riprendono con la prossima."
+msgid "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one."
+msgstr "I tuoi file e le tue impostazioni personali restano come sono. Account, password e reti Wi-Fi cambiati da allora tornano com’erano. La versione che lasci non verrà reinstallata: gli aggiornamenti riprendono con la prossima."
 
 msgid "Version {} is set aside"
 msgstr "La versione {} è messa da parte"
@@ -291,6 +291,9 @@ msgstr "Sconosciuto"
 msgid "Processor and memory"
 msgstr "Processore e memoria"
 
+msgid "1 core"
+msgstr "1 core"
+
 msgid "{} cores"
 msgstr "{} core"
 
@@ -400,7 +403,7 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 msgid "Reset"
-msgstr "Ripristina"
+msgstr "Reimposta"
 
 msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
 msgstr "Riavviare nelle impostazioni del computer: ordine di avvio, virtualizzazione, Secure Boot…"
@@ -580,7 +583,7 @@ msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. S
 msgstr "Bitwarden: un account gratuito, su questo computer, sul telefono e in Firefox. Secrets e KeePassXC: un file cifrato, senza account."
 
 msgid "Chosen: {}"
-msgstr "Scelti: {}"
+msgstr "Scelte: {}"
 
 msgid "Development"
 msgstr "Sviluppo"
@@ -604,7 +607,7 @@ msgid "Graphics and photos"
 msgstr "Grafica e foto"
 
 msgid "Installed: {}"
-msgstr "Installato: {}"
+msgstr "Installate: {}"
 
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
 msgstr "LibreOffice e OnlyOffice aprono e salvano i file di Word, Excel e PowerPoint."
@@ -794,8 +797,14 @@ msgstr "{} scorciatoie avviano un programma: per sicurezza, aggiungile di nuovo 
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Una scorciatoia avvia un programma: per sicurezza, aggiungila di nuovo nelle Impostazioni."
 
+msgid "One setting unknown to this version of Sterenn OS was left out."
+msgstr "Un’impostazione sconosciuta a questa versione di Sterenn OS è stata esclusa."
+
 msgid "{} settings unknown to this version of Sterenn OS were left out."
 msgstr "{} impostazioni sconosciute a questa versione di Sterenn OS sono state escluse."
+
+msgid "One app name was not valid and was left out."
+msgstr "Un nome di app non era valido ed è stato escluso."
 
 msgid "{} app names were not valid and were left out."
 msgstr "{} nomi di app non erano validi e sono stati esclusi."
@@ -1013,8 +1022,8 @@ msgstr "Rimuovi ciò che non serve più. I tuoi file restano come sono."
 msgid "Repair"
 msgstr "Riparare"
 
-msgid "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are."
-msgstr "Qualcosa non va dall’ultimo aggiornamento? Torna alla versione precedente. I tuoi file e le impostazioni restano come sono."
+msgid "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are."
+msgstr "Qualcosa non va dall’ultimo aggiornamento? Torna alla versione precedente. I tuoi file e le tue impostazioni personali restano come sono."
 
 msgid "Spare the battery"
 msgstr "Preservare la batteria"
@@ -1173,7 +1182,7 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Word and Excel online"
 msgstr "Word ed Excel online"
 
-msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgid "Your favorite sites in their own window, with their icon in your apps and the dock."
 msgstr "I tuoi siti preferiti in una finestra tutta loro, con la loro icona tra le app e nel dock."
 
 
@@ -1257,12 +1266,12 @@ msgid "Parental controls"
 msgstr "Controllo parentale"
 
 msgid "Screen time, bedtime, websites and apps, for each child."
-msgstr "Tempo davanti allo schermo, ora di dormire, siti e app, per ogni bambino."
+msgstr "Tempo di utilizzo, ora di andare a letto, siti e app, per ogni bambino."
 
 msgid "Screen time, bedtime, websites"
-msgstr "Tempo di utilizzo, sonno, siti"
+msgstr "Tempo di utilizzo, orari, siti"
 
-msgid "Ticked and grey: comes with Sterenn OS."
+msgid "Ticked and gray: comes with Sterenn OS."
 msgstr "Spuntato e grigio: incluso in Sterenn OS."
 
 msgid "Your browsers are ready."
@@ -1464,7 +1473,7 @@ msgid "font, fonts, Arial, Times New Roman, Word, Windows, documents"
 msgstr "carattere, caratteri, font, Arial, Times New Roman, Word, Windows, documenti"
 
 msgid "child, children, kids, parental control, screen time, bedtime, family"
-msgstr "bambino, bambini, figli, controllo parentale, tempo davanti allo schermo, ora di dormire, famiglia"
+msgstr "bambino, bambini, figli, controllo parentale, tempo di utilizzo, tempo davanti allo schermo, ora di andare a letto, ora di dormire, famiglia"
 
 msgid "go back, previous version, undo, broken, problem after an update, restore"
 msgstr "tornare indietro, versione precedente, annullare, rotto, problema dopo un aggiornamento, ripristinare"
@@ -1875,10 +1884,10 @@ msgid "Standard account"
 msgstr "Account standard"
 
 msgid "Child account"
-msgstr "Account figlio"
+msgstr "Account per bambini"
 
 msgid "Display"
-msgstr "Visualizzazione"
+msgstr "Schermo"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
 msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
@@ -1933,3 +1942,33 @@ msgstr "Tienila"
 
 msgid "{month} 1"
 msgstr "1º {month}"
+
+msgid "Not checked yet"
+msgstr "Non ancora controllato"
+
+msgid "It looks for an update every day, once online."
+msgstr "Cerca un aggiornamento ogni giorno, quando è connesso."
+
+msgid "Updates are not going through"
+msgstr "Gli aggiornamenti non arrivano più"
+
+msgid "No check has gone through since {}."
+msgstr "Nessun controllo riuscito dal {}."
+
+msgid "No check has gone through yet."
+msgstr "Nessun controllo è ancora riuscito."
+
+msgid "Automatic updates are turned off"
+msgstr "Gli aggiornamenti automatici sono disattivati"
+
+msgid "Security fixes no longer arrive by themselves."
+msgstr "Le correzioni di sicurezza non arrivano più da sole."
+
+msgid "Turn them back on"
+msgstr "Riattivali"
+
+msgid "Update problem"
+msgstr "Problema di aggiornamento"
+
+msgid "The last check that went through was {} days ago."
+msgstr "L’ultimo controllo riuscito risale a {} giorni fa."

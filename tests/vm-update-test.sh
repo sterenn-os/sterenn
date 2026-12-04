@@ -1,11 +1,10 @@
 #!/usr/bin/bash
-# Update test: installs a published image (the current `stable`) to a
-# virtual disk, boots it, logs a user in, then updates it to another
-# published image the way an installed system does (its automatic update
-# pulls it from GHCR, signature checked against the old image's policy).
-# Reboots and checks that the updated system starts cleanly, keeps the
-# user's files and the settings in /etc, and shows the login screen and
-# desktop. Finally rolls back and checks that the old image boots again.
+# Update test: installs a published image (the current `stable`), boots it,
+# logs a user in, then updates it to another published image as an
+# installed system does (its automatic update, signature checked). Checks
+# that the updated system starts cleanly, keeps the user's files and /etc,
+# and shows the login screen and desktop. Then goes back as Go back does:
+# the old image boots again and the update does not bring the version back.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   Both images are registry references, e.g.
@@ -56,8 +55,10 @@ if [[ "$(vm "readlink ${gpt_auto}" || true)" != /dev/null ]]; then
 fi
 
 # 2. Some user data and settings that the update must keep, and a logged in
-# user, as on a real system
+# user, as on a real system. A file among the parental rules of older
+# images, which the update moves to /var.
 vm "echo kept > /etc/sterenn-update-test"
+vm "install -d /etc/sterenn/parental-controls && echo kept > /etc/sterenn/parental-controls/update-test"
 if demo_user && demo_login 00-login-failed-before-update; then
     sleep 30
     vm "pkill -u ${DEMO_USER} -f cosmic-initial-setup" || true
@@ -143,6 +144,10 @@ if vm 'test -e /usr/libexec/sterenn-flatpark-off' \
 fi
 vm "grep -qx kept /etc/sterenn-update-test" \
     || { echo "::error::A change to /etc was lost in the update"; errors=1; }
+if vm 'test -e /usr/lib/systemd/system/sterenn-parental-rules-move.service'; then
+    vm "grep -qx kept /var/lib/sterenn/parental-rules/update-test && test ! -e /etc/sterenn/parental-controls" \
+        || { echo "::error::The parental rules were not moved to /var/lib/sterenn/parental-rules"; errors=1; }
+fi
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the update"; errors=1; }
 sleep 20
@@ -153,15 +158,37 @@ desktop_tour || { echo "::error::The test user could not log in after the update
 vm_check_crashes after-update || errors=1
 demo_journal after-update
 
-# 5. Rollback to the old image
-log "Rolling back"
-vm 'bootc rollback' || { echo "::error::bootc rollback failed"; errors=1; }
+# 5. Back to the old image as Go back does it (sterenn-updates-helper,
+# from the updated system): the version left is set aside
+log "Going back"
+hold=/var/lib/sterenn/update-hold
+vm '/usr/libexec/sterenn-updates-helper rollback' \
+    || { echo "::error::Go back (sterenn-updates-helper rollback) failed"; errors=1; }
+vm "grep -q '^${to_digest} ' ${hold}" \
+    || { echo "::error::Go back did not set ${to_digest} aside"; errors=1; }
 vm_reboot
 [[ "$(vm_booted_digest)" == "${from_digest}" ]] \
     || { echo "::error::The rollback did not boot ${from_digest}"; errors=1; }
 CHECK_LEVEL=warning vm_check_system after-rollback || true
 vm "grep -qx kept ~${DEMO_USER}/update-test" \
     || { echo "::error::A file in the home folder was lost in the rollback"; errors=1; }
+# While the channel still serves the version left, the automatic update does
+# not bring it back: sterenn-bootc as uupd runs it, a check and then an
+# upgrade if the check finds one. The channel is ${TO} since the update.
+if vm "grep -q update-hold /usr/libexec/sterenn-bootc"; then
+    check="$(vm '/usr/libexec/sterenn-bootc upgrade --check 2>&1' || true)"
+    log "Update check after going back: $(tail -n 1 <<<"${check}")"
+    if [[ "${check}" != *"No changes in:"* ]]; then
+        log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
+    fi
+    staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+    [[ -z "${staged}" ]] \
+        || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
+    vm "grep -q '^${to_digest} ' ${hold}" \
+        || { echo "::error::The version set aside was forgotten by the update check"; errors=1; }
+else
+    echo "::warning::${FROM} does not set versions aside yet: not checked"
+fi
 
 (( errors == 0 )) || fail "Update test failed (see the logs and screenshots in the artifacts)"
 log "Update test passed: ${FROM} -> ${TO} -> rollback"
