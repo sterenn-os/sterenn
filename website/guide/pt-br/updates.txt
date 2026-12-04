@@ -18,11 +18,13 @@ Abra as **Ferramentas do Sterenn OS** e depois **Atualizar**, ou o aplicativo **
 - **Novidades**, **Ler**: as últimas mudanças, em poucas linhas.
 - **Verificar agora** procura uma atualização na hora. Pede a senha de um responsável ou de um administrador.
 
+As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como o alto da caixa de ferramentas. **Ativar de novo** pede a senha de um responsável ou de um administrador.
+
 ## Concluir uma atualização {#restart | Concluir uma atualização}
-Quando uma nova versão é baixada, a página diz **Pronta para a próxima reinicialização**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar**.
+Quando uma nova versão é baixada, a página diz **Pronta para a próxima reinicialização**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar** e depois em **Reiniciar agora**.
 
 ## Voltar para a versão anterior {#go-back | Voltar atrás}
-Algo deu errado desde a última atualização? Volte para a versão que você tinha antes. Seus arquivos e configurações continuam como estão.
+Algo deu errado desde a última atualização? Volte para a versão que você tinha antes. Seus arquivos e suas configurações pessoais continuam como estão.
 
 1. Abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**.
 2. Clique em **Voltar para esta** e digite a senha de um responsável ou de um administrador.
@@ -30,7 +32,7 @@ Algo deu errado desde a última atualização? Volte para a versão que você ti
 
 !shot go-back | Voltar atrás: a versão de antes da última atualização, com um botão Voltar para esta, e como funciona em três passos. | Voltar atrás, nas Ferramentas do Sterenn OS.
 
-A versão que você deixou não será instalada de novo: as atualizações recomeçam com a próxima, que geralmente corrige o problema. O computador não inicia mais? Veja [Solução de problemas](../troubleshooting/#no-boot).
+Contas, senhas e redes Wi-Fi alteradas desde a atualização voltam a ser como eram. A versão que você deixou não será instalada de novo: as atualizações recomeçam com a próxima, que geralmente corrige o problema. O computador não inicia mais? Veja [Solução de problemas](../troubleshooting/#no-boot).
 
 ## Usar uma versão mais antiga {#older | Uma versão mais antiga}
 Para o caso raro em que voltar uma versão não basta, você pode instalar a versão estável de uma semana passada.

@@ -18,11 +18,13 @@ Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The first li
 - **What's new**, **Read**: the latest changes, in a few lines.
 - **Check now** looks for an update right away. It asks for the password of a parent or an administrator.
 
+Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the top of the toolbox. **Turn them back on** asks for the password of a parent or an administrator.
+
 ## Finish an update {#restart | Finish an update}
-When a new version is downloaded, the page says **Ready for the next restart**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, click **Restart**, after saving your work.
+When a new version is downloaded, the page says **Ready for the next restart**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, save your work, then click **Restart** and **Restart now**.
 
 ## Go back to the previous version {#go-back | Go back}
-Something wrong since the last update? Go back to the version you had before. Your files and settings stay as they are.
+Something wrong since the last update? Go back to the version you had before. Your files and your own settings stay as they are.
 
 1. Open **Sterenn OS Tools**, then **Go back**.
 2. Click **Go back to it**, then type the password of a parent or an administrator.
@@ -30,7 +32,7 @@ Something wrong since the last update? Go back to the version you had before. Yo
 
 !shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Sterenn OS Tools.
 
-The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
+Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
 
 ## Use an older version {#older | An older version}
 For the rare case where going back one version is not enough, you can install the stable version of a past week.

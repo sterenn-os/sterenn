@@ -12,6 +12,7 @@ systemctl enable \
     sterenn-login-pictures.service \
     sterenn-migrate-defaults.service \
     sterenn-parental-controls.service \
+    sterenn-parental-rules-move.service \
     sterenn-user-defaults.service \
     sterenn-root-mount-options.service \
     sterenn-signed-updates.timer \

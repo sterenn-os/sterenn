@@ -161,7 +161,7 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.
 
 ::: expert
-El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/etc/sterenn/parental-controls/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`.
+El filtro web usa el filtro familiar de CleanBrowsing: para bloquear sitios, los nombres de los sitios abiertos en la cuenta del niño se le envían a él en lugar de al servidor DNS habitual. Las reglas de cada niño están en `/var/lib/sterenn/parental-rules/`, su tiempo de pantalla en `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

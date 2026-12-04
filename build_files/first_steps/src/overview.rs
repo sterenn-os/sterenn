@@ -341,6 +341,9 @@ impl Page {
             Some(Ok(System {
                 staged: Some(_), ..
             })) => Summary::Says(tr("Ready at the next restart.").to_owned()),
+            Some(Ok(system)) if system.health.warns() => {
+                Summary::Warns(tr("Update problem").to_owned())
+            }
             Some(Ok(system)) => match firmware {
                 Some(1) => Summary::Warns(tr("One device has an update.").to_owned()),
                 Some(devices) if devices > 1 => {

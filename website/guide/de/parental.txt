@@ -161,7 +161,7 @@ Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Juge
 > warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
 
 ::: expert
-Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in `/etc/sterenn/parental-controls/`, seine Bildschirmzeit in `/var/lib/sterenn/parental-controls/`.
+Der Webfilter nutzt den Familienfilter von CleanBrowsing: Um Websites zu sperren, werden die Namen der auf dem Konto des Kindes geöffneten Websites an ihn statt an den üblichen DNS-Server geschickt. Die Regeln jedes Kindes liegen in `/var/lib/sterenn/parental-rules/`, seine Bildschirmzeit in `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:

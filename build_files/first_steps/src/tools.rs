@@ -106,6 +106,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             TEXTS,
             updates_page::TEXTS,
             updates_page::DETAILS_TEXTS,
+            updates_page::RESTART_TEXTS,
+            updates_page::HEALTH_TEXTS,
             update_progress::TEXTS,
             units::TEXTS,
             maintenance::TEXTS,
@@ -645,8 +647,8 @@ impl Application for App {
     }
 
     /// What did not work, until it is answered; else a tool's own dialog
-    /// (Web apps' question, the question before a change, Change computers
-    /// taking a settings file back)
+    /// (Web apps' question, the question before a change or a restart,
+    /// Change computers taking a settings file back)
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if let Some(card) = self.cards.first() {
             return Some(card.dialog(Message::Card));
@@ -656,6 +658,10 @@ impl Application for App {
             && let Some(dialog) = self.webapps.dialog()
         {
             return Some(dialog.map(Message::WebApps));
+        }
+        // (the question before a restart: Update, Go back, the toolbox's card)
+        if let Some(dialog) = self.updates.dialog() {
+            return Some(dialog.map(Message::Updates));
         }
         self.more.dialog().map(|dialog| dialog.map(Message::More))
     }

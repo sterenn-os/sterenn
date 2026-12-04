@@ -15,8 +15,9 @@ pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, verdict};
 pub use crate::parental_usage::{Day, Usage, day_number};
 
 /// The rules, `<user>.json`, set by a parent in the app (through
-/// sterenn-parental-helper) and readable by everyone
-pub const CONFIG_DIR: &str = "/etc/sterenn/parental-controls";
+/// sterenn-parental-helper) and readable by everyone. In /var, shared by
+/// the versions installed: going back to the previous one keeps them.
+pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// What the service keeps: `<user>.json` (the time used today, written
 /// every few seconds, and the six days before; not readable by the other
 /// children), `<user>.history/<YYYY-MM>.json` (the days of a month,

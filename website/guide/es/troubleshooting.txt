@@ -15,7 +15,7 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
 
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
-Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
+Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
 
 Después, [cuéntanos qué va mal](#report), para que la próxima versión lo corrija.
 

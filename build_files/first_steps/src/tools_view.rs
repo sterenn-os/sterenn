@@ -8,10 +8,14 @@ use super::*;
 
 impl App {
     /// Escape (once the dialog of what did not work is closed), Alt + Left
-    /// and the mouse's back button: one step back. On a tool, what the tool
-    /// has open first (its question, its field, its list), then the toolbox;
-    /// on the toolbox, the search emptied.
+    /// and the mouse's back button: one step back. The question before a
+    /// restart first; on a tool, what the tool has open (its question, its
+    /// field, its list), then the toolbox; on the toolbox, the search
+    /// emptied.
     pub(super) fn back(&mut self) -> Task<Message> {
+        if self.updates.asking_restart() {
+            return self.handle(Message::Updates(updates_page::Message::CancelRestart));
+        }
         let back = match self.tool {
             None => self.overview.back().map(Message::Overview),
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),

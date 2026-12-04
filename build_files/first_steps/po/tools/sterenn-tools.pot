@@ -47,7 +47,7 @@ msgstr ""
 msgid "Back to {} at the next restart"
 msgstr ""
 
-msgid "Your files and settings stay as they are. The version you leave will not be installed again: updates start again with the next one."
+msgid "Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one."
 msgstr ""
 
 msgid "Version {} is set aside"
@@ -1017,7 +1017,7 @@ msgstr ""
 msgid "Repair"
 msgstr ""
 
-msgid "Something wrong since the last update? Go back to the previous version. Your files and settings stay as they are."
+msgid "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are."
 msgstr ""
 
 msgid "Spare the battery"
@@ -1936,4 +1936,34 @@ msgid "Keep it"
 msgstr ""
 
 msgid "{month} 1"
+msgstr ""
+
+msgid "Not checked yet"
+msgstr ""
+
+msgid "It looks for an update every day, once online."
+msgstr ""
+
+msgid "Updates are not going through"
+msgstr ""
+
+msgid "No check has gone through since {}."
+msgstr ""
+
+msgid "No check has gone through yet."
+msgstr ""
+
+msgid "Automatic updates are turned off"
+msgstr ""
+
+msgid "Security fixes no longer arrive by themselves."
+msgstr ""
+
+msgid "Turn them back on"
+msgstr ""
+
+msgid "Update problem"
+msgstr ""
+
+msgid "The last check that went through was {} days ago."
 msgstr ""

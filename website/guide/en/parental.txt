@@ -161,7 +161,7 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 > warn: **For the rules to hold.** Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.
 
 ::: expert
-The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/etc/sterenn/parental-controls/`, their screen time in `/var/lib/sterenn/parental-controls/`.
+The web filter uses the CleanBrowsing family filter: to block sites, the names of the sites opened on the child's account are sent to it instead of the usual DNS server. Each child's rules are in `/var/lib/sterenn/parental-rules/`, their screen time in `/var/lib/sterenn/parental-controls/`.
 :::
 
 related:
