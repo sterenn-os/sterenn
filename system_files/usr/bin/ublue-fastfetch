@@ -15,9 +15,27 @@ if [[ -f "${USER_CONFIG}/config.jsonc" || -f "${USER_CONFIG}/config.json" ]]; th
     exec fastfetch "$@"
 fi
 
-MODE="$(ublue-bling-fastfetch --mode)"
+CONFIG=/usr/share/ublue-os/fastfetch.jsonc
+LOGO="/usr/share/ublue-os/fastfetch/sterenn-$(ublue-bling-fastfetch --mode).txt"
+
+# The logo centred beside the report, whose length depends on the computer
+# (battery, screens, GPUs, apps installed): fastfetch only pads the logo's
+# top, so the report is counted first. Not when options are given, which can
+# change the report.
+padding=()
+if (( $# == 0 )); then
+    report_lines="$(fastfetch --config "${CONFIG}" --logo none --pipe true 2>/dev/null | wc -l)"
+    logo_lines="$(wc -l < "${LOGO}")"
+    if (( report_lines > logo_lines )); then
+        padding=(--logo-padding-top "$(( (report_lines - logo_lines + 1) / 2 ))")
+    else
+        padding=(--logo-padding-top 0)
+    fi
+fi
+
 exec fastfetch \
-    --config /usr/share/ublue-os/fastfetch.jsonc \
-    --logo "/usr/share/ublue-os/fastfetch/sterenn-${MODE}.txt" \
+    --config "${CONFIG}" \
+    --logo "${LOGO}" \
+    "${padding[@]}" \
     --color "$(ublue-bling-fastfetch)" \
     "$@"

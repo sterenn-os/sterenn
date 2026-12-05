@@ -280,7 +280,12 @@ pub fn pin(id: &str, on: bool) {
     if let Some(dir) = file.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let _ = std::fs::write(&file, text);
+    if let Err(error) = crate::system::write_whole(&file, text) {
+        eprintln!(
+            "Could not write the dock's apps in {}: {error}",
+            file.display()
+        );
+    }
 }
 
 /// The dock's app list reads the launchers only when it starts: a launcher

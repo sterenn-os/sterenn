@@ -4,8 +4,8 @@
 // were removed, and firmware updates (GNOME Firmware).
 
 use crate::common::{
-    Standing, ToastAsk, dim_caption, fill, label, row_title, standing_icon, state_icon, switch_row,
-    two_lines,
+    Back, Standing, ToastAsk, dim_caption, fill, label, row_title, standing_icon, state_icon,
+    switch_row, two_lines,
 };
 use crate::failure::{self, Failed, Outcome};
 use crate::housekeeping;
@@ -37,6 +37,8 @@ pub const TEXTS: &[&str] = &[
     "{} in the trash",
     "The trash is empty.",
     "Empty",
+    "Empty the trash?",
+    "The files in it are deleted for good.",
     "Emptying…",
     "Automatically",
     "Delete files that stayed in the trash for more than 30 days",
@@ -88,6 +90,9 @@ pub enum Message {
     State(State),
     CleanUp,
     Reinstall,
+    /// "Empty": the question first (dialog), then EmptyTrash or KeepTrash
+    AskEmpty,
+    KeepTrash,
     EmptyTrash,
     TrashAuto(bool),
     DiskWarning(bool),
@@ -110,6 +115,8 @@ pub struct Page {
     /// What did not work, until the window takes it for its dialog
     /// (tools.rs)
     failed: Option<Failed<Message>>,
+    /// "Empty" was pressed: the question is shown
+    asking_empty: bool,
 }
 
 /// The parts of the page, each in its own tool (tools.rs): disk space and
@@ -221,6 +228,7 @@ impl Page {
             state: None,
             busy: None,
             free_before: None,
+            asking_empty: false,
             // A failure as the screenshot test shows it
             failed: crate::common::preview("failure").then(|| {
                 Failed::new(
@@ -260,7 +268,10 @@ impl Page {
                     cosmic::Action::App(Message::Done(Busy::Reinstalling, result))
                 });
             }
+            Message::AskEmpty => self.asking_empty = true,
+            Message::KeepTrash => self.asking_empty = false,
             Message::EmptyTrash => {
+                self.asking_empty = false;
                 self.busy = Some(Busy::Emptying);
                 let args = vec!["trash".to_owned(), "--empty".to_owned()];
                 return Task::perform(failure::run("gio", args, None), |result| {
@@ -358,6 +369,32 @@ impl Page {
     /// How many of the apps that come with Sterenn OS were removed
     pub fn missing(&self) -> usize {
         self.state.as_ref().map_or(0, |state| state.missing.len())
+    }
+
+    /// Escape, Alt + Left: the question takes itself back first
+    pub fn back(&self) -> Back<Message> {
+        if self.asking_empty {
+            Back::Page(Message::KeepTrash)
+        } else {
+            Back::Leave
+        }
+    }
+
+    /// Emptying the trash cannot be undone: asked first, in a dialog over
+    /// the window, as removing a web app
+    pub fn dialog(&self) -> Option<Element<'_, Message>> {
+        self.asking_empty.then(|| {
+            widget::dialog()
+                .title(tr("Empty the trash?"))
+                .body(tr("The files in it are deleted for good."))
+                .primary_action(
+                    widget::button::destructive(tr("Empty")).on_press(Message::EmptyTrash),
+                )
+                .secondary_action(
+                    widget::button::standard(tr("Cancel")).on_press(Message::KeepTrash),
+                )
+                .into()
+        })
     }
 
     /// One part of the page (tools.rs gives it its title and frame)
@@ -461,7 +498,7 @@ impl Page {
         } else if state.trash > 0 {
             trash_row.push(
                 widget::button::standard(tr("Empty"))
-                    .on_press_maybe(idle.then_some(Message::EmptyTrash))
+                    .on_press_maybe(idle.then_some(Message::AskEmpty))
                     .into(),
             );
         }

@@ -91,6 +91,12 @@ live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel 
     | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
 [[ "${live_desktop}" == COSMIC ]] \
     || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
+# The terminal's welcome banner, as the live session's first terminal prints it
+live_banner="$(banner_check liveuser)"
+echo "${live_banner}"
+while IFS= read -r line; do
+    [[ "${line}" == "FAIL "* ]] && error "Live session: ${line#FAIL }"
+done <<< "${live_banner}"
 
 # The live session's time zone, found from the network with Fedora's GeoIP
 # service: the installer starts on it. That service is outside Sterenn OS,

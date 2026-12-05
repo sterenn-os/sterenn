@@ -143,6 +143,18 @@ msgstr "Mehr Zeit für {}"
 msgid "A parent confirms with their password."
 msgstr "Ein Elternteil bestätigt mit seinem Passwort."
 
+msgid "You confirm with your password."
+msgstr "Sie bestätigen mit Ihrem Passwort."
+
+msgid "More time…"
+msgstr "Mehr Zeit…"
+
+msgid "More time given to {}."
+msgstr "{} hat mehr Zeit bekommen."
+
+msgid "Screen time is used up for today."
+msgstr "Die Bildschirmzeit ist für heute aufgebraucht."
+
 msgid "{} minutes left"
 msgstr "Noch {} Minuten"
 
@@ -262,6 +274,12 @@ msgstr "Die App {} ist nicht erlaubt"
 
 msgid "A parent must allow it first in Parental controls."
 msgstr "Ein Elternteil muss sie zuerst im Jugendschutz erlauben."
+
+msgid "The site {} is not allowed"
+msgstr "Die Website {} ist nicht erlaubt"
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr "Auf diesem Konto öffnen sich nur die Websites, die ein Elternteil erlaubt hat. Frag einen Elternteil, wenn du sie brauchst."
 
 msgid "Program blocked"
 msgstr "Programm gesperrt"
@@ -994,8 +1012,8 @@ msgstr "Elterncode gespeichert"
 msgid "Parental code removed"
 msgstr "Elterncode entfernt"
 
-msgid "A parent confirms with the parental code."
-msgstr "Ein Elternteil bestätigt mit dem Elterncode."
+msgid "A parent confirms with the parental code or their password."
+msgstr "Ein Elternteil bestätigt mit dem Elterncode oder seinem Passwort."
 
 msgid "To give {time} to {name}."
 msgstr "Um {name} {time} zu geben."
@@ -1005,9 +1023,6 @@ msgstr "Um das heutige Limit von {} aufzuheben."
 
 msgid "A parent types their code."
 msgstr "Ein Elternteil gibt seinen Code ein."
-
-msgid "Use the password"
-msgstr "Das Passwort verwenden"
 
 msgid "Confirm"
 msgstr "Bestätigen"
@@ -1020,6 +1035,27 @@ msgstr "Falscher Code. Noch {} Versuche."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Zu viele Versuche. Ein neuer Code ist um {} möglich."
+
+msgid "Use a parent's password"
+msgstr "Passwort eines Elternteils verwenden"
+
+msgid "A parent's password"
+msgstr "Passwort eines Elternteils"
+
+msgid "The parent chosen types their password."
+msgstr "Das gewählte Elternteil gibt sein Passwort ein."
+
+msgid "{} types their password."
+msgstr "{} gibt das eigene Passwort ein."
+
+msgid "Wrong password. 1 try left."
+msgstr "Falsches Passwort. Noch 1 Versuch."
+
+msgid "Wrong password. {} tries left."
+msgstr "Falsches Passwort. Noch {} Versuche."
+
+msgid "Too many tries. A new try is possible at {}."
+msgstr "Zu viele Versuche. Ein neuer Versuch ist um {} möglich."
 
 # The family check-up: its page, and its line on the home page
 msgid "Family check-up"

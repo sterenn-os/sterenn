@@ -56,12 +56,13 @@ fn frosted(mut builder: ThemeBuilder) -> ThemeBuilder {
 /// - "Thickness" Low: the arcs stay visible as soft lines behind windows,
 ///   the panel and the dock;
 /// - "Glass opacity" 0.2 in the dark theme (surfaces about 45 % opaque),
-///   0.35 in the light theme (about 63 %), which keeps dark text readable.
+///   1.0 in the light theme (about 91 %, the most COSMIC allows): thinner,
+///   it turns mid-blue over the wallpaper and colored text falls below 4.5:1.
 ///
 /// The panel and the dock use the theme's background: the same glass.
 const THICKNESS: BlurStrength = BlurStrength::Low;
 const GLASS_OPACITY_DARK: f32 = 0.2;
-const GLASS_OPACITY_LIGHT: f32 = 0.35;
+const GLASS_OPACITY_LIGHT: f32 = 1.0;
 
 /// Frosted glass of earlier images: (thickness, glass opacity)
 const GLASS_0_8: (BlurStrength, f32) = (BlurStrength::High, 0.8);
@@ -271,11 +272,13 @@ mod tests {
     fn glass_opacity_like_cosmic_settings() {
         // COSMIC Settings' default glass opacity (0.5) changes nothing
         assert_eq!(glass_alpha_map(0.5), AlphaMap::default());
-        // More glass opacity, more opaque surfaces
+        // More glass opacity, more opaque surfaces: thinner than COSMIC's
+        // default in the dark theme, thicker in the light one
         let alpha = |glass| glass_alpha_map(glass).blurred_alpha(THICKNESS);
-        assert!(alpha(GLASS_OPACITY_DARK) < alpha(GLASS_OPACITY_LIGHT));
-        assert!(alpha(GLASS_OPACITY_LIGHT) < alpha(0.5));
         assert!(alpha(GLASS_OPACITY_DARK) > 0.0);
+        assert!(alpha(GLASS_OPACITY_DARK) < alpha(0.5));
+        assert!(alpha(GLASS_OPACITY_LIGHT) > alpha(0.5));
+        assert!(alpha(GLASS_OPACITY_LIGHT) < 1.0);
     }
 
     #[test]

@@ -169,6 +169,7 @@ pub const TEXTS: &[&str] = &[
     "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
     "Reset",
     "Every desktop setting goes back to the defaults. A copy is kept in your settings folder.",
+    "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones.",
     "Log out and back in to finish.",
     "Save",
     "No printer added yet.",
@@ -740,8 +741,8 @@ impl Page {
     /// pushed the rows after it down)
     fn question(&self) -> Option<Element<'_, Message>> {
         let job = self.asking?;
-        let confirm = if job == Job::ResetConfig {
-            // Settings lost (a copy kept): the warning style
+        let confirm = if matches!(job, Job::ResetConfig | Job::ResetTheme) {
+            // Settings lost: the warning style
             widget::button::destructive(tr(job.confirm()))
         } else {
             widget::button::suggested(tr(job.confirm()))

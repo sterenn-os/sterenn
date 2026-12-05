@@ -143,6 +143,18 @@ msgstr "Mais tempo para {}"
 msgid "A parent confirms with their password."
 msgstr "Um responsável confirma com a senha dele."
 
+msgid "You confirm with your password."
+msgstr "Você confirma com a sua senha."
+
+msgid "More time…"
+msgstr "Mais tempo…"
+
+msgid "More time given to {}."
+msgstr "Tempo extra dado a {}."
+
+msgid "Screen time is used up for today."
+msgstr "O tempo de tela acabou por hoje."
+
 msgid "{} minutes left"
 msgstr "Faltam {} minutos"
 
@@ -262,6 +274,12 @@ msgstr "O aplicativo {} não é permitido"
 
 msgid "A parent must allow it first in Parental controls."
 msgstr "Um responsável precisa permiti-lo primeiro no Controle parental."
+
+msgid "The site {} is not allowed"
+msgstr "O site {} não é permitido"
+
+msgid "This account only opens the sites a parent allowed. Ask a parent if you need it."
+msgstr "Nesta conta, só abrem os sites que um responsável permitiu. Peça a um responsável se precisar."
 
 msgid "Program blocked"
 msgstr "Programa bloqueado"
@@ -994,8 +1012,8 @@ msgstr "Código dos responsáveis salvo"
 msgid "Parental code removed"
 msgstr "Código dos responsáveis removido"
 
-msgid "A parent confirms with the parental code."
-msgstr "Um responsável confirma com o código dos responsáveis."
+msgid "A parent confirms with the parental code or their password."
+msgstr "Um responsável confirma com o código dos responsáveis ou a senha dele."
 
 msgid "To give {time} to {name}."
 msgstr "Para dar {time} a {name}."
@@ -1005,9 +1023,6 @@ msgstr "Para tirar o limite de hoje de {}."
 
 msgid "A parent types their code."
 msgstr "Um responsável digita o código dele."
-
-msgid "Use the password"
-msgstr "Usar a senha"
 
 msgid "Confirm"
 msgstr "Confirmar"
@@ -1020,6 +1035,27 @@ msgstr "Código errado. Restam {} tentativas."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Tentativas demais. Um novo código é possível às {}."
+
+msgid "Use a parent's password"
+msgstr "Usar a senha de um responsável"
+
+msgid "A parent's password"
+msgstr "Senha de um responsável"
+
+msgid "The parent chosen types their password."
+msgstr "O responsável escolhido digita a senha dele."
+
+msgid "{} types their password."
+msgstr "{} digita a própria senha."
+
+msgid "Wrong password. 1 try left."
+msgstr "Senha errada. Resta 1 tentativa."
+
+msgid "Wrong password. {} tries left."
+msgstr "Senha errada. Restam {} tentativas."
+
+msgid "Too many tries. A new try is possible at {}."
+msgstr "Tentativas demais. Uma nova tentativa é possível às {}."
 
 # The family check-up: its page, and its line on the home page
 msgid "Family check-up"

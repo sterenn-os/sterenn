@@ -1245,8 +1245,17 @@ first_steps_shots() {
 # (tests/screenshot-sheet.py).
 TERMINAL_PROJECT=projects/hello
 
+# The welcome banner as a terminal of user $1's desktop prints it
+# (tests/vm-banner-check.sh): its log, with "FAIL <reason>" lines
+banner_check() {
+    local log
+    log="$(vm "bash -s -- $1" < "${TESTS_DIR}/vm-banner-check.sh" 2>&1)" \
+        || log="FAIL could not check the welcome banner: ${log}"
+    echo "${log}"
+}
+
 terminal_checks() {
-    local result line
+    local result line banner
     result="$(vm "runuser -u ${DEMO_USER} -- bash -l -s -- ${TERMINAL_PROJECT}" \
         < "${TESTS_DIR}/vm-terminal-checks.sh" 2>&1)" \
         || result="FAIL could not run the checks as ${DEMO_USER}: ${result}"
@@ -1256,6 +1265,9 @@ terminal_checks() {
             | grep -q '^UWELCOME_SHOWN='; then
         result+=$'\nFAIL the desktop session exports UWELCOME_SHOWN, so terminals show no welcome banner'
     fi
+    banner="$(banner_check "${DEMO_USER}")"
+    echo "${banner}"
+    result+=$'\n'"${banner}"
     while IFS= read -r line; do
         [[ "${line}" == "FAIL "* ]] && warn "terminal: ${line#FAIL }"
     done <<< "${result}"
@@ -2452,6 +2464,17 @@ PROBE
         || problem "the parental code was refused"
     [[ "$(vm "echo 1357 | /usr/libexec/sterenn-parental-daemon code-check ${DEMO_USER}; echo \$?" 2>/dev/null \
         | tail -n 1)" == 10 ]] || problem "a wrong parental code was not refused"
+    # Or a parent's password, the parent chosen in the window: checked by
+    # the service against the account's own. A system account, so no list
+    # or login screen shows it.
+    vm "useradd -r -M -G wheel -s /sbin/nologin sterenn-parent-test \
+            && echo sterenn-parent-test:${DEMO_PASSWORD} | chpasswd" \
+        || problem "could not add a parent for the password check"
+    vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} sterenn-parent-test" \
+        >/dev/null || problem "a parent's password was refused"
+    [[ "$(vm "echo ${DEMO_PASSWORD} | /usr/libexec/sterenn-parental-daemon password-check ${DEMO_USER} ${PARENTAL_CHILD}; echo \$?" \
+        2>/dev/null | tail -n 1)" == 13 ]] || problem "a child's password was taken for a parent's"
+    vm "userdel sterenn-parent-test" || true
     # The more time window's step where a parent types the code
     if demo_start STERENN_PARENTAL_PREVIEW=code /usr/libexec/sterenn-parental-controls --more-time; then
         sleep 10

@@ -171,6 +171,12 @@ msgstr "Der Papierkorb ist leer."
 msgid "Empty"
 msgstr "Leeren"
 
+msgid "Empty the trash?"
+msgstr "Papierkorb leeren?"
+
+msgid "The files in it are deleted for good."
+msgstr "Die Dateien darin werden endgültig gelöscht."
+
 msgid "Emptying…"
 msgstr "Wird geleert…"
 
@@ -338,6 +344,9 @@ msgstr "Dunkles Design"
 
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Alle Desktop-Einstellungen gehen auf die Vorgaben zurück. Eine Kopie bleibt in Ihrem Einstellungsordner."
+
+msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
+msgstr "Farben, Thema, Schriften und Hintergrund werden wieder die von Sterenn OS."
 
 msgid "Firmware settings (BIOS/UEFI)"
 msgstr "Firmware-Einstellungen (BIOS/UEFI)"
@@ -1161,6 +1170,9 @@ msgstr "Plakate und Karten"
 msgid "Remove {}?"
 msgstr "{} entfernen?"
 
+msgid "Remove {}"
+msgstr "{} entfernen"
+
 msgid "You will have to sign in again if you add it back."
 msgstr "Wenn Sie sie wieder hinzufügen, müssen Sie sich erneut anmelden."
 
@@ -1301,8 +1313,8 @@ msgstr "Er heißt dann {}: ohne Leerzeichen und Akzente, höchstens 30 Zeichen."
 msgid "Use at least one letter or digit."
 msgstr "Verwenden Sie mindestens einen Buchstaben oder eine Ziffer."
 
-msgid "Could not switch user: the screen could not be locked."
-msgstr "Benutzerwechsel nicht möglich: Der Bildschirm konnte nicht gesperrt werden."
+msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
+msgstr "Benutzerwechsel nicht möglich: Der Bildschirm konnte nicht gesperrt werden. Sperren Sie ihn mit Super + Esc und wählen Sie dann Benutzer wechseln."
 
 msgid "Open the guide"
 msgstr "Anleitung öffnen"
@@ -1832,11 +1844,11 @@ msgstr "Die geführte Tour vom ersten Start."
 msgid "Talk to someone"
 msgstr "Mit jemandem sprechen"
 
-msgid "Other users and the makers of Sterenn OS answer. Needs a free GitHub account."
-msgstr "Andere Nutzer und die Macher von Sterenn OS antworten. Braucht ein kostenloses GitHub-Konto."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgstr "Andere Nutzer und die Macher von Sterenn OS antworten, auf GitHub, der Website, auf der es entsteht. Braucht ein kostenloses Konto: Eine E-Mail-Adresse genügt."
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs a GitHub account."
-msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten. Braucht ein GitHub-Konto."
+msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
+msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten. Braucht dasselbe kostenlose GitHub-Konto."
 
 msgid "Open Files"
 msgstr "Dateien öffnen"
