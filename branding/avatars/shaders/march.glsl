@@ -10,6 +10,15 @@ vec2 map(vec3 p);
 #endif
 // Light of the sky on the subject.
 #define AMBIENT (SKY_IN * .35)
+// Light from below, on matte and on shiny parts: the blue of a planet, or
+// the ground of a picture that has one (GROUND, from avatars.json).
+#ifdef GROUND
+#define BOUNCE GROUND
+#define BELOW GROUND
+#else
+#define BOUNCE hex(0x3f7fe0)
+#define BELOW hex(0x4f9dff)
+#endif
 vec2 march(vec3 ro, vec3 rd) {
   float t = 0., m = -1.;
   for (int i = 0; i < 160; i++) {
@@ -46,7 +55,7 @@ vec3 envMap(vec3 rd) {
   vec3 L = normalize(SUN);
   float up = rd.y * .5 + .5;
   vec3 c = mix(sky * 1.2 + .02, vec3(.42, .47, .58), smoothstep(.5, 1., up));
-  c = mix(c, hex(0x4f9dff) * .45 + sky * .8, smoothstep(.4, .05, up) * .7);
+  c = mix(c, BELOW * .45 + sky * .8, smoothstep(.4, .05, up) * .7);
   c += vec3(1., .97, .92) * (smoothstep(.985, .999, dot(rd, L)) * 12. + pow(sat(dot(rd, L)), 10.) * 1.3 + pow(sat(dot(rd, L)), 2.5) * .5);
   c += vec3(.9, .95, 1.) * pow(sat(dot(rd, normalize(vec3(.8, .25, .35)))), 6.) * .6;
   return c;
@@ -63,7 +72,7 @@ vec3 light(vec3 p, vec3 n, vec3 v, Mat m) {
   vec3 key = vec3(1., .96, .9) * 1.55;
   vec3 dif = m.alb * (1. - m.metal) * (sat(ndl) * sh * key
     + (sky * 1.1 + .13) * (.5 + .5 * n.y) * ao
-    + hex(0x3f7fe0) * .30 * (.5 - .5 * n.y) * ao
+    + BOUNCE * .30 * (.5 - .5 * n.y) * ao
     + vec3(.7, .8, 1.) * .22 * sat(dot(n, normalize(vec3(.8, .1, .5)))) * ao);
   vec3 f0 = mix(vec3(.04), m.alb, m.metal);
   vec3 h = normalize(L + v);

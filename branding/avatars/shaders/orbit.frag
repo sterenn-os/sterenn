@@ -37,12 +37,15 @@ void main() {
     vec3 e1 = normalize(cross(N, vec3(0, 0, 1))), e2 = cross(N, e1);
     float lon = atan(dot(n, e1), dot(n, e2));
     vec3 q = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
-    float t = lat + .05 * (fbm(vec3(q.x * 3., lat * 8., q.z * 3.), 5) - .5);
-    float band = vnoise(vec3(t * 7., 2.3, 0.)) * .65 + vnoise(vec3(t * 19., 5.1, 0.)) * .35;
-    vec3 pc = mix(hex(0x1f6fc0), hex(0x7fd8ee), smoothstep(.25, .75, band));
-    pc = mix(pc, hex(0xdff6ff), smoothstep(.62, .8, fbm(vec3(q.x * 5., lat * 26., q.z * 5.), 5)) * .7);
+    float t = lat + .03 * (fbm(vec3(q.x * 3., lat * 8., q.z * 3.), 5) - .5);
+    float band = vnoise(vec3(t * 6., 2.3, 0.)) * .8 + vnoise(vec3(t * 17., 5.1, 0.)) * .2;
+    vec3 pc = mix(hex(0x1c5fbd), hex(0x5fbfe6), smoothstep(.2, .8, band));
+    // a few thin white clouds, drawn out along the winds
+    float cloud = smoothstep(.66, .8, fbm(vec3(q.x * 2.2, lat * 46., q.z * 2.2), 5));
+    pc = mix(pc, hex(0xe6f7ff), cloud * .6 * smoothstep(.3, .6, vnoise(vec3(lat * 9., 7., 0.))));
     // one dark storm
     pc = mix(pc, hex(0x123f8a), smoothstep(.2, .1, length(vec2((lon - .3) * .5, lat + .32))));
+    pc = mix(pc, hex(0xe6f7ff), .8 * smoothstep(.05, .02, length(vec2((lon - .36) * .25, lat + .445))));
     float day = smoothstep(-.1, .75, dot(n, L));
     vec3 lit = pc * (day * 1.4 + .02) * (.72 + .28 * n.z);
     lit += hex(0x2a4ab0) * .2 * (1. - day);

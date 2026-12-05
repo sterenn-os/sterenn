@@ -74,7 +74,8 @@
       "#3b4218"
     ],
     "seed": 151,
-    "centered": "x"
+    "centered": "x",
+    "ground": "#8a8882"
   },
   "moon": {
     "sky": [
@@ -119,7 +120,8 @@
       "#7a4218"
     ],
     "seed": 161,
-    "centered": "x"
+    "centered": "x",
+    "ground": "#a8552e"
   },
   "satellite": {
     "sky": [

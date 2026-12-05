@@ -20,10 +20,10 @@ void main() {
   float dust = pow(.5 + .5 * cos(2. * ph + .85), 3.) * smoothstep(.06, .2, rw) * smoothstep(1., .5, rw);
   dust *= .35 + 1.3 * ridged(vec3(gw * 7., 9.), 5);
   vec3 armc = mix(hex(0xffe6c0), hex(0x9cc3ff), smoothstep(.12, .5, rw));
-  vec3 gal = armc * light_ * 4.2;
+  vec3 gal = armc * light_ * 4.8 + hex(0x9cc3ff) * exp(-rw * 3.4) * smoothstep(1.05, .5, rw) * .22;
   gal *= 1. - .78 * sat(dust);
   // star-forming clouds and bright young stars along the arms
-  gal += hex(0xff5f9a) * pow(sat(knots * 2.1 - .86), 2.) * arm * disc * 30. * smoothstep(.12, .3, rw);
+  gal += hex(0xff6fa0) * pow(sat(knots * 2.1 - .93), 2.) * arm * disc * 34. * smoothstep(.12, .3, rw);
   gal += vec3(.8, .9, 1.) * starfield(g, 26., .5, 3.) * (arm + .1) * disc * 5.;
   // the core: round, warm, not flattened as much as the disc
   vec2 b = rot(radians(24.)) * uv; b.y /= .72;

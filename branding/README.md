@@ -249,8 +249,8 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
   sun, the objects are scenes of simple shapes, ray marched (`march.glsl`);
   `lib.glsl` holds the noise, the shapes, the sky and the finish
 - `avatars/avatars.json`: for each picture, the two colors of its sky, the
-  seed of its stars, its textures and the axes along which its subject is
-  centered
+  seed of its stars, its textures, the color of the ground it stands on and
+  the axes along which its subject is centered
 - `avatars/render.js NAME OUT.png [SIZE]`: renders one shader with WebGL 2
   in Playwright's headless Chromium
 - `avatars/build.py`: renders each picture at four times its size, scales it

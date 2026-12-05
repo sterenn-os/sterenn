@@ -15,6 +15,7 @@ const frag = read(`shaders/${name}.frag`);
 const src = [
   process.env.SHADER_DEFINES || '',
   `#define SKY_IN ${hex(avatar.sky[0])}`, `#define SKY_OUT ${hex(avatar.sky[1])}`, `#define SEED ${avatar.seed}.`,
+  avatar.ground ? `#define GROUND ${hex(avatar.ground)}` : '',
   read('shaders/lib.glsl'), frag.includes('vec2 map(') ? read('shaders/march.glsl') : '', frag,
 ].join('\n');
 const textures = Object.entries(avatar.textures || {}).map(([uniform, file]) =>

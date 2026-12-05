@@ -1,76 +1,183 @@
-// A rover on a red planet: six wheels, a camera on its mast, a solar deck.
-const float S = .82;
-const vec3 C = vec3(.0019, .05, 0.);
-const vec3 HILL = vec3(0., -3.345, 0.);
-mat3 pose() { return rotX(radians(11.)) * rotY(radians(-36.)); }
+// A rover on Mars: six metal wheels on their rocker arms, a camera mast, an
+// arm folded at the front, its tracks behind it in the dust.
+const float S = .96;
+const vec3 C = vec3(-.0027, -.02, 0.);
+mat3 pose() { return rotY(radians(-38.)); }
+const float WHEEL = .155;                 // radius of a wheel
+const vec3 AXLE = vec3(.45, -.34, .37);   // middle of the front wheel, near side
+// The camera looks down a little, at the crest of a wide dune.
+const float PITCH = radians(12.);
+const float DUNE = 11.;
+const float SOIL = C.y + S * (AXLE.y - WHEEL + .012);
+
+// One wheel, its axis along z: a drum with chevron ribs, a plate, six
+// spokes and a hub inside.
+vec2 wheel(vec3 w) {
+  float r = length(w.xy), a = atan(w.y, w.x);
+  float rib = .5 + .5 * cos(a * 22. + abs(w.z) * 19.);
+  float drum = max(abs(r - (WHEEL - .016)) - .011 - .005 * rib * rib, abs(w.z) - .075);
+  float a6 = mod(a + PI / 6., PI / 3.) - PI / 6.;
+  vec2 s = r * vec2(cos(a6), sin(a6));
+  float plate = max(r - (WHEEL - .02), abs(w.z - .012) - .006);
+  float spoke = max(max(abs(s.y) - .015, abs(s.x - .085) - .05), abs(w.z - .024) - .014);
+  float hub = max(r - .044, abs(w.z - .03) - .034) - .006;
+  return opU(vec2(drum * .7, 3.), vec2(min(min(plate, spoke), hub), 4.));
+}
 vec2 obj(vec3 q) {
-  // body and its solar deck
-  vec2 res = vec2(sdRoundBox(q - vec3(0, -.08, 0), vec3(.42, .09, .26), .03), 1.);
-  res = opU(res, vec2(sdRoundBox(q - vec3(-.03, .035, 0), vec3(.46, .012, .31), .008), 2.));
-  // six wheels, three a side, and the arms that carry them
   vec3 a = vec3(q.x, q.y, abs(q.z));
-  float wh = 1e3, hub = 1e3;
+  // body, its dark belly, its deck and what is bolted on it
+  vec2 res = vec2(sdRoundBox(q, vec3(.40, .085, .21), .025), 1.);
+  res = opU(res, vec2(sdRoundBox(q - vec3(0, -.058, 0), vec3(.404, .03, .214), .02), 6.));
+  res = opU(res, vec2(sdRoundBox(q - vec3(0, -.09, 0), vec3(.36, .02, .18), .01), 8.));
+  res = opU(res, vec2(sdRoundBox(q - vec3(-.01, .095, 0), vec3(.42, .012, .235), .006), 2.));
+  res = opU(res, vec2(sdRoundBox(q - vec3(.04, .125, -.07), vec3(.1, .02, .07), .008), 1.));
+  res = opU(res, vec2(sdRoundBox(q - vec3(-.1, .118, .12), vec3(.06, .012, .05), .006), 8.));
+  res = opU(res, vec2(sdRoundCyl(q - vec3(-.33, .18, .15), .075, .028, .01), 4.));
+  // wheels, rocker and bogie arms, a post and an axle for each wheel
+  vec3 pivot = vec3(.06, -.01, .25), bogie = vec3(-.22, -.12, .27);
+  float arms = min(sdCapsule(a, pivot, vec3(AXLE.x, -.15, .27), .022), sdCapsule(a, pivot, bogie, .022));
+  arms = min(arms, sdCapsule(a, bogie, vec3(0, -.17, .27), .02));
+  arms = min(arms, sdCapsule(a, bogie, vec3(-AXLE.x, -.17, .27), .02));
+  arms = min(arms, sdRoundCyl((a - pivot).xzy, .03, .04, .01));
   for (int i = -1; i <= 1; i++) {
-    vec3 w = a - vec3(float(i) * .38, -.33, .36);
-    wh = min(wh, sdRoundCyl(w.xzy, .055, .14, .03));
-    hub = min(hub, sdRoundCyl(w.xzy, .062, .06, .01));
-    res = opU(res, vec2(sdCapsule(a, vec3(float(i) * .19, -.12, .3), vec3(float(i) * .38, -.33, .3), .022), 5.));
+    float x = float(i) * AXLE.x;
+    res = opU(res, wheel(a - vec3(x, AXLE.y, AXLE.z)));
+    arms = min(arms, sdCapsule(a, vec3(x, -.15, .27), vec3(x, AXLE.y, .27), .026));
+    arms = min(arms, sdCapsule(a, vec3(x, AXLE.y, .27), vec3(x, AXLE.y, AXLE.z), .028));
   }
-  res = opU(res, vec2(wh, 3.));
-  res = opU(res, vec2(hub, 4.));
-  // mast and camera head
-  res = opU(res, vec2(sdCapsule(q, vec3(.3, .03, .12), vec3(.3, .46, .12), .022), 5.));
-  res = opU(res, vec2(sdRoundBox(q - vec3(.32, .5, .12), vec3(.085, .05, .1), .02), 6.));
-  vec3 e = vec3(q.x - .41, q.y - .5, abs(q.z - .12) - .045);
-  res = opU(res, vec2(sdRoundCyl(e.yxz, .012, .032, .005), 7.));
-  // dish at the back, antenna
-  vec3 d = rotZ(radians(25.)) * (q - vec3(-.3, .2, -.1));
-  res = opU(res, vec2(max(abs(length(d - vec3(0, .22, 0)) - .22) - .008, d.y - .09), 8.));
-  res = opU(res, vec2(sdCapsule(q, vec3(-.3, .04, -.1), vec3(-.3, .2, -.1), .016), 5.));
-  res = opU(res, vec2(sdCapsule(q, vec3(-.36, .04, .18), vec3(-.4, .38, .18), .008), 5.));
+  res = opU(res, vec2(arms, 5.));
+  // mast: a post, a head with one large lens and two small ones
+  vec3 foot = vec3(.29, .10, .12);
+  res = opU(res, vec2(sdRoundCyl(q - foot - vec3(0, .02, 0), .028, .046, .01), 5.));
+  res = opU(res, vec2(sdCapsule(q, foot, foot + vec3(0, .46, 0), .022), 1.));
+  res = opU(res, vec2(sdRoundCyl(q - foot - vec3(0, .46, 0), .02, .034, .008), 5.));
+  vec3 h = q - foot - vec3(.03, .535, 0);
+  res = opU(res, vec2(sdRoundBox(h, vec3(.075, .058, .105), .018), 1.));
+  vec3 l = h - vec3(.075, .004, .048);
+  res = opU(res, vec2(sdRoundCyl(l.yxz, .014, .042, .005), 8.));
+  res = opU(res, vec2(sdRoundCyl((l - vec3(.006, 0, 0)).yxz, .012, .031, .005), 7.));
+  vec3 e = vec3(h.x - .075, h.y - .012, abs(h.z + .05) - .024);
+  res = opU(res, vec2(sdRoundCyl(e.yxz, .012, .019, .004), 8.));
+  res = opU(res, vec2(sdRoundCyl((e - vec3(.005, 0, 0)).yxz, .01, .013, .004), 7.));
+  // power source at the back: a finned cylinder, tilted up
+  vec3 d = q - vec3(-.53, .14, 0);
+  vec3 g = vec3(dot(d.xy, vec2(-.848, .53)), dot(d.xy, vec2(.53, .848)), d.z);
+  float rg = length(g.yz), a8 = mod(atan(g.z, g.y) + PI / 8., PI / 4.) - PI / 8.;
+  float fins = max(max(abs(rg * sin(a8)) - .005, rg - .105), abs(g.x) - .12);
+  res = opU(res, vec2(min(sdRoundCyl(g.yxz, .15, .055, .02), fins), 1.));
+  res = opU(res, vec2(sdCapsule(q, vec3(-.38, .04, 0), vec3(-.45, .1, 0), .03), 5.));
+  // antenna: a gold hexagon on a post, turned to the sky
+  vec3 post = vec3(-.2, .10, -.11);
+  res = opU(res, vec2(sdCapsule(q, post, post + vec3(0, .17, 0), .014), 5.));
+  vec3 k = rotZ(radians(24.)) * rotX(radians(-16.)) * (q - post - vec3(0, .2, 0));
+  vec2 kk = abs(k.xz);
+  res = opU(res, vec2(max(max(kk.x * .866 + kk.y * .5, kk.y) - .115, abs(k.y) - .011), 6.));
+  // arm folded at the front: shoulder, elbow, a turret of tools
+  vec3 sh = vec3(.42, -.01, -.07), el = vec3(.61, .16, -.11), wr = vec3(.60, -.07, .07);
+  res = opU(res, vec2(sdRoundCyl(q - sh, .05, .04, .012), 5.));
+  res = opU(res, vec2(sdCapsule(q, sh, el, .024), 1.));
+  res = opU(res, vec2(sdSphere(q - el, .04), 5.));
+  res = opU(res, vec2(sdCapsule(q, el, wr, .022), 1.));
+  res = opU(res, vec2(sdRoundCyl(q - wr - vec3(0, -.04, 0), .034, .062, .012), 5.));
+  res = opU(res, vec2(sdRoundBox(q - wr - vec3(.055, -.05, .0), vec3(.03, .034, .03), .008), 4.));
+  res = opU(res, vec2(sdRoundBox(q - wr - vec3(-.02, -.055, .055), vec3(.028, .03, .026), .008), 6.));
   return res;
 }
-float ground(vec3 p) {
-  vec3 g = p - HILL;
-  return length(g) - 3. - .03 * fbm(g * 2.5, 4) - .012 * smoothstep(.62, .75, vnoise(g * 9.));
+vec3 inRover(vec3 p) { return transpose(pose()) * (p - C) / S; }
+// The ruts the wheels left: 1 inside, 0 outside.
+float ruts(vec3 q) {
+  return smoothstep(.095, .065, abs(abs(q.z) - AXLE.z)) * smoothstep(AXLE.x + .04, AXLE.x - .12, q.x);
+}
+// A few rocks lying about: where (x, z), how large, then a number of its own.
+float rock(vec3 p, vec4 r) {
+  float y = SOIL - dot(r.xy, r.xy) / (2. * DUNE) + r.z * .25;
+  vec3 q = rotX(r.w * 1.3) * rotY(r.w) * (p - vec3(r.x, y, r.y));
+  return sdRoundBox(q, r.z * vec3(1., .62, .8), r.z * .3) - r.z * .3 * (vnoise(q / r.z * 2.2 + r.w) - .5);
+}
+float rocks(vec3 p) {
+  float d = rock(p, vec4(.86, .52, .085, 1.));
+  d = min(d, rock(p, vec4(-.86, .6, .05, 2.)));
+  d = min(d, rock(p, vec4(.2, .9, .04, 3.)));
+  d = min(d, rock(p, vec4(-.3, .74, .026, 4.)));
+  d = min(d, rock(p, vec4(1.15, -.5, .07, 5.)));
+  d = min(d, rock(p, vec4(-1.2, -.7, .09, 6.)));
+  d = min(d, rock(p, vec4(.6, 1.2, .06, 7.)));
+  d = min(d, rock(p, vec4(-.55, 1.05, .034, 8.)));
+  d = min(d, rock(p, vec4(1.3, .3, .03, 9.)));
+  return min(d, rock(p, vec4(-1.45, .15, .045, 10.)));
+}
+float soil(vec3 p) {
+  float d = length(p - vec3(0, SOIL - DUNE, 0)) - DUNE;
+  if (d > .25) return d;
+  vec3 q = inRover(p);
+  d -= .22 * smoothstep(1., 2.6, length(p.xz)) * (fbm(vec3(p.xz * .55, 3.), 3) - .45);
+  d -= .007 * fbm(vec3(p.xz * 5., 1.), 4);
+  float tread = smoothstep(.2, .35, abs(fract(q.x / .0443 + abs(abs(q.z) - AXLE.z) * 3.) - .5));
+  return d + .012 * ruts(q) * (.6 + .4 * tread);
 }
 vec2 map(vec3 p) {
-  vec2 r = obj(transpose(pose()) * (p - C) / S);
-  return opU(vec2(r.x * S * .85, r.y), vec2(ground(p) * .75, 9.));
+  vec3 q = inRover(p);
+  float far = length(q - vec3(0, .1, 0)) - 1.;
+  vec2 r = far > .25 ? vec2(far, 1.) : obj(q);
+  float s = soil(p);
+  return opU(vec2(r.x * S * .85, r.y), vec2(min(s, s < .4 ? rocks(p) : s) * .75, 9.));
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
-  vec3 ro = vec3(0, .12, 6.), rd = normalize(vec3(uv, -6.));
+  mat3 cam = rotX(-PITCH);
+  vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
+  // dust in the air: the sky pales towards the horizon
+  vec3 mid = vec3(0, SOIL - DUNE, 0) - ro;
+  float above = length(mid - rd * dot(mid, rd)) - DUNE;
+  vec3 haze = mix(SKY_IN, hex(0xf0c9a0), .55) * .8;
+  vec3 col = mix(backdrop(uv), haze, .6 * exp(-max(above, 0.) / .22));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
   if (hit.y > 0.) {
     vec3 p = ro + rd * hit.x, n = normalAt(p), v = -rd;
-    vec3 q = transpose(pose()) * (p - C) / S;
-    Mat m = Mat(vec3(.8), .5, 0., vec3(0));
-    if (hit.y == 1.) m = Mat(hex(0xdcdad2), .4, 0., vec3(0));
+    vec3 q = inRover(p);
+    vec3 dust = hex(0xb86a3c);
+    Mat m = Mat(hex(0xe2dfd6), .45, 0., vec3(0));
+    if (hit.y == 1.) {
+      // seams of the body's panels
+      float seam = smoothstep(.006, .002, abs(abs(q.x) - .2)) * step(abs(q.y), .08);
+      m.alb *= 1. - .3 * seam;
+      // a dark radiator on each side
+      float panel = step(abs(q.x + .0), .15) * step(abs(q.y - .03), .035) * step(.2, abs(q.z)) * step(abs(q.y), .08);
+      m.alb = mix(m.alb, hex(0x2a2e36) * (.8 + .4 * step(.5, fract(q.x * 40.))), panel);
+    }
     else if (hit.y == 2.) {
-      vec2 cell = fract(vec2(q.x + .03, q.z) / vec2(.92, .62) * vec2(7., 4.) + .5);
-      float line = max(smoothstep(.06, .02, min(cell.x, 1. - cell.x)), smoothstep(.06, .02, min(cell.y, 1. - cell.y)));
-      m = Mat(mix(hex(0x12296e), hex(0x8f9db8), line * step(0., n.y * 1. + .0) * step(.03, q.y)), .16, 0., vec3(0));
+      vec2 cell = abs(fract(q.xz / vec2(.14, .118) + .5) - .5);
+      m = Mat(hex(0x565b63) * (1. - .35 * smoothstep(.47, .49, max(cell.x, cell.y))), .5, .4, vec3(0));
     }
-    else if (hit.y == 3.) {
-      vec3 a = vec3(q.x, q.y, abs(q.z));
-      float i = clamp(floor(q.x / .38 + .5), -1., 1.);
-      vec2 w = a.xy - vec2(i * .38, -.33);
-      float tread = step(.5, fract(atan(w.y, w.x) / (2. * PI) * 14.));
-      m = Mat(hex(0x3a3d44) * (.7 + .5 * tread * smoothstep(.1, .13, length(w))), .7, .3, vec3(0));
+    else if (hit.y == 3.) m = Mat(hex(0x8d9198), .5, .6, vec3(0));
+    else if (hit.y == 4.) m = Mat(hex(0xb9bec6), .32, 1., vec3(0));
+    else if (hit.y == 5.) m = Mat(hex(0x4a4e56), .45, .5, vec3(0));
+    else if (hit.y == 6.) {
+      float e = .004;
+      vec3 f = q * 22.;
+      vec3 g = vec3(ridged(f + vec3(e * 22., 0, 0), 3), ridged(f + vec3(0, e * 22., 0), 3), ridged(f + vec3(0, 0, e * 22.), 3)) - ridged(f, 3);
+      n = normalize(n - pose() * g / e * .006 * step(q.y, .0));
+      m = Mat(hex(0xd9a441), .3, 1., vec3(0));
     }
-    else if (hit.y == 4.) m = Mat(hex(0xb4bac2), .35, 1., vec3(0));
-    else if (hit.y == 5.) m = Mat(hex(0x9aa1ab), .4, 1., vec3(0));
-    else if (hit.y == 6.) m = Mat(hex(0xdcdad2), .4, 0., vec3(0));
-    else if (hit.y == 7.) m = Mat(hex(0x0c1220), .06, 0., vec3(0));
-    else if (hit.y == 8.) m = Mat(hex(0xd8d8d2), .45, 0., vec3(0));
-    else if (hit.y == 9.) {
-      vec3 g = p - HILL;
-      m = Mat(mix(hex(0xa8502a), hex(0x6f3118), fbm(g * 4., 5)) * (.8 + .4 * fbm(g * 30., 3)), .95, 0., vec3(0));
+    else if (hit.y == 7.) m = Mat(hex(0x0a1626), .05, 0., vec3(0));
+    else if (hit.y == 8.) m = Mat(hex(0x17191d), .5, 0., vec3(0));
+    if (hit.y < 9.) {
+      // dust thrown up by the wheels, thicker low down
+      float dusty = (.03 + .34 * smoothstep(-.12, -.5, q.y)) * (.5 + fbm(q * 9., 3));
+      if (hit.y != 7.) { m.alb = mix(m.alb, dust, sat(dusty)); m.rough = mix(m.rough, .8, sat(dusty)); m.metal *= 1. - sat(dusty); }
+    }
+    else {
+      float stone = step(rocks(p), soil(p));
+      vec3 sand = mix(hex(0xb5633a), hex(0x8a4526), fbm(vec3(p.xz * 2.2, 0.), 5));
+      sand *= .85 + .3 * fbm(vec3(p.xz * 26., 2.), 3);
+      sand = mix(sand, hex(0x74381f), .55 * ruts(q));
+      vec3 rk = mix(hex(0x4a3a36), dust, smoothstep(.55, .95, n.y) * .45) * (.75 + .5 * vnoise(p * 60.));
+      m = Mat(mix(sand, rk, stone), .95, 0., vec3(0));
     }
     col = light(p, n, v, m);
+    // the far ground fades into the dust of the air
+    if (hit.y == 9.) col = mix(col, haze, .5 * smoothstep(.5, 3.2, -p.z));
   }
   fragColor = finish(col, gl_FragCoord.xy);
 }

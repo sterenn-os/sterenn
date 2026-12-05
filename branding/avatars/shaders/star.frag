@@ -19,12 +19,14 @@ void main() {
     float g = fbm(q * 34., 4), g2 = fbm(q * 9. + .7 * warp(q, 5.), 5), big = fbm(q * 3., 4);
     float t = .55 + .5 * (g - .5) + .7 * (g2 - .5);
     // spots: a few dark cores with a lighter fringe
-    float sp = smoothstep(.70, .76, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
-    float core = smoothstep(.76, .80, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
+    float sp = smoothstep(.735, .775, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
+    float core = smoothstep(.785, .81, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
     vec3 hot = mix(hex(0xe8641a), hex(0xffc23a), smoothstep(.25, .7, t));
     hot = mix(hot, hex(0xfff3c4), smoothstep(.68, .95, t + (big - .5) * .5));
-    hot = mix(hot, hex(0xa83a10), sp * .7);
-    hot = mix(hot, hex(0x4a1606), core);
+    // none at the limb, where a spot would notch the edge
+    float inside = smoothstep(.3, .55, n.z);
+    hot = mix(hot, hex(0xa83a10), sp * .7 * inside);
+    hot = mix(hot, hex(0x4a1606), core * inside);
     // darker, redder towards the limb
     float mu = n.z;
     hot *= mix(vec3(.55, .32, .2), vec3(1.), pow(mu, .55)) * 1.55;
