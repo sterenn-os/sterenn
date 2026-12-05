@@ -15,7 +15,7 @@ lead: Your files, photos, bookmarks and mail come along in a few steps. Do it on
 
 ## Photos from your phone {#phone | Phone photos}
 - **An Android phone**: plug it in with its USB cable, unlock it, and choose file transfer in the notification it shows. The phone opens in Files: the photos are in the **DCIM** folder.
-- **An iPhone, or without a cable**: install **LocalSend** from COSMIC Store, and the free LocalSend app on the phone. On the same Wi-Fi, send the photos from the phone: the computer receives them in **Downloads**.
+- **An iPhone, or without a cable**: open **LocalSend**, already installed, and install the free LocalSend app on the phone. On the same Wi-Fi, send the photos from the phone: the computer receives them in **Downloads**.
 - **Photos already online** (Google Photos, iCloud): open the service's website in Firefox to see or download them.
 
 ## Bookmarks and passwords {#browser | Bookmarks and passwords}

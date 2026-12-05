@@ -32,7 +32,7 @@
   <a class="skip" href="#main">Pular para o conteúdo</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Por quê</a>
         <a class="text" href="../../install/">Instalar</a>
@@ -147,7 +147,7 @@
         <summary><strong>Para usuários experientes</strong></summary>
         <div>
           <div class="code">
-            <pre><code>sudo bootc rollback            # usar a versão anterior na próxima reinicialização
+            <pre tabindex="0"><code>sudo bootc rollback            # usar a versão anterior na próxima reinicialização
 sudo systemctl reboot
 ujust toggle-updates disable   # pausar as atualizações automáticas
 ujust toggle-updates enable    # reativá-las mais tarde</code></pre>
@@ -165,7 +165,7 @@ ujust toggle-updates enable    # reativá-las mais tarde</code></pre>
         <li>Digite os comandos abaixo, cada um seguido de <kbd>Enter</kbd>: eles redefinem as configurações da área de trabalho (seus arquivos e aplicativos não são tocados) e depois reiniciam.</li>
       </ol>
       <div class="code">
-        <pre><code>ujust reset-cosmic-config
+        <pre tabindex="0"><code>ujust reset-cosmic-config
 sudo systemctl reboot</code></pre>
         <button type="button" class="copy" data-copy>Copiar</button>
       </div>
@@ -204,7 +204,7 @@ sudo systemctl reboot</code></pre>
         <div>
           <p>Reparar os Flatpaks instalados, ou abrir um aplicativo com configurações novas tirando os dados dele do caminho (coloque a pasta de volta para desfazer):</p>
           <div class="code">
-            <pre><code>flatpak update
+            <pre tabindex="0"><code>flatpak update
 sudo flatpak repair
 flatpak list --app
 mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
@@ -227,7 +227,7 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
         <div>
           <p>Fechar um aplicativo Flatpak que não responde mais:</p>
           <div class="code">
-            <pre><code>flatpak ps
+            <pre tabindex="0"><code>flatpak ps
 flatpak kill org.example.App</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>
@@ -299,7 +299,7 @@ flatpak kill org.example.App</code></pre>
         <div>
           <p>Rode a atualização manualmente para ver o erro, e confira se as atualizações automáticas estão ativadas:</p>
           <div class="code">
-            <pre><code>ujust update
+            <pre tabindex="0"><code>ujust update
 ujust toggle-updates</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>
@@ -341,7 +341,7 @@ ujust toggle-updates</code></pre>
         <div>
           <p>O mesmo relatório a partir do terminal, e depois os erros da inicialização anterior, se o problema apareceu nela:</p>
           <div class="code">
-            <pre><code>ujust report-bug
+            <pre tabindex="0"><code>ujust report-bug
 sudo journalctl -b -1 -p err --no-pager</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>
@@ -368,7 +368,7 @@ sudo journalctl -b -1 -p err --no-pager</code></pre>
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Linux simples e seguro, para toda a família.</p>
       </div>
       <nav aria-labelledby="footer-discover">

@@ -24,9 +24,19 @@ Die Person kann danach an derselben Stelle ihr Passwort und ihr Bild ändern.
 ## Ein Passwort ändern oder zurücksetzen {#password | Passwörter}
 - **Ihr eigenes Passwort**: Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Klicken Sie auf Ihren Namen, dann auf **Passwort ändern**.
 - **Jemand hat seines vergessen**, ein Kind oder eine erwachsene Person: Ein Elternteil öffnet dieselbe Seite mit seinem Administratorkonto, klickt auf den Namen der Person, dann auf **Passwort ändern**, und tippt ein neues ein.
-- **Sie haben Ihres vergessen, und niemand sonst ist Administrator**: Es lässt sich nicht vom Desktop aus zurücksetzen. Bitten Sie in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions) um Hilfe. Eine zweite erwachsene Person mit Administratorkonto vermeidet diesen Fall.
+- **Sie haben Ihres vergessen, und niemand sonst ist Administrator**: Ein neues wird vom USB-Stick aus gesetzt, siehe [Sie haben Ihr Passwort vergessen](#forgot-password). Eine zweite erwachsene Person mit Administratorkonto vermeidet diesen Fall.
 
 > warn: **Die Passphrase der Festplatte.** Ist die Festplatte verschlüsselt, wird vor dem Start von Sterenn OS eine Passphrase abgefragt. Niemand kann sie wiederherstellen, wenn sie verloren ist: Schreiben Sie sie auf und bewahren Sie sie an einem sicheren Ort auf.
+
+## Sie haben Ihr Passwort vergessen {#forgot-password | Passwort vergessen}
+Wenn niemand sonst Administrator ist, wird ein neues Passwort vom USB-Stick aus gesetzt, mit dem Sterenn OS installiert wurde, oder von einem neuen: siehe die [Installationsanleitung](../../install/). Ist die Festplatte verschlüsselt, braucht es ihre Passphrase.
+
+1. Stecken Sie den USB-Stick ein und starten Sie den Computer davon, wie bei der Installation.
+2. Wenn der Desktop von Sterenn OS erscheint und Ihre Tastatur keine US-Tastatur ist, fügen Sie zuerst ihre Belegung hinzu: siehe [Die Tastaturbelegung ändern](../look/#keyboard-layout). Öffnen Sie dann **Terminal** mit [[Strg]] + [[Alt]] + [[T]]. Tippen Sie `sterenn-reset-password` und drücken Sie dann [[Eingabe]].
+3. Tippen Sie die Passphrase der Festplatte, wenn sie abgefragt wird. Wählen Sie Ihr Konto und tippen Sie dann zweimal das neue Passwort.
+4. Starten Sie den Computer neu und ziehen Sie den USB-Stick ab. Melden Sie sich mit dem neuen Passwort an.
+
+> warn: **Ein Kind könnte dasselbe tun.** Wer den Computer von einem USB-Stick startet, kann ein neues Passwort setzen. Legen Sie ein Passwort im BIOS (UEFI) fest und schalten Sie dort den Start von USB aus: siehe [Jugendschutz: was er nicht verhindern kann](../parental/#limits).
 
 ## Die Person wechseln, ohne Ihre Sitzung zu schließen {#switch-user | Person wechseln}
 Jemand anderes kann den Computer nutzen, während Ihre Apps geöffnet bleiben.

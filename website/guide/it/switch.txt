@@ -15,7 +15,7 @@ lead: I tuoi file, le foto, i segnalibri e la posta ti seguono in pochi passi. F
 
 ## Le foto del telefono {#phone | Foto del telefono}
 - **Un telefono Android**: collegalo con il suo cavo USB, sbloccalo e scegli il trasferimento di file nella notifica che mostra. Il telefono si apre in File: le foto sono nella cartella **DCIM**.
-- **Un iPhone, o senza cavo**: installa **LocalSend** da COSMIC Store, e l'app gratuita LocalSend sul telefono. Sullo stesso Wi-Fi, invia le foto dal telefono: il computer le riceve in **Scaricati**.
+- **Un iPhone, o senza cavo**: apri **LocalSend**, già installato, e installa l'app gratuita LocalSend sul telefono. Sullo stesso Wi-Fi, invia le foto dal telefono: il computer le riceve in **Scaricati**.
 - **Foto già online** (Google Foto, iCloud): apri il sito del servizio in Firefox per vederle o scaricarle.
 
 ## Segnalibri e password {#browser | Segnalibri e password}

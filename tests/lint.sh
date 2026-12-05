@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 mapfile -t scripts < <(
     git ls-files '*.sh'
     # Scripts without the .sh extension, found by their #! line
-    git ls-files -z system_files | while IFS= read -r -d '' file; do
+    git ls-files -z system_files iso_files | while IFS= read -r -d '' file; do
         [[ -f "${file}" && ! -L "${file}" ]] || continue
         head -n 1 "${file}" | grep -qE '^#!.*\b(ba)?sh\b' && echo "${file}"
     done
@@ -81,6 +81,26 @@ while IFS= read -r file; do
     fi
 done < <(git ls-files 'build_files/*/src/*.rs')
 ((long == 0))
+
+# CONTRIBUTING.md's build steps install what the image build installs for
+# the apps (Containerfile.helpers), so that they build on a fresh Fedora
+build_packages="$(awk '/dnf5 -y install cargo/,/&&/' Containerfile.helpers \
+    | sed 's/&&.*//; s/RUN dnf5 -y install//; s/\\//g' | xargs)"
+doc_packages=" $(grep -m 1 '^sudo dnf install cargo' CONTRIBUTING.md | sed 's/^sudo dnf install//') "
+for package in ${build_packages}; do
+    [[ "${doc_packages}" == *" ${package} "* ]] \
+        || { echo "CONTRIBUTING.md: the dnf line misses ${package} (Containerfile.helpers)"; exit 1; }
+done
+
+# Every unit and script of system_files/ is named in docs/architecture.md
+for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
+    'system_files/usr/lib/systemd/user/sterenn-*' 'system_files/usr/libexec/sterenn-*' \
+    'system_files/usr/bin/sterenn-*'); do
+    name="${file##*/}"
+    name="${name%.*}"
+    grep -qE "${name//./\\.}([^a-z-]|$)" docs/architecture.md \
+        || { echo "docs/architecture.md: ${file} is in none of its tables"; exit 1; }
+done
 
 # A comment stays short too: a block of more than 12 lines is documentation
 # (docs/, a script's --help)

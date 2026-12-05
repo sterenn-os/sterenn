@@ -5,7 +5,7 @@ They are the boot test's screenshots (tests/vm-lib.sh) of the image that
 becomes stable (website/fetch-screenshots.sh), shown in every language of
 the website: English (the test system's language, checked by desktop_tour)
 and the dark theme, Sterenn OS's default. A light one means a step before it
-left the session in the light theme, as the ujust checks did (2026-12-01).
+left the session in the light theme.
 
 Light: over a quarter of the middle of the screen, where windows open, is
 white or light grey (light windows: 38 % and more; dark ones: 10 % at most,

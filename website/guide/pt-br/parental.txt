@@ -50,8 +50,8 @@ A aba **Internet** define o que a criança pode abrir, em todos os navegadores e
 
 - **Bloquear sites inadequados** fica ativado desde o início: conteúdo adulto, apostas e sites maliciosos são bloqueados, e a busca segura é obrigatória.
 - **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
-- **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano. Os sites **Bloqueados recentemente** podem ser permitidos com um clique.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
+- **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
 !shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Exceções ao filtro, Só sites permitidos e Sites bloqueados. | A aba Internet de uma criança.
 

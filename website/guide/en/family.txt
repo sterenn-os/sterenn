@@ -25,9 +25,19 @@ The person can then change their password and picture in the same place.
 ## Change or reset a password {#password | Passwords}
 - **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.
 - **Someone forgot theirs**, a child or an adult: a parent opens the same page with their administrator account, clicks the person's name, then **Change password**, and types a new one.
-- **You forgot yours, and no one else is an administrator**: it cannot be reset from the desktop. Ask for help in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). A second adult with an administrator account avoids this.
+- **You forgot yours, and no one else is an administrator**: a new one is set from the USB stick, see [You forgot your password](#forgot-password). A second adult with an administrator account avoids this.
 
 > warn: **The disk passphrase.** If the disk is encrypted, a passphrase is asked before Sterenn OS starts. Nobody can recover it if it is lost: write it down and keep it somewhere safe.
+
+## You forgot your password {#forgot-password | Forgotten password}
+When no one else is an administrator, a new password is set from the USB stick Sterenn OS was installed with, or from a new one: see the [installation guide](../../install/). If the disk is encrypted, its passphrase is needed.
+
+1. Plug in the USB stick and start the computer from it, as for the installation.
+2. When the Sterenn OS desktop shows, and if your keyboard is not a US one, add its layout first: see [Change the keyboard layout](../look/#keyboard-layout). Then open **Terminal** with [[Ctrl]] + [[Alt]] + [[T]]. Type `sterenn-reset-password`, then press [[Enter]].
+3. Type the disk passphrase if it is asked. Choose your account, then type the new password twice.
+4. Restart the computer and take out the USB stick. Log in with the new password.
+
+> warn: **A child could do the same.** Anyone who starts the computer from a USB stick can set a new password. Set a password in the BIOS (UEFI) and turn off starting from USB: see [Parental controls: what they cannot stop](../parental/#limits).
 
 ## Switch person without closing your session {#switch-user | Switch person}
 Someone else can use the computer while your apps stay open.

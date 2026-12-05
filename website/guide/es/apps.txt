@@ -15,7 +15,7 @@ lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, do
 Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de aplicaciones. Una aplicación marcada y en gris viene con Sterenn OS. El recorrido de primeros pasos ofrece la misma selección.
 
 ## Encontrar cualquier otra aplicación {#store | Otras aplicaciones}
-**COSMIC Store** tiene miles de aplicaciones más, gratuitas, de Flathub. Se actualizan solas y no pueden dañar el sistema.
+**COSMIC Store** tiene miles de aplicaciones más, gratuitas, de Flathub. Se actualizan solas y no pueden modificar el sistema. Algunas pueden abrir tus archivos: [A qué puede acceder cada aplicación](../privacy/#permissions) explica cómo comprobarlo.
 
 1. Abre **COSMIC Store**, en el dock.
 2. Escribe el nombre de la aplicación en la búsqueda, arriba a la izquierda, y haz clic en ella.

@@ -37,7 +37,7 @@ Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth
 
 !shot computer-name | Qué hay dentro: el modelo, el procesador, la memoria, la tarjeta gráfica, el almacenamiento y la versión, y el nombre del ordenador mientras se cambia. | Cambiar el nombre del ordenador, en Qué hay dentro.
 
-Los espacios y las tildes se convierten en lo que acepta una red: *Léa's laptop* pasa a ser `Leas-laptop`. La misma página muestra de qué está hecho el ordenador.
+Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de Léa* pasa a ser `Portatil-de-Lea`. La misma página muestra de qué está hecho el ordenador.
 
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
 Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.

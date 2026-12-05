@@ -1,35 +1,16 @@
 #!/usr/bin/env python3
-"""Build the Sterenn theme for Firefox: a static theme (colors and pictures,
-no code).
+"""Build the Sterenn theme for Firefox: a static theme (colors and pictures).
 
-One theme holds both looks: "theme" is the light one and "dark_theme" the
-dark one. Firefox picks the dark one while the desktop is in dark mode (its
--moz-system-dark-theme media query, which follows COSMIC through the settings
-portal), so it switches with COSMIC. Websites follow the theme too (Firefox's
-"Website appearance: Automatic").
+One theme holds both looks; Firefox picks "dark_theme" while COSMIC is dark.
+Dark: the wallpaper's night blue, faint stars across the header, two orbits
+on the right with the logo mark on one, slightly see-through toolbars.
+Light: COSMIC's light colors and the orbits alone. The accents are those
+build_files/theme writes.
 
-Dark: the night blue of the wallpaper with a few faint stars over the whole
-header, and two thin orbits on the right with the logo mark riding on one of
-them, as the default wallpaper's orbits around the mark. The toolbars are
-slightly see-through, as COSMIC's frosted glass, so the stars and the orbits
-show behind them; the selected tab, the address bar and the menus stay
-opaque. Light: COSMIC's light colors with the orbits alone, in the light
-theme's accent, and the mark in its colors for light backgrounds. The accents are those of the COSMIC themes that
-build_files/theme writes: #4f8dff (dark) and #1d47c4 (light), with COSMIC's
-own text color on them for highlights (selected text, the selected address
-bar suggestion, the sidebar's selected row).
-
-Firefox draws the pictures behind the header, from its top: the stars repeat
-across the window's width, the orbits stay at the right end, past the
-address bar.
-
-Firefox installs only add-ons signed by Mozilla, themes included. The image
-ships the signed file, system_files/usr/share/sterenn/firefox/sterenn-theme.xpi,
-made by .github/workflows/sign-firefox-theme.yml from this script's output.
-Any change here needs a new VERSION (Mozilla signs each version once) and a
-new signed file. Firefox installs a newer version when it starts and turns it
-on, also for users who picked another theme, so change the version only when
-the theme changes.
+Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
+this output signed into system_files/usr/share/sterenn/firefox/
+sterenn-theme.xpi. Each change needs a new VERSION (Mozilla signs each once),
+and Firefox turns a new version on even for users who picked another theme.
 
 Usage: python3 build.py OUTPUT_DIR      (writes the theme's files)
        python3 build.py --check XPI     (fails when XPI is not signed, or

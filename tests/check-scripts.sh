@@ -1,14 +1,15 @@
 #!/usr/bin/bash
 # Tests of scripts that run in the person's session (system_files/usr/bin
-# and usr/libexec), with the commands they call replaced by stubs that only
-# log their arguments: nothing here touches the machine.
+# and usr/libexec, iso_files), with the commands they call replaced by stubs
+# that only log their arguments: nothing here touches the machine.
 #
 # - sterenn-docs and sterenn-tips open the documentation in the language of
 #   the session, at a page the website has (website/).
 # - sterenn-switch-user only shows the login screen once the session is
 #   locked, and says so when it could not lock it.
-# - sterenn-report-bug leaves no account or person's name in the error it
-#   puts in the public report.
+# - sterenn-reset-password (live session) sets a forgotten password in each
+#   deployment of the installed system, and only that one.
+# - sterenn-report-bug leaves no name in the error of the public report.
 # Run by tests/lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -155,6 +156,68 @@ not_switched "the lock screen never shows" XDG_SESSION_ID=3 LOCKS=0
 run XDG_SESSION_ID=3 LOCKS=fail TOOLS=missing "${T}/sterenn-switch-user"
 { [[ "${status}" == 1 ]] && grep -q "Could not switch user" <<<"${output}" \
     && ! grep -q "^systemctl" "${LOG}"; } && ok || fail "switch user without Tools: ${output}"
+
+# --- sterenn-reset-password (live session): a forgotten password --------------
+# The disk: an encrypted partition holding a btrfs volume, two deployments
+# of the image in its "root" subvolume. mount links the volume's folders
+# into the mount point, umount takes them out
+D="${T}/disk"
+for deploy in aaa.0 bbb.1; do
+    etc="${D}/root/ostree/deploy/default/deploy/${deploy}/etc"
+    mkdir -p "${etc}"
+    printf '%s\n' "root:x:0:0:root:/root:/bin/bash" "alex:x:1000:1000:Alex:/var/home/alex:/bin/bash" \
+        "lea:x:1001:1001:Léa:/var/home/lea:/bin/bash" "gdm:x:1002:1002::/var/lib/gdm:/sbin/nologin" \
+        > "${etc}/passwd"
+    printf '%s\n' "wheel:x:10:alex" > "${etc}/group"
+    printf '%s\n' 'root:!locked::0:99999:7:::' 'alex:$y$old$alex:20000:0:99999:7:::' \
+        'lea:$y$old$lea:20000:0:99999:7:::' 'gdm:!!:20000::::::' > "${etc}/shadow"
+done
+stub lsblk 'printf "%s\n" "/dev/vda1 vfat" "/dev/vda3 crypto_LUKS"
+[[ ! -e "${T}/opened" ]] || echo "/dev/mapper/sterenn-reset-0 btrfs"'
+stub cryptsetup '[[ "$1" != open ]] || { [[ "$(cat)" == "${PASSPHRASE:-}" ]] && touch "${T}/opened"; }'
+stub mount 'ln -s "${DISK}"/* "${@: -1}"/'
+stub umount 'rm -f "${@: -1}"/*'
+stub udevadm
+# Without its root check: as another user, the script would ask sudo again
+# and again (the commands it needs as root are stubs)
+sed '/^((EUID == 0))/d' iso_files/welcome/sterenn-reset-password > "${T}/reset-password"
+reset_password() { # input lines, then the variables
+    local input="$1"
+    shift
+    : > "${LOG}"
+    rm -f "${T}/opened"
+    status=0
+    output="$(printf '%s\n' "${input}" | env PATH="${STUBS}:${PATH}" DISK="${D}" "$@" \
+        bash "${T}/reset-password" 2>&1)" || status=$?
+}
+inode="$(stat -c %i "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow")"
+# A wrong passphrase, the right one, the first account (Alex), the password twice
+reset_password $'wrong\nsecret\n1\nnew pass\nnew pass' PASSPHRASE=secret
+for deploy in aaa.0 bbb.1; do
+    shadow="${D}/root/ostree/deploy/default/deploy/${deploy}/etc/shadow"
+    hash="$(awk -F: '$1 == "alex" { print $2 }' "${shadow}")"
+    salt="$(cut -d '$' -f 3 <<<"${hash}")"
+    { [[ "${status}" == 0 && "${hash}" == '$6$'* ]] \
+        && [[ "$(openssl passwd -6 -salt "${salt}" 'new pass')" == "${hash}" ]] \
+        && grep -qxF 'lea:$y$old$lea:20000:0:99999:7:::' "${shadow}" \
+        && grep -qxF 'gdm:!!:20000::::::' "${shadow}"; } \
+        && ok || fail "reset password in ${deploy}: ${output} ($(cat "${shadow}"))"
+done
+[[ "$(stat -c %i "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow")" == "${inode}" ]] \
+    && ok || fail "reset password: shadow replaced by another file (its SELinux label would go)"
+grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
+    && ok || fail "reset password: the list of accounts (${output})"
+grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"
+# Three wrong passphrases: nothing found, nothing changed
+cp "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow" "${T}/shadow-before"
+reset_password $'a\nb\nc' PASSPHRASE=secret
+{ [[ "${status}" == 1 ]] && grep -q "No installed Sterenn OS" <<<"${output}" \
+    && cmp -s "${T}/shadow-before" "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow"; } \
+    && ok || fail "reset password with a wrong passphrase: ${output}"
+# Two different passwords: asked again
+reset_password $'secret\n2\none\ntwo\nthree\nthree' PASSPHRASE=secret
+{ [[ "${status}" == 0 ]] && grep -q "not the same" <<<"${output}" \
+    && grep -q "Done: lea" <<<"${output}"; } && ok || fail "reset password, two passwords: ${output}"
 
 # --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
 H="${T}/home"

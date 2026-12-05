@@ -3,15 +3,11 @@
 build (the latest build of main), so a pull request shows what it changes on
 screen, even where nobody looks.
 
-Each screenshot is compared pixel by pixel. Changed pixels are grouped into
-areas; the clocks (top panel, login and lock screens) are ignored. A change
-made only of short single text lines is reported apart, as it is most often
-a date, a version, a free space size or a processor name, which change from
-one build to the next.
-
-Writes a Markdown report (for the run summary) and, when something changed,
-one tall JPEG: for each changed screenshot, before and after side by side
-with the changed areas framed, then each area at full size.
+Changed pixels are grouped into areas; the clocks are ignored, and a change
+made only of short single text lines (a date, a version, a free space, a
+processor name) is reported apart. Writes a Markdown report (for the run
+summary) and, when something changed, one tall JPEG: each changed
+screenshot before and after, its areas framed, then each area at full size.
 
 Usage: tests/screenshot-diff.py <reference dir> <new dir> <report.md> <sheet.jpg> [title]
 Exit status 0 even when screenshots differ: the report is information only.

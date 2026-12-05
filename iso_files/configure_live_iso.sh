@@ -111,12 +111,6 @@ flatpak list --system --columns=application,branch,size
 # Profile matched on os-release (ID=fedora, VARIANT_ID=sterenn or
 # sterenn-nvidia, the image name)
 . /etc/os-release
-# Images built before VARIANT_ID was set (such as stable until its next
-# promotion) lack the line, and the installer then used Fedora's profile.
-# Only the live system's copy changes: installed systems get the image as is.
-if ! grep -q '^VARIANT_ID=' /usr/lib/os-release; then
-    echo "VARIANT_ID=${IMAGE_NAME}" >> /usr/lib/os-release
-fi
 mkdir -p /etc/anaconda/profile.d
 tee /etc/anaconda/profile.d/sterenn.conf <<EOF
 # Anaconda configuration file for Sterenn OS
@@ -156,9 +150,11 @@ EOF
 echo "Sterenn OS release $VERSION_ID" >/etc/system-release
 sed -i 's/ANACONDA_PRODUCTVERSION=.*/ANACONDA_PRODUCTVERSION=""/' /usr/{,s}bin/liveinst || true
 
-# Installer shortcut: on the live user's desktop and first in the COSMIC dock.
-# The installer is not started automatically.
-sed -i 's/^Name=.*/Name=Install sterenn/' /usr/share/applications/liveinst.desktop
+# Installer shortcut: on the live user's desktop and first in the COSMIC dock,
+# not started automatically. Its name is the one the guide and the welcome's
+# button give, in every language of the session (Anaconda's translations go).
+sed -i -e 's/^Name=.*/Name=Install Sterenn OS/' -e '/^Name\[/d' \
+    /usr/share/applications/liveinst.desktop
 # Sterenn OS icon (branding/icons/build.py) instead of Anaconda's
 install -D -m 0644 /app/sterenn-welcome/sterenn-installer.svg \
     /usr/share/icons/hicolor/scalable/apps/sterenn-installer.svg
@@ -286,13 +282,10 @@ for desktop in \
 done
 install -D -m 0644 /app/sterenn-welcome/sterenn-welcome.svg \
     /usr/share/icons/hicolor/scalable/apps/sterenn-welcome.svg
+# A new password for an installed system's account (the guide's "forgot your
+# password", family.txt)
+install -D -m 0755 /app/sterenn-welcome/sterenn-reset-password /usr/bin/sterenn-reset-password
 gtk-update-icon-cache --force /usr/share/icons/hicolor || :
-# COSMIC's first-run assistant is skipped in the live session too. Newer
-# images already give new accounts ~/.config/cosmic-initial-setup-done
-# (build_files/20-cosmic.sh); kept here for the image the ISO is built from,
-# which can be older (pull requests build the ISO from the published image).
-mkdir -p /etc/skel/.config
-touch /etc/skel/.config/cosmic-initial-setup-done
 # The installed system's first steps tour (updates, rollback, ujust...) is not
 # for the live session either: the welcome tour above takes its place.
 rm -f /etc/xdg/autostart/io.github.sterenn_os.FirstSteps.desktop \

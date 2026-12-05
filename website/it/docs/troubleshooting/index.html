@@ -32,7 +32,7 @@
   <a class="skip" href="#main">Vai al contenuto</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Perché</a>
         <a class="text" href="../../install/">Installare</a>
@@ -147,7 +147,7 @@
         <summary><strong>Per utenti esperti</strong></summary>
         <div>
           <div class="code">
-            <pre><code>sudo bootc rollback            # usare la versione precedente al prossimo riavvio
+            <pre tabindex="0"><code>sudo bootc rollback            # usare la versione precedente al prossimo riavvio
 sudo systemctl reboot
 ujust toggle-updates disable   # mettere in pausa gli aggiornamenti automatici
 ujust toggle-updates enable    # riattivarli più tardi</code></pre>
@@ -165,7 +165,7 @@ ujust toggle-updates enable    # riattivarli più tardi</code></pre>
         <li>Scrivi i comandi qui sotto, ognuno seguito da <kbd>Invio</kbd>: ripristinano le impostazioni del desktop (i tuoi file e le tue app non vengono toccati), poi riavviano.</li>
       </ol>
       <div class="code">
-        <pre><code>ujust reset-cosmic-config
+        <pre tabindex="0"><code>ujust reset-cosmic-config
 sudo systemctl reboot</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
@@ -204,7 +204,7 @@ sudo systemctl reboot</code></pre>
         <div>
           <p>Riparare i Flatpak installati, o avviare un’app con impostazioni nuove spostandone da parte i dati (rimetti la cartella al suo posto per annullare):</p>
           <div class="code">
-            <pre><code>flatpak update
+            <pre tabindex="0"><code>flatpak update
 sudo flatpak repair
 flatpak list --app
 mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
@@ -227,7 +227,7 @@ mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old</code></pre>
         <div>
           <p>Chiudere un’app Flatpak che non risponde più:</p>
           <div class="code">
-            <pre><code>flatpak ps
+            <pre tabindex="0"><code>flatpak ps
 flatpak kill org.example.App</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>
@@ -299,7 +299,7 @@ flatpak kill org.example.App</code></pre>
         <div>
           <p>Esegui l’aggiornamento a mano per vedere l’errore, e controlla che gli aggiornamenti automatici siano attivi:</p>
           <div class="code">
-            <pre><code>ujust update
+            <pre tabindex="0"><code>ujust update
 ujust toggle-updates</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>
@@ -341,7 +341,7 @@ ujust toggle-updates</code></pre>
         <div>
           <p>La stessa segnalazione da un terminale, poi gli errori dell’avvio precedente, se il problema è comparso allora:</p>
           <div class="code">
-            <pre><code>ujust report-bug
+            <pre tabindex="0"><code>ujust report-bug
 sudo journalctl -b -1 -p err --no-pager</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>
@@ -368,7 +368,7 @@ sudo journalctl -b -1 -p err --no-pager</code></pre>
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Linux semplice e sicuro, per tutta la famiglia.</p>
       </div>
       <nav aria-labelledby="footer-discover">

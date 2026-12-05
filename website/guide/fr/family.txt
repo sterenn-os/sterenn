@@ -24,9 +24,19 @@ La personne peut ensuite changer son mot de passe et son image au même endroit.
 ## Changer ou réinitialiser un mot de passe {#password | Mots de passe}
 - **Votre propre mot de passe** : ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Cliquez sur votre nom, puis sur **Modifier le mot de passe**.
 - **Quelqu'un a oublié le sien**, un enfant ou un adulte : un parent ouvre la même page avec son compte administrateur, clique sur le nom de la personne, puis sur **Modifier le mot de passe**, et en tape un nouveau.
-- **Vous avez oublié le vôtre, et personne d'autre n'est administrateur** : il ne peut pas être réinitialisé depuis le bureau. Demandez de l'aide dans les [Discussions](https://github.com/sterenn-os/sterenn/discussions). Un deuxième adulte avec un compte administrateur évite ce cas.
+- **Vous avez oublié le vôtre, et personne d'autre n'est administrateur** : un nouveau se choisit depuis la clé USB, voir [Vous avez oublié votre mot de passe](#forgot-password). Un deuxième adulte avec un compte administrateur évite ce cas.
 
 > warn: **La phrase de passe du disque.** Si le disque est chiffré, une phrase de passe est demandée avant que Sterenn OS démarre. Personne ne peut la retrouver si elle est perdue : notez-la et gardez-la en lieu sûr.
+
+## Vous avez oublié votre mot de passe {#forgot-password | Mot de passe oublié}
+Quand personne d'autre n'est administrateur, un nouveau mot de passe se choisit depuis la clé USB qui a servi à installer Sterenn OS, ou depuis une nouvelle : voir le [guide d'installation](../../install/). Si le disque est chiffré, il faut sa phrase de passe.
+
+1. Branchez la clé USB et démarrez l'ordinateur dessus, comme pour l'installation.
+2. Quand le bureau de Sterenn OS s'affiche, et si votre clavier n'est pas un clavier américain, ajoutez d'abord sa disposition : voir [Changer la disposition du clavier](../look/#keyboard-layout). Puis ouvrez **Terminal** avec [[Ctrl]] + [[Alt]] + [[T]]. Tapez `sterenn-reset-password`, puis appuyez sur [[Entrée]].
+3. Tapez la phrase de passe du disque si elle est demandée. Choisissez votre compte, puis tapez deux fois le nouveau mot de passe.
+4. Redémarrez l'ordinateur et retirez la clé USB. Connectez-vous avec le nouveau mot de passe.
+
+> warn: **Un enfant pourrait faire de même.** Toute personne qui démarre l'ordinateur sur une clé USB peut choisir un nouveau mot de passe. Mettez un mot de passe dans le BIOS (UEFI) et désactivez le démarrage sur USB : voir [Contrôle parental : ce qu'il ne peut pas empêcher](../parental/#limits).
 
 ## Changer de personne sans fermer votre session {#switch-user | Changer de personne}
 Quelqu'un d'autre peut utiliser l'ordinateur pendant que vos applications restent ouvertes.

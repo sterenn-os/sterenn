@@ -4,11 +4,11 @@
 #
 # Flatpak apps only get hardware acceleration on NVIDIA through
 # org.freedesktop.Platform.GL.nvidia-<driver version> (and GL32 for 32-bit
-# games), which must match the driver exactly. After an image update brings a
-# new driver, Flatpak installs it only at its next update
-# (flatpak/flatpak#3907); until then apps fall back to software rendering or
-# fail to start. Same approach as Aurora (get-aurora-dev/common,
-# ublue-nvidia-flatpak-runtime-sync, Apache-2.0).
+# games), which must match the driver exactly. After an image update brings
+# a new driver, Flatpak installs it only at its next update (flatpak#3907:
+# this script goes once Flatpak installs it at once); until then apps fall
+# back to software rendering or fail to start. Same approach as Aurora
+# (get-aurora-dev/common, ublue-nvidia-flatpak-runtime-sync, Apache-2.0).
 # Usage: sterenn-nvidia-flatpak-gl check|sync
 #   check: exit 0 when the extensions are missing (sync needed), 1 otherwise
 set -euo pipefail

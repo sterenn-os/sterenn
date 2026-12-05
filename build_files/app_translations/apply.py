@@ -1,19 +1,15 @@
 #!/usr/bin/python3
 """Completes the translations of packaged apps in Sterenn OS's languages.
 
-Some apps that Sterenn OS installs from Fedora have a translation that lags
-behind their texts: Déjà Dup's French translation misses its home screen
-buttons, Input Remapper has no German or Spanish one. Each
-<domain>/<language>.po next to this file holds only the texts that the
-app's own translation lacks (or gets wrong). At build time they are merged
-into the app's compiled translation (.mo), and ours win over the app's.
-
-The build fails when, after the merge, a text that the app's reference
-translations (complete ones, REFERENCE below) translate is still missing in
-one of Sterenn OS's languages: a new version of the app brought texts that
-our .po files lack. Add them there, from the English texts that the error
-lists. A text that the reference translations leave in English (a name, a
-shortcut) does not count, nor does the copyright line of an about window.
+Some apps installed from Fedora have a translation that lags behind their
+texts (Déjà Dup's French, Input Remapper's German and Spanish). Each
+<domain>/<language>.po next to this file holds only what the app's own
+translation lacks or gets wrong; at build time it is merged into the app's
+.mo, and ours wins. The build fails when a text that the app's complete
+translations (REFERENCE) translate is still missing in one of our languages:
+add it to our .po, from the English the error lists. Texts the references
+leave in English (a name, a shortcut) and an about window's copyright line
+do not count.
 
 Usage:
     apply.py SOURCE_DIR           merge into the image's files (image build)

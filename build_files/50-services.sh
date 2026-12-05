@@ -60,6 +60,7 @@ systemctl --global enable \
 # Speech for the screen reader (Orca): Fedora's presets do not enable
 # speech-dispatcher's socket yet (rhbz#2284507, change pending in
 # redhat-systemd-presets), so Orca can come up silent. Aurora enables it too.
+# Goes once Fedora's presets enable it.
 systemctl --global enable speech-dispatcher.socket
 
 # AppImages added with Gear Lever update by themselves once a day, like the
