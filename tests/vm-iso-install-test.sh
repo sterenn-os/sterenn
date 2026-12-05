@@ -259,7 +259,9 @@ if ! vm 'systemctl cat sterenn-root-mount-options.service' >/dev/null 2>&1; then
 fi
 if ! vm 'findmnt -n -o OPTIONS /var | grep -q compress=zstd:1'; then
     error "btrfs compression (compress=zstd:1) is not active"
-    vm 'systemctl status --no-pager sterenn-root-mount-options.service; journalctl -b --no-pager -o short-monotonic | grep -E "root-mount-options|var.mount|Remount|remount" | tail -n 40' || true
+    # The kernel's btrfs lines say when the options changed, and the mounts
+    # around them what changed them
+    vm 'systemctl status --no-pager sterenn-root-mount-options.service; journalctl -b --no-pager -o short-monotonic | grep -E "root-mount-options|\.mount|Remount|remount|BTRFS" | tail -n 60' || true
 fi
 vm 'findmnt -n -o FSTYPE /var/home | grep -qx btrfs' || error "/var/home is not on btrfs"
 vm 'cat /etc/fstab; findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS -R /sysroot; findmnt /; findmnt /var; findmnt /var/home; lsblk -f' || true
