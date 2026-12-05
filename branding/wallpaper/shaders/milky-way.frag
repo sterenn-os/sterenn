@@ -15,8 +15,7 @@ void main() {
   vec3 glow = mix(DEEP, mix(BRAND, ICE, .25), .4 + .6 * gas) * band * pow(gas, 1.6) * (.6 + .8 * wisp);
   float dust = smoothstep(.45, .75, fbm(vec3(q * vec2(3., 9.) + vec2(0., wob * 4.), 7.), 6)) * exp(-pow((y + .012) / .06, 2.));
   col += glow * (1. - .8 * dust) * .9;
-  col += vec3(.85, .9, 1.) * stars(frag, .05 + .10 * band, res.y / 90.) * .8;
-  col += vec3(.9, .95, 1.) * stars(frag + 51., .03, res.y / 32.) * 1.1;
+  col += nightSky(frag + res.y * vec2(5.7, 4.3), 1. + 6. * band);
   // the planet: a huge sphere whose top just shows above the bottom edge
   vec2 c = vec2(.12, -3.82);
   float R = 3.5;

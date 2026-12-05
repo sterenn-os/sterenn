@@ -71,7 +71,8 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
   blue planet along the bottom, its thin atmosphere glowing where its star
   is about to rise, offered in Settings
 - `sterenn-ringed-planet.jpg`: a giant ringed planet towards the lower
-  right, its thin rings sweeping across the frame, offered in Settings
+  right, its finely grooved rings sweeping across the frame and casting
+  their shadow on its cloud bands, offered in Settings
 - `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
   from the same point of the sky, over the night-blue field and small stars
   of the arcs wallpaper, offered in Settings
@@ -169,7 +170,9 @@ is, few bright stars and many faint ones, more of them towards the Milky Way,
 drawn as flat dots sized by magnitude. Each wallpaper shows the part of that
 sky its chart names (the release wallpapers, the part around their
 constellation), so no two have the same stars. It uses no star catalogue:
-only the constellations of `wallpaper/stars.py` are real.
+only the constellations of `wallpaper/stars.py` are real. The shader
+wallpapers scatter their stars the same way, behind their planets
+(`nightSky` in `common.glsl`).
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
 header image. It was offered in Settings until 2026-11 and is kept out of the

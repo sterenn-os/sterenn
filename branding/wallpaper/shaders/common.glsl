@@ -24,15 +24,27 @@ float vnoise(vec3 p) {
 float fbm(vec3 p, int oct) { float a = .5, s = 0.; for (int i = 0; i < 8; i++) { if (i >= oct) break; s += a * vnoise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= .5; } return s; }
 float fbm2(vec2 p, int oct) { return fbm(vec3(p, 0.37), oct); }
 
-// Stars: sparse, small, varied; returns intensity.
-float stars(vec2 frag, float density, float scale) {
-  vec2 g = floor(frag / scale), f = fract(frag / scale);
-  float h = hash12(g);
-  if (h > density) return 0.;
-  vec2 c = vec2(hash12(g + 7.1), hash12(g + 3.3)) * .8 + .1;
-  float r = length(f - c) * scale;
-  float m = pow(hash12(g + 1.9), 6.) * 1.5 + .15;
-  return m * exp(-r * r / (1.2 * iResolution.y / 1440.));
+// A sky of small stars as the eye sees it: a few bright ones and many faint
+// ones, each a dot whose size and light follow its magnitude, some a little
+// warm. One layer of cells per range of magnitudes; faint scales the number
+// of the faintest stars.
+vec3 nightSky(vec2 frag, float faint) {
+  float u = iResolution.y / 1440.;
+  vec3 sum = vec3(0.);
+  for (int i = 0; i < 3; i++) {
+    float cell = (i == 0 ? 170. : i == 1 ? 64. : 24.) * u;
+    vec2 g = floor(frag / cell) + float(i) * 41.;
+    if (hash12(g) > (i == 0 ? .14 : .11 * (i == 1 ? 1. : faint))) continue;
+    float lo = i == 0 ? 3. : i == 1 ? 5. : 6.5, hi = i == 0 ? 5. : i == 1 ? 6.5 : 8.2;
+    float mag = lo + log(1. + hash12(g + 1.9) * (pow(10., .5 * (hi - lo)) - 1.)) / log(10.) * 2.;
+    float r = (.6 + 3. * pow((8.5 - mag) / 7., 1.6)) * u;
+    vec2 c = (g - float(i) * 41. + .15 + .7 * vec2(hash12(g + 7.1), hash12(g + 3.3))) * cell;
+    float d = length(frag - c);
+    float dot_ = smoothstep(r + .75, r - .75, d) * min(1., r * r * 1.3) + .16 * exp(-d / (r * 1.5)) * smoothstep(5.5, 3., mag);
+    vec3 tint = mix(vec3(.82, .9, 1.), vec3(1., .93, .84), smoothstep(.55, 1., hash12(g + 5.7)));
+    sum += mix(vec3(.93, .96, 1.), tint, .4) * dot_ * mix(.25, .85, smoothstep(8.5, 4., mag));
+  }
+  return sum;
 }
 
 // Film-like finish: ACES tone map, grade (violet shadows, warm highlights),
