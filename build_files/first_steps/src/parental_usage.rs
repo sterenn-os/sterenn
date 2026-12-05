@@ -56,6 +56,8 @@ impl Day {
     }
 
     pub(crate) fn from_value(v: &Value) -> Day {
+        // (a damaged file: no count so large that adding to it overflows)
+        let count = |v: &Value| v.as_u64().map(|n| n.min(u64::from(u32::MAX)));
         let hours: Vec<u64> = v["hours"]
             .as_array()
             .into_iter()
@@ -65,15 +67,15 @@ impl Day {
         Day {
             date: v["date"].as_str().unwrap_or_default().to_owned(),
             weekday: v["weekday"].as_u64().unwrap_or(0) as u32,
-            seconds: v["seconds"].as_u64().unwrap_or(0),
+            seconds: count(&v["seconds"]).unwrap_or(0),
             apps: v["apps"]
                 .as_object()
                 .into_iter()
                 .flatten()
-                .filter_map(|(id, seconds)| Some((clean_app_id(id)?, seconds.as_u64()?)))
+                .filter_map(|(id, seconds)| Some((clean_app_id(id)?, count(seconds)?)))
                 .collect(),
             hours: if hours.len() == 24 { hours } else { Vec::new() },
-            over: v["over"].as_u64().unwrap_or(0),
+            over: count(&v["over"]).unwrap_or(0),
         }
     }
 
@@ -221,6 +223,42 @@ pub fn day_number(date: &str) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn damaged_files() {
+        // Cut, wrong types, numbers past any day: read as nothing or as
+        // counts that add without overflow
+        for text in [
+            "",
+            "{",
+            "null",
+            "[1]",
+            "\"x\"",
+            "{\"today\": 5}",
+            "{\"history\": {}}",
+        ] {
+            assert_eq!(Usage::from_json(text), Usage::default(), "{text}");
+        }
+        let huge = format!(
+            "{{\"today\": {{\"date\": \"2026-11-20\", \"seconds\": {max}, \"over\": {max}, \
+             \"apps\": {{\"org.a.App\": {max}, \"../x\": 5, \"org.b.App\": -3}}, \
+             \"hours\": [1, 2]}}, \"history\": [{{\"date\": \"2026-11-21\", \"seconds\": {max}}}, 7]}}",
+            max = u64::MAX
+        );
+        let usage = Usage::from_json(&huge);
+        assert_eq!(usage.today.seconds, u64::from(u32::MAX));
+        assert_eq!(usage.today.apps.keys().collect::<Vec<_>>(), ["org.a.App"]);
+        assert!(usage.today.hours.is_empty());
+        assert_eq!(usage.history.len(), 2);
+        // The day counted ahead of a clock set back, added to today's
+        let now = Now::parse("2026-11-21 10 00 6 1763715600").unwrap();
+        let mut today = usage.clone();
+        today.today.date = "2026-11-22".into();
+        assert!(today.used_today(&now) >= u64::from(u32::MAX));
+        let mut day = usage.today.clone();
+        day.add(25, u64::from(u32::MAX));
+        assert_eq!(day.seconds, 2 * u64::from(u32::MAX));
+    }
 
     #[test]
     fn application_times_are_kept() {

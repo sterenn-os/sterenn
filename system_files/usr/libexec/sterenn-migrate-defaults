@@ -105,9 +105,18 @@ replace_wallpapers() {
     local config="${XDG_CONFIG_HOME:-${HOME}/.config}/cosmic"
     local state="${XDG_STATE_HOME:-${HOME}/.local/state}/cosmic"
     local file pair old new
+    local -a gone=() files=()
+    for pair in "${REPLACED_WALLPAPERS[@]}"; do
+        [[ -e "${pair%% *}" ]] || gone+=(-e "\"${pair%% *}\"")
+    done
     for file in "${config}"/com.system76.CosmicBackground*/v*/* \
         "${state}"/com.system76.CosmicBackground*/v*/*; do
-        [[ -f "${file}" && ! -L "${file}" ]] || continue
+        [[ -f "${file}" && ! -L "${file}" ]] && files+=("${file}")
+    done
+    ((${#gone[@]} && ${#files[@]})) || return 0
+    # One grep for all the files and all the old paths: most boots stop here
+    mapfile -t files < <(grep -lF "${gone[@]}" -- "${files[@]}")
+    for file in "${files[@]}"; do
         for pair in "${REPLACED_WALLPAPERS[@]}"; do
             old="${pair%% *}"
             new="${pair##* }"

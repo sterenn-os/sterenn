@@ -232,6 +232,33 @@ pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image:
     ))
 }
 
+/// The pictures of these files as discs, those that can be read: about
+/// 5 ms each, so in a background task
+pub fn round_pictures(
+    paths: Vec<std::path::PathBuf>,
+    size: u32,
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    paths
+        .into_iter()
+        .filter_map(|path| {
+            let handle = round_picture(&path, size)?;
+            Some((path, handle))
+        })
+        .collect()
+}
+
+/// An empty picture for each file while round_pictures() reads them: the
+/// places are kept, nothing moves when the pictures come
+pub fn waiting_pictures(
+    paths: &[std::path::PathBuf],
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    let empty = widget::image::Handle::from_rgba(1, 1, vec![0; 4]);
+    paths
+        .iter()
+        .map(|path| (path.clone(), empty.clone()))
+        .collect()
+}
+
 /// How much of the pixel centred on (x, y) lies inside the disc that fills
 /// a square `size` pixels wide (0 to 1): its distance to the edge, so that
 /// the edge is smooth
@@ -449,7 +476,7 @@ fn card_style(chosen: bool) -> theme::Button {
 
 #[cfg(test)]
 mod tests {
-    use super::{disc_coverage, round_picture};
+    use super::{disc_coverage, round_picture, round_pictures, waiting_pictures};
 
     #[test]
     fn picture_without_extension() {
@@ -462,6 +489,26 @@ mod tests {
         let picture = round_picture(&path, 8);
         std::fs::remove_file(&path).unwrap();
         assert!(picture.is_some());
+    }
+
+    #[test]
+    fn pictures_in_the_background() {
+        // A place for each file while they are read, then the pictures
+        // that could be read, in the same order
+        let dir = std::env::temp_dir().join(format!("sterenn-faces-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("a.png");
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
+            .save(&good)
+            .unwrap();
+        let broken = dir.join("b.png");
+        std::fs::write(&broken, b"\x89PNG cut").unwrap();
+        let paths = vec![good.clone(), broken];
+        assert_eq!(waiting_pictures(&paths).len(), 2);
+        let pictures = round_pictures(paths, 8);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(pictures.len(), 1);
+        assert_eq!(pictures[0].0, good);
     }
 
     #[test]

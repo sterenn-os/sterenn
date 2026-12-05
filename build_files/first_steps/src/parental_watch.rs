@@ -102,6 +102,10 @@ struct Watcher {
     quitting: std::collections::BTreeMap<u32, Instant>,
 }
 
+/// What a child is told: the account, why, and whether it is the time of
+/// the applications for school
+type Told = (String, parental_apps::Stop, bool);
+
 /// An application asked to quit has this long to save and close
 const QUIT_WITHIN: Duration = Duration::from_secs(10);
 
@@ -171,29 +175,17 @@ impl Watcher {
     }
 
     fn check(&mut self, uid: u32, process: &parental_apps::Process, at_start: bool) {
-        let Some((user, policy, school)) = self.children.get(&uid) else {
+        let Some((how, tell)) = self.decide(uid, process, at_start) else {
             return;
         };
-        let Some(stop) = policy.check(process, &|file| process.place(file)) else {
-            return;
-        };
-        let asked = self.quitting.get(&process.pid).map(Instant::elapsed);
-        match how(&stop, *school, at_start, asked) {
-            How::Quit => {
-                signal(process.pid, SIGTERM);
-                self.quitting.insert(process.pid, Instant::now());
-            }
-            How::Wait => return,
+        match how {
+            How::Quit => signal(process.pid, SIGTERM),
+            How::Wait => {}
             How::Kill => signal(process.pid, SIGKILL),
         }
-        let key = (uid, stop.clone());
-        if self
-            .told
-            .get(&key)
-            .is_some_and(|at| at.elapsed() < Duration::from_secs(10))
-        {
+        let Some((user, stop, school)) = tell else {
             return;
-        }
+        };
         println!(
             "{user}: stopped {} ({stop:?}{})",
             process
@@ -203,8 +195,40 @@ impl Watcher {
                 .unwrap_or_default(),
             if at_start { ", at its start" } else { "" }
         );
-        tell_child(user, uid, &stop, *school);
+        tell_child(&user, uid, &stop, school);
+    }
+
+    /// What to do with a process of a child, if it may not run it: how it
+    /// is stopped, and what the child is told (account, reason, school),
+    /// not the same thing twice within 10 s
+    fn decide(
+        &mut self,
+        uid: u32,
+        process: &parental_apps::Process,
+        at_start: bool,
+    ) -> Option<(How, Option<Told>)> {
+        let (user, policy, school) = self.children.get(&uid)?;
+        let stop = policy.check(process, &|file| process.place(file))?;
+        let (user, school) = (user.clone(), *school);
+        let asked = self.quitting.get(&process.pid).map(Instant::elapsed);
+        let how = how(&stop, school, at_start, asked);
+        match how {
+            How::Quit => {
+                self.quitting.insert(process.pid, Instant::now());
+            }
+            How::Wait => return Some((how, None)),
+            How::Kill => {}
+        }
+        let key = (uid, stop.clone());
+        if self
+            .told
+            .get(&key)
+            .is_some_and(|at| at.elapsed() < Duration::from_secs(10))
+        {
+            return Some((how, None));
+        }
         self.told.insert(key, Instant::now());
+        Some((how, Some((user, stop, school))))
     }
 }
 
@@ -277,6 +301,57 @@ mod tests {
             How::Wait
         );
         assert_eq!(how(&app, true, false, Some(QUIT_WITHIN)), How::Kill);
+    }
+
+    #[test]
+    fn a_child_is_told_once_what_was_stopped() {
+        let lea = |school| {
+            let policy = parental_apps::Policy::new(&[], &BTreeSet::new());
+            Watcher {
+                children: BTreeMap::from([(1001, ("lea".to_owned(), policy, school))]),
+                ..Watcher::default()
+            }
+        };
+        let game = parental_apps::Process {
+            pid: 4242,
+            cgroup: "0::/user.slice/user-1001.slice/user@1001.service/app.slice/\
+                     app-flatpak-org.example.Game-1234.scope"
+                .to_owned(),
+            ..Default::default()
+        };
+        let told = |user: &str, school| {
+            Some((
+                user.to_owned(),
+                Stop::App("org.example.Game".to_owned()),
+                school,
+            ))
+        };
+        // Not allowed: stopped at once, the child told once
+        let mut watcher = lea(false);
+        assert_eq!(
+            watcher.decide(1001, &game, true),
+            Some((How::Kill, told("lea", false)))
+        );
+        assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
+        // Not a child's process: nothing
+        assert_eq!(watcher.decide(1000, &game, false), None);
+        // Open when the time ran out: asked to quit, given time, then
+        // stopped (told once)
+        let mut watcher = lea(true);
+        assert_eq!(
+            watcher.decide(1001, &game, false),
+            Some((How::Quit, told("lea", true)))
+        );
+        assert_eq!(watcher.decide(1001, &game, false), Some((How::Wait, None)));
+        let long_ago = Instant::now().checked_sub(QUIT_WITHIN).unwrap();
+        watcher.quitting.insert(game.pid, long_ago);
+        assert_eq!(watcher.decide(1001, &game, false), Some((How::Kill, None)));
+        // Once the message is old, told again
+        watcher.told.values_mut().for_each(|at| *at = long_ago);
+        assert_eq!(
+            watcher.decide(1001, &game, false),
+            Some((How::Kill, told("lea", true)))
+        );
     }
 
     #[test]
