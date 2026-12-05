@@ -88,11 +88,17 @@ else
     echo "::warning::The live session did not start a COSMIC desktop"
 fi
 screenshot "${SHOTS}/00-live-session"
+# The live session starts as one from the login screen does (start-cosmic,
+# see iso_files/configure_live_iso.sh)
+live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ" \
+    | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
+[[ "${live_desktop}" == COSMIC ]] \
+    || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
 # The terminal's welcome banner, as the live session's first terminal prints it
 live_banner="$(banner_check liveuser)"
 echo "${live_banner}"
 while IFS= read -r line; do
-    [[ "${line}" == "FAIL "* ]] && echo "::warning::Live session: ${line#FAIL }"
+    [[ "${line}" == "FAIL "* ]] && error "Live session: ${line#FAIL }"
 done <<< "${live_banner}"
 
 # The live session's time zone, found from the network with Fedora's GeoIP

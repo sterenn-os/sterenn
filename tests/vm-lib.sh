@@ -842,6 +842,12 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
+        # The workspaces overview again, with a window in it: on a screen
+        # drawn by the processor, as in this VM, window captures need the
+        # compositor change in build_files/compositor/build.sh
+        if [[ "${name}" == 05-files ]]; then
+            workspaces_shot 05-workspaces-window
+        fi
         # The whole program name: "cosmic-settings" alone would also stop
         # cosmic-settings-daemon (COSMIC 1.12's session does not start it again,
         # and every app then misses setting changes), "cosmic-files" the
@@ -965,8 +971,9 @@ desktop_tour() {
 # panel must change (the overview's strip of workspaces); if it does not,
 # says which copies of cosmic-workspaces run, who owns its D-Bus name and
 # what it logged.
+# Usage: workspaces_shot [screenshot name, 04-workspaces by default]
 workspaces_shot() {
-    local running x shot before change
+    local name="${1:-04-workspaces}" running x shot before change
     running="ps -o pid=,ppid=,etimes=,args= -u ${DEMO_USER} | grep '[c]osmic-workspaces' || true"
     vm "${running}" | grep -q . \
         || desktop_problem "cosmic-workspaces, which draws the workspaces overview, was not running in the session"
@@ -986,8 +993,8 @@ workspaces_shot() {
     x=$(( 1920 - (x + 22) + 24 + 2 * 48 ))
     pointer "${x}" 24 click
     sleep 4
-    screenshot "${SHOTS}/04-workspaces"
-    for shot in "${OUT}/${SHOTS}/04-workspaces.png" "${OUT}/${SHOTS}/04-workspaces.ppm"; do
+    screenshot "${SHOTS}/${name}"
+    for shot in "${OUT}/${SHOTS}/${name}.png" "${OUT}/${SHOTS}/${name}.ppm"; do
         [[ -s "${shot}" ]] && break
     done
     # The mean change of the screen below the panel, from 0 to 255: about 3
