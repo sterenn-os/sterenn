@@ -256,9 +256,9 @@ impl<T: Tour> App<T> {
     }
 
     /// A category's apps by group, each with its checkbox (the installed
-    /// ones ticked and grey: the tour only installs), what to know, and
-    /// the way back to the tiles
-    pub(super) fn category_list<'a>(&'a self, n: usize, space_s: u16) -> Vec<Element<'a, Message>> {
+    /// ones ticked and grey: the tour only installs), and what to know (its
+    /// title and the way back are the page's, tour_frame.rs)
+    pub(super) fn category_list(&self, n: usize) -> Vec<Element<'_, Message>> {
         let category = &CATEGORIES[n];
         let installed = self.category_installed(n);
         let mut ticked = installed.clone();
@@ -281,13 +281,7 @@ impl<T: Tour> App<T> {
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }
-        let mut body = vec![
-            widget::column::with_capacity(2)
-                .spacing(space_s)
-                .push(text::heading(tr(category.title)))
-                .push(section(rows))
-                .into(),
-        ];
+        let mut body = vec![section(rows)];
         if !notes.is_empty() {
             body.push(
                 text::caption(notes.join(" "))
@@ -297,7 +291,6 @@ impl<T: Tour> App<T> {
                     .into(),
             );
         }
-        body.push(back_to_list());
         body
     }
 }
@@ -314,13 +307,4 @@ pub(super) fn check_apps() -> Task<Message> {
         },
         |(apps, brew, running)| Message::Apps(apps, brew, running),
     )
-}
-
-/// "Back to the list", under a category's list of apps
-pub(super) fn back_to_list<'a>() -> Element<'a, Message> {
-    widget::button::standard(tr("Back to the list"))
-        .on_press(Message::Sub(None))
-        .apply(widget::container)
-        .center_x(Length::Fill)
-        .into()
 }

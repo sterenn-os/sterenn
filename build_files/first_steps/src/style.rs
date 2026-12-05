@@ -150,6 +150,26 @@ pub fn page_header<'a, M: 'static>(
         .into()
 }
 
+/// The way up one level, above a page's title, as in COSMIC Settings: a
+/// link naming the page it goes back to. Alt + Left and the mouse's back
+/// button do the same; a wizard's steps keep their Back button instead.
+pub fn up_link<'a, M: Clone + 'static>(
+    parent: impl Into<Cow<'a, str>>,
+    on_press: Option<M>,
+) -> cosmic::Element<'a, M> {
+    let parent = parent.into();
+    button::icon(symbol_handle("go-previous-symbolic", 16))
+        .extra_small()
+        // (the chevron in line with the title under it)
+        .padding(0)
+        .name(parent.clone())
+        .label(parent)
+        .spacing(theme::spacing().space_xxs)
+        .class(theme::Button::Link)
+        .on_press_maybe(on_press)
+        .into()
+}
+
 /// A tile (the toolbox's tools, the tour's origin cards, the kinds of
 /// apps): a settings-row background, an accent border when chosen, a little
 /// lighter under the mouse, and with the keyboard focus the ring of
@@ -230,6 +250,33 @@ pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image:
         size,
         picture.into_raw(),
     ))
+}
+
+/// The pictures of these files as discs, those that can be read: about
+/// 5 ms each, so in a background task
+pub fn round_pictures(
+    paths: Vec<std::path::PathBuf>,
+    size: u32,
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    paths
+        .into_iter()
+        .filter_map(|path| {
+            let handle = round_picture(&path, size)?;
+            Some((path, handle))
+        })
+        .collect()
+}
+
+/// An empty picture for each file while round_pictures() reads them: the
+/// places are kept, nothing moves when the pictures come
+pub fn waiting_pictures(
+    paths: &[std::path::PathBuf],
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    let empty = widget::image::Handle::from_rgba(1, 1, vec![0; 4]);
+    paths
+        .iter()
+        .map(|path| (path.clone(), empty.clone()))
+        .collect()
 }
 
 /// How much of the pixel centred on (x, y) lies inside the disc that fills
@@ -449,7 +496,7 @@ fn card_style(chosen: bool) -> theme::Button {
 
 #[cfg(test)]
 mod tests {
-    use super::{disc_coverage, round_picture};
+    use super::{disc_coverage, round_picture, round_pictures, waiting_pictures};
 
     #[test]
     fn picture_without_extension() {
@@ -462,6 +509,26 @@ mod tests {
         let picture = round_picture(&path, 8);
         std::fs::remove_file(&path).unwrap();
         assert!(picture.is_some());
+    }
+
+    #[test]
+    fn pictures_in_the_background() {
+        // A place for each file while they are read, then the pictures
+        // that could be read, in the same order
+        let dir = std::env::temp_dir().join(format!("sterenn-faces-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("a.png");
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
+            .save(&good)
+            .unwrap();
+        let broken = dir.join("b.png");
+        std::fs::write(&broken, b"\x89PNG cut").unwrap();
+        let paths = vec![good.clone(), broken];
+        assert_eq!(waiting_pictures(&paths).len(), 2);
+        let pictures = round_pictures(paths, 8);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(pictures.len(), 1);
+        assert_eq!(pictures[0].0, good);
     }
 
     #[test]

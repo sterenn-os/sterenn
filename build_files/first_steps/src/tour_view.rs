@@ -169,7 +169,7 @@ impl<T: Tour> App<T> {
             Body::Desktop => return self.desktop_view(space_s),
             Body::Profiles => {
                 let body = match self.sub {
-                    Some(n) => self.category_list(n, space_s),
+                    Some(n) => self.category_list(n),
                     None => {
                         let tiles = (0..CATEGORIES.len()).map(|n| self.tile(n)).collect();
                         // The web apps open in Sterenn OS Tools
@@ -184,7 +184,7 @@ impl<T: Tour> App<T> {
             }
             Body::Essentials(rows) => {
                 let body = match self.sub {
-                    Some(n) => self.category_list(n, space_s),
+                    Some(n) => self.category_list(n),
                     None => {
                         let rows: Vec<Element<'a, Message>> =
                             rows.iter().map(|row| row_view(row, space_s)).collect();

@@ -244,6 +244,7 @@ enum Message {
     DisplayDone(bool, Result<(), String>),
     Wallpaper(usize),
     Avatar(usize),
+    Avatars(Vec<(PathBuf, widget::image::Handle)>),
     /// The picture is set, or not: the one before it, in that case
     AvatarDone(Option<usize>, usize, Result<(), String>),
     /// One bar at the bottom (true), or the top bar and the dock
@@ -523,13 +524,7 @@ impl<T: Tour> Application for App<T> {
                     .into_iter()
                     .map(|(wallpaper, thumb)| (wallpaper, widget::image::Handle::from_path(thumb)))
                     .collect(),
-                system::avatars()
-                    .into_iter()
-                    .filter_map(|path| {
-                        let handle = style::round_picture(&path, avatar_size)?;
-                        Some((path, handle))
-                    })
-                    .collect(),
+                style::waiting_pictures(&system::avatars()),
             )
         } else {
             (Vec::new(), Vec::new())
@@ -589,6 +584,14 @@ impl<T: Tour> Application for App<T> {
             Some(id) => app.set_window_title(title, id),
             None => Task::none(),
         }];
+        // The pictures, cut round after the window is up (Message::Avatars)
+        if !app.avatars.is_empty() {
+            let paths = app.avatars.iter().map(|(path, _)| path.clone()).collect();
+            tasks.push(blocking(
+                move || style::round_pictures(paths, avatar_size),
+                Message::Avatars,
+            ));
+        }
         // (A child's tour installs nothing and sets nothing of the
         // computer)
         if first_steps && app.child.is_none() {
@@ -614,6 +617,8 @@ impl<T: Tour> Application for App<T> {
                     self.page_i = page_i;
                 }
             }
+            // Back with a list of apps open: the page's kinds of apps first
+            Message::Turn(delta) if delta < 0 && self.sub.is_some() => self.sub = None,
             Message::Turn(delta) => {
                 if let Some(page_i) = self.page_i.checked_add_signed(delta) {
                     return self.update(Message::PageOpen(page_i));
@@ -691,6 +696,17 @@ impl<T: Tour> Application for App<T> {
                         ),
                     }
                 }
+            }
+            Message::Avatars(avatars) => {
+                // The one chosen meanwhile stays chosen (a picture that
+                // could not be read is left out)
+                let chosen = self
+                    .avatar
+                    .and_then(|i| self.avatars.get(i))
+                    .map(|(path, _)| path.clone());
+                self.avatar =
+                    chosen.and_then(|chosen| avatars.iter().position(|(path, _)| *path == chosen));
+                self.avatars = avatars;
             }
             Message::Avatar(i) => {
                 if let Some((path, _)) = self.avatars.get(i) {
@@ -883,6 +899,9 @@ impl<T: Tour> Application for App<T> {
             self.cards.remove(0);
             return Task::none();
         }
+        if self.sub.is_some() {
+            return self.update(Message::Sub(None));
+        }
         sterenn_apps::quit()
     }
 
@@ -894,9 +913,13 @@ impl<T: Tour> Application for App<T> {
 
     fn subscription(&self) -> Subscription<Message> {
         // Alt+Left and Alt+Right turn the pages (also used by the CI boot
-        // test); Enter does what the suggested button does, unless a
-        // widget (a focused button, a text field) took it
+        // test), and the mouse's back button as Alt+Left; Enter does what
+        // the suggested button does, unless a widget (a focused button, a
+        // text field) took it
         let keys = event::listen_with(|event, status, _window| match event {
+            Event::Mouse(cosmic::iced::mouse::Event::ButtonPressed(
+                cosmic::iced::mouse::Button::Back,
+            )) => Some(Message::Turn(-1)),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(named),
                 modifiers,

@@ -69,13 +69,17 @@ fn output_within(command: &mut Command, timeout: Duration) -> Option<Output> {
 /// What the check says about this login: None to let it in, or the message
 /// saying why not
 fn refusal(user: &str) -> Option<String> {
+    refusal_by(CHECK, user, CHECK_TIMEOUT)
+}
+
+fn refusal_by(check: &str, user: &str, timeout: Duration) -> Option<String> {
     let output = output_within(
-        Command::new(CHECK)
+        Command::new(check)
             .arg("login-check")
             .env_clear()
             .env("PAM_USER", user)
             .env("PATH", "/usr/bin:/usr/sbin"),
-        CHECK_TIMEOUT,
+        timeout,
     )?;
     if output.status.code() != Some(1) {
         return None;
@@ -90,10 +94,7 @@ fn refusal(user: &str) -> Option<String> {
         return Some(message);
     }
     // No reason given: the general message
-    let output = output_within(
-        Command::new(CHECK).arg("refusal").env_clear(),
-        CHECK_TIMEOUT,
-    )?;
+    let output = output_within(Command::new(check).arg("refusal").env_clear(), timeout)?;
     Some(String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
@@ -143,6 +144,7 @@ pub unsafe extern "C" fn pam_sm_acct_mgmt(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::os::unix::fs::PermissionsExt;
 
     #[test]
     fn output_within_returns_the_output() {
@@ -158,6 +160,50 @@ mod tests {
             output_within(Command::new("sleep").arg("10"), Duration::from_millis(200)).is_none()
         );
         assert!(start.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn each_answer_of_the_check() {
+        // A stand-in for the daemon: its answer to login-check, and its
+        // general message
+        let dir = std::env::temp_dir().join(format!("sterenn-pam-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let check = |name: &str, body: &str| {
+            let path = dir.join(name);
+            std::fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path.to_string_lossy().into_owned()
+        };
+        let refused = |script: &str, timeout| refusal_by(script, "lea", timeout);
+        let short = Duration::from_millis(300);
+        // Allowed, no rules, or the check failing: the login goes on
+        assert_eq!(refused(&check("allowed", "exit 0"), CHECK_TIMEOUT), None);
+        assert_eq!(
+            refused(&check("failed", "echo oops; exit 2"), CHECK_TIMEOUT),
+            None
+        );
+        assert_eq!(refused(&check("slow", "sleep 5; exit 1"), short), None);
+        assert_eq!(refused("/nonexistent/check", CHECK_TIMEOUT), None);
+        // Refused: its reason on one line, for this account
+        let reason = check(
+            "reason",
+            "[ \"$1\" = login-check ] && [ \"$PAM_USER\" = lea ] || exit 0\n\
+             printf 'It is bedtime.\\n\\n  Back at 07:00. \\n'; exit 1",
+        );
+        assert_eq!(
+            refused(&reason, CHECK_TIMEOUT).as_deref(),
+            Some("It is bedtime. Back at 07:00.")
+        );
+        // Refused without a reason: the general message
+        let general = check(
+            "general",
+            "[ \"$1\" = refusal ] && { echo 'Ask a parent.'; exit 0; }; exit 1",
+        );
+        assert_eq!(
+            refused(&general, CHECK_TIMEOUT).as_deref(),
+            Some("Ask a parent.")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

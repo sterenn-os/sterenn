@@ -115,7 +115,7 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let Some(account) = self.account(user) else {
-            return frame(
+            return self.frame(
                 app_icon(),
                 user.to_owned(),
                 None,
@@ -131,7 +131,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return frame(avatar(account, 52), title, None, content.into());
+            return self.frame(avatar(account, 52), title, None, content.into());
         }
         let found = self.found_apps();
         // How many are allowed, or found; and both buttons for those
@@ -242,7 +242,7 @@ impl App {
                     .width(Length::Fill),
             );
         }
-        frame(avatar(account, 52), title, None, content.into())
+        self.frame(avatar(account, 52), title, None, content.into())
     }
 
     /// "Applications validated by a parent" turned on or off

@@ -1,0 +1,109 @@
+# How the apps look and behave
+
+Every window Sterenn OS adds (the tours, Sterenn OS Tools, Parental
+controls, their dialogs and the panel applet) follows these rules, so that
+a family finds the same gestures and the same sizes everywhere. They follow
+COSMIC Settings wherever it has an answer.
+
+A new app, page or dialog follows them from its first version:
+
+1. Its mockup is checked against this page before any code, and shown
+   in dark mode, in English, next to the screens it sits among.
+2. It uses the shared pieces of `style.rs`, `failure.rs` and `common.rs`
+   rather than a look of its own.
+3. `tests/check-interface.py` (in the lint) checks what a program can
+   check; the rest is checked in review, on the screenshots of the
+   virtual machine test.
+
+When a rule does not fit, the rule changes here, for every app at once.
+
+## The window
+
+- The header bar shows the app's name. Sterenn OS Tools also shows, on the
+  left, the account it runs in.
+- The content is centered, 640 px wide, or 880 px for pages of tiles.
+- At the window's default size, no page scrolls. A scroll bar is fine only
+  in rare cases, such as every optional row shown at once. A layout is
+  never squeezed to avoid one.
+- Our apps end through `sterenn_apps::quit` (`lib.rs`), never through
+  libcosmic's own exit.
+
+## A page
+
+- The top of a page is `style::page_header`: a picture 44 px wide (an
+  icon in the style of the dock's buttons, `common::tool_icon`, or a
+  person's picture), the title, then a dimmed caption, on the left.
+- A tour's page keeps cosmic-initial-setup's layout: a centered title,
+  the dots of the steps, then its buttons.
+- Rows are COSMIC settings sections: the title in semibold
+  (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
+  the control on the right.
+- Tiles use `style::tile_style`; one of two choices is `style::choice`
+  (two joined buttons).
+- In a list of accounts, "Administrator" goes under the person's name. The
+  pictures of the login and lock screens carry no such mark.
+- Keyboard shortcuts are keycaps (`style::keycap`).
+- A command appears only with technical details shown: the window does
+  what the command would.
+
+## Buttons and links
+
+- Every button and pill is 32 px high, COSMIC's standard size.
+- One suggested (accent) button per screen, for its main action.
+- Actions on rows, tiles and cards are standard (grey) buttons.
+- Links and text buttons go only on the window's background and in
+  dialogs: on rows, tiles and cards the accent color is not readable
+  enough.
+- A button that shows only a symbol has a name for screen readers and a
+  tooltip.
+- "Technical details" is a standard button with a chevron, the same in
+  failure cards, failure dialogs and Help.
+
+## Going back
+
+- One level up is a link above the page's title, naming the page it goes
+  back to (`style::up_link`), as in COSMIC Settings. One way back shows at
+  a time.
+- Alt + Left and the mouse's back button do the same, in every app.
+- Escape closes a dialog first, then goes back.
+- A wizard (the tour's steps, the parental code's steps) keeps Back to the
+  left of Next at the bottom.
+- A form, such as adding a child account, has Cancel to the left of its
+  main button rather than a link.
+
+## Questions and errors
+
+- An action that cannot be undone asks first, in a dialog with Cancel and
+  a button that names the action: destructive when something is lost for
+  good.
+- Something typed that cannot be taken is said under its field, inside its
+  row, in the warning color (`style::with_field_error`), until the next
+  change.
+- An action that did not work opens the failure card or dialog
+  (`failure.rs`).
+- A toast only says that something went well, with Undo or Open when
+  there is one. An error never goes in a toast: it is gone before it is
+  read.
+
+## Texts and colors
+
+- Every text goes through `tr("…")`, in English, and is translated into
+  the apps' five other languages.
+- Sentences are short and end with a period. List items start with a
+  capital letter, and never end with ";".
+- Colors come from the COSMIC theme, in dark and in light; the accent stays
+  the theme's. Symbols come from the icon theme through `style::symbol`.
+- Screenshots, of the website, the README and the guide, are in dark mode
+  and in English.
+
+## What the lint checks
+
+`tests/check-interface.py` refuses:
+
+- A button with only a symbol and no name.
+- A way back other than `style::up_link`, and "Back" outside a wizard.
+- An app window without Escape, Alt + Left and the mouse's back button
+  (a window of a single page needs only Escape).
+- A color written in the code rather than taken from the theme.
+- A title size other than the tour's and the page header's.
+- A window that ends without `sterenn_apps::quit`.

@@ -270,6 +270,31 @@ mod tests {
     }
 
     #[test]
+    fn a_damaged_or_old_hash_lets_no_code_in() {
+        // Empty, cut, an unknown method, a zero inside, a locked password,
+        // an old DES hash (no "$")
+        let stored = [
+            "",
+            "*",
+            "*0",
+            "$y$",
+            "$y$j9T$",
+            "$zz$j9T$a$b",
+            "$y$j9T$a\0$b",
+            "!$y$j9T$a$b",
+            "abJnggxhB/yWI",
+        ];
+        for stored in stored {
+            for phrase in ["", "2468", stored] {
+                assert!(
+                    !matches(Some(phrase.into()), stored),
+                    "{stored:?} {phrase:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn only_a_parent_with_a_password_can_give_time() {
         let groups = "wheel:x:10:marie,alex,tom\nsterenn-children:x:975:lea,tom\n";
         let shadow = "marie:$y$j9T$salt$hash:20000::::::\nalex:!$y$locked:20000::::::\n\

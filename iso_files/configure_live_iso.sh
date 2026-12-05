@@ -45,6 +45,16 @@ for unit in podman-auto-update.timer ublue-user-setup.service; do
     systemctl --global disable "$unit" || true
 done
 
+# livesys logs the live user in with greetd's initial_session, whose command
+# it sets to cosmic-session. The login screen starts sessions with
+# start-cosmic instead, which sets XDG_CURRENT_DESKTOP=COSMIC (COSMIC's
+# portals, terminal and file manager follow from it) and hands the session's
+# environment to systemd and D-Bus activation: the live session starts the
+# same way.
+LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
+sed -i 's/^command = "cosmic-session"$/command = "start-cosmic"/' "${LIVESYS_COSMIC}"
+grep -qx 'command = "start-cosmic"' "${LIVESYS_COSMIC}"
+
 # The clock's time zone, from the network (iso_files/live). The workflow
 # copies that folder into the titanoboa checkout, mounted at /app.
 install -D -m 0755 /app/sterenn-live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone

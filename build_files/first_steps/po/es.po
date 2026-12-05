@@ -680,9 +680,6 @@ msgstr "Otras herramientas"
 msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
 msgstr "Homebrew todavía se está configurando: podrás elegir los editores de código y las herramientas de terminal en unos minutos."
 
-msgid "Back to the list"
-msgstr "Volver a la lista"
-
 msgid "What is different from your distribution"
 msgstr "Lo que cambia respecto a tu distribución"
 

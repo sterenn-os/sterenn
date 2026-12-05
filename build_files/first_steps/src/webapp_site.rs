@@ -178,6 +178,14 @@ pub fn absolute(base: &str, href: &str) -> Option<String> {
     if href.starts_with("https://") || href.starts_with("http://") {
         return Some(href.to_owned());
     }
+    // Another scheme (javascript:, mailto:): nothing to download
+    if href.split_once(':').is_some_and(|(scheme, _)| {
+        scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c))
+    }) {
+        return None;
+    }
     let scheme_end = base.find("://")? + 3;
     let scheme = &base[..scheme_end - 3];
     if let Some(rest) = href.strip_prefix("//") {
@@ -262,5 +270,46 @@ mod tests {
         let meta = r#"<meta property="og:site_name" content="Deezer"><title>x</title>"#;
         assert_eq!(site_name(meta).as_deref(), Some("Deezer"));
         assert_eq!(name_from_host("laposte.fr"), "Laposte");
+    }
+
+    #[test]
+    fn odd_pages() {
+        // Pages from the internet: empty, cut, unclosed, huge, not ASCII.
+        // Nothing panics, a name stays short, no address but http(s)
+        let long = format!("<title>{}</title>", "é".repeat(100_000));
+        let pages = [
+            "",
+            "<title>",
+            "<title></title>",
+            "<title>   </title>",
+            "<title>Café</ti",
+            "<meta name=\"application-name\" content=",
+            "<meta content=\"x\" name=\"application-name\"",
+            "<link rel=icon href=",
+            "<link rel=\"icon\" href=\"javascript:alert(1)\" sizes=\"99999999999x1\">",
+            "<link rel=\"icon\" href=\"data:image/png;base64,AAAA\">",
+            "<link rel='icon' href='/a.png' sizes='x 0x0 -5x5'>",
+            "<<<>>><title><title>a</title>",
+            &long,
+        ];
+        for page in pages {
+            let name = site_name(page);
+            assert!(
+                name.as_ref().is_none_or(|name| name.chars().count() <= 40),
+                "{page:.40}"
+            );
+            for base in ["https://a.example/b/c", "https://a.example", "nonsense"] {
+                for icon in icon_candidates(Some(page), base) {
+                    assert!(
+                        icon.starts_with("https://") || icon.starts_with("http://"),
+                        "{icon}"
+                    );
+                    assert!(!icon.contains("javascript:"), "{icon}");
+                }
+            }
+        }
+        assert_eq!(site_name("<title>Café</ti"), None);
+        assert_eq!(site_name("<title>   </title>"), None);
+        assert!(icon_candidates(None, "nonsense").is_empty());
     }
 }

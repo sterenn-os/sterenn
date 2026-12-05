@@ -68,7 +68,8 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
 so they look like it; `check-cosmic-version.yml` moves that pin with each
-COSMIC version.
+COSMIC version. Their windows follow [interface.md](interface.md): the
+sizes, the way back, the errors, the texts.
 
 ### The tours (`main.rs`, `tour_*.rs`)
 
@@ -225,7 +226,7 @@ refuse everything else.
 
 | Where | When | What |
 | --- | --- | --- |
-| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
+| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |

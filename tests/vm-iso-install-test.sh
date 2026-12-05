@@ -1,15 +1,15 @@
 #!/usr/bin/bash
-# ISO install test: boots the live ISO in a virtual machine with an empty
-# disk and installs Sterenn OS with the live session's Anaconda installer
-# (a kickstart that keeps the ISO's own installer settings). Then boots the
-# installed system, Secure Boot on, and checks it the way a person would see
-# it: clean boot, image followed for updates, btrfs layout, time zone,
-# keyboard layout and clock format chosen in the installer, the installer's
-# user able to log in.
+# ISO install test: installs Sterenn OS from the live ISO with its Anaconda
+# installer (a kickstart that keeps the ISO's own settings) on an empty
+# virtual disk, then boots it with Secure Boot and checks what a person
+# would see: clean boot, image followed for updates, btrfs layout, the
+# installer's time zone, keyboard and clock, its user able to log in.
 #
 # Usage: tests/vm-iso-install-test.sh <iso> <image ref> <output dir>
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
+#   ENCRYPT=1: an encrypted disk, its passphrase typed at start on the
+#     virtual machine's keyboard
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -25,6 +25,9 @@ source "$(dirname "$0")/vm-lib.sh"
 KS_LANG=fr_CH.UTF-8
 KS_XLAYOUT="ch (fr)"
 INSTALL_TIMEOUT=7200
+# Letters and digits that are the same keys in the US layout the test types
+# with and in the layout chosen in the installer
+LUKS_PASSPHRASE=sterenn2026
 errors=0
 error() { echo "::error::$*"; errors=1; }
 
@@ -85,6 +88,18 @@ else
     echo "::warning::The live session did not start a COSMIC desktop"
 fi
 screenshot "${SHOTS}/00-live-session"
+# The live session starts as one from the login screen does (start-cosmic,
+# see iso_files/configure_live_iso.sh)
+live_desktop="$(vm "tr '\\0' '\\n' < /proc/\$(pgrep -u liveuser -x cosmic-panel | head -n 1)/environ" \
+    | sed -n 's/^XDG_CURRENT_DESKTOP=//p' || true)"
+[[ "${live_desktop}" == COSMIC ]] \
+    || error "Live session: XDG_CURRENT_DESKTOP is '${live_desktop}', not COSMIC: it did not start through start-cosmic"
+# The terminal's welcome banner, as the live session's first terminal prints it
+live_banner="$(banner_check liveuser)"
+echo "${live_banner}"
+while IFS= read -r line; do
+    [[ "${line}" == "FAIL "* ]] && error "Live session: ${line#FAIL }"
+done <<< "${live_banner}"
 
 # The live session's time zone, found from the network with Fedora's GeoIP
 # service: the installer starts on it. That service is outside Sterenn OS,
@@ -123,7 +138,7 @@ ignoredisk --only-use=vda
 zerombr
 clearpart --all --initlabel --disklabel=gpt
 # The profile's layout (btrfs with /, /home and /var)
-autopart
+autopart${ENCRYPT:+ --encrypted --passphrase=${LUKS_PASSPHRASE}}
 user --name=${DEMO_USER} --password=${DEMO_PASSWORD} --plaintext --groups=wheel --gecos=Sterenn
 # Only for the test: SSH for the checks (the key reaches root through a
 # systemd credential at boot, see step 3), boot messages on the serial log
@@ -214,6 +229,26 @@ while vm_running; do
 done
 log "Install finished in $(( (SECONDS - started) / 60 )) minutes"
 
+# Types the passphrase at the prompt of the encrypted disk, as a person does
+# (on the keyboard: the boot screen asks there). The prompt shows on the
+# serial console too; without it after 2 minutes, typed once all the same.
+# A refused passphrase asks again: 3 tries.
+unlock_disk() {
+    local started=${SECONDS} typed=0 asked
+    until vm true 2>/dev/null; do
+        (( SECONDS - started > 600 )) && return 1
+        asked="$(grep -aci 'passphrase' "${OUT}/${VM_SERIAL}" || true)"
+        if (( asked > typed || (typed == 0 && SECONDS - started > 120) )); then
+            (( typed < 3 )) || return 1
+            log "Typing the disk passphrase (prompt ${asked} on the serial console)"
+            type_text "${LUKS_PASSPHRASE}"
+            monitor "sendkey ret"
+            typed=$(( asked > typed ? asked : typed + 1 ))
+        fi
+        sleep 5
+    done
+}
+
 # 3. Boot the installed system as the firmware chooses (the boot entry made by
 # the installer), with Secure Boot still on and the ISO still in the drive
 # The SSH key reaches root through the same systemd credential as in the live
@@ -224,6 +259,10 @@ log "Install finished in $(( (SECONDS - started) / 60 )) minutes"
 VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
 export VM_MEMORY=4096 VM_CPUS=2 VM_SERIAL=serial.log
 vm_start
+if [[ -n "${ENCRYPT:-}" ]]; then
+    unlock_disk || { screenshot no-unlock; tail -n 50 "${OUT}/${VM_SERIAL}" || true;
+        fail "The encrypted disk was not unlocked at start: no passphrase prompt, or it refused the passphrase"; }
+fi
 vm_wait_ssh no-ssh-installed
 vm 'cp -r /var/log/anaconda /tmp/anaconda-logs && chmod -R a+rX /tmp/anaconda-logs' || true
 mkdir -p "${OUT}/anaconda"
@@ -264,6 +303,9 @@ if ! vm 'findmnt -n -o OPTIONS /var | grep -q compress=zstd:1'; then
     vm 'systemctl status --no-pager sterenn-root-mount-options.service; journalctl -b --no-pager -o short-monotonic | grep -E "root-mount-options|\.mount|Remount|remount|BTRFS" | tail -n 60' || true
 fi
 vm 'findmnt -n -o FSTYPE /var/home | grep -qx btrfs' || error "/var/home is not on btrfs"
+if [[ -n "${ENCRYPT:-}" ]]; then
+    vm 'lsblk -n -o TYPE | grep -qx crypt' || error "The disk is not encrypted although the installer was asked to"
+fi
 vm 'cat /etc/fstab; findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS -R /sysroot; findmnt /; findmnt /var; findmnt /var/home; lsblk -f' || true
 
 # The time zone the installer started on
