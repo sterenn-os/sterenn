@@ -157,9 +157,10 @@ test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color
 # "firefox"). Every pinned app is either a first-boot flatpak (its icon in
 # the theme's style: check_app_icons.py below) or in the image, with an icon
 # in the Sterenn OS icon theme (its layer, Tela and their aliases) or one of
-# our own (hicolor, as Tools' sterenn-tools). A first-boot flatpak is often
-# installed after the first login: sterenn-dock-refresh then shows its icon in
-# the dock, which reads the launchers only when it starts.
+# our own (hicolor, as Tools' sterenn-tools). The live ISO brings the pinned
+# flatpaks; elsewhere the first boot often installs them after the first
+# login: sterenn-dock-refresh then shows their icons in the dock, which reads
+# the launchers only when it starts.
 APP_LIST=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 test "$(grep -o '"[^"]*"' "${APP_LIST}" | head -n 1)" = '"io.github.sterenn_os.Tools"'
 for app in org.mozilla.firefox org.mozilla.thunderbird; do

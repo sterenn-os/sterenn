@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Shows the right icon in the dock for a pinned app installed after the
-# session started: Firefox and Thunderbird, flatpaks installed during the
-# first boot, most often while the first session opens.
+# session started: Firefox and Thunderbird where the first boot installs
+# them (not from the live ISO), most often while the first session opens.
 #
 # The dock's app list (cosmic-app-list) reads the launchers once, when it
 # starts: a pinned app whose launcher is not there yet keeps a blank icon
