@@ -236,39 +236,55 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 ## Avatars
 
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
-`system_files/usr/share/pixmaps/faces/`: retro mission patches, each a single
-motif drawn in cream on a field of its own color, with the raised, sewn edge
-of an embroidered patch. The 22 colors stay far apart from one another, at a
-contrast of at least 3:1 with the drawing (`make.py` checks both).
-`pop-robot.png`, the picture COSMIC Settings gives accounts without one, is a
-link to `planet.png`.
+`system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
+semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
+small scene on a disc: a nebula of its own color for a sky, or the place
+where the subject is (Mars at the end of the day, the Moon under the Earth,
+a lake under an aurora), lit as in a film. A thin light edge sets the disc
+off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
+the two giant planets and the galaxy are the real ones, from NASA's pictures
+and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
+without one, is a link to `planet.png`.
 
-- `avatars/make.py`: draws the SVGs into `avatars/svg/`
-- `avatars/layout.py` measures each motif and writes `avatars/offsets.json`:
-  the shift that centers it and the sparkles that keep clear of it
-- `avatars/earth-ortho.py`: the land of the Earth avatar
-  (`avatars/earth-land.txt`), from Natural Earth
-- `avatars/export.js`: renders SVGs to PNGs with Playwright's Chromium
+Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 
-Regenerate them from `branding/`. After changing a motif, measure the motifs
-again first:
+- `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
+  sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
+  the rover, the lander, the radio dish and the telescope on a ground of
+  their own, each with its own light; `lib.glsl` holds the noise, the
+  shapes, the nebula sky, what lies far away (hills, peaks, firs, an aurora,
+  the Milky Way, a world or a sea of clouds below) and the finish
+- `avatars/avatars.json`: for each picture, the two colors of its sky, the
+  seed of its stars, its textures, the color of the ground it stands on and
+  the axes along which its subject is centered
+- `avatars/render.js NAME OUT.png [SIZE]`: renders one shader with WebGL 2
+  in Playwright's headless Chromium
+- `avatars/build.py`: renders each picture at four times its size, lets its
+  brightest parts glow as in a camera, scales it down, cuts the disc and
+  draws its edge
+- `avatars/*.jpg`: the textures, from NASA (see Licenses), saved without
+  their metadata. `earth.jpg`, `mars.jpg`, `giant.jpg` (Neptune) and
+  `ringed.jpg` (Saturn) are maps as published, `galaxy.jpg` is the picture scaled to
+  2048 px wide
+- `avatars/disc.py moon|sun SOURCE.jpg OUT.jpg`: cuts `moon.jpg` and
+  `sun.jpg`, the disc alone, out of NASA's picture
+
+`build.py` also checks that the 22 skies stay far apart from one another and
+that each subject listed as centered sits in the middle of its picture, to
+half a pixel (`--check` runs the checks alone).
+
+Regenerate them from `branding/` (every picture, or only those named); the
+output is deterministic:
 
 ```sh
-python3 avatars/make.py --motifs /tmp/motifs
-node avatars/export.js /tmp/motifs /tmp/motifs
-python3 avatars/layout.py /tmp/motifs
-```
-
-Then draw and render the pictures:
-
-```sh
-python3 avatars/make.py
-node avatars/export.js avatars/svg ../system_files/usr/share/pixmaps/faces
+python3 avatars/build.py
 ```
 
 then compress them losslessly with
-`oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`
-(the same pixels, 40% lighter).
+`oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`.
+
+Keep the file names: an account's settings name the path of its picture, and
+`sterenn-login-pictures` gives the login screen the picture found there.
 
 ## Licenses
 
@@ -280,7 +296,11 @@ repository's Apache-2.0 license. Third-party parts shipped in the image:
 |------|--------|---------|
 | Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) SemiBold | SIL Open Font License 1.1 |
 | Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
-| Land outlines of the Earth avatar (`avatars/earth-land.txt`) | [Natural Earth](https://www.naturalearthdata.com), 1:110m land | Public domain |
+| The Moon in the avatars (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
+| Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
+| Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
+| The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory, as in [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (`images/`) | Public domain |
+| Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | Maps of Mars, Neptune and Saturn, [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (`Images and Textures`) | Public domain |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
