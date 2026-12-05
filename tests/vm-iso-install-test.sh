@@ -292,8 +292,25 @@ if vm "test -f /etc/xdg/autostart/io.github.sterenn_os.FirstSteps.desktop"; then
         || error "The user made in the installer will not get the first steps tour"
 fi
 
-vm 'timeout 300 bootc upgrade --check' \
-    || echo "::warning::bootc upgrade --check failed on the installed system"
+# The first update check, as uupd runs it: while the followed tag still
+# serves the image of the ISO, there is nothing to download. bootc alone
+# offers it again, as the installer pulled no image by that tag.
+found=""
+if raw="$(vm 'timeout 300 bootc upgrade --check')"; then
+    echo "${raw}"
+    found="$(sed -n 's/^  Digest: //p' <<<"${raw}" | head -n 1)"
+else
+    echo "::warning::bootc upgrade --check failed on the installed system"
+fi
+if [[ -n "${found}" && "${found}" == "$(vm_booted_digest)" ]]; then
+    if vm "grep -q 'the one running' /usr/libexec/sterenn-bootc"; then
+        check="$(vm 'timeout 300 /usr/libexec/sterenn-bootc upgrade --check' || true)"
+        [[ "${check}" == *"No changes in:"* ]] \
+            || error "The first update check offers the installed version again: ${check}"
+    else
+        echo "::notice::The installed image offers its own version again at its first update check (fixed in newer images)"
+    fi
+fi
 
 # The user made in the installer can log in. Only one screenshot: the full
 # desktop tour already runs in the boot test of every build (vm-boot-test.sh).

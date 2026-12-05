@@ -642,12 +642,12 @@ impl Page {
         let check: Element<'a, Message> = if self.busy == Some(Busy::Checking) {
             text::body(tr("Checking…")).into()
         } else {
-            crate::common::admin_only(
-                widget::button::standard(tr("Check now"))
-                    // Not while a new version downloads (the automatic update)
-                    .on_press_maybe((idle && self.progress.is_none()).then_some(Message::CheckNow))
-                    .into(),
-            )
+            // No padlock: every account may start it, without a password
+            // (check())
+            widget::button::standard(tr("Check now"))
+                // Not while a new version downloads (the automatic update)
+                .on_press_maybe((idle && self.progress.is_none()).then_some(Message::CheckNow))
+                .into()
         };
         // Nothing to wait for: said in words, with the version's day and
         // the last check, rather than with the version's number

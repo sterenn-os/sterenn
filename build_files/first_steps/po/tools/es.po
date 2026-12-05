@@ -75,8 +75,8 @@ msgstr "Descargando la nueva versión… Puede tardar unos minutos."
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr "Descargando la nueva versión: {done} de {total} ({percent} %)"
 
-msgid "Installing the new version…"
-msgstr "Instalando la nueva versión…"
+msgid "Preparing the new version…"
+msgstr "Preparando la nueva versión…"
 
 msgid "MB"
 msgstr "MB"

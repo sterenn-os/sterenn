@@ -16,7 +16,7 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 !shot update | Aktualisieren: die aktuelle Version mit Jetzt prüfen, eine neue Version bereit, mit einer Schaltfläche Neu starten, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
 
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
-- **Jetzt prüfen** sucht sofort nach einem Update. Es fragt nach dem Passwort eines Elternteils oder Administrators.
+- **Jetzt prüfen** sucht sofort nach einem Update. Gibt es eines, wird es im Hintergrund heruntergeladen und wartet auf den nächsten Neustart.
 
 Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso der obere Rand des Werkzeugkastens. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
 

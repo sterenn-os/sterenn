@@ -4,8 +4,9 @@
 // copies bootc's progress, JSON lines written to its --progress-fd, to
 // PROGRESS. Each line is an event: "ProgressBytes" while the image is
 // downloaded (task "pulling": bytes and bytesTotal of what is left to
-// download), then "ProgressSteps" while it is imported and staged. Only the
-// last complete line matters. The file is removed when bootc ends.
+// download), then "ProgressSteps" while it is imported and staged (and when
+// a pull is tried again, which is no step forward). Only the last complete
+// line matters. The file is removed when bootc ends.
 
 use crate::i18n::tr;
 use crate::units::size;
@@ -20,21 +21,22 @@ const FRESH: Duration = Duration::from_secs(60);
 
 pub const TEXTS: &[&str] = &[
     "Downloading the new version: {done} of {total} ({percent}%)",
-    "Installing the new version…",
+    "Preparing the new version…",
 ];
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Progress {
     /// Bytes downloaded and to download
     Download { done: u64, total: u64 },
-    /// Import and staging of the downloaded image: steps done and total
-    Install { done: u64, total: u64 },
+    /// Import and staging of the downloaded image, for the next restart:
+    /// steps done and total
+    Prepare { done: u64, total: u64 },
 }
 
 impl Progress {
     /// Share done, from 0 to 1 (None when unknown)
     pub fn fraction(&self) -> Option<f32> {
-        let (Self::Download { done, total } | Self::Install { done, total }) = *self;
+        let (Self::Download { done, total } | Self::Prepare { done, total }) = *self;
         (total > 0).then(|| (done.min(total) as f64 / total as f64) as f32)
     }
 
@@ -48,7 +50,7 @@ impl Progress {
                     .replace("{total}", &size(total))
                     .replace("{percent}", &percent.to_string())
             }
-            Self::Install { .. } => tr("Installing the new version…").to_owned(),
+            Self::Prepare { .. } => tr("Preparing the new version…").to_owned(),
         }
     }
 }
@@ -115,7 +117,7 @@ fn parse(line: &str) -> Option<Progress> {
             done: number("bytes"),
             total: number("bytesTotal"),
         }),
-        "ProgressSteps" => Some(Progress::Install {
+        "ProgressSteps" if event["task"] != "pulling" => Some(Progress::Prepare {
             done: number("steps"),
             total: number("stepsTotal"),
         }),
@@ -150,7 +152,16 @@ mod tests {
         let steps = r#"{"type":"ProgressSteps","task":"staging","steps":1,"stepsTotal":2}"#;
         assert_eq!(
             parse_last(steps),
-            Some(Progress::Install { done: 1, total: 2 })
+            Some(Progress::Prepare { done: 1, total: 2 })
+        );
+        // A pull tried again: still the download
+        let retry = r#"{"type":"ProgressSteps","task":"pulling","id":"pull-retry","steps":1,"stepsTotal":3}"#;
+        assert_eq!(
+            parse_last(&format!("{lines}\n{retry}")),
+            Some(Progress::Download {
+                done: 1_500_000_000,
+                total: 2_000_000_000
+            })
         );
         assert_eq!(parse_last(""), None);
     }

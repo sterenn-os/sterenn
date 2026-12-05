@@ -76,7 +76,7 @@ msgstr ""
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr ""
 
-msgid "Installing the new version…"
+msgid "Preparing the new version…"
 msgstr ""
 
 msgid "MB"

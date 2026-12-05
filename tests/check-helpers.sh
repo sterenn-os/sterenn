@@ -328,6 +328,18 @@ rm -f "${checked}"
 BOOTC_SAYS="Update available for: ghcr.io/sterenn-os/sterenn:stable" run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
     && ok || fail "bootc check, update found: ${output}"
+# Installed from the ISO, the system never pulled its image by the tag it
+# follows: bootc's first check finds the version running, which is no update
+found=$'Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version: 45.20261127\n  Digest: sha256:'
+BOOTC_SAYS="${found}booted" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" \
+    run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "No changes in: ghcr.io/sterenn-os/sterenn:stable "* && -e "${checked}" ]]; } \
+    && ok || fail "bootc check, version running found: ${output}"
+rm -f "${checked}"
+BOOTC_SAYS="${found}newer" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" \
+    run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
+    && ok || fail "bootc check, newer version found: ${output}"
 FAILING=upgrade run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 1 && ! -e "${checked}" && ! -e "${T}/progress/update-progress.jsonl" ]]; } \
     && ok || fail "bootc download failed: ${output}"
