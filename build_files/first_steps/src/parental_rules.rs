@@ -159,7 +159,7 @@ impl Rules {
     }
 
     pub fn from_json(text: &str) -> Option<Rules> {
-        let value: Value = serde_json::from_str(text).ok()?;
+        let value: Value = serde_json::from_str(text).ok().filter(Value::is_object)?;
         let default = Rules::default();
         let minutes = |v: &Value, max: u32, fallback: u32| {
             v.as_u64()
@@ -566,6 +566,40 @@ pub fn clock(minute: u32) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn damaged_rules() {
+        // Cut or not an object: no rules (the caller keeps the last ones)
+        for text in ["", "{", "[1]", "\"x\""] {
+            assert_eq!(Rules::from_json(text), None, "{text}");
+        }
+        // Wrong types and numbers out of range: each value falls back or
+        // is capped, the others are kept
+        let rules = Rules::from_json(
+            r#"{"limit": {"enabled": true, "weekdays": 99999999999999, "weekend": -4,
+                "days": [-5, "x", null, 1.5, 30, 30, 30]},
+                "bedtime": {"enabled": "yes", "start": 5000, "end": [1]},
+                "apps": {"enabled": true, "allowed": [1, {"a": 1}, "org.ok.App"]},
+                "sites": {"blocked": ["exa mple.com", "-x.com", "ok.example", 3]},
+                "school": {"apps": "none"}}"#,
+        )
+        .unwrap();
+        let default = Rules::default();
+        assert!(rules.limit_enabled);
+        assert_eq!(rules.limits, [1440, 1440, 1440, 1440, 30, 30, 30]);
+        assert!(!rules.bedtime_enabled);
+        assert_eq!(rules.bedtime_start, 24 * 60 - 1);
+        assert_eq!(rules.bedtime_end, default.bedtime_end);
+        assert_eq!(
+            rules.allowed_apps.iter().collect::<Vec<_>>(),
+            ["org.ok.App"]
+        );
+        assert_eq!(
+            rules.blocked_sites.iter().collect::<Vec<_>>(),
+            ["ok.example"]
+        );
+        assert_eq!(rules.school_apps, default.school_apps);
+    }
 
     #[test]
     fn the_end_is_the_same_minute_whenever_asked() {

@@ -705,6 +705,35 @@ mod tests {
     }
 
     #[test]
+    fn cut_events() {
+        // A header cut short, a name longer than what was read, a length
+        // that would go past the end of memory: no panic, nothing past the
+        // buffer
+        let event = |length: u32, name: &[u8]| {
+            let mut bytes = Vec::new();
+            bytes.extend(7_i32.to_ne_bytes());
+            bytes.extend(IN_CREATE.to_ne_bytes());
+            bytes.extend(0_u32.to_ne_bytes());
+            bytes.extend(length.to_ne_bytes());
+            bytes.extend(name);
+            bytes
+        };
+        assert!(parse_events(&[]).is_empty());
+        assert!(parse_events(&event(0, b"")[..10]).is_empty());
+        assert_eq!(
+            parse_events(&event(16, b"cut")),
+            [(7, IN_CREATE, &b"cut"[..])]
+        );
+        assert_eq!(
+            parse_events(&event(u32::MAX, b"x\0")),
+            [(7, IN_CREATE, &b"x"[..])]
+        );
+        let mut two = event(16, b"a.txt\0\0\0\0\0\0\0\0\0\0\0");
+        two.extend(&event(0, b"")[..12]);
+        assert_eq!(parse_events(&two), [(7, IN_CREATE, &b"a.txt"[..])]);
+    }
+
+    #[test]
     fn own_files_get_the_rights() {
         let dir = std::env::temp_dir().join(format!("sterenn-family-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);

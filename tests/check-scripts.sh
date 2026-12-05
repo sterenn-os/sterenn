@@ -38,8 +38,8 @@ stub() { # name [body]
 }
 logged() { grep -qxF -- "$1" "${LOG}"; }
 
-# Runs a script with the stubs and only the given variables of the locale:
-# sets $status and $output, empties the log
+# Runs a script with the stubs, only the given variables of the locale and
+# none of the runner's XDG folders: sets $status and $output, empties the log
 run() { # [VAR=value...] script args...
     local env=()
     while [[ "$1" == *=* ]]; do
@@ -49,6 +49,7 @@ run() { # [VAR=value...] script args...
     : > "${LOG}"
     status=0
     output="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES -u LANG -u XDG_SESSION_ID \
+        -u XDG_CONFIG_HOME -u XDG_STATE_HOME \
         PATH="${STUBS}:${PATH}" "${env[@]}" "$@" 2>&1 < /dev/null)" || status=$?
 }
 
@@ -215,6 +216,27 @@ reset_password $'a\nb\nc' PASSPHRASE=secret
 reset_password $'secret\n2\none\ntwo\nthree\nthree' PASSPHRASE=secret
 { [[ "${status}" == 0 ]] && grep -q "not the same" <<<"${output}" \
     && grep -q "Done: lea" <<<"${output}"; } && ok || fail "reset password, two passwords: ${output}"
+
+# --- sterenn-migrate-defaults: an account moves off a wallpaper taken out ---
+H="${T}/home"
+mkdir -p "${H}/.config/cosmic/com.system76.CosmicBackground/v1" \
+    "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1"
+old="/usr/share/backgrounds/sterenn/sterenn-galaxy.jpg"
+printf '(source: Path("%s"))\n' "${old}" > "${H}/.config/cosmic/com.system76.CosmicBackground/v1/all"
+printf '(source: Path("/home/me/cat.png"))\n' > "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers"
+cp "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers" "${T}/own"
+# Only the function and its list: the rest of the script works on the image
+sed -n '/^REPLACED_WALLPAPERS=(/,/^)/p; /^replace_wallpapers() {/,/^}/p' \
+    "${LIBEXEC}/sterenn-migrate-defaults" > "${T}/wallpapers.sh"
+run HOME="${H}" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
+{ [[ "${status}" == 0 ]] \
+    && grep -qF '"/usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"' \
+        "${H}/.config/cosmic/com.system76.CosmicBackground/v1/all" \
+    && cmp -s "${T}/own" "${H}/.local/state/cosmic/com.system76.CosmicBackground/v1/wallpapers"; } \
+    && ok || fail "wallpapers: not replaced, or the own one changed (${output})"
+# No settings at all: nothing to do, no error
+run HOME="${T}/empty" bash -c "source '${T}/wallpapers.sh'; replace_wallpapers"
+[[ "${status}" == 0 && -z "${output}" ]] && ok || fail "wallpapers without settings: ${output}"
 
 # --- sterenn-report-bug: no account or person's name in the report ---------
 sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|" \

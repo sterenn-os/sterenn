@@ -323,6 +323,9 @@ jobs:
           EXPECTED_VERSION: ${{ inputs.image_tag }}
           # The virtual machine has no NVIDIA GPU for these to work with
           EXTRA_IGNORED_UNITS: ${{ matrix.image_suffix == 'nvidia' && 'nvidia-persistenced|nvidia-cdi-refresh' || '' }}
+          # One of the two installs on an encrypted disk, the passphrase typed
+          # at start: the one every pull request of the ISO runs
+          ENCRYPT: ${{ matrix.image_suffix != 'nvidia' && '1' || '' }}
         run: |
           tests/vm-iso-install-test.sh "output/${ISO_NAME}.iso" "${IMAGE_REF}" "${RUNNER_TEMP}/iso-install-test"
 

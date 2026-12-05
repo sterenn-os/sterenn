@@ -227,7 +227,7 @@ pub fn save_best(candidates: &[String], png: &Path, svg: &Path) -> std::io::Resu
             std::fs::write(svg, framed_svg(&String::from_utf8_lossy(&bytes)))?;
             return Ok(true);
         }
-        let Ok(picture) = image::load_from_memory(&bytes) else {
+        let Some(picture) = decode(&bytes) else {
             continue;
         };
         if picture.width().min(picture.height()) >= 48 {
@@ -245,6 +245,20 @@ pub fn save_best(candidates: &[String], png: &Path, svg: &Path) -> std::io::Resu
         Some(picture) if picture.width() >= 32 => save_png(&picture, png).map(|()| true),
         _ => Ok(false),
     }
+}
+
+/// A downloaded picture: none over 4096 pixels a side, the size its header
+/// announces (an icon never is, and the memory it would take is refused)
+fn decode(bytes: &[u8]) -> Option<image::DynamicImage> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .ok()?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    limits.max_alloc = Some(128 * 1024 * 1024);
+    reader.limits(limits);
+    reader.decode().ok()
 }
 
 pub fn save_png(picture: &image::DynamicImage, path: &Path) -> std::io::Result<()> {
@@ -420,6 +434,59 @@ pub fn letter_icon(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A PNG file with this header, and no picture after it
+    fn png_header(width: u32, height: u32) -> Vec<u8> {
+        let crc = |bytes: &[u8]| {
+            let mut crc = !0u32;
+            for byte in bytes {
+                crc ^= u32::from(*byte);
+                for _ in 0..8 {
+                    crc = if crc & 1 == 1 {
+                        (crc >> 1) ^ 0xEDB8_8320
+                    } else {
+                        crc >> 1
+                    };
+                }
+            }
+            !crc
+        };
+        let mut chunk = b"IHDR".to_vec();
+        chunk.extend(width.to_be_bytes());
+        chunk.extend(height.to_be_bytes());
+        chunk.extend([8, 6, 0, 0, 0]);
+        let mut png = b"\x89PNG\r\n\x1a\n".to_vec();
+        png.extend(13u32.to_be_bytes());
+        png.extend(&chunk);
+        png.extend(crc(&chunk).to_be_bytes());
+        png
+    }
+
+    #[test]
+    fn odd_pictures() {
+        // A good icon is read
+        let mut good = Vec::new();
+        image::RgbaImage::from_pixel(64, 64, image::Rgba([79, 141, 255, 255]))
+            .write_to(
+                &mut std::io::Cursor::new(&mut good),
+                image::ImageFormat::Png,
+            )
+            .unwrap();
+        assert_eq!(decode(&good).map(|p| p.width()), Some(64));
+        // Cut, empty, not a picture, or a header that announces a huge
+        // picture: refused at once, nothing allocated for it
+        let huge = png_header(60_000, 60_000);
+        let started = std::time::Instant::now();
+        for bytes in [
+            &good[..good.len() / 2],
+            &[][..],
+            b"<html>not a picture</html>",
+            &huge,
+        ] {
+            assert!(decode(bytes).is_none());
+        }
+        assert!(started.elapsed() < std::time::Duration::from_secs(1));
+    }
 
     #[test]
     fn frames_svg_icons_once() {
