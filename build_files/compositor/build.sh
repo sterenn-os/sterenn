@@ -74,6 +74,26 @@ if text.count(before) != 1:
 open(path, "w", encoding="utf-8").write(text.replace(before, after))
 PY
 
+# Captures without a graphics card (the workspaces overview's thumbnails):
+# cosmic-comp draws the workspaces on its main thread with a renderer that
+# shares its objects with the screen's one, which draws on its own thread at
+# the same time. The software renderer (llvmpipe) crashes now and then on
+# that, which ends the session. Use the separate software renderer, as the
+# windows' thumbnails already do.
+python3 - "${src}/src/state.rs" <<'PY'
+import sys
+path = sys.argv[1]
+before = "                if let Some(nodes) = kms_node_cb(kms) {"
+after = ("                // Sterenn OS: without a graphics card, the software renderer,\n"
+         "                // never one that shares the screen's objects\n"
+         "                let nodes = if kms.software_renderer.is_some() { None } else { kms_node_cb(kms) };\n"
+         "                if let Some(nodes) = nodes {")
+text = open(path, encoding="utf-8").read()
+if text.count(before) != 1:
+    sys.exit(f"{path}: the offscreen renderer's line to replace was found {text.count(before)} times, not once")
+open(path, "w", encoding="utf-8").write(text.replace(before, after))
+PY
+
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR
 # (Containerfile.helpers). The package's own sources are touched, so they
 # always compile again even when the unpacked files carry older dates.
