@@ -152,7 +152,12 @@ kbd {
 }
 
 .top .text:hover { color: var(--text); background: rgb(255 255 255 / .06); }
-.top .text[aria-current] { color: var(--text); }
+/* The page one is on: a line under its name, not only a lighter gray */
+.top .text[aria-current] {
+  color: var(--text);
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 9px;
+}
 
 .top .tools {
   display: flex;
@@ -418,7 +423,7 @@ main {
   padding: 0 24px 24px;
 }
 
-.section { padding-top: 120px; }
+.section { padding-top: 104px; }
 
 .eyebrow {
   margin: 0 0 14px;
@@ -459,8 +464,8 @@ main {
 
 /* One feature per chapter, with its app window */
 .chapter {
-  margin-top: 120px;
-  padding-top: 120px;
+  margin-top: 96px;
+  padding-top: 96px;
   border-top: 1px solid var(--border-soft);
 }
 
@@ -471,7 +476,7 @@ main {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 48px;
-  padding-top: 120px;
+  padding-top: 96px;
   border-top: 1px solid var(--border-soft);
 }
 
@@ -511,9 +516,16 @@ main {
 .more a:hover { text-decoration: underline; }
 
 #install {
-  margin-top: 120px;
+  margin-top: 96px;
   border-top: 1px solid var(--border-soft);
 }
+
+/* Installation and questions: their titles centered like the chapters
+   above, what they hold in a block that reads from the left */
+#install, #faq { text-align: center; }
+#install > h2, #install > .intro, #faq > h2 { margin-right: auto; margin-left: auto; }
+#install > :not(h2, .intro, .eyebrow) { text-align: left; }
+#install > .more { justify-content: center; }
 
 /* Download panel: the two editions side by side, one button */
 .download {
@@ -598,6 +610,14 @@ main {
   font-size: .82rem;
 }
 
+/* The installation guide has the same panel in its download step. A step
+   is narrower than the home page: the size goes under the name. */
+.steps .download { margin: 16px 0 0; padding: 20px; }
+.steps .download .editions { margin-bottom: 16px; }
+.steps .edition { flex-wrap: wrap; row-gap: 2px; }
+.steps .edition > span:not(.size) { flex: 1; }
+.steps .edition .size { flex-basis: 100%; margin-left: 30px; }
+
 /* Home: installation in three steps, separated by lines, no frames */
 .steps3 {
   display: grid;
@@ -667,9 +687,11 @@ main {
 /* Questions (home page): one bordered list, a divider between answers */
 
 .faq {
-  margin: 40px 0 0;
+  max-width: 760px;
+  margin: 40px auto 0;
   border: 1px solid var(--border-soft);
   border-radius: 14px;
+  text-align: left;
 }
 
 .faq details + details { border-top: 1px solid var(--border-soft); }
@@ -1331,45 +1353,97 @@ main {
   line-height: 1.35;
 }
 
-/* Screenshots page */
+/* Why and Screenshots: the title on the same grid as the header */
+.page-head {
+  max-width: 1152px;
+  margin: 0 auto 56px;
+}
+
+.page-head .lead { max-width: 40em; margin: 0; font-size: 1.12rem; }
+.page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
+
+/* Links to the parts of the page, under its title */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .95rem;
+  font-weight: 500;
+}
+
+.jump a { text-decoration: none; }
+.jump a:hover { text-decoration: underline; }
+
+/* Screenshots page: each window alone, in a frame of one size */
 
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
-  gap: 36px 24px;
-  margin: 0 0 72px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px 24px;
+  max-width: 1152px;
+  margin: 0 auto 88px;
 }
 
 .gallery figure { margin: 0; }
 
 /* One heading per group of screenshots */
 .gallery-title {
-  margin: 0 0 20px;
-  font-size: 1.4rem;
+  max-width: 1152px;
+  margin: 0 auto 22px;
+  font-size: 1.5rem;
   font-weight: 650;
   line-height: 1.25;
   letter-spacing: -.018em;
 }
 
-.gallery figcaption { margin-top: 12px; }
+.gallery figcaption { margin-top: 14px; }
 .gallery figcaption strong { color: var(--text); font-weight: 600; }
 .gallery figcaption p { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
 
-.gallery a { display: block; }
-
-.gallery img {
+.card {
+  position: relative;
   display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / .45);
-  transition: border-color .15s, transform .2s;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--card);
+  transition: border-color .15s;
 }
 
-.gallery a:hover img,
-.gallery a:focus-visible img { border-color: var(--accent); transform: translateY(-2px); }
+.card:hover, .card:focus-visible { border-color: var(--accent); }
+
+.card img {
+  position: absolute;
+  inset: 24px;
+  width: auto;
+  height: auto;
+  max-width: calc(100% - 48px);
+  max-height: calc(100% - 48px);
+  margin: auto;
+  border-radius: 8px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / .55);
+}
+
+/* A part of the desktop (the login screen, the panel): it fills the frame */
+.card.full img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .gallery { grid-template-columns: 1fr; gap: 32px; margin-bottom: 64px; }
+  .card img { inset: 14px; max-width: calc(100% - 28px); max-height: calc(100% - 28px); }
+}
 
 .fine-print { font-size: .9rem; }
 
@@ -1446,25 +1520,25 @@ main {
 .lightbox .caption p { margin: 2px 0 0; }
 .lightbox .caption strong { color: var(--text); }
 
-/* Why Sterenn OS: one reason per section, text beside its screenshots */
-.why .lead { margin: 0; font-size: 1.1rem; text-align: left; }
-
+/* Why Sterenn OS: a reason is its text and its points on the left, and on
+   the right the picture of the chosen point. Each point is a radio button
+   and its label: the choice needs no script. */
 .reason {
   display: grid;
-  gap: 24px 48px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  grid-template-rows: repeat(var(--rows, 1), auto) 1fr;
+  column-gap: 56px;
   align-items: start;
-  max-width: 1120px;
-  margin: 0 auto 80px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 72px 0;
+  border-top: 1px solid var(--border-soft);
 }
 
-@media (min-width: 900px) {
-  .reason:has(.shots) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .reason:nth-of-type(odd) .shots { order: -1; }
-}
+.reason > .text { grid-column: 1; }
 
-.reason:not(:has(.shots)) { max-width: 760px; }
-
-.reason h2 {
+.reason h2,
+.know h2 {
   margin: 0 0 12px;
   font-size: 1.75rem;
   font-weight: 700;
@@ -1472,40 +1546,135 @@ main {
   letter-spacing: -.022em;
 }
 
-.reason p, .reason li { color: var(--muted); }
-.reason ul { padding-left: 1.3em; }
-.reason li { margin: 6px 0; }
+.reason p { margin: 0 0 16px; color: var(--muted); }
+.reason .after { grid-column: 1; margin: 16px 0 0; }
+.reason .after a { font-weight: 500; text-decoration: none; }
+.reason .after a:hover { text-decoration: underline; }
 
-.reason .shots { display: grid; gap: 20px; }
-.reason figure { margin: 0; }
-
-.reason img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 12px 40px rgb(0 0 0 / .45);
-  transition: border-color .15s;
+.reason > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.reason a:hover img, .reason a:focus-visible img { border-color: var(--accent); }
+.point {
+  display: block;
+  grid-column: 1;
+  padding: 11px 14px;
+  border-left: 2px solid var(--border-soft);
+  color: var(--muted);
+  line-height: 1.45;
+  cursor: pointer;
+  transition: color .15s, background-color .15s, border-color .15s;
+}
+
+.point:hover { color: var(--text); background: rgb(255 255 255 / .03); }
+
+input:checked + .point {
+  border-left-color: var(--accent);
+  background: rgb(79 141 255 / .09);
+  color: var(--text);
+}
+
+input:focus-visible + .point {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.reason figure {
+  display: none;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  margin: 0;
+}
+
+.reason input:checked + .point + figure,
+.reason figure.still { display: block; }
+
+/* A window at a size one can read, centered in a frame of constant height
+   so the page does not move from one picture to the next */
+.picture {
+  position: relative;
+  display: block;
+  aspect-ratio: 13 / 10;
+}
+
+.picture img {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  margin: auto;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 24px 60px rgb(0 0 0 / .55);
+}
 
 .reason figcaption {
-  margin-top: 8px;
+  margin-top: 14px;
   color: var(--muted);
-  font-size: .95rem;
+  font-size: .92rem;
+  text-align: center;
 }
 
+/* A reason without points: its text beside its list or its one picture */
+.reason.plain { align-items: center; }
+.reason.plain > .text { grid-row: 1 / -1; }
+.reason.plain > .text ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+.reason.plain > ul { grid-column: 2; margin: 0; padding-left: 1.2em; color: var(--muted); }
+.reason.plain li { margin: 8px 0; }
+.reason.list { align-items: start; }
+
+/* A long list of points: its picture stays in view */
+@media (min-width: 900px) {
+  .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
+  .reason.plain figure { position: static; align-self: center; }
+}
+
+/* Phones and tablets: the picture opens under the chosen point */
+@media (max-width: 899px) {
+  .reason { display: block; padding: 56px 0; }
+  .reason figure { margin: 4px 0 20px; }
+  .reason figure.still { margin-top: 24px; }
+  .reason.plain > ul { margin-top: 8px; }
+}
+
+.know {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 72px 0 0;
+  border-top: 1px solid var(--border-soft);
+}
+
+.know p { max-width: 44em; margin: 0; color: var(--muted); }
+.know .actions-inline { margin-top: 28px; }
+
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+/* Page not found */
+.lost {
+  max-width: 640px;
+  padding: 120px 24px 160px;
+  text-align: center;
+}
+
+.lost h1 {
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 4.2vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+}
+
+.lost p { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; }
 
 /* Footer */
 
 .site-footer {
   margin-top: 96px;
   border-top: 1px solid var(--border-soft);
-  background: linear-gradient(180deg, var(--bg-raised), var(--bg));
+  background: var(--bg-raised);
   color: var(--muted);
   font-size: .92rem;
 }
@@ -1537,9 +1706,16 @@ main {
 .legal {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 20px 24px 40px;
-  border-top: 1px solid var(--border-soft);
+  padding: 0 24px 40px;
   font-size: .84rem;
+}
+
+/* Its line starts and ends with the columns above */
+.legal::before {
+  content: "";
+  display: block;
+  margin-bottom: 20px;
+  border-top: 1px solid var(--border-soft);
 }
 
 .legal a { color: var(--muted); }
@@ -1587,6 +1763,9 @@ main {
   #install { margin-top: 72px; }
   .download { padding: 20px; margin-bottom: 48px; }
   .download .button { width: 100%; }
+  /* In a step, the two choices are the frame */
+  .steps .download { margin-bottom: 0; padding: 0; border: 0; background: none; }
+  .steps .edition { padding: 14px 16px; }
   .switch > summary { padding: 16px 18px; }
   .switch > div { padding: 0 18px 18px; }
   .faq summary { padding: 16px 18px; }

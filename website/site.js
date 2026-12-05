@@ -103,6 +103,16 @@ for (const menu of menus) {
   });
 }
 
+// Page not found: the text in the language of the folder asked for (/fr/...).
+const folder = location.pathname.split("/")[1].toLowerCase();
+const lost = [...document.querySelectorAll("[data-lost]")].find((text) => text.dataset.lost === folder);
+if (lost) {
+  for (const text of document.querySelectorAll("[data-lost]")) text.hidden = text !== lost;
+  document.documentElement.lang = lost.lang;
+  document.title = `${lost.querySelector("h1").textContent} · Sterenn OS`;
+  document.querySelector(".brand").href = lost.querySelector("a").href;
+}
+
 // Documentation side menu: marks the section being read, and on phones
 // folds into a bar that names it.
 const docSide = document.querySelector(".doc-side");
@@ -218,9 +228,10 @@ if (searchButton) {
   }).catch(() => {});
 }
 
-// Screenshots, and the guide's pictures: a full size viewer instead of
-// opening the image alone; the link still works without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a, .shot .enlarge")];
+// Screenshots, and the pictures of the guide and of the Why page: a full
+// size viewer instead of opening the image alone; the link still works
+// without JavaScript.
+const shotLinks = [...document.querySelectorAll(".gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";

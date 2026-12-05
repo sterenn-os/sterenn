@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · Sterenn OS</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="icon" href="/img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="top">
+      <a class="brand" href="/"><img src="/img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="/img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
+    </nav>
+  </header>
+
+  <!-- Any address without a page gets this one: site.js shows the text in
+       the language of the folder asked for -->
+  <main id="main" class="lost">
+    <div data-lost="en" lang="en">
+      <h1>Page not found</h1>
+      <p>This page does not exist, or it has moved.</p>
+      <p><a class="button primary" href="/">Back to the home page</a></p>
+    </div>
+    <div data-lost="de" lang="de" hidden>
+      <h1>Seite nicht gefunden</h1>
+      <p>Diese Seite gibt es nicht, oder sie ist umgezogen.</p>
+      <p><a class="button primary" href="/de/">Zur Startseite</a></p>
+    </div>
+    <div data-lost="es" lang="es" hidden>
+      <h1>Página no encontrada</h1>
+      <p>Esta página no existe o ha cambiado de dirección.</p>
+      <p><a class="button primary" href="/es/">Volver al inicio</a></p>
+    </div>
+    <div data-lost="fr" lang="fr" hidden>
+      <h1>Page introuvable</h1>
+      <p>Cette page n’existe pas, ou elle a changé d’adresse.</p>
+      <p><a class="button primary" href="/fr/">Retour à l’accueil</a></p>
+    </div>
+    <div data-lost="it" lang="it" hidden>
+      <h1>Pagina non trovata</h1>
+      <p>Questa pagina non esiste, o ha cambiato indirizzo.</p>
+      <p><a class="button primary" href="/it/">Torna alla pagina iniziale</a></p>
+    </div>
+    <div data-lost="pt-br" lang="pt-BR" hidden>
+      <h1>Página não encontrada</h1>
+      <p>Esta página não existe ou mudou de endereço.</p>
+      <p><a class="button primary" href="/pt-br/">Voltar à página inicial</a></p>
+    </div>
+  </main>
+
+  <script src="/site.js"></script>
+</body>
+</html>

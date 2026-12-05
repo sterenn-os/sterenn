@@ -1,5 +1,6 @@
-# The guide's images, cut by website/build.sh (website/crop.sh) from the
-# boot test's screenshots (tests/vm-lib.sh) into img/guide/<image>.webp.
+# The pictures of the guide, and of the Why, Screenshots and home pages, cut
+# by website/build.sh (website/crop.sh) from the boot test's screenshots
+# (tests/vm-lib.sh) into img/guide/<image>.webp.
 # One per line: <image> <screenshot, without its number> <cut>
 #   window   the app window, without its empty bottom
 #   page     a page of an app: from its title to its last row, without the
@@ -65,3 +66,25 @@ settings-accessibility settings-accessibility   window
 repair               tools-repair               page
 get-help             tools-help                 page
 experienced          tools-advanced             page
+
+# Why and Screenshots pages: the windows the guide does not show
+tour-look            first-steps-2              window
+tour-apps            first-steps-4              window
+tour-try             first-steps-5              window
+tour-ready           first-steps-6              window
+update-window        updates                    window
+go-back-window       tools-rollback             window
+free-up-space-window tools-space                window
+whats-inside         tools-inside               window
+install-apps-window  tools-software             window
+repair               tools-repair               window
+change-computers-window tools-transfer          window
+web-apps-window      tools-web-apps-logos       window
+advanced             tools-advanced             window
+terminal-window      terminal                   window
+
+# The login screen and the child's time left, around what they show
+login                login-family               1344x756+288+16
+login-phone          login-family               960x720+480+14
+login-card           login-family               1000x750+460+0
+time-left            parental-time-left         800x600+560+0

@@ -17,7 +17,6 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Sterenn OS">
   <meta name="twitter:card" content="summary_large_image">
-  <!-- shot:desktop --><meta property="og:image" content="https://sterenn-os.org/img/screenshots/desktop-960.webp"><!-- /shot -->
   <link rel="alternate" hreflang="de" href="https://sterenn-os.org/de/screenshots/">
   <link rel="alternate" hreflang="en" href="https://sterenn-os.org/screenshots/">
   <link rel="alternate" hreflang="es" href="https://sterenn-os.org/es/screenshots/">
@@ -26,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/screenshots/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/screenshots/">
   <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
   <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css">
 </head>
@@ -36,9 +36,9 @@
       <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../why/">Pourquoi</a>
-        <a class="text" href="../install/">Installer</a>
-        <a class="text" href="../docs/">Docs</a>
         <a class="text" href="../screenshots/" aria-current="page">Captures</a>
+        <a class="text" href="../install/">Installer</a>
+        <a class="text" href="../docs/">Guide</a>
       </span>
       <span class="tools">
         <details class="lang">
@@ -58,9 +58,9 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="../why/">Pourquoi</a></li>
-            <li><a class="item" href="../install/">Installer</a></li>
-            <li><a class="item" href="../docs/">Docs</a></li>
             <li><a class="item" href="../screenshots/" aria-current="page">Captures</a></li>
+            <li><a class="item" href="../install/">Installer</a></li>
+            <li><a class="item" href="../docs/">Guide</a></li>
           </ul>
         </details>
       </span>
@@ -68,42 +68,42 @@
   </header>
 
   <main id="main" class="docs">
-    <section class="block">
+    <section class="page-head">
       <h1>Captures d’écran</h1>
-      <!-- shots-info --><p>Une installation neuve de Sterenn OS, sans aucun réglage modifié&nbsp;: le contrôle parental, côté parents et côté enfants, la visite d’accueil, les Outils Sterenn OS, les thèmes et le terminal.</p>
-      <p class="fine-print">Touchez ou cliquez sur une capture pour la voir en taille réelle (1920×1080).</p><!-- /shots-info -->
+      <!-- shots-info --><p class="lead">Une installation neuve de Sterenn OS, sans aucun réglage modifié&nbsp;: le contrôle parental, côté parents et côté enfants, la visite d’accueil, les Outils Sterenn OS, les thèmes et le terminal.</p>
+      <p class="fine-print">Touchez ou cliquez sur une capture pour voir l’écran entier (1920×1080). Les captures sont en anglais. Sterenn OS parle aussi français.</p>
+      <ul class="jump">
+        <li><a href="#g-family">Pour la famille</a></li>
+        <li><a href="#g-start">Bien démarrer</a></li>
+        <li><a href="#g-everyday">Au quotidien</a></li>
+        <li><a href="#g-curious">Pour les curieux</a></li>
+      </ul><!-- /shots-info -->
       <!-- no-shots --><p>Pas de captures pour le moment&nbsp;: elles viennent de la dernière version et reviendront après la prochaine.</p><!-- /no-shots -->
     </section>
 
     <!-- shots-info --><h2 class="gallery-title" id="g-family">Pour la famille</h2><!-- /shots-info -->
     <section class="gallery" aria-labelledby="g-family">
-      <!-- shot:login-family -->
+      <!-- shot:login-card -->
       <figure>
-        <a href="../../img/screenshots/login-family.webp">
-          <img src="../../img/screenshots/login-family-960.webp" srcset="../../img/screenshots/login-family-960.webp 960w, ../../img/screenshots/login-family.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Écran de connexion">
-        </a>
+        <a class="card full" href="../../img/screenshots/login-family.webp"><img src="../../img/guide/login-card.webp" loading="lazy" alt="Capture d’écran&nbsp;: Écran de connexion"></a>
         <figcaption>
           <strong>Écran de connexion</strong>
           <p>Chaque membre de la famille a son compte et son image.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:parental-controls -->
+      <!-- shot:parental-home -->
       <figure>
-        <a href="../../img/screenshots/parental-controls.webp">
-          <img src="../../img/screenshots/parental-controls-960.webp" srcset="../../img/screenshots/parental-controls-960.webp 960w, ../../img/screenshots/parental-controls.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Contrôle parental">
-        </a>
+        <a class="card" href="../../img/screenshots/parental-controls.webp"><img src="../../img/guide/parental-home.webp" loading="lazy" alt="Capture d’écran&nbsp;: Contrôle parental"></a>
         <figcaption>
           <strong>Contrôle parental</strong>
           <p>Choisissez combien de temps et quand vos enfants peuvent utiliser cet ordinateur.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:parental-controls-child -->
+      <!-- shot:parental-child -->
       <figure>
-        <a href="../../img/screenshots/parental-controls-child.webp">
-          <img src="../../img/screenshots/parental-controls-child-960.webp" srcset="../../img/screenshots/parental-controls-child-960.webp 960w, ../../img/screenshots/parental-controls-child.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Les réglages d’un enfant">
-        </a>
+        <a class="card" href="../../img/screenshots/parental-controls-child.webp"><img src="../../img/guide/parental-child.webp" loading="lazy" alt="Capture d’écran&nbsp;: Les réglages d’un enfant"></a>
         <figcaption>
           <strong>Les réglages d’un enfant</strong>
           <p>Temps d’écran et heure du coucher, choisis par un parent.</p>
@@ -112,20 +112,16 @@
       <!-- /shot -->
       <!-- shot:parental-history -->
       <figure>
-        <a href="../../img/screenshots/parental-history.webp">
-          <img src="../../img/screenshots/parental-history-960.webp" srcset="../../img/screenshots/parental-history-960.webp 960w, ../../img/screenshots/parental-history.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Historique">
-        </a>
+        <a class="card" href="../../img/screenshots/parental-history.webp"><img src="../../img/guide/parental-history.webp" loading="lazy" alt="Capture d’écran&nbsp;: Historique"></a>
         <figcaption>
           <strong>Historique</strong>
           <p>Une année de temps d’écran, par jour, semaine ou mois, et les applications les plus utilisées.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:parental-time-left -->
+      <!-- shot:time-left -->
       <figure>
-        <a href="../../img/screenshots/parental-time-left.webp">
-          <img src="../../img/screenshots/parental-time-left-960.webp" srcset="../../img/screenshots/parental-time-left-960.webp 960w, ../../img/screenshots/parental-time-left.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Temps restant">
-        </a>
+        <a class="card full" href="../../img/screenshots/parental-time-left.webp"><img src="../../img/guide/time-left.webp" loading="lazy" alt="Capture d’écran&nbsp;: Temps restant"></a>
         <figcaption>
           <strong>Temps restant</strong>
           <p>L’enfant voit le temps qu’il lui reste, en haut de l’écran.</p>
@@ -134,20 +130,16 @@
       <!-- /shot -->
       <!-- shot:parental-more-time -->
       <figure>
-        <a href="../../img/screenshots/parental-more-time.webp">
-          <img src="../../img/screenshots/parental-more-time-960.webp" srcset="../../img/screenshots/parental-more-time-960.webp 960w, ../../img/screenshots/parental-more-time.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Plus de temps">
-        </a>
+        <a class="card" href="../../img/screenshots/parental-more-time.webp"><img src="../../img/guide/parental-more-time.webp" loading="lazy" alt="Capture d’écran&nbsp;: Plus de temps"></a>
         <figcaption>
           <strong>Plus de temps</strong>
           <p>L’enfant demande, un parent accepte avec son mot de passe ou un code parental.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:parental-tour-2 -->
+      <!-- shot:child-tour-rules -->
       <figure>
-        <a href="../../img/screenshots/parental-tour-2.webp">
-          <img src="../../img/screenshots/parental-tour-2-960.webp" srcset="../../img/screenshots/parental-tour-2-960.webp 960w, ../../img/screenshots/parental-tour-2.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Tes règles">
-        </a>
+        <a class="card" href="../../img/screenshots/parental-tour-2.webp"><img src="../../img/guide/child-tour-rules.webp" loading="lazy" alt="Capture d’écran&nbsp;: Tes règles"></a>
         <figcaption>
           <strong>Tes règles</strong>
           <p>La visite de l’enfant lui explique ses règles en mots simples.</p>
@@ -156,9 +148,7 @@
       <!-- /shot -->
       <!-- shot:family-folder -->
       <figure>
-        <a href="../../img/screenshots/family-folder.webp">
-          <img src="../../img/screenshots/family-folder-960.webp" srcset="../../img/screenshots/family-folder-960.webp 960w, ../../img/screenshots/family-folder.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Dossier Famille">
-        </a>
+        <a class="card" href="../../img/screenshots/family-folder.webp"><img src="../../img/guide/family-folder.webp" loading="lazy" alt="Capture d’écran&nbsp;: Dossier Famille"></a>
         <figcaption>
           <strong>Dossier Famille</strong>
           <p>Un dossier que tous les comptes voient, pour les photos et les papiers de la famille.</p>
@@ -168,22 +158,27 @@
     </section>
     <!-- shots-info --><h2 class="gallery-title" id="g-start">Bien démarrer</h2><!-- /shots-info -->
     <section class="gallery" aria-labelledby="g-start">
-      <!-- shot:first-steps-1 -->
+      <!-- shot:welcome -->
       <figure>
-        <a href="../../img/screenshots/first-steps-1.webp">
-          <img src="../../img/screenshots/first-steps-1-960.webp" srcset="../../img/screenshots/first-steps-1-960.webp 960w, ../../img/screenshots/first-steps-1.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Première connexion">
-        </a>
+        <a class="card" href="../../img/screenshots/first-steps-1.webp"><img src="../../img/guide/welcome.webp" loading="lazy" alt="Capture d’écran&nbsp;: Première connexion"></a>
         <figcaption>
           <strong>Première connexion</strong>
           <p>La visite de Sterenn OS, à la première connexion d’un nouveau compte.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:tools-software -->
+      <!-- shot:tour-look -->
       <figure>
-        <a href="../../img/screenshots/tools-software.webp">
-          <img src="../../img/screenshots/tools-software-960.webp" srcset="../../img/screenshots/tools-software-960.webp 960w, ../../img/screenshots/tools-software.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Installer des applications">
-        </a>
+        <a class="card" href="../../img/screenshots/first-steps-2.webp"><img src="../../img/guide/tour-look.webp" loading="lazy" alt="Capture d’écran&nbsp;: À votre goût"></a>
+        <figcaption>
+          <strong>À votre goût</strong>
+          <p>Thème, disposition, fond d’écran et image du compte, dès la visite.</p>
+        </figcaption>
+      </figure>
+      <!-- /shot -->
+      <!-- shot:install-apps-window -->
+      <figure>
+        <a class="card" href="../../img/screenshots/tools-software.webp"><img src="../../img/guide/install-apps-window.webp" loading="lazy" alt="Capture d’écran&nbsp;: Installer des applications"></a>
         <figcaption>
           <strong>Installer des applications</strong>
           <p>Pour chaque besoin, les applications les plus connues, prêtes en un clic.</p>
@@ -192,70 +187,70 @@
       <!-- /shot -->
       <!-- shot:settings -->
       <figure>
-        <a href="../../img/screenshots/settings.webp">
-          <img src="../../img/screenshots/settings-960.webp" srcset="../../img/screenshots/settings-960.webp 960w, ../../img/screenshots/settings.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Apparence">
-        </a>
+        <a class="card" href="../../img/screenshots/settings.webp"><img src="../../img/guide/settings.webp" loading="lazy" alt="Capture d’écran&nbsp;: Apparence"></a>
         <figcaption>
           <strong>Apparence</strong>
           <p>Le thème Sterenn, ou un autre en un clic&nbsp;: fond d’écran, couleurs et style ensemble.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:terminal -->
-      <figure>
-        <a href="../../img/screenshots/terminal.webp">
-          <img src="../../img/screenshots/terminal-960.webp" srcset="../../img/screenshots/terminal-960.webp 960w, ../../img/screenshots/terminal.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Terminal">
-        </a>
-        <figcaption>
-          <strong>Terminal</strong>
-          <p>Pour les curieux&nbsp;: la ligne de commande de Sterenn OS, et le système d’un coup d’œil avec fastfetch.</p>
-        </figcaption>
-      </figure>
-      <!-- /shot -->
     </section>
     <!-- shots-info --><h2 class="gallery-title" id="g-everyday">Au quotidien</h2><!-- /shots-info -->
     <section class="gallery" aria-labelledby="g-everyday">
-      <!-- shot:tools-overview -->
+      <!-- shot:toolbox -->
       <figure>
-        <a href="../../img/screenshots/tools-overview.webp">
-          <img src="../../img/screenshots/tools-overview-960.webp" srcset="../../img/screenshots/tools-overview-960.webp 960w, ../../img/screenshots/tools-overview.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Outils Sterenn OS">
-        </a>
+        <a class="card" href="../../img/screenshots/tools-overview.webp"><img src="../../img/guide/toolbox.webp" loading="lazy" alt="Capture d’écran&nbsp;: Outils Sterenn OS"></a>
         <figcaption>
           <strong>Outils Sterenn OS</strong>
           <p>Mises à jour, espace disque, sauvegardes, réparations et aide, dans une seule boîte à outils.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:updates -->
+      <!-- shot:update-window -->
       <figure>
-        <a href="../../img/screenshots/updates.webp">
-          <img src="../../img/screenshots/updates-960.webp" srcset="../../img/screenshots/updates-960.webp 960w, ../../img/screenshots/updates.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Mises à jour">
-        </a>
+        <a class="card" href="../../img/screenshots/updates.webp"><img src="../../img/guide/update-window.webp" loading="lazy" alt="Capture d’écran&nbsp;: Mises à jour"></a>
         <figcaption>
           <strong>Mises à jour</strong>
           <p>La page Mises à jour, avec une nouvelle version prête pour le prochain redémarrage.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:tools-transfer -->
+      <!-- shot:change-computers-window -->
       <figure>
-        <a href="../../img/screenshots/tools-transfer.webp">
-          <img src="../../img/screenshots/tools-transfer-960.webp" srcset="../../img/screenshots/tools-transfer-960.webp 960w, ../../img/screenshots/tools-transfer.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Changer d’ordinateur">
-        </a>
+        <a class="card" href="../../img/screenshots/tools-transfer.webp"><img src="../../img/guide/change-computers-window.webp" loading="lazy" alt="Capture d’écran&nbsp;: Changer d’ordinateur"></a>
         <figcaption>
           <strong>Changer d’ordinateur</strong>
           <p>Emportez vos réglages, vos applis et vos fichiers sur un autre ordinateur Sterenn OS.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
-      <!-- shot:tools-web-apps-logos -->
+      <!-- shot:web-apps-window -->
       <figure>
-        <a href="../../img/screenshots/tools-web-apps-logos.webp">
-          <img src="../../img/screenshots/tools-web-apps-logos-960.webp" srcset="../../img/screenshots/tools-web-apps-logos-960.webp 960w, ../../img/screenshots/tools-web-apps-logos.webp 1920w" sizes="(min-width: 1000px) 540px, calc(100vw - 32px)" width="1920" height="1080" loading="lazy" alt="Capture d’écran&nbsp;: Applis web">
-        </a>
+        <a class="card" href="../../img/screenshots/tools-web-apps-logos.webp"><img src="../../img/guide/web-apps-window.webp" loading="lazy" alt="Capture d’écran&nbsp;: Applis web"></a>
         <figcaption>
           <strong>Applis web</strong>
           <p>Vos sites préférés dans leur propre fenêtre, avec leur icône dans vos applications et le dock.</p>
+        </figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+    <!-- shots-info --><h2 class="gallery-title" id="g-curious">Pour les curieux</h2><!-- /shots-info -->
+    <section class="gallery" aria-labelledby="g-curious">
+      <!-- shot:terminal-window -->
+      <figure>
+        <a class="card" href="../../img/screenshots/terminal.webp"><img src="../../img/guide/terminal-window.webp" loading="lazy" alt="Capture d’écran&nbsp;: Terminal"></a>
+        <figcaption>
+          <strong>Terminal</strong>
+          <p>La ligne de commande de Sterenn OS, et le système d’un coup d’œil avec fastfetch.</p>
+        </figcaption>
+      </figure>
+      <!-- /shot -->
+      <!-- shot:advanced -->
+      <figure>
+        <a class="card" href="../../img/screenshots/tools-advanced.webp"><img src="../../img/guide/advanced.webp" loading="lazy" alt="Capture d’écran&nbsp;: Pour les initiés"></a>
+        <figcaption>
+          <strong>Pour les initiés</strong>
+          <p>Les réglages avancés ont leur page, sans commande à retenir.</p>
         </figcaption>
       </figure>
       <!-- /shot -->
@@ -280,8 +275,9 @@
         <h2 id="footer-help">Aide</h2>
         <ul>
           <li><a href="../install/">Guide d’installation</a></li>
-          <li><a href="../docs/">Documentation</a></li>
+          <li><a href="../docs/">Guide de Sterenn OS</a></li>
           <li><a href="../docs/troubleshooting/">Dépannage</a></li>
+          <li><a href="../docs/privacy/">Confidentialité</a></li>
           <li><a href="../#faq">Questions fréquentes</a></li>
         </ul>
       </nav>

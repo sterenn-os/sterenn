@@ -17,7 +17,6 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:site_name" content="Sterenn OS">
   <meta name="twitter:card" content="summary_large_image">
-  <!-- shot:desktop --><meta property="og:image" content="https://sterenn-os.org/img/screenshots/desktop-960.webp"><!-- /shot -->
   <link rel="alternate" hreflang="de" href="https://sterenn-os.org/de/why/">
   <link rel="alternate" hreflang="en" href="https://sterenn-os.org/why/">
   <link rel="alternate" hreflang="es" href="https://sterenn-os.org/es/why/">
@@ -26,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/why/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/why/">
   <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
   <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css">
 </head>
@@ -36,9 +36,9 @@
       <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../why/" aria-current="page">Warum</a>
-        <a class="text" href="../install/">Installieren</a>
-        <a class="text" href="../docs/">Doku</a>
         <a class="text" href="../screenshots/">Screenshots</a>
+        <a class="text" href="../install/">Installieren</a>
+        <a class="text" href="../docs/">Anleitung</a>
       </span>
       <span class="tools">
         <details class="lang">
@@ -58,9 +58,9 @@
           <summary class="icon" title="Menü" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="../why/" aria-current="page">Warum</a></li>
-            <li><a class="item" href="../install/">Installieren</a></li>
-            <li><a class="item" href="../docs/">Doku</a></li>
             <li><a class="item" href="../screenshots/">Screenshots</a></li>
+            <li><a class="item" href="../install/">Installieren</a></li>
+            <li><a class="item" href="../docs/">Anleitung</a></li>
           </ul>
         </details>
       </span>
@@ -68,141 +68,222 @@
   </header>
 
   <main id="main" class="docs why">
-    <section class="block">
+    <section class="page-head">
       <h1>Warum Sterenn OS?</h1>
       <p class="lead">Sterenn OS baut auf denselben Grundlagen auf wie Fedora COSMIC Atomic: Fedora, der COSMIC-Desktop aus den offiziellen Fedora-Paketen und ein atomares System. Dazu kommen Werkzeuge für Familien und für alle, die Linux neu entdecken, alle ohne Terminal nutzbar.</p>
+      <ul class="jump">
+        <li><a href="#tour">Geführte Tour</a></li>
+        <li><a href="#parental">Jugendschutz</a></li>
+        <li><a href="#tools">Werkzeuge ohne Terminal</a></li>
+        <li><a href="#ready">Sofort startklar</a></li>
+        <li><a href="#updates">Sichere Updates</a></li>
+        <li><a href="#curious">Für Neugierige</a></li>
+      </ul>
     </section>
 
-    <section id="tour" class="reason">
+    <section id="tour" class="reason" style="--rows: 7">
       <div class="text">
         <h2>Eine geführte Tour bei der ersten Anmeldung</h2>
         <p>Bei der ersten Anmeldung eines Kontos helfen ein paar Seiten beim Zurechtfinden:</p>
-        <ul>
-          <li>Das Desktop-Layout, das Hintergrundbild und das Kontobild.</li>
-          <li>Software je nach Nutzung: Büro, Spiele, Grafik, Video, Entwicklung.</li>
-          <li>Dateien vom Handy oder von einem anderen Computer übernehmen.</li>
-          <li>Ein Passwortmanager und die wichtigsten Handgriffe.</li>
-        </ul>
-        <p>Sie lässt sich jederzeit mit der App Erste Schritte erneut öffnen.</p>
       </div>
-      <div class="shots">
-        <!-- shot:first-steps-1 -->
-        <figure>
-          <a href="../../img/screenshots/first-steps-1.webp"><img src="../../img/screenshots/first-steps-1-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Tour, Willkommen"></a>
-          <figcaption>Die erste Seite: Woher kommen Sie?</figcaption>
-        </figure>
-        <!-- /shot -->
-        <!-- shot:first-steps-5 -->
-        <figure>
-          <a href="../../img/screenshots/first-steps-5.webp"><img src="../../img/screenshots/first-steps-5-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Tour, Ausprobieren"></a>
-          <figcaption>Die wichtigsten Handgriffe, sofort zum Ausprobieren.</figcaption>
-        </figure>
-        <!-- /shot -->
-      </div>
+      <input type="radio" name="tour" id="tour-1" checked><label class="point" for="tour-1">Sie kommen von Windows, einem Mac oder einem anderen Linux? Die Tour passt sich an.</label>
+      <!-- shot:welcome -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/first-steps-1.webp"><img src="../../img/guide/welcome.webp" loading="lazy" alt="Screenshot: Tour, Willkommen"></a>
+        <figcaption>Die erste Seite: Woher kommen Sie?</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tour" id="tour-2"><label class="point" for="tour-2">Das Desktop-Layout, das Hintergrundbild und das Kontobild.</label>
+      <!-- shot:tour-look -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/first-steps-2.webp"><img src="../../img/guide/tour-look.webp" loading="lazy" alt="Screenshot: Tour, nach Ihrem Geschmack"></a>
+        <figcaption>Thema, Layout, Hintergrundbild und Kontobild.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tour" id="tour-3"><label class="point" for="tour-3">Software je nach Nutzung: Büro, Spiele, Grafik, Video, Entwicklung.</label>
+      <!-- shot:tour-apps -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/first-steps-4.webp"><img src="../../img/guide/tour-apps.webp" loading="lazy" alt="Screenshot: Tour, Ihre Apps"></a>
+        <figcaption>Die Apps, nach Bedarf sortiert.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tour" id="tour-4"><label class="point" for="tour-4">Ein Passwortmanager und die wichtigsten Handgriffe.</label>
+      <!-- shot:tour-try -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/first-steps-5.webp"><img src="../../img/guide/tour-try.webp" loading="lazy" alt="Screenshot: Tour, Ausprobieren"></a>
+        <figcaption>Die wichtigsten Handgriffe, sofort zum Ausprobieren.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tour" id="tour-5"><label class="point" for="tour-5">Dateien vom Handy oder von einem anderen Computer übernehmen.</label>
+      <!-- shot:tour-ready -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/first-steps-6.webp"><img src="../../img/guide/tour-ready.webp" loading="lazy" alt="Screenshot: Tour, Sie sind startklar"></a>
+        <figcaption>Was erledigt ist und was für später bleibt.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="after">Sie lässt sich jederzeit mit der App Erste Schritte erneut öffnen.</p>
     </section>
 
-    <section id="parental" class="reason">
+    <section id="parental" class="reason" style="--rows: 10">
       <div class="text">
         <h2>Integrierter Jugendschutz</h2>
         <p>Jedes Kind hat ein eigenes Konto, das ein Elternteil in einer einzigen App einstellt.</p>
-        <ul>
-          <li>Eine Bildschirmzeit für jeden Wochentag.</li>
-          <li>Schlafenszeit: nachts kein Computer, am Freitag und Samstag etwas später.</li>
-          <li>Von einem Elternteil freigegebene Apps, mit dem vom App-Store empfohlenen Alter: andere starten nicht.</li>
-          <li>Ein Familien-Webfilter, der Seiten für Erwachsene sperrt.</li>
-          <li>„Mehr Zeit“: Das Kind fragt, ein Elternteil stimmt mit seinem Passwort oder einem Elterncode zu.</li>
-          <li>Ist die Zeit um, schließt sich die Sitzung, behält nur die Apps für die Schule oder warnt Jugendliche nur.</li>
-          <li>Ein Jahr Bildschirmzeit, nach Tag, Woche oder Monat, und die meistgenutzten Apps.</li>
-          <li>Ein Familien-Check: was zu prüfen ist, damit die Regeln halten.</li>
-        </ul>
-        <p class="more"><a href="../docs/parental/">Was er nicht verhindern kann →</a></p>
       </div>
-      <div class="shots">
-        <!-- shot:parental-controls-child -->
-        <figure>
-          <a href="../../img/screenshots/parental-controls-child.webp"><img src="../../img/screenshots/parental-controls-child-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Jugendschutz"></a>
-          <figcaption>Die Einstellungen eines Kinderkontos.</figcaption>
-        </figure>
-        <!-- /shot -->
-        <!-- shot:parental-history -->
-        <figure>
-          <a href="../../img/screenshots/parental-history.webp"><img src="../../img/screenshots/parental-history-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Verlauf"></a>
-          <figcaption>Die Woche auf einen Blick und die meistgenutzten Apps.</figcaption>
-        </figure>
-        <!-- /shot -->
-        <!-- shot:parental-tour-2 -->
-        <figure>
-          <a href="../../img/screenshots/parental-tour-2.webp"><img src="../../img/screenshots/parental-tour-2-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Deine Regeln"></a>
-          <figcaption>Die eigene Tour des Kindes: seine Regeln, in einfachen Worten.</figcaption>
-        </figure>
-        <!-- /shot -->
-        <!-- shot:parental-more-time -->
-        <figure>
-          <a href="../../img/screenshots/parental-more-time.webp"><img src="../../img/screenshots/parental-more-time-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Mehr Zeit"></a>
-          <figcaption>Die Bitte um mehr Zeit.</figcaption>
-        </figure>
-        <!-- /shot -->
-      </div>
+      <input type="radio" name="parental" id="parental-1" checked><label class="point" for="parental-1">Eine Bildschirmzeit für jeden Tag und eine Schlafenszeit: nachts kein Computer.</label>
+      <!-- shot:parental-child -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-controls-child.webp"><img src="../../img/guide/parental-child.webp" loading="lazy" alt="Screenshot: Jugendschutz"></a>
+        <figcaption>Die Einstellungen eines Kinderkontos.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-2"><label class="point" for="parental-2">Von einem Elternteil freigegebene Apps, mit dem vom App-Store empfohlenen Alter: andere starten nicht.</label>
+      <!-- shot:parental-apps-list -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-apps-list.webp"><img src="../../img/guide/parental-apps-list.webp" loading="lazy" alt="Die Apps von Léa: Firefox, OpenTTD mit 13+ und Thunderbird erlaubt, dann die blockierten."></a>
+        <figcaption>Die Apps eines Kindes, mit dem vom App-Store empfohlenen Alter.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-3"><label class="point" for="parental-3">Ein Familien-Webfilter, der Seiten für Erwachsene sperrt.</label>
+      <!-- shot:parental-internet -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-internet.webp"><img src="../../img/guide/parental-internet.webp" loading="lazy" alt="Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites."></a>
+        <figcaption>Der Reiter Internet eines Kindes.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-4"><label class="point" for="parental-4">„Mehr Zeit“: Das Kind fragt, ein Elternteil stimmt mit seinem Passwort oder einem Elterncode zu.</label>
+      <!-- shot:parental-more-time -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-more-time.webp"><img src="../../img/guide/parental-more-time.webp" loading="lazy" alt="Screenshot: Mehr Zeit"></a>
+        <figcaption>Die Bitte um mehr Zeit.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-5"><label class="point" for="parental-5">Ist die Zeit um, schließt sich die Sitzung, behält nur die Apps für die Schule oder warnt Jugendliche nur.</label>
+      <!-- shot:parental-apps -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-apps.webp"><img src="../../img/guide/parental-apps.webp" loading="lazy" alt="Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Wenn die Bildschirmzeit um ist und Ordner „Familie“."></a>
+        <figcaption>Der Reiter Apps eines Kindes.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-6"><label class="point" for="parental-6">Ein Jahr Bildschirmzeit, nach Tag, Woche oder Monat, und die meistgenutzten Apps.</label>
+      <!-- shot:parental-history -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-history.webp"><img src="../../img/guide/parental-history.webp" loading="lazy" alt="Screenshot: Verlauf"></a>
+        <figcaption>Die Woche auf einen Blick und die meistgenutzten Apps.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-7"><label class="point" for="parental-7">Ein Familien-Check: was zu prüfen ist, damit die Regeln halten.</label>
+      <!-- shot:parental-checkup -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-checkup.webp"><img src="../../img/guide/parental-checkup.webp" loading="lazy" alt="Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers."></a>
+        <figcaption>Der Familien-Check.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="parental" id="parental-8"><label class="point" for="parental-8">Das Kind lernt seine Regeln in einfachen Worten kennen, in seiner eigenen Tour.</label>
+      <!-- shot:child-tour-rules -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/parental-tour-2.webp"><img src="../../img/guide/child-tour-rules.webp" loading="lazy" alt="Screenshot: Deine Regeln"></a>
+        <figcaption>Die eigene Tour des Kindes: seine Regeln, in einfachen Worten.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="after"><a href="../docs/parental/">Was er nicht verhindern kann →</a></p>
     </section>
 
-    <section id="tools" class="reason">
+    <section id="tools" class="reason" style="--rows: 7">
       <div class="text">
         <h2>Systemwerkzeuge ohne Terminal</h2>
         <p>Die App Sterenn OS Werkzeuge bündelt, wofür man anderswo einen Befehl bräuchte:</p>
-        <ul>
-          <li>Updates und die Rückkehr zur vorherigen Version.</li>
-          <li>Speicherplatz und Sicherungen.</li>
-          <li>Informationen über den Computer, nützlich, wenn man um Hilfe bittet.</li>
-          <li>Zusätzliche Apps, mit einem Klick installiert.</li>
-          <li>Reparaturen und Hilfe.</li>
-        </ul>
       </div>
-      <div class="shots">
-        <!-- shot:tools-overview -->
-        <figure>
-          <a href="../../img/screenshots/tools-overview.webp"><img src="../../img/screenshots/tools-overview-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Sterenn OS Werkzeuge"></a>
-          <figcaption>Die App Sterenn OS Werkzeuge.</figcaption>
-        </figure>
-        <!-- /shot -->
-        <!-- shot:tools-software -->
-        <figure>
-          <a href="../../img/screenshots/tools-software.webp"><img src="../../img/screenshots/tools-software-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: zusätzliche Apps"></a>
-          <figcaption>Zusätzliche Apps, mit einem Klick installiert.</figcaption>
-        </figure>
-        <!-- /shot -->
-      </div>
+      <input type="radio" name="tools" id="tools-1" checked><label class="point" for="tools-1">Ein einziger Werkzeugkasten, mit einer Kachel für jede Aufgabe.</label>
+      <!-- shot:toolbox -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-overview.webp"><img src="../../img/guide/toolbox.webp" loading="lazy" alt="Screenshot: Sterenn OS Werkzeuge"></a>
+        <figcaption>Die App Sterenn OS Werkzeuge.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tools" id="tools-2"><label class="point" for="tools-2">Updates und die Rückkehr zur vorherigen Version.</label>
+      <!-- shot:go-back-window -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-rollback.webp"><img src="../../img/guide/go-back-window.webp" loading="lazy" alt="Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten."></a>
+        <figcaption>Zurückgehen, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tools" id="tools-3"><label class="point" for="tools-3">Speicherplatz und Sicherungen.</label>
+      <!-- shot:free-up-space-window -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-space.webp"><img src="../../img/guide/free-up-space-window.webp" loading="lazy" alt="Speicherplatz freigeben: belegter und freier Platz, System aufräumen, der Papierkorb und zwei automatische Optionen, beide eingeschaltet."></a>
+        <figcaption>Speicherplatz freigeben, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tools" id="tools-4"><label class="point" for="tools-4">Informationen über den Computer, nützlich, wenn man um Hilfe bittet.</label>
+      <!-- shot:whats-inside -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-inside.webp"><img src="../../img/guide/whats-inside.webp" loading="lazy" alt="Screenshot: Was drinsteckt"></a>
+        <figcaption>Was drinsteckt, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tools" id="tools-5"><label class="point" for="tools-5">Zusätzliche Apps, mit einem Klick installiert.</label>
+      <!-- shot:install-apps-window -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-software.webp"><img src="../../img/guide/install-apps-window.webp" loading="lazy" alt="Screenshot: zusätzliche Apps"></a>
+        <figcaption>Zusätzliche Apps, mit einem Klick installiert.</figcaption>
+      </figure>
+      <!-- /shot -->
+      <input type="radio" name="tools" id="tools-6"><label class="point" for="tools-6">Reparaturen und Hilfe.</label>
+      <!-- shot:repair -->
+      <figure>
+        <a class="picture" href="../../img/screenshots/tools-repair.webp"><img src="../../img/guide/repair.webp" loading="lazy" alt="Screenshot: Reparieren"></a>
+        <figcaption>Reparieren, in den Sterenn OS Werkzeugen.</figcaption>
+      </figure>
+      <!-- /shot -->
     </section>
 
-    <section id="ready" class="reason">
+    <section id="ready" class="reason plain list">
       <div class="text">
         <h2>Sofort startklar</h2>
-        <ul>
-          <li>Flathub im COSMIC Store, Firefox, Thunderbird und Alltags-Apps sind schon installiert.</li>
-          <li>Audio- und Videocodecs, Drucken und Scannen.</li>
-          <li>Automatische Sicherungen mit Déjà Dup.</li>
-          <li>LocalSend, um Dateien mit dem Handy auszutauschen.</li>
-          <li>Eine NVIDIA-Ausgabe mit bereits installiertem Treiber, Secure Boot aktiv.</li>
-        </ul>
+        <p>Was man sonst selbst nachrüsten muss, ist schon da.</p>
       </div>
+      <ul>
+        <li>Flathub im COSMIC Store, Firefox, Thunderbird und Alltags-Apps sind schon installiert.</li>
+        <li>Audio- und Videocodecs, Drucken und Scannen.</li>
+        <li>Automatische Sicherungen mit Déjà Dup.</li>
+        <li>LocalSend, um Dateien mit dem Handy auszutauschen.</li>
+        <li>Eine NVIDIA-Ausgabe mit bereits installiertem Treiber, Secure Boot aktiv.</li>
+      </ul>
     </section>
 
-    <section id="updates" class="reason">
+    <section id="updates" class="reason plain">
       <div class="text">
         <h2>Sichere Updates</h2>
         <p>Updates werden im Hintergrund geladen und beim nächsten Neustart angewendet: Das System ist nie halb aktualisiert.</p>
         <p>Jede Version wird vor der Veröffentlichung getestet (Start, Update von der vorherigen Version, Zurücksetzen) und dann signiert. Bei Problemen starten Sie einfach die vorherige Version.</p>
       </div>
-      <div class="shots">
-        <!-- shot:updates -->
-        <figure>
-          <a href="../../img/screenshots/updates.webp"><img src="../../img/screenshots/updates-zoom.webp" width="1200" height="760" loading="lazy" alt="Screenshot: Updates"></a>
-          <figcaption>Die Seite Updates mit einer neuen Version, bereit für den nächsten Neustart.</figcaption>
-        </figure>
-        <!-- /shot -->
-      </div>
+      <!-- shot:update-window -->
+      <figure class="still">
+        <a class="picture" href="../../img/screenshots/updates.webp"><img src="../../img/guide/update-window.webp" loading="lazy" alt="Screenshot: Updates"></a>
+        <figcaption>Die Seite Updates mit einer neuen Version, bereit für den nächsten Neustart.</figcaption>
+      </figure>
+      <!-- /shot -->
     </section>
 
-    <section id="limits" class="block">
+    <section id="curious" class="reason plain">
+      <div class="text">
+        <h2>Ein echtes Linux, für Neugierige</h2>
+        <p>Niemand muss ein Terminal öffnen. Es ist trotzdem da, und ebenso gepflegt:</p>
+        <ul>
+          <li>Die <code>ujust</code>-Befehle für erweiterte Einstellungen.</li>
+          <li>Homebrew und Container für Kommandozeilenwerkzeuge.</li>
+          <li><code>fastfetch</code>, um das System auf einen Blick zu sehen.</li>
+        </ul>
+      </div>
+      <!-- shot:terminal-window -->
+      <figure class="still">
+        <a class="picture" href="../../img/screenshots/terminal.webp"><img src="../../img/guide/terminal-window.webp" loading="lazy" alt="Screenshot: Terminal"></a>
+        <figcaption>Das Terminal von Sterenn OS, mit fastfetch.</figcaption>
+      </figure>
+      <!-- /shot -->
+    </section>
+
+    <section id="limits" class="know">
       <h2>Gut zu wissen</h2>
       <p>Sterenn OS ist ein junges Projekt: Es hat weniger Nutzer und Tester als Fedora. Wenn Sie COSMIC so möchten, wie Fedora es ausliefert, ist Fedora COSMIC Atomic eine sehr gute Wahl.</p>
       <p class="actions-inline"><a class="button primary" href="../#install">Sterenn OS installieren</a> <a class="button" href="../screenshots/">Screenshots ansehen</a></p>
@@ -227,8 +308,9 @@
         <h2 id="footer-help">Hilfe</h2>
         <ul>
           <li><a href="../install/">Installationsanleitung</a></li>
-          <li><a href="../docs/">Dokumentation</a></li>
+          <li><a href="../docs/">Anleitung für Sterenn OS</a></li>
           <li><a href="../docs/troubleshooting/">Fehlerbehebung</a></li>
+          <li><a href="../docs/privacy/">Datenschutz</a></li>
           <li><a href="../#faq">Häufige Fragen</a></li>
         </ul>
       </nav>
