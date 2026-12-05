@@ -4,8 +4,7 @@
 void main() {
   vec2 frag = gl_FragCoord.xy, res = iResolution, p = (frag - .5 * res) / res.y;
   vec3 col = skyBase(p);
-  col += vec3(.85, .9, 1.) * stars(frag, .05, res.y / 60.) * .6;
-  col += vec3(.9, .95, 1.) * stars(frag + 23., .02, res.y / 26.) * .9;
+  col += nightSky(frag + res.y * vec2(1.3, .7), 1.);
   vec2 head = vec2(.36, .2);
   vec2 dir = normalize(vec2(-1., -.5));            // away from the star
   vec2 nrm = vec2(-dir.y, dir.x);
@@ -15,7 +14,7 @@ void main() {
   float ahead = smoothstep(-.02, .01, along);
   // ion tail: straight, soft, made of fine streamers that fan out
   float iw = .006 + .06 * t;
-  float streak = .3 + .9 * pow(ridged(vec3(across / iw * 2.2, t * 1.2, 3.), 4), 1.5);
+  float streak = .25 + 1.05 * pow(ridged(vec3(across / iw * 2.2, t * 1.2, 3.), 6), 1.8);
   float ion = exp(-pow(across / iw, 2.)) * exp(-t / .6) * streak * ahead;
   col += mix(BRAND, CYAN, .35) * ion * .75;
   // dust tail: wider, curved, paler, its bright edge on the outside of the curve
@@ -26,8 +25,8 @@ void main() {
   dust *= (.65 + .35 * fbm2(vec2(t * 5., prof * 1.2), 4)) * (.6 + .6 * smoothstep(.0, 1.1, prof));
   col += mix(BRAND, mix(SKY, HAZE, .4), .6) * dust * .75;
   // coma and nucleus
-  float rh = length(v);
-  col += mix(BRAND, ICE, .5) * exp(-rh / .025) * .8 + HAZE * exp(-rh / .005) * 2.5;
-  col += BRAND * exp(-rh / .12) * .12;
+  float rh = length(v), hood = length(vec2(along * (along > 0. ? .5 : 1.25), across));
+  col += mix(BRAND, ICE, .5) * exp(-hood / .017) * .8 + HAZE * exp(-rh / .0032) * 3.;
+  col += BRAND * exp(-rh / .11) * .1;
   fragColor = finish(col, frag);
 }

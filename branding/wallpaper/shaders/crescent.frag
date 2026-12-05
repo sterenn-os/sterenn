@@ -5,7 +5,7 @@ void main() {
   vec2 frag = gl_FragCoord.xy, res = iResolution, p = (frag - .5 * res) / res.y;
   float px = 1. / res.y;
   vec3 col = skyBase(p);
-  col += vec3(.85, .9, 1.) * stars(frag, .045, res.y / 60.) * .55;
+  col += nightSky(frag + res.y * vec2(2.9, 1.9), 1.);
   vec3 ld = normalize(vec3(-.62, .16, -.78));     // the star: left, a little up, behind
   // the planet
   vec2 c = vec2(-.12, -.01);
