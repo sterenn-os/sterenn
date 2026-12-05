@@ -10,7 +10,7 @@
 // addresses to the nftables sets the account may connect to, and logs the
 // names it refused for "Recently blocked".
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::net::Ipv4Addr;
 use std::path::PathBuf;
 
@@ -379,16 +379,66 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
 }
 
 /// The names a child's filter was asked for (A and AAAA queries), from its
-/// log: "... query[A] upload.wikimedia.org from 127.0.0.1"
-pub fn queried_names(log: &str) -> Vec<String> {
+/// log, with the second of the day: "Nov 30 16:42:01 dnsmasq[812]:
+/// query[A] upload.wikimedia.org from 127.0.0.1"
+pub fn queries(log: &str) -> Vec<(Option<u32>, String)> {
     log.lines()
         .filter_map(|line| {
             let rest = &line[line.find("query[")? + "query[".len()..];
             let (kind, rest) = rest.split_once("] ")?;
             let (name, _) = rest.split_once(" from ")?;
-            matches!(kind, "A" | "AAAA").then(|| name.to_ascii_lowercase())
+            matches!(kind, "A" | "AAAA").then(|| (second_of_day(line), name.to_ascii_lowercase()))
         })
         .collect()
+}
+
+/// "Nov 30 16:42:01 dnsmasq..." -> 60121
+fn second_of_day(line: &str) -> Option<u32> {
+    let mut parts = line
+        .get(7..15)?
+        .split(':')
+        .map(|part| part.parse::<u32>().ok());
+    let (hours, minutes, seconds) = (parts.next()??, parts.next()??, parts.next()??);
+    Some(hours * 3600 + minutes * 60 + seconds)
+}
+
+/// A refused name asked for this close to an allowed site is most likely
+/// a part of its page (an advert, a video, statistics), not a site the
+/// child tried to open
+const NEAR_SECONDS: u32 = 5;
+
+/// The refused sites the child most likely tried to open, the first one
+/// first
+pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>) -> Vec<String> {
+    let allowed: Vec<u32> = queries
+        .iter()
+        .filter(|(_, name)| reachable.iter().any(|domain| under(name, domain)))
+        .filter_map(|(when, _)| *when)
+        .collect();
+    let mut sites: Vec<String> = Vec::new();
+    for (when, name) in queries {
+        let Some(site) = refused_site(name, reachable) else {
+            continue;
+        };
+        let near = when.is_none_or(|when| {
+            allowed
+                .iter()
+                .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
+        });
+        if !near && !sites.contains(&site) {
+            sites.push(site);
+        }
+    }
+    sites
+}
+
+/// The site to tell the child about now, if any: one at a time, and once
+/// a day (`told`: when it was told about each)
+pub fn to_tell(told: &mut BTreeMap<String, u64>, asked: &[String], unix: u64) -> Option<String> {
+    told.retain(|_, when| *when + ATTEMPTS_FOR > unix);
+    let site = asked.iter().find(|site| !told.contains_key(*site))?.clone();
+    told.insert(site.clone(), unix);
+    Some(site)
 }
 
 /// The site to show under "Recently blocked" for a name refused with "Only
@@ -590,7 +640,7 @@ mod tests {
             Nov 30 16:42:03 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
             Nov 30 16:42:03 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
             Nov 30 16:42:04 dnsmasq[812]: query[A] 4.3.2.1.in-addr.arpa from 127.0.0.1";
-        let names = queried_names(log);
+        let names: Vec<String> = queries(log).into_iter().map(|(_, name)| name).collect();
         assert_eq!(names.len(), 5);
         let reachable = reachable(&rules(
             r#"{"sites":{"allowed":["vikidia.org"],"only_allowed":true}}"#,
@@ -639,5 +689,38 @@ mod tests {
         ));
         let json = attempts_json(&attempts);
         assert!(json.contains("wikimedia.org") && json.contains("100000"));
+    }
+
+    #[test]
+    fn tells_the_child_once_a_day_about_a_site_it_tried_to_open() {
+        let log = "Nov 30 16:42:01 dnsmasq[812]: query[A] vikidia.org from 127.0.0.1\n\
+            Nov 30 16:42:03 dnsmasq[812]: query[A] cdn.adverts.net from 127.0.0.1\n\
+            Nov 30 16:50:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
+            Nov 30 16:50:00 dnsmasq[812]: query[AAAA] roblox.com from 127.0.0.1\n\
+            Nov 30 16:51:10 dnsmasq[812]: query[A] youtube.com from 127.0.0.1\n\
+            query[A] odd.com from 127.0.0.1";
+        let queries = queries(log);
+        assert_eq!(queries[0], (Some(60_121), "vikidia.org".to_owned()));
+        let reachable = reachable(&rules(
+            r#"{"sites":{"allowed":["vikidia.org"],"only_allowed":true}}"#,
+        ));
+        // The advert of an allowed page, and a line without a time, are not
+        // told about
+        let asked = asked_for(&queries, &reachable);
+        assert_eq!(asked, ["roblox.com", "youtube.com"]);
+        let mut told = BTreeMap::new();
+        assert_eq!(
+            to_tell(&mut told, &asked, 100_000).as_deref(),
+            Some("roblox.com")
+        );
+        assert_eq!(
+            to_tell(&mut told, &asked, 100_015).as_deref(),
+            Some("youtube.com")
+        );
+        assert_eq!(to_tell(&mut told, &asked, 100_030), None);
+        assert_eq!(
+            to_tell(&mut told, &asked, 100_000 + ATTEMPTS_FOR).as_deref(),
+            Some("roblox.com")
+        );
     }
 }

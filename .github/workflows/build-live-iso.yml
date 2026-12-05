@@ -184,8 +184,12 @@ jobs:
           sed -i "s|${squash_cmd}|${squash_cmd} -comp xz -b 1M|" "${titanoboa_dir}/Justfile"
           grep -qF -- "${squash_cmd} -comp xz -b 1M" "${titanoboa_dir}/Justfile"
           # The post-rootfs hook only sees the titanoboa checkout (mounted at
-          # /app), so ship the welcome tour files inside it.
+          # /app), so ship the welcome tour and live session files inside it.
+          # The live session files of an older image may have no live folder.
           cp -r iso_files/welcome "${titanoboa_dir}/sterenn-welcome"
+          if [[ -d iso_files/live ]]; then
+            cp -r iso_files/live "${titanoboa_dir}/sterenn-live"
+          fi
           echo "${FOLLOW_TAG}" > "${titanoboa_dir}/sterenn-image-tag"
           echo "${IMAGE_TAG}" > "${titanoboa_dir}/sterenn-embedded-tag"
 

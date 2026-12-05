@@ -183,7 +183,7 @@ jobs:
           nvidia="$(nvidia_of "${nvidia_tag}")"
           echo "NVIDIA driver in ${image}-nvidia:${nvidia_tag}: ${nvidia:-not found}"
           [[ -n "${nvidia}" ]] && args+=(--nvidia "${nvidia}")
-          args+=(--site "https://${REPO%%/*}.github.io/${REPO#*/}/")
+          args+=(--site "https://sterenn-os.org/")
           # NVIDIA driver of the previous release, from the NVIDIA image's tag
           if [[ -n "${previous}" ]]; then
             args+=(--previous-release "${previous}")

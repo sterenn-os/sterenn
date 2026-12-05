@@ -2,6 +2,9 @@
 // the warning before it closes (parental_agent.rs). A parent gives some more
 // time, or no limit for the day, with their password or the parental code
 // (parental_code_view.rs); the window shows when the session will close.
+// The same page opens from a child's page in the parent's own account
+// ("More time…"), even once the child's session has closed: there, the
+// parent confirms with their own password.
 
 use super::*;
 
@@ -9,7 +12,7 @@ impl App {
     /// What sterenn-parental-extend (or -extend-code) gets: the child, then
     /// the amount, or no limit today
     pub(super) fn extend_args(&self) -> Vec<String> {
-        let mut args = vec![user_name()];
+        let mut args = vec![self.more_time_user()];
         if self.no_limit {
             args.push("day".to_owned());
         } else {
@@ -28,6 +31,75 @@ impl App {
         Task::perform(failure::run("pkexec", args, None), |result| {
             cosmic::Action::App(Message::Given(result))
         })
+    }
+
+    /// The child the time is for: the session's own account, or the one
+    /// whose page the parent opened it from
+    pub(super) fn more_time_user(&self) -> String {
+        match &self.page {
+            Page::MoreTime(user) => user.clone(),
+            _ => user_name(),
+        }
+    }
+
+    /// "More time…" on a child's page: the page, from the usual amount
+    pub(super) fn open_more_time(&mut self, user: String) {
+        self.extra = 30;
+        self.extra_typed = None;
+        self.extra_wrong = None;
+        self.no_limit = false;
+        self.keep_bedtime = true;
+        self.child = ChildTime::read(&user);
+        self.page = Page::MoreTime(user);
+    }
+
+    /// Given: the child's window closes; the parent's page goes back to
+    /// the child's, and says so
+    pub(super) fn more_time_given(&mut self) -> Task<Message> {
+        let Page::MoreTime(user) = &self.page else {
+            sterenn_apps::quit();
+        };
+        let user = user.clone();
+        let name = self
+            .account(&user)
+            .map_or(user.clone(), |account| account.name.clone());
+        self.page = Page::Child(user);
+        self.toasts
+            .push(widget::toaster::Toast::new(fill(
+                tr("More time given to {}."),
+                &name,
+            )))
+            .map(cosmic::Action::App)
+    }
+
+    /// Cancel: the child's window closes, the parent's page goes back
+    pub(super) fn more_time_close(&mut self) -> Task<Message> {
+        match &self.page {
+            Page::MoreTime(user) => {
+                self.page = Page::Child(user.clone());
+                Task::none()
+            }
+            _ => sterenn_apps::quit(),
+        }
+    }
+
+    /// The buttons of a child's page header: more time, when a limit or
+    /// bedtime applies, and "No longer a child…"
+    pub(super) fn header_actions(&self, account: &Account) -> Option<Element<'_, Message>> {
+        let remove = self.remove_button(account)?;
+        let rules = account.rules.as_ref()?;
+        let more_time = (rules.limit_enabled || rules.bedtime_enabled).then(|| {
+            widget::button::standard(tr("More time…")).on_press_maybe(
+                (!self.saving && !self.busy).then(|| Message::OpenMoreTime(account.user.clone())),
+            )
+        });
+        Some(
+            widget::row::with_capacity(2)
+                .spacing(theme::spacing().space_xs)
+                .push_maybe(more_time)
+                .push(remove)
+                .into(),
+        )
     }
 
     /// The more time typed, taken; false: it was wrong (said under its
@@ -59,13 +131,16 @@ impl App {
             space_m,
             ..
         } = theme::spacing();
-        let user = user_name();
+        let user = self.more_time_user();
         let account = self.account(&user);
         let name = account.map_or(user.clone(), |account| account.name.clone());
         let picture: Element<'_, Message> = match account {
             Some(account) => avatar(account, 64),
             None => widget::icon::from_name(ICON).size(64).into(),
         };
+        if self.code.password.is_some() {
+            return self.password_step(picture, &name);
+        }
         if self.code.step {
             return self.code_step(picture, &name);
         }
@@ -213,8 +288,10 @@ impl App {
             column = column.push(text::body(after).center().width(Length::Fill));
         }
         let column = column.push(centered(
-            if self.code.exists {
-                tr("A parent confirms with the parental code.")
+            if matches!(self.page, Page::MoreTime(_)) {
+                tr("You confirm with your password.")
+            } else if self.code.exists {
+                tr("A parent confirms with the parental code or their password.")
             } else {
                 tr("A parent confirms with their password.")
             }
@@ -253,15 +330,14 @@ pub(super) struct ChildTime {
 }
 
 impl ChildTime {
-    pub(super) fn read() -> Option<ChildTime> {
-        let user = user_name();
-        let rules = Rules::load(&user)?;
+    pub(super) fn read(user: &str) -> Option<ChildTime> {
+        let rules = Rules::load(user)?;
         let now = Now::read()?;
-        let used = parental_rules::used_now(&user, &now);
+        let used = parental_rules::used_now(user, &now);
         Some(ChildTime {
             rules,
             used,
-            extra: parental_rules::load_extra(&user),
+            extra: parental_rules::load_extra(user),
             now,
         })
     }
@@ -303,6 +379,15 @@ impl ChildTime {
             Some(tr("Only the apps for school are open.").to_owned())
         } else if now.over {
             over(&now)
+        } else if let Some(block) = &now.blocked {
+            // From the parent's account, once the session has closed
+            Some(
+                tr(match block {
+                    parental_rules::Block::Limit => "Screen time is used up for today.",
+                    parental_rules::Block::Bedtime => "It is bedtime.",
+                })
+                .to_owned(),
+            )
         } else {
             before.map(|(remaining, _)| {
                 let text = if now.school_next || now.warn_next {

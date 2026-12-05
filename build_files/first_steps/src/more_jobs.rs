@@ -74,6 +74,9 @@ impl Job {
             Job::ResetConfig => Some(
                 "Every desktop setting goes back to the defaults. A copy is kept in your settings folder.",
             ),
+            Job::ResetTheme => {
+                Some("Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones.")
+            }
             _ => None,
         }
     }
@@ -84,6 +87,7 @@ impl Job {
             Job::Nvidia => "Switch",
             Job::Firmware => "Restart now",
             Job::Fonts(true) => "Accept and install",
+            Job::ResetTheme => "Restore",
             _ => "Reset",
         }
     }

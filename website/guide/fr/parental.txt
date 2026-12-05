@@ -51,7 +51,7 @@ L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigate
 - **Bloquer les sites inadaptés** est activé dès le départ : les contenus pour adultes, les jeux d'argent et les sites malveillants sont bloqués, et la recherche sécurisée est imposée.
 - **Sites bloqués** ajoute vos propres sites. La liste toute prête **Réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur. Les sites **Bloqués récemment** s'y autorisent d'un clic.
-- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas.
+- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Un message prévient l'enfant quand un site n'est pas dans votre liste.
 
 !shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Exceptions au filtre, Seulement les sites autorisés et Sites bloqués. | L'onglet Internet d'un enfant.
 
@@ -87,22 +87,25 @@ Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfan
 À l'heure du coucher, la session se ferme quand même.
 
 ## Donner plus de temps {#more-time | Plus de temps}
-L'enfant demande, et un parent accorde le temps avec son mot de passe, sur l'ordinateur de l'enfant.
+L'enfant demande, et un parent accorde le temps sur l'ordinateur de l'enfant, ou depuis son propre compte.
 
 1. L'enfant clique sur **Demander plus de temps**, dans le temps restant en haut de l'écran ou dans l'avertissement.
 2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h**, **2 h**, ou tapez-la. Pour le reste de la journée, activez **Sans limite aujourd'hui**.
-3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis tapez votre mot de passe de parent.
+3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis choisissez votre compte et tapez votre mot de passe.
 
 !shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h et 2 h, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
 
 On peut donner 4 h au plus d'un coup. Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
 
+### Depuis votre compte
+La session de l'enfant est fermée, ou vous n'êtes pas à côté de lui ? Dans **Contrôle parental**, cliquez sur l'enfant, puis sur **Plus de temps…** en haut. La même fenêtre s'ouvre, et vous confirmez avec votre mot de passe.
+
 ### Avec un code parental
-Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parental : dans **Contrôle parental**, cliquez sur **Code parental…** en haut, puis tapez deux fois 4 à 6 chiffres. Un parent tape ensuite ce code dans la fenêtre de l'enfant, après **Donner 30 min**. Le code donne seulement plus de temps : changer une règle demande toujours votre mot de passe.
+Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parental : dans **Contrôle parental**, cliquez sur **Code parental…** en haut, puis tapez deux fois 4 à 6 chiffres. Un parent tape ensuite ce code dans la fenêtre de l'enfant, après **Donner 30 min**. Code oublié ? **Utiliser le mot de passe d’un parent**, sous le champ, demande votre mot de passe à la place. Le code donne seulement plus de temps : changer une règle demande toujours votre mot de passe.
 
-!shot parental-code | Code parental, pour donner 30 min à Tom : un champ pour le code, Utiliser le mot de passe, Retour et Confirmer. | Un parent tape le code sur l'écran de l'enfant.
+!shot parental-code | Code parental, pour donner 30 min à Tom : un champ pour le code, Utiliser le mot de passe d’un parent, Retour et Confirmer. | Un parent tape le code sur l'écran de l'enfant.
 
-Après 3 codes erronés, une attente vient, plus longue à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
+Après 3 codes ou mots de passe erronés, il faut attendre avant de réessayer, plus longtemps à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
 
 Code oublié, ou envie d'en changer ? Cliquez de nouveau sur **Code parental…** et tapez deux fois un nouveau code. **Retirer le code** revient au mot de passe seul.
 

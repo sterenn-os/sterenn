@@ -7,12 +7,14 @@
 #   the session, at a page the website has (website/).
 # - sterenn-switch-user only shows the login screen once the session is
 #   locked, and says so when it could not lock it.
+# - sterenn-report-bug leaves no account or person's name in the error it
+#   puts in the public report.
 # Run by tests/lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
 LIBEXEC="${PWD}/system_files/usr/libexec"
-SITE="https://sterenn-os.github.io/sterenn/"
+SITE="https://sterenn-os.org/"
 
 T="$(mktemp -d)"
 trap 'rm -rf "${T}"' EXIT
@@ -152,6 +154,21 @@ not_switched "the lock screen never shows" XDG_SESSION_ID=3 LOCKS=0
 run XDG_SESSION_ID=3 LOCKS=fail TOOLS=missing "${T}/sterenn-switch-user"
 { [[ "${status}" == 1 ]] && grep -q "Could not switch user" <<<"${output}" \
     && ! grep -q "^systemctl" "${LOG}"; } && ok || fail "switch user without Tools: ${output}"
+
+# --- sterenn-report-bug: no account or person's name in the report ---------
+sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|" \
+    "${LIBEXEC}/sterenn-report-bug" > "${T}/sterenn-report-bug"
+chmod +x "${T}/sterenn-report-bug"
+stub system-info 'echo "Image: test"'
+stub getent 'printf "%s\n" "root:x:0:0:root:/root:/bin/bash" \
+    "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash"'
+run HOME=/home/marie \
+    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by Marie; /root kept" \
+    "${T}/sterenn-report-bug" url
+report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")"
+{ [[ "${status}" == 0 && "${report}" == *"/root kept"* ]] \
+    && ! grep -qiE "lea|léa|marie|dupont" <<<"${report}"; } \
+    && ok || fail "report-bug keeps a name: ${report}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

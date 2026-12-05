@@ -74,6 +74,15 @@ pub fn cosmic_write(id: &str, key: &str, value: &str) -> Result<(), String> {
         })
 }
 
+/// Writes a file in one go (a temporary file next to it, renamed): a power
+/// cut leaves the old file or the new one, never half of it
+pub fn write_whole(path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let tmp = path.with_file_name(format!(".{name}.tmp"));
+    std::fs::write(&tmp, contents)?;
+    std::fs::rename(&tmp, path)
+}
+
 /// The tour's own memory (~/.config/sterenn/<name>)
 pub fn tour_read(name: &str) -> Option<String> {
     std::fs::read_to_string(config_dir().join("sterenn").join(name))

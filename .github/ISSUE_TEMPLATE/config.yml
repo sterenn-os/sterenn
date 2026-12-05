@@ -4,7 +4,7 @@ contact_links:
     url: https://github.com/sterenn-os/sterenn/discussions/categories/q-a
     about: Ask how to do something or get help with your system.
   - name: Documentation
-    url: https://sterenn-os.github.io/sterenn/docs/
+    url: https://sterenn-os.org/docs/
     about: The Sterenn OS guide, in English, French, German, Spanish, Italian and Brazilian Portuguese.
   - name: Problems in COSMIC itself
     url: https://github.com/pop-os/cosmic-epoch/issues
