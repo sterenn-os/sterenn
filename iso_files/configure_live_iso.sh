@@ -165,12 +165,19 @@ fi
 # sterenn-live-timezone found (above) or one chosen in COSMIC Settings. Still
 # UTC means nothing is known, and the installer's own lookup decides. %pre
 # runs before the rest of the file is read, so the include sees what it wrote.
+# A time zone given there also says how the hardware clock counts, as the
+# installer guesses it otherwise: in UTC, or in local time when Windows is
+# on the computer (an NTFS or BitLocker partition), as Windows counts.
 tee -a /usr/share/anaconda/interactive-defaults.ks <<'EOF'
 %pre
 zone="$(timedatectl show --property=Timezone --value 2>/dev/null)" || zone=""
+utc=" --utc"
+if lsblk -nro FSTYPE 2>/dev/null | grep -qixE 'ntfs|bitlocker'; then
+    utc=""
+fi
 case "${zone}" in
     "" | UTC | Etc/UTC) : > /tmp/sterenn-installer-timezone.ks ;;
-    *) echo "timezone ${zone}" > /tmp/sterenn-installer-timezone.ks ;;
+    *) echo "timezone ${zone}${utc}" > /tmp/sterenn-installer-timezone.ks ;;
 esac
 %end
 %include /tmp/sterenn-installer-timezone.ks

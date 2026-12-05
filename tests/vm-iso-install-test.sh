@@ -271,6 +271,11 @@ expected_zone="${live_zone:-Europe/Zurich}"
 zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
 [[ "${zone}" == "${expected_zone}" ]] \
     || error "The installed system uses the time zone '${zone}', not ${expected_zone}"
+# With no Windows on the disk, the hardware clock counts in UTC: in local
+# time, the clock would be off by the time zone until the network sets it
+local_rtc="$(vm 'timedatectl show --property=LocalRTC --value' || true)"
+[[ "${local_rtc}" == no ]] \
+    || error "The installed system reads its hardware clock in local time (LocalRTC=${local_rtc})"
 
 # Keyboard layout and clock format from the installer, given to COSMIC by
 # sterenn-user-defaults before the login screen

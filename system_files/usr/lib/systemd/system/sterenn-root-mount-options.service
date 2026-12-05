@@ -1,7 +1,13 @@
 [Unit]
 Description=Apply the root btrfs mount options of /etc/fstab (compression)
 Documentation=file:///usr/libexec/sterenn-root-mount-options
-After=local-fs.target ostree-remount.service
+# Early in the boot, with the mounts: a remount of the same filesystem
+# started by a service at the same time can put back the options it read
+# before this one, without the compression
+DefaultDependencies=no
+After=ostree-remount.service var.mount
+Before=local-fs.target umount.target
+Conflicts=umount.target
 ConditionPathExists=/run/ostree-booted
 
 [Service]
