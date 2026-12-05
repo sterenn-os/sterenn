@@ -820,6 +820,12 @@ for unit in uupd.service uupd-manual.service; do
     systemctl cat "${unit}" | grep -qx 'Environment=UUPD_BOOTC_BINARY=/usr/libexec/sterenn-bootc' \
         || { echo "${unit} does not run bootc through sterenn-bootc"; exit 1; }
 done
+# ... and only looks for a new version through sterenn-update-check.service,
+# which any account may start too; "Download" then starts uupd-manual.service
+grep -qx 'ExecStart=/usr/libexec/sterenn-bootc upgrade --check' \
+    /usr/lib/systemd/system/sterenn-update-check.service
+systemd-analyze verify sterenn-update-check.service
+grep -q '"sterenn-update-check.service"' /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
 # Wrong arguments are refused before anything runs
 if /usr/libexec/sterenn-updates-helper channel dev 2>/dev/null; then
     echo "sterenn-updates-helper accepted the dev channel"; exit 1

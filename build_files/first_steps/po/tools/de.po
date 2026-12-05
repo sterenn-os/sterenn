@@ -75,8 +75,8 @@ msgstr "Die neue Version wird heruntergeladen… Das kann einige Minuten dauern.
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr "Neue Version wird heruntergeladen: {done} von {total} ({percent} %)"
 
-msgid "Installing the new version…"
-msgstr "Neue Version wird installiert…"
+msgid "Preparing the new version…"
+msgstr "Neue Version wird vorbereitet…"
 
 msgid "MB"
 msgstr "MB"
@@ -1978,3 +1978,18 @@ msgstr "Problem mit Updates"
 
 msgid "The last check that went through was {} days ago."
 msgstr "Die letzte erfolgreiche Prüfung war vor {} Tagen."
+
+msgid "New version available: {}"
+msgstr "Neue Version verfügbar: {}"
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update. Sie startet beim nächsten Neustart."
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr "Das System ist aktuell. Die Version vom {} wird weiter übersprungen."
+
+msgid "You are up to date. Version {} stays set aside."
+msgstr "Das System ist aktuell. Version {} wird weiter übersprungen."

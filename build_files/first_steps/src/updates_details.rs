@@ -1,10 +1,11 @@
 // Sterenn OS Tools, Update, with "Show technical details" on
 // (tools_details.rs): the exact version, as rpm-ostree gives it with the
 // image it comes from, to copy into a question or a report; and the update
-// log, what the daily check (uupd.service) and Check now
-// (uupd-manual.service) did, line by line. The system log is readable by
-// administrators (journald gives the wheel group access): on another
-// account, the log says that it is empty or not theirs to read.
+// log, what the daily update (uupd.service), Check now
+// (sterenn-update-check.service) and Download (uupd-manual.service) did,
+// line by line. The system log is readable by administrators (journald
+// gives the wheel group access): on another account, the log says that it
+// is empty or not theirs to read.
 
 use super::*;
 use cosmic::iced::core::text::Wrapping;
@@ -35,6 +36,7 @@ fn read_log() -> Task<Message> {
                 .args([
                     "--unit=uupd.service",
                     "--unit=uupd-manual.service",
+                    "--unit=sterenn-update-check.service",
                     "--lines=40",
                     "--no-pager",
                     "--no-hostname",
