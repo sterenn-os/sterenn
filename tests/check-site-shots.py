@@ -26,17 +26,20 @@ LIGHT_SHARE = 0.25
 
 def site_shots():
     """The screenshot names the website pages and the README show."""
-    names = set()
-    # The guide pages (docs/) name their pictures, not the screenshots
+    # The pictures cut from a screenshot (website/guide/images.txt), by name
+    cut_from = {}
+    for line in (ROOT / "website/guide/images.txt").read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            image, shot = line.split()[:2]
+            cut_from[image] = shot
+    names = set(cut_from.values())
+    # The guide pages (docs/) only show these pictures
     files = [ROOT / "README.md", *sorted(f for f in (ROOT / "website").rglob("*.html") if "docs" not in f.parts)]
     for file in files:
         text = file.read_text(encoding="utf-8")
-        names.update(re.findall(r"img/screenshots/([a-z0-9-]+?)(?:-960|-zoom|-win|-pop)?\.webp", text))
-        names.update(re.findall(r"<!-- shot:([a-z0-9-]+) -->", text))
-    # The guide's pictures are cut from these screenshots
-    for line in (ROOT / "website/guide/images.txt").read_text(encoding="utf-8").splitlines():
-        if line.strip() and not line.startswith("#"):
-            names.add(line.split()[1])
+        names.update(re.findall(r"img/screenshots/([a-z0-9-]+?)(?:-960|-win|-pop)?\.webp", text))
+        # A block is named after its screenshot, or after its picture
+        names.update(cut_from.get(name, name) for name in re.findall(r"<!-- shot:([a-z0-9-]+) -->", text))
     return sorted(names)
 
 

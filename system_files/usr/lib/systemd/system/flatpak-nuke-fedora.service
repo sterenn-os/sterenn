@@ -15,6 +15,16 @@ ExecStart=/usr/bin/flatpak remote-delete --system fedora-testing
 ExecStart=/usr/bin/touch /var/lib/flatpak/.fedora-initialized
 # Flatpak will fail if the remote doesn't exist, but we don't mind
 SuccessExitStatus=1
+# Sandboxing its work allows: root, but no kernel, cgroup or realtime
+# changes, and only the usual sockets
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+SystemCallArchitectures=native
 
 [Install]
 WantedBy=multi-user.target

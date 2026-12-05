@@ -316,14 +316,23 @@ fstype="$(vm 'findmnt -n -o FSTYPE /sysroot' || true)"
 [[ "${fstype}" == btrfs ]] || error "The system is on '${fstype}', not btrfs"
 # Compression chosen by the installer profile, applied at boot by
 # sterenn-root-mount-options.service. An image published before that
-# service (a pull request testing it) gets the script from this checkout.
+# service (a pull request testing it) gets the script from this checkout,
+# as does one whose service still ran with the other services: a remount
+# started at the same time could take the compression back.
+compressed() { vm 'findmnt -n -o OPTIONS /var | grep -q compress=zstd:1'; }
 if ! vm 'systemctl cat sterenn-root-mount-options.service' >/dev/null 2>&1; then
     echo "::notice::The installed image has no sterenn-root-mount-options.service yet: running the script of this checkout"
     vm 'bash -s' < "$(dirname "$0")/../system_files/usr/libexec/sterenn-root-mount-options" || true
+elif ! compressed && ! vm 'systemctl show -P DefaultDependencies sterenn-root-mount-options.service | grep -qx no'; then
+    echo "::warning::The installed image applies the compression with the other services and lost it: running the script of this checkout"
+    vm 'journalctl -b -k --no-pager -o short-monotonic | grep -E "BTRFS.*compression"' || true
+    vm 'bash -s' < "$(dirname "$0")/../system_files/usr/libexec/sterenn-root-mount-options" || true
 fi
-if ! vm 'findmnt -n -o OPTIONS /var | grep -q compress=zstd:1'; then
+if ! compressed; then
     error "btrfs compression (compress=zstd:1) is not active"
-    vm 'systemctl status --no-pager sterenn-root-mount-options.service; journalctl -b --no-pager -o short-monotonic | grep -E "root-mount-options|var.mount|Remount|remount" | tail -n 40' || true
+    # The kernel's btrfs lines say when the options changed, and the mounts
+    # around them what changed them
+    vm 'systemctl status --no-pager sterenn-root-mount-options.service; journalctl -b --no-pager -o short-monotonic | grep -E "root-mount-options|\.mount|Remount|remount|BTRFS" | tail -n 60' || true
 fi
 vm 'findmnt -n -o FSTYPE /var/home | grep -qx btrfs' || error "/var/home is not on btrfs"
 if [[ -n "${ENCRYPT:-}" ]]; then
@@ -336,6 +345,11 @@ expected_zone="${live_zone:-Europe/Zurich}"
 zone="$(vm 'timedatectl show --property=Timezone --value' || true)"
 [[ "${zone}" == "${expected_zone}" ]] \
     || error "The installed system uses the time zone '${zone}', not ${expected_zone}"
+# With no Windows on the disk, the hardware clock counts in UTC: in local
+# time, the clock would be off by the time zone until the network sets it
+local_rtc="$(vm 'timedatectl show --property=LocalRTC --value' || true)"
+[[ "${local_rtc}" == no ]] \
+    || error "The installed system reads its hardware clock in local time (LocalRTC=${local_rtc})"
 
 # Keyboard layout and clock format from the installer, given to COSMIC by
 # sterenn-user-defaults before the login screen

@@ -4,6 +4,8 @@
 #   ublue-bling-fastfetch          the accent color, as "38;2;R;G;B"
 #   ublue-bling-fastfetch --mode   "dark" or "light"
 # FASTFETCH_FORCE_COLOR="#rrggbb" overrides the accent color.
+# No -e or pipefail: a setting missing or unreadable gives the default colors
+set -u
 
 # A COSMIC setting: the user's value, else the system default
 cosmic_config() {
@@ -20,7 +22,7 @@ MODE=dark
 if [[ "$(cosmic_config com.system76.CosmicTheme.Mode/v1/is_dark)" == false ]]; then
     MODE=light
 fi
-if [[ "$1" == "--mode" ]]; then
+if [[ "${1:-}" == "--mode" ]]; then
     echo "${MODE}"
     exit 0
 fi

@@ -34,8 +34,8 @@ env:
   # The images put in the ISOs: the followed tag's, or promote-stable.yml's
   IMAGE_TAG: ${{ inputs.image_tag || (github.event_name == 'pull_request' && 'testing' || 'stable') }}
   # The tool that builds the live ISO, at a pinned commit (it has no
-  # releases), moved to the latest main commit by Renovate once a week; the
-  # update pull request builds and install-tests the ISO.
+  # releases). Its Renovate update is paused until Bluefin's ISOs move to its
+  # rewrite (see .github/renovate.json5).
   TITANOBOA_REPO: "https://github.com/ublue-os/titanoboa"
   TITANOBOA_REF: "840217d97bd0bc9a52466508c54d8dda5c5ba2fd"
 
@@ -85,7 +85,6 @@ jobs:
     permissions:
       contents: read
       packages: read
-      issues: write  # size alerts
     strategy:
       fail-fast: false
       matrix:
@@ -113,6 +112,12 @@ jobs:
             echo "::warning::${image_ref} is not published yet, no ISO for it"
             echo "published=false" >> "${GITHUB_OUTPUT}"
           fi
+
+      - name: Install cosign
+        if: steps.image.outputs.published == 'true'
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
 
       - name: Maximize build space
         if: steps.image.outputs.published == 'true'
@@ -160,6 +165,11 @@ jobs:
         run: |
           set -euo pipefail
           image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
+          # The image put in the ISO is signed with our key (cosign.pub): its
+          # digest checked before the build, and still the tag's after it
+          digest_of() { skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${image_ref}"; }
+          digest="$(digest_of)"
+          cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
           titanoboa_dir="${RUNNER_TEMP}/titanoboa"
           git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
           git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
@@ -193,6 +203,10 @@ jobs:
             "$(command -v just)" -f "${titanoboa_dir}/Justfile" build \
             "${image_ref}" 1 NONE squashfs NONE "${image_ref}" 1
           sudo chown "$(id -u):$(id -g)" "${titanoboa_dir}/output.iso"
+          if [[ "$(digest_of)" != "${digest}" ]]; then
+            echo "::error::${image_ref} moved during the build: the ISO may hold an image whose signature was not checked"
+            exit 1
+          fi
 
           # e.g. artifact sterenn-live-amd64-iso holding sterenn-live-amd64.iso
           name="${IMAGE_NAME,,}-live-amd64"
@@ -212,42 +226,18 @@ jobs:
           compression-level: 0
           overwrite: true
 
-      # Size alert: the R2 free tier is 10 GB for both ISOs, so each one should
-      # stay under 5 GB. Over that, warn on the run and, outside pull requests,
-      # open (or comment on) an issue so the maintainer is notified.
+      # The ISO's size, in the run's summary. The R2 bucket's own size is
+      # checked when an ISO is uploaded (.github/scripts/upload-iso.sh).
       - name: Check ISO size
         if: steps.image.outputs.published == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
           ISO_NAME: ${{ steps.build.outputs.name }}
-          ISO_ALERT_BYTES: "5000000000"
         run: |
           set -euo pipefail
           size=$(stat -c %s "output/${ISO_NAME}.iso")
           size_gb=$(awk -v s="${size}" 'BEGIN { printf "%.2f", s / 1e9 }')
           echo "${ISO_NAME}.iso: ${size_gb} GB"
           echo "${ISO_NAME}.iso: **${size_gb} GB**" >> "${GITHUB_STEP_SUMMARY}"
-          if (( size <= ISO_ALERT_BYTES )); then
-            exit 0
-          fi
-          message="${ISO_NAME}.iso is ${size_gb} GB, over the 5 GB limit set to keep both ISOs within the 10 GB Cloudflare R2 free tier."
-          echo "::warning::${message}"
-          if [[ "${GITHUB_EVENT_NAME}" == "pull_request" ]]; then
-            exit 0
-          fi
-          title="Live ISO over 5 GB: ${ISO_NAME}"
-          body="${message}
-
-          Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
-
-          The upload to R2 stops by itself if both ISOs together would exceed 10 GB."
-          body="$(sed 's/^ *//' <<< "${body}")"
-          number=$(gh issue list --repo "${GITHUB_REPOSITORY}" --state open --search "\"${title}\" in:title" --json number --jq '.[0].number // empty')
-          if [[ -n "${number}" ]]; then
-            gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "${body}"
-          else
-            gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
-          fi
 
   # Installs the ISO in a virtual machine, as a person would from a USB stick,
   # boots the installed system and checks it (tests/vm-iso-install-test.sh).
@@ -387,4 +377,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.install_test.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.install_test.result == 'success' && 'success' || 'none') }}

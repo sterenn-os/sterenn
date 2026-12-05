@@ -24,7 +24,9 @@ ARG BASE_TAG
 FROM docker.io/library/rust:1 AS theme-build
 COPY build_files/theme /theme
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
-RUN cd /theme && cargo build --release --locked \
+# (the sources made newer than the cache: see the tours' stage)
+RUN cd /theme && find . -type f -exec touch {} + \
+    && cargo build --release --locked \
     && cargo test --release --locked \
     && XDG_CONFIG_HOME=/out /cargo/target/release/sterenn-theme \
     && XDG_CONFIG_HOME=/out/previous/stock /cargo/target/release/sterenn-theme stock \
@@ -56,10 +58,14 @@ COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. THIRD-PARTY.txt: the crates built in, with their
-# licence texts (licenses.py), for /usr/share/licenses/sterenn-os
+# licence texts (licenses.py), for /usr/share/licenses/sterenn-os. The
+# sources are made newer than the compiled crates of the cache (/cargo):
+# cargo goes by file times, and a cache saved by a later commit would pass
+# for built from these sources.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
         libxcrypt-devel python3 \
-    && cd /tour && cargo build --release --locked \
+    && cd /tour && find . -type f -exec touch {} + \
+    && cargo build --release --locked \
     && /cargo/target/release/sterenn-tour --check \
     && /cargo/target/release/sterenn-tools --check \
     && /cargo/target/release/sterenn-parental-controls --check \

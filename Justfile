@@ -22,9 +22,10 @@ default:
 [group('Just')]
 check:
     #!/usr/bin/env bash
+    set -euo pipefail
     find . -type f -name "*.just" | while read -r file; do
-    	echo "Checking syntax: $file"
-    	just --unstable --fmt --check -f $file
+    	echo "Checking syntax: ${file}"
+    	just --unstable --fmt --check -f "${file}"
     done
     echo "Checking syntax: Justfile"
     just --unstable --fmt --check -f Justfile
@@ -33,12 +34,13 @@ check:
 [group('Just')]
 fix:
     #!/usr/bin/env bash
+    set -euo pipefail
     find . -type f -name "*.just" | while read -r file; do
-    	echo "Checking syntax: $file"
-    	just --unstable --fmt -f $file
+    	echo "Checking syntax: ${file}"
+    	just --unstable --fmt -f "${file}"
     done
     echo "Checking syntax: Justfile"
-    just --unstable --fmt -f Justfile || { exit 1; }
+    just --unstable --fmt -f Justfile
 
 # Clean Repo
 [group('Utility')]
@@ -63,6 +65,7 @@ sudo-clean:
 [private]
 sudoif command *args:
     #!/usr/bin/env bash
+    set -euo pipefail
     function sudoif(){
         if [[ "${UID}" -eq 0 ]]; then
             "$@"
@@ -274,7 +277,13 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
     image="localhost/${target_image}:${tag}"
     work="$(mktemp -d)"
     trap 'rm -rf "${work}"' EXIT
-    podman inspect "${image}" > "${work}/config.json"
+    # The manifest's annotations: our image's OCI labels (version, revision...),
+    # not the base image's ones that podman passes on (its version, its
+    # ostree commit, a Quay expiry)
+    podman inspect "${image}" \
+      | jq '.[0].Annotations = ((.[0].Labels // .[0].Config.Labels // {})
+          | with_entries(select(.key | startswith("org.opencontainers.image."))))' \
+      > "${work}/config.json"
     mkdir "${work}/out"
 
     podman run --rm --pull=missing --security-opt=label=disable \
@@ -296,6 +305,8 @@ chunkah-rechunk $target_image=image_name $tag=default_tag:
     printf 'FROM %s\nLABEL containers.bootc=1\n' "${chunked}" > "${work}/Containerfile"
     podman build --pull=never --tag "${image}" "${work}"
     podman image inspect "${image}" --format '{{ '{{len .RootFS.Layers}}' }} layers'
+    podman image inspect "${image}" | jq -e '.[0] | .Annotations["ostree.commit"] == null
+      and .Annotations["org.opencontainers.image.version"] == .Labels["org.opencontainers.image.version"]' >/dev/null
 
 # Fedora release of the image (BASE_TAG in the Containerfile)
 [group('Utility')]

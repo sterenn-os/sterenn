@@ -7,7 +7,10 @@ description: >-
   Needs GH_TOKEN with issues: write.
 inputs:
   result:
-    description: failure, success, or anything else to do nothing (e.g. a cancelled or skipped run)
+    description: >-
+      failure, success, cancelled (a failure for a scheduled run: a job stopped
+      by its time limit ends so), or anything else to do nothing (e.g. a
+      skipped run)
     required: true
 runs:
   using: composite
@@ -18,6 +21,11 @@ runs:
         RESULT: ${{ inputs.result }}
       run: |
         set -euo pipefail
+        stopped=""
+        if [[ "${RESULT}" == cancelled && "${GITHUB_EVENT_NAME}" == schedule ]]; then
+          RESULT=failure
+          stopped=" (stopped: a time limit, or cancelled)"
+        fi
         if [[ "${RESULT}" != "failure" && "${RESULT}" != "success" ]]; then
           echo "Run result: ${RESULT:-none}, nothing to report"
           exit 0
@@ -34,12 +42,12 @@ runs:
           fi
           exit 0
         fi
-        body="The ${GITHUB_WORKFLOW} workflow failed on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}
+        body="The ${GITHUB_WORKFLOW} workflow failed${stopped} on ${GITHUB_REF_NAME} (${GITHUB_EVENT_NAME}): ${run_url}
 
         This issue closes by itself when a later run passes."
         body="$(sed 's/^ *//' <<< "${body}")"
         if [[ -n "${number}" ]]; then
-          gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "Failed again: ${run_url}"
+          gh issue comment "${number}" --repo "${GITHUB_REPOSITORY}" --body "Failed again${stopped}: ${run_url}"
         else
           gh issue create --repo "${GITHUB_REPOSITORY}" --title "${title}" --body "${body}"
         fi

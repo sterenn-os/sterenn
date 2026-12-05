@@ -614,7 +614,16 @@ jobs:
             exit 1
           fi
           set -x
-          ${ROOT_ENV} podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${first}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}"
+          # A network blip would lose the whole build: a push cut short leaves
+          # no tag (the manifest goes last), so it is tried again
+          for wait in 5 10 20 40 0; do
+            if ${ROOT_ENV} podman push --digestfile=/tmp/digestfile "${IMAGE_NAME}:${first}" "${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}"; then
+              break
+            fi
+            [[ "${wait}" != 0 ]] || exit 1
+            echo "::warning::The push failed, trying again in ${wait} s"
+            sleep "${wait}"
+          done
           digest=$(< /tmp/digestfile)
           echo "digest=${digest}" >> $GITHUB_OUTPUT
 
@@ -738,4 +747,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.build_push.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.build_push.result == 'success' && 'success' || 'none') }}

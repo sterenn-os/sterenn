@@ -32,7 +32,8 @@ concurrency:
 
 env:
   XPI: system_files/usr/share/sterenn/firefox/sterenn-theme.xpi
-  WEB_EXT_VERSION: "10.8.0"
+  # web-ext and every package it uses, at the versions of its lock file
+  WEB_EXT: branding/firefox-theme/web-ext/node_modules/.bin/web-ext
 
 jobs:
   sign:
@@ -62,6 +63,12 @@ jobs:
         with:
           node-version: 26
 
+      # Installed before the step that holds the Mozilla key, without the
+      # packages' install scripts
+      - name: Install web-ext
+        if: steps.build.outputs.signed != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix branding/firefox-theme/web-ext
+
       - name: Sign with Mozilla
         if: steps.build.outputs.signed != 'true'
         env:
@@ -73,10 +80,10 @@ jobs:
             echo "::error::The AMO_JWT_ISSUER and AMO_JWT_SECRET secrets are missing (see this workflow's comments)"
             exit 1
           fi
-          npx --yes "web-ext@${WEB_EXT_VERSION}" lint --source-dir theme --self-hosted
+          "${WEB_EXT}" lint --source-dir theme --self-hosted
           version="$(jq -r .version theme/manifest.json)"
           mkdir -p signed
-          if ! npx --yes "web-ext@${WEB_EXT_VERSION}" sign --channel unlisted \
+          if ! "${WEB_EXT}" sign --channel unlisted \
               --source-dir theme --artifacts-dir signed; then
             echo "::error::Mozilla did not sign version ${version}. It signs each version once: if an earlier run got it signed, raise VERSION in branding/firefox-theme/build.py"
             exit 1

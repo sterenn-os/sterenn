@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Kept as projectbluefin/common wrote it (no strict mode), to follow its changes
 
 source /usr/lib/ublue/setup-services/libsetup.sh
 

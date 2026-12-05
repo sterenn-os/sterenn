@@ -6,5 +6,6 @@ After=network-online.target
 ConditionPathExists=/run/ostree-booted
 
 [Service]
+# No sandboxing: bootc writes a whole new system (setuid files included)
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-signed-updates
