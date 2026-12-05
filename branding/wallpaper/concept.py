@@ -4,8 +4,9 @@ cyan to the logo's blue, drawn as thin as the orbits of the arcs and release
 wallpapers:
 - waves: waves of lines rising to the right
 - shooting-stars: a meteor shower, every trail from the same point
-- star-trails: a long exposure, the stars turning around the place of the
-  release wallpapers' star (release.py HERO)
+- star-trails: a long exposure, the stars turning around the pole, set at
+  the place of the release wallpapers' star (release.py HERO); the Little
+  Bear's stars draw their true arcs, Polaris the small one by the pole
 Usage: concept.py waves|shooting-stars|star-trails OUT.svg. Render with
 render.js, then lay over shaders/field.frag with compose.py lines (build.sh).
 """
@@ -13,11 +14,14 @@ import math
 import random
 import sys
 
+import night_sky
 from release import HERO
+from stars import STARS
 
 W, H = 5120, 2880
 BRAND, CYAN = (0x4f, 0x8d, 0xff), (0x5f, 0xe3, 0xff)
 HAZE = (0xee, 0xf3, 0xff)
+GOLD = (0xff, 0xe2, 0xc4)
 
 
 def mix(a, b, t):
@@ -72,22 +76,32 @@ def star_trails():
     cx, cy = W / 2 + HERO[0] * H, H / 2 - HERO[1] * H
     far = math.hypot(max(cx, W - cx), max(cy, H - cy))
     sweep = math.radians(42)  # the same exposure for every star
-    o = ['<defs><radialGradient id="glow"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".45"/>'
-         '<stop offset="1" stop-color="#4f8dff" stop-opacity="0"/></radialGradient></defs>']
+    o = ['<defs><radialGradient id="glow"><stop offset="0" stop-color="#cfe0ff" stop-opacity=".3"/>'
+         '<stop offset="1" stop-color="#4f8dff" stop-opacity="0"/></radialGradient></defs>',
+         f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="170" fill="url(#glow)"/>']
     rnd = random.Random(45)
-    for _ in range(480):
-        r = 60 + math.sqrt(rnd.random()) * far  # evenly spread over the sky
-        a0 = rnd.random() * 2 * math.pi
-        mag = rnd.random() ** 3  # few bright stars
-        x0, y0 = cx + r * math.cos(a0), cy + r * math.sin(a0)
-        x1, y1 = cx + r * math.cos(a0 + sweep), cy + r * math.sin(a0 + sweep)
-        col = mix(BRAND, CYAN, rnd.random() * .9) if mag < .55 else mix(CYAN, HAZE, mag)
-        o.append(f'<path d="M{x0:.1f} {y0:.1f} A{r:.1f} {r:.1f} 0 0 1 {x1:.1f} {y1:.1f}" fill="none" '
-                 f'stroke="{col}" stroke-width="{1.8 + 3.2 * mag:.2f}" stroke-linecap="round" '
-                 f'opacity="{.22 + .6 * mag:.2f}"/>')
-    # the pole star barely moves
-    o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="150" fill="url(#glow)"/>')
-    o.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="11" fill="#eef3ff"/>')
+    # the stars the eye can see, at the scale of the Polaris wallpaper (none
+    # right by the pole), and the Little Bear at its true place; the faintest
+    # first, so that the bright ones lie on top
+    sky = [star for star in night_sky.stars(6.1).tolist() if star[1] < 87]
+    sky += [list(star[1:]) for star in STARS["Polaris"][0]]
+    for ra, dec, m, bv in sorted(sky, key=lambda star: -star[2]):
+        r = math.radians(90 - dec) * 1.93 * H
+        if r > far:
+            continue
+        a0 = math.radians(ra)
+        mag = min(max((6.3 - m) / 4.3, 0), 1) ** 1.25
+        x0, y0 = cx + r * math.cos(a0), cy - r * math.sin(a0)
+        x1, y1 = cx + r * math.cos(a0 + sweep), cy - r * math.sin(a0 + sweep)
+        if mag < .4:
+            col = mix(BRAND, CYAN, .35 + .5 * rnd.random())
+        else:
+            # white for the brightest, a little gold for the orange ones
+            warm = min(max((bv - .6) / .9, 0), 1) * .5 * mag
+            col = mix([c + (h - c) * mag for c, h in zip(CYAN, HAZE)], GOLD, warm)
+        o.append(f'<path d="M{x0:.1f} {y0:.1f} A{r:.1f} {r:.1f} 0 0 0 {x1:.1f} {y1:.1f}" fill="none" '
+                 f'stroke="{col}" stroke-width="{1.5 + 3.4 * mag:.2f}" stroke-linecap="round" '
+                 f'opacity="{.26 + .62 * mag:.2f}"/>')
     return o
 
 

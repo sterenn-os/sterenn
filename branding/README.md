@@ -58,8 +58,9 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
   default COSMIC wallpaper and the greeter background of its release (see
   below)
 - `sterenn-arcs.jpg`: the logo mark, left of centre, with fainter orbits
-  around it (`wallpaper/shaders/echoes.frag`, `wallpaper/logo_mark.py`), the
-  default before Sterenn OS Polaris, offered in Settings
+  around it, over a sky of small stars (`wallpaper/shaders/echoes.frag`,
+  `wallpaper/logo_mark.py`), the default before Sterenn OS Polaris, offered
+  in Settings
 - `sterenn-comet.jpg`: a comet high on the right, its straight blue ion tail
   and its wider, curved dust tail streaming towards the lower left, offered
   in Settings
@@ -72,13 +73,14 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
 - `sterenn-ringed-planet.jpg`: a giant ringed planet towards the lower
   right, its thin rings sweeping across the frame, offered in Settings
 - `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
-  from the same point of the sky, over the night-blue field and flat stars
+  from the same point of the sky, over the night-blue field and small stars
   of the arcs wallpaper, offered in Settings
 - `sterenn-star-trails.jpg`: a long exposure in fine lines, the stars
-  turning around the place of the release wallpapers' star, offered in
-  Settings
+  turning around the pole, set at the place of the release wallpapers' star
+  (the Little Bear's stars draw their true arcs, Polaris the small one by
+  the pole), offered in Settings
 - `sterenn-waves.jpg`: waves of fine lines, cyan to blue, over the
-  night-blue field and flat stars of the arcs wallpaper, offered in Settings
+  night-blue field and small stars of the arcs wallpaper, offered in Settings
 
 COSMIC Settings lists the wallpapers in the order of the folders on disk
 (alphabetical in the deployed image), so the file names put the release
@@ -97,15 +99,16 @@ they make a series:
 
 - the release's star sits where the logo sits on the arcs wallpaper, left of
   centre, the only star with four thin rays
-- its constellation is drawn from its stars' real positions
-  (`wallpaper/stars.py`, J2000), as on a sky chart: thin lines that stop
-  short of the stars, dots sized by magnitude, turned so that it unfolds from
-  the star towards the lower right, the same size on every release, clear of
-  the panel, the dock and the name, and whole on 4:3 screens
+- its constellation is drawn from its stars' real positions, magnitudes and
+  colours (`wallpaper/stars.py`, J2000), as on a sky chart: hair-thin lines
+  that stop short of the stars, each star sized by its magnitude with a faint
+  glow of its own colour, turned so that the figure unfolds from the star
+  towards the lower right, the same size on every release, clear of the
+  panel, the dock and the name, and whole on 4:3 screens
 - circles around the star, as far apart on every release, echo the orbits
   of the arcs wallpaper, over its night-blue field and in the logo's blues
-  (`wallpaper/shaders/release.frag`); only the scatter of the small stars
-  changes from one release to the next
+  (`wallpaper/shaders/release.frag`); the small stars behind are as many as
+  the real sky has around that constellation (below)
 - "Sterenn OS" and the release's name, in Manrope Regular and pale blue
   (`wallpaper/release-glyphs.json`, written by `wallpaper/release_glyphs.py`),
   sit in the bottom right corner, whole on 16:9, 16:10 and 3:2 screens once
@@ -159,6 +162,14 @@ field (`wallpaper/shaders/field.frag`, lighter around its `GLOW`) by
 `wallpaper/compose.py lines`, with a fine grain against banding. The
 night-blue field of the arcs, release and line wallpapers is `nightField` in
 `common.glsl`.
+
+The small stars of the arcs, release and line wallpapers come from
+`wallpaper/night_sky.py`: a sky scattered with a fixed seed as the real one
+is, few bright stars and many faint ones, more of them towards the Milky Way,
+drawn as flat dots sized by magnitude. Each wallpaper shows the part of that
+sky its chart names (the release wallpapers, the part around their
+constellation), so no two have the same stars. It uses no star catalogue:
+only the constellations of `wallpaper/stars.py` are real.
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
 header image. It was offered in Settings until 2026-11 and is kept out of the

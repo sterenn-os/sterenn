@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Draw the logo mark over a rendered background, with a soft blue glow: the
-arcs wallpaper. Also where the release wallpapers (release.py) put their name.
+"""Draw the logo mark over a rendered background, with a soft blue glow and
+a sky of small stars (night_sky.py): the arcs wallpaper. Also where the
+release wallpapers (release.py) put their name.
 Usage: logo_mark.py BACKGROUND.png OUT.jpg
 The mark sits at MARK (pixels), the orbits around it are spaced from
 40 * SCALE pixels: keep LOGO and R of shaders/echoes.frag in step (see
@@ -15,6 +16,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
+
+import night_sky
 
 W, H = 5120, 2880
 # The mark's place and size: those it has in a horizontal logo 559.7 logo
@@ -54,6 +57,8 @@ NAME_K = 760 / (559.7 - 118)
 NAME_WIDTH = (TEXT_RIGHT - 118) * NAME_K
 _right, _bottom = safe_box()[2] - RIGHT, H - BOTTOM
 NAME_BOX = (_right - NAME_WIDTH, _bottom - 62 * NAME_K, _right, _bottom)
+# The part of the sky behind the mark (night_sky.py): far from the Milky Way
+SKY = (178, 57, 200, 1.75, .12, .02)
 
 
 def defines():
@@ -75,6 +80,8 @@ def main():
         subprocess.run(["node", str(here / "render.js"), f"{tmp}/mark.svg", f"{tmp}/mark.png"], check=True)
         fg = np.asarray(Image.open(f"{tmp}/mark.png").convert("RGBA")).astype(np.float32) / 255
     bg = np.asarray(Image.open(bg_path).convert("RGB")).astype(np.float32) / 255
+    # no star right by the mark
+    night_sky.draw(bg, SKY, keep_off=[((MARK[0] - W / 2) / H, (H / 2 - MARK[1]) / H, .09)])
     a = fg[..., 3:4]
     glow = gaussian_filter(a[..., 0], 70)[..., None]
     img = bg + glow * np.array([79, 141, 255], np.float32) / 255 * .45
