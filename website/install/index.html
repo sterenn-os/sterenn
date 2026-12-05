@@ -25,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/install/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/install/">
   <link rel="icon" href="../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -35,9 +36,9 @@
       <a class="brand" href="../"><img src="../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../why/">Why</a>
-        <a class="text" href="../install/" aria-current="page">Install</a>
-        <a class="text" href="../docs/">Docs</a>
         <a class="text" href="../screenshots/">Screenshots</a>
+        <a class="text" href="../install/" aria-current="page">Install</a>
+        <a class="text" href="../docs/">Guide</a>
       </span>
       <span class="tools">
         <details class="lang">
@@ -57,9 +58,9 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="../why/">Why</a></li>
-            <li><a class="item" href="../install/" aria-current="page">Install</a></li>
-            <li><a class="item" href="../docs/">Docs</a></li>
             <li><a class="item" href="../screenshots/">Screenshots</a></li>
+            <li><a class="item" href="../install/" aria-current="page">Install</a></li>
+            <li><a class="item" href="../docs/">Guide</a></li>
           </ul>
         </details>
       </span>
@@ -84,7 +85,18 @@
           <p>Copy your documents and photos to an external drive or online. Do it even if you keep Windows: a disk mistake happens quickly.</p></li>
         <li id="download"><h2>Download the right version</h2>
           <p>An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>.</p>
-          <p><a class="button primary" href="../#install">Download</a></p></li>
+          <div class="download">
+          <fieldset class="editions">
+            <legend class="visually-hidden">Graphics card</legend>
+            <label class="edition"><input type="radio" name="gpu" value="main" checked><span><strong>AMD or Intel</strong><small>Most computers</small></span><span class="size">about <span data-iso-size="main">3.9</span> GB</span></label>
+            <label class="edition"><input type="radio" name="gpu" value="nvidia"><span><strong>NVIDIA</strong><small>GTX 16xx, RTX 20xx and newer</small></span><span class="size">about <span data-iso-size="nvidia">4.8</span> GB</span></label>
+          </fieldset>
+          <!-- Filled in by build.sh -->
+          <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Download the live ISO</a>
+          <p class="note-nvidia">Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver.</p>
+          <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a><!-- /checksum --></p>
+          <noscript><p class="fine">NVIDIA version: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">signature</a><!-- /checksum --></p></noscript>
+          </div></li>
         <li id="usb"><h2>Make the USB stick</h2>
           <p>Install <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a> (Windows or Mac), choose <em>Select .iso file</em>, then your stick, then <em>Write</em>.</p></li>
         <li id="boot"><h2>Start from the stick</h2>
@@ -133,8 +145,9 @@
         <h2 id="footer-help">Help</h2>
         <ul>
           <li><a href="../install/">Installation guide</a></li>
-          <li><a href="../docs/">Documentation</a></li>
+          <li><a href="../docs/">Sterenn OS guide</a></li>
           <li><a href="../docs/troubleshooting/">Troubleshooting</a></li>
+          <li><a href="../docs/privacy/">Privacy</a></li>
           <li><a href="../#faq">Common questions</a></li>
         </ul>
       </nav>

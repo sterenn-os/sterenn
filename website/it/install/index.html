@@ -25,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/install/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/install/">
   <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
   <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../style.css">
 </head>
@@ -35,15 +36,15 @@
       <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../why/">Perché</a>
-        <a class="text" href="../install/" aria-current="page">Installare</a>
-        <a class="text" href="../docs/">Docs</a>
         <a class="text" href="../screenshots/">Screenshot</a>
+        <a class="text" href="../install/" aria-current="page">Installare</a>
+        <a class="text" href="../docs/">Guida</a>
       </span>
       <span class="tools">
         <details class="lang">
           <summary class="icon" title="Lingua" aria-label="Lingua: Italiano"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">IT</span></summary>
           <ul>
-            <li><a href="../../de/docs/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../de/docs/" hreflang="de" lang="de">Guida di Sterenn OS</a></li>
             <li><a href="../../docs/" hreflang="en" lang="en">English</a></li>
             <li><a href="../../es/docs/" hreflang="es" lang="es">Español</a></li>
             <li><a href="../../fr/docs/" hreflang="fr" lang="fr">Français</a></li>
@@ -57,9 +58,9 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="../why/">Perché</a></li>
-            <li><a class="item" href="../install/" aria-current="page">Installare</a></li>
-            <li><a class="item" href="../docs/">Docs</a></li>
             <li><a class="item" href="../screenshots/">Screenshot</a></li>
+            <li><a class="item" href="../install/" aria-current="page">Installare</a></li>
+            <li><a class="item" href="../docs/">Guida</a></li>
           </ul>
         </details>
       </span>
@@ -84,7 +85,18 @@
           <p>Copia documenti e foto su un disco esterno o online. Fallo anche se tieni Windows: un errore sul disco capita in fretta.</p></li>
         <li id="download"><h2>Scarica la versione giusta</h2>
           <p>Una scheda grafica NVIDIA (GeForce GTX&nbsp;16xx, RTX)? Prendi la versione NVIDIA, altrimenti quella standard. Per saperlo, in Windows: <em>Gestione dispositivi → Schede video</em>.</p>
-          <p><a class="button primary" href="../#install">Scarica</a></p></li>
+          <div class="download">
+          <fieldset class="editions">
+            <legend class="visually-hidden">Scheda video</legend>
+            <label class="edition"><input type="radio" name="gpu" value="main" checked><span><strong>AMD o Intel</strong><small>La maggior parte dei computer</small></span><span class="size">circa <span data-iso-size="main">3,9</span>&nbsp;GB</span></label>
+            <label class="edition"><input type="radio" name="gpu" value="nvidia"><span><strong>NVIDIA</strong><small>GTX 16xx, RTX 20xx e successive</small></span><span class="size">circa <span data-iso-size="nvidia">4,8</span>&nbsp;GB</span></label>
+          </fieldset>
+          <!-- Filled in by build.sh -->
+          <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Scarica la ISO live</a>
+          <p class="note-nvidia">Scheda NVIDIA più vecchia? Scegli la versione AMD o Intel, che usa il driver open source.</p>
+          <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p>
+          <noscript><p class="fine">Versione NVIDIA: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p></noscript>
+          </div></li>
         <li id="usb"><h2>Prepara la chiavetta</h2>
           <p>Installa <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a> (Windows o Mac), scegli <em>Seleziona file .iso</em>, poi la chiavetta, poi <em>Scrivi</em>.</p></li>
         <li id="boot"><h2>Avvia dalla chiavetta</h2>
@@ -135,6 +147,7 @@
           <li><a href="../install/">Guida all’installazione</a></li>
           <li><a href="../docs/">Documentazione</a></li>
           <li><a href="../docs/troubleshooting/">Risoluzione dei problemi</a></li>
+          <li><a href="../docs/privacy/">Privacy</a></li>
           <li><a href="../#faq">Domande frequenti</a></li>
         </ul>
       </nav>
