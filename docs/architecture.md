@@ -19,7 +19,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings and time zone from the network |
+| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 
@@ -44,7 +44,7 @@ when a patch can go (usually: once COSMIC has the feature itself).
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps` |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
 What the Firefox policies set: uBlock Origin installed (it can be turned
 off), no telemetry, studies, sponsored content or recommendations, Global

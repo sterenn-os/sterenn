@@ -1341,28 +1341,28 @@ firefox_shot() {
 # a blank icon that opens nothing. sterenn-dock-refresh, started at login,
 # ends at once when every pinned app is installed (as here: the first boot
 # installed them before the login), and otherwise starts the dock's app list
-# again when one comes. Shown here with Thunderbird's launcher, put aside
-# while it starts, then back.
+# again when one comes. Shown here with Firefox's launcher, put aside while
+# it starts, then back.
 DOCK_REFRESH=/usr/libexec/sterenn-dock-refresh
 dock_checks() {
     local before after log=/tmp/sterenn-dock-refresh.log
-    local launcher=/var/lib/flatpak/exports/share/applications/org.mozilla.thunderbird.desktop
+    local launcher=/var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop
     if vm "pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" >/dev/null; then
         desktop_problem "sterenn-dock-refresh still runs, although every app of the dock is installed"
     fi
     before="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" \
         || { desktop_problem "the dock's app list (cosmic-app-list) does not run"; return 0; }
-    vm "mv ${launcher} /var/tmp/" || { warn "could not put Thunderbird's launcher aside"; return 0; }
+    vm "mv ${launcher} /var/tmp/" || { warn "could not put Firefox's launcher aside"; return 0; }
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${DOCK_REFRESH} >${log} 2>&1 </dev/null" \
         || desktop_problem "could not start sterenn-dock-refresh"
     sleep 5
     vm "mv /var/tmp/${launcher##*/} ${launcher%/*}/" \
-        || { desktop_problem "could not put Thunderbird's launcher back"; return 0; }
+        || { desktop_problem "could not put Firefox's launcher back"; return 0; }
     wait_for 60 "! pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" \
-        || desktop_problem "sterenn-dock-refresh still waits for Thunderbird, installed again"
+        || desktop_problem "sterenn-dock-refresh still waits for Firefox, installed again"
     after="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" || after=""
     if [[ -z "${after}" || "${after}" == "${before}" ]]; then
-        desktop_problem "the dock's app list did not start again for Thunderbird ($(vm "cat ${log}" 2>&1 | tr '\n' ' '))"
+        desktop_problem "the dock's app list did not start again for Firefox ($(vm "cat ${log}" 2>&1 | tr '\n' ' '))"
     fi
     vm "pkill -u ${DEMO_USER} -f ${DOCK_REFRESH}" || true
     sleep 3

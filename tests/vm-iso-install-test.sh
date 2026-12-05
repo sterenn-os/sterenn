@@ -100,6 +100,10 @@ echo "${live_banner}"
 while IFS= read -r line; do
     [[ "${line}" == "FAIL "* ]] && error "Live session: ${line#FAIL }"
 done <<< "${live_banner}"
+# The dock's flatpaks (Firefox) that come in the ISO, for the installer to
+# copy to the disk (none in an older ISO)
+live_flatpaks="$(vm 'flatpak list --system --app --columns=application' || true)"
+echo "Flatpaks in the live session: ${live_flatpaks//$'\n'/ }"
 
 # The live session's time zone, found from the network with Fedora's GeoIP
 # service: the installer starts on it. That service is outside Sterenn OS,
@@ -286,6 +290,27 @@ if [[ -n "${EXPECTED_VERSION:-}" ]]; then
 fi
 vm_check_system installed || errors=1
 vm_check_tuning installed || errors=1
+
+# The dock's flatpaks are there from the first login: copied from the ISO,
+# not installed by the first boot (flatpak-preinstall.service), which can
+# end after the login and leave blank icons in the dock until then
+if [[ -n "${live_flatpaks}" ]]; then
+    btime="$(vm "awk '/^btime/ { print \$2 }' /proc/stat")"
+    for app in ${live_flatpaks}; do
+        deployed="$(vm "stat -c %Y /var/lib/flatpak/app/${app}/current/active/deploy" 2>/dev/null || true)"
+        if [[ -z "${deployed}" ]]; then
+            error "${app} came in the ISO but is not on the installed system"
+        elif (( deployed >= btime )); then
+            error "${app} was installed by the first boot, not copied from the ISO"
+        fi
+    done
+    # In the language chosen in the installer
+    lang="${KS_LANG%%_*}"
+    vm "test -d /var/lib/flatpak/runtime/org.mozilla.firefox.Locale/x86_64/stable/active/files/${lang}" \
+        || echo "::warning::Firefox came without its '${lang}' translation"
+else
+    echo "::notice::The ISO has no flatpaks yet: the dock's apps come with the first boot"
+fi
 
 fstype="$(vm 'findmnt -n -o FSTYPE /sysroot' || true)"
 [[ "${fstype}" == btrfs ]] || error "The system is on '${fstype}', not btrfs"

@@ -169,8 +169,16 @@ cut_bar() {
         last = $1 }
       END { if (n) print x0 + int((start + last) / 2) }')
   if (( ${#centers[@]} != $3 )); then
-    echo "::error file=website/guide/images.txt::the $2 has ${#centers[@]} parts, the guide names $3" >&2
-    return 1
+    # A pull request's Website check uses stable's screenshots, which do not
+    # show the pull request's own change to the dock yet (tests/lint.sh
+    # checks the guide against the dock itself). The deployed site is
+    # stable's commit with stable's screenshots: they must match.
+    if [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]]; then
+      echo "::warning file=website/guide/images.txt::stable's $2 has ${#centers[@]} parts, the guide names $3" >&2
+    else
+      echo "::error file=website/guide/images.txt::the $2 has ${#centers[@]} parts, the guide names $3" >&2
+      return 1
+    fi
   fi
   # The bar with wallpaper around it, and room for the circles
   local top bottom cy c n=0 circles=()
