@@ -1,11 +1,12 @@
-// A launcher climbing to the upper right: a white core under its fairing,
-// two boosters, three flames.
+// A launcher climbing out of the clouds to the upper right: a white core
+// under its fairing, two boosters, three flames that light the clouds.
 const float S = .58;
 const vec3 C = vec3(-.0245, -.0416, 0.);
 mat3 pose() { return rotZ(radians(-38.)) * rotX(radians(12.)) * rotY(radians(-24.)); }
 const float CORE = .13;       // radius of the core
 const float SIDE = .215;      // how far the boosters stand from its axis
 const float EXIT = -1.02;     // height of the nozzles' mouths
+const float HORIZON = -.5;    // height in the picture of the horizon
 vec2 obj(vec3 q) {
   vec3 a = vec3(abs(q.x), q.y, q.z);
   // core, the wider fairing on top with its rounded nose
@@ -51,7 +52,12 @@ vec4 flame(vec3 q) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  // the high sky, already dark, over clouds that the flames light from above
+  float up = uv.y - HORIZON;
+  vec3 haze = mix(SKY_IN, vec3(1.), .5);
+  vec3 col = mix(haze, backdrop(uv), smoothstep(.0, .45, up));
+  vec3 fire = hex(0xff9a3c) * exp(-length((uv - vec2(-.62, -.74)) * vec2(1., 1.6)) / .3);
+  col = cloudSea(col, uv, HORIZON, hex(0x0b3d4a), haze) * (1. + 2.2 * fire * step(up, 0.)) + fire * .25 * step(up, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)

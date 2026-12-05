@@ -6,7 +6,7 @@ const float R = .70;
 const float DISC = .985;   // radius of the Moon in moon.jpg, in half-widths
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  vec3 col = deepSky(uv, .7);
   float r = length(uv);
   if (r < R) {
     vec3 n = vec3(uv, sqrt(R * R - r * r)) / R;

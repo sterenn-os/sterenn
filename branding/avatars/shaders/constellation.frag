@@ -11,7 +11,7 @@ float seg(vec2 p, vec2 a, vec2 b) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  vec3 col = deepSky(uv, .45) * .85;
   // a band of faint stars and dust across the sky
   float band = exp(-pow((uv.y - uv.x * .55 + .15 + .12 * (fbm(vec3(uv * 2., 3.), 4) - .5)) / .42, 2.));
   col += hex(0x9fe0e8) * band * (.05 + .16 * fbm(vec3(uv * 5., 1.), 6));

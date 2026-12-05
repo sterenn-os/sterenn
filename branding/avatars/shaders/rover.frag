@@ -1,5 +1,6 @@
-// A rover on Mars: six metal wheels on their rocker arms, a camera mast, an
-// arm folded at the front, its tracks behind it in the dust.
+// A rover on Mars at the end of the day: six metal wheels on their rocker
+// arms, a camera mast, an arm folded at the front, its tracks behind it in
+// the dust, table lands far away, the small Sun low in its blue halo.
 const float S = .96;
 const vec3 C = vec3(-.0027, -.02, 0.);
 mat3 pose() { return rotY(radians(-38.)); }
@@ -9,6 +10,9 @@ const vec3 AXLE = vec3(.45, -.34, .37);   // middle of the front wheel, near sid
 const float PITCH = radians(12.);
 const float DUNE = 11.;
 const float SOIL = C.y + S * (AXLE.y - WHEEL + .012);
+// Height in the picture of the far plain, where the Sun is.
+const float FAR = .06;
+const vec2 SOL = vec2(-.66, .33);
 
 // One wheel, its axis along z: a drum with chevron ribs, a plate, six
 // spokes and a hub inside.
@@ -120,11 +124,33 @@ void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   mat3 cam = rotX(-PITCH);
   vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
+  // the light of a low Sun, from the left
+  LDIR = normalize(vec3(-.74, .30, .34));
+  KEYC = vec3(1., .78, .55) * 2.1;
+  RIMC = hex(0xffd2a0) * 1.3;
   // dust in the air: the sky pales towards the horizon
   vec3 mid = vec3(0, SOIL - DUNE, 0) - ro;
   float above = length(mid - rd * dot(mid, rd)) - DUNE;
-  vec3 haze = mix(SKY_IN, hex(0xf0c9a0), .55) * .8;
-  vec3 col = mix(backdrop(uv), haze, .6 * exp(-max(above, 0.) / .22));
+  vec3 haze = mix(SKY_IN, hex(0xf3cfa2), .6) * .85;
+  float up = uv.y - FAR;
+  vec3 col = mix(haze * 1.15, SKY_IN * .9, smoothstep(.0, .5, up));
+  col = mix(col, SKY_OUT * .5, smoothstep(.35, 1.1, up));
+  // thin streaks of dust high up, the first stars
+  col += hex(0xffdcb0) * .16 * smoothstep(.5, .78, fbm(vec3(uv.x * 1.4 + 3., uv.y * 7., 3.), 5)) * smoothstep(.05, .4, up);
+  col += starfield(uv, 9., .12, SEED) * smoothstep(.35, .8, up) * .5;
+  // the Sun: small and white, in the blue glow it has in the dust of Mars
+  float sd = length(uv - SOL);
+  col = mix(col, hex(0x9fc8f7), exp(-sd / .2) * .8);
+  col += vec3(1., .97, .93) * (exp(-sd * sd / .0012) * 5. + exp(-sd / .06) * .9 + glint(uv - SOL, .11) * .35);
+  // table lands far away, paler the farther they are
+  for (int i = 0; i < 3; i++) {
+    float k = float(i), top = FAR + .09 - .04 * k + (.15 - .02 * k) * ridge(uv.x + k * 3.1, 1.1 + k * .8, 2. + k, .85);
+    float face = fbm(vec3(uv.x * 30., uv.y * 9., k), 4);
+    vec3 rockc = mix(hex(0x7a3a20), hex(0xb0603a), face) * (.55 + .5 * smoothstep(.0, -.08, uv.y - top));
+    rockc = mix(rockc, haze, .82 - .22 * k);
+    col = mix(col, rockc, smoothstep(.004, -.004, uv.y - top));
+  }
+  col = mix(col, haze, .55 * exp(-max(above, 0.) / .16));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
   if (hit.y > 0.) {

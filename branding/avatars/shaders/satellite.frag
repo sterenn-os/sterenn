@@ -1,5 +1,6 @@
-// A satellite: a body wrapped in gold foil, two blue solar wings of three
-// panels each, a white dish, a camera looking down.
+// A satellite above Mars (mars.jpg): a body wrapped in gold foil, two blue
+// solar wings of three panels each, a white dish, a camera looking down.
+uniform sampler2D mars;
 const float S = .50;
 const vec3 C = vec3(-.0727, -.0595, 0.);
 mat3 pose() { return rotZ(radians(31.)) * rotX(radians(24.)) * rotY(radians(-34.)); }
@@ -44,6 +45,8 @@ vec2 map(vec3 p) {
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = backdrop(uv);
+  // Mars below, in the thin dust of its air
+  col = worldBelow(col, uv, vec3(1.08, -1.92, 1.72), mars, rotY(radians(118.)) * rotX(radians(-52.)), hex(0xe2905a) * .5, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)

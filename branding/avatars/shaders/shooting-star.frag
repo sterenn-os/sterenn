@@ -15,6 +15,8 @@ void main() {
     col = e;
   }
   col += hex(0x5fb4ff) * (exp(-abs(h) / .012) * 1.3 + exp(-max(h, 0.) / .07) * .5 * step(0., h) + exp(h / .05) * .25 * step(h, 0.));
+  // the thin green line of the air glowing high above it
+  col += hex(0x7dff9a) * exp(-pow((h - .055) / .009, 2.)) * .42;
   // the meteor, from the upper right down to the left
   vec2 head = vec2(-.2, .0);
   vec2 d = rot(radians(-30.)) * (uv - head);
@@ -23,7 +25,8 @@ void main() {
   float trail = exp(-w * w / (tw * tw)) * smoothstep(-.01, .03, s) * pow(max(1. - s / 1.05, 0.), 1.5);
   trail *= .7 + .6 * fbm(vec3(s * 14., w * 40., 2.), 4);
   vec3 tc = mix(hex(0xff5a1f), hex(0xffd27a), exp(-s * 3.5));
-  tc = mix(tc, vec3(1.), exp(-s * 9.));
+  tc = mix(tc, hex(0x9dffc0), exp(-s * 6.) * .7);
+  tc = mix(tc, vec3(1.), exp(-s * 14.));
   col += tc * trail * 2.6;
   // sparks shed along the trail
   float sp = starfield(d * vec2(1., 2.2) + vec2(0., .5), 22., .55, 3.) * exp(-abs(w) / .05) * smoothstep(.05, .2, s) * smoothstep(1., .4, s);

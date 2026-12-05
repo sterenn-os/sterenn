@@ -1,5 +1,7 @@
 // A lander on the Moon: a faceted cabin on a stage wrapped in gold foil,
-// four legs on their pads, a ladder down the front one.
+// four legs on their pads, a ladder down the front one, hills in hard
+// light behind, the Earth (earth.jpg) up in the sky.
+uniform sampler2D earth;
 const float S = .80;
 const vec3 C = vec3(.0371, .07, 0.);
 mat3 pose() { return rotY(radians(-52.)); }
@@ -10,6 +12,9 @@ const vec3 WINDOW = vec3(.7222, 0., .6917);   // where a slanted face of the cab
 const float PITCH = radians(12.);
 const float RISE = 11.;
 const float SOIL = C.y + S * (PAD.y - .014);
+// Height in the picture of the far plain; where the Earth hangs, how large.
+const float FAR = -.2;
+const vec3 HOME = vec3(-.6, .5, .175);
 
 float octa(vec3 p, vec3 b) { p.xz = abs(p.xz); return max(sdBox(p, b), (p.x + p.z - b.x * 1.45) * .7071); }
 // A dish that opens along y: how deep, and the radius of its curve.
@@ -99,7 +104,34 @@ void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   mat3 cam = rotX(-PITCH);
   vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
-  vec3 col = backdrop(uv);
+  // the hard light of a low Sun, from the left
+  LDIR = normalize(vec3(-.78, .25, .42));
+  KEYC = vec3(1., .97, .92) * 2.3;
+  vec3 col = deepSky(uv, .8) * .6;
+  // the Earth: its lands and seas under clouds, a thin blue air, its night
+  float er = length(uv - HOME.xy);
+  col += hex(0x6fb4ff) * exp(-max(er - HOME.z, 0.) / .016) * .7 * sat(dot(normalize(uv - HOME.xy), LDIR.xy) + .7);
+  if (er < HOME.z) {
+    vec3 n = vec3(uv - HOME.xy, sqrt(HOME.z * HOME.z - er * er)) / HOME.z;
+    vec3 q = rotY(radians(-58.)) * rotX(radians(-18.)) * rotZ(radians(22.)) * n;
+    vec3 land = srgb(texture(earth, vec2(atan(q.x, q.z) / (2. * PI) + .5, asin(clamp(q.y, -1., 1.)) / PI + .5)).rgb) * 1.5;
+    vec3 w = q + .3 * warp(q, 1.7);
+    float cl = smoothstep(.55, .8, fbm(w * 4.6 + 4., 7) * .72 + ridged(w * 3.1 + 9., 5) * .34);
+    float day = smoothstep(-.12, .35, dot(n, LDIR));
+    vec3 home = mix(land, vec3(.95, .97, 1.), cl * .92) * day * 1.35;
+    home = mix(home, hex(0x6fb4ff) * day * 1.2, pow(1. - n.z, 2.6) * .7);
+    col = mix(col, home + hex(0x0a1430) * .05, smoothstep(HOME.z, HOME.z - 2.5 / iResolution.y, er));
+  }
+  // hills beyond the plain, lit from the side: nothing softens them here
+  for (int i = 0; i < 2; i++) {
+    float k = float(i), x = (uv.x + k * 5.3) * (.9 + k * .6);
+    float top = FAR + .05 - .035 * k + (.17 - .05 * k) * fbm(vec3(x, 4. + k, 0.), 5);
+    // each fold of a hill turns to the Sun or away from it
+    float fold = fbm(vec3(x * 2.5 + (uv.y - top) * 6., (uv.y - top) * 14., k), 4);
+    float lit = smoothstep(.3, .62, fold + .35 * (fbm(vec3(x - .12, 4. + k, 0.), 2) - fbm(vec3(x + .12, 4. + k, 0.), 2)) / .24 * .2);
+    vec3 hill = hex(0xa3a19b) * (.05 + 1.2 * lit) * (.85 + .3 * fbm(vec3(uv * 40., k + 3.), 3));
+    col = mix(col, hill, smoothstep(.003, -.003, uv.y - top));
+  }
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
   if (hit.y > 0.) {

@@ -1,5 +1,6 @@
-// A crew capsule coming home under its ring-sail parachute: a white hull
-// scorched by the way down, hatch and windows, a charred heat shield.
+// A crew capsule coming home under its ring-sail parachute, high above a
+// sea of clouds: a white hull scorched by the way down, hatch and windows,
+// a charred heat shield.
 const float S = .80;
 const vec3 C = vec3(.0554, .0200, 0.);
 mat3 pose() { return rotZ(radians(8.)) * rotX(radians(-12.)) * rotY(radians(24.)); }
@@ -7,6 +8,9 @@ const vec3 TOP = vec3(0, .50, 0), HOOK = vec3(0, -.22, 0), POD = vec3(0, -.70, 0
 const float SAIL = .68;
 // where the hatch faces, around the hull
 const float HATCH = 1.85;
+// Height in the picture of the horizon, where the Sun is.
+const float HORIZON = -.36;
+const vec2 SOL = vec2(-.7, .52);
 vec2 obj(vec3 q) {
   // canopy: a shell swollen between its seams, open below, with a vent at
   // the crown and two rings of slots
@@ -42,7 +46,13 @@ vec2 map(vec3 p) {
 float box2(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  // the sky from up here: dark above, pale at the horizon, the Sun on the left
+  float up = uv.y - HORIZON, sd = length(uv - SOL);
+  vec3 haze = mix(SKY_IN, vec3(1.), .6);
+  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .3, up)), SKY_OUT * .4, smoothstep(.25, 1.25, up));
+  col += starfield(uv, 9., .14, SEED) * smoothstep(.55, 1.1, up) * .6;
+  col += vec3(1., .97, .9) * (glint(uv - SOL, .2) * .7 + exp(-sd / .3) * .4);
+  col = cloudSea(col, uv, HORIZON, hex(0x0d3566), haze);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)

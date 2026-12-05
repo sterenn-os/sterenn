@@ -1,5 +1,5 @@
 // A telescope on its mount and wooden tripod, its lens turned to the sky,
-// set up on a stony hilltop.
+// set up above a lake on a night of aurora, firs and peaks on the far shore.
 const float S = .80;
 const vec3 C = vec3(.0655, .0634, 0.);
 mat3 pose() { return rotY(radians(38.)); }
@@ -7,6 +7,8 @@ mat3 pose() { return rotY(radians(38.)); }
 const float PITCH = radians(12.);
 const float RISE = 11.;
 const float SOIL = C.y - S * .935;
+// Height in the picture of the lake's far shore.
+const float SHORE = -.1;
 const vec3 HEAD = vec3(0, .16, 0);
 // The mount's cross axis: the counterweight hangs along it, the tube rides
 // on its other end.
@@ -72,9 +74,29 @@ vec2 map(vec3 p) {
   float g = soil(p);
   return opU(vec2(r.x * S * .85, r.y), vec2(min(g, g < .4 ? rocks(p) : g) * .75, 9.));
 }
+// The sky and what stands on the far shore: stars, the aurora, snowy peaks,
+// a ridge of firs dark against the light.
+vec3 far(vec2 uv) {
+  vec3 col = deepSky(uv, .25) * .45;
+  col += (starfield(uv, 17., .3, SEED + 2.) * .5 + starfield(uv + 1.3, 33., .35, SEED + 4.) * .3) * vec3(.85, .95, 1.);
+  col += aurora(uv, -.08) * .72;
+  float peak = SHORE + .03 + .24 * fbm(vec3(uv.x * 1.6 + 7., 2., 0.), 5);
+  float snow = smoothstep(.1, .02, peak - uv.y) * smoothstep(.45, .6, fbm(vec3(uv.x * 9., uv.y * 16., 4.), 4) + (uv.y - SHORE) * .6);
+  vec3 rockc = mix(hex(0x0c1c1c), hex(0x8fd8c0) * .7, snow);
+  col = mix(col, rockc, smoothstep(.003, -.003, uv.y - peak));
+  float wood = SHORE + .012 + .03 * fbm(vec3(uv.x * 2.2 + 3., 5., 0.), 4) + firs(uv.x + .13, 30.);
+  return mix(col, hex(0x06140d), smoothstep(.002, -.002, uv.y - wood));
+}
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  // moonlight from the upper left, the aurora's green from behind
+  KEYC = vec3(.8, .88, 1.) * 1.45;
+  RIMC = hex(0x9dff6a) * 1.5;
+  // the far shore of a lake mirrors all of it
+  float under = SHORE - uv.y;
+  vec2 at = under > 0. ? vec2(uv.x + .01 * sin(under * 170. + uv.x * 9.) * smoothstep(0., .05, under), SHORE + under) : uv;
+  vec3 col = far(at);
+  if (under > 0.) col = col * .6 + hex(0x0d2a2a) * .2;
   mat3 cam = rotX(-PITCH);
   vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
@@ -99,8 +121,9 @@ void main() {
       vec3 grit = mix(hex(0x6a5a47), hex(0x3d3329), fbm(vec3(p.xz * 2.4, 0.), 5)) * (.75 + .5 * fbm(vec3(p.xz * 30., 2.), 3));
       float grass = smoothstep(.4, .54, fbm(vec3(p.xz * 1.5, 9.), 4) + .12 * fbm(vec3(p.xz * 12., 4.), 3));
       grit = mix(grit, mix(hex(0x2f4a16), hex(0x5d7a26), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
-      m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone), .95, 0., vec3(0));
+      m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone) * .42, .95, 0., vec3(0));
     }
+    if (hit.y == 9.) RIMC *= .12;
     col = light(p, n, v, m);
     if (hit.y == 3.) {
       // the lens: coated glass, mirroring the sky in blue and violet

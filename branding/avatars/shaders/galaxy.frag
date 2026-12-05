@@ -7,7 +7,7 @@ const float SHAPE = 1169. / 2048.;
 const vec2 CORE = vec2(-.0254, .0642);
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv) * .9;
+  vec3 col = deepSky(uv, .3) * .8;
   vec2 g = rot(radians(-16.)) * uv / 1.16;
   vec2 t = vec2(g.x, g.y / SHAPE) + CORE;
   // the picture fades out before its edges
@@ -15,6 +15,6 @@ void main() {
   vec3 light_ = max(srgb(texture(galaxy, t * .5 + .5).rgb) - .006, 0.) * inside;
   // where the galaxy is thick the sky does not show through, even in its dust
   float thick = dot(srgb(textureLod(galaxy, t * .5 + .5, 5.).rgb), vec3(1. / 3.)) * inside;
-  col = col * (1. - sat(thick * 7.)) + light_ * 1.75;
+  col = col * (1. - sat(thick * 7.)) + light_ * 2.1;
   fragColor = finish(col, gl_FragCoord.xy);
 }

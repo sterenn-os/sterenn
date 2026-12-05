@@ -12,10 +12,12 @@ vec3 fire(float heat) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  vec3 col = deepSky(uv, .5) * .5;
   float r = length(uv), out_ = max(r - R, 0.);
-  // glow of the corona around the disc
-  col += hex(0xff8a2a) * exp(-out_ / .09) * .55 + hex(0xffd06a) * exp(-out_ / .028) * .5;
+  // the corona: a glow around the disc, drawn out in long streamers
+  vec3 pol = vec3(uv / max(r, 1e-4), 0.);
+  float rays = pow(fbm(pol * 1.7 + vec3(0, 0, out_ * .5 + 2.), 4), 2.) * (.75 + .5 * fbm(pol * 9. + vec3(0, 0, out_), 3));
+  col += hex(0xff7a1a) * exp(-out_ / (.04 + .5 * rays)) * .6 + hex(0xffd06a) * exp(-out_ / .03) * .55;
   vec2 t = uv / R * DISC;
   float heat = dot(texture(sun, t * .5 + .5).rgb, vec3(1. / 3.)) * step(max(abs(t.x), abs(t.y)), .995);
   // the disc is whole, what leaps off its limb is as thick as it is bright

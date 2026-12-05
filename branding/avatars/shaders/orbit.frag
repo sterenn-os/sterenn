@@ -27,8 +27,8 @@ void moon(inout vec3 col, vec2 uv, float zs, vec3 L, float orb, float ang, float
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
-  vec3 L = normalize(SUN + vec3(0., .05, .15));
+  vec3 col = deepSky(uv, .6) * .85;
+  vec3 L = normalize(vec3(-.78, .5, .37));
   N = rotZ(radians(16.)) * rotX(radians(-64.)) * vec3(0, 0, 1);
   float r = length(uv);
   float zs = r < RP ? sqrt(RP * RP - r * r) : -1e3;
@@ -46,9 +46,10 @@ void main() {
     // deeper and bluer than the map, which is pale
     pc = pow(pc, vec3(1.25)) * vec3(.62, 1.02, 1.75) * 1.5;
     float day = smoothstep(-.12, .7, dot(n, L));
-    vec3 lit = pc * (day * 1.45 + .015) * (.68 + .32 * n.z);
-    lit += hex(0x2a4ab0) * .2 * (1. - day);
-    lit = mix(lit, hex(0xcff4ff) * day, pow(1. - n.z, 3.5) * .5);
+    vec3 lit = pc * (day * 1.7 + .012) * (.68 + .32 * n.z);
+    lit += hex(0x2a4ab0) * .16 * (1. - day);
+    // the haze of its air, bright along the lit edge
+    lit = mix(lit, hex(0xcff4ff) * day * 1.5, pow(1. - n.z, 3.2) * .65);
     col = mix(col, lit, smoothstep(RP, RP - 2.5 / iResolution.y, r));
     // then what passes in front
     moon(col, uv, zs, L, .64, 2.5, .074, hex(0xb9b2a6), 1.);

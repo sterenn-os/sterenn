@@ -48,15 +48,20 @@ float occlusion(vec3 p, vec3 n) {
   for (int i = 1; i <= 5; i++) { float h = .035 * float(i); o += (h - map(p + n * h).x) * s; s *= .7; }
   return sat(1. - 2.2 * o);
 }
+// The key light, where it comes from and its color, and the light that
+// edges the subject from behind: a picture may set its own in main().
+vec3 LDIR = normalize(SUN);
+vec3 KEYC = vec3(1., .96, .9) * 1.6;
+vec3 RIMC = vec3(-1.);   // the sky's own color until a picture sets one
 // What shiny parts mirror: dark space, the Sun on the upper left, the blue
 // of a planet below.
 vec3 envMap(vec3 rd) {
   vec3 sky = AMBIENT;
-  vec3 L = normalize(SUN);
+  vec3 L = LDIR;
   float up = rd.y * .5 + .5;
   vec3 c = mix(sky * 1.2 + .02, vec3(.42, .47, .58), smoothstep(.5, 1., up));
   c = mix(c, BELOW * .45 + sky * .8, smoothstep(.4, .05, up) * .7);
-  c += vec3(1., .97, .92) * (smoothstep(.985, .999, dot(rd, L)) * 12. + pow(sat(dot(rd, L)), 10.) * 1.3 + pow(sat(dot(rd, L)), 2.5) * .5);
+  c += KEYC / 1.6 * (smoothstep(.985, .999, dot(rd, L)) * 12. + pow(sat(dot(rd, L)), 10.) * 1.3 + pow(sat(dot(rd, L)), 2.5) * .5);
   c += vec3(.9, .95, 1.) * pow(sat(dot(rd, normalize(vec3(.8, .25, .35)))), 6.) * .6;
   return c;
 }
@@ -65,13 +70,13 @@ struct Mat { vec3 alb; float rough; float metal; vec3 emit; };
 // mirror of the surroundings, a cool edge light from the right.
 vec3 light(vec3 p, vec3 n, vec3 v, Mat m) {
   vec3 sky = AMBIENT;
-  vec3 L = normalize(SUN);
+  vec3 L = LDIR;
   float ndl = dot(n, L), ndv = sat(dot(n, v));
   float sh = ndl > 0. ? shadow(p + n * .004, L, 9.) : 0.;
   float ao = occlusion(p, n);
-  vec3 key = vec3(1., .96, .9) * 1.55;
+  vec3 key = KEYC;
   vec3 dif = m.alb * (1. - m.metal) * (sat(ndl) * sh * key
-    + (sky * 1.1 + .13) * (.5 + .5 * n.y) * ao
+    + (sky * .95 + .09) * (.5 + .5 * n.y) * ao
     + BOUNCE * .30 * (.5 - .5 * n.y) * ao
     + vec3(.7, .8, 1.) * .22 * sat(dot(n, normalize(vec3(.8, .1, .5)))) * ao);
   vec3 f0 = mix(vec3(.04), m.alb, m.metal);
@@ -83,6 +88,6 @@ vec3 light(vec3 p, vec3 n, vec3 v, Mat m) {
   vec3 spec = fres * min(d, 60.) * sat(ndl) * sh * key * .25;
   vec3 r = reflect(-v, n);
   vec3 refl = envMap(r) * fres * (1. - m.rough * .85) * mix(.6, 1., ao);
-  vec3 rim = vec3(.75, .86, 1.) * pow(1. - ndv, 3.5) * sat(dot(n, normalize(vec3(.7, .3, -.4))) + .4) * .5 * (1. - m.metal * .5);
+  vec3 rim = (RIMC.x < 0. ? mix(vec3(.75, .86, 1.), SKY_IN * 2.4 + .2, .55) : RIMC) * pow(1. - ndv, 3.2) * sat(dot(n, normalize(vec3(.7, .3, -.4))) + .45) * .85 * (1. - m.metal * .5);
   return dif + spec + refl + rim * (.4 + m.alb) + m.emit;
 }

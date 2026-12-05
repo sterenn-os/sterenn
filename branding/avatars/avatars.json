@@ -51,7 +51,8 @@
     ],
     "seed": 2,
     "textures": {
-      "earth": "earth.jpg"
+      "earth": "earth.jpg",
+      "moon": "moon.jpg"
     }
   },
   "eclipse": {
@@ -78,7 +79,10 @@
     ],
     "seed": 151,
     "centered": "x",
-    "ground": "#8a8882"
+    "ground": "#8a8882",
+    "textures": {
+      "earth": "earth.jpg"
+    }
   },
   "moon": {
     "sky": [
@@ -142,7 +146,10 @@
       "#64172e"
     ],
     "seed": 31,
-    "centered": "xy"
+    "centered": "xy",
+    "textures": {
+      "mars": "mars.jpg"
+    }
   },
   "shooting-star": {
     "sky": [
@@ -167,7 +174,10 @@
       "#4b2070"
     ],
     "seed": 171,
-    "centered": "xy"
+    "centered": "xy",
+    "textures": {
+      "earth": "earth.jpg"
+    }
   },
   "telescope": {
     "sky": [

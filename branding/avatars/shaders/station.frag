@@ -1,6 +1,7 @@
-// A space station: a long truss of gear, eight solar wings turned to the
-// Sun, pleated radiators, modules joined at their nodes, two docked ships
-// and a robot arm.
+// A space station above the Earth (earth.jpg): a long truss of gear, eight
+// solar wings turned to the Sun, pleated radiators, modules joined at their
+// nodes, two docked ships and a robot arm.
+uniform sampler2D earth;
 const float S = .53;
 const vec3 C = vec3(.0167, .1342, 0.);
 mat3 pose() { return rotZ(radians(-22.)) * rotX(radians(40.)) * rotY(radians(-28.)); }
@@ -103,6 +104,7 @@ vec2 map(vec3 p) {
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = backdrop(uv);
+  col = worldBelow(col, uv, vec3(-.3, -2.36, 1.95), earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
   vec3 ro = vec3(0, 0, EYE), rd = normalize(vec3(uv, -EYE));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)

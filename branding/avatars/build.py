@@ -18,7 +18,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = Path(__file__).resolve().parent
 FACES = HERE.parents[1] / "system_files/usr/share/pixmaps/faces"
@@ -26,6 +26,8 @@ AVATARS = json.loads((HERE / "avatars.json").read_text())
 SIZE = 512
 # Width of the light edge inside the disc, and how opaque it is
 EDGE, EDGE_ALPHA = 11, 96
+# What is brighter than this, of 255, glows
+GLOW_FROM = 205
 # Two skies closer than this in OKLab look alike
 APART = 0.055
 
@@ -71,10 +73,19 @@ def check_centered(name, folder):
     return [f"{name}: subject {off[axis]:+.2f} px off the middle in {axis}" for axis in axes if abs(off[axis]) > 0.5]
 
 
+def glow(image):
+    """Light spills around what is bright, as in a camera."""
+    bright = image.point(lambda v: max(0, v - GLOW_FROM) * 255 // (255 - GLOW_FROM))
+    for radius, strength in ((image.width / 260, .5), (image.width / 64, .42)):
+        halo = bright.filter(ImageFilter.GaussianBlur(radius)).point(lambda v: int(v * strength))
+        image = ImageChops.screen(image, halo)
+    return image
+
+
 def finish(source, out):
-    """A disc on a transparent background, a thin light edge inside it."""
+    """Glow, then a disc on a transparent background, a thin light edge inside it."""
     k = 4
-    image = Image.open(source).convert("RGB").resize((SIZE * k, SIZE * k), Image.LANCZOS).convert("RGBA")
+    image = glow(Image.open(source).convert("RGB")).resize((SIZE * k, SIZE * k), Image.LANCZOS).convert("RGBA")
     edge = Image.new("RGBA", image.size, (0, 0, 0, 0))
     w = EDGE * k
     ImageDraw.Draw(edge).ellipse((w // 2, w // 2, image.width - 1 - w // 2, image.height - 1 - w // 2),
