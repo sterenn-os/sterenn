@@ -74,8 +74,8 @@ dnf install -y \
     libblockdev-dm \
     libblockdev-lvm
 
-# The flatpaks pinned to the dock (Firefox, Thunderbird) come in the ISO and
-# the installer copies them to the disk (install-flatpaks.ks below): the dock
+# The flatpaks pinned to the dock (Firefox) come in the ISO, and the
+# installer copies them to the disk (install-flatpaks.ks below): the dock
 # shows them from the first login instead of blank icons, and they work
 # offline. The other first-boot apps still come from Flathub at the first
 # boot. The live session uses them too: Firefox is its browser, with the

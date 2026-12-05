@@ -117,6 +117,25 @@ python3 -I tests/check-site-links.py
 python3 -I website/guide/build.py --check
 # and quote our apps' buttons as they read in each language
 python3 -I tests/check-guide-labels.py
+# The guide's dock picture numbers each app pinned to the dock, and each
+# language lists them under it: as many as the dock has. The picture is cut
+# from stable's screenshot, so a pull request's Website check cannot see a
+# change to the dock (website/crop.sh)
+dock_apps="$(grep -c '^ *"' system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites)"
+if ! grep -qE "^dock +desktop +dock:${dock_apps}$" website/guide/images.txt; then
+    echo "website/guide/images.txt: the dock has ${dock_apps} apps, give dock:${dock_apps}"
+    exit 1
+fi
+for page in website/guide/*/start.txt; do
+    listed="$(awk '/^!shot dock /{ shot = 1; next }
+        shot && /^[0-9]+\. /{ n++; next }
+        shot && n { exit }
+        END { print n + 0 }' "${page}")"
+    if (( listed != dock_apps )); then
+        echo "${page}: the dock has ${dock_apps} apps, the list under its picture ${listed}"
+        exit 1
+    fi
+done
 
 if command -v actionlint >/dev/null; then
     SHELLCHECK_OPTS="--severity=warning" actionlint

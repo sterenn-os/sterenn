@@ -91,8 +91,8 @@ echo "${live_banner}"
 while IFS= read -r line; do
     [[ "${line}" == "FAIL "* ]] && echo "::warning::Live session: ${line#FAIL }"
 done <<< "${live_banner}"
-# The dock's flatpaks (Firefox, Thunderbird) that come in the ISO, for the
-# installer to copy to the disk (none in an older ISO)
+# The dock's flatpaks (Firefox) that come in the ISO, for the installer to
+# copy to the disk (none in an older ISO)
 live_flatpaks="$(vm 'flatpak list --system --app --columns=application' || true)"
 echo "Flatpaks in the live session: ${live_flatpaks//$'\n'/ }"
 

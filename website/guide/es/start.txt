@@ -25,16 +25,15 @@ lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, c
 
 **El dock**, abajo: tus aplicaciones favoritas. Haz clic en un icono para abrir su aplicación.
 
-!shot dock | El dock: ocho iconos de aplicaciones, cada uno con un número encima. | El dock.
+!shot dock | El dock: siete iconos de aplicaciones, cada uno con un número encima. | El dock.
 
 1. Herramientas de Sterenn OS: actualizaciones, aplicaciones, copias de seguridad y más.
 2. Firefox, el navegador web.
-3. Thunderbird, para el correo.
-4. Archivos.
-5. Terminal.
-6. Editor de texto.
-7. COSMIC Store, para más aplicaciones.
-8. Configuración.
+3. Archivos.
+4. Terminal.
+5. Editor de texto.
+6. COSMIC Store, para más aplicaciones.
+7. Configuración.
 
 Muchos atajos usan la tecla [[Super]]: en la mayoría de los teclados, es la tecla con el logotipo de Windows.
 

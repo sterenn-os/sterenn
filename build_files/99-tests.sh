@@ -152,9 +152,8 @@ for id in com.system76.CosmicTheme.Mode com.system76.CosmicBackground \
     fi
 done
 test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
-# Dock: Sterenn OS Tools first (the launcher is in the panel). Firefox and
-# Thunderbird are flatpaks (COSMIC's default lists the Firefox RPM id
-# "firefox"). Every pinned app is either a first-boot flatpak (its icon in
+# Dock: Sterenn OS Tools first (the launcher is in the panel). Firefox is a
+# flatpak (COSMIC's default lists the Firefox RPM id "firefox"). Every pinned app is either a first-boot flatpak (its icon in
 # the theme's style: check_app_icons.py below) or in the image, with an icon
 # in the Sterenn OS icon theme (its layer, Tela and their aliases) or one of
 # our own (hicolor, as Tools' sterenn-tools). The live ISO brings the pinned
@@ -163,9 +162,7 @@ test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color
 # the launchers only when it starts.
 APP_LIST=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 test "$(grep -o '"[^"]*"' "${APP_LIST}" | head -n 1)" = '"io.github.sterenn_os.Tools"'
-for app in org.mozilla.firefox org.mozilla.thunderbird; do
-    grep -q "\"${app}\"" "${APP_LIST}"
-done
+grep -q '"org.mozilla.firefox"' "${APP_LIST}"
 dock_apps="$(grep -o '"[^"]*"' "${APP_LIST}" | tr -d '"')"
 [[ -n "${dock_apps}" ]]
 for app in ${dock_apps}; do
