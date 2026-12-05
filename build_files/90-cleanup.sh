@@ -36,4 +36,6 @@ while read -r repo; do
 done < <(dnf5 repolist --enabled | awk 'NR > 1 { print $1 }')
 
 dnf5 clean all
-rm -rf /var/lib/dnf /var/cache/* /tmp/* || true
+rm -rf /var/lib/dnf /var/cache/* || true
+# All of /tmp but the base image's state, which 99-tests.sh compares with
+find /tmp -mindepth 1 -maxdepth 1 ! -name image-state -exec rm -rf {} + || true

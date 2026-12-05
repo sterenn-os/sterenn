@@ -278,7 +278,11 @@ jobs:
             # Older release written again: its tag and "Latest" status stay
             gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md"
           elif gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            # Promoted again the same day: replace the notes
+            # Promoted again the same day: the tag moves to the commit now
+            # promoted (the image tag of that date moved too), so that the
+            # release's sources are the image's, and the notes are replaced
+            gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/${RELEASE_TAG}" \
+              -f sha="${TARGET}" -F force=true >/dev/null
             gh release edit "${RELEASE_TAG}" --title "${title}" --notes-file "${RUNNER_TEMP}/body.md" --latest
           else
             gh release create "${RELEASE_TAG}" --target "${TARGET}" \

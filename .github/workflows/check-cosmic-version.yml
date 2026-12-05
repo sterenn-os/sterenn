@@ -247,6 +247,20 @@ jobs:
             -m "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to libcosmic ${rev} (cosmic-settings ${tag} Cargo.lock)."
           git push origin "${branch}"
 
+      # The new locks go through the same checks as a pull request's (Lint
+      # does not run on a branch pushed with the workflow token)
+      - name: cargo deny, the apps
+        if: steps.branch.outputs.run == 'true'
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/first_steps/Cargo.toml
+
+      - name: cargo deny, the theme tool
+        if: steps.branch.outputs.run == 'true'
+        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
+        with:
+          manifest-path: build_files/theme/Cargo.toml
+
       - name: Open the pull request
         if: steps.branch.outputs.run == 'true'
         id: pr
@@ -313,6 +327,7 @@ jobs:
           done
           test -n "${run}"
           echo "run=${run}" >> "${GITHUB_OUTPUT}"
+          echo "sha=${sha}" >> "${GITHUB_OUTPUT}"
           echo "Build: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${run}"
 
           gh run watch "${run}" --interval 60 --exit-status > /dev/null
@@ -322,6 +337,7 @@ jobs:
         env:
           PR: ${{ steps.pr.outputs.pr }}
           RUN: ${{ steps.build.outputs.run }}
+          SHA: ${{ steps.build.outputs.sha }}
           TITLE: ${{ steps.branch.outputs.title }}
         run: |
           set -euo pipefail
@@ -330,7 +346,8 @@ jobs:
             gh pr comment "${PR}" --body "The image build and boot test from this branch passed: ${run_url}. Fedora ${TARGET_TAG} is ready to be merged by hand."
             exit 0
           fi
-          gh pr merge "${PR}" --squash --delete-branch \
+          # Only the commit that was built
+          gh pr merge "${PR}" --squash --delete-branch --match-head-commit "${SHA}" \
             --subject "${TITLE} (#${PR})" \
             --body "Fedora ${TARGET_TAG} ships COSMIC ${CURRENT}: move the theme tool to the libcosmic revision of this release. Image build from the branch passed: ${run_url}"
 
@@ -379,4 +396,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.update.outputs.waiting == 'true' && 'none' || (needs.check.result == 'success' && 'success' || 'none')) }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.update.outputs.waiting == 'true' && 'none' || (needs.check.result == 'success' && 'success' || 'none')) }}

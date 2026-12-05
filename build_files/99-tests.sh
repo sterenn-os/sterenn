@@ -541,6 +541,16 @@ command -v gio >/dev/null
 # LocalSend: first-boot app, its port open, the tour's QR code
 grep -q '^\[Flatpak Preinstall org.localsend.localsend_app\]' /usr/share/flatpak/preinstall.d/sterenn.preinstall
 firewall-offline-cmd --zone=public --query-service=localsend >/dev/null
+# Nothing else answers from the network by default: no SSH server, and the
+# firewall on, in its public zone, with no port opened by hand
+for unit in sshd.service sshd.socket; do
+    if systemctl is-enabled --quiet "${unit}" 2>/dev/null; then
+        echo "${unit} is enabled"; exit 1
+    fi
+done
+systemctl is-enabled firewalld.service
+test "$(firewall-offline-cmd --get-default-zone)" = public
+test -z "$(firewall-offline-cmd --zone=public --list-ports)"
 test -s /usr/share/sterenn/localsend-qr.svg
 # No Bluefin GNOME dconf settings (the folder itself may come from Fedora)
 if compgen -G '/etc/dconf/db/distro.d/*bluefin*' >/dev/null; then
@@ -1225,3 +1235,22 @@ systemctl --global is-enabled speech-dispatcher.socket
 
 # Homebrew sends no usage statistics
 grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
+
+# What the build changed in its base, and Bluefin's files that run or give
+# rights (build.sh, 10-system-files.sh): a change shows here and fails the
+# build until it has had a look and image-diff/<image>.txt says so. The lines
+# to write there are printed below.
+/ctx/build_files/image-state.sh > /tmp/image-state/now
+expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
+{
+    LC_ALL=C comm -13 /tmp/image-state/base /tmp/image-state/now | sed 's/^/+ /'
+    LC_ALL=C comm -23 /tmp/image-state/base /tmp/image-state/now | sed 's/^/- /'
+    cat /tmp/image-state/bluefin
+} > /tmp/image-state/changes
+if ! diff -u <(grep -v '^#' "${expected}" | grep .) /tmp/image-state/changes; then
+    set +x
+    echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
+    echo "Once checked, this is the list to write there:"
+    cat /tmp/image-state/changes
+    exit 1
+fi

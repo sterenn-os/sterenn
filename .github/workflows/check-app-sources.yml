@@ -3,8 +3,8 @@ name: Check app sources
 # (first-boot flatpaks, the install-* ujust recipes, the Brewfiles) still
 # exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
 # download too much to run in the boot test. Also looks for vulnerabilities
-# published since in the crates of our Rust programs, and for a stable
-# image that stopped moving. Runs on Mondays, the day before the stable
+# published since in the crates of our Rust programs and in the actions of
+# the workflows, and for a stable image that stopped moving. Runs on Mondays, the day before the stable
 # promotion; a failure opens a "CI failure" issue.
 on:
   schedule:
@@ -52,12 +52,16 @@ jobs:
           podman rmi -f "${IMAGE}" >/dev/null
 
       - name: Flathub and Homebrew
+        env:
+          # Homebrew's installer at a pinned commit, followed by Renovate
+          BREW_INSTALL_REPO: "https://github.com/Homebrew/install"
+          BREW_INSTALL_COMMIT: "1ab2a262b99a9ad41ad610719358647902ede66a"
         run: |
           command -v flatpak >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q flatpak; }
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           if ! command -v brew >/dev/null; then
             [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] \
-              || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+              || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/${BREW_INSTALL_COMMIT}/install.sh")"
             /home/linuxbrew/.linuxbrew/bin/brew shellenv | sed -n 's/^export \(HOMEBREW_[A-Z_]*\)="\(.*\)";$/\1=\2/p' >> "${GITHUB_ENV}"
             echo /home/linuxbrew/.linuxbrew/bin >> "${GITHUB_PATH}"
           fi
@@ -95,6 +99,28 @@ jobs:
           manifest-path: build_files/theme/Cargo.toml
           command-arguments: advisories
 
+  # The lint runs zizmor offline. Online, it also finds actions with a
+  # vulnerability published since, and pinned commits that are not the
+  # action's own.
+  workflows:
+    name: Workflow security
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: zizmor, online
+        uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+        env:
+          GH_TOKEN: ${{ github.token }}
+        with:
+          args: --no-progress --min-severity medium .github
+
   # stable moves every Tuesday to a build 7 to 14 days old
   # (promote-stable.yml): on Monday it is at most 21 days old. Older, a
   # promotion did not happen and Fedora's fixes wait.
@@ -124,7 +150,7 @@ jobs:
 
   report:
     name: Report the result
-    needs: [check, advisories, stable-age]
+    needs: [check, advisories, workflows, stable-age]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -143,4 +169,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         with:
-          result: ${{ contains(needs.*.result, 'failure') && 'failure' || (needs.check.result == 'success' && needs.advisories.result == 'success' && needs.stable-age.result == 'success' && 'success' || 'none') }}
+          result: ${{ contains(needs.*.result, 'failure') && 'failure' || contains(needs.*.result, 'cancelled') && 'cancelled' || (needs.check.result == 'success' && needs.advisories.result == 'success' && needs.workflows.result == 'success' && needs.stable-age.result == 'success' && 'success' || 'none') }}

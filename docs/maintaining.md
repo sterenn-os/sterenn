@@ -74,9 +74,9 @@ a virtual machine. `promote-stable.yml` runs it on the image about to become
 by hand, it rebuilds the ISOs of the current `stable` and uploads them if
 the installed systems start.
 
-- Each ISO should stay under **5 GB**: the R2 free tier is 10 GB for both.
-  Over that, the run warns and opens an issue. Find what grew before
-  publishing anything else.
+- Both ISOs together must stay under **10 GB**, R2's free tier. Over
+  9.5 GB in the bucket, the upload warns and opens an issue; over 10 GB, the
+  new ISO is not published. Find what grew before publishing anything else.
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
   which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
   custom domain, `https://download.sterenn-os.org`. Its r2.dev address is

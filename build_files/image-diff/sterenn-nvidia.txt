@@ -1,0 +1,674 @@
+# What the sterenn-nvidia image changes in its base image (ghcr.io/ublue-os/base-main),
+# and the files of Bluefin's shared trees that run or give rights, as
+# build_files/99-tests.sh finds them: "+ " added, "- " taken away, "bluefin "
+# copied from projectbluefin/common or ublue-os/brew. Lines: packages, units
+# started by themselves (system, user), setuid and setgid files with their
+# mode, file capabilities, Flatpak repository keys. A change fails the build
+# until it has had a look and is written here (the build log prints the new
+# list).
++ capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep
++ flatpak-key /usr/share/flatpak/remotes.d/cosmic.flatpakrepo 63C46DF0140D738961429F4E204DD8AEC33A7AFF
++ flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE
++ flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC
++ flatpak-key /usr/share/sterenn/flatpak/geforcenow.flatpakrepo 33C4376F2B08C183CA8EF2E4FED93C7DB8FC5717
++ package NetworkManager-openconnect
++ package NetworkManager-openvpn
++ package PackageKit-Qt6
++ package PackageKit-glib
++ package acpid
++ package adcli
++ package adcli-selinux
++ package adw-gtk3-theme
++ package adwaita-fonts-all
++ package appstream-qt
++ package argyllcms
++ package argyllcms-data
++ package autofs
++ package bcache-tools
++ package binutils
++ package boost-atomic
++ package boost-chrono
++ package boost-container
++ package boost-date-time
++ package boost-filesystem
++ package boost-program-options
++ package boost-thread
++ package borgbackup
++ package breeze-icon-theme
++ package cabextract
++ package capstone
++ package cmake-filesystem
++ package containerd
++ package cosmic-app-library
++ package cosmic-applets
++ package cosmic-bg
++ package cosmic-comp
++ package cosmic-config-fedora
++ package cosmic-edit
++ package cosmic-files
++ package cosmic-greeter
++ package cosmic-icon-theme
++ package cosmic-idle
++ package cosmic-initial-setup
++ package cosmic-launcher
++ package cosmic-monitor
++ package cosmic-notifications
++ package cosmic-osd
++ package cosmic-osk
++ package cosmic-panel
++ package cosmic-player
++ package cosmic-randr
++ package cosmic-screenshot
++ package cosmic-session
++ package cosmic-settings
++ package cosmic-settings-daemon
++ package cosmic-store
++ package cosmic-term
++ package cosmic-wallpapers
++ package cosmic-workspaces
++ package cpp
++ package cryfs
++ package cups-pk-helper
++ package cutecosmic-qt6
++ package davfs2
++ package dbus-daemon
++ package dbus-tools
++ package dbus-x11
++ package ddcutil
++ package deja-dup
++ package desktop-backgrounds-compat
++ package djvulibre-libs
++ package dmidecode
++ package double-conversion
++ package duplicity
++ package egl-gbm
++ package egl-wayland
++ package egl-wayland2
++ package egl-x11
++ package evtest
++ package f45-backgrounds-base
++ package fastfetch
++ package fd-find
++ package firewall-config
++ package fish
++ package flatpak-libs
++ package foo2zjs
++ package foomatic
++ package foomatic-db
++ package foomatic-db-filesystem
++ package foomatic-db-ppds
++ package fprintd
++ package fprintd-pam
++ package fuse-encfs
++ package fuse-libs
++ package gcc
++ package gcc-c++
++ package gcr
++ package gcr-libs
++ package gcr3
++ package gcr3-base
++ package gettext
++ package git-credential-libsecret
++ package glibc-devel
++ package glow
++ package glx-utils
++ package gnome-disk-utility
++ package gnome-epub-thumbnailer
++ package gnome-icon-theme
++ package gnome-keyring
++ package gnome-keyring-pam
++ package google-carlito-fonts
++ package google-crosextra-caladea-fonts
++ package greetd
++ package greetd-selinux
++ package gsl
++ package gstreamer1-plugins-good-qt
++ package gstreamer1-plugins-good-qt6
++ package gtk2
++ package gtksourceview4
++ package gtksourceview5
++ package gum
++ package gvfs
++ package gvfs-client
++ package gvfs-fuse
++ package gvfs-nfs
++ package gvfs-smb
++ package hdparm
++ package i2c-tools
++ package ibus-gtk2
++ package ibus-mozc
++ package ibus-panel
++ package ifuse
++ package igt-gpu-tools
++ package input-remapper
++ package iwd
++ package jemalloc
++ package jetbrains-mono-fonts
++ package jetbrains-mono-fonts-all
++ package jetbrains-mono-nl-fonts
++ package kde-filesystem
++ package kernel-headers
++ package kernel-tools
++ package kernel-tools-libs
++ package kf5-filesystem
++ package kf5-karchive
++ package kf5-kauth
++ package kf5-kcodecs
++ package kf5-kconfig-core
++ package kf5-kconfig-gui
++ package kf5-kconfigwidgets
++ package kf5-kcoreaddons
++ package kf5-kguiaddons
++ package kf5-ki18n
++ package kf5-kiconthemes
++ package kf5-kwidgetsaddons
++ package kf6-attica
++ package kf6-breeze-icons
++ package kf6-filesystem
++ package kf6-frameworkintegration
++ package kf6-frameworkintegration-libs
++ package kf6-karchive
++ package kf6-kcodecs
++ package kf6-kcolorscheme
++ package kf6-kconfig
++ package kf6-kcoreaddons
++ package kf6-kguiaddons
++ package kf6-ki18n
++ package kf6-kiconthemes
++ package kf6-kimageformats
++ package kf6-kirigami
++ package kf6-knewstuff
++ package kf6-knotifications
++ package kf6-kpackage
++ package kf6-kquickcharts
++ package kf6-kwidgetsaddons
++ package kf6-kwindowsystem
++ package kf6-qqc2-desktop-style
++ package kf6-sonnet
++ package kf6-sonnet-hunspell
++ package kf6-syndication
++ package kmod-nvidia
++ package krb5-pkinit
++ package krb5-workstation
++ package lcms
++ package lcms-libs
++ package libXScrnSaver
++ package libappindicator-gtk3
++ package libatomic
++ package libayatana-appindicator-gtk3
++ package libayatana-ido-gtk3
++ package libayatana-indicator-gtk3
++ package libb2
++ package libbabeltrace2
++ package libcanberra-gtk2
++ package libdbusmenu
++ package libdbusmenu-gtk3
++ package libell
++ package libfprint
++ package libgit2_1.9
++ package libhandy
++ package libi2c
++ package libinput
++ package libkadm5
++ package libmpc
++ package libnetapi
++ package libnfs
++ package libnma
++ package libnma-common
++ package libntlm
++ package libnvidia-container-tools
++ package libnvidia-container1
++ package libnvidia-fbc
++ package liboping
++ package libpathrs
++ package libpfm
++ package libpskc
++ package libqalculate
++ package librsync
++ package libseat
++ package libspelling
++ package libssh2
++ package libsss_autofs
++ package libstdc++-devel
++ package libtraceevent
++ package libva-nvidia-driver
++ package libvarlink
++ package libwacom
++ package libwacom-data
++ package libwayland-server
++ package libxcrypt-compat
++ package libxcrypt-devel
++ package libxkbcommon-x11
++ package libxml2_2.13
++ package llhttp
++ package lm_sensors
++ package lsb_release
++ package make
++ package mozc
++ package mtdev
++ package ncftp
++ package neon
++ package nm-connection-editor
++ package nvidia-container-toolkit
++ package nvidia-container-toolkit-base
++ package nvidia-driver
++ package nvidia-driver-common
++ package nvidia-driver-cuda
++ package nvidia-driver-cuda-libs
++ package nvidia-driver-libs
++ package nvidia-driver-selinux
++ package nvidia-kmod-common
++ package nvidia-libXNVCtrl
++ package nvidia-modprobe
++ package nvidia-persistenced
++ package nvidia-settings
++ package nvidia-xconfig
++ package oddjob
++ package oddjob-mkhomedir
++ package oo7-daemon
++ package oo7-portal
++ package opencl-filesystem
++ package openconnect
++ package opendyslexic-fonts
++ package openssh-askpass
++ package openssl3-libs
++ package openvpn
++ package pam_oo7
++ package papers-libs
++ package papers-thumbnailer
++ package pcre2-utf16
++ package perl-AutoLoader
++ package perl-B
++ package perl-Carp
++ package perl-Class-Struct
++ package perl-Data-Dumper
++ package perl-Digest
++ package perl-Digest-MD5
++ package perl-DynaLoader
++ package perl-Encode
++ package perl-Errno
++ package perl-Exporter
++ package perl-Fcntl
++ package perl-File-Basename
++ package perl-File-Path
++ package perl-File-Temp
++ package perl-File-stat
++ package perl-FileHandle
++ package perl-Getopt-Long
++ package perl-Getopt-Std
++ package perl-HTTP-Tiny
++ package perl-IO
++ package perl-IO-Socket-IP
++ package perl-IO-Socket-SSL
++ package perl-IPC-Open3
++ package perl-MIME-Base32
++ package perl-MIME-Base64
++ package perl-NDBM_File
++ package perl-Net-SSLeay
++ package perl-POSIX
++ package perl-PathTools
++ package perl-Pod-Escapes
++ package perl-Pod-Perldoc
++ package perl-Pod-Simple
++ package perl-Pod-Usage
++ package perl-Scalar-List-Utils
++ package perl-SelectSaver
++ package perl-Socket
++ package perl-Storable
++ package perl-Symbol
++ package perl-Term-ANSIColor
++ package perl-Term-Cap
++ package perl-Text-ParseWords
++ package perl-Text-Tabs+Wrap
++ package perl-Time-HiRes
++ package perl-Time-Local
++ package perl-URI
++ package perl-Unicode-Normalize
++ package perl-base
++ package perl-constant
++ package perl-if
++ package perl-interpreter
++ package perl-libnet
++ package perl-libs
++ package perl-locale
++ package perl-mro
++ package perl-overload
++ package perl-overloading
++ package perl-parent
++ package perl-podlators
++ package perl-vars
++ package pkcs11-helper
++ package plasma-breeze-common
++ package plasma-breeze-qt6
++ package playerctl
++ package playerctl-libs
++ package polkit-qt5-1
++ package pop-icon-theme
++ package pop-launcher
++ package powertop
++ package protobuf3
++ package python-oslo-i18n-lang
++ package python-oslo-utils-lang
++ package python3-annotated-types
++ package python3-azure-core
++ package python3-azure-storage-blob
++ package python3-b2sdk
++ package python3-bcrypt
++ package python3-debtcollector
++ package python3-dns
++ package python3-dropbox
++ package python3-email-validator
++ package python3-fasteners
++ package python3-fluidity-sm
++ package python3-gnupg
++ package python3-google-api-client
++ package python3-google-api-core
++ package python3-google-auth
++ package python3-google-auth-httplib2
++ package python3-google-auth-oauthlib
++ package python3-googleapis-common-protos
++ package python3-httplib2
++ package python3-invoke
++ package python3-iso8601
++ package python3-isodate
++ package python3-jinja2
++ package python3-keystoneauth1
++ package python3-keystoneclient
++ package python3-lexicon
++ package python3-linux-procfs
++ package python3-llfuse
++ package python3-logfury
++ package python3-markupsafe
++ package python3-msgpack
++ package python3-netaddr
++ package python3-oauthlib
++ package python3-os-service-types
++ package python3-oslo-config
++ package python3-oslo-i18n
++ package python3-oslo-serialization
++ package python3-oslo-utils
++ package python3-paramiko
++ package python3-pbr
++ package python3-perf
++ package python3-pip
++ package python3-proto-plus
++ package python3-protobuf3
++ package python3-pyasn1
++ package python3-pyasn1-modules
++ package python3-pydantic
++ package python3-pydantic+email
++ package python3-pydantic-core
++ package python3-pygit2
++ package python3-pyinotify
++ package python3-pynacl
++ package python3-pyparsing
++ package python3-pyudev
++ package python3-requests-oauthlib
++ package python3-rfc3986
++ package python3-setuptools
++ package python3-stevedore
++ package python3-stone
++ package python3-swiftclient
++ package python3-swiftclient+keystone
++ package python3-typing-extensions
++ package python3-typing-inspection
++ package python3-uritemplate
++ package python3-wrapt
++ package qalculate
++ package qqc2-breeze-style
++ package qt-settings
++ package qt5-filesystem
++ package qt5-qtbase
++ package qt5-qtbase-common
++ package qt5-qtbase-gui
++ package qt5-qtdeclarative
++ package qt5-qtsvg
++ package qt5-qttranslations
++ package qt5-qtwayland
++ package qt5-qtx11extras
++ package qt5ct
++ package qt6-filesystem
++ package qt6-qtbase
++ package qt6-qtbase-common
++ package qt6-qtbase-gui
++ package qt6-qtdeclarative
++ package qt6-qtsvg
++ package qt6-qttranslations
++ package qt6ct
++ package rclone
++ package restic
++ package runc
++ package samba
++ package samba-common-tools
++ package samba-dcerpc
++ package samba-ldb-ldap-modules
++ package samba-libs
++ package samba-winbind
++ package samba-winbind-clients
++ package samba-winbind-modules
++ package setools-console
++ package setxkbmap
++ package spdlog
++ package stoken-libs
++ package switcheroo-control
++ package system-config-printer
++ package tailscale
++ package tslib
++ package tuned
++ package tuned-ppd
++ package ublue-os-nvidia-addons
++ package usbip
++ package virt-what
++ package vpnc-script
++ package waypipe
++ package wlr-randr
++ package wsdd
++ package xcb-util-cursor
++ package xcb-util-image
++ package xcb-util-keysyms
++ package xcb-util-renderutil
++ package xcb-util-wm
++ package xdg-desktop-portal-cosmic
++ package xdg-terminal-exec
++ package xdg-user-dirs
++ package xdriinfo
++ package xmlrpc-c
++ package xmlrpc-c-client
++ package xorg-x11-drv-libinput
++ package xorg-x11-nvidia
++ package xorg-x11-server-Xorg
++ package xorg-x11-server-common
++ package xrandr
++ package xrefresh
++ package xset
++ package yyjson
++ package zenity
++ package zinnia
++ package zinnia-tomoe-ja
++ package zsh
++ setuid /usr/bin/ksu 4755
++ setuid /usr/bin/mount.davfs 4755
++ setuid /usr/bin/nvidia-modprobe 4755
++ setuid /usr/libexec/Xorg.wrap 4755
++ setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750
++ unit brew-setup.service
++ unit cosmic-greeter.service
++ unit flatpak-appstream-refresh.timer
++ unit flatpak-nuke-fedora.service
++ unit flatpak-preinstall.service
++ unit fwupd-refresh.timer
++ unit input-remapper.service
++ unit lm_sensors.service
++ unit nvidia-cdi-refresh.path
++ unit nvidia-cdi-refresh.service
++ unit nvidia-persistenced.service
++ unit sterenn-family-folder-rules.path
++ unit sterenn-family-folder.path
++ unit sterenn-family-folder.service
++ unit sterenn-flatpak-catalog.service
++ unit sterenn-flatpark-off.service
++ unit sterenn-login-pictures.path
++ unit sterenn-login-pictures.service
++ unit sterenn-migrate-defaults.service
++ unit sterenn-nvidia-flatpak-gl.service
++ unit sterenn-parental-controls.service
++ unit sterenn-parental-rules-move.service
++ unit sterenn-root-mount-options.service
++ unit sterenn-signed-updates.timer
++ unit sterenn-user-defaults.service
++ unit switcheroo-control.service
++ unit tailscaled.service
++ unit tuned-ppd.service
++ unit tuned.service
++ unit ublue-system-setup.service
++ unit uupd.timer
++ user-unit podman-auto-update.timer
++ user-unit podman.socket
++ user-unit speech-dispatcher.socket
++ user-unit sterenn-appimage-update.timer
++ user-unit sterenn-family-folder-session.service
++ user-unit sterenn-games-folder.service
++ user-unit sterenn-housekeeping.timer
++ user-unit ublue-user-setup.service
++ user-unit xdg-user-dirs.service
+- package fedora-bookmarks
+- package fedora-chromium-config
+- package firefox
+- package firefox-langpacks
+- package ublue-os-just
+- package ublue-os-luks
+- package ublue-os-signing
+- package ublue-os-update-services
+- unit flatpak-add-fedora-repos.service
+- unit flatpak-system-update.timer
+- unit rpm-ostreed-automatic.timer
+- user-unit flatpak-user-update.timer
+bluefin /etc/containers/policy.json
+bluefin /etc/containers/registries.d/projectbluefin.yaml
+bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml
+bluefin /etc/containers/registries.d/ublue-os.yaml
+bluefin /etc/profile.d/brew-bash-completion.sh
+bluefin /etc/profile.d/brew.sh
+bluefin /etc/profile.d/caffeinate.sh
+bluefin /etc/profile.d/ublue-fastfetch.sh
+bluefin /etc/profile.d/uwelcome.sh
+bluefin /etc/sudoers.d/001-bootc
+bluefin /usr/bin/brew-preinstall
+bluefin /usr/bin/rechunker-group-fix
+bluefin /usr/bin/ublue-bling
+bluefin /usr/bin/ublue-bling-fastfetch
+bluefin /usr/bin/ublue-fastfetch
+bluefin /usr/bin/ublue-image-info.sh
+bluefin /usr/bin/ublue-privileged-setup
+bluefin /usr/bin/ublue-system-setup
+bluefin /usr/bin/ublue-user-setup
+bluefin /usr/bin/ujust
+bluefin /usr/bin/uwelcome
+bluefin /usr/lib/systemd/system-preset/00-rechunker-group-fix.preset
+bluefin /usr/lib/systemd/system-preset/01-homebrew.preset
+bluefin /usr/lib/systemd/system-preset/01-uupd.preset
+bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset
+bluefin /usr/lib/systemd/system/brew-setup.service
+bluefin /usr/lib/systemd/system/brew-update.service
+bluefin /usr/lib/systemd/system/brew-update.timer
+bluefin /usr/lib/systemd/system/brew-upgrade.service
+bluefin /usr/lib/systemd/system/brew-upgrade.timer
+bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service
+bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer
+bluefin /usr/lib/systemd/system/flatpak-preinstall.service
+bluefin /usr/lib/systemd/system/rechunker-group-fix.service
+bluefin /usr/lib/systemd/system/ublue-system-setup.service
+bluefin /usr/lib/systemd/system/uupd-on-ac.service
+bluefin /usr/lib/systemd/system/uupd-resume.timer
+bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf
+bluefin /usr/lib/systemd/system/uupd.timer
+bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset
+bluefin /usr/lib/systemd/user/brew-preinstall.service
+bluefin /usr/lib/systemd/user/ublue-user-setup.service
+bluefin /usr/lib/tmpfiles.d/firefox-flatpak.conf
+bluefin /usr/lib/tmpfiles.d/nvidia-suspend.conf
+bluefin /usr/lib/udev/rules.d/10-switch.rules
+bluefin /usr/lib/udev/rules.d/50-framework16.rules
+bluefin /usr/lib/udev/rules.d/50-steam-horipad-controller.rules
+bluefin /usr/lib/udev/rules.d/50-usb-realtek-net.rules
+bluefin /usr/lib/udev/rules.d/50-zsa.rules
+bluefin /usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules
+bluefin /usr/lib/udev/rules.d/60-arduino-mbed.rules
+bluefin /usr/lib/udev/rules.d/70-titan-key.rules
+bluefin /usr/lib/udev/rules.d/70-u2f.rules
+bluefin /usr/lib/udev/rules.d/70-usb-printer-uaccess.rules
+bluefin /usr/lib/udev/rules.d/70-viia.rules
+bluefin /usr/lib/udev/rules.d/70-wooting.rules
+bluefin /usr/lib/udev/rules.d/71-8bitdo-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-betop-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-bigscreen-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-google-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-hori-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-htc-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-logitech-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-mad_catz-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-microsoft-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-nacon-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-nintendo-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-nvidia-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-pdp-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-pid_codes-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-powera-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-razer-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-sony-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
+bluefin /usr/lib/udev/rules.d/71-valve-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
+bluefin /usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules
+bluefin /usr/lib/udev/rules.d/88-neutron_hifi_dac.rules
+bluefin /usr/lib/udev/rules.d/90-apple-superdrive.rules
+bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules
+bluefin /usr/libexec/brew-preinstall
+bluefin /usr/libexec/ensure-libvirt-session-config
+bluefin /usr/libexec/ublue-booted-image
+bluefin /usr/libexec/ublue-image-repo
+bluefin /usr/libexec/ublue-luks-tpm2-autounlock
+bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
+bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
+bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
+bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh
+bluefin /usr/share/ublue-os/bling/bling.fish
+bluefin /usr/share/ublue-os/bling/bling.sh
+bluefin /usr/share/ublue-os/bling/env.sh
+bluefin /usr/share/ublue-os/fastfetch.jsonc
+bluefin /usr/share/ublue-os/goose/config.yaml
+bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile
+bluefin /usr/share/ublue-os/homebrew/cli.Brewfile
+bluefin /usr/share/ublue-os/homebrew/cncf.Brewfile
+bluefin /usr/share/ublue-os/homebrew/experimental-ide.Brewfile
+bluefin /usr/share/ublue-os/homebrew/fonts-dev.Brewfile
+bluefin /usr/share/ublue-os/homebrew/fonts.Brewfile
+bluefin /usr/share/ublue-os/homebrew/ide.Brewfile
+bluefin /usr/share/ublue-os/homebrew/k8s-tools.Brewfile
+bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile
+bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile
+bluefin /usr/share/ublue-os/homebrew/swift.Brewfile
+bluefin /usr/share/ublue-os/homebrew/system-dx-flatpaks.Brewfile
+bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile
+bluefin /usr/share/ublue-os/just/00-entry.just
+bluefin /usr/share/ublue-os/just/apps.just
+bluefin /usr/share/ublue-os/just/default.just
+bluefin /usr/share/ublue-os/just/flutter.just
+bluefin /usr/share/ublue-os/just/shared.just
+bluefin /usr/share/ublue-os/just/system.just
+bluefin /usr/share/ublue-os/just/ujust-flags
+bluefin /usr/share/ublue-os/just/update.just
+bluefin /usr/share/ublue-os/oem/ASUS/logo
+bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile
+bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf
+bluefin /usr/share/ublue-os/oem/Framework/logo
+bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile
+bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
+bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh
+bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh

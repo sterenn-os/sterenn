@@ -1,0 +1,8 @@
+{
+  "name": "sterenn-firefox-theme-signing",
+  "private": true,
+  "description": "web-ext, which signs the Firefox theme with Mozilla (.github/workflows/sign-firefox-theme.yml), locked with all its dependencies",
+  "dependencies": {
+    "web-ext": "10.8.0"
+  }
+}
