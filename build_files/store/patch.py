@@ -1,35 +1,17 @@
 #!/usr/bin/python3
-"""Patches COSMIC Store for Sterenn OS: FlatPark as a recommended source.
+"""Patches COSMIC Store for Sterenn OS.
 
-COSMIC Store's "Software repositories" panel lists two built-in recommended
-Flatpak sources (Flathub, COSMIC Flatpak), each with an Add or Remove button,
-for the user's own Flatpak installation. Sterenn OS offers FlatPark but
-leaves it off (its apps are not reviewed like Flathub's), so it becomes a
-third recommended source, off until the user adds it:
-
-1. The FlatPark entry reads its descriptor from the image
-   (/usr/share/sterenn/flatpak/flatpark.flatpakrepo, from
-   projectbluefin/common), so it follows common's updates. Its Filter= key
-   hides every app that is also on Flathub. It requires Flathub: adding it
-   adds Flathub if missing, removing Flathub removes it too. No entry if the
-   file is missing.
-2. FlatPark is added with priority 0, below Flathub and COSMIC (1).
-
-`ujust toggle-flatpark` turns on or off the same remote.
-
-It also translates the texts that COSMIC Store writes in English in its code
-(each marked "TODO: translate" upstream), with English, French, German,
-Spanish, Italian and Brazilian Portuguese texts added to its Fluent files
-(other languages fall back to English; to add one, add an append() of
-i18n/<language>/cosmic_store.ftl with the same keys):
-
-3. The "System Upgrade" row of the Updates page (rpm-ostree backend), with
-   the Sterenn OS updates icon (system-software-update) instead of a
-   generic package, and the "System" source name.
-4. The progress, done and error texts of installs, removals, updates and
-   repository changes ("Installing X from Flathub (40%)...").
+- FlatPark becomes a third recommended source, off until the user adds it
+  (its apps are not reviewed like Flathub's). Its descriptor comes from the
+  image (flatpark.flatpakrepo, from projectbluefin/common); it requires
+  Flathub and comes after the other sources. `ujust toggle-flatpark` turns
+  the same remote on or off.
+- The texts COSMIC Store writes in English in its code ("TODO: translate"
+  upstream) get Fluent texts in Sterenn OS's six languages: the "System
+  Upgrade" row of the Updates page and the progress texts.
 Each replacement must match exactly once, so the build fails loudly when a
-new upstream version changes this code. Usage: patch.py <source dir>
+new upstream version changes this code.
+Usage: patch.py <source dir>
 """
 
 import pathlib

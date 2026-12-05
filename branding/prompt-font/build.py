@@ -1,22 +1,17 @@
 #!/usr/bin/env python3
 """Generate sterenn-prompt.ttf, the few symbols of the shell prompt.
 
-COSMIC Terminal spaces lines at 1.4 times the font size, while powerline
-arrows from Nerd Fonts are drawn at the font's own height (about 1.2 em), so
-filled arrows end up shorter than the colored backgrounds around them. These
-glyphs are sized for COSMIC Terminal's cell with its default font, Noto Sans
-Mono (advance 600, ascent 1069, descent 293 per 1000 units): the arrow spans
-the whole 1.4 em line. The font also holds the Sterenn OS logo mark and the
-other prompt icons, so a prompt line only uses these two fonts and keeps the
-same baseline.
+COSMIC Terminal spaces lines at 1.4 em, and Nerd Fonts' powerline arrows
+are drawn at about 1.2 em, shorter than the colored backgrounds around them.
+These glyphs fit the terminal's cell with Noto Sans Mono (advance 600,
+ascent 1069, descent 293 per 1000 units). The logo mark and the prompt's
+icons are here too, so a prompt line uses two fonts on one baseline.
 
-The glyphs sit in plane 16 private use code points, which Nerd Fonts and
-other fonts leave free, so terminals always fall back to this font for them:
+Plane 16 private use code points, which other fonts leave free:
   U+10CB00 logo mark   U+10CB01 arrow   U+10CB02 git branch
   U+10CB03 cross       U+10CB04 lock
   U+10CC00 and up      the fastfetch logo's cells
-
-Needs fontTools. Usage: python3 build.py OUTPUT.ttf
+Usage: python3 build.py OUTPUT.ttf     (needs fontTools)
        python3 build.py --check FONT.ttf  (fails when FONT.ttf's outlines or
        metrics differ from this script's, e.g. a change here that was not
        followed by a rebuild of the committed font)

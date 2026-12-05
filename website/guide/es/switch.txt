@@ -15,7 +15,7 @@ lead: Tus archivos, fotos, marcadores y correo te acompañan en unos pocos pasos
 
 ## Las fotos de tu teléfono {#phone | Fotos del teléfono}
 - **Un teléfono Android**: conéctalo con su cable USB, desbloquéalo y elige la transferencia de archivos en la notificación que muestra. El teléfono se abre en Archivos: las fotos están en la carpeta **DCIM**.
-- **Un iPhone, o sin cable**: instala **LocalSend** desde COSMIC Store, y la aplicación gratuita LocalSend en el teléfono. En la misma wifi, envía las fotos desde el teléfono: el ordenador las recibe en **Descargas**.
+- **Un iPhone, o sin cable**: abre **LocalSend**, ya instalado, e instala la aplicación gratuita LocalSend en el teléfono. En la misma wifi, envía las fotos desde el teléfono: el ordenador las recibe en **Descargas**.
 - **Fotos que ya están en línea** (Google Fotos, iCloud): abre el sitio web del servicio en Firefox para verlas o descargarlas.
 
 ## Marcadores y contraseñas {#browser | Marcadores y contraseñas}

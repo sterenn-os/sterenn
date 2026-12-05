@@ -1,28 +1,16 @@
 #!/usr/bin/env python3
 """Generate the Sterenn OS icons drawn on top of Tela circle.
 
-- places: folders (a whole folder in the logo blues, with a white symbol),
-  the home, desktop, network and trash icons
-- mimetypes: common file types (a light page whose symbol and folded corner
-  take the color of the type)
-- apps: the COSMIC dock buttons (launcher, workspaces, applications) and
-  COSMIC Files (an amber folder filling the disk), Store and Settings in
-  the Tela circle style, as are the
-  Documentation launcher, the System Update launcher, the live ISO's
-  welcome tour and installer, and the installed system's first steps tour.
-  The Documentation and System Update icons also replace Tela's help-browser
-  and system-software-update, which the first steps tour shows, and the
-  tour's commands and tiling pages get icons in the same style. The apps
-  Sterenn OS offers that Tela has no icon for get one too (OFFERED), so that
-  the App Library and the app lists all look alike. Sterenn OS Tools, the way
-  into everything Sterenn OS adds, wears the logo mark.
-- actions: the symbolic icons of the suspend and restart buttons in the
-  panel's power menu (Tela has none for restart, and its suspend icon is
-  hard to read). They follow the style of Tela's shutdown icon, which stays.
+- places: folders (in the logo blues, with a white symbol), home, desktop,
+  network and trash.
+- mimetypes: common file types (a light page in the color of its type).
+- apps: the COSMIC dock buttons, Files, Store and Settings, our launchers
+  and tours, and the apps Sterenn OS offers that Tela has none for (OFFERED),
+  so that the app lists look alike. Sterenn OS Tools wears the logo mark.
+- actions: the power menu's suspend and restart icons, like Tela's shutdown.
 
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
 Tela; every other icon still comes from Tela.
-
 Usage: python3 build.py  (rewrites build_files/icon_theme/layer/)
 """
 import math

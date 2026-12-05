@@ -26,17 +26,17 @@ repository adds. Two images are built from the same tree, `sterenn` and
 Some COSMIC programs are rebuilt from Fedora's own source package with a
 small patch, so that they keep Fedora's version and build flags:
 
-| Folder | Program | Why |
-| --- | --- | --- |
-| `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" |
-| `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash |
-| `build_files/applets` | Panel applets | "Switch user" in the power menu |
-| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card |
-| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it |
+| Folder | Program | Why | Goes when |
+| --- | --- | --- | --- |
+| `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" | "Switch user": once COSMIC has its own (the build stops then). The rest is Sterenn OS's own and stays |
+| `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash | Once COSMIC's color before the wallpaper is black or follows the theme |
+| `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
+| `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there |
+| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it; COSMIC Store's untranslated texts translated | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
-the build fails and the update waits for the patch. The same folders say
-when a patch can go (usually: once COSMIC has the feature itself).
+the build fails and the update waits for the patch. Workarounds of other
+programs say in their first comment when they can go.
 
 ## The defaults
 
@@ -221,6 +221,35 @@ refuse everything else.
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
+| `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
+| `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
+| `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder (above) |
+| `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
+| `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
+| `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language |
+| `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
+| `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
+| `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
+| `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
+| `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
+
+Scripts of `system_files/` that the tables above do not name:
+
+| Script | Run by | What |
+| --- | --- | --- |
+| `sterenn-bootc` | uupd, in place of bootc | bootc, but it does not install again a version left with "Go back", and it copies the download's progress for Update |
+| `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
+| `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
+| `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login |
+| `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
+| `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
+| `sterenn-vm-display` | The session, in a virtual machine | The screen follows the size of the window |
+| `sterenn-docs`, `sterenn-tips` | The Documentation launcher, the terminal's welcome | The guide in the session's language, a tip |
+| `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
+| `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |
+
+The lint (`tests/lint.sh`) fails when one of `system_files/`'s units or
+scripts is in none of these tables.
 
 ## Tests
 

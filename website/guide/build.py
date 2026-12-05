@@ -7,7 +7,7 @@ per page and language, website/guide/<lang>/<page>.txt.
                                               its source gives (lint)
   python3 website/guide/build.py --pages     the pages, in their order
 
-Markup, blocks separated by blank lines:
+Markup, blocks separated by blank lines (long comment: a file format):
   title: / nav: / head: / description: / lead:   at the top of the file
   ## Title {#id | Short name}   a section, its id and its name in the side nav
   ### Title                     a sub-heading
@@ -144,7 +144,7 @@ def attr(text, lang):
 def code_block(lines, lang, ind):
     text = "\n".join(html.escape(line, quote=False) for line in lines)
     return [f'{ind}<div class="code">',
-            f"{ind}  <pre><code>{text}</code></pre>",
+            f'{ind}  <pre tabindex="0"><code>{text}</code></pre>',
             f'{ind}  <button type="button" class="copy" data-copy>{WORDS[lang]["copy"]}</button>',
             f"{ind}</div>"]
 

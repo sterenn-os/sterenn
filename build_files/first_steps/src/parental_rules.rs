@@ -378,8 +378,6 @@ pub fn valid_user(user: &str) -> bool {
         && user.len() <= 32
 }
 
-/// A list of sites: only names as parental_sites::site writes them (the
-/// filter's options are made of them), at most MAX_SITES
 /// A list of launcher ids (None: not a list)
 fn app_ids(value: &Value) -> Option<BTreeSet<String>> {
     value.as_array().map(|ids| {
@@ -390,6 +388,8 @@ fn app_ids(value: &Value) -> Option<BTreeSet<String>> {
     })
 }
 
+/// A list of sites: only names as parental_sites::site writes them (the
+/// filter's options are made of them), at most MAX_SITES
 fn sites(value: &Value) -> BTreeSet<String> {
     value
         .as_array()

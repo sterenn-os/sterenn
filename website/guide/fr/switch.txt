@@ -15,7 +15,7 @@ lead: Vos fichiers, vos photos, vos favoris et votre courrier vous suivent en qu
 
 ## Les photos de votre téléphone {#phone | Photos du téléphone}
 - **Un téléphone Android** : branchez-le avec son câble USB, déverrouillez-le et choisissez le transfert de fichiers dans la notification qu'il affiche. Le téléphone s'ouvre dans Fichiers : les photos sont dans le dossier **DCIM**.
-- **Un iPhone, ou sans câble** : installez **LocalSend** depuis COSMIC Store, et l'application gratuite LocalSend sur le téléphone. Sur le même Wi-Fi, envoyez les photos depuis le téléphone : l'ordinateur les reçoit dans **Téléchargements**.
+- **Un iPhone, ou sans câble** : ouvrez **LocalSend**, déjà installé, et installez l'application gratuite LocalSend sur le téléphone. Sur le même Wi-Fi, envoyez les photos depuis le téléphone : l'ordinateur les reçoit dans **Téléchargements**.
 - **Des photos déjà en ligne** (Google Photos, iCloud) : ouvrez le site du service dans Firefox pour les voir ou les télécharger.
 
 ## Favoris et mots de passe {#browser | Favoris et mots de passe}

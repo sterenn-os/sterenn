@@ -2,19 +2,14 @@
 """Check that every app Sterenn OS offers has an icon in its icon theme.
 
 The apps are the Flatpaks of the first steps tour and Tools lists
-(build_files/first_steps/src: flatpak("Name", "id") and Flatpak("id")) and
-the apps installed on first boot (flatpak preinstall file, not its
-runtimes). A Flatpak brings its own icon, but in another style: in the App
-Library and the app lists it would stand out among the round Tela icons. An app is covered when the theme
-has an icon named after its id, or after one of its launchers (id.writer,
-id-writer, as LibreOffice's).
-
-A missing icon gets one in the Sterenn OS layer (OFFERED in
-branding/icons/build.py).
-
-The theme directories are the Sterenn OS theme and the Tela themes it
-inherits its application icons from (build_files/icon_theme/compose.py), not
-the fallbacks (Adwaita, hicolor), whose icons are in another style.
+(flatpak("Name", "id") and Flatpak("id") in build_files/first_steps/src)
+and those installed on first boot (the preinstall file, not its runtimes).
+A Flatpak brings its own icon, which would stand out among the round Tela
+icons. An app is covered when the theme has an icon named after its id or
+one of its launchers (id.writer, id-writer). A missing one gets an icon in
+the Sterenn OS layer (OFFERED in branding/icons/build.py).
+The theme directories are ours and the Tela themes it inherits from
+(build_files/icon_theme/compose.py), not the fallbacks (Adwaita, hicolor).
 
 Usage: check_app_icons.py <first_steps src dir> <preinstall file> <theme dir>...
 """

@@ -33,7 +33,7 @@
   <a class="skip" href="#main">Aller au contenu</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Pourquoi</a>
         <a class="text" href="../../screenshots/">Captures</a>
@@ -85,6 +85,7 @@
               <li><a href="#accounts">Un compte chacun</a></li>
               <li><a href="#add-adult">Ajouter un adulte</a></li>
               <li><a href="#password">Mots de passe</a></li>
+              <li><a href="#forgot-password">Mot de passe oublié</a></li>
               <li><a href="#switch-user">Changer de personne</a></li>
               <li><a href="#family-folder">Le dossier Famille</a></li>
             </ul>
@@ -145,9 +146,21 @@
       <ul>
         <li><b>Votre propre mot de passe</b> : ouvrez <b>Paramètres</b>, puis <b>Système et comptes</b>, puis <b>Utilisateurs</b>. Cliquez sur votre nom, puis sur <b>Modifier le mot de passe</b>.</li>
         <li><b>Quelqu’un a oublié le sien</b>, un enfant ou un adulte : un parent ouvre la même page avec son compte administrateur, clique sur le nom de la personne, puis sur <b>Modifier le mot de passe</b>, et en tape un nouveau.</li>
-        <li><b>Vous avez oublié le vôtre, et personne d’autre n’est administrateur</b> : il ne peut pas être réinitialisé depuis le bureau. Demandez de l’aide dans les <a href="https://github.com/sterenn-os/sterenn/discussions" hreflang="en">Discussions</a> (en anglais). Un deuxième adulte avec un compte administrateur évite ce cas.</li>
+        <li><b>Vous avez oublié le vôtre, et personne d’autre n’est administrateur</b> : un nouveau se choisit depuis la clé USB, voir <a href="#forgot-password">Vous avez oublié votre mot de passe</a>. Un deuxième adulte avec un compte administrateur évite ce cas.</li>
       </ul>
       <p class="note warn"><strong>La phrase de passe du disque.</strong> Si le disque est chiffré, une phrase de passe est demandée avant que Sterenn OS démarre. Personne ne peut la retrouver si elle est perdue : notez-la et gardez-la en lieu sûr.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="forgot-password">Vous avez oublié votre mot de passe</h2>
+      <p>Quand personne d’autre n’est administrateur, un nouveau mot de passe se choisit depuis la clé USB qui a servi à installer Sterenn OS, ou depuis une nouvelle : voir le <a href="../../install/">guide d’installation</a>. Si le disque est chiffré, il faut sa phrase de passe.</p>
+      <ol class="do">
+        <li>Branchez la clé USB et démarrez l’ordinateur dessus, comme pour l’installation.</li>
+        <li>Quand le bureau de Sterenn OS s’affiche, et si votre clavier n’est pas un clavier américain, ajoutez d’abord sa disposition : voir <a href="../look/#keyboard-layout">Changer la disposition du clavier</a>. Puis ouvrez <b>Terminal</b> avec <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>. Tapez <code>sterenn-reset-password</code>, puis appuyez sur <kbd>Entrée</kbd>.</li>
+        <li>Tapez la phrase de passe du disque si elle est demandée. Choisissez votre compte, puis tapez deux fois le nouveau mot de passe.</li>
+        <li>Redémarrez l’ordinateur et retirez la clé USB. Connectez-vous avec le nouveau mot de passe.</li>
+      </ol>
+      <p class="note warn"><strong>Un enfant pourrait faire de même.</strong> Toute personne qui démarre l’ordinateur sur une clé USB peut choisir un nouveau mot de passe. Mettez un mot de passe dans le BIOS (UEFI) et désactivez le démarrage sur USB : voir <a href="../parental/#limits">Contrôle parental : ce qu’il ne peut pas empêcher</a>.</p>
     </section>
 
     <section class="block">
@@ -203,7 +216,7 @@
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Un Linux simple et sûr, pour toute la famille.</p>
       </div>
       <nav aria-labelledby="footer-discover">

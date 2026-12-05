@@ -13,11 +13,13 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
-| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, and looks for published vulnerabilities in the crates of the apps and the theme tool ("Rust advisories", `cargo deny`) |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, once its update tests and live ISOs pass, then publishes those ISOs |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
 | Weekly | Renovate | Pull requests for base images, Bluefin parts and Actions; non-major ones merge themselves when green |
+| By hand | `test-update.yml` | The update test of a promotion, between any two published images (it also runs on pull requests that change the test) |
+| By hand | `share-screenshots.yml` | Copies the screenshots of a build to the `screenshots` branch, to look at them without downloading the build's artifacts |
 
 A failed scheduled run opens a **"CI failure: …" issue**. That issue is the
 signal to look: nothing else needs watching.
@@ -223,6 +225,57 @@ When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
 `msgstr` is outside the conflict markers. When keeping both sides, check that
 every `msgid` still has its `msgstr` and that no text appears twice.
+
+## A vulnerability report
+
+Reports arrive as a private draft advisory in the Security tab
+([SECURITY.md](../SECURITY.md) tells reporters how). Until the fix is
+published, nothing about the flaw goes in an issue, a pull request, a commit
+message or a comment: they are all public.
+
+1. Within a week, answer in the advisory: whether it is confirmed on the
+   current `testing`, and what comes next.
+2. Fix it in the advisory's temporary private fork ("Start a temporary
+   private fork" on the advisory page). CI cannot reach that fork: run
+   `just lint` and `just build` locally, and boot the image in a virtual
+   machine.
+3. Merge it from the advisory page ("Merge pull request"). The commit says
+   what changes, not how the flaw is used.
+4. Promote sooner (see "The weekly stable promotion"): `build.yml` by hand on
+   `main`, then `promote-stable.yml` with `source_tag` set to `testing`.
+5. Once `stable` has the fix, publish the advisory with the fixed version
+   (`F45.YYYYMMDD`), ask GitHub for a CVE from the advisory page if it
+   deserves one, and credit the reporter if they wish.
+
+A flaw in a package Sterenn OS ships unchanged goes to its project instead
+(SECURITY.md, "Scope"); the fix then arrives with the daily build.
+
+## Continuity
+
+Sterenn OS can be kept going by someone else. What a maintainer holds,
+outside this repository:
+
+- An owner role in the GitHub organization `sterenn-os`: the repository, the
+  images and their packages, the repository secrets and the `release`
+  environment.
+- The Cloudflare account: the domain `sterenn-os.org`, the website (Pages)
+  and the ISO storage (R2, `download.sterenn-os.org`).
+- The image signing key (see below). Keep a spare copy offline: without it,
+  a new maintainer cannot publish updates that installed systems accept.
+- The Mozilla account that signs the Firefox theme.
+
+When the maintainer is away, the images keep moving on their own: `testing`
+every day, `stable` every Tuesday once its tests pass, and Renovate's small
+updates. What waits for a person: a COSMIC update whose pull request fails,
+a new Fedora release, a vulnerability report, and the "CI failure" issues.
+
+After four weeks with an open "CI failure" issue or a vulnerability report
+without an answer, the project counts as paused: an organization owner says
+so in a line at the top of the README, until someone takes it over. Keep a
+second owner the maintainer trusts in the organization, so that this does
+not depend on one person. A new maintainer gets the owner role, the
+Cloudflare account and the key from an owner, then reads this page from the
+top.
 
 ## Signing and secrets
 

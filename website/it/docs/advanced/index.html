@@ -33,7 +33,7 @@
   <a class="skip" href="#main">Vai al contenuto</a>
   <header class="site-header">
     <nav class="top">
-      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
+      <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../../why/">Perché</a>
         <a class="text" href="../../screenshots/">Screenshot</a>
@@ -184,7 +184,7 @@
       <h2 id="homebrew">Strumenti da riga di comando: Homebrew</h2>
       <p>Gli strumenti da riga di comando si installano nella tua cartella home con Homebrew:</p>
       <div class="code">
-        <pre><code>brew search ripgrep
+        <pre tabindex="0"><code>brew search ripgrep
 brew install ripgrep</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
@@ -194,7 +194,7 @@ brew install ripgrep</code></pre>
       <h2 id="distrobox">Pacchetti di altre distribuzioni: Distrobox</h2>
       <p>Un pacchetto che esiste solo per un’altra distribuzione funziona in un container che condivide la tua cartella home. <b>DistroShelf</b> li crea con una finestra, oppure in un terminale:</p>
       <div class="code">
-        <pre><code>distrobox create --name arch --image archlinux:latest
+        <pre tabindex="0"><code>distrobox create --name arch --image archlinux:latest
 distrobox enter arch</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
@@ -213,12 +213,12 @@ distrobox enter arch</code></pre>
         <li><code>dev</code>: ogni modifica, per chi fa test.</li>
       </ul>
       <div class="code">
-        <pre><code>ujust switch-channel testing</code></pre>
+        <pre tabindex="0"><code>ujust switch-channel testing</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
       <p>Ogni build ha la sua versione, come <code>F45.20261130</code>: Fedora 45, creata il 30 novembre 2026. La <a href="https://github.com/sterenn-os/sterenn/releases" hreflang="en">pagina delle release</a> (in inglese) elenca quelle settimanali. Per restare su una di esse, poi tornare agli aggiornamenti normali (sull’immagine NVIDIA, scrivi <code>sterenn-nvidia</code> invece di <code>sterenn</code>):</p>
       <div class="code">
-        <pre><code># Restare su questa versione
+        <pre tabindex="0"><code># Restare su questa versione
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
 # Tornare agli aggiornamenti settimanali
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
@@ -231,7 +231,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
       <h2 id="tpm2">Sbloccare il disco con il chip TPM</h2>
       <p>Su un disco cifrato, il chip TPM2 del computer può sbloccare il disco all’avvio al posto della passphrase:</p>
       <div class="code">
-        <pre><code>ujust toggle-tpm2</code></pre>
+        <pre tabindex="0"><code>ujust toggle-tpm2</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
     </section>
@@ -240,7 +240,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
       <h2 id="secure-boot">Secure Boot e NVIDIA</h2>
       <p>Sull’immagine NVIDIA con Secure Boot attivo, il driver si carica solo quando la sua chiave è registrata. <b>Driver NVIDIA</b>, in Strumenti di Sterenn OS, ti guida. In un terminale, esegui il comando qui sotto e riavvia: una schermata blu chiede <b>Enroll MOK</b>, con la password <code>sterennos</code> (digitata con un layout QWERTY).</p>
       <div class="code">
-        <pre><code>ujust enroll-secure-boot-key</code></pre>
+        <pre tabindex="0"><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
     </section>
@@ -265,7 +265,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
   <footer class="site-footer">
     <div class="footer-cols">
       <div>
-        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="Sterenn OS" width="91" height="14"></a>
+        <a class="brand" href="../../"><img src="../../../img/sterenn-logo.svg" alt="Sterenn OS" width="26" height="26"><img class="name" src="../../../img/sterenn-os-name.svg" alt="" width="91" height="14"></a>
         <p>Linux semplice e sicuro, per tutta la famiglia.</p>
       </div>
       <nav aria-labelledby="footer-discover">

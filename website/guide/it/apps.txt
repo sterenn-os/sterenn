@@ -15,7 +15,7 @@ lead: Firefox, Thunderbird, File e l'essenziale ci sono già. Per il resto, due 
 Le app si installano in background e compaiono nella libreria delle app. Un'app spuntata e grigia è inclusa in Sterenn OS. Il tour dei primi passi propone la stessa selezione.
 
 ## Trovare qualsiasi altra app {#store | Altre app}
-**COSMIC Store** ha migliaia di altre app, gratuite, da Flathub. Si aggiornano da sole e non possono danneggiare il sistema.
+**COSMIC Store** ha migliaia di altre app, gratuite, da Flathub. Si aggiornano da sole e non possono modificare il sistema. Alcune possono aprire i tuoi file: [A cosa può accedere ogni app](../privacy/#permissions) spiega come verificarlo.
 
 1. Apri **COSMIC Store**, nel dock.
 2. Scrivi il nome dell'app nella ricerca, in alto a sinistra, poi fai clic su di essa.

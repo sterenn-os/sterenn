@@ -67,7 +67,8 @@ a:hover { color: var(--text); }
   outline-offset: 2px;
 }
 
-h1, h2, h3 { text-wrap: balance; }
+/* A long word (German compounds) breaks rather than widen a narrow page */
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
 
 code { font-family: var(--mono); font-size: .9em; }
 kbd {

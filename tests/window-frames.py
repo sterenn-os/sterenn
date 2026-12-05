@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Screenshots as fast as QEMU takes them while a window opens, and when the
-window changed once it showed.
+"""Screenshots as fast as QEMU takes them while a window opens, and tells when
+the window changed once it showed.
 
-The toolbox of Sterenn OS Tools said one thing, then another, in its tiles as
-it read them (rpm-ostree, flatpak, fwupd... take a moment). Opened again, it
-shows what its tiles said the last time from its first frame, so it must not
-change once shown (unless something changed in the meantime).
-
-The caller opens the window a moment after this starts. Changes are looked
-for between the top panel (its clock) and the dock (the app's running dot).
-A frame is a new state when more than NOISE pixels changed since the state
-before. The first new state is the window showing; it may take a few frames
-to draw. A change that comes after the window stood still for STILL ms is
-"late": what people see change once the window is there.
+Sterenn OS Tools opened again shows what its tiles said the last time from
+its first frame, so it must not change once shown (unless something changed
+in the meantime). The caller opens the window a moment after this starts.
+Changes are looked for between the top panel (its clock) and the dock (the
+app's running dot); a frame is a new state when more than NOISE pixels
+changed. The first new state is the window showing. A change after the
+window stood still for STILL ms is "late": people see it change.
 
 Usage: tests/window-frames.py <QMP socket> <work dir> <strip.png> <seconds>
 Prints one line per state after the window showed ("<ms after it showed>

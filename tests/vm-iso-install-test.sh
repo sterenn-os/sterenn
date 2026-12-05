@@ -397,5 +397,48 @@ else
 fi
 demo_journal
 
+# 5. The only administrator forgot the password (the guide's steps, family.txt
+# "forgot-password"): sterenn-reset-password in the live session gives a new
+# one, which the installed system's login screen then takes. The ISO is
+# started first this time, as a person picks the USB stick in the boot menu.
+power_off() {
+    vm 'systemctl poweroff' || true
+    local i
+    for i in $(seq 60); do vm_running || return 0; sleep 5; done
+    fail "The virtual machine did not power off ($1)"
+}
+# (letters that are the same keys in the US layout and the installer's)
+NEW_PASSWORD=sterennagain
+log "Forgotten password: the live session again"
+power_off "installed system"
+unset VM_CDROM
+# shellcheck disable=SC2054 # QEMU options are comma-separated
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}"
+    -drive "file=${LIVE_ISO},media=cdrom,if=none,id=stick,readonly=on" -device ide-cd,drive=stick,bootindex=0)
+export VM_SERIAL=serial-reset.log
+vm_start
+vm_wait_ssh no-ssh-live-reset
+vm 'findmnt -n -o SOURCE /run/rootfsbase' >/dev/null \
+    || fail "The installed system started instead of the live session"
+reset="$(printf '%s\n' ${ENCRYPT:+"${LUKS_PASSPHRASE}"} "${NEW_PASSWORD}" "${NEW_PASSWORD}" \
+    | vm sterenn-reset-password 2>&1)" || true
+echo "${reset}"
+grep -q "^Done: ${DEMO_USER} " <<<"${reset}" || error "sterenn-reset-password did not set a new password"
+power_off "live session"
+# The installed system without the ISO: the firmware starts its own entry
+VM_EXTRA_ARGS=(-smbios "type=11,value=io.systemd.credential:ssh.authorized_keys.root=${pubkey}")
+export VM_SERIAL=serial-after-reset.log
+vm_start
+if [[ -n "${ENCRYPT:-}" ]]; then
+    unlock_disk || fail "The encrypted disk was not unlocked after the password reset"
+fi
+vm_wait_ssh no-ssh-after-reset
+DEMO_PASSWORD="${NEW_PASSWORD}"
+if demo_user && demo_login 02-login-new-password; then
+    log "The new password opens the session"
+else
+    error "The password set from the live session does not open the session"
+fi
+
 (( errors == 0 )) || fail "ISO install test failed (see the logs and screenshots in the artifacts)"
 log "ISO install test passed: ${ISO##*/} installed and booted"

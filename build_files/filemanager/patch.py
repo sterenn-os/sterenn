@@ -1,27 +1,17 @@
 #!/usr/bin/python3
-"""Patches COSMIC Files for Sterenn OS: special folder icons under /var/home.
+"""Patches COSMIC Files for Sterenn OS.
 
-COSMIC Files gives the XDG user folders (Documents, Downloads, Music, ...)
-their own icons (folder-documents, folder-download, ...) by looking up each
-folder's path in a table built from the user's folders ($HOME/Documents...).
-But it opens every location by its canonical path, and on Sterenn OS, as on
-every Fedora Atomic system, $HOME is /home/<user> while /home is a link to
-/var/home: the folders are shown as /var/home/<user>/Documents, never found in
-the table, and all get the plain folder icon.
-
-The patch also puts the canonical path of each user folder in the table,
-and two folders the table does not know: Projects (xdg-user-dirs, its
-XDG_PROJECTS_DIR) and Games (made by /usr/libexec/sterenn-games-folder, its
-XDG_GAMES_DIR), read from the user's user-dirs.dirs, with the icons of the
-Sterenn OS icon theme (branding/icons/build.py). The Family folder shared
-by the accounts (/var/home/Family, made by /usr/libexec/sterenn-family-folder)
-gets its icon too, and its name in the user's language in the path bar,
-where it is a place of its own, like the home.
-
-It also keeps the desktop icons from panicking when the scale changes in a
-session drawn without a graphics card (see the end of this file).
+- The user folders (Documents, Music...) keep their icons: COSMIC Files
+  looks them up by the path $HOME gives (/home/<user>), but opens them by
+  their real one (/var/home/<user> on Fedora Atomic). The table gets both.
+- Projects, Games (sterenn-games-folder) and the shared Family folder
+  (sterenn-family-folder) get the Sterenn OS icons; Family also its name in
+  the user's language in the path bar, as a place of its own.
+- The desktop icons no longer panic when the scale changes in a session
+  drawn without a graphics card (see the end of this file).
 Each replacement must match exactly once, so the build fails loudly when a
-new upstream version changes this code. Usage: patch.py <source dir>
+new upstream version changes this code.
+Usage: patch.py <source dir>
 """
 
 import hashlib
@@ -146,7 +136,8 @@ replace(
 # panicked ("Create pixel map") when it came between a scale change and the
 # new size of the window's buffer: the desktop icons (cosmic-files-applet)
 # closed as "Large" was chosen. iced's own answer to that case, "Outdated",
-# makes it set the buffer's size again and draw the next frame.
+# makes it set the buffer's size again and draw the next frame. Goes once
+# iced no longer panics there (this replacement then stops matching).
 TINY_SKIA = "vendor/iced_tiny_skia"
 replace(
     [f"{TINY_SKIA}/src/window/compositor.rs"],

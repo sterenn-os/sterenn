@@ -15,7 +15,7 @@ lead: Firefox, Thunderbird, Files and the essentials are already there. For the 
 The apps install in the background and show in the App Library. An app ticked and gray comes with Sterenn OS. The first steps tour offers the same selection.
 
 ## Find any other app {#store | Other apps}
-**COSMIC Store** has thousands of other apps, free, from Flathub. They update by themselves and cannot harm the system.
+**COSMIC Store** has thousands of other apps, free, from Flathub. They update by themselves and cannot change the system. Some can open your files: [What each app may access](../privacy/#permissions) says how to check.
 
 1. Open **COSMIC Store**, in the dock.
 2. Type the app's name in the search, at the top left, then click it.

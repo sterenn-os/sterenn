@@ -37,7 +37,7 @@ Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth:
 
 !shot computer-name | O que há dentro: o modelo, o processador, a memória, a placa de vídeo, o armazenamento e a versão, e o nome do computador sendo mudado. | Renomeando o computador, em O que há dentro.
 
-Espaços e acentos viram o que uma rede aceita: *Léa's laptop* vira `Leas-laptop`. A mesma página mostra do que o computador é feito.
+Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Notebook-da-Lea`. A mesma página mostra do que o computador é feito.
 
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
 Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
