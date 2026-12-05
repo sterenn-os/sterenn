@@ -582,9 +582,6 @@ msgstr "Desfazer"
 msgid "The panel and dock hide when a window covers them."
 msgstr "O painel e o dock se escondem quando uma janela os cobre."
 
-msgid "Back to the list"
-msgstr "Voltar à lista"
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -862,9 +859,6 @@ msgstr "Ative os que você quer encontrar abertos a cada inicialização, sem cl
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
 msgstr "Eles são abertos a cada inicialização, antes mesmo do login, e sempre no mesmo lugar: o Arquivos, o Steam e seus aplicativos os encontram. Pen drives não estão incluídos."
-
-msgid "Back"
-msgstr "Voltar"
 
 msgid "{} disk"
 msgstr "Disco de {}"

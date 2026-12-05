@@ -771,7 +771,7 @@ impl Application for App {
                 let (body, footer) = self.overview.view(&tiles, &alerts, self.staged());
                 frame(
                     body.map(Message::Overview),
-                    footer.map(Message::Overview),
+                    Some(footer.map(Message::Overview)),
                     WIDE,
                 )
             }

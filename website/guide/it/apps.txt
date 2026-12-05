@@ -76,7 +76,7 @@ In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e 
 
 **GeForce NOW** fa girare i giochi sui server di NVIDIA e li mostra sul tuo schermo: bastano un computer modesto e una buona connessione a internet, e Fortnite funziona. Serve un account NVIDIA, gratuito con pubblicità e attese, oppure a pagamento. L'app arriva dal repository di app di NVIDIA, aggiunto e rimosso insieme a lei.
 
-!shot games | Installare app, Giochi: Steam e Heroic spuntati, le altre app di giochi da spuntare, poi Torna all'elenco e Applica. | Giochi, in Installare app.
+!shot games | Installare app, Giochi: sopra il titolo, il link per tornare a Installare app, Steam e Heroic spuntati, le altre app di giochi da spuntare, poi Applica. | Giochi, in Installare app.
 
 Un controller collegato via USB o abbinato via Bluetooth funziona subito nella maggior parte dei giochi.
 

@@ -682,9 +682,6 @@ msgstr ""
 msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
 msgstr ""
 
-msgid "Back to the list"
-msgstr ""
-
 msgid "What is different from your distribution"
 msgstr ""
 

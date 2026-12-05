@@ -617,6 +617,8 @@ impl<T: Tour> Application for App<T> {
                     self.page_i = page_i;
                 }
             }
+            // Back with a list of apps open: the page's kinds of apps first
+            Message::Turn(delta) if delta < 0 && self.sub.is_some() => self.sub = None,
             Message::Turn(delta) => {
                 if let Some(page_i) = self.page_i.checked_add_signed(delta) {
                     return self.update(Message::PageOpen(page_i));
@@ -897,6 +899,9 @@ impl<T: Tour> Application for App<T> {
             self.cards.remove(0);
             return Task::none();
         }
+        if self.sub.is_some() {
+            return self.update(Message::Sub(None));
+        }
         sterenn_apps::quit()
     }
 
@@ -908,9 +913,13 @@ impl<T: Tour> Application for App<T> {
 
     fn subscription(&self) -> Subscription<Message> {
         // Alt+Left and Alt+Right turn the pages (also used by the CI boot
-        // test); Enter does what the suggested button does, unless a
-        // widget (a focused button, a text field) took it
+        // test), and the mouse's back button as Alt+Left; Enter does what
+        // the suggested button does, unless a widget (a focused button, a
+        // text field) took it
         let keys = event::listen_with(|event, status, _window| match event {
+            Event::Mouse(cosmic::iced::mouse::Event::ButtonPressed(
+                cosmic::iced::mouse::Button::Back,
+            )) => Some(Message::Turn(-1)),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(named),
                 modifiers,

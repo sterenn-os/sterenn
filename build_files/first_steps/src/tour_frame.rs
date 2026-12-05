@@ -47,9 +47,13 @@ impl<T: Tour> App<T> {
                 self.footer_progress(&page.body)
                     .unwrap_or_else(|| widget::space::horizontal().into()),
             );
-        if let Some(page_i) = self.page_i.checked_sub(1) {
-            button_row = button_row
-                .push(widget::button::standard(tr("Back")).on_press(Message::PageOpen(page_i)));
+        // (a list of apps open: back to the page's kinds of apps)
+        let back = match self.sub {
+            Some(_) => Some(Message::Sub(None)),
+            None => self.page_i.checked_sub(1).map(Message::PageOpen),
+        };
+        if let Some(back) = back {
+            button_row = button_row.push(widget::button::standard(tr("Back")).on_press(back));
         }
         button_row = button_row.push(if !last {
             // On the apps page, Next installs what is chosen (in the
@@ -73,13 +77,26 @@ impl<T: Tour> App<T> {
             widget::button::suggested(tr("Get started")).on_press(Message::Exit)
         });
 
-        // (A child's first page welcomes it by its first name)
-        let title = match (&page.body, &self.child) {
-            (Body::ChildLook, Some(child)) => text::title2(child.welcome()),
-            _ => text::title2(tr(page.title)),
-        }
-        .center()
-        .width(Length::Fill);
+        // (A child's first page welcomes it by its first name; a list of
+        // apps open has its own title, on the left under the way back to
+        // the page, as in Tools)
+        let title: Element<'_, Message> = match (&page.body, &self.child, self.sub) {
+            (Body::Profiles | Body::Essentials(_), _, Some(n)) => widget::column::with_capacity(2)
+                .spacing(space_xxs)
+                .push(style::up_link(tr(page.title), Some(Message::Sub(None))))
+                .push(text::title2(tr(CATEGORIES[n].title)))
+                .width(Length::Fill)
+                .into(),
+            (Body::ChildLook, Some(child), _) => text::title2(child.welcome())
+                .center()
+                .width(Length::Fill)
+                .into(),
+            _ => text::title2(tr(page.title))
+                .center()
+                .width(Length::Fill)
+                .into(),
+        };
+        let list_open = self.sub.is_some();
         // Where we are in the tour: one dot per page, the current one in
         // the accent color
         let dots = self
@@ -129,7 +146,8 @@ impl<T: Tour> App<T> {
         let mut content = widget::column::with_capacity(6)
             .spacing(space_m)
             .align_x(Alignment::Center);
-        if let Some(description) = page.description {
+        // (what the page says is about its kinds of apps, not one list)
+        if let Some(description) = page.description.filter(|_| !list_open) {
             content = content.push(
                 text::body(tr(description))
                     .align_x(Alignment::Center)
@@ -140,7 +158,7 @@ impl<T: Tour> App<T> {
         if let Some((label, action)) = &page.button_after {
             content = content.push(action_button(label, label, action));
         }
-        if let Some(note) = page.note {
+        if let Some(note) = page.note.filter(|_| !list_open) {
             content = content.push(
                 with_keys_centered(tr(note))
                     .apply(widget::container)

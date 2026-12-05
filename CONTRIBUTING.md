@@ -41,7 +41,9 @@ Where things are:
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
 
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
-helpers that run as root, what runs on its own and the tests.
+helpers that run as root, what runs on its own and the tests. A new app,
+page or dialog follows [docs/interface.md](docs/interface.md), the rules
+every window of Sterenn OS shares, from its mockup on.
 
 Comments are written for the next person who reads the file. A header says
 in a few lines what the file is for; a comment says why the code is the way

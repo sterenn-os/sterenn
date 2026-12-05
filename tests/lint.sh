@@ -89,6 +89,9 @@ tests/check-comments.py
 # Every tr("...") of the apps is in its program's translation template
 tests/check-translations.py
 
+# The apps' windows follow docs/interface.md, where a program can tell
+python3 -I tests/check-interface.py
+
 # ujust install-dev-tools offers the same list as the tour and Tools
 tests/check-dev-tools.py
 

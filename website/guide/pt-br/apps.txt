@@ -76,7 +76,7 @@ Em **Instalar aplicativos**, **Jogos** oferece Steam e Heroic (para Epic Games, 
 
 O **GeForce NOW** roda os jogos nos servidores da NVIDIA e mostra na sua tela: basta um computador simples e uma boa conexão com a internet, e o Fortnite funciona nele. É preciso uma conta NVIDIA, gratuita com anúncios e espera, ou paga. O aplicativo vem do repositório de aplicativos da NVIDIA, adicionado e removido junto com ele.
 
-!shot games | Instalar aplicativos, Jogos: Steam e Heroic marcados, os outros aplicativos de jogos para marcar, depois Voltar à lista e Aplicar. | Jogos, em Instalar aplicativos.
+!shot games | Instalar aplicativos, Jogos: acima do título, o link para voltar a Instalar aplicativos, Steam e Heroic marcados, os outros aplicativos de jogos para marcar, depois Aplicar. | Jogos, em Instalar aplicativos.
 
 Um controle ligado por USB ou pareado por Bluetooth funciona na hora na maioria dos jogos.
 
