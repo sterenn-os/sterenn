@@ -1033,11 +1033,8 @@ EOF_CHANGE
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
 #   a warning. So are a panic in the test user's session and the app problems
 #   of the tour. Run after desktop_tour, which starts the session and some apps.
-#   Returns 3 when the compositor crashed or panicked: under the virtual
-#   machine's software renderer it crashes now and then by itself, and the
-#   session's programs fail with it (they lose their display).
 vm_check_crashes() {
-    local label="$1" errors=0 crashes line name panics compositor=0
+    local label="$1" errors=0 crashes line name panics
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
     # followed by its stack trace
     crashes="$(vm 'journalctl -b --no-pager -o cat MESSAGE_ID=fc2e22bc6ee647b6b90729ab34a250b1' || true)"
@@ -1045,10 +1042,7 @@ vm_check_crashes() {
         [[ "${line}" =~ ^Process\ [0-9]+\ \((.*)\)\ of\ user ]] || continue
         name="${BASH_REMATCH[1]}"
         # (names are cut to 15 characters: sterenn-tou)
-        if [[ "${name}" == cosmic-comp ]]; then
-            echo "::error::${label}: ${name} crashed (${line})"
-            compositor=1
-        elif ours_or_cosmic "${name}"; then
+        if ours_or_cosmic "${name}"; then
             echo "::error::${label}: ${name} crashed (${line})"
             errors=1
         else
@@ -1082,13 +1076,6 @@ vm_check_crashes() {
     if (( ${#APP_PROBLEMS[@]} > 0 )); then
         echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
         errors=1
-    fi
-    # (a panic ends the compositor without a core dump)
-    if grep -q 'cosmic-comp\[[0-9]*\]: .*panicked at' <<<"${panics}"; then
-        compositor=1
-    fi
-    if (( compositor == 1 )); then
-        return 3
     fi
     return "${errors}"
 }

@@ -433,11 +433,9 @@ jobs:
         uses: ./.github/actions/vm-test-setup
 
       # 50 minutes: the full test takes about 30, and a slow runner must not
-      # fail a build of main. Twice that: when the compositor crashed in the
-      # session (exit code 75), the test runs again once, and the summary
-      # says so.
+      # fail a build of main.
       - name: Boot test
-        timeout-minutes: 100
+        timeout-minutes: 50
         env:
           TARGET_IMGREF: ${{ env.IMAGE_REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.DEFAULT_TAG }}
           # The virtual machine has no NVIDIA GPU for these to work with
@@ -449,20 +447,7 @@ jobs:
           # apps, login, crashes).
           BOOT_TEST: ${{ matrix.image_suffix == 'nvidia' && 'short' || 'full' }}
         run: |
-          set -uo pipefail
-          out="${RUNNER_TEMP}/boot-test"
-          status=0
-          tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
-          if [[ "${status}" == 75 ]]; then
-            echo "::warning::The compositor crashed: the boot test runs again once"
-            echo "Boot test of ${IMAGE_NAME}: the compositor crashed, so it ran a second time (the first one's results are in first-try/)." >> "${GITHUB_STEP_SUMMARY}"
-            mv "${out}" "${RUNNER_TEMP}/first-try"
-            status=0
-            tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
-            mkdir -p "${out}"
-            mv "${RUNNER_TEMP}/first-try" "${out}/first-try"
-          fi
-          exit "${status}"
+          tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${RUNNER_TEMP}/boot-test"
 
       # Logs, screenshots and the screenshot sheet linked from the run summary
       - name: Publish the boot test results

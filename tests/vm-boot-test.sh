@@ -41,8 +41,6 @@ vm_start
 vm_wait_ssh
 
 errors=0
-# The compositor crashed in the test user's session (vm_check_crashes)
-compositor=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
 # Startup time and memory in use at the login screen, to follow over time
@@ -240,7 +238,7 @@ if (( errors == 0 )) && [[ "${BOOT_TEST:-full}" == short ]]; then
         echo "::error::${problem}"
         errors=1
     done
-    vm_check_crashes boot || { [[ $? == 3 ]] && compositor=1 || errors=1; }
+    vm_check_crashes boot || errors=1
     demo_journal
 elif (( errors == 0 )); then
     disks_prepare || errors=1
@@ -275,7 +273,7 @@ elif (( errors == 0 )); then
         display_checks || errors=1
         window_size_checks || errors=1
     fi
-    vm_check_crashes boot || { [[ $? == 3 ]] && compositor=1 || errors=1; }
+    vm_check_crashes boot || errors=1
     # Last: it closes the test user's session
     if vm "id ${DEMO_USER}" >/dev/null 2>&1; then
         parental_time_up_checks || errors=1
@@ -289,12 +287,5 @@ fi
 # /var after the test's use: a session, a few apps, the parental checks
 log "/var after the test: $(vm 'du -sxm /var' 2>/dev/null | cut -f1 || echo '?') MB (${var_size:-?} MB after the first boot)"
 
-# The compositor crashed: what failed in the session after it may come from
-# it, so the workflow runs the test again, once (the session's checks only
-# run when nothing failed before them)
-if (( compositor == 1 )); then
-    echo "::error::The compositor crashed (cosmic-comp, under the software renderer)"
-    exit 75
-fi
 (( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
 log "Boot test passed"
