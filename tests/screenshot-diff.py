@@ -64,6 +64,7 @@ GREETER_SHOTS = (
 SIDE = 636  # width of each screenshot in the side by side view
 ZOOM_MAX = (1240, 360)  # largest full-size crop of an area
 PAD = 12
+JPEG_HEIGHT = 65000  # the format's limit is 65,535 pixels
 
 
 def key(path):
@@ -236,11 +237,19 @@ def sheet(results, out, title):
             parts += zooms(before_path, after_path, areas)
         blocks.append(parts)
 
+    def block_height(parts):
+        return sum((56 if text else 0) + (img.height + 10 if img else 0) for text, img in parts) + 30
+
+    # The screenshots that do not fit in one JPEG stay in the report only
+    height, kept = 90, []
+    for parts in blocks:
+        if height + block_height(parts) > JPEG_HEIGHT:
+            title += f" (the first {len(kept)} of {len(blocks)}: the others are in the report)"
+            break
+        height += block_height(parts)
+        kept.append(parts)
+    blocks = kept
     width = 2 * SIDE + PAD + 2 * 24
-    height = 90 + sum(
-        sum((56 if text else 0) + (img.height + 10 if img else 0) for text, img in parts) + 30
-        for parts in blocks
-    )
     out_image = Image.new("RGB", (width, height), BACKGROUND)
     draw = ImageDraw.Draw(out_image)
     draw.text((24, 24), title, font=title_font, fill=ACCENT)
