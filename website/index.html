@@ -25,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/">
   <link rel="icon" href="img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="preload" href="./fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -35,9 +36,9 @@
       <a class="brand" href="./"><img src="./img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="./img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="./why/">Why</a>
-        <a class="text" href="./install/">Install</a>
-        <a class="text" href="./docs/">Docs</a>
         <a class="text" href="./screenshots/">Screenshots</a>
+        <a class="text" href="./install/">Install</a>
+        <a class="text" href="./docs/">Guide</a>
       </span>
       <span class="tools">
         <details class="lang">
@@ -57,9 +58,9 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="./why/">Why</a></li>
-            <li><a class="item" href="./install/">Install</a></li>
-            <li><a class="item" href="./docs/">Docs</a></li>
             <li><a class="item" href="./screenshots/">Screenshots</a></li>
+            <li><a class="item" href="./install/">Install</a></li>
+            <li><a class="item" href="./docs/">Guide</a></li>
           </ul>
         </details>
       </span>
@@ -69,16 +70,19 @@
 <section class="hero">
     <div class="hero-text">
       <h1>Simple, safe Linux <span class="soft">for the whole family</span></h1>
-      <p class="lead">An independent image with the COSMIC desktop, built on the Universal&nbsp;Blue base: safe updates in the background, parental controls and system tools that need no terminal.</p>
+      <p class="lead">Safe updates in the background, built-in parental controls and system tools that need no terminal. With the COSMIC desktop, on the Universal&nbsp;Blue base.</p>
       <div class="actions">
         <a class="button primary" href="#download">Download</a>
         <a class="button" href="install/">Installation guide</a>
       </div>
       <p class="hero-note">Free · AMD, Intel and NVIDIA · Try it without installing</p>
     </div>
-    <!-- shot:login-family -->
+    <!-- shot:login -->
     <div class="hero-shot">
-      <a class="desktop" href="screenshots/"><img fetchpriority="high" src="img/screenshots/login-family-960.webp" srcset="img/screenshots/login-family-960.webp 960w, img/screenshots/login-family.webp 1920w" sizes="(min-width: 1200px) 1152px, calc(100vw - 32px)" width="1920" height="1080" alt="The Sterenn OS login screen, with the accounts of a whole family"></a>
+      <a class="desktop" href="screenshots/"><picture>
+        <source media="(max-width: 560px)" srcset="img/guide/login-phone.webp" width="960" height="720">
+        <img fetchpriority="high" src="img/guide/login.webp" alt="The Sterenn OS login screen, with the accounts of a whole family">
+      </picture></a>
     </div>
     <!-- /shot -->
     <ul class="trust">
@@ -277,8 +281,9 @@ sudo systemctl reboot</code></pre>
         <h2 id="footer-help">Help</h2>
         <ul>
           <li><a href="./install/">Installation guide</a></li>
-          <li><a href="./docs/">Documentation</a></li>
+          <li><a href="./docs/">Sterenn OS guide</a></li>
           <li><a href="./docs/troubleshooting/">Troubleshooting</a></li>
+          <li><a href="./docs/privacy/">Privacy</a></li>
           <li><a href="./#faq">Common questions</a></li>
         </ul>
       </nav>

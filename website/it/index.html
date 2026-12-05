@@ -25,6 +25,7 @@
   <link rel="alternate" hreflang="pt-BR" href="https://sterenn-os.org/pt-br/">
   <link rel="alternate" hreflang="x-default" href="https://sterenn-os.org/">
   <link rel="icon" href="../img/sterenn-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
 </head>
@@ -35,9 +36,9 @@
       <a class="brand" href="./"><img src="../img/sterenn-logo.svg" alt="" width="28" height="28"><img class="name" src="../img/sterenn-os-name.svg" alt="Sterenn OS" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="./why/">Perché</a>
-        <a class="text" href="./install/">Installare</a>
-        <a class="text" href="./docs/">Docs</a>
         <a class="text" href="./screenshots/">Screenshot</a>
+        <a class="text" href="./install/">Installare</a>
+        <a class="text" href="./docs/">Guida</a>
       </span>
       <span class="tools">
         <details class="lang">
@@ -57,9 +58,9 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="./why/">Perché</a></li>
-            <li><a class="item" href="./install/">Installare</a></li>
-            <li><a class="item" href="./docs/">Docs</a></li>
             <li><a class="item" href="./screenshots/">Screenshot</a></li>
+            <li><a class="item" href="./install/">Installare</a></li>
+            <li><a class="item" href="./docs/">Guida</a></li>
           </ul>
         </details>
       </span>
@@ -69,16 +70,19 @@
 <section class="hero">
     <div class="hero-text">
       <h1>Linux semplice e sicuro, <span class="soft">per tutta la famiglia</span></h1>
-      <p class="lead">Un’immagine indipendente con il desktop COSMIC, costruita sulla base di Universal&nbsp;Blue: aggiornamenti sicuri in background, controllo parentale e strumenti di sistema senza terminale.</p>
+      <p class="lead">Aggiornamenti sicuri in background, controllo parentale integrato e strumenti di sistema senza terminale. Con il desktop COSMIC, sulla base di Universal&nbsp;Blue.</p>
       <div class="actions">
         <a class="button primary" href="#download">Scarica</a>
         <a class="button" href="install/">Guida all’installazione</a>
       </div>
       <p class="hero-note">Gratuito · AMD, Intel e NVIDIA · Provalo senza installare</p>
     </div>
-    <!-- shot:login-family -->
+    <!-- shot:login -->
     <div class="hero-shot">
-      <a class="desktop" href="screenshots/"><img fetchpriority="high" src="../img/screenshots/login-family-960.webp" srcset="../img/screenshots/login-family-960.webp 960w, ../img/screenshots/login-family.webp 1920w" sizes="(min-width: 1200px) 1152px, calc(100vw - 32px)" width="1920" height="1080" alt="La schermata di accesso di Sterenn OS, con gli account di un’intera famiglia"></a>
+      <a class="desktop" href="screenshots/"><picture>
+        <source media="(max-width: 560px)" srcset="../img/guide/login-phone.webp" width="960" height="720">
+        <img fetchpriority="high" src="../img/guide/login.webp" alt="La schermata di accesso di Sterenn OS, con gli account di un’intera famiglia">
+      </picture></a>
     </div>
     <!-- /shot -->
     <ul class="trust">
@@ -277,8 +281,9 @@ sudo systemctl reboot</code></pre>
         <h2 id="footer-help">Aiuto</h2>
         <ul>
           <li><a href="./install/">Guida all’installazione</a></li>
-          <li><a href="./docs/">Documentazione</a></li>
+          <li><a href="./docs/">Guida di Sterenn OS</a></li>
           <li><a href="./docs/troubleshooting/">Risoluzione dei problemi</a></li>
+          <li><a href="./docs/privacy/">Privacy</a></li>
           <li><a href="./#faq">Domande frequenti</a></li>
         </ul>
       </nav>

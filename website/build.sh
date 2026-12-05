@@ -38,7 +38,6 @@ fi
 # there (blocks between <!-- shot:NAME --> and <!-- /shot -->).
 shots_dir="${SCREENSHOTS_DIR:-}"
 shots=""
-zoom_shots="parental-controls-child parental-history parental-tour-2 parental-more-time first-steps-1 first-steps-5 tools-overview tools-software updates"
 # The home page shows these app windows alone, at their real size, cut out
 # along their border (window_box)
 win_shots="first-steps-1 updates parental-controls-child parental-more-time tools-overview"
@@ -54,13 +53,6 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
     name="${name#[0-9][0-9]-}"
     [[ " ${shots} " == *" ${name} "* ]] && continue
     convert "${file}" -strip -quality 90 -define webp:method=6 "${out}/img/screenshots/${name}.webp"
-    convert "${file}" -resize 960x -strip -quality 85 -define webp:method=6 "${out}/img/screenshots/${name}-960.webp"
-    # The "Why Sterenn OS" page shows app windows closer: the middle of the
-    # screen, where the window opens
-    if [[ " ${zoom_shots} " == *" ${name} "* ]]; then
-      convert "${file}" -gravity center -crop 1200x760+0-40 +repage -strip -quality 85 \
-        -define webp:method=6 "${out}/img/screenshots/${name}-zoom.webp"
-    fi
     if [[ " ${win_shots} " == *" ${name} "* ]]; then
       box="$(window_box "${file}")"
       if [[ ! "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] \
@@ -81,7 +73,8 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
     fi
     shots+=" ${name}"
   done
-  # The guide's images (website/guide/images.txt), cut from them
+  # The pictures of the guide and of the other pages
+  # (website/guide/images.txt), cut from them
   guide_images="$(cut_guide_images "${shots_dir}" "${out}/img/guide" | tr '\n' ' ')"
   # shellcheck source=/dev/null
   source "${shots_dir}/info.env"
@@ -90,22 +83,23 @@ elif [[ -n "${shots_dir}" ]]; then
   echo "::error file=website/build.sh::SCREENSHOTS_DIR=${shots_dir} has no screenshots (see website/fetch-screenshots.sh)"
   exit 1
 fi
-# The "Why Sterenn OS" page needs its screenshots: fail when the boot test
-# no longer takes one (renamed or removed) rather than drop it silently
-for name in ${zoom_shots} ${win_shots} ${pop_shots}; do
+# The home page needs its screenshots: fail when the boot test no longer
+# takes one (renamed or removed) rather than drop it silently
+for name in ${win_shots} ${pop_shots}; do
   if ! grep -qE "[0-9]{2}-${name%-[0-9]}" "${root}/tests/vm-lib.sh"; then
-    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots, win_shots or pop_shots) is not taken by tests/vm-lib.sh"
+    echo "::error file=website/build.sh::screenshot ${name} (win_shots or pop_shots) is not taken by tests/vm-lib.sh"
     exit 1
   fi
   if [[ -n "${shots}" && " ${shots} " != *" ${name} "* ]]; then
-    echo "::error file=website/build.sh::screenshot ${name} (zoom_shots, win_shots or pop_shots) is missing from the latest boot test"
+    echo "::error file=website/build.sh::screenshot ${name} (win_shots or pop_shots) is missing from the latest boot test"
     exit 1
   fi
 done
-# The guide's images: each one a page shows is listed in images.txt and cut
-# from a screenshot that the boot test takes. One whose screenshot is new
-# (taken by this revision's boot test, not yet by the stable image's) shows
-# from the next stable on.
+# The pictures cut for the pages (the guide, Why, Screenshots, the home
+# page): each one a page shows is listed in images.txt and cut from a
+# screenshot that the boot test takes. One whose screenshot is new (taken by
+# this revision's boot test, not yet by the stable image's) shows from the
+# next stable on.
 guide_list="${root}/website/guide/images.txt"
 guide_names=" $(awk '!/^#/ && NF { printf "%s ", $1 }' "${guide_list}")"
 guide_errors=0
@@ -115,13 +109,13 @@ while read -r image shot cut; do
     echo "::error file=website/guide/images.txt::${image}: screenshot ${shot} is not taken by tests/vm-lib.sh"
     guide_errors=1
   elif [[ -n "${shots}" && " ${guide_images:-} " != *" ${image} "* ]]; then
-    echo "::notice file=website/guide/images.txt::${image}: screenshot ${shot} is new, the guide shows it from the next stable image"
+    echo "::notice file=website/guide/images.txt::${image}: screenshot ${shot} is new, the pages show it from the next stable image"
   fi
 done < "${guide_list}"
 for name in $(find "${root}/website" -name '*.html' -exec grep -ohE 'img/guide/[a-z0-9-]+\.webp' {} + \
     | sed -E 's#img/guide/(.*)\.webp#\1#' | sort -u); do
   if [[ "${guide_names}" != *" ${name} "* ]]; then
-    echo "::error file=website/guide/images.txt::image ${name} is shown in the guide but not listed here"
+    echo "::error file=website/guide/images.txt::image ${name} is shown on a page but not listed here"
     guide_errors=1
   fi
 done
@@ -233,7 +227,7 @@ for page in "${all_pages[@]}"; do
     for kind in main nvidia; do
       size="${iso_sizes[${kind}]:-}"
       [[ -n "${size}" ]] || continue
-      [[ "${page}" == */* && "${page}" != docs/* && "${page}" != screenshots/* ]] && size="${size/./,}"
+      [[ "${page}" =~ ^(de|es|fr|it|pt-br)/ ]] && size="${size/./,}"
       sed -i "s|<span data-iso-size=\"${kind}\">[^<]*</span>|<span data-iso-size=\"${kind}\">${size}</span>|" "${out}/${page}"
     done
   else
@@ -262,27 +256,25 @@ for page in "${all_pages[@]}"; do
   done
 done
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
+# The page for an address that has none: one for the whole site, kept out of
+# the sitemap
+cp "${root}/website/404.html" "${out}/404.html"
 cp "${root}/branding/logo/sterenn-logo.svg" "${out}/img/sterenn-logo.svg"
 cp "${root}/branding/logo/sterenn-favicon.svg" "${out}/img/sterenn-favicon.svg"
 cp "${root}/branding/logo/sterenn-os-name-dark.svg" "${out}/img/sterenn-os-name.svg"
 cp "${root}/branding/logo/sterenn-logo-horizontal-dark.svg" \
    "${out}/img/sterenn-logo-horizontal-dark.svg"
 
-# Header image: WebP (about a quarter of the JPEG size), JPEG kept for old
-# browsers and for link previews (og:image)
-wallpaper="${root}/branding/wallpaper/sterenn-logo-scene.jpg"
-for width in 1280 2560; do
-  convert "${wallpaper}" -resize "${width}x" -strip -interlace Plane \
-    -sampling-factor 4:2:0 -quality 82 "${out}/img/wallpaper-${width}.jpg"
-  convert "${wallpaper}" -resize "${width}x" -strip -quality 80 \
-    -define webp:method=6 "${out}/img/wallpaper-${width}.webp"
-done
+# The site's icon on a phone's home screen: the logo on the site's background
+convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#050a1a' \
+  -gravity center -extent 180x180 -alpha remove -alpha off -strip "${out}/img/apple-touch-icon.png"
 
 # The site's own font (Inter, SIL Open Font License)
 cp -r "${root}/website/fonts" "${out}/"
 
 # Link preview image (og:image): the wallpaper, the logo and, when the
 # screenshots are there, the desktop with Sterenn OS Tools open
+wallpaper="${root}/branding/wallpaper/sterenn-logo-scene.jpg"
 og_shot=()
 if [[ -f "${out}/img/screenshots/tools-overview.webp" ]]; then
   og_shot=( '(' "${out}/img/screenshots/tools-overview.webp" -resize 880x -bordercolor '#8fc4ff' -border 2 ')'
