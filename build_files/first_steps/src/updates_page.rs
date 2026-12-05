@@ -1,6 +1,7 @@
 // Update, the first tool of Sterenn OS Tools: the system version in one
 // page, without jargon. It shows the current version, the one waiting for
-// a restart and the previous one, and lets people check now, go back,
+// a restart and the previous one, and lets people check now (and download
+// what the check found), go back,
 // get new features early (the testing channel) or stay on an older week.
 //
 // Every change of version goes through /usr/libexec/sterenn-updates-helper
@@ -36,6 +37,10 @@ pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert};
 #[path = "updates_restart.rs"]
 mod restart;
 pub use restart::TEXTS as RESTART_TEXTS;
+// Check now, and the version it found with its Download button
+#[path = "updates_found.rs"]
+mod found;
+pub use found::TEXTS as FOUND_TEXTS;
 
 const HELPER: &str = "/usr/libexec/sterenn-updates-helper";
 const RELEASES: &str = "https://github.com/sterenn-os/sterenn/releases";
@@ -111,6 +116,8 @@ const STALE: Duration = Duration::from_secs(60);
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Busy {
     Checking,
+    /// The version Check now found
+    Downloading,
     /// To the testing channel (true) or the stable one: the position the
     /// switch shows until the change is made
     Switching(bool),
@@ -127,6 +134,7 @@ pub enum Busy {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Job {
     Check,
+    Download,
     /// Follow the testing channel (true) or the stable one
     Early(bool),
     Rollback,
@@ -140,6 +148,7 @@ impl Job {
     fn busy(&self) -> Busy {
         match self {
             Job::Check => Busy::Checking,
+            Job::Download => Busy::Downloading,
             Job::Early(early) => Busy::Switching(*early),
             Job::Rollback => Busy::RollingBack,
             Job::Keep => Busy::Keeping,
@@ -152,6 +161,7 @@ impl Job {
     fn title(&self) -> &'static str {
         match self {
             Job::Check => tr("Check now"),
+            Job::Download => tr("Download"),
             Job::Early(_) => tr("Get new features early"),
             Job::Rollback => tr("Go back to it"),
             Job::Keep => tr("Keep it"),
@@ -163,6 +173,7 @@ impl Job {
     fn message(&self) -> Message {
         match self {
             Job::Check => Message::CheckNow,
+            Job::Download => Message::Download,
             Job::Early(early) => Message::Early(*early),
             Job::Rollback => Message::Rollback,
             Job::Keep => Message::Keep,
@@ -174,8 +185,10 @@ impl Job {
 
 #[derive(Clone, Debug)]
 pub enum Message {
-    Status(Result<Status, String>),
+    /// (boxed, as the status is large)
+    Status(Box<Result<Status, String>>),
     CheckNow,
+    Download,
     Rollback,
     /// Keep the version chosen in the boot menu
     Keep,
@@ -203,12 +216,12 @@ pub enum Message {
     Toast(ToastAsk<Message>),
     /// The download progress changed (None: no download, or it ended)
     Progress(Option<Progress>),
-    /// After Check now: the status read again, and the update that was
-    /// waiting for a restart before it
-    Checked(Result<Status, String>, Option<Deployment>),
+    /// After Check now or Download: the status read again, and the update
+    /// that was waiting for a restart before it
+    Checked(Box<Result<Status, String>>, Option<Deployment>),
     /// After a change that worked: the status read again, which ends it (the
     /// page shows the change until the status says it)
-    Changed(Result<Status, String>),
+    Changed(Box<Result<Status, String>>),
     /// Technical details (updates_details.rs): show or hide the update log,
     /// the log read, the exact version to the clipboard
     Log,
@@ -254,7 +267,7 @@ fn refresh() -> Task<Message> {
 
 /// Reads the status in the background, then sends it with `message`
 fn read_then(
-    message: impl Fn(Result<Status, String>) -> Message + Send + 'static,
+    message: impl Fn(Box<Result<Status, String>>) -> Message + Send + 'static,
 ) -> Task<Message> {
     Task::perform(
         async {
@@ -262,7 +275,7 @@ fn read_then(
                 .await
                 .unwrap_or_else(|e| Err(e.to_string()))
         },
-        move |status| cosmic::Action::App(message(status)),
+        move |status| cosmic::Action::App(message(Box::new(status))),
     )
 }
 
@@ -277,7 +290,8 @@ fn background(job: Job) -> Task<Message> {
     Task::perform(
         async move {
             match &task {
-                Job::Check => check().await,
+                Job::Check => found::check().await,
+                Job::Download => found::download().await,
                 Job::Early(early) => {
                     helper(&["channel", if *early { "testing" } else { "stable" }]).await
                 }
@@ -289,35 +303,6 @@ fn background(job: Job) -> Task<Message> {
         },
         move |result| cosmic::Action::App(Message::Done(job.clone(), result)),
     )
-}
-
-/// The same update as the daily timer. Allowed without a password by
-/// uupd's own polkit rule. systemctl only says that the service failed: the
-/// details are the end of its log (readable by administrators).
-async fn check() -> Outcome {
-    let outcome = failure::run(
-        "systemctl",
-        vec!["start".to_owned(), "uupd-manual.service".to_owned()],
-        None,
-    )
-    .await;
-    let Some(Err(error)) = outcome else {
-        return outcome;
-    };
-    let log = tokio::process::Command::new("journalctl")
-        .args([
-            "--unit=uupd-manual.service",
-            "--lines=40",
-            "--no-pager",
-            "--output=cat",
-        ])
-        .stdin(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .output()
-        .await
-        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
-        .unwrap_or_default();
-    Some(Err(failure::failure(&format!("{log}\n{}", error.details))))
 }
 
 impl Page {
@@ -368,8 +353,9 @@ impl Page {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Status(status) => self.set_status(status),
+            Message::Status(status) => self.set_status(*status),
             Message::CheckNow => return self.start(Job::Check),
+            Message::Download => return self.start(Job::Download),
             Message::Rollback => return self.start(Job::Rollback),
             Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
@@ -423,9 +409,9 @@ impl Page {
                         self.busy = None;
                         self.failed = Some(Failed::new(job.title(), failure, job.message()));
                     }
-                    // Nothing new staged by the check: said once the status
-                    // is read again (Checked)
-                    (Job::Check, Some(Ok(()))) => {
+                    // Nothing new found or downloaded: said once the
+                    // status is read again (Checked)
+                    (Job::Check | Job::Download, Some(Ok(()))) => {
                         self.busy = None;
                         self.read_at = Instant::now();
                         return read_then(move |status| {
@@ -443,14 +429,19 @@ impl Page {
             }
             Message::Changed(status) => {
                 self.busy = None;
-                self.set_status(status);
+                self.set_status(*status);
             }
             Message::Checked(status, staged_before) => {
-                let same = matches!(&status, Ok(status) if status.staged == staged_before);
-                self.set_status(status);
                 // (a new version shows as its own row)
-                if same {
-                    return self.toast("You are up to date.");
+                let same = match &*status {
+                    Ok(now) if now.staged == staged_before && now.new_version().is_none() => {
+                        Some(found::up_to_date(now))
+                    }
+                    _ => None,
+                };
+                self.set_status(*status);
+                if let Some(text) = same {
+                    return crate::common::toast(text, None, Message::Toast);
                 }
             }
             Message::StatusCard(message) => {
@@ -508,7 +499,9 @@ impl Page {
             return Task::none();
         }
         self.read_at = Instant::now();
-        crate::common::read_if_changed(known, read_status, Message::Status)
+        crate::common::read_if_changed(known, read_status, |status| {
+            Message::Status(Box::new(status))
+        })
     }
 
     /// Watches the download progress (update_progress.rs), in the
@@ -652,6 +645,7 @@ impl Page {
         // Nothing to wait for: said in words, with the version's day and
         // the last check, rather than with the version's number
         let up_to_date = status.staged.is_none()
+            && status.new_version().is_none()
             && !status.rollback_queued
             && self.progress.is_none()
             && matches!(
@@ -677,6 +671,9 @@ impl Page {
             .into()
         });
 
+        if let Some(row) = self.found_row(status, space_s) {
+            section = section.add(row);
+        }
         if let Some(row) = self.progress_row(space_xxs, space_s) {
             section = section.add(row);
         }

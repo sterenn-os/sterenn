@@ -16,7 +16,7 @@ Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamen
 !shot update | Aggiornare: la versione attuale con Controlla ora, una nuova versione pronta con un pulsante Riavvia, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
 
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
-- **Controlla ora** cerca subito un aggiornamento. Se c'è, si scarica in background e attende il prossimo riavvio.
+- **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina ne mostra il numero: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
 
 Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la parte alta della cassetta degli attrezzi. **Riattivali** chiede la password di un genitore o di un amministratore.
 

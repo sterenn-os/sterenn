@@ -16,7 +16,7 @@ Abra as **Ferramentas do Sterenn OS** e depois **Atualizar**, ou o aplicativo **
 !shot update | Atualizar: a versão atual com Verificar agora, uma nova versão pronta com um botão Reiniciar, depois Novidades, seus aplicativos e as atualizações dos dispositivos. | Atualizar, nas Ferramentas do Sterenn OS: uma nova versão está pronta.
 
 - **Novidades**, **Ler**: as últimas mudanças, em poucas linhas.
-- **Verificar agora** procura uma atualização na hora. Se houver uma, ela é baixada em segundo plano e espera a próxima reinicialização.
+- **Verificar agora** procura uma nova versão na hora, sem baixá-la. Se houver uma, a página mostra o número dela: **Baixar** a prepara para a próxima reinicialização, ou a atualização automática faz isso sozinha.
 
 As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como o alto da caixa de ferramentas. **Ativar de novo** pede a senha de um responsável ou de um administrador.
 

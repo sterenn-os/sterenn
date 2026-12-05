@@ -1984,3 +1984,18 @@ msgstr "Problem mit Updates"
 
 msgid "The last check that went through was {} days ago."
 msgstr "Die letzte erfolgreiche Prüfung war vor {} Tagen."
+
+msgid "New version available: {}"
+msgstr "Neue Version verfügbar: {}"
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update. Sie startet beim nächsten Neustart."
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr "Das System ist aktuell. Die Version vom {} wird weiter übersprungen."
+
+msgid "You are up to date. Version {} stays set aside."
+msgstr "Das System ist aktuell. Version {} wird weiter übersprungen."

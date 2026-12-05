@@ -214,7 +214,7 @@ refuse everything else.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back", and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`) |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back", and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`), which notes the version found in `/run/sterenn/update-found.json`. Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |

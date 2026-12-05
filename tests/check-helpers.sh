@@ -109,6 +109,7 @@ copy sterenn-bootc \
     -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${STUBS}/bootc|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/bootc-hold|" \
     -e "s|^PROGRESS=/run/sterenn/update-progress.jsonl$|PROGRESS=${T}/progress/update-progress.jsonl|" \
+    -e "s|^FOUND=/run/sterenn/update-found.json$|FOUND=${T}/progress/update-found.json|" \
     -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|"
 touch "${T}/key.der"
 
@@ -338,13 +339,16 @@ BOOTC_SAYS="${found}booted" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/stere
 rm -f "${checked}"
 BOOTC_SAYS="${found}newer" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" \
     run sterenn-bootc upgrade --check
-{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]]; } \
-    && ok || fail "bootc check, newer version found: ${output}"
+{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${checked}" ]] \
+    && jq -e '. == {version: "45.20261127", digest: "sha256:newer"}' "${T}/progress/update-found.json" >/dev/null; } \
+    && ok || fail "bootc check, newer version found and noted: ${output}"
 FAILING=upgrade run sterenn-bootc upgrade --quiet
-{ [[ "${status}" == 1 && ! -e "${checked}" && ! -e "${T}/progress/update-progress.jsonl" ]]; } \
+{ [[ "${status}" == 1 && ! -e "${checked}" && ! -e "${T}/progress/update-progress.jsonl" \
+    && -e "${T}/progress/update-found.json" ]]; } \
     && ok || fail "bootc download failed: ${output}"
 run sterenn-bootc upgrade --quiet
-{ [[ "${status}" == 0 && -e "${checked}" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+{ [[ "${status}" == 0 && -e "${checked}" && ! -e "${T}/progress/update-found.json" ]] \
+    && logged "bootc upgrade --quiet --progress-fd 3"; } \
     && ok || fail "bootc download: ${output}"
 # Right after Go back, the registry still serves the version set aside, which
 # bootc already has: no upgrade, the note stays
@@ -353,6 +357,11 @@ BOOTC_SAYS="No changes in: ghcr.io/sterenn-os/sterenn:stable" \
     BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:left)" run sterenn-bootc upgrade --quiet
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" ]] \
     && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "bootc after Go back: ${output}"
+echo '{}' > "${T}/progress/update-found.json"
+BOOTC_SAYS="${found}left" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:left)" \
+    run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" \
+    && ! -e "${T}/progress/update-found.json" ]]; } && ok || fail "bootc check after Go back: ${output}"
 rm -f "${T}/bootc-hold"
 
 # --- sterenn-parental-helper -------------------------------------------------

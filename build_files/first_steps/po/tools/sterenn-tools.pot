@@ -1985,3 +1985,18 @@ msgstr ""
 
 msgid "The last check that went through was {} days ago."
 msgstr ""
+
+msgid "New version available: {}"
+msgstr ""
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr ""
+
+msgid "You are up to date. Version {} stays set aside."
+msgstr ""
