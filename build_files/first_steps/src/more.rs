@@ -137,7 +137,6 @@ pub const TEXTS: &[&str] = &[
     "More apps in COSMIC Store, from outside Flathub. Less checked.",
     "Tick the ones you want, untick the ones to remove.",
     "Apply",
-    "Back to the list",
     // Appearance
     "Display",
     "Large: the text, the pointer and the windows get bigger at once.",
@@ -766,6 +765,12 @@ impl Page {
     /// Change computers taking a settings file back
     pub fn dialog(&self) -> Option<Element<'_, Message>> {
         self.question().or_else(|| self.restore_dialog())
+    }
+
+    /// The kind of apps whose list is open in Install apps, and whether it
+    /// can be left (not while its apps are installed)
+    pub fn open_list(&self) -> Option<(usize, bool)> {
+        self.open.map(|n| (n, self.applying.is_none()))
     }
 
     /// What Escape or the back button does first on one of these tools

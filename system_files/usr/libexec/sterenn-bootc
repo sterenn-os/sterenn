@@ -1,12 +1,12 @@
 #!/usr/bin/bash
 # bootc as uupd runs it (UUPD_BOOTC_BINARY, set in uupd.service.d and
-# uupd-manual.service.d). Every command goes straight to bootc, with two
-# differences:
-#
+# uupd-manual.service.d). Every command goes straight to bootc, except:
 # - Automatic updates do not install again a version left with "Go back".
 #   sterenn-updates-helper notes its digest in /var/lib/sterenn/update-hold,
 #   and `upgrade` reports no update while the registry still serves that
 #   image. A newer image removes the note.
+# - `upgrade --check` finds no update in the image already running, and
+#   notes the one it finds for the Updates app (FOUND).
 # - Downloads (`upgrade` without --check, `switch`) copy bootc's progress
 #   (JSON lines on --progress-fd) to /run/sterenn/update-progress.jsonl,
 #   which the Updates app reads for its progress bar. uupd reads the progress
@@ -16,6 +16,9 @@ set -euo pipefail
 BOOTC=/usr/bin/bootc
 HOLD=/var/lib/sterenn/update-hold
 PROGRESS=/run/sterenn/update-progress.jsonl
+# The new version the last check found, until it is downloaded:
+# {"version": ..., "digest": ...}
+FOUND=/run/sterenn/update-found.json
 # Touched by an `upgrade` that finds the system up to date or downloads the
 # update: the Updates app tells from it when updates last went through,
 # even after a restart
@@ -23,6 +26,50 @@ CHECKED=/var/lib/sterenn/update-checked
 
 up_to_date() {
     { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || true
+}
+
+# The digest of the image a check found: bootc's status keeps it (JSON),
+# else the check printed it
+found_digest() {
+    local digest
+    digest="$("${BOOTC}" status --json 2>/dev/null \
+        | jq -r '.status.booted.cachedUpdate.imageDigest // empty')" || digest=""
+    [[ -n "${digest}" ]] || digest="$(sed -n 's/^  Digest: //p' <<<"$1" | head -n 1)"
+    echo "${digest}"
+}
+
+# Notes what a check found for the Updates app, or that it found nothing
+note_found() {
+    local version digest
+    if [[ "$1" != *"Update available for:"* ]]; then
+        rm -f "${FOUND}"
+        return 0
+    fi
+    version="$(sed -n 's/^  Version: //p' <<<"$1" | head -n 1)"
+    digest="$(found_digest "$1")"
+    { mkdir -p "${FOUND%/*}" \
+        && jq -n --arg version "${version}" --arg digest "${digest}" \
+            '{version: $version, digest: $digest}' > "${FOUND}" \
+        && chmod 0644 "${FOUND}"; } || true
+}
+
+# `bootc upgrade --check` (its arguments), except that the image running is
+# no update. bootc compares with the last image it pulled by that tag, and a
+# system installed from the ISO pulled none: its first check would offer the
+# version it runs.
+check_upgrade() {
+    local output image booted status=0
+    output="$("${BOOTC}" "$@")" || status=$?
+    if [[ "${status}" -eq 0 && "${output}" == *"Update available for:"* ]]; then
+        booted="$("${BOOTC}" status --json 2>/dev/null \
+            | jq -r '.status.booted.image.imageDigest // empty')" || booted=""
+        if [[ -n "${booted}" && "$(found_digest "${output}")" == "${booted}" ]]; then
+            image="$(sed -n 's/^Update available for: //p' <<<"${output}" | head -n 1)"
+            output="No changes in: ${image} (the version found is the one running)"
+        fi
+    fi
+    printf '%s\n' "${output}"
+    return "${status}"
 }
 
 # Runs bootc and exits with its status, copying the progress of a download
@@ -34,8 +81,9 @@ run_bootc() {
         switch) download=true ;;
     esac
     if [[ "${1:-}" == upgrade && "${download}" != true ]]; then
-        output="$("${BOOTC}" "$@")" || status=$?
+        output="$(check_upgrade "$@")" || status=$?
         printf '%s\n' "${output}"
+        [[ "${status}" -ne 0 ]] || note_found "${output}"
         [[ "${status}" -ne 0 || "${output}" != *"No changes in:"* ]] || up_to_date
         exit "${status}"
     fi
@@ -56,6 +104,7 @@ run_bootc() {
         fi
         rm -f "${PROGRESS}"
     fi
+    [[ "${status}" -ne 0 ]] || rm -f "${FOUND}"
     [[ "${status}" -ne 0 || "$1" != upgrade ]] || up_to_date
     exit "${status}"
 }
@@ -76,7 +125,7 @@ if [[ -z "${held:-}" || ("${booted}" == "${held}" && "${queued}" != true) ]]; th
 fi
 
 # What the registry serves now (only its manifest is downloaded)
-if ! check="$("${BOOTC}" upgrade --check 2>&1)"; then
+if ! check="$(check_upgrade upgrade --check 2>&1)"; then
     # Offline or registry error: let bootc report it
     run_bootc "$@"
 fi
@@ -84,21 +133,17 @@ fi
 # is the version set aside (still the rollback): an upgrade would stage it.
 if [[ "${check}" == *"No changes in:"* ]]; then
     echo "${check}"
+    note_found "${check}"
     up_to_date
     exit 0
 fi
-# The digest found, from bootc's status (JSON: the check caches it), else
-# from what the check printed
-available="$("${BOOTC}" status --json 2>/dev/null \
-    | jq -r '.status.booted.cachedUpdate.imageDigest // empty')" || available=""
-if [[ -z "${available}" ]]; then
-    available="$(sed -n 's/^  Digest: //p' <<<"${check}" | head -n 1)"
-fi
+available="$(found_digest "${check}")"
 if [[ "${available}" == "${held}" ]]; then
     image="$("${BOOTC}" status --json 2>/dev/null | jq -r '.spec.image.image // empty')" || image=""
     [[ -n "${image}" ]] || image="$(sed -n 's/^Update available for: //p' <<<"${check}" | head -n 1)"
     # The words uupd looks for when it checks for an update
     echo "No changes in: ${image} (version ${version:-?} was set aside after going back to the previous one)"
+    rm -f "${FOUND}"
     up_to_date
     exit 0
 fi
@@ -106,6 +151,7 @@ fi
 [[ -z "${available}" ]] || rm -f "${HOLD}"
 if [[ " $* " == *" --check "* ]]; then
     echo "${check}"
+    note_found "${check}"
     exit 0
 fi
 run_bootc "$@"

@@ -19,7 +19,7 @@ repository adds. Two images are built from the same tree, `sterenn` and
 | `build_files/NN-*.sh` | One step each: files, COSMIC, the rebuilt programs, packages, services, checks (`99-tests.sh`) |
 | `Containerfile.helpers` | The programs compiled for the image, one stage each, cached by their own inputs (`just helpers-keys`) |
 | `system_files/` | Files copied into the image as they are: scripts, services, COSMIC defaults, polkit rules |
-| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings and time zone from the network |
+| `iso_files/` | What only the live ISO has: its welcome launcher, installer settings, time zone from the network, and the dock's flatpaks the installer copies to the disk |
 | `branding/` | Logo, wallpapers, fonts, the Firefox theme, and the scripts that draw them |
 | `Justfile` | The same build on a developer's computer (`just build`), and the lint |
 
@@ -44,7 +44,7 @@ programs say in their first comment when they can go.
 | --- | --- | --- |
 | COSMIC settings | `system_files/usr/share/cosmic/`, the theme computed by `build_files/theme` | `tests/check-cosmic-config.sh` holds the version of each program's settings. `sterenn-migrate-defaults` brings existing accounts to a new default |
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
-| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps` |
+| Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
 What the Firefox policies set: uBlock Origin installed (it can be turned
 off), no telemetry, studies, sponsored content or recommendations, Global
@@ -68,7 +68,8 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
 so they look like it; `check-cosmic-version.yml` moves that pin with each
-COSMIC version.
+COSMIC version. Their windows follow [interface.md](interface.md): the
+sizes, the way back, the errors, the texts.
 
 ### The tours (`main.rs`, `tour_*.rs`)
 
@@ -214,7 +215,7 @@ refuse everything else.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back", and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`) |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back", and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`), which notes the version found in `/run/sterenn/update-found.json`. Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
@@ -254,7 +255,7 @@ scripts is in none of these tables.
 
 | Where | When | What |
 | --- | --- | --- |
-| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
+| `tests/lint.sh` | Every pull request (`lint.yml`), `just lint` | shellcheck, rustfmt, the length of files and comments, translations, the rules of the apps' windows, the helpers and session scripts against stubs, the website's links, the workflows (actionlint, zizmor), the Rust dependencies (cargo deny) |
 | `tests/check-personal-info.py` | Every pull request (`personal-info.yml`), `just lint` | No email address, home folder, phone number or picture metadata in the files or the pull request's text, noreply addresses on the commits |
 | `Containerfile.helpers` | Image build | The apps' unit tests, clippy, `--check` |
 | `build_files/99-tests.sh` | Image build | The finished image holds what it should |

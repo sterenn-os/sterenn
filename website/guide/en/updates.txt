@@ -16,7 +16,7 @@ Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The first li
 !shot update | Update: the current version with Check now, a new version ready with a Restart button, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
 
 - **What's new**, **Read**: the latest changes, in a few lines.
-- **Check now** looks for an update right away. It asks for the password of a parent or an administrator.
+- **Check now** looks for a new version right away, without downloading it. When there is one, the page shows its number: **Download** gets it ready for the next restart, or the automatic update does it by itself.
 
 Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the top of the toolbox. **Turn them back on** asks for the password of a parent or an administrator.
 

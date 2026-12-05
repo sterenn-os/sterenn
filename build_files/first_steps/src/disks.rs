@@ -40,7 +40,6 @@ pub const TEXTS: &[&str] = &[
     "Choose…",
     "Turn on the ones you want open at every startup, without clicking them in Files.",
     "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned.",
-    "Back",
     "{} disk",
     "{} GB",
     "{} TB",

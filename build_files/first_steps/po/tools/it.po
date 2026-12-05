@@ -75,8 +75,8 @@ msgstr "Download della nuova versione… Può richiedere qualche minuto."
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr "Download della nuova versione: {done} di {total} ({percent}%)"
 
-msgid "Installing the new version…"
-msgstr "Installazione della nuova versione…"
+msgid "Preparing the new version…"
+msgstr "Preparazione della nuova versione…"
 
 msgid "MB"
 msgstr "MB"
@@ -582,9 +582,6 @@ msgstr "Annulla"
 msgid "The panel and dock hide when a window covers them."
 msgstr "Il pannello e il dock si nascondono quando una finestra li copre."
 
-msgid "Back to the list"
-msgstr "Torna all’elenco"
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -862,9 +859,6 @@ msgstr "Attiva quelli che vuoi trovare aperti a ogni avvio, senza cliccarci sopr
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
 msgstr "Si aprono a ogni avvio, ancora prima dell’accesso, e sempre nello stesso posto: File, Steam e le tue app li ritrovano. Le chiavette USB non sono interessate."
-
-msgid "Back"
-msgstr "Indietro"
 
 msgid "{} disk"
 msgstr "Disco da {}"
@@ -1984,3 +1978,18 @@ msgstr "Problema di aggiornamento"
 
 msgid "The last check that went through was {} days ago."
 msgstr "L’ultimo controllo riuscito risale a {} giorni fa."
+
+msgid "New version available: {}"
+msgstr "Nuova versione disponibile: {}"
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr "Scaricala ora o lascia che se ne occupi l’aggiornamento automatico. Si avvia al prossimo riavvio."
+
+msgid "Download"
+msgstr "Scarica"
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr "Il sistema è aggiornato. La versione del {} resta messa da parte."
+
+msgid "You are up to date. Version {} stays set aside."
+msgstr "Il sistema è aggiornato. La versione {} resta messa da parte."

@@ -75,8 +75,8 @@ msgstr "Téléchargement de la nouvelle version… Cela peut prendre quelques mi
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr "Téléchargement de la nouvelle version : {done} sur {total} ({percent} %)"
 
-msgid "Installing the new version…"
-msgstr "Installation de la nouvelle version…"
+msgid "Preparing the new version…"
+msgstr "Préparation de la nouvelle version…"
 
 msgid "MB"
 msgstr "Mo"
@@ -582,9 +582,6 @@ msgstr "Annuler"
 msgid "The panel and dock hide when a window covers them."
 msgstr "Le panneau et le dock se cachent quand une fenêtre les recouvre."
 
-msgid "Back to the list"
-msgstr "Retour à la liste"
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr "Bitwarden, Secrets, KeePassXC"
 
@@ -862,9 +859,6 @@ msgstr "Activez ceux que vous voulez retrouver ouverts à chaque démarrage, san
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
 msgstr "Ils s’ouvrent à chaque démarrage, avant même la connexion, et toujours au même endroit : Fichiers, Steam et vos applications les retrouvent. Les clés USB ne sont pas concernées."
-
-msgid "Back"
-msgstr "Retour"
 
 msgid "{} disk"
 msgstr "Disque de {}"
@@ -1984,3 +1978,18 @@ msgstr "Problème de mise à jour"
 
 msgid "The last check that went through was {} days ago."
 msgstr "Dernière vérification réussie il y a {} jours."
+
+msgid "New version available: {}"
+msgstr "Nouvelle version disponible : {}"
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger. Elle démarre au prochain redémarrage."
+
+msgid "Download"
+msgstr "Télécharger"
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr "Le système est à jour. La version du {} reste mise de côté."
+
+msgid "You are up to date. Version {} stays set aside."
+msgstr "Le système est à jour. La version {} reste mise de côté."

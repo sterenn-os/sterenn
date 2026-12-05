@@ -18,8 +18,8 @@ ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-fil
 Restart=on-failure
 # It answers the child's programs: as little of the system as it needs (it
 # writes only its log, in /run/sterenn/parental-dns, and fills nftables
-# sets through netlink)
-NoNewPrivileges=yes
+# sets through netlink). Not NoNewPrivileges: SELinux could then not run
+# dnsmasq in its own domain (dnsmasq_t), its strongest limit.
 ProtectSystem=full
 ProtectHome=yes
 PrivateTmp=yes

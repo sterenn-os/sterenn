@@ -150,6 +150,26 @@ pub fn page_header<'a, M: 'static>(
         .into()
 }
 
+/// The way up one level, above a page's title, as in COSMIC Settings: a
+/// link naming the page it goes back to. Alt + Left and the mouse's back
+/// button do the same; a wizard's steps keep their Back button instead.
+pub fn up_link<'a, M: Clone + 'static>(
+    parent: impl Into<Cow<'a, str>>,
+    on_press: Option<M>,
+) -> cosmic::Element<'a, M> {
+    let parent = parent.into();
+    button::icon(symbol_handle("go-previous-symbolic", 16))
+        .extra_small()
+        // (the chevron in line with the title under it)
+        .padding(0)
+        .name(parent.clone())
+        .label(parent)
+        .spacing(theme::spacing().space_xxs)
+        .class(theme::Button::Link)
+        .on_press_maybe(on_press)
+        .into()
+}
+
 /// A tile (the toolbox's tools, the tour's origin cards, the kinds of
 /// apps): a settings-row background, an accent border when chosen, a little
 /// lighter under the mouse, and with the keyboard focus the ring of

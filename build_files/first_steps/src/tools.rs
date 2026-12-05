@@ -108,6 +108,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             updates_page::DETAILS_TEXTS,
             updates_page::RESTART_TEXTS,
             updates_page::HEALTH_TEXTS,
+            updates_page::FOUND_TEXTS,
             update_progress::TEXTS,
             units::TEXTS,
             maintenance::TEXTS,
@@ -771,7 +772,7 @@ impl Application for App {
                 let (body, footer) = self.overview.view(&tiles, &alerts, self.staged());
                 frame(
                     body.map(Message::Overview),
-                    footer.map(Message::Overview),
+                    Some(footer.map(Message::Overview)),
                     WIDE,
                 )
             }

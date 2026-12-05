@@ -76,7 +76,7 @@ Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic
 
 **GeForce NOW** fait tourner les jeux sur les serveurs de NVIDIA et les affiche sur votre écran : un ordinateur modeste et une bonne connexion internet suffisent, et Fortnite y fonctionne. Il faut un compte NVIDIA, gratuit avec publicités et temps d'attente, ou payant. L'application vient du dépôt d'applications de NVIDIA, ajouté et retiré avec elle.
 
-!shot games | Installer des applications, Jeux : Steam et Heroic cochés, les autres applications de jeux à cocher, puis Retour à la liste et Appliquer. | Jeux, dans Installer des applications.
+!shot games | Installer des applications, Jeux : au-dessus du titre, le lien de retour à Installer des applications, Steam et Heroic cochés, les autres applications de jeux à cocher, puis Appliquer. | Jeux, dans Installer des applications.
 
 Une manette branchée en USB ou appairée en Bluetooth marche tout de suite dans la plupart des jeux.
 

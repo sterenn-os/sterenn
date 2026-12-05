@@ -116,7 +116,7 @@ flatpak kill org.example.App
 
 ## Updates installieren sich nicht {#no-updates | Updates}
 1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.
-2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**.
+2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**, dann auf **Herunterladen**, wenn eine neue Version erscheint.
 3. Die Seite zeigt **Updates sind pausiert**? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf **Updates fortsetzen**.
 4. Die Festplatte ist voll? Siehe [Speicherplatz freigeben](../files/#free-up-space).
 

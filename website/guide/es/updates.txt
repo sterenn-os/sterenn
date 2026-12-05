@@ -16,7 +16,7 @@ Abre **Herramientas de Sterenn OS** y luego **Actualizar**, o la aplicación **A
 !shot update | Actualizar: la versión actual con Comprobar ahora, una nueva versión lista con un botón Reiniciar, y luego Novedades, tus aplicaciones y las actualizaciones de dispositivos. | Actualizar, en Herramientas de Sterenn OS: hay una nueva versión lista.
 
 - **Novedades**, **Leer**: los últimos cambios, en pocas líneas.
-- **Comprobar ahora** busca una actualización enseguida. Pide la contraseña de un padre, una madre o un administrador.
+- **Comprobar ahora** busca una nueva versión enseguida, sin descargarla. Si la hay, la página muestra su número: **Descargar** la prepara para el próximo reinicio, o la actualización automática lo hace sola.
 
 ¿Las actualizaciones no llegan desde hace varios días, o se desactivaron las actualizaciones automáticas? La primera línea lo dice, con una señal de aviso, y también la parte de arriba de la caja de herramientas. **Volver a activarlas** pide la contraseña de un padre, una madre o un administrador.
 

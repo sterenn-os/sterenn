@@ -25,16 +25,15 @@ lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was is
 
 **Das Dock**, unten: Ihre Lieblings-Apps. Klicken Sie auf ein Symbol, um seine App zu öffnen.
 
-!shot dock | Das Dock: acht App-Symbole, jedes mit einer Nummer darüber. | Das Dock.
+!shot dock | Das Dock: sieben App-Symbole, jedes mit einer Nummer darüber. | Das Dock.
 
 1. Sterenn OS Werkzeuge: Updates, Apps, Sicherungen und mehr.
 2. Firefox, der Webbrowser.
-3. Thunderbird, für E-Mails.
-4. Dateien.
-5. Terminal.
-6. Texteditor.
-7. COSMIC Store, für weitere Apps.
-8. Einstellungen.
+3. Dateien.
+4. Terminal.
+5. Texteditor.
+6. COSMIC Store, für weitere Apps.
+7. Einstellungen.
 
 Viele Tastenkürzel nutzen die Taste [[Super]]: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.
 

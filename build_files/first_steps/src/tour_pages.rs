@@ -646,7 +646,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Installing: {} of {}",
     "Ticked and gray: already installed.",
     "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes.",
-    "Back to the list",
     // What the computer needs (last page)
     "No internet connection",
     "Apps and updates need it.",

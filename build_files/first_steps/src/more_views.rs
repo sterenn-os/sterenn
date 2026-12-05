@@ -307,7 +307,8 @@ impl Page {
             .into()
     }
 
-    /// A category's apps by group, each with its checkbox, then Apply
+    /// A category's apps by group, each with its checkbox, then Apply (its
+    /// title and the way back are the page's, tools_view.rs)
     pub(super) fn list<'a>(&'a self, state: &'a State, n: usize) -> Element<'a, Message> {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
@@ -345,7 +346,7 @@ impl Page {
                     .into(),
             )
         };
-        let mut notes = vec![tr(apps::TICK_NOTE)];
+        let mut notes = Vec::new();
         if category
             .tools()
             .enumerate()
@@ -358,24 +359,18 @@ impl Page {
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }
-        let note = notes.join(" ");
+        let note = (!notes.is_empty()).then(|| {
+            text::caption(notes.join(" "))
+                .wrapping(cosmic::iced::core::text::Wrapping::Word)
+                .width(Length::Fill)
+        });
         widget::column::with_capacity(3)
             .spacing(space_s)
-            .push(text::heading(tr(category.title)))
             .push(section)
+            .push_maybe(note)
             .push(
-                text::caption(note)
-                    .wrapping(cosmic::iced::core::text::Wrapping::Word)
-                    .width(Length::Fill),
-            )
-            .push(
-                widget::row::with_capacity(3)
-                    .spacing(space_s)
+                widget::row::with_capacity(2)
                     .align_y(Alignment::Center)
-                    .push(
-                        widget::button::standard(tr("Back to the list"))
-                            .on_press_maybe(idle.then_some(Message::ListOpen(None))),
-                    )
                     .push(widget::space::horizontal().width(Length::Fill))
                     .push(apply),
             )

@@ -1,15 +1,15 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-comp package (the COSMIC compositor, also used by
-# the login screen) with a black background color, from the same source
-# package and build flags as Fedora. Runs in a Fedora container of the same
-# release as the image; the binary is written to /out and installed by
+# the login screen) with the two changes below, from the same source package
+# and build flags as Fedora. Runs in a Fedora container of the same release as
+# the image; the binary is written to /out and installed by
 # build_files/23-compositor.sh.
 #
-# Why: until the wallpaper is drawn, cosmic-comp fills the screen with a
-# fixed dark gray (CLEAR_COLOR in src/backend/render/mod.rs, "TODO use a
-# theme neutral color" upstream), a gray flash between the black boot screen
-# and the wallpaper at startup and at each login. Black continues the boot
-# screen instead. Goes once upstream's color is black or follows the theme.
+# Black background: until the wallpaper is drawn, cosmic-comp fills the
+# screen with a fixed dark gray (CLEAR_COLOR in src/backend/render/mod.rs,
+# "TODO use a theme neutral color" upstream), a gray flash between the black
+# boot screen and the wallpaper at startup and at each login. Black continues
+# the boot screen instead, until upstream's color is black or the theme's.
 set -euox pipefail
 
 TOPDIR=/rpmbuild
@@ -35,8 +35,9 @@ while IFS= read -r manifest; do
 done < <(find "${TOPDIR}/BUILD" -name Cargo.toml -not -path '*/vendor/*')
 test -n "${src}"
 
-# The line must be found once: when a new cosmic-comp changes it, this build
-# fails and the COSMIC update pull request waits for the "before" text
+# Each change's lines must be found once: when a new cosmic-comp changes them,
+# this build fails and the COSMIC update pull request waits for the "before"
+# text
 python3 - "${src}/src/backend/render/mod.rs" <<'PY'
 import sys
 path = sys.argv[1]
@@ -46,6 +47,30 @@ after = ("// Sterenn OS: black, as the boot screen, until the wallpaper is drawn
 text = open(path, encoding="utf-8").read()
 if text.count(before) != 1:
     sys.exit(f"{path}: the CLEAR_COLOR line to replace was found {text.count(before)} times, not once")
+open(path, "w", encoding="utf-8").write(text.replace(before, after))
+PY
+
+# Window captures (the workspaces overview, screenshots) on a screen drawn by
+# the processor, as in a virtual machine without 3D, use a renderer that never
+# got the compositor's shaders: the first window with blur or rounded corners
+# stops the compositor ("Custom Shaders not initialized"), and the session
+# with it. That renderer gets them like the others.
+python3 - "${src}/src/backend/kms/mod.rs" <<'PY'
+import sys
+path = sys.argv[1]
+before = """    let context = EGLContext::new(&display)?;
+    unsafe { Ok(GlowRenderer::new(context)?) }
+}"""
+after = """    let context = EGLContext::new(&display)?;
+    let mut renderer = unsafe { GlowRenderer::new(context)? };
+    // Sterenn OS: the shaders every other renderer gets (blur, shadows,
+    // rounded corners), which window captures need
+    super::render::init_shaders(std::borrow::BorrowMut::borrow_mut(&mut renderer))?;
+    Ok(renderer)
+}"""
+text = open(path, encoding="utf-8").read()
+if text.count(before) != 1:
+    sys.exit(f"{path}: the software renderer's lines to replace were found {text.count(before)} times, not once")
 open(path, "w", encoding="utf-8").write(text.replace(before, after))
 PY
 

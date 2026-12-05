@@ -411,7 +411,7 @@ impl App {
             }
             section = section.add(settings::item_row(row).spacing(space_s));
         }
-        frame(
+        self.frame(
             app_icon(),
             tr("Family check-up").to_owned(),
             Some(tr("What Sterenn OS could check on this computer.").to_owned()),

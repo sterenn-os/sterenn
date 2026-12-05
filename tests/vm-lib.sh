@@ -842,6 +842,12 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
+        # The workspaces overview again, with a window in it: on a screen
+        # drawn by the processor, as in this VM, window captures need the
+        # compositor change in build_files/compositor/build.sh
+        if [[ "${name}" == 05-files ]]; then
+            workspaces_shot 05-workspaces-window
+        fi
         # The whole program name: "cosmic-settings" alone would also stop
         # cosmic-settings-daemon (COSMIC 1.12's session does not start it again,
         # and every app then misses setting changes), "cosmic-files" the
@@ -965,8 +971,9 @@ desktop_tour() {
 # panel must change (the overview's strip of workspaces); if it does not,
 # says which copies of cosmic-workspaces run, who owns its D-Bus name and
 # what it logged.
+# Usage: workspaces_shot [screenshot name, 04-workspaces by default]
 workspaces_shot() {
-    local running x shot before change
+    local name="${1:-04-workspaces}" running x shot before change
     running="ps -o pid=,ppid=,etimes=,args= -u ${DEMO_USER} | grep '[c]osmic-workspaces' || true"
     vm "${running}" | grep -q . \
         || desktop_problem "cosmic-workspaces, which draws the workspaces overview, was not running in the session"
@@ -986,8 +993,8 @@ workspaces_shot() {
     x=$(( 1920 - (x + 22) + 24 + 2 * 48 ))
     pointer "${x}" 24 click
     sleep 4
-    screenshot "${SHOTS}/04-workspaces"
-    for shot in "${OUT}/${SHOTS}/04-workspaces.png" "${OUT}/${SHOTS}/04-workspaces.ppm"; do
+    screenshot "${SHOTS}/${name}"
+    for shot in "${OUT}/${SHOTS}/${name}.png" "${OUT}/${SHOTS}/${name}.ppm"; do
         [[ -s "${shot}" ]] && break
     done
     # The mean change of the screen below the panel, from 0 to 255: about 3
@@ -1334,28 +1341,28 @@ firefox_shot() {
 # a blank icon that opens nothing. sterenn-dock-refresh, started at login,
 # ends at once when every pinned app is installed (as here: the first boot
 # installed them before the login), and otherwise starts the dock's app list
-# again when one comes. Shown here with Thunderbird's launcher, put aside
-# while it starts, then back.
+# again when one comes. Shown here with Firefox's launcher, put aside while
+# it starts, then back.
 DOCK_REFRESH=/usr/libexec/sterenn-dock-refresh
 dock_checks() {
     local before after log=/tmp/sterenn-dock-refresh.log
-    local launcher=/var/lib/flatpak/exports/share/applications/org.mozilla.thunderbird.desktop
+    local launcher=/var/lib/flatpak/exports/share/applications/org.mozilla.firefox.desktop
     if vm "pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" >/dev/null; then
         desktop_problem "sterenn-dock-refresh still runs, although every app of the dock is installed"
     fi
     before="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" \
         || { desktop_problem "the dock's app list (cosmic-app-list) does not run"; return 0; }
-    vm "mv ${launcher} /var/tmp/" || { warn "could not put Thunderbird's launcher aside"; return 0; }
+    vm "mv ${launcher} /var/tmp/" || { warn "could not put Firefox's launcher aside"; return 0; }
     vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${DOCK_REFRESH} >${log} 2>&1 </dev/null" \
         || desktop_problem "could not start sterenn-dock-refresh"
     sleep 5
     vm "mv /var/tmp/${launcher##*/} ${launcher%/*}/" \
-        || { desktop_problem "could not put Thunderbird's launcher back"; return 0; }
+        || { desktop_problem "could not put Firefox's launcher back"; return 0; }
     wait_for 60 "! pgrep -u ${DEMO_USER} -f ${DOCK_REFRESH}" \
-        || desktop_problem "sterenn-dock-refresh still waits for Thunderbird, installed again"
+        || desktop_problem "sterenn-dock-refresh still waits for Firefox, installed again"
     after="$(vm "pgrep -o -u ${DEMO_USER} -x cosmic-app-list")" || after=""
     if [[ -z "${after}" || "${after}" == "${before}" ]]; then
-        desktop_problem "the dock's app list did not start again for Thunderbird ($(vm "cat ${log}" 2>&1 | tr '\n' ' '))"
+        desktop_problem "the dock's app list did not start again for Firefox ($(vm "cat ${log}" 2>&1 | tr '\n' ' '))"
     fi
     vm "pkill -u ${DEMO_USER} -f ${DOCK_REFRESH}" || true
     sleep 3
@@ -1488,8 +1495,8 @@ EOF_COLOR
 # Add stayed off, and the box took no more keys). The box and Add are found
 # from the top left corner of the Tools window (active_window_corner); the
 # menu opens at the pointer, Paste third.
-WEB_APPS_FIELD=(740 516)
-WEB_APPS_ADD=(865 508)
+WEB_APPS_FIELD=(740 544)
+WEB_APPS_ADD=(865 536)
 WEB_APPS_MENU_PASTE=(35 91)
 
 # active_window_corner <screenshot>

@@ -5,50 +5,73 @@
 
 use super::*;
 
-/// The page around a content: its header (a picture, the title and a
-/// caption), then the content; it scrolls only when the window is made
-/// smaller than its default size. "Back" is in the header bar.
-pub(super) fn frame<'a>(
-    picture: Element<'a, Message>,
-    title: String,
-    caption: Option<String>,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    frame_with(picture, title, caption, None, content)
-}
+impl App {
+    /// The page around a content: the way up (App::up), its header (a
+    /// picture, the title and a caption), then the content; it scrolls only
+    /// when the window is made smaller than its default size
+    pub(super) fn frame<'a>(
+        &'a self,
+        picture: Element<'a, Message>,
+        title: String,
+        caption: Option<String>,
+        content: Element<'a, Message>,
+    ) -> Element<'a, Message> {
+        self.frame_with(picture, title, caption, None, content)
+    }
 
-/// The same, with a button at the end of the header
-pub(super) fn frame_with<'a>(
-    picture: Element<'a, Message>,
-    title: String,
-    caption: Option<String>,
-    action: Option<Element<'a, Message>>,
-    content: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs,
-        space_s,
-        space_m,
-        space_l,
-        ..
-    } = theme::spacing();
-    let header = widget::row::with_capacity(2)
-        .spacing(space_s)
-        .align_y(Alignment::Center)
-        .push(style::page_header(picture, title, caption))
-        .push_maybe(action);
-    widget::column::with_capacity(5)
-        .push(widget::space::vertical().height(space_xxs))
-        .push(header)
-        .push(widget::space::vertical().height(space_m))
-        .push(content)
-        .push(widget::space::vertical().height(space_l))
-        .max_width(640.0)
-        .width(640.0)
-        .apply(widget::container)
-        .center_x(Length::Fill)
-        .apply(widget::scrollable)
-        .into()
+    /// The same, with a button at the end of the header
+    pub(super) fn frame_with<'a>(
+        &'a self,
+        picture: Element<'a, Message>,
+        title: String,
+        caption: Option<String>,
+        action: Option<Element<'a, Message>>,
+        content: Element<'a, Message>,
+    ) -> Element<'a, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_s,
+            space_m,
+            space_l,
+            ..
+        } = theme::spacing();
+        let header = widget::row::with_capacity(2)
+            .spacing(space_s)
+            .align_y(Alignment::Center)
+            .push(style::page_header(picture, title, caption))
+            .push_maybe(action);
+        widget::column::with_capacity(6)
+            .push(widget::space::vertical().height(space_xxs))
+            .push_maybe(self.up().map(|up| {
+                widget::column::with_capacity(2)
+                    .push(up)
+                    .push(widget::space::vertical().height(space_xxs))
+            }))
+            .push(header)
+            .push(widget::space::vertical().height(space_m))
+            .push(content)
+            .push(widget::space::vertical().height(space_l))
+            .max_width(640.0)
+            .width(640.0)
+            .apply(widget::container)
+            .center_x(Length::Fill)
+            .apply(widget::scrollable)
+            .into()
+    }
+
+    /// The way up, above the title (style::up_link): from a child's lists
+    /// to the child's page, from a child's page or the check-up to the
+    /// first page. Not on the first page, nor on the forms (their Cancel)
+    fn up(&self) -> Option<Element<'_, Message>> {
+        let parent = match &self.page {
+            Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) => self
+                .account(user)
+                .map_or(user.clone(), |account| account.name.clone()),
+            Page::Child(_) | Page::Checkup => tr(self.first_title()).to_owned(),
+            _ => return None,
+        };
+        Some(style::up_link(parent, Some(Message::Back)))
+    }
 }
 
 /// The app's icon, at the size of a page header's picture
@@ -400,7 +423,7 @@ impl App {
         let mut content = widget::column::with_capacity(4).spacing(space_m);
         // The parental code in the header: the page does not grow
         let framed = |content: Element<'a, Message>| {
-            frame_with(
+            self.frame_with(
                 app_icon(),
                 tr("Parental controls").to_owned(),
                 Some(
@@ -522,7 +545,7 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let Some(account) = self.account(user) else {
-            return frame(
+            return self.frame(
                 app_icon(),
                 user.to_owned(),
                 None,
@@ -788,7 +811,7 @@ impl App {
             Some(over) => format!("{caption} · {over}"),
             None => caption,
         };
-        frame_with(
+        self.frame_with(
             avatar(account, 52),
             account.name.clone(),
             Some(caption),
@@ -889,7 +912,7 @@ impl App {
             Some((_, handle)) => widget::image(handle.clone()).width(44).height(44).into(),
             None => app_icon(),
         };
-        frame(
+        self.frame(
             picture,
             tr("Add a child account").to_owned(),
             None,

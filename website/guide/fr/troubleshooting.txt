@@ -116,7 +116,7 @@ flatpak kill org.example.App
 
 ## Les mises à jour ne s'installent pas {#no-updates | Mises à jour}
 1. Vérifiez que l'ordinateur est connecté à Internet.
-2. Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, et cliquez sur **Vérifier maintenant**.
+2. Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, et cliquez sur **Vérifier maintenant**, puis sur **Télécharger** si une nouvelle version s'affiche.
 3. La page indique **Les mises à jour sont en pause** ? L'ordinateur reste sur une version que vous avez choisie : cliquez sur **Reprendre les mises à jour**.
 4. Le disque est plein ? Voir [Libérer de l'espace](../files/#free-up-space).
 

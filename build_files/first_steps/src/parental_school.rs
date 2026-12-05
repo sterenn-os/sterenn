@@ -100,7 +100,7 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let Some(account) = self.account(user) else {
-            return frame(
+            return self.frame(
                 app_icon(),
                 user.to_owned(),
                 None,
@@ -119,7 +119,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return frame(avatar(account, 52), title, caption, content.into());
+            return self.frame(avatar(account, 52), title, caption, content.into());
         }
         // Among the applications the child may use at all
         let mut section = settings::section();
@@ -165,7 +165,7 @@ impl App {
                 .width(Length::Fill),
             );
         }
-        frame(avatar(account, 52), title, caption, content.into())
+        self.frame(avatar(account, 52), title, caption, content.into())
     }
 
     /// What happens once the screen time is used up, chosen

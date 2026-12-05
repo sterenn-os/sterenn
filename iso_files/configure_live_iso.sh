@@ -45,6 +45,16 @@ for unit in podman-auto-update.timer ublue-user-setup.service; do
     systemctl --global disable "$unit" || true
 done
 
+# livesys logs the live user in with greetd's initial_session, whose command
+# it sets to cosmic-session. The login screen starts sessions with
+# start-cosmic instead, which sets XDG_CURRENT_DESKTOP=COSMIC (COSMIC's
+# portals, terminal and file manager follow from it) and hands the session's
+# environment to systemd and D-Bus activation: the live session starts the
+# same way.
+LIVESYS_COSMIC=/usr/libexec/livesys/sessions.d/livesys-cosmic
+sed -i 's/^command = "cosmic-session"$/command = "start-cosmic"/' "${LIVESYS_COSMIC}"
+grep -qx 'command = "start-cosmic"' "${LIVESYS_COSMIC}"
+
 # The clock's time zone, from the network (iso_files/live). The workflow
 # copies that folder into the titanoboa checkout, mounted at /app.
 install -D -m 0755 /app/sterenn-live/sterenn-live-timezone.sh /usr/libexec/sterenn-live-timezone
@@ -66,20 +76,37 @@ if [[ -L /mnt ]]; then
     mkdir -m 0755 /mnt
 fi
 
-# Firefox: a browser in the live session (the installed system uses the flatpak).
 # spice-vdagent: clipboard sharing when the live ISO runs in a VM (GNOME Boxes...).
 dnf install -y \
     anaconda-live \
-    firefox \
     spice-vdagent \
     libblockdev-btrfs \
     libblockdev-dm \
     libblockdev-lvm
-# Same Firefox defaults as the installed system's flatpak, which sees
-# /usr/share/sterenn/firefox as /app/etc/firefox (the Sterenn theme's path)
-mkdir -p /etc/firefox/policies
-sed 's|file:///app/etc/firefox/|file:///usr/share/sterenn/firefox/|' \
-    /usr/share/sterenn/firefox/policies/policies.json > /etc/firefox/policies/policies.json
+
+# The flatpaks pinned to the dock (Firefox) come in the ISO, and the
+# installer copies them to the disk (install-flatpaks.ks below): the dock
+# shows them from the first login instead of blank icons, and they work
+# offline. The other first-boot apps still come from Flathub at the first
+# boot. The live session uses them too: Firefox is its browser, with the
+# installed system's defaults (sterenn-firefox.conf links them at boot).
+# Translations for the site's six languages; flatpak adds the system's own
+# at the next update.
+DOCK=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
+dock_flatpaks=()
+for app in $(grep -o '"[^"]*"' "${DOCK}" | tr -d '"'); do
+    if grep -qxF "[Flatpak Preinstall ${app}]" /usr/share/flatpak/preinstall.d/*.preinstall; then
+        dock_flatpaks+=("${app}//stable")
+    fi
+done
+(( ${#dock_flatpaks[@]} > 0 )) || { echo "No flatpak found in the dock (${DOCK})" >&2; exit 1; }
+flatpak config --system --set languages 'en;fr;de;es;it;pt'
+flatpak install --system --noninteractive --assumeyes flathub "${dock_flatpaks[@]}"
+flatpak config --system --unset languages
+for app in "${dock_flatpaks[@]}"; do
+    flatpak info --system "${app%//*}" >/dev/null
+done
+flatpak list --system --columns=application,branch,size
 
 # Profile matched on os-release (ID=fedora, VARIANT_ID=sterenn or
 # sterenn-nvidia, the image name)
@@ -136,13 +163,19 @@ grep -qx 'Icon=sterenn-installer' /usr/share/applications/liveinst.desktop
 mkdir -p /etc/skel/Desktop
 install -m 0755 /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
 dock=()
-for app in liveinst org.mozilla.firefox firefox com.system76.CosmicFiles \
+for app in liveinst org.mozilla.firefox com.system76.CosmicFiles \
     com.system76.CosmicTerm com.system76.CosmicSettings; do
-    if [[ -f "/usr/share/applications/${app}.desktop" ]]; then dock+=("\"${app}\""); fi
+    for dir in /usr/share/applications /var/lib/flatpak/exports/share/applications; do
+        if [[ -f "${dir}/${app}.desktop" ]]; then
+            dock+=("\"${app}\"")
+            break
+        fi
+    done
 done
 mkdir -p /usr/share/cosmic/com.system76.CosmicAppList/v1
-(IFS=,; echo "[${dock[*]}]") >/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
-cat /usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
+(IFS=,; echo "[${dock[*]}]") >"${DOCK}"
+cat "${DOCK}"
+grep -q '"org.mozilla.firefox"' "${DOCK}"
 
 # Install the image embedded in the ISO (no download needed), then point the
 # deployment at the registry so that `bootc upgrade` pulls updates from GHCR.
@@ -151,6 +184,7 @@ tee -a /usr/share/anaconda/interactive-defaults.ks <<EOF
 ostreecontainer --url=$IMAGE_REF:$EMBEDDED_TAG --transport=containers-storage --no-signature-verification
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
+%include /usr/share/anaconda/post-scripts/install-flatpaks.ks
 EOF
 if [[ "${IMAGE_FLAVOR}" == nvidia* ]]; then
     echo '%include /usr/share/anaconda/post-scripts/secureboot-enroll-key.ks' \
@@ -181,6 +215,23 @@ EOF
 tee /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks <<'EOF'
 %post --erroronfail
 systemctl disable flatpak-add-fedora-repos.service || true
+%end
+EOF
+
+# The dock's flatpaks (above), copied with the ISO's whole Flatpak
+# installation (remotes as in the image) to the installed system's /var,
+# mounted under ANA_INSTALL_PATH. Hard links kept, then labelled for the
+# installed system's SELinux policy.
+tee /usr/share/anaconda/post-scripts/install-flatpaks.ks <<'EOF'
+%post --erroronfail --nochroot
+set -eu
+target="${ANA_INSTALL_PATH:-/mnt/sysroot}"
+mkdir -p "${target}/var/lib"
+cp -a /var/lib/flatpak "${target}/var/lib/"
+ls "${target}/var/lib/flatpak/app"
+%end
+%post
+restorecon -R /var/lib/flatpak || :
 %end
 EOF
 

@@ -1,7 +1,7 @@
-// Sterenn OS Tools: a tool's page in the window (tools.rs). Its header (its
-// symbol, its name, what it does, the "?" of its guide), its rows, which
-// come from the pages that hold their state, then the way back to the
-// toolbox and, with technical details shown (tools_details.rs), the
+// Sterenn OS Tools: a tool's page in the window (tools.rs). The way back
+// to the toolbox, its header (its symbol, its name, what it does, the "?"
+// of its guide), its rows, which come from the pages that hold their
+// state, and with technical details shown (tools_details.rs), the
 // matching command.
 
 use super::*;
@@ -97,8 +97,7 @@ impl App {
             .into()
     }
 
-    /// A tool's page: its header, its rows, then the way back and its
-    /// command
+    /// A tool's page: the way back, its header, its rows, then its command
     pub(super) fn tool_page(&self, tool: Tool) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xxs,
@@ -106,7 +105,25 @@ impl App {
             space_m,
             ..
         } = theme::spacing();
-        let (title, lead, _) = tool.texts();
+        let (mut title, mut lead, _) = tool.texts();
+        let mut icon = tool.icon();
+        // A kind of apps open in Install apps: its own title, one level
+        // down from the tool
+        let list = (tool == Tool::Apps)
+            .then(|| self.more.open_list())
+            .flatten();
+        let up = match list {
+            Some((n, free)) => {
+                let category = &apps::CATEGORIES[n];
+                (title, icon) = (category.title, category.icon);
+                lead = apps::TICK_NOTE;
+                style::up_link(
+                    tr(tool.texts().0),
+                    free.then_some(Message::More(more::Message::ListOpen(None))),
+                )
+            }
+            None => style::up_link(tr("Toolbox"), Some(Message::Open(None))),
+        };
         // A child or a standard account: the controls that need root ask
         // for someone else's password, and carry a padlock
         // (common::admin_only), said under the purpose of the tools that
@@ -150,7 +167,7 @@ impl App {
         let header = widget::row::with_capacity(3)
             .spacing(space_s)
             .align_y(Alignment::Center)
-            .push(common::tool_icon(tool.icon(), 44))
+            .push(common::tool_icon(icon, 44))
             .push(
                 widget::column::with_capacity(3)
                     .spacing(2)
@@ -169,23 +186,18 @@ impl App {
         // (nothing under the rows: the footer's own margin keeps them apart
         // from it, and a page that fits in the window never scrolls for
         // an empty space)
-        let body = widget::column::with_capacity(3)
+        let body = widget::column::with_capacity(5)
+            .push(up)
+            .push(widget::space::vertical().height(space_xxs))
             .push(header)
             .push(widget::space::vertical().height(space_m))
             .push(rows);
-        let mut footer = widget::row::with_capacity(5)
-            .spacing(space_xxs)
-            .align_y(Alignment::Center)
-            .push(
-                widget::button::standard(tr("Toolbox"))
-                    .leading_icon(common::symbol_handle("go-previous-symbolic", 0))
-                    .on_press(Message::Open(None)),
-            )
-            .push(widget::space::horizontal().width(Length::Fill));
-        if self.details
-            && let Some(command) = tool.command()
-        {
-            footer = footer
+        // The matching command, with technical details shown
+        let footer = tool.command().filter(|_| self.details).map(|command| {
+            widget::row::with_capacity(4)
+                .spacing(space_xxs)
+                .align_y(Alignment::Center)
+                .push(widget::space::horizontal().width(Length::Fill))
                 .push(dim_caption(tr("In a terminal:")))
                 .push(text::monotext(command).size(13))
                 .push(
@@ -193,11 +205,12 @@ impl App {
                         .name(tr("Copy"))
                         .tooltip(tr("Copy"))
                         .on_press(Message::CopyCommand(command)),
-                );
-        }
+                )
+                .into()
+        });
         // Web apps: its tiles as wide as the toolbox's
         let width = if tool == Tool::WebApps { WIDE } else { 640.0 };
-        frame(body.into(), footer.into(), width)
+        frame(body.into(), footer, width)
     }
 }
 
@@ -208,10 +221,10 @@ pub(super) const WIDE: f32 = 880.0;
 pub(super) const SCROLL: &str = "page";
 
 /// A page: its content, which scrolls only when the window is made smaller
-/// than its default size, and its footer always at the bottom
+/// than its default size, and its footer, if any, always at the bottom
 pub(super) fn frame<'a>(
     body: Element<'a, Message>,
-    footer: Element<'a, Message>,
+    footer: Option<Element<'a, Message>>,
     width: f32,
 ) -> Element<'a, Message> {
     let cosmic_theme::Spacing {
@@ -232,7 +245,7 @@ pub(super) fn frame<'a>(
                 .id(cosmic::iced::widget::Id::new(SCROLL))
                 .height(Length::Fill),
         )
-        .push(center(footer).padding([space_s, 0, 0, 0]))
+        .push_maybe(footer.map(|footer| center(footer).padding([space_s, 0, 0, 0])))
         .padding([0, 0, space_s, 0])
         .into()
 }

@@ -76,7 +76,7 @@ msgstr ""
 msgid "Downloading the new version: {done} of {total} ({percent}%)"
 msgstr ""
 
-msgid "Installing the new version…"
+msgid "Preparing the new version…"
 msgstr ""
 
 msgid "MB"
@@ -583,9 +583,6 @@ msgstr ""
 msgid "The panel and dock hide when a window covers them."
 msgstr ""
 
-msgid "Back to the list"
-msgstr ""
-
 msgid "Bitwarden, Secrets, KeePassXC"
 msgstr ""
 
@@ -862,9 +859,6 @@ msgid "Turn on the ones you want open at every startup, without clicking them in
 msgstr ""
 
 msgid "They open at every startup, even before you log in, and always at the same place: Files, Steam and your apps find them. USB drives are not concerned."
-msgstr ""
-
-msgid "Back"
 msgstr ""
 
 msgid "{} disk"
@@ -1984,4 +1978,19 @@ msgid "Update problem"
 msgstr ""
 
 msgid "The last check that went through was {} days ago."
+msgstr ""
+
+msgid "New version available: {}"
+msgstr ""
+
+msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "You are up to date. The version of {} stays set aside."
+msgstr ""
+
+msgid "You are up to date. Version {} stays set aside."
 msgstr ""
