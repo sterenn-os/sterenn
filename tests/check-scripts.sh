@@ -178,7 +178,9 @@ stub cryptsetup '[[ "$1" != open ]] || { [[ "$(cat)" == "${PASSPHRASE:-}" ]] && 
 stub mount 'ln -s "${DISK}"/* "${@: -1}"/'
 stub umount 'rm -f "${@: -1}"/*'
 stub udevadm
-stub sudo '"$@"'
+# Without its root check: as another user, the script would ask sudo again
+# and again (the commands it needs as root are stubs)
+sed '/^((EUID == 0))/d' iso_files/welcome/sterenn-reset-password > "${T}/reset-password"
 reset_password() { # input lines, then the variables
     local input="$1"
     shift
@@ -186,7 +188,7 @@ reset_password() { # input lines, then the variables
     rm -f "${T}/opened"
     status=0
     output="$(printf '%s\n' "${input}" | env PATH="${STUBS}:${PATH}" DISK="${D}" "$@" \
-        iso_files/welcome/sterenn-reset-password 2>&1)" || status=$?
+        bash "${T}/reset-password" 2>&1)" || status=$?
 }
 inode="$(stat -c %i "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow")"
 # A wrong passphrase, the right one, the first account (Alex), the password twice
