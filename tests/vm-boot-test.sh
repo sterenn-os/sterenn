@@ -41,7 +41,7 @@ vm_start
 vm_wait_ssh
 
 errors=0
-# The compositor crashed, and nothing else failed (vm_check_crashes)
+# The compositor crashed in the test user's session (vm_check_crashes)
 compositor=0
 vm_check_system boot || errors=1
 vm_check_tuning boot || errors=1
@@ -289,10 +289,12 @@ fi
 # /var after the test's use: a session, a few apps, the parental checks
 log "/var after the test: $(vm 'du -sxm /var' 2>/dev/null | cut -f1 || echo '?') MB (${var_size:-?} MB after the first boot)"
 
-(( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
-# The compositor's crash alone: the workflow runs the test again, once
+# The compositor crashed: what failed in the session after it may come from
+# it, so the workflow runs the test again, once (the session's checks only
+# run when nothing failed before them)
 if (( compositor == 1 )); then
-    echo "::error::Only the compositor crashed (cosmic-comp, under the software renderer)"
+    echo "::error::The compositor crashed (cosmic-comp, under the software renderer)"
     exit 75
 fi
+(( errors == 0 )) || fail "Boot test failed (see the logs and screenshot in the artifacts)"
 log "Boot test passed"

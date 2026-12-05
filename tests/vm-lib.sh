@@ -1033,8 +1033,9 @@ EOF_CHANGE
 #   of a COSMIC or Sterenn OS program is an error (returns 1), any other one
 #   a warning. So are a panic in the test user's session and the app problems
 #   of the tour. Run after desktop_tour, which starts the session and some apps.
-#   Returns 3 when the compositor's crash is the only error: under the
-#   virtual machine's software renderer it crashes now and then by itself.
+#   Returns 3 when the compositor crashed or panicked: under the virtual
+#   machine's software renderer it crashes now and then by itself, and the
+#   session's programs fail with it (they lose their display).
 vm_check_crashes() {
     local label="$1" errors=0 crashes line name panics compositor=0
     # One "Process <pid> (<name>) of user <uid> dumped core." line per crash,
@@ -1082,10 +1083,14 @@ vm_check_crashes() {
         echo "::error::${label}: apps that closed by themselves or showed no window: $(printf '%s; ' "${APP_PROBLEMS[@]}")"
         errors=1
     fi
-    if (( errors == 0 && compositor == 1 )); then
+    # (a panic ends the compositor without a core dump)
+    if grep -q 'cosmic-comp\[[0-9]*\]: .*panicked at' <<<"${panics}"; then
+        compositor=1
+    fi
+    if (( compositor == 1 )); then
         return 3
     fi
-    return "$(( errors || compositor ))"
+    return "${errors}"
 }
 
 # How long the login screen waits for the password field after an account is

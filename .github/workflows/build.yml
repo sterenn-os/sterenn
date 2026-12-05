@@ -433,8 +433,8 @@ jobs:
         uses: ./.github/actions/vm-test-setup
 
       # 50 minutes: the full test takes about 30, and a slow runner must not
-      # fail a build of main. Twice that: when the compositor's crash is its
-      # only error (exit code 75), the test runs again once, and the summary
+      # fail a build of main. Twice that: when the compositor crashed in the
+      # session (exit code 75), the test runs again once, and the summary
       # says so.
       - name: Boot test
         timeout-minutes: 100
@@ -454,8 +454,8 @@ jobs:
           status=0
           tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
           if [[ "${status}" == 75 ]]; then
-            echo "::warning::Only the compositor crashed: the boot test runs again once"
-            echo "Boot test of ${IMAGE_NAME}: only the compositor crashed, so it ran a second time (the first one's results are in first-try/)." >> "${GITHUB_STEP_SUMMARY}"
+            echo "::warning::The compositor crashed: the boot test runs again once"
+            echo "Boot test of ${IMAGE_NAME}: the compositor crashed, so it ran a second time (the first one's results are in first-try/)." >> "${GITHUB_STEP_SUMMARY}"
             mv "${out}" "${RUNNER_TEMP}/first-try"
             status=0
             tests/vm-boot-test.sh "localhost/${IMAGE_NAME}:${DEFAULT_TAG}" "${out}" || status=$?
