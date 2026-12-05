@@ -25,16 +25,15 @@ lead: The few things to know to feel at home: where things are, how to open an a
 
 **The dock**, at the bottom: your favorite apps. Click an icon to open its app.
 
-!shot dock | The dock: eight app icons, each with a number above it. | The dock.
+!shot dock | The dock: seven app icons, each with a number above it. | The dock.
 
 1. Sterenn OS Tools: updates, apps, backups and more.
 2. Firefox, the web browser.
-3. Thunderbird, for mail.
-4. Files.
-5. Terminal.
-6. Text Editor.
-7. COSMIC Store, for more apps.
-8. Settings.
+3. Files.
+4. Terminal.
+5. Text Editor.
+6. COSMIC Store, for more apps.
+7. Settings.
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 

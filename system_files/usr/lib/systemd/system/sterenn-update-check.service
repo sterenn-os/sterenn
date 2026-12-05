@@ -1,0 +1,15 @@
+# "Check now" in the Updates app: looks for a new version of the system as
+# the automatic update does first, without downloading it. sterenn-bootc
+# notes what it found for the app. A polkit rule
+# (20-sterenn-update-check.rules) lets any account start it; it is not
+# enabled.
+[Unit]
+Description=Look for a new version of the system
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-bootc upgrade --check
+# The same context as uupd's units, which run the same check
+SELinuxContext=system_u:unconfined_r:unconfined_t:s0

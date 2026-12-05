@@ -2,8 +2,9 @@
 // (updates_page.rs) and the toolbox's Update tile (overview.rs): what
 // `rpm-ostree status --json` lists (readable without root), the channel each
 // version follows, the note the last rollback left
-// (/var/lib/sterenn/update-hold), and the older stable versions the registry
-// offers (stable-YYYYMMDD tags).
+// (/var/lib/sterenn/update-hold), the new version the last check found
+// (/run/sterenn/update-found.json, written by sterenn-bootc), and the older
+// stable versions the registry offers (stable-YYYYMMDD tags).
 //
 // From the command line:
 //   sterenn-tools --status   what the page would show, as text (tests)
@@ -11,6 +12,8 @@
 
 /// The version left behind by the last rollback: "<digest> <version>"
 const HOLD: &str = "/var/lib/sterenn/update-hold";
+/// The new version the last check found, not downloaded yet
+const FOUND: &str = "/run/sterenn/update-found.json";
 const VENDOR: &str = "ghcr.io/sterenn-os/";
 
 /// --older and --status: Some(exit code) when one of them is given
@@ -43,6 +46,8 @@ pub struct Deployment {
     pub version: String,
     /// "ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable"
     reference: String,
+    /// "sha256:..." (empty when rpm-ostree does not give it)
+    digest: String,
     booted: bool,
     staged: bool,
 }
@@ -122,11 +127,45 @@ pub struct Status {
     pub started_by_hand: bool,
     /// Version left behind by the last rollback
     pub held: Option<String>,
+    /// What the last check found (see new_version)
+    pub found: Option<Found>,
     /// Whether updates go through (updates_checked.rs)
     pub health: crate::updates_checked::Health,
 }
 
+/// A new version in the registry, found by the last check
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Found {
+    pub version: String,
+    digest: String,
+}
+
+impl Found {
+    /// Its version as Sterenn OS shows it (F45.20261130.1)
+    pub fn shown_version(&self) -> String {
+        shown_version(&self.version)
+    }
+
+    /// The same image as this deployment (by its version when a digest is
+    /// missing)
+    fn is(&self, deployment: &Deployment) -> bool {
+        if self.digest.is_empty() || deployment.digest.is_empty() {
+            self.version == deployment.version
+        } else {
+            self.digest == deployment.digest
+        }
+    }
+}
+
 impl Status {
+    /// The version the last check found, unless it is already on the disk
+    /// (running, or downloaded since by the automatic update)
+    pub fn new_version(&self) -> Option<&Found> {
+        let found = self.found.as_ref()?;
+        let on_disk = found.is(&self.booted) || self.staged.as_ref().is_some_and(|d| found.is(d));
+        (!on_disk && !self.rollback_queued).then_some(found)
+    }
+
     /// The channel the next restart follows (switching channel stages the
     /// image of the new one)
     pub fn channel(&self) -> Option<Channel> {
@@ -185,7 +224,24 @@ pub fn read_status() -> Result<Status, String> {
     };
     let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
     status.health = crate::updates_checked::health();
+    let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON").unwrap_or_else(|| FOUND.into());
+    status.found = std::fs::read_to_string(found)
+        .ok()
+        .and_then(|json| parse_found(&json));
     Ok(status)
+}
+
+/// sterenn-bootc's note: {"version": "45.20261208", "digest": "sha256:..."}
+fn parse_found(json: &str) -> Option<Found> {
+    let value: serde_json::Value = serde_json::from_str(json).ok()?;
+    let field = |key: &str| value[key].as_str().unwrap_or_default().to_owned();
+    let digest = field("digest");
+    let mut version = field("version");
+    // An image without a version label: its digest, shortened
+    if version.is_empty() {
+        version = digest.chars().take(19).collect();
+    }
+    (!version.is_empty()).then_some(Found { version, digest })
 }
 
 /// The status from rpm-ostree's JSON and from the note the last rollback
@@ -199,6 +255,10 @@ fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         .map(|d| Deployment {
             version: d["version"].as_str().unwrap_or("?").to_owned(),
             reference: d["container-image-reference"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            digest: d["container-image-reference-digest"]
                 .as_str()
                 .unwrap_or_default()
                 .to_owned(),
@@ -223,6 +283,7 @@ fn parse_status(json: &str, hold: Option<&str>) -> Result<Status, String> {
         started_by_hand,
         held,
         health: Default::default(),
+        found: None,
     })
 }
 
@@ -392,6 +453,78 @@ mod tests {
         assert_eq!(status.previous, None);
         assert!(!status.rollback_queued);
         assert!(!status.started_by_hand);
+    }
+
+    /// The version a check found shows until it is on the disk, never
+    /// while going back to the previous version
+    #[test]
+    fn says_the_new_version_found() {
+        let stable = format!("{IMAGE}:stable");
+        let with_digests = |deployments: &[(&str, bool, bool, &str)]| {
+            let deployments: Vec<serde_json::Value> = deployments
+                .iter()
+                .map(|(version, booted, staged, digest)| {
+                    serde_json::json!({
+                        "version": version,
+                        "container-image-reference": stable,
+                        "container-image-reference-digest": digest,
+                        "booted": booted,
+                        "staged": staged,
+                    })
+                })
+                .collect();
+            serde_json::json!({ "deployments": deployments }).to_string()
+        };
+        let found = parse_found(r#"{"version":"45.20261208","digest":"sha256:new"}"#);
+        assert_eq!(found.as_ref().unwrap().shown_version(), "F45.20261208");
+
+        let mut status = parse_status(
+            &with_digests(&[("45.20261203.2", true, false, "sha256:old")]),
+            None,
+        )
+        .unwrap();
+        status.found = found.clone();
+        assert_eq!(status.new_version(), found.as_ref());
+
+        // Downloaded since: the version waiting for a restart says it
+        let mut status = parse_status(
+            &with_digests(&[
+                ("45.20261208", false, true, "sha256:new"),
+                ("45.20261203.2", true, false, "sha256:old"),
+            ]),
+            None,
+        )
+        .unwrap();
+        status.found = found.clone();
+        assert_eq!(status.new_version(), None);
+
+        // Without digests (an older rpm-ostree), by the version
+        let mut status =
+            parse_status(&json(&[("45.20261208", &stable, true, false)]), None).unwrap();
+        status.found = found.clone();
+        assert_eq!(status.new_version(), None);
+
+        // While going back to the previous version
+        let mut status = parse_status(
+            &with_digests(&[
+                ("45.20261126", false, false, "sha256:before"),
+                ("45.20261203.2", true, false, "sha256:old"),
+            ]),
+            Some("sha256:old 45.20261203.2\n"),
+        )
+        .unwrap();
+        status.found = found;
+        assert_eq!(status.new_version(), None);
+
+        // A note that says nothing, and an image without a version label
+        assert_eq!(parse_found("{}"), None);
+        assert_eq!(parse_found("not JSON"), None);
+        assert_eq!(
+            parse_found(r#"{"version":"","digest":"sha256:0123456789abcdef"}"#)
+                .unwrap()
+                .version,
+            "sha256:0123456789ab"
+        );
     }
 
     /// What cannot be read is an error with its cause, which the page

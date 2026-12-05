@@ -116,7 +116,7 @@ flatpak kill org.example.App
 
 ## Updates do not install {#no-updates | Updates}
 1. Check that the computer is connected to the internet.
-2. Open **Sterenn OS Tools**, then **Update**, and click **Check now**.
+2. Open **Sterenn OS Tools**, then **Update**, and click **Check now**, then **Download** if a new version shows.
 3. The page says **Updates are paused**? The computer stays on a version you chose: click **Resume updates**.
 4. The disk is full? See [Free up space](../files/#free-up-space).
 

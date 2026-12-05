@@ -13,7 +13,7 @@
 # Getting started
 desktop              desktop                    1920x1068+0+12
 panel                desktop                    panel:12
-dock                 desktop                    dock:8
+dock                 desktop                    dock:7
 app-library          app-library                part
 quick-menu           quick-menu                 part
 shortcuts            shortcuts                  window

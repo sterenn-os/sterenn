@@ -100,6 +100,10 @@ echo "${live_banner}"
 while IFS= read -r line; do
     [[ "${line}" == "FAIL "* ]] && error "Live session: ${line#FAIL }"
 done <<< "${live_banner}"
+# The dock's flatpaks (Firefox) that come in the ISO, for the installer to
+# copy to the disk (none in an older ISO)
+live_flatpaks="$(vm 'flatpak list --system --app --columns=application' || true)"
+echo "Flatpaks in the live session: ${live_flatpaks//$'\n'/ }"
 
 # The live session's time zone, found from the network with Fedora's GeoIP
 # service: the installer starts on it. That service is outside Sterenn OS,
@@ -287,6 +291,27 @@ fi
 vm_check_system installed || errors=1
 vm_check_tuning installed || errors=1
 
+# The dock's flatpaks are there from the first login: copied from the ISO,
+# not installed by the first boot (flatpak-preinstall.service), which can
+# end after the login and leave blank icons in the dock until then
+if [[ -n "${live_flatpaks}" ]]; then
+    btime="$(vm "awk '/^btime/ { print \$2 }' /proc/stat")"
+    for app in ${live_flatpaks}; do
+        deployed="$(vm "stat -c %Y /var/lib/flatpak/app/${app}/current/active/deploy" 2>/dev/null || true)"
+        if [[ -z "${deployed}" ]]; then
+            error "${app} came in the ISO but is not on the installed system"
+        elif (( deployed >= btime )); then
+            error "${app} was installed by the first boot, not copied from the ISO"
+        fi
+    done
+    # In the language chosen in the installer
+    lang="${KS_LANG%%_*}"
+    vm "test -d /var/lib/flatpak/runtime/org.mozilla.firefox.Locale/x86_64/stable/active/files/${lang}" \
+        || echo "::warning::Firefox came without its '${lang}' translation"
+else
+    echo "::notice::The ISO has no flatpaks yet: the dock's apps come with the first boot"
+fi
+
 fstype="$(vm 'findmnt -n -o FSTYPE /sysroot' || true)"
 [[ "${fstype}" == btrfs ]] || error "The system is on '${fstype}', not btrfs"
 # Compression chosen by the installer profile, applied at boot by
@@ -342,8 +367,25 @@ if vm "test -f /etc/xdg/autostart/io.github.sterenn_os.FirstSteps.desktop"; then
         || error "The user made in the installer will not get the first steps tour"
 fi
 
-vm 'timeout 300 bootc upgrade --check' \
-    || echo "::warning::bootc upgrade --check failed on the installed system"
+# The first update check, as uupd runs it: while the followed tag still
+# serves the image of the ISO, there is nothing to download. bootc alone
+# offers it again, as the installer pulled no image by that tag.
+found=""
+if raw="$(vm 'timeout 300 bootc upgrade --check')"; then
+    echo "${raw}"
+    found="$(sed -n 's/^  Digest: //p' <<<"${raw}" | head -n 1)"
+else
+    echo "::warning::bootc upgrade --check failed on the installed system"
+fi
+if [[ -n "${found}" && "${found}" == "$(vm_booted_digest)" ]]; then
+    if vm "grep -q 'the one running' /usr/libexec/sterenn-bootc"; then
+        check="$(vm 'timeout 300 /usr/libexec/sterenn-bootc upgrade --check' || true)"
+        [[ "${check}" == *"No changes in:"* ]] \
+            || error "The first update check offers the installed version again: ${check}"
+    else
+        echo "::notice::The installed image offers its own version again at its first update check (fixed in newer images)"
+    fi
+fi
 
 # The user made in the installer can log in. Only one screenshot: the full
 # desktop tour already runs in the boot test of every build (vm-boot-test.sh).

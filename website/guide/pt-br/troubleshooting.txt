@@ -116,7 +116,7 @@ flatpak kill org.example.App
 
 ## As atualizações não se instalam {#no-updates | Atualizações}
 1. Confira se o computador está conectado à internet.
-2. Abra as **Ferramentas do Sterenn OS**, depois **Atualizar**, e clique em **Verificar agora**.
+2. Abra as **Ferramentas do Sterenn OS**, depois **Atualizar**, e clique em **Verificar agora** e depois em **Baixar**, se aparecer uma nova versão.
 3. A página diz **As atualizações estão pausadas**? O computador fica numa versão que você escolheu: clique em **Retomar as atualizações**.
 4. O disco está cheio? Veja [Liberar espaço](../files/#free-up-space).
 

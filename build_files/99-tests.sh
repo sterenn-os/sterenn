@@ -152,19 +152,17 @@ for id in com.system76.CosmicTheme.Mode com.system76.CosmicBackground \
     fi
 done
 test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
-# Dock: Sterenn OS Tools first (the launcher is in the panel). Firefox and
-# Thunderbird are flatpaks (COSMIC's default lists the Firefox RPM id
-# "firefox"). Every pinned app is either a first-boot flatpak (its icon in
+# Dock: Sterenn OS Tools first (the launcher is in the panel). Firefox is a
+# flatpak (COSMIC's default lists the Firefox RPM id "firefox"). Every pinned app is either a first-boot flatpak (its icon in
 # the theme's style: check_app_icons.py below) or in the image, with an icon
 # in the Sterenn OS icon theme (its layer, Tela and their aliases) or one of
-# our own (hicolor, as Tools' sterenn-tools). A first-boot flatpak is often
-# installed after the first login: sterenn-dock-refresh then shows its icon in
-# the dock, which reads the launchers only when it starts.
+# our own (hicolor, as Tools' sterenn-tools). The live ISO brings the pinned
+# flatpaks; elsewhere the first boot often installs them after the first
+# login: sterenn-dock-refresh then shows their icons in the dock, which reads
+# the launchers only when it starts.
 APP_LIST=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 test "$(grep -o '"[^"]*"' "${APP_LIST}" | head -n 1)" = '"io.github.sterenn_os.Tools"'
-for app in org.mozilla.firefox org.mozilla.thunderbird; do
-    grep -q "\"${app}\"" "${APP_LIST}"
-done
+grep -q '"org.mozilla.firefox"' "${APP_LIST}"
 dock_apps="$(grep -o '"[^"]*"' "${APP_LIST}" | tr -d '"')"
 [[ -n "${dock_apps}" ]]
 for app in ${dock_apps}; do
@@ -832,6 +830,12 @@ for unit in uupd.service uupd-manual.service; do
     systemctl cat "${unit}" | grep -qx 'Environment=UUPD_BOOTC_BINARY=/usr/libexec/sterenn-bootc' \
         || { echo "${unit} does not run bootc through sterenn-bootc"; exit 1; }
 done
+# ... and only looks for a new version through sterenn-update-check.service,
+# which any account may start too; "Download" then starts uupd-manual.service
+grep -qx 'ExecStart=/usr/libexec/sterenn-bootc upgrade --check' \
+    /usr/lib/systemd/system/sterenn-update-check.service
+systemd-analyze verify sterenn-update-check.service
+grep -q '"sterenn-update-check.service"' /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
 # Wrong arguments are refused before anything runs
 if /usr/libexec/sterenn-updates-helper channel dev 2>/dev/null; then
     echo "sterenn-updates-helper accepted the dev channel"; exit 1

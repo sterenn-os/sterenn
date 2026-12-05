@@ -16,7 +16,7 @@ Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, ou l'application **Mises 
 !shot update | Mettre à jour : la version actuelle avec Vérifier maintenant, une nouvelle version prête avec un bouton Redémarrer, puis Nouveautés, vos applications et les mises à jour des appareils. | Mettre à jour, dans Outils Sterenn OS : une nouvelle version est prête.
 
 - **Nouveautés**, **Lire** : les derniers changements, en quelques lignes.
-- **Vérifier maintenant** cherche une mise à jour tout de suite. Il demande le mot de passe d'un parent ou d'un administrateur.
+- **Vérifier maintenant** cherche une nouvelle version tout de suite, sans la télécharger. S'il y en a une, la page affiche son numéro : **Télécharger** la prépare pour le prochain redémarrage, sinon la mise à jour automatique s'en charge.
 
 Les mises à jour ne passent plus depuis plusieurs jours, ou les mises à jour automatiques ont été coupées ? La première ligne le dit, avec un signe d'avertissement, tout comme le haut de la boîte à outils. **Les réactiver** demande le mot de passe d'un parent ou d'un administrateur.
 
