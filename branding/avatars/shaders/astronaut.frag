@@ -1,5 +1,5 @@
-// An astronaut, head and shoulders: white helmet, gold visor mirroring the
-// Earth and the Sun.
+// An astronaut, head and shoulders: white helmet with its lamps, gold visor
+// mirroring the Earth and the Sun, the suit's controls on the chest.
 const float S = .46;
 const vec3 C = vec3(.0137, .17, 0.);
 mat3 pose() { return rotX(radians(5.)) * rotY(radians(-22.)) * rotZ(radians(-3.)); }
@@ -17,8 +17,9 @@ vec2 obj(vec3 q) {
   res = opU(res, vec2(length(vec2(o * .85, l - 1.005)) - .055, 3.));
   res = opU(res, vec2(sdRoundCyl(q - vec3(0, -.93, .02), .085, .74, .04), 4.));
   vec3 a = vec3(abs(q.x), q.yz);
-  // ear pieces
+  // hinges of the visor, a lamp at each temple
   res = opU(res, vec2(sdRoundCyl((a - vec3(.985, -.08, -.06)).yxz, .07, .2, .03), 8.));
+  res = opU(res, vec2(sdRoundBox(rotY(radians(-38.)) * (a - vec3(.78, .6, .5)), vec3(.13, .1, .1), .035), 11.));
   // suit: chest, shoulders, arms, collar
   float body = sdEllipsoid(q - vec3(0, -2.25, -.12), vec3(1.55, 1.3, 1.02));
   body = smin(body, sdSphere(a - vec3(1.42, -1.82, -.12), .62), .35);
@@ -26,11 +27,13 @@ vec2 obj(vec3 q) {
   body = smin(body, sdTorus(q - vec3(0, -1.08, .02), .78, .17), .12);
   res = opU(res, vec2(body, 5.));
   // chest pack and backpack
-  vec3 c = rotX(radians(-14.)) * (q - vec3(0, -2.02, .93));
+  vec3 c = rotX(radians(-14.)) * (q - vec3(0, -1.94, .95));
   res = opU(res, vec2(sdRoundBox(c, vec3(.56, .36, .16), .07), 6.));
   res = opU(res, vec2(sdRoundBox(q - vec3(0, -1.55, -1.0), vec3(1.16, 1.3, .44), .22), 7.));
-  res = opU(res, vec2(sdCapsule(q, vec3(.86, -.3, -1.05), vec3(.86, .62, -1.05), .028), 11.));
-  res = opU(res, vec2(sdSphere(q - vec3(.86, .66, -1.05), .06), 12.));
+  // on the chest pack: a dial, three switches under their guard
+  res = opU(res, vec2(sdRoundCyl((c - vec3(.34, -.04, .18)).xzy, .05, .11, .02), 12.));
+  float sw = sdCapsule(vec3(abs(c.x + .2) > .08 ? abs(c.x + .2) - .16 : c.x + .2, c.yz), vec3(0, -.14, .15), vec3(0, -.1, .23), .022);
+  res = opU(res, vec2(min(sw, sdRoundBox(c - vec3(-.2, -.24, .17), vec3(.27, .018, .05), .012)), 12.));
   return res;
 }
 vec2 map(vec3 p) {
@@ -80,21 +83,26 @@ void main() {
       m.alb = mix(m.alb, hex(0xc8372d), arm);
     }
     else if (hit.y == 6.) {
-      vec3 c = rotX(radians(-14.)) * (q - vec3(0, -2.02, .93));
-      m = Mat(hex(0xcfd3d6), .5, 0., vec3(0));
-      float scr = smoothstep(.02, .0, box2(c.xy - vec2(-.2, .05), vec2(.22, .16), .04));
-      m.alb = mix(m.alb, hex(0x16202c), scr); m.rough = mix(m.rough, .12, scr);
-      m.emit = hex(0x39c0ff) * .5 * scr * smoothstep(.0, .02, sin(c.y * 60.) * .5 + .3) * step(c.x, -.08);
-      vec2 kn = c.xy - vec2(.26, .12);
-      m.alb = mix(m.alb, hex(0xd8402f), smoothstep(.085, .07, length(kn)));
-      m.alb = mix(m.alb, hex(0xe7b53a), smoothstep(.085, .07, length(kn - vec2(0., -.22))));
+      // the chest pack under its cloth cover: a small screen, a red valve
+      vec3 c = rotX(radians(-14.)) * (q - vec3(0, -1.94, .95));
+      m = Mat(hex(0xd4d5d1) * (.92 + .12 * fbm(q * 9., 4)), .7, 0., vec3(0));
+      m.alb *= 1. - .35 * smoothstep(.02, .008, abs(box2(c.xy, vec2(.5, .3), .06)));
+      float scr = smoothstep(.015, .0, box2(c.xy - vec2(-.2, .14), vec2(.25, .09), .025));
+      m.alb = mix(m.alb, hex(0x10161c), scr); m.rough = mix(m.rough, .12, scr);
+      m.emit = hex(0x8dffb8) * .22 * scr * step(.35, hash12(floor(c.xy * vec2(46., 22.)))) * step(abs(fract(c.y * 22.) - .5), .3) * step(abs(c.y - .14), .06) * step(abs(c.x + .2), .21);
+      m.alb = mix(m.alb, hex(0xb3261c), smoothstep(.05, .04, length(c.xy - vec2(.36, .2))));
     }
     else if (hit.y == 7.) m = Mat(hex(0xbfc2c4) * (.85 + .2 * fbm(q * 6., 4)), .8, 0., vec3(0));
-    else if (hit.y == 11.) m = Mat(hex(0x9aa3ad), .3, 1., vec3(0));
-    else if (hit.y == 12.) m = Mat(hex(0xd8402f), .4, 0., vec3(0));
+    else if (hit.y == 11.) {
+      // lamp: a white housing, its glass lit from inside
+      vec3 l = rotY(radians(-38.)) * (vec3(abs(q.x), q.yz) - vec3(.78, .6, .5));
+      float glass = smoothstep(.085, .07, length(l.xy)) * step(.06, l.z);
+      m = Mat(mix(hex(0xe2e1dc), hex(0x2a2d33), glass), mix(.4, .1, glass), 0., hex(0xfff1cf) * 1.6 * glass * smoothstep(.07, .0, length(l.xy)));
+    }
+    else if (hit.y == 12.) m = Mat(hex(0x8e949c), .35, .9, vec3(0));
     else if (hit.y == 8.) {
       m = Mat(hex(0xdcdfe2), .4, 0., vec3(0));
-      m.alb = mix(m.alb, hex(0xc8372d), smoothstep(.12, .105, length(q.yz - vec2(-.08, -.06))));
+      m = Mat(mix(m.alb, hex(0x5d646e), smoothstep(.12, .105, length(q.yz - vec2(-.08, -.06)))), .4, .5 * smoothstep(.12, .105, length(q.yz - vec2(-.08, -.06))), vec3(0));
     }
     if (hit.y == 2.) {
       vec3 r = reflect(rd, n);

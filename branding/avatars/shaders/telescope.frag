@@ -1,7 +1,12 @@
-// A telescope on its mount and wooden tripod, its lens turned to the sky.
+// A telescope on its mount and wooden tripod, its lens turned to the sky,
+// set up on a stony hilltop.
 const float S = .80;
-const vec3 C = vec3(.0645, .0517, 0.);
-mat3 pose() { return rotX(radians(8.)) * rotY(radians(38.)); }
+const vec3 C = vec3(.0655, .0634, 0.);
+mat3 pose() { return rotY(radians(38.)); }
+// The camera looks down a little, at the top of a wide rise.
+const float PITCH = radians(12.);
+const float RISE = 11.;
+const float SOIL = C.y - S * .935;
 const vec3 HEAD = vec3(0, .16, 0);
 // The mount's cross axis: the counterweight hangs along it, the tube rides
 // on its other end.
@@ -51,14 +56,27 @@ vec2 obj(vec3 q) {
   res = opU(res, vec2(tray, 2.));
   return res;
 }
+float rocks(vec3 p) {
+  float d = min(rock(p, vec4(-.78, .5, .07, 1.), SOIL, RISE), rock(p, vec4(.9, .2, .05, 2.), SOIL, RISE));
+  d = min(d, min(rock(p, vec4(-.35, 1.2, .04, 3.), SOIL, RISE), rock(p, vec4(.62, 1.0, .09, 4.), SOIL, RISE)));
+  return min(d, min(rock(p, vec4(-1.15, -.5, .11, 5.), SOIL, RISE), rock(p, vec4(.3, 1.5, .035, 6.), SOIL, RISE)));
+}
+float soil(vec3 p) {
+  float d = length(p - vec3(0, SOIL - RISE, 0)) - RISE;
+  if (d > .3) return d;
+  d -= .2 * smoothstep(.9, 2.6, length(p.xz - C.xz)) * (fbm(vec3(p.xz * .6, 5.), 3) - .45);
+  return d - .012 * fbm(vec3(p.xz * 5., 1.), 4);
+}
 vec2 map(vec3 p) {
   vec2 r = obj(transpose(pose()) * (p - C) / S);
-  return vec2(r.x * S * .85, r.y);
+  float g = soil(p);
+  return opU(vec2(r.x * S * .85, r.y), vec2(min(g, g < .4 ? rocks(p) : g) * .75, 9.));
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = backdrop(uv);
-  vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
+  mat3 cam = rotX(-PITCH);
+  vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
   if (hit.y > 0.) {
@@ -75,6 +93,14 @@ void main() {
       m = Mat(mix(hex(0x9a5f2c), hex(0x5e3414), grain), .5, 0., vec3(0));
     }
     else if (hit.y == 7.) m = Mat(hex(0xc9ced4), .22, 1., vec3(0));
+    else if (hit.y == 9.) {
+      // a hilltop: bare earth and stones, short grass wherever it took
+      float stone = step(rocks(p), soil(p));
+      vec3 grit = mix(hex(0x6a5a47), hex(0x3d3329), fbm(vec3(p.xz * 2.4, 0.), 5)) * (.75 + .5 * fbm(vec3(p.xz * 30., 2.), 3));
+      float grass = smoothstep(.4, .54, fbm(vec3(p.xz * 1.5, 9.), 4) + .12 * fbm(vec3(p.xz * 12., 4.), 3));
+      grit = mix(grit, mix(hex(0x2f4a16), hex(0x5d7a26), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
+      m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone), .95, 0., vec3(0));
+    }
     col = light(p, n, v, m);
     if (hit.y == 3.) {
       // the lens: coated glass, mirroring the sky in blue and violet

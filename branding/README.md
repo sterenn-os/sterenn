@@ -239,15 +239,18 @@ The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each on
 a disc with a sky of its own color and a thin light edge, which sets it off
-from a wallpaper of the same color. Outside the disc the picture is
+from a wallpaper of the same color. The Moon, the Earth, the Sun, the two
+giant planets and the galaxy are the real ones, from NASA's pictures and
+maps. Outside the disc the picture is
 transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
 without one, is a link to `planet.png`.
 
 Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 
 - `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
-  sun, the objects are scenes of simple shapes, ray marched (`march.glsl`);
-  `lib.glsl` holds the noise, the shapes, the sky and the finish
+  sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
+  the rover, the lander, the radio dish and the telescope on a ground of
+  their own; `lib.glsl` holds the noise, the shapes, the sky and the finish
 - `avatars/avatars.json`: for each picture, the two colors of its sky, the
   seed of its stars, its textures, the color of the ground it stands on and
   the axes along which its subject is centered
@@ -255,8 +258,12 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
   in Playwright's headless Chromium
 - `avatars/build.py`: renders each picture at four times its size, scales it
   down, cuts the disc and draws its edge
-- `avatars/landmask.py`: the land of the Earth avatar (`avatars/land.png`),
-  from Natural Earth
+- `avatars/*.jpg`: the textures, from NASA (see Licenses), saved without
+  their metadata. `earth.jpg`, `giant.jpg` (Neptune) and `ringed.jpg`
+  (Saturn) are maps as published, `galaxy.jpg` is the picture scaled to
+  2048 px wide
+- `avatars/disc.py moon|sun SOURCE.jpg OUT.jpg`: cuts `moon.jpg` and
+  `sun.jpg`, the disc alone, out of NASA's picture
 
 `build.py` also checks that the 22 skies stay far apart from one another and
 that each subject listed as centered sits in the middle of its picture, to
@@ -285,7 +292,11 @@ repository's Apache-2.0 license. Third-party parts shipped in the image:
 |------|--------|---------|
 | Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) SemiBold | SIL Open Font License 1.1 |
 | Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
-| Land of the Earth avatar (`avatars/land.png`) | [Natural Earth](https://www.naturalearthdata.com), 1:50m land | Public domain |
+| Moon avatar (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
+| Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
+| Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
+| Earth avatar (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory, as in [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (`images/`) | Public domain |
+| Giant planets of the orbit and planet avatars (`avatars/giant.jpg`, `avatars/ringed.jpg`) | Maps of Neptune and Saturn, [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (`Images and Textures`) | Public domain |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |

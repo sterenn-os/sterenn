@@ -51,7 +51,7 @@
     ],
     "seed": 2,
     "textures": {
-      "land": "land.png"
+      "earth": "earth.jpg"
     }
   },
   "eclipse": {
@@ -66,7 +66,10 @@
       "#1c3f7a",
       "#142a5c"
     ],
-    "seed": 61
+    "seed": 61,
+    "textures": {
+      "galaxy": "galaxy.jpg"
+    }
   },
   "lander": {
     "sky": [
@@ -82,21 +85,30 @@
       "#3f6f8a",
       "#234459"
     ],
-    "seed": 5
+    "seed": 5,
+    "textures": {
+      "moon": "moon.jpg"
+    }
   },
   "orbit": {
     "sky": [
       "#9a7410",
       "#523d08"
     ],
-    "seed": 131
+    "seed": 131,
+    "textures": {
+      "giant": "giant.jpg"
+    }
   },
   "planet": {
     "sky": [
       "#2f5fc8",
       "#16307a"
     ],
-    "seed": 9
+    "seed": 9,
+    "textures": {
+      "ringed": "ringed.jpg"
+    }
   },
   "radio-dish": {
     "sky": [
@@ -104,7 +116,8 @@
       "#4a2a10"
     ],
     "seed": 191,
-    "centered": "x"
+    "centered": "x",
+    "ground": "#6e5a44"
   },
   "rocket": {
     "sky": [
@@ -143,7 +156,10 @@
       "#8a2230",
       "#4a0f1c"
     ],
-    "seed": 81
+    "seed": 81,
+    "textures": {
+      "sun": "sun.jpg"
+    }
   },
   "station": {
     "sky": [
@@ -159,7 +175,8 @@
       "#2a4c12"
     ],
     "seed": 181,
-    "centered": "xy"
+    "centered": "xy",
+    "ground": "#566b2c"
   },
   "ufo": {
     "sky": [

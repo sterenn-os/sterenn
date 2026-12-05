@@ -1,5 +1,6 @@
-// A ringed giant: bands of cloud, rings with their gaps, the shadows each
-// casts on the other.
+// A ringed giant: its bands of cloud (ringed.jpg, NASA's map of Saturn),
+// rings with their gaps, the shadows each casts on the other.
+uniform sampler2D ringed;
 const float RP = .42, RIN = .53, ROUT = .95;
 float ringAlpha(float rho) {
   float x = (rho - RIN) / (ROUT - RIN);
@@ -41,13 +42,10 @@ void main() {
     float lat = asin(clamp(dot(n, N), -1., 1.));
     vec3 e1 = normalize(cross(N, vec3(0, 0, 1))), e2 = cross(N, e1);
     float lon = atan(dot(n, e1), dot(n, e2));
-    vec3 q = vec3(cos(lat) * cos(lon), sin(lat), cos(lat) * sin(lon));
-    float t = lat + .035 * (fbm(vec3(q.x * 3., lat * 9., q.z * 3.), 5) - .5) + .012 * (fbm(vec3(q.x * 9., lat * 30., q.z * 9.), 4) - .5);
-    float band = vnoise(vec3(t * 9., 1.3, 0.)) * .6 + vnoise(vec3(t * 23., 4.1, 0.)) * .3 + vnoise(vec3(t * 55., 2.7, 0.)) * .1;
-    vec3 pc = mix(hex(0xb98a4e), hex(0xf0dcae), smoothstep(.25, .7, band));
-    pc = mix(pc, hex(0x8e6238), smoothstep(.34, .2, band) * .8);
-    pc = mix(pc, hex(0xd9b98a), .25 * fbm(vec3(q.x * 6., lat * 40., q.z * 6.), 4));
-    pc = mix(pc, hex(0x7f8a8c), smoothstep(1.05, 1.4, abs(lat)) * .6);
+    vec3 pc = srgb(texture(ringed, vec2(lon / (2. * PI) + .5, lat / PI + .5)).rgb);
+    // the map is too vivid: bring it back to the pale gold the eye sees
+    pc = pow(mix(vec3(dot(pc, vec3(.3, .6, .1))), pc, .55), vec3(1.5)) * vec3(1.06, .97, .82) * 1.75;
+    pc = mix(pc, hex(0x8b9496), smoothstep(1.05, 1.4, abs(lat)) * .55);
     float ndl = dot(n, L);
     float day = smoothstep(-.1, .75, ndl);
     // shadow of the rings on the planet

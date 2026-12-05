@@ -1,37 +1,27 @@
-// The Sun: grains of hot gas, a few spots, arches of fire at the limb.
+// The Sun as the Solar Dynamics Observatory sees it in extreme ultraviolet
+// (sun.jpg, NASA): its mottled gas, its bright regions and a great
+// prominence, in the colors of fire.
+uniform sampler2D sun;
 const float R = .60;
+const float DISC = .8403;   // radius of the Sun in sun.jpg, in half-widths
+// from the dark lanes to the brightest regions
+vec3 fire(float heat) {
+  vec3 c = mix(hex(0x8f1f08), hex(0xe2560c), smoothstep(.08, .25, heat));
+  c = mix(c, hex(0xffa51e), smoothstep(.24, .42, heat));
+  return mix(c, hex(0xfff0c0), smoothstep(.45, .9, heat));
+}
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = backdrop(uv);
-  float r = length(uv), a = atan(uv.y, uv.x);
-  // corona and arches outside the disc
-  float out_ = max(r - R, 0.);
-  vec3 pol = vec3(cos(a), sin(a), 0.);
-  float wisp = ridged(pol * 2.6 + vec3(0, 0, out_ * 3.), 5);
-  float arch = ridged(pol * 5. + vec3(3., 1., out_ * 9.), 4);
-  col += hex(0xff8a2a) * exp(-out_ / .085) * (.25 + .9 * wisp) * .75;
-  col += hex(0xffd06a) * exp(-out_ / .03) * .8;
-  col += hex(0xff5a2a) * smoothstep(.62, .95, arch) * exp(-out_ / .07) * 1.6 * step(R, r);
-  if (r < R + .004) {
-    vec3 n = vec3(uv, sqrt(max(R * R - r * r, 0.))) / R;
-    vec3 q = rotY(.5) * rotX(-.3) * n;
-    // grains: small bright cells with darker lanes
-    float g = fbm(q * 34., 4), g2 = fbm(q * 9. + .7 * warp(q, 5.), 5), big = fbm(q * 3., 4);
-    float t = .55 + .5 * (g - .5) + .7 * (g2 - .5);
-    // spots: a few dark cores with a lighter fringe
-    float sp = smoothstep(.735, .775, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
-    float core = smoothstep(.785, .81, fbm(q * 2.3 + 11., 3) + .22 * smoothstep(.5, .1, abs(q.y)) - .08);
-    vec3 hot = mix(hex(0xe8641a), hex(0xffc23a), smoothstep(.25, .7, t));
-    hot = mix(hot, hex(0xfff3c4), smoothstep(.68, .95, t + (big - .5) * .5));
-    // none at the limb, where a spot would notch the edge
-    float inside = smoothstep(.3, .55, n.z);
-    hot = mix(hot, hex(0xa83a10), sp * .7 * inside);
-    hot = mix(hot, hex(0x4a1606), core * inside);
-    // darker, redder towards the limb
-    float mu = n.z;
-    hot *= mix(vec3(.55, .32, .2), vec3(1.), pow(mu, .55)) * 1.55;
-    hot += hex(0xffd88a) * smoothstep(.7, .95, ridged(q * 6. + 4., 4)) * (1. - mu) * .7;
-    col = mix(col, hot, smoothstep(R + .004, R - .004, r));
-  }
+  float r = length(uv), out_ = max(r - R, 0.);
+  // glow of the corona around the disc
+  col += hex(0xff8a2a) * exp(-out_ / .09) * .55 + hex(0xffd06a) * exp(-out_ / .028) * .5;
+  vec2 t = uv / R * DISC;
+  float heat = dot(texture(sun, t * .5 + .5).rgb, vec3(1. / 3.)) * step(max(abs(t.x), abs(t.y)), .995);
+  // the disc is whole, what leaps off its limb is as thick as it is bright
+  float body = max(smoothstep(R * 1.005, R * .985, r), smoothstep(.03, .2, heat));
+  // a little darker and redder towards the limb, as a ball of gas is
+  float mu = sqrt(max(1. - r * r / (R * R), 0.));
+  col = mix(col, fire(heat) * mix(vec3(.8, .66, .6), vec3(1.), pow(mu, .6)) * 1.5, body);
   fragColor = finish(col, gl_FragCoord.xy);
 }

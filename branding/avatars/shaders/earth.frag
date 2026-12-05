@@ -1,6 +1,6 @@
-// The Earth seen from above Europe and Africa: Natural Earth land, clouds,
-// a thin blue atmosphere.
-uniform sampler2D land;
+// The Earth seen from above Europe and Africa: NASA's Blue Marble (earth.jpg)
+// under clouds and a thin blue atmosphere.
+uniform sampler2D earth;
 const float R = .70;
 float clouds(vec3 q) {
   float lat = asin(q.y);
@@ -23,27 +23,10 @@ void main() {
     mat3 M = rotY(radians(14.)) * rotX(radians(-27.)) * rotZ(radians(-12.));
     vec3 q = M * n, Lp = M * L;
     float lat = asin(clamp(q.y, -1., 1.)), lon = atan(q.x, q.z);
-    float m = texture(land, vec2(lon / (2. * PI) + .5, lat / PI + .5)).r;
-    float isLand = smoothstep(.44, .56, m);
-    float deg = degrees(lat), alat = abs(deg), dlon = degrees(lon);
-    float nz = fbm(q * 5., 6), nf = fbm(q * 22. + 3., 5);
-    // land: forest, grass, sand, tundra, snow by latitude, broken up by noise
-    float wet = exp(-pow((deg - 1.) / 9., 2.)) * smoothstep(.3, .55, nz + .12);
-    float arid = exp(-pow((alat - 23.) / 9.5, 2.)) * smoothstep(.28, .5, nz + nf * .25 + .1);
-    arid = max(arid, exp(-pow((deg - 24.) / 8.5, 2.)) * smoothstep(-22., -8., dlon) * smoothstep(64., 50., dlon));
-    vec3 lc = mix(hex(0x6b8140), hex(0x23491f), sat(wet + smoothstep(44., 58., deg) * .7));
-    lc = mix(lc, hex(0x87924f), smoothstep(.35, .7, nf) * .5);
-    lc = mix(lc, mix(hex(0xd2ae72), hex(0xb48a55), nf), sat(arid * 1.25));
-    lc = mix(lc, hex(0x7b7d62), smoothstep(60., 68., deg + (nz - .5) * 10.));
-    float ice = smoothstep(69., 74., deg + (nz - .5) * 9.);
-    ice = max(ice, smoothstep(59., 63., deg) * smoothstep(-64., -56., dlon) * smoothstep(-16., -24., dlon));
-    ice = max(ice, smoothstep(-60., -64., deg));
-    lc = mix(lc, hex(0xf2f5f8), ice);
-    lc *= .82 + .36 * nf;
-    // sea: deep blue, lighter near the coasts, pack ice near the pole
-    vec3 sc = mix(hex(0x0a2c6b), hex(0x1c66b4), smoothstep(.04, .42, m) * .85 + (nz - .5) * .25);
-    sc = mix(sc, hex(0xe8eff5), smoothstep(74., 80., deg + (nz - .5) * 12.));
-    vec3 surf = mix(sc, lc, isLand);
+    vec3 surf = srgb(texture(earth, vec2(lon / (2. * PI) + .5, lat / PI + .5)).rgb);
+    // water is the part of the map where blue leads
+    float isLand = 1. - smoothstep(.0, .22, (surf.b - surf.r) / (surf.b + surf.r + .004));
+    surf = mix(vec3(dot(surf, vec3(.3, .6, .1))), surf, 1.15) * 1.5 + hex(0x0b3f8f) * .16 * (1. - isLand);
     float cl = clouds(q);
     float sh = clouds(normalize(q + Lp * .03));
     float ndl = dot(n, L);

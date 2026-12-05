@@ -88,23 +88,17 @@ vec3 inRover(vec3 p) { return transpose(pose()) * (p - C) / S; }
 float ruts(vec3 q) {
   return smoothstep(.095, .065, abs(abs(q.z) - AXLE.z)) * smoothstep(AXLE.x + .04, AXLE.x - .12, q.x);
 }
-// A few rocks lying about: where (x, z), how large, then a number of its own.
-float rock(vec3 p, vec4 r) {
-  float y = SOIL - dot(r.xy, r.xy) / (2. * DUNE) + r.z * .25;
-  vec3 q = rotX(r.w * 1.3) * rotY(r.w) * (p - vec3(r.x, y, r.y));
-  return sdRoundBox(q, r.z * vec3(1., .62, .8), r.z * .3) - r.z * .3 * (vnoise(q / r.z * 2.2 + r.w) - .5);
-}
 float rocks(vec3 p) {
-  float d = rock(p, vec4(.86, .52, .085, 1.));
-  d = min(d, rock(p, vec4(-.86, .6, .05, 2.)));
-  d = min(d, rock(p, vec4(.2, .9, .04, 3.)));
-  d = min(d, rock(p, vec4(-.3, .74, .026, 4.)));
-  d = min(d, rock(p, vec4(1.15, -.5, .07, 5.)));
-  d = min(d, rock(p, vec4(-1.2, -.7, .09, 6.)));
-  d = min(d, rock(p, vec4(.6, 1.2, .06, 7.)));
-  d = min(d, rock(p, vec4(-.55, 1.05, .034, 8.)));
-  d = min(d, rock(p, vec4(1.3, .3, .03, 9.)));
-  return min(d, rock(p, vec4(-1.45, .15, .045, 10.)));
+  float d = rock(p, vec4(.86, .52, .085, 1.), SOIL, DUNE);
+  d = min(d, rock(p, vec4(-.86, .6, .05, 2.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(.2, .9, .04, 3.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(-.3, .74, .026, 4.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(1.15, -.5, .07, 5.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(-1.2, -.7, .09, 6.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(.6, 1.2, .06, 7.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(-.55, 1.05, .034, 8.), SOIL, DUNE));
+  d = min(d, rock(p, vec4(1.3, .3, .03, 9.), SOIL, DUNE));
+  return min(d, rock(p, vec4(-1.45, .15, .045, 10.), SOIL, DUNE));
 }
 float soil(vec3 p) {
   float d = length(p - vec3(0, SOIL - DUNE, 0)) - DUNE;

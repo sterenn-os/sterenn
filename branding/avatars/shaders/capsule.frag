@@ -1,35 +1,45 @@
-// A capsule coming home under its parachute.
-const float S = .78;
-const vec3 C = vec3(.0586, .02, 0.);
-mat3 pose() { return rotZ(radians(9.)) * rotX(radians(-10.)) * rotY(radians(20.)); }
-const vec3 TOP = vec3(0, .46, 0), HOOK = vec3(0, -.42, 0), POD = vec3(0, -.72, 0);
+// A crew capsule coming home under its ring-sail parachute: a white hull
+// scorched by the way down, hatch and windows, a charred heat shield.
+const float S = .80;
+const vec3 C = vec3(.0554, .0200, 0.);
+mat3 pose() { return rotZ(radians(8.)) * rotX(radians(-12.)) * rotY(radians(24.)); }
+const vec3 TOP = vec3(0, .50, 0), HOOK = vec3(0, -.22, 0), POD = vec3(0, -.70, 0);
+const float SAIL = .68;
+// where the hatch faces, around the hull
+const float HATCH = 1.85;
 vec2 obj(vec3 q) {
-  // canopy: a shell swollen between its seams, open below
+  // canopy: a shell swollen between its seams, open below, with a vent at
+  // the crown and two rings of slots
   vec3 c = q - TOP;
   float a = atan(c.z, c.x);
-  float puff = 1. + .04 * abs(sin(a * 8.)) * smoothstep(.45, -.05, c.y);
+  float puff = 1. + .045 * abs(sin(a * 8.)) * smoothstep(.45, -.05, c.y);
   vec3 cq = vec3(c.x / puff, c.y, c.z / puff);
-  float shell = abs(sdEllipsoid(cq, vec3(.74, .5, .74))) - .008;
-  shell = max(shell, -(c.y + .02 + .03 * abs(sin(a * 8.))));
-  shell = max(shell, -(length(c.xz) - .06));
+  float shell = abs(sdEllipsoid(cq, vec3(SAIL, .46, SAIL))) - .007;
+  shell = max(shell, -(c.y + .02 + .035 * abs(sin(a * 8.))));
+  shell = max(shell, -(length(c.xz) - .07));
+  shell = max(shell, -(abs(c.y - .385) - .009));
+  shell = max(shell, -(abs(c.y - .30) - .008));
   vec2 res = vec2(shell * .7, 1.);
-  // lines from the seams down to the hook
+  // lines from the seams down to where they meet, then one riser
   float sa = (floor(a / (2. * PI) * 16.) + .5) / 16. * 2. * PI;
-  vec3 rimp = TOP + vec3(cos(sa) * .74, -.02, sin(sa) * .74);
-  res = opU(res, vec2(sdCapsule(q, rimp, HOOK, .0035), 2.));
-  res = opU(res, vec2(sdCapsule(q, HOOK, POD + vec3(0, .2, 0), .012), 2.));
-  // capsule: a blunt cone on a rounded heat shield
+  vec3 rimp = TOP + vec3(cos(sa) * SAIL, -.03, sin(sa) * SAIL);
+  res = opU(res, vec2(sdCapsule(q, rimp, HOOK, .0032), 2.));
+  res = opU(res, vec2(sdCapsule(q, HOOK, POD + vec3(0, .33, 0), .011), 2.));
+  res = opU(res, vec2(sdTorus(q - HOOK, .02, .009), 5.));
+  // hull: a blunt cone under a short tunnel, on a rounded heat shield
   vec3 p = q - POD;
-  float pod = sdCone(p, .17, .30, .11) - .012;
-  pod = min(pod, sdRoundCyl(p - vec3(0, .19, 0), .025, .1, .01));
-  res = opU(res, vec2(pod, 3.));
-  res = opU(res, vec2(sdEllipsoid(p - vec3(0, -.185, 0), vec3(.315, .075, .315)), 4.));
+  float hull = sdCone(p, .22, .40, .14) - .012;
+  hull = min(hull, sdRoundCyl(p - vec3(0, .27, 0), .05, .125, .012));
+  res = opU(res, vec2(hull, 3.));
+  res = opU(res, vec2(sdTorus(p - vec3(0, .325, 0), .09, .012), 5.));
+  res = opU(res, vec2(smin(sdEllipsoid(p - vec3(0, -.235, 0), vec3(.415, .1, .415)), sdTorus(p - vec3(0, -.235, 0), .40, .022), .02), 4.));
   return res;
 }
 vec2 map(vec3 p) {
   vec2 r = obj(transpose(pose()) * (p - C) / S);
   return vec2(r.x * S * .85, r.y);
 }
+float box2(vec2 p, vec2 b, float r) { vec2 d = abs(p) - b + r; return length(max(d, 0.)) + min(max(d.x, d.y), 0.) - r; }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
   vec3 col = backdrop(uv);
@@ -42,26 +52,43 @@ void main() {
     Mat m = Mat(vec3(.8), .5, 0., vec3(0));
     if (hit.y == 1.) {
       vec3 c = q - TOP;
-      float gore = step(.5, fract(atan(c.z, c.x) / (2. * PI) * 8.));
-      vec3 cloth = mix(hex(0xe9e6de), hex(0xe2591f), gore);
-      cloth = mix(cloth, hex(0xe2591f), step(.36, c.y));
-      // the inside of the canopy is in its own shade
-      bool inside = dot(n, normalize(c / vec3(.74, .5, .74))) < 0.;
-      m = Mat(cloth * (inside ? .55 : 1.), .8, 0., cloth * (inside ? .0 : .0));
+      float turn = atan(c.z, c.x) / (2. * PI);
+      float gore = step(.5, fract(turn * 8.));
+      vec3 cloth = mix(hex(0xece8df), hex(0xe2521a), gore);
+      cloth = mix(cloth, hex(0xe2521a), step(.39, c.y));
+      // tape sewn over each seam, the weave of the cloth
+      cloth *= 1. - .22 * smoothstep(.012, .004, abs(fract(turn * 16.) - .5) * length(c.xz) * .39);
+      cloth *= .93 + .1 * vnoise(vec3(turn * 900., c.y * 140., 2.));
+      // seen from inside, the canopy is in its own shade but lets the day through
+      bool inside = dot(n, c / vec3(SAIL, .46, SAIL)) < 0.;
       if (dot(n, v) < 0.) n = -n;
+      m = Mat(cloth * (inside ? .5 : 1.), .85, 0., inside ? cloth * .2 : vec3(0));
     }
-    else if (hit.y == 2.) m = Mat(hex(0xd8d4c8), .6, 0., vec3(0));
+    else if (hit.y == 2.) m = Mat(hex(0xdcd8cc), .6, 0., vec3(0));
     else if (hit.y == 3.) {
       vec3 pp = q - POD;
-      float a = atan(pp.z, pp.x);
-      m = Mat(hex(0xc9ced3), .32, .85, vec3(0));
-      m.alb *= 1. - .3 * smoothstep(.006, .002, abs(fract(a / (2. * PI) * 10.) - .5) - .49 + .5) ;
-      m.alb *= 1. - .3 * smoothstep(.01, .004, abs(pp.y - .02));
-      // a window
-      float w = smoothstep(.05, .04, length(vec2((fract(a / (2. * PI) * 5. + .12) - .5) * .9, pp.y + .02) * vec2(1., 1.)));
-      m.alb = mix(m.alb, hex(0x0f1c33), w); m.metal = mix(m.metal, 0., w); m.rough = mix(m.rough, .08, w);
+      float a = atan(pp.z, pp.x), rad = length(pp.xz);
+      // along the hull from the hatch, and up it
+      vec2 s = vec2((mod(a - HATCH + PI, 2. * PI) - PI) * rad, pp.y);
+      float seams = max(smoothstep(.006, .002, abs(fract(a / (2. * PI) * 12.) - .5) * rad * .52), smoothstep(.006, .002, abs(pp.y - .13)));
+      // soot swept up the hull from the heat shield
+      float soot = smoothstep(.34, .62, fbm(vec3(a * 9., pp.y * 2.2, 3.), 5) + smoothstep(.22, -.25, pp.y) * .3);
+      vec3 paint = mix(hex(0xe9e8e4), hex(0x5c4f45), soot * .85) * (1. - .35 * seams);
+      m = Mat(paint, .42, 0., vec3(0));
+      // the tunnel on top is bare metal
+      if (pp.y > .225) m = Mat(hex(0xaeb4bb), .35, .8, vec3(0));
+      float door = box2(s - vec2(0, -.025), vec2(.085, .12), .04);
+      m.alb *= 1. - .6 * smoothstep(.008, .003, abs(door));
+      // windows: one in the hatch, one on each side of it
+      float glass = min(length(s - vec2(0, .03)) - .024, box2(vec2(abs(s.x) - .2, s.y - .05), vec2(.03, .034), .014));
+      m.alb = mix(m.alb, hex(0x5d6168), smoothstep(.013, .008, glass));
+      if (glass < .0) m = Mat(hex(0x0c1626), .06, 0., vec3(0));
+      // thruster ports, in pairs
+      float port = length(vec2(abs(abs(s.x) - .36) - .028, s.y + .1)) - .017;
+      m.alb = mix(m.alb, hex(0x1c1a19), smoothstep(.004, -.002, port));
     }
-    else if (hit.y == 4.) m = Mat(hex(0x3a2a22) * (.8 + .4 * fbm(q * 30., 3)), .85, 0., vec3(0));
+    else if (hit.y == 4.) m = Mat(mix(hex(0x2e211b), hex(0x6b4a36), fbm(q * 26., 4)) * (.7 + .5 * vnoise(q * 90.)), .9, 0., vec3(0));
+    else if (hit.y == 5.) m = Mat(hex(0xb9bec4), .35, .85, vec3(0));
     col = light(p, n, v, m);
   }
   fragColor = finish(col, gl_FragCoord.xy);

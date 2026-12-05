@@ -19,7 +19,7 @@ const src = [
   read('shaders/lib.glsl'), frag.includes('vec2 map(') ? read('shaders/march.glsl') : '', frag,
 ].join('\n');
 const textures = Object.entries(avatar.textures || {}).map(([uniform, file]) =>
-  ({ uniform, data: 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, file)).toString('base64') }));
+  ({ uniform, data: `data:image/${file.endsWith('.jpg') ? 'jpeg' : 'png'};base64,` + fs.readFileSync(path.join(__dirname, file)).toString('base64') }));
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const page = await browser.newPage();

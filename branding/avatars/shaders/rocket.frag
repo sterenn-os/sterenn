@@ -1,54 +1,53 @@
-// A rocket climbing to the upper right on its flame.
-const float S = .50;
-const vec3 C = vec3(.0751, .0736, 0.);
-mat3 pose() { return rotZ(radians(-38.)) * rotX(radians(14.)) * rotY(radians(-28.)); }
-const float R0 = .31;
-float fin(vec3 q) {
-  vec3 f = vec3(q.x - .50, q.y + .98 + (q.x - .28) * 1.05, q.z);
-  float th = .042 - .03 * smoothstep(.3, .75, q.x);
-  float d = sdRoundBox(f, vec3(.25, .27, th), .02);
-  return max(d, -(q.x - .2)) * .8;
-}
+// A launcher climbing to the upper right: a white core under its fairing,
+// two boosters, three flames.
+const float S = .58;
+const vec3 C = vec3(-.0245, -.0416, 0.);
+mat3 pose() { return rotZ(radians(-38.)) * rotX(radians(12.)) * rotY(radians(-24.)); }
+const float CORE = .13;       // radius of the core
+const float SIDE = .215;      // how far the boosters stand from its axis
+const float EXIT = -1.02;     // height of the nozzles' mouths
 vec2 obj(vec3 q) {
-  // body: cylinder, pointed nose, narrower tail
-  float body = sdCylinder(q - vec3(0, -.25, 0), .78, R0);
-  float nose = max(sdEllipsoid(q - vec3(0, .5, 0), vec3(R0, 1.28, R0)), -(q.y - .5));
-  body = min(body, nose);
-  body = min(body, sdCone(q - vec3(0, -1.13, 0), .1, .24, R0));
+  vec3 a = vec3(abs(q.x), q.y, q.z);
+  // core, the wider fairing on top with its rounded nose
+  float body = sdRoundCyl(q - vec3(0, -.1, 0), .76, CORE, .01);
+  body = min(body, sdCone(q - vec3(0, .685, 0), .025, CORE, .155));
+  body = min(body, sdRoundCyl(q - vec3(0, .82, 0), .11, .155, .01));
+  body = min(body, max(sdEllipsoid(q - vec3(0, .93, 0), vec3(.155, .44, .155)), .93 - q.y));
+  // boosters: a pointed nose, a skirt
+  vec3 b = a - vec3(SIDE, 0, 0);
+  body = min(body, sdRoundCyl(b - vec3(0, -.36, 0), .5, .075, .008));
+  body = min(body, sdCone(b - vec3(0, .26, 0), .12, .075, .012));
+  body = min(body, sdCone(b - vec3(0, -.88, 0), .03, .085, .075));
   vec2 res = vec2(body, 1.);
-  // nozzle
-  float noz = max(sdCone(q - vec3(0, -1.36, 0), .13, .23, .14), -sdCone(q - vec3(0, -1.38, 0), .14, .20, .10));
-  res = opU(res, vec2(noz, 2.));
-  // three fins
-  float f = 1e3;
-  for (int i = 0; i < 3; i++) { vec3 a = q; a.xz = rot(float(i) * 2.0944 + .5) * a.xz; f = min(f, fin(a)); }
-  res = opU(res, vec2(f, 3.));
-  // window: a ring and its glass, facing the front
-  vec3 w = q - vec3(0, .32, 0);
-  float ring = length(vec2(length(w.xy) - .135, w.z - R0 + .012)) - .03;
-  res = opU(res, vec2(ring, 4.));
-  // raised bands
-  res = opU(res, vec2(sdRoundCyl(q - vec3(0, -.62, 0), .035, R0 + .012, .01), 5.));
-  res = opU(res, vec2(sdRoundCyl(q - vec3(0, .5, 0), .02, R0 + .008, .008), 5.));
+  // a duct for the cables down the core, struts to the boosters
+  res = opU(res, vec2(sdRoundBox(q - vec3(0, -.1, CORE), vec3(.014, .6, .012), .005), 3.));
+  res = opU(res, vec2(min(sdCapsule(a, vec3(.1, -.7, 0), vec3(.16, -.74, 0), .014), sdCapsule(a, vec3(.1, .02, 0), vec3(.16, .06, 0), .014)), 3.));
+  // engines: a dark skirt under the core, three bells, one under each booster
+  float bells = sdCone(b - vec3(0, -.96, 0), .06, .07, .035);
+  for (int i = 0; i < 3; i++) {
+    float t = float(i) * 2.0944 + .5;
+    bells = min(bells, sdCone(q - vec3(cos(t) * .065, -.95, sin(t) * .065), .07, .058, .03));
+  }
+  res = opU(res, vec2(min(bells, sdRoundCyl(q - vec3(0, -.87, 0), .02, CORE - .01, .006)), 2.));
   return res;
 }
 vec2 map(vec3 p) {
   vec2 r = obj(transpose(pose()) * (p - C) / S);
   return vec2(r.x * S * .9, r.y);
 }
-// Light of the flame at q (rocket space): rgb and density.
+// Light of the flames at q (rocket space): rgb and density. Each is narrow
+// and white at the nozzle, then wider, orange and thin.
 vec4 flame(vec3 q) {
-  float y = -q.y - 1.42;                   // distance below the nozzle
-  if (y < -.05 || y > 2.3) return vec4(0);
-  float t = y / 2.3;
-  vec3 w = q + .09 * warp(q * vec3(1, .5, 1) + vec3(0, 3., 0), 4.) * (.3 + 2. * t);
-  float r = length(w.xz);
-  float wd = mix(.13, .26, smoothstep(0., .25, t)) * (1. - t * .85) + .01;
-  float d = exp(-pow(r / wd, 2.)) * smoothstep(-.02, .06, t) * (1. - smoothstep(.55, 1., t));
-  float core = exp(-pow(r / (wd * .42), 2.)) * (1. - smoothstep(.1, .7, t));
-  vec3 c = mix(hex(0xff5a1f), hex(0xffc34a), sat(d * 1.2 - t * .6));
-  c = mix(c, vec3(1., .97, .85), sat(core));
-  return vec4(c * (1.6 + 4. * core), d);
+  float y = EXIT - q.y;
+  if (y < -.03 || y > 1.6) return vec4(0);
+  float t = y / 1.6;
+  vec3 w = q + .07 * warp(q * vec3(1.6, .6, 1.6) + vec3(0, 3., 0), 3.5) * (.2 + 2. * t);
+  float r = min(length(w.xz), length(vec2(abs(w.x) - SIDE, w.z)));
+  float wd = mix(.06, .2, smoothstep(0., .5, t)) * (1. - t * .6);
+  float d = exp(-pow(r / wd, 2.)) * smoothstep(-.02, .04, t) * (1. - smoothstep(.45, 1., t));
+  float core = exp(-pow(r / (wd * .4), 2.)) * (1. - smoothstep(.05, .5, t));
+  vec3 c = mix(hex(0xff5a1f), hex(0xffc34a), sat(d * 1.3 - t * .7));
+  return vec4(mix(c, vec3(1., .97, .88), sat(core)) * (1.5 + 4.5 * core), d);
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
@@ -60,28 +59,31 @@ void main() {
   if (hit.y > 0.) {
     vec3 p = ro + rd * hit.x, n = normalAt(p), v = -rd;
     vec3 q = transpose(pose()) * (p - C) / S;
-    vec3 red = hex(0xd43a2a);
-    Mat m = Mat(hex(0xdddcd6), .25, 0., vec3(0));
+    Mat m = Mat(hex(0xe6e5df), .3, 0., vec3(0));
     if (hit.y == 1.) {
-      m.alb = mix(m.alb, red, smoothstep(.5, .52, q.y));
-      m.alb = mix(m.alb, hex(0x23324a), smoothstep(.02, .0, abs(q.y + .95) - .06));
-      // glass of the window
-      vec3 w = q - vec3(0, .32, 0);
-      float g = smoothstep(.135, .12, length(w.xy)) * step(0., w.z);
-      m.alb = mix(m.alb, hex(0x0d2a52), g); m.rough = mix(m.rough, .06, g);
-      // panel lines
-      m.alb *= 1. - .25 * smoothstep(.012, .004, abs(q.y + .2)) * (1. - g);
+      vec3 dark = hex(0x23272e);
+      float turn = atan(q.z, q.x) / (2. * PI), booster = step(length(vec2(abs(q.x) - SIDE, q.z)), .09) * step(q.y, .42);
+      if (booster < .5) {
+        // core: black quarters under the fairing, rings where the stages join
+        float quarter = step(.5, fract(turn * 4. + .12)) * step(abs(q.y - .5), .05);
+        m.alb = mix(m.alb, dark, quarter);
+        m.alb = mix(m.alb, dark, step(abs(q.y - .26), .012) + step(abs(q.y + .5), .008) + step(q.y, -.78));
+        m.alb *= 1. - .22 * smoothstep(.006, .002, abs(q.y - .71)) - .15 * smoothstep(.004, .001, abs(q.z)) * step(.73, q.y) * step(0., q.x);
+      }
+      else {
+        // boosters: dark noses, a band, dark skirts
+        m.alb = mix(m.alb, dark, step(.3, q.y) + step(abs(q.y + .1), .02) + step(q.y, -.8));
+      }
+      m.rough = mix(.3, .45, step(.5, dot(m.alb, vec3(1.)) < .5 ? 1. : 0.));
     }
-    else if (hit.y == 2.) m = Mat(hex(0x4a4f57), .35, 1., vec3(0));
-    else if (hit.y == 3.) m = Mat(red, .3, 0., vec3(0));
-    else if (hit.y == 4.) m = Mat(hex(0xc9ced4), .25, 1., vec3(0));
-    else if (hit.y == 5.) m = Mat(red, .3, 0., vec3(0));
+    else if (hit.y == 2.) m = Mat(hex(0x565b63), .32, 1., vec3(0));
+    else if (hit.y == 3.) m = Mat(hex(0xb9bec6), .4, .8, vec3(0));
     col = light(p, n, v, m);
-    // the flame lights the tail
-    vec3 fl = normalize(pose() * vec3(0, -1.9, 0) * S + C - p);
-    col += m.alb * hex(0xff8a3a) * sat(dot(n, fl)) * 1.6 * smoothstep(-.2, -1.5, q.y);
+    // the flames light the tail
+    vec3 fl = normalize(pose() * vec3(0, EXIT - .5, 0) * S + C - p);
+    col += m.alb * hex(0xff8a3a) * sat(dot(n, fl)) * 1.4 * smoothstep(-.3, -1., q.y);
   }
-  // flame: light gathered along the ray, up to the rocket if it is in front
+  // flames: light gathered along the ray, up to the rocket if it is in front
   vec3 acc = vec3(0); float tr = 1.;
   for (int i = 0; i < 90; i++) {
     float t = 4.4 + float(i) * .035 + hash12(gl_FragCoord.xy) * .035;

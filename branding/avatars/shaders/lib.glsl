@@ -48,6 +48,14 @@ float smin(float a, float b, float k) { float h = max(k - abs(a - b), 0.) / k; r
 float smax(float a, float b, float k) { return -smin(-a, -b, k); }
 vec2 opU(vec2 a, vec2 b) { return a.x < b.x ? a : b; }
 
+// A rock lying on ground that curves away from its top (at height top, with
+// that radius): r is where (x, z), how large, then a number of its own.
+float rock(vec3 p, vec4 r, float top, float radius) {
+  float y = top - dot(r.xy, r.xy) / (2. * radius) + r.z * .28;
+  vec3 q = rotX(r.w * 1.3) * rotY(r.w) * (p - vec3(r.x, y, r.y));
+  return sdRoundBox(q, r.z * vec3(1., .62, .8), r.z * .3) - r.z * .3 * (vnoise(q / r.z * 2.2 + r.w) - .5);
+}
+
 // Small stars of the backdrop: p in picture heights, returns light.
 float starfield(vec2 p, float scale, float density, float seed) {
   vec2 g = floor(p * scale), f = fract(p * scale);

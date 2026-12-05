@@ -72,15 +72,10 @@ float relief(vec3 p) {
   h += .2 * smoothstep(1.2, 2.8, length(p.xz)) * (fbm(vec3(p.xz * .55, 3.), 3) - .45);
   return h + .008 * fbm(vec3(p.xz * 5., 1.), 4);
 }
-float rock(vec3 p, vec4 r) {
-  float y = SOIL - dot(r.xy, r.xy) / (2. * RISE) + r.z * .3;
-  vec3 q = rotX(r.w * 1.3) * rotY(r.w) * (p - vec3(r.x, y, r.y));
-  return sdRoundBox(q, r.z * vec3(1., .62, .8), r.z * .3) - r.z * .3 * (vnoise(q / r.z * 2.2 + r.w) - .5);
-}
 float rocks(vec3 p) {
-  float d = min(rock(p, vec4(-.45, 1.1, .05, 1.)), rock(p, vec4(.62, .98, .03, 2.)));
-  d = min(d, min(rock(p, vec4(1.3, .25, .06, 3.)), rock(p, vec4(-1.4, -.2, .07, 4.))));
-  return min(d, min(rock(p, vec4(-.1, 1.4, .04, 5.)), rock(p, vec4(1.05, .6, .022, 6.))));
+  float d = min(rock(p, vec4(-.45, 1.1, .05, 1.), SOIL, RISE), rock(p, vec4(.62, .98, .03, 2.), SOIL, RISE));
+  d = min(d, min(rock(p, vec4(1.3, .25, .06, 3.), SOIL, RISE), rock(p, vec4(-1.4, -.2, .07, 4.), SOIL, RISE)));
+  return min(d, min(rock(p, vec4(-.1, 1.4, .04, 5.), SOIL, RISE), rock(p, vec4(1.05, .6, .022, 6.), SOIL, RISE)));
 }
 float soil(vec3 p) {
   float d = length(p - vec3(0, SOIL - RISE, 0)) - RISE;

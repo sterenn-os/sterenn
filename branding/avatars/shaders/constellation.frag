@@ -1,5 +1,5 @@
-// The Big Dipper in a night sky: its seven stars where they are, joined by
-// thin lines that stop short of them.
+// The Big Dipper in a night sky: its seven stars where they are, the first
+// one orange as it is, joined by thin lines that stop short of them.
 const vec2 ST[7] = vec2[7](vec2(11.37, 6.25), vec2(11.63, .88), vec2(4.27, -1.81), vec2(1.21, 1.53),
                            vec2(-4.25, .46), vec2(-8.49, -.57), vec2(-11.83, -6.19));
 const float MAG[7] = float[7](1.8, 2.4, 2.4, 3.3, 1.8, 2.2, 1.9);
@@ -24,7 +24,11 @@ void main() {
     float b = pow(2.512, 2.2 - MAG[i]), r = length(p);
     float core = exp(-r * r / (.0005 * b)), glow = exp(-r / (.03 * sqrt(b)));
     float spike = exp(-abs(p.x) / .003) * exp(-abs(p.y) / (.035 * b)) + exp(-abs(p.y) / .003) * exp(-abs(p.x) / (.035 * b));
-    col += vec3(1., .98, .95) * core * 4. + hex(0xaee6ff) * (glow * .55 + spike * .5) * b;
+    vec3 tint = i == 0 ? hex(0xffc98a) : hex(0xaee6ff);
+    col += vec3(1., .98, .95) * core * 4. + tint * (glow * .55 + spike * .5) * b;
   }
+  // the faint companion of the sixth star
+  vec2 pal = uv - place(5) - rot(radians(-14.)) * vec2(-.13, .15) * .056;
+  col += hex(0xcfeeff) * exp(-dot(pal, pal) / .000012) * 1.6;
   fragColor = finish(col, gl_FragCoord.xy);
 }

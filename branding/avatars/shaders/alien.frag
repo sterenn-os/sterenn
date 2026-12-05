@@ -42,10 +42,19 @@ void main() {
       vec3 skin = mix(hex(0x5fa046), hex(0x93c85c), smoothstep(-.8, .8, q.y) * .75 + mot * .25);
       skin = mix(skin, hex(0x4a8a44), smoothstep(.2, .0, length(eyeSpace(vec3(abs(q.x), q.yz)) * vec3(1., 1.5, 1.)) - .42) * .4);
       skin *= .95 + .1 * fine;
+      // darker flecks over the crown, veins at the temples, creases round the neck
+      skin = mix(skin, hex(0x3d7a3c), smoothstep(.56, .72, fbm(q * 13. + 3., 4)) * smoothstep(-.3, .6, q.y) * .45);
+      skin = mix(skin, hex(0x4f9a6a), smoothstep(.8, .93, ridged(q * 3.2 + 5., 4)) * smoothstep(.45, .8, abs(q.x)) * .35);
+      skin *= 1. - .22 * smoothstep(.3, .0, abs(fract(q.y * 7. + .3 * fbm(q * 4., 3)) - .5)) * smoothstep(-.95, -1.1, q.y);
+      // pores and fine folds catch the light
+      const float e = .012;
+      vec3 f = vec3(46., 30., 46.);
+      vec3 g = vec3(fbm((q + vec3(e, 0, 0)) * f, 4), fbm((q + vec3(0, e, 0)) * f, 4), fbm((q + vec3(0, 0, e)) * f, 4)) - fbm(q * f, 4);
+      n = normalize(n - pose() * g / e * .007);
       // nostrils: two small slits
       vec3 a = vec3(abs(q.x), q.yz);
       skin *= 1. - .55 * smoothstep(.035, .015, length((a.xy - vec2(.06, -.47)) * vec2(1.6, 1.))) * step(0., q.z);
-      m = Mat(skin, .5, 0., vec3(0));
+      m = Mat(skin, .46, 0., vec3(0));
     }
     else if (hit.y == 2.) m = Mat(hex(0x04050a), .03, 0., vec3(0));
     else if (hit.y == 3.) m = Mat(hex(0x23314f) * (.9 + .2 * fbm(q * 7., 4)) + hex(0x4fd0c0) * smoothstep(.03, .015, abs(q.x)) * .5, .5, 0., vec3(0));
@@ -62,6 +71,8 @@ void main() {
       vec3 L = normalize(SUN);
       col = vec3(.004, .005, .012) + hex(0x5a3a9a) * .5 * fr + hex(0x7fc0ff) * .16 * smoothstep(-.1, -.7, r.y);
       col += vec3(1., .98, .95) * (smoothstep(.95, .985, dot(r, L)) * 2.4 + pow(sat(dot(r, normalize(vec3(.6, .5, .6)))), 60.) * .6);
+      // the sky and its stars, mirrored
+      col += SKY_IN * .22 * smoothstep(-.2, .8, r.y) + starfield(r.xy * 1.6, 9., .3, 4.) * .5;
     }
   }
   fragColor = finish(col, gl_FragCoord.xy);
