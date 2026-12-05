@@ -1,0 +1,170 @@
+{
+  "alien": {
+    "sky": [
+      "#c04f8a",
+      "#742858"
+    ],
+    "seed": 71,
+    "centered": "x"
+  },
+  "astronaut": {
+    "sky": [
+      "#c9552f",
+      "#7a2416"
+    ],
+    "seed": 13,
+    "centered": "x"
+  },
+  "black-hole": {
+    "sky": [
+      "#3d2a78",
+      "#21164f"
+    ],
+    "seed": 51
+  },
+  "capsule": {
+    "sky": [
+      "#3a8fd0",
+      "#1c5a96"
+    ],
+    "seed": 141,
+    "centered": "x"
+  },
+  "comet": {
+    "sky": [
+      "#166a52",
+      "#0c3d30"
+    ],
+    "seed": 101
+  },
+  "constellation": {
+    "sky": [
+      "#135e70",
+      "#0b3340"
+    ],
+    "seed": 121
+  },
+  "earth": {
+    "sky": [
+      "#5b40c2",
+      "#2a1c6e"
+    ],
+    "seed": 2,
+    "textures": {
+      "land": "land.png"
+    }
+  },
+  "eclipse": {
+    "sky": [
+      "#47506a",
+      "#262c3f"
+    ],
+    "seed": 91
+  },
+  "galaxy": {
+    "sky": [
+      "#1c3f7a",
+      "#142a5c"
+    ],
+    "seed": 61
+  },
+  "lander": {
+    "sky": [
+      "#6f7a34",
+      "#3b4218"
+    ],
+    "seed": 151,
+    "centered": "x"
+  },
+  "moon": {
+    "sky": [
+      "#3f6f8a",
+      "#234459"
+    ],
+    "seed": 5
+  },
+  "orbit": {
+    "sky": [
+      "#9a7410",
+      "#523d08"
+    ],
+    "seed": 131
+  },
+  "planet": {
+    "sky": [
+      "#2f5fc8",
+      "#16307a"
+    ],
+    "seed": 9
+  },
+  "radio-dish": {
+    "sky": [
+      "#8a5226",
+      "#4a2a10"
+    ],
+    "seed": 191,
+    "centered": "x"
+  },
+  "rocket": {
+    "sky": [
+      "#16838a",
+      "#0c4a55"
+    ],
+    "seed": 21,
+    "centered": "xy"
+  },
+  "rover": {
+    "sky": [
+      "#c27a3e",
+      "#7a4218"
+    ],
+    "seed": 161,
+    "centered": "x"
+  },
+  "satellite": {
+    "sky": [
+      "#b03558",
+      "#64172e"
+    ],
+    "seed": 31,
+    "centered": "xy"
+  },
+  "shooting-star": {
+    "sky": [
+      "#6a2a6e",
+      "#3a1640"
+    ],
+    "seed": 111
+  },
+  "star": {
+    "sky": [
+      "#8a2230",
+      "#4a0f1c"
+    ],
+    "seed": 81
+  },
+  "station": {
+    "sky": [
+      "#8a3fb8",
+      "#4b2070"
+    ],
+    "seed": 171,
+    "centered": "xy"
+  },
+  "telescope": {
+    "sky": [
+      "#4f8a2a",
+      "#2a4c12"
+    ],
+    "seed": 181,
+    "centered": "xy"
+  },
+  "ufo": {
+    "sky": [
+      "#178258",
+      "#0c4a36"
+    ],
+    "seed": 41,
+    "centered": "x"
+  }
+}

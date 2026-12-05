@@ -236,39 +236,44 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 ## Avatars
 
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
-`system_files/usr/share/pixmaps/faces/`: retro mission patches, each a single
-motif drawn in cream on a field of its own color, with the raised, sewn edge
-of an embroidered patch. The 22 colors stay far apart from one another, at a
-contrast of at least 3:1 with the drawing (`make.py` checks both).
-`pop-robot.png`, the picture COSMIC Settings gives accounts without one, is a
-link to `planet.png`.
+`system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
+semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each on
+a disc with a sky of its own color and a thin light edge, which sets it off
+from a wallpaper of the same color. Outside the disc the picture is
+transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
+without one, is a link to `planet.png`.
 
-- `avatars/make.py`: draws the SVGs into `avatars/svg/`
-- `avatars/layout.py` measures each motif and writes `avatars/offsets.json`:
-  the shift that centers it and the sparkles that keep clear of it
-- `avatars/earth-ortho.py`: the land of the Earth avatar
-  (`avatars/earth-land.txt`), from Natural Earth
-- `avatars/export.js`: renders SVGs to PNGs with Playwright's Chromium
+Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 
-Regenerate them from `branding/`. After changing a motif, measure the motifs
-again first:
+- `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
+  sun, the objects are scenes of simple shapes, ray marched (`march.glsl`);
+  `lib.glsl` holds the noise, the shapes, the sky and the finish
+- `avatars/avatars.json`: for each picture, the two colors of its sky, the
+  seed of its stars, its textures and the axes along which its subject is
+  centered
+- `avatars/render.js NAME OUT.png [SIZE]`: renders one shader with WebGL 2
+  in Playwright's headless Chromium
+- `avatars/build.py`: renders each picture at four times its size, scales it
+  down, cuts the disc and draws its edge
+- `avatars/landmask.py`: the land of the Earth avatar (`avatars/land.png`),
+  from Natural Earth
+
+`build.py` also checks that the 22 skies stay far apart from one another and
+that each subject listed as centered sits in the middle of its picture, to
+half a pixel (`--check` runs the checks alone).
+
+Regenerate them from `branding/` (every picture, or only those named); the
+output is deterministic:
 
 ```sh
-python3 avatars/make.py --motifs /tmp/motifs
-node avatars/export.js /tmp/motifs /tmp/motifs
-python3 avatars/layout.py /tmp/motifs
-```
-
-Then draw and render the pictures:
-
-```sh
-python3 avatars/make.py
-node avatars/export.js avatars/svg ../system_files/usr/share/pixmaps/faces
+python3 avatars/build.py
 ```
 
 then compress them losslessly with
-`oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`
-(the same pixels, 40% lighter).
+`oxipng -o 4 --strip safe ../system_files/usr/share/pixmaps/faces/*.png`.
+
+Keep the file names: an account's settings name the path of its picture, and
+`sterenn-login-pictures` gives the login screen the picture found there.
 
 ## Licenses
 
@@ -280,7 +285,7 @@ repository's Apache-2.0 license. Third-party parts shipped in the image:
 |------|--------|---------|
 | Wordmark letters (outlines in `logo/glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) SemiBold | SIL Open Font License 1.1 |
 | Release names on the release wallpapers (outlines in `wallpaper/release-glyphs.json`) | [Manrope](https://github.com/sharanda/manrope) Regular | SIL Open Font License 1.1 |
-| Land outlines of the Earth avatar (`avatars/earth-land.txt`) | [Natural Earth](https://www.naturalearthdata.com), 1:110m land | Public domain |
+| Land of the Earth avatar (`avatars/land.png`) | [Natural Earth](https://www.naturalearthdata.com), 1:50m land | Public domain |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
