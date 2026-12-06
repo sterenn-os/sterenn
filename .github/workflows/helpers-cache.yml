@@ -5,13 +5,12 @@ name: Helper stages cache
 # have yet, and saves them there, where every pull request reads them.
 #
 # The image build (build.yml) does that too, but builds of main wait for one
-# another, and a waiting one is replaced by the next merge: after a merge
-# that changes a stage, pull requests would build it themselves for hours
-# (COSMIC Files: about 30 minutes each time). This workflow starts at once,
-# next to that queue, and builds nothing else. Every night too: the tour's
-# stage starts over every week, and Fedora updates the COSMIC packages that
-# other stages rebuild. A failure here opens no issue: the image build
-# builds the same stage, and reports it.
+# another: after a merge that changes a stage, pull requests would build it
+# themselves for hours (COSMIC Files: about 30 minutes each time). This
+# workflow starts at once, unless the image build of that commit already
+# runs. Every night too: the tour's stage starts over every week, and Fedora
+# updates the COSMIC packages other stages rebuild. A failure here opens no
+# issue: the image build builds the same stage, and reports it.
 on:
   push:
     branches:
@@ -64,6 +63,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # After a merge, an image build of the same commit that is already
+          # running builds the missing stages itself (its helpers job): only
+          # one waiting behind another build needs this workflow
+          if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
+            for wait in 15 30 45 30 0; do
+              status="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow build.yml --commit "${GITHUB_SHA}" \
+                --event push --json status --jq '.[0].status // empty')"
+              if [[ "${status}" == in_progress ]]; then
+                echo "The image build of this commit is running and builds the missing stages: nothing to do here"
+                exit 0
+              fi
+              sleep "${wait}"
+            done
+          fi
           keys="${RUNNER_TEMP}/helpers-keys"
           if ! just helpers-keys > "${keys}"; then
             echo "::warning::No cache keys for the helper stages (see the log): nothing built"

@@ -1,5 +1,8 @@
 #!/usr/bin/bash
 # Packages added by Bluefin (build_files/base/04-packages.sh), minus GNOME-specific ones.
+# Also left out: krb5-workstation and davfs2, whose setuid-root programs (ksu,
+# mount.davfs) serve company Kerberos logins and WebDAV mounts in fstab; COSMIC
+# Files reaches WebDAV shares through gvfs.
 set -euox pipefail
 
 FEDORA_PACKAGES=(
@@ -11,7 +14,6 @@ FEDORA_PACKAGES=(
     borgbackup
     containerd
     cryfs
-    davfs2
     ddcutil
     evtest
     fastfetch
@@ -34,7 +36,6 @@ FEDORA_PACKAGES=(
     iwd
     jetbrains-mono-fonts-all
     just
-    krb5-workstation
     libappindicator-gtk3
     libayatana-appindicator-gtk3
     libimobiledevice

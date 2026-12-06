@@ -117,6 +117,14 @@
       "automerge": false
     },
     {
+      // The npm tool that receives the Mozilla signing key
+      // (sign-firefox-theme.yml): its updates, the weekly lock file refresh
+      // included, wait for a human look
+      "description": "web-ext, which signs the Firefox theme: never merged by Renovate",
+      "matchFileNames": ["branding/firefox-theme/web-ext/**"],
+      "automerge": false
+    },
+    {
       // The Bibata sources are kept in the repository: a new release only
       // updates the version recorded in bibata.sh, and the pull request must
       // be completed by hand with the new sources. Its last release is from

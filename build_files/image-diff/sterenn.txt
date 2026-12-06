@@ -1,12 +1,14 @@
 # What the sterenn image changes in its base image (ghcr.io/ublue-os/base-main),
-# and the files of Bluefin's shared trees that run or give rights, as
-# build_files/99-tests.sh finds them: "+ " added, "- " taken away, "bluefin "
-# copied from projectbluefin/common or ublue-os/brew. Lines: packages, units
-# started by themselves (system, user), setuid and setgid files with their
-# mode, file capabilities, Flatpak repository keys. A change fails the build
-# until it has had a look and is written here (the build log prints the new
-# list).
-+ capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep
+# and the files of Bluefin's shared trees that run, give rights or decide
+# what a new system gets, as build_files/99-tests.sh finds them: "+ " added,
+# "- " taken away, "bluefin " copied from projectbluefin/common or
+# ublue-os/brew (with the start of its hash). Lines: packages and their
+# signing keys, units started by themselves (system, user), setuid and setgid
+# files with their mode, file capabilities, polkit actions and rules, D-Bus
+# system services and policies, kernel arguments, Flatpak repository keys.
+# After " # ", the reason a line is there. A change fails the build until it
+# has had a look and is written here (the build log prints the new list).
++ capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep # NFS shares in COSMIC Files (gvfs-nfs)
 + flatpak-key /usr/share/flatpak/remotes.d/cosmic.flatpakrepo 63C46DF0140D738961429F4E204DD8AEC33A7AFF
 + flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE
 + flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC
@@ -70,7 +72,6 @@
 + package cryfs
 + package cups-pk-helper
 + package cutecosmic-qt6
-+ package davfs2
 + package dbus-daemon
 + package dbus-tools
 + package dbus-x11
@@ -184,7 +185,6 @@
 + package kf6-sonnet-hunspell
 + package kf6-syndication
 + package krb5-pkinit
-+ package krb5-workstation
 + package lcms
 + package lcms-libs
 + package libXScrnSaver
@@ -456,9 +456,7 @@
 + package zinnia
 + package zinnia-tomoe-ja
 + package zsh
-+ setuid /usr/bin/ksu 4755
-+ setuid /usr/bin/mount.davfs 4755
-+ setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750
++ setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
 + unit brew-setup.service
 + unit cosmic-greeter.service
 + unit flatpak-appstream-refresh.timer
