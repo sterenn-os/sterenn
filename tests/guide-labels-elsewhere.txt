@@ -106,6 +106,7 @@ An app of Install apps
 An iPhone, or without a cable
 Another adult
 Any other app
+AppImages and containers
 Apps come from Install apps and COSMIC Store
 Before you start.
 Child accounts with the web filter on
@@ -133,6 +134,7 @@ Photos already online
 Rather one bar at the bottom, like Windows?
 See all your windows
 Someone forgot theirs
+Something does not work?
 Something is wrong?
 Sterenn OS is not installed yet?
 Sterenn OS updates itself
