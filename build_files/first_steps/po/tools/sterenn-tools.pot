@@ -11,10 +11,11 @@ msgstr ""
 msgid "Updates"
 msgstr ""
 
-msgid "Current version: {}"
-msgstr ""
 
 msgid "Weekly updates, tested before they come out"
+msgstr ""
+
+msgid "The one running now."
 msgstr ""
 
 msgid "Daily updates, sooner but less tested"
@@ -35,10 +36,11 @@ msgstr ""
 msgid "You are up to date."
 msgstr ""
 
-msgid "Ready for the next restart: {}"
-msgstr ""
 
 msgid "Downloaded and checked. It takes effect at the next restart."
+msgstr ""
+
+msgid "A new version is ready"
 msgstr ""
 
 msgid "Restart"
@@ -1113,8 +1115,9 @@ msgstr ""
 msgid "Takes effect at the next restart"
 msgstr ""
 
-msgid "Version {} is downloaded and checked. You can restart now or later."
+msgid "Downloaded and checked. You can restart now or later."
 msgstr ""
+
 
 msgid "Add"
 msgstr ""
@@ -1806,6 +1809,9 @@ msgstr ""
 msgid "The one before the last update."
 msgstr ""
 
+msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
+msgstr ""
+
 msgid "Your computer is up to date"
 msgstr ""
 
@@ -1953,7 +1959,7 @@ msgstr ""
 msgid "Not checked yet"
 msgstr ""
 
-msgid "It looks for an update every day, once online."
+msgid "The computer looks for an update every day, once online."
 msgstr ""
 
 msgid "Updates are not going through"
@@ -1980,10 +1986,20 @@ msgstr ""
 msgid "The last check that went through was {} days ago."
 msgstr ""
 
-msgid "New version available: {}"
+msgid "This version no longer gets security fixes"
 msgstr ""
 
+msgid "Support for this version ended on {}."
+msgstr ""
+
+msgid "No newer version has reached this computer for {} weeks."
+msgstr ""
+
+
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgstr ""
+
+msgid "A new version is available"
 msgstr ""
 
 msgid "Download"

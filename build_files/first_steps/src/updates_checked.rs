@@ -41,14 +41,29 @@ pub enum Health {
     Failing(Option<Checked>),
     /// The daily automatic update is turned off
     Off,
+    /// They go through, but the version running no longer gets fixes
+    Ended(Ended),
+}
+
+/// Why the version running no longer gets security fixes
+#[derive(Clone, Debug, PartialEq)]
+pub enum Ended {
+    /// Its support ended that day (os-release's SUPPORT_END): month, day
+    Support(u32, u32),
+    /// No newer version came for this many weeks
+    Weeks(i64),
 }
 
 impl Health {
-    /// Off or failing: the toolbox warns
+    /// Off, failing or ended: the toolbox warns
     pub fn warns(&self) -> bool {
-        matches!(self, Health::Failing(_) | Health::Off)
+        matches!(self, Health::Failing(_) | Health::Off | Health::Ended(_))
     }
 }
+
+/// A version older than this, in days, is said to no longer get fixes:
+/// stable gets a new one every week
+const ENDED_AFTER_DAYS: i64 = 56;
 
 fn output(program: &str, args: &[&str]) -> Option<String> {
     Command::new(program)
@@ -92,6 +107,46 @@ pub fn health() -> Health {
     // The last run did not touch the note: it did not go through
     let missed = last_run.is_some_and(|start| noted.is_none_or(|noted| noted < start));
     decide(checked, missed)
+}
+
+/// Up to date, unless the version running (45.20261205.1) is past its
+/// support or too old: then nothing newer is coming, the page must not say
+/// "up to date"
+pub fn ended(health: Health, version: &str) -> Health {
+    let release = std::fs::read_to_string("/usr/lib/os-release").unwrap_or_default();
+    let support_end = release
+        .lines()
+        .find_map(|line| line.strip_prefix("SUPPORT_END="))
+        .map(|value| value.trim_matches('"'));
+    match output("date", &["+%F"]) {
+        Some(today) => decide_ended(health, version, support_end, today.trim()),
+        None => health,
+    }
+}
+
+fn decide_ended(health: Health, version: &str, support_end: Option<&str>, today: &str) -> Health {
+    let (Health::Checked(_), Some(today)) = (&health, day_number(today)) else {
+        return health;
+    };
+    if let Some(end) = support_end
+        && day_number(end).is_some_and(|end| end < today)
+        && let (Some(month), Some(day)) = (end.get(5..7), end.get(8..10))
+        && let (Ok(month), Ok(day)) = (month.parse(), day.parse())
+    {
+        return Health::Ended(Ended::Support(month, day));
+    }
+    // 45.20261205.1: out on 2026-12-05
+    let built = version.split('.').nth(1).and_then(|date| {
+        let (year, rest) = date.split_at_checked(4)?;
+        let (month, day) = rest.split_at_checked(2)?;
+        day_number(&format!("{year}-{month}-{day}"))
+    });
+    match built {
+        Some(built) if today - built > ENDED_AFTER_DAYS => {
+            Health::Ended(Ended::Weeks((today - built) / 7))
+        }
+        _ => health,
+    }
 }
 
 fn decide(checked: Option<Checked>, missed: bool) -> Health {
@@ -189,6 +244,29 @@ mod tests {
         // Never: failing once tried, else not checked yet
         assert_eq!(decide(None, true), Health::Failing(None));
         assert_eq!(decide(None, false), Health::NotYet);
+    }
+
+    /// Up to date only while the version still gets fixes
+    #[test]
+    fn tells_when_fixes_end() {
+        let fine = || Health::Checked(checked(0));
+        let ended = |end, version| decide_ended(fine(), version, end, "2027-12-10");
+        assert_eq!(
+            ended(Some("2027-12-09"), "45.20271201"),
+            Health::Ended(Ended::Support(12, 9))
+        );
+        // Its last day still counts
+        assert_eq!(ended(Some("2027-12-10"), "45.20271201"), fine());
+        // Eight weeks without a newer version, a day more
+        assert_eq!(ended(None, "45.20271015.1"), fine());
+        assert_eq!(ended(None, "45.20271014.1"), Health::Ended(Ended::Weeks(8)));
+        // A version without a day, or a check that did not go through
+        assert_eq!(ended(None, "dev-abc1234"), fine());
+        assert_eq!(
+            decide_ended(Health::Off, "45.20260101", Some("2027-01-01"), "2027-12-10"),
+            Health::Off
+        );
+        assert_eq!(ended(Some("someday"), "45.20271201"), fine());
     }
 
     #[test]

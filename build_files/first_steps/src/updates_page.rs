@@ -48,7 +48,8 @@ const RELEASES: &str = "https://github.com/sterenn-os/sterenn/releases";
 /// Every text, for the translation check
 pub const TEXTS: &[&str] = &[
     "Updates",
-    "Current version: {}",
+    "The one running now.",
+    "A new version is ready",
     "Weekly updates, tested before they come out",
     "Daily updates, sooner but less tested",
     "dev channel: every change, for testers",
@@ -56,7 +57,6 @@ pub const TEXTS: &[&str] = &[
     "Check now",
     "Checking…",
     "You are up to date.",
-    "Ready for the next restart: {}",
     "Downloaded and checked. It takes effect at the next restart.",
     "Restart",
     "Go back to it",
@@ -66,6 +66,7 @@ pub const TEXTS: &[&str] = &[
     "Back to the version of {} at the next restart",
     "The version of {} is set aside",
     "The one before the last update.",
+    "Accounts, passwords and Wi-Fi networks changed since then go back to how they were.",
     "You went back from it, so it will not be installed again. Updates start again with the next version.",
     "Get new features early",
     "Off (recommended): one tested update a week.\nOn: an update every day, sooner but less tested.",
@@ -95,7 +96,7 @@ pub const TEXTS: &[&str] = &[
     "No previous version",
     "This computer has only ever run this version.",
     "Takes effect at the next restart",
-    "Version {} is downloaded and checked. You can restart now or later.",
+    "Downloaded and checked. You can restart now or later.",
     "You started the version of {}",
     "You started version {}",
     "Chosen at startup. At the next restart, the version of {} starts again.",
@@ -122,6 +123,8 @@ pub enum Busy {
     /// switch shows until the change is made
     Switching(bool),
     RollingBack,
+    /// Cancelling the Go back that waits for the restart
+    Cancelling,
     /// Keeping the version chosen in the boot menu
     Keeping,
     /// Switching to an older stable version
@@ -138,6 +141,7 @@ pub enum Job {
     /// Follow the testing channel (true) or the stable one
     Early(bool),
     Rollback,
+    CancelRollback,
     Keep,
     Pin(String),
     /// Turn the automatic updates back on
@@ -151,6 +155,7 @@ impl Job {
             Job::Download => Busy::Downloading,
             Job::Early(early) => Busy::Switching(*early),
             Job::Rollback => Busy::RollingBack,
+            Job::CancelRollback => Busy::Cancelling,
             Job::Keep => Busy::Keeping,
             Job::Pin(_) => Busy::Pinning,
             Job::Automatic => Busy::TurningOn,
@@ -164,6 +169,7 @@ impl Job {
             Job::Download => tr("Download"),
             Job::Early(_) => tr("Get new features early"),
             Job::Rollback => tr("Go back to it"),
+            Job::CancelRollback => tr("Cancel"),
             Job::Keep => tr("Keep it"),
             Job::Pin(_) => tr("Use this one"),
             Job::Automatic => tr("Turn them back on"),
@@ -176,6 +182,7 @@ impl Job {
             Job::Download => Message::Download,
             Job::Early(early) => Message::Early(*early),
             Job::Rollback => Message::Rollback,
+            Job::CancelRollback => Message::CancelRollback,
             Job::Keep => Message::Keep,
             Job::Pin(tag) => Message::Pin(tag.clone()),
             Job::Automatic => Message::AutomaticOn,
@@ -190,6 +197,8 @@ pub enum Message {
     CheckNow,
     Download,
     Rollback,
+    /// Stay on this version after all, before the restart
+    CancelRollback,
     /// Keep the version chosen in the boot menu
     Keep,
     Early(bool),
@@ -296,6 +305,7 @@ fn background(job: Job) -> Task<Message> {
                     helper(&["channel", if *early { "testing" } else { "stable" }]).await
                 }
                 Job::Rollback => helper(&["rollback"]).await,
+                Job::CancelRollback => helper(&["cancel-rollback"]).await,
                 Job::Keep => helper(&["keep"]).await,
                 Job::Pin(tag) => helper(&["pin", tag]).await,
                 Job::Automatic => helper(&["automatic", "on"]).await,
@@ -357,6 +367,7 @@ impl Page {
             Message::CheckNow => return self.start(Job::Check),
             Message::Download => return self.start(Job::Download),
             Message::Rollback => return self.start(Job::Rollback),
+            Message::CancelRollback => return self.start(Job::CancelRollback),
             Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
             Message::AutomaticOn => return self.start(Job::Automatic),
@@ -652,50 +663,48 @@ impl Page {
                 status.booted.channel(),
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
             );
-        section = section.add(if up_to_date {
-            self.health_row(status, channel_text, check, space_s)
+        if up_to_date {
+            section = section.add(self.health_row(status, channel_text, check, space_s));
         } else {
-            settings::item_row(vec![
-                state_icon("emblem-ok-symbolic", true),
-                two_lines(
-                    row_title(fill(
-                        tr("Current version: {}"),
-                        &status.booted.shown_version(),
-                    ))
-                    .into(),
-                    channel_text.to_owned(),
-                ),
-                check,
-            ])
-            .spacing(space_s)
-            .into()
-        });
-
-        if let Some(row) = self.found_row(status, space_s) {
-            section = section.add(row);
-        }
-        if let Some(row) = self.progress_row(space_xxs, space_s) {
-            section = section.add(row);
-        }
-
-        if status.rollback_queued {
-            section = section.extend(self.queued_rows(status, space_s));
-        } else if let Some(staged) = &status.staged {
+            // What waits first, then the version running
+            if self.progress.is_none()
+                && let Some(row) = self.found_row(status, space_s)
+            {
+                section = section.add(row);
+            }
+            if let Some(row) = self.progress_row(space_xxs, space_s) {
+                section = section.add(row);
+            }
+            if status.rollback_queued {
+                section = section.extend(self.queued_rows(status, space_s));
+            } else if let Some(staged) = &status.staged {
+                section = section.add(
+                    settings::item_row(vec![
+                        state_icon("software-update-available-symbolic", true),
+                        two_lines(
+                            row_title(tr("A new version is ready")).into(),
+                            format!(
+                                "{}. {}",
+                                crate::when::version(&staged.version),
+                                tr("Downloaded and checked. It takes effect at the next restart.")
+                            ),
+                        ),
+                        widget::button::suggested(tr("Restart"))
+                            .on_press(Message::Restart)
+                            .into(),
+                    ])
+                    .spacing(space_s),
+                );
+            }
+            let channel_text = channel_text.trim_end_matches('.');
             section = section.add(
                 settings::item_row(vec![
-                    state_icon("software-update-available-symbolic", false),
+                    state_icon("computer-symbolic", false),
                     two_lines(
-                        row_title(fill(
-                            tr("Ready for the next restart: {}"),
-                            &staged.shown_version(),
-                        ))
-                        .into(),
-                        tr("Downloaded and checked. It takes effect at the next restart.")
-                            .to_owned(),
+                        row_title(crate::when::version(&status.booted.version)).into(),
+                        format!("{} {channel_text}.", tr("The one running now.")),
                     ),
-                    widget::button::suggested(tr("Restart"))
-                        .on_press(Message::Restart)
-                        .into(),
+                    check,
                 ])
                 .spacing(space_s),
             );
@@ -738,7 +747,7 @@ impl Page {
                 widget::column::with_capacity(2)
                     .spacing(space_xxs)
                     .width(Length::Fill)
-                    .push(text::body(progress.text()))
+                    .push(row_title(progress.text()))
                     .push(match progress.fraction() {
                         Some(fraction) => widget::progress_bar::determinate_linear(fraction)
                             .width(Length::Fill)
@@ -864,9 +873,10 @@ impl Page {
                     state_icon("system-reboot-symbolic", false),
                     two_lines(
                         row_title(tr("Takes effect at the next restart")).into(),
-                        fill(
-                            tr("Version {} is downloaded and checked. You can restart now or later."),
-                            &staged.shown_version(),
+                        format!(
+                            "{}. {}",
+                            crate::when::version(&staged.version),
+                            tr("Downloaded and checked. You can restart now or later.")
                         ),
                     ),
                     widget::button::suggested(tr("Restart"))

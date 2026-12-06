@@ -8,11 +8,12 @@ msgstr ""
 msgid "Updates"
 msgstr "Atualizações"
 
-msgid "Current version: {}"
-msgstr "Versão atual: {}"
 
 msgid "Weekly updates, tested before they come out"
 msgstr "Atualizações semanais, testadas antes de saírem"
+
+msgid "The one running now."
+msgstr "A que você usa agora."
 
 msgid "Daily updates, sooner but less tested"
 msgstr "Atualizações diárias, mais cedo, porém menos testadas"
@@ -32,11 +33,12 @@ msgstr "Verificando…"
 msgid "You are up to date."
 msgstr "O sistema está atualizado."
 
-msgid "Ready for the next restart: {}"
-msgstr "Pronta para a próxima reinicialização: {}"
 
 msgid "Downloaded and checked. It takes effect at the next restart."
 msgstr "Baixada e verificada. Ela entra em vigor na próxima reinicialização."
+
+msgid "A new version is ready"
+msgstr "Uma nova versão está pronta"
 
 msgid "Restart"
 msgstr "Reiniciar"
@@ -1112,8 +1114,9 @@ msgstr "Este computador só usou esta versão até agora."
 msgid "Takes effect at the next restart"
 msgstr "Entra em vigor na próxima reinicialização"
 
-msgid "Version {} is downloaded and checked. You can restart now or later."
-msgstr "A versão {} foi baixada e verificada. Você pode reiniciar agora ou mais tarde."
+msgid "Downloaded and checked. You can restart now or later."
+msgstr "Baixada e verificada. Você pode reiniciar agora ou mais tarde."
+
 
 msgid "Add"
 msgstr "Adicionar"
@@ -1805,6 +1808,9 @@ msgstr "A versão de {} foi deixada de lado"
 msgid "The one before the last update."
 msgstr "A de antes da última atualização."
 
+msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
+msgstr "Contas, senhas e redes Wi-Fi alteradas desde então voltam a ser como eram."
+
 msgid "Your computer is up to date"
 msgstr "Seu computador está atualizado"
 
@@ -1952,8 +1958,8 @@ msgstr "1º de {month}"
 msgid "Not checked yet"
 msgstr "Ainda não verificado"
 
-msgid "It looks for an update every day, once online."
-msgstr "Ele procura uma atualização todo dia, quando está conectado."
+msgid "The computer looks for an update every day, once online."
+msgstr "O computador procura uma atualização todo dia, quando está conectado."
 
 msgid "Updates are not going through"
 msgstr "As atualizações não estão chegando"
@@ -1979,11 +1985,21 @@ msgstr "Problema de atualização"
 msgid "The last check that went through was {} days ago."
 msgstr "A última verificação concluída foi há {} dias."
 
-msgid "New version available: {}"
-msgstr "Nova versão disponível: {}"
+msgid "This version no longer gets security fixes"
+msgstr "Esta versão não recebe mais correções de segurança"
+
+msgid "Support for this version ended on {}."
+msgstr "O suporte desta versão terminou em {}."
+
+msgid "No newer version has reached this computer for {} weeks."
+msgstr "Nenhuma versão mais recente chega a este computador há {} semanas."
+
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
 msgstr "Baixe agora ou deixe a atualização automática cuidar disso. Ela começa na próxima reinicialização."
+
+msgid "A new version is available"
+msgstr "Uma nova versão está disponível"
 
 msgid "Download"
 msgstr "Baixar"
