@@ -2010,7 +2010,7 @@ msgid "Support for this version ended on {}."
 msgstr "El soporte de esta versión terminó el {}."
 
 msgid "No newer version has reached this computer for {} weeks."
-msgstr "No ha llegado ninguna versión más reciente a este ordenador desde hace {} semanas."
+msgstr "No ha llegado ninguna versión nueva a este ordenador desde hace {} semanas."
 
 msgid "Not checked for {} days"
 msgstr "Sin comprobar desde hace {} días"
