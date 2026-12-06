@@ -174,12 +174,9 @@ vm "mkdir -p /run/systemd/system/uupd.service.d \
 [Service]
 Environment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000
 EOF
-if ! vm "rm -f /run/progress-seen
-    (while sleep 1; do cp /run/sterenn/update-progress.jsonl /run/progress-seen 2>/dev/null; done) >/dev/null 2>&1 &
-    watcher=\$!
-    timeout 1800 systemctl start uupd.service; status=\$?
-    kill \${watcher}
-    exit \${status}"; then
+# Its layers are already on the disk: nothing to download, so no progress
+# to check here (step 3 checks it)
+if ! vm "timeout 1800 systemctl start uupd.service"; then
     vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 80' || true
     echo "::error::The automatic update of ${TO} (uupd.service) failed, see its log above"
     errors=1
@@ -190,8 +187,6 @@ if [[ "${staged}" != "${from_now}" ]]; then
     echo "::error::The updater of ${TO} staged '${staged}', not ${from_now}"
     errors=1
 fi
-grep -q '"type":"ProgressBytes"' <<<"$(vm "cat /run/progress-seen" 2>/dev/null || true)" \
-    || { echo "::error::The updater of ${TO} did not record the download progress"; errors=1; }
 vm "rpm-ostree cleanup --pending" || { echo "::error::The staged ${FROM} could not be dropped"; errors=1; }
 vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
         && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
