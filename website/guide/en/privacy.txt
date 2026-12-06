@@ -6,14 +6,16 @@ lead: Sterenn OS collects nothing about you. This page lists the little it conta
 ## What Sterenn OS sends {#sends | What it sends}
 No account, no advertising, no tracking. What the system contacts on its own:
 
-- **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off. Once GeForce NOW is installed, NVIDIA's app repository too.
+- **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off. Once GeForce NOW is installed, NVIDIA's app repository too. The app list of COSMIC Store is also refreshed 2 minutes after each start.
+- **AppImages and containers**, once you add some: the AppImages added with Gear Lever and the Distrobox containers are updated every day, from where they came from.
 - **Firmware**: once a day, the list of firmware updates from the LVFS, the service where computer makers publish them, so that Sterenn OS Tools can say when a device has one. Nothing about your devices is sent.
 - **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
 - **Internet check**: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.
 - **Clock**: the time is set from the public time servers of the NTP pool.
 - **Installation**: from the USB stick, the computer asks Fedora's location service which time zone its internet address is in, to set the clock and suggest that time zone in the installer. The installed system no longer asks.
-- **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. Firefox still asks Mozilla for updates of its add-ons and for its lists of dangerous sites and trackers.
+- **Firefox**: telemetry, studies, sponsored content and ad measurement are off, and sites open over HTTPS whenever they can. As it does by default, Firefox still asks Mozilla for updates of its add-ons, its settings and its lists of trackers, asks Google for its lists of dangerous sites, and loads a test page from Mozilla to notice a network that wants you to sign in. What you type in the address bar goes to the search engine as you type, to suggest searches.
 - **uBlock Origin**, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.
+- **Thunderbird**, the mail app, sends Mozilla technical and usage data, as it does by default. To stop it: in Thunderbird's settings, under Privacy & Security, untick the sending of technical and interaction data.
 - **Web apps**: the logos of the sites this tool offers are fetched in the background, once for each account, from Google's icon service, or from the site itself when that service has none. For a site you add, only that site is asked for its name and logo.
 - **Child accounts with the web filter on**: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server.
 - **Tailscale** is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.
@@ -62,6 +64,9 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
 ## Report a security problem {#report | Report a security problem}
 Found a security problem in Sterenn OS? Report it privately, as the [security policy](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) explains, rather than in a public discussion.
+
+## This website {#website | This website}
+The site sets no cookie, keeps no visit statistics and loads nothing from other sites. Its pages are served by GitHub Pages and the ISO files by Cloudflare: like any host, they see the internet address of each visit. Your browser keeps only two things: the graphics card you picked for the download, and a copy of the guide in your language, to read it offline.
 
 related:
 - [Parental controls: what they cannot stop](../parental/#limits)

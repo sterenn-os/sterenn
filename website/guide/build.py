@@ -191,7 +191,7 @@ class Page:
         if self.name != "index":
             out += [f'{IND}<ol class="crumbs" aria-label="{w["crumbs"]}">',
                     f'{IND}  <li><a href="../">{w["guide"]}</a></li>',
-                    f'{IND}  <li><a href="./" aria-current="page">{inline(self.nav, lang)}</a></li>',
+                    f'{IND}  <li aria-current="page">{inline(self.nav, lang)}</li>',
                     f"{IND}</ol>"]
         out.append(f"{IND}<h1>{inline(self.title, lang)}</h1>")
         if "lead" in self.meta:

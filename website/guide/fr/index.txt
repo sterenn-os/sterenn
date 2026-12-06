@@ -8,6 +8,7 @@ lead: Des réponses pas à pas pour tous les jours, avec des images des écrans.
 - **Vous venez de Windows ou d'un Mac ?** [Reprenez vos fichiers, vos photos et vos favoris](switch/).
 - **Vous êtes parent ?** [Donnez un compte à chaque personne](family/#accounts), puis réglez le [contrôle parental](parental/).
 - **Tu es un enfant ou un ado ?** [Ta page](kids/), à lire avec un parent.
+- **Quelque chose ne marche pas ?** Voyez le [Dépannage](troubleshooting/), ou [demandez de l'aide](troubleshooting/#help).
 - **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
 
 ::: topics

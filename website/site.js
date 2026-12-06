@@ -148,6 +148,18 @@ if (docSide) {
       }
     }
   };
+  // A menu taller than its box: scroll it to show this page's entry and its
+  // sections (once the fonts give the lines their height)
+  const here = docSide.querySelector('.doc-nav a[aria-current="page"]')?.parentElement;
+  if (here) {
+    document.fonts.ready.then(() => {
+      const box = docSide.getBoundingClientRect();
+      const item = here.getBoundingClientRect();
+      const by = Math.min(item.bottom - box.bottom + 24, item.top - box.top);
+      if (by > 0) docSide.scrollTop += by;
+    });
+  }
+
   let queued = false;
   window.addEventListener("scroll", () => {
     if (queued) return;
@@ -166,12 +178,20 @@ if (searchButton) {
   let dialog;
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   // Pagefind marks the words found with <mark> and escapes the rest
+  // With no match, Pagefind tries shorter and shorter prefixes, down to one
+  // letter: a typo then finds the "X" of a list. Such pages are left out.
+  const close = (query, excerpt) => {
+    const longest = Math.max(...query.split(/\s+/).map((word) => word.length));
+    return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
+      .some(([, word]) => word.replace(/[^\p{L}\p{N}]/gu, "").length >= Math.min(longest, 3));
+  };
   const results = async (query) => {
     const found = await pagefind.debouncedSearch(query, {}, 150);
     if (found === null) return null;
     const items = [];
     for (const result of found.results.slice(0, 6)) {
       const data = await result.data();
+      if (!close(query, data.excerpt)) continue;
       for (const sub of (data.sub_results?.length ? data.sub_results : [data]).slice(0, 3)) {
         items.push(`<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`);
       }

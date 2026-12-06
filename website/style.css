@@ -252,6 +252,14 @@ kbd {
   .brand .name { display: none; }
 }
 
+/* Touch screens: 44 px targets for the header buttons. The Download
+   button keeps its look and gets a wider invisible edge. */
+@media (max-width: 560px), (pointer: coarse) {
+  .top .icon { min-width: 44px; min-height: 44px; }
+  .top .button.small { position: relative; }
+  .top .button.small::after { content: ""; position: absolute; inset: -6px -4px; }
+}
+
 /* Buttons: compact, flat, slightly rounded */
 
 .button {
@@ -823,7 +831,8 @@ main {
 
 .doc-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 760px);
+  /* 660 px keeps guide lines under 80 characters */
+  grid-template-columns: 250px minmax(0, 660px);
   justify-content: center;
   gap: 56px;
 }
@@ -1057,6 +1066,7 @@ main {
 .crumbs li + li::before { content: "›"; margin-right: 6px; color: var(--border-strong); }
 .crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
+.crumbs [aria-current] { color: var(--text); }
 
 .docs .lead { margin: 0 0 40px; color: var(--muted); font-size: 1.12rem; }
 .docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
@@ -1172,8 +1182,9 @@ main {
 }
 
 .block .topic h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.topic h2 a { color: var(--text); text-decoration: none; }
-.topic h2 a:hover { color: var(--accent-light); }
+/* Card titles read as links: the link colour */
+.topic h2 a { color: var(--accent-light); text-decoration: none; }
+.topic h2 a:hover { color: var(--text); text-decoration: underline; }
 .topic p { margin: 0 0 10px; font-size: .95rem; }
 .topic ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
 
@@ -1708,6 +1719,12 @@ input:focus-visible + .point {
 .site-footer li { margin: 7px 0; }
 .site-footer li a { color: var(--muted); text-decoration: none; }
 .site-footer li a:hover { color: var(--text); text-decoration: underline; }
+
+/* Touch screens: rows of 40 px */
+@media (max-width: 560px), (pointer: coarse) {
+  .site-footer li { margin: 0; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 40px; }
+}
 
 .legal {
   max-width: 1200px;

@@ -1,5 +1,4 @@
 title: Look, language and keyboard
-nav: Look and language
 head: Look, language and keyboard · Sterenn OS guide
 description: Dark or light, a bigger display, the panel and the dock, the wallpaper, the language, the keyboard layout and Microsoft fonts.
 lead: Make the computer yours: its look, its language and its keyboard.

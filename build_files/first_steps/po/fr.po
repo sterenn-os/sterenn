@@ -384,7 +384,7 @@ msgid "Set up backups"
 msgstr "Configurer les sauvegardes"
 
 msgid "This tour and the Keyboard shortcuts app stay in the app library."
-msgstr "Ce tour et l’application Raccourcis clavier restent dans la bibliothèque d’applications."
+msgstr "Cette visite et l’application Raccourcis clavier restent dans la bibliothèque d’applications."
 
 msgid "“{}” does not install here"
 msgstr "« {} » ne s’installe pas ici"
@@ -510,7 +510,7 @@ msgid "Zoom in and out"
 msgstr "Zoomer et dézoomer"
 
 msgid "Your system is installed and ready. Where do you come from? The tour adapts to you."
-msgstr "Votre système est installé et prêt. D’où venez-vous ? Le tour s’adapte à vous."
+msgstr "Votre système est installé et prêt. D’où venez-vous ? La visite s’adapte à vous."
 
 msgid "Make it yours"
 msgstr "À votre goût"

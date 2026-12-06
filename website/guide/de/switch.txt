@@ -1,5 +1,4 @@
 title: Von Windows oder einem Mac umsteigen
-nav: Von Windows oder einem Mac
 head: Von Windows oder einem Mac umsteigen · Anleitung für Sterenn OS
 description: Ihre Dateien, die Fotos Ihres Handys, Lesezeichen und Passwörter und Ihre E-Mails von einem Windows-PC oder Mac mitnehmen, dann Ihre Programme wiederfinden.
 lead: Ihre Dateien, Fotos, Lesezeichen und E-Mails kommen in wenigen Schritten mit. Machen Sie es einmal, am ersten Tag, solange der alte Computer noch läuft.

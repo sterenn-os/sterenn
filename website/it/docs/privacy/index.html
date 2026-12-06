@@ -86,7 +86,7 @@
           <li><a href="../files/">File e backup</a></li>
           <li><a href="../updates/">Aggiornamenti</a></li>
           <li><a href="../devices/">Dispositivi</a></li>
-          <li><a href="../look/">Aspetto e lingua</a></li>
+          <li><a href="../look/">Aspetto, lingua e tastiera</a></li>
           <li><a href="../accessibility/">Accessibilità</a></li>
           <li><a href="./" aria-current="page">Privacy e sicurezza</a>
             <ul>
@@ -95,6 +95,7 @@
               <li><a href="#fixes">Correzioni di sicurezza</a></li>
               <li><a href="#verify">Verificare un download</a></li>
               <li><a href="#report">Segnalare un problema di sicurezza</a></li>
+              <li><a href="#website">Questo sito</a></li>
             </ul>
           </li>
           <li><a href="../advanced/">Per utenti esperti</a></li>
@@ -106,7 +107,7 @@
     <section class="block">
       <ol class="crumbs" aria-label="Percorso">
         <li><a href="../">Guida</a></li>
-        <li><a href="./" aria-current="page">Privacy e sicurezza</a></li>
+        <li aria-current="page">Privacy e sicurezza</li>
       </ol>
       <h1>Privacy e sicurezza</h1>
       <p class="lead">Sterenn OS non raccoglie nulla su di te. Questa pagina elenca il poco che contatta da solo, e come protegge il computer.</p>
@@ -116,14 +117,16 @@
       <h2 id="sends">Cosa invia Sterenn OS</h2>
       <p>Nessun account, nessuna pubblicità, nessun tracciamento. Cosa contatta il sistema da solo:</p>
       <ul>
-        <li><b>Aggiornamenti</b>, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e l’elenco degli strumenti da riga di comando di Homebrew, con le statistiche d’uso di Homebrew disattivate. Con GeForce NOW installato, anche il repository di app di NVIDIA.</li>
-        <li><b>Firmware</b>: una volta al giorno, l’elenco degli aggiornamenti del firmware dal LVFS, il servizio dove i produttori di computer li pubblicano, perché Strumenti di Sterenn OS possa dire quando un dispositivo ne ha uno. Non viene inviato nulla sui tuoi dispositivi.</li>
+        <li><b>Aggiornamenti</b>, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e l’elenco degli strumenti da riga di comando di Homebrew, con le statistiche d’uso di Homebrew disattivate. Con GeForce NOW installato, anche il repository di app di NVIDIA. L’elenco delle app di COSMIC Store si aggiorna anche 2 minuti dopo ogni avvio.</li>
+        <li><b>AppImage e container</b>, quando ne aggiungi: le AppImage aggiunte con Gear Lever e i container di Distrobox si aggiornano ogni giorno, dal luogo da cui provengono.</li>
+        <li><b>Firmware</b>: una volta al giorno, l’elenco degli aggiornamenti del firmware dal LVFS, il servizio dove i produttori di computer li pubblicano, perché Strumenti di Sterenn OS possa dire quando un dispositivo ne ha uno. Non viene inviato nulla riguardo ai tuoi dispositivi.</li>
         <li><b>Il conteggio settimanale di Fedora</b>: una richiesta anonima a settimana ai server di Fedora, con la versione di Fedora e un’età approssimativa del sistema ma nessun identificativo, perché Fedora sappia quanti sistemi la usano.</li>
         <li><b>Il controllo della connessione</b>: ogni 5 minuti, il computer chiede una minuscola pagina di prova a fedoraproject.org, per accorgersi di una rete Wi-Fi che chiede prima di accedere, come in un hotel o in stazione.</li>
         <li><b>L’orologio</b>: l’ora si regola con i server orari pubblici del pool NTP.</li>
         <li><b>L’installazione</b>: dalla chiavetta USB, il computer chiede al servizio di localizzazione di Fedora in quale fuso orario si trova il suo indirizzo internet, per regolare l’orologio e proporre quel fuso orario durante l’installazione. Il sistema installato non lo chiede più.</li>
-        <li><b>Firefox</b>: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati, e i siti si aprono in HTTPS ogni volta che è possibile. Firefox chiede comunque a Mozilla gli aggiornamenti dei suoi componenti aggiuntivi e i suoi elenchi di siti pericolosi e di tracker.</li>
+        <li><b>Firefox</b>: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati, e i siti si aprono in HTTPS ogni volta che è possibile. Come fa di serie, Firefox chiede comunque a Mozilla gli aggiornamenti dei suoi componenti aggiuntivi, delle sue impostazioni e dei suoi elenchi di tracker, chiede a Google i suoi elenchi di siti pericolosi e carica una pagina di prova di Mozilla per accorgersi di una rete che chiede di accedere. Quello che scrivi nella barra degli indirizzi va al motore di ricerca mentre scrivi, per suggerire ricerche.</li>
         <li><b>uBlock Origin</b>, che blocca pubblicità e tracker in Firefox, arriva dal sito dei componenti aggiuntivi di Mozilla al primo avvio di Firefox, poi aggiorna i suoi elenchi di blocco dai siti dei loro autori.</li>
+        <li><b>Thunderbird</b>, l’app di posta, invia a Mozilla dati tecnici e di utilizzo, come fa di serie. Per fermarlo: nelle impostazioni di Thunderbird, sezione Privacy e sicurezza, togli la spunta all’invio dei dati tecnici e di interazione.</li>
         <li><b>App web</b>: i loghi dei siti che questo strumento propone vengono scaricati in background, una volta per ogni account, dal servizio di icone di Google, o dal sito stesso quando quel servizio non li ha. Per un sito che aggiungi, il nome e il logo vengono chiesti solo a quel sito.</li>
         <li><b>Gli account dei bambini con il filtro web attivo</b>: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS.</li>
         <li><b>Tailscale</b> è installato ma non si unisce a nessuna rete finché non vi accedi, e i suoi registri di diagnostica non vengono mai inviati a Tailscale.</li>
@@ -191,6 +194,11 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
     <section class="block">
       <h2 id="report">Segnalare un problema di sicurezza</h2>
       <p>Hai trovato un problema di sicurezza in Sterenn OS? Segnalalo in privato, come spiega la <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md" hreflang="en">politica di sicurezza</a> (in inglese), invece che in una discussione pubblica.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="website">Questo sito</h2>
+      <p>Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l’indirizzo internet di ogni visita. Il tuo browser conserva solo due cose: la scheda grafica scelta per il download e una copia della guida nella tua lingua, per leggerla offline.</p>
     </section>
 
     <nav class="block related" aria-labelledby="related">

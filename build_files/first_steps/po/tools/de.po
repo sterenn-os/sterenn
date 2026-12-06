@@ -346,7 +346,7 @@ msgid "Every desktop setting goes back to the defaults. A copy is kept in your s
 msgstr "Alle Desktop-Einstellungen gehen auf die Vorgaben zurück. Eine Kopie bleibt in Ihrem Einstellungsordner."
 
 msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
-msgstr "Farben, Thema, Schriften und Hintergrund werden wieder die von Sterenn OS."
+msgstr "Farben, Design, Schriften und Hintergrund werden wieder die von Sterenn OS."
 
 msgid "Firmware settings (BIOS/UEFI)"
 msgstr "Firmware-Einstellungen (BIOS/UEFI)"
