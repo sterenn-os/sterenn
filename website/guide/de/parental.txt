@@ -20,7 +20,7 @@ Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine 
 
 !shot parental-add-child | Kinderkonto hinzufügen: der Name, das Passwort, ein Bild, die Regeln zum Start und die Apps für Kinder. | Ein Kinderkonto hinzufügen.
 
-Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** werden mit dem Konto installiert und erlaubt: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Entfernen Sie den Haken bei denen, die nicht passen.
+Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** bietet freie Apps, die mit dem Konto installiert und erlaubt werden: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Haken Sie die gewünschten an: Keine ist vorab angehakt.
 
 > note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Grenzen setzen**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 

@@ -791,11 +791,11 @@ msgstr "Instaladas y permitidas para {name}: {apps}."
 msgid "Installed and allowed: {}."
 msgstr "Instaladas y permitidas: {}."
 
-msgid "None. You can install some later from COSMIC Store."
-msgstr "Ninguna. Puedes instalarlas más tarde desde COSMIC Store."
+msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
+msgstr "Ninguna elegida. Scratch, GCompris, Tux Paint y otras pueden instalarse con la cuenta."
 
-msgid "Free apps from Flathub, installed with the account and allowed for the child."
-msgstr "Aplicaciones libres de Flathub, instaladas con la cuenta y permitidas para el niño."
+msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
+msgstr "Aplicaciones libres de Flathub. Las que marques se instalan con la cuenta y se permiten para el niño."
 
 msgid "Done"
 msgstr "Hecho"

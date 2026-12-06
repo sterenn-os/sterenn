@@ -4,7 +4,7 @@ description: Install the best-known apps in a few clicks, find any other app in 
 lead: Firefox, Thunderbird, Files and the essentials are already there. For the rest, two places: a short selection in Sterenn OS Tools, and every other app in COSMIC Store.
 
 ## Install the best-known apps {#install-apps | The best-known apps}
-**Install apps** is a selection, not a store: for each need, the best-known apps, free, the most used ones already ticked.
+**Install apps** is a selection, not a store: for each need, the best-known apps, free, the most used ones marked with a star. Nothing is ticked in advance.
 
 1. Open **Sterenn OS Tools**, then **Install apps**.
 2. Click a need, for example **Office** or **Games**.
@@ -72,11 +72,11 @@ A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of
 On a child's account, downloaded programs do not run.
 
 ## Games {#games}
-In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), already ticked, then Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
+In **Install apps**, **Games** offers Steam and Heroic (for Epic Games, GOG and Amazon), recommended, then Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (for Minecraft) and Discord. Most Windows games on Steam run as they are: Steam takes care of it. Games with anti-cheat software may not work: check them on [ProtonDB](https://www.protondb.com/) first.
 
 **GeForce NOW** runs the games on NVIDIA's servers and shows them on your screen: a modest computer and a good internet connection are enough, and Fortnite works there. It needs an NVIDIA account, free with ads and waiting times, or paid. The app comes from NVIDIA's own app repository, added with it and removed with it.
 
-!shot games | Install apps, Games: the link back to Install apps above the title, Steam and Heroic ticked, the other games apps to tick, then Apply. | Games, in Install apps.
+!shot games | Install apps, Games: the link back to Install apps above the title, Steam and Heroic with their star and just ticked, the other games apps, then Apply with what it installs. | Games, in Install apps.
 
 A game controller plugged in by USB or paired in Bluetooth works right away in most games.
 

@@ -624,6 +624,12 @@ msgstr ""
 msgid "Installed: {}"
 msgstr ""
 
+msgid "Recommended"
+msgstr ""
+
+msgid "Recommended: the most used on Linux."
+msgstr ""
+
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
 msgstr ""
 
@@ -696,7 +702,7 @@ msgstr ""
 msgid "Your video apps are ready."
 msgstr ""
 
-msgid "A selection, not a store: for each need, the best-known apps. The most used ones are already ticked."
+msgid "A selection, not a store: for each need, the best-known apps."
 msgstr ""
 
 msgid "Another app?"
@@ -1288,6 +1294,12 @@ msgid "Screen time, bedtime, websites"
 msgstr ""
 
 msgid "Ticked and gray: comes with Sterenn OS."
+msgstr ""
+
+msgid "To install: {}."
+msgstr ""
+
+msgid "To remove: {}."
 msgstr ""
 
 msgid "Your browsers are ready."

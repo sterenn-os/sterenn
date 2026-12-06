@@ -2,8 +2,8 @@
 """`ujust install-dev-tools` (60-custom.just) offers the same developer tools,
 in the same groups and order, as the list of the tour and Tools
 (build_files/first_steps/src/devtools.rs), installed from the same place,
-with the same ones ticked first (apps.rs, Development's `recommended`). The
-terminal menu adds Lima at the end. Run by tests/lint.sh."""
+with the same ones marked as recommended (apps.rs, Development's
+`recommended`). The terminal menu adds Lima at the end. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -66,7 +66,7 @@ if found != expected:
     print("  60-custom.just:      ", found)
     errors += 1
 if recommended != rust_recommended():
-    print(f"Ticked first: 60-custom.just {recommended}, apps.rs {rust_recommended()}")
+    print(f"Recommended: 60-custom.just {recommended}, apps.rs {rust_recommended()}")
     errors += 1
 print(f"dev tools: {errors} problem(s) found")
 sys.exit(1 if errors else 0)

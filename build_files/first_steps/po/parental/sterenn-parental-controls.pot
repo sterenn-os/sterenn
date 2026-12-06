@@ -794,10 +794,10 @@ msgstr ""
 msgid "Installed and allowed: {}."
 msgstr ""
 
-msgid "None. You can install some later from COSMIC Store."
+msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
 msgstr ""
 
-msgid "Free apps from Flathub, installed with the account and allowed for the child."
+msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
 msgstr ""
 
 msgid "Done"

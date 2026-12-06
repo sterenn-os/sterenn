@@ -4,7 +4,7 @@ description: Installer les applications connues, trouver les autres dans COSMIC 
 lead: Firefox, Thunderbird, Fichiers et l'essentiel sont déjà là. Pour le reste, deux endroits : une courte sélection dans Outils Sterenn OS, et toutes les autres applications dans COSMIC Store.
 
 ## Installer les applications les plus connues {#install-apps | Les plus connues}
-**Installer des applications** est une sélection, pas une boutique : pour chaque besoin, les applications les plus connues, gratuites, les plus utilisées déjà cochées.
+**Installer des applications** est une sélection, pas une boutique : pour chaque besoin, les applications les plus connues, gratuites, les plus utilisées marquées d'une étoile. Rien n'est coché d'avance.
 
 1. Ouvrez **Outils Sterenn OS**, puis **Installer des applications**.
 2. Cliquez sur un besoin, par exemple **Bureautique** ou **Jeux**.
@@ -72,11 +72,11 @@ Un programme Windows sans équivalent ? **Bottles**, dans COSMIC Store, en fait 
 Sur le compte d'un enfant, les programmes téléchargés ne se lancent pas.
 
 ## Jeux {#games}
-Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), déjà cochés, puis Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
+Dans **Installer des applications**, **Jeux** propose Steam et Heroic (pour Epic Games, GOG et Amazon), recommandés, puis Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (pour Minecraft) et Discord. La plupart des jeux Windows de Steam tournent tels quels : Steam s'en occupe. Les jeux avec un logiciel anti-triche peuvent ne pas marcher : vérifiez-les d'abord sur [ProtonDB](https://www.protondb.com/).
 
 **GeForce NOW** fait tourner les jeux sur les serveurs de NVIDIA et les affiche sur votre écran : un ordinateur modeste et une bonne connexion internet suffisent, et Fortnite y fonctionne. Il faut un compte NVIDIA, gratuit avec publicités et temps d'attente, ou payant. L'application vient du dépôt d'applications de NVIDIA, ajouté et retiré avec elle.
 
-!shot games | Installer des applications, Jeux : au-dessus du titre, le lien de retour à Installer des applications, Steam et Heroic cochés, les autres applications de jeux à cocher, puis Appliquer. | Jeux, dans Installer des applications.
+!shot games | Installer des applications, Jeux : au-dessus du titre, le lien de retour à Installer des applications, Steam et Heroic avec leur étoile et tout juste cochés, les autres applications de jeux, puis Appliquer avec ce qu'il installe. | Jeux, dans Installer des applications.
 
 Une manette branchée en USB ou appairée en Bluetooth marche tout de suite dans la plupart des jeux.
 
