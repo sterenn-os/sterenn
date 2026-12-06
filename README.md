@@ -4,7 +4,7 @@ Simple, safe Linux for the whole family: built-in parental controls, a guided
 tour at first login, safe updates and system tools that need no terminal, on
 the [COSMIC](https://system76.com/cosmic) desktop.
 
-[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261203.2)](https://sterenn-os.org/screenshots/)
+[![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261206)](https://sterenn-os.org/screenshots/)
 
 **[Download](https://sterenn-os.org/#download)** ·
 [Guide](https://sterenn-os.org/docs/) ·
@@ -13,13 +13,13 @@ the [COSMIC](https://system76.com/cosmic) desktop.
 ## Versions
 
 <!-- versions:start (written by release-notes.yml on each stable release) -->
-In the current `stable` image (Sterenn OS Polaris, F45.20261203.2):
+In the current `stable` image (Sterenn OS Polaris, F45.20261206):
 
 ![Fedora 45](https://img.shields.io/badge/Fedora-45-4f8dff)
 ![Kernel 7.3.6](https://img.shields.io/badge/Kernel-7.3.6-4f8dff)
 ![COSMIC 1.12.0](https://img.shields.io/badge/COSMIC-1.12.0-4f8dff)
 ![Mesa 26.2.8](https://img.shields.io/badge/Mesa-26.2.8-4f8dff)
-![NVIDIA 620.73.04](https://img.shields.io/badge/NVIDIA-620.73.04-4f8dff)
+![NVIDIA 620.85.02](https://img.shields.io/badge/NVIDIA-620.85.02-4f8dff)
 <!-- versions:end -->
 
 What changed in each `stable` version (packages, COSMIC, Sterenn OS):
