@@ -113,8 +113,13 @@ def change_groups(old, new):
     order = list(STATUS)
     rows = []
     for (status, source, before, after), names in groups.items():
-        # A single binary package keeps its own name
+        # A single binary package keeps its own name, and so do packages
+        # whose source has a package of its name that changed otherwise (the
+        # kernel's tools moved, the kernel did not)
         label = names[0] if len(names) == 1 else source
+        if len(names) > 1 and source not in names and (source in old or source in new):
+            names.sort()
+            label = ", ".join(names[:3]) + (" …" if len(names) > 3 else "")
         rows.append((status, label, len(names), before, after))
     return sorted(rows, key=lambda r: (order.index(r[0]), r[1].lower()))
 

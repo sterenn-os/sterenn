@@ -36,7 +36,7 @@ sudo systemctl disable --now tailscaled.service
 Os aplicativos da COSMIC Store rodam separados do sistema, e só alcançam o que lhes é permitido: seus arquivos, sua câmera, a rede…
 
 - **Flatseal**, na biblioteca de aplicativos, mostra e muda o que cada aplicativo pode acessar.
-- **O firewall** está ativado e bloqueia as conexões de fora que nada pediu. O aplicativo **Firewall** muda as configurações dele.
+- **O firewall** está ativado e bloqueia as conexões de fora que nada pediu, inclusive o acesso remoto (SSH). O aplicativo **Firewall** muda as configurações dele: para acessar o computador por SSH em casa, coloque a rede de casa na zona **home** dele.
 - **O próprio sistema** é somente leitura: os aplicativos não podem mudá-lo, e uma atualização o substitui por inteiro.
 
 ## Correções de segurança {#fixes | Correções de segurança}

@@ -77,6 +77,12 @@ vm_start() {
         extra+=(-drive file="${VM_CDROM}",media=cdrom,readonly=on)
     fi
     extra+=(${VM_EXTRA_ARGS[@]+"${VM_EXTRA_ARGS[@]}"})
+    # Networks go in the public zone, where the image closes ssh: a zone of
+    # the tests' own lets QEMU's gateway (the host) in, written at boot by
+    # systemd-tmpfiles from a credential
+    local zone='<?xml version="1.0" encoding="utf-8"?><zone><short>Tests</short><source address="10.0.2.2"/><service name="ssh"/></zone>'
+    extra+=(-smbios "type=11,value=io.systemd.credential.binary:tmpfiles.extra=$(
+        printf 'f /etc/firewalld/zones/sterenn-tests.xml 0644 root root - %s\n' "${zone}" | base64 -w0)")
 
     log "Booting the virtual machine"
     # smm=on and a secure flash: the firmware keeps the Secure Boot keys
@@ -329,6 +335,10 @@ vm_check_system() {
     if [[ -z "${state}" ]]; then
         # 255: SSH itself failed, 124: still starting after 10 minutes
         echo "::warning::${label}: no system state, exit code ${rc}: $(tr '\n' ' ' < "${OUT}/system-state-${label}.err")"
+    fi
+    if (( rc == 124 )); then
+        # A slow runner or a stuck unit: what is still queued tells them apart
+        vm 'systemctl list-jobs --no-pager; systemd-analyze blame --no-pager | head -n 15' || true
     fi
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true

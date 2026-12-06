@@ -56,6 +56,14 @@ on:
       - 'tests/check-scripts.sh'
       - 'tests/check-site-links.py'
       - 'tests/check-translations.py'
+      - 'tests/check-comments.py'
+      - 'tests/check-guide-labels.py'
+      - 'tests/guide-labels-elsewhere.txt'
+      - 'tests/check-interface.py'
+      - 'tests/check-personal-info.py'
+      - '.github/workflows/personal-info.yml'
+      - '.github/workflows/share-screenshots.yml'
+      - '.github/workflows/sign-firefox-theme.yml'
   schedule:
     # Every day at 06:17 UTC (07:17 in Paris in winter, 08:17 in summer):
     # ublue-os/base-main is rebuilt around 01:10 and 04:10 UTC, this leaves
@@ -494,9 +502,10 @@ jobs:
           dir="${RUNNER_TEMP}/sbom"
           mkdir -p "${dir}"
           root=$(${ROOT_ENV} podman image mount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}")
-          # At the lowest priority, disk included, so it slows the virtual
-          # machine the least (its install step took 4 to 5 minutes longer
-          # beside Syft at the lowest CPU priority only)
+          # At the lowest CPU priority, so it slows the virtual machine less.
+          # The disk's idle class only works with a scheduler that has
+          # classes (BFQ): the install step still takes about 3 minutes
+          # longer beside Syft.
           nohup sudo ionice -c 3 nice -n 19 env SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
             sh -c '"$0" "$@"; echo $? > "'"${dir}"'/status"' \
             "${SYFT}" scan "dir:${root}" --quiet --select-catalogers rpm,binary \
@@ -740,7 +749,8 @@ jobs:
         with:
           name: signed-${{ env.IMAGE_NAME }}
           path: ${{ runner.temp }}/signed/${{ env.IMAGE_NAME }}
-          retention-days: 1
+          # A failed publish job can be re-run for a week
+          retention-days: 7
           if-no-files-found: error
 
       # The website shows the stable image, promoted a week or more after
@@ -839,15 +849,40 @@ jobs:
             exit 1
           fi
           creds="${GH_ACTOR}:${GH_TOKEN}"
+          # Every signature first: no tag moves unless all images can move
+          for file in "${dir}"/*; do
+            read -r image digest _ < "${file}"
+            cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
+          done
+          # A re-run of an older build never moves a channel back: a tag that
+          # holds a later commit of main stays, on every image
+          later=" "
+          read -r image _ tags < "$(find "${dir}" -type f | sort | head -n 1)"
+          for tag in ${tags}; do
+            held="$(skopeo inspect --creds "${creds}" "docker://${image}:${tag}" 2>/dev/null \
+              | jq -r '.Labels["org.opencontainers.image.revision"] // empty')" || true
+            [[ -n "${held}" && "${held}" != "${GITHUB_SHA}" ]] || continue
+            if [[ "$(gh api "repos/${GITHUB_REPOSITORY}/compare/${held}...${GITHUB_SHA}" --jq .status)" == behind ]]; then
+              echo "::warning::${tag} already holds ${held}, a later commit: it stays there"
+              later+="${tag} "
+            fi
+          done
           for file in "${dir}"/*; do
             read -r image digest tags < "${file}"
-            cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
             for tag in ${tags}; do
+              [[ "${later}" != *" ${tag} "* ]] || continue
               # Copied from the signed manifest in the registry: a second push
               # could compress the layers again into other blobs (chunkah
-              # images do), giving an unsigned manifest
-              skopeo copy --preserve-digests --src-creds "${creds}" --dest-creds "${creds}" \
-                "docker://${image}@${digest}" "docker://${image}:${tag}"
+              # images do), giving an unsigned manifest. A registry error is
+              # tried again, as for the push: one image's tags must not stay
+              # behind the other's.
+              for wait in 5 10 20 40 0; do
+                skopeo copy --preserve-digests --src-creds "${creds}" --dest-creds "${creds}" \
+                  "docker://${image}@${digest}" "docker://${image}:${tag}" && break
+                (( wait > 0 )) || { echo "::error::Could not tag ${image}:${tag}"; exit 1; }
+                echo "::warning::Tagging ${image}:${tag} failed, trying again in ${wait} s"
+                sleep "${wait}"
+              done
               # Right after the copy, ghcr.io can still answer with the tag's
               # previous manifest for a little while: read it again before
               # giving up

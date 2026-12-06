@@ -73,9 +73,9 @@
     {
       // Renovate's own config validator in .github/workflows/lint.yml: new
       // releases come several times a day, so once a week with the actions
-      "description": "Renovate (config validator in the Lint workflow), once a week",
+      "description": "Renovate (config validator in the Lint workflow) and Playwright (avatar check), once a week",
       "matchDatasources": ["npm"],
-      "matchPackageNames": ["renovate"],
+      "matchPackageNames": ["renovate", "playwright"],
       "groupName": "GitHub Actions",
       "schedule": ["* 0-7 * * 1"],
       "minimumReleaseAge": "3 days"
@@ -228,6 +228,13 @@
       "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
       "matchStrings": ["RENOVATE_VERSION: \"(?<currentValue>[^\"]+)\""],
       "depNameTemplate": "renovate",
+      "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/lint\\.yml$/"],
+      "matchStrings": ["PLAYWRIGHT_VERSION: \"(?<currentValue>[^\"]+)\""],
+      "depNameTemplate": "playwright",
       "datasourceTemplate": "npm"
     },
     {
