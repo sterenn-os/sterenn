@@ -13,7 +13,7 @@ Dai a ogni persona il suo account, invece di condividerne uno. I suoi file resta
 
 Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i bambini in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino…**.
 
-!shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Modifica…; poi Aggiungi un adulto e Aggiungi un bambino…. | Chi usa questo computer?, alla fine del tour.
+!shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Modifica… I pulsanti Aggiungi un adulto e Aggiungi un bambino… sono sotto. | Chi usa questo computer?, alla fine del tour.
 
 ## Aggiungere un adulto {#add-adult}
 1. Apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**.
