@@ -261,8 +261,9 @@ outside this repository:
 - An owner role in the GitHub organization `sterenn-os`: the repository, the
   images and their packages, the repository secrets and the `release`
   environment.
-- The Cloudflare account: the domain `sterenn-os.org`, the website (Pages)
-  and the ISO storage (R2, `download.sterenn-os.org`).
+- The Cloudflare account: the domain `sterenn-os.org` (its DNS: the website
+  itself is on GitHub Pages) and the ISO storage (R2,
+  `download.sterenn-os.org`).
 - The image signing key (see below). Keep a spare copy offline: without it,
   a new maintainer cannot publish updates that installed systems accept.
 - The Mozilla account that signs the Firefox theme.
@@ -292,7 +293,7 @@ top.
   personal info check also looks for (a name, a town), one per line. Only
   where a word is found shows in the log, never the word.
 - Losing or changing the signing key breaks updates for every installed
-  system: a new key would need a release that trusts both keys first.
+  system: a new key needs a release that trusts both keys first (below).
 - The NVIDIA image's kernel modules are signed with Universal Blue's akmods
   key. Users enroll it once (`ujust enroll-secure-boot-key`, password
   `sterennos`).
@@ -304,6 +305,60 @@ top.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
   theme's id.
+
+### Change the signing key
+
+Installed systems take only images signed with the key they hold
+(`/etc/pki/containers/sterenn.pub`), so a new key comes in steps:
+
+1. Make the new pair with `cosign generate-key-pair` and keep the private
+   key offline, next to the spare copy of the current one.
+2. Ship both public keys: install the new one next to `sterenn.pub`
+   (`build_files/10-system-files.sh`) and give the policy both, with
+   `keyPaths` in place of `keyPath`. Images are still signed with the old
+   key. Wait until that `stable` is four weeks old, so that computers
+   started rarely get it too.
+3. Put the new private key in `SIGNING_SECRET` (environment `release`) and
+   its public key in `cosign.pub`. The next build is signed with it.
+4. A few weeks later, drop the old public key.
+
+A key that leaked goes straight to step 3, with a release note: systems
+without the new key refuse the new images until `cosign.pub` is copied to
+their `/etc/pki/containers/sterenn.pub` by hand.
+
+### Change the other secrets
+
+- R2 keys (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, environment
+  `release`): a new R2 API token in Cloudflare, with read and write on the
+  bucket only. Put both values in the environment, run
+  `build-live-iso.yml` by hand to prove the upload, then delete the old
+  token.
+- Mozilla keys (`AMO_JWT_ISSUER`, `AMO_JWT_SECRET`, repository secrets): new
+  credentials in addons.mozilla.org's Developer Hub ("Manage API Keys"),
+  which revokes the old ones, then both secrets. The next theme change proves
+  them.
+
+## Pull requests that wait for a person
+
+- **A major Renovate update** (it never merges itself). Read the release
+  notes of the new version for removed options and changed defaults, then
+  look at what uses it here: `git grep` its name. For an Action, check its
+  inputs in the workflow; for an image, the image test and the boot test of
+  the pull request prove it. Merge once every check is green, as any change.
+- **Add or remove an app** that Sterenn OS offers:
+  - Install apps (Tools): its line in `build_files/first_steps/src/apps.rs`
+    (Flathub id). Check by hand that the id is on Flathub: the weekly check
+    covers the first-boot apps and the recipes, not these lists.
+  - First boot: `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall`
+    and `system-flatpaks.Brewfile` (for `ujust reset-default-apps`). An app
+    of the dock also goes in the dock's `favorites`, which the live ISO
+    reads to carry it; the lint then asks for the guide's dock list.
+  - A Web apps site: its line in `SITES` (`webapps.rs`); the screenshot test
+    draws each one (`tests/vm-lib.sh`).
+  - The guide says where each app is (`website/guide/*/apps.txt`, six
+    languages): change it with the list, then run
+    `python3 website/guide/build.py`. A text shown in the apps goes in the
+    templates and every `.po` (CONTRIBUTING.md).
 
 ## Old images
 
