@@ -1,4 +1,5 @@
 title: Den Computer teilen
+nav: Den Computer teilen
 head: Den Computer teilen · Anleitung für Sterenn OS
 description: Ein Konto für jede Person der Familie, die Person wechseln, ohne eine Sitzung zu schließen, und der Ordner Familie, den alle Konten teilen.
 lead: Ein Konto pro Person: Alle finden ihre eigenen Dateien, ihr Hintergrundbild und ihre Einstellungen, und die Kinder ihre eigenen Regeln.

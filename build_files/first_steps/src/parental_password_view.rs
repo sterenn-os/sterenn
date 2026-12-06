@@ -6,10 +6,39 @@
 
 use super::*;
 use parental_code_view::{Check, CodeMessage, error_caption, now_unix};
+use std::ffi::{c_int, c_ulong};
+
+unsafe extern "C" {
+    fn prctl(option: c_int, ...) -> c_int;
+}
+const PR_SET_DUMPABLE: c_int = 4;
+
+/// From the password step on, the other programs of the child's session
+/// cannot read this window's memory (a debugger, /proc/<pid>/mem), and no
+/// core dump keeps it
+fn keep_private() {
+    // SAFETY: PR_SET_DUMPABLE takes one integer and changes only a flag of
+    // this process
+    if unsafe { prctl(PR_SET_DUMPABLE, 0 as c_ulong) } != 0 {
+        eprintln!("prctl: {}", std::io::Error::last_os_error());
+    }
+}
+
+/// Writes over a password once it is no longer needed, rather than leave
+/// it in freed memory
+pub(super) fn forget(mut secret: String) {
+    // SAFETY: zeros keep the text valid UTF-8
+    for byte in unsafe { secret.as_mut_vec() } {
+        // SAFETY: a byte of the string's own buffer
+        unsafe { std::ptr::write_volatile(byte, 0) };
+    }
+    std::sync::atomic::compiler_fence(std::sync::atomic::Ordering::SeqCst);
+}
 
 impl App {
     /// The password step, for the amount chosen
     pub(super) fn open_password_step(&mut self) {
+        keep_private();
         self.code.step = false;
         self.code.typed.clear();
         self.code.password = Some((None, String::new()));

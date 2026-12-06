@@ -374,15 +374,15 @@ pub(super) fn stepper<'a>(
 
 /// Today's screen time of an account, as a caption and a gauge (0 to 1),
 /// and past the limit with only a warning, by how much ("25 min over")
-pub(super) fn today(account: &Account) -> (String, Option<f32>, Option<String>) {
+pub(super) fn today(account: &Account, now: Option<&Now>) -> (String, Option<f32>, Option<String>) {
     let Some(rules) = &account.rules else {
         return (tr("No limits").to_owned(), None, None);
     };
-    let Some(now) = Now::read() else {
+    let Some(now) = now else {
         return (String::new(), None, None);
     };
-    let used = account.usage.used_today(&now);
-    let verdict = parental_rules::verdict(rules, used, &account.extra, &now);
+    let used = account.usage.used_today(now);
+    let verdict = parental_rules::verdict(rules, used, &account.extra, now);
     match verdict.allowed_today {
         Some(allowed) => (
             tr("Today: {} of {}")
@@ -448,7 +448,7 @@ impl App {
             .collect();
         let mut section = settings::section().title(tr("Child accounts"));
         for account in children {
-            let (caption, gauge, over) = today(account);
+            let (caption, gauge, over) = today(account, self.now.as_ref());
             // Past the limit with only a warning: "· 25 min over" after the
             // time, and the bar, in the warning color
             let mut line = widget::row::with_capacity(2).push(style::dim_caption(caption.clone()));
@@ -806,7 +806,7 @@ impl App {
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),
         };
-        let (caption, _, over) = today(account);
+        let (caption, _, over) = today(account, self.now.as_ref());
         let caption = match over {
             Some(over) => format!("{caption} · {over}"),
             None => caption,

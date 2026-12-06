@@ -227,6 +227,9 @@ struct App {
     accounts: Vec<Account>,
     /// Whether the accounts were read (the home page waits for them)
     accounts_read: bool,
+    /// The time they were read: their time used shows as of then, and
+    /// drawing the window never reads the clock
+    now: Option<Now>,
     /// The rules being saved, and the next ones to save once that is done
     saving: bool,
     pending: Option<(String, Rules)>,
@@ -449,6 +452,7 @@ impl Application for App {
             page,
             accounts: Vec::new(),
             accounts_read: false,
+            now: None,
             saving: false,
             pending: None,
             name: String::new(),
@@ -528,6 +532,7 @@ impl Application for App {
             Message::Accounts(accounts) => {
                 self.accounts = accounts;
                 self.accounts_read = true;
+                self.now = Now::read();
                 // Opened on a tab of a child's page: once its account is
                 // read (the history needs its days)
                 if let Mode::Parent { tab, .. } = &mut self.mode

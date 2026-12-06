@@ -19,9 +19,11 @@ use std::time::{Duration, Instant};
 
 mod exec_events;
 mod parental_code_check;
+mod parental_lock;
 mod parental_watch;
 mod parental_web_filter;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
+use parental_lock::locker_running;
 use parental_watch::watch_apps;
 use parental_web_filter::Filtered;
 use sterenn_core::i18n::{self, tr};
@@ -135,30 +137,6 @@ struct Session {
     /// What the session says (logind's LockedHint): the lock screen sets
     /// it, but so can any program of the session's owner
     locked: bool,
-}
-
-/// The lock screen, which runs in each session for the whole session and
-/// waits for logind's Lock signal (cosmic-greeter's locker; it sets the
-/// LockedHint, see build_files/greeter/user-switch.patch)
-const LOCKER: &str = "/usr/bin/cosmic-greeter";
-
-/// Whether a /proc/<pid>/stat line is that of a process that runs: not
-/// stopped (SIGSTOP), traced or ended
-fn running(stat: &str) -> bool {
-    // The state comes after the program name, which is in parentheses and
-    // may hold spaces and parentheses itself
-    stat.rsplit_once(')')
-        .and_then(|(_, rest)| rest.trim_start().chars().next())
-        .is_some_and(|state| !matches!(state, 'T' | 't' | 'Z' | 'X' | 'x'))
-}
-
-/// Whether the lock screen runs in an account's sessions
-fn locker_running(uid: u32) -> bool {
-    parental_apps::processes(uid).into_iter().any(|process| {
-        process.exe.as_deref() == Some(Path::new(LOCKER))
-            && std::fs::read_to_string(format!("/proc/{}/stat", process.pid))
-                .is_ok_and(|s| running(&s))
-    })
 }
 
 /// Whether an account's screen time counts now: one of its sessions is on
@@ -326,6 +304,20 @@ fn write_for(
     std::fs::rename(tmp, path)
 }
 
+/// Gives a file the rights of write_for, in place. Without ACLs the
+/// account could no longer read it: it stays as it is.
+fn restrict(path: &Path, group: u32, reader: u32) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    if !run_quiet(
+        "setfacl",
+        &["-m", &format!("u:{reader}:r"), &path.to_string_lossy()],
+    ) {
+        return Ok(());
+    }
+    std::os::unix::fs::chown(path, Some(0), Some(group))?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o640))
+}
+
 /// The administrators' group: the parents
 const ADMINS: &str = "wheel";
 
@@ -456,22 +448,32 @@ fn run() {
     }
 }
 
-/// The other children do not read a child's screen time nor its history:
-/// files written before (open to the accounts outside the children's
+/// The other children do not read a child's screen time, history nor
+/// rules: files written before (open to the accounts outside the children's
 /// group) are written again, or given the parents' group
 fn protect_usage() {
     use std::os::unix::fs::MetadataExt;
     let Some(group) = gid(ADMINS) else {
         return;
     };
+    let open = |path: &Path| {
+        std::fs::metadata(path)
+            .is_ok_and(|metadata| metadata.gid() != group || metadata.mode() & 0o007 != 0)
+    };
     for user in parental_rules::children() {
-        let open = std::fs::metadata(parental_rules::usage_path(&user))
-            .is_ok_and(|metadata| metadata.gid() != group || metadata.mode() & 0o007 != 0);
-        if open
+        if open(&parental_rules::usage_path(&user))
             && let Some(uid) = uid(&user)
             && let Err(error) = write_usage(&user, uid, &Usage::load(&user))
         {
             eprintln!("{user}: could not protect the time used: {error}");
+        }
+        // In place: a parent may be changing them at this moment
+        let rules = parental_rules::config_path(&user);
+        if open(&rules)
+            && let Some(uid) = uid(&user)
+            && let Err(error) = restrict(&rules, group, uid)
+        {
+            eprintln!("{user}: could not protect the rules: {error}");
         }
         if let Err(error) = parental_days::restrict_history(&user, Some(group)) {
             eprintln!("{user}: could not protect the history: {error}");
@@ -893,20 +895,6 @@ mod tests {
             shown,
             locked,
         }
-    }
-
-    #[test]
-    fn process_runs() {
-        assert!(running("1234 (cosmic-greeter) S 1 1234 1234 0 -1"));
-        assert!(running("1234 (cosmic-greeter) R 1 1234"));
-        // Stopped (kill -STOP), traced, ended
-        assert!(!running("1234 (cosmic-greeter) T 1 1234"));
-        assert!(!running("1234 (cosmic-greeter) t 1 1234"));
-        assert!(!running("1234 (cosmic-greeter) Z 1 1234"));
-        // A program name with spaces and parentheses
-        assert!(!running("99 (a) b) T 1"));
-        assert!(running("99 (my (game)) S 1"));
-        assert!(!running(""));
     }
 
     #[test]

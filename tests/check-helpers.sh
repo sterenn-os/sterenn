@@ -34,7 +34,7 @@ stub() { # name [body]
     chmod +x "${STUBS}/$1"
 }
 for name in flatpak rpm-ostree umount mount chown groupadd usermod \
-    userdel sterenn-bootc hostnamectl gpasswd; do
+    userdel sterenn-bootc hostnamectl gpasswd setfacl; do
     stub "${name}"
 done
 # Fail on request: FAILING="chpasswd" or "systemctl"
@@ -378,6 +378,9 @@ want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,144
 { [[ "${status}" == 0 && "$(cat "${T}/rules/bob.json")" == "${want}" ]] \
     && logged "usermod -aG sterenn-children bob" && logged "systemctl start sterenn-parental-controls.service"; } \
     && ok || fail "set bob: ${output} $(cat "${T}/rules/bob.json" 2>/dev/null)"
+# Readable by the parents and by bob only
+{ [[ "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
+    && logged "setfacl -m u:bob:r ${T}/rules/bob.json.tmp"; } && ok || fail "rights of bob's rules: $(cat "${LOG}")"
 # One limit a day and a later bedtime on Friday and Saturday
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,90,120,60,60,2000,-1]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob

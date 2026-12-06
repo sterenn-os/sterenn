@@ -32,8 +32,9 @@ Du kannst die Apps benutzen, die deine Eltern angehakt haben. Für eine neue App
 ## Was deine Eltern sehen können {#parents-see | Was Eltern sehen}
 Im Jugendschutz sehen deine Eltern:
 
-- Wie lange du den Computer jeden Tag benutzt hast, ein Jahr lang.
+- Wie lange du den Computer jeden Tag benutzt hast, ein Jahr lang, und zu welchen Tageszeiten.
 - Die Apps, die du am meisten benutzt hast.
+- Einen falschen Elterncode, der auf deinem Konto eingegeben wurde, und wann.
 - Wenn du nur bestimmte Websites öffnen darfst, die Websites, die du versucht hast und die nicht auf deiner Liste stehen, damit sie sie hinzufügen können.
 
 Der Jugendschutz zeigt ihnen nicht, was du schreibst, deine Nachrichten, deine Fotos oder die Seiten, die du liest.

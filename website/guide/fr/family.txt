@@ -1,4 +1,5 @@
 title: Partager l'ordinateur
+nav: Partager l'ordinateur
 head: Partager l'ordinateur · Guide de Sterenn OS
 description: Un compte pour chaque personne de la famille, changer de personne sans fermer de session, et le dossier Famille que tous les comptes partagent.
 lead: Un compte par personne : chacun retrouve ses fichiers, son fond d'écran et ses réglages, et les enfants leurs propres règles.

@@ -89,7 +89,7 @@ All'ora di andare a letto, la sessione si chiude comunque.
 ## Dare più tempo {#more-time | Più tempo}
 Il bambino lo chiede, e un genitore lo concede sul computer del bambino, o dal proprio account.
 
-1. Il bambino fa clic su **Chiedi più tempo**, nel tempo rimasto in alto sullo schermo o nell'avviso.
+1. Il bambino fa clic su **Chiedi più tempo**, nel tempo rimasto in alto sullo schermo.
 2. Nella finestra **Più tempo per** seguito dal nome del bambino, scegli una durata: **15 min**, **30 min**, **1 h**, **2 h**, o scrivila. Per il resto della giornata, attiva **Nessun limite oggi**.
 3. Fai clic su **Dai 30 min** (il pulsante indica la durata scelta), poi scegli il tuo account e scrivi la tua password.
 

@@ -122,11 +122,15 @@ read_rules() {
 
 # Writes the rules of an account (as read_rules printed them) and applies them
 write_rules() {
-    local user="$1" rules="$2"
+    local user="$1" rules="$2" tmp="${CONFIG_DIR}/$1.json.tmp"
     install -d -m 0755 "${CONFIG_DIR}"
-    printf '%s\n' "${rules}" > "${CONFIG_DIR}/${user}.json.tmp"
-    chmod 0644 "${CONFIG_DIR}/${user}.json.tmp"
-    mv -f "${CONFIG_DIR}/${user}.json.tmp" "${CONFIG_DIR}/${user}.json"
+    printf '%s\n' "${rules}" > "${tmp}"
+    # Read by the parents and by that child's own apps, not by the other
+    # children (as the time used, sterenn-parental-daemon)
+    chown root:wheel "${tmp}"
+    chmod 0640 "${tmp}"
+    setfacl -m "u:${user}:r" "${tmp}" 2>/dev/null || chmod 0644 "${tmp}"
+    mv -f "${tmp}" "${CONFIG_DIR}/${user}.json"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
     # their own, no time zone change), at once; the service keeps it
     groupadd -f sterenn-children
