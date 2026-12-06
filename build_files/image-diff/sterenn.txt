@@ -37,7 +37,7 @@
 + flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE
 + flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC
 + flatpak-key /usr/share/sterenn/flatpak/geforcenow.flatpakrepo 33C4376F2B08C183CA8EF2E4FED93C7DB8FC5717
-+ kargs /usr/lib/bootc/kargs.d/10-sterenn-quiet-boot.toml kargs = ["rd.systemd.show_status=error", "systemd.show_status=error"]
++ kargs /usr/lib/bootc/kargs.d/10-sterenn-quiet-boot.toml kargs = ["rd.systemd.show_status=error", "systemd.show_status=error"] # boot messages only for errors, behind the boot screen
 + package NetworkManager-openconnect
 + package NetworkManager-openvpn
 + package PackageKit-Qt6
@@ -502,42 +502,42 @@
 + polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules
 + polkit /usr/share/polkit-1/rules.d/uupd.rules
 + setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
-+ unit brew-setup.service
-+ unit cosmic-greeter.service
-+ unit flatpak-appstream-refresh.timer
-+ unit flatpak-nuke-fedora.service
-+ unit flatpak-preinstall.service
-+ unit fwupd-refresh.timer
-+ unit input-remapper.service
-+ unit lm_sensors.service
-+ unit sterenn-family-folder-rules.path
-+ unit sterenn-family-folder.path
-+ unit sterenn-family-folder.service
-+ unit sterenn-flatpak-catalog.service
-+ unit sterenn-flatpark-off.service
-+ unit sterenn-login-pictures.path
-+ unit sterenn-login-pictures.service
-+ unit sterenn-migrate-defaults.service
-+ unit sterenn-parental-controls.service
-+ unit sterenn-parental-rules-move.service
-+ unit sterenn-root-mount-options.service
-+ unit sterenn-signed-updates.timer
-+ unit sterenn-user-defaults.service
-+ unit switcheroo-control.service
-+ unit tailscaled.service
-+ unit tuned-ppd.service
-+ unit tuned.service
-+ unit ublue-system-setup.service
-+ unit uupd.timer
-+ user-unit podman-auto-update.timer
-+ user-unit podman.socket
-+ user-unit speech-dispatcher.socket
-+ user-unit sterenn-appimage-update.timer
-+ user-unit sterenn-family-folder-session.service
-+ user-unit sterenn-games-folder.service
-+ user-unit sterenn-housekeeping.timer
-+ user-unit ublue-user-setup.service
-+ user-unit xdg-user-dirs.service
++ unit brew-setup.service # Homebrew, from Bluefin's brew files
++ unit cosmic-greeter.service # the login screen
++ unit flatpak-appstream-refresh.timer # COSMIC Store's Flathub catalog kept fresh
++ unit flatpak-nuke-fedora.service # apps come from Flathub, not Fedora's remote
++ unit flatpak-preinstall.service # the first-boot apps (sterenn.preinstall)
++ unit fwupd-refresh.timer # firmware update lists (fwupd)
++ unit input-remapper.service # Input Remapper (keys, mice and game controllers)
++ unit lm_sensors.service # loads the temperature and fan sensor modules
++ unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
++ unit sterenn-family-folder.path # ours (docs/architecture.md)
++ unit sterenn-family-folder.service # ours (docs/architecture.md)
++ unit sterenn-flatpak-catalog.service # ours (docs/architecture.md)
++ unit sterenn-flatpark-off.service # ours (docs/architecture.md)
++ unit sterenn-login-pictures.path # ours (docs/architecture.md)
++ unit sterenn-login-pictures.service # ours (docs/architecture.md)
++ unit sterenn-migrate-defaults.service # ours (docs/architecture.md)
++ unit sterenn-parental-controls.service # ours (docs/architecture.md)
++ unit sterenn-parental-rules-move.service # ours (docs/architecture.md)
++ unit sterenn-root-mount-options.service # ours (docs/architecture.md)
++ unit sterenn-signed-updates.timer # ours (docs/architecture.md)
++ unit sterenn-user-defaults.service # ours (docs/architecture.md)
++ unit switcheroo-control.service # laptops with two graphics cards
++ unit tailscaled.service # Tailscale, idle until someone signs in
++ unit tuned-ppd.service # power profiles in the panel
++ unit tuned.service # power profiles in the panel
++ unit ublue-system-setup.service # Universal Blue's first-boot hooks
++ unit uupd.timer # the daily updates
++ user-unit podman-auto-update.timer # updates the containers marked for it
++ user-unit podman.socket # Podman's API, started on demand
++ user-unit speech-dispatcher.socket # speech for the screen reader, on demand
++ user-unit sterenn-appimage-update.timer # ours (docs/architecture.md)
++ user-unit sterenn-family-folder-session.service # ours (docs/architecture.md)
++ user-unit sterenn-games-folder.service # ours (docs/architecture.md)
++ user-unit sterenn-housekeeping.timer # ours (docs/architecture.md)
++ user-unit ublue-user-setup.service # Universal Blue's first-login hooks
++ user-unit xdg-user-dirs.service # the home folders in the account's language
 - package fedora-bookmarks
 - package fedora-chromium-config
 - package firefox
@@ -649,9 +649,6 @@ bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
 bluefin /usr/libexec/ublue-booted-image a2a256648cf9
 bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
 bluefin /usr/libexec/ublue-luks-tpm2-autounlock c460e59f61ae
-bluefin /usr/share/flatpak/preinstall.d/baobab.preinstall 0fc032c74c28
-bluefin /usr/share/flatpak/preinstall.d/nautilus-previewer.preinstall 79ef5a62bf60
-bluefin /usr/share/flatpak/preinstall.d/papers.preinstall 7f3f29a60f53
 bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793
 bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423
 bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec

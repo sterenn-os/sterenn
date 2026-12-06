@@ -17,6 +17,8 @@ import pathlib
 import re
 import sys
 
+TEST_MODULE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
+
 CRATE = pathlib.Path(__file__).resolve().parent.parent / "build_files/first_steps"
 # Each program: its source root and its template
 PROGRAMS = {
@@ -176,8 +178,8 @@ for root, pot in PROGRAMS.items():
                 files.append(module)
     for file in files:
         source = file.read_text()
-        # Not the unit tests
-        source = source.split("#[cfg(test)]")[0]
+        # Not the unit tests (their module, not any line marked for tests)
+        source = TEST_MODULE.split(source, maxsplit=1)[0]
         for match in TR.finditer(source):
             text = rust_unescape(match.group(1))
             if text not in known:

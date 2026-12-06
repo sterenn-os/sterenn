@@ -14,6 +14,15 @@ from COSMIC's panel, are under the GNU General Public License 3.0: as built,
 the programs are conveyed under the GPL-3.0, whose text is in
 THIRD-PARTY.txt. Their source stays under the Apache License 2.0.
 
+Modified COSMIC programs: cosmic-comp, cosmic-greeter, cosmic-applets,
+cosmic-files, cosmic-files-applet and cosmic-store, in /usr/bin, are
+modified versions. Sterenn OS rebuilt them from Fedora's source package,
+with the changes in build_files/compositor, greeter, applets, filemanager
+and store of the repository, at the same commit; the date of the change is
+the image's org.opencontainers.image.created label. They stay under the
+GNU General Public License 3.0, in /usr/share/licenses of their Fedora
+package, whose name and version rpm still shows.
+
 The other programs of the image come from Fedora, Universal Blue and the
 projects named in the repository's README, each with its own licence in
 /usr/share/licenses or /usr/share/doc.
