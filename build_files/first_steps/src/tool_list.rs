@@ -262,7 +262,7 @@ impl Tool {
     /// The command that does the same, for experienced users
     pub fn command(self) -> Option<&'static str> {
         match self {
-            // The same update as Check now (see the guide's updates)
+            // The same update as Download (see the guide's updates)
             Tool::Update => Some("ujust update"),
             Tool::Space => Some("ujust clean-system"),
             Tool::Battery => Some("ujust toggle-battery-limit"),

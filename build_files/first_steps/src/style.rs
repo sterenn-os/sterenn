@@ -295,6 +295,16 @@ pub fn tile_style(selected: bool) -> theme::Button {
     }
 }
 
+/// What a picture of ours may take once decoded: an account picture or a
+/// site's icon is small, a bigger one is refused rather than filling memory
+pub fn picture_limits() -> image::Limits {
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    limits.max_alloc = Some(128 * 1024 * 1024);
+    limits
+}
+
 /// A person's picture (a PNG or JPEG file) as a disc with a smooth edge,
 /// `size` pixels wide: the image widget's own rounding has a jagged edge.
 /// COSMIC Settings, the login and lock screens show these pictures round
@@ -303,12 +313,12 @@ pub fn tile_style(selected: bool) -> theme::Button {
 pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
     // The format from the content: AccountsService's copies
     // (/var/lib/AccountsService/icons/<user>) have no extension
-    let picture = image::ImageReader::open(path)
+    let mut reader = image::ImageReader::open(path)
         .ok()?
         .with_guessed_format()
-        .ok()?
-        .decode()
         .ok()?;
+    reader.limits(picture_limits());
+    let picture = reader.decode().ok()?;
     let mut picture = picture
         .resize_to_fill(size, size, image::imageops::FilterType::CatmullRom)
         .into_rgba8();

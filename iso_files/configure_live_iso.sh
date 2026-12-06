@@ -197,12 +197,15 @@ fi
 # runs before the rest of the file is read, so the include sees what it wrote.
 # A time zone given there also says how the hardware clock counts, as the
 # installer guesses it otherwise: in UTC, or in local time when Windows is
-# on the computer (an NTFS or BitLocker partition), as Windows counts.
+# on the computer (an NTFS or BitLocker partition of a fixed disk, not of a
+# USB stick or drive), as Windows counts. Windows replaced by the install
+# leaves no such partition: %post then sets the clock back to UTC.
 tee -a /usr/share/anaconda/interactive-defaults.ks <<'EOF'
 %pre
 zone="$(timedatectl show --property=Timezone --value 2>/dev/null)" || zone=""
 utc=" --utc"
-if lsblk -nro FSTYPE 2>/dev/null | grep -qixE 'ntfs|bitlocker'; then
+if lsblk -nro HOTPLUG,RM,FSTYPE 2>/dev/null \
+    | awk '$1 == 0 && $2 == 0 && tolower($3) ~ /^(ntfs|bitlocker)$/ { found = 1 } END { exit !found }'; then
     utc=""
 fi
 case "${zone}" in
@@ -211,6 +214,14 @@ case "${zone}" in
 esac
 %end
 %include /tmp/sterenn-installer-timezone.ks
+%post --nochroot
+adjtime="${ANA_INSTALL_PATH:-/mnt/sysroot}/etc/adjtime"
+if [ -f "${adjtime}" ] && grep -qx LOCAL "${adjtime}" \
+    && ! lsblk -nro HOTPLUG,RM,FSTYPE 2>/dev/null \
+        | awk '$1 == 0 && $2 == 0 && tolower($3) ~ /^(ntfs|bitlocker)$/ { found = 1 } END { exit !found }'; then
+    sed -i 's/^LOCAL$/UTC/' "${adjtime}"
+fi
+%end
 EOF
 
 tee /usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<EOF

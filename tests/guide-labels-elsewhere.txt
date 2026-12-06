@@ -1,0 +1,165 @@
+# Bold words of the English guide (website/guide/en) that are no text of
+# our apps: labels of other programs, and the pages' own headings.
+# tests/check-guide-labels.py fails on any other bold word that is not a
+# text of the apps, so a button of ours renamed in the apps shows up there.
+# One label per line, as written in the guide.
+
+# COSMIC Settings
+Scale
+Magnifier
+High contrast mode
+Invert colors
+Color filters
+Play stereo audio as mono
+Network & wireless
+Night light
+System & accounts
+Add user
+Change password
+Time & language
+Region & language
+Preferred languages
+Add language
+Input devices
+Input Sources
+Add input source
+Output device
+
+# COSMIC's panel, dock, Files and Store
+Switch User
+Lock Screen
+Log Out
+Pin to app tray
+Documents
+Downloads
+Pictures
+Family
+Eject
+Restore from trash
+COSMIC Store
+Installed apps
+Uninstall
+Update all
+COSMIC Monitor
+
+# Other apps
+DistroShelf
+Bottles
+Gear Lever
+GeForce NOW
+LocalSend
+Flatseal
+Tailscale
+uBlock Origin
+Firewall
+Firefox
+Thunderbird
+LibreOffice
+Image Viewer, Pinta
+GIMP, Inkscape, Krita
+Kdenlive, OBS Studio
+Spotify, VLC, Media Player
+Steam, Heroic
+The same apps
+
+# The installer, the key enrolment screen, printing
+Encrypt my data
+Enroll MOK
+Continue
+Yes
+Reboot
+Print
+
+# Our buttons without a text of their own: symbols, amounts, a text with
+# its value
++
+−
+?
+15 min
+30 min
+1 h
+2 h
+Give 30 min
+
+# Names and values shown on screen
+sterenn
+F45.20261124
+exFAT
+DCIM
+Command
+
+# The pages' own headings
+A .deb or .rpm package
+A child
+A child could do the same.
+A child or a teen?
+A disc in the panel
+A message
+A parent
+A parent?
+A tour of their own
+An .exe file
+An Android phone
+An AppImage
+An account that already exists?
+An app of Install apps
+An iPhone, or without a cable
+Another adult
+Any other app
+AppImages and containers
+Apps come from Install apps and COSMIC Store
+Before you start.
+Child accounts with the web filter on
+Clock
+Close a window
+Close what you no longer use
+Coming from Windows or a Mac?
+Copy, paste and the usual shortcuts
+Fedora's weekly count
+Firefox, Thunderbird and the other apps
+Firmware
+For the rules to hold.
+From a Mac
+Good to know.
+Important.
+In the App Library
+In the dock
+Installation
+Internet check
+Maximize it
+New to Sterenn OS?
+On a child's account
+On your local network
+Photos already online
+Rather one bar at the bottom, like Windows?
+See all your windows
+Someone forgot theirs
+Something does not work?
+Something is wrong?
+Sterenn OS is not installed yet?
+Sterenn OS updates itself
+The Windows key
+The apps
+The disc
+The disk is almost full?
+The disk passphrase.
+The dock
+The firewall
+The panel
+The previous version
+The system
+The system itself
+Time only counts while you use the computer
+To move to Firefox
+USB drives and phones
+Updates download in the background
+Warnings
+When the time is up
+Windows is still on this computer
+Windows side by side
+With the launcher
+You forgot yours, and no one else is an administrator
+You used Chrome or Edge
+You used Firefox
+Your files are in OneDrive, iCloud or Google Drive?
+Your own password

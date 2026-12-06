@@ -8,7 +8,8 @@ name: Lint
 # config is also checked: a mistake there makes Renovate stop quietly. So is a
 # change to the prompt font: the committed font must be the one its script
 # builds. So is a change to the Firefox theme: the committed file must be
-# signed by Mozilla and hold what its script builds.
+# signed by Mozilla and hold what its script builds. So is a change to the
+# avatars: each keeps a sky of its own and its subject in the middle.
 on:
   pull_request:
     branches:
@@ -31,6 +32,7 @@ on:
       - '.github/renovate.json5'
       - 'branding/prompt-font/**'
       - 'branding/firefox-theme/**'
+      - 'branding/avatars/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -231,3 +233,49 @@ jobs:
       - name: Committed theme is signed and matches its script
         if: steps.changed.outputs.changed == 'true'
         run: python3 branding/firefox-theme/build.py --check system_files/usr/share/sterenn/firefox/sterenn-theme.xpi
+
+  avatars:
+    name: Avatars
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    env:
+      PLAYWRIGHT_VERSION: "1.63.0"
+    steps:
+      # Only when the pull request changes the avatars or their pictures; the
+      # job is skipped quickly otherwise
+      - name: Check whether the avatars changed
+        id: changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only | grep -qE '^(branding/avatars/|system_files/usr/share/pixmaps/faces/)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Avatars unchanged, nothing to check"
+          fi
+
+      - name: Checkout
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+
+      # Skies at least .055 apart and subjects centred to half a pixel
+      # (branding/avatars/build.py); the shaders are drawn by Chromium
+      - name: Skies and centring
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q python3-pil
+          npm install --prefix "${RUNNER_TEMP}/node" --no-save --ignore-scripts "playwright@${PLAYWRIGHT_VERSION}"
+          "${RUNNER_TEMP}/node/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="${RUNNER_TEMP}/node/node_modules" python3 branding/avatars/build.py --check

@@ -20,6 +20,7 @@ use std::time::{Duration, Instant};
 mod exec_events;
 mod parental_code_check;
 mod parental_lock;
+mod parental_turn;
 mod parental_watch;
 mod parental_web_filter;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
@@ -406,6 +407,18 @@ impl Applied {
         self.lock_checked.retain(|id| locked.contains(id));
     }
 
+    /// Keeps the time used that could not be written for the next turns
+    /// (parental_turn.rs); true at the first failure in a row, to log it
+    fn note_written(&mut self, user: &str, usage: &Usage, written: bool) -> bool {
+        if written {
+            self.unsaved.remove(user);
+            return false;
+        }
+        self.unsaved
+            .insert(user.to_owned(), usage.clone())
+            .is_none()
+    }
+
     /// Counts a tick for an account with rules: true once it has not
     /// existed for GONE_TICKS ticks in a row (`exists`: see account_exists)
     fn gone(&mut self, user: &str, exists: Option<bool>) -> bool {
@@ -541,57 +554,39 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             applied.on_screen.insert(user.clone(), on_screen);
         }
 
-        let mut usage = Usage::load(&user);
-        if let Some(kept) = applied.unsaved.get(&user)
-            && kept.today.date == usage.today.date
-            && kept.today.seconds > usage.today.seconds
-        {
-            usage = kept.clone();
-        }
-        let mut changed = usage.roll(now, clock_set);
+        let extra = parental_rules::load_extra(&user);
+        let turn = parental_turn::turn(
+            parental_turn::Seen {
+                rules: &rules,
+                usage: Usage::load(&user),
+                unsaved: applied.unsaved.get(&user),
+                extra: &extra,
+                on_screen,
+                elapsed,
+            },
+            now,
+            clock_set,
+            || focused_app(&user),
+        );
+        let usage = turn.usage;
         // A day ended: the week's days go in the history too, kept a year
         // (parental_days.rs; again each day, so a failure is made up for)
-        if changed
+        if turn.rolled
             && let Err(error) =
                 parental_days::archive(&user, &usage.history, &now.date, gid(ADMINS))
         {
             eprintln!("{user}: could not save the history: {error}");
         }
-        let extra = parental_rules::load_extra(&user);
-        if on_screen && elapsed > 0 {
-            usage.today.add(now.minute / 60, elapsed);
-            // The same time for the application in front, as the child's
-            // session says (only its name comes from the child)
-            if let Some(app) = focused_app(&user) {
-                *usage.today.apps.entry(app).or_default() += elapsed;
-            }
-            // With only a warning, the time past the limit is counted apart
-            // too, for the parent's history
-            if rules.warn_only
-                && let Some(allowed) =
-                    parental_rules::verdict(&rules, usage.today.seconds, &extra, now).allowed_today
+        if turn.changed {
+            let written = write_usage(&user, uid, &usage);
+            if applied.note_written(&user, &usage, written.is_ok())
+                && let Err(error) = written
             {
-                usage.today.over += elapsed.min(usage.today.seconds.saturating_sub(allowed));
-            }
-            changed = true;
-        }
-        if changed {
-            match write_usage(&user, uid, &usage) {
-                Ok(()) => {
-                    applied.unsaved.remove(&user);
-                }
-                Err(error) => {
-                    if !applied.unsaved.contains_key(&user) {
-                        eprintln!(
-                            "{user}: could not save the time used, counting on in memory: {error}"
-                        );
-                    }
-                    applied.unsaved.insert(user.clone(), usage.clone());
-                }
+                eprintln!("{user}: could not save the time used, counting on in memory: {error}");
             }
         }
 
-        let verdict = parental_rules::verdict(&rules, usage.today.seconds, &extra, now);
+        let verdict = turn.verdict;
         if verdict.over != applied.over.contains(&user) {
             if verdict.over {
                 println!("{user}: screen time used up, the session stays open (only a warning)");
@@ -600,16 +595,14 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
                 applied.over.remove(&user);
             }
         }
-        // Only the applications and the sites for school, a minute after
-        // the time is up
-        let school = verdict.school
-            && verdict
-                .allowed_today
-                .is_some_and(|allowed| usage.today.seconds >= allowed + SCHOOL_GRACE);
-        if school {
+        if turn.school {
             schooling.insert(user.clone());
         }
-        let rules = if school { rules.for_school() } else { rules };
+        let rules = if turn.school {
+            rules.for_school()
+        } else {
+            rules
+        };
         if rules.filters_web() {
             filtered.insert(uid, (user.clone(), rules.clone(), Ids::of(&user, uid)));
         }
@@ -915,6 +908,25 @@ mod tests {
             &[test_session(false, false), test_session(true, false)],
             true
         ));
+    }
+
+    #[test]
+    fn keeps_the_time_used_while_it_cannot_be_written() {
+        let mut applied = Applied::default();
+        let mut usage = Usage::default();
+        usage.today.seconds = 600;
+        // The first failure is told, the next ones not; the last time kept
+        assert!(applied.note_written("lea", &usage, false));
+        usage.today.seconds = 630;
+        assert!(!applied.note_written("lea", &usage, false));
+        assert_eq!(
+            applied.unsaved.get("lea").map(|u| u.today.seconds),
+            Some(630)
+        );
+        // Written again: nothing kept, and a new failure is told
+        assert!(!applied.note_written("lea", &usage, true));
+        assert!(applied.unsaved.is_empty());
+        assert!(applied.note_written("lea", &usage, false));
     }
 
     /// The rules of an account are erased only once it is known not to

@@ -17,6 +17,7 @@ import sys
 LIMIT = 12
 MARK = "long comment:"
 HISTORY = re.compile(r"\b(formerly|previously|the former|until now|used to be|in the past"
+                     r"|(was|were) once|(its|the) earlier (program|name|code)|as before\b(?! a)"
                      r"|(was|were) renamed|renamed from|the old (name|version|code|page|layout|way)"
                      r"|celenn|cosmic[- ]blue)\b", re.IGNORECASE)
 # Not code: translations, pages, pictures, data
@@ -25,7 +26,7 @@ SKIPPED = (".po", ".pot", ".patch", ".md", ".html", ".css", ".svg", ".json",
 
 
 def comment_start(path):
-    return "//" if path.endswith((".rs", ".js", ".frag", ".rules")) else "#"
+    return "//" if path.endswith((".rs", ".js", ".frag", ".glsl", ".rules")) else "#"
 
 
 def blocks(path, lines):

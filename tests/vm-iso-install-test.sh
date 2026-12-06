@@ -9,7 +9,7 @@
 #   <image ref>: the image installed systems should follow (e.g. ...:stable)
 #   EXPECTED_VERSION: the version of the image in the ISO, when known
 #   ENCRYPT=1: an encrypted disk, its passphrase typed at start on the
-#     virtual machine's keyboard
+#     virtual machine's keyboard, in the layout chosen in the installer
 # Needs: qemu-system-x86_64, OVMF, xorriso, mtools, sfdisk, socat, openssh-client, jq, KVM.
 set -euo pipefail
 trap 'echo "::error::Command failed at line ${LINENO}: ${BASH_COMMAND}"' ERR
@@ -25,9 +25,10 @@ source "$(dirname "$0")/vm-lib.sh"
 KS_LANG=fr_CH.UTF-8
 KS_XLAYOUT="ch (fr)"
 INSTALL_TIMEOUT=7200
-# Letters and digits that are the same keys in the US layout the test types
-# with and in the layout chosen in the installer
-LUKS_PASSPHRASE=sterenn2026
+# Typed at the start as a Swiss keyboard types it: its "z" is the US "y"
+# key, so the disk only opens if the prompt uses the layout chosen in the
+# installer, as a person with that keyboard needs
+LUKS_PASSPHRASE=sterenn2026z
 errors=0
 error() { echo "::error::$*"; errors=1; }
 
@@ -231,7 +232,11 @@ while vm_running; do
     fi
     sleep 20
 done
-log "Install finished in $(( (SECONDS - started) / 60 )) minutes"
+minutes=$(( (SECONDS - started) / 60 ))
+log "Install finished in ${minutes} minutes"
+# The website says "about half an hour" (index.html, install/), choices
+# included
+(( minutes <= 30 )) || echo "::warning::The install took ${minutes} minutes: the website says about half an hour"
 
 # Types the passphrase at the prompt of the encrypted disk, as a person does
 # (on the keyboard: the boot screen asks there). The prompt shows on the
@@ -245,7 +250,7 @@ unlock_disk() {
         if (( asked > typed || (typed == 0 && SECONDS - started > 120) )); then
             (( typed < 3 )) || return 1
             log "Typing the disk passphrase (prompt ${asked} on the serial console)"
-            type_text "${LUKS_PASSPHRASE}"
+            type_text "$(tr yz zy <<< "${LUKS_PASSPHRASE}")"
             monitor "sendkey ret"
             typed=$(( asked > typed ? asked : typed + 1 ))
         fi
@@ -265,9 +270,10 @@ export VM_MEMORY=4096 VM_CPUS=2 VM_SERIAL=serial.log
 vm_start
 if [[ -n "${ENCRYPT:-}" ]]; then
     unlock_disk || { screenshot no-unlock; tail -n 50 "${OUT}/${VM_SERIAL}" || true;
-        fail "The encrypted disk was not unlocked at start: no passphrase prompt, or it refused the passphrase"; }
+        fail "The encrypted disk was not unlocked at start: no passphrase prompt, or it refused the passphrase (typed in the layout chosen in the installer)"; }
 fi
 vm_wait_ssh no-ssh-installed
+echo "Kernel command line: $(vm 'cat /proc/cmdline' || true)"
 vm 'cp -r /var/log/anaconda /tmp/anaconda-logs && chmod -R a+rX /tmp/anaconda-logs' || true
 mkdir -p "${OUT}/anaconda"
 vm 'tar -cz -C /tmp/anaconda-logs .' | tar -xz -C "${OUT}/anaconda" 2>/dev/null || true

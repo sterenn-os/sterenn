@@ -272,7 +272,7 @@ mod tests {
             (v.blocked, v.school, v.school_next, v.remaining, v.back_at),
             (None, true, false, Some(210 * 60), None)
         );
-        // Bedtime first: it closes the session as before
+        // Bedtime first: it closes the session, as without school time
         let v = verdict(&rules, 60 * 60, &[], &now(21 * 60, 5));
         assert_eq!((v.remaining, v.school_next), (Some(30 * 60), false));
         let v = verdict(&rules, 120 * 60, &[], &now(22 * 60, 5));

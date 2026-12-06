@@ -1,15 +1,16 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-comp package (the COSMIC compositor, also used by
-# the login screen) with the changes below, from the same source package
-# and build flags as Fedora. Runs in a Fedora container of the same release as
-# the image; the binary is written to /out and installed by
+# the login screen) with the three changes below, from the same source
+# package and build flags as Fedora. Runs in a Fedora container of the same
+# release as the image; the binary is written to /out and installed by
 # build_files/23-compositor.sh.
 #
 # Black background: until the wallpaper is drawn, cosmic-comp fills the
 # screen with a fixed dark gray (CLEAR_COLOR in src/backend/render/mod.rs,
 # "TODO use a theme neutral color" upstream), a gray flash between the black
 # boot screen and the wallpaper at startup and at each login. Black continues
-# the boot screen instead, until upstream's color is black or the theme's.
+# the boot screen instead. Goes when upstream's color is black or the theme's.
+# The other two changes are told above their code.
 set -euox pipefail
 
 TOPDIR=/rpmbuild
@@ -54,7 +55,8 @@ PY
 # the processor, as in a virtual machine without 3D, use a renderer that never
 # got the compositor's shaders: the first window with blur or rounded corners
 # stops the compositor ("Custom Shaders not initialized"), and the session
-# with it. That renderer gets them like the others.
+# with it. That renderer gets them like the others. Goes when upstream's
+# software renderer gets them itself.
 python3 - "${src}/src/backend/kms/mod.rs" <<'PY'
 import sys
 path = sys.argv[1]
@@ -79,7 +81,8 @@ PY
 # shares its objects with the screen's one, which draws on its own thread at
 # the same time. The software renderer (llvmpipe) crashes now and then on
 # that, which ends the session. Use the separate software renderer, as the
-# windows' thumbnails already do.
+# windows' thumbnails already do. Goes when upstream does the same. The VM
+# test of the overview (tests/vm-lib.sh) catches both crashes.
 python3 - "${src}/src/state.rs" <<'PY'
 import sys
 path = sys.argv[1]

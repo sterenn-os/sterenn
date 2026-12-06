@@ -100,7 +100,7 @@ firewall-offline-cmd --zone=public --add-service=localsend
 # kernel command line, bootupd mounts the ESP itself, and there is no swap,
 # /home or /srv partition to discover.
 # Remove this once the base image ships an ostree with the fix (ostree
-# 84188e3, bootc-dev/bootc#2402).
+# 2026.7, bootc-dev/bootc#2402): the image test says so in the build log.
 mkdir -p /etc/systemd/system-generators
 ln -sf /dev/null /etc/systemd/system-generators/systemd-gpt-auto-generator
 

@@ -6,9 +6,7 @@
 
 use super::*;
 
-/// Applications validated by a parent: stops what the children with that
-/// option may not run (see parental_apps.rs), as it starts (the kernel's
-/// exec events, exec_events.rs) and every 2 s
+/// The thread of the check above; it never returns
 pub(super) fn watch_apps() {
     const EVERY: Duration = Duration::from_secs(2);
     /// The installed applications are read again after this (new ones)
@@ -26,10 +24,15 @@ pub(super) fn watch_apps() {
     let mut admins = admins();
     let mut watcher = Watcher::default();
     loop {
-        // The programs started meanwhile, at once
+        // The programs started meanwhile, at once; past EVERY the rest wait
+        // for the next turn, so that a burst of programs never holds it up
         let next = Instant::now() + EVERY;
         while let Some(events) = &started {
-            match events.recv_timeout(next.saturating_duration_since(Instant::now())) {
+            let left = next.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                break;
+            }
+            match events.recv_timeout(left) {
                 Ok(pid) => watcher.started(pid),
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => break,
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => started = None,
@@ -42,25 +45,21 @@ pub(super) fn watch_apps() {
             ids = (Instant::now(), BTreeMap::new());
             admins = super::admins();
         }
-        let children: Vec<(String, Ids, Rules, bool)> = parental_rules::children()
-            .into_iter()
-            .filter(|user| !admins.contains(user))
-            .filter_map(|user| {
-                let in_school = school.contains(&user);
-                let rules = Rules::load(&user)
-                    .map(|rules| if in_school { rules.for_school() } else { rules })
-                    .filter(|rules| rules.apps_enabled)?;
-                let known = match ids.1.get(&user) {
-                    Some(known) => known.clone(),
-                    None => {
-                        let known = Ids::of(&user, uid(&user)?);
-                        ids.1.insert(user.clone(), known.clone());
-                        known
-                    }
-                };
-                Some((user, known, rules, in_school))
-            })
-            .collect();
+        let children: Vec<(String, Ids, Rules, bool)> =
+            watched(parental_rules::children(), &admins, &school, Rules::load)
+                .into_iter()
+                .filter_map(|(user, rules, in_school)| {
+                    let known = match ids.1.get(&user) {
+                        Some(known) => known.clone(),
+                        None => {
+                            let known = Ids::of(&user, uid(&user)?);
+                            ids.1.insert(user.clone(), known.clone());
+                            known
+                        }
+                    };
+                    Some((user, known, rules, in_school))
+                })
+                .collect();
         if children.is_empty() {
             watcher.children.clear();
             continue;
@@ -84,6 +83,28 @@ pub(super) fn watch_apps() {
             .collect();
         watcher.scan();
     }
+}
+
+/// The children whose applications are checked, with the rules that apply
+/// now: never an administrator; "Only the applications validated" on, or
+/// the time up with the applications for school kept (true)
+fn watched(
+    users: Vec<String>,
+    admins: &BTreeSet<String>,
+    school: &BTreeSet<String>,
+    load: impl Fn(&str) -> Option<Rules>,
+) -> Vec<(String, Rules, bool)> {
+    users
+        .into_iter()
+        .filter(|user| !admins.contains(user))
+        .filter_map(|user| {
+            let in_school = school.contains(&user);
+            let rules = load(&user)
+                .map(|rules| if in_school { rules.for_school() } else { rules })
+                .filter(|rules| rules.apps_enabled)?;
+            Some((user, rules, in_school))
+        })
+        .collect()
 }
 
 /// What the children whose applications are validated may run, and what
@@ -291,6 +312,33 @@ pub(super) fn notify_child(user: &str, uid: u32, title: &str, body: &str) {
 mod tests {
     use super::*;
     use parental_apps::Stop;
+
+    #[test]
+    fn checks_only_the_children_it_should() {
+        let rules = |apps_enabled| Rules {
+            apps_enabled,
+            ..Rules::default()
+        };
+        let load = |user: &str| match user {
+            "lea" | "admin" => Some(rules(true)),
+            "tom" | "zoe" => Some(rules(false)),
+            _ => None,
+        };
+        let users = ["lea", "tom", "zoe", "admin", "gone"]
+            .map(String::from)
+            .to_vec();
+        let admins = BTreeSet::from(["admin".to_owned()]);
+        // Zoe's time is up and she keeps the applications for school: only
+        // those, whatever her other rules say
+        let school = BTreeSet::from(["zoe".to_owned()]);
+        let found = watched(users, &admins, &school, load);
+        let names: Vec<_> = found
+            .iter()
+            .map(|(user, _, s)| (user.as_str(), *s))
+            .collect();
+        assert_eq!(names, [("lea", false), ("zoe", true)]);
+        assert!(found[1].1.apps_enabled && found[1].1.only_allowed);
+    }
 
     #[test]
     fn an_app_open_when_the_time_ran_out_is_asked_to_quit_first() {

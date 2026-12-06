@@ -123,7 +123,7 @@ mod tests {
             Ids::parse(subuid, "tom", 1003).nft(),
             "{ 1003, 655360-720895 }"
         );
-        // None: the id alone, as before
+        // None: the id alone
         let none = Ids::parse("", "lea", 1002);
         assert_eq!(none.nft(), "1002");
         assert!(none.contains(1002) && !none.contains(589_824));

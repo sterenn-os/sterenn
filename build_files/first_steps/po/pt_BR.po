@@ -59,8 +59,8 @@ msgstr "Abrir"
 msgid "Get started"
 msgstr "Começar"
 
-msgid "Sterenn OS is Fedora Atomic with the COSMIC desktop, made in the spirit of Bluefin: a desktop that stays out of your way and keeps itself up to date."
-msgstr "Sterenn OS é o Fedora Atomic com o ambiente COSMIC, feito no espírito do Bluefin: uma área de trabalho que não atrapalha e se mantém atualizada sozinha."
+msgid "A desktop for the whole family that stays out of your way and keeps itself up to date."
+msgstr "Uma área de trabalho para toda a família, que não atrapalha e se mantém atualizada sozinha."
 
 msgid "Is this computer ready?"
 msgstr "Este computador está pronto?"
@@ -236,14 +236,14 @@ msgstr "Super + Y as coloca lado a lado."
 msgid "For Linux users"
 msgstr "Para quem já usa Linux"
 
-msgid "Homebrew, Distrobox and ujust, without touching the system."
-msgstr "Homebrew, Distrobox e ujust, sem mexer no sistema."
+msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic e COSMIC, como o Bluefin. Homebrew, Distrobox e ujust."
 
 msgid "Ready to install?"
 msgstr "Tudo pronto para instalar?"
 
-msgid "The installer copies Sterenn OS to your disk. After that, it updates itself from the Sterenn OS image registry."
-msgstr "O instalador copia o Sterenn OS para o seu disco. Depois disso, ele se atualiza sozinho pelo registro de imagens do Sterenn OS."
+msgid "The installer copies Sterenn OS to your disk. After that, it updates itself in the background."
+msgstr "O instalador copia o Sterenn OS para o seu disco. Depois disso, ele se atualiza sozinho em segundo plano."
 
 msgid "Install Sterenn OS"
 msgstr "Instalar o Sterenn OS"

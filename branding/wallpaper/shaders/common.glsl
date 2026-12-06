@@ -14,6 +14,8 @@ vec3 hex(int h) { return srgb(vec3(float((h >> 16) & 255), float((h >> 8) & 255)
 #define CYAN hex(0x5fe3ff)
 #define WARM hex(0xffc6a3)
 
+// hash12, hash13 ("Hash without Sine") are published under the MIT
+// licence, aces is a published curve fit: branding/shader-notices.txt
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float hash13(vec3 p3) { p3 = fract(p3 * .1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
 float vnoise(vec3 p) {

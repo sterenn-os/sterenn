@@ -303,8 +303,11 @@ Keep the file names: an account's settings name the path of its picture, and
 ## Licenses
 
 The project's own artwork (logo, wallpapers, icons drawn by
-`icons/build.py`, the avatars, the prompt font, the Plymouth images) is under the
-repository's Apache-2.0 license. Third-party parts shipped in the image:
+`icons/build.py`, the avatars, the prompt font, the Plymouth images, the
+Firefox theme, the tours' pictures, the live session's icons, the website's
+social pictures) is under the repository's Apache-2.0 license, except the
+shader helpers below. Third-party parts shipped in the image or used to draw
+its pictures:
 
 | Part | Source | License |
 |------|--------|---------|
@@ -313,15 +316,16 @@ repository's Apache-2.0 license. Third-party parts shipped in the image:
 | The Moon in the avatars (`avatars/moon.jpg`) | ["Waning Gibbous"](https://images.nasa.gov/details/GSFC_20171208_Archive_e001860), NASA's Scientific Visualization Studio, from Lunar Reconnaissance Orbiter data | Public domain |
 | Sun avatar (`avatars/sun.jpg`) | ["SDO:AIA Full-Disk View of Launching Filament"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002069), NASA/GSFC/SVS/SDO | Public domain |
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
-| The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory, as in [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (`images/`) | Public domain |
-| Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | Maps of Mars, Neptune and Saturn, [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (`Images and Textures`) | Public domain |
+| The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory: `images/BMNG_world.topo.bathy.200405.3.2048x1024.jpg` of [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (branch `develop`) | Public domain |
+| Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (branch `master`); credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
 | Symbols font (icons of fastfetch and the prompt) | [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) "Symbols Only" release (`build_files/30-packages.sh`) | As its LICENSE, installed in `/usr/share/licenses/nerd-fonts-symbols` |
 | Shell prompt | [Starship](https://github.com/starship/starship) release binary (`build_files/30-packages.sh`) | ISC (its LICENSE installed in `/usr/share/licenses/starship`) |
 | Update tool | [uupd](https://github.com/ublue-os/uupd), built from source (`build_files/uupd/build.sh`) | Apache-2.0 (its licence and its Go modules' installed in `/usr/share/licenses/uupd`) |
-| COSMIC theme bundles: wallpapers, Universe icons, settings | [cosmic-theme-bundles](https://github.com/pop-os/cosmic-theme-bundles) at a pinned commit (`build_files/20-cosmic.sh`) | As the upstream repository states (its licence files, if any, installed in `/usr/share/licenses/cosmic-theme-bundles`) |
+| COSMIC theme bundles: wallpapers, Universe icons, settings | [cosmic-theme-bundles](https://github.com/pop-os/cosmic-theme-bundles) at a pinned commit (`build_files/20-cosmic.sh`) | GPL-3.0 (its `LICENSE.md`, installed in `/usr/share/licenses/cosmic-theme-bundles`) |
+| Shader helpers of the avatars and wallpapers: `hash12`, `hash13`, `hash33`, the distance functions and `smin` (`avatars/shaders/lib.glsl`, `wallpaper/shaders/common.glsl`) | "Hash without Sine" and the distance functions published on Shadertoy | MIT (notices in `shader-notices.txt`); only the rendered pictures ship |
 
 The crates built into Sterenn OS's programs are listed with their licence
 texts in `/usr/share/licenses/sterenn-os/THIRD-PARTY.txt`, written at build

@@ -224,7 +224,7 @@ pub(super) const HIGHLIGHTS: &[Highlight] = &[
     highlight(
         "org.gnome.Terminal",
         "For Linux users",
-        "Homebrew, Distrobox and ujust, without touching the system.",
+        "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust.",
     ),
 ];
 
@@ -578,7 +578,7 @@ pub(super) fn pages(
             Page::new(
                 "Welcome to Sterenn OS",
                 Some(
-                    "Sterenn OS is Fedora Atomic with the COSMIC desktop, made in the spirit of Bluefin: a desktop that stays out of your way and keeps itself up to date.",
+                    "A desktop for the whole family that stays out of your way and keeps itself up to date.",
                 ),
                 Body::Welcome,
             ),
@@ -593,7 +593,7 @@ pub(super) fn pages(
             Page::new(
                 "Ready to install?",
                 Some(
-                    "The installer copies Sterenn OS to your disk. After that, it updates itself from the Sterenn OS image registry.",
+                    "The installer copies Sterenn OS to your disk. After that, it updates itself in the background.",
                 ),
                 Body::Install,
             ),
