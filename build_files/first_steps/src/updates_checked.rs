@@ -15,6 +15,9 @@ const CHECKED: &str = "/var/lib/sterenn/update-checked";
 /// none went through for this many days: a night without the internet is
 /// no problem
 const FAILING_AFTER_DAYS: i64 = 2;
+/// A check older than this, in days, is no proof of being up to date:
+/// stable gets a new version every week
+const NOT_RECENT_AFTER_DAYS: i64 = 7;
 
 /// When updates last went through, in local time
 #[derive(Clone, Debug, PartialEq)]
@@ -33,6 +36,9 @@ pub struct Checked {
 pub enum Health {
     /// They went through then
     Checked(Checked),
+    /// They went through NOT_RECENT_AFTER_DAYS ago or more, and none failed
+    /// since: the computer is seldom on long enough, or a run hangs
+    NotRecently(Checked),
     /// Not yet: just installed, or no check since this version came
     #[default]
     NotYet,
@@ -113,19 +119,18 @@ pub fn health() -> Health {
 /// support or too old: then nothing newer is coming, the page must not say
 /// "up to date"
 pub fn ended(health: Health, version: &str) -> Health {
-    let release = std::fs::read_to_string("/usr/lib/os-release").unwrap_or_default();
-    let support_end = release
-        .lines()
-        .find_map(|line| line.strip_prefix("SUPPORT_END="))
-        .map(|value| value.trim_matches('"'));
+    let support_end = sterenn_apps::edition::support_end();
     match output("date", &["+%F"]) {
-        Some(today) => decide_ended(health, version, support_end, today.trim()),
+        Some(today) => decide_ended(health, version, support_end.as_deref(), today.trim()),
         None => health,
     }
 }
 
+/// Only where the page would not warn already: off and failing say more
 fn decide_ended(health: Health, version: &str, support_end: Option<&str>, today: &str) -> Health {
-    let (Health::Checked(_), Some(today)) = (&health, day_number(today)) else {
+    let (Health::Checked(_) | Health::NotRecently(_) | Health::NotYet, Some(today)) =
+        (&health, day_number(today))
+    else {
         return health;
     };
     if let Some(end) = support_end
@@ -154,6 +159,7 @@ fn decide(checked: Option<Checked>, missed: bool) -> Health {
         Some(checked) if missed && checked.days_ago >= FAILING_AFTER_DAYS => {
             Health::Failing(Some(checked))
         }
+        Some(checked) if checked.days_ago >= NOT_RECENT_AFTER_DAYS => Health::NotRecently(checked),
         Some(checked) => Health::Checked(checked),
         None if missed => Health::Failing(None),
         None => Health::NotYet,
@@ -233,8 +239,12 @@ mod tests {
     #[test]
     fn tells_how_updates_go() {
         // The last run went through, or none since the computer started
-        // (back from a holiday): fine
-        assert_eq!(decide(Some(checked(9)), false), Health::Checked(checked(9)));
+        // (back from a holiday): fine for a week, then no green tick
+        assert_eq!(decide(Some(checked(6)), false), Health::Checked(checked(6)));
+        assert_eq!(
+            decide(Some(checked(7)), false),
+            Health::NotRecently(checked(7))
+        );
         // It did not: failing only when none went through for two days
         assert_eq!(decide(Some(checked(1)), true), Health::Checked(checked(1)));
         assert_eq!(
@@ -266,6 +276,13 @@ mod tests {
             decide_ended(Health::Off, "45.20260101", Some("2027-01-01"), "2027-12-10"),
             Health::Off
         );
+        // Never checked, or not for a while: the version's age still tells
+        for health in [Health::NotYet, Health::NotRecently(checked(30))] {
+            assert_eq!(
+                decide_ended(health, "45.20271014.1", None, "2027-12-10"),
+                Health::Ended(Ended::Weeks(8))
+            );
+        }
         assert_eq!(ended(Some("someday"), "45.20271201"), fine());
     }
 
@@ -276,7 +293,8 @@ mod tests {
         assert!(timer_off("UnitFileState=masked\nActiveState=inactive\n"));
         assert!(timer_off("UnitFileState=enabled\nActiveState=inactive\n"));
         assert!(!timer_off(""));
-        // The timer's run ended; Check now's runs now (no end yet)
+        // The timer's run ended; the Download button's run goes on (no end
+        // yet)
         let show = "ExecMainStartTimestamp=@1764471600\nExecMainExitTimestamp=@1764471731\n\n\
                     ExecMainStartTimestamp=@1764500000\nExecMainExitTimestamp=\n";
         assert_eq!(last_run(show), Some(1_764_471_600));

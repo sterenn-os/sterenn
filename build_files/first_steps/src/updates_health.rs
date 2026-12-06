@@ -1,7 +1,8 @@
 // Update: the first row when no new version waits. It says whether updates
-// go through (updates_checked.rs): up to date, not checked yet, failing,
-// turned off, with the button that turns them back on, or a version that no
-// longer gets fixes. The toolbox warns with the same words (tools_status.rs).
+// go through (updates_checked.rs): up to date, not checked yet or not for a
+// while, failing, turned off, with the button that turns them back on, or a
+// version that no longer gets fixes. Off and failing stay above a version
+// found or waiting. The toolbox warns with the same words (tools_status.rs).
 
 use super::*;
 use crate::updates_checked::{Checked, Ended, Health};
@@ -20,6 +21,7 @@ pub const TEXTS: &[&str] = &[
     "This version no longer gets security fixes",
     "Support for this version ended on {}.",
     "No newer version has reached this computer for {} weeks.",
+    "Not checked for {} days",
 ];
 
 impl Page {
@@ -34,46 +36,14 @@ impl Page {
         if status.booted.channel() != Some(Channel::Stable) {
             caption = format!("{caption} {channel_text}.");
         }
-        let (standing, title, said) = match &status.health {
-            Health::Checked(checked) => (
-                Standing::Good,
-                tr("Your computer is up to date"),
-                checked_text(checked),
-            ),
-            Health::NotYet => (
-                Standing::Plain("document-open-recent-symbolic"),
-                tr("Not checked yet"),
-                Some(tr("The computer looks for an update every day, once online.").to_owned()),
-            ),
-            Health::Failing(since) => (
-                Standing::Warns,
-                tr("Updates are not going through"),
-                Some(failing_text(since.as_ref())),
-            ),
-            Health::Off => (
-                Standing::Warns,
-                tr("Automatic updates are turned off"),
-                Some(tr("Security fixes no longer arrive by themselves.").to_owned()),
-            ),
-            Health::Ended(ended) => (
-                Standing::Warns,
-                tr("This version no longer gets security fixes"),
-                Some(ended_text(ended)),
-            ),
-        };
+        let (standing, title, said) = words(&status.health);
         if let Some(said) = said {
             caption = format!("{caption} {said}");
         }
-        let button = if status.health != Health::Off {
-            check
-        } else if self.busy == Some(Busy::TurningOn) {
-            widget::progress_bar::indeterminate_circular().into()
+        let button = if status.health == Health::Off {
+            self.turn_on_button(true)
         } else {
-            crate::common::admin_only(
-                widget::button::suggested(tr("Turn them back on"))
-                    .on_press_maybe(self.busy.is_none().then_some(Message::AutomaticOn))
-                    .into(),
-            )
+            check
         };
         settings::item_row(vec![
             standing_icon(standing),
@@ -82,6 +52,81 @@ impl Page {
         ])
         .spacing(space_s)
         .into()
+    }
+
+    /// Above a version found or waiting: updates turned off or failing,
+    /// which that version does not change (None: they go through)
+    pub(super) fn warning_row<'a>(
+        &'a self,
+        status: &'a Status,
+        space_s: u16,
+    ) -> Option<Element<'a, Message>> {
+        if !matches!(status.health, Health::Off | Health::Failing(_)) {
+            return None;
+        }
+        let (standing, title, said) = words(&status.health);
+        let mut row = vec![
+            standing_icon(standing),
+            two_lines(row_title(title).into(), said.unwrap_or_default()),
+        ];
+        // (the version's own button stays the main one)
+        if status.health == Health::Off {
+            row.push(self.turn_on_button(false));
+        }
+        Some(settings::item_row(row).spacing(space_s).into())
+    }
+
+    fn turn_on_button<'a>(&self, main: bool) -> Element<'a, Message> {
+        if self.busy == Some(Busy::TurningOn) {
+            return widget::progress_bar::indeterminate_circular().into();
+        }
+        let button = if main {
+            widget::button::suggested(tr("Turn them back on"))
+        } else {
+            widget::button::standard(tr("Turn them back on"))
+        };
+        crate::common::admin_only(
+            button
+                .on_press_maybe(self.busy.is_none().then_some(Message::AutomaticOn))
+                .into(),
+        )
+    }
+}
+
+/// The row's symbol, title and words after the version
+fn words(health: &Health) -> (Standing, String, Option<String>) {
+    match health {
+        Health::Checked(checked) => (
+            Standing::Good,
+            tr("Your computer is up to date").to_owned(),
+            checked_text(checked),
+        ),
+        // When it last went through is in the title: the caption says why
+        Health::NotRecently(checked) => (
+            Standing::Plain("document-open-recent-symbolic"),
+            fill(tr("Not checked for {} days"), &checked.days_ago.to_string()),
+            Some(tr("The computer looks for an update every day, once online.").to_owned()),
+        ),
+        Health::NotYet => (
+            Standing::Plain("document-open-recent-symbolic"),
+            tr("Not checked yet").to_owned(),
+            Some(tr("The computer looks for an update every day, once online.").to_owned()),
+        ),
+        Health::Failing(since) => (
+            Standing::Warns,
+            tr("Updates are not going through").to_owned(),
+            Some(failing_text(since.as_ref())),
+        ),
+        Health::Off => (
+            Standing::Warns,
+            tr("Automatic updates are turned off").to_owned(),
+            Some(tr("Security fixes no longer arrive by themselves.").to_owned()),
+        ),
+        Health::Ended(ended) => (
+            Standing::Warns,
+            tr("This version no longer gets security fixes").to_owned(),
+            Some(ended_text(ended)),
+        ),
     }
 }
 
@@ -131,6 +176,38 @@ pub fn alert(health: &Health) -> Option<(&'static str, String)> {
             tr("This version no longer gets security fixes"),
             ended_text(ended),
         )),
-        Health::Checked(_) | Health::NotYet => None,
+        Health::Checked(_) | Health::NotRecently(_) | Health::NotYet => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn says_why_fixes_end() {
+        assert_eq!(
+            ended_text(&Ended::Support(12, 9)),
+            "Support for this version ended on December 9."
+        );
+        assert_eq!(
+            ended_text(&Ended::Weeks(8)),
+            "No newer version has reached this computer for 8 weeks."
+        );
+    }
+
+    /// No green tick, and no warning either
+    #[test]
+    fn a_check_long_ago_is_said_plainly() {
+        let checked = Checked {
+            month: 11,
+            day: 27,
+            time: "04:02".to_owned(),
+            days_ago: 9,
+        };
+        let (standing, title, _) = words(&Health::NotRecently(checked.clone()));
+        assert!(matches!(standing, Standing::Plain(_)));
+        assert_eq!(title, "Not checked for 9 days");
+        assert_eq!(alert(&Health::NotRecently(checked)), None);
     }
 }

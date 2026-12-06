@@ -148,7 +148,8 @@
         <summary><strong>Para usuarios avanzados</strong></summary>
         <div>
           <div class="code">
-            <pre tabindex="0"><code>sudo bootc rollback            # usar la versión anterior en el próximo reinicio
+            <pre tabindex="0"><code># La versión anterior en el próximo reinicio, la que dejas queda apartada
+pkexec /usr/libexec/sterenn-updates-helper rollback
 sudo systemctl reboot
 ujust toggle-updates disable   # poner en pausa las actualizaciones automáticas
 ujust toggle-updates enable    # volver a activarlas más tarde</code></pre>

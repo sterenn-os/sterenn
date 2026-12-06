@@ -191,6 +191,15 @@ vm "mkdir -p /run/systemd/system/uupd.service.d \
 [Service]
 Environment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000
 EOF
+# Check now's unit, in its sandbox, on a system that pulled an image: bootc
+# notes what it finds there, which a new install never does
+if ! vm "timeout 360 systemctl start sterenn-update-check.service"; then
+    vm 'journalctl -b --no-pager -o cat -u sterenn-update-check.service | tail -n 40' || true
+    echo "::error::Check now (sterenn-update-check.service) failed on ${TO}, see its log above"
+    errors=1
+fi
+log "Check now on ${TO}: $(vm 'journalctl -b --no-pager -o cat -u sterenn-update-check.service | tail -n 3' \
+    | tr '\n' ';')"
 # Its layers are already on the disk: nothing to download, so no progress
 # to check here (step 3 checks it)
 if ! vm "timeout 1800 systemctl start uupd.service"; then
@@ -212,9 +221,16 @@ vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
     || { echo "::error::A version is still staged before going back"; errors=1; }
 
 # 5. Back to the old image as Go back does it (sterenn-updates-helper,
-# from the updated system): the version left is set aside
-log "Going back"
+# from the updated system): the version left is set aside. Cancel first: the
+# next restart starts the version running again, and nothing is set aside.
 hold=/var/lib/sterenn/update-hold
+log "Going back, then cancelling"
+vm '/usr/libexec/sterenn-updates-helper rollback && /usr/libexec/sterenn-updates-helper cancel-rollback' \
+    || { echo "::error::Go back then Cancel (sterenn-updates-helper) failed"; errors=1; }
+[[ "$(vm 'bootc status --json' | jq -r '.status.rollbackQueued')" == false ]] \
+    || { echo "::error::Cancel left the previous version queued for the next restart"; errors=1; }
+vm "test ! -s ${hold}" || { echo "::error::Cancel left a version set aside"; errors=1; }
+log "Going back"
 vm '/usr/libexec/sterenn-updates-helper rollback' \
     || { echo "::error::Go back (sterenn-updates-helper rollback) failed"; errors=1; }
 vm "grep -q '^${to_digest} ' ${hold}" \
@@ -228,20 +244,16 @@ vm "grep -qx kept ~${DEMO_USER}/update-test" \
 # While the channel still serves the version left, the automatic update does
 # not bring it back: sterenn-bootc as uupd runs it, a check and then an
 # upgrade if the check finds one. The channel is ${TO} since the update.
-if vm "grep -q update-hold /usr/libexec/sterenn-bootc"; then
-    check="$(vm '/usr/libexec/sterenn-bootc upgrade --check 2>&1' || true)"
-    log "Update check after going back: $(tail -n 1 <<<"${check}")"
-    if [[ "${check}" != *"No changes in:"* ]]; then
-        log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
-    fi
-    staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
-    [[ -z "${staged}" ]] \
-        || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
-    vm "grep -q '^${to_digest} ' ${hold}" \
-        || { echo "::error::The version set aside was forgotten by the update check"; errors=1; }
-else
-    echo "::warning::${FROM} does not set versions aside yet: not checked"
+check="$(vm '/usr/libexec/sterenn-bootc upgrade --check 2>&1' || true)"
+log "Update check after going back: $(tail -n 1 <<<"${check}")"
+if [[ "${check}" != *"No changes in:"* ]]; then
+    log "Update after going back: $(vm '/usr/libexec/sterenn-bootc upgrade 2>&1 | tail -n 3' || true)"
 fi
+staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+[[ -z "${staged}" ]] \
+    || { echo "::error::The version left with Go back was installed again (${staged})"; errors=1; }
+vm "grep -q '^${to_digest} ' ${hold}" \
+    || { echo "::error::The version set aside was forgotten by the update check"; errors=1; }
 
 (( errors == 0 )) || fail "Update test failed (see the logs and screenshots in the artifacts)"
 log "Update test passed: ${FROM} -> ${TO} -> rollback"

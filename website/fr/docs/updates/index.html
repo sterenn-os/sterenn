@@ -191,7 +191,8 @@
             <pre tabindex="0"><code>ujust update           # mettre à jour le système, les applications et Homebrew maintenant
 ujust toggle-updates   # activer ou désactiver les mises à jour automatiques
 sudo bootc status      # les versions actuelle, suivante et précédente
-sudo bootc rollback    # utiliser la version précédente au prochain redémarrage</code></pre>
+# Revenir en arrière comme sur la page Mettre à jour : la version quittée n'est pas réinstallée
+pkexec /usr/libexec/sterenn-updates-helper rollback</code></pre>
             <button type="button" class="copy" data-copy>Copier</button>
           </div>
           <p>Les canaux de mise à jour et les versions des semaines passées sont dans <a href="../advanced/#channels">Pour les initiés</a>.</p>

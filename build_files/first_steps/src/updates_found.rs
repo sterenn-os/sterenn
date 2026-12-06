@@ -6,7 +6,12 @@
 
 use super::*;
 
+/// The last error line of a check or download (sterenn-bootc), readable by
+/// every account: a standard account cannot read the journal
+const ERROR: &str = "/run/sterenn/update-error";
+
 pub const TEXTS: &[&str] = &[
+    GENUINE,
     "A new version is available",
     "Download it now, or let the automatic update do it. It starts at the next restart.",
     "Download",
@@ -27,8 +32,11 @@ pub(super) async fn download() -> Outcome {
     run_unit("uupd-manual.service").await
 }
 
+const GENUINE: &str = "The update could not be checked as genuine. Nothing was installed.";
+
 /// Starts a service and waits for its end. systemctl only says that it
-/// failed: the details are the end of its log (readable by administrators).
+/// failed: the details are the end of its log (readable by administrators),
+/// else the error line sterenn-bootc noted.
 async fn run_unit(unit: &str) -> Outcome {
     let outcome = failure::run("systemctl", vec!["start".to_owned(), unit.to_owned()], None).await;
     let Some(Err(error)) = outcome else {
@@ -47,7 +55,23 @@ async fn run_unit(unit: &str) -> Outcome {
         .await
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();
-    Some(Err(failure::failure(&format!("{log}\n{}", error.details))))
+    let log = if log.trim().is_empty() {
+        std::fs::read_to_string(ERROR).unwrap_or_default()
+    } else {
+        log
+    };
+    Some(Err(told(&format!("{log}\n{}", error.details))))
+}
+
+/// The failure, with a signature refused told as such: no bug to report,
+/// the image is not ours or not as we signed it (containers' policy:
+/// "Source image rejected")
+fn told(error: &str) -> Failure {
+    let mut told = failure::failure(error);
+    if error.to_lowercase().contains("source image rejected") {
+        told.cause = failure::Cause::Known(tr(GENUINE).to_owned());
+    }
+    told
 }
 
 /// After a check that found nothing new: up to date, and the version left
@@ -111,5 +135,39 @@ impl Page {
             });
         }
         Some(settings::item_row(row).spacing(space_s).into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn says_what_stays_set_aside() {
+        let mut status = Status::default();
+        status.booted.version = "45.20261127".to_owned();
+        assert_eq!(up_to_date(&status), "You are up to date.");
+        status.held = Some("45.20261128".to_owned());
+        assert_eq!(
+            up_to_date(&status),
+            "You are up to date. The version of November 28 (F45.20261128) stays set aside."
+        );
+        // Back on it: nothing is set aside
+        status.held = Some("45.20261127".to_owned());
+        assert_eq!(up_to_date(&status), "You are up to date.");
+    }
+
+    #[test]
+    fn a_refused_signature_is_no_bug() {
+        let refused = told(
+            "error: Upgrading: Preparing import: Fetching manifest: failed to invoke method \
+             OpenImage: Source image rejected: A signature was required, but no signature exists",
+        );
+        assert_eq!(refused.cause, failure::Cause::Known(GENUINE.to_owned()));
+        assert!(refused.details.contains("Source image rejected"));
+        assert_eq!(
+            told("error: Fetching manifest: 503 Service Unavailable").cause,
+            failure::Cause::Server
+        );
     }
 }
