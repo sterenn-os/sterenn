@@ -655,9 +655,9 @@ desktop_login() {
     screenshot "${SHOTS}/02-first-login"
 }
 
-# What's inside and For experienced users as a computer on the stable
-# channel shows them: this image's version without the test build's own
-# suffix, from a made-up os-release and rpm-ostree status
+# What's inside, For experienced users and the terminal as a computer on the
+# stable channel shows them: this image's version without the test build's
+# own suffix, from a made-up os-release and rpm-ostree status
 # (STERENN_OS_RELEASE, STERENN_UPDATES_STATUS_JSON). Prints the settings to
 # put before the command, or nothing.
 STABLE_IMAGE="ostree-image-signed:docker://ghcr.io/sterenn-os/sterenn:stable"
@@ -667,8 +667,8 @@ stable_preview() {
         | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
     [[ "${booted}" =~ ^([0-9]+\.[0-9]{8}) ]] || return 0
     version="${BASH_REMATCH[1]}"
-    vm "mkdir -p /run/sterenn && sed 's/^IMAGE_VERSION=.*/IMAGE_VERSION=\"${version}\"/' /usr/lib/os-release \
-            > /run/sterenn/preview-os-release" || return 0
+    vm "mkdir -p /run/sterenn && sed -E 's/^IMAGE_VERSION=.*/IMAGE_VERSION=\"${version}\"/; s/\(F${version}[^)]*\)/(F${version})/' \
+            /usr/lib/os-release > /run/sterenn/preview-os-release" || return 0
     jq -n --arg version "${version}" --arg image "${STABLE_IMAGE}" \
         '{deployments: [{version: $version, "container-image-reference": $image, booted: true, staged: false}]}' \
         | vm "cat > /run/sterenn/preview-status.json && chmod 644 /run/sterenn/preview-*" || return 0
@@ -759,7 +759,7 @@ desktop_tour() {
         "06-tools-overview|/usr/libexec/sterenn-tools" \
         "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
         "06-tools-inside|${stable}/usr/libexec/sterenn-tools --tool inside" \
-        "06-tools-rename|STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools --tool inside" \
+        "06-tools-rename|${stable}STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools --tool inside" \
         "06-tools-software|/usr/libexec/sterenn-tools --tool apps" \
         "06-tools-look|/usr/libexec/sterenn-tools --tool look" \
         "06-tools-repair|/usr/libexec/sterenn-tools --tool repair" \
@@ -884,8 +884,9 @@ desktop_tour() {
     # own state). The test system has no such update, so the page reads a
     # made-up rpm-ostree status (STERENN_UPDATES_STATUS_JSON, updates_status.rs):
     # this image's version as the update, the stable versions of one and two
-    # weeks before as the current and previous ones
-    local booted ready=/run/sterenn/updates-ready.json
+    # weeks before as the current and previous ones. Nothing found by a check
+    # either: the test system's own finds the CI's latest test build.
+    local booted ready=/run/sterenn/updates-ready.json none="STERENN_UPDATES_FOUND_JSON=/dev/null"
     booted="$(vm 'rpm-ostree status --json' \
         | jq -r '.deployments[] | select(.booted) | .version' 2>/dev/null || true)"
     if [[ "${booted}" =~ ^([0-9]+)\.([0-9]{8}) ]] && vm "test -x /usr/libexec/sterenn-updates"; then
@@ -899,7 +900,7 @@ desktop_tour() {
                 {version: $current, "container-image-reference": $image, booted: true, staged: false},
                 {version: $previous, "container-image-reference": $image, booted: false, staged: false}]}')"
         if vm "mkdir -p /run/sterenn && cat > ${ready} && chmod 644 ${ready}" <<< "${status}" \
-            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-updates; then
+            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-updates; then
             sleep 12
             app_shown /usr/libexec/sterenn-updates
             screenshot "${SHOTS}/06-updates"
@@ -908,7 +909,7 @@ desktop_tour() {
         # Go back, in Sterenn OS Tools: the same computer once that update
         # is installed, the version before it still there
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
-            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
+            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             sleep 12
             screenshot "${SHOTS}/06-tools-rollback"
             close_app '^/usr/libexec/sterenn-tools'
@@ -916,7 +917,7 @@ desktop_tour() {
         # Go back once the version before the update was chosen in the boot
         # menu: the update still starts at the next restart, unless kept
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= [(.[0] | .staged = false), .[1]]' <<< "${status}")" \
-            && demo_start "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
+            && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
             sleep 12
             screenshot "${SHOTS}/06-tools-keep"
             close_app '^/usr/libexec/sterenn-tools'
@@ -1275,10 +1276,18 @@ terminal_shot() {
         return 1
     fi
     sleep 12
+    # fastfetch names the version as on a stable computer, like What's inside
+    # (stable_preview), not the test build's
+    local preview=""
+    if vm "test -s /run/sterenn/preview-os-release \
+            && mount --bind /run/sterenn/preview-os-release /usr/lib/os-release"; then
+        preview=1
+    fi
     type_text fastfetch
     monitor "sendkey ret"
     sleep 6
     screenshot "${SHOTS}/07-terminal"
+    [[ -z "${preview}" ]] || vm "umount /usr/lib/os-release" || warn "could not put os-release back"
     vm "pkill -u ${DEMO_USER} -f '^(/usr/bin/)?cosmic-term'" || true
     sleep 3
 }
