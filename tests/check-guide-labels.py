@@ -4,7 +4,8 @@ bold label of an English page that is a text of the apps' catalogs
 (build_files/first_steps/po) is, in the same section of each translated
 page, the translation the apps show, in bold. A renamed button or a new
 translation then shows up here instead of on a reader's screen. COSMIC's own
-labels are not checked: their catalogs are not in this repository.
+labels are not checked: their catalogs are not in this repository. Any other
+bold word of the English pages is in tests/guide-labels-elsewhere.txt.
 Run by tests/lint.sh."""
 
 import pathlib
@@ -16,6 +17,8 @@ PO = ROOT / "build_files/first_steps/po"
 GUIDE = ROOT / "website/guide"
 LANGS = {"fr": "fr", "de": "de", "es": "es", "it": "it", "pt-br": "pt_BR"}
 CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po"]
+TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot"]
+ELSEWHERE = ROOT / "tests/guide-labels-elsewhere.txt"
 ENTRY = re.compile(
     r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'
     r'msgstr "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)',
@@ -68,6 +71,37 @@ def catalog(code):
     return texts
 
 
+def english():
+    """The apps' texts in English, and the start of those that end with a
+    value ("More time for {}")"""
+    texts = set()
+    for name in TEMPLATES:
+        for m in ENTRY.finditer((PO / name).read_text(encoding="utf-8")):
+            msgid = same(unquote(m[1], m[2]))
+            texts.add(msgid)
+            if "{}" in msgid:
+                texts.add(msgid.split("{}")[0].rstrip(" :"))
+    return texts
+
+
+def unknown():
+    """Bold words of the English pages that are no text of the apps and not
+    listed, and listed words the pages no longer have"""
+    listed = {same(line) for line in ELSEWHERE.read_text(encoding="utf-8").splitlines()
+              if line and not line.startswith("#")}
+    apps = english()
+    errors, found = [], set()
+    for page in sorted((GUIDE / "en").glob("*.txt")):
+        for label in dict.fromkeys(BOLD.findall(page.read_text(encoding="utf-8"))):
+            found.add(same(label))
+            if same(label) not in apps | listed:
+                errors.append(f"{page.relative_to(ROOT)}: **{label}** is no text of the apps"
+                              f" (another program's label goes in {ELSEWHERE.relative_to(ROOT)})")
+    errors += [f'{ELSEWHERE.relative_to(ROOT)}: "{label}" is in no English page'
+               for label in sorted(listed - found)]
+    return errors
+
+
 def sections(path):
     """The text of each section of a page, by its id ("" before the first)"""
     text = path.read_text(encoding="utf-8")
@@ -76,7 +110,7 @@ def sections(path):
 
 
 def main():
-    errors = []
+    errors = unknown()
     for lang, code in LANGS.items():
         texts = catalog(code)
         for english in sorted((GUIDE / "en").glob("*.txt")):
