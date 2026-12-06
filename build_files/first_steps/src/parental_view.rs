@@ -899,7 +899,8 @@ impl App {
                 .on_press_maybe(ready.then_some(Message::Create))
                 .into()
         };
-        // The pictures, in two rows, the one picked outlined
+        // The pictures, in two rows centered in their row, the one picked
+        // outlined
         let mut pictures = widget::column::with_capacity(2).spacing(8);
         for chunk in self.faces.chunks(self.faces.len().div_ceil(2).max(1)) {
             let mut row = widget::row::with_capacity(chunk.len()).spacing(8);
@@ -941,7 +942,7 @@ impl App {
                         widget::column::with_capacity(2)
                             .spacing(space_s)
                             .push(style::row_title(tr("Picture")))
-                            .push(pictures)
+                            .push(widget::container(pictures).center_x(Length::Fill))
                             .padding([space_s, 0])
                     })),
             )
