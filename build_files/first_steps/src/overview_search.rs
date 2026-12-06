@@ -23,7 +23,7 @@ pub const TEXTS: &[&str] = &[
 /// tool. Texts of the pages themselves, so they are already translated.
 const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Check now", "", Tool::Update),
-    ("What's new", "", Tool::Update),
+    ("What’s new", "", Tool::Update),
     (
         "Device updates",
         "New versions of the BIOS, SSD, dock… from their makers.",
@@ -47,7 +47,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("NVIDIA graphics card", "", Tool::Nvidia),
     (
         "Firmware settings (BIOS/UEFI)",
-        "Restart into the computer's own settings: boot order, virtualization, Secure Boot…",
+        "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
         Tool::Advanced,
     ),
     (

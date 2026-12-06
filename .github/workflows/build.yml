@@ -20,7 +20,15 @@ on:
       - '**/README.md'
       - 'SECURITY.md'
       - 'CONTRIBUTING.md'
-      - 'LICENSE'
+      - 'CODE_OF_CONDUCT.md'
+      - 'GOVERNANCE.md'
+      - '.gitignore'
+      - 'deny.toml'
+      # Sources of pictures and of the Firefox theme: what the image gets
+      # from them is committed under system_files
+      - 'branding/**'
+      # The live ISO's own files (build-live-iso.yml)
+      - 'iso_files/**'
       - 'docs/**'
       - 'website/**'
       - '.github/ISSUE_TEMPLATE/**'
@@ -218,10 +226,70 @@ jobs:
           echo "channel=${channel}" >> "${GITHUB_OUTPUT}"
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
-  build_push:
-    name: Build and push ${{ matrix.image_suffix && format('image ({0})', matrix.image_suffix) || 'image' }}
+  # The helper stages the Actions cache does not have, built once here
+  # rather than by each image job at the same time. Their keys go to the
+  # image jobs, so all of them read the same stages.
+  helpers:
+    name: Build the missing helper stages
     needs: version
     if: ${{ !cancelled() && needs.version.result == 'success' }}
+    runs-on: ubuntu-26.04
+    # A COSMIC program takes up to half an hour; all of them at once (a new
+    # Fedora build of COSMIC) about two hours
+    timeout-minutes: 180
+    permissions:
+      actions: read  # list the cache entries
+      contents: read
+    outputs:
+      keys: ${{ steps.keys.outputs.keys }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 #v4.0.0
+        with:
+          just-version: "1.59.0"
+
+      # Pull requests read main's entries and their own
+      - name: Look for the missing stages
+        id: keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAIN: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          keys="${RUNNER_TEMP}/helpers-keys"
+          just helpers-keys > "${keys}"
+          { echo "keys<<KEYS"; cat "${keys}"; echo "KEYS"; } >> "${GITHUB_OUTPUT}"
+          missing=""
+          while read -r stage key; do
+            found="$(gh cache list --repo "${GITHUB_REPOSITORY}" --key "helper-${stage}-${key}" --json key,ref \
+              --jq "[.[] | select(.key == \"helper-${stage}-${key}\" and (.ref == \"${MAIN}\" or .ref == \"${GITHUB_REF}\"))] | length")"
+            (( found > 0 )) || missing+=" ${stage}"
+          done < "${keys}"
+          echo "Missing stages:${missing:- none}"
+          [[ -z "${missing}" ]] || echo "file=${keys}" >> "${GITHUB_OUTPUT}"
+
+      - name: Maximize build space
+        if: steps.keys.outputs.file != ''
+        uses: ublue-os/remove-unwanted-software@695eb75bc387dbcd9685a8e72d23439d8686cba6
+
+      # The stages the cache has are not downloaded
+      - name: Helper stages
+        if: steps.keys.outputs.file != ''
+        uses: ./.github/actions/helper-stages
+        with:
+          dir: ${{ runner.temp }}/helpers
+          lookup-only: 'true'
+          keys: ${{ steps.keys.outputs.file }}
+
+  build_push:
+    name: Build and push ${{ matrix.image_suffix && format('image ({0})', matrix.image_suffix) || 'image' }}
+    needs: [version, helpers]
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.helpers.result == 'success' }}
     runs-on: ubuntu-26.04
     # About 60 to 75 minutes; a stuck run would hold up the main builds queued
     # behind it
@@ -347,15 +415,21 @@ jobs:
           ${root_env} podman info --format '{{ json .Store.GraphStatus }}'
 
       # Helper stages (Containerfile.helpers: rebuilt COSMIC programs, recolored
-      # themes): each one restored from the Actions cache while its own inputs
-      # do not change, built otherwise. A stage that had to be built is named
-      # in the run summary, with the time it took. After a merge,
+      # themes): each one restored from the Actions cache, where the helpers
+      # job put the missing ones (a stage that had to be built is named in
+      # the run summary, with the time it took). After a merge,
       # helpers-cache.yml builds main's missing stages at once, without
       # waiting for the builds queued here.
+      - name: Keys of the helper stages
+        env:
+          KEYS: ${{ needs.helpers.outputs.keys }}
+        run: printf '%s\n' "${KEYS}" > "${RUNNER_TEMP}/helpers-keys"
+
       - name: Helper stages
         uses: ./.github/actions/helper-stages
         with:
           dir: ${{ runner.temp }}/helpers
+          keys: ${{ runner.temp }}/helpers-keys
 
       # This actually builds the container image
       - name: Build Image
@@ -420,8 +494,10 @@ jobs:
           dir="${RUNNER_TEMP}/sbom"
           mkdir -p "${dir}"
           root=$(${ROOT_ENV} podman image mount "localhost/${IMAGE_NAME}:${DEFAULT_TAG}")
-          # At the lowest priority, so it slows the virtual machine the least
-          nohup sudo nice -n 19 env SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
+          # At the lowest priority, disk included, so it slows the virtual
+          # machine the least (its install step took 4 to 5 minutes longer
+          # beside Syft at the lowest CPU priority only)
+          nohup sudo ionice -c 3 nice -n 19 env SYFT_FILE_METADATA_SELECTION=none SYFT_CHECK_FOR_APP_UPDATE=false \
             sh -c '"$0" "$@"; echo $? > "'"${dir}"'/status"' \
             "${SYFT}" scan "dir:${root}" --quiet --select-catalogers rpm,binary \
             --source-name "${IMAGE_REGISTRY}/${IMAGE_NAME}" --source-version "${VERSION}" \
@@ -584,9 +660,9 @@ jobs:
 
       # Signed before it is published: the image is first pushed under its
       # own tag only (testing: 44.YYYYMMDD[.N], dev: dev-<commit>; nothing
-      # follows them), signed by digest, and only then pushed under the tags
-      # installed systems follow (testing, latest, dev). No unsigned channel
-      # tag, even for a moment.
+      # follows them), signed by digest, and only then, by the publish job,
+      # tagged with the tags installed systems follow (testing, latest, dev).
+      # No unsigned channel tag, even for a moment.
       - name: Push the version tag
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         id: push-image
@@ -645,7 +721,9 @@ jobs:
           fi
           cosign sign -y --new-bundle-format=false --use-signing-config=false --key env://COSIGN_PRIVATE_KEY ${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}
 
-      - name: Push the other tags
+      # The tags installed systems follow move in the publish job below, once
+      # every image of this build got this far
+      - name: Hand the image over to the publish job
         if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         env:
           ALIAS_TAGS: ${{ steps.gen-build-tags.outputs.alias_tags }}
@@ -653,25 +731,17 @@ jobs:
         run: |
           set -euo pipefail
           read -r _ others <<< "${ALIAS_TAGS}"
-          for tag in ${others}; do
-            # Tagged from the signed manifest in the registry, not pushed again
-            # from local storage: a second push can compress the layers again
-            # into other blobs (chunkah images do), giving an unsigned manifest
-            ${ROOT_ENV} skopeo copy --preserve-digests \
-              "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}" \
-              "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}"
-            # Same manifest as the signed one, or the tag would be unsigned.
-            # Right after the copy, ghcr.io can still answer with the tag's
-            # previous manifest for a little while (dev was once read back
-            # as the image before): read it again before giving up.
-            for wait in 5 10 20 40 0; do
-              pushed="$(${ROOT_ENV} skopeo inspect --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${tag}" | sha256sum | cut -d' ' -f1)"
-              [[ "sha256:${pushed}" == "${DIGEST}" ]] && break
-              (( wait > 0 )) || { echo "::error::${tag} points to sha256:${pushed}, not to the signed ${DIGEST}"; exit 1; }
-              echo "::warning::${tag} still reads as sha256:${pushed}, reading it again in ${wait} s"
-              sleep "${wait}"
-            done
-          done
+          mkdir -p "${RUNNER_TEMP}/signed"
+          echo "${IMAGE_REGISTRY}/${IMAGE_NAME} ${DIGEST} ${others}" > "${RUNNER_TEMP}/signed/${IMAGE_NAME}"
+
+      - name: Upload the signed digest
+        if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: signed-${{ env.IMAGE_NAME }}
+          path: ${{ runner.temp }}/signed/${{ env.IMAGE_NAME }}
+          retention-days: 1
+          if-no-files-found: error
 
       # The website shows the stable image, promoted a week or more after
       # its testing build (promote-stable.yml): keep the screenshots of
@@ -690,8 +760,8 @@ jobs:
           if-no-files-found: error
 
       # The SBOM as a signed attestation of the image (same key, same old
-      # format as the signature), after the tags: it is not needed to install
-      # or update, so a failure here does not hold back the update. Not in
+      # format as the signature), after the hand-over: it is not needed to
+      # install or update, so a failure here does not hold back the update. Not in
       # the transparency log: the SBOM of a whole system is larger than its
       # entries allow. Check with cosign verify-attestation --key cosign.pub
       # --type spdxjson --insecure-ignore-tlog=true IMAGE
@@ -708,13 +778,97 @@ jobs:
             --key env://COSIGN_PRIVATE_KEY --type spdxjson --predicate "${SBOM}" \
             "${IMAGE_REGISTRY}/${IMAGE_NAME}@${DIGEST}"
 
+  # The tags installed systems follow (testing, latest, the date; dev) move
+  # only when every image of the build was tested, pushed and signed: the
+  # NVIDIA image runs the short boot test and relies on the full one of the
+  # standard image (BOOT_TEST above), so it never moves alone.
+  publish:
+    name: Move the channel tags
+    needs: [version, build_push]
+    if: >-
+      !cancelled() && needs.version.result == 'success' &&
+      github.event_name != 'pull_request' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          sparse-checkout: cosign.pub
+          sparse-checkout-cone-mode: false
+
+      # Nothing to download when no image got that far
+      - name: Download the signed digests
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: signed-*
+          path: ${{ runner.temp }}/signed
+          merge-multiple: true
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: 'v3.1.6'
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Move the tags
+        env:
+          GH_ACTOR: ${{ github.actor }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SUFFIXES: ${{ needs.version.outputs.suffixes }}
+        run: |
+          set -euo pipefail
+          dir="${RUNNER_TEMP}/signed"
+          expected="$(jq length <<< "${SUFFIXES}")"
+          found=0
+          [[ -d "${dir}" ]] && found="$(find "${dir}" -type f | wc -l)"
+          if (( found != expected )); then
+            echo "::error::${found} of ${expected} images passed their tests: no channel tag moved"
+            exit 1
+          fi
+          creds="${GH_ACTOR}:${GH_TOKEN}"
+          for file in "${dir}"/*; do
+            read -r image digest tags < "${file}"
+            cosign verify --key cosign.pub "${image}@${digest}" >/dev/null
+            for tag in ${tags}; do
+              # Copied from the signed manifest in the registry: a second push
+              # could compress the layers again into other blobs (chunkah
+              # images do), giving an unsigned manifest
+              skopeo copy --preserve-digests --src-creds "${creds}" --dest-creds "${creds}" \
+                "docker://${image}@${digest}" "docker://${image}:${tag}"
+              # Right after the copy, ghcr.io can still answer with the tag's
+              # previous manifest for a little while: read it again before
+              # giving up
+              for wait in 5 10 20 40 0; do
+                pushed="$(skopeo inspect --raw --creds "${creds}" "docker://${image}:${tag}" | sha256sum | cut -d' ' -f1)"
+                [[ "sha256:${pushed}" == "${digest}" ]] && break
+                (( wait > 0 )) || { echo "::error::${image}:${tag} points to sha256:${pushed}, not to the signed ${digest}"; exit 1; }
+                echo "::warning::${image}:${tag} still reads as sha256:${pushed}, reading it again in ${wait} s"
+                sleep "${wait}"
+              done
+            done
+            echo "- \`${image}\`: ${tags} (\`${digest}\`)" >> "${GITHUB_STEP_SUMMARY}"
+          done
+
   # A failed build of main (daily, merge, by hand) opens an issue, closed by
   # the next build that passes. A build that lost its version to another one
   # (see the version job) is started again, so the change it carries is
   # published: re-running only the failed jobs would reuse the taken version.
   report:
     name: Report the result
-    needs: [recent_build, version, build_push]
+    needs: [recent_build, version, helpers, build_push, publish]
     if: >-
       always() && github.event_name != 'pull_request' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch)

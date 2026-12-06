@@ -23,7 +23,7 @@ pub const BACKUP: Steps = &[
         "The button above opens the Backups app, which guides you.",
     ),
     (
-        "That's all",
+        "That’s all",
         "New copies are then made on their own. A lost or deleted file comes back from the Backups app.",
     ),
 ];
@@ -61,7 +61,7 @@ pub const BATTERY: Steps = &[
 pub const FONTS: Steps = &[
     (
         "Install them once",
-        "They are downloaded from Microsoft's own files, for your account.",
+        "They are downloaded from Microsoft’s own files, for your account.",
     ),
     (
         "Documents made on Windows look as they should",
@@ -81,7 +81,7 @@ pub const NVIDIA_SWITCH: Steps = &[
     ),
     (
         "Restart when it is ready",
-        "The computer then starts with NVIDIA's own driver.",
+        "The computer then starts with NVIDIA’s own driver.",
     ),
     (
         "Allow the driver once, if asked",
@@ -110,7 +110,7 @@ pub const NVIDIA_KEY: Steps = &[
 pub const NVIDIA_IN_USE: Steps = &[
     (
         "Nothing to install",
-        "NVIDIA's driver is part of Sterenn OS: it comes with each new version.",
+        "NVIDIA’s driver is part of Sterenn OS: it comes with each new version.",
     ),
     (
         "Something wrong after an update?",

@@ -70,6 +70,7 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         cargo: 'true'
+        cargo-lock: build_files/cosmic-version
 
     - name: Helper stage compositor
       uses: ./.github/actions/helper-stage
@@ -79,6 +80,7 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         cargo: 'true'
+        cargo-lock: build_files/cosmic-version
 
     - name: Helper stage store
       uses: ./.github/actions/helper-stage
@@ -88,6 +90,7 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         cargo: 'true'
+        cargo-lock: build_files/cosmic-version
 
     - name: Helper stage filemanager
       uses: ./.github/actions/helper-stage
@@ -97,6 +100,7 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         cargo: 'true'
+        cargo-lock: build_files/cosmic-version
 
     - name: Helper stage applets
       uses: ./.github/actions/helper-stage
@@ -106,6 +110,7 @@ runs:
         dir: ${{ inputs.dir }}
         lookup-only: ${{ inputs.lookup-only }}
         cargo: 'true'
+        cargo-lock: build_files/cosmic-version
 
     - name: Helper stage plymouth
       uses: ./.github/actions/helper-stage

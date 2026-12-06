@@ -395,7 +395,7 @@ msgstr "Este é um programa do Windows. No Sterenn OS, os aplicativos vêm da CO
 msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
 msgstr "Este é um pacote para Debian e Ubuntu. No Sterenn OS, os aplicativos vêm da COSMIC Store: a maioria dos aplicativos conhecidos está lá, ou uma boa alternativa."
 
-msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
 msgstr "Este é um pacote para o Fedora. O sistema do Sterenn OS é uma imagem somente leitura: os aplicativos vêm da COSMIC Store. A maioria dos aplicativos conhecidos está lá, ou uma boa alternativa."
 
 msgid "Search for “{}” in COSMIC Store"
@@ -716,7 +716,7 @@ msgstr "Abrir o DistroShelf"
 msgid "If you like the terminal"
 msgstr "Se você gosta do terminal"
 
-msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
 msgstr "ujust lista as receitas do sistema, brew instala ferramentas de linha de comando: a documentação traz todas."
 
 msgid "“{}” did not work"

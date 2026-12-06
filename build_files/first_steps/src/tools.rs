@@ -71,6 +71,9 @@ const TEXTS: &[&str] = &[
     "In a terminal:",
     "Copy",
     "Installed.",
+    // The repair tile's caption: one short line
+    "1 app removed. Put it back?",
+    "{} apps removed. Put them back?",
 ];
 
 /// What `sterenn-switch-user` says when it cannot lock the screen
@@ -522,9 +525,9 @@ impl App {
             },
             Tool::Repair => match self.maintenance.missing() {
                 0 => Summary::Unknown,
-                1 => Summary::Warns(tr("One of them was removed. Put it back?").to_owned()),
+                1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),
                 count => Summary::Warns(fill(
-                    tr("{} of them were removed. Put them back?"),
+                    tr("{} apps removed. Put them back?"),
                     &count.to_string(),
                 )),
             },
@@ -821,7 +824,7 @@ mod tests {
         let _ = page.update(done);
         let retry = handed(page.take_failed(), page.take_failed(), tr("Check now"));
         assert!(matches!(retry, updates_page::Message::CheckNow));
-        let _ = page.update(updates_page::Message::Older(Err("timed out".to_owned())));
+        let _ = page.update(updates_page::Message::Older(Err(failure())));
         let retry = handed(
             page.take_failed(),
             page.take_failed(),

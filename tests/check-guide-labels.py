@@ -64,7 +64,7 @@ def catalog(code):
         for m in ENTRY.finditer((PO / name.format(code)).read_text(encoding="utf-8")):
             msgid, msgstr = unquote(m[1], m[2]), unquote(m[3], m[4])
             if msgid and msgstr:
-                texts.setdefault(msgid, set()).add(same(msgstr))
+                texts.setdefault(same(msgid), set()).add(same(msgstr))
     return texts
 
 
@@ -85,7 +85,7 @@ def main():
             for section, body in sections(english).items():
                 bold = {same(b) for b in BOLD.findall(theirs.get(section, ""))}
                 for label in dict.fromkeys(BOLD.findall(body)):
-                    wanted = texts.get(label)
+                    wanted = texts.get(same(label))
                     if (english.stem, section, label) in NOT_OURS:
                         continue
                     if wanted and not quotes(bold, wanted):

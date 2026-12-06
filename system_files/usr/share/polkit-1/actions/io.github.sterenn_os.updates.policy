@@ -15,12 +15,12 @@
     <description xml:lang="es">Cambiar la versión del sistema</description>
     <description xml:lang="it">Cambiare la versione del sistema</description>
     <description xml:lang="pt_BR">Alterar a versão do sistema</description>
-    <message>Authentication is required to change the version of the system</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour changer la version du système</message>
-    <message xml:lang="de">Zum Ändern der Systemversion ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para cambiar la versión del sistema</message>
-    <message xml:lang="it">È necessario autenticarsi per cambiare la versione del sistema</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para alterar a versão do sistema</message>
+    <message>An administrator's password is required to change the version of the system</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer la version du système</message>
+    <message xml:lang="de">Zum Ändern der Systemversion ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar la versión del sistema</message>
+    <message xml:lang="it">Serve la password di un amministratore per cambiare la versione del sistema</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para alterar a versão do sistema</message>
     <icon_name>sterenn-update</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

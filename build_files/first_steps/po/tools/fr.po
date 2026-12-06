@@ -90,7 +90,7 @@ msgstr "Lire la version du système"
 msgid "Apps from COSMIC Store update by themselves too."
 msgstr "Les applications de COSMIC Store se mettent aussi à jour toutes seules."
 
-msgid "What's new"
+msgid "What’s new"
 msgstr "Nouveautés"
 
 msgid "An older version"
@@ -212,6 +212,12 @@ msgstr "L’une d’elles a été supprimée. La remettre ?"
 
 msgid "{} of them were removed. Put them back?"
 msgstr "{} d’entre elles ont été supprimées. Les remettre ?"
+
+msgid "1 app removed. Put it back?"
+msgstr "1 application à réinstaller"
+
+msgid "{} apps removed. Put them back?"
+msgstr "{} applications à réinstaller"
 
 msgid "Reinstall"
 msgstr "Réinstaller"
@@ -396,7 +402,7 @@ msgstr "Déconnectez-vous puis reconnectez-vous pour terminer."
 msgid "Microsoft fonts"
 msgstr "Polices Microsoft"
 
-msgid "Microsoft's license applies to these fonts."
+msgid "Microsoft’s license applies to these fonts."
 msgstr "Ces polices sont soumises à la licence de Microsoft."
 
 msgid "More in Settings"
@@ -414,7 +420,7 @@ msgstr "Supprimer"
 msgid "Reset"
 msgstr "Réinitialiser"
 
-msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr "Redémarrer dans les réglages de l’ordinateur lui-même : ordre de démarrage, virtualisation, Secure Boot…"
 
 msgid "Restart now"
@@ -444,7 +450,7 @@ msgstr "L’apparence de Sterenn OS"
 msgid "Use it"
 msgstr "L’utiliser"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
 msgstr "Utiliser l’édition NVIDIA de Sterenn OS, avec le pilote de NVIDIA, pour les jeux et les applications graphiques."
 
 msgid "Virtual machines"
@@ -453,7 +459,7 @@ msgstr "Machines virtuelles"
 msgid "Working…"
 msgstr "En cours…"
 
-msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Vous utilisez l’édition NVIDIA, avec le pilote de NVIDIA."
 
 msgid "virt-manager, to run Windows or another Linux in a window."
@@ -869,11 +875,11 @@ msgstr "{} Go"
 msgid "{} TB"
 msgstr "{} To"
 
-msgid "SSD"
-msgstr "SSD"
+msgid "{} SSD"
+msgstr "SSD de {}"
 
-msgid "hard disk"
-msgstr "disque dur"
+msgid "{} hard disk"
+msgstr "Disque dur de {}"
 
 msgid "Linux format ({})"
 msgstr "format Linux ({})"
@@ -1034,10 +1040,10 @@ msgstr "Ménager la batterie"
 msgid "The battery charge limit"
 msgstr "La limite de charge de la batterie"
 
-msgid "The graphics card's driver"
+msgid "The graphics card’s driver"
 msgstr "Le pilote de la carte graphique"
 
-msgid "Could not read the version."
+msgid "The version could not be read."
 msgstr "Version impossible à lire."
 
 msgid "System, apps and devices"
@@ -1067,7 +1073,7 @@ msgstr "Version {}"
 msgid "What it is made of, its name, and how it starts."
 msgstr "De quoi il est fait, son nom, et comment il démarre."
 
-msgid "What's inside"
+msgid "What’s inside"
 msgstr "Ce qu’il y a dedans"
 
 msgid "When something is wrong"
@@ -1412,7 +1418,7 @@ msgstr "{} applications fournies avec Sterenn OS ont été supprimées"
 msgid "Repair puts them back in one click."
 msgstr "Réparer les remet en un clic."
 
-msgid "NVIDIA's driver waits for your OK"
+msgid "NVIDIA’s driver waits for your OK"
 msgstr "Le pilote de NVIDIA attend votre accord"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
@@ -1655,7 +1661,7 @@ msgstr "Autorisé au prochain redémarrage"
 msgid "Follow the steps below on the blue screen."
 msgstr "Suivez les étapes ci-dessous sur l’écran bleu."
 
-msgid "Linux's own driver works with this card."
+msgid "Linux’s own driver works with this card."
 msgstr "Le pilote de Linux fonctionne avec cette carte."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1673,7 +1679,7 @@ msgstr "Choisissez-le dans Sauvegardes"
 msgid "The button above opens the Backups app, which guides you."
 msgstr "Le bouton ci-dessus ouvre l’application Sauvegardes, qui vous guide."
 
-msgid "That's all"
+msgid "That’s all"
 msgstr "C’est tout"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
@@ -1718,7 +1724,7 @@ msgstr "Le changement s’applique tout de suite, et reste après un redémarrag
 msgid "Install them once"
 msgstr "Installez-les une fois"
 
-msgid "They are downloaded from Microsoft's own files, for your account."
+msgid "They are downloaded from Microsoft’s own files, for your account."
 msgstr "Elles sont téléchargées depuis les fichiers de Microsoft, pour votre compte."
 
 msgid "Documents made on Windows look as they should"
@@ -1742,7 +1748,7 @@ msgstr "Sterenn OS télécharge son édition NVIDIA en arrière-plan. Vos fichie
 msgid "Restart when it is ready"
 msgstr "Redémarrez quand elle est prête"
 
-msgid "The computer then starts with NVIDIA's own driver."
+msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "L’ordinateur démarre alors avec le pilote de NVIDIA."
 
 msgid "Allow the driver once, if asked"
@@ -1772,7 +1778,7 @@ msgstr "Le pilote se charge dès lors. Ce n’est demandé qu’une fois."
 msgid "Nothing to install"
 msgstr "Rien à installer"
 
-msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
 msgstr "Le pilote de NVIDIA fait partie de Sterenn OS : il arrive avec chaque nouvelle version."
 
 msgid "Something wrong after an update?"
@@ -1838,7 +1844,7 @@ msgstr "La visite guidée du premier démarrage."
 msgid "Talk to someone"
 msgstr "Parler à quelqu’un"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
 msgstr "D’autres utilisateurs et les auteurs de Sterenn OS répondent, sur GitHub, le site où il est fait. Demande un compte gratuit : une adresse e-mail suffit."
 
 msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."

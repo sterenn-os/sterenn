@@ -34,7 +34,7 @@ Quand personne d'autre n'est administrateur, un nouveau mot de passe se choisit 
 
 1. Branchez la clé USB et démarrez l'ordinateur dessus, comme pour l'installation.
 2. Quand le bureau de Sterenn OS s'affiche, et si votre clavier n'est pas un clavier américain, ajoutez d'abord sa disposition : voir [Changer la disposition du clavier](../look/#keyboard-layout). Puis ouvrez **Terminal** avec [[Ctrl]] + [[Alt]] + [[T]]. Tapez `sterenn-reset-password`, puis appuyez sur [[Entrée]].
-3. Tapez la phrase de passe du disque si elle est demandée. Choisissez votre compte, puis tapez deux fois le nouveau mot de passe.
+3. Tapez la phrase de passe du disque si elle est demandée. Choisissez votre compte, puis tapez deux fois le nouveau mot de passe. Les questions sont en anglais : *Passphrase* (la phrase de passe du disque), *Which system* et *Account* (tapez le numéro du système, puis celui du compte), *New password* et *The same password again* (le nouveau mot de passe, deux fois).
 4. Redémarrez l'ordinateur et retirez la clé USB. Connectez-vous avec le nouveau mot de passe.
 
 > warn: **Un enfant pourrait faire de même.** Toute personne qui démarre l'ordinateur sur une clé USB peut choisir un nouveau mot de passe. Mettez un mot de passe dans le BIOS (UEFI) et désactivez le démarrage sur USB : voir [Contrôle parental : ce qu'il ne peut pas empêcher](../parental/#limits).

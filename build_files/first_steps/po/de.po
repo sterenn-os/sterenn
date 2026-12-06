@@ -395,14 +395,14 @@ msgstr "Dies ist ein Windows-Programm. Unter Sterenn OS kommen Apps aus COSMIC S
 msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
 msgstr "Dies ist ein Paket für Debian und Ubuntu. Unter Sterenn OS kommen Apps aus COSMIC Store: Die meisten bekannten Apps sind dort, oder eine gute Alternative."
 
-msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
 msgstr "Dies ist ein Paket für Fedora. Das System von Sterenn OS ist ein schreibgeschütztes Abbild: Apps kommen stattdessen aus COSMIC Store. Die meisten bekannten Apps sind dort, oder eine gute Alternative."
 
 msgid "Search for “{}” in COSMIC Store"
 msgstr "Im COSMIC Store nach „{}“ suchen"
 
 msgid "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them."
-msgstr "Ein Windows-Programm ohne Gegenstück? Bottles aus COSMIC Store kann einige davon ausführen."
+msgstr "Kein Gegenstück? Bottles aus COSMIC Store führt manche Windows-Programme aus."
 
 msgid "Open with Bottles"
 msgstr "Mit Bottles öffnen"
@@ -462,7 +462,7 @@ msgid "Super + Shift + S, or the Print Screen key"
 msgstr "Super + Umschalt + S oder die Druck-Taste"
 
 msgid "Desktop"
-msgstr "Arbeitsfläche"
+msgstr "Desktop"
 
 msgid "See your windows and workspaces"
 msgstr "Ihre Fenster und Arbeitsflächen sehen"
@@ -716,7 +716,7 @@ msgstr "DistroShelf öffnen"
 msgid "If you like the terminal"
 msgstr "Wenn Sie das Terminal mögen"
 
-msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
 msgstr "ujust listet die Rezepte des Systems auf, brew installiert Kommandozeilen-Werkzeuge: Die Dokumentation enthält sie alle."
 
 msgid "“{}” did not work"
@@ -726,7 +726,7 @@ msgid "No internet connection. Connect to a network, then try again. Nothing was
 msgstr "Keine Internetverbindung. Verbinden Sie sich mit einem Netzwerk und versuchen Sie es erneut. Nichts wurde geändert."
 
 msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Die Festplatte ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."

@@ -8,9 +8,9 @@ description: >-
 inputs:
   result:
     description: >-
-      failure, success, cancelled (a failure for a scheduled run: a job stopped
-      by its time limit ends so), or anything else to do nothing (e.g. a
-      skipped run)
+      failure, success, cancelled (a failure outside pull requests: a job
+      stopped by its time limit ends so), or anything else to do nothing
+      (e.g. a skipped run)
     required: true
 runs:
   using: composite
@@ -22,7 +22,7 @@ runs:
       run: |
         set -euo pipefail
         stopped=""
-        if [[ "${RESULT}" == cancelled && "${GITHUB_EVENT_NAME}" == schedule ]]; then
+        if [[ "${RESULT}" == cancelled && "${GITHUB_EVENT_NAME}" != pull_request ]]; then
           RESULT=failure
           stopped=" (stopped: a time limit, or cancelled)"
         fi

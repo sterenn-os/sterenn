@@ -174,6 +174,9 @@ jobs:
             # of this workflow tests and merges the branch again.
             if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
               echo "${branch} already exists, testing it again"
+              # The checks below read the branch's lock files, not main's
+              git fetch --no-tags --depth=1 origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+              git switch -c "${branch}" "origin/${branch}"
               echo "run=true" >> "${GITHUB_OUTPUT}"
             else
               echo "${branch} already exists, waiting for a manual fix or merge"
