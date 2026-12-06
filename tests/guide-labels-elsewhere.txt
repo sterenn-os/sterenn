@@ -52,6 +52,7 @@ Flatseal
 Tailscale
 uBlock Origin
 Firewall
+home
 Firefox
 Thunderbird
 LibreOffice

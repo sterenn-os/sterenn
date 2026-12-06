@@ -811,6 +811,12 @@ msgstr "{} atajos abren un programa: por seguridad, vuelve a añadirlos en Confi
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Un atajo abre un programa: por seguridad, vuelve a añadirlo en Configuración."
 
+msgid "One shortcut was left out: it could end the session or get in the way of typing."
+msgstr "Se ha omitido un atajo: podría cerrar la sesión o estorbar al escribir."
+
+msgid "{} shortcuts were left out: they could end the session or get in the way of typing."
+msgstr "Se han omitido {} atajos: podrían cerrar la sesión o estorbar al escribir."
+
 msgid "One setting unknown to this version of Sterenn OS was left out."
 msgstr "Se ha omitido un ajuste que esta versión de Sterenn OS no conoce."
 

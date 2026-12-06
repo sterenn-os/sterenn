@@ -12,6 +12,8 @@
 
 use crate::devtools;
 use crate::i18n::{fill, tr};
+#[path = "transfer_shortcuts.rs"]
+mod shortcuts;
 use crate::system;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -51,6 +53,8 @@ pub const TEXTS: &[&str] = &[
     "Your own wallpaper is not in the file: copy the picture, then choose it in Settings.",
     "{} shortcuts start a program: for safety, add them again in Settings.",
     "One shortcut starts a program: for safety, add it again in Settings.",
+    "One shortcut was left out: it could end the session or get in the way of typing.",
+    "{} shortcuts were left out: they could end the session or get in the way of typing.",
     "One setting unknown to this version of Sterenn OS was left out.",
     "{} settings unknown to this version of Sterenn OS were left out.",
     "One app name was not valid and was left out.",
@@ -457,76 +461,9 @@ pub struct Report {
     pub groups: BTreeSet<Group>,
     pub own_wallpaper: bool,
     pub shortcuts_with_programs: usize,
+    /// Shortcuts that could end the session or get in the way of typing
+    pub shortcuts_not_safe: usize,
     pub failed: usize,
-}
-
-/// A custom shortcut list (RON map) without the shortcuts that start a
-/// program (Spawn): the list kept, and how many were left out. None when
-/// the text is not a map. RON itself reads the list, and the kept entries
-/// are written as it read them, so COSMIC reads the same thing.
-pub fn without_programs(text: &str) -> Option<(String, usize)> {
-    let Entries(entries) = ron::from_str(text).ok()?;
-    let mut out = String::from("{\n");
-    let (mut kept, mut left_out) = (0, 0);
-    for (key, value) in entries {
-        if holds_text(&value.into_rust().ok()?) {
-            left_out += 1;
-            continue;
-        }
-        kept += 1;
-        out.push_str(&format!(
-            "    {}: {},\n",
-            key.trim().get_ron(),
-            value.trim().get_ron()
-        ));
-    }
-    out.push('}');
-    // Read again: what is written holds the kept shortcuts and nothing else
-    let Entries(written) = ron::from_str(&out).ok()?;
-    let clean = written.len() == kept
-        && written
-            .into_iter()
-            .all(|(_, value)| value.into_rust().is_ok_and(|value| !holds_text(&value)));
-    clean.then_some((out, left_out))
-}
-
-/// The entries of a RON map, each key and value as its RON text
-struct Entries<'a>(Vec<(&'a ron::value::RawValue, &'a ron::value::RawValue)>);
-
-impl<'de: 'a, 'a> serde::Deserialize<'de> for Entries<'a> {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct Visit<'a>(std::marker::PhantomData<&'a ()>);
-        impl<'de: 'a, 'a> serde::de::Visitor<'de> for Visit<'a> {
-            type Value = Entries<'a>;
-            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-                f.write_str("a map")
-            }
-            fn visit_map<M: serde::de::MapAccess<'de>>(
-                self,
-                mut map: M,
-            ) -> Result<Self::Value, M::Error> {
-                let mut entries = Vec::new();
-                while let Some(entry) = map.next_entry()? {
-                    entries.push(entry);
-                }
-                Ok(Entries(entries))
-            }
-        }
-        deserializer.deserialize_map(Visit(std::marker::PhantomData))
-    }
-}
-
-/// Whether a shortcut's action holds text: a program to start
-/// (Spawn("…")). No other action takes text, so any one that does is left
-/// out with them.
-fn holds_text(value: &ron::Value) -> bool {
-    match value {
-        ron::Value::String(_) | ron::Value::Bytes(_) | ron::Value::Char(_) => true,
-        ron::Value::Seq(items) => items.iter().any(holds_text),
-        ron::Value::Map(map) => map.iter().any(|(k, v)| holds_text(k) || holds_text(v)),
-        ron::Value::Option(Some(inner)) => holds_text(inner),
-        _ => false,
-    }
 }
 
 /// A wallpaper setting that points outside the system's pictures (the
@@ -538,16 +475,56 @@ fn own_wallpaper(value: &str) -> bool {
         .any(|rest| !rest.starts_with("/usr/share/"))
 }
 
-/// Copies the COSMIC settings folder next to it, as `ujust
-/// reset-cosmic-config` does
+/// Copies the COSMIC settings folder next to it, and keeps the last two
+/// copies made here (those of `ujust reset-cosmic-config` have their own
+/// name and stay)
 fn backup(cosmic: &Path) -> std::io::Result<Option<PathBuf>> {
     if !cosmic.is_dir() {
         return Ok(None);
     }
     let stamp = output("date", &["+%Y%m%d-%H%M%S"]);
-    let target = cosmic.with_file_name(format!("cosmic.backup-{}", stamp.trim()));
+    let target = cosmic.with_file_name(format!("{COPY_NAME}{}", stamp.trim()));
     copy_dir(cosmic, &target)?;
+    remove_old_copies(cosmic);
     Ok(Some(target))
+}
+
+const COPY_NAME: &str = "cosmic.before-restore-";
+const COPIES_KEPT: usize = 2;
+
+/// Removes the copies but the last ones (their names sort by date). Only
+/// folders named exactly so, never a link.
+fn remove_old_copies(cosmic: &Path) {
+    let Some(Ok(entries)) = cosmic.parent().map(std::fs::read_dir) else {
+        return;
+    };
+    let mut copies: Vec<PathBuf> = entries
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .filter(|entry| entry.file_name().to_str().is_some_and(copy_name))
+        .map(|entry| entry.path())
+        .collect();
+    copies.sort();
+    let old = copies.len().saturating_sub(COPIES_KEPT);
+    for copy in &copies[..old] {
+        if let Err(error) = std::fs::remove_dir_all(copy) {
+            eprintln!("Could not remove {}: {error}", copy.display());
+        }
+    }
+}
+
+/// cosmic.before-restore-YYYYMMDD-HHMMSS
+fn copy_name(name: &str) -> bool {
+    name.strip_prefix(COPY_NAME).is_some_and(|stamp| {
+        stamp.len() == 15
+            && stamp.bytes().enumerate().all(|(i, b)| {
+                if i == 8 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+    })
 }
 
 fn copy_dir(from: &Path, to: &Path) -> std::io::Result<()> {
@@ -597,10 +574,11 @@ fn apply_settings_in(cosmic: &Path, restore: &Restore, groups: &BTreeSet<Group>)
             continue;
         }
         if (id.as_str(), key.as_str()) == CUSTOM_SHORTCUTS {
-            match without_programs(&value) {
-                Some((kept, left_out)) => {
-                    report.shortcuts_with_programs += left_out;
-                    value = kept;
+            match shortcuts::filter(&value) {
+                Some(kept) => {
+                    report.shortcuts_with_programs += kept.programs;
+                    report.shortcuts_not_safe += kept.not_safe;
+                    value = kept.text;
                 }
                 None => {
                     report.failed += 1;
@@ -645,6 +623,17 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
         ),
         n => lines.push(fill(
             tr("{} shortcuts start a program: for safety, add them again in Settings."),
+            &n.to_string(),
+        )),
+    }
+    match report.shortcuts_not_safe {
+        0 => {}
+        1 => lines.push(
+            tr("One shortcut was left out: it could end the session or get in the way of typing.")
+                .to_owned(),
+        ),
+        n => lines.push(fill(
+            tr("{} shortcuts were left out: they could end the session or get in the way of typing."),
             &n.to_string(),
         )),
     }
@@ -774,47 +763,6 @@ mod tests {
     }
 
     #[test]
-    fn shortcuts() {
-        let custom = r#"{
-    (modifiers: [Super], key: "t", description: Some("Terminal, ok: \"yes\"")): Spawn("cosmic-term"),
-    (modifiers: [Super, Shift], key: "q"): Disable,
-    (modifiers: [Ctrl, Alt], key: "Delete"): Spawn("sh -c 'rm -rf ~'"),
-    (modifiers: [Super], key: "Left"): Focus(Left),
-}"#;
-        let (kept, left_out) = without_programs(custom).unwrap();
-        assert_eq!(left_out, 2);
-        assert!(kept.contains("Disable"));
-        assert!(kept.contains("Focus(Left)"));
-        assert!(!kept.contains("Spawn"));
-        assert_eq!(without_programs("{}"), Some(("{\n}".to_owned(), 0)));
-        assert_eq!(without_programs("Spawn(\"x\")"), None);
-        assert_eq!(without_programs("{ (key: \"a\": Spawn(\"x\") }"), None);
-        // Other ways RON has to write the same: comments, raw names, other
-        // white space, raw strings
-        for custom in [
-            "{ (modifiers: [Super], key: \"t\"): /**/Spawn(\"touch x\") }",
-            "{ (modifiers: [Super], key: \"t\"): r#Spawn(\"touch x\") }",
-            "{ (modifiers: [Super], key: \"t\"): \u{200e}Spawn(\"touch x\") }",
-            "{ (modifiers: [Super], key: \"t\"): Spawn(/* c */ r\"touch x\"), }",
-            "{ (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal), \
-               (modifiers: [Super], key: \"t\"): Spawn(\"touch x\"), \
-               (modifiers: [Super], key: r#\"c\"d\"#): System(Terminal) }",
-        ] {
-            let (kept, left_out) = without_programs(custom).unwrap();
-            assert_eq!(left_out, 1, "{custom}");
-            assert!(!kept.contains("touch"), "{custom}: {kept}");
-        }
-        let (kept, _) = without_programs(
-            "{ (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal), // a comment\n }",
-        )
-        .unwrap();
-        assert_eq!(
-            kept,
-            "{\n    (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal),\n}"
-        );
-    }
-
-    #[test]
     fn wallpapers() {
         assert!(!own_wallpaper(
             "(output: \"all\", source: Path(\"/usr/share/backgrounds/sterenn/galaxy.jxl\"))"
@@ -825,6 +773,51 @@ mod tests {
         assert!(!own_wallpaper(
             "(output: \"all\", source: Color(Single((0.0, 0.0, 0.0))))"
         ));
+    }
+
+    #[test]
+    fn old_copies() {
+        let dir = std::env::temp_dir().join(format!("sterenn-copies-{}", std::process::id()));
+        let cosmic = dir.join("cosmic");
+        let names = [
+            "cosmic.before-restore-20261201-100000",
+            "cosmic.before-restore-20261203-100000",
+            "cosmic.before-restore-20261202-100000",
+            "cosmic.backup-20261101-100000",
+            "cosmic.before-restore-2026",
+            "cosmic.before-restore-20261130-1000001",
+        ];
+        for name in names {
+            std::fs::create_dir_all(dir.join(name)).unwrap();
+        }
+        std::fs::create_dir_all(&cosmic).unwrap();
+        std::fs::write(dir.join("cosmic.before-restore-20261129-100000"), "").unwrap();
+        std::os::unix::fs::symlink(
+            dir.join(names[3]),
+            dir.join("cosmic.before-restore-20261128-100000"),
+        )
+        .unwrap();
+        remove_old_copies(&cosmic);
+        let mut left: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .map(|entry| entry.file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(
+            left,
+            [
+                "cosmic",
+                "cosmic.backup-20261101-100000",
+                "cosmic.before-restore-2026",
+                "cosmic.before-restore-20261128-100000",
+                "cosmic.before-restore-20261129-100000",
+                "cosmic.before-restore-20261130-1000001",
+                "cosmic.before-restore-20261202-100000",
+                "cosmic.before-restore-20261203-100000",
+            ]
+        );
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
@@ -848,7 +841,7 @@ mod tests {
             (
                 "com.system76.CosmicSettings.Shortcuts",
                 "custom",
-                "{ (modifiers: [Super], key: \"e\"): Spawn(\"x\"), (modifiers: [Super], key: \"q\"): Close, }",
+                "{ (modifiers: [Super], key: \"e\"): Spawn(\"x\"), (modifiers: [Super], key: \"q\"): Close, (modifiers: [], key: \"Return\"): Terminate, }",
             ),
             ("com.system76.CosmicFiles", "show_hidden", "true"),
             (
@@ -886,6 +879,7 @@ mod tests {
         assert_eq!(report.groups, groups);
         assert!(report.own_wallpaper);
         assert_eq!(report.shortcuts_with_programs, 1);
+        assert_eq!(report.shortcuts_not_safe, 1);
         let read = |dir: &Path, id: &str, key: &str| {
             std::fs::read_to_string(config(dir, id).join(key)).ok()
         };
@@ -909,6 +903,7 @@ mod tests {
         );
         let custom = read(&to, "com.system76.CosmicSettings.Shortcuts", "custom").unwrap();
         assert!(custom.contains("Close") && !custom.contains("Spawn"));
+        assert!(!custom.contains("Terminate"));
         // The previous value is in the copy
         let backup = report.backup.clone().unwrap();
         assert_eq!(
@@ -916,7 +911,7 @@ mod tests {
             Some("true")
         );
         let lines = left_out(&restore, &report);
-        assert_eq!(lines.len(), 2);
+        assert_eq!(lines.len(), 3);
         let _ = std::fs::remove_dir_all(dir);
     }
 }

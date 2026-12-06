@@ -36,7 +36,7 @@ sudo systemctl disable --now tailscaled.service
 Las aplicaciones de COSMIC Store funcionan aparte del sistema, y solo llegan a lo que se les permite: tus archivos, tu cámara, la red…
 
 - **Flatseal**, en la biblioteca de aplicaciones, muestra y cambia a qué puede acceder cada aplicación.
-- **El cortafuegos** está activado y bloquea las conexiones desde fuera que nada ha pedido. La aplicación **Cortafuegos** cambia sus ajustes.
+- **El cortafuegos** está activado y bloquea las conexiones desde fuera que nada ha pedido, también el acceso remoto (SSH). La aplicación **Cortafuegos** cambia sus ajustes: para entrar en el ordenador por SSH en casa, pon la red de casa en su zona **home**.
 - **El propio sistema** es de solo lectura: las aplicaciones no pueden cambiarlo, y una actualización lo sustituye entero.
 
 ## Correcciones de seguridad {#fixes | Correcciones de seguridad}

@@ -221,7 +221,10 @@ helpers-keys:
                     rust=docker.io/library/rust:1
                     echo "${rust} $(skopeo inspect --retry-times 3 --format '{{ '{{.Digest}}' }}' "docker://${rust}")" ;;
                 tour)
-                    files build_files/first_steps
+                    files build_files/first_steps \
+                        system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
+                        system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
+                        system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
                     echo "week $(date -u +%G-W%V)" ;;
                 greeter)
                     files build_files/greeter system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg

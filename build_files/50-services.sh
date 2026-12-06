@@ -88,6 +88,10 @@ if [[ ! -e /usr/lib/firewalld/services/localsend.xml ]]; then
     install -m 0644 /usr/share/sterenn/firewalld/localsend.xml /usr/lib/firewalld/services/localsend.xml
 fi
 firewall-offline-cmd --zone=public --add-service=localsend
+# No remote login from whatever network the computer is on (a café's
+# Wi-Fi): sshd is off, and if someone turns it on, it only answers in a zone
+# chosen for it (firewalld's "home" zone has ssh).
+firewall-offline-cmd --zone=public --remove-service=ssh
 
 # Keep systemd-gpt-auto-generator from stacking an automount of the EFI
 # system partition on /boot. GRUB tells systemd which disk it booted from

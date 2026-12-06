@@ -811,6 +811,12 @@ msgstr "{} Tastenkürzel starten ein Programm: Legen Sie sie zur Sicherheit in d
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Ein Tastenkürzel startet ein Programm: Legen Sie es zur Sicherheit in den Einstellungen neu an."
 
+msgid "One shortcut was left out: it could end the session or get in the way of typing."
+msgstr "Ein Tastenkürzel wurde ausgelassen: Es könnte die Sitzung beenden oder beim Tippen stören."
+
+msgid "{} shortcuts were left out: they could end the session or get in the way of typing."
+msgstr "{} Tastenkürzel wurden ausgelassen: Sie könnten die Sitzung beenden oder beim Tippen stören."
+
 msgid "One setting unknown to this version of Sterenn OS was left out."
 msgstr "Eine Einstellung, die diese Sterenn-OS-Version nicht kennt, wurde ausgelassen."
 
