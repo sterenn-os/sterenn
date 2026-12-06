@@ -7,6 +7,7 @@
 set -euo pipefail
 
 CONFIG_DIR=/var/lib/sterenn/parental-rules
+STATE_DIR=/var/lib/sterenn/parental-controls
 # The apps for children a new account can get (KIDS_APPS in
 # build_files/first_steps/src/parental_kids.rs)
 KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.tuxtype
@@ -14,14 +15,14 @@ KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.t
 
 usage() {
     echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \
-        "| remove <user> | install-apps <app id>... | set-code | remove-code" >&2
+        "| remove <user> | install-apps <app id>... | set-code | remove-code | read" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
 Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
-       | remove <user> | install-apps <app id>... | set-code | remove-code
+       | remove <user> | install-apps <app id>... | set-code | remove-code | read
   set <user>    the rules of a child account, as JSON on the standard input
                 (build_files/first_steps/src/parental_rules.rs)
   add-child <user> <full name> [<picture>]
@@ -43,6 +44,10 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
                 (sterenn-parental-extend-code)
   remove-code   no parental code any more: more time needs a parent's
                 password again
+  read          the files the parent's window shows, for the window of an
+                adult who is not an administrator, once a parent typed their
+                password: for each, "<path> <size in bytes>" on a line, then
+                its bytes (build_files/first_steps/src/parental_files.rs)
 EOF
     exit 0
 fi
@@ -239,6 +244,19 @@ case "${1:-} $#" in
     "remove-code 1")
         rm -f "${CONFIG_DIR}/code.hash"
         echo "Parental code removed."
+        ;;
+    "read 1")
+        shopt -s nullglob
+        copy="$(mktemp)"
+        trap 'rm -f "${copy}"' EXIT
+        for file in "${CONFIG_DIR}"/*.json "${STATE_DIR}"/*.json "${STATE_DIR}"/*.extra \
+                "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.history/*.json "${STATE_DIR}"/code-attempts; do
+            # A copy: the service replaces the time used every few seconds,
+            # and the size printed must be that of the bytes that follow
+            [[ -f "${file}" && ! -L "${file}" ]] && cp -- "${file}" "${copy}" 2>/dev/null || continue
+            printf '%s %s\n' "${file}" "$(stat -c %s "${copy}")"
+            cat -- "${copy}"
+        done
         ;;
     *) usage ;;
 esac

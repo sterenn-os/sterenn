@@ -15,7 +15,7 @@ pub use crate::parental_verdict::{Block, Grant, Verdict, load_extra, verdict};
 pub use crate::parental_usage::{Day, Usage, day_number};
 
 /// The rules, `<user>.json`, set by a parent in the app (through
-/// sterenn-parental-helper) and readable by everyone. In /var, shared by
+/// sterenn-parental-helper), readable by the parents and by that child. In /var, shared by
 /// the versions installed: going back to the previous one keeps them.
 pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// What the service keeps: `<user>.json` (the time used today, written
@@ -293,8 +293,17 @@ impl Rules {
         if !valid_user(user) {
             return None;
         }
-        let text = std::fs::read_to_string(config_path(user)).ok()?;
+        let text = crate::parental_files::read(&config_path(user)).ok()?;
         Some(Rules::from_file(&text))
+    }
+
+    /// Whether an account's rules exist but cannot be read here (another
+    /// adult's window, before a parent's password): nothing may be saved
+    /// over them, it would erase what is not shown
+    pub fn unreadable(user: &str) -> bool {
+        valid_user(user)
+            && crate::parental_files::read(&config_path(user))
+                .is_err_and(|error| error.kind() != std::io::ErrorKind::NotFound)
     }
 
     /// The rules of a rules file. One that cannot be read (only root writes

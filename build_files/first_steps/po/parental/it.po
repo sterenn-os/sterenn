@@ -233,7 +233,7 @@ msgstr "App"
 msgid "Applications validated by a parent"
 msgstr "App approvate da un genitore"
 
-msgid "{} only uses the applications you ticked. Installing an application needs a parent's password."
+msgid "{} only uses the applications you ticked. Installing an application needs a parent’s password."
 msgstr "{} usa solo le app che hai spuntato. Per installare un’app serve la password di un genitore."
 
 msgid "Allowed applications"
@@ -549,7 +549,7 @@ msgstr "Il tuo tempo è finito"
 msgid "No time limit today"
 msgstr "Nessun limite di tempo oggi"
 
-msgid "A parent removed today's limit."
+msgid "A parent removed today’s limit."
 msgstr "Un genitore ha tolto il limite di oggi."
 
 msgid "out of {} today"
@@ -791,11 +791,11 @@ msgstr "Installate e consentite per {name}: {apps}."
 msgid "Installed and allowed: {}."
 msgstr "Installate e consentite: {}."
 
-msgid "None. You can install some later from COSMIC Store."
-msgstr "Nessuna. Potrai installarle più tardi da COSMIC Store."
+msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
+msgstr "Nessuna scelta. Scratch, GCompris, Tux Paint e altre possono essere installate con l’account."
 
-msgid "Free apps from Flathub, installed with the account and allowed for the child."
-msgstr "App libere da Flathub, installate con l’account e consentite al bambino."
+msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
+msgstr "App libere da Flathub. Quelle che spunti vengono installate con l’account e consentite al bambino."
 
 msgid "Done"
 msgstr "Fatto"
@@ -991,7 +991,7 @@ msgstr "Ancora una volta"
 msgid "The two codes are not the same."
 msgstr "I due codici non sono uguali."
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgid "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait."
 msgstr "Evita il codice del tuo telefono e le date di nascita. Dopo 3 codici errati bisogna aspettare prima di riprovare."
 
 msgid "Save"
@@ -1012,7 +1012,7 @@ msgstr "Un genitore conferma con il codice genitori o la sua password."
 msgid "To give {time} to {name}."
 msgstr "Per dare {time} a {name}."
 
-msgid "To remove today's limit for {}."
+msgid "To remove today’s limit for {}."
 msgstr "Per togliere il limite di oggi di {}."
 
 msgid "A parent types their code."
@@ -1030,10 +1030,10 @@ msgstr "Codice errato. Restano {} tentativi."
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Troppi tentativi. Un nuovo codice è possibile alle {}."
 
-msgid "Use a parent's password"
+msgid "Use a parent’s password"
 msgstr "Usa la password di un genitore"
 
-msgid "A parent's password"
+msgid "A parent’s password"
 msgstr "Password di un genitore"
 
 msgid "The parent chosen types their password."
@@ -1225,14 +1225,14 @@ msgstr "Oggi alle {}"
 msgid "Yesterday at {}"
 msgstr "Ieri alle {}"
 
-msgid "Typed on the child's screen"
+msgid "Typed on the child’s screen"
 msgstr "Digitato sullo schermo del bambino"
 
-msgid "From a parent's account"
+msgid "From a parent’s account"
 msgstr "Dall’account di un genitore"
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
-msgid "On a child's account, the parental code is safer."
+msgid "On a child’s account, the parental code is safer."
 msgstr "Sull’account di un bambino, il codice genitori è più sicuro."
 
 # A site of the parents' block list, said to the child (parental_web_filter.rs)
@@ -1241,3 +1241,20 @@ msgstr "Il sito {} è bloccato"
 
 msgid "A parent blocked it. Ask a parent if you need it."
 msgstr "Un genitore l’ha bloccato. Chiedi a un genitore se ti serve."
+
+# A window that is not a parent's, locked until a parent's password (parental_access.rs)
+msgid "For parents only"
+msgstr "Riservato ai genitori"
+
+msgid "Each child’s screen time, bedtime, websites and applications."
+msgstr "Tempo di utilizzo, ora di andare a letto, siti e app di ogni bambino."
+
+# {}: the name of the computer's only administrator
+msgid "{}’s password unlocks them for a few minutes."
+msgstr "La password di {} lo sblocca per qualche minuto."
+
+msgid "A parent’s password unlocks them for a few minutes."
+msgstr "La password di un genitore lo sblocca per qualche minuto."
+
+msgid "Unlock…"
+msgstr "Sblocca…"

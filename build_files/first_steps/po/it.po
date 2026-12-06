@@ -773,6 +773,12 @@ msgstr "Password"
 msgid "Installed: {}"
 msgstr "Installate: {}"
 
+msgid "Recommended"
+msgstr "Consigliato"
+
+msgid "Recommended: the most used on Linux."
+msgstr "Consigliate: le più usate su Linux."
+
 msgid "Everything updates by itself"
 msgstr "Tutto si aggiorna da solo"
 
@@ -926,8 +932,8 @@ msgstr "Gli strumenti per sviluppatori sono pronti."
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr "Lima: ujust install-dev-tools, in un terminale."
 
-msgid "Pick what concerns you. In each list, the apps most used on Linux are already ticked, all free. Nothing installs without your OK."
-msgstr "Scegli ciò che ti interessa. In ogni elenco, le app più usate su Linux sono già spuntate, tutte gratuite. Nulla si installa senza il tuo consenso."
+msgid "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK."
+msgstr "Apri ciò che ti interessa e spunta le app che vuoi, tutte gratuite. Nulla si installa senza il tuo consenso."
 
 msgid "These keyboard shortcuts"
 msgstr "Queste scorciatoie da tastiera"

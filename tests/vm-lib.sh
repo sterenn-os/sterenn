@@ -2311,7 +2311,25 @@ PROBE
         warn "${RATED_APP} was not installed: no age in the list of applications"
         vm 'tail -n 5 /var/tmp/rated-app.log' || true
     fi
-    local entry
+    # On a standard account, an adult's or a child's, the app opens locked
+    # until a parent's password (parental_access.rs): a child's rules are
+    # for the parents and that child only
+    local entry rules_file="/var/lib/sterenn/parental-rules/${PARENTAL_CHILD}.json"
+    vm "runuser -u ${DEMO_USER} -- test -r ${rules_file}" \
+        && problem "a child's rules are readable by an adult who is not a parent"
+    if demo_start /usr/libexec/sterenn-parental-controls; then
+        sleep 12
+        screenshot "${SHOTS}/09-parental-locked"
+        vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls$'" || true
+        sleep 3
+    else
+        warn "could not open Parental controls"
+    fi
+    # The pages as a parent sees them: the test user is an administrator for
+    # them (a process started from now on has the group), then no longer
+    vm "usermod -aG wheel ${DEMO_USER}" || problem "could not make the test user an administrator"
+    vm "runuser -u ${DEMO_USER} -- test -r ${rules_file}" \
+        || problem "a parent cannot read a child's rules: the app would show no limits"
     for entry in "09-parental-controls|" "09-parental-controls-child|--user ${PARENTAL_CHILD}" \
         "09-parental-apps|--user ${PARENTAL_CHILD} --tab apps" \
         "09-parental-apps-list|--user ${PARENTAL_CHILD} --tab apps --apps" \
@@ -2329,6 +2347,7 @@ PROBE
             warn "could not open Parental controls"
         fi
     done
+    vm "gpasswd -d ${DEMO_USER} wheel >/dev/null" || problem "the test user is still an administrator"
 
     # What polkit answers the test user's session for installing an app from
     # the Store: an administrator's password, remembered a few minutes

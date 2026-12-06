@@ -7,6 +7,8 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 Para abrir o **Controle parental**, clique no bloco dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
+Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
+
 !shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
 
 Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da web, os aplicativos permitidos e a hora de dormir da noite. O que precisa ser verificado aparece no alto da página (veja [Verificar a configuração da família](#checkup)).
@@ -20,7 +22,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 
 !shot parental-add-child | Adicionar uma conta infantil: o nome, a senha, uma imagem, as regras com que ela começa e os aplicativos para crianças. | Adicionando uma conta infantil.
 
-A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. Os **Aplicativos para crianças** são instalados e permitidos com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Desmarque os que não servirem.
+A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
 
 > note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 

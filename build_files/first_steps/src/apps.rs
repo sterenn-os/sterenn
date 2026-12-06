@@ -1,10 +1,11 @@
 // The kinds of apps Sterenn OS offers to install without a terminal, the
 // same in the first steps tour and in Sterenn OS Tools (Install apps): the
 // same categories in the same order, as tiles that open a list to tick.
-// The recommended apps are ticked the first time: for each need, the ones
-// most used on Linux, all free. Everything comes from Flathub, except the
-// developer tools (Homebrew, devtools.rs) and GeForce NOW (NVIDIA's own
-// repository, flatpaks.rs).
+// Nothing is ticked in advance: a ticked box is an app installed, or one the
+// person chose. The recommended apps, for each need the ones most used on
+// Linux, carry a star. Everything comes from Flathub, except the developer
+// tools (Homebrew, devtools.rs) and GeForce NOW (NVIDIA's own repository,
+// flatpaks.rs).
 //
 // The order goes from everyday use to the more specialised: office,
 // messaging, the web apps tile and the browsers, passwords, creating,
@@ -34,10 +35,8 @@ pub struct Category {
     pub icon: &'static str,
     /// Its apps, by group: a heading, then the apps
     pub groups: &'static [(&'static str, &'static [DevTool])],
-    /// The apps ticked the first time the list opens, when none of them is
-    /// installed: the ones most used on Linux for that need, all free of
-    /// charge (the tour's apps page and Tools' Install apps tool say so,
-    /// once, at the top)
+    /// The apps with a star: the ones most used on Linux for that need, all
+    /// free of charge (never ticked for the person)
     pub recommended: &'static [&'static str],
     /// Said under the list, when it has something to add (Tools says how
     /// the list works first)
@@ -292,12 +291,15 @@ pub const GEFORCE_NOW_APP: &str = "com.nvidia.geforcenow";
 /// Apps that come with Sterenn OS (first-boot apps) and stay: once
 /// installed, their box stays ticked and grey in the lists of Tools too
 /// (the web apps run in Firefox), and they do not count as apps the person
-/// chose (the recommended ones are still ticked first, the tile still
-/// shows its usual caption)
+/// chose (the tile still shows its usual caption)
 pub const KEPT: &[&str] = &[FIREFOX_APP, THUNDERBIRD_APP];
 
 /// Said under a list of Tools that has one of them (in more.rs's texts)
 pub const KEPT_NOTE: &str = "Ticked and gray: comes with Sterenn OS.";
+
+/// What the star next to an app means, under every list
+pub const STAR_NOTE: &str = "Recommended: the most used on Linux.";
+const STAR: &str = "starred-symbolic";
 
 /// Whether an app stays once installed (KEPT)
 pub fn kept(tool: &DevTool) -> bool {
@@ -332,16 +334,6 @@ impl Category {
         self.groups.iter().flat_map(|(_, tools)| tools.iter())
     }
 
-    /// The numbers of the recommended apps that can be installed now
-    /// (Homebrew's need Homebrew)
-    pub fn recommended(&self) -> BTreeSet<usize> {
-        self.tools()
-            .enumerate()
-            .filter(|(_, tool)| self.recommended.contains(&tool.name) && available(tool))
-            .map(|(i, _)| i)
-            .collect()
-    }
-
     /// The names of some of its apps (numbers of tools())
     pub fn names(&self, apps: &BTreeSet<usize>) -> String {
         self.tools()
@@ -358,6 +350,8 @@ pub fn texts() -> Vec<&'static str> {
     let mut texts = vec![
         "Chosen: {}",
         "Installed: {}",
+        "Recommended",
+        STAR_NOTE,
         NO_BREW,
         WEB_APPS_TITLE,
         WEB_APPS_CAPTION,
@@ -495,14 +489,31 @@ pub fn checklist<'a, M: Clone + 'static>(
                 let tick = on_tick(i, !on);
                 move |_| tick.clone()
             }));
-            // The app's name ticks the box too, and the keyboard reaches it
+            // The app's name ticks the box too, and the keyboard reaches it.
+            // A recommended app: its star, said to screen readers too.
+            // (On the name's last line when a long name wraps)
+            let star = category.recommended.contains(&tool.name);
+            let label = widget::row::with_capacity(2)
+                .spacing(space_xxs)
+                .align_y(Alignment::End)
+                .push(text::body(tool.name))
+                .push_maybe(star.then(|| {
+                    crate::style::symbol(STAR, 12)
+                        .apply(widget::container)
+                        .padding([0, 0, 4, 0])
+                }));
             let cell = widget::row::with_capacity(2)
                 .spacing(space_xxs)
                 .align_y(Alignment::Center)
                 .push(checkbox)
-                .push(text::body(tool.name));
+                .push(label);
+            let name = if star {
+                format!("{}, {}", tool.name, tr("Recommended"))
+            } else {
+                tool.name.to_owned()
+            };
             cells.push(
-                crate::style::switch_row(cell, tool.name, enabled.then(|| on_tick(i, !on)))
+                crate::style::switch_row(cell, name, enabled.then(|| on_tick(i, !on)))
                     .apply(widget::container)
                     .width(Length::Fixed(140.0))
                     .into(),
@@ -533,6 +544,27 @@ pub fn checklist<'a, M: Clone + 'static>(
         );
     }
     rows
+}
+
+/// What is said under a list: the star's meaning first, after the star
+/// itself, then the other notes
+pub fn notes<'a, M: 'static>(notes: &[&str]) -> Element<'a, M> {
+    let mut text = String::from(tr(STAR_NOTE));
+    for note in notes {
+        text.push(' ');
+        text.push_str(note);
+    }
+    widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_xxs)
+        .push(
+            // On the first line of the text
+            crate::style::symbol(STAR, 12)
+                .apply(widget::container)
+                .padding([3, 0, 0, 0]),
+        )
+        .push(text::caption(text).wrapping(Wrapping::Word))
+        .width(Length::Fill)
+        .into()
 }
 
 /// Whether an app can be installed now: Homebrew's need Homebrew

@@ -775,6 +775,12 @@ msgstr ""
 msgid "Installed: {}"
 msgstr ""
 
+msgid "Recommended"
+msgstr ""
+
+msgid "Recommended: the most used on Linux."
+msgstr ""
+
 msgid "Everything updates by itself"
 msgstr ""
 
@@ -928,7 +934,7 @@ msgstr ""
 msgid "Lima: ujust install-dev-tools, in a terminal."
 msgstr ""
 
-msgid "Pick what concerns you. In each list, the apps most used on Linux are already ticked, all free. Nothing installs without your OK."
+msgid "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK."
 msgstr ""
 
 msgid "These keyboard shortcuts"

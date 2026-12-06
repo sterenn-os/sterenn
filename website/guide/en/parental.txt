@@ -7,6 +7,8 @@ lead: Simple rules for each child: how long, until what time, which websites and
 
 To open **Parental controls**, click its tile in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
 
+On any other account, an adult's or a child's, Parental controls open locked: a parent clicks **Unlock…** and types their password. They lock again a few minutes later.
+
 !shot parental-home | Parental controls: Léa under Child accounts, with today's screen time and her web filter, apps and bedtime, then a button to add a child, and Alex under Other accounts. | The home of Parental controls.
 
 Under each child's name: today's screen time, then the web filter, the apps allowed and tonight's bedtime. What needs checking shows at the top of the page (see [Check the family's setup](#checkup)).
@@ -20,7 +22,7 @@ Each child has their own account: their files, their wallpaper and their rules.
 
 !shot parental-add-child | Add a child account: the name, the password, a picture, the rules it starts with and the apps for children. | Adding a child account.
 
-The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** are installed and allowed with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Untick those that do not fit.
+The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
 
 > note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. To add the adults of the house too, see [An account for each person](../family/#accounts).
 

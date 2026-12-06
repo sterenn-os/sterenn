@@ -35,7 +35,7 @@ impl App {
                     // The account is now under "Other accounts"
                     Some(Ok(())) => {
                         self.page = Page::Home;
-                        return load();
+                        return self.reload();
                     }
                     Some(Err(failure)) => {
                         self.card = Some(Card::new(

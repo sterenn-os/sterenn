@@ -4,7 +4,7 @@ description: Installa le app più conosciute in pochi clic, trova qualsiasi altr
 lead: Firefox, Thunderbird, File e l'essenziale ci sono già. Per il resto, due posti: una breve selezione in Strumenti di Sterenn OS, e tutte le altre app in COSMIC Store.
 
 ## Installare le app più conosciute {#install-apps | Le più conosciute}
-**Installare app** è una selezione, non un negozio: per ogni esigenza, le app più conosciute, gratuite, con le più usate già spuntate.
+**Installare app** è una selezione, non un negozio: per ogni esigenza, le app più conosciute, gratuite, con le più usate segnate da una stella. Niente è spuntato in anticipo.
 
 1. Apri **Strumenti di Sterenn OS**, poi **Installare app**.
 2. Fai clic su un'esigenza, per esempio **Ufficio** o **Giochi**.
@@ -72,11 +72,11 @@ Un programma Windows senza equivalente? **Bottles**, in COSMIC Store, ne avvia a
 Sull'account di un bambino, i programmi scaricati non si avviano.
 
 ## Giochi {#games}
-In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e Amazon), già spuntati, poi Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (per Minecraft) e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).
+In **Installare app**, **Giochi** propone Steam e Heroic (per Epic Games, GOG e Amazon), consigliati, poi Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (per Minecraft) e Discord. La maggior parte dei giochi Windows su Steam funziona così com'è: ci pensa Steam. I giochi con un anti-cheat potrebbero non funzionare: controllali prima su [ProtonDB](https://www.protondb.com/).
 
 **GeForce NOW** fa girare i giochi sui server di NVIDIA e li mostra sul tuo schermo: bastano un computer modesto e una buona connessione a internet, e Fortnite funziona. Serve un account NVIDIA, gratuito con pubblicità e attese, oppure a pagamento. L'app arriva dal repository di app di NVIDIA, aggiunto e rimosso insieme a lei.
 
-!shot games | Installare app, Giochi: sopra il titolo, il link per tornare a Installare app, Steam e Heroic spuntati, le altre app di giochi da spuntare, poi Applica. | Giochi, in Installare app.
+!shot games | Installare app, Giochi: sopra il titolo, il link per tornare a Installare app, Steam e Heroic con la loro stella e appena spuntati, le altre app di giochi, poi Applica con ciò che installa. | Giochi, in Installare app.
 
 Un controller collegato via USB o abbinato via Bluetooth funziona subito nella maggior parte dei giochi.
 

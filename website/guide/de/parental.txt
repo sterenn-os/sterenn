@@ -7,6 +7,8 @@ lead: Einfache Regeln für jedes Kind: wie lange, bis wann, welche Websites und 
 
 Um den **Jugendschutz** zu öffnen, klicken Sie auf seine Kachel in den **Sterenn OS Werkzeugen** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
 
+Auf jedem anderen Konto, dem eines Erwachsenen oder eines Kindes, öffnet sich der Jugendschutz gesperrt: Ein Elternteil klickt auf **Entsperren…** und gibt sein Passwort ein. Nach einigen Minuten sperrt er sich wieder.
+
 !shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und Alex unter Weitere Konten. | Die Startseite des Jugendschutzes.
 
 Unter dem Namen jedes Kindes: die heutige Bildschirmzeit, dann der Webfilter, die erlaubten Apps und die Schlafenszeit des Abends. Was zu prüfen ist, steht oben auf der Seite (siehe [Die Einrichtung der Familie prüfen](#checkup)).
@@ -20,7 +22,7 @@ Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine 
 
 !shot parental-add-child | Kinderkonto hinzufügen: der Name, das Passwort, ein Bild, die Regeln zum Start und die Apps für Kinder. | Ein Kinderkonto hinzufügen.
 
-Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** werden mit dem Konto installiert und erlaubt: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Entfernen Sie den Haken bei denen, die nicht passen.
+Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** bietet freie Apps, die mit dem Konto installiert und erlaubt werden: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Haken Sie die gewünschten an: Keine ist vorab angehakt.
 
 > note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Grenzen setzen**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 

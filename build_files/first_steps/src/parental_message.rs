@@ -14,6 +14,8 @@ pub(super) enum Message {
     /// The pictures to pick from, cut round
     Faces(Vec<(PathBuf, widget::image::Handle)>),
     Back,
+    /// A window that is not a parent's: unlocking it (parental_access.rs)
+    Access(AccessMessage),
     /// Page Up, Page Down, Home or End (page_keys.rs)
     Page(sterenn_apps::page_keys::PageKey),
     ShowAdd,

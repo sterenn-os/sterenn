@@ -4,9 +4,9 @@
 - Every tr("...") text is in the template (.pot) of each program that
   compiles it, and is defined once in each template and translation.
 - A text two programs share reads the same in both.
-- French and Italian use the typographic apostrophe (l’écran), French a
-  no-break space before ? ! : ; and inside « », and no space comes before "…",
-  in the catalogs, the launchers and prompts (system and live ISO), the tips.
+- English, French and Italian use ’ (the child’s, l’écran), French a
+  no-break space before ? ! : ; and inside « », no space before "…", in the
+  catalogs, the launchers and prompts (system and live ISO), the tips.
 - A translation keeps the places its text fills ({}, {name}).
 - A text shown on one line in a narrow place fits there (ONE_LINE).
 - The website uses the apps' word for a thing, and no ";" in list items.
@@ -121,6 +121,9 @@ for po in sorted(CRATE.glob("po/**/*.po*")):
             print(f"{po.relative_to(CRATE)}: defined twice: {text!r}")
             errors += 1
         seen.add(text)
+        if po.suffix == ".pot" and STRAIGHT_APOSTROPHE.search(text):
+            print(f"{po.relative_to(CRATE)}: straight apostrophe, use ’: {text!r}")
+            errors += 1
 languages = sorted(po.stem for po in CRATE.glob("po/*.po"))
 for lang in languages:
     catalogs = {

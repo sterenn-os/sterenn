@@ -555,7 +555,7 @@ pub(super) fn pages(
                 ..Page::new(
                     "Your apps",
                     Some(
-                        "Pick what concerns you. In each list, the apps most used on Linux are already ticked, all free. Nothing installs without your OK.",
+                        "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK.",
                     ),
                     Body::Profiles,
                 )

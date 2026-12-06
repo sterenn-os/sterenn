@@ -123,7 +123,7 @@ impl Tool {
             // row under the tiles)
             Tool::Apps => (
                 "Install apps",
-                "A selection, not a store: for each need, the best-known apps. The most used ones are already ticked.",
+                "A selection, not a store: for each need, the best-known apps.",
                 "The best known, by need",
             ),
             Tool::WebApps => (

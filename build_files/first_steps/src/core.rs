@@ -12,6 +12,7 @@ pub mod network;
 pub mod parental_apps;
 pub mod parental_code;
 pub mod parental_days;
+pub mod parental_files;
 pub mod parental_ids;
 pub mod parental_rules;
 pub mod parental_sites;

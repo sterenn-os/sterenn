@@ -4,7 +4,7 @@ description: Instala las aplicaciones más conocidas en pocos clics, encuentra o
 lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, dos lugares: una breve selección en Herramientas de Sterenn OS, y todas las demás aplicaciones en COSMIC Store.
 
 ## Instalar las aplicaciones más conocidas {#install-apps | Las más conocidas}
-**Instalar aplicaciones** es una selección, no una tienda: para cada necesidad, las aplicaciones más conocidas, gratuitas, con las más usadas ya marcadas.
+**Instalar aplicaciones** es una selección, no una tienda: para cada necesidad, las aplicaciones más conocidas, gratuitas, con las más usadas señaladas con una estrella. Nada viene marcado de antemano.
 
 1. Abre **Herramientas de Sterenn OS** y luego **Instalar aplicaciones**.
 2. Haz clic en una necesidad, por ejemplo **Ofimática** o **Juegos**.
@@ -72,11 +72,11 @@ Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen
 En la cuenta de un niño, los programas descargados no se ejecutan.
 
 ## Juegos {#games}
-En **Instalar aplicaciones**, **Juegos** ofrece Steam y Heroic (para Epic Games, GOG y Amazon), ya marcados, y luego Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (para Minecraft) y Discord. La mayoría de los juegos de Windows de Steam funcionan tal cual: Steam se encarga. Los juegos con antitrampas pueden no funcionar: compruébalos antes en [ProtonDB](https://www.protondb.com/).
+En **Instalar aplicaciones**, **Juegos** ofrece Steam y Heroic (para Epic Games, GOG y Amazon), recomendados, y luego Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (para Minecraft) y Discord. La mayoría de los juegos de Windows de Steam funcionan tal cual: Steam se encarga. Los juegos con antitrampas pueden no funcionar: compruébalos antes en [ProtonDB](https://www.protondb.com/).
 
 **GeForce NOW** ejecuta los juegos en los servidores de NVIDIA y los muestra en tu pantalla: basta con un ordenador modesto y una buena conexión a internet, y Fortnite funciona ahí. Necesitas una cuenta de NVIDIA, gratuita con anuncios y esperas, o de pago. La aplicación viene del repositorio de aplicaciones de NVIDIA, que se añade y se quita con ella.
 
-!shot games | Instalar aplicaciones, Juegos: encima del título, el enlace para volver a Instalar aplicaciones, Steam y Heroic marcados, las demás aplicaciones de juegos para marcar, y luego Aplicar. | Juegos, en Instalar aplicaciones.
+!shot games | Instalar aplicaciones, Juegos: encima del título, el enlace para volver a Instalar aplicaciones, Steam y Heroic con su estrella y recién marcados, las demás aplicaciones de juegos, y luego Aplicar con lo que instala. | Juegos, en Instalar aplicaciones.
 
 Un mando conectado por USB o emparejado por Bluetooth funciona enseguida en la mayoría de los juegos.
 

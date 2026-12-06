@@ -348,10 +348,8 @@ struct App<T: Tour> {
     preinstall: Vec<String>,
     preinstall_running: bool,
     /// The apps ticked in each category's list (numbers of
-    /// Category::tools()), and the lists opened once (their recommended
-    /// apps are ticked the first time)
+    /// Category::tools())
     picks: Vec<BTreeSet<usize>>,
-    opened: BTreeSet<usize>,
     /// The developer tools installed with Homebrew (numbers of dev_tools())
     brew: BTreeSet<usize>,
     /// The category whose list is shown in place of the tiles
@@ -561,7 +559,6 @@ impl<T: Tour> Application for App<T> {
             },
             preinstall_running: false,
             picks: vec![BTreeSet::new(); CATEGORIES.len()],
-            opened: BTreeSet::new(),
             brew: BTreeSet::new(),
             sub: None,
             bitwarden_pending: false,
@@ -758,18 +755,7 @@ impl<T: Tour> Application for App<T> {
                     self.picks[n].remove(&i);
                 }
             }
-            Message::Sub(sub) => {
-                // The first time a list opens, its recommended apps are
-                // ticked (unless some of its apps are already there, but
-                // those that come with Sterenn OS)
-                if let Some(n) = sub
-                    && self.opened.insert(n)
-                    && apps::without_kept(&CATEGORIES[n], &self.category_installed(n)).is_empty()
-                {
-                    self.picks[n].extend(CATEGORIES[n].recommended());
-                }
-                self.sub = sub;
-            }
+            Message::Sub(sub) => self.sub = sub,
             Message::InstallAndNext => return self.install_chosen(),
             Message::InstallDone(outcome) => return self.install_done(outcome),
             Message::InstallAgain(apps, tools) => return self.install_again(apps, tools),

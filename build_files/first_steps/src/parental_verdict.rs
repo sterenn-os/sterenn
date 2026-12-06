@@ -40,7 +40,7 @@ impl Grant {
 
 /// More time granted by a parent (sterenn-parental-extend)
 pub fn load_extra(user: &str) -> Vec<Grant> {
-    std::fs::read_to_string(extra_path(user))
+    crate::parental_files::read(&extra_path(user))
         .unwrap_or_default()
         .lines()
         .filter_map(Grant::parse)

@@ -109,6 +109,18 @@ pub fn cancelled(code: Option<i32>, error: &str) -> bool {
 /// Runs a command in the background and keeps what it said on failure.
 /// `input` goes to its standard input when given.
 pub async fn run(program: &str, args: Vec<String>, input: Option<String>) -> Outcome {
+    output(program, args, input, false)
+        .await
+        .map(|result| result.map(drop))
+}
+
+/// The same, with what the command printed when it worked (`keep`)
+pub async fn output(
+    program: &str,
+    args: Vec<String>,
+    input: Option<String>,
+    keep: bool,
+) -> Option<Result<Vec<u8>, Failure>> {
     use tokio::io::AsyncWriteExt;
     let child = tokio::process::Command::new(program)
         .args(&args)
@@ -117,7 +129,7 @@ pub async fn run(program: &str, args: Vec<String>, input: Option<String>) -> Out
         } else {
             Stdio::null()
         })
-        .stdout(Stdio::null())
+        .stdout(if keep { Stdio::piped() } else { Stdio::null() })
         .stderr(Stdio::piped())
         .spawn();
     let mut child = match child {
@@ -131,7 +143,7 @@ pub async fn run(program: &str, args: Vec<String>, input: Option<String>) -> Out
         let _ = stdin.write_all(input.as_bytes()).await;
     }
     match child.wait_with_output().await {
-        Ok(output) if output.status.success() => Some(Ok(())),
+        Ok(output) if output.status.success() => Some(Ok(output.stdout)),
         // pkexec, or a script that ran it and passed its exit code on
         Ok(output)
             if cancelled(
