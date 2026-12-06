@@ -153,7 +153,7 @@ sudo systemctl disable --now tailscaled.service</code></pre>
       <p>Les applications de COSMIC Store tournent à l’écart du système, et n’atteignent que ce qui leur est permis : vos fichiers, votre caméra, le réseau…</p>
       <ul>
         <li><b>Flatseal</b>, dans la bibliothèque d’applications, montre et change ce à quoi chaque application peut accéder.</li>
-        <li><b>Le pare-feu</b> est activé, et bloque les connexions venues de l’extérieur que rien n’a demandées. L’application <b>Pare-feu</b> change ses réglages.</li>
+        <li><b>Le pare-feu</b> est activé, et bloque les connexions venues de l’extérieur que rien n’a demandées, connexion à distance (SSH) comprise. L’application <b>Pare-feu</b> change ses réglages : pour joindre l’ordinateur en SSH à la maison, mettez votre réseau de la maison dans sa zone <b>home</b>.</li>
         <li><b>Le système lui-même</b> est en lecture seule : les applications ne peuvent pas le modifier, et une mise à jour le remplace en entier.</li>
       </ul>
     </section>
