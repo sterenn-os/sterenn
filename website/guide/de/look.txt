@@ -1,5 +1,4 @@
 title: Aussehen, Sprache und Tastatur
-nav: Aussehen und Sprache
 head: Aussehen, Sprache und Tastatur · Anleitung für Sterenn OS
 description: Dunkel oder hell, eine größere Anzeige, Leiste und Dock, das Hintergrundbild, die Sprache, die Tastaturbelegung und Microsoft-Schriften.
 lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine Tastatur.
@@ -15,7 +14,7 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 
 Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie neben **Mehr in den Einstellungen** auf **Öffnen**.
 
-!shot settings | Die Einstellungen, Aussehen: Dunkel oder Hell, dann die Themen als Bilder, Sterenn Dark gewählt. | Das Aussehen, in den Einstellungen.
+!shot settings | Die Einstellungen, Aussehen: Dunkel oder Hell, dann die Designs als Bilder, Sterenn Dark gewählt. | Das Aussehen, in den Einstellungen.
 
 Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Reparieren](../troubleshooting/#repair).
 

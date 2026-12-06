@@ -1,5 +1,4 @@
 title: Apparence, langue et clavier
-nav: Apparence et langue
 head: Apparence, langue et clavier · Guide de Sterenn OS
 description: Sombre ou clair, un affichage plus grand, le panneau et le dock, le fond d'écran, la langue, la disposition du clavier et les polices Microsoft.
 lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier.

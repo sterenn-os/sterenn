@@ -8,6 +8,7 @@ lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirm
 - **Sie kommen von Windows oder einem Mac?** [Nehmen Sie Ihre Dateien, Fotos und Lesezeichen mit](switch/).
 - **Sie sind Elternteil?** [Geben Sie jeder Person ein Konto](family/#accounts) und richten Sie dann den [Jugendschutz](parental/) ein.
 - **Du bist ein Kind oder Jugendlicher?** [Deine Seite](kids/), zum Lesen mit einem Elternteil.
+- **Etwas funktioniert nicht?** Schauen Sie unter [Problemlösung](troubleshooting/) nach oder [holen Sie sich Hilfe](troubleshooting/#help).
 - **Sterenn OS ist noch nicht installiert?** Folgen Sie der [Installationsanleitung](../install/).
 
 ::: topics

@@ -191,7 +191,7 @@ class Page:
         if self.name != "index":
             out += [f'{IND}<ol class="crumbs" aria-label="{w["crumbs"]}">',
                     f'{IND}  <li><a href="../">{w["guide"]}</a></li>',
-                    f'{IND}  <li><a href="./" aria-current="page">{inline(self.nav, lang)}</a></li>',
+                    f'{IND}  <li aria-current="page">{inline(self.nav, lang)}</li>',
                     f"{IND}</ol>"]
         out.append(f"{IND}<h1>{inline(self.title, lang)}</h1>")
         if "lead" in self.meta:
@@ -321,7 +321,10 @@ class Page:
                     f"{IND}    <thead><tr>{head}</tr></thead>", f"{IND}    <tbody>"]
             names = [attr(re.sub(r"[*`]", "", c), lang) for c in rows[0]]
             for row in rows[1:]:
-                cells = "".join(f'<td data-label="{n}">{inline(c, lang)}</td>' for n, c in zip(names, row))
+                # (one element in the cell: on a phone the cell is a grid of
+                # its label and its content)
+                cells = "".join(f'<td data-label="{n}"><span>{inline(c, lang)}</span></td>'
+                                for n, c in zip(names, row))
                 out.append(f"{IND}    <tr>{cells}</tr>")
             out += [f"{IND}    </tbody>", f"{IND}  </table>", f"{IND}</div>"]
             return i

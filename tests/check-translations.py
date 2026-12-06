@@ -9,6 +9,7 @@
   in the catalogs, the launchers and prompts (system and live ISO), the tips.
 - A translation keeps the places its text fills ({}, {name}).
 - A text shown on one line in a narrow place fits there (ONE_LINE).
+- The website uses the apps' word for a thing, and no ";" in list items.
 Run by tests/lint.sh.
 """
 
@@ -208,5 +209,36 @@ for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt"))
         if tips.stem == "fr" and FRENCH_SPACE.search(line):
             print(f"{tips.relative_to(ROOT)}:{number}: breakable space, use a no-break space")
             errors += 1
+# The website in each language, its hand-written pages and the guide's
+# sources: one thing has one name, the apps' own, and a list item has no ";"
+SITE = CRATE.parent.parent / "website"
+SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why/index.html"]
+TWINS = {
+    "fr": r"\b(?:[Ll]e|[Cc]e|[Dd]u|[Aa]u|[Uu]n|[Tt]on|[Ss]on) tour\b",  # la visite
+    "de": r"\bLayout\b",  # Anordnung
+    "es": r"\b(?:[Ll]a|[Uu]na) visita\b",  # el recorrido
+    "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
+    "pt-br": r"\bpen drive\b",  # pendrive
+}
+for lang in ["en", *TWINS]:
+    folder = SITE if lang == "en" else SITE / lang
+    files = [folder / page for page in SITE_PAGES] + sorted((SITE / "guide" / lang).glob("*.txt"))
+    for file in files:
+        text = file.read_text()
+        if file.suffix == ".html":
+            items = re.findall(r"<li\b[^>]*>(.*?)</li>", text, re.S)
+            items = [re.sub(r"<(pre|code)>.*?</\1>|<[^>]+>|&#?\w+;", "", item, flags=re.S) for item in items]
+            text = re.sub(r"<[^>]+>", " ", text)
+        else:
+            items = [re.sub(r"`[^`]*`|\]\([^)]*\)", "", line) for line in text.split("\n") if line.startswith("- ")]
+        where = file.relative_to(SITE.parent)
+        for item in items:
+            if ";" in item:
+                print(f"{where}: \";\" in a list item: {item.strip()[:80]!r}")
+                errors += 1
+        if lang in TWINS:
+            for word in sorted(set(re.findall(TWINS[lang], text))):
+                print(f"{where}: {word!r}, not the word the apps use")
+                errors += 1
 print(f"translations: {errors} problem(s) found")
 sys.exit(1 if errors else 0)

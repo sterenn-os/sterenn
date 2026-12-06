@@ -1,19 +1,14 @@
 <p align="center"><img src="branding/logo/sterenn-readme-banner.svg" alt="Sterenn OS" width="720"></p>
 
-Sterenn OS is an independent image with the
-[COSMIC](https://system76.com/cosmic) desktop. It is built on Fedora Atomic
-and the [Universal Blue](https://universal-blue.org/) base images, and
-inspired by Bluefin, but it is not part of, affiliated with or endorsed by
-Fedora, Universal Blue or Bluefin.
-
-It is an atomic (bootc) system: updates are applied in the background, take
-effect on the next reboot, and can be rolled back.
+Simple, safe Linux for the whole family: built-in parental controls, a guided
+tour at first login, safe updates and system tools that need no terminal, on
+the [COSMIC](https://system76.com/cosmic) desktop.
 
 [![The Sterenn OS desktop with its welcome tour](https://sterenn-os.org/img/screenshots/first-steps-1.webp?v=45.20261203.2)](https://sterenn-os.org/screenshots/)
 
-It comes with its own apps: a guided tour at first login, parental controls,
-Sterenn OS Tools (system tools and extra software, without a terminal) and
-Updates. See [why Sterenn OS](https://sterenn-os.org/why/).
+**[Download](https://sterenn-os.org/#download)** ·
+[Guide](https://sterenn-os.org/docs/) ·
+[Why Sterenn OS](https://sterenn-os.org/why/)
 
 ## Versions
 
@@ -33,7 +28,7 @@ What changed in each `stable` version (packages, COSMIC, Sterenn OS):
 ## Install
 
 **New install:** download the live ISO from the
-[website](https://sterenn-os.org/), write it to a USB
+[website](https://sterenn-os.org/#download), write it to a USB
 stick with [Fedora Media Writer](https://fedoraproject.org/workstation/download),
 boot it and start the installer from the desktop icon.
 
@@ -66,43 +61,21 @@ Only the NVIDIA image needs its driver's key enrolled once: on the first reboot,
 a blue screen (MOK manager) shows up; choose *Enroll MOK*, then *Continue*, and
 type the password `sterennos` (QWERTY keyboard layout).
 
-## Updates and rollback
-
-The **Updates** app shows the version you run and can go back to the previous
-one. From a terminal:
-
-```bash
-ujust update          # update now instead of waiting for the automatic update
-sudo bootc rollback   # go back to the previous version on next boot
-```
-
-## Developer tools
-
-Pick them in Sterenn OS Tools, *Install apps*, or from a terminal:
-
-```bash
-ujust install-dev-tools   # Docker, VS Code, Podman Desktop and other developer tools
-```
-
-## Image signature
-
-Images are signed with [cosign](https://github.com/sigstore/cosign) and
-installed systems refuse unsigned updates. To check by hand with
-[`cosign.pub`](cosign.pub):
-
-```bash
-cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
-```
+Updates and going back, developer tools and the image signature are in the
+guide: [Updates](https://sterenn-os.org/docs/updates/),
+[For experienced users](https://sterenn-os.org/docs/advanced/) and
+[Check a download](https://sterenn-os.org/docs/privacy/#verify).
 
 ## Credits
 
-Built on [Universal Blue](https://github.com/ublue-os),
-[Bluefin](https://github.com/projectbluefin), [Fedora](https://fedoraproject.org/)
-and [COSMIC](https://github.com/pop-os/cosmic-epoch), from the
-[ublue-os/image-template](https://github.com/ublue-os/image-template) repository.
-
-Sterenn OS is an independent project, not affiliated with any of the projects
-above. Other names and logos, COSMIC (System76) and Fedora (Red Hat) among
-them, are trademarks of their owners. The licences of what the image ships
-are in `/usr/share/licenses`, ours and those of the crates in our programs in
+Sterenn OS is an independent image built on Fedora Atomic and the
+[Universal Blue](https://github.com/ublue-os) base images, and inspired by
+[Bluefin](https://github.com/projectbluefin), from the
+[ublue-os/image-template](https://github.com/ublue-os/image-template)
+repository. It is not part of, affiliated with or endorsed by
+[Fedora](https://fedoraproject.org/), Universal Blue, Bluefin or
+[COSMIC](https://github.com/pop-os/cosmic-epoch). Other names and logos,
+COSMIC (System76) and Fedora (Red Hat) among them, are trademarks of their
+owners. The licences of what the image ships are in `/usr/share/licenses`,
+ours and those of the crates in our programs in
 `/usr/share/licenses/sterenn-os`.

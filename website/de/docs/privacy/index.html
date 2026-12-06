@@ -78,7 +78,7 @@
         <ul>
           <li><a href="../">Start der Anleitung</a></li>
           <li><a href="../start/">Der Einstieg</a></li>
-          <li><a href="../switch/">Von Windows oder einem Mac</a></li>
+          <li><a href="../switch/">Von Windows oder einem Mac umsteigen</a></li>
           <li><a href="../apps/">Apps</a></li>
           <li><a href="../family/">Den Computer teilen</a></li>
           <li><a href="../parental/">Jugendschutz</a></li>
@@ -86,7 +86,7 @@
           <li><a href="../files/">Dateien und Sicherungen</a></li>
           <li><a href="../updates/">Updates</a></li>
           <li><a href="../devices/">Geräte</a></li>
-          <li><a href="../look/">Aussehen und Sprache</a></li>
+          <li><a href="../look/">Aussehen, Sprache und Tastatur</a></li>
           <li><a href="../accessibility/">Barrierefreiheit</a></li>
           <li><a href="./" aria-current="page">Datenschutz und Sicherheit</a>
             <ul>
@@ -95,6 +95,7 @@
               <li><a href="#fixes">Sicherheitskorrekturen</a></li>
               <li><a href="#verify">Einen Download prüfen</a></li>
               <li><a href="#report">Ein Sicherheitsproblem melden</a></li>
+              <li><a href="#website">Diese Website</a></li>
             </ul>
           </li>
           <li><a href="../advanced/">Für Erfahrene</a></li>
@@ -106,7 +107,7 @@
     <section class="block">
       <ol class="crumbs" aria-label="Brotkrümelnavigation">
         <li><a href="../">Anleitung</a></li>
-        <li><a href="./" aria-current="page">Datenschutz und Sicherheit</a></li>
+        <li aria-current="page">Datenschutz und Sicherheit</li>
       </ol>
       <h1>Datenschutz und Sicherheit</h1>
       <p class="lead">Sterenn OS sammelt nichts über Sie. Diese Seite listet das Wenige auf, das es von sich aus kontaktiert, und wie es den Computer schützt.</p>
@@ -116,14 +117,16 @@
       <h2 id="sends">Was Sterenn OS sendet</h2>
       <p>Kein Konto, keine Werbung, kein Tracking. Was das System von sich aus kontaktiert:</p>
       <ul>
-        <li><b>Updates</b>, einmal am Tag: die Images von Sterenn OS auf GitHub, Flathub und die App-Quelle von COSMIC, und die Liste der Kommandozeilen-Werkzeuge von Homebrew, mit ausgeschalteten Nutzungsstatistiken von Homebrew. Ist GeForce NOW installiert, auch die App-Quelle von NVIDIA.</li>
+        <li><b>Updates</b>, einmal am Tag: die Images von Sterenn OS auf GitHub, Flathub und die App-Quelle von COSMIC, und die Liste der Kommandozeilen-Werkzeuge von Homebrew, mit ausgeschalteten Nutzungsstatistiken von Homebrew. Ist GeForce NOW installiert, auch die App-Quelle von NVIDIA. Die App-Liste von COSMIC Store wird außerdem 2 Minuten nach jedem Start aktualisiert.</li>
+        <li><b>AppImages und Container</b>, sobald Sie welche hinzufügen: Mit Gear Lever hinzugefügte AppImages und Distrobox-Container werden jeden Tag aktualisiert, von dort, wo sie herkommen.</li>
         <li><b>Firmware</b>: einmal am Tag die Liste der Firmware-Updates vom LVFS, dem Dienst, über den Computerhersteller sie veröffentlichen, damit Sterenn OS Werkzeuge melden kann, wenn ein Gerät ein Update hat. Über Ihre Geräte wird nichts gesendet.</li>
         <li><b>Die wöchentliche Zählung von Fedora</b>: eine anonyme Anfrage pro Woche an die Server von Fedora, mit der Fedora-Version und einem ungefähren Alter des Systems, aber ohne Kennung, damit Fedora weiß, wie viele Systeme es nutzen.</li>
         <li><b>Die Internetprüfung</b>: Alle 5 Minuten fragt der Computer bei fedoraproject.org eine winzige Testseite ab, um ein WLAN zu erkennen, bei dem Sie sich zuerst anmelden müssen, etwa im Hotel oder am Bahnhof.</li>
         <li><b>Die Uhr</b>: Die Uhrzeit wird von den öffentlichen Zeitservern des NTP-Pools gestellt.</li>
         <li><b>Die Installation</b>: Vom USB-Stick aus fragt der Computer den Standortdienst von Fedora, in welcher Zeitzone seine Internetadresse liegt, um die Uhr zu stellen und diese Zeitzone bei der Installation vorzuschlagen. Das installierte System fragt nicht mehr.</li>
-        <li><b>Firefox</b>: Telemetrie, Studien, gesponserte Inhalte und Werbemessung sind ausgeschaltet, und Websites öffnen sich über HTTPS, wann immer es geht. Firefox fragt bei Mozilla weiterhin nach Updates seiner Add-ons und nach seinen Listen gefährlicher Websites und Tracker.</li>
+        <li><b>Firefox</b>: Telemetrie, Studien, gesponserte Inhalte und Werbemessung sind ausgeschaltet, und Websites öffnen sich über HTTPS, wann immer es geht. Wie standardmäßig fragt Firefox weiterhin bei Mozilla nach Updates seiner Add-ons, seiner Einstellungen und seiner Tracker-Listen, bei Google nach seinen Listen gefährlicher Websites und lädt eine Testseite von Mozilla, um ein Netzwerk zu erkennen, bei dem Sie sich anmelden müssen. Was Sie in die Adressleiste tippen, geht schon beim Tippen an die Suchmaschine, um Suchen vorzuschlagen.</li>
         <li><b>uBlock Origin</b>, das in Firefox Werbung und Tracker blockiert, kommt beim ersten Start von Firefox von der Add-on-Seite von Mozilla und aktualisiert dann seine Sperrlisten von den Websites ihrer Autoren.</li>
+        <li><b>Thunderbird</b>, die E-Mail-App, sendet Mozilla technische und Nutzungsdaten, wie standardmäßig vorgesehen. Zum Abschalten: in den Einstellungen von Thunderbird, Bereich Datenschutz &amp; Sicherheit, das Senden technischer und Interaktionsdaten abwählen.</li>
         <li><b>Web-Apps</b>: Die Logos der Websites, die dieses Werkzeug anbietet, werden im Hintergrund geholt, einmal für jedes Konto, vom Symboldienst von Google, oder von der Website selbst, wenn dieser Dienst keines hat. Bei einer Website, die Sie hinzufügen, wird nur diese Website nach Name und Logo gefragt.</li>
         <li><b>Kinderkonten mit eingeschaltetem Webfilter</b>: Um Websites zu sperren, werden die Namen der geöffneten Websites an den Familienfilter von CleanBrowsing statt an den üblichen DNS-Server geschickt.</li>
         <li><b>Tailscale</b> ist installiert, tritt aber keinem Netzwerk bei, bis Sie sich dort anmelden, und seine Diagnoseprotokolle werden nie an Tailscale gesendet.</li>
@@ -193,6 +196,11 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
       <p>Sie haben ein Sicherheitsproblem in Sterenn OS gefunden? Melden Sie es vertraulich, wie es die <a href="https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md" hreflang="en">Sicherheitsrichtlinie</a> (auf Englisch) erklärt, statt in einer öffentlichen Diskussion.</p>
     </section>
 
+    <section class="block">
+      <h2 id="website">Diese Website</h2>
+      <p>Die Website setzt keine Cookies, führt keine Besuchsstatistik und lädt nichts von anderen Websites. Ihre Seiten liefert GitHub Pages aus, die ISO-Dateien Cloudflare: Wie jeder Hoster sehen sie die Internetadresse jedes Besuchs. Ihr Browser behält nur zwei Dinge: die für den Download gewählte Grafikkarte und eine Kopie der Anleitung in Ihrer Sprache, um sie offline zu lesen.</p>
+    </section>
+
     <nav class="block related" aria-labelledby="related">
       <h2 id="related">Siehe auch</h2>
       <ul>
@@ -228,7 +236,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
         <h2 id="footer-help">Hilfe</h2>
         <ul>
           <li><a href="../../install/">Installationsanleitung</a></li>
-          <li><a href="../../docs/">Dokumentation</a></li>
+          <li><a href="../../docs/">Anleitung für Sterenn OS</a></li>
           <li><a href="../../docs/troubleshooting/">Fehlerbehebung</a></li>
           <li><a href="../../docs/privacy/">Datenschutz</a></li>
           <li><a href="../../#faq">Häufige Fragen</a></li>

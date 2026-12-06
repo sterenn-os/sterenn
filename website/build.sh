@@ -273,11 +273,11 @@ convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#0
 cp -r "${root}/website/fonts" "${out}/"
 
 # Link preview image (og:image): the wallpaper, the logo and, when the
-# screenshots are there, the desktop with Sterenn OS Tools open
+# screenshots are there, the desktop with Parental controls open
 wallpaper="${root}/branding/wallpaper/sterenn-logo-scene.jpg"
 og_shot=()
-if [[ -f "${out}/img/screenshots/tools-overview.webp" ]]; then
-  og_shot=( '(' "${out}/img/screenshots/tools-overview.webp" -resize 880x -bordercolor '#8fc4ff' -border 2 ')'
+if [[ -f "${out}/img/screenshots/parental-controls-child.webp" ]]; then
+  og_shot=( '(' "${out}/img/screenshots/parental-controls-child.webp" -resize 880x -bordercolor '#8fc4ff' -border 2 ')'
             -gravity north -geometry +0+196 -composite )
 fi
 convert "${wallpaper}" -resize 1200x630^ -gravity center -extent 1200x630 \

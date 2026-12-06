@@ -6,14 +6,16 @@ lead: Sterenn OS non raccoglie nulla su di te. Questa pagina elenca il poco che 
 ## Cosa invia Sterenn OS {#sends | Cosa invia}
 Nessun account, nessuna pubblicità, nessun tracciamento. Cosa contatta il sistema da solo:
 
-- **Aggiornamenti**, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e l'elenco degli strumenti da riga di comando di Homebrew, con le statistiche d'uso di Homebrew disattivate. Con GeForce NOW installato, anche il repository di app di NVIDIA.
-- **Firmware**: una volta al giorno, l'elenco degli aggiornamenti del firmware dal LVFS, il servizio dove i produttori di computer li pubblicano, perché Strumenti di Sterenn OS possa dire quando un dispositivo ne ha uno. Non viene inviato nulla sui tuoi dispositivi.
+- **Aggiornamenti**, una volta al giorno: le immagini di Sterenn OS su GitHub, Flathub e il repository di app di COSMIC, e l'elenco degli strumenti da riga di comando di Homebrew, con le statistiche d'uso di Homebrew disattivate. Con GeForce NOW installato, anche il repository di app di NVIDIA. L'elenco delle app di COSMIC Store si aggiorna anche 2 minuti dopo ogni avvio.
+- **AppImage e container**, quando ne aggiungi: le AppImage aggiunte con Gear Lever e i container di Distrobox si aggiornano ogni giorno, dal luogo da cui provengono.
+- **Firmware**: una volta al giorno, l'elenco degli aggiornamenti del firmware dal LVFS, il servizio dove i produttori di computer li pubblicano, perché Strumenti di Sterenn OS possa dire quando un dispositivo ne ha uno. Non viene inviato nulla riguardo ai tuoi dispositivi.
 - **Il conteggio settimanale di Fedora**: una richiesta anonima a settimana ai server di Fedora, con la versione di Fedora e un'età approssimativa del sistema ma nessun identificativo, perché Fedora sappia quanti sistemi la usano.
 - **Il controllo della connessione**: ogni 5 minuti, il computer chiede una minuscola pagina di prova a fedoraproject.org, per accorgersi di una rete Wi-Fi che chiede prima di accedere, come in un hotel o in stazione.
 - **L'orologio**: l'ora si regola con i server orari pubblici del pool NTP.
 - **L'installazione**: dalla chiavetta USB, il computer chiede al servizio di localizzazione di Fedora in quale fuso orario si trova il suo indirizzo internet, per regolare l'orologio e proporre quel fuso orario durante l'installazione. Il sistema installato non lo chiede più.
-- **Firefox**: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati, e i siti si aprono in HTTPS ogni volta che è possibile. Firefox chiede comunque a Mozilla gli aggiornamenti dei suoi componenti aggiuntivi e i suoi elenchi di siti pericolosi e di tracker.
+- **Firefox**: telemetria, studi, contenuti sponsorizzati e misurazione degli annunci sono disattivati, e i siti si aprono in HTTPS ogni volta che è possibile. Come fa di serie, Firefox chiede comunque a Mozilla gli aggiornamenti dei suoi componenti aggiuntivi, delle sue impostazioni e dei suoi elenchi di tracker, chiede a Google i suoi elenchi di siti pericolosi e carica una pagina di prova di Mozilla per accorgersi di una rete che chiede di accedere. Quello che scrivi nella barra degli indirizzi va al motore di ricerca mentre scrivi, per suggerire ricerche.
 - **uBlock Origin**, che blocca pubblicità e tracker in Firefox, arriva dal sito dei componenti aggiuntivi di Mozilla al primo avvio di Firefox, poi aggiorna i suoi elenchi di blocco dai siti dei loro autori.
+- **Thunderbird**, l'app di posta, invia a Mozilla dati tecnici e di utilizzo, come fa di serie. Per fermarlo: nelle impostazioni di Thunderbird, sezione Privacy e sicurezza, togli la spunta all'invio dei dati tecnici e di interazione.
 - **App web**: i loghi dei siti che questo strumento propone vengono scaricati in background, una volta per ogni account, dal servizio di icone di Google, o dal sito stesso quando quel servizio non li ha. Per un sito che aggiungi, il nome e il logo vengono chiesti solo a quel sito.
 - **Gli account dei bambini con il filtro web attivo**: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS.
 - **Tailscale** è installato ma non si unisce a nessuna rete finché non vi accedi, e i suoi registri di diagnostica non vengono mai inviati a Tailscale.
@@ -62,6 +64,9 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
 ## Segnalare un problema di sicurezza {#report | Segnalare un problema di sicurezza}
 Hai trovato un problema di sicurezza in Sterenn OS? Segnalalo in privato, come spiega la [politica di sicurezza](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), invece che in una discussione pubblica.
+
+## Questo sito {#website | Questo sito}
+Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l'indirizzo internet di ogni visita. Il tuo browser conserva solo due cose: la scheda grafica scelta per il download e una copia della guida nella tua lingua, per leggerla offline.
 
 related:
 - [Controllo parentale: cosa non può impedire](../parental/#limits)
