@@ -89,7 +89,7 @@ Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfan
 ## Donner plus de temps {#more-time | Plus de temps}
 L'enfant demande, et un parent accorde le temps sur l'ordinateur de l'enfant, ou depuis son propre compte.
 
-1. L'enfant clique sur **Demander plus de temps**, dans le temps restant en haut de l'écran ou dans l'avertissement.
+1. L'enfant clique sur **Demander plus de temps**, dans le temps restant en haut de l'écran.
 2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h**, **2 h**, ou tapez-la. Pour le reste de la journée, activez **Sans limite aujourd'hui**.
 3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis choisissez votre compte et tapez votre mot de passe.
 

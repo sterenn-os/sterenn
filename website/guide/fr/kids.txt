@@ -32,8 +32,9 @@ Tu peux utiliser les applications que tes parents ont cochées. Pour en avoir un
 ## Ce que tes parents peuvent voir {#parents-see | Ce que voient tes parents}
 Dans Contrôle parental, tes parents voient :
 
-- Combien de temps tu as utilisé l'ordinateur chaque jour, pendant un an.
+- Combien de temps tu as utilisé l'ordinateur chaque jour, pendant un an, et à quelles heures.
 - Les applications que tu as le plus utilisées.
+- Un code parental faux tapé sur ton compte, et quand.
 - Si tu ne peux ouvrir que certains sites, ceux que tu as essayés et qui ne sont pas sur ta liste, pour qu'ils puissent les ajouter.
 
 Le contrôle parental ne leur montre pas ce que tu écris, tes messages, tes photos ni les pages que tu lis.

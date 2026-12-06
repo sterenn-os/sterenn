@@ -32,8 +32,9 @@ You can use the apps your parents ticked. To get a new one, ask a parent: instal
 ## What your parents can see {#parents-see | What parents see}
 In Parental controls, your parents see:
 
-- How long you used the computer each day, for a year.
+- How long you used the computer each day, for a year, and at what times of day.
 - The apps you used the most.
+- A wrong parental code typed on your account, and when.
 - If you can only open some websites, the sites you tried that are not on your list, so that they can add them.
 
 Parental controls do not show them what you write, your messages, your photos or the pages you read.

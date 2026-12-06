@@ -135,7 +135,7 @@ impl Usage {
     /// a date ahead: its time is today's, added to today's own if the week
     /// has it.
     pub fn roll(&mut self, now: &Now, clock_set: impl FnOnce() -> bool) -> bool {
-        if self.today.date == now.date || self.clock_went_back(now) {
+        if self.today.date == now.date {
             return false;
         }
         if let Some(today) = self.behind(now) {
@@ -156,6 +156,9 @@ impl Usage {
             };
             self.today.merge(&ahead);
             return true;
+        }
+        if self.clock_went_back(now) {
+            return false;
         }
         if !self.today.date.is_empty() {
             self.history.push(std::mem::take(&mut self.today));
@@ -183,21 +186,27 @@ impl Usage {
         }
     }
 
-    /// The date is further back than that (see roll): its day number
+    /// The date is further back than that, or one day back to a day the
+    /// week counted already (a date a day ahead at start): its day number
+    /// (see roll)
     fn behind(&self, now: &Now) -> Option<i64> {
         let (counted, today) = (day_number(&self.today.date)?, day_number(&now.date)?);
-        (today < counted - 1).then_some(today)
+        let known = || self.history.iter().any(|day| day.date == now.date);
+        (today < counted - 1 || (today == counted - 1 && known())).then_some(today)
     }
 
     /// Seconds used today (0 when the file is from a day before). With a
     /// date before the day being counted, the most it can be (see roll).
     pub fn used_today(&self, now: &Now) -> u64 {
-        if self.today.date == now.date || self.clock_went_back(now) {
+        if self.today.date == now.date {
             return self.today.seconds;
         }
         if self.behind(now).is_some() {
             let known = self.history.iter().find(|day| day.date == now.date);
             return self.today.seconds + known.map_or(0, |day| day.seconds);
+        }
+        if self.clock_went_back(now) {
+            return self.today.seconds;
         }
         0
     }
@@ -367,5 +376,38 @@ mod tests {
             ("2026-12-03", 200)
         );
         assert!(usage.history.iter().all(|d| d.date.as_str() < "2026-12-03"));
+    }
+
+    /// The date in the firmware set to the next day: the day's own time
+    /// still counts, and is the real day's once network time sets the clock
+    #[test]
+    fn clock_a_day_ahead_at_start() {
+        let day = |date: &str| Now {
+            date: date.into(),
+            minute: 0,
+            weekday: 6,
+            unix: 0,
+        };
+        let never = || -> bool { panic!("asked whether the clock is set") };
+        let mut usage = Usage::default();
+        usage.roll(&day("2026-12-04"), never);
+        usage.today.seconds = 3000;
+        usage.roll(&day("2026-12-05"), never);
+        usage.today.seconds = 7200;
+        assert!(usage.roll(&day("2026-12-06"), never));
+        usage.today.add(23, 15);
+        assert_eq!(usage.used_today(&day("2026-12-05")), 7215);
+        assert!(!usage.roll(&day("2026-12-05"), || false));
+        assert_eq!(usage.used_today(&day("2026-12-05")), 7215);
+        assert!(usage.roll(&day("2026-12-05"), || true));
+        assert_eq!(
+            (usage.today.date.as_str(), usage.today.seconds),
+            ("2026-12-05", 7215)
+        );
+        let dates: Vec<&str> = usage.history.iter().map(|d| d.date.as_str()).collect();
+        assert_eq!(dates, ["2026-12-04"]);
+        // The real next day starts at zero
+        assert!(usage.roll(&day("2026-12-06"), never));
+        assert_eq!(usage.used_today(&day("2026-12-06")), 0);
     }
 }

@@ -7,6 +7,7 @@
 use super::write_private;
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong, c_void};
 use std::io::{BufRead, Read};
+use std::time::Duration;
 use sterenn_core::parental_code::{self, Attempt, Lock, Outcome};
 use sterenn_core::parental_rules;
 
@@ -72,13 +73,29 @@ fn same(a: &[u8], b: &[u8]) -> bool {
 
 /// The first line of the standard input
 fn read_line() -> Option<String> {
+    first_line(std::io::stdin())
+}
+
+fn first_line(input: impl Read) -> Option<String> {
     let mut line = String::new();
-    std::io::stdin()
-        .lock()
-        .take(4096)
+    std::io::BufReader::new(input.take(4096))
         .read_line(&mut line)
         .ok()?;
     Some(line.trim_end_matches(['\n', '\r']).to_owned())
+}
+
+/// How long a check waits for what was typed: the window writes it at once
+const TYPED_WITHIN: Duration = Duration::from_secs(10);
+
+/// The first line of `input`, within `limit` (None: nothing came in time).
+/// Read before a check takes its lock, so that a caller that keeps its
+/// input open holds up nobody else's check.
+fn line_within<R: Read + Send + 'static>(input: R, limit: Duration) -> Option<Option<String>> {
+    let (send, receive) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = send.send(first_line(input));
+    });
+    receive.recv_timeout(limit).ok()
 }
 
 /// The code on the first line of the standard input
@@ -181,7 +198,12 @@ pub(super) fn check(user: Option<&String>) -> i32 {
         eprintln!("No parental code");
         return NO_CODE;
     };
-    attempt(user, || matches(read_code(), stored.trim()))
+    let Some(typed) = line_within(std::io::stdin(), TYPED_WITHIN) else {
+        eprintln!("Nothing typed in time");
+        return 1;
+    };
+    let code = typed.filter(|code| parental_code::valid(code));
+    attempt(user, || matches(code, stored.trim()))
 }
 
 /// `password-check <user> <parent>`: as code-check, with that parent's
@@ -199,7 +221,11 @@ pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> 
         eprintln!("{parent} is not a parent with a password");
         return NOT_A_PARENT;
     };
-    attempt(user, || matches(read_line(), &stored))
+    let Some(typed) = line_within(std::io::stdin(), TYPED_WITHIN) else {
+        eprintln!("Nothing typed in time");
+        return 1;
+    };
+    attempt(user, || matches(typed, &stored))
 }
 
 /// Checks what was typed in that account's session and notes it: right, or
@@ -255,6 +281,21 @@ fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// What was typed is read in time, or the check gives up: a caller
+    /// that keeps its input open holds nobody up
+    #[test]
+    fn reads_what_was_typed_in_time() {
+        let typed = std::io::Cursor::new(b"1234\nmore".to_vec());
+        assert_eq!(
+            line_within(typed, Duration::from_secs(5)),
+            Some(Some("1234".to_owned()))
+        );
+        let (open, _writer) = std::io::pipe().expect("a pipe");
+        let started = std::time::Instant::now();
+        assert_eq!(line_within(open, Duration::from_millis(200)), None);
+        assert!(started.elapsed() < Duration::from_secs(2));
+    }
 
     #[test]
     fn a_code_is_hashed_and_checked() {

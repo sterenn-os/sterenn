@@ -89,7 +89,7 @@ Na hora de dormir, a sessão se fecha do mesmo jeito.
 ## Dar mais tempo {#more-time | Mais tempo}
 A criança pede, e um responsável concede no computador da criança, ou da própria conta.
 
-1. A criança clica em **Pedir mais tempo**, no tempo restante no alto da tela ou no aviso.
+1. A criança clica em **Pedir mais tempo**, no tempo restante no alto da tela.
 2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h**, **2 h**, ou digite-a. Para o resto do dia, ative **Sem limite hoje**.
 3. Clique em **Dar 30 min** (o botão mostra a duração escolhida), escolha sua conta e digite sua senha.
 

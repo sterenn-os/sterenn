@@ -89,7 +89,7 @@ Zur Schlafenszeit schließt sich die Sitzung trotzdem.
 ## Mehr Zeit geben {#more-time | Mehr Zeit}
 Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes oder von seinem eigenen Konto aus.
 
-1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm oder in der Warnung.
+1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm.
 2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
 3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer), wählen Sie dann Ihr Konto und tippen Sie Ihr Passwort ein.
 

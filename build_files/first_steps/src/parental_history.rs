@@ -314,8 +314,10 @@ impl App {
             space_s,
             ..
         } = theme::spacing();
-        let Some((now, today)) =
-            Now::read().and_then(|now| day_number(&now.date).map(|today| (now, today)))
+        let Some((now, today)) = self
+            .now
+            .as_ref()
+            .and_then(|now| day_number(&now.date).map(|today| (now, today)))
         else {
             return widget::column::with_capacity(0).into();
         };
@@ -481,8 +483,8 @@ impl App {
             Period::Day => {
                 let allowed = (first == today)
                     .then(|| {
-                        let used = account.usage.used_today(&now);
-                        parental_rules::verdict(rules, used, &account.extra, &now).allowed_today
+                        let used = account.usage.used_today(now);
+                        parental_rules::verdict(rules, used, &account.extra, now).allowed_today
                     })
                     .flatten();
                 match allowed {

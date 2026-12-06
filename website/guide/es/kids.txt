@@ -32,8 +32,9 @@ Puedes usar las aplicaciones que tus padres marcaron. Para tener una nueva, píd
 ## Lo que tus padres pueden ver {#parents-see | Lo que ven tus padres}
 En Control parental, tus padres ven:
 
-- Cuánto tiempo usaste el ordenador cada día, durante un año.
+- Cuánto tiempo usaste el ordenador cada día, durante un año, y a qué horas.
 - Las aplicaciones que más usaste.
+- Un código parental incorrecto escrito en tu cuenta, y cuándo.
 - Si solo puedes abrir algunos sitios web, los que intentaste abrir y no están en tu lista, para que puedan añadirlos.
 
 El control parental no les muestra lo que escribes, tus mensajes, tus fotos ni las páginas que lees.

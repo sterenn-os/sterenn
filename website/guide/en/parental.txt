@@ -89,7 +89,7 @@ At bedtime, the session closes all the same.
 ## Give more time {#more-time | More time}
 The child asks, and a parent gives it on the child's computer, or from their own account.
 
-1. The child clicks **Ask for more time**, in the time left at the top of the screen or in the warning.
+1. The child clicks **Ask for more time**, in the time left at the top of the screen.
 2. In the window **More time for** followed by the child's name, choose an amount: **15 min**, **30 min**, **1 h**, **2 h**, or type it. For the rest of the day, turn on **No limit today**.
 3. Click **Give 30 min** (the button says the amount chosen), then choose your account and type your password.
 

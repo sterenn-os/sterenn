@@ -5,6 +5,7 @@
 // (parental_code_check.rs).
 
 use super::*;
+use parental_password_view::forget;
 use sterenn_apps::parental_code;
 
 /// Gives more time once the code is checked (pkexec, no password)
@@ -81,8 +82,10 @@ async fn check(args: Vec<String>, code: String) -> Check {
         Err(error) => return Check::Failed(failure::local(&format!("pkexec: {error}"))),
     };
     if let Some(mut stdin) = child.stdin.take() {
-        let _ = stdin.write_all(format!("{code}\n").as_bytes()).await;
+        let _ = stdin.write_all(code.as_bytes()).await;
+        let _ = stdin.write_all(b"\n").await;
     }
+    forget(code);
     let output = match child.wait_with_output().await {
         Ok(output) => output,
         Err(error) => return Check::Failed(failure::local(&format!("pkexec: {error}"))),
@@ -186,14 +189,16 @@ impl App {
             CodeMessage::Parent(user) => {
                 if let Some((chosen, typed)) = &mut self.code.password {
                     *chosen = Some(user);
-                    typed.clear();
+                    forget(std::mem::take(typed));
                 }
                 self.forget_answer();
             }
             CodeMessage::Password(password) => {
                 if let Some((_, typed)) = &mut self.code.password {
-                    *typed = password.chars().filter(|c| *c != '\n').take(512).collect();
+                    let new = password.chars().filter(|c| *c != '\n').take(512).collect();
+                    forget(std::mem::replace(typed, new));
                 }
+                forget(password);
                 self.forget_answer();
             }
             CodeMessage::Confirm => {
@@ -244,7 +249,11 @@ impl App {
             }
             // From the password, back to the code when there is one
             CodeMessage::Back => {
-                let to_code = self.code.password.take().is_some() && parental_code::has_code();
+                let password = self.code.password.take();
+                let to_code = password.is_some() && parental_code::has_code();
+                if let Some((_, typed)) = password {
+                    forget(typed);
+                }
                 self.code.step = to_code;
                 self.code.typed.clear();
             }

@@ -32,8 +32,9 @@ Puoi usare le app che i tuoi genitori hanno spuntato. Per averne una nuova, chie
 ## Cosa possono vedere i tuoi genitori {#parents-see | Cosa vedono i genitori}
 In Controllo parentale, i tuoi genitori vedono:
 
-- Quanto tempo hai usato il computer ogni giorno, per un anno.
+- Quanto tempo hai usato il computer ogni giorno, per un anno, e a che ore.
 - Le app che hai usato di più.
+- Un codice genitori sbagliato digitato sul tuo account, e quando.
 - Se puoi aprire solo alcuni siti, quelli che hai provato ad aprire e che non sono nella tua lista, così possono aggiungerli.
 
 Il controllo parentale non mostra loro quello che scrivi, i tuoi messaggi, le tue foto o le pagine che leggi.
