@@ -36,7 +36,7 @@ index 5ee8b9d..208149a 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Otro usuario
 +session-open = Sesión ya abierta
-+power-sessions-open = Todavía hay una sesión abierta. Retómela para apagar o reiniciar el equipo.
++power-sessions-open = Todavía hay una sesión abierta. Retómala para apagar o reiniciar el ordenador.
 diff --git a/i18n/fr/cosmic_greeter.ftl b/i18n/fr/cosmic_greeter.ftl
 index decd058..f98655c 100644
 --- a/i18n/fr/cosmic_greeter.ftl

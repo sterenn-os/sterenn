@@ -272,12 +272,81 @@ pub fn check(catalog: &Catalog, texts: &[&str]) -> bool {
 
 /// A translated text with its {} replaced by a value
 pub fn fill(text: &str, value: &str) -> String {
-    text.replacen("{}", value, 1)
+    let Some((before, after)) = text.split_once("{}") else {
+        return text.to_owned();
+    };
+    let before = match language() {
+        Some("it") => italian(before, value),
+        Some("es") => spanish(before, value),
+        _ => before.to_owned(),
+    };
+    format!("{before}{value}{after}")
+}
+
+/// Italian: the article before 8 and 11 drops its vowel, "dell’8 dicembre"
+/// rather than "del 8 dicembre"
+fn italian(before: &str, value: &str) -> String {
+    if matches!(value.split(' ').next(), Some("8" | "11")) {
+        for (article, short) in [
+            ("del ", "dell’"),
+            ("dal ", "dall’"),
+            ("al ", "all’"),
+            ("nel ", "nell’"),
+            ("sul ", "sull’"),
+            ("il ", "l’"),
+            ("Il ", "L’"),
+        ] {
+            if let Some(rest) = before.strip_suffix(article)
+                && (rest.is_empty() || rest.ends_with([' ', '(', '«']))
+            {
+                return format!("{rest}{short}");
+            }
+        }
+    }
+    before.to_owned()
+}
+
+/// Spanish: one o'clock is singular, "a la 1:30" rather than "a las 1:30"
+fn spanish(before: &str, value: &str) -> String {
+    match before.strip_suffix("a las ") {
+        Some(rest) if value.starts_with("1:") => format!("{rest}a la "),
+        _ => before.to_owned(),
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn articles_before_a_value() {
+        let it = |text: &str, value: &str| {
+            let (before, after) = text.split_once("{}").unwrap();
+            format!("{}{value}{after}", italian(before, value))
+        };
+        assert_eq!(
+            it("Versione del {}", "8 dicembre"),
+            "Versione dell’8 dicembre"
+        );
+        assert_eq!(it("Salvate il {}.", "11 marzo"), "Salvate l’11 marzo.");
+        assert_eq!(
+            it("Nessun controllo riuscito dal {}.", "8 maggio"),
+            "Nessun controllo riuscito dall’8 maggio."
+        );
+        assert_eq!(it("Il {} è passato", "8 maggio"), "L’8 maggio è passato");
+        assert_eq!(
+            it("Versione del {}", "18 dicembre"),
+            "Versione del 18 dicembre"
+        );
+        assert_eq!(
+            it("Versione del {}", "1º dicembre"),
+            "Versione del 1º dicembre"
+        );
+        assert_eq!(it("Fedel {}", "8 GB"), "Fedel 8 GB");
+        assert_eq!(spanish("Se cierra a las ", "1:30"), "Se cierra a la ");
+        assert_eq!(spanish("Se cierra a las ", "13:30"), "Se cierra a las ");
+        assert_eq!(spanish("Se cierra a las ", "21:00"), "Se cierra a las ");
+    }
 
     #[test]
     fn reads_a_po_file() {

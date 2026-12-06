@@ -90,7 +90,7 @@ msgstr "Leggere la versione del sistema"
 msgid "Apps from COSMIC Store update by themselves too."
 msgstr "Anche le app di COSMIC Store si aggiornano da sole."
 
-msgid "What's new"
+msgid "What’s new"
 msgstr "Novità"
 
 msgid "An older version"
@@ -212,6 +212,12 @@ msgstr "Una è stata rimossa. Reinstallarla?"
 
 msgid "{} of them were removed. Put them back?"
 msgstr "{} sono state rimosse. Reinstallarle?"
+
+msgid "1 app removed. Put it back?"
+msgstr "1 app rimossa. Rimetterla?"
+
+msgid "{} apps removed. Put them back?"
+msgstr "{} app rimosse. Rimetterle?"
 
 msgid "Reinstall"
 msgstr "Reinstalla"
@@ -396,7 +402,7 @@ msgstr "Esci e rientra per finire."
 msgid "Microsoft fonts"
 msgstr "Caratteri Microsoft"
 
-msgid "Microsoft's license applies to these fonts."
+msgid "Microsoft’s license applies to these fonts."
 msgstr "Questi caratteri sono soggetti alla licenza di Microsoft."
 
 msgid "More in Settings"
@@ -414,7 +420,7 @@ msgstr "Rimuovi"
 msgid "Reset"
 msgstr "Reimposta"
 
-msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr "Riavviare nelle impostazioni del computer: ordine di avvio, virtualizzazione, Secure Boot…"
 
 msgid "Restart now"
@@ -444,7 +450,7 @@ msgstr "L’aspetto di Sterenn OS"
 msgid "Use it"
 msgstr "Usala"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
 msgstr "Usare l’edizione NVIDIA di Sterenn OS, con il driver di NVIDIA, per giochi e app di grafica."
 
 msgid "Virtual machines"
@@ -453,7 +459,7 @@ msgstr "Macchine virtuali"
 msgid "Working…"
 msgstr "In corso…"
 
-msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Usi l’edizione NVIDIA, con il driver di NVIDIA."
 
 msgid "virt-manager, to run Windows or another Linux in a window."
@@ -869,11 +875,11 @@ msgstr "{} GB"
 msgid "{} TB"
 msgstr "{} TB"
 
-msgid "SSD"
-msgstr "SSD"
+msgid "{} SSD"
+msgstr "SSD da {}"
 
-msgid "hard disk"
-msgstr "disco rigido"
+msgid "{} hard disk"
+msgstr "Disco rigido da {}"
 
 msgid "Linux format ({})"
 msgstr "formato Linux ({})"
@@ -1034,10 +1040,10 @@ msgstr "Preservare la batteria"
 msgid "The battery charge limit"
 msgstr "Il limite di carica della batteria"
 
-msgid "The graphics card's driver"
+msgid "The graphics card’s driver"
 msgstr "Il driver della scheda grafica"
 
-msgid "Could not read the version."
+msgid "The version could not be read."
 msgstr "Versione non leggibile."
 
 msgid "System, apps and devices"
@@ -1067,7 +1073,7 @@ msgstr "Versione {}"
 msgid "What it is made of, its name, and how it starts."
 msgstr "Di cosa è fatto, il suo nome e come si avvia."
 
-msgid "What's inside"
+msgid "What’s inside"
 msgstr "Cosa c’è dentro"
 
 msgid "When something is wrong"
@@ -1412,7 +1418,7 @@ msgstr "{} app incluse in Sterenn OS sono state rimosse"
 msgid "Repair puts them back in one click."
 msgstr "Riparare le rimette con un clic."
 
-msgid "NVIDIA's driver waits for your OK"
+msgid "NVIDIA’s driver waits for your OK"
 msgstr "Il driver NVIDIA attende il tuo consenso"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
@@ -1655,7 +1661,7 @@ msgstr "Consentito al prossimo riavvio"
 msgid "Follow the steps below on the blue screen."
 msgstr "Segui i passaggi qui sotto sulla schermata blu."
 
-msgid "Linux's own driver works with this card."
+msgid "Linux’s own driver works with this card."
 msgstr "Il driver di Linux funziona con questa scheda."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1673,7 +1679,7 @@ msgstr "Sceglilo in Backup"
 msgid "The button above opens the Backups app, which guides you."
 msgstr "Il pulsante qui sopra apre l’app Backup, che ti guida."
 
-msgid "That's all"
+msgid "That’s all"
 msgstr "È tutto"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
@@ -1718,7 +1724,7 @@ msgstr "La modifica vale subito e resta dopo un riavvio."
 msgid "Install them once"
 msgstr "Installali una volta"
 
-msgid "They are downloaded from Microsoft's own files, for your account."
+msgid "They are downloaded from Microsoft’s own files, for your account."
 msgstr "Vengono scaricati dai file di Microsoft stessa, per il tuo account."
 
 msgid "Documents made on Windows look as they should"
@@ -1742,7 +1748,7 @@ msgstr "Sterenn OS scarica la sua edizione NVIDIA in background. I tuoi file e l
 msgid "Restart when it is ready"
 msgstr "Riavvia quando è pronta"
 
-msgid "The computer then starts with NVIDIA's own driver."
+msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "Il computer si avvia allora con il driver di NVIDIA."
 
 msgid "Allow the driver once, if asked"
@@ -1772,7 +1778,7 @@ msgstr "Da allora il driver si carica. Viene chiesto una volta sola."
 msgid "Nothing to install"
 msgstr "Niente da installare"
 
-msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
 msgstr "Il driver NVIDIA fa parte di Sterenn OS: arriva con ogni nuova versione."
 
 msgid "Something wrong after an update?"
@@ -1838,7 +1844,7 @@ msgstr "Il tour guidato del primo avvio."
 msgid "Talk to someone"
 msgstr "Parlare con qualcuno"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
 msgstr "Rispondono altri utenti e gli autori di Sterenn OS, su GitHub, il sito dove viene fatto. Serve un account gratuito: basta un indirizzo e-mail."
 
 msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."

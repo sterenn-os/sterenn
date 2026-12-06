@@ -21,12 +21,12 @@
     <description xml:lang="es">Liberar espacio en disco</description>
     <description xml:lang="it">Liberare spazio su disco</description>
     <description xml:lang="pt_BR">Liberar espaço em disco</description>
-    <message>Authentication is required to remove what nothing uses any more</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour supprimer ce qui ne sert plus</message>
-    <message xml:lang="de">Zum Entfernen von nicht mehr Benötigtem ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para eliminar lo que ya no se usa</message>
-    <message xml:lang="it">È necessario autenticarsi per rimuovere ciò che non serve più</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para remover o que não é mais usado</message>
+    <message>An administrator's password is required to remove what nothing uses any more</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour supprimer ce qui ne sert plus</message>
+    <message xml:lang="de">Zum Entfernen von nicht mehr Benötigtem ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para eliminar lo que ya no se usa</message>
+    <message xml:lang="it">Serve la password di un amministratore per rimuovere ciò che non serve più</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para remover o que não é mais usado</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -43,12 +43,12 @@
     <description xml:lang="es">Abrir discos en cada inicio</description>
     <description xml:lang="it">Aprire dischi a ogni avvio</description>
     <description xml:lang="pt_BR">Abrir discos a cada inicialização</description>
-    <message>Authentication is required to change the disks that open at every startup</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour changer les disques qui s’ouvrent à chaque démarrage</message>
-    <message xml:lang="de">Zum Ändern der Laufwerke, die bei jedem Start geöffnet werden, ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para cambiar los discos que se abren en cada inicio</message>
-    <message xml:lang="it">È necessario autenticarsi per cambiare i dischi che si aprono a ogni avvio</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para mudar os discos abertos a cada inicialização</message>
+    <message>An administrator's password is required to change the disks that open at every startup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer les disques qui s’ouvrent à chaque démarrage</message>
+    <message xml:lang="de">Zum Ändern der Laufwerke, die bei jedem Start geöffnet werden, ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar los discos que se abren en cada inicio</message>
+    <message xml:lang="it">Serve la password di un amministratore per cambiare i dischi che si aprono a ogni avvio</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para mudar os discos abertos a cada inicialização</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -65,12 +65,12 @@
     <description xml:lang="es">Permitir el controlador NVIDIA con Secure Boot</description>
     <description xml:lang="it">Consentire il driver NVIDIA con Secure Boot</description>
     <description xml:lang="pt_BR">Permitir o driver NVIDIA com o Secure Boot</description>
-    <message>Authentication is required to allow the NVIDIA driver with Secure Boot</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour autoriser le pilote NVIDIA avec Secure Boot</message>
-    <message xml:lang="de">Zum Erlauben des NVIDIA-Treibers mit Secure Boot ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para permitir el controlador NVIDIA con Secure Boot</message>
-    <message xml:lang="it">È necessario autenticarsi per consentire il driver NVIDIA con Secure Boot</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para permitir o driver NVIDIA com o Secure Boot</message>
+    <message>An administrator's password is required to allow the NVIDIA driver with Secure Boot</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour autoriser le pilote NVIDIA avec Secure Boot</message>
+    <message xml:lang="de">Zum Erlauben des NVIDIA-Treibers mit Secure Boot ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para permitir el controlador NVIDIA con Secure Boot</message>
+    <message xml:lang="it">Serve la password di un amministratore per consentire il driver NVIDIA con Secure Boot</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para permitir o driver NVIDIA com o Secure Boot</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>
@@ -87,12 +87,12 @@
     <description xml:lang="es">Cambiar el nombre de este ordenador</description>
     <description xml:lang="it">Rinominare questo computer</description>
     <description xml:lang="pt_BR">Renomear este computador</description>
-    <message>Authentication is required to rename this computer</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour renommer cet ordinateur</message>
-    <message xml:lang="de">Zum Umbenennen dieses Computers ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para cambiar el nombre de este ordenador</message>
-    <message xml:lang="it">È necessario autenticarsi per rinominare questo computer</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para renomear este computador</message>
+    <message>An administrator's password is required to rename this computer</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour renommer cet ordinateur</message>
+    <message xml:lang="de">Zum Umbenennen dieses Computers ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar el nombre de este ordenador</message>
+    <message xml:lang="it">Serve la password di un amministratore per rinominare questo computer</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para renomear este computador</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

@@ -47,7 +47,7 @@ pub const TEXTS: &[&str] = &[
     "Up to date, version {}",
     "Ready at the next restart.",
     "Updates are paused",
-    "Could not read the version.",
+    "The version could not be read.",
     "One device has an update.",
     "{} devices have an update.",
     "Not set up yet.",
@@ -356,7 +356,7 @@ impl Page {
                 )),
                 _ => Summary::Says(tr("Up to date").to_owned()),
             },
-            Some(Err(_)) => Summary::Warns(tr("Could not read the version.").to_owned()),
+            Some(Err(_)) => Summary::Warns(tr("The version could not be read.").to_owned()),
             None => Summary::Unknown,
         }
     }
@@ -862,7 +862,7 @@ mod tests {
             ("Updates are paused", ""),
             ("One device has an update.", ""),
             ("{} devices have an update.", "12"),
-            ("Could not read the version.", ""),
+            ("The version could not be read.", ""),
             ("Not set up yet.", ""),
             ("Last backup today.", ""),
             ("Last backup {} days ago.", "99"),
@@ -878,6 +878,8 @@ mod tests {
             ("Installed and in use.", ""),
             ("The open driver is in use.", ""),
             ("Installed.", ""),
+            ("1 app removed. Put it back?", ""),
+            ("{} apps removed. Put them back?", "12"),
         ]);
         let po = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("po/tools");
         let mut catalogs = vec![("en".to_owned(), Vec::new())];

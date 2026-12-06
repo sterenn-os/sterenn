@@ -21,7 +21,7 @@ pub const TEXTS: &[&str] = &[
     "An app that comes with Sterenn OS was removed",
     "{} apps that come with Sterenn OS were removed",
     "Repair puts them back in one click.",
-    "NVIDIA's driver waits for your OK",
+    "NVIDIA’s driver waits for your OK",
     "Allow it once, then follow the blue screen at the next restart.",
     "A disk did not open at startup",
     "Other disks tells which one, and why.",
@@ -111,7 +111,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
             Some(Err(_)) => Some((
                 1,
                 open(
-                    tr("Could not read the version.").to_owned(),
+                    tr("The version could not be read.").to_owned(),
                     "Open Update to see why.",
                 ),
             )),
@@ -158,7 +158,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
         Tool::Nvidia => Some((
             2,
             open(
-                tr("NVIDIA's driver waits for your OK").to_owned(),
+                tr("NVIDIA’s driver waits for your OK").to_owned(),
                 "Allow it once, then follow the blue screen at the next restart.",
             ),
         )),

@@ -15,10 +15,10 @@ lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes
 Una copia de tus archivos en una memoria USB u otro disco, que se rehace sola cada día: si el ordenador se rompe o se pierde, no se pierde nada.
 
 1. Conecta una memoria USB o un disco externo.
-2. Abre **Herramientas de Sterenn OS**, luego **Protege tus archivos**, y haz clic en **Configurar**.
+2. Abre **Herramientas de Sterenn OS**, luego **Proteger tus archivos**, y haz clic en **Configurar**.
 3. Se abre la aplicación **Copias de seguridad**, que te guía: elige la memoria y empieza la primera copia.
 
-!shot backup | Protege tus archivos: aún sin configurar, con un botón Configurar, y tres pasos con una memoria USB o un disco externo. | Protege tus archivos, en Herramientas de Sterenn OS.
+!shot backup | Proteger tus archivos: aún sin configurar, con un botón Configurar, y tres pasos con una memoria USB o un disco externo. | Proteger tus archivos, en Herramientas de Sterenn OS.
 
 !shot backups | La aplicación Copias de seguridad la primera vez: un botón para crear la primera copia y otro para restaurar una copia anterior. | Copias de seguridad, la primera vez que se abre.
 

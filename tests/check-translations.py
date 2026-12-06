@@ -1,15 +1,15 @@
 #!/usr/bin/python3
 """Checks the apps' translations beyond what each program's own `--check`
 (run by the image build) sees:
-- Every text translated in place, tr("..."), is in the template (.pot) of
-  each program that compiles it, so it cannot slip through untranslated.
-- A text is defined once in each template and translation (msgfmt and
-  translation editors refuse a text twice).
+- Every tr("...") text is in the template (.pot) of each program that
+  compiles it, and is defined once in each template and translation.
 - A text two programs share reads the same in both.
 - French and Italian use the typographic apostrophe (l’écran), French a
-  no-break space before ? ! : ; and inside « », and no space comes before "…".
-- A translation keeps the places its text fills ({}, {name}), or the
-  version, name or time they stand for is not shown. Run by tests/lint.sh.
+  no-break space before ? ! : ; and inside « », and no space comes before "…",
+  in the catalogs, the launchers and prompts (system and live ISO), the tips.
+- A translation keeps the places its text fills ({}, {name}).
+- A text shown on one line in a narrow place fits there (ONE_LINE).
+Run by tests/lint.sh.
 """
 
 import pathlib
@@ -58,6 +58,15 @@ STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_])'(?=[^\W_])")
 FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 # A place the app fills: {} or {name}
 FILLED = re.compile(r"\{[a-z]*\}")
+# The quick menu's captions, on one line: a longer one is cut with "…".
+# The most characters that fit in every language ({} counted as 2). Tools
+# tiles are measured with the font, overview.rs's tile_captions_fit
+QUICK = 42
+ONE_LINE = {
+    "The whole screen, a window or an area": QUICK,
+    "Every key on one page": QUICK,
+    "Your windows stay open": QUICK,
+}
 
 
 def unescape(text):
@@ -96,6 +105,14 @@ def translations(path):
 
 
 errors = 0
+tools_texts = template(CRATE / "po/tools/sterenn-tools.pot")
+for text, most in ONE_LINE.items():
+    if text not in tools_texts:
+        print(f"ONE_LINE: not a text of Tools any more: {text!r}")
+        errors += 1
+    elif len(text.replace("{}", "99")) > most:
+        print(f"ONE_LINE: longer than {most} characters, cut on screen: {text!r}")
+        errors += 1
 for po in sorted(CRATE.glob("po/**/*.po*")):
     seen = set()
     for text in msgids(po):
@@ -124,6 +141,10 @@ for lang in languages:
                 errors += 1
             if translation and sorted(FILLED.findall(text)) != sorted(FILLED.findall(translation)):
                 print(f"{where}: not the same {{}} as {text!r}: {translation!r}")
+                errors += 1
+            most = ONE_LINE.get(text) if name == "tools" else None
+            if most and len(translation.replace("{}", "99")) > most:
+                print(f"{where}: longer than {most} characters, cut on screen: {translation!r}")
                 errors += 1
     shared = set()
     for found in catalogs.values():
@@ -162,18 +183,30 @@ for root, pot in PROGRAMS.items():
                 line = source.count("\n", 0, match.start()) + 1
                 print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
                 errors += 1
-# The French and Italian texts of the launchers and the password prompts
-# (Keywords stay as people type them)
+# The French and Italian texts of the launchers and the password prompts,
+# installed or on the live ISO (Keywords stay as people type them: a search
+# with ' finds them)
 SYSTEM_TEXT = re.compile(
     r'^(?:Name|GenericName|Comment)\[(?:fr|it)\]=(.*)$|xml:lang="(?:fr|it)">([^<]*)<', re.M
 )
-for file in sorted((CRATE / "../../system_files").resolve().rglob("*")):
+ROOT = CRATE.parent.parent
+system_files = [*(ROOT / "system_files").rglob("*"), *(ROOT / "iso_files").rglob("*")]
+for file in sorted(system_files):
     if file.suffix not in (".desktop", ".policy") or not file.is_file():
         continue
     for match in SYSTEM_TEXT.finditer(file.read_text()):
         text = match.group(1) or match.group(2) or ""
         if STRAIGHT_APOSTROPHE.search(text):
-            print(f"{file.relative_to(CRATE.parent.parent)}: straight apostrophe, use ’: {text!r}")
+            print(f"{file.relative_to(ROOT)}: straight apostrophe, use ’: {text!r}")
+            errors += 1
+# The tips the terminal shows, French and Italian
+for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt")):
+    for number, line in enumerate(tips.read_text().splitlines(), 1):
+        if tips.stem in ("fr", "it") and STRAIGHT_APOSTROPHE.search(line):
+            print(f"{tips.relative_to(ROOT)}:{number}: straight apostrophe, use ’")
+            errors += 1
+        if tips.stem == "fr" and FRENCH_SPACE.search(line):
+            print(f"{tips.relative_to(ROOT)}:{number}: breakable space, use a no-break space")
             errors += 1
 print(f"translations: {errors} problem(s) found")
 sys.exit(1 if errors else 0)
