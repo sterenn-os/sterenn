@@ -19,6 +19,13 @@ from pathlib import Path
 TARGET = "x86_64-unknown-linux-gnu"
 # File names (lower case) that hold a licence or a notice
 PREFIXES = ("license", "licence", "copying", "notice", "copyright", "unlicense")
+# Notices of crates published without a licence file, taken from their
+# repositories: notices/<crate>.txt
+NOTICES = Path(__file__).parent / "notices"
+# Licences whose terms are met without a copy of the crate's own notice (or
+# whose text another crate already ships, as for Apache-2.0)
+NO_OWN_NOTICE = {"Apache-2.0", "Apache-2.0 WITH LLVM-exception", "Unlicense", "CC0-1.0",
+                 "0BSD", "Zlib", "BSL-1.0"}
 
 
 def licence_files(folder: Path) -> list[Path]:
@@ -39,6 +46,15 @@ def files_of(package: dict) -> list[Path]:
         if found or parent.parents[1].name == "checkouts":
             return found
     return []
+
+
+def needs_notice(expression: str | None) -> bool:
+    """True when no licence the crate offers can be met without its own
+    notice (MIT, BSD, ISC alone)"""
+    if not expression:
+        return True
+    choices = expression.replace("/", " OR ").replace("(", "").replace(")", "").split(" OR ")
+    return not any(choice.strip() in NO_OWN_NOTICE for choice in choices)
 
 
 def linked(metadata: dict) -> list[dict]:
@@ -78,18 +94,28 @@ def main() -> None:
     crates = linked(metadata)
     # Text (spaces made even) -> its first form, and the crates that ship it
     texts: dict[str, tuple[str, list[str]]] = {}
-    without = []
+    without, missing = [], []
     for crate in crates:
         name = f"{crate['name']} {crate['version']}"
         files = files_of(crate)
         if not files:
             without.append(f"{name}: {crate['license'] or 'see its repository'}")
+            notice = NOTICES / f"{crate['name']}.txt"
+            if notice.is_file():
+                files = [notice]
+            elif needs_notice(crate["license"]):
+                missing.append(f"{name} ({crate['license']})")
         for file in files:
             text = file.read_text(errors="replace").strip()
             key = " ".join(text.split())
             texts.setdefault(key, (text, []))[1].append(f"{name} ({file.name})")
     if len(crates) < 100 or len(texts) < 10:
         sys.exit(f"licenses.py: only {len(crates)} crates and {len(texts)} texts found")
+    if missing:
+        sys.exit(
+            "licenses.py: no licence file nor notice for " + ", ".join(missing)
+            + f": add the notice from the crate's repository to {NOTICES.name}/<crate>.txt"
+        )
 
     rule = "=" * 72
     parts = [
@@ -104,7 +130,8 @@ def main() -> None:
         *(f"  {c['name']} {c['version']}: {c['license'] or 'see its licence files'}" for c in crates),
     ]
     if without:
-        parts += ["", "Crates whose package has no licence file, under the licence named:", ""]
+        parts += ["", "Crates whose package has no licence file, under the licence named",
+                  "(notices taken from their repositories are below):", ""]
         parts += [f"  {line}" for line in without]
     for text, names in texts.values():
         shipped = textwrap.fill("Shipped by: " + ", ".join(names), 72, break_on_hyphens=False)

@@ -364,6 +364,10 @@ xkb="$(vm "cat ~${DEMO_USER}/.config/cosmic/com.system76.CosmicComp/v1/xkb_confi
 echo "xkb_config of ${DEMO_USER}: ${xkb}"
 grep -q 'layout: "ch"' <<< "${xkb}" && grep -q 'variant: "fr"' <<< "${xkb}" \
     || error "COSMIC did not get the keyboard layout chosen in the installer (${KS_XLAYOUT})"
+# The login screen's own copy, which its password field types with
+xkb="$(vm 'cat ~cosmic-greeter/.config/cosmic/com.system76.CosmicComp/v1/xkb_config' || true)"
+grep -q 'layout: "ch"' <<< "${xkb}" && grep -q 'variant: "fr"' <<< "${xkb}" \
+    || error "The login screen did not get the keyboard layout chosen in the installer (${KS_XLAYOUT})"
 [[ "$(vm "cat ~${DEMO_USER}/.config/cosmic/com.system76.CosmicAppletTime/v1/military_time" || true)" == true ]] \
     || error "COSMIC did not get the 24-hour clock of ${KS_LANG}"
 vm "id -nG ${DEMO_USER} | grep -qw wheel" || error "The user made in the installer is not an administrator"

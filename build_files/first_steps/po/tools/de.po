@@ -90,7 +90,7 @@ msgstr "Systemversion lesen"
 msgid "Apps from COSMIC Store update by themselves too."
 msgstr "Apps aus COSMIC Store aktualisieren sich ebenfalls selbst."
 
-msgid "What's new"
+msgid "What’s new"
 msgstr "Neuigkeiten"
 
 msgid "An older version"
@@ -212,6 +212,12 @@ msgstr "Eine davon wurde entfernt. Wieder installieren?"
 
 msgid "{} of them were removed. Put them back?"
 msgstr "{} davon wurden entfernt. Wieder installieren?"
+
+msgid "1 app removed. Put it back?"
+msgstr "1 App entfernt. Zurückholen?"
+
+msgid "{} apps removed. Put them back?"
+msgstr "{} Apps entfernt. Zurückholen?"
 
 msgid "Reinstall"
 msgstr "Neu installieren"
@@ -346,7 +352,7 @@ msgid "Every desktop setting goes back to the defaults. A copy is kept in your s
 msgstr "Alle Desktop-Einstellungen gehen auf die Vorgaben zurück. Eine Kopie bleibt in Ihrem Einstellungsordner."
 
 msgid "Your colors, theme, fonts and wallpaper go back to the Sterenn OS ones."
-msgstr "Farben, Thema, Schriften und Hintergrund werden wieder die von Sterenn OS."
+msgstr "Farben, Design, Schriften und Hintergrund werden wieder die von Sterenn OS."
 
 msgid "Firmware settings (BIOS/UEFI)"
 msgstr "Firmware-Einstellungen (BIOS/UEFI)"
@@ -396,7 +402,7 @@ msgstr "Melden Sie sich ab und wieder an, um es abzuschließen."
 msgid "Microsoft fonts"
 msgstr "Microsoft-Schriften"
 
-msgid "Microsoft's license applies to these fonts."
+msgid "Microsoft’s license applies to these fonts."
 msgstr "Für diese Schriften gilt die Lizenz von Microsoft."
 
 msgid "More in Settings"
@@ -414,7 +420,7 @@ msgstr "Entfernen"
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr "In die eigenen Einstellungen des Computers neu starten: Startreihenfolge, Virtualisierung, Secure Boot…"
 
 msgid "Restart now"
@@ -444,7 +450,7 @@ msgstr "Das Aussehen von Sterenn OS"
 msgid "Use it"
 msgstr "Verwenden"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
 msgstr "Die NVIDIA-Ausgabe von Sterenn OS mit NVIDIAs eigenem Treiber verwenden, für Spiele und Grafik-Apps."
 
 msgid "Virtual machines"
@@ -453,7 +459,7 @@ msgstr "Virtuelle Maschinen"
 msgid "Working…"
 msgstr "Läuft…"
 
-msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Sie verwenden die NVIDIA-Ausgabe mit NVIDIAs eigenem Treiber."
 
 msgid "virt-manager, to run Windows or another Linux in a window."
@@ -523,7 +529,7 @@ msgid "Technical details"
 msgstr "Technische Details"
 
 msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Die Festplatte ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
@@ -869,11 +875,11 @@ msgstr "{} GB"
 msgid "{} TB"
 msgstr "{} TB"
 
-msgid "SSD"
-msgstr "SSD"
+msgid "{} SSD"
+msgstr "{}-SSD"
 
-msgid "hard disk"
-msgstr "Festplatte"
+msgid "{} hard disk"
+msgstr "{}-Festplatte"
 
 msgid "Linux format ({})"
 msgstr "Linux-Format ({})"
@@ -1034,10 +1040,10 @@ msgstr "Akku schonen"
 msgid "The battery charge limit"
 msgstr "Die Ladegrenze des Akkus"
 
-msgid "The graphics card's driver"
+msgid "The graphics card’s driver"
 msgstr "Der Treiber der Grafikkarte"
 
-msgid "Could not read the version."
+msgid "The version could not be read."
 msgstr "Version nicht lesbar."
 
 msgid "System, apps and devices"
@@ -1067,7 +1073,7 @@ msgstr "Version {}"
 msgid "What it is made of, its name, and how it starts."
 msgstr "Woraus er besteht, sein Name und wie er startet."
 
-msgid "What's inside"
+msgid "What’s inside"
 msgstr "Was drinsteckt"
 
 msgid "When something is wrong"
@@ -1223,7 +1229,7 @@ msgid "Take a screenshot"
 msgstr "Ein Bildschirmfoto aufnehmen"
 
 msgid "The whole screen, a window or an area"
-msgstr "Der ganze Bildschirm, ein Fenster oder ein Bereich"
+msgstr "Bildschirm, Fenster oder Bereich"
 
 msgid "See the keyboard shortcuts"
 msgstr "Die Tastenkürzel ansehen"
@@ -1392,7 +1398,7 @@ msgid "Plug in the drive your copies go to."
 msgstr "Schließen Sie das Laufwerk an, auf das Ihre Kopien gehen."
 
 msgid "The disk is almost full: {} free"
-msgstr "Der Datenträger ist fast voll: {} frei"
+msgstr "Der Speicher ist fast voll: {} frei"
 
 msgid "Free up space removes what nothing uses any more, without touching your files."
 msgstr "Speicherplatz freigeben entfernt, was nicht mehr gebraucht wird, ohne Ihre Dateien anzurühren."
@@ -1412,7 +1418,7 @@ msgstr "{} Apps von Sterenn OS wurden entfernt"
 msgid "Repair puts them back in one click."
 msgstr "Reparieren holt sie mit einem Klick zurück."
 
-msgid "NVIDIA's driver waits for your OK"
+msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
@@ -1655,7 +1661,7 @@ msgstr "Beim nächsten Neustart erlaubt"
 msgid "Follow the steps below on the blue screen."
 msgstr "Folgen Sie auf dem blauen Bildschirm den Schritten unten."
 
-msgid "Linux's own driver works with this card."
+msgid "Linux’s own driver works with this card."
 msgstr "Der eigene Treiber von Linux funktioniert mit dieser Karte."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1673,7 +1679,7 @@ msgstr "Wählen Sie es in Datensicherung aus"
 msgid "The button above opens the Backups app, which guides you."
 msgstr "Die Schaltfläche oben öffnet die App Datensicherung, die Sie anleitet."
 
-msgid "That's all"
+msgid "That’s all"
 msgstr "Das ist alles"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
@@ -1718,7 +1724,7 @@ msgstr "Die Änderung gilt sofort und bleibt nach einem Neustart."
 msgid "Install them once"
 msgstr "Installieren Sie sie einmal"
 
-msgid "They are downloaded from Microsoft's own files, for your account."
+msgid "They are downloaded from Microsoft’s own files, for your account."
 msgstr "Sie werden aus Microsofts eigenen Dateien geladen, für Ihr Konto."
 
 msgid "Documents made on Windows look as they should"
@@ -1742,7 +1748,7 @@ msgstr "Sterenn OS lädt seine NVIDIA-Edition im Hintergrund herunter. Ihre Date
 msgid "Restart when it is ready"
 msgstr "Starten Sie neu, wenn sie bereit ist"
 
-msgid "The computer then starts with NVIDIA's own driver."
+msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "Der Computer startet dann mit dem NVIDIA-Treiber."
 
 msgid "Allow the driver once, if asked"
@@ -1772,7 +1778,7 @@ msgstr "Ab dann lädt der Treiber. Das wird nur einmal gefragt."
 msgid "Nothing to install"
 msgstr "Nichts zu installieren"
 
-msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
 msgstr "Der NVIDIA-Treiber ist Teil von Sterenn OS: Er kommt mit jeder neuen Version."
 
 msgid "Something wrong after an update?"
@@ -1838,7 +1844,7 @@ msgstr "Die geführte Tour vom ersten Start."
 msgid "Talk to someone"
 msgstr "Mit jemandem sprechen"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
 msgstr "Andere Nutzer und die Macher von Sterenn OS antworten, auf GitHub, der Website, auf der es entsteht. Braucht ein kostenloses Konto: Eine E-Mail-Adresse genügt."
 
 msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."

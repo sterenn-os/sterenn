@@ -384,6 +384,9 @@ pub fn framed_svg(text: &str) -> String {
 
 /// A tag without one of its attributes (`name="..."` or `name='...'`)
 pub fn without_attribute(tag: &str, name: &str) -> String {
+    if name.is_empty() {
+        return tag.to_owned();
+    }
     let mut out = String::with_capacity(tag.len());
     let mut rest = tag;
     while let Some(found) = rest.find(name) {
@@ -456,6 +459,20 @@ mod tests {
         png.extend(&chunk);
         png.extend(crc(&chunk).to_be_bytes());
         png
+    }
+
+    #[test]
+    fn attributes_left_out() {
+        let tag = "<svg width=\"10\" height='5' viewBox=\"0 0 1 1\">";
+        assert_eq!(
+            without_attribute(tag, "width"),
+            "<svg height='5' viewBox=\"0 0 1 1\">"
+        );
+        assert_eq!(
+            without_attribute(tag, "height"),
+            "<svg width=\"10\" viewBox=\"0 0 1 1\">"
+        );
+        assert_eq!(without_attribute(tag, ""), tag);
     }
 
     #[test]

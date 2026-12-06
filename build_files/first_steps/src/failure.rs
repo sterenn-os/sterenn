@@ -43,7 +43,8 @@ pub const TEXTS: &[&str] = &[
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Cause {
     Offline,
-    DiskFull,
+    /// With the free space read when it failed, so the card never asks again
+    DiskFull(Option<u64>),
     Server,
     Other,
     /// Known, and told in the page's own words (`known`): a file still open
@@ -271,7 +272,7 @@ pub fn failure(error: &str) -> Failure {
 pub fn local(error: &str) -> Failure {
     let cause = cause(error, None, free_space());
     Failure {
-        cause: if cause == Cause::DiskFull {
+        cause: if matches!(cause, Cause::DiskFull(_)) {
             cause
         } else {
             Cause::Other
@@ -303,7 +304,7 @@ fn cause(error: &str, online: Option<bool>, free: Option<u64>) -> Cause {
     if has(&["no space left", "not enough disk space", "disk quota"])
         || free.is_some_and(|free| free < 300_000_000)
     {
-        Cause::DiskFull
+        Cause::DiskFull(free)
     } else if online == Some(false)
         || has(&[
             "could not resolve",
@@ -423,10 +424,10 @@ impl<J: Clone> Card<J> {
                 "No internet connection. Connect to a network, then try again. Nothing was changed.",
             )
             .to_owned(),
-            Cause::DiskFull => tr(
+            Cause::DiskFull(free) => tr(
                 "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again.",
             )
-            .replacen("{}", &free_space().map(size).unwrap_or_default(), 1),
+            .replacen("{}", &free.map(size).unwrap_or_default(), 1),
             Cause::Server => tr("The server does not answer. Try again in a few minutes.").to_owned(),
             Cause::Other => tr("Something unexpected went wrong. Nothing was changed.").to_owned(),
         }
@@ -475,7 +476,7 @@ impl<J: Clone> Card<J> {
                         .on_press(map(CardMessage::Report)),
                 );
             }
-            Cause::DiskFull | Cause::Known(_) => {}
+            Cause::DiskFull(_) | Cause::Known(_) => {}
         }
         if !self.failure.details.is_empty() {
             let mut details = widget::column::with_capacity(2)
@@ -635,11 +636,11 @@ mod tests {
         assert_eq!(cause("anything", Some(false), None), Cause::Offline);
         assert_eq!(
             cause("write: No space left on device", Some(true), None),
-            Cause::DiskFull
+            Cause::DiskFull(None)
         );
         assert_eq!(
             cause("anything", Some(true), Some(100_000_000)),
-            Cause::DiskFull
+            Cause::DiskFull(Some(100_000_000))
         );
         assert_eq!(
             cause("HTTP 503 Service Unavailable", Some(true), None),
@@ -723,13 +724,16 @@ mod tests {
         ] {
             let failure = local(error);
             assert!(
-                matches!(failure.cause, Cause::Other | Cause::DiskFull),
+                matches!(failure.cause, Cause::Other | Cause::DiskFull(_)),
                 "{error}: {:?}",
                 failure.cause
             );
             assert_eq!(failure.details, error);
         }
-        assert_eq!(local("No space left on device").cause, Cause::DiskFull);
+        assert!(matches!(
+            local("No space left on device").cause,
+            Cause::DiskFull(_)
+        ));
     }
 
     /// A reason that is known is told as it is, with nothing to unfold

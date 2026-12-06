@@ -390,19 +390,19 @@ msgid "“{}” does not install here"
 msgstr "« {} » ne s’installe pas ici"
 
 msgid "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
-msgstr "C’est un programme Windows. Sur Sterenn OS, les applications viennent de COSMIC Store : la plupart des applications connues y sont, ou une bonne alternative."
+msgstr "C’est un programme Windows. Sur Sterenn OS, les applications viennent de COSMIC Store, qui a les plus connues ou une bonne alternative."
 
 msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
 msgstr "C’est un paquet pour Debian et Ubuntu. Sur Sterenn OS, les applications viennent de COSMIC Store : la plupart des applications connues y sont, ou une bonne alternative."
 
-msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
 msgstr "C’est un paquet pour Fedora. Le système de Sterenn OS est une image en lecture seule : les applications viennent plutôt de COSMIC Store. La plupart des applications connues y sont, ou une bonne alternative."
 
 msgid "Search for “{}” in COSMIC Store"
 msgstr "Chercher « {} » dans COSMIC Store"
 
 msgid "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them."
-msgstr "Un programme Windows sans équivalent ? Bottles, dans COSMIC Store, en fait fonctionner certains."
+msgstr "Sans équivalent ? Bottles, dans COSMIC Store, fait tourner certains programmes Windows."
 
 msgid "Open with Bottles"
 msgstr "Ouvrir avec Bottles"
@@ -471,7 +471,7 @@ msgid "Lock the screen"
 msgstr "Verrouiller l’écran"
 
 msgid "Switch user"
-msgstr "Changer d’utilisateur"
+msgstr "Autre utilisateur"
 
 msgid "Windows"
 msgstr "Fenêtres"
@@ -716,7 +716,7 @@ msgstr "Ouvrir DistroShelf"
 msgid "If you like the terminal"
 msgstr "Si vous aimez le terminal"
 
-msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
 msgstr "ujust liste les recettes du système, brew installe les outils en ligne de commande : la documentation les présente toutes."
 
 msgid "“{}” did not work"

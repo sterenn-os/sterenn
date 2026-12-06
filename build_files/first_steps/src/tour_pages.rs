@@ -338,7 +338,7 @@ pub(super) fn linux_rows() -> Vec<Row> {
         ),
         row_button(
             "If you like the terminal",
-            "ujust lists the system's recipes, brew installs command line tools: the documentation has them all.",
+            "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all.",
             "Documentation",
             Action::OpenUri(docs_url()),
         ),
@@ -691,7 +691,7 @@ pub(super) const TEXTS: &[&str] = &[
     "“{}” does not install here",
     "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative.",
     "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative.",
-    "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative.",
+    "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative.",
     "Search for “{}” in COSMIC Store",
     "Open COSMIC Store",
     "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them.",

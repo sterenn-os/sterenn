@@ -435,7 +435,7 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
 /// The site to tell the child about now, if any: one at a time, and once
 /// a day (`told`: when it was told about each)
 pub fn to_tell(told: &mut BTreeMap<String, u64>, asked: &[String], unix: u64) -> Option<String> {
-    told.retain(|_, when| *when + ATTEMPTS_FOR > unix);
+    told.retain(|_, when| when.saturating_add(ATTEMPTS_FOR) > unix);
     let site = asked.iter().find(|site| !told.contains_key(*site))?.clone();
     told.insert(site.clone(), unix);
     Some(site)

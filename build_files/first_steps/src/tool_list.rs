@@ -147,7 +147,7 @@ impl Tool {
                 "Settings, apps and files",
             ),
             Tool::Inside => (
-                "What's inside",
+                "What’s inside",
                 "What it is made of, its name, and how it starts.",
                 "Name, processor, memory",
             ),
@@ -168,8 +168,8 @@ impl Tool {
             ),
             Tool::Nvidia => (
                 "NVIDIA driver",
-                "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps.",
-                "The graphics card's driver",
+                "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps.",
+                "The graphics card’s driver",
             ),
             Tool::Fonts => (
                 "Microsoft fonts",

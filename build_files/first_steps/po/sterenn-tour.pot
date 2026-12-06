@@ -397,7 +397,7 @@ msgstr ""
 msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
 msgstr ""
 
-msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
 msgstr ""
 
 msgid "Search for “{}” in COSMIC Store"
@@ -718,7 +718,7 @@ msgstr ""
 msgid "If you like the terminal"
 msgstr ""
 
-msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
 msgstr ""
 
 msgid "“{}” did not work"

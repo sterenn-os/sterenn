@@ -70,7 +70,7 @@ impl Job {
                 "The NVIDIA edition is downloaded now and starts at the next restart. With Secure Boot on, a blue screen asks for the password sterennos once.",
             ),
             Job::Firmware => Some("The computer restarts now. Save your work first."),
-            Job::Fonts(true) => Some("Microsoft's license applies to these fonts."),
+            Job::Fonts(true) => Some("Microsoft’s license applies to these fonts."),
             Job::ResetConfig => Some(
                 "Every desktop setting goes back to the defaults. A copy is kept in your settings folder.",
             ),

@@ -94,18 +94,16 @@ fi
 # The login screen itself: cosmic-greeter runs its own cosmic-comp as the
 # cosmic-greeter user, and that compositor's keymap is what the password
 # field types with. This copy follows the system layout, so it is rewritten
-# whenever it differs.
+# whenever it differs, by that account too.
 if [[ -n "${xkb_config}" ]] && greeter="$(getent passwd cosmic-greeter)"; then
     greeter_home="$(cut -d: -f6 <<<"${greeter}")"
-    greeter_owner="$(cut -d: -f3,4 <<<"${greeter}")"
-    greeter_file="${greeter_home}/.config/cosmic/${XKB_KEY}"
-    if [[ -d "${greeter_home}" && "$(cat "${greeter_file}" 2>/dev/null)" != "${xkb_config}" ]]; then
-        install -d -m 0755 -o "${greeter_owner%%:*}" -g "${greeter_owner##*:}" \
-            "${greeter_home}/.config" "${greeter_home}/.config/cosmic" \
-            "${greeter_home}/.config/cosmic/com.system76.CosmicComp" \
-            "$(dirname "${greeter_file}")"
-        printf '%s' "${xkb_config}" >"${greeter_file}"
-        chown "${greeter_owner}" "${greeter_file}"
+    if [[ -d "${greeter_home}" ]]; then
+        runuser -u cosmic-greeter -- env -i PATH=/usr/bin:/usr/sbin sh -c '
+            umask 022
+            [ "$(cat "$1" 2>/dev/null)" = "$2" ] && exit 0
+            mkdir -p "${1%/*}" && printf "%s" "$2" >"$1.new" && mv -f "$1.new" "$1"' \
+            sh "${greeter_home}/.config/cosmic/${XKB_KEY}" "${xkb_config}" ||
+            echo "Login screen: could not apply the installer's keyboard layout"
     fi
 fi
 

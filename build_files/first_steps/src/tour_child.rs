@@ -615,12 +615,25 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
                 ..Default::default()
             }
         }));
+    let after = after.trim_start();
+    // A period right after the button stands against it, as after a word
+    let glued = after.starts_with(['.', ',', ':', ';', '!', '?']);
+    let button: Element<'a, Message> = if glued {
+        widget::row::with_capacity(2)
+            .spacing(1)
+            .align_y(Alignment::Center)
+            .push(button)
+            .push(text::body(after))
+            .into()
+    } else {
+        button.into()
+    };
     widget::row::with_capacity(3)
         .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
         .push(text::body(before.trim_end()))
         .push(button)
-        .push(text::body(after.trim_start()))
+        .push_maybe((!glued).then(|| text::body(after)))
         .into()
 }
 

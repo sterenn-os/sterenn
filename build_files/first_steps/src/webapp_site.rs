@@ -70,6 +70,9 @@ pub fn download(url: &str) -> Option<Vec<u8>> {
 
 /// The value of an attribute in a tag (`<link rel="icon" href="...">`)
 pub fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
+    if name.is_empty() {
+        return None;
+    }
     let lower = tag.to_ascii_lowercase();
     let mut from = 0;
     while let Some(at) = lower[from..].find(name) {
@@ -311,5 +314,8 @@ mod tests {
         assert_eq!(site_name("<title>Café</ti"), None);
         assert_eq!(site_name("<title>   </title>"), None);
         assert!(icon_candidates(None, "nonsense").is_empty());
+        // An empty attribute name finds nothing, and ends
+        assert_eq!(attribute("<link href=x>", ""), None);
+        assert_eq!(attribute("<link href=x>", "href"), Some("x"));
     }
 }

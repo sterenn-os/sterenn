@@ -11,11 +11,15 @@ Conflicts=umount.target
 ConditionPathExists=/run/ostree-booted
 
 [Service]
-# No sandboxing: a private mount namespace would keep the remount from the
-# rest of the system
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/libexec/sterenn-root-mount-options
+# Only the limits that need no private mount namespace, which would keep
+# the remount from the rest of the system
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX
+LockPersonality=yes
+SystemCallArchitectures=native
 
 [Install]
 WantedBy=multi-user.target

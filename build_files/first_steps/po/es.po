@@ -39,7 +39,7 @@ msgid "Open COSMIC Store"
 msgstr "Abrir COSMIC Store"
 
 msgid "Protect your files"
-msgstr "Protege tus archivos"
+msgstr "Proteger tus archivos"
 
 msgid "Tile your windows"
 msgstr "Organizar tus ventanas en mosaico"
@@ -395,7 +395,7 @@ msgstr "Es un programa de Windows. En Sterenn OS, las aplicaciones vienen de COS
 msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
 msgstr "Es un paquete para Debian y Ubuntu. En Sterenn OS, las aplicaciones vienen de COSMIC Store: allí están las más conocidas, o una buena alternativa."
 
-msgid "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
 msgstr "Es un paquete para Fedora. El sistema de Sterenn OS es una imagen de solo lectura: las aplicaciones vienen de COSMIC Store. Allí están las más conocidas, o una buena alternativa."
 
 msgid "Search for “{}” in COSMIC Store"
@@ -471,7 +471,7 @@ msgid "Lock the screen"
 msgstr "Bloquear la pantalla"
 
 msgid "Switch user"
-msgstr "Cambiar de usuario"
+msgstr "Otro usuario"
 
 msgid "Windows"
 msgstr "Ventanas"
@@ -716,7 +716,7 @@ msgstr "Abrir DistroShelf"
 msgid "If you like the terminal"
 msgstr "Si te gusta la terminal"
 
-msgid "ujust lists the system's recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
 msgstr "ujust muestra las recetas del sistema, brew instala herramientas de línea de comandos: la documentación las recoge todas."
 
 msgid "“{}” did not work"

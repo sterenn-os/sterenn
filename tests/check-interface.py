@@ -5,7 +5,7 @@ readers; the way back to the page before is the link above the title, and
 "Back" is only a wizard's button; every app window closes its dialogs with
 Escape and goes back with Alt + Left and the mouse's back button; colors
 come from the theme; one scale of titles; windows end through
-sterenn_apps::quit. Run by tests/lint.sh."""
+sterenn_apps::quit; pictures carry no SVG filter. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -59,6 +59,11 @@ for path in sorted(SRC.glob("*.rs")):
             "Button::Back" in source and "ArrowLeft" in source
         ):
             fail(path, source, window.start(), "Alt + Left and the mouse's back button go back")
+
+# A filter is computed again each time a window shows the picture
+for path in sorted((ROOT / "system_files").rglob("*.svg")):
+    if "<filter" in path.read_text(errors="replace"):
+        errors.append(f"{path.relative_to(ROOT)}: an SVG filter (a blur): draw it beforehand")
 
 print("\n".join(errors))
 print(f"interface: {len(errors)} problem(s) found")

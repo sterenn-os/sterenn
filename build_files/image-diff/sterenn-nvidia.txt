@@ -1,16 +1,45 @@
 # What the sterenn-nvidia image changes in its base image (ghcr.io/ublue-os/base-main),
-# and the files of Bluefin's shared trees that run or give rights, as
-# build_files/99-tests.sh finds them: "+ " added, "- " taken away, "bluefin "
-# copied from projectbluefin/common or ublue-os/brew. Lines: packages, units
-# started by themselves (system, user), setuid and setgid files with their
-# mode, file capabilities, Flatpak repository keys. A change fails the build
-# until it has had a look and is written here (the build log prints the new
-# list).
-+ capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep
+# and the files of Bluefin's shared trees that run, give rights or decide
+# what a new system gets, as build_files/99-tests.sh finds them: "+ " added,
+# "- " taken away, "bluefin " copied from projectbluefin/common or
+# ublue-os/brew (with the start of its hash). Lines: packages and their
+# signing keys, units started by themselves (system, user), setuid and setgid
+# files with their mode, file capabilities, polkit actions and rules, D-Bus
+# system services and policies, kernel arguments, Flatpak repository keys.
+# After " # ", the reason a line is there. A change fails the build until it
+# has had a look and is written here (the build log prints the new list).
++ capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep # NFS shares in COSMIC Files (gvfs-nfs)
++ dbus-system /etc/dbus-1/system.d/oddjob-mkhomedir.conf
++ dbus-system /etc/dbus-1/system.d/oddjob.conf
++ dbus-system /usr/share/dbus-1/system-services/net.connman.ead.service
++ dbus-system /usr/share/dbus-1/system-services/net.connman.iwd.service
++ dbus-system /usr/share/dbus-1/system-services/net.hadess.PowerProfiles.service
++ dbus-system /usr/share/dbus-1/system-services/net.reactivated.Fprint.service
++ dbus-system /usr/share/dbus-1/system-services/org.freedesktop.UPower.PowerProfiles.service
++ dbus-system /usr/share/dbus-1/system-services/org.opensuse.CupsPkHelper.Mechanism.service
++ dbus-system /usr/share/dbus-1/system.d/com.redhat.tuned.conf
++ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicGreeter.conf
++ dbus-system /usr/share/dbus-1/system.d/com.system76.CosmicSettings.Applet.NetworkManager.SecretAgent.conf
++ dbus-system /usr/share/dbus-1/system.d/ead-dbus.conf
++ dbus-system /usr/share/dbus-1/system.d/hwsim-dbus.conf
++ dbus-system /usr/share/dbus-1/system.d/inputremapper.Control.conf
++ dbus-system /usr/share/dbus-1/system.d/iwd-dbus.conf
++ dbus-system /usr/share/dbus-1/system.d/net.hadess.PowerProfiles.conf
++ dbus-system /usr/share/dbus-1/system.d/net.hadess.SwitcherooControl.conf
++ dbus-system /usr/share/dbus-1/system.d/net.reactivated.Fprint.conf
++ dbus-system /usr/share/dbus-1/system.d/nm-openconnect-service.conf
++ dbus-system /usr/share/dbus-1/system.d/nm-openvpn-service.conf
++ dbus-system /usr/share/dbus-1/system.d/nvidia-dbus.conf
++ dbus-system /usr/share/dbus-1/system.d/org.freedesktop.UPower.PowerProfiles.conf
++ dbus-system /usr/share/dbus-1/system.d/org.kde.kf5auth.conf
++ dbus-system /usr/share/dbus-1/system.d/org.opensuse.CupsPkHelper.Mechanism.conf
++ dbus-system /usr/share/dbus-1/system.d/sterenn-parental.conf
 + flatpak-key /usr/share/flatpak/remotes.d/cosmic.flatpakrepo 63C46DF0140D738961429F4E204DD8AEC33A7AFF
 + flatpak-key /usr/share/flatpak/remotes.d/flathub.flatpakrepo 6E5C05D979C76DAF93C081354184DD4D907A7CAE
 + flatpak-key /usr/share/sterenn/flatpak/flatpark.flatpakrepo A2A6AE245C8B2FC3A5CCCC5487283E7A6DFC22BC
 + flatpak-key /usr/share/sterenn/flatpak/geforcenow.flatpakrepo 33C4376F2B08C183CA8EF2E4FED93C7DB8FC5717
++ kargs /usr/lib/bootc/kargs.d/00-nvidia.toml kargs = ["rd.driver.blacklist=nouveau", "modprobe.blacklist=nouveau", "nvidia-drm.modeset=1", "initcall_blacklist=simpledrm_platform_driver_init"]
++ kargs /usr/lib/bootc/kargs.d/10-sterenn-quiet-boot.toml kargs = ["rd.systemd.show_status=error", "systemd.show_status=error"]
 + package NetworkManager-openconnect
 + package NetworkManager-openvpn
 + package PackageKit-Qt6
@@ -70,7 +99,6 @@
 + package cryfs
 + package cups-pk-helper
 + package cutecosmic-qt6
-+ package davfs2
 + package dbus-daemon
 + package dbus-tools
 + package dbus-x11
@@ -188,8 +216,6 @@
 + package kf6-sonnet-hunspell
 + package kf6-syndication
 + package kmod-nvidia
-+ package krb5-pkinit
-+ package krb5-workstation
 + package lcms
 + package lcms-libs
 + package libXScrnSaver
@@ -209,13 +235,11 @@
 + package libhandy
 + package libi2c
 + package libinput
-+ package libkadm5
 + package libmpc
 + package libnetapi
 + package libnfs
 + package libnma
 + package libnma-common
-+ package libntlm
 + package libnvidia-container-tools
 + package libnvidia-container1
 + package libnvidia-fbc
@@ -247,7 +271,6 @@
 + package mozc
 + package mtdev
 + package ncftp
-+ package neon
 + package nm-connection-editor
 + package nvidia-container-toolkit
 + package nvidia-container-toolkit-base
@@ -486,11 +509,34 @@
 + package zinnia
 + package zinnia-tomoe-ja
 + package zsh
-+ setuid /usr/bin/ksu 4755
-+ setuid /usr/bin/mount.davfs 4755
-+ setuid /usr/bin/nvidia-modprobe 4755
-+ setuid /usr/libexec/Xorg.wrap 4755
-+ setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750
++ package-key 458ca832957f5868
++ package-key ddcae044f796ecb0
++ polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy
++ polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy
++ polkit /usr/share/polkit-1/actions/input-remapper.policy
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy
++ polkit /usr/share/polkit-1/actions/net.hadess.PowerProfiles.policy
++ polkit /usr/share/polkit-1/actions/net.reactivated.fprint.device.policy
++ polkit /usr/share/polkit-1/actions/org.freedesktop.UPower.PowerProfiles.policy
++ polkit /usr/share/polkit-1/actions/org.gtk.vfs.file-operations.policy
++ polkit /usr/share/polkit-1/actions/org.opensuse.cupspkhelper.mechanism.policy
++ polkit /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
++ polkit /usr/share/polkit-1/rules.d/10-sterenn-parental.rules
++ polkit /usr/share/polkit-1/rules.d/11-sterenn-parental-ask-again.rules
++ polkit /usr/share/polkit-1/rules.d/20-cosmic-initial-setup.rules
++ polkit /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-switch-user.rules
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
++ polkit /usr/share/polkit-1/rules.d/cosmic-settings-daemon.rules
++ polkit /usr/share/polkit-1/rules.d/cosmic-settings.rules
++ polkit /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
++ polkit /usr/share/polkit-1/rules.d/org.gtk.vfs.file-operations.rules
++ polkit /usr/share/polkit-1/rules.d/uupd.rules
++ setuid /usr/bin/nvidia-modprobe 4755 # loads the NVIDIA kernel modules for programs that need them (NVIDIA driver)
++ setuid /usr/libexec/Xorg.wrap 4755 # X server wrapper, comes with the NVIDIA driver's X11 part (xorg-x11-nvidia)
++ setuid /usr/libexec/dbus-1/dbus-daemon-launch-helper 4750 # starts D-Bus system services on demand (dbus-daemon, root and the dbus group only)
 + unit brew-setup.service
 + unit cosmic-greeter.service
 + unit flatpak-appstream-refresh.timer
@@ -543,132 +589,143 @@
 - unit flatpak-system-update.timer
 - unit rpm-ostreed-automatic.timer
 - user-unit flatpak-user-update.timer
-bluefin /etc/containers/policy.json
-bluefin /etc/containers/registries.d/projectbluefin.yaml
-bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml
-bluefin /etc/containers/registries.d/ublue-os.yaml
-bluefin /etc/profile.d/brew-bash-completion.sh
-bluefin /etc/profile.d/brew.sh
-bluefin /etc/profile.d/caffeinate.sh
-bluefin /etc/profile.d/ublue-fastfetch.sh
-bluefin /etc/profile.d/uwelcome.sh
-bluefin /etc/sudoers.d/001-bootc
-bluefin /usr/bin/brew-preinstall
-bluefin /usr/bin/rechunker-group-fix
-bluefin /usr/bin/ublue-bling
-bluefin /usr/bin/ublue-bling-fastfetch
-bluefin /usr/bin/ublue-fastfetch
-bluefin /usr/bin/ublue-image-info.sh
-bluefin /usr/bin/ublue-privileged-setup
-bluefin /usr/bin/ublue-system-setup
-bluefin /usr/bin/ublue-user-setup
-bluefin /usr/bin/ujust
-bluefin /usr/bin/uwelcome
-bluefin /usr/lib/systemd/system-preset/00-rechunker-group-fix.preset
-bluefin /usr/lib/systemd/system-preset/01-homebrew.preset
-bluefin /usr/lib/systemd/system-preset/01-uupd.preset
-bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset
-bluefin /usr/lib/systemd/system/brew-setup.service
-bluefin /usr/lib/systemd/system/brew-update.service
-bluefin /usr/lib/systemd/system/brew-update.timer
-bluefin /usr/lib/systemd/system/brew-upgrade.service
-bluefin /usr/lib/systemd/system/brew-upgrade.timer
-bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service
-bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer
-bluefin /usr/lib/systemd/system/flatpak-preinstall.service
-bluefin /usr/lib/systemd/system/rechunker-group-fix.service
-bluefin /usr/lib/systemd/system/ublue-system-setup.service
-bluefin /usr/lib/systemd/system/uupd-on-ac.service
-bluefin /usr/lib/systemd/system/uupd-resume.timer
-bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf
-bluefin /usr/lib/systemd/system/uupd.timer
-bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset
-bluefin /usr/lib/systemd/user/brew-preinstall.service
-bluefin /usr/lib/systemd/user/ublue-user-setup.service
-bluefin /usr/lib/tmpfiles.d/firefox-flatpak.conf
-bluefin /usr/lib/tmpfiles.d/nvidia-suspend.conf
-bluefin /usr/lib/udev/rules.d/10-switch.rules
-bluefin /usr/lib/udev/rules.d/50-framework16.rules
-bluefin /usr/lib/udev/rules.d/50-steam-horipad-controller.rules
-bluefin /usr/lib/udev/rules.d/50-usb-realtek-net.rules
-bluefin /usr/lib/udev/rules.d/50-zsa.rules
-bluefin /usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules
-bluefin /usr/lib/udev/rules.d/60-arduino-mbed.rules
-bluefin /usr/lib/udev/rules.d/70-titan-key.rules
-bluefin /usr/lib/udev/rules.d/70-u2f.rules
-bluefin /usr/lib/udev/rules.d/70-usb-printer-uaccess.rules
-bluefin /usr/lib/udev/rules.d/70-viia.rules
-bluefin /usr/lib/udev/rules.d/70-wooting.rules
-bluefin /usr/lib/udev/rules.d/71-8bitdo-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-astro_gaming-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-betop-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-bigscreen-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-google-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-hori-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-htc-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-logitech-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-mad_catz-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-microsoft-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-nacon-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-nintendo-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-nvidia-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-pdp-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-pid_codes-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-powera-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-razer-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-sony-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-thrustmaster-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules
-bluefin /usr/lib/udev/rules.d/71-valve-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-vkb_sim-gdu.rules
-bluefin /usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules
-bluefin /usr/lib/udev/rules.d/88-neutron_hifi_dac.rules
-bluefin /usr/lib/udev/rules.d/90-apple-superdrive.rules
-bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules
-bluefin /usr/libexec/brew-preinstall
-bluefin /usr/libexec/ensure-libvirt-session-config
-bluefin /usr/libexec/ublue-booted-image
-bluefin /usr/libexec/ublue-image-repo
-bluefin /usr/libexec/ublue-luks-tpm2-autounlock
-bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy
-bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
-bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules
-bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh
-bluefin /usr/share/ublue-os/bling/bling.fish
-bluefin /usr/share/ublue-os/bling/bling.sh
-bluefin /usr/share/ublue-os/bling/env.sh
-bluefin /usr/share/ublue-os/fastfetch.jsonc
-bluefin /usr/share/ublue-os/goose/config.yaml
-bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile
-bluefin /usr/share/ublue-os/homebrew/cli.Brewfile
-bluefin /usr/share/ublue-os/homebrew/cncf.Brewfile
-bluefin /usr/share/ublue-os/homebrew/experimental-ide.Brewfile
-bluefin /usr/share/ublue-os/homebrew/fonts-dev.Brewfile
-bluefin /usr/share/ublue-os/homebrew/fonts.Brewfile
-bluefin /usr/share/ublue-os/homebrew/ide.Brewfile
-bluefin /usr/share/ublue-os/homebrew/k8s-tools.Brewfile
-bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile
-bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile
-bluefin /usr/share/ublue-os/homebrew/swift.Brewfile
-bluefin /usr/share/ublue-os/homebrew/system-dx-flatpaks.Brewfile
-bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile
-bluefin /usr/share/ublue-os/just/00-entry.just
-bluefin /usr/share/ublue-os/just/apps.just
-bluefin /usr/share/ublue-os/just/default.just
-bluefin /usr/share/ublue-os/just/flutter.just
-bluefin /usr/share/ublue-os/just/shared.just
-bluefin /usr/share/ublue-os/just/system.just
-bluefin /usr/share/ublue-os/just/ujust-flags
-bluefin /usr/share/ublue-os/just/update.just
-bluefin /usr/share/ublue-os/oem/ASUS/logo
-bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile
-bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf
-bluefin /usr/share/ublue-os/oem/Framework/logo
-bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile
-bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh
-bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh
-bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh
+bluefin /etc/containers/policy.json e389eb189e5a
+bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
+bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0
+bluefin /etc/containers/registries.d/ublue-os.yaml fcd907f2e40e
+bluefin /etc/profile.d/brew-bash-completion.sh 527f96a81a95
+bluefin /etc/profile.d/brew.sh 709edd1e80f0
+bluefin /etc/profile.d/caffeinate.sh 21c6d155fb23
+bluefin /etc/profile.d/ublue-fastfetch.sh 599e28e4ddb3
+bluefin /etc/profile.d/uwelcome.sh 05316f14af47
+bluefin /etc/skel/.config/Code/User/settings.json 586c72d8dfd4
+bluefin /etc/skel/.config/ghostty/config.ghostty 07e0fe3c85ab
+bluefin /etc/skel/.local/share/flatpak/overrides/com.google.Chrome 212820a82b38
+bluefin /etc/skel/.local/share/flatpak/overrides/com.visualstudio.code a5ee93b14a8f
+bluefin /etc/sudoers.d/001-bootc 2711c6f43f8d
+bluefin /etc/xdg/mimeapps.list 2dcadfb60ea3
+bluefin /usr/bin/brew-preinstall 22638cadaab7
+bluefin /usr/bin/rechunker-group-fix 42fd1117a03e
+bluefin /usr/bin/ublue-bling 3226ec5c6c7e
+bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
+bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
+bluefin /usr/bin/ublue-image-info.sh 9b9ab427c2dd
+bluefin /usr/bin/ublue-privileged-setup 83867c49c459
+bluefin /usr/bin/ublue-system-setup 56d331e910d2
+bluefin /usr/bin/ublue-user-setup 3269aec9a104
+bluefin /usr/bin/ujust 1a5fcaa7fbd8
+bluefin /usr/bin/uwelcome fa12d23568b8
+bluefin /usr/lib/dracut/dracut.conf.d/90-passkeys-tpm.conf 270d414149af
+bluefin /usr/lib/modprobe.d/amd-legacy.conf d52a1d682333
+bluefin /usr/lib/modprobe.d/zz-nvidia-suspend.conf 66a4fcae7c32
+bluefin /usr/lib/systemd/system-preset/00-rechunker-group-fix.preset 34c503a739cb
+bluefin /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
+bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9
+bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset 8f75cf54d81e
+bluefin /usr/lib/systemd/system/brew-setup.service fc4341cafce6
+bluefin /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
+bluefin /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
+bluefin /usr/lib/systemd/system/brew-upgrade.service b137176bb4d6
+bluefin /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
+bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 4418a3103b8d
+bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer e192edebac5a
+bluefin /usr/lib/systemd/system/flatpak-preinstall.service 4f29d43bf1db
+bluefin /usr/lib/systemd/system/rechunker-group-fix.service 578c8d58eed9
+bluefin /usr/lib/systemd/system/ublue-system-setup.service 3724671e5c0e
+bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c
+bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3
+bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585
+bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65
+bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset 7edb0fd62dae
+bluefin /usr/lib/systemd/user/brew-preinstall.service 0b21387b37fb
+bluefin /usr/lib/systemd/user/ublue-user-setup.service 94125ee7ad3d
+bluefin /usr/lib/tmpfiles.d/firefox-flatpak.conf 3a9e99dbefb3
+bluefin /usr/lib/tmpfiles.d/nvidia-suspend.conf 15acb2332837
+bluefin /usr/lib/udev/rules.d/10-switch.rules 6d808244e984
+bluefin /usr/lib/udev/rules.d/50-framework16.rules 224f499cde75
+bluefin /usr/lib/udev/rules.d/50-steam-horipad-controller.rules 991b3de79dc7
+bluefin /usr/lib/udev/rules.d/50-usb-realtek-net.rules dd067d0b9e27
+bluefin /usr/lib/udev/rules.d/50-zsa.rules a0907465d38b
+bluefin /usr/lib/udev/rules.d/60-amd-s2idle-fixes.rules 71adcaa618a3
+bluefin /usr/lib/udev/rules.d/60-arduino-mbed.rules 1db3907507e5
+bluefin /usr/lib/udev/rules.d/70-titan-key.rules 3c0bf32b9b55
+bluefin /usr/lib/udev/rules.d/70-u2f.rules eb5ab4db095e
+bluefin /usr/lib/udev/rules.d/70-usb-printer-uaccess.rules 0b07802f7a58
+bluefin /usr/lib/udev/rules.d/70-viia.rules 67a66de24a69
+bluefin /usr/lib/udev/rules.d/70-wooting.rules 65c2673ba3f6
+bluefin /usr/lib/udev/rules.d/71-8bitdo-gdu.rules e48e973a533f
+bluefin /usr/lib/udev/rules.d/71-alpha_imaging_technology_co-gdu.rules 996ea3c3f94b
+bluefin /usr/lib/udev/rules.d/71-astro_gaming-gdu.rules 7cb7db5d13b9
+bluefin /usr/lib/udev/rules.d/71-betop-gdu.rules c9cfaaecf6dc
+bluefin /usr/lib/udev/rules.d/71-bigscreen-gdu.rules 92da3b11898b
+bluefin /usr/lib/udev/rules.d/71-cypress_semiconductor_corp-gdu.rules 749784266069
+bluefin /usr/lib/udev/rules.d/71-google-gdu.rules 7f5a375be50d
+bluefin /usr/lib/udev/rules.d/71-hori-gdu.rules eba1bcabf1a7
+bluefin /usr/lib/udev/rules.d/71-htc-gdu.rules 5e19844e8a7d
+bluefin /usr/lib/udev/rules.d/71-logitech-gdu.rules 1ff45a458e19
+bluefin /usr/lib/udev/rules.d/71-mad_catz-gdu.rules b903659ef447
+bluefin /usr/lib/udev/rules.d/71-microsoft-gdu.rules d28fd8a7660c
+bluefin /usr/lib/udev/rules.d/71-nacon-gdu.rules 3a8fc67400a4
+bluefin /usr/lib/udev/rules.d/71-nintendo-gdu.rules 3101166f9b04
+bluefin /usr/lib/udev/rules.d/71-nvidia-gdu.rules c2fb9df8927b
+bluefin /usr/lib/udev/rules.d/71-pdp-gdu.rules 8a771b73d3cd
+bluefin /usr/lib/udev/rules.d/71-personal_communication_systems_inc-gdu.rules 9ed2b3130a4b
+bluefin /usr/lib/udev/rules.d/71-pid_codes-gdu.rules b1b8aadc8484
+bluefin /usr/lib/udev/rules.d/71-powera-gdu.rules 4f230ea9cf4d
+bluefin /usr/lib/udev/rules.d/71-raspberry_pi_ltd-gdu.rules f327d9d8f97d
+bluefin /usr/lib/udev/rules.d/71-razer-gdu.rules a28520e485cb
+bluefin /usr/lib/udev/rules.d/71-sony-gdu.rules a8a64b7edf4c
+bluefin /usr/lib/udev/rules.d/71-thrustmaster-gdu.rules ca4b097607f6
+bluefin /usr/lib/udev/rules.d/71-uinput-dev-early-creation.rules 5183445ebd71
+bluefin /usr/lib/udev/rules.d/71-valve-gdu.rules 139f1b25429a
+bluefin /usr/lib/udev/rules.d/71-vkb_sim-gdu.rules a10746e36f24
+bluefin /usr/lib/udev/rules.d/71-zeroplus_technology_corporation-gdu.rules 4db215f77201
+bluefin /usr/lib/udev/rules.d/88-neutron_hifi_dac.rules ccb4e5e1aab2
+bluefin /usr/lib/udev/rules.d/90-apple-superdrive.rules 680e9f9c2d03
+bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules b3c18d7a28c5
+bluefin /usr/libexec/brew-preinstall b25228042a5f
+bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
+bluefin /usr/libexec/ublue-booted-image a2a256648cf9
+bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
+bluefin /usr/libexec/ublue-luks-tpm2-autounlock c460e59f61ae
+bluefin /usr/share/flatpak/preinstall.d/baobab.preinstall 0fc032c74c28
+bluefin /usr/share/flatpak/preinstall.d/nautilus-previewer.preinstall 79ef5a62bf60
+bluefin /usr/share/flatpak/preinstall.d/papers.preinstall 7f3f29a60f53
+bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793
+bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423
+bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec
+bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
+bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
+bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67
+bluefin /usr/share/ublue-os/bling/env.sh a3183df68507
+bluefin /usr/share/ublue-os/fastfetch.jsonc 1f5637d68be9
+bluefin /usr/share/ublue-os/goose/config.yaml 0e786ac52d4a
+bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile 4e72bb9b7fb9
+bluefin /usr/share/ublue-os/homebrew/cli.Brewfile 71102191157e
+bluefin /usr/share/ublue-os/homebrew/cncf.Brewfile e3b258e6e2f6
+bluefin /usr/share/ublue-os/homebrew/experimental-ide.Brewfile 0807613c2d55
+bluefin /usr/share/ublue-os/homebrew/fonts-dev.Brewfile 15678b81fbdc
+bluefin /usr/share/ublue-os/homebrew/fonts.Brewfile a23cab477177
+bluefin /usr/share/ublue-os/homebrew/ide.Brewfile ed0bfb4b5d5d
+bluefin /usr/share/ublue-os/homebrew/k8s-tools.Brewfile cdf4ba2e433f
+bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile b9d63eab1b7b
+bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile a44471b1a768
+bluefin /usr/share/ublue-os/homebrew/swift.Brewfile d984f47c730c
+bluefin /usr/share/ublue-os/homebrew/system-dx-flatpaks.Brewfile 7d7b903e145f
+bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile e76460304b95
+bluefin /usr/share/ublue-os/just/00-entry.just d2685e22fdf4
+bluefin /usr/share/ublue-os/just/apps.just a00cc9d7cf18
+bluefin /usr/share/ublue-os/just/default.just 1fa4664803ab
+bluefin /usr/share/ublue-os/just/flutter.just e5cd501c85a4
+bluefin /usr/share/ublue-os/just/shared.just f5685a89ed5e
+bluefin /usr/share/ublue-os/just/system.just d639f5b30632
+bluefin /usr/share/ublue-os/just/ujust-flags ab2cd7d8d243
+bluefin /usr/share/ublue-os/just/update.just 877103c70293
+bluefin /usr/share/ublue-os/oem/ASUS/logo 8310a590208f
+bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile 53670fc77c55
+bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf a47b72c0f26e
+bluefin /usr/share/ublue-os/oem/Framework/logo b9ced4ad8db3
+bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile bad3f897e898
+bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh 98ade63aaef6
+bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh 6eebb4a36976
+bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh d89235675c72
