@@ -474,7 +474,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                 tr("No backup of your files"),
                 tr("A copy on a USB drive keeps them if the computer breaks down."),
             )
-            .action("Set up…", Message::Checkup(CheckupMessage::OpenBackup)),
+            .action("Set up", Message::Checkup(CheckupMessage::OpenBackup)),
         ),
         Some(Backup::Last(days)) => {
             let caption = match days {
@@ -588,7 +588,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Restart the computer. If it lasts, report the problem.",
     "No backup of your files",
     "A copy on a USB drive keeps them if the computer breaks down.",
-    "Set up…",
+    "Set up",
     "Backup",
     "Back up…",
     "Last copy of your files: today.",

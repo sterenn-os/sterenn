@@ -167,9 +167,12 @@ impl<T: Tour> App<T> {
                         .apply(widget::container)
                         .center(Length::Fixed(32.0))
                         .class(bar_style([16.0; 4]))
+                        .apply(widget::container)
+                        .center_x(Length::Fixed(40.0))
                         .into()
                 } else {
-                    icon(spot.icon, 32)
+                    // The size of the other pages' row icons
+                    icon(spot.icon, 40)
                 };
                 let mut items = vec![
                     symbol,

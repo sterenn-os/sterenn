@@ -22,36 +22,53 @@ pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
     .into()
 }
 
-/// A state symbol in front of a row: done (accent color) or to look at
-/// A row's symbolic icon, the size of state_icon(), so that the texts of
-/// all rows start at the same place
+/// The width of what starts a row: an app's icon fills it, a symbol sits
+/// in its middle, so that the texts of all rows start at the same place
+const ROW_START: u16 = 40;
+
+/// A row's symbolic icon
 pub(super) fn row_icon<'a>(name: &'static str) -> Element<'a, Message> {
-    widget::icon::from_name(name).size(20).into()
+    widget::icon::from_name(name)
+        .size(20)
+        .apply(widget::container)
+        .center_x(ROW_START)
+        .into()
 }
 
+/// An app's own icon in front of a row, in color
+pub(super) fn app_icon<'a>(name: &'static str) -> Element<'a, Message> {
+    widget::icon::from_name(name).size(ROW_START).into()
+}
+
+/// A state symbol in front of a row: done (accent color) or to look at
 pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
     if !done {
-        // To do: an empty circle, which the check mark replaces
-        return widget::container(widget::space::horizontal().width(Length::Fixed(0.0)))
-            .width(20)
-            .height(20)
+        // To do: a small dimmed dot, as in a list, which the check mark
+        // replaces (an empty circle would read as a choice to click)
+        let dot = widget::container(widget::space::horizontal().width(Length::Fixed(0.0)))
+            .width(8)
+            .height(8)
             .class(theme::Container::custom(|theme| {
                 let mut color = theme.cosmic().on_bg_color();
                 color.alpha = 0.5;
                 cosmic::iced::widget::container::Style {
+                    background: Some(cosmic::iced::Background::Color(color.into())),
                     border: cosmic::iced::Border {
-                        radius: 10.0.into(),
-                        width: 2.0,
-                        color: color.into(),
+                        radius: 4.0.into(),
+                        ..Default::default()
                     },
                     ..Default::default()
                 }
-            }))
+            }));
+        return widget::container(dot)
+            .center_x(ROW_START)
+            .center_y(20)
             .into();
     }
     widget::icon::from_name("object-select-symbolic")
         .size(20)
         .apply(widget::container)
+        .center_x(ROW_START)
         .class(theme::Container::custom(|theme| {
             cosmic::iced::widget::container::Style {
                 icon_color: Some(theme.cosmic().accent_color().into()),
@@ -74,6 +91,7 @@ pub(super) fn status_icon<'a>(status: readiness::Status) -> Element<'a, Message>
     widget::icon::from_name(name)
         .size(20)
         .apply(widget::container)
+        .center_x(ROW_START)
         .class(theme::Container::custom(move |theme| {
             let cosmic = theme.cosmic();
             let color = match status {
@@ -274,26 +292,18 @@ impl<T: Tour> App<T> {
         );
         // Those who come from Linux: new to it, or the short tour
         let level = (self.origin == Some(Origin::Linux)).then(|| {
-            let buttons = [(false, "I am new to it"), (true, "I know it well")]
-                .into_iter()
-                .fold(
-                    widget::row::with_capacity(2).spacing(space_s),
-                    |row, (experienced, label)| {
-                        let button = if self.experienced == experienced {
-                            widget::button::suggested(tr(label))
-                        } else {
-                            widget::button::standard(tr(label))
-                        };
-                        row.push(button.on_press(Message::Level(experienced)))
-                    },
-                );
+            let buttons = style::choice(
+                [tr("I am new to it"), tr("I know it well")],
+                self.experienced,
+                Message::Level,
+            );
             settings::section().add(
                 settings::item_row(vec![
                     two_lines(
                         text::heading(tr("Linux and you")).into(),
                         tr("I know it well: a shorter tour, in three steps."),
                     ),
-                    buttons.into(),
+                    buttons,
                 ])
                 .spacing(space_s),
             )
@@ -343,17 +353,9 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
-        let theme_buttons = [(true, "Dark"), (false, "Light")].into_iter().fold(
-            widget::row::with_capacity(2).spacing(space_s),
-            |row, (dark, label)| {
-                let button = if self.dark == dark {
-                    widget::button::suggested(tr(label))
-                } else {
-                    widget::button::standard(tr(label))
-                };
-                row.push(button.on_press(Message::Dark(dark)))
-            },
-        );
+        let theme_buttons = style::choice([tr("Dark"), tr("Light")], !self.dark, |light| {
+            Message::Dark(!light)
+        });
         // Panel and dock (Sterenn OS's own) or one bar at the bottom, drawn
         // small: cards the size of the wallpapers below
         let dock = settings::item_row(vec![
@@ -367,8 +369,8 @@ impl<T: Tour> App<T> {
         let mut column = widget::column::with_capacity(5).spacing(space_s).push(
             settings::section()
                 .add(settings::item_row(vec![
-                    text::body(tr("Theme")).width(Length::Fill).into(),
-                    theme_buttons.into(),
+                    style::row_title(tr("Theme")).width(Length::Fill).into(),
+                    theme_buttons,
                 ]))
                 .add(dock),
         );
@@ -728,12 +730,12 @@ impl<T: Tour> App<T> {
             ),
         ));
         let backups = settings::item_row(vec![
-            row_icon("org.gnome.DejaDup"),
+            app_icon("org.gnome.DejaDup"),
             two_lines(
                 text::heading(tr("Protect your files")).into(),
                 tr("Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."),
             ),
-            widget::button::suggested(tr("Set up backups"))
+            widget::button::standard(tr("Set up backups"))
                 .on_press_maybe(
                     in_path("deja-dup")
                         .then_some(Message::Run("Set up backups", Action::Launch(&["deja-dup"]))),
@@ -742,7 +744,7 @@ impl<T: Tour> App<T> {
         ])
         .spacing(space_s);
         let belongings = settings::item_row(vec![
-            row_icon("sterenn-tour-files"),
+            app_icon("sterenn-tour-files"),
             two_lines(
                 text::heading(tr("Bring your things")).into(),
                 tr("Files, photos from a phone, bookmarks and email from before"),
@@ -758,7 +760,7 @@ impl<T: Tour> App<T> {
         // children's with their limits
         let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
             settings::item_row(vec![
-                row_icon("sterenn-parental-controls"),
+                app_icon("sterenn-parental-controls"),
                 two_lines(
                     text::heading(tr("Who uses this computer?")).into(),
                     tr("An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."),

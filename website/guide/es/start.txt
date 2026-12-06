@@ -61,7 +61,7 @@ Los **espacios de trabajo** son escritorios separados, uno por actividad: tu tra
 ## El menú rápido {#quick-menu}
 Pulsa [[Super]] + [[Alt]] + [[Espacio]] desde cualquier sitio y escribe lo que quieres hacer: «impresora», «wifi», «copia»… El menú rápido encuentra la herramienta o el ajuste adecuado. Pulsa de nuevo el atajo, o [[Esc]], para cerrarlo.
 
-!shot quick-menu | El menú rápido: un campo de búsqueda, tres acciones rápidas con sus atajos, cinco herramientas como Actualizar e Instalar aplicaciones, y Toda la caja de herramientas…. | El menú rápido.
+!shot quick-menu | El menú rápido: un campo de búsqueda, tres acciones rápidas con sus atajos, cinco herramientas como Actualizar e Instalar aplicaciones, y Toda la caja de herramientas. | El menú rápido.
 
 ## Atajos de teclado {#shortcuts}
 Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más útiles:

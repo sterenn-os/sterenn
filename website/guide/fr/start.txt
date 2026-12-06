@@ -61,7 +61,7 @@ Les **espaces de travail** sont des bureaux séparés, un par activité : votre 
 ## Le menu rapide {#quick-menu}
 Appuyez sur [[Super]] + [[Alt]] + [[Espace]] depuis n'importe où, puis tapez ce que vous voulez faire : « imprimante », « wifi », « sauvegarde »… Le menu rapide trouve le bon outil ou le bon réglage. Appuyez de nouveau sur le raccourci, ou sur [[Échap]], pour le fermer.
 
-!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Toute la boîte à outils…. | Le menu rapide.
+!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Toute la boîte à outils. | Le menu rapide.
 
 ## Raccourcis clavier {#shortcuts}
 Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les plus utiles :

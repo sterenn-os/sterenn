@@ -22,7 +22,7 @@ Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine 
 
 Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** werden mit dem Konto installiert und erlaubt: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Entfernen Sie den Haken bei denen, die nicht passen.
 
-> note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Ist ein Kind**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
+> note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Grenzen setzen**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 
 Ein Kind hat sein Passwort vergessen? Siehe [Ein Passwort ändern oder zurücksetzen](../family/#password).
 

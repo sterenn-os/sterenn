@@ -1246,8 +1246,8 @@ msgstr "Bildschirm sperren"
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"
 
-msgid "The whole toolbox…"
-msgstr "Der ganze Werkzeugkasten…"
+msgid "The whole toolbox"
+msgstr "Der ganze Werkzeugkasten"
 
 
 msgid "Shift"
@@ -1403,8 +1403,8 @@ msgstr "Schließen Sie das Laufwerk an, auf das Ihre Kopien gehen."
 msgid "The disk is almost full: {} free"
 msgstr "Der Speicher ist fast voll: {} frei"
 
-msgid "Free up space removes what nothing uses any more, without touching your files."
-msgstr "Speicherplatz freigeben entfernt, was nicht mehr gebraucht wird, ohne Ihre Dateien anzurühren."
+msgid "Free up space removes what is unused. Your files stay."
+msgstr "Entfernt Ungenutztes. Ihre Dateien bleiben."
 
 msgid "This computer stays on the version you chose, without updates."
 msgstr "Dieser Computer bleibt ohne Updates auf der gewählten Version."
@@ -1425,7 +1425,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Erlauben Sie ihn einmal und folgen Sie beim nächsten Neustart dem blauen Bildschirm."
+msgstr "Einmal erlauben, dann beim nächsten Neustart dem blauen Bildschirm folgen."
 
 msgid "A disk did not open at startup"
 msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"

@@ -25,7 +25,7 @@ const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 // crate::failure, crate::i18n...
 use sterenn_apps::{
     apps, devtools, display_size, edition, failure, flatpaks, hardware, i18n, layout, network,
-    process, style, system, toggle, units,
+    page_keys, process, style, system, toggle, units,
 };
 
 mod common;
@@ -212,6 +212,8 @@ pub enum Message {
     /// Alt + Left or the mouse's back button: one step back
     /// (tools_view.rs)
     Back,
+    /// Page Up, Page Down, Home or End (page_keys.rs)
+    Page(page_keys::PageKey),
     /// The documentation of a tool, or of the toolbox (None)
     Docs(Option<Tool>),
     /// A tool's command, to the clipboard
@@ -287,7 +289,7 @@ impl App {
             Some(_) => Task::none(),
         };
         // From the top
-        let id = cosmic::iced::widget::Id::new(SCROLL);
+        let id = cosmic::iced::widget::Id::new(page_keys::PAGE);
         Task::batch([
             opened,
             cosmic::iced::widget::scrollable::snap_to(
@@ -367,6 +369,7 @@ impl App {
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
             Message::Back => self.on_escape(),
+            Message::Page(key) => page_keys::scroll(key),
             // The card's Restart: as Update's
             Message::Overview(overview::Message::Restart) => {
                 self.route(Message::Updates(updates_page::Message::Restart))
@@ -744,6 +747,7 @@ impl Application for App {
             [
                 Some(self.updates.subscription(shown).map(Message::Updates)),
                 Some(back),
+                Some(page_keys::keys().map(Message::Page)),
                 arrows,
             ]
             .into_iter()

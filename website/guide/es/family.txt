@@ -11,9 +11,9 @@ Da a cada persona su propia cuenta, en vez de compartir una. Sus archivos quedan
 - **Otro adulto** tiene una cuenta estándar, o de administrador si también se ocupa del ordenador.
 - **Un niño** tiene una cuenta infantil, creada en Control parental: consulta [Añadir una cuenta infantil](../parental/#add-child).
 
-Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa este ordenador?**: los adultos y los niños en una sola lista, con **Añadir un adulto** y **Añadir un niño**.
+Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa este ordenador?**: los adultos y los niños en una sola lista, con **Añadir un adulto** y **Añadir un niño…**.
 
-!shot parental-family | La ventana ¿Quién usa este ordenador? muestra a Alex, adulto, y a Léa, niño, con sus límites diarios y un botón Ajustar…; luego Añadir un adulto y Añadir un niño. | ¿Quién usa este ordenador?, al final del recorrido.
+!shot parental-family | La ventana ¿Quién usa este ordenador? muestra a Alex, adulto, y a Léa, niño, con sus límites diarios y un botón Modificar… Los botones Añadir un adulto y Añadir un niño… están debajo. | ¿Quién usa este ordenador?, al final del recorrido.
 
 ## Añadir un adulto {#add-adult}
 1. Abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**.

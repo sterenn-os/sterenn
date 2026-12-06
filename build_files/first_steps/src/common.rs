@@ -63,25 +63,10 @@ impl<M> Back<M> {
     }
 }
 
-/// A tool's symbol in a round accent-colored button shape, as the dock's
-/// icons of Sterenn OS: on the toolbox's tiles and at the top of a tool
+/// A tool's symbol on a disc of the accent color (style::icon_disc): on the
+/// toolbox's tiles and at the top of a tool
 pub fn tool_icon<'a, M: 'static>(name: &'static str, size: u16) -> Element<'a, M> {
-    symbol(name, size / 2)
-        .apply(widget::container)
-        .center(Length::Fixed(f32::from(size)))
-        .class(theme::Container::custom(move |theme| {
-            let accent = theme.cosmic().accent_color();
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(cosmic::iced::Color::WHITE),
-                background: Some(cosmic::iced::Background::Color(accent.into())),
-                border: cosmic::iced::Border {
-                    radius: (f32::from(size) / 2.0).into(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            }
-        }))
-        .into()
+    crate::style::icon_disc(name, size)
 }
 
 pub use crate::i18n::fill;

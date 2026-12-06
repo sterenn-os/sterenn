@@ -132,22 +132,69 @@ pub fn page_header<'a, M: 'static>(
     title: impl Into<Cow<'a, str>> + 'a,
     caption: Option<String>,
 ) -> cosmic::Element<'a, M> {
-    use cosmic::iced::core::text::Wrapping;
+    let caption = caption.map(|caption| dim_caption(caption).wrapping(Wrapping::Word).into());
+    page_header_with(picture, title, caption.into_iter().collect(), None)
+}
+
+/// The same with any lines under the title, and a button at the end of
+/// the header (Tools' help, a child's page action). Pictures are 44 px.
+pub fn page_header_with<'a, M: 'static>(
+    picture: cosmic::Element<'a, M>,
+    title: impl Into<Cow<'a, str>> + 'a,
+    under: Vec<cosmic::Element<'a, M>>,
+    action: Option<cosmic::Element<'a, M>>,
+) -> cosmic::Element<'a, M> {
     use cosmic::iced::{Alignment, Length};
-    let lines = widget::column::with_capacity(2)
+    let lines = widget::column::with_capacity(1 + under.len())
         .spacing(2)
         .push(text::title3(title))
-        .push_maybe(caption.map(|caption| dim_caption(caption).wrapping(Wrapping::Word)))
+        .extend(under)
         .width(Length::Fill);
-    // Top-aligned: the picture and the title stay at the same place on
-    // every page, however many lines the caption has
-    widget::row::with_capacity(2)
+    // Top-aligned: the picture, the title and the button stay at the same
+    // place on every page, however many lines the caption has
+    widget::row::with_capacity(3)
         .spacing(theme::spacing().space_s)
         .align_y(Alignment::Start)
         .push(picture)
         .push(lines)
+        .push_maybe(action)
         .width(Length::Fill)
         .into()
+}
+
+/// A symbol on a disc of the accent color, as the dock draws Sterenn OS's
+/// buttons: Tools' tiles, and the picture of a page header in both apps
+pub fn icon_disc<'a, M: 'static>(name: &'static str, size: u16) -> cosmic::Element<'a, M> {
+    use cosmic::iced::Length;
+    symbol(name, size / 2)
+        .apply(widget::container)
+        .center(Length::Fixed(f32::from(size)))
+        .class(theme::Container::custom(move |theme| {
+            let accent = theme.cosmic().accent_color();
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(Color::WHITE),
+                background: Some(cosmic::iced::Background::Color(accent.into())),
+                border: cosmic::iced::Border {
+                    radius: (f32::from(size) / 2.0).into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
+/// A text field 32 px high, as the password and search fields (their
+/// symbols set their height), the buttons and the choices
+pub fn text_field<'a, M: Clone + 'static>(
+    placeholder: impl Into<Cow<'a, str>>,
+    value: impl Into<Cow<'a, str>>,
+) -> widget::TextInput<'a, M> {
+    widget::text_input(placeholder, value)
+        .padding([0, theme::spacing().space_xs])
+        .line_height(cosmic::iced::widget::text::LineHeight::Absolute(
+            32.0.into(),
+        ))
 }
 
 /// The way up one level, above a page's title, as in COSMIC Settings: a
@@ -157,15 +204,39 @@ pub fn up_link<'a, M: Clone + 'static>(
     parent: impl Into<Cow<'a, str>>,
     on_press: Option<M>,
 ) -> cosmic::Element<'a, M> {
+    // The name in the text color, readable on the translucent window too,
+    // the chevron and the mouse's hover in the accent color
+    fn style(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
+        let cosmic = theme.cosmic();
+        let mut style = widget::button::Style::new();
+        style.icon_color = Some(cosmic.accent_text_color().into());
+        style.text_color = Some(if hover {
+            cosmic.accent_text_color().into()
+        } else {
+            cosmic.on_bg_color().into()
+        });
+        style.border_radius = cosmic.corner_radii.radius_xs.into();
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
     let parent = parent.into();
     button::icon(symbol_handle("go-previous-symbolic", 16))
         .extra_small()
-        // (the chevron in line with the title under it)
-        .padding(0)
+        // A 32 px target, and no padding on the sides: the chevron stays in
+        // line with the title under it
+        .padding([8, 0])
         .name(parent.clone())
         .label(parent)
         .spacing(theme::spacing().space_xxs)
-        .class(theme::Button::Link)
+        .class(theme::Button::Custom {
+            active: Box::new(|focused, theme| style(theme, focused, false)),
+            disabled: Box::new(|theme| style(theme, false, false)),
+            hovered: Box::new(|focused, theme| style(theme, focused, true)),
+            pressed: Box::new(|focused, theme| style(theme, focused, true)),
+        })
         .on_press_maybe(on_press)
         .into()
 }
@@ -300,23 +371,29 @@ pub fn picture_button<'a, M: Clone + 'a>(
     name: String,
     on_press: M,
 ) -> cosmic::Element<'a, M> {
-    let ring = move |width: f32, alpha: f32, theme: &cosmic::Theme| {
+    // The chosen picture has a ring on its edge; the keyboard focus adds
+    // another one a little outside, as on the tiles (tile_style)
+    let ring = move |width: f32, alpha: f32, focused: bool, theme: &cosmic::Theme| {
         let mut style = widget::button::Style::new();
         style.border_radius = (f32::from(size) / 2.0).into();
         style.border_width = width;
-        let mut color: cosmic::iced::Color = theme.cosmic().accent.base.into();
-        color.a = alpha;
-        style.border_color = color;
+        let accent: cosmic::iced::Color = theme.cosmic().accent.base.into();
+        style.border_color = cosmic::iced::Color { a: alpha, ..accent };
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = accent;
+        }
         style
     };
+    let chosen = if selected { 2.0 } else { 0.0 };
     widget::button::custom(widget::image(handle).width(size).height(size))
         .class(theme::Button::Custom {
-            active: Box::new(move |focused, theme| {
-                ring(if selected || focused { 2.0 } else { 0.0 }, 1.0, theme)
+            active: Box::new(move |focused, theme| ring(chosen, 1.0, focused, theme)),
+            disabled: Box::new(move |theme| ring(0.0, 1.0, false, theme)),
+            hovered: Box::new(move |focused, theme| {
+                ring(2.0, if selected { 1.0 } else { 0.5 }, focused, theme)
             }),
-            disabled: Box::new(move |theme| ring(0.0, 1.0, theme)),
-            hovered: Box::new(move |_, theme| ring(2.0, if selected { 1.0 } else { 0.5 }, theme)),
-            pressed: Box::new(move |_, theme| ring(2.0, 1.0, theme)),
+            pressed: Box::new(move |focused, theme| ring(2.0, 1.0, focused, theme)),
         })
         .padding(0)
         .on_press(on_press)
@@ -436,13 +513,23 @@ pub fn layout_cards<'a, M: Clone + 'static>(
     on_press: impl Fn(bool) -> M,
     width: u16,
 ) -> cosmic::Element<'a, M> {
-    const PANEL_AND_DOCK: &[u8] = include_bytes!("../res/layout-panel-and-dock.svg");
-    const BOTTOM_BAR: &[u8] = include_bytes!("../res/layout-bottom-bar.svg");
+    // The panel, the dock and the window in the theme's colors
+    let (panel_and_dock, bottom_bar_drawing): (&[u8], &[u8]) = if cosmic::theme::is_dark() {
+        (
+            include_bytes!("../res/layout-panel-and-dock.svg"),
+            include_bytes!("../res/layout-bottom-bar.svg"),
+        )
+    } else {
+        (
+            include_bytes!("../res/layout-panel-and-dock-light.svg"),
+            include_bytes!("../res/layout-bottom-bar-light.svg"),
+        )
+    };
     let space_s = theme::spacing().space_s;
     let space_xxs = theme::spacing().space_xxs;
     [
-        (false, "Panel and dock", PANEL_AND_DOCK),
-        (true, "Bar at the bottom", BOTTOM_BAR),
+        (false, "Panel and dock", panel_and_dock),
+        (true, "Bar at the bottom", bottom_bar_drawing),
     ]
     .into_iter()
     .fold(

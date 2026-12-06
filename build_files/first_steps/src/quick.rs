@@ -26,7 +26,7 @@ pub const TEXTS: &[&str] = &[
     "Every key on one page",
     "Lock the screen",
     "Your windows stay open",
-    "The whole toolbox…",
+    "The whole toolbox",
     "Nothing found.",
     "Shift",
     "Escape",
@@ -335,7 +335,7 @@ impl Application for App {
         let footer = widget::row::with_capacity(2)
             .align_y(Alignment::Center)
             .push(widget::space::horizontal().width(Length::Fill))
-            .push(widget::button::standard(tr("The whole toolbox…")).on_press(Message::Toolbox));
+            .push(widget::button::standard(tr("The whole toolbox")).on_press(Message::Toolbox));
         widget::column::with_capacity(4)
             .spacing(space_xs)
             .push(search)

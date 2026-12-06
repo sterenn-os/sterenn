@@ -499,7 +499,7 @@ impl Page {
                     .title(tr("Restored"))
                     .control(column)
                     .primary_action(
-                        widget::button::suggested(tr("Close"))
+                        widget::button::standard(tr("Close"))
                             .on_press(Message::Transfer(TransferMessage::Close)),
                     )
             }

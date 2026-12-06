@@ -1247,7 +1247,7 @@ msgstr ""
 msgid "Your windows stay open"
 msgstr ""
 
-msgid "The whole toolbox…"
+msgid "The whole toolbox"
 msgstr ""
 
 
@@ -1404,7 +1404,7 @@ msgstr ""
 msgid "The disk is almost full: {} free"
 msgstr ""
 
-msgid "Free up space removes what nothing uses any more, without touching your files."
+msgid "Free up space removes what is unused. Your files stay."
 msgstr ""
 
 msgid "This computer stays on the version you chose, without updates."

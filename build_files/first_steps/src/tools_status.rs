@@ -15,7 +15,7 @@ pub const TEXTS: &[&str] = &[
     "Your last backup is {} days old",
     "Plug in the drive your copies go to.",
     "The disk is almost full: {} free",
-    "Free up space removes what nothing uses any more, without touching your files.",
+    "Free up space removes what is unused. Your files stay.",
     "This computer stays on the version you chose, without updates.",
     "Open Update to see why.",
     "An app that comes with Sterenn OS was removed",

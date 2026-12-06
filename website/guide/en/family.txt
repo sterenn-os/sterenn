@@ -11,9 +11,9 @@ Give each person their own account, rather than sharing one. Their files stay ap
 - **Another adult** gets a standard account, or an administrator one if they look after the computer too.
 - **A child** gets a child account, made in Parental controls: see [Add a child account](../parental/#add-child).
 
-At the end of the first steps tour, a parent sees **Who uses this computer?**: the adults and the children in one list, with **Add an adult** and **Add a child**.
+At the end of the first steps tour, a parent sees **Who uses this computer?**: the adults and the children in one list, with **Add an adult** and **Add a child…**.
 
-!shot parental-family | The window Who uses this computer? lists Alex, adult, and Léa, child, with the daily limits and a Set up… button; then Add an adult and Add a child. | Who uses this computer?, at the end of the tour.
+!shot parental-family | The window Who uses this computer? lists Alex, adult, and Léa, child, with the daily limits and a Change… button. The buttons Add an adult and Add a child… are below them. | Who uses this computer?, at the end of the tour.
 
 ## Add an adult {#add-adult}
 1. Open **Settings**, then **System & accounts**, then **Users**.

@@ -131,7 +131,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return self.frame(avatar(account, 52), title, None, content.into());
+            return self.frame(avatar(account, 44), title, None, content.into());
         }
         let found = self.found_apps();
         // How many are allowed, or found; and both buttons for those
@@ -242,7 +242,7 @@ impl App {
                     .width(Length::Fill),
             );
         }
-        self.frame(avatar(account, 52), title, None, content.into())
+        self.frame(avatar(account, 44), title, None, content.into())
     }
 
     /// "Applications validated by a parent" turned on or off

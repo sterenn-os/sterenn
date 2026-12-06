@@ -272,7 +272,7 @@ impl Page {
                 &name,
             )
         };
-        let mut field = widget::text_input(current, typed)
+        let mut field = crate::style::text_field(current, typed)
             .id(field_id())
             .width(Length::Fixed(FIELD_WIDTH));
         if !self.name.saving {

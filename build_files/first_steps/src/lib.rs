@@ -22,6 +22,7 @@ pub mod failure;
 pub mod flatpaks;
 pub mod hardware;
 pub mod layout;
+pub mod page_keys;
 pub mod style;
 pub mod system;
 pub mod toggle;
