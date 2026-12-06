@@ -78,7 +78,9 @@ the installed systems start.
 
 - Both ISOs together must stay under **10 GB**, R2's free tier. Over
   9.5 GB in the bucket, the upload warns and opens an issue; over 10 GB, the
-  new ISO is not published. Find what grew before publishing anything else.
+  new ISOs are not published. Each upload counts both ISOs of the run at
+  their new size, as the uploads run side by side. Find what grew before
+  publishing anything else.
 - The bucket is the repository variable `R2_BUCKET`, and its public URL,
   which the website's download buttons use, is `ISO_BASE_URL`: the bucket's
   custom domain, `https://download.sterenn-os.org`. Its r2.dev address is
@@ -197,7 +199,6 @@ step. The usual causes:
 | `--check`: "Not in po/…" | An app text missing from its template or from a language | Add it to the `.pot` and every `.po` (see CONTRIBUTING.md) |
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
-| NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` has a published vulnerability | See "A vulnerable crate" below |
@@ -365,3 +366,10 @@ their `/etc/pki/containers/sterenn.pub` by hand.
 `clean-images.yml` only lists what it would delete. Run it by hand with
 "delete" ticked to delete versions older than 90 days. It always keeps every
 `stable-YYYYMMDD` image, so users can roll back to any past stable.
+
+A build of `main` pushes and signs each image under its own tag (the
+version, or `dev-<commit>`) before its twin has passed. When the twin fails,
+that image keeps its own tag although no channel tag moved: nothing
+follows it, and `clean-images.yml` lists it after 90 days. A re-run of the
+failed jobs within a week moves the channel tags, unless they already hold
+a later commit.
