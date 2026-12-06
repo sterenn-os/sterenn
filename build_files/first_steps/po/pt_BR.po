@@ -1190,7 +1190,7 @@ msgid "Display"
 msgstr "Tela"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."
+msgstr "Grande: texto, ponteiro e janelas ficam maiores de uma só vez."
 
 msgid "Normal"
 msgstr "Normal"

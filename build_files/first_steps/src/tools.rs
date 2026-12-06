@@ -438,7 +438,7 @@ impl App {
             }
             Message::More(more::Message::Toast(ask)) => self.toast(ask, Message::More),
             // Install apps' web apps tile
-            Message::More(more::Message::WebApps) => self.route(Message::Open(Some(Tool::WebApps))),
+            Message::More(more::Message::Open(tool)) => self.route(Message::Open(Some(tool))),
             // For experienced users' Development tools: Install apps, its
             // list of developer tools open
             Message::More(more::Message::DevTools) => {

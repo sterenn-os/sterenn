@@ -5,14 +5,15 @@ lead: Make the computer yours: its look, its language and its keyboard.
 
 ## Dark or light, size and layout {#look | The look}
 1. Open **Sterenn OS Tools**, then **Make it yours**.
-2. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
-3. **Dark theme**: light text on dark backgrounds. Off: the light theme.
-4. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
-5. **Panel and dock always visible**: off, they hide when a window covers them.
+2. **Your picture**: **Change…** opens the pictures to choose from, see [Change your picture](#picture).
+3. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
+4. **Dark theme**: light text on dark backgrounds. Off: the light theme.
+5. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
+6. **Panel and dock always visible**: off, they hide when a window covers them.
 
-!shot make-it-yours | Make it yours: the display size, the dark theme, two layouts to choose from, and a button for more in Settings. | Make it yours, in Sterenn OS Tools.
+!shot make-it-yours | Make it yours: your picture, the display size, the dark theme, two layouts to choose from, and a link to more in Settings. | Make it yours, in Sterenn OS Tools.
 
-The wallpaper, the accent color, the fonts and more are in **Settings**: click **Open** next to **More in Settings**.
+The wallpaper, the accent color, the fonts and more are in **Settings**: click **More in Settings**, under the list.
 
 !shot settings | Settings, Appearance: Dark or Light, then the themes as pictures, with Sterenn Dark chosen. | The look, in Settings.
 
@@ -21,7 +22,7 @@ To bring the Sterenn OS look back after many changes, see [Repair](../troublesho
 ## Change your picture {#picture | Your picture}
 Your picture shows on the login and lock screens.
 
-1. Open **Sterenn OS Tools**, then **Your picture**. Your picture at the top left of Tools opens it too.
+1. Open **Sterenn OS Tools**, then **Make it yours**, and click **Change…** next to **Your picture**. Your picture at the top left of Tools opens it too.
 2. Click the picture you like: it changes at once.
 3. To use a photo instead, click **Open** next to **A photo of your own**. In **Settings**, click your picture, then pick a file.
 

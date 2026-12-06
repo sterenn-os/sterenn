@@ -5,14 +5,15 @@ lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier
 
 ## Sombre ou clair, taille et disposition {#look | L'apparence}
 1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
-2. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
-3. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
-4. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
-5. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
+2. **Votre image** : **Modifier…** ouvre les images au choix, voir [Changer votre image](#picture).
+3. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
+4. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
+5. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
+6. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
 
-!shot make-it-yours | À votre goût : la taille de l'affichage, le thème sombre, deux dispositions au choix et un bouton pour aller plus loin dans les Paramètres. | À votre goût, dans Outils Sterenn OS.
+!shot make-it-yours | À votre goût : votre image, la taille de l'affichage, le thème sombre, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans Outils Sterenn OS.
 
-Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Ouvrir** à côté de **Plus dans les Paramètres**.
+Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Plus dans les Paramètres**, sous la liste.
 
 !shot settings | Paramètres, Apparence : Sombre ou Clair, puis les thèmes en images, Sterenn Dark choisi. | L'apparence, dans Paramètres.
 
@@ -21,7 +22,7 @@ Pour retrouver l'apparence de Sterenn OS après beaucoup de changements, voir [R
 ## Changer votre image {#picture | Votre image}
 Votre image s'affiche sur les écrans de connexion et de verrouillage.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Votre image**. Votre image, en haut à gauche des Outils, l'ouvre aussi.
+1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**, et cliquez sur **Modifier…** à côté de **Votre image**. Votre image, en haut à gauche des Outils, l'ouvre aussi.
 2. Cliquez sur l'image qui vous plaît : elle change tout de suite.
 3. Pour mettre une photo à la place, cliquez sur **Ouvrir** à côté de **Une photo à vous**. Dans les **Paramètres**, cliquez sur votre image, puis choisissez un fichier.
 

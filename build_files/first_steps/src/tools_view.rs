@@ -33,6 +33,9 @@ impl App {
         match back {
             Back::Page(message) => self.handle(message),
             Back::Wait => Task::none(),
+            Back::Leave if self.tool == Some(Tool::Picture) => {
+                self.handle(Message::Open(Some(Tool::Look)))
+            }
             Back::Leave if self.tool.is_some() => self.handle(Message::Open(None)),
             Back::Leave => Task::none(),
         }
@@ -83,6 +86,11 @@ impl App {
             Tool::Help => vec![self.help.view().map(Message::Help)],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
             Tool::Picture => vec![self.picture.view().map(Message::Picture)],
+            Tool::Look => vec![
+                self.more
+                    .look_page(self.account.look_picture())
+                    .map(Message::More),
+            ],
             Tool::Advanced => vec![
                 self.updates.advanced(self.details_row(), Message::Updates),
                 more(more::Part::Advanced),
@@ -120,6 +128,11 @@ impl App {
                     free.then_some(Message::More(more::Message::ListOpen(None))),
                 )
             }
+            // Your picture: one level down from Make it yours
+            None if tool == Tool::Picture => style::up_link(
+                tr(Tool::Look.title()),
+                Some(Message::Open(Some(Tool::Look))),
+            ),
             None => style::up_link(tr("Toolbox"), Some(Message::Open(None))),
         };
         // A child or a standard account: the controls that need root ask

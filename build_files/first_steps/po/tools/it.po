@@ -407,6 +407,9 @@ msgstr "Caratteri Microsoft"
 msgid "Microsoft’s license applies to these fonts."
 msgstr "Questi caratteri sono soggetti alla licenza di Microsoft."
 
+msgid "Change…"
+msgstr "Modifica…"
+
 msgid "More in Settings"
 msgstr "Altro nelle Impostazioni"
 
@@ -1920,7 +1923,7 @@ msgid "Display"
 msgstr "Schermo"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
+msgstr "Grande: testo, puntatore e finestre diventano più grandi insieme."
 
 msgid "Normal"
 msgstr "Normale"
@@ -1937,8 +1940,8 @@ msgstr "Testo e finestre troppo piccoli o troppo grandi? Cambia la scala dello s
 msgid "Display settings"
 msgstr "Impostazioni dello schermo"
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
-msgstr "Scuro o chiaro, la dimensione della visualizzazione e la disposizione del desktop."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
+msgstr "La tua immagine, scuro o chiaro, la dimensione dello schermo e la disposizione del desktop."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, scuro, chiaro, disposizione, pannello, dock, barra delle applicazioni, sfondo, colori, aspetto, dimensione del testo, più grande, ingrandire, troppo piccolo"

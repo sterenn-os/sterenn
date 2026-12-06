@@ -408,6 +408,9 @@ msgstr ""
 msgid "Microsoft’s license applies to these fonts."
 msgstr ""
 
+msgid "Change…"
+msgstr ""
+
 msgid "More in Settings"
 msgstr ""
 
@@ -1938,7 +1941,7 @@ msgstr ""
 msgid "Display settings"
 msgstr ""
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
 msgstr ""
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"

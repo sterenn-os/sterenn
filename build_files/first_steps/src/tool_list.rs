@@ -16,7 +16,8 @@ pub enum Tool {
     Battery,
     Disks,
     Look,
-    /// The account's picture (tools_picture.rs)
+    /// The account's picture (tools_picture.rs): no tile, one level down
+    /// from Make it yours
     Picture,
     Nvidia,
     Fonts,
@@ -43,11 +44,11 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
     ),
     (
         // By theme, so that related tiles stay side by side whichever
-        // show: the people, the machine, then coming from another computer
+        // show: the people and the look, the machine, then coming from
+        // another computer. Your picture is in Make it yours.
         "My computer",
         &[
             Tool::Parental,
-            Tool::Picture,
             Tool::Look,
             Tool::Inside,
             Tool::Battery,
@@ -170,10 +171,11 @@ impl Tool {
             ),
             Tool::Look => (
                 "Make it yours",
-                "Dark or light, the size of the display and the layout of the desktop.",
+                "Your picture, dark or light, the size of the display and the layout of the desktop.",
                 "Theme and layout",
             ),
-            // The tour's words for the same choice
+            // The tour's words for the same choice. No tile: its caption
+            // is Make it yours' row's (more_views.rs).
             Tool::Picture => (
                 "Your picture",
                 "On the login and lock screens. One click changes it.",

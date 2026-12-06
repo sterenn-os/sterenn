@@ -407,6 +407,9 @@ msgstr "Fontes da Microsoft"
 msgid "Microsoft’s license applies to these fonts."
 msgstr "Estas fontes seguem a licença da Microsoft."
 
+msgid "Change…"
+msgstr "Alterar…"
+
 msgid "More in Settings"
 msgstr "Mais nas Configurações"
 
@@ -1920,7 +1923,7 @@ msgid "Display"
 msgstr "Tela"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Grande: o texto, o ponteiro e as janelas ficam maiores de uma só vez."
+msgstr "Grande: texto, ponteiro e janelas ficam maiores de uma só vez."
 
 msgid "Normal"
 msgstr "Normal"
@@ -1937,8 +1940,8 @@ msgstr "Texto e janelas pequenos ou grandes demais? Mude a escala da tela."
 msgid "Display settings"
 msgstr "Configurações de tela"
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
-msgstr "Escuro ou claro, o tamanho da exibição e a disposição da área de trabalho."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
+msgstr "Sua imagem, escuro ou claro, o tamanho da exibição e a disposição da área de trabalho."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, escuro, claro, layout, painel, dock, barra de tarefas, papel de parede, fundo, cores, aparência, tamanho do texto, maior, aumentar, pequeno demais"

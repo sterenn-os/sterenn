@@ -101,7 +101,7 @@ state live in a few pages, and a tool may show parts of several.
 | My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
-| | Your picture | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
+| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | | Parental controls | Opens the Parental controls app |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help | `help.rs` |

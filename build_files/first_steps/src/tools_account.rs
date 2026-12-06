@@ -11,28 +11,34 @@ pub const TEXTS: &[&str] = &["Administrator account", "Standard account", "Child
 const PICTURES: &str = "/var/lib/AccountsService/icons";
 /// The picture of an account that chose none, as on the login screen
 const DEFAULT_PICTURE: &str = "pop-robot.png";
-/// The picture's side in the header bar; drawn at twice that for sharp
-/// edges on a scaled display
+/// The picture's side in the header bar, then on Make it yours' row
+/// (more_views.rs); drawn at twice that for sharp edges on a scaled display
 const SIDE: u16 = 24;
+pub const LOOK_SIDE: u16 = 32;
 
 pub struct Account {
     name: String,
     role: &'static str,
     picture: Option<widget::image::Handle>,
+    look_picture: Option<widget::image::Handle>,
 }
 
 impl Account {
     /// The account this window runs in
     pub fn current() -> Self {
         let login = std::env::var("USER").unwrap_or_default();
-        let pixels = u32::from(SIDE) * 2;
+        let draw = |side: u16| {
+            let pixels = u32::from(side) * 2;
+            style::round_picture(&picture_file(&login), pixels).or_else(|| {
+                let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
+                style::round_picture(&default, pixels)
+            })
+        };
         Account {
             name: system::first_name_of(&login),
             role: role(system::is_admin(), housekeeping::is_child()),
-            picture: style::round_picture(&picture_file(&login), pixels).or_else(|| {
-                let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
-                style::round_picture(&default, pixels)
-            }),
+            picture: draw(SIDE),
+            look_picture: draw(LOOK_SIDE),
         }
     }
 
@@ -42,6 +48,14 @@ impl Account {
         if let Some(picture) = style::round_picture(path, u32::from(SIDE) * 2) {
             self.picture = Some(picture);
         }
+        if let Some(picture) = style::round_picture(path, u32::from(LOOK_SIDE) * 2) {
+            self.look_picture = Some(picture);
+        }
+    }
+
+    /// The picture for Make it yours' row
+    pub fn look_picture(&self) -> Option<widget::image::Handle> {
+        self.look_picture.clone()
     }
 
     /// "[picture] Marie · Administrator account", a button to Your picture
