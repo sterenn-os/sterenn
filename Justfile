@@ -657,6 +657,16 @@ lint:
     tests/lint.sh
     tests/check-personal-info.py
 
+# Lines of the apps covered by their unit tests, per file (needs
+# cargo-llvm-cov)
+coverage:
+    cd build_files/first_steps && cargo llvm-cov --workspace --summary-only
+
+# Mutation tests of the apps' shared library (needs cargo-mutants; about 25
+# minutes with 2 jobs). Survivors: build_files/first_steps/mutants.out/missed.txt
+mutants jobs="2":
+    cd build_files/first_steps && env -u CARGO_TARGET_DIR cargo mutants -p sterenn-core -j {{ jobs }}
+
 # Runs shfmt on all Bash scripts
 format:
     #!/usr/bin/env bash

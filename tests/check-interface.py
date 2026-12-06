@@ -13,6 +13,8 @@ import pathlib
 import re
 import sys
 
+TEST_MODULE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "build_files/first_steps/src"
 # The wizards, whose steps keep Back next to Next at the bottom
@@ -45,8 +47,8 @@ def fail(path, source, at, message):
 
 
 for path in sorted(SRC.glob("*.rs")):
-    # Not the unit tests
-    source = path.read_text().split("#[cfg(test)]")[0]
+    # Not the unit tests (their module, not any line marked for tests)
+    source = TEST_MODULE.split(path.read_text(), maxsplit=1)[0]
     name = path.name
     for match in re.finditer(r"\bbutton::icon\(", source):
         chain = source[match.end() :].split(";")[0][:600]

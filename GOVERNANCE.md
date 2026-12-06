@@ -13,7 +13,9 @@ review and merge pull requests, decide what the image ships and when
 ## How decisions are made
 
 - In the open, in issues, discussions and pull requests. A pull request is
-  merged once a maintainer approves it and every check is green.
+  merged once every check is green, the image build and its virtual machine
+  tests included, and a maintainer decides to merge it. With a second
+  maintainer, the one who did not open it reviews it first.
 - The people Sterenn OS is made for, families with children, come first: a
   change that makes the system harder to use for them needs a strong reason.
 - Security problems are handled in private until they are fixed
@@ -28,4 +30,4 @@ docs/maintaining.md can be invited by an owner. Maintainers follow the
 
 ## Changing this document
 
-By pull request, approved by a maintainer.
+By pull request, merged by a maintainer.

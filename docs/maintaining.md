@@ -13,7 +13,7 @@ together, [architecture.md](architecture.md).
 | Every day, 06:17 | `build.yml` | Builds both images with Fedora's updates and publishes them to `testing` (skipped if `testing` was built in the last hours) |
 | Each merge to `main` | `build.yml` | Builds, boot-tests and publishes to `dev` |
 | Each merge to `main`, and every day at 00:07 | `helpers-cache.yml` | Builds the helper stages (patched COSMIC programs, the tour and Tools) that `main`'s cache lacks, so that pull requests find them instead of building them |
-| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, and looks for published vulnerabilities in the crates of the apps and the theme tool ("Rust advisories", `cargo deny`) |
+| Mondays, 04:41 | `check-app-sources.yml` | Checks that the apps the image installs on request still exist on Flathub and Homebrew, looks for published vulnerabilities in the crates and npm packages ("Rust and npm advisories"), checks the workflows ("Workflow security", zizmor), and that `stable` is at most 15 days old and the NVIDIA edition still about 4 GB more to download |
 | Tuesdays, 12:23 | `promote-stable.yml` | Moves `stable` to the daily build from 7 days earlier, once its update tests and live ISOs pass, then publishes those ISOs |
 | After each promotion | `release-notes.yml`, `pages.yml` | Release notes and README versions, website (text and screenshots), all from the new `stable` |
 | 1st of the month | `clean-images.yml` | Lists the image versions older than 90 days (deletes only when run by hand with "delete") |
@@ -200,7 +200,10 @@ step. The usual causes:
 | NVIDIA ISO install test, btrfs errors | A known intermittent failure of the test VM | Re-run once. A second failure is a real one |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
-| "Rust advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` has a published vulnerability | See "A vulnerable crate" below |
+| "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
+| "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names; an accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
+| "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
+| "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 4 GB more to download | Change "about 4 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 
 Never skip or disable a test to get green. If the same failure happens again
@@ -228,6 +231,14 @@ When a pull request conflicts with `main`, its CI does not run: merge `main`
 into it first. In `.po` files, a conflict often ends on a `msgid` line whose
 `msgstr` is outside the conflict markers. When keeping both sides, check that
 every `msgid` still has its `msgstr` and that no text appears twice.
+
+## Test coverage
+
+The windowless code of the apps aims at 70 % of its lines covered by unit
+tests. `just coverage` prints the lines covered per file, and `just mutants`
+changes the shared library's code one spot at a time to find the changes no
+test notices (`mutants.out/missed.txt`). Run them before and after a change
+to the parental service or the helpers.
 
 ## A vulnerability report
 
@@ -273,6 +284,23 @@ every day, `stable` every Tuesday once its tests pass, and Renovate's small
 updates. What waits for a person: a COSMIC update whose pull request fails,
 a new Fedora release, a vulnerability report, and the "CI failure" issues.
 
+When a piece is lost:
+
+- The domain renews every year in December at Cloudflare Registrar, with
+  auto-renew on: keep the account's payment method current. A domain that
+  lapses can be bought by anyone, and every installed system opens it from
+  its guide buttons. If it must move, change the address where `grep -rn
+  sterenn-os.org` finds it in the apps, scripts and polkit policies; older
+  systems open the old address until they update.
+- The GitHub organization: keep its recovery codes and a second owner. If it
+  is lost, the images need a new registry path, which installed systems only
+  follow after `sudo bootc switch <new path>` by hand, and a policy for it
+  (`build_files/10-system-files.sh`), signed with the key's offline copy.
+- The signing key: as a leaked key (step 3 of "Change the signing key").
+- The Cloudflare account: the ISOs can go to another bucket (R2 keys,
+  `R2_BUCKET` and `ISO_BASE_URL`, then `build-live-iso.yml` by hand); the
+  domain goes with the account it is registered in.
+
 After four weeks with an open "CI failure" issue or a vulnerability report
 without an answer, the project counts as paused: an organization owner says
 so in a line at the top of the README, until someone takes it over. Keep a
@@ -313,18 +341,28 @@ Installed systems take only images signed with the key they hold
 
 1. Make the new pair with `cosign generate-key-pair` and keep the private
    key offline, next to the spare copy of the current one.
-2. Ship both public keys: install the new one next to `sterenn.pub`
-   (`build_files/10-system-files.sh`) and give the policy both, with
-   `keyPaths` in place of `keyPath`. Images are still signed with the old
-   key. Wait until that `stable` is four weeks old, so that computers
-   started rarely get it too.
+2. Ship both public keys: commit the current one again as
+   `cosign-previous.pub` and the new one as `cosign-next.pub`, copy them in
+   the Containerfile next to `sterenn.pub`, and give the policy all of them
+   (`build_files/10-system-files.sh`), with `keyPaths` in place of
+   `keyPath`; the image test that reads `keyPath`
+   (`build_files/99-tests.sh`) changes with it. Images are still signed with
+   the old key. Wait until that `stable` is four weeks old, so that
+   computers started rarely get it too.
 3. Put the new private key in `SIGNING_SECRET` (environment `release`) and
-   its public key in `cosign.pub`. The next build is signed with it.
-4. A few weeks later, drop the old public key.
+   its public key in `cosign.pub`. The next build is signed with it. Until
+   a build signed with the new key is 7 days old, `promote-stable.yml`
+   promotes builds signed with the old one: point its `cosign verify` lines
+   (and those of `build-live-iso.yml` and `release-notes.yml`) at
+   `cosign-previous.pub` meanwhile. `cosign-previous.pub` stays in the
+   image, so that systems can still go back to an older `stable-YYYYMMDD`.
+4. Once no `stable-YYYYMMDD` kept for rollbacks is signed with the old key,
+   drop `cosign-previous.pub`.
 
-A key that leaked goes straight to step 3, with a release note: systems
-without the new key refuse the new images until `cosign.pub` is copied to
-their `/etc/pki/containers/sterenn.pub` by hand.
+A key that leaked goes straight to step 3, without keeping the leaked key
+in the policy, and with a release note: systems without the new key refuse
+the new images until `cosign.pub` is copied to their
+`/etc/pki/containers/sterenn.pub` by hand.
 
 ### Change the other secrets
 

@@ -74,6 +74,14 @@ GNOME_ONLY+=(
     usr/share/flatpak/preinstall.d/bazaar.preinstall
     usr/share/ublue-os/bazaar
 )
+# Bluefin's other first-boot lists: Nautilus Previewer needs GNOME's file
+# manager, and Disk Usage Analyzer and Papers are in ours
+# (sterenn.preinstall), the only list a new system reads.
+GNOME_ONLY+=(
+    usr/share/flatpak/preinstall.d/baobab.preinstall
+    usr/share/flatpak/preinstall.d/nautilus-previewer.preinstall
+    usr/share/flatpak/preinstall.d/papers.preinstall
+)
 # Bluefin's Firefox prefs force hardware video decoding past Firefox's GPU
 # blocklist: Firefox's own defaults are safer. Our Firefox defaults are
 # policies (usr/lib/tmpfiles.d/sterenn-firefox.conf).
