@@ -107,10 +107,13 @@ impl App {
                 }));
             }
             let row = settings::item_row(vec![row.into()]);
-            list = list.add(if parents.len() > 1 && !self.busy {
-                widget::mouse_area(row)
-                    .on_press(Message::Code(CodeMessage::Parent(parent.user.clone())))
-                    .into()
+            // The whole row picks the parent, with the keyboard too
+            list = list.add(if parents.len() > 1 {
+                style::switch_row(
+                    row,
+                    parent.name.clone(),
+                    (!self.busy).then(|| Message::Code(CodeMessage::Parent(parent.user.clone()))),
+                )
             } else {
                 Element::from(row)
             });
@@ -138,10 +141,16 @@ impl App {
                 tr("Wrong password. {} tries left."),
                 &tries.to_string(),
             )),
-            _ => style::dim_caption(match (parents.len(), parents.first()) {
-                (1, Some(parent)) => fill(tr("{} types their password."), &parent.name),
-                _ => tr("The parent chosen types their password.").to_owned(),
-            })
+            // The code is the safer way: the password is typed in a window
+            // of the child's session
+            _ => style::dim_caption(format!(
+                "{} {}",
+                match (parents.len(), parents.first()) {
+                    (1, Some(parent)) => fill(tr("{} types their password."), &parent.name),
+                    _ => tr("The parent chosen types their password.").to_owned(),
+                },
+                tr("On a child's account, the parental code is safer.")
+            ))
             .center()
             .width(Length::Fill)
             .into(),
@@ -215,6 +224,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Use a parent's password",
     "A parent's password",
     "The parent chosen types their password.",
+    "On a child's account, the parental code is safer.",
     "{} types their password.",
     "Wrong password. 1 try left.",
     "Wrong password. {} tries left.",

@@ -38,8 +38,12 @@ When a rule does not fit, the rule changes here, for every app at once.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
-- Tiles use `style::tile_style`; one of two choices is `style::choice`
-  (two joined buttons).
+- Tiles use `style::tile_style`; one of a few choices is `style::choices`
+  (joined buttons on the ground of a standard button), never a list that
+  opens: each choice is reached with the keyboard.
+- What needs the user's attention on a first page goes at its top, in
+  `style::status_card` (Tools' alerts, the family check-up), always as high
+  so that the rows under it do not move.
 - In a list of accounts, "Administrator" goes under the person's name. The
   pictures of the login and lock screens carry no such mark.
 - Keyboard shortcuts are keycaps (`style::keycap`).
@@ -101,6 +105,7 @@ When a rule does not fit, the rule changes here, for every app at once.
 `tests/check-interface.py` refuses:
 
 - A button with only a symbol and no name.
+- A drop-down list, or a control only the mouse reaches.
 - A way back other than `style::up_link`, and "Back" outside a wizard.
 - An app window without Escape, Alt + Left and the mouse's back button
   (a window of a single page needs only Escape).

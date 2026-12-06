@@ -456,7 +456,7 @@ msgid "Windows side by side, without overlap. Super + Y turns it on or off."
 msgstr "Fenster nebeneinander, ohne Überlappung. Super + Y schaltet es um."
 
 msgid "Take a screenshot"
-msgstr "Ein Bildschirmfoto aufnehmen"
+msgstr "Bildschirmfoto aufnehmen"
 
 msgid "Super + Shift + S, or the Print Screen key"
 msgstr "Super + Umschalt + S oder die Druck-Taste"
@@ -465,10 +465,10 @@ msgid "Desktop"
 msgstr "Arbeitsfläche"
 
 msgid "See your windows and workspaces"
-msgstr "Ihre Fenster und Arbeitsflächen sehen"
+msgstr "Fenster und Arbeitsflächen sehen"
 
 msgid "Lock the screen"
-msgstr "Den Bildschirm sperren"
+msgstr "Bildschirm sperren"
 
 msgid "Switch user"
 msgstr "Benutzer wechseln"
@@ -480,10 +480,10 @@ msgid "Go from one window to the next"
 msgstr "Zwischen Fenstern wechseln"
 
 msgid "Close the window"
-msgstr "Das Fenster schließen"
+msgstr "Fenster schließen"
 
 msgid "Maximize the window"
-msgstr "Das Fenster maximieren"
+msgstr "Fenster maximieren"
 
 msgid "Workspaces"
 msgstr "Arbeitsflächen"

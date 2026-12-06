@@ -362,6 +362,9 @@ pub fn dnsmasq_args(rules: &Rules, uid: u32, log: &str) -> Vec<String> {
         let blocked = blocked(rules);
         if !blocked.is_empty() {
             args.push(format!("--address=/{}/", joined(&blocked)));
+            // The child is told when one of them is asked for
+            args.push("--log-queries".to_owned());
+            args.push(format!("--log-facility={log}"));
         }
         // The filter's exceptions skip it (a site it blocks by mistake);
         // one also blocked stays blocked. The allowed sites only count with
@@ -425,6 +428,36 @@ pub fn asked_for(queries: &[(Option<u32>, String)], reachable: &BTreeSet<String>
                 .iter()
                 .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
         });
+        if !near && !sites.contains(&site) {
+            sites.push(site);
+        }
+    }
+    sites
+}
+
+/// The blocked sites the child most likely tried to open, the first one
+/// first: a blocked name asked for on its own, rather than with the other
+/// names of a page that holds a part of it (a "Like" button, a video)
+pub fn asked_blocked(queries: &[(Option<u32>, String)], blocked: &BTreeSet<String>) -> Vec<String> {
+    let is_blocked = |name: &str| blocked.iter().any(|domain| under(name, domain));
+    let others: Vec<u32> = queries
+        .iter()
+        .filter(|(_, name)| {
+            !is_blocked(name) && !BACKGROUND.iter().any(|domain| under(name, domain))
+        })
+        .filter_map(|(when, _)| *when)
+        .collect();
+    let mut sites: Vec<String> = Vec::new();
+    for (when, name) in queries {
+        let Some(name) = site(name).filter(|name| is_blocked(name)) else {
+            continue;
+        };
+        let near = when.is_none_or(|when| {
+            others
+                .iter()
+                .any(|other| other.abs_diff(when) <= NEAR_SECONDS)
+        });
+        let site = base(&name);
         if !near && !sites.contains(&site) {
             sites.push(site);
         }
@@ -589,7 +622,12 @@ mod tests {
         assert!(address.contains("/tiktok.com/") && address.contains("/twitch.tv/"));
         assert!(normal.contains(&"--server=/vikidia.org/127.0.0.53".to_owned()));
         assert!(!normal.iter().any(|a| a.contains("google")));
-        assert!(!normal.iter().any(|a| a.contains("#") || a.contains("log")));
+        assert!(!normal.iter().any(|a| a.contains("#")));
+        // Its queries are logged, to tell the child about a blocked site;
+        // without a list of blocked sites, they are not
+        assert!(normal.contains(&format!("--log-facility={log}")));
+        let filter_only = dnsmasq_args(&rules(r#"{"web_filter":true}"#), 1001, log);
+        assert!(!filter_only.iter().any(|a| a.contains("log")));
         // Without the family filter: the usual DNS, no exceptions needed
         let unfiltered = dnsmasq_args(
             &rules(
@@ -629,6 +667,26 @@ mod tests {
         // No option of a parent's list can be anything but a site's name
         let odd = rules(r#"{"sites":{"blocked":["a.com --server=1.2.3.4","b.com/c"]}}"#);
         assert!(odd.blocked_sites.is_empty());
+    }
+
+    #[test]
+    fn blocked_asked() {
+        // A blocked site typed alone; a blocked part of another page; one
+        // next to the browser's own lookups only
+        let log = "Dec  6 10:00:00 dnsmasq[812]: query[A] www.roblox.com from 127.0.0.1\n\
+            Dec  6 10:00:00 dnsmasq[812]: config www.roblox.com is NXDOMAIN\n\
+            Dec  6 10:05:00 dnsmasq[812]: query[A] www.lemonde.fr from 127.0.0.1\n\
+            Dec  6 10:05:01 dnsmasq[812]: query[A] connect.facebook.net from 127.0.0.1\n\
+            Dec  6 10:06:00 dnsmasq[812]: query[A] firefox.settings.services.mozilla.com from 127.0.0.1\n\
+            Dec  6 10:06:01 dnsmasq[812]: query[AAAA] www.tiktok.com from 127.0.0.1\n\
+            Dec  6 10:07:00 dnsmasq[812]: query[A] roblox.com from 127.0.0.1";
+        let blocked: BTreeSet<String> = ["roblox.com", "facebook.net", "tiktok.com"]
+            .map(str::to_owned)
+            .into();
+        assert_eq!(
+            asked_blocked(&queries(log), &blocked),
+            ["roblox.com", "tiktok.com"]
+        );
     }
 
     #[test]
