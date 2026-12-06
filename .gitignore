@@ -7,3 +7,4 @@ build_files/theme/target/
 _site/
 __pycache__/
 *.whl
+build_files/first_steps/mutants.out*/

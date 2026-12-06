@@ -92,10 +92,12 @@ for package in ${build_packages}; do
         || { echo "CONTRIBUTING.md: the dnf line misses ${package} (Containerfile.helpers)"; exit 1; }
 done
 
-# Every unit and script of system_files/ is named in docs/architecture.md
+# Every unit and script of system_files/ and of the live ISO is named in
+# docs/architecture.md
 for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
     'system_files/usr/lib/systemd/user/sterenn-*' 'system_files/usr/libexec/sterenn-*' \
-    'system_files/usr/bin/sterenn-*'); do
+    'system_files/usr/bin/sterenn-*' 'iso_files/live/sterenn-*' 'iso_files/welcome/sterenn-*' \
+    | grep -v '\.svg$'); do
     name="${file##*/}"
     name="${name%.*}"
     grep -qE "${name//./\\.}([^a-z-]|$)" docs/architecture.md \

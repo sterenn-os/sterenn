@@ -496,6 +496,8 @@ systemctl is-enabled flatpak-appstream-refresh.timer
 grep -qx 'Before=flatpak-preinstall.service' /usr/lib/systemd/system/sterenn-flatpak-catalog.service
 grep -q '^ExecStart=/usr/bin/flatpak update --appstream --system' /usr/lib/systemd/system/flatpak-appstream-refresh.service
 test -f /usr/share/flatpak/preinstall.d/sterenn.preinstall
+# ... and no other first-boot list
+[[ "$(ls /usr/share/flatpak/preinstall.d)" == sterenn.preinstall ]]
 # First-boot flatpaks and `ujust reset-default-apps` install the same apps
 diff <(sed -n 's/^\[Flatpak Preinstall \(.*\)\]$/\1/p' /usr/share/flatpak/preinstall.d/sterenn.preinstall | sort) \
      <(sed -n 's/^flatpak "\(.*\)"$/\1/p' /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile | sort)
@@ -594,6 +596,14 @@ awk '/^Shipped by: / { head = 1; panel = 0 }
     panel && !head && NR <= at + 6 && /Version 3, 29 June 2007/ { ok = 1 }
     END { exit !ok }' "${licenses}/sterenn-os/THIRD-PARTY.txt"
 grep -q "source" "${licenses}/sterenn-os/README"
+# The COSMIC programs rebuilt with our changes are said to be modified, each
+# with the GPL-3.0 of its package
+for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-files-applet cosmic-store; do
+    grep -qE -- "${program}[, ]" "${licenses}/sterenn-os/README"
+    package="$(rpm -qf --qf '%{NAME}\n' "/usr/bin/${program}")"
+    grep -rqs "GNU GENERAL PUBLIC LICENSE" "${licenses}/${package}" \
+        || { echo "/usr/bin/${program}: no GPL text in ${licenses}/${package}"; exit 1; }
+done
 test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
 grep -q "^ISC License" "${licenses}/starship/LICENSE"
 # The Nerd Font symbols, the COSMIC theme bundles (wallpapers) and the cursors
@@ -1261,6 +1271,37 @@ systemctl --global is-enabled speech-dispatcher.socket
 # Homebrew sends no usage statistics
 grep -qx 'HOMEBREW_NO_ANALYTICS=1' /etc/homebrew/brew.env
 
+# How exposed our system services are (systemd-analyze security, from 0.0,
+# the most confined, to 10.0): none may get worse than its score below, so
+# a confinement line cannot go unnoticed (a better score is written in).
+# Template units through one instance. Checked after the list below.
+worse=""
+while read -r unit most; do
+    [[ -e "/usr/lib/systemd/system/${unit/@*./@.}" ]] || continue
+    score="$(systemd-analyze security --offline=true --no-pager "${unit}" 2>&1 \
+        | sed -nE 's/.*Overall exposure level for [^:]+: ([0-9.]+).*/\1/p')"
+    echo "Exposure of ${unit}: ${score:-?} (at most ${most})"
+    if [[ -z "${score}" ]] || awk -v s="${score}" -v m="${most}" 'BEGIN { exit !(s > m) }'; then
+        worse+=" ${unit}"
+    fi
+done <<'UNITS'
+sterenn-family-dns@lea.service 3.2
+sterenn-parental-rules-move.service 5.9
+sterenn-switch-user.service 6.9
+sterenn-flatpak-catalog.service 7.7
+sterenn-flatpark-off.service 7.7
+sterenn-login-pictures.service 7.7
+sterenn-migrate-defaults.service 7.7
+sterenn-nvidia-flatpak-gl.service 7.7
+sterenn-user-defaults.service 7.7
+sterenn-parental-controls.service 7.8
+sterenn-update-check.service 7.9
+sterenn-family-folder.service 8.0
+sterenn-signed-updates.service 8.1
+sterenn-root-mount-options.service 8.3
+sterenn-login-screen@tty2.service 9.6
+UNITS
+
 # What the build changed in its base, and Bluefin's files that run or give
 # rights (build.sh, 10-system-files.sh): a change shows here and fails the
 # build until it has had a look and image-diff/<image>.txt says so. The lines
@@ -1278,5 +1319,9 @@ if ! diff -u <(grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | gre
     echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
     echo "Once checked, this is the list to write there:"
     cat /tmp/image-state/changes
+    exit 1
+fi
+if [[ -n "${worse}" ]]; then
+    echo "::error::More exposed than their score in 99-tests.sh:${worse}"
     exit 1
 fi

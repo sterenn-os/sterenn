@@ -39,7 +39,9 @@ for name in flatpak rpm-ostree umount mount chown groupadd usermod \
 done
 # Fail on request: FAILING="chpasswd" or "systemctl"
 stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
-stub chpasswd '[[ " ${FAILING:-} " != *" chpasswd "* ]]'
+# (stubs that are given text read all of it, as the real programs do: a
+# printf into a stub that ended first would fail with a broken pipe)
+stub chpasswd 'cat > /dev/null; [[ " ${FAILING:-} " != *" chpasswd "* ]]'
 # What the service keeps about an account: forget erases it, unless it fails;
 # a parental code is saved as it came (code-set) and checked against it
 # (code-check: 10 when wrong)
@@ -54,7 +56,8 @@ stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
 stub systemd-escape 'echo "unit.mount"'
 stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1; the driver key never enrolled
-stub mokutil '[[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
+stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
+[[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
 # bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS; FAILING="rollback"
 # or "upgrade"
 stub bootc 'case "$1" in

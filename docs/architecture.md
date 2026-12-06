@@ -251,6 +251,7 @@ refuse everything else.
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
 | `flatpak-nuke-fedora.service` (Universal Blue) | At boot | Takes Fedora's Flatpak remote away, so that apps come from Flathub |
+| `sterenn-live-timezone.service` (live ISO only, `iso_files/live/`) | At boot of the live session, unless `inst.geoloc=0` | Sets the time zone from the network, so the installer offers the right one (`sterenn-live-timezone`) |
 
 Scripts of `system_files/` that the tables above do not name:
 

@@ -74,8 +74,8 @@ Sterenn OS is an independent image built on Fedora Atomic and the
 [ublue-os/image-template](https://github.com/ublue-os/image-template)
 repository. It is not part of, affiliated with or endorsed by
 [Fedora](https://fedoraproject.org/), Universal Blue, Bluefin or
-[COSMIC](https://github.com/pop-os/cosmic-epoch). Other names and logos,
+[COSMIC™](https://github.com/pop-os/cosmic-epoch). Other names and logos,
 COSMIC (System76) and Fedora (Red Hat) among them, are trademarks of their
 owners. The licences of what the image ships are in `/usr/share/licenses`,
-ours and those of the crates in our programs in
-`/usr/share/licenses/sterenn-os`.
+ours, those of the crates in our programs and the list of COSMIC programs
+the image rebuilds with changes in `/usr/share/licenses/sterenn-os`.
