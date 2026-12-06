@@ -760,8 +760,8 @@ fi
 # with cosmic-randr (src/display_size.rs)
 command -v cosmic-randr >/dev/null
 
-# Sterenn OS Tools: its launchers (the Updates one opens its Updates page;
-# the earlier program name still does), its translations, the root helpers
+# Sterenn OS Tools: its launchers (the Updates one opens its Updates page,
+# so does /usr/libexec/sterenn-updates), its translations, the root helpers
 # it runs with pkexec (polkit actions, limited to those programs), the
 # scripts it shares with `ujust clean-system` and `ujust report-bug`, and
 # uupd going through the bootc wrapper that keeps a version left behind from
@@ -982,8 +982,8 @@ cmp /ctx/applets/cosmic-applets /usr/bin/cosmic-applets
 cmp "$(readlink -f /usr/bin/cosmic-applet-power)" /ctx/applets/cosmic-applets
 grep -q '/usr/libexec/sterenn-switch-user' /usr/bin/cosmic-applets
 
-# COSMIC compositor: our rebuild, black until the wallpaper is drawn
-# (build_files/compositor/build.sh)
+# COSMIC compositor: our rebuild, black until the wallpaper is drawn and
+# steady without a graphics card (build_files/compositor/build.sh)
 cmp /ctx/compositor/cosmic-comp /usr/bin/cosmic-comp
 
 # COSMIC Store: our rebuild, with FlatPark as a recommended source (off) read
@@ -1190,8 +1190,13 @@ if unexpected="$(grep -vE "${allowed_repos}" <<<"${enabled_repos}")"; then
 fi
 
 # No ESP automount on /boot, which made ostree drop staged updates
-# (50-services.sh)
+# (50-services.sh). ostree 2026.7 has the fix: the build log says when the
+# image gets it, and the mask can go after an update test.
 [[ "$(readlink /etc/systemd/system-generators/systemd-gpt-auto-generator)" == /dev/null ]]
+ostree_version="$(rpm -q --qf '%{VERSION}' ostree)"
+if [[ "$(printf '%s\n' 2026.7 "${ostree_version}" | sort -V | head -1)" == 2026.7 ]]; then
+    echo "::notice::ostree ${ostree_version} has the /boot fix: the systemd-gpt-auto-generator mask of 50-services.sh can go"
+fi
 
 # Signature check turned on for systems switched to Sterenn OS without it
 test -x /usr/libexec/sterenn-signed-updates

@@ -2,8 +2,8 @@
 # Replaces ublue-os/brew's brew.sh. Homebrew belongs to the first user
 # (brew-setup.service gives /home/linuxbrew to UID 1000): other accounts,
 # such as the login screen's, which runs through a login shell, cannot run it
-# and printed "brew: Permission denied" on the screen before the login screen
-# appeared. So brew is only set up when this user can run it.
+# and would print "brew: Permission denied" on the screen. So brew is only set
+# up when this user can run it.
 # System programs come first in PATH, so brew cannot replace them (dbus...).
 if [ -z "${HOMEBREW_PREFIX:-}" ] && [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
   case ":${PATH}:" in

@@ -171,6 +171,7 @@ for deploy in aaa.0 bbb.1; do
     printf '%s\n' "wheel:x:10:alex" > "${etc}/group"
     printf '%s\n' 'root:!locked::0:99999:7:::' 'alex:$y$old$alex:20000:0:99999:7:::' \
         'lea:$y$old$lea:20000:0:99999:7:::' 'gdm:!!:20000::::::' > "${etc}/shadow"
+    chmod 0600 "${etc}/shadow"
 done
 stub lsblk 'printf "%s\n" "/dev/vda1 vfat" "/dev/vda3 crypto_LUKS"
 [[ ! -e "${T}/opened" ]] || echo "/dev/mapper/sterenn-reset-0 btrfs"'
@@ -190,7 +191,6 @@ reset_password() { # input lines, then the variables
     output="$(printf '%s\n' "${input}" | env PATH="${STUBS}:${PATH}" DISK="${D}" "$@" \
         bash "${T}/reset-password" 2>&1)" || status=$?
 }
-inode="$(stat -c %i "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow")"
 # A wrong passphrase, the right one, the first account (Alex), the password twice
 reset_password $'wrong\nsecret\n1\nnew pass\nnew pass' PASSPHRASE=secret
 for deploy in aaa.0 bbb.1; do
@@ -203,8 +203,11 @@ for deploy in aaa.0 bbb.1; do
         && grep -qxF 'gdm:!!:20000::::::' "${shadow}"; } \
         && ok || fail "reset password in ${deploy}: ${output} ($(cat "${shadow}"))"
 done
-[[ "$(stat -c %i "${D}/root/ostree/deploy/default/deploy/aaa.0/etc/shadow")" == "${inode}" ]] \
-    && ok || fail "reset password: shadow replaced by another file (its SELinux label would go)"
+# Replaced in one step, with the same rights; the old file kept as shadow-
+etc="${D}/root/ostree/deploy/default/deploy/aaa.0/etc"
+{ [[ "$(stat -c %a "${etc}/shadow")" == 600 && ! -e "${etc}/.shadow.sterenn" ]] \
+    && grep -qxF 'alex:$y$old$alex:20000:0:99999:7:::' "${etc}/shadow-"; } \
+    && ok || fail "reset password: the file's rights or the old copy ($(ls -la "${etc}"))"
 grep -q "Alex), administrator" <<<"${output}" && ! grep -q "gdm" <<<"${output}" \
     && ok || fail "reset password: the list of accounts (${output})"
 grep -q "subvolid=5 /dev/mapper/sterenn-reset-0" "${LOG}" && ok || fail "reset password: mounted $(grep mount "${LOG}")"

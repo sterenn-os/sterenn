@@ -8,6 +8,9 @@ vec3 hex(int h) { return srgb(vec3(float((h >> 16) & 255), float((h >> 8) & 255)
 // little in front.
 const vec3 SUN = vec3(-.52, .56, .645);
 
+// hash12, hash13, hash33 ("Hash without Sine"), the distance functions and
+// smin are published under the MIT licence, aces is a published curve fit:
+// branding/shader-notices.txt
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float hash13(vec3 p3) { p3 = fract(p3 * .1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
 vec3 hash33(vec3 p3) { p3 = fract(p3 * vec3(.1031, .1030, .0973)); p3 += dot(p3, p3.yxz + 33.33); return fract((p3.xxy + p3.yxx) * p3.zyx); }

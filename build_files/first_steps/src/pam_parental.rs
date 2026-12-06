@@ -24,6 +24,8 @@ const LOG_NOTICE: c_int = 5;
 const CHECK: &str = "/usr/libexec/sterenn-parental-daemon";
 /// The check only reads a few small files: it answers at once
 const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
+/// A refusal whose message did not come (the check's own text, untranslated)
+const REFUSED: &str = "Parental controls do not allow logging in now. Ask a parent.";
 
 // From libpam, which loads this module (no link: the symbols are the ones of
 // the libpam of the program that logs in)
@@ -93,9 +95,12 @@ fn refusal_by(check: &str, user: &str, timeout: Duration) -> Option<String> {
     if !message.is_empty() {
         return Some(message);
     }
-    // No reason given: the general message
-    let output = output_within(Command::new(check).arg("refusal").env_clear(), timeout)?;
-    Some(String::from_utf8_lossy(&output.stdout).trim().to_owned())
+    // No reason given: the general message, in the system's language. The
+    // check said no, so the login stays refused even without it
+    let general = output_within(Command::new(check).arg("refusal").env_clear(), timeout)
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .filter(|message| !message.is_empty());
+    Some(general.unwrap_or_else(|| REFUSED.to_owned()))
 }
 
 /// # Safety
@@ -203,6 +208,12 @@ mod tests {
             refused(&general, CHECK_TIMEOUT).as_deref(),
             Some("Ask a parent.")
         );
+        // Refused, and the general message does not come: still refused
+        let silent = check(
+            "silent",
+            "[ \"$1\" = refusal ] && { sleep 5; exit 0; }; exit 1",
+        );
+        assert_eq!(refused(&silent, short).as_deref(), Some(REFUSED));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

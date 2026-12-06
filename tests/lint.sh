@@ -101,6 +101,17 @@ for file in $(git ls-files 'system_files/usr/lib/systemd/system/sterenn-*' \
     grep -qE "${name//./\\.}([^a-z-]|$)" docs/architecture.md \
         || { echo "docs/architecture.md: ${file} is in none of its tables"; exit 1; }
 done
+# and so is every command-line mode: an option the parsers compare the
+# arguments with, a subcommand of the service or of the Family folder
+src=build_files/first_steps/src
+modes="$(grep -ohE '(arg == |Some\()"--[a-z-]+"|^ +"--[a-z-]+" =>' "${src}"/*.rs | grep -oE -- '--[a-z-]+')
+$(for file in "${src}/parental_daemon.rs" "${src}/family_folder.rs"; do
+    sed -n '/^fn main()/,/^}/p' "${file}" | grep -oE 'Some\("[a-z-]+"\) =>' | cut -d'"' -f2
+done)"
+for mode in ${modes}; do
+    grep -qE -- "[\` ]${mode}([\` ]|$)" docs/architecture.md \
+        || { echo "docs/architecture.md: the mode ${mode} is in none of its tables"; exit 1; }
+done
 
 # A comment stays short too: a block of more than 12 lines is documentation
 # (docs/, a script's --help)

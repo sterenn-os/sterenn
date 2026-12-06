@@ -6,9 +6,7 @@
 
 use super::*;
 
-/// Applications validated by a parent: stops what the children with that
-/// option may not run (see parental_apps.rs), as it starts (the kernel's
-/// exec events, exec_events.rs) and every 2 s
+/// The thread of the check above; it never returns
 pub(super) fn watch_apps() {
     const EVERY: Duration = Duration::from_secs(2);
     /// The installed applications are read again after this (new ones)
@@ -26,10 +24,15 @@ pub(super) fn watch_apps() {
     let mut admins = admins();
     let mut watcher = Watcher::default();
     loop {
-        // The programs started meanwhile, at once
+        // The programs started meanwhile, at once; past EVERY the rest wait
+        // for the next turn, so that a burst of programs never holds it up
         let next = Instant::now() + EVERY;
         while let Some(events) = &started {
-            match events.recv_timeout(next.saturating_duration_since(Instant::now())) {
+            let left = next.saturating_duration_since(Instant::now());
+            if left.is_zero() {
+                break;
+            }
+            match events.recv_timeout(left) {
                 Ok(pid) => watcher.started(pid),
                 Err(std::sync::mpsc::RecvTimeoutError::Timeout) => break,
                 Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => started = None,

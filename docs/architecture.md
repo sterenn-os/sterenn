@@ -29,7 +29,7 @@ small patch, so that they keep Fedora's version and build flags:
 | Folder | Program | Why | Goes when |
 | --- | --- | --- | --- |
 | `build_files/greeter` | Login and lock screens | Our wallpaper, the row of accounts, "Switch user" | "Switch user": once COSMIC has its own (the build stops then). The rest is Sterenn OS's own and stays |
-| `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash | Once COSMIC's color before the wallpaper is black or follows the theme |
+| `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash. Without a graphics card (virtual machines without 3D), window captures and the workspaces overview no longer end the session | Color: once COSMIC's color before the wallpaper is black or follows the theme. Captures: once COSMIC's software renderer gets the shaders itself and the overview uses the separate software renderer (each change says so in `build.sh`) |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
 | `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there |
 | `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it; COSMIC Store's untranslated texts translated; no system update offered while a version left with "Go back" is set aside | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them. The system update: once COSMIC Store knows the versions set aside |
@@ -80,6 +80,9 @@ sizes, the way back, the errors, the texts.
 | `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
 | `sterenn-tour --shortcuts` | The "Keyboard shortcuts" app |
 | `sterenn-tour --belongings` | "Bring your things" from the old computer |
+| `sterenn-tour --phone` | "Send without a cable": how to send photos and files between a phone and the computer with LocalSend (its launcher) |
+| `sterenn-tour --check` | No window: every text of the tours is in their catalog (the image test) |
+| `sterenn-tour --check-shortcuts FILE...` | No window: every shortcut of the sheet is one COSMIC has, in its defaults or the files given (the image test) |
 
 ### Sterenn OS Tools (`tools.rs`)
 
@@ -112,6 +115,10 @@ state live in a few pages, and a tool may show parts of several.
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
 | `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
+| `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
+| `sterenn-tools --older` | No window: the older stable versions Update would offer |
+| `sterenn-tools --switch-user-failed` | No window: says in the session's language that the screen could not be locked (`sterenn-switch-user`) |
+| `sterenn-tools --check` | No window: every text of Tools is in its catalog (the image test) |
 
 Each button runs the same program as the matching `ujust` command, so the
 terminal and the window do the same thing. A change that fails always shows
@@ -129,9 +136,14 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
 | `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
+| `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
+| `sterenn-parental-daemon refusal` | root, from PAM | The login screen's message, in the system's language, when `login-check` refuses without one |
+| `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
+| `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
+| `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Counted with the codes: same tries, same wait (`parental_code_check.rs`) |
 
 Rules are JSON files in `/var/lib/sterenn/parental-rules/<user>.json`, the
 same whichever version of the system starts (older images kept them in
@@ -232,6 +244,7 @@ refuse everything else.
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
 | `sterenn-nvidia-flatpak-gl.service` | At boot (NVIDIA image) | The Flatpak NVIDIA GL extensions matching the driver |
 | `sterenn-root-mount-options.service` | At boot | The btrfs options the installer wrote for `/` (compression) |
+| `flatpak-nuke-fedora.service` (Universal Blue) | At boot | Takes Fedora's Flatpak remote away, so that apps come from Flathub |
 
 Scripts of `system_files/` that the tables above do not name:
 
@@ -250,6 +263,22 @@ Scripts of `system_files/` that the tables above do not name:
 
 The lint (`tests/lint.sh`) fails when one of `system_files/`'s units or
 scripts is in none of these tables.
+
+Variables the programs read, for the tests and the screenshots:
+
+| Variable | Read by | What |
+| --- | --- | --- |
+| `STERENN_TOOLS_PREVIEW` | Tools (`common.rs`) | A page shown as the screenshot test needs it: `failure`, `developer-tools`, `games` or `offline` |
+| `STERENN_PARENTAL_PREVIEW` | Parental controls, `--more-time` | The code (`code`) or the password (`password`) step at once |
+| `STERENN_UPDATES_STATUS_JSON`, `STERENN_UPDATES_FOUND_JSON` | Tools (`updates_status.rs`) | Files read in place of `bootc status --json` and of the version the last check found |
+| `STERENN_OS_RELEASE` | The apps (`edition.rs`) | A file read in place of `/usr/lib/os-release` |
+| `STERENN_REPORT_ERROR` | `sterenn-report-bug` | The error a failure card adds to the bug report |
+| `STERENN_DEFAULTS_DIR`, `STERENN_MANIFEST`, `STERENN_PREVIOUS` | `sterenn-migrate-defaults` | Its folders and lists, for its test (`build_files/migrate-defaults-test.sh`) |
+| `STERENN_TIPS_DIR` | `sterenn-tips` | The folder of the tips |
+
+The lint also fails when a command-line mode of the programs (an option
+their parsers compare, a subcommand of the service or of the Family folder)
+is in none of the tables above.
 
 ## Tests
 

@@ -72,12 +72,13 @@ def text_problems(text, terms):
 
 
 def picture_metadata(data):
-    """Whether a PNG, JPEG or WebP picture holds text, EXIF, XMP or IPTC data."""
+    """Whether a PNG, JPEG or WebP picture holds text, EXIF, XMP or IPTC data,
+    content credentials, a colour profile or the time it was made."""
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         position = 8
         while position + 8 <= len(data):
             length, kind = struct.unpack(">I4s", data[position:position + 8])
-            if kind in (b"tEXt", b"iTXt", b"zTXt", b"eXIf"):
+            if kind in (b"tEXt", b"iTXt", b"zTXt", b"eXIf", b"tIME", b"caBX", b"iCCP"):
                 return True
             if kind == b"IEND":
                 break
@@ -86,7 +87,8 @@ def picture_metadata(data):
         position = 2
         while position + 4 <= len(data) and data[position] == 0xFF:
             marker = data[position + 1]
-            if marker in (0xE1, 0xED, 0xFE):  # EXIF or XMP, IPTC, comment
+            # EXIF or XMP, colour profile, content credentials, IPTC, comment
+            if marker in (0xE1, 0xE2, 0xEB, 0xED, 0xFE):
                 return True
             if marker == 0xDA:  # the image itself
                 break
@@ -95,7 +97,7 @@ def picture_metadata(data):
         position = 12
         while position + 8 <= len(data):
             kind, length = struct.unpack("<4sI", data[position:position + 8])
-            if kind in (b"EXIF", b"XMP "):
+            if kind in (b"EXIF", b"XMP ", b"ICCP"):
                 return True
             position += 8 + length + length % 2
     return False

@@ -183,15 +183,11 @@ fn first_tool(args: &[String]) -> Option<Tool> {
             .into_iter()
             .find(|tool| tool.name() == name && *tool != Tool::Parental);
     }
-    // One option per tool, for launchers and links that open it directly
+    // The Updates launcher's option, and the tour's "Bring your things"
+    // (Change computers, choosing a settings file: more.rs)
     options.iter().find_map(|arg| match arg.as_str() {
         "--updates" => Some(Tool::Update),
-        "--maintenance" => Some(Tool::Space),
-        "--computer" => Some(Tool::Inside),
-        "--software" => Some(Tool::Apps),
-        "--appearance" => Some(Tool::Look),
         "--restore" => Some(Tool::Transfer),
-        "--help-page" => Some(Tool::Help),
         _ => None,
     })
 }
