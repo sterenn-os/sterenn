@@ -942,10 +942,10 @@ msgid "Move the window"
 msgstr "Fenster verschieben"
 
 msgid "Move the window there"
-msgstr "Fenster dorthin verschieben"
+msgstr "Dorthin verschieben"
 
 msgid "Next or previous workspace"
-msgstr "Nächste oder vorherige Arbeitsfläche"
+msgstr "Nächste oder vorherige"
 
 msgid "Web browser"
 msgstr "Webbrowser"

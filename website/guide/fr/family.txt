@@ -11,9 +11,9 @@ Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses f
 - **Un autre adulte** reçoit un compte standard, ou administrateur s'il s'occupe aussi de l'ordinateur.
 - **Un enfant** reçoit un compte enfant, créé dans Contrôle parental : voir [Ajouter un compte enfant](../parental/#add-child).
 
-À la fin du tour Premiers pas, un parent voit **Qui utilise cet ordinateur ?** : les adultes et les enfants dans une seule liste, avec **Ajouter un adulte** et **Ajouter un enfant**.
+À la fin du tour Premiers pas, un parent voit **Qui utilise cet ordinateur ?** : les adultes et les enfants dans une seule liste, avec **Ajouter un adulte** et **Ajouter un enfant…**.
 
-!shot parental-family | La fenêtre Qui utilise cet ordinateur ? montre Alex, adulte, et Léa, enfant, avec ses limites par jour et un bouton Régler… ; puis Ajouter un adulte et Ajouter un enfant. | Qui utilise cet ordinateur ?, à la fin du tour.
+!shot parental-family | La fenêtre Qui utilise cet ordinateur ? montre Alex, adulte, et Léa, enfant, avec ses limites par jour et un bouton Modifier… ; puis Ajouter un adulte et Ajouter un enfant…. | Qui utilise cet ordinateur ?, à la fin du tour.
 
 ## Ajouter un adulte {#add-adult}
 1. Ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**.

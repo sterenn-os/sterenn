@@ -190,7 +190,7 @@ impl<T: Tour> App<T> {
             .push(
                 widget::row::with_capacity(2)
                     .push(widget::space::horizontal())
-                    .push(widget::button::suggested(tr("Close")).on_press(Message::Exit)),
+                    .push(widget::button::standard(tr("Close")).on_press(Message::Exit)),
             )
             .padding(space_l)
             .apply(widget::container)

@@ -136,7 +136,7 @@ impl App {
                 .spacing(space_s)
                 .align_y(Alignment::Center)
                 .push(
-                    widget::text_input(example, &self.site)
+                    style::text_field(example, &self.site)
                         .on_input(Message::SiteInput)
                         .on_submit(|_| Message::AddSite)
                         .width(Length::Fill),
@@ -228,7 +228,7 @@ impl App {
                 .width(Length::Fill),
         );
         self.frame(
-            avatar(account, 52),
+            avatar(account, 44),
             fill(title, &account.name),
             None,
             content.into(),

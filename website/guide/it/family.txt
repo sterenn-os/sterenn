@@ -11,9 +11,9 @@ Dai a ogni persona il suo account, invece di condividerne uno. I suoi file resta
 - **Un altro adulto** ha un account standard, o amministratore se si occupa anche lui del computer.
 - **Un figlio** ha un account per bambini, creato in Controllo parentale: vedi [Aggiungere un account per un figlio](../parental/#add-child).
 
-Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i bambini in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino**.
+Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?**: gli adulti e i bambini in un solo elenco, con **Aggiungi un adulto** e **Aggiungi un bambino…**.
 
-!shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Imposta…; poi Aggiungi un adulto e Aggiungi un bambino. | Chi usa questo computer?, alla fine del tour.
+!shot parental-family | La finestra Chi usa questo computer? mostra Alex, adulto, e Léa, bambino, con i limiti di ogni giorno e un pulsante Modifica…; poi Aggiungi un adulto e Aggiungi un bambino…. | Chi usa questo computer?, alla fine del tour.
 
 ## Aggiungere un adulto {#add-adult}
 1. Apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**.

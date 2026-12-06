@@ -22,7 +22,7 @@ Each child has their own account: their files, their wallpaper and their rules.
 
 The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** are installed and allowed with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Untick those that do not fit.
 
-> note: **An account that already exists?** Under **Other accounts**, click **This is a child** next to it. To add the adults of the house too, see [An account for each person](../family/#accounts).
+> note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. To add the adults of the house too, see [An account for each person](../family/#accounts).
 
 A child forgot their password? See [Change or reset a password](../family/#password).
 

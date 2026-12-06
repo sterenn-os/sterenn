@@ -274,26 +274,18 @@ impl<T: Tour> App<T> {
         );
         // Those who come from Linux: new to it, or the short tour
         let level = (self.origin == Some(Origin::Linux)).then(|| {
-            let buttons = [(false, "I am new to it"), (true, "I know it well")]
-                .into_iter()
-                .fold(
-                    widget::row::with_capacity(2).spacing(space_s),
-                    |row, (experienced, label)| {
-                        let button = if self.experienced == experienced {
-                            widget::button::suggested(tr(label))
-                        } else {
-                            widget::button::standard(tr(label))
-                        };
-                        row.push(button.on_press(Message::Level(experienced)))
-                    },
-                );
+            let buttons = style::choice(
+                [tr("I am new to it"), tr("I know it well")],
+                self.experienced,
+                Message::Level,
+            );
             settings::section().add(
                 settings::item_row(vec![
                     two_lines(
                         text::heading(tr("Linux and you")).into(),
                         tr("I know it well: a shorter tour, in three steps."),
                     ),
-                    buttons.into(),
+                    buttons,
                 ])
                 .spacing(space_s),
             )
@@ -343,17 +335,9 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
-        let theme_buttons = [(true, "Dark"), (false, "Light")].into_iter().fold(
-            widget::row::with_capacity(2).spacing(space_s),
-            |row, (dark, label)| {
-                let button = if self.dark == dark {
-                    widget::button::suggested(tr(label))
-                } else {
-                    widget::button::standard(tr(label))
-                };
-                row.push(button.on_press(Message::Dark(dark)))
-            },
-        );
+        let theme_buttons = style::choice([tr("Dark"), tr("Light")], !self.dark, |light| {
+            Message::Dark(!light)
+        });
         // Panel and dock (Sterenn OS's own) or one bar at the bottom, drawn
         // small: cards the size of the wallpapers below
         let dock = settings::item_row(vec![
@@ -367,8 +351,8 @@ impl<T: Tour> App<T> {
         let mut column = widget::column::with_capacity(5).spacing(space_s).push(
             settings::section()
                 .add(settings::item_row(vec![
-                    text::body(tr("Theme")).width(Length::Fill).into(),
-                    theme_buttons.into(),
+                    style::row_title(tr("Theme")).width(Length::Fill).into(),
+                    theme_buttons,
                 ]))
                 .add(dock),
         );

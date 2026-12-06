@@ -226,7 +226,7 @@ msgid "Device updates"
 msgstr "Mises à jour des appareils"
 
 msgid "New versions of the BIOS, SSD, dock… from their makers."
-msgstr "Nouvelles versions du BIOS, du SSD, de la station d’accueil… publiées par leurs fabricants."
+msgstr "Nouvelles versions du BIOS, du SSD, de la station d’accueil… de leurs fabricants."
 
 msgid "Open"
 msgstr "Ouvrir"
@@ -1237,8 +1237,8 @@ msgstr "Verrouiller l’écran"
 msgid "Your windows stay open"
 msgstr "Vos fenêtres restent ouvertes"
 
-msgid "The whole toolbox…"
-msgstr "Toute la boîte à outils…"
+msgid "The whole toolbox"
+msgstr "Toute la boîte à outils"
 
 
 msgid "Shift"
@@ -1394,8 +1394,8 @@ msgstr "Branchez le disque où vont vos copies."
 msgid "The disk is almost full: {} free"
 msgstr "Le disque est presque plein : {} libres"
 
-msgid "Free up space removes what nothing uses any more, without touching your files."
-msgstr "Libérer de l’espace supprime ce qui ne sert plus, sans toucher à vos fichiers."
+msgid "Free up space removes what is unused. Your files stay."
+msgstr "Libérer de l’espace supprime l’inutile. Vos fichiers restent."
 
 msgid "This computer stays on the version you chose, without updates."
 msgstr "Cet ordinateur reste sur la version choisie, sans mises à jour."

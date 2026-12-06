@@ -22,7 +22,7 @@ Ogni bambino ha il suo account: i suoi file, il suo sfondo e le sue regole.
 
 L'account compare nella schermata di accesso. Parte con regole già pronte, che cambi dopo: 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. Le **App per bambini** vengono installate e consentite con l'account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Togli la spunta a quelle che non vanno bene.
 
-> note: **Un account che esiste già?** In **Altri account**, fai clic su **È un bambino** accanto a esso. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
+> note: **Un account che esiste già?** In **Altri account**, fai clic su **Imposta dei limiti** accanto a esso. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
 
 Un bambino ha dimenticato la password? Vedi [Cambiare o reimpostare una password](../family/#password).
 

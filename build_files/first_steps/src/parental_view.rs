@@ -30,23 +30,19 @@ impl App {
     ) -> Element<'a, Message> {
         let cosmic_theme::Spacing {
             space_xxs,
-            space_s,
             space_m,
             space_l,
             ..
         } = theme::spacing();
-        let header = widget::row::with_capacity(2)
-            .spacing(space_s)
-            .align_y(Alignment::Center)
-            .push(style::page_header(picture, title, caption))
-            .push_maybe(action);
+        let caption =
+            caption.map(|caption| style::dim_caption(caption).wrapping(Wrapping::Word).into());
+        let header = style::page_header_with(picture, title, caption.into_iter().collect(), action);
+        // (the way up has its own padding; without it, the same space)
+        let up = self
+            .up()
+            .unwrap_or_else(|| widget::space::vertical().height(space_xxs).into());
         widget::column::with_capacity(6)
-            .push(widget::space::vertical().height(space_xxs))
-            .push_maybe(self.up().map(|up| {
-                widget::column::with_capacity(2)
-                    .push(up)
-                    .push(widget::space::vertical().height(space_xxs))
-            }))
+            .push(up)
             .push(header)
             .push(widget::space::vertical().height(space_m))
             .push(content)
@@ -56,6 +52,7 @@ impl App {
             .apply(widget::container)
             .center_x(Length::Fill)
             .apply(widget::scrollable)
+            .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
             .into()
     }
 
@@ -76,7 +73,8 @@ impl App {
 
 /// The app's icon, at the size of a page header's picture
 pub(super) fn app_icon<'a>() -> Element<'a, Message> {
-    widget::icon::from_name(ICON).size(44).into()
+    // As Tools' tile and header for Parental controls
+    style::icon_disc("preferences-system-parental-controls-symbolic", 44)
 }
 
 /// Sterenn OS's profile pictures, to pick one for a new child account (the
@@ -550,7 +548,7 @@ impl App {
                 if !account.admin {
                     // Its page: the rules are saved at the first change
                     row.push(
-                        widget::button::standard(tr("This is a child"))
+                        widget::button::standard(tr("Set limits"))
                             .on_press(Message::Open(account.user.clone()))
                             .into(),
                     );
@@ -644,7 +642,7 @@ impl App {
                     .tooltip(tr("Less time"))
                     .on_press(Message::Step(field, false)),
                 // A visible field, so that it shows it can be typed in
-                widget::text_input("", shown)
+                style::text_field("", shown)
                     .select_on_focus(true)
                     .on_input(move |typed| Message::Edit(field, typed))
                     .on_submit(|_| Message::Commit)
@@ -782,7 +780,7 @@ impl App {
 
         // The lists of sites, each on a page of its own
         let modify = |list: SiteList| {
-            widget::button::standard(tr("Modify…"))
+            widget::button::standard(tr("Change…"))
                 .on_press(Message::OpenSites(account.user.clone(), list))
                 .into()
         };
@@ -877,7 +875,7 @@ impl App {
             None => caption,
         };
         self.frame_with(
-            avatar(account, 52),
+            avatar(account, 44),
             account.name.clone(),
             Some(caption),
             self.header_actions(account),
@@ -923,7 +921,7 @@ impl App {
                 settings::section()
                     .add(titled(
                         tr("Name"),
-                        widget::text_input(tr("Name"), &self.name)
+                        style::text_field(tr("Name"), &self.name)
                             .on_input(Message::Name)
                             .width(Length::Fixed(280.0)),
                     ))
@@ -949,7 +947,6 @@ impl App {
             )
             .push(
                 text::caption(tr("The child logs in with this name and password."))
-                    .align_x(Alignment::Center)
                     .width(Length::Fill),
             )
             // What the account gets, so that a parent is not surprised that

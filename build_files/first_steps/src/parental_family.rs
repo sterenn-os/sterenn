@@ -2,7 +2,7 @@
 // last page opens for a parent (sterenn-parental-controls --family). The
 // adults and the children are in one list, with a button that adds each
 // (an adult's account is made in COSMIC Settings), then how each person
-// picks their account. A child's "Set up…" opens its page, whose Back
+// picks their account. A child's "Change…" opens its page, whose Back
 // comes back here.
 
 use super::*;
@@ -75,7 +75,7 @@ impl App {
                     settings::item_row(vec![
                         avatar(account, 40),
                         person(account.name.clone(), "Child", true, rules_summary(rules)),
-                        widget::button::standard(tr("Set up…"))
+                        widget::button::standard(tr("Change…"))
                             .on_press(Message::Open(account.user.clone()))
                             .into(),
                     ])
@@ -85,7 +85,7 @@ impl App {
             let buttons = widget::row::with_capacity(2)
                 .spacing(space_s)
                 .push(widget::button::standard(tr("Add an adult")).on_press(Message::AddAdult))
-                .push(widget::button::suggested(tr("Add a child")).on_press(Message::ShowAdd))
+                .push(widget::button::suggested(tr("Add a child…")).on_press(Message::ShowAdd))
                 .apply(widget::container)
                 .center_x(Length::Fill);
             // How each person gets to their account, and the keys that
@@ -131,6 +131,7 @@ impl App {
             .apply(widget::container)
             .center_x(Length::Fill)
             .apply(widget::scrollable)
+            .id(widget::Id::new(sterenn_apps::page_keys::PAGE))
             .height(Length::Fill);
         // As in a dialog: Close at the bottom, under the list's right edge
         let close = widget::row::with_capacity(2)

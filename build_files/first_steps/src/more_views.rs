@@ -387,7 +387,7 @@ impl Page {
         let layout = widget::column::with_capacity(2)
             .push(
                 settings::item_row(vec![
-                    state_icon("video-display-symbolic", false),
+                    state_icon("panel-bottom-symbolic", false),
                     label(
                         tr("Layout"),
                         tr("Panel and dock: like the Mac. One bar at the bottom: like Windows.")

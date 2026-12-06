@@ -575,6 +575,7 @@ impl Application for App {
                 }
             }
             Message::Back => return self.back(),
+            Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Tab(entity) => {
                 self.tabs.activate(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
@@ -965,7 +966,7 @@ impl Application for App {
     /// field has it) and the mouse's back button, as in Tools
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
         use cosmic::iced::{Event, event, keyboard, mouse, window};
-        event::listen_with(|event, status, _| match event {
+        let keys = event::listen_with(|event, status, _| match event {
             Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) => {
                 Some(Message::Shift(modifiers.shift()))
             }
@@ -977,7 +978,9 @@ impl Application for App {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
             _ => None,
-        })
+        });
+        let page = sterenn_apps::page_keys::keys().map(Message::Page);
+        cosmic::iced::Subscription::batch([keys, page])
     }
 
     fn on_escape(&mut self) -> Task<Message> {

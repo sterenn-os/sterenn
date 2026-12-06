@@ -3,9 +3,11 @@
 (docs/interface.md): a button showing only a symbol has a name for screen
 readers; the way back to the page before is the link above the title, and
 "Back" is only a wizard's button; no drop-down and no mouse-only control;
-every app window closes its dialogs with Escape and goes back with Alt +
-Left and the mouse's back button; colors come from the theme; one scale of
-titles; windows end through sterenn_apps::quit. Run by tests/lint.sh."""
+a switch, a tick box or a radio button sits in style::switch_row; every
+app window closes its dialogs with Escape and goes back with Alt + Left and
+the mouse's back button; colors come from the theme; one scale of titles;
+text fields are 32 px; windows end through sterenn_apps::quit. Run by
+tests/lint.sh."""
 
 import pathlib
 import re
@@ -20,7 +22,19 @@ WIZARDS = {"tour_frame.rs", "parental_code_view.rs", "parental_password_view.rs"
 CHEVRON = {"style.rs", "parental_history.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
 ONE_PAGE = {"quick.rs": "the quick menu"}
-COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(")
+COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b")
+# The white symbol on the accent discs, as the dock draws its buttons
+COLOR_OK = {"style.rs"}
+# Windows whose title is centered in the page, not in style::page_header
+CENTERED = {"overview.rs", "parental_code_view.rs", "parental_family.rs", "parental_more_time.rs",
+            "parental_panel.rs", "parental_password_view.rs", "tour_windows.rs"}
+# sterenn_apps::quit itself, the programs' command-line modes (before any
+# window) and the service
+EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs"}
+# A function that only builds the switch of a row its caller wraps:
+# (file, function)
+SWITCH_HELPERS = {("more.rs", "toggler")}
+FN = re.compile(r"^\s*(?:pub(?:\([a-z]+\))? )?fn (\w+)", re.M)
 
 errors = []
 
@@ -45,9 +59,29 @@ for path in sorted(SRC.glob("*.rs")):
         for match in re.finditer(r'\btr\(\s*"Back(?: to the list)?"', source):
             fail(path, source, match.start(), "only a wizard's step has Back: use style::up_link")
     for match in COLOR.finditer(source):
-        fail(path, source, match.start(), "colors come from the theme (dark and light)")
+        if name not in COLOR_OK or "WHITE" not in match.group(0):
+            fail(path, source, match.start(), "colors come from the theme (dark and light)")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
+    if name != "style.rs" and name not in CENTERED:
+        for match in re.finditer(r"\btext::title3\(", source):
+            fail(path, source, match.start(), "a page's title goes through style::page_header")
+    if name != "style.rs":
+        for match in re.finditer(r"\bwidget::text_input\(", source):
+            fail(path, source, match.start(), "a text field is style::text_field, 32 px high")
+    if name not in EXITS:
+        for match in re.finditer(r"\bprocess::exit\(", source):
+            fail(path, source, match.start(), "a window ends through sterenn_apps::quit (lib.rs)")
+    # A switch, a tick box or a radio button: the whole row takes the click
+    # and the keyboard (style::switch_row, called in the same function)
+    starts = [m.start() for m in FN.finditer(source)] + [len(source)]
+    for match in re.finditer(r"\bwidget::(?:toggler|checkbox|radio)\(", source):
+        begin = max([at for at in starts if at <= match.start()], default=0)
+        end = min(at for at in starts if at > match.start())
+        function = FN.match(source, begin)
+        helper = function and (name, function.group(1)) in SWITCH_HELPERS
+        if "switch_row(" not in source[begin:end] and not helper:
+            fail(path, source, match.start(), "a switch or a tick box sits in style::switch_row")
     for match in re.finditer(r"\b(?:widget::dropdown|mouse_area)\(", source):
         fail(path, source, match.start(), "the keyboard reaches it: style::choices or style::switch_row")
     for match in re.finditer(r"\biced::exit\(", source):

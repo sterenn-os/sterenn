@@ -150,10 +150,8 @@ impl Page {
                         tr("The disk is almost full: {} free"),
                         &crate::units::size(disk.free),
                     ),
-                    caption: tr(
-                        "Free up space removes what nothing uses any more, without touching your files.",
-                    )
-                    .to_owned(),
+                    caption: tr("Free up space removes what is unused. Your files stay.")
+                        .to_owned(),
                     button: "Free up space",
                     action: Message::Go(Tool::Space),
                 })
