@@ -84,7 +84,7 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 **Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. Each tile opens one tool:
 
 - **Every day**: update, install apps, web apps, free up space, protect your files, print and scan.
-- **My computer**: what's inside, change computers, the battery, other disks, the look, the NVIDIA driver, Microsoft fonts, parental controls.
+- **My computer**: parental controls, your picture, the look, what's inside, the battery, other disks, the NVIDIA driver, change computers, Microsoft fonts.
 - **When something is wrong**: go back to the previous version, repair, get help.
 
 !shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, then a tile for each tool with its state. | The toolbox of Sterenn OS Tools.

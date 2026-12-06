@@ -84,7 +84,7 @@ Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dess
 As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Cada bloco abre uma ferramenta:
 
 - **No dia a dia**: atualizar, instalar aplicativos, apps da web, liberar espaço, proteger seus arquivos, imprimir e digitalizar.
-- **Meu computador**: o que há dentro, trocar de computador, a bateria, outros discos, a aparência, o driver NVIDIA, as fontes da Microsoft, o controle parental.
+- **Meu computador**: o controle parental, a sua imagem, a aparência, o que há dentro, a bateria, outros discos, o driver NVIDIA, trocar de computador, as fontes da Microsoft.
 - **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
 
 !shot toolbox | A caixa de ferramentas: um lembrete de que seus arquivos ainda não estão protegidos, um campo de busca e um bloco por ferramenta com seu estado. | A caixa de ferramentas das Ferramentas do Sterenn OS.

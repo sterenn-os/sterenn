@@ -42,17 +42,19 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
         ],
     ),
     (
+        // By theme, so that related tiles stay side by side whichever
+        // show: the people, the machine, then coming from another computer
         "My computer",
         &[
+            Tool::Parental,
+            Tool::Picture,
+            Tool::Look,
             Tool::Inside,
-            Tool::Transfer,
             Tool::Battery,
             Tool::Disks,
-            Tool::Look,
-            Tool::Picture,
             Tool::Nvidia,
+            Tool::Transfer,
             Tool::Fonts,
-            Tool::Parental,
         ],
     ),
     (

@@ -84,7 +84,7 @@ Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den
 **Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Jede Kachel öffnet ein Werkzeug:
 
 - **Im Alltag**: aktualisieren, Apps installieren, Web-Apps, Speicherplatz freigeben, Dateien schützen, drucken und scannen.
-- **Mein Computer**: was drinsteckt, Computer wechseln, der Akku, weitere Laufwerke, das Aussehen, der NVIDIA-Treiber, Microsoft-Schriften, Jugendschutz.
+- **Mein Computer**: Jugendschutz, Ihr Bild, das Aussehen, was drinsteckt, der Akku, weitere Laufwerke, der NVIDIA-Treiber, Computer wechseln, Microsoft-Schriften.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
 
 !shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, dann eine Kachel je Werkzeug mit ihrem Zustand. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
