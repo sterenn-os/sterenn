@@ -61,7 +61,7 @@ Um eine App im Dock zu behalten, öffnen Sie sie, klicken Sie mit der rechten Ma
 ## Das Schnellmenü {#quick-menu}
 Drücken Sie überall [[Super]] + [[Alt]] + [[Leertaste]] und tippen Sie, was Sie tun möchten: „Drucker“, „WLAN“, „Sicherung“… Das Schnellmenü findet das passende Werkzeug oder die passende Einstellung. Drücken Sie das Tastenkürzel erneut oder [[Esc]], um es zu schließen.
 
-!shot quick-menu | Das Schnellmenü: ein Suchfeld, drei schnelle Aktionen mit ihren Tastenkürzeln, fünf Werkzeuge wie Aktualisieren und Apps installieren, und Der ganze Werkzeugkasten…. | Das Schnellmenü.
+!shot quick-menu | Das Schnellmenü: ein Suchfeld, drei schnelle Aktionen mit ihren Tastenkürzeln, fünf Werkzeuge wie Aktualisieren und Apps installieren, und Der ganze Werkzeugkasten. | Das Schnellmenü.
 
 ## Tastenkürzel {#shortcuts}
 Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen. Die nützlichsten:

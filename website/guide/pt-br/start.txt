@@ -61,7 +61,7 @@ Os **espaços de trabalho** são áreas de trabalho separadas, uma por atividade
 ## O menu rápido {#quick-menu}
 Pressione [[Super]] + [[Alt]] + [[Espaço]] de qualquer lugar e digite o que quer fazer: “impressora”, “wi-fi”, “backup”… O menu rápido encontra a ferramenta ou a configuração certa. Pressione o atalho de novo, ou [[Esc]], para fechá-lo.
 
-!shot quick-menu | O menu rápido: um campo de busca, três ações rápidas com seus atalhos, cinco ferramentas como Atualizar e Instalar aplicativos, e A caixa de ferramentas inteira…. | O menu rápido.
+!shot quick-menu | O menu rápido: um campo de busca, três ações rápidas com seus atalhos, cinco ferramentas como Atualizar e Instalar aplicativos, e A caixa de ferramentas inteira. | O menu rápido.
 
 ## Atalhos de teclado {#shortcuts}
 Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os mais úteis:

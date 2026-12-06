@@ -14,6 +14,8 @@ pub(super) enum Message {
     /// The pictures to pick from, cut round
     Faces(Vec<(PathBuf, widget::image::Handle)>),
     Back,
+    /// Page Up, Page Down, Home or End (page_keys.rs)
+    Page(sterenn_apps::page_keys::PageKey),
     ShowAdd,
     /// "Add an adult": COSMIC Settings' Users page
     AddAdult,
@@ -91,7 +93,7 @@ pub(super) enum Message {
     AllowAll(bool),
     /// A toast's Undo: the allowed applications as they were
     Undo(widget::ToastId, BTreeSet<String>),
-    /// "Modify…": a child's list of sites
+    /// "Change…": a child's list of sites
     OpenSites(String, SiteList),
     /// Typing a site, then adding it to the list shown
     SiteInput(String),

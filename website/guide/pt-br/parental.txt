@@ -22,7 +22,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 
 A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. Os **Aplicativos para crianças** são instalados e permitidos com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Desmarque os que não servirem.
 
-> note: **Uma conta que já existe?** Em **Outras contas**, clique em **É uma criança** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
+> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 
 Uma criança esqueceu a senha? Veja [Mudar ou redefinir uma senha](../family/#password).
 

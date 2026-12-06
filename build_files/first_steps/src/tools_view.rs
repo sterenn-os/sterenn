@@ -100,10 +100,7 @@ impl App {
     /// A tool's page: the way back, its header, its rows, then its command
     pub(super) fn tool_page(&self, tool: Tool) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
-            space_xxs,
-            space_s,
-            space_m,
-            ..
+            space_xxs, space_m, ..
         } = theme::spacing();
         let (mut title, mut lead, _) = tool.texts();
         let mut icon = tool.icon();
@@ -164,19 +161,14 @@ impl App {
             text::body(tr("Help on this tool")),
             widget::tooltip::Position::Bottom,
         );
-        let header = widget::row::with_capacity(3)
-            .spacing(space_s)
-            .align_y(Alignment::Center)
-            .push(common::tool_icon(icon, 44))
-            .push(
-                widget::column::with_capacity(3)
-                    .spacing(2)
-                    .push(text::title3(tr(title)))
-                    .push(dim_caption(tr(lead)).wrapping(Wrapping::Word))
-                    .push_maybe(password)
-                    .width(Length::Fill),
-            )
-            .push(help);
+        let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
+        under.extend(password.map(Element::from));
+        let header = crate::style::page_header_with(
+            common::tool_icon(icon, 44),
+            tr(title),
+            under,
+            Some(help.into()),
+        );
         // (until what it shows is read: its header only)
         let rows = if self.ready(tool) {
             self.tool_view(tool)
@@ -188,7 +180,6 @@ impl App {
         // an empty space)
         let body = widget::column::with_capacity(5)
             .push(up)
-            .push(widget::space::vertical().height(space_xxs))
             .push(header)
             .push(widget::space::vertical().height(space_m))
             .push(rows);
@@ -217,9 +208,6 @@ impl App {
 /// The width of the toolbox (and of the pages with tiles)
 pub(super) const WIDE: f32 = 880.0;
 
-/// The scroll area of the pages (back to the top when one opens)
-pub(super) const SCROLL: &str = "page";
-
 /// A page: its content, which scrolls only when the window is made smaller
 /// than its default size, and its footer, if any, always at the bottom
 pub(super) fn frame<'a>(
@@ -242,7 +230,7 @@ pub(super) fn frame<'a>(
             center(body)
                 .padding([space_xxs, 0])
                 .apply(widget::scrollable)
-                .id(cosmic::iced::widget::Id::new(SCROLL))
+                .id(cosmic::iced::widget::Id::new(page_keys::PAGE))
                 .height(Length::Fill),
         )
         .push_maybe(footer.map(|footer| center(footer).padding([space_s, 0, 0, 0])))

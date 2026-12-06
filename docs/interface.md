@@ -19,28 +19,56 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar shows the app's name. Sterenn OS Tools also shows, on the
-  left, the account it runs in.
-- The content is centered, 640 px wide, or 880 px for pages of tiles.
+- The header bar of Sterenn OS Tools and Parental controls shows the app's
+  name; Tools also shows, on the left, the account it runs in. The tours,
+  their small windows, More time, the shortcuts sheet and the quick menu
+  show their title in the page instead.
+- The content is centered, 640 px wide, or 880 px for pages of tiles. The
+  status card at the top of a first page is 720 px wide.
 - At the window's default size, no page scrolls. A scroll bar is fine only
-  in rare cases, such as every optional row shown at once. A layout is
-  never squeezed to avoid one.
+  in rare cases, such as every optional row shown at once or a child's
+  list of applications. A layout is never squeezed to avoid one.
+- Page Up, Page Down, Home and End move the page (`page_keys.rs`).
 - Our apps end through `sterenn_apps::quit` (`lib.rs`), never through
   libcosmic's own exit.
 
+### Window sizes
+
+Few sizes, so that the windows of the product line up:
+
+| Window | Default size |
+| --- | --- |
+| Sterenn OS Tools | 1000 × 760 |
+| Parental controls | 760 × 760, as high as Tools |
+| The tours | 900 × 720, as wide as cosmic-initial-setup |
+| The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
+| More time, on a child's screen | 440 × 620 |
+| The quick menu | 540 × 660 |
+| The keyboard shortcuts | 1120 × 680 |
+
 ## A page
 
-- The top of a page is `style::page_header`: a picture 44 px wide (an
-  icon in the style of the dock's buttons, `common::tool_icon`, or a
-  person's picture), the title, then a dimmed caption, on the left.
+- The top of a page is `style::page_header_with`: a picture 44 px wide
+  (a symbol on an accent disc in the style of the dock's buttons,
+  `style::icon_disc`, or a person's picture), the title, then a dimmed
+  caption, on the left; a button at its right (help, More time…) is
+  lined up with the title. However many lines the caption has, the
+  picture, the title and the button stay in the same place.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
-- Tiles use `style::tile_style`; one of a few choices is `style::choices`
-  (joined buttons on the ground of a standard button), never a list that
-  opens: each choice is reached with the keyboard.
+- Tiles use `style::tile_style`; one of two choices is `style::choice`,
+  one of a few `style::choices` (joined buttons on the ground of a
+  standard button), never a list that opens: each choice is reached with
+  the keyboard.
+- A switch, a tick box or a radio button sits in `style::switch_row`: the
+  whole row takes the click, Tab and Enter.
+- A text field is `style::text_field`, 32 px high like the password and
+  search fields.
+- A picture to pick (`style::picture_button`) shows the chosen one with a
+  ring on its edge and the keyboard focus with a second ring outside.
 - What needs the user's attention on a first page goes at its top, in
   `style::status_card` (Tools' alerts, the family check-up), always as high
   so that the rows under it do not move.
@@ -48,13 +76,17 @@ When a rule does not fit, the rule changes here, for every app at once.
   pictures of the login and lock screens carry no such mark.
 - Keyboard shortcuts are keycaps (`style::keycap`).
 - A command appears only with technical details shown: the window does
-  what the command would.
+  what the command would. The one exception is the note of the
+  Development list of Install apps, whose readers are developers.
 
 ## Buttons and links
 
-- Every button and pill is 32 px high, COSMIC's standard size.
-- One suggested (accent) button per screen, for its main action.
-- Actions on rows, tiles and cards are standard (grey) buttons.
+- Every button, pill and text field is 32 px high, COSMIC's standard
+  size. The link above a title is a 32 px target too.
+- One suggested (accent) button per screen, for its main action. It can
+  sit on a row or a card when that row is the screen's main action (Add…,
+  Set up, Download); every other action on rows, tiles and cards is a
+  standard (grey) button. Close is a standard button.
 - Links and text buttons go only on the window's background and in
   dialogs: on rows, tiles and cards the accent color is not readable
   enough.
@@ -62,14 +94,22 @@ When a rule does not fit, the rule changes here, for every app at once.
   tooltip.
 - "Technical details" is a standard button with a chevron, the same in
   failure cards, failure dialogs and Help.
+- A label ends with "…" only when what it opens asks something before the
+  action is done (Add…, Change…, More time…). A button that only opens a
+  page or another app has none, and neither has a password prompt.
+- A button says what it does with a verb (Set limits), and one verb for
+  one action everywhere: Change… to change a setting.
+- A button that leaves for the web shows the symbol of an outside link.
 
 ## Going back
 
 - One level up is a link above the page's title, naming the page it goes
-  back to (`style::up_link`), as in COSMIC Settings. One way back shows at
-  a time.
+  back to (`style::up_link`), as in COSMIC Settings: the name in the text
+  color, readable on the translucent window, the chevron in the accent
+  color. One way back shows at a time.
 - Alt + Left and the mouse's back button do the same, in every app.
-- Escape closes a dialog first, then goes back.
+- Escape closes a dialog first, then goes back. On a tour's page, where
+  there is nothing to go back to, Escape is Later.
 - A wizard (the tour's steps, the parental code's steps) keeps Back to the
   left of Next at the bottom.
 - A form, such as adding a child account, has Cancel to the left of its
@@ -82,7 +122,8 @@ When a rule does not fit, the rule changes here, for every app at once.
   good.
 - Something typed that cannot be taken is said under its field, inside its
   row, in the warning color (`style::with_field_error`), until the next
-  change.
+  change. The parental code's and password's steps say it the same way,
+  centered under the digits.
 - An action that did not work opens the failure card or dialog
   (`failure.rs`).
 - A toast only says that something went well, with Undo or Open when
@@ -96,7 +137,12 @@ When a rule does not fit, the rule changes here, for every app at once.
 - Sentences are short and end with a period. List items start with a
   capital letter, and never end with ";".
 - Colors come from the COSMIC theme, in dark and in light; the accent stays
-  the theme's. Symbols come from the icon theme through `style::symbol`.
+  the theme's. Two exceptions: the white symbol on an accent disc, as the
+  dock draws its buttons, and the pictures the apps draw themselves (a web
+  app's icon). Symbols come from the icon theme; `style::symbol` keeps
+  those shown often.
+- A text shown on one line fits in every language: the toolbox's tile
+  captions and warnings have a test that measures them (`overview.rs`).
 - Screenshots, of the website, the README and the guide, are in dark mode
   and in English.
 - Pictures carry no SVG filter: a window would blur them again each time
@@ -113,6 +159,10 @@ When a rule does not fit, the rule changes here, for every app at once.
 - An app window without Escape, Alt + Left and the mouse's back button
   (a window of a single page needs only Escape).
 - A color written in the code rather than taken from the theme.
-- A title size other than the tour's and the page header's.
+- A title size other than the tour's and the page header's, and a page
+  title outside `style::page_header_with` (centered windows apart).
+- A switch, a tick box or a radio button outside `style::switch_row`.
+- A text field other than `style::text_field` (the password and search
+  fields apart).
 - A window that ends without `sterenn_apps::quit`.
 - An SVG filter in a picture of `system_files`.

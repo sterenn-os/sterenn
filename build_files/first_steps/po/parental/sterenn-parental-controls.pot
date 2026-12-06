@@ -26,7 +26,7 @@ msgstr ""
 msgid "Standard account · no limits"
 msgstr ""
 
-msgid "This is a child"
+msgid "Set limits"
 msgstr ""
 
 msgid "Picture"
@@ -311,7 +311,7 @@ msgstr ""
 msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
 msgstr ""
 
-msgid "Modify…"
+msgid "Change…"
 msgstr ""
 
 msgid "Chosen sites"
@@ -748,13 +748,13 @@ msgstr ""
 msgid "Child"
 msgstr ""
 
-msgid "Set up…"
+msgid "Set up"
 msgstr ""
 
 msgid "Add an adult"
 msgstr ""
 
-msgid "Add a child"
+msgid "Add a child…"
 msgstr ""
 
 msgid "Everyone picks their account on the login screen."

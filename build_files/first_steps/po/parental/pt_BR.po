@@ -23,8 +23,8 @@ msgstr "Administrador · sem limites"
 msgid "Standard account · no limits"
 msgstr "Conta padrão · sem limites"
 
-msgid "This is a child"
-msgstr "É uma criança"
+msgid "Set limits"
+msgstr "Definir limites"
 
 msgid "Picture"
 msgstr "Imagem"
@@ -308,7 +308,7 @@ msgstr "Só sites permitidos"
 msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
 msgstr "Para os menores: {} só abre os sites da sua lista. Jogos online, chamadas de vídeo e VPNs não funcionam."
 
-msgid "Modify…"
+msgid "Change…"
 msgstr "Alterar…"
 
 msgid "Chosen sites"
@@ -745,14 +745,14 @@ msgstr "Adulto"
 msgid "Child"
 msgstr "Criança"
 
-msgid "Set up…"
-msgstr "Ajustar…"
+msgid "Set up"
+msgstr "Configurar"
 
 msgid "Add an adult"
 msgstr "Adicionar um adulto"
 
-msgid "Add a child"
-msgstr "Adicionar uma criança"
+msgid "Add a child…"
+msgstr "Adicionar uma criança…"
 
 msgid "Everyone picks their account on the login screen."
 msgstr "Cada um escolhe sua conta na tela de login."

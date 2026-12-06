@@ -157,7 +157,7 @@ impl App {
                 .tooltip(name)
                 .on_press_maybe(on.then_some(Message::ExtraStep(up)))
         };
-        let mut field = widget::text_input("", shown)
+        let mut field = style::text_field("", shown)
             .select_on_focus(true)
             .width(Length::Fixed(96.0));
         if on {

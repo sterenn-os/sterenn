@@ -501,8 +501,13 @@ impl Page {
         let mut body = widget::column::with_capacity(8)
             .align_x(Alignment::Center)
             .push(text::title3(tr("Toolbox")))
+            // The same 8 px seen between the title, the card and the search
+            // (the card is 4 px lower than its place, the title's line has
+            // room under its letters); no more, or the toolbox scrolls at
+            // 693 px
+            .push(widget::space::vertical().height(2))
             .push(status)
-            .push(widget::space::vertical().height(space_xxs))
+            .push(widget::space::vertical().height(6))
             .push(search)
             .push(widget::space::vertical().height(space_xs));
         if self.query.trim().is_empty() {
@@ -881,6 +886,25 @@ mod tests {
             ("1 app removed. Put it back?", ""),
             ("{} apps removed. Put them back?", "12"),
         ]);
+        let mut too_long = Vec::new();
+        for (lang, catalog) in &catalogs() {
+            for (text, value) in &captions {
+                let shown = fill(in_catalog(catalog, text), value);
+                let px = width(&shown, 12.0);
+                if px > 200.0 {
+                    too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
+                }
+            }
+        }
+        assert!(
+            too_long.is_empty(),
+            "tile captions cut:\n{}",
+            too_long.join("\n")
+        );
+    }
+
+    /// English, then the Tools catalogs (po/tools)
+    fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
         let po = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("po/tools");
         let mut catalogs = vec![("en".to_owned(), Vec::new())];
         for entry in std::fs::read_dir(&po).unwrap() {
@@ -892,23 +916,65 @@ mod tests {
             }
         }
         assert!(catalogs.len() > 1, "no catalog in {}", po.display());
+        catalogs
+    }
+
+    fn in_catalog<'a>(catalog: &'a [(String, String)], text: &'a str) -> &'a str {
+        catalog
+            .iter()
+            .find(|(id, _)| id == text)
+            .map_or(text, |(_, translation)| translation.as_str())
+    }
+
+    /// The caption of a warning at the top of the toolbox fits on its one
+    /// line beside the card's two buttons, in every language: the card is
+    /// 720 px, its padding, symbol and spaces take 88 px, a button its label
+    /// (14 px text) and 32 px, and 8 px between them. A new warning goes in
+    /// this list, with its button.
+    #[test]
+    fn alert_captions_fit() {
+        let alerts = [
+            (
+                "A USB drive is enough to keep a copy of them, made again every day.",
+                "Set up",
+            ),
+            ("Plug in the drive your copies go to.", "Open"),
+            (
+                "Free up space removes what is unused. Your files stay.",
+                "Free up space",
+            ),
+            ("Open Update to see why.", "Open"),
+            (
+                "This computer stays on the version you chose, without updates.",
+                "Open",
+            ),
+            (
+                "New versions of the BIOS, SSD, dock… from their makers.",
+                "Open",
+            ),
+            (
+                "Allow it once, then follow the blue screen at the next restart.",
+                "Open",
+            ),
+            ("Other disks tells which one, and why.", "Open"),
+            ("Repair puts them back in one click.", "Repair"),
+            ("It starts at the next restart. Nothing urgent.", "Restart"),
+        ];
         let mut too_long = Vec::new();
-        for (lang, catalog) in &catalogs {
-            for (text, value) in &captions {
-                let translated = catalog
-                    .iter()
-                    .find(|(id, _)| id == text)
-                    .map_or(*text, |(_, translation)| translation.as_str());
-                let shown = fill(translated, value);
-                let px = width(&shown, 12.0);
-                if px > 200.0 {
-                    too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
+        for (lang, catalog) in &catalogs() {
+            let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;
+            for (caption, label) in alerts {
+                let shown = in_catalog(catalog, caption);
+                let room = 720.0 - 88.0 - button(label) - 8.0 - button("Later");
+                let px = width(shown, 12.0);
+                if px > room {
+                    too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
                 }
             }
         }
         assert!(
             too_long.is_empty(),
-            "tile captions cut:\n{}",
+            "warning captions cut:\n{}",
             too_long.join("\n")
         );
     }

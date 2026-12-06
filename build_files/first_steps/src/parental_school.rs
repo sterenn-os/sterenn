@@ -91,7 +91,7 @@ impl App {
                 .add(
                     settings::item_row(vec![
                         two_lines(tr("Sites always allowed"), sites),
-                        widget::button::standard(tr("Modify…"))
+                        widget::button::standard(tr("Change…"))
                             .on_press(Message::OpenSites(account.user.clone(), SiteList::School))
                             .into(),
                     ])
@@ -125,7 +125,7 @@ impl App {
                 .width(Length::Fill),
         );
         if self.apps.is_none() {
-            return self.frame(avatar(account, 52), title, caption, content.into());
+            return self.frame(avatar(account, 44), title, caption, content.into());
         }
         // Among the applications the child may use at all
         let mut section = settings::section();
@@ -171,7 +171,7 @@ impl App {
                 .width(Length::Fill),
             );
         }
-        self.frame(avatar(account, 52), title, caption, content.into())
+        self.frame(avatar(account, 44), title, caption, content.into())
     }
 
     /// What happens once the screen time is used up, chosen

@@ -175,6 +175,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args.first().map(String::as_str) == Some("--check-shortcuts") {
         std::process::exit(if shortcuts::check(&args[1..]) { 0 } else { 1 });
     }
+    // The tour's small windows are as wide as one another, as high as
+    // their content
+    const DIALOG_WIDTH: f32 = 680.0;
     // As wide as cosmic-initial-setup, a little taller, so that every
     // page fits without scrolling (the page scrolls on smaller screens)
     let tour = Settings::default()
@@ -185,19 +188,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("--open") => {
             let file = PathBuf::from(args.get(1).ok_or("--open needs a file")?);
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(620.0, 380.0))
+                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 380.0))
                 .resizable(None);
             cosmic::app::run::<App<OpenDialog>>(settings, Mode::Open(file))?;
         }
         Some("--phone") => {
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(640.0, 440.0))
+                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 440.0))
                 .resizable(None);
             cosmic::app::run::<App<PhoneDialog>>(settings, Mode::Phone)?;
         }
         Some("--belongings") => {
             let settings = Settings::default()
-                .size(cosmic::iced::Size::new(680.0, 660.0))
+                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 660.0))
                 .resizable(None);
             cosmic::app::run::<App<BelongingsDialog>>(settings, Mode::Belongings)?;
         }

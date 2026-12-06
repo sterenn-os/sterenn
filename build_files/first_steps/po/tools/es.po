@@ -1243,8 +1243,8 @@ msgstr "Bloquear la pantalla"
 msgid "Your windows stay open"
 msgstr "Tus ventanas siguen abiertas"
 
-msgid "The whole toolbox…"
-msgstr "Toda la caja de herramientas…"
+msgid "The whole toolbox"
+msgstr "Toda la caja de herramientas"
 
 
 msgid "Shift"
@@ -1400,8 +1400,8 @@ msgstr "Conecta el disco donde van tus copias."
 msgid "The disk is almost full: {} free"
 msgstr "El disco está casi lleno: {} libres"
 
-msgid "Free up space removes what nothing uses any more, without touching your files."
-msgstr "Liberar espacio elimina lo que ya no se usa, sin tocar tus archivos."
+msgid "Free up space removes what is unused. Your files stay."
+msgstr "Liberar espacio elimina lo que no se usa. Tus archivos se quedan."
 
 msgid "This computer stays on the version you chose, without updates."
 msgstr "Este ordenador se queda en la versión elegida, sin actualizaciones."

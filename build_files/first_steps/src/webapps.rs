@@ -508,7 +508,7 @@ impl Page {
                 tr("Another site"),
                 tr("Its name and icon are found by themselves.").to_owned(),
             ),
-            widget::text_input(tr("For example wikipedia.org"), &self.address)
+            crate::style::text_field(tr("For example wikipedia.org"), &self.address)
                 .on_input(Message::Address)
                 .on_submit(|_| Message::AddAddress)
                 .width(Length::Fixed(200.0))
