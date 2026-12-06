@@ -13,7 +13,7 @@ Dê a cada pessoa a própria conta, em vez de compartilhar uma. Os arquivos de c
 
 No fim do tour de primeiros passos, um responsável vê **Quem usa este computador?**: os adultos e as crianças em uma só lista, com **Adicionar um adulto** e **Adicionar uma criança…**.
 
-!shot parental-family | A janela Quem usa este computador? mostra Alex, adulto, e Léa, criança, com os limites por dia e um botão Alterar…; depois Adicionar um adulto e Adicionar uma criança…. | Quem usa este computador?, no fim do tour.
+!shot parental-family | A janela Quem usa este computador? mostra Alex, adulto, e Léa, criança, com os limites por dia e um botão Alterar… Os botões Adicionar um adulto e Adicionar uma criança… ficam embaixo. | Quem usa este computador?, no fim do tour.
 
 ## Adicionar um adulto {#add-adult}
 1. Abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**.
