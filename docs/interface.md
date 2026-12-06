@@ -69,6 +69,8 @@ Few sizes, so that the windows of the product line up:
   search fields.
 - A picture to pick (`style::picture_button`) shows the chosen one with a
   ring on its edge and the keyboard focus with a second ring outside.
+- Pictures or cards to pick under a row's text (the layouts, a new
+  child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
   `style::status_card` (Tools' alerts, the family check-up), always as high
   so that the rows under it do not move.

@@ -376,7 +376,7 @@ impl Page {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
         } = theme::spacing();
-        // The two layouts drawn small under the row's text, lined up with it
+        // The two layouts drawn small under the row's text, centered in the row
         let layout = widget::column::with_capacity(2)
             .push(
                 settings::item_row(vec![
@@ -395,7 +395,8 @@ impl Page {
                     Message::Layout,
                     200,
                 ))
-                .padding([space_xxs, space_s, space_s, space_s + 36]),
+                .center_x(Length::Fill)
+                .padding([space_xxs, space_s, space_s, space_s]),
             );
         // Normal or Large (display_size.rs); on screens too small for
         // Large, the scale in Settings
