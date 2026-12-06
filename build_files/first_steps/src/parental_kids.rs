@@ -1,10 +1,11 @@
-// Parental controls: the apps for children that a new child's account comes
-// with. "Add a child account" lists them (all picked at first, "Choose…"
-// opens the list); once the account is made, those not installed yet are
-// installed from Flathub (sterenn-parental-helper install-apps, which only
-// installs these: tests/check-helpers.sh checks that both lists match),
-// and all of them are allowed (they are in the account's first rules). The
-// child's tour shows them on its apps page (tour_child.rs).
+// Parental controls: the apps for children that a new child's account can
+// come with. "Add a child account" offers them, none picked at first
+// ("Choose…" opens the list). Once the account is made, those picked and not
+// installed yet are installed from Flathub (sterenn-parental-helper
+// install-apps, which only installs these: tests/check-helpers.sh checks
+// that both lists match), and the ones picked are allowed (they are in the
+// account's first rules). The child's tour shows them on its apps page
+// (tour_child.rs).
 
 use super::*;
 
@@ -38,11 +39,6 @@ pub(super) const KIDS_APPS: &[(&str, &str, &str)] = &[
         "Kart racing",
     ),
 ];
-
-/// Every app for children, picked
-pub(super) fn all_kids_apps() -> BTreeSet<String> {
-    KIDS_APPS.iter().map(|(id, ..)| (*id).to_owned()).collect()
-}
 
 /// Installs apps for children from Flathub, system-wide as the tour's
 /// apps, through the helper: the password just typed for the account is
@@ -78,7 +74,7 @@ impl App {
             .map(|(_, name, _)| *name)
             .collect();
         let caption = if names.is_empty() {
-            tr("None. You can install some later from COSMIC Store.").to_owned()
+            tr("None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account.").to_owned()
         } else if self.name.trim().is_empty() {
             fill(tr("Installed and allowed: {}."), &names.join(", "))
         } else {
@@ -122,7 +118,7 @@ impl App {
         widget::dialog()
             .title(tr("Apps for children"))
             .body(tr(
-                "Free apps from Flathub, installed with the account and allowed for the child.",
+                "Free apps from Flathub. Those you tick are installed with the account and allowed for the child.",
             ))
             .control(list)
             .primary_action(
@@ -135,6 +131,11 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every app for children, picked
+    fn all_kids_apps() -> BTreeSet<String> {
+        KIDS_APPS.iter().map(|(id, ..)| (*id).to_owned()).collect()
+    }
 
     #[test]
     fn only_the_apps_not_there_yet_are_installed() {

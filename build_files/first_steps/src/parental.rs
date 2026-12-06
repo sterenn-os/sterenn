@@ -239,8 +239,8 @@ struct App {
     /// The pictures to pick from, and the one picked, for a new child
     faces: Vec<(PathBuf, widget::image::Handle)>,
     face: Option<PathBuf>,
-    /// The apps for children picked for the new account, and whether
-    /// their list is open
+    /// The apps for children picked for the new account (none at first),
+    /// and whether their list is open
     kids: BTreeSet<String>,
     kids_open: bool,
     /// The tabs of a child's page
@@ -460,7 +460,7 @@ impl Application for App {
             password_hidden: true,
             faces: Vec::new(),
             face: None,
-            kids: all_kids_apps(),
+            kids: BTreeSet::new(),
             kids_open: false,
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
@@ -611,7 +611,7 @@ impl Application for App {
                     .faces
                     .get(self.accounts.len() * 7 % self.faces.len().max(1))
                     .map(|(face, _)| face.clone());
-                self.kids = all_kids_apps();
+                self.kids.clear();
                 self.kids_open = false;
                 self.page = Page::Add;
                 // The usual applications are ticked for the new account

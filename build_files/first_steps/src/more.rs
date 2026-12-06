@@ -65,6 +65,8 @@ const STORE_CAPTION: &str = "Thousands of other apps are in COSMIC Store.";
 pub const TEXTS: &[&str] = &[
     // The Install apps tool
     apps::KEPT_NOTE,
+    "To install: {}.",
+    "To remove: {}.",
     STORE_TITLE,
     STORE_CAPTION,
     // Common
@@ -436,7 +438,18 @@ impl Page {
                 self.disks_reread(&state.disks);
                 self.state = Some(state);
                 if let Some(list) = self.preview_list.take() {
-                    return self.update(Message::ListOpen(Some(list)));
+                    let open = self.update(Message::ListOpen(Some(list)));
+                    // The guide's picture of Games: Steam and Heroic just
+                    // ticked, Apply ready
+                    if list == GAMES {
+                        let picked = CATEGORIES[GAMES]
+                            .tools()
+                            .enumerate()
+                            .filter(|(_, tool)| matches!(tool.name, "Steam" | "Heroic"))
+                            .map(|(i, _)| i);
+                        self.chosen[GAMES].extend(picked);
+                    }
+                    return open;
                 }
             }
             Message::Ask(job) => {
@@ -581,13 +594,9 @@ impl Page {
             }
             Message::ListOpen(open) => {
                 self.open = open;
+                // Ticked: what is installed, nothing more
                 if let (Some(n), Some(state)) = (open, &self.state) {
                     self.chosen[n] = state.installed[n].clone();
-                    // Nothing installed yet (but what comes with Sterenn
-                    // OS): the recommended apps ticked
-                    if apps::without_kept(&CATEGORIES[n], &self.chosen[n]).is_empty() {
-                        self.chosen[n].extend(CATEGORIES[n].recommended());
-                    }
                 }
             }
             Message::Tick(list, i, on) => {

@@ -281,17 +281,7 @@ impl<T: Tour> App<T> {
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }
-        let mut body = vec![section(rows)];
-        if !notes.is_empty() {
-            body.push(
-                text::caption(notes.join(" "))
-                    .wrapping(Wrapping::Word)
-                    .align_x(Alignment::Center)
-                    .width(Length::Fill)
-                    .into(),
-            );
-        }
-        body
+        vec![section(rows), apps::notes(&notes)]
     }
 }
 

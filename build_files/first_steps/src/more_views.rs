@@ -352,19 +352,29 @@ impl Page {
         } else if !category.note.is_empty() {
             notes.push(tr(category.note));
         }
-        let note = (!notes.is_empty()).then(|| {
-            text::caption(notes.join(" "))
-                .wrapping(cosmic::iced::core::text::Wrapping::Word)
-                .width(Length::Fill)
-        });
+        // What Apply will do, next to it
+        let to_install: BTreeSet<usize> = self.chosen[n].difference(installed).copied().collect();
+        let to_remove: BTreeSet<usize> = installed.difference(&self.chosen[n]).copied().collect();
+        let mut changes = Vec::new();
+        if !to_install.is_empty() {
+            changes.push(fill(tr("To install: {}."), &category.names(&to_install)));
+        }
+        if !to_remove.is_empty() {
+            changes.push(fill(tr("To remove: {}."), &category.names(&to_remove)));
+        }
         widget::column::with_capacity(3)
             .spacing(space_s)
             .push(section)
-            .push_maybe(note)
+            .push(apps::notes(&notes))
             .push(
                 widget::row::with_capacity(2)
+                    .spacing(space_s)
                     .align_y(Alignment::Center)
-                    .push(widget::space::horizontal().width(Length::Fill))
+                    .push(
+                        text::caption(changes.join(" "))
+                            .wrapping(cosmic::iced::core::text::Wrapping::Word)
+                            .width(Length::Fill),
+                    )
                     .push(apply),
             )
             .into()

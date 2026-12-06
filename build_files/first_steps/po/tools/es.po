@@ -623,6 +623,12 @@ msgstr "Gráficos y fotos"
 msgid "Installed: {}"
 msgstr "Instaladas: {}"
 
+msgid "Recommended"
+msgstr "Recomendado"
+
+msgid "Recommended: the most used on Linux."
+msgstr "Recomendadas: las más usadas en Linux."
+
 msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
 msgstr "LibreOffice y OnlyOffice abren y guardan archivos de Word, Excel y PowerPoint."
 
@@ -695,8 +701,8 @@ msgstr "Tus aplicaciones escolares están listas."
 msgid "Your video apps are ready."
 msgstr "Tus aplicaciones de vídeo están listas."
 
-msgid "A selection, not a store: for each need, the best-known apps. The most used ones are already ticked."
-msgstr "Una selección, no una tienda: para cada uso, las aplicaciones más conocidas. Las más usadas ya están marcadas."
+msgid "A selection, not a store: for each need, the best-known apps."
+msgstr "Una selección, no una tienda: para cada uso, las aplicaciones más conocidas."
 
 msgid "Another app?"
 msgstr "¿Otra aplicación?"
@@ -1288,6 +1294,12 @@ msgstr "Tiempo de pantalla, sueño, sitios"
 
 msgid "Ticked and gray: comes with Sterenn OS."
 msgstr "Marcado y en gris: viene con Sterenn OS."
+
+msgid "To install: {}."
+msgstr "Para instalar: {}."
+
+msgid "To remove: {}."
+msgstr "Para quitar: {}."
 
 msgid "Your browsers are ready."
 msgstr "Tus navegadores están listos."

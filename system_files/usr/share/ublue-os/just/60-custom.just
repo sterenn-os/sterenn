@@ -427,7 +427,8 @@ _dev-tools action:
         "Virtual machine"
         "Lima|ujust|lima"
     )
-    # Ticked when the menu opens, as in the tour and Tools
+    # Marked as recommended, as in the tour and Tools (nothing is ticked
+    # when the menu opens)
     recommended=("Docker" "Podman Desktop" "VS Code")
     present() { # kind names
         case "$1" in
@@ -450,9 +451,8 @@ _dev-tools action:
             exit 1
         fi
         # The menu: headings, then the tools; the installed ones are marked
-        # and cannot be picked again
+        # and cannot be picked again, the recommended ones are marked too
         items=()
-        selected=()
         for tool in "${tools[@]}"; do
             if [[ "${tool}" != *"|"* ]]; then
                 items+=("── ${tool} ──")
@@ -461,17 +461,15 @@ _dev-tools action:
             IFS='|' read -r label kind names <<<"${tool}"
             if printf '%s\n' "${installed[@]}" | grep -qxF -- "${label}"; then
                 items+=("   ${label} (installed)")
+            elif printf '%s\n' "${recommended[@]}" | grep -qxF -- "${label}"; then
+                items+=("   ${label} (recommended)")
             else
                 items+=("   ${label}")
-                if printf '%s\n' "${recommended[@]}" | grep -qxF -- "${label}"; then
-                    selected+=("   ${label}")
-                fi
             fi
         done
-        selected_list="$(IFS=,; echo "${selected[*]}")"
         chosen="$(gum choose --no-limit --height 25 \
             --header "Which tools do you want? (space to tick, enter to install)" \
-            --selected "${selected_list}" "${items[@]}" || true)"
+            "${items[@]}" | sed 's/ (recommended)$//' || true)"
         formulas=()
         casks=()
         flatpaks=()

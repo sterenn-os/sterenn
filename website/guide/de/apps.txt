@@ -4,7 +4,7 @@ description: Die bekanntesten Apps mit wenigen Klicks installieren, jede andere 
 lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl in den Sterenn OS Werkzeugen und alle anderen Apps im COSMIC Store.
 
 ## Die bekanntesten Apps installieren {#install-apps | Die bekanntesten Apps}
-**Apps installieren** ist eine Auswahl, kein Store: für jeden Bedarf die bekanntesten Apps, kostenlos, die meistgenutzten schon angehakt.
+**Apps installieren** ist eine Auswahl, kein Store: für jeden Bedarf die bekanntesten Apps, kostenlos, die meistgenutzten mit einem Stern markiert. Nichts ist vorab angehakt.
 
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Apps installieren**.
 2. Klicken Sie auf einen Bedarf, zum Beispiel **Büro** oder **Spiele**.
@@ -72,11 +72,11 @@ Ein Windows-Programm ohne Entsprechung? **Bottles**, im COSMIC Store, führt man
 Auf dem Konto eines Kindes starten heruntergeladene Programme nicht.
 
 ## Spiele {#games}
-In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), schon angehakt, dann Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
+In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GOG und Amazon), empfohlen, dann Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (für Minecraft) und Discord. Die meisten Windows-Spiele auf Steam laufen, wie sie sind: Steam kümmert sich darum. Spiele mit Anti-Cheat-Software laufen vielleicht nicht: Prüfen Sie sie vorher auf [ProtonDB](https://www.protondb.com/).
 
 **GeForce NOW** lässt die Spiele auf den Servern von NVIDIA laufen und zeigt sie auf Ihrem Bildschirm: Ein einfacher Computer und eine gute Internetverbindung genügen, und Fortnite läuft dort. Sie brauchen ein NVIDIA-Konto, kostenlos mit Werbung und Wartezeiten oder kostenpflichtig. Die App kommt aus der App-Quelle von NVIDIA, die mit ihr hinzugefügt und wieder entfernt wird.
 
-!shot games | Apps installieren, Spiele: über dem Titel der Link zurück zu Apps installieren, Steam und Heroic angehakt, die anderen Spiele-Apps zum Anhaken, dann Anwenden. | Spiele, in Apps installieren.
+!shot games | Apps installieren, Spiele: über dem Titel der Link zurück zu Apps installieren, Steam und Heroic mit ihrem Stern und gerade angehakt, die anderen Spiele-Apps, dann Anwenden mit dem, was es installiert. | Spiele, in Apps installieren.
 
 Ein Gamepad, per USB angeschlossen oder per Bluetooth gekoppelt, funktioniert in den meisten Spielen sofort.
 
