@@ -29,12 +29,10 @@ impl Account {
         Account {
             name: system::first_name_of(&login),
             role: role(system::is_admin(), housekeeping::is_child()),
-            picture: style::round_picture(&picture_file(&login), pixels).or_else(
-                || {
-                    let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
-                    style::round_picture(&default, pixels)
-                },
-            ),
+            picture: style::round_picture(&picture_file(&login), pixels).or_else(|| {
+                let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
+                style::round_picture(&default, pixels)
+            }),
         }
     }
 

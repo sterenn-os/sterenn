@@ -2032,5 +2032,5 @@ msgstr ""
 msgid "In Settings, click your picture, then pick a file."
 msgstr ""
 
-msgid "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon"
+msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr ""

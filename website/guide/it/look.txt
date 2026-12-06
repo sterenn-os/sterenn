@@ -1,6 +1,6 @@
 title: Aspetto, lingua e tastiera
 head: Aspetto, lingua e tastiera · Guida di Sterenn OS
-description: Scuro o chiaro, uno schermo più grande, il pannello e il dock, lo sfondo, la lingua, il layout della tastiera e i caratteri Microsoft.
+description: Scuro o chiaro, uno schermo più grande, il pannello e il dock, lo sfondo, la tua immagine, la lingua, il layout della tastiera e i caratteri Microsoft.
 lead: Rendi tuo il computer: il suo aspetto, la sua lingua e la sua tastiera.
 
 ## Scuro o chiaro, dimensione e disposizione {#look | L'aspetto}
@@ -17,6 +17,13 @@ Lo sfondo, il colore di accento, i caratteri e altro sono nelle **Impostazioni**
 !shot settings | Impostazioni, Aspetto: Scuro o Chiaro, poi i temi in immagini, con Sterenn Dark scelto. | L'aspetto, nelle Impostazioni.
 
 Per riavere l'aspetto di Sterenn OS dopo molte modifiche, vedi [Riparare](../troubleshooting/#repair).
+
+## Cambiare la tua immagine {#picture | La tua immagine}
+La tua immagine compare nelle schermate di accesso e di blocco.
+
+1. Apri **Strumenti di Sterenn OS**, poi **La tua immagine**. Anche la tua immagine, in alto a sinistra negli Strumenti, la apre.
+2. Clicca sull'immagine che ti piace: cambia subito.
+3. Per usare una foto, clicca su **Apri** accanto a **Una tua foto**. In **Impostazioni**, clicca sulla tua immagine, poi scegli un file.
 
 ## Cambiare la lingua {#language | Lingua}
 Ogni persona del computer può avere la sua lingua.

@@ -99,8 +99,8 @@ pub(super) fn faces() -> (Vec<(PathBuf, widget::image::Handle)>, Task<Message>) 
             tokio::task::spawn_blocking(move || {
                 style::round_pictures(faces, 2 * u32::from(style::PICTURE))
             })
-                .await
-                .unwrap_or_default()
+            .await
+            .unwrap_or_default()
         },
         |faces| cosmic::Action::App(Message::Faces(faces)),
     );

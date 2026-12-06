@@ -55,18 +55,23 @@ impl App {
             })
             .collect();
         // Joined buttons rather than a list that opens: each is reached with
-        // the keyboard
+        // the keyboard. The caption of the choice goes under them, as high as
+        // the longest one (style::one_of), so that they never move.
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_xs,
+            ..
+        } = theme::spacing();
         let mut section = settings::section().title(tr("End of screen time")).add(
             widget::column::with_capacity(5)
-                .spacing(theme::spacing().space_xxxs)
                 .push(style::row_title(tr("When screen time is up")))
-                .push(widget::space::vertical().height(theme::spacing().space_xxs))
+                .push(widget::space::vertical().height(space_xs))
                 .push(style::choices(
                     &LIMIT_ENDS.map(|(_, name)| tr(name)),
                     selected,
                     |index| Message::LimitEnd(LIMIT_ENDS[index].0),
                 ))
-                .push(widget::space::vertical().height(theme::spacing().space_xxs))
+                .push(widget::space::vertical().height(space_xxs))
                 .push(style::one_of(captions, selected))
                 .apply(|column| settings::item_row(vec![column.into()])),
         );

@@ -1,6 +1,6 @@
 title: Visual, idioma e teclado
 head: Visual, idioma e teclado · Guia do Sterenn OS
-description: Escuro ou claro, uma tela maior, o painel e o dock, o papel de parede, o idioma, o layout do teclado e as fontes da Microsoft.
+description: Escuro ou claro, uma tela maior, o painel e o dock, o papel de parede, a sua imagem, o idioma, o layout do teclado e as fontes da Microsoft.
 lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 
 ## Escuro ou claro, tamanho e disposição {#look | A aparência}
@@ -17,6 +17,13 @@ O papel de parede, a cor de destaque, as fontes e mais estão nas **Configuraç�
 !shot settings | As Configurações, Aparência: Estilo escuro ou Estilo claro, depois os temas em imagens, com Sterenn Dark escolhido. | A aparência, nas Configurações.
 
 Para trazer de volta a aparência do Sterenn OS depois de muitas mudanças, veja [Reparar](../troubleshooting/#repair).
+
+## Mudar a sua imagem {#picture | Sua imagem}
+A sua imagem aparece nas telas de login e de bloqueio.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Sua imagem**. A sua imagem, no canto superior esquerdo das Ferramentas, também abre essa página.
+2. Clique na imagem de que você gosta: ela muda na hora.
+3. Para usar uma foto, clique em **Abrir** ao lado de **Uma foto sua**. Em **Configurações**, clique na sua imagem e escolha um arquivo.
 
 ## Mudar o idioma {#language | Idioma}
 Cada pessoa do computador pode ter o próprio idioma.

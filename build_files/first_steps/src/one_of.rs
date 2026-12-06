@@ -4,7 +4,9 @@
 // readers.
 
 use cosmic::iced::core::widget::{Operation, Tree};
-use cosmic::iced::core::{Element, Layout, Length, Rectangle, Size, Widget, layout, mouse, renderer};
+use cosmic::iced::core::{
+    Element, Layout, Length, Rectangle, Size, Widget, layout, mouse, renderer,
+};
 
 /// `contents[shown]`, in a place as high as the tallest of `contents`
 pub fn one_of<'a, M: 'a>(

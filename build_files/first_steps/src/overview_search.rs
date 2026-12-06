@@ -71,7 +71,6 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         Tool::Look,
     ),
     ("Panel and dock always visible", "", Tool::Look),
-    ("A photo of your own", "", Tool::Picture),
     (
         "More in Settings",
         "Accent color, wallpaper, panel, dock, fonts…",
@@ -131,7 +130,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Picture,
-        "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon",
+        "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon",
     ),
     (Tool::Nvidia, "graphics card, GPU, driver, games, NVIDIA"),
     (
@@ -819,8 +818,10 @@ mod tests {
             ("chrome", &["apps"]),
             ("mail", &["apps", "settings:default-apps"]),
             ("email", &["apps", "settings:default-apps"]),
+            ("avatar", &["picture"]),
+            ("image", &["picture"]),
         ];
-        assert_eq!(cases.len(), 62);
+        assert_eq!(cases.len(), 64);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {

@@ -1,6 +1,6 @@
 title: Look, language and keyboard
 head: Look, language and keyboard · Sterenn OS guide
-description: Dark or light, a bigger display, the panel and the dock, the wallpaper, the language, the keyboard layout and Microsoft fonts.
+description: Dark or light, a bigger display, the panel and the dock, the wallpaper, your picture, the language, the keyboard layout and Microsoft fonts.
 lead: Make the computer yours: its look, its language and its keyboard.
 
 ## Dark or light, size and layout {#look | The look}
@@ -17,6 +17,13 @@ The wallpaper, the accent color, the fonts and more are in **Settings**: click *
 !shot settings | Settings, Appearance: Dark or Light, then the themes as pictures, with Sterenn Dark chosen. | The look, in Settings.
 
 To bring the Sterenn OS look back after many changes, see [Repair](../troubleshooting/#repair).
+
+## Change your picture {#picture | Your picture}
+Your picture shows on the login and lock screens.
+
+1. Open **Sterenn OS Tools**, then **Your picture**. Your picture at the top left of Tools opens it too.
+2. Click the picture you like: it changes at once.
+3. To use a photo instead, click **Open** next to **A photo of your own**. In **Settings**, click your picture, then pick a file.
 
 ## Change the language {#language | Language}
 Each person on the computer can have their own language.

@@ -172,12 +172,7 @@ impl App {
                 .into(),
             _ => common::tool_icon(icon, 44),
         };
-        let header = crate::style::page_header_with(
-            picture,
-            tr(title),
-            under,
-            Some(help.into()),
-        );
+        let header = crate::style::page_header_with(picture, tr(title), under, Some(help.into()));
         // (until what it shows is read: its header only)
         let rows = if self.ready(tool) {
             self.tool_view(tool)

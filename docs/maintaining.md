@@ -107,9 +107,12 @@ changes to COSMIC no longer fitting the new code:
     (the users menu stays). Every picture is a disc, as in the tour and
     Parental controls, its selection ring centered on it, and an account
     without one gets COSMIC's default picture.
+  - The chosen account's picture is 96 px (78 in COSMIC), as high as the
+    date with either clock.
   - A login message (wrong password, login refused by parental controls)
     shows in a light box with an icon instead of red text, and is cleared
-    when another account is selected.
+    when another account is selected. The room under the password field is
+    kept for a message of three lines, so the panel keeps its size.
   - Nothing moves when another account is picked, while a password is checked
     or once it is refused: the password field, the pictures and the message
     stay in place, wallpapers are decoded once, display settings the screens

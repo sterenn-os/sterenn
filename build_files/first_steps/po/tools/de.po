@@ -2031,5 +2031,5 @@ msgstr "Ein eigenes Foto"
 msgid "In Settings, click your picture, then pick a file."
 msgstr "Klicken Sie in den Einstellungen auf Ihr Bild und wählen Sie dann eine Datei."
 
-msgid "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon"
-msgstr "Bild, Avatar, Foto, Profilbild, Kontobild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"
+msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
+msgstr "Bild, Avatar, Profilbild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"
