@@ -45,7 +45,7 @@ pub fn history_dir(user: &str) -> PathBuf {
 fn month_number(month: &str) -> Option<i64> {
     let (y, m) = month.split_once('-')?;
     let (y, m) = (y.parse::<i64>().ok()?, m.parse::<i64>().ok()?);
-    (month.len() == 7 && (1..=12).contains(&m)).then_some(y * 12 + m - 1)
+    (month.len() == 7 && (1..=12).contains(&m)).then(|| y * 12 + m - 1)
 }
 
 /// The days of a month's file

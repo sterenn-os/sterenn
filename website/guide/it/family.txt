@@ -34,7 +34,7 @@ Quando nessun altro è amministratore, una nuova password si imposta dalla chiav
 
 1. Inserisci la chiavetta USB e avvia il computer da lì, come per l'installazione.
 2. Quando compare il desktop di Sterenn OS, e se la tua tastiera non è americana, aggiungi prima il suo layout: vedi [Cambiare il layout della tastiera](../look/#keyboard-layout). Poi apri **Terminale** con [[Ctrl]] + [[Alt]] + [[T]]. Scrivi `sterenn-reset-password`, poi premi [[Invio]].
-3. Scrivi la passphrase del disco se viene chiesta. Scegli il tuo account, poi scrivi due volte la nuova password.
+3. Scrivi la passphrase del disco se viene chiesta. Scegli il tuo account, poi scrivi due volte la nuova password. Le domande sono in inglese: *Passphrase* (la passphrase del disco), *Which system* e *Account* (scrivi il numero del sistema, poi quello dell'account), *New password* e *The same password again* (la nuova password, due volte).
 4. Riavvia il computer e togli la chiavetta USB. Accedi con la nuova password.
 
 > warn: **Un bambino potrebbe fare lo stesso.** Chiunque avvii il computer da una chiavetta USB può impostare una nuova password. Imposta una password nel BIOS (UEFI) e disattiva l'avvio da USB: vedi [Controllo parentale: cosa non può impedire](../parental/#limits).

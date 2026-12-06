@@ -96,7 +96,7 @@ pub fn load() -> Vec<Attempt> {
 pub fn with(attempts: &[Attempt], new: Attempt) -> String {
     attempts
         .iter()
-        .filter(|attempt| attempt.at > new.at - KEPT)
+        .filter(|attempt| attempt.at > new.at.saturating_sub(KEPT))
         .chain([&new])
         .map(Attempt::line)
         .collect()
@@ -124,8 +124,8 @@ pub fn lock(attempts: &[Attempt], now: i64) -> Lock {
     {
         let rounds = count / TRIES;
         let wait = (FIRST_WAIT << (rounds - 1).min(10)).min(LONGEST_WAIT);
-        if now < last.at + wait {
-            return Lock::Until(last.at + wait);
+        if now < last.at.saturating_add(wait) {
+            return Lock::Until(last.at.saturating_add(wait));
         }
     }
     Lock::Open(TRIES - count % TRIES)

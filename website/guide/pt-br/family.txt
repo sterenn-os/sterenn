@@ -34,7 +34,7 @@ Quando ninguém mais é administrador, uma nova senha é definida pelo pendrive 
 
 1. Conecte o pendrive e inicie o computador por ele, como na instalação.
 2. Quando a área de trabalho do Sterenn OS aparecer, e se o seu teclado não for americano, adicione antes o layout dele: veja [Mudar o layout do teclado](../look/#keyboard-layout). Depois abra o **Terminal** com [[Ctrl]] + [[Alt]] + [[T]]. Digite `sterenn-reset-password` e pressione [[Enter]].
-3. Digite a frase-senha do disco se ela for pedida. Escolha sua conta e digite a nova senha duas vezes.
+3. Digite a frase-senha do disco se ela for pedida. Escolha sua conta e digite a nova senha duas vezes. As perguntas estão em inglês: *Passphrase* (a frase-senha do disco), *Which system* e *Account* (digite o número do sistema e depois o da conta), *New password* e *The same password again* (a nova senha, duas vezes).
 4. Reinicie o computador e retire o pendrive. Entre com a nova senha.
 
 > warn: **Uma criança poderia fazer o mesmo.** Qualquer pessoa que inicie o computador por um pendrive pode definir uma nova senha. Defina uma senha no BIOS (UEFI) e desative a inicialização por USB: veja [Controle parental: o que ele não consegue impedir](../parental/#limits).

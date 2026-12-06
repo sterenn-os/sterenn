@@ -74,9 +74,10 @@ jobs:
         run: ${{ github.workspace }}/tests/check-app-sources.sh "${RUNNER_TEMP}/image"
 
   # The lint runs cargo deny when a Cargo file changes; a vulnerability
-  # published later shows up here
+  # published later shows up here. The npm tree of web-ext too: it runs
+  # next to the Mozilla signing key (sign-firefox-theme.yml).
   advisories:
-    name: Rust advisories
+    name: Rust and npm advisories
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
@@ -98,6 +99,11 @@ jobs:
         with:
           manifest-path: build_files/theme/Cargo.toml
           command-arguments: advisories
+
+      # From the lock file alone: nothing is installed or run
+      - name: npm audit, the Firefox theme's signing tool
+        working-directory: branding/firefox-theme/web-ext
+        run: npm audit --package-lock-only --audit-level=low
 
   # The lint runs zizmor offline. Online, it also finds actions with a
   # vulnerability published since, and pinned commits that are not the
@@ -121,16 +127,16 @@ jobs:
         with:
           args: --no-progress --min-severity medium .github
 
-  # stable moves every Tuesday to a build 7 to 14 days old
-  # (promote-stable.yml): on Monday it is at most 21 days old. Older, a
-  # promotion did not happen and Fedora's fixes wait.
+  # stable moves every Tuesday to a build at least 7 days old
+  # (promote-stable.yml): on Monday it is usually 13 days old. Over 15, the
+  # last promotion did not happen and Fedora's fixes wait.
   stable-age:
     name: Stable image age
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions: {}
     steps:
-      - name: The stable image is at most 21 days old
+      - name: The stable image is at most 15 days old
         env:
           STABLE: ghcr.io/sterenn-os/sterenn:stable
         run: |
@@ -143,7 +149,7 @@ jobs:
           fi
           age=$(( ($(date -u +%s) - $(date -u -d "${day}" +%s)) / 86400 ))
           echo "${STABLE}: version ${version}, ${age} days old"
-          if (( age > 21 )); then
+          if (( age > 15 )); then
             echo "::error::stable is ${age} days old: a promotion did not happen (see promote-stable.yml)"
             exit 1
           fi

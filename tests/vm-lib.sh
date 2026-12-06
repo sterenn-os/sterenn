@@ -309,23 +309,6 @@ vm_wait_ssh() {
     log "The virtual machine is up"
 }
 
-# Reboots and waits for the new boot to answer over SSH
-vm_reboot() {
-    local old new deadline=$((SECONDS + 600))
-    old="$(vm cat /proc/sys/kernel/random/boot_id)"
-    log "Rebooting the virtual machine"
-    vm 'systemctl reboot' || true
-    until new="$(vm cat /proc/sys/kernel/random/boot_id 2>/dev/null)" && [[ "${new}" != "${old}" ]]; do
-        if (( SECONDS > deadline )); then
-            screenshot "no-reboot"
-            tail -n 50 "${OUT}/${VM_SERIAL:-serial.log}" || true
-            fail "The virtual machine did not come back within 10 minutes of the reboot"
-        fi
-        sleep 10
-    done
-    log "The virtual machine is back"
-}
-
 # Digest of the image the system booted
 vm_booted_digest() {
     vm 'bootc status --json' | jq -r '.status.booted.image.imageDigest'
@@ -338,11 +321,15 @@ vm_booted_digest() {
 #   CHECK_LEVEL=warning.
 vm_check_system() {
     local label="$1" level="${CHECK_LEVEL:-error}" errors=0
-    local state all_failed failed unit deadline
+    local state all_failed failed unit deadline rc=0
 
     # The first boot's apps (flatpak-preinstall.service) keep the startup
     # going for 3 to 5 minutes in CI: up to 10, as the boot test allows them
-    state="$(vm 'timeout 600 systemctl is-system-running --wait' || true)"
+    state="$(vm 'timeout 600 systemctl is-system-running --wait' 2> "${OUT}/system-state-${label}.err")" || rc=$?
+    if [[ -z "${state}" ]]; then
+        # 255: SSH itself failed, 124: still starting after 10 minutes
+        echo "::warning::${label}: no system state, exit code ${rc}: $(tr '\n' ' ' < "${OUT}/system-state-${label}.err")"
+    fi
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"

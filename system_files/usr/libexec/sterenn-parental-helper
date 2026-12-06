@@ -117,7 +117,7 @@ read_rules() {
             apps: ((.school.apps // ["org.libreoffice.LibreOffice", "org.kde.gcompris", "edu.mit.Scratch"]) | app_ids),
             sites: ((.school.sites // []) | sites)
           }
-        }' <<<"$1" || { echo "Rules not understood: $1" >&2; return 1; }
+        }' <<<"$1" || { echo "Rules not understood (${#1} characters)" >&2; return 1; }
 }
 
 # Writes the rules of an account (as read_rules printed them) and applies them

@@ -21,6 +21,10 @@ pub(super) enum Piece<'s> {
     Keys(Vec<&'s str>),
 }
 
+/// What may follow a key in the same word ("Super + W." or, in French, a
+/// no-break space and ":"); drawn against the key, never apart
+const PUNCTUATION: [char; 7] = [',', '.', ':', ';', ')', '\u{a0}', '\u{202f}'];
+
 pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
     let words: Vec<&str> = line.split(' ').filter(|word| !word.is_empty()).collect();
     let mut pieces = Vec::new();
@@ -28,7 +32,7 @@ pub(super) fn pieces(line: &str) -> Vec<Piece<'_>> {
     while i < words.len() {
         // A key, then "+" and a key, maybe more: a combination
         let strip = |word: &str| -> usize {
-            let trimmed = word.trim_end_matches([',', '.', ':', ';', ')']);
+            let trimmed = word.trim_end_matches(PUNCTUATION);
             let key = if trimmed.is_empty() { word } else { trimmed };
             key.len()
         };
@@ -101,24 +105,48 @@ pub(super) fn key_combo<'a>(keys: &[&'a str]) -> Element<'a, Message> {
     row.into()
 }
 
+/// The pieces of a line as widgets: words drawn by `word`, keys as keys,
+/// and the punctuation right after a key against it
+fn drawn<'a>(
+    line: &'a str,
+    word: impl Fn(&'a str) -> Element<'a, Message>,
+) -> Vec<Element<'a, Message>> {
+    let mut out = Vec::new();
+    let mut pieces = pieces(line).into_iter().peekable();
+    while let Some(piece) = pieces.next() {
+        match piece {
+            Piece::Word(text) => out.push(word(text)),
+            Piece::Keys(keys) => {
+                let after = pieces.next_if(
+                    |next| matches!(next, Piece::Word(text) if text.starts_with(PUNCTUATION)),
+                );
+                out.push(match after {
+                    Some(Piece::Word(text)) => widget::row::with_capacity(2)
+                        .spacing(1)
+                        .align_y(Alignment::Center)
+                        .push(key_combo(&keys))
+                        .push(word(text))
+                        .into(),
+                    _ => key_combo(&keys),
+                });
+            }
+        }
+    }
+    out
+}
+
 /// A row's title; "A → B" shows A, an arrow and B, and keys as keys
 pub(super) fn title_line<'a>(title: &'a str) -> Element<'a, Message> {
     let part = |part: &'a str| -> Element<'a, Message> {
-        let pieces = pieces(part);
-        if !pieces.iter().any(|piece| matches!(piece, Piece::Keys(_))) {
+        if !pieces(part)
+            .iter()
+            .any(|piece| matches!(piece, Piece::Keys(_)))
+        {
             return text::heading(part).into();
         }
-        pieces
-            .into_iter()
-            .fold(
-                widget::row::with_capacity(3)
-                    .spacing(4)
-                    .align_y(Alignment::Center),
-                |row, piece| match piece {
-                    Piece::Word(word) => row.push(text::heading(word)),
-                    Piece::Keys(keys) => row.push(key_combo(&keys)),
-                },
-            )
+        widget::row::with_children(drawn(part, |word| text::heading(word).into()))
+            .spacing(4)
+            .align_y(Alignment::Center)
             .into()
     };
     match title.split_once(" → ") {
@@ -159,13 +187,7 @@ fn keys_aligned<'a>(caption: &'a str, align: Alignment) -> Element<'a, Message> 
         .fold(
             widget::column::with_capacity(2).spacing(4).align_x(align),
             |column, line| {
-                let words: Vec<Element<'a, Message>> = pieces(line)
-                    .into_iter()
-                    .map(|piece| match piece {
-                        Piece::Word(word) => dim_caption(word).into(),
-                        Piece::Keys(keys) => key_combo(&keys),
-                    })
-                    .collect();
+                let words = drawn(line, |word| dim_caption(word).into());
                 column.push(
                     widget::flex_row(words)
                         .column_spacing(4)
@@ -231,6 +253,16 @@ mod tests {
                 Word("shortcut:"),
                 Keys(vec!["Super", "F1"]),
                 Word(".")
+            ]
+        );
+        // French: a no-break space before the colon
+        assert_eq!(
+            pieces("Super + W\u{a0}: un bureau"),
+            vec![
+                Keys(vec!["Super", "W"]),
+                Word("\u{a0}:"),
+                Word("un"),
+                Word("bureau")
             ]
         );
         assert_eq!(

@@ -18,12 +18,12 @@
     <description xml:lang="es">Cambiar el control parental</description>
     <description xml:lang="it">Modificare il controllo parentale</description>
     <description xml:lang="pt_BR">Alterar o controle parental</description>
-    <message>Authentication is required to change the parental controls</message>
-    <message xml:lang="fr">Une authentification est nécessaire pour modifier le contrôle parental</message>
-    <message xml:lang="de">Zum Ändern des Jugendschutzes ist eine Authentifizierung erforderlich</message>
-    <message xml:lang="es">Se necesita autenticación para cambiar el control parental</message>
-    <message xml:lang="it">È necessario autenticarsi per modificare il controllo parentale</message>
-    <message xml:lang="pt_BR">É necessário se autenticar para alterar o controle parental</message>
+    <message>A parent's password is required to change the parental controls</message>
+    <message xml:lang="fr">Le mot de passe d’un parent est nécessaire pour modifier le contrôle parental</message>
+    <message xml:lang="de">Zum Ändern des Jugendschutzes ist das Passwort eines Elternteils erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un padre o una madre para cambiar el control parental</message>
+    <message xml:lang="it">Serve la password di un genitore per modificare il controllo parentale</message>
+    <message xml:lang="pt_BR">É necessária a senha de um responsável para alterar o controle parental</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

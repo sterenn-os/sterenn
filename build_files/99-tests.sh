@@ -587,10 +587,19 @@ uupd --version >/dev/null
 licenses=/usr/share/licenses
 grep -q "Apache License" "${licenses}/sterenn-os/LICENSE"
 grep -q "^  cosmic-panel-config " "${licenses}/sterenn-os/THIRD-PARTY.txt"
-grep -q "GNU GENERAL PUBLIC LICENSE" "${licenses}/sterenn-os/THIRD-PARTY.txt"
+# (the GPL-3.0 text right after the panel crate's name, as licenses.py writes it)
+awk '/^Shipped by: / { head = 1; panel = 0 }
+    head && /cosmic-panel-config / { panel = 1 }
+    head && /^=+$/ { head = 0; at = NR }
+    panel && !head && NR <= at + 6 && /Version 3, 29 June 2007/ { ok = 1 }
+    END { exit !ok }' "${licenses}/sterenn-os/THIRD-PARTY.txt"
 grep -q "source" "${licenses}/sterenn-os/README"
 test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
-test -s "${licenses}/starship/LICENSE"
+grep -q "^ISC License" "${licenses}/starship/LICENSE"
+# The Nerd Font symbols, the COSMIC theme bundles (wallpapers) and the cursors
+test -s "${licenses}/nerd-fonts-symbols/LICENSE"
+test -n "$(find "${licenses}/cosmic-theme-bundles" -maxdepth 1 -type f -size +0)"
+test -s /usr/share/icons/Bibata-Modern-sterenn/LICENSE
 
 # Everyday pieces: printing, scanning, codecs, fonts, disks, file previews
 rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
@@ -1007,6 +1016,15 @@ for bin in /usr/bin/cosmic-greeter /usr/bin/cosmic-comp /usr/bin/cosmic-store \
         echo "${bin} is not stripped"; exit 1
     fi
 done
+# Ours too, by their release profile (build_files/first_steps/Cargo.toml):
+# without it they are about 39 MB bigger
+for bin in /usr/libexec/sterenn-tour /usr/libexec/sterenn-tools /usr/libexec/sterenn-parental-controls \
+    /usr/libexec/sterenn-parental-daemon /usr/libexec/sterenn-family-folder \
+    /usr/lib64/security/pam_sterenn_parental.so; do
+    if readelf -S --wide "${bin}" | grep -qE ' \.(symtab|debug_info) '; then
+        echo "${bin} is not stripped"; exit 1
+    fi
+done
 
 # Every file belongs to an account of the image. One that kept its owner of
 # the machine that built it (the output of a helper stage) would belong to
@@ -1249,7 +1267,8 @@ expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
     LC_ALL=C comm -23 /tmp/image-state/base /tmp/image-state/now | sed 's/^/- /'
     cat /tmp/image-state/bluefin
 } > /tmp/image-state/changes
-if ! diff -u <(grep -v '^#' "${expected}" | grep .) /tmp/image-state/changes; then
+# (" # " and what follows on a line is the reason it is there)
+if ! diff -u <(grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | grep .) /tmp/image-state/changes; then
     set +x
     echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
     echo "Once checked, this is the list to write there:"

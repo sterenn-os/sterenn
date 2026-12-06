@@ -37,7 +37,7 @@ impl<T: Tour> App<T> {
                 "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
             }
             Package::Rpm => {
-                "This is a package for Fedora. Sterenn OS's system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+                "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
             }
         };
         let hint = match kind {
@@ -95,8 +95,9 @@ impl<T: Tour> App<T> {
                         Action::OpenUri(format!("{}apps/#alternatives", docs_url())),
                     ))
             }))
-            .push(widget::space::vertical())
-            .push(buttons)
+            // At the bottom, with no spacing of its own: a translation that
+            // takes more lines keeps its buttons whole
+            .push(widget::container(buttons).align_bottom(Length::Fill))
             .padding(space_l)
             .apply(widget::container)
             .into()

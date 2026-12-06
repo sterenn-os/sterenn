@@ -93,7 +93,7 @@ msgstr ""
 msgid "Apps from COSMIC Store update by themselves too."
 msgstr ""
 
-msgid "What's new"
+msgid "What’s new"
 msgstr ""
 
 msgid "An older version"
@@ -214,6 +214,12 @@ msgid "One of them was removed. Put it back?"
 msgstr ""
 
 msgid "{} of them were removed. Put them back?"
+msgstr ""
+
+msgid "1 app removed. Put it back?"
+msgstr ""
+
+msgid "{} apps removed. Put them back?"
 msgstr ""
 
 msgid "Reinstall"
@@ -399,7 +405,7 @@ msgstr ""
 msgid "Microsoft fonts"
 msgstr ""
 
-msgid "Microsoft's license applies to these fonts."
+msgid "Microsoft’s license applies to these fonts."
 msgstr ""
 
 msgid "More in Settings"
@@ -417,7 +423,7 @@ msgstr ""
 msgid "Reset"
 msgstr ""
 
-msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr ""
 
 msgid "Restart now"
@@ -447,7 +453,7 @@ msgstr ""
 msgid "Use it"
 msgstr ""
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
 msgstr ""
 
 msgid "Virtual machines"
@@ -456,7 +462,7 @@ msgstr ""
 msgid "Working…"
 msgstr ""
 
-msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr ""
 
 msgid "virt-manager, to run Windows or another Linux in a window."
@@ -872,10 +878,10 @@ msgstr ""
 msgid "{} TB"
 msgstr ""
 
-msgid "SSD"
+msgid "{} SSD"
 msgstr ""
 
-msgid "hard disk"
+msgid "{} hard disk"
 msgstr ""
 
 msgid "Linux format ({})"
@@ -1037,10 +1043,10 @@ msgstr ""
 msgid "The battery charge limit"
 msgstr ""
 
-msgid "The graphics card's driver"
+msgid "The graphics card’s driver"
 msgstr ""
 
-msgid "Could not read the version."
+msgid "The version could not be read."
 msgstr ""
 
 msgid "System, apps and devices"
@@ -1070,7 +1076,7 @@ msgstr ""
 msgid "What it is made of, its name, and how it starts."
 msgstr ""
 
-msgid "What's inside"
+msgid "What’s inside"
 msgstr ""
 
 msgid "When something is wrong"
@@ -1416,7 +1422,7 @@ msgstr ""
 msgid "Repair puts them back in one click."
 msgstr ""
 
-msgid "NVIDIA's driver waits for your OK"
+msgid "NVIDIA’s driver waits for your OK"
 msgstr ""
 
 msgid "Allow it once, then follow the blue screen at the next restart."
@@ -1659,7 +1665,7 @@ msgstr ""
 msgid "Follow the steps below on the blue screen."
 msgstr ""
 
-msgid "Linux's own driver works with this card."
+msgid "Linux’s own driver works with this card."
 msgstr ""
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1677,7 +1683,7 @@ msgstr ""
 msgid "The button above opens the Backups app, which guides you."
 msgstr ""
 
-msgid "That's all"
+msgid "That’s all"
 msgstr ""
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
@@ -1722,7 +1728,7 @@ msgstr ""
 msgid "Install them once"
 msgstr ""
 
-msgid "They are downloaded from Microsoft's own files, for your account."
+msgid "They are downloaded from Microsoft’s own files, for your account."
 msgstr ""
 
 msgid "Documents made on Windows look as they should"
@@ -1746,7 +1752,7 @@ msgstr ""
 msgid "Restart when it is ready"
 msgstr ""
 
-msgid "The computer then starts with NVIDIA's own driver."
+msgid "The computer then starts with NVIDIA’s own driver."
 msgstr ""
 
 msgid "Allow the driver once, if asked"
@@ -1776,7 +1782,7 @@ msgstr ""
 msgid "Nothing to install"
 msgstr ""
 
-msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
 msgstr ""
 
 msgid "Something wrong after an update?"
@@ -1845,7 +1851,7 @@ msgstr ""
 msgid "Talk to someone"
 msgstr ""
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
 msgstr ""
 
 msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."

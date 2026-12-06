@@ -89,7 +89,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     // More time granted today adds to the daily limit; granted less than
     // its length ago and allowed past bedtime, it also allows that long past
     // the bedtime start
-    let day_start = now.unix - i64::from(now.minute) * 60;
+    let day_start = now.unix.saturating_sub(i64::from(now.minute) * 60);
     let extra_today: u64 = extra
         .iter()
         .filter(|grant| grant.at >= day_start)
@@ -99,7 +99,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     // From a bedtime moment to the end of those hours
     let end_after = |at: i64| {
         let minute = minute_at(now, at);
-        at + i64::from((rules.bedtime_end + 24 * 60 - minute) % (24 * 60)) * 60
+        at.saturating_add(i64::from((rules.bedtime_end + 24 * 60 - minute) % (24 * 60)) * 60)
     };
     // "No limit today" (0 minutes) also lifts tonight's bedtime hours, until
     // they end the next morning (or now, when granted during them)
@@ -200,17 +200,21 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
 /// The minute after midnight of a unix time, today's time zone offset
 /// assumed
 fn minute_at(now: &Now, unix: i64) -> u32 {
-    let delta = (unix - now.unix).div_euclid(60);
-    (i64::from(now.minute) + delta).rem_euclid(24 * 60) as u32
+    let delta = unix.saturating_sub(now.unix).div_euclid(60);
+    i64::from(now.minute)
+        .saturating_add(delta)
+        .rem_euclid(24 * 60) as u32
 }
 
 /// The day of the week of a unix time (1 = Monday ... 7 = Sunday), today's
 /// time zone offset assumed
 fn weekday_at(now: &Now, unix: i64) -> u32 {
-    let delta = (unix - now.unix).div_euclid(60);
+    let delta = unix.saturating_sub(now.unix).div_euclid(60);
     add_days(
         now.weekday,
-        (i64::from(now.minute) + delta).div_euclid(24 * 60),
+        i64::from(now.minute)
+            .saturating_add(delta)
+            .div_euclid(24 * 60),
     )
 }
 
@@ -220,7 +224,7 @@ fn next_bedtime(rules: &Rules, now: &Now, at: i64) -> Option<i64> {
     if !rules.bedtime_enabled {
         return None;
     }
-    let midnight = at - i64::from(minute_at(now, at)) * 60;
+    let midnight = at.saturating_sub(i64::from(minute_at(now, at)) * 60);
     let weekday = weekday_at(now, at);
     let end = rules.bedtime_end;
     // The evenings from yesterday's (its hours may start after midnight)
@@ -229,7 +233,7 @@ fn next_bedtime(rules: &Rules, now: &Now, at: i64) -> Option<i64> {
             let start = rules.bedtime_start_on(add_days(weekday, days));
             (start != end).then(|| {
                 let day = days + i64::from(start < end);
-                midnight + day * 24 * 3600 + i64::from(start) * 60
+                midnight.saturating_add(day * 24 * 3600 + i64::from(start) * 60)
             })
         })
         .filter(|start| *start >= at)

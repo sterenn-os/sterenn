@@ -9,7 +9,7 @@
 // by updates_status.rs. No notifications: the system updates by itself.
 
 use crate::common::{Standing, ToastAsk, fill, row_title, standing_icon, state_icon, two_lines};
-use crate::failure::{self, Card, CardAction, CardMessage, Failed, Outcome};
+use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outcome};
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
 use crate::updates_status::{
@@ -74,7 +74,7 @@ pub const TEXTS: &[&str] = &[
     "Downloading the new version… This can take a few minutes.",
     "Read the system version",
     "Apps from COSMIC Store update by themselves too.",
-    "What's new",
+    "What’s new",
     "Your computer is up to date",
     "Checked today at {}.",
     "Checked yesterday at {}.",
@@ -205,7 +205,7 @@ pub enum Message {
     /// Show or hide the list of older stable versions
     ShowOlder,
     /// The list, or why the registry did not give it
-    Older(Result<Vec<String>, String>),
+    Older(Result<Vec<String>, Failure>),
     /// Stay on an older stable version (its tag)
     Pin(String),
     AutomaticOn,
@@ -381,19 +381,22 @@ impl Page {
                         .unwrap_or_default();
                     return Task::perform(
                         async move {
-                            tokio::task::spawn_blocking(move || stable_tags(&image))
-                                .await
-                                .unwrap_or_else(|error| Err(error.to_string()))
+                            // Why it failed is asked here, off the window's thread
+                            tokio::task::spawn_blocking(move || {
+                                stable_tags(&image).map_err(|error| failure::failure(&error))
+                            })
+                            .await
+                            .unwrap_or_else(|error| Err(failure::local(&error.to_string())))
                         },
                         |tags| cosmic::Action::App(Message::Older(tags)),
                     );
                 }
             }
             // The registry did not answer: the card, with why
-            Message::Older(Err(error)) => {
+            Message::Older(Err(failure)) => {
                 self.failed = Some(Failed::new(
                     tr("An older version"),
-                    failure::failure(&error),
+                    failure,
                     Message::ShowOlder,
                 ));
             }
@@ -469,7 +472,7 @@ impl Page {
                 return failure::launch(
                     "xdg-open",
                     &[RELEASES],
-                    tr("What's new"),
+                    tr("What’s new"),
                     Message::OpenReleases,
                     Message::Failed,
                 );
@@ -716,7 +719,7 @@ impl Page {
                 settings::item_row(vec![
                     state_icon("starred-symbolic", false),
                     two_lines(
-                        row_title(tr("What's new")).into(),
+                        row_title(tr("What’s new")).into(),
                         tr("The latest changes, in a few lines.").to_owned(),
                     ),
                     widget::button::standard(tr("Read"))

@@ -92,7 +92,7 @@ msgstr "Leer la versión del sistema"
 msgid "Apps from COSMIC Store update by themselves too."
 msgstr "Las aplicaciones de COSMIC Store también se actualizan solas."
 
-msgid "What's new"
+msgid "What’s new"
 msgstr "Novedades"
 
 msgid "An older version"
@@ -210,10 +210,16 @@ msgid "All of them are installed."
 msgstr "Están todas instaladas."
 
 msgid "One of them was removed. Put it back?"
-msgstr "Una de ellas se eliminó. ¿Volver a instalarla?"
+msgstr "Una de ellas se ha eliminado. ¿Volver a instalarla?"
 
 msgid "{} of them were removed. Put them back?"
-msgstr "Se eliminaron {}. ¿Volver a instalarlas?"
+msgstr "Se han eliminado {}. ¿Volver a instalarlas?"
+
+msgid "1 app removed. Put it back?"
+msgstr "1 aplicación por reinstalar"
+
+msgid "{} apps removed. Put them back?"
+msgstr "{} aplicaciones por reinstalar"
 
 msgid "Reinstall"
 msgstr "Reinstalar"
@@ -398,7 +404,7 @@ msgstr "Cierra la sesión y vuelve a entrar para terminar."
 msgid "Microsoft fonts"
 msgstr "Fuentes de Microsoft"
 
-msgid "Microsoft's license applies to these fonts."
+msgid "Microsoft’s license applies to these fonts."
 msgstr "Estas fuentes están sujetas a la licencia de Microsoft."
 
 msgid "More in Settings"
@@ -416,7 +422,7 @@ msgstr "Quitar"
 msgid "Reset"
 msgstr "Restablecer"
 
-msgid "Restart into the computer's own settings: boot order, virtualization, Secure Boot…"
+msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr "Reiniciar en los ajustes propios del ordenador: orden de arranque, virtualización, Secure Boot…"
 
 msgid "Restart now"
@@ -446,7 +452,7 @@ msgstr "El aspecto de Sterenn OS"
 msgid "Use it"
 msgstr "Usarla"
 
-msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA's own driver, for games and graphics apps."
+msgid "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps."
 msgstr "Usar la edición NVIDIA de Sterenn OS, con el controlador de NVIDIA, para juegos y aplicaciones gráficas."
 
 msgid "Virtual machines"
@@ -455,7 +461,7 @@ msgstr "Máquinas virtuales"
 msgid "Working…"
 msgstr "En curso…"
 
-msgid "You use the NVIDIA edition, with NVIDIA's own driver."
+msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Usa la edición NVIDIA, con el controlador de NVIDIA."
 
 msgid "virt-manager, to run Windows or another Linux in a window."
@@ -871,11 +877,11 @@ msgstr "{} GB"
 msgid "{} TB"
 msgstr "{} TB"
 
-msgid "SSD"
-msgstr "SSD"
+msgid "{} SSD"
+msgstr "SSD de {}"
 
-msgid "hard disk"
-msgstr "disco duro"
+msgid "{} hard disk"
+msgstr "Disco duro de {}"
 
 msgid "Linux format ({})"
 msgstr "formato Linux ({})"
@@ -1016,7 +1022,7 @@ msgid "Name, processor, memory"
 msgstr "Nombre, procesador, memoria"
 
 msgid "Protect your files"
-msgstr "Protege tus archivos"
+msgstr "Proteger tus archivos"
 
 msgid "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings."
 msgstr "Recupera lo que falta: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS, tus ajustes del escritorio."
@@ -1036,10 +1042,10 @@ msgstr "Cuidar la batería"
 msgid "The battery charge limit"
 msgstr "El límite de carga de la batería"
 
-msgid "The graphics card's driver"
+msgid "The graphics card’s driver"
 msgstr "El controlador de la tarjeta gráfica"
 
-msgid "Could not read the version."
+msgid "The version could not be read."
 msgstr "No se pudo leer la versión."
 
 msgid "System, apps and devices"
@@ -1069,7 +1075,7 @@ msgstr "Versión {}"
 msgid "What it is made of, its name, and how it starts."
 msgstr "De qué está hecho, su nombre y cómo arranca."
 
-msgid "What's inside"
+msgid "What’s inside"
 msgstr "Qué hay dentro"
 
 msgid "When something is wrong"
@@ -1407,15 +1413,15 @@ msgid "Open Update to see why."
 msgstr "Abre Actualizar para saber por qué."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Se eliminó una aplicación incluida en Sterenn OS"
+msgstr "Se ha eliminado una aplicación incluida en Sterenn OS"
 
 msgid "{} apps that come with Sterenn OS were removed"
-msgstr "Se eliminaron {} aplicaciones incluidas en Sterenn OS"
+msgstr "Se han eliminado {} aplicaciones incluidas en Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar las recupera con un clic."
 
-msgid "NVIDIA's driver waits for your OK"
+msgid "NVIDIA’s driver waits for your OK"
 msgstr "El controlador de NVIDIA espera tu permiso"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
@@ -1658,7 +1664,7 @@ msgstr "Permitido en el próximo reinicio"
 msgid "Follow the steps below on the blue screen."
 msgstr "Sigue los pasos de abajo en la pantalla azul."
 
-msgid "Linux's own driver works with this card."
+msgid "Linux’s own driver works with this card."
 msgstr "El controlador propio de Linux funciona con esta tarjeta."
 
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
@@ -1676,7 +1682,7 @@ msgstr "Elígelo en Copias de seguridad"
 msgid "The button above opens the Backups app, which guides you."
 msgstr "El botón de arriba abre la aplicación Copias de seguridad, que te guía."
 
-msgid "That's all"
+msgid "That’s all"
 msgstr "Eso es todo"
 
 msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
@@ -1721,7 +1727,7 @@ msgstr "El cambio se aplica al instante y se mantiene tras reiniciar."
 msgid "Install them once"
 msgstr "Instálalas una vez"
 
-msgid "They are downloaded from Microsoft's own files, for your account."
+msgid "They are downloaded from Microsoft’s own files, for your account."
 msgstr "Se descargan de los propios archivos de Microsoft, para tu cuenta."
 
 msgid "Documents made on Windows look as they should"
@@ -1745,7 +1751,7 @@ msgstr "Sterenn OS descarga su edición NVIDIA en segundo plano. Tus archivos y 
 msgid "Restart when it is ready"
 msgstr "Reinicia cuando esté lista"
 
-msgid "The computer then starts with NVIDIA's own driver."
+msgid "The computer then starts with NVIDIA’s own driver."
 msgstr "El ordenador arranca entonces con el controlador de NVIDIA."
 
 msgid "Allow the driver once, if asked"
@@ -1775,7 +1781,7 @@ msgstr "Desde entonces el controlador se carga. Solo se pide una vez."
 msgid "Nothing to install"
 msgstr "Nada que instalar"
 
-msgid "NVIDIA's driver is part of Sterenn OS: it comes with each new version."
+msgid "NVIDIA’s driver is part of Sterenn OS: it comes with each new version."
 msgstr "El controlador de NVIDIA forma parte de Sterenn OS: llega con cada nueva versión."
 
 msgid "Something wrong after an update?"
@@ -1844,7 +1850,7 @@ msgstr "El recorrido guiado del primer arranque."
 msgid "Talk to someone"
 msgstr "Hablar con alguien"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough."
+msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
 msgstr "Responden otros usuarios y los autores de Sterenn OS, en GitHub, el sitio donde se hace. Necesita una cuenta gratuita: basta con una dirección de correo."
 
 msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."

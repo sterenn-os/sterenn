@@ -24,7 +24,10 @@ inputs:
     required: false
     default: 'false'
   cargo-lock:
-    description: Cargo.lock of the stage, if in the repository (part of the cache key)
+    description: >-
+      File that decides the compiled dependencies (part of the cache key):
+      the stage's Cargo.lock, or the pinned COSMIC version for the COSMIC
+      programs, whose crates come with Fedora's source package
     required: false
     default: ''
   cargo-weekly:
@@ -66,14 +69,20 @@ runs:
         lock="${prefix}"
         [[ -z "${LOCK}" ]] || lock+="$(sha256sum < "${LOCK}" | cut -c1-16)-"
         echo "lock=${lock}" >> "${GITHUB_OUTPUT}"
+        # One entry per lock file and week, not one per run: a generation of
+        # all the stages is about 8 GB, and the cache keeps 10
+        key="${lock}"
+        [[ "${WEEKLY}" == true ]] || key+="$(date -u +%G-W%V)"
+        echo "key=${key}" >> "${GITHUB_OUTPUT}"
         echo "dir=${RUNNER_TEMP}/cargo-cache" >> "${GITHUB_OUTPUT}"
 
     - name: Restore the compiled Rust dependencies
+      id: cargo-restore
       if: steps.cargo.outcome == 'success'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.cargo.outputs.dir }}/${{ inputs.stage }}
-        key: ${{ steps.cargo.outputs.lock }}${{ github.run_id }}
+        key: ${{ steps.cargo.outputs.key }}
         restore-keys: |
           ${{ steps.cargo.outputs.lock }}
           ${{ steps.cargo.outputs.prefix }}
@@ -94,22 +103,31 @@ runs:
         took=$(( SECONDS - start ))
         echo "Helper stage \`${STAGE}\`: not in the cache, built in $(( took / 60 )) min $(( took % 60 )) s." >> "${GITHUB_STEP_SUMMARY}"
 
+    # Only the dependencies are worth keeping: the programs and test
+    # programs are linked again at each build anyway
     - name: Size of the compiled Rust dependencies
       if: steps.cargo.outcome == 'success'
       shell: bash
       env:
         CARGO_DIR: ${{ steps.cargo.outputs.dir }}/${{ inputs.stage }}
-      run: du -sh "${CARGO_DIR}" || true
+      run: |
+        du -sh "${CARGO_DIR}" || true
+        find "${CARGO_DIR}" -type d -name incremental -prune -exec rm -rf {} + \
+          || echo "::warning::Could not remove the incremental folders"
+        find "${CARGO_DIR}" -path '*/release/*' ! -path '*/build/*' -type f -perm -u+x ! -name '*.so' -delete \
+          || echo "::warning::Could not remove the linked programs"
+        du -sh "${CARGO_DIR}" || true
 
-    # Only main builds save it: pull requests read main's caches
+    # Only main builds save it, once per key: pull requests read main's caches
     - name: Save the compiled Rust dependencies
       if: >-
-        steps.cargo.outcome == 'success' && github.event_name != 'pull_request' &&
+        steps.cargo.outcome == 'success' && steps.cargo-restore.outputs.cache-hit != 'true' &&
+        github.event_name != 'pull_request' &&
         github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.cargo.outputs.dir }}/${{ inputs.stage }}
-        key: ${{ steps.cargo.outputs.lock }}${{ github.run_id }}
+        key: ${{ steps.cargo.outputs.key }}
 
     - name: Save the ${{ inputs.stage }} stage
       if: steps.cache.outputs.cache-hit != 'true'
