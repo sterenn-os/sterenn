@@ -71,6 +71,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         Tool::Look,
     ),
     ("Panel and dock always visible", "", Tool::Look),
+    ("A photo of your own", "", Tool::Picture),
     (
         "More in Settings",
         "Accent color, wallpaper, panel, dock, fonts…",
@@ -127,6 +128,10 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     (
         Tool::Look,
         "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small",
+    ),
+    (
+        Tool::Picture,
+        "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon",
     ),
     (Tool::Nvidia, "graphics card, GPU, driver, games, NVIDIA"),
     (

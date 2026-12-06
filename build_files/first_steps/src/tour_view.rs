@@ -385,23 +385,21 @@ impl<T: Tour> App<T> {
                 .iter()
                 .enumerate()
                 .map(|(i, (path, handle))| {
-                    // 11 per row, as wide as the 6 wallpapers above
-                    // (6 x 92 + 5 gaps = 11 x 43 + 10 gaps, to a pixel),
-                    // round, outlined like the wallpapers
                     style::picture_button(
                         handle.clone(),
-                        43,
+                        style::PICTURE,
                         self.avatar == Some(i),
                         format!("{}: {}", tr("Your picture"), style::image_name(path)),
                         Message::Avatar(i),
                     )
                 })
                 .collect();
-            column = column.push(heading("Your picture")).push(
-                widget::flex_row(faces)
-                    .row_spacing(space_s)
-                    .column_spacing(space_s),
-            );
+            // Two rows of 11, as wide as the 6 wallpapers above, within
+            // 4 px (6 x 92 + 5 gaps of 16 = 632, 11 x 48 + 10 gaps of 10 =
+            // 628)
+            column = column
+                .push(heading("Your picture"))
+                .push(style::picture_rows(faces, 10));
         }
         column.into()
     }

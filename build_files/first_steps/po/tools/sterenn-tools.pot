@@ -2016,3 +2016,21 @@ msgstr ""
 
 msgid "You are up to date. Version {} stays set aside."
 msgstr ""
+
+msgid "On the login and lock screens. One click changes it."
+msgstr ""
+
+msgid "On the login screen"
+msgstr ""
+
+msgid "Your picture"
+msgstr ""
+
+msgid "A photo of your own"
+msgstr ""
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr ""
+
+msgid "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon"
+msgstr ""

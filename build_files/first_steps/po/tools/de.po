@@ -2015,3 +2015,21 @@ msgstr "Das System ist aktuell. Die Version vom {} wird weiter übersprungen."
 
 msgid "You are up to date. Version {} stays set aside."
 msgstr "Das System ist aktuell. Version {} wird weiter übersprungen."
+
+msgid "On the login and lock screens. One click changes it."
+msgstr "Auf dem Anmelde- und dem Sperrbildschirm. Ein Klick genügt, um es zu ändern."
+
+msgid "On the login screen"
+msgstr "Auf dem Anmeldebildschirm"
+
+msgid "Your picture"
+msgstr "Ihr Bild"
+
+msgid "A photo of your own"
+msgstr "Ein eigenes Foto"
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr "Klicken Sie in den Einstellungen auf Ihr Bild und wählen Sie dann eine Datei."
+
+msgid "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon"
+msgstr "Bild, Avatar, Foto, Profilbild, Kontobild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"

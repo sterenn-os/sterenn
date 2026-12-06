@@ -40,6 +40,7 @@ mod tool_list;
 mod tool_steps;
 mod tools_account;
 mod tools_details;
+mod tools_picture;
 mod tools_status;
 mod tools_view;
 mod transfer;
@@ -125,6 +126,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             tools_status::TEXTS,
             tools_account::TEXTS,
             tools_details::TEXTS,
+            tools_picture::TEXTS,
             transfer::TEXTS,
             disks::TEXTS,
             webapps::TEXTS,
@@ -203,6 +205,7 @@ pub enum Message {
     More(more::Message),
     Help(help::Message),
     WebApps(webapps::Message),
+    Picture(tools_picture::Message),
     /// A tool, or the toolbox (None)
     Open(Option<Tool>),
     /// Alt + Left or the mouse's back button: one step back
@@ -235,6 +238,7 @@ struct App {
     more: more::Page,
     help: help::Page,
     webapps: webapps::Page,
+    picture: tools_picture::Page,
     toasts: Toasts<Message>,
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
@@ -282,6 +286,10 @@ impl App {
                 .webapps
                 .opened()
                 .map(|action| action.map(Message::WebApps)),
+            Some(Tool::Picture) => self
+                .picture
+                .opened()
+                .map(|action| action.map(Message::Picture)),
             Some(_) => Task::none(),
         };
         // From the top
@@ -346,6 +354,12 @@ impl App {
         self.failed(failed, Message::Help);
         let failed = self.webapps.take_failed();
         self.failed(failed, Message::WebApps);
+        let failed = self.picture.take_failed();
+        self.failed(failed, Message::Picture);
+        // A picture just picked: in the header bar too
+        if let Some(path) = self.picture.take_changed() {
+            self.account.set_picture(&path);
+        }
         task
     }
 
@@ -440,6 +454,10 @@ impl App {
                 .webapps
                 .update(message)
                 .map(|action| action.map(Message::WebApps)),
+            Message::Picture(message) => self
+                .picture
+                .update(message)
+                .map(|action| action.map(Message::Picture)),
             Message::Overview(message) => self
                 .overview
                 .update(message)
@@ -476,6 +494,7 @@ impl App {
             | Tool::Transfer
             | Tool::WebApps
             | Tool::Parental
+            | Tool::Picture
             | Tool::Help
             | Tool::Advanced => true,
             _ => self.more.is_read(),
@@ -534,7 +553,7 @@ impl App {
                 .webapps
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
-            Tool::Help | Tool::Advanced => Summary::Unknown,
+            Tool::Help | Tool::Advanced | Tool::Picture => Summary::Unknown,
             // For the parents (administrators), when the app is there
             Tool::Parental => {
                 if system::is_admin() && std::path::Path::new(PARENTAL).is_file() {
@@ -611,6 +630,13 @@ impl Application for App {
         } else {
             Task::none()
         };
+        // (opened on Your picture: the pictures are read now)
+        let mut picture = tools_picture::Page::new();
+        let picture_task = if first == Some(Tool::Picture) {
+            picture.opened()
+        } else {
+            Task::none()
+        };
         let mut app = App {
             core,
             tool: first,
@@ -620,6 +646,7 @@ impl Application for App {
             more,
             help,
             webapps,
+            picture,
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             kept: overview::kept(),
@@ -642,6 +669,7 @@ impl Application for App {
                 more_task.map(|action| action.map(Message::More)),
                 help_task.map(|action| action.map(Message::Help)),
                 webapps_task.map(|action| action.map(Message::WebApps)),
+                picture_task.map(|action| action.map(Message::Picture)),
             ]),
         )
     }

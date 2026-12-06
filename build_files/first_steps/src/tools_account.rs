@@ -29,7 +29,7 @@ impl Account {
         Account {
             name: system::first_name_of(&login),
             role: role(system::is_admin(), housekeeping::is_child()),
-            picture: style::round_picture(&Path::new(PICTURES).join(&login), pixels).or_else(
+            picture: style::round_picture(&picture_file(&login), pixels).or_else(
                 || {
                     let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
                     style::round_picture(&default, pixels)
@@ -38,7 +38,15 @@ impl Account {
         }
     }
 
-    /// "[picture] Marie · Administrator account"
+    /// A picture just picked in Your picture (tools_picture.rs): the copy
+    /// AccountsService keeps is made a moment later
+    pub fn set_picture(&mut self, path: &Path) {
+        if let Some(picture) = style::round_picture(path, u32::from(SIDE) * 2) {
+            self.picture = Some(picture);
+        }
+    }
+
+    /// "[picture] Marie · Administrator account", a button to Your picture
     pub fn view(&self) -> Element<'_, Message> {
         let mut row = widget::row::with_capacity(3)
             .spacing(8)
@@ -50,12 +58,48 @@ impl Account {
                     .height(Length::Fixed(f32::from(SIDE))),
             );
         }
-        row.push(style::row_title(self.name.as_str()))
-            .push(style::dim_text(format!("· {}", tr(self.role))))
-            .apply(widget::container)
-            .padding([0, 8])
-            .into()
+        let row = row
+            .push(style::row_title(self.name.as_str()))
+            .push(style::dim_text(format!("· {}", tr(self.role))));
+        // The text in its usual colors, a light background under the mouse
+        fn style(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
+            let cosmic = theme.cosmic();
+            let mut style = widget::button::Style::new();
+            style.text_color = Some(cosmic.on_bg_color().into());
+            if hover {
+                let mut shade = cosmic.on_bg_color();
+                shade.alpha = 0.08;
+                style.background = Some(cosmic::iced::Color::from(shade).into());
+            }
+            style.border_radius = cosmic.corner_radii.radius_s.into();
+            if focused {
+                style.outline_width = 2.0;
+                style.outline_color = cosmic.accent.base.into();
+            }
+            style
+        }
+        widget::tooltip(
+            widget::button::custom(row)
+                .class(theme::Button::Custom {
+                    active: Box::new(|focused, theme| style(theme, focused, false)),
+                    disabled: Box::new(|theme| style(theme, false, false)),
+                    hovered: Box::new(|focused, theme| style(theme, focused, true)),
+                    pressed: Box::new(|focused, theme| style(theme, focused, true)),
+                })
+                .padding([4, 8])
+                .name(tr(Tool::Picture.title()))
+                .on_press(Message::Open(Some(Tool::Picture))),
+            text::body(tr(Tool::Picture.title())),
+            widget::tooltip::Position::Bottom,
+        )
+        .into()
     }
+}
+
+/// The copy of a login's picture that AccountsService keeps (and the login
+/// screen shows)
+pub fn picture_file(login: &str) -> std::path::PathBuf {
+    Path::new(PICTURES).join(login)
 }
 
 /// An administrator whose account still has rules is an administrator

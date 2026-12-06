@@ -2015,3 +2015,21 @@ msgstr "Le système est à jour. La version du {} reste mise de côté."
 
 msgid "You are up to date. Version {} stays set aside."
 msgstr "Le système est à jour. La version {} reste mise de côté."
+
+msgid "On the login and lock screens. One click changes it."
+msgstr "Sur les écrans de connexion et de verrouillage. Un clic suffit pour la changer."
+
+msgid "On the login screen"
+msgstr "Sur l’écran de connexion"
+
+msgid "Your picture"
+msgstr "Votre image"
+
+msgid "A photo of your own"
+msgstr "Une photo à vous"
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr "Dans les Paramètres, cliquez sur votre image, puis choisissez un fichier."
+
+msgid "picture, avatar, photo, profile picture, account picture, user picture, login screen, lock screen, face, icon"
+msgstr "image, avatar, photo, photo de profil, image du compte, image de l’utilisateur, écran de connexion, écran de verrouillage, visage, icône"

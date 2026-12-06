@@ -82,6 +82,7 @@ impl App {
             ],
             Tool::Help => vec![self.help.view().map(Message::Help)],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
+            Tool::Picture => vec![self.picture.view().map(Message::Picture)],
             Tool::Advanced => vec![
                 self.updates.advanced(self.details_row(), Message::Updates),
                 more(more::Part::Advanced),
@@ -163,8 +164,16 @@ impl App {
         );
         let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
         under.extend(password.map(Element::from));
+        // Your picture: the account's own picture at the top
+        let picture = match self.picture.header_picture() {
+            Some(handle) if tool == Tool::Picture => widget::image(handle)
+                .width(Length::Fixed(44.0))
+                .height(Length::Fixed(44.0))
+                .into(),
+            _ => common::tool_icon(icon, 44),
+        };
         let header = crate::style::page_header_with(
-            common::tool_icon(icon, 44),
+            picture,
             tr(title),
             under,
             Some(help.into()),
@@ -178,9 +187,8 @@ impl App {
         // (nothing under the rows: the footer's own margin keeps them apart
         // from it, and a page that fits in the window never scrolls for
         // an empty space)
-        let body = widget::column::with_capacity(5)
-            .push(up)
-            .push(header)
+        let body = widget::column::with_capacity(4)
+            .push(crate::style::below_up_link(up, header))
             .push(widget::space::vertical().height(space_m))
             .push(rows);
         // The matching command, with technical details shown
