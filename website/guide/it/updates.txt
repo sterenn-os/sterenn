@@ -11,17 +11,19 @@ lead: Sterenn OS si aggiorna da solo in background, una volta a settimana, con u
 Un aggiornamento non tocca mai i tuoi file, le tue app e le tue impostazioni.
 
 ## Vedere la tua versione {#version | La tua versione}
-Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La prima riga mostra la tua versione, come **F45.20261124**: Fedora 45, creata il 24 novembre 2026.
+Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La pagina indica la tua versione con il giorno in cui è stata creata. Il suo numero completo, come **F45.20261124** (Fedora 45, creata il 24 novembre 2026), è in **Cosa c'è dentro**.
 
-!shot update | Aggiornare: la versione attuale con Controlla ora, una nuova versione pronta con un pulsante Riavvia, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
+!shot update | Aggiornare: una nuova versione pronta con un pulsante Riavvia, la versione in uso ora con Controlla ora, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
 
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
-- **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina ne mostra il numero: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
+- **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina dice **È disponibile una nuova versione**: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
 
 Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la parte alta della cassetta degli attrezzi. **Riattivali** chiede la password di un genitore o di un amministratore.
 
+La tua versione non riceve più correzioni, perché il suo supporto è finito o perché da otto settimane non arriva una versione più recente? La prima riga dice **Questa versione non riceve più correzioni di sicurezza**, come anche la parte alta della cassetta degli attrezzi.
+
 ## Completare un aggiornamento {#restart | Completare un aggiornamento}
-Quando una nuova versione è scaricata, la pagina dice **Pronta per il prossimo riavvio**. Non c'è fretta: si installa la prossima volta che riavvii o accendi il computer. Per farlo subito, salva il tuo lavoro e fai clic su **Riavvia**, poi su **Riavvia ora**.
+Quando una nuova versione è scaricata, la pagina dice **Una nuova versione è pronta**. Non c'è fretta: si installa la prossima volta che riavvii o accendi il computer. Per farlo subito, salva il tuo lavoro e fai clic su **Riavvia**, poi su **Riavvia ora**.
 
 ## Tornare alla versione precedente {#go-back | Tornare indietro}
 Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. I tuoi file e le tue impostazioni personali restano come sono.
@@ -29,6 +31,8 @@ Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. 
 1. Apri **Strumenti di Sterenn OS**, poi **Tornare indietro**.
 2. Fai clic su **Torna a questa**, poi scrivi la password di un genitore o di un amministratore.
 3. Fai clic su **Riavvia**: il computer si avvia com'era prima dell'ultimo aggiornamento.
+
+Hai cambiato idea prima di riavviare? Fai clic su **Annulla**: il computer resta sulla versione che usa ora.
 
 !shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, in Strumenti di Sterenn OS.
 

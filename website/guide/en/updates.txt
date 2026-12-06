@@ -11,17 +11,19 @@ lead: Sterenn OS updates itself in the background, once a week, with a version t
 Your files, your apps and your settings are never touched by an update.
 
 ## See your version {#version | Your version}
-Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The first line shows your version, such as **F45.20261124**: Fedora 45, built on 24 November 2026.
+Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The page names your version by the day it was built. Its full number, such as **F45.20261124** (Fedora 45, built on 24 November 2026), is in **What's inside**.
 
-!shot update | Update: the current version with Check now, a new version ready with a Restart button, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
+!shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
 
 - **What's new**, **Read**: the latest changes, in a few lines.
-- **Check now** looks for a new version right away, without downloading it. When there is one, the page shows its number: **Download** gets it ready for the next restart, or the automatic update does it by itself.
+- **Check now** looks for a new version right away, without downloading it. When there is one, the page says **A new version is available**: **Download** gets it ready for the next restart, or the automatic update does it by itself.
 
 Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the top of the toolbox. **Turn them back on** asks for the password of a parent or an administrator.
 
+Your version no longer gets fixes, because its support has ended or no newer version has reached the computer for eight weeks? The first line says **This version no longer gets security fixes**, and so does the top of the toolbox.
+
 ## Finish an update {#restart | Finish an update}
-When a new version is downloaded, the page says **Ready for the next restart**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, save your work, then click **Restart** and **Restart now**.
+When a new version is downloaded, the page says **A new version is ready**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, save your work, then click **Restart** and **Restart now**.
 
 ## Go back to the previous version {#go-back | Go back}
 Something wrong since the last update? Go back to the version you had before. Your files and your own settings stay as they are.
@@ -29,6 +31,8 @@ Something wrong since the last update? Go back to the version you had before. Yo
 1. Open **Sterenn OS Tools**, then **Go back**.
 2. Click **Go back to it**, then type the password of a parent or an administrator.
 3. Click **Restart**: the computer starts as it was before the last update.
+
+Changed your mind before restarting? Click **Cancel**: the computer stays on the version it runs now.
 
 !shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Sterenn OS Tools.
 

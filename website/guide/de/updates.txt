@@ -11,17 +11,19 @@ lead: Sterenn OS aktualisiert sich im Hintergrund, einmal pro Woche, mit einer v
 Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie angetastet.
 
 ## Ihre Version sehen {#version | Ihre Version}
-Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die erste Zeile zeigt Ihre Version, etwa **F45.20261124**: Fedora 45, gebaut am 24. November 2026.
+Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt Ihre Version nach dem Tag, an dem sie gebaut wurde. Ihre vollständige Nummer, etwa **F45.20261124** (Fedora 45, gebaut am 24. November 2026), steht unter **Was drinsteckt**.
 
-!shot update | Aktualisieren: die aktuelle Version mit Jetzt prüfen, eine neue Version bereit, mit einer Schaltfläche Neu starten, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
+!shot update | Aktualisieren: eine neue Version bereit, mit einer Schaltfläche Neu starten, die jetzt laufende Version mit Jetzt prüfen, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
 
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
-- **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite ihre Nummer: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
+- **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite **Eine neue Version ist verfügbar**: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
 
 Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso der obere Rand des Werkzeugkastens. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
 
+Erhält Ihre Version keine Korrekturen mehr, weil ihr Support endete oder seit acht Wochen keine neuere Version angekommen ist? Die erste Zeile zeigt **Diese Version erhält keine Sicherheitskorrekturen mehr**, ebenso der obere Rand des Werkzeugkastens.
+
 ## Ein Update abschließen {#restart | Ein Update abschließen}
-Ist eine neue Version heruntergeladen, zeigt die Seite **Bereit für den nächsten Neustart**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**, dann auf **Jetzt neu starten**.
+Ist eine neue Version heruntergeladen, zeigt die Seite **Eine neue Version ist bereit**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**, dann auf **Jetzt neu starten**.
 
 ## Zur vorherigen Version zurückgehen {#go-back | Zurückgehen}
 Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind.
@@ -29,6 +31,8 @@ Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die S
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen**.
 2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
 3. Klicken Sie auf **Neu starten**: Der Computer startet wie vor dem letzten Update.
+
+Sie haben es sich vor dem Neustart anders überlegt? Klicken Sie auf **Abbrechen**: Der Computer bleibt bei der Version, die jetzt läuft.
 
 !shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
 
