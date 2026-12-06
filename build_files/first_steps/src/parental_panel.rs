@@ -26,11 +26,11 @@ const LOW: u64 = 600;
 
 /// Every text of the applet, for the translation check
 pub(super) const TEXTS: &[&str] = &[
-    "You have {} left",
+    "{} left",
     "Your time is up",
     "No time limit today",
     "A parent removed today's limit.",
-    "{used} used out of {allowed} today",
+    "out of {} today",
     "Your session closes at {}",
     "No computer from {}",
     "Only the apps for school stay open",
@@ -166,18 +166,15 @@ impl TimeLeft {
         match self.remaining {
             None => tr("No time limit today").to_owned(),
             Some(0) => tr("Your time is up").to_owned(),
-            Some(remaining) => fill(tr("You have {} left"), &duration_left(remaining)),
+            Some(remaining) => fill(tr("{} left"), &duration_left(remaining)),
         }
     }
 
-    /// Under the title: the screen time used, or why there is no limit
+    /// Under the title: today's screen time (the bar above shows the part
+    /// left), or why there is no limit
     fn caption(&self) -> Option<String> {
         if let Some(allowed) = self.allowed {
-            Some(
-                tr("{used} used out of {allowed} today")
-                    .replace("{used}", &duration(self.used))
-                    .replace("{allowed}", &duration(allowed)),
-            )
+            Some(fill(tr("out of {} today"), &duration(allowed)))
         } else {
             self.lifted
                 .then(|| tr("A parent removed today's limit.").to_owned())
@@ -757,7 +754,7 @@ mod tests {
         assert!(matches!(time.look(), Look::Disc { low: true, .. }));
         // Said beside the disc, as the popup's title says them
         assert_eq!(time.last_minutes().as_deref(), Some("5 min"));
-        assert_eq!(time.title(), "You have 5 min left");
+        assert_eq!(time.title(), "5 min left");
         // Not before the last 10 minutes, nor once the time is up
         let before = TimeLeft::new(&rules(Some(60), None), 2400, &[], &now(600)).expect("a limit");
         assert_eq!(before.last_minutes(), None);

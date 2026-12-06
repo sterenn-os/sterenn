@@ -1,5 +1,4 @@
 title: Aspecto, idioma y teclado
-nav: Aspecto e idioma
 head: Aspecto, idioma y teclado · Guía de Sterenn OS
 description: Oscuro o claro, una pantalla más grande, el panel y el dock, el fondo de pantalla, el idioma, la distribución del teclado y las fuentes de Microsoft.
 lead: Haz tuyo el ordenador: su aspecto, su idioma y su teclado.

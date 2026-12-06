@@ -153,6 +153,7 @@ refused sterenn-tools-helper hostname pc other
 refused sterenn-updates-helper
 refused sterenn-updates-helper rollback now
 refused sterenn-updates-helper keep it
+refused sterenn-updates-helper cancel-rollback now
 refused sterenn-updates-helper channel dev
 refused sterenn-updates-helper channel "stable;reboot"
 refused sterenn-updates-helper channel stable testing
@@ -306,6 +307,27 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-upda
 { [[ "${status}" == 1 ]] && ! logged "bootc rollback"; } && ok || fail "rollback without a previous version: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper rollback
 { [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "rollback queued twice: ${output}"
+# Go back cancelled before the restart: the order put back, the note gone
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 ]] && logged "bootc rollback" && [[ ! -e "${T}/hold/update-hold" ]]; } \
+    && ok || fail "cancel-rollback: ${output}"
+# Nothing queued, or a version chosen in the boot menu: nothing changes
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 ]] && ! logged "bootc rollback"; } && ok || fail "cancel-rollback, nothing queued: ${output}"
+echo "sha256:older 45.20261120" > "${T}/hold/update-hold"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:older 45.20261120" ]] \
+    && ! logged "bootc rollback"; } && ok || fail "cancel-rollback, chosen at startup: ${output}"
+# A second rollback that fails leaves the note
+echo "sha256:booted 45.20261127" > "${T}/hold/update-hold"
+FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 1 && "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
+    && ok || fail "cancel-rollback failed, note kept: ${output}"
+rm -f "${T}/hold/update-hold"
 # The previous version chosen in the boot menu, then kept: the other one is
 # set aside
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" run sterenn-updates-helper keep

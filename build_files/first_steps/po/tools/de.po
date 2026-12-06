@@ -8,11 +8,12 @@ msgstr ""
 msgid "Updates"
 msgstr "Updates"
 
-msgid "Current version: {}"
-msgstr "Aktuelle Version: {}"
 
 msgid "Weekly updates, tested before they come out"
 msgstr "Wöchentliche Updates, vor der Veröffentlichung getestet"
+
+msgid "The one running now."
+msgstr "Die, die Sie gerade verwenden."
 
 msgid "Daily updates, sooner but less tested"
 msgstr "Tägliche Updates, früher, aber weniger getestet"
@@ -32,11 +33,12 @@ msgstr "Wird geprüft…"
 msgid "You are up to date."
 msgstr "Das System ist aktuell."
 
-msgid "Ready for the next restart: {}"
-msgstr "Bereit für den nächsten Neustart: {}"
 
 msgid "Downloaded and checked. It takes effect at the next restart."
 msgstr "Heruntergeladen und geprüft. Sie wird beim nächsten Neustart wirksam."
+
+msgid "A new version is ready"
+msgstr "Eine neue Version ist bereit"
 
 msgid "Restart"
 msgstr "Neu starten"
@@ -1118,8 +1120,9 @@ msgstr "Dieser Computer lief bisher nur mit dieser Version."
 msgid "Takes effect at the next restart"
 msgstr "Wird beim nächsten Neustart wirksam"
 
-msgid "Version {} is downloaded and checked. You can restart now or later."
-msgstr "Version {} ist heruntergeladen und geprüft. Sie können jetzt oder später neu starten."
+msgid "Downloaded and checked. You can restart now or later."
+msgstr "Heruntergeladen und geprüft. Sie können jetzt oder später neu starten."
+
 
 msgid "Add"
 msgstr "Hinzufügen"
@@ -1226,7 +1229,7 @@ msgid "Right away"
 msgstr "Sofort"
 
 msgid "Take a screenshot"
-msgstr "Ein Bildschirmfoto aufnehmen"
+msgstr "Bildschirmfoto aufnehmen"
 
 msgid "The whole screen, a window or an area"
 msgstr "Bildschirm, Fenster oder Bereich"
@@ -1238,7 +1241,7 @@ msgid "Every key on one page"
 msgstr "Alle Tasten auf einer Seite"
 
 msgid "Lock the screen"
-msgstr "Den Bildschirm sperren"
+msgstr "Bildschirm sperren"
 
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"
@@ -1811,6 +1814,9 @@ msgstr "Die Version vom {} wird übersprungen"
 msgid "The one before the last update."
 msgstr "Die vor dem letzten Update."
 
+msgid "Accounts, passwords and Wi-Fi networks changed since then go back to how they were."
+msgstr "Seitdem geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück."
+
 msgid "Your computer is up to date"
 msgstr "Ihr Computer ist auf dem neuesten Stand"
 
@@ -1958,8 +1964,8 @@ msgstr "1. {month}"
 msgid "Not checked yet"
 msgstr "Noch nicht geprüft"
 
-msgid "It looks for an update every day, once online."
-msgstr "Er sucht jeden Tag nach einem Update, sobald er online ist."
+msgid "The computer looks for an update every day, once online."
+msgstr "Der Computer sucht jeden Tag nach einem Update, sobald er online ist."
 
 msgid "Updates are not going through"
 msgstr "Updates kommen nicht mehr an"
@@ -1985,11 +1991,21 @@ msgstr "Problem mit Updates"
 msgid "The last check that went through was {} days ago."
 msgstr "Die letzte erfolgreiche Prüfung war vor {} Tagen."
 
-msgid "New version available: {}"
-msgstr "Neue Version verfügbar: {}"
+msgid "This version no longer gets security fixes"
+msgstr "Diese Version erhält keine Sicherheitskorrekturen mehr"
+
+msgid "Support for this version ended on {}."
+msgstr "Der Support für diese Version endete am {}."
+
+msgid "No newer version has reached this computer for {} weeks."
+msgstr "Seit {} Wochen ist keine neuere Version auf diesem Computer angekommen."
+
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
 msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update. Sie startet beim nächsten Neustart."
+
+msgid "A new version is available"
+msgstr "Eine neue Version ist verfügbar"
 
 msgid "Download"
 msgstr "Herunterladen"

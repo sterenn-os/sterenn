@@ -101,7 +101,7 @@
           <li><a href="../files/">Archivos y copias de seguridad</a></li>
           <li><a href="../updates/">Actualizaciones</a></li>
           <li><a href="../devices/">Dispositivos</a></li>
-          <li><a href="../look/">Aspecto e idioma</a></li>
+          <li><a href="../look/">Aspecto, idioma y teclado</a></li>
           <li><a href="../accessibility/">Accesibilidad</a></li>
           <li><a href="../privacy/">Privacidad y seguridad</a></li>
           <li><a href="../advanced/">Para usuarios avanzados</a></li>
@@ -113,7 +113,7 @@
     <section class="block">
       <ol class="crumbs" aria-label="Ruta de navegación">
         <li><a href="../">Guía</a></li>
-        <li><a href="./" aria-current="page">Control parental</a></li>
+        <li aria-current="page">Control parental</li>
       </ol>
       <h1>Control parental</h1>
       <p class="lead">Reglas sencillas para cada niño: cuánto tiempo, hasta qué hora, qué sitios web y qué aplicaciones. El ordenador las aplica solo, incluso sin internet.</p>
@@ -122,10 +122,11 @@
       <p>Para abrir <b>Control parental</b>, haz clic en su recuadro en <b>Herramientas de Sterenn OS</b>, o búscalo en la biblioteca de aplicaciones (<kbd>Super</kbd> + <kbd>A</kbd>).</p>
       <!-- shot:parental-home -->
       <figure class="shot">
-        <img src="../../../img/guide/parental-home.webp" loading="lazy" alt="Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy, luego un botón para añadir un niño, y Alex en Otras cuentas.">
+        <img src="../../../img/guide/parental-home.webp" loading="lazy" alt="Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy y su filtro web, sus aplicaciones y su hora de dormir, luego un botón para añadir un niño, y Alex en Otras cuentas.">
         <figcaption>El inicio de Control parental. <a class="enlarge" href="../../../img/guide/parental-home.webp">Ampliar la imagen</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Bajo el nombre de cada niño: el tiempo de pantalla de hoy, luego el filtro web, las aplicaciones permitidas y la hora de dormir de esa noche. Lo que hay que revisar aparece arriba de la página (consulta <a href="#checkup">Revisar la configuración de la familia</a>).</p>
     </section>
 
     <section class="block">
@@ -181,7 +182,7 @@
       <p>La pestaña <b>Internet</b> fija lo que el niño puede abrir, en todos los navegadores y todas las aplicaciones.</p>
       <ul>
         <li><b>Bloquear sitios web inapropiados</b> está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.</li>
-        <li><b>Sitios bloqueados</b> añade tus propios sitios. La lista ya preparada <b>Redes sociales</b> bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.</li>
+        <li><b>Sitios bloqueados</b> añade tus propios sitios. La lista ya preparada <b>Redes sociales</b> bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.</li>
         <li><b>Excepciones al filtro</b> deja pasar un sitio que el filtro bloquea por error.</li>
         <li><b>Solo sitios permitidos</b>, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios <b>Bloqueados hace poco</b> se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.</li>
       </ul>
@@ -278,14 +279,16 @@
         <figcaption>Una semana de tiempo de pantalla, con las aplicaciones más usadas. <a class="enlarge" href="../../../img/guide/parental-history.webp">Ampliar la imagen</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Cuando has dado tiempo extra en los dos últimos días, <b>Tiempo extra dado</b> dice cuánto y cuándo, y si se escribió en la pantalla del niño (con el código parental o una contraseña) o se dio desde la cuenta de un padre o una madre.</p>
     </section>
 
     <section class="block">
       <h2 id="checkup">Revisar la configuración de la familia</h2>
-      <p>Abajo en el inicio de <b>Control parental</b>, una línea dice si todo está en orden o cuántos puntos hay que revisar. Haz clic en <b>Ver la revisión</b> para verlos, primero los puntos que revisar:</p>
+      <p>Arriba en el inicio de <b>Control parental</b>, una tarjeta dice cuántos puntos hay que revisar, o una línea dice que todo está en orden. Haz clic en <b>Ver la revisión</b> para verlos, primero los puntos que revisar:</p>
       <ul>
         <li>Dos administradores, para que una contraseña olvidada se pueda cambiar.</li>
         <li>Una contraseña en la cuenta de cada adulto, para que un niño no pueda abrirla desde la pantalla de inicio de sesión.</li>
+        <li>El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha.</li>
         <li>Ninguna terminal entre las aplicaciones que un niño puede usar.</li>
         <li>El filtro web funcionando para cada niño que lo tiene.</li>
         <li>Una copia de seguridad reciente de tus propios archivos.</li>
@@ -340,7 +343,7 @@
         <li>El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre, y el tiempo ya usado se mantiene aunque el reloj esté mal al arrancar.</li>
         <li>El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.</li>
         <li>Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. <b>Solo sitios permitidos</b> lo impide, y <b>Aplicaciones validadas por un padre o una madre</b> evita que se instale.</li>
-        <li>Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y un terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.</li>
+        <li>Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.</li>
         <li>Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.</li>
       </ul>
       <p class="note warn"><strong>Para que las reglas se cumplan.</strong> Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.</p>
@@ -387,7 +390,7 @@
         <h2 id="footer-help">Ayuda</h2>
         <ul>
           <li><a href="../../install/">Guía de instalación</a></li>
-          <li><a href="../../docs/">Documentación</a></li>
+          <li><a href="../../docs/">Guía de Sterenn OS</a></li>
           <li><a href="../../docs/troubleshooting/">Solución de problemas</a></li>
           <li><a href="../../docs/privacy/">Privacidad</a></li>
           <li><a href="../../#faq">Preguntas frecuentes</a></li>

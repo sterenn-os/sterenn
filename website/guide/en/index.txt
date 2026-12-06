@@ -8,6 +8,7 @@ lead: Step-by-step answers for everyday use, with pictures of the screens. Pick 
 - **Coming from Windows or a Mac?** [Bring your files, photos and bookmarks](switch/).
 - **A parent?** [Give each person an account](family/#accounts), then set up [parental controls](parental/).
 - **A child or a teen?** [Your page](kids/), to read with a parent.
+- **Something does not work?** Look in [Troubleshooting](troubleshooting/), or [get help](troubleshooting/#help).
 - **Sterenn OS is not installed yet?** Follow the [installation guide](../install/).
 
 ::: topics

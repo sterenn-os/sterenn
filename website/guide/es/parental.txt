@@ -7,7 +7,9 @@ lead: Reglas sencillas para cada niño: cuánto tiempo, hasta qué hora, qué si
 
 Para abrir **Control parental**, haz clic en su recuadro en **Herramientas de Sterenn OS**, o búscalo en la biblioteca de aplicaciones ([[Super]] + [[A]]).
 
-!shot parental-home | Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy, luego un botón para añadir un niño, y Alex en Otras cuentas. | El inicio de Control parental.
+!shot parental-home | Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy y su filtro web, sus aplicaciones y su hora de dormir, luego un botón para añadir un niño, y Alex en Otras cuentas. | El inicio de Control parental.
+
+Bajo el nombre de cada niño: el tiempo de pantalla de hoy, luego el filtro web, las aplicaciones permitidas y la hora de dormir de esa noche. Lo que hay que revisar aparece arriba de la página (consulta [Revisar la configuración de la familia](#checkup)).
 
 ## Añadir una cuenta infantil {#add-child | Añadir un niño}
 Cada niño tiene su propia cuenta: sus archivos, su fondo y sus reglas.
@@ -49,7 +51,7 @@ El niño recibe un aviso antes de que se cierre la sesión, como con el tiempo d
 La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegadores y todas las aplicaciones.
 
 - **Bloquear sitios web inapropiados** está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.
-- **Sitios bloqueados** añade tus propios sitios. La lista ya preparada **Redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
+- **Sitios bloqueados** añade tus propios sitios. La lista ya preparada **Redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
 - **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
 
@@ -117,11 +119,14 @@ La pestaña **Historial** guarda un año de tiempo de pantalla.
 
 !shot parental-history | La pestaña Historial de Léa, por semana: una barra por día, el total de la semana y las aplicaciones más usadas. | Una semana de tiempo de pantalla, con las aplicaciones más usadas.
 
+Cuando has dado tiempo extra en los dos últimos días, **Tiempo extra dado** dice cuánto y cuándo, y si se escribió en la pantalla del niño (con el código parental o una contraseña) o se dio desde la cuenta de un padre o una madre.
+
 ## Revisar la configuración de la familia {#checkup | Revisión familiar}
-Abajo en el inicio de **Control parental**, una línea dice si todo está en orden o cuántos puntos hay que revisar. Haz clic en **Ver la revisión** para verlos, primero los puntos que revisar:
+Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos hay que revisar, o una línea dice que todo está en orden. Haz clic en **Ver la revisión** para verlos, primero los puntos que revisar:
 
 - Dos administradores, para que una contraseña olvidada se pueda cambiar.
 - Una contraseña en la cuenta de cada adulto, para que un niño no pueda abrirla desde la pantalla de inicio de sesión.
+- El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha.
 - Ninguna terminal entre las aplicaciones que un niño puede usar.
 - El filtro web funcionando para cada niño que lo tiene.
 - Una copia de seguridad reciente de tus propios archivos.
@@ -158,7 +163,7 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 - El tiempo de pantalla, la hora de dormir y las aplicaciones permitidas funcionan sin internet: el ordenador los comprueba él mismo. Un niño no puede cambiar la hora ni la zona horaria sin la contraseña de un padre o una madre, y el tiempo ya usado se mantiene aunque el reloj esté mal al arrancar.
 - El filtro rechaza las formas habituales de saltárselo: otros servidores DNS, el DNS cifrado hacia los resolutores públicos más conocidos y las VPN que añadiría un niño. Si el filtro no responde, solo se abren las excepciones al filtro.
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. **Solo sitios permitidos** lo impide, y **Aplicaciones validadas por un padre o una madre** evita que se instale.
-- Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y un terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
+- Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
 
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.

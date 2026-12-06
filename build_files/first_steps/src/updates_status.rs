@@ -224,6 +224,13 @@ pub fn read_status() -> Result<Status, String> {
     };
     let mut status = parse_status(&json, std::fs::read_to_string(HOLD).ok().as_deref())?;
     status.health = crate::updates_checked::health();
+    // (a version kept on purpose says so itself: "Updates are paused")
+    if matches!(
+        status.booted.channel(),
+        Some(Channel::Stable | Channel::Testing | Channel::Dev)
+    ) {
+        status.health = crate::updates_checked::ended(status.health, &status.booted.version);
+    }
     let found = std::env::var_os("STERENN_UPDATES_FOUND_JSON").unwrap_or_else(|| FOUND.into());
     status.found = std::fs::read_to_string(found)
         .ok()

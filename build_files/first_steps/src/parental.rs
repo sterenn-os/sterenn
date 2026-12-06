@@ -35,6 +35,7 @@ mod parental_code_view;
 mod parental_family;
 mod parental_fields;
 mod parental_focus;
+mod parental_grants;
 mod parental_history;
 mod parental_kids;
 mod parental_message;
@@ -128,10 +129,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // The child's picture, the title, the amount, ready-made amounts,
         // bedtime, no limit, when the session closes and the buttons
         Mode::MoreTime => cosmic::iced::Size::new(440.0, 620.0),
-        // What a 1366x768 screen leaves under the top panel: the child's
-        // page is in tabs so that it fits (the history's chart and its five
-        // applications set the height)
-        Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 720.0),
+        // As high as Tools; the child's page is in tabs so that it fits
+        // (the Screen time tab and the history set the height)
+        Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 760.0),
     };
     let settings = Settings::default()
         .size(size)

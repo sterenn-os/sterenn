@@ -104,9 +104,10 @@
       <p class="eyebrow">Control parental</p>
       <h2 id="ch-parental">Un control parental integrado</h2>
       <p class="intro">Tiempo de pantalla, hora de dormir, filtro web familiar y más tiempo cuando lo acepta un padre o una madre.</p>
+      <p class="see"><a href="why/#parental">Ver cómo funciona →</a></p>
       <div class="stage duo">
         <!-- shot:parental-controls-child -->
-        <img class="win" src="../img/screenshots/parental-controls-child-win.webp" width="760" height="680" loading="lazy" alt="Captura de pantalla: Control parental">
+        <a class="shot-link" href="../img/screenshots/parental-controls-child.webp"><img class="win" src="../img/screenshots/parental-controls-child-win.webp" width="760" height="680" loading="lazy" alt="Captura de pantalla: Control parental"></a>
         <!-- /shot -->
         <!-- shot:parental-time-left -->
         <img class="win win-over" src="../img/screenshots/parental-time-left-pop.webp" width="359" height="249" loading="lazy" alt="Captura de pantalla: Tiempo restante">
@@ -115,12 +116,13 @@
     </section>
 
     <section class="chapter" aria-labelledby="ch-tour">
-      <p class="eyebrow">Visita guiada</p>
-      <h2 id="ch-tour">Una visita guiada al iniciar sesión por primera vez</h2>
+      <p class="eyebrow">Recorrido guiado</p>
+      <h2 id="ch-tour">Un recorrido guiado al iniciar sesión por primera vez</h2>
       <p class="intro">¿Vienes de Windows o de un Mac? El recorrido se adapta a ti: disposición, fondo de pantalla y programas según el uso.</p>
+      <p class="see"><a href="why/#tour">Ver cómo funciona →</a></p>
       <div class="stage">
         <!-- shot:first-steps-1 -->
-        <img class="win" src="../img/screenshots/first-steps-1-win.webp" width="906" height="726" loading="lazy" alt="Captura de pantalla: Visita, bienvenida">
+        <a class="shot-link" href="../img/screenshots/first-steps-1.webp"><img class="win" src="../img/screenshots/first-steps-1-win.webp" width="906" height="726" loading="lazy" alt="Captura de pantalla: Recorrido, bienvenida"></a>
         <!-- /shot -->
       </div>
     </section>
@@ -129,20 +131,22 @@
       <p class="eyebrow">Actualizaciones</p>
       <h2 id="ch-updates">Actualizaciones seguras</h2>
       <p class="intro">Se descargan en segundo plano y se aplican en el siguiente arranque. Si algo falla, la versión anterior sigue ahí.</p>
+      <p class="see"><a href="why/#updates">Ver cómo funciona →</a></p>
       <div class="stage">
         <!-- shot:updates -->
-        <img class="win" src="../img/screenshots/updates-win.webp" width="1006" height="766" loading="lazy" alt="Captura de pantalla: Actualizaciones">
+        <a class="shot-link" href="../img/screenshots/updates.webp"><img class="win" src="../img/screenshots/updates-win.webp" width="1006" height="766" loading="lazy" alt="Captura de pantalla: Actualizaciones"></a>
         <!-- /shot -->
       </div>
     </section>
 
     <section class="chapter" aria-labelledby="ch-tools">
       <p class="eyebrow">Herramientas de Sterenn OS</p>
-      <h2 id="ch-tools">Las herramientas del sistema, sin terminal</h2>
+      <h2 id="ch-tools">Herramientas del sistema para todos</h2>
       <p class="intro">Actualizaciones, espacio en disco, copias de seguridad, reparaciones y ayuda, en una sola caja de herramientas.</p>
+      <p class="see"><a href="why/#tools">Ver cómo funciona →</a></p>
       <div class="stage">
         <!-- shot:tools-overview -->
-        <img class="win" src="../img/screenshots/tools-overview-win.webp" width="1006" height="766" loading="lazy" alt="Captura de pantalla: Herramientas de Sterenn OS">
+        <a class="shot-link" href="../img/screenshots/tools-overview.webp"><img class="win" src="../img/screenshots/tools-overview-win.webp" width="1006" height="766" loading="lazy" alt="Captura de pantalla: Herramientas de Sterenn OS"></a>
         <!-- /shot -->
       </div>
     </section>
@@ -184,16 +188,17 @@
         <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Descargar la ISO live</a>
         <p class="note-nvidia">¿Tarjeta NVIDIA más antigua? Elige la versión AMD o Intel, que usa el controlador libre.</p>
         <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p>
+        <p class="phone-note">¿Estás en un móvil? Descarga la ISO en el ordenador donde quieres instalarla. <button type="button" class="button" data-share>Enviar esta página a tu ordenador</button></p>
         <noscript><p class="fine">Versión NVIDIA: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p></noscript>
       </div>
       <ol class="steps3">
         <li>
-          <h3>Descarga la ISO</h3>
-          <p>La versión para AMD o Intel, o la versión NVIDIA con el controlador ya instalado.</p>
-        </li>
-        <li>
           <h3>Crea la memoria USB</h3>
           <p>Con <a href="https://fedoraproject.org/workstation/download">Fedora Media Writer</a>, en Windows, Mac o Linux.</p>
+        </li>
+        <li>
+          <h3>Arranca desde la memoria</h3>
+          <p>Reinicia con la memoria conectada y pulsa la tecla de tu marca para elegirla: la <a href="install/#boot">guía de instalación</a> las indica.</p>
         </li>
         <li>
           <h3>Pruébalo y luego instálalo</h3>
@@ -228,7 +233,7 @@ sudo systemctl reboot</code></pre>
         </details>
         <details>
           <summary>¿Hace falta saber Linux o usar un terminal?</summary>
-          <p>No. Una visita guiada lo configura todo al iniciar sesión por primera vez, y luego Herramientas de Sterenn OS, Actualizaciones y el control parental hacen el resto sin un solo comando.</p>
+          <p>No. Un recorrido guiado lo configura todo al iniciar sesión por primera vez, y luego Herramientas de Sterenn OS, Actualizaciones y el control parental hacen el resto sin un solo comando.</p>
         </details>
         <details>
           <summary>¿Funcionará mi ordenador?</summary>

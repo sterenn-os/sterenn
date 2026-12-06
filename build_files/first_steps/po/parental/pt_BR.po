@@ -155,12 +155,6 @@ msgstr "Tempo extra dado a {}."
 msgid "Screen time is used up for today."
 msgstr "O tempo de tela acabou por hoje."
 
-msgid "{} minutes left"
-msgstr "Faltam {} minutos"
-
-msgid "1 minute left"
-msgstr "Falta 1 minuto"
-
 msgid "Your session closes at {}. Save your work."
 msgstr "Sua sessão termina às {}. Salve seu trabalho."
 
@@ -546,8 +540,8 @@ msgid "Remove the rules"
 msgstr "Remover as regras"
 
 # The time left in a child's panel (parental_panel.rs), said to the child
-msgid "You have {} left"
-msgstr "Você ainda tem {}"
+msgid "{} left"
+msgstr "Tempo restante: {}"
 
 msgid "Your time is up"
 msgstr "Seu tempo acabou"
@@ -558,8 +552,8 @@ msgstr "Sem limite de tempo hoje"
 msgid "A parent removed today's limit."
 msgstr "Um responsável tirou o limite de hoje."
 
-msgid "{used} used out of {allowed} today"
-msgstr "{used} usados de {allowed} hoje"
+msgid "out of {} today"
+msgstr "de {} hoje"
 
 msgid "Your session closes at {}"
 msgstr "Sua sessão fecha às {}"
@@ -1185,3 +1179,65 @@ msgstr "Abrir o guia"
 # Above the list of applications, once one shows a suggested age (12+)
 msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
 msgstr "Idade recomendada pela loja de aplicativos (Flathub), de acordo com o que cada aplicativo declara. Ela descreve o conteúdo dele, não o que ele permite abrir."
+
+# A child's protection at a glance, on the home page (parental_view.rs)
+msgid "Web filter on"
+msgstr "Filtro da web ativado"
+
+msgid "Web filter off"
+msgstr "Filtro da web desativado"
+
+msgid "1 app allowed"
+msgstr "1 aplicativo permitido"
+
+msgid "{} apps allowed"
+msgstr "{} aplicativos permitidos"
+
+msgid "Every app"
+msgstr "Todos os aplicativos"
+
+msgid "Bedtime {}"
+msgstr "Hora de dormir: {}"
+
+# The service that applies the limits, in the family check-up (parental_checkup.rs)
+msgid "The limits are not applied"
+msgstr "Os limites não estão sendo aplicados"
+
+msgid "Limits"
+msgstr "Limites"
+
+msgid "Screen time is counted and the rules applied."
+msgstr "O tempo de tela é contado e as regras aplicadas."
+
+# The more time given, in a child's History tab (parental_grants.rs)
+msgid "More time given"
+msgstr "Tempo extra dado"
+
+msgid "No limit for the rest of the day"
+msgstr "Sem limite pelo resto do dia"
+
+msgid "{} more"
+msgstr "{} a mais"
+
+msgid "Today at {}"
+msgstr "Hoje às {}"
+
+msgid "Yesterday at {}"
+msgstr "Ontem às {}"
+
+msgid "Typed on the child's screen"
+msgstr "Digitado na tela da criança"
+
+msgid "From a parent's account"
+msgstr "Pela conta de um responsável"
+
+# Under a parent's password, typed in a child's session (parental_password_view.rs)
+msgid "On a child's account, the parental code is safer."
+msgstr "Na conta de uma criança, o código dos responsáveis é mais seguro."
+
+# A site of the parents' block list, said to the child (parental_web_filter.rs)
+msgid "The site {} is blocked"
+msgstr "O site {} está bloqueado"
+
+msgid "A parent blocked it. Ask a parent if you need it."
+msgstr "Um responsável bloqueou. Peça a um responsável se precisar."

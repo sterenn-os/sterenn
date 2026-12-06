@@ -3,7 +3,8 @@
 // (sterenn-family-dns@<uid>.service; its options are in parental_sites.rs),
 // nftables sends the account's DNS queries to it and refuses the ways
 // around it, and with "Only allowed sites" the sites it refused are kept
-// for the parents (and the child is told).
+// for the parents. The child is told when a site is refused, or a site the
+// parents blocked.
 
 use super::*;
 
@@ -13,7 +14,7 @@ use super::*;
 /// 127.0.0.54, and SELinux lets dnsmasq bind the DNS port
 const FILTER_UNIT: &str = "sterenn-family-dns@";
 /// Its options (an environment file the unit reads), and the log of its
-/// queries with "Only allowed sites"
+/// queries with "Only allowed sites" or a list of blocked sites
 const FILTER_DIR: &str = "/run/sterenn/parental-dns";
 /// The log is read in pieces of this size at most, and emptied past
 /// LOG_MAX (dnsmasq appends to it)
@@ -159,6 +160,9 @@ impl Applied {
                 self.refused_sites(*uid, user, rules, now);
             } else {
                 let _ = std::fs::remove_file(parental_sites::attempts_path(user));
+                if !parental_sites::blocked(rules).is_empty() {
+                    self.blocked_sites(*uid, user, rules, now);
+                }
             }
         }
         for uid in &uids {
@@ -219,9 +223,9 @@ impl Applied {
         }
     }
 
-    /// "Only allowed sites": the sites the child's filter refused since the
-    /// last time, from its log, kept for a day for "Recently blocked"
-    fn refused_sites(&mut self, uid: u32, user: &str, rules: &Rules, now: &Now) {
+    /// The names the child's filter was asked for since the last time, from
+    /// its log
+    fn new_queries(&mut self, uid: u32) -> Vec<(Option<u32>, String)> {
         use std::io::{Read, Seek, SeekFrom};
         let path = log_path(uid);
         let Ok(mut file) = std::fs::OpenOptions::new()
@@ -229,7 +233,7 @@ impl Applied {
             .write(true)
             .open(&path)
         else {
-            return;
+            return Vec::new();
         };
         let size = file.metadata().map_or(0, |m| m.len());
         let mut offset = self.logs.get(&uid).copied().unwrap_or(0);
@@ -250,8 +254,31 @@ impl Applied {
             offset = 0;
         }
         self.logs.insert(uid, offset);
+        parental_sites::queries(&String::from_utf8_lossy(&bytes))
+    }
+
+    /// A site of the parents' block list: the child is told, or it looks
+    /// like the internet is down (nothing is kept)
+    fn blocked_sites(&mut self, uid: u32, user: &str, rules: &Rules, now: &Now) {
+        let queries = self.new_queries(uid);
+        let asked = parental_sites::asked_blocked(&queries, &parental_sites::blocked(rules));
+        let unix = u64::try_from(now.unix).unwrap_or(0);
+        if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
+        {
+            parental_watch::notify_child(
+                user,
+                uid,
+                &tr("The site {} is blocked").replacen("{}", &site, 1),
+                tr("A parent blocked it. Ask a parent if you need it."),
+            );
+        }
+    }
+
+    /// "Only allowed sites": the sites the child's filter refused since the
+    /// last time, from its log, kept for a day for "Recently blocked"
+    fn refused_sites(&mut self, uid: u32, user: &str, rules: &Rules, now: &Now) {
+        let queries = self.new_queries(uid);
         let reachable = parental_sites::reachable(rules);
-        let queries = parental_sites::queries(&String::from_utf8_lossy(&bytes));
         let refused: BTreeSet<String> = queries
             .iter()
             .filter_map(|(_, name)| parental_sites::refused_site(name, &reachable))

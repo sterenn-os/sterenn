@@ -99,9 +99,9 @@ for path in (HERE, SHARE / "icons/hicolor/symbolic/apps"):
 (HERE / "sterenn-os-name-dark.svg").write_text(name("#e6f3ff"))
 (HERE / "sterenn-favicon.svg").write_text(favicon())
 # The mark as a 512 px PNG (Artifact Hub, image-template.env), and the
-# horizontal logo 200 px high for the website's link previews (og:image)
+# "Sterenn OS" logo 200 px high for the website's link previews (og:image)
 if shutil.which("rsvg-convert"):
     subprocess.run(["rsvg-convert", "-w", "512", "-h", "512", str(HERE / "sterenn-logo.svg"),
                     "-o", str(HERE / "sterenn-logo.png")], check=True)
-    subprocess.run(["rsvg-convert", "-h", "200", str(HERE / "sterenn-logo-horizontal-dark.svg"),
+    subprocess.run(["rsvg-convert", "-h", "200", str(HERE / "sterenn-os-logo-horizontal-dark.svg"),
                     "-o", str(HERE.parents[1] / "website/og-logo.png")], check=True)

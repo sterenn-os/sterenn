@@ -8,6 +8,7 @@ lead: Risposte passo per passo per l'uso di tutti i giorni, con le immagini dell
 - **Arrivi da Windows o da un Mac?** [Porta con te file, foto e segnalibri](switch/).
 - **Sei un genitore?** [Dai un account a ogni persona](family/#accounts), poi imposta il [controllo parentale](parental/).
 - **Sei un bambino o un ragazzo?** [La tua pagina](kids/), da leggere con un genitore.
+- **Qualcosa non funziona?** Guarda in [Risoluzione dei problemi](troubleshooting/) o [chiedi aiuto](troubleshooting/#help).
 - **Sterenn OS non è ancora installato?** Segui la [guida all'installazione](../install/).
 
 ::: topics
