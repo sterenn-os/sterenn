@@ -24,7 +24,7 @@ Wenn deine Eltern es erlaubt haben, bleiben die Apps für die Schule offen, wenn
 2. Ein Elternteil kommt, wählt, wie viel Zeit es dir gibt, und tippt sein Passwort oder den Elterncode an deinem Computer ein.
 
 ## Eine Website öffnet sich nicht {#websites | Websites}
-Manche Websites sind auf deinem Konto gesperrt, zum Beispiel die für Erwachsene. Eine Website, die du brauchst, etwa für die Schule, öffnet sich nicht? Frag einen Elternteil: Er kann sie erlauben.
+Manche Websites sind auf deinem Konto gesperrt, zum Beispiel die für Erwachsene. Hat ein Elternteil eine Website gesperrt, sagt dir eine Meldung das. Eine Website, die du brauchst, etwa für die Schule, öffnet sich nicht? Frag einen Elternteil: Er kann sie erlauben.
 
 ## Eine App installieren {#apps | Apps}
 Du kannst die Apps benutzen, die deine Eltern angehakt haben. Für eine neue App frag einen Elternteil: Zum Installieren braucht es sein Passwort, dann erlaubt er sie. Programme, die von Websites heruntergeladen wurden, starten auf deinem Konto nicht.

@@ -7,7 +7,9 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 Para abrir o **Controle parental**, clique no bloco dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
-!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
+!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
+
+Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da web, os aplicativos permitidos e a hora de dormir da noite. O que precisa ser verificado aparece no alto da página (veja [Verificar a configuração da família](#checkup)).
 
 ## Adicionar uma conta de criança {#add-child | Adicionar uma criança}
 Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas regras.
@@ -49,7 +51,7 @@ A criança é avisada antes de a sessão se fechar, como no tempo de tela. Lembr
 A aba **Internet** define o que a criança pode abrir, em todos os navegadores e todos os aplicativos.
 
 - **Bloquear sites inadequados** fica ativado desde o início: conteúdo adulto, apostas e sites maliciosos são bloqueados, e a busca segura é obrigatória.
-- **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
+- **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
 - **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
@@ -117,11 +119,14 @@ A aba **Histórico** guarda um ano de tempo de tela.
 
 !shot parental-history | A aba Histórico de Léa, por semana: uma barra para cada dia, o total da semana e os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
 
+Quando você deu tempo extra nos últimos dois dias, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
+
 ## Verificar a configuração da família {#checkup | Verificação da família}
-Na parte de baixo do início do **Controle parental**, uma linha diz se está tudo em ordem ou quantos pontos há a verificar. Clique em **Ver a verificação** para vê-los, primeiro os pontos a verificar:
+No alto do início do **Controle parental**, um cartão mostra quantos pontos há a verificar, ou uma linha diz que está tudo em ordem. Clique em **Ver a verificação** para vê-los, primeiro os pontos a verificar:
 
 - Dois administradores, para que uma senha esquecida possa ser alterada.
 - Uma senha na conta de cada adulto, para que uma criança não possa abri-la na tela de login.
+- O serviço que conta o tempo de tela e aplica as regras, funcionando.
 - Nenhum terminal entre os aplicativos que uma criança pode usar.
 - O filtro da web funcionando para cada criança que o tem.
 - Um backup recente dos seus próprios arquivos.

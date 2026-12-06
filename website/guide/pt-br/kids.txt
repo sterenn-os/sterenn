@@ -24,7 +24,7 @@ Se seus pais permitiram, os aplicativos da escola continuam abertos quando o tem
 2. Seu pai ou sua mãe vem, escolhe quanto tempo dar e digita a senha ou o código dos responsáveis no seu computador.
 
 ## Um site não abre {#websites | Sites}
-Alguns sites são bloqueados na sua conta, como os feitos para adultos. Um site de que você precisa, para a escola por exemplo, não abre? Peça ao seu pai ou à sua mãe: eles podem liberá-lo.
+Alguns sites são bloqueados na sua conta, como os feitos para adultos. Quando um responsável bloqueou um site, uma mensagem avisa você. Um site de que você precisa, para a escola por exemplo, não abre? Peça ao seu pai ou à sua mãe: eles podem liberá-lo.
 
 ## Instalar um aplicativo {#apps | Aplicativos}
 Você pode usar os aplicativos que seus pais marcaram. Para ter um novo, peça ao seu pai ou à sua mãe: instalar precisa da senha deles, e depois eles o liberam. Programas baixados de sites não abrem na sua conta.
