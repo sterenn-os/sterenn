@@ -13,3 +13,14 @@ Type=oneshot
 ExecStart=/usr/libexec/sterenn-bootc upgrade --check
 # The same context as uupd's units, which run the same check
 SELinuxContext=system_u:unconfined_r:unconfined_t:s0
+# Sandboxing the check allows: root, which bootc needs to note what it found
+# in its own mount namespace, but no kernel, cgroup or realtime changes, no
+# home folder, and only the usual sockets
+ProtectHome=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=yes
+SystemCallArchitectures=native

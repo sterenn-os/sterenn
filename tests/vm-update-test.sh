@@ -3,8 +3,9 @@
 # logs a user in, then updates it to another published image as an
 # installed system does (its automatic update, signature checked). Checks
 # that the updated system starts cleanly, keeps the user's files and /etc,
-# and shows the login screen and desktop. Then goes back as Go back does:
-# the old image boots again and the update does not bring the version back.
+# and shows the login screen and desktop, and that its own updater can
+# download the next version. Then goes back as Go back does: the old image
+# boots again and the update does not bring the version back.
 #
 # Usage: tests/vm-update-test.sh <from image> <to image> <output dir>
 #   Both images are registry references, e.g.
@@ -157,6 +158,46 @@ screenshot login-screen-after-update
 desktop_tour || { echo "::error::The test user could not log in after the update"; errors=1; }
 vm_check_crashes after-update || errors=1
 demo_journal after-update
+
+# 4b. The new image's own updater (its uupd and sterenn-bootc) downloads an
+# image for real, as it will at the next update of the people who get it:
+# the system is pointed at the old image again, whose layers are already on
+# the disk. The version it stages is then dropped and the system follows the
+# new image again, for the rest of the test.
+log "The updater of ${TO} downloads an image"
+from_now="$(skopeo inspect --format '{{.Digest}}' "docker://${FROM}")"
+vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
+        && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${FROM}'" \
+    || fail "bootc could not point the system at ${FROM}"
+vm "mkdir -p /run/systemd/system/uupd.service.d \
+    && cat > /run/systemd/system/uupd.service.d/50-test.conf && systemctl daemon-reload" <<'EOF'
+[Service]
+Environment=UUPD_CPU_MAX_LOAD_PERCENT=100 UUPD_MEMORY_MAX_PERCENT=100 UUPD_NETWORK_MAX_BYTES=1000000000000
+EOF
+if ! vm "rm -f /run/progress-seen
+    (while sleep 1; do cp /run/sterenn/update-progress.jsonl /run/progress-seen 2>/dev/null; done) >/dev/null 2>&1 &
+    watcher=\$!
+    timeout 1800 systemctl start uupd.service; status=\$?
+    kill \${watcher}
+    exit \${status}"; then
+    vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 80' || true
+    echo "::error::The automatic update of ${TO} (uupd.service) failed, see its log above"
+    errors=1
+fi
+staged="$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')"
+if [[ "${staged}" != "${from_now}" ]]; then
+    vm 'journalctl -b --no-pager -o cat -u uupd.service | tail -n 40' || true
+    echo "::error::The updater of ${TO} staged '${staged}', not ${from_now}"
+    errors=1
+fi
+grep -q '"type":"ProgressBytes"' <<<"$(vm "cat /run/progress-seen" 2>/dev/null || true)" \
+    || { echo "::error::The updater of ${TO} did not record the download progress"; errors=1; }
+vm "rpm-ostree cleanup --pending" || { echo "::error::The staged ${FROM} could not be dropped"; errors=1; }
+vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
+        && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${TO}'" \
+    || fail "bootc could not point the system at ${TO} again"
+[[ -z "$(vm 'bootc status --json' | jq -r '.status.staged.image.imageDigest // empty')" ]] \
+    || { echo "::error::A version is still staged before going back"; errors=1; }
 
 # 5. Back to the old image as Go back does it (sterenn-updates-helper,
 # from the updated system): the version left is set aside

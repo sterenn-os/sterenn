@@ -824,7 +824,7 @@ test -x /usr/libexec/sterenn-bootc
 grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-updates-helper</annotate>' \
     /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy
 command -v pkexec >/dev/null
-# "Check now" starts uupd-manual.service, which uupd's polkit rule lets any
+# "Download" starts uupd-manual.service, which uupd's polkit rule lets any
 # user start without a password
 test -f /usr/lib/systemd/system/uupd-manual.service
 grep -q 'uupd-manual.service' /usr/share/polkit-1/rules.d/uupd.rules
@@ -832,8 +832,8 @@ for unit in uupd.service uupd-manual.service; do
     systemctl cat "${unit}" | grep -qx 'Environment=UUPD_BOOTC_BINARY=/usr/libexec/sterenn-bootc' \
         || { echo "${unit} does not run bootc through sterenn-bootc"; exit 1; }
 done
-# ... and only looks for a new version through sterenn-update-check.service,
-# which any account may start too; "Download" then starts uupd-manual.service
+# "Check now" only looks for a new version, through
+# sterenn-update-check.service, which any account may start too
 grep -qx 'ExecStart=/usr/libexec/sterenn-bootc upgrade --check' \
     /usr/lib/systemd/system/sterenn-update-check.service
 systemd-analyze verify sterenn-update-check.service

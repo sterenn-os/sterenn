@@ -32,7 +32,7 @@ small patch, so that they keep Fedora's version and build flags:
 | `build_files/compositor` | The compositor | A black screen until the wallpaper is drawn, instead of a gray flash | Once COSMIC's color before the wallpaper is black or follows the theme |
 | `build_files/applets` | Panel applets | "Switch user" in the power menu | Once COSMIC has its own (the build stops then) |
 | `build_files/filemanager` | COSMIC Files | The user folders (Documents, Music…) keep their icons under `/var/home`; the desktop icons no longer panic when the scale changes without a graphics card | Icons: once COSMIC Files finds the user folders by their real path (the Projects, Games and Family icons stay). Panic: once iced no longer panics there |
-| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it; COSMIC Store's untranslated texts translated | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them |
+| `build_files/store` | COSMIC Store | FlatPark listed as a source, off until the user adds it; COSMIC Store's untranslated texts translated; no system update offered while a version left with "Go back" is set aside | FlatPark stays while Sterenn OS offers it. Texts: once COSMIC Store translates them. The system update: once COSMIC Store knows the versions set aside |
 
 Each patch is applied with no fuzz: when a new COSMIC no longer takes it,
 the build fails and the update waits for the patch. Workarounds of other

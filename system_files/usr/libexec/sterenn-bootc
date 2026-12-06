@@ -28,13 +28,17 @@ up_to_date() {
     { mkdir -p "${CHECKED%/*}" && touch "${CHECKED}"; } || true
 }
 
-# The digest of the image a check found: bootc's status keeps it (JSON),
-# else the check printed it
+# The digest of the image a check found, as the check printed it. bootc's
+# status only when the check printed none: its note stays on the commit it
+# was written on, so after "Go back" or with an update waiting for the
+# restart it can name an older find.
 found_digest() {
     local digest
-    digest="$("${BOOTC}" status --json 2>/dev/null \
-        | jq -r '.status.booted.cachedUpdate.imageDigest // empty')" || digest=""
-    [[ -n "${digest}" ]] || digest="$(sed -n 's/^  Digest: //p' <<<"$1" | head -n 1)"
+    digest="$(sed -n 's/^  Digest: //p' <<<"$1" | head -n 1)"
+    if [[ -z "${digest}" ]]; then
+        digest="$("${BOOTC}" status --json 2>/dev/null \
+            | jq -r '.status.booted.cachedUpdate.imageDigest // empty')" || digest=""
+    fi
     echo "${digest}"
 }
 

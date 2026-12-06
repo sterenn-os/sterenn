@@ -2,7 +2,7 @@
 // at 14:05" and the warnings of the Updates page and the toolbox. Each time
 // the system is found up to date, or downloads its update, sterenn-bootc
 // touches /var/lib/sterenn/update-checked, which a restart keeps. The daily
-// timer runs uupd.service and Check now runs uupd-manual.service: systemd
+// timer runs uupd.service and Download runs uupd-manual.service: systemd
 // tells when the last run since the computer started began.
 
 use std::process::{Command, Stdio};

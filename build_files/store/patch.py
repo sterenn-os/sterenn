@@ -1,14 +1,8 @@
 #!/usr/bin/python3
-"""Patches COSMIC Store for Sterenn OS.
-
-- FlatPark becomes a third recommended source, off until the user adds it
-  (its apps are not reviewed like Flathub's). Its descriptor comes from the
-  image (flatpark.flatpakrepo, from projectbluefin/common); it requires
-  Flathub and comes after the other sources. `ujust toggle-flatpark` turns
-  the same remote on or off.
-- The texts COSMIC Store writes in English in its code ("TODO: translate"
-  upstream) get Fluent texts in Sterenn OS's six languages: the "System
-  Upgrade" row of the Updates page and the progress texts.
+"""Patches COSMIC Store for Sterenn OS: FlatPark as a recommended source,
+off by default; its English texts translated; no system update while a
+version left with "Go back" is set aside. Each change is described where
+it is made.
 Each replacement must match exactly once, so the build fails loudly when a
 new upstream version changes this code.
 Usage: patch.py <source dir>
@@ -29,6 +23,11 @@ def replace(rel, old, new):
     path.write_text(text.replace(old, new))
 
 
+# FlatPark becomes a third recommended source, off until the user adds it
+# (its apps are not reviewed like Flathub's). Its descriptor comes from the
+# image (flatpark.flatpakrepo, from projectbluefin/common); it requires
+# Flathub and comes after the other sources. `ujust toggle-flatpark` turns
+# the same remote on or off.
 replace(
     "src/main.rs",
     """                //TODO: can this be defined in flatpakrepo file?
@@ -80,6 +79,9 @@ def append(rel, text):
     path.write_text(path.read_text().rstrip("\n") + "\n\n" + text)
 
 
+# The texts COSMIC Store writes in English in its code ("TODO: translate"
+# upstream) get Fluent texts in Sterenn OS's six languages: the source name,
+# the "System Upgrade" row of the Updates page and the progress texts
 replace(
     "src/backend/rpm_ostree.rs",
     """        //TODO: translate?
@@ -122,6 +124,24 @@ replace(
                 name: crate::fl!("system-upgrade"),
                 summary: crate::fl!("system-upgrade-summary", version = version.clone()),
                 description: crate::fl!("system-upgrade-description"),
+""",
+)
+
+# No "System Upgrade" row while a version left with "Go back" is set aside
+# (/var/lib/sterenn/update-hold): rpm-ostree does not know the note and would
+# install that version again. sterenn-bootc removes the note once a newer
+# version is out, and the row comes back.
+replace(
+    "src/backend/rpm_ostree.rs",
+    """    fn updates(&self) -> Result<Vec<Package>, Box<dyn Error>> {
+        let status_output = self.run_command(&["status"])?;
+""",
+    """    fn updates(&self) -> Result<Vec<Package>, Box<dyn Error>> {
+        // Sterenn OS: nothing while a version left with "Go back" is set aside
+        if std::fs::metadata("/var/lib/sterenn/update-hold").is_ok_and(|meta| meta.len() > 0) {
+            return Ok(Vec::new());
+        }
+        let status_output = self.run_command(&["status"])?;
 """,
 )
 

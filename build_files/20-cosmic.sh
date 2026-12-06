@@ -84,7 +84,7 @@ touch /etc/skel/.config/sterenn/first-steps-pending
 
 # The Updates launcher (Sterenn OS Tools on its Updates page, built with the
 # tour) replaces the "System Update" launcher of Bluefin's shared files, which
-# ran `ujust update` in a terminal: its "Check now" runs the same update
+# ran `ujust update` in a terminal: its "Download" runs the same update
 # (uupd-manual.service), and `ujust update` stays for the terminal.
 # /usr/libexec/sterenn-updates, its earlier program (the tour, tests),
 # opens the same page.

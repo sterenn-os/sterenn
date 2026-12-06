@@ -200,6 +200,17 @@ if [[ -n "${available}" ]]; then
     grep -q '^Update available for: ' <<<"${new_check}" && vm "test ! -e ${hold} && test ! -e ${checked}" \
         || { echo "::error::sterenn-bootc does not offer a newer version after one was set aside"; errors=1; }
     vm "rm -f ${hold}"
+    # "Check now" runs the same check in its own unit, sandboxed, and notes
+    # the version found for the Updates app
+    found=/run/sterenn/update-found.json
+    vm "rm -f ${found}"
+    if ! vm "timeout 300 systemctl start sterenn-update-check.service"; then
+        vm "journalctl -b --no-pager -o cat -u sterenn-update-check.service | tail -n 30" || true
+        echo "::error::Check now (sterenn-update-check.service) failed"
+        errors=1
+    fi
+    [[ "$(vm "jq -r .digest ${found}" 2>/dev/null)" == "${available}" ]] \
+        || { echo "::error::Check now did not note ${available} for the Updates app"; errors=1; }
 else
     echo "::warning::No update offered for ${TARGET_IMGREF} (${upgrade_check}): the update hold was not tested"
 fi
