@@ -89,7 +89,7 @@ pub fn parse(text: &str) -> Vec<Attempt> {
 }
 
 pub fn load() -> Vec<Attempt> {
-    parse(&std::fs::read_to_string(attempts_path()).unwrap_or_default())
+    parse(&crate::parental_files::read(&attempts_path()).unwrap_or_default())
 }
 
 /// The file with one more, the old ones left out

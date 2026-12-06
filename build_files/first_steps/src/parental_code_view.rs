@@ -339,7 +339,7 @@ impl App {
             error_caption(tr("The two codes are not the same.").to_owned())
         } else {
             style::dim_caption(tr(
-                "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait.",
+                "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait.",
             ))
             .center()
             .width(Length::Fill)
@@ -446,7 +446,7 @@ impl App {
             .push(field)
             .push(said)
             .push(
-                widget::button::link(tr("Use a parent's password")).on_press_maybe(
+                widget::button::link(tr("Use a parent’s password")).on_press_maybe(
                     (!self.busy).then_some(Message::Code(CodeMessage::UsePassword)),
                 ),
             )
@@ -496,14 +496,14 @@ pub(super) const TEXTS: &[&str] = &[
     "4 to 6 digits",
     "Once more",
     "The two codes are not the same.",
-    "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait.",
+    "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait.",
     "Save",
     "Remove the code",
     "Parental code saved",
     "Parental code removed",
     "A parent confirms with the parental code or their password.",
     "To give {time} to {name}.",
-    "To remove today's limit for {}.",
+    "To remove today’s limit for {}.",
     "A parent types their code.",
     "Confirm",
     "Wrong code. 1 try left.",

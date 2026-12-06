@@ -7,6 +7,8 @@ lead: Einfache Regeln für jedes Kind: wie lange, bis wann, welche Websites und 
 
 Um den **Jugendschutz** zu öffnen, klicken Sie auf seine Kachel in den **Sterenn OS Werkzeugen** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
 
+Auf jedem anderen Konto, dem eines Erwachsenen oder eines Kindes, öffnet sich der Jugendschutz gesperrt: Ein Elternteil klickt auf **Entsperren…** und gibt sein Passwort ein. Nach einigen Minuten sperrt er sich wieder.
+
 !shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und Alex unter Weitere Konten. | Die Startseite des Jugendschutzes.
 
 Unter dem Namen jedes Kindes: die heutige Bildschirmzeit, dann der Webfilter, die erlaubten Apps und die Schlafenszeit des Abends. Was zu prüfen ist, steht oben auf der Seite (siehe [Die Einrichtung der Familie prüfen](#checkup)).

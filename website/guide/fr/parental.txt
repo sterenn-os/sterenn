@@ -7,6 +7,8 @@ lead: Des règles simples pour chaque enfant : combien de temps, jusqu'à quelle
 
 Pour ouvrir **Contrôle parental**, cliquez sur sa tuile dans **Outils Sterenn OS**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
 
+Sur un autre compte, celui d'un adulte ou d'un enfant, Contrôle parental s'ouvre verrouillé : un parent clique sur **Déverrouiller…** et tape son mot de passe. Il se verrouille de nouveau quelques minutes plus tard.
+
 !shot parental-home | Contrôle parental : Léa sous Comptes enfants, avec le temps d'écran du jour et son filtre web, ses applications et son heure du coucher, puis un bouton pour ajouter un enfant, et Alex sous Autres comptes. | L'accueil de Contrôle parental.
 
 Sous le nom de chaque enfant : le temps d'écran du jour, puis le filtre web, les applications autorisées et l'heure du coucher du soir. Ce qu'il faut vérifier s'affiche en haut de la page (voir [Vérifier la configuration de la famille](#checkup)).

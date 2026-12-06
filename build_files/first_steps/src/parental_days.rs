@@ -50,7 +50,7 @@ fn month_number(month: &str) -> Option<i64> {
 
 /// The days of a month's file
 fn month_days(path: &Path) -> Vec<Day> {
-    let value: Value = std::fs::read_to_string(path)
+    let value: Value = crate::parental_files::read(path)
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
@@ -166,13 +166,11 @@ pub fn all_days(user: &str, usage: &Usage) -> Vec<Day> {
 
 fn days_in(dir: &Path, usage: &Usage) -> Vec<Day> {
     let mut days: BTreeMap<i64, Day> = BTreeMap::new();
-    let months = std::fs::read_dir(dir)
+    let months = crate::parental_files::list(dir)
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| entry.file_name().to_string_lossy().ends_with(".json"));
-    for entry in months {
-        for day in month_days(&entry.path()) {
+        .filter(|path| path.extension().is_some_and(|ext| ext == "json"));
+    for month in months {
+        for day in month_days(&month) {
             if let Some(number) = day_number(&day.date) {
                 days.insert(number, day);
             }

@@ -60,6 +60,9 @@ impl App {
     /// to the child's page, from a child's page or the check-up to the
     /// first page. Not on the first page, nor on the forms (their Cancel)
     fn up(&self) -> Option<Element<'_, Message>> {
+        if self.locked() {
+            return None;
+        }
         let parent = match &self.page {
             Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) => self
                 .account(user)

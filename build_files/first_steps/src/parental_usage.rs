@@ -121,7 +121,7 @@ impl Usage {
     }
 
     pub fn load(user: &str) -> Usage {
-        std::fs::read_to_string(usage_path(user))
+        crate::parental_files::read(&usage_path(user))
             .map(|text| Usage::from_json(&text))
             .unwrap_or_default()
     }

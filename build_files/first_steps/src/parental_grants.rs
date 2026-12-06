@@ -79,9 +79,9 @@ impl App {
                 &given.clock,
             );
             let how = tr(if given.typed {
-                "Typed on the child's screen"
+                "Typed on the child’s screen"
             } else {
-                "From a parent's account"
+                "From a parent’s account"
             });
             section = section.add(
                 settings::item_row(vec![two_lines(title, format!("{when} · {how}"))])

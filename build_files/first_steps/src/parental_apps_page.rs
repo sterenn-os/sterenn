@@ -51,7 +51,7 @@ impl App {
                 two_lines(
                     tr("Applications validated by a parent"),
                     fill(
-                        tr("{} only uses the applications you ticked. Installing an application needs a parent's password."),
+                        tr("{} only uses the applications you ticked. Installing an application needs a parent’s password."),
                         &account.name,
                     ),
                 ),

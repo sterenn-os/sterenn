@@ -7,6 +7,8 @@ lead: Simple rules for each child: how long, until what time, which websites and
 
 To open **Parental controls**, click its tile in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
 
+On any other account, an adult's or a child's, Parental controls open locked: a parent clicks **Unlock…** and types their password. They lock again a few minutes later.
+
 !shot parental-home | Parental controls: Léa under Child accounts, with today's screen time and her web filter, apps and bedtime, then a button to add a child, and Alex under Other accounts. | The home of Parental controls.
 
 Under each child's name: today's screen time, then the web filter, the apps allowed and tonight's bedtime. What needs checking shows at the top of the page (see [Check the family's setup](#checkup)).

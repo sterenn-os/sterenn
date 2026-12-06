@@ -2,9 +2,9 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <!-- Parental controls (/usr/libexec/sterenn-parental-controls) runs its
-     helpers as root with pkexec. Changing the rules: an administrator
-     password, remembered for a few minutes (one per change would be too
-     many). More time, asked from a child's session: an administrator
+     helpers as root with pkexec. Changing the rules, or opening them from
+     an account that is not a parent's: an administrator password,
+     remembered for a few minutes (one per change would be too many). More time, asked from a child's session: an administrator
      password every time, so that the child cannot ask again on its own; or
      the parental code, which the program itself checks (no password: wrong
      codes lead to a wait). -->
@@ -12,18 +12,18 @@
   <vendor>Sterenn OS</vendor>
   <vendor_url>https://sterenn-os.org/</vendor_url>
   <action id="io.github.sterenn_os.parental.manage">
-    <description>Change the parental controls</description>
-    <description xml:lang="fr">Modifier le contrôle parental</description>
-    <description xml:lang="de">Den Jugendschutz ändern</description>
-    <description xml:lang="es">Cambiar el control parental</description>
-    <description xml:lang="it">Modificare il controllo parentale</description>
-    <description xml:lang="pt_BR">Alterar o controle parental</description>
-    <message>A parent's password is required to change the parental controls</message>
-    <message xml:lang="fr">Le mot de passe d’un parent est nécessaire pour modifier le contrôle parental</message>
-    <message xml:lang="de">Zum Ändern des Jugendschutzes ist das Passwort eines Elternteils erforderlich</message>
-    <message xml:lang="es">Se necesita la contraseña de un padre o una madre para cambiar el control parental</message>
-    <message xml:lang="it">Serve la password di un genitore per modificare il controllo parentale</message>
-    <message xml:lang="pt_BR">É necessária a senha de um responsável para alterar o controle parental</message>
+    <description>Open or change the parental controls</description>
+    <description xml:lang="fr">Ouvrir ou modifier le contrôle parental</description>
+    <description xml:lang="de">Den Jugendschutz öffnen oder ändern</description>
+    <description xml:lang="es">Abrir o cambiar el control parental</description>
+    <description xml:lang="it">Aprire o modificare il controllo parentale</description>
+    <description xml:lang="pt_BR">Abrir ou alterar o controle parental</description>
+    <message>A parent's password is required to open or change the parental controls</message>
+    <message xml:lang="fr">Le mot de passe d’un parent est nécessaire pour ouvrir ou modifier le contrôle parental</message>
+    <message xml:lang="de">Zum Öffnen oder Ändern des Jugendschutzes ist das Passwort eines Elternteils erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un padre o una madre para abrir o cambiar el control parental</message>
+    <message xml:lang="it">Serve la password di un genitore per aprire o modificare il controllo parentale</message>
+    <message xml:lang="pt_BR">É necessária a senha de um responsável para abrir ou alterar o controle parental</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>
       <allow_any>auth_admin</allow_any>

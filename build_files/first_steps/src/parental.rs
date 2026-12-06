@@ -26,6 +26,7 @@ use sterenn_apps::{
     units,
 };
 
+mod parental_access;
 mod parental_accounts;
 mod parental_agent;
 mod parental_ages;
@@ -49,6 +50,7 @@ mod parental_texts;
 mod parental_view;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
+use parental_access::{AccessMessage, load, save};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
 use parental_checkup::CheckupMessage;
@@ -304,17 +306,7 @@ enum Retry {
     Kids(Vec<String>),
     /// Choosing the parental code (typed again)
     Code,
-}
-
-fn load() -> Task<Message> {
-    Task::perform(
-        async {
-            tokio::task::spawn_blocking(accounts)
-                .await
-                .unwrap_or_default()
-        },
-        |accounts| cosmic::Action::App(Message::Accounts(accounts)),
-    )
+    Unlock,
 }
 
 fn load_apps() -> Task<Message> {
@@ -331,15 +323,6 @@ fn load_apps() -> Task<Message> {
         },
         |(apps, launchers, ages)| cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages)),
     )
-}
-
-fn save(user: String, rules: Rules) -> Task<Message> {
-    let user_shown = user.clone();
-    let args = vec![HELPER.to_owned(), "set".to_owned(), user];
-    let json = rules.to_json();
-    Task::perform(failure::run("pkexec", args, Some(json)), move |result| {
-        cosmic::Action::App(Message::Saved(user_shown.clone(), rules.clone(), result))
-    })
 }
 
 impl App {
@@ -414,7 +397,7 @@ impl App {
             return Task::none();
         }
         self.page = self.first_page();
-        load()
+        self.refresh()
     }
 }
 
@@ -524,7 +507,8 @@ impl Application for App {
             }
             _ => Task::none(),
         };
-        (app, Task::batch([title, load(), apps]))
+        let accounts = app.refresh();
+        (app, Task::batch([title, accounts, apps]))
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -575,6 +559,7 @@ impl Application for App {
                 }
             }
             Message::Back => return self.back(),
+            Message::Access(message) => return self.access_update(message),
             Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Tab(entity) => {
                 self.tabs.activate(entity);
@@ -592,11 +577,13 @@ impl Application for App {
                 }
             }
             Message::AddAdult => process::spawn("cosmic-settings", &["users"]),
+            // (unlocked: on every page, to lock again in time)
             Message::Focused => {
-                if self.accounts_read
-                    && matches!(self.page, Page::Home | Page::Family | Page::Checkup)
+                if sterenn_apps::parental_files::given()
+                    || (self.accounts_read
+                        && matches!(self.page, Page::Home | Page::Family | Page::Checkup))
                 {
-                    return load();
+                    return self.refresh();
                 }
             }
             Message::Face(face) => self.face = Some(face),
@@ -624,6 +611,10 @@ impl Application for App {
                 let Some(user) = self.shown_user().map(str::to_owned) else {
                     return Task::none();
                 };
+                // Never over rules that could not be read: they would be lost
+                if Rules::unreadable(&user) {
+                    return load();
+                }
                 // Shown at once; saved one change at a time (the password
                 // is asked once, then remembered for a few minutes)
                 if let Some(account) = self.accounts.iter_mut().find(|a| a.user == user) {
@@ -639,6 +630,7 @@ impl Application for App {
             Message::Saved(user, rules, result) => {
                 self.saving = false;
                 if matches!(result, Some(Ok(()))) {
+                    App::saved(&user, &rules);
                     if let Some((user, rules)) = self.pending.take() {
                         self.saving = true;
                         return save(user, rules);
@@ -697,10 +689,10 @@ impl Application for App {
                         self.tabs.activate_position(0);
                         let kids = self.kids_to_install();
                         if kids.is_empty() {
-                            return load();
+                            return self.reload();
                         }
                         let toast = self.toast("Installing the apps for children…");
-                        return Task::batch([load(), toast, install_kids_apps(kids)]);
+                        return Task::batch([self.reload(), toast, install_kids_apps(kids)]);
                     }
                     Some(Err(failure)) => {
                         self.card =
@@ -810,6 +802,7 @@ impl Application for App {
                             Retry::Create => return self.update(Message::Create),
                             Retry::Give => return self.update(Message::Give),
                             Retry::Code => return self.update(Message::Code(CodeMessage::Open)),
+                            Retry::Unlock => return self.access_update(AccessMessage::Unlock),
                             Retry::Remove(user) => {
                                 return self.remove(parental_remove::Remove::Confirm(user));
                             }
@@ -934,6 +927,7 @@ impl Application for App {
     fn view(&self) -> Element<'_, Message> {
         let page = match (&self.mode, &self.page) {
             (Mode::MoreTime, _) => self.more_time(),
+            (Mode::Parent { .. }, _) if self.locked() => self.locked_page(),
             (Mode::Parent { .. }, Page::Home) => self.home(),
             (Mode::Parent { .. }, Page::Family) => self.family(),
             (Mode::Parent { .. }, Page::Child(user)) => self.child(user),
