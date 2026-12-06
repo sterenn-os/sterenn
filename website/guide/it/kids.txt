@@ -24,7 +24,7 @@ Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando
 2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password o il codice genitori sul tuo computer.
 
 ## Un sito non si apre {#websites | Siti web}
-Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Un sito che ti serve, per la scuola per esempio, non si apre? Chiedi a un genitore: può permetterlo.
+Alcuni siti sono bloccati sul tuo account, come quelli fatti per gli adulti. Quando un genitore ha bloccato un sito, un messaggio te lo dice. Un sito che ti serve, per la scuola per esempio, non si apre? Chiedi a un genitore: può permetterlo.
 
 ## Installare un'app {#apps | App}
 Puoi usare le app che i tuoi genitori hanno spuntato. Per averne una nuova, chiedi a un genitore: per installarla serve la sua password, poi la permette. I programmi scaricati dai siti web non si avviano sul tuo account.

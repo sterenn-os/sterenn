@@ -7,7 +7,9 @@ lead: Simple rules for each child: how long, until what time, which websites and
 
 To open **Parental controls**, click its tile in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
 
-!shot parental-home | Parental controls: Léa under Child accounts, with today's screen time, then a button to add a child, and Alex under Other accounts. | The home of Parental controls.
+!shot parental-home | Parental controls: Léa under Child accounts, with today's screen time and her web filter, apps and bedtime, then a button to add a child, and Alex under Other accounts. | The home of Parental controls.
+
+Under each child's name: today's screen time, then the web filter, the apps allowed and tonight's bedtime. What needs checking shows at the top of the page (see [Check the family's setup](#checkup)).
 
 ## Add a child account {#add-child | Add a child}
 Each child has their own account: their files, their wallpaper and their rules.
@@ -49,7 +51,7 @@ The child is warned before the session closes, as for screen time. Remind them t
 The **Internet** tab sets what the child can open, in every browser and every app.
 
 - **Block unsuitable websites** is on from the start: adult content, gambling and malicious sites are blocked, and safe search is forced.
-- **Blocked sites** adds sites of your own. The ready-made list **Social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps.
+- **Blocked sites** adds sites of your own. The ready-made list **Social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
 - **Only allowed sites**, for the youngest: the child opens only the sites of your list. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. A message tells the child when a site is not on your list.
 
@@ -117,11 +119,14 @@ The **History** tab keeps a year of screen time.
 
 !shot parental-history | Léa's History tab, by week: a bar for each day, the total of the week, and the most used applications. | A week of screen time, with the most used apps.
 
+When you gave more time in the last two days, **More time given** says how much and when, and whether it was typed on the child's screen (with the parental code or a password) or given from a parent's account.
+
 ## Check the family's setup {#checkup | Family check-up}
-At the bottom of the home of **Parental controls**, a line says whether everything is in order, or how many points to check. Click **See the check-up** to see them, the points to check first:
+At the top of the home of **Parental controls**, a card shows how many points to check, or a line says that everything is in order. Click **See the check-up** to see them, the points to check first:
 
 - Two administrators, so that a forgotten password can be changed.
 - A password on each adult's account, so that a child cannot open it from the login screen.
+- The service that counts the screen time and applies the rules running.
 - No terminal among the apps a child may use.
 - The web filter running for each child who has it.
 - A recent backup of your own files.

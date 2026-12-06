@@ -24,7 +24,7 @@ If your parents allowed it, the apps for school stay open after the time is up, 
 2. A parent comes, chooses how much time to give, and types their password or the parental code on your computer.
 
 ## A website does not open {#websites | Websites}
-Some websites are blocked on your account, such as those made for adults. A site you need, for school for example, does not open? Ask a parent: they can allow it.
+Some websites are blocked on your account, such as those made for adults. When a parent blocked a site, a message tells you. A site you need, for school for example, does not open? Ask a parent: they can allow it.
 
 ## Install an app {#apps | Apps}
 You can use the apps your parents ticked. To get a new one, ask a parent: installing it needs their password, then they allow it. Programs downloaded from websites do not run on your account.
