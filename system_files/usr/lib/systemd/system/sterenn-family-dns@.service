@@ -19,7 +19,13 @@ Restart=on-failure
 # It answers the child's programs: as little of the system as it needs (it
 # writes only its log, in /run/sterenn/parental-dns, and fills nftables
 # sets through netlink). Not NoNewPrivileges: SELinux could then not run
-# dnsmasq in its own domain (dnsmasq_t), its strongest limit.
+# dnsmasq in its own domain (dnsmasq_t), its strongest limit. The rights
+# dnsmasq keeps for itself when it leaves root, and the ones it uses before:
+# binding port 53, nftables sets, its log file (owned by its own account
+# once written, so reopened as root at the next start).
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW CAP_SETUID CAP_SETGID CAP_CHOWN CAP_DAC_OVERRIDE
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
 ProtectSystem=full
 ProtectHome=yes
 PrivateTmp=yes

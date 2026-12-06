@@ -20,6 +20,23 @@ OUT="$(realpath -m "$3")"
 # shellcheck source=tests/vm-lib.sh
 source "$(dirname "$0")/vm-lib.sh"
 
+# Reboots and waits for the new boot to answer over SSH
+vm_reboot() {
+    local old new deadline=$((SECONDS + 600))
+    old="$(vm cat /proc/sys/kernel/random/boot_id)"
+    log "Rebooting the virtual machine"
+    vm 'systemctl reboot' || true
+    until new="$(vm cat /proc/sys/kernel/random/boot_id 2>/dev/null)" && [[ "${new}" != "${old}" ]]; do
+        if (( SECONDS > deadline )); then
+            screenshot "no-reboot"
+            tail -n 50 "${OUT}/${VM_SERIAL:-serial.log}" || true
+            fail "The virtual machine did not come back within 10 minutes of the reboot"
+        fi
+        sleep 10
+    done
+    log "The virtual machine is back"
+}
+
 to_digest="$(skopeo inspect --format '{{.Digest}}' "docker://${TO}")"
 log "Pulling ${FROM}"
 sudo podman pull -q "${FROM}" >/dev/null
