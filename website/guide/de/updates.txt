@@ -11,7 +11,7 @@ lead: Sterenn OS aktualisiert sich im Hintergrund, einmal pro Woche, mit einer v
 Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie angetastet.
 
 ## Ihre Version sehen {#version | Ihre Version}
-Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt Ihre Version nach dem Tag, an dem sie gebaut wurde. Ihre vollständige Nummer, etwa **F45.20261124** (Fedora 45, gebaut am 24. November 2026), steht unter **Was drinsteckt**.
+Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt jede Version nach dem Tag, an dem sie gebaut wurde, gefolgt von ihrer Nummer, etwa **F45.20261124** (Fedora 45, gebaut am 24. November 2026). Eine zweite Version vom selben Tag, für eine dringende Korrektur, endet auf .2: Die Nummer unterscheidet sie.
 
 !shot update | Aktualisieren: eine neue Version bereit, mit einer Schaltfläche Neu starten, die jetzt laufende Version mit Jetzt prüfen, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
 

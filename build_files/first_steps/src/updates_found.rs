@@ -60,10 +60,10 @@ pub(super) fn up_to_date(status: &Status) -> String {
     let Some(held) = held else {
         return tr("You are up to date.").to_owned();
     };
-    match crate::when::version_day(held) {
-        Some(day) => fill(
+    match crate::when::version_named(held) {
+        Some(named) => fill(
             tr("You are up to date. The version of {} stays set aside."),
-            &day,
+            &named,
         ),
         None => fill(
             tr("You are up to date. Version {} stays set aside."),
@@ -86,7 +86,7 @@ impl Page {
                 row_title(tr("A new version is available")).into(),
                 format!(
                     "{}. {}",
-                    crate::when::version(&found.version),
+                    crate::when::version_full(&found.version),
                     tr(
                         "Download it now, or let the automatic update do it. It starts at the next restart."
                     )

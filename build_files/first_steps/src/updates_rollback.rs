@@ -1,15 +1,15 @@
 // Sterenn OS Tools, Go back (updates_page.rs): the version that starts at
 // the next restart with the button that cancels it, the one set aside, the
-// previous version and its button, said with their days ("the version of
-// 27 November") rather than their numbers; then how it works. A version
+// previous version and its button, said with their days and numbers ("the
+// version of 27 November (F45.20261127.1)"); then how it works. A version
 // chosen in the boot menu gets a button that keeps it.
 
 use super::*;
 
 /// "Back to the version of 27 November at the next restart"
 fn back_to(version: &str) -> String {
-    match crate::when::version_day(version) {
-        Some(day) => fill(tr("Back to the version of {} at the next restart"), &day),
+    match crate::when::version_named(version) {
+        Some(named) => fill(tr("Back to the version of {} at the next restart"), &named),
         None => fill(
             tr("Back to {} at the next restart"),
             &shown_version(version),
@@ -19,16 +19,16 @@ fn back_to(version: &str) -> String {
 
 /// "The version of 28 November is set aside"
 fn set_aside(version: &str) -> String {
-    match crate::when::version_day(version) {
-        Some(day) => fill(tr("The version of {} is set aside"), &day),
+    match crate::when::version_named(version) {
+        Some(named) => fill(tr("The version of {} is set aside"), &named),
         None => fill(tr("Version {} is set aside"), &shown_version(version)),
     }
 }
 
 /// "You started the version of 17 November"
 fn started(version: &str) -> String {
-    match crate::when::version_day(version) {
-        Some(day) => fill(tr("You started the version of {}"), &day),
+    match crate::when::version_named(version) {
+        Some(named) => fill(tr("You started the version of {}"), &named),
         None => fill(tr("You started version {}"), &shown_version(version)),
     }
 }
@@ -36,10 +36,10 @@ fn started(version: &str) -> String {
 /// What the next restart does when a version chosen in the boot menu
 /// is not kept
 fn starts_again(version: &str) -> String {
-    match crate::when::version_day(version) {
-        Some(day) => fill(
+    match crate::when::version_named(version) {
+        Some(named) => fill(
             tr("Chosen at startup. At the next restart, the version of {} starts again."),
-            &day,
+            &named,
         ),
         None => fill(
             tr("Chosen at startup. At the next restart, version {} starts again."),
@@ -50,20 +50,20 @@ fn starts_again(version: &str) -> String {
 
 /// "Keep the version of 17 November"
 fn keep(version: &str) -> String {
-    match crate::when::version_day(version) {
-        Some(day) => fill(tr("Keep the version of {}"), &day),
+    match crate::when::version_named(version) {
+        Some(named) => fill(tr("Keep the version of {}"), &named),
         None => fill(tr("Keep version {}"), &shown_version(version)),
     }
 }
 
 /// What keeping it does to the other version
 fn kept(other: &str) -> String {
-    match crate::when::version_day(other) {
-        Some(day) => fill(
+    match crate::when::version_named(other) {
+        Some(named) => fill(
             tr(
                 "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
             ),
-            &day,
+            &named,
         ),
         None => fill(
             tr(
@@ -199,7 +199,7 @@ impl Page {
             settings::item_row(vec![
                 state_icon("edit-undo-symbolic", false),
                 two_lines(
-                    row_title(crate::when::version(&previous.version)).into(),
+                    row_title(crate::when::version_full(&previous.version)).into(),
                     // What goes back with it, said before the click
                     format!(
                         "{} {}",
@@ -224,14 +224,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_version_is_named_by_its_day() {
+    fn a_version_is_named_by_its_day_and_number() {
         assert_eq!(
             back_to("45.20261127.1"),
-            "Back to the version of November 27 at the next restart"
+            "Back to the version of November 27 (F45.20261127.1) at the next restart"
         );
         assert_eq!(
             set_aside("45.20261128"),
-            "The version of November 28 is set aside"
+            "The version of November 28 (F45.20261128) is set aside"
         );
     }
 
@@ -249,19 +249,22 @@ mod tests {
     /// The previous version chosen in the boot menu: the one running, and
     /// the one that would start again
     #[test]
-    fn a_version_chosen_at_startup_is_named_by_its_day() {
+    fn a_version_chosen_at_startup_is_named_by_its_day_and_number() {
         assert_eq!(
             started("45.20261117"),
-            "You started the version of November 17"
+            "You started the version of November 17 (F45.20261117)"
         );
         assert_eq!(
             starts_again("45.20261201"),
-            "Chosen at startup. At the next restart, the version of December 1 starts again."
+            "Chosen at startup. At the next restart, the version of December 1 (F45.20261201) starts again."
         );
-        assert_eq!(keep("45.20261117"), "Keep the version of November 17");
+        assert_eq!(
+            keep("45.20261117"),
+            "Keep the version of November 17 (F45.20261117)"
+        );
         assert_eq!(
             kept("45.20261201"),
-            "It starts every time from now on. The version of December 1 is set aside: updates start again with the next one."
+            "It starts every time from now on. The version of December 1 (F45.20261201) is set aside: updates start again with the next one."
         );
         assert_eq!(started("45.1"), "You started version F45.1");
     }

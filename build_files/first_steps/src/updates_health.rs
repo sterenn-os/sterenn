@@ -30,7 +30,7 @@ impl Page {
         check: Element<'a, Message>,
         space_s: u16,
     ) -> Element<'a, Message> {
-        let mut caption = format!("{}.", crate::when::version(&status.booted.version));
+        let mut caption = format!("{}.", crate::when::version_full(&status.booted.version));
         if status.booted.channel() != Some(Channel::Stable) {
             caption = format!("{caption} {channel_text}.");
         }

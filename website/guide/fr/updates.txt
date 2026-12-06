@@ -11,7 +11,7 @@ lead: Sterenn OS se met à jour en arrière-plan, une fois par semaine, avec une
 Vos fichiers, vos applications et vos réglages ne sont jamais touchés par une mise à jour.
 
 ## Voir votre version {#version | Votre version}
-Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, ou l'application **Mises à jour**. La page nomme votre version par le jour où elle a été construite. Son numéro complet, par exemple **F45.20261124** (Fedora 45, construite le 24 novembre 2026), est dans **Ce qu'il y a dedans**.
+Ouvrez **Outils Sterenn OS**, puis **Mettre à jour**, ou l'application **Mises à jour**. La page nomme chaque version par le jour où elle a été construite, suivi de son numéro, par exemple **F45.20261124** (Fedora 45, construite le 24 novembre 2026). Une deuxième version construite le même jour, pour un correctif urgent, se termine par .2 : le numéro les distingue.
 
 !shot update | Mettre à jour : une nouvelle version prête avec un bouton Redémarrer, la version utilisée maintenant avec Vérifier maintenant, puis Nouveautés, vos applications et les mises à jour des appareils. | Mettre à jour, dans Outils Sterenn OS : une nouvelle version est prête.
 

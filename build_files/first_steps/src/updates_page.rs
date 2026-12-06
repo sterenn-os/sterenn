@@ -685,7 +685,7 @@ impl Page {
                             row_title(tr("A new version is ready")).into(),
                             format!(
                                 "{}. {}",
-                                crate::when::version(&staged.version),
+                                crate::when::version_full(&staged.version),
                                 tr("Downloaded and checked. It takes effect at the next restart.")
                             ),
                         ),
@@ -701,7 +701,7 @@ impl Page {
                 settings::item_row(vec![
                     state_icon("computer-symbolic", false),
                     two_lines(
-                        row_title(crate::when::version(&status.booted.version)).into(),
+                        row_title(crate::when::version_full(&status.booted.version)).into(),
                         format!("{} {channel_text}.", tr("The one running now.")),
                     ),
                     check,
@@ -875,7 +875,7 @@ impl Page {
                         row_title(tr("Takes effect at the next restart")).into(),
                         format!(
                             "{}. {}",
-                            crate::when::version(&staged.version),
+                            crate::when::version_full(&staged.version),
                             tr("Downloaded and checked. You can restart now or later.")
                         ),
                     ),

@@ -65,8 +65,18 @@ pub fn version_day(version: &str) -> Option<String> {
     day(date[4..6].parse().ok()?, date[6..8].parse().ok()?)
 }
 
+/// Its day and its number, "November 27 (F45.20261127.1)": two versions
+/// can come out the same day (an urgent fix)
+pub fn version_named(version: &str) -> Option<String> {
+    let day = version_day(version)?;
+    Some(format!(
+        "{day} ({})",
+        crate::updates_status::shown_version(version)
+    ))
+}
+
 /// "Version of November 27", or the version's number when it has no date
-/// (as Sterenn OS shows it: F45.1)
+/// (as Sterenn OS shows it: F45.1); short, for a tile
 pub fn version(version: &str) -> String {
     match version_day(version) {
         Some(day) => fill(tr("Version of {}"), &day),
@@ -74,6 +84,14 @@ pub fn version(version: &str) -> String {
             tr("Version {}"),
             &crate::updates_status::shown_version(version),
         ),
+    }
+}
+
+/// "Version of November 27 (F45.20261127.1)", or "Version F45.1"
+pub fn version_full(version: &str) -> String {
+    match version_named(version) {
+        Some(named) => fill(tr("Version of {}"), &named),
+        None => self::version(version),
     }
 }
 
@@ -87,6 +105,11 @@ mod tests {
             assert_eq!(version_day("45.20261127.1").as_deref(), Some("November 27"));
             assert_eq!(version("45.20261201"), "Version of December 1");
             assert_eq!(version("45.1"), "Version F45.1");
+            assert_eq!(
+                version_full("45.20261203.2"),
+                "Version of December 3 (F45.20261203.2)"
+            );
+            assert_eq!(version_full("45.1"), "Version F45.1");
         }
         assert!(version_day("45.20261327.1").is_none());
         assert!(version_day("45.2026112").is_none());
