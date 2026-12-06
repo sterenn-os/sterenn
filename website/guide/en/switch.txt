@@ -1,5 +1,4 @@
 title: Coming from Windows or a Mac
-nav: From Windows or a Mac
 head: Coming from Windows or a Mac · Sterenn OS guide
 description: Bring your files, your phone's photos, your bookmarks and passwords, and your mail from a Windows PC or a Mac, then find your software again.
 lead: Your files, photos, bookmarks and mail come along in a few steps. Do it once, on the day you start, while the old computer still works.

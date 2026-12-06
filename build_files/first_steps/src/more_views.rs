@@ -61,17 +61,10 @@ impl Page {
             || "Sterenn OS".to_owned(),
             |name| format!("Sterenn OS {name}"),
         );
-        let system = state.version.as_deref().map_or_else(
-            || tr("Unknown").to_owned(),
-            |version| match crate::when::version_day(version) {
-                Some(_) => format!(
-                    "{} ({})",
-                    crate::when::version(version),
-                    crate::updates_status::shown_version(version)
-                ),
-                None => crate::when::version(version),
-            },
-        );
+        let system = state
+            .version
+            .as_deref()
+            .map_or_else(|| tr("Unknown").to_owned(), crate::when::version_full);
         // What it is made of first, then its name
         settings::section()
             .add(info_row("computer-symbolic", "Model", model))

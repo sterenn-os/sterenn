@@ -34,14 +34,29 @@ for (const input of document.querySelectorAll('input[name="gpu"]')) {
 
 // Copy buttons: labels follow the page language.
 const allLabels = {
-  en: { copy: "Copy", copied: "Copied", failed: "Select and copy", search: "Search the documentation", none: "No results", close: "Close", previous: "Previous", next: "Next", zoom: "Zoom" },
-  de: { copy: "Kopieren", copied: "Kopiert", failed: "Markieren und kopieren", search: "Dokumentation durchsuchen", none: "Keine Ergebnisse", close: "Schließen", previous: "Zurück", next: "Weiter", zoom: "Zoom" },
-  es: { copy: "Copiar", copied: "Copiado", failed: "Selecciona y copia", search: "Buscar en la documentación", none: "Sin resultados", close: "Cerrar", previous: "Anterior", next: "Siguiente", zoom: "Zoom" },
-  fr: { copy: "Copier", copied: "Copié", failed: "Sélectionnez et copiez", search: "Rechercher dans la documentation", none: "Aucun résultat", close: "Fermer", previous: "Précédente", next: "Suivante", zoom: "Zoom" },
-  it: { copy: "Copia", copied: "Copiato", failed: "Seleziona e copia", search: "Cerca nella documentazione", none: "Nessun risultato", close: "Chiudi", previous: "Precedente", next: "Successiva", zoom: "Zoom" },
-  "pt-BR": { copy: "Copiar", copied: "Copiado", failed: "Selecione e copie", search: "Buscar na documentação", none: "Nenhum resultado", close: "Fechar", previous: "Anterior", next: "Próxima", zoom: "Zoom" },
+  en: { copy: "Copy", copied: "Copied", failed: "Select and copy", search: "Search the guide", none: "No results", close: "Close", previous: "Previous", next: "Next", zoom: "Zoom" },
+  de: { copy: "Kopieren", copied: "Kopiert", failed: "Markieren und kopieren", search: "Anleitung durchsuchen", none: "Keine Ergebnisse", close: "Schließen", previous: "Zurück", next: "Weiter", zoom: "Zoom" },
+  es: { copy: "Copiar", copied: "Copiado", failed: "Selecciona y copia", search: "Buscar en la guía", none: "Sin resultados", close: "Cerrar", previous: "Anterior", next: "Siguiente", zoom: "Zoom" },
+  fr: { copy: "Copier", copied: "Copié", failed: "Sélectionnez et copiez", search: "Rechercher dans le guide", none: "Aucun résultat", close: "Fermer", previous: "Précédente", next: "Suivante", zoom: "Zoom" },
+  it: { copy: "Copia", copied: "Copiato", failed: "Seleziona e copia", search: "Cerca nella guida", none: "Nessun risultato", close: "Chiudi", previous: "Precedente", next: "Successiva", zoom: "Zoom" },
+  "pt-BR": { copy: "Copiar", copied: "Copiado", failed: "Selecione e copie", search: "Buscar no guia", none: "Nenhum resultado", close: "Fechar", previous: "Anterior", next: "Próxima", zoom: "Zoom" },
 };
 const labels = allLabels[document.documentElement.lang] ?? allLabels.en;
+
+// On a phone, the download panel sends the page to the computer: the share
+// sheet, or its address copied
+for (const share of document.querySelectorAll("[data-share]")) {
+  share.addEventListener("click", async () => {
+    const url = `${location.href.split("#")[0]}#download`;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        share.textContent = labels.copied;
+      }
+    } catch {}
+  });
+}
 
 // Screen readers do not always read a button whose label changes, so the
 // result is also said in a hidden status region.
@@ -148,6 +163,18 @@ if (docSide) {
       }
     }
   };
+  // A menu taller than its box: scroll it to show this page's entry and its
+  // sections (once the fonts give the lines their height)
+  const here = docSide.querySelector('.doc-nav a[aria-current="page"]')?.parentElement;
+  if (here) {
+    document.fonts.ready.then(() => {
+      const box = docSide.getBoundingClientRect();
+      const item = here.getBoundingClientRect();
+      const by = Math.min(item.bottom - box.bottom + 24, item.top - box.top);
+      if (by > 0) docSide.scrollTop += by;
+    });
+  }
+
   let queued = false;
   window.addEventListener("scroll", () => {
     if (queued) return;
@@ -166,12 +193,20 @@ if (searchButton) {
   let dialog;
   const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   // Pagefind marks the words found with <mark> and escapes the rest
+  // With no match, Pagefind tries shorter and shorter prefixes, down to one
+  // letter: a typo then finds the "X" of a list. Such pages are left out.
+  const close = (query, excerpt) => {
+    const longest = Math.max(...query.split(/\s+/).map((word) => word.length));
+    return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
+      .some(([, word]) => word.replace(/[^\p{L}\p{N}]/gu, "").length >= Math.min(longest, 3));
+  };
   const results = async (query) => {
     const found = await pagefind.debouncedSearch(query, {}, 150);
     if (found === null) return null;
     const items = [];
     for (const result of found.results.slice(0, 6)) {
       const data = await result.data();
+      if (!close(query, data.excerpt)) continue;
       for (const sub of (data.sub_results?.length ? data.sub_results : [data]).slice(0, 3)) {
         items.push(`<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`);
       }
@@ -231,7 +266,7 @@ if (searchButton) {
 // Screenshots, and the pictures of the guide and of the Why page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a, .reason figure > a, .shot .enlarge")];
+const shotLinks = [...document.querySelectorAll(".stage > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
@@ -251,16 +286,22 @@ if (shotLinks.length && window.HTMLDialogElement) {
   image.addEventListener("load", () => {
     zoom.hidden = image.naturalWidth <= frame.clientWidth + 1 && !viewer.classList.contains("zoomed");
   });
+  // On a phone the whole screen is too small to read: the window alone,
+  // the width of the screen (Zoom shows it at its real size)
+  const narrow = matchMedia("(max-width: 700px)");
   const show = (i) => {
     index = (i + shotLinks.length) % shotLinks.length;
     const link = shotLinks[index];
+    // A home window has no figure: the link holds the picture
+    const figure = link.closest("figure") ?? link;
     setZoom(false);
-    image.src = link.href;
-    const figure = link.closest("figure");
+    image.src = narrow.matches ? figure.querySelector("img").currentSrc || link.href : link.href;
     image.alt = figure.querySelector("img").alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
     figcaption?.querySelector(".enlarge")?.remove();
+    // ... and the chapter's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
+    if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
   };
   shotLinks.forEach((link, i) => {
     const open = (event) => {

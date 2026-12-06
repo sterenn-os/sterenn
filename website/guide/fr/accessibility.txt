@@ -13,7 +13,7 @@ Les réglages de cette page sont dans **Paramètres**, **Accessibilité**. Le bo
 1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
 2. À côté de **Affichage**, cliquez sur **Grand**.
 
-Le même choix est sur la première page du tour Premiers pas. Sur un petit écran, la ligne est **Échelle de l'écran** à la place : cliquez sur **Paramètres d'affichage**. Pour des pas plus fins, ouvrez **Paramètres**, puis **Écrans**, et changez l'**Échelle**.
+Le même choix est sur la première page de la visite Premiers pas. Sur un petit écran, la ligne est **Échelle de l'écran** à la place : cliquez sur **Paramètres d'affichage**. Pour des pas plus fins, ouvrez **Paramètres**, puis **Écrans**, et changez l'**Échelle**.
 
 ## Zoomer sur l'écran {#zoom | Zoom}
 - [[Super]] + [[=]] zoome et [[Super]] + [[-]] dézoome, partout.
@@ -54,4 +54,4 @@ Voir [Raccourcis clavier](../start/#shortcuts).
 related:
 - [Raccourcis clavier](../start/#shortcuts)
 - [Écrans](../devices/#displays)
-- [Le tour Premiers pas](../start/#tour)
+- [La visite Premiers pas](../start/#tour)

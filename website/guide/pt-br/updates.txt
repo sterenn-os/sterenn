@@ -11,17 +11,19 @@ lead: O Sterenn OS se atualiza sozinho em segundo plano, uma vez por semana, com
 Uma atualização nunca mexe nos seus arquivos, nos seus aplicativos nem nas suas configurações.
 
 ## Ver sua versão {#version | Sua versão}
-Abra as **Ferramentas do Sterenn OS** e depois **Atualizar**, ou o aplicativo **Atualizações**. A primeira linha mostra sua versão, como **F45.20261124**: Fedora 45, criada em 24 de novembro de 2026.
+Abra as **Ferramentas do Sterenn OS** e depois **Atualizar**, ou o aplicativo **Atualizações**. A página dá o nome de cada versão pelo dia em que ela foi criada, seguido do seu número, como **F45.20261124** (Fedora 45, criada em 24 de novembro de 2026). Uma segunda versão criada no mesmo dia, para uma correção urgente, termina em .2: o número as distingue.
 
-!shot update | Atualizar: a versão atual com Verificar agora, uma nova versão pronta com um botão Reiniciar, depois Novidades, seus aplicativos e as atualizações dos dispositivos. | Atualizar, nas Ferramentas do Sterenn OS: uma nova versão está pronta.
+!shot update | Atualizar: uma nova versão pronta com um botão Reiniciar, a versão em uso agora com Verificar agora, depois Novidades, seus aplicativos e as atualizações dos dispositivos. | Atualizar, nas Ferramentas do Sterenn OS: uma nova versão está pronta.
 
 - **Novidades**, **Ler**: as últimas mudanças, em poucas linhas.
-- **Verificar agora** procura uma nova versão na hora, sem baixá-la. Se houver uma, a página mostra o número dela: **Baixar** a prepara para a próxima reinicialização, ou a atualização automática faz isso sozinha.
+- **Verificar agora** procura uma nova versão na hora, sem baixá-la. Se houver uma, a página diz **Uma nova versão está disponível**: **Baixar** a prepara para a próxima reinicialização, ou a atualização automática faz isso sozinha.
 
 As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como o alto da caixa de ferramentas. **Ativar de novo** pede a senha de um responsável ou de um administrador.
 
+Sua versão não recebe mais correções, porque o suporte dela terminou ou porque nenhuma versão mais nova chegou há oito semanas? A primeira linha diz **Esta versão não recebe mais correções de segurança**, assim como o alto da caixa de ferramentas.
+
 ## Concluir uma atualização {#restart | Concluir uma atualização}
-Quando uma nova versão é baixada, a página diz **Pronta para a próxima reinicialização**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar** e depois em **Reiniciar agora**.
+Quando uma nova versão é baixada, a página diz **Uma nova versão está pronta**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar** e depois em **Reiniciar agora**.
 
 ## Voltar para a versão anterior {#go-back | Voltar atrás}
 Algo deu errado desde a última atualização? Volte para a versão que você tinha antes. Seus arquivos e suas configurações pessoais continuam como estão.
@@ -29,6 +31,8 @@ Algo deu errado desde a última atualização? Volte para a versão que você ti
 1. Abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**.
 2. Clique em **Voltar para esta** e digite a senha de um responsável ou de um administrador.
 3. Clique em **Reiniciar**: o computador inicia como estava antes da última atualização.
+
+Mudou de ideia antes de reiniciar? Clique em **Cancelar**: o computador continua na versão que usa agora.
 
 !shot go-back | Voltar atrás: a versão de antes da última atualização, com um botão Voltar para esta, e como funciona em três passos. | Voltar atrás, nas Ferramentas do Sterenn OS.
 

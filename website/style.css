@@ -37,6 +37,8 @@
   --accent-light: #8fc4ff;
   --radius: 14px;
   --radius-large: 14px;
+  /* Buttons, menu links, tags: the site has no pill shapes */
+  --radius-small: 8px;
   --header: 64px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", Menlo, monospace;
@@ -144,7 +146,7 @@ kbd {
 
 .top .text {
   padding: 6px 12px;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   color: var(--muted);
   font-size: .94rem;
   white-space: nowrap;
@@ -175,7 +177,7 @@ kbd {
   min-width: 40px;
   min-height: 40px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   color: var(--muted);
   font-size: .85rem;
   letter-spacing: .04em;
@@ -250,6 +252,14 @@ kbd {
   .brand .name { display: none; }
 }
 
+/* Touch screens: 44 px targets for the header buttons. The Download
+   button keeps its look and gets a wider invisible edge. */
+@media (max-width: 560px), (pointer: coarse) {
+  .top .icon { min-width: 44px; min-height: 44px; }
+  .top .button.small { position: relative; }
+  .top .button.small::after { content: ""; position: absolute; inset: -6px -4px; }
+}
+
 /* Buttons: compact, flat, slightly rounded */
 
 .button {
@@ -263,11 +273,13 @@ kbd {
   border-radius: 10px;
   background: rgb(255 255 255 / .04);
   color: var(--text);
+  font-family: inherit;
   font-size: .95rem;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color .15s, border-color .15s;
 }
 
@@ -292,7 +304,7 @@ kbd {
 .button.small {
   height: 34px;
   padding: 0 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-small);
   font-size: .88rem;
 }
 
@@ -390,7 +402,10 @@ kbd {
 
 /* Two windows: the second one in front, lower right */
 .stage.duo { padding-bottom: 40px; }
-.stage.duo .win:first-child { margin-right: 22%; }
+.stage.duo .shot-link { margin-right: 22%; }
+
+/* The window opens the whole screen in the viewer */
+.stage .shot-link { display: block; max-width: 100%; border-radius: 12px; cursor: zoom-in; }
 
 .stage .win-over {
   position: absolute;
@@ -470,6 +485,28 @@ main {
 }
 
 .section.center + .chapter { margin-top: 0; border-top: 0; padding-top: 88px; }
+
+.chapter > .see { margin: -32px 0 40px; font-weight: 500; }
+
+/* From a tablet's width: the text beside its window, one screen each */
+@media (min-width: 881px) {
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    column-gap: 56px;
+    margin-top: 72px;
+    padding-top: 72px;
+    text-align: left;
+  }
+  .chapter > :not(.stage) { grid-column: 1; margin-right: 0; margin-left: 0; }
+  .chapter > .eyebrow { grid-row: 2; }
+  .chapter > h2 { grid-row: 3; font-size: clamp(1.9rem, 3.2vw, 2.5rem); }
+  .chapter > .intro { grid-row: 4; margin-bottom: 20px; font-size: 1.08rem; }
+  .chapter > .see { grid-row: 5; margin: 0; }
+  .chapter > .stage { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .section.center + .chapter { padding-top: 72px; }
+}
 
 /* Smaller features: an icon, a title, a sentence, no frame */
 .minis {
@@ -821,8 +858,10 @@ main {
 
 .doc-layout {
   display: grid;
-  grid-template-columns: 250px minmax(0, 760px);
-  justify-content: center;
+  /* 660 px keeps guide lines under 80 characters */
+  grid-template-columns: 250px minmax(0, 660px);
+  /* The side menu on the header's left edge */
+  justify-content: start;
   gap: 56px;
 }
 
@@ -1055,6 +1094,7 @@ main {
 .crumbs li + li::before { content: "›"; margin-right: 6px; color: var(--border-strong); }
 .crumbs a { color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
+.crumbs [aria-current] { color: var(--text); }
 
 .docs .lead { margin: 0 0 40px; color: var(--muted); font-size: 1.12rem; }
 .docs .lead:has(+ .shots-lang) { margin-bottom: 12px; }
@@ -1170,8 +1210,9 @@ main {
 }
 
 .block .topic h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.topic h2 a { color: var(--text); text-decoration: none; }
-.topic h2 a:hover { color: var(--accent-light); }
+/* Card titles read as links: the link colour */
+.topic h2 a { color: var(--accent-light); text-decoration: none; }
+.topic h2 a:hover { color: var(--text); text-decoration: underline; }
 .topic p { margin: 0 0 10px; font-size: .95rem; }
 .topic ul { margin: 0; padding-left: 1.1em; font-size: .95rem; }
 
@@ -1279,7 +1320,7 @@ main {
   display: inline-block;
   margin-left: 4px;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   background: #1d47c4;
   color: #dfe8ff;
   font-size: .75rem;
@@ -1479,7 +1520,7 @@ main {
   min-width: 44px;
   min-height: 44px;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-small);
   background: rgb(13 22 48 / .8);
   color: var(--text);
   font: 500 1rem var(--font);
@@ -1591,8 +1632,9 @@ input:focus-visible + .point {
 .reason input:checked + .point + figure,
 .reason figure.still { display: block; }
 
-/* A window at a size one can read, centered in a frame of constant height
-   so the page does not move from one picture to the next */
+/* A window at a size one can read, at the bottom of a frame of constant
+   height so the page does not move from one picture to the next, and the
+   caption stays right under it */
 .picture {
   position: relative;
   display: block;
@@ -1606,7 +1648,7 @@ input:focus-visible + .point {
   height: auto;
   max-width: 100%;
   max-height: 100%;
-  margin: auto;
+  margin: auto auto 0;
   border-radius: 10px;
   box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 24px 60px rgb(0 0 0 / .55);
 }
@@ -1652,6 +1694,15 @@ input:focus-visible + .point {
 
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
+/* On a phone: the ISO is for the computer, where the page can be sent */
+.phone-note { display: none; }
+
+@media (max-width: 700px) {
+  .phone-note { display: block; margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: .92rem; }
+  .phone-note .button { display: none; margin-top: 12px; }
+  .js .phone-note .button { display: inline-flex; }
+}
+
 /* Page not found */
 .lost {
   max-width: 640px;
@@ -1668,6 +1719,9 @@ input:focus-visible + .point {
 }
 
 .lost p { margin: 0 0 28px; color: var(--muted); font-size: 1.12rem; }
+/* Three ways on: the download, the guide and its troubleshooting page */
+.lost .lost-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; font-size: 1rem; }
+.lost .lost-links a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Footer */
 
@@ -1702,6 +1756,12 @@ input:focus-visible + .point {
 .site-footer li { margin: 7px 0; }
 .site-footer li a { color: var(--muted); text-decoration: none; }
 .site-footer li a:hover { color: var(--text); text-decoration: underline; }
+
+/* Touch screens: rows of 40 px */
+@media (max-width: 560px), (pointer: coarse) {
+  .site-footer li { margin: 0; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 40px; }
+}
 
 .legal {
   max-width: 1200px;
@@ -1740,7 +1800,7 @@ input:focus-visible + .point {
   .editions { grid-template-columns: 1fr; }
   /* Phones and tablets: one window, the width of the page */
   .stage.duo { padding-bottom: 0; }
-  .stage.duo .win:first-child { margin-right: 0; }
+  .stage.duo .shot-link { margin-right: 0; }
   .stage .win-over { display: none; }
   .footer-cols { grid-template-columns: repeat(3, 1fr); }
   .footer-cols > div:first-child { grid-column: 1 / -1; }

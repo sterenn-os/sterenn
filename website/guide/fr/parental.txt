@@ -139,11 +139,11 @@ Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un termi
 ## Ce que voit votre enfant {#child-view | Ce que voit l'enfant}
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.
 
-- **Son propre tour** à sa première connexion : il choisit son image et son fond d'écran, découvre **Tes règles** (son temps, son heure du coucher, comment demander plus) et ses applications.
+- **Sa propre visite** à sa première connexion : il choisit son image et son fond d'écran, découvre **Tes règles** (son temps, son heure du coucher, comment demander plus) et ses applications.
 - **Un disque dans le panneau**, en haut de l'écran, qui se vide au fil du temps. En cliquant dessus, il voit le temps qui reste, l'heure où la session se ferme et le bouton **Demander plus de temps**. Dans les 10 dernières minutes, il change de couleur et affiche les minutes qui restent.
 - **Des avertissements** 10, 5 et 1 minute avant la fin, pour enregistrer son travail.
 
-!shot child-tour-rules | Tes règles, dans le tour de l'enfant : le temps de chaque jour, le disque en haut de l'écran, les messages et comment demander plus de temps. | La page Tes règles du tour de l'enfant.
+!shot child-tour-rules | Tes règles, dans la visite de l'enfant : le temps de chaque jour, le disque en haut de l'écran, les messages et comment demander plus de temps. | La page Tes règles de la visite de l'enfant.
 
 !shot parental-warning | Une notification en haut à droite de l'écran : 5 minutes restantes, l'heure où la session se ferme, et enregistrer son travail. | L'avertissement, 5 minutes avant la fin.
 

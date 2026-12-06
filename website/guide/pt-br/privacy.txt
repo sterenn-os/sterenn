@@ -6,14 +6,16 @@ lead: O Sterenn OS não coleta nada sobre você. Esta página lista o pouco que 
 ## O que o Sterenn OS envia {#sends | O que ele envia}
 Sem conta, sem publicidade, sem rastreamento. O que o sistema contata por conta própria:
 
-- **Atualizações**, uma vez por dia: as imagens do Sterenn OS no GitHub, o Flathub e o repositório de aplicativos do COSMIC, e a lista de ferramentas de linha de comando do Homebrew, com as estatísticas de uso do Homebrew desativadas. Com o GeForce NOW instalado, também o repositório de aplicativos da NVIDIA.
+- **Atualizações**, uma vez por dia: as imagens do Sterenn OS no GitHub, o Flathub e o repositório de aplicativos do COSMIC, e a lista de ferramentas de linha de comando do Homebrew, com as estatísticas de uso do Homebrew desativadas. Com o GeForce NOW instalado, também o repositório de aplicativos da NVIDIA. A lista de aplicativos da COSMIC Store também é atualizada 2 minutos depois de cada início.
+- **AppImages e contêineres**, quando você adiciona algum: as AppImages adicionadas com o Gear Lever e os contêineres do Distrobox são atualizados todo dia, de onde vieram.
 - **Firmware**: uma vez por dia, a lista de atualizações de firmware do LVFS, o serviço onde os fabricantes de computadores as publicam, para que as Ferramentas do Sterenn OS possam dizer quando um aparelho tem uma. Nada sobre os seus aparelhos é enviado.
 - **A contagem semanal do Fedora**: uma solicitação anônima por semana aos servidores do Fedora, com a versão do Fedora e uma idade aproximada do sistema, mas sem nenhum identificador, para que o Fedora saiba quantos sistemas o usam.
 - **A verificação da conexão**: a cada 5 minutos, o computador pede uma pequena página de teste ao fedoraproject.org, para perceber uma rede Wi-Fi que pede login primeiro, como em um hotel ou uma rodoviária.
 - **O relógio**: a hora é acertada pelos servidores de hora públicos do pool NTP.
-- **A instalação**: pelo pen drive, o computador pergunta ao serviço de localização do Fedora em qual fuso horário está o seu endereço de internet, para acertar o relógio e sugerir esse fuso horário na instalação. O sistema instalado não pergunta mais.
-- **Firefox**: telemetria, estudos, conteúdo patrocinado e medição de anúncios estão desativados, e os sites abrem por HTTPS sempre que possível. O Firefox ainda pede à Mozilla as atualizações das suas extensões e as suas listas de sites perigosos e de rastreadores.
+- **A instalação**: pelo pendrive, o computador pergunta ao serviço de localização do Fedora em qual fuso horário está o seu endereço de internet, para acertar o relógio e sugerir esse fuso horário na instalação. O sistema instalado não pergunta mais.
+- **Firefox**: telemetria, estudos, conteúdo patrocinado e medição de anúncios estão desativados, e os sites abrem por HTTPS sempre que possível. Como faz por padrão, o Firefox ainda pede à Mozilla as atualizações das suas extensões, das suas configurações e das suas listas de rastreadores, pede ao Google as suas listas de sites perigosos e carrega uma página de teste da Mozilla para perceber uma rede que pede login. O que você digita na barra de endereços vai para o buscador enquanto você digita, para sugerir pesquisas.
 - **uBlock Origin**, que bloqueia anúncios e rastreadores no Firefox, vem do site de extensões da Mozilla na primeira vez que o Firefox abre, e depois atualiza as suas listas de bloqueio nos sites dos seus autores.
+- **Thunderbird**, o aplicativo de e-mail, envia à Mozilla dados técnicos e de uso, como faz por padrão. Para parar: nas configurações do Thunderbird, seção Privacidade e segurança, desmarque o envio de dados técnicos e de interação.
 - **Aplicativos web**: os logotipos dos sites que essa ferramenta oferece são buscados em segundo plano, uma vez para cada conta, no serviço de ícones do Google, ou no próprio site quando esse serviço não tem. Para um site que você adiciona, só esse site é consultado para o nome e o logotipo.
 - **Contas infantis com o filtro da web ativado**: para bloquear sites, os nomes dos sites que elas abrem são enviados ao filtro familiar do CleanBrowsing em vez do servidor DNS de sempre.
 - **Tailscale** está instalado, mas não entra em nenhuma rede até você fazer login nele, e os seus registros de diagnóstico nunca são enviados ao Tailscale.
@@ -62,6 +64,9 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 
 ## Relatar um problema de segurança {#report | Relatar um problema de segurança}
 Encontrou um problema de segurança no Sterenn OS? Relate-o em particular, como explica a [política de segurança](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), e não numa discussão pública.
+
+## Este site {#website | Este site}
+O site não usa cookies, não guarda estatísticas de visitas e não carrega nada de outros sites. As páginas são servidas pelo GitHub Pages e os arquivos ISO pela Cloudflare: como qualquer hospedagem, eles veem o endereço de internet de cada visita. Seu navegador guarda só duas coisas: a placa de vídeo escolhida para o download e uma cópia do guia no seu idioma, para lê-lo offline.
 
 related:
 - [Controle parental: o que ele não consegue impedir](../parental/#limits)

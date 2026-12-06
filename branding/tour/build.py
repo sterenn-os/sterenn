@@ -4,7 +4,7 @@
 - tour-welcome.svg (600 x 220), written to system_files/usr/share/sterenn:
   the welcome page, a night sky with the Milky Way and the glowing logo
 - branding/logo/sterenn-readme-banner.svg (840 x 200): the same sky with
-  the logo and the name in white, the header of the README
+  the logo and the name "Sterenn OS" in white, the header of the README
 
 No SVG filter: a window would blur again each time it opens (80 ms for
 the welcome). The Milky Way is a small picture blurred here, the glow
@@ -145,7 +145,7 @@ def mark():
 def readme_banner():
     w, h = 840, 200
     # The name: the lettering of the horizontal logo, in white
-    logo = pathlib.Path("branding/logo/sterenn-logo-horizontal-dark.svg").read_text()
+    logo = pathlib.Path("branding/logo/sterenn-os-logo-horizontal-dark.svg").read_text()
     name = logo[logo.index('<g transform="translate(118'):logo.rindex("</g>") + 4]
     name = name.replace('fill="#e6f3ff"', 'fill="#ffffff"')
     width = float(logo.split('viewBox="0 0 ')[1].split()[0])  # x 100 high
@@ -160,7 +160,7 @@ def readme_banner():
 {stars(w, h, 90, (390, 72), 5)}
 <g transform="translate({x0:.1f} {y0:.1f}) scale({k})">
 <g transform="translate(50 50)">
-{mark()}
+{logo_mark.svg()}
 </g>
 {name}
 </g>

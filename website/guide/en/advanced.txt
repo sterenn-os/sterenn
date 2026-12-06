@@ -1,5 +1,4 @@
 title: For experienced users
-nav: Experienced users
 head: For experienced users · Sterenn OS guide
 description: The terminal, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.
 lead: Nothing on this page is needed day to day. Sterenn OS is an atomic image built on the Universal Blue base: the system is read-only and updated as a whole, and your apps and tools live apart from it.
