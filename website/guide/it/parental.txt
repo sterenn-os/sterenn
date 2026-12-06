@@ -7,6 +7,8 @@ lead: Regole semplici per ogni bambino: quanto tempo, fino a che ora, quali siti
 
 Per aprire **Controllo parentale**, fai clic sul suo riquadro in **Strumenti di Sterenn OS**, oppure cercalo nella libreria delle app ([[Super]] + [[A]]).
 
+Su qualsiasi altro account, di un adulto o di un bambino, Controllo parentale si apre bloccato: un genitore fa clic su **Sblocca…** e digita la sua password. Si blocca di nuovo qualche minuto dopo.
+
 !shot parental-home | Controllo parentale: Léa in Account per bambini, con il tempo di utilizzo di oggi e il suo filtro web, le sue app e l'ora di andare a letto, poi un pulsante per aggiungere un bambino, e Alex in Altri account. | La pagina iniziale di Controllo parentale.
 
 Sotto il nome di ogni bambino: il tempo di utilizzo di oggi, poi il filtro web, le app consentite e l'ora di andare a letto della sera. Ciò che va controllato compare in alto nella pagina (vedi [Controllare la configurazione della famiglia](#checkup)).

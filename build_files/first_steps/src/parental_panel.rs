@@ -29,7 +29,7 @@ pub(super) const TEXTS: &[&str] = &[
     "{} left",
     "Your time is up",
     "No time limit today",
-    "A parent removed today's limit.",
+    "A parent removed today’s limit.",
     "out of {} today",
     "Your session closes at {}",
     "No computer from {}",
@@ -177,7 +177,7 @@ impl TimeLeft {
             Some(fill(tr("out of {} today"), &duration(allowed)))
         } else {
             self.lifted
-                .then(|| tr("A parent removed today's limit.").to_owned())
+                .then(|| tr("A parent removed today’s limit.").to_owned())
         }
     }
 

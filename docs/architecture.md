@@ -154,7 +154,12 @@ time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
 an ACL for the child), never taken from the children's group: a process in a
-container can leave its groups behind.
+container can leave its groups behind. A child's rules are for the parents
+and that child alone: on any other account the parent's window opens locked,
+and a parent's password unlocks it (`parental_access.rs`).
+`sterenn-parental-helper read` then hands it the files, which it keeps in
+memory (`parental_files.rs`) until it closes, or until it comes back in front
+once polkit no longer remembers the password.
 
 
 ### The Family folder (`family_folder.rs`)
@@ -216,7 +221,7 @@ administrator's password. Each script accepts only the changes it lists
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key |
-| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time" | More time today, asked with a password every time |
 | `sterenn-parental-extend-code` | "More time" | The same with the parental code: no password asked, the service checks the code |
 

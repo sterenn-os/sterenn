@@ -98,6 +98,7 @@ copy sterenn-updates-helper \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
     -e "s|^CONFIG_DIR=/var/lib/sterenn/parental-rules$|CONFIG_DIR=${T}/rules|" \
+    -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
@@ -180,6 +181,7 @@ refused sterenn-parental-helper install-apps edu.mit.Scratch --user
 refused sterenn-parental-helper install-apps "edu.mit.Scratch net.supertuxkart.SuperTuxKart"
 refused sterenn-parental-helper set-code 1234
 refused sterenn-parental-helper remove-code now
+refused sterenn-parental-helper read bob
 refused sterenn-parental-extend
 refused sterenn-parental-extend bob
 refused sterenn-parental-extend bob 4
@@ -507,6 +509,21 @@ GROUPS_bob=sterenn-children run sterenn-parental-helper remove bob
     && logged "gpasswd -d bob sterenn-children"; } \
     && ok || fail "remove bob: ${output} ($(tr '\n' ';' < "${LOG}"))"
 printf '%s\n' "${want}" > "${T}/rules/bob.json"
+
+# The files a parent's password opens on another account: each with its size
+# in bytes, the rules, the time used and the history; not a link (a child
+# could not make one there, but nothing follows one)
+mkdir -p "${T}/state/bob.history"
+printf '{"today":{"seconds":60,"name":"Léa"}}\n' > "${T}/state/bob.json"
+printf '[]\n' > "${T}/state/bob.history/2026-12.json"
+printf 'secret\n' > "${T}/secret"
+ln -sf "${T}/secret" "${T}/state/linked.json"
+run sterenn-parental-helper read
+expected="$(for file in "${T}/rules/bob.json" "${T}/state/bob.json" "${T}/state/bob.history/2026-12.json"; do
+    printf '%s %s\n' "${file}" "$(stat -c %s "${file}")"; cat "${file}"; done)"
+{ [[ "${status}" == 0 && "${output}" == "${expected}" ]] && ! grep -q secret <<<"${output}"; } \
+    && ok || fail "read: ${output}"
+rm -rf "${T}/state" "${T}/secret"
 
 # The apps for children, from Flathub
 run sterenn-parental-helper install-apps edu.mit.Scratch net.supertuxkart.SuperTuxKart

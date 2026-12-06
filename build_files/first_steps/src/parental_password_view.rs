@@ -149,7 +149,7 @@ impl App {
                     (1, Some(parent)) => fill(tr("{} types their password."), &parent.name),
                     _ => tr("The parent chosen types their password.").to_owned(),
                 },
-                tr("On a child's account, the parental code is safer.")
+                tr("On a child’s account, the parental code is safer.")
             ))
             .center()
             .width(Length::Fill)
@@ -174,7 +174,7 @@ impl App {
                 widget::column::with_capacity(2)
                     .spacing(space_xxs)
                     .push(
-                        text::title3(tr("A parent's password"))
+                        text::title3(tr("A parent’s password"))
                             .center()
                             .width(Length::Fill),
                     )
@@ -211,7 +211,7 @@ impl App {
 /// "To give 30 min to Léa.", or the day without a limit
 pub(super) fn what_for(app: &App, name: &str) -> String {
     if app.no_limit {
-        fill(tr("To remove today's limit for {}."), name)
+        fill(tr("To remove today’s limit for {}."), name)
     } else {
         tr("To give {time} to {name}.")
             .replace("{time}", &duration(u64::from(app.extra) * 60))
@@ -221,10 +221,10 @@ pub(super) fn what_for(app: &App, name: &str) -> String {
 
 /// Every text of the password step, for the translation check
 pub(super) const TEXTS: &[&str] = &[
-    "Use a parent's password",
-    "A parent's password",
+    "Use a parent’s password",
+    "A parent’s password",
     "The parent chosen types their password.",
-    "On a child's account, the parental code is safer.",
+    "On a child’s account, the parental code is safer.",
     "{} types their password.",
     "Wrong password. 1 try left.",
     "Wrong password. {} tries left.",

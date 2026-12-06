@@ -236,7 +236,7 @@ msgstr ""
 msgid "Applications validated by a parent"
 msgstr ""
 
-msgid "{} only uses the applications you ticked. Installing an application needs a parent's password."
+msgid "{} only uses the applications you ticked. Installing an application needs a parent’s password."
 msgstr ""
 
 msgid "Allowed applications"
@@ -552,7 +552,7 @@ msgstr ""
 msgid "No time limit today"
 msgstr ""
 
-msgid "A parent removed today's limit."
+msgid "A parent removed today’s limit."
 msgstr ""
 
 msgid "out of {} today"
@@ -994,7 +994,7 @@ msgstr ""
 msgid "The two codes are not the same."
 msgstr ""
 
-msgid "Avoid your phone's code and birth dates. After 3 wrong codes, the next try has to wait."
+msgid "Avoid your phone’s code and birth dates. After 3 wrong codes, the next try has to wait."
 msgstr ""
 
 msgid "Save"
@@ -1015,7 +1015,7 @@ msgstr ""
 msgid "To give {time} to {name}."
 msgstr ""
 
-msgid "To remove today's limit for {}."
+msgid "To remove today’s limit for {}."
 msgstr ""
 
 msgid "A parent types their code."
@@ -1033,10 +1033,10 @@ msgstr ""
 msgid "Too many tries. A new code is possible at {}."
 msgstr ""
 
-msgid "Use a parent's password"
+msgid "Use a parent’s password"
 msgstr ""
 
-msgid "A parent's password"
+msgid "A parent’s password"
 msgstr ""
 
 msgid "The parent chosen types their password."
@@ -1228,14 +1228,14 @@ msgstr ""
 msgid "Yesterday at {}"
 msgstr ""
 
-msgid "Typed on the child's screen"
+msgid "Typed on the child’s screen"
 msgstr ""
 
-msgid "From a parent's account"
+msgid "From a parent’s account"
 msgstr ""
 
 # Under a parent's password, typed in a child's session (parental_password_view.rs)
-msgid "On a child's account, the parental code is safer."
+msgid "On a child’s account, the parental code is safer."
 msgstr ""
 
 # A site of the parents' block list, said to the child (parental_web_filter.rs)
@@ -1243,4 +1243,21 @@ msgid "The site {} is blocked"
 msgstr ""
 
 msgid "A parent blocked it. Ask a parent if you need it."
+msgstr ""
+
+# A window that is not a parent's, locked until a parent's password (parental_access.rs)
+msgid "For parents only"
+msgstr ""
+
+msgid "Each child’s screen time, bedtime, websites and applications."
+msgstr ""
+
+# {}: the name of the computer's only administrator
+msgid "{}’s password unlocks them for a few minutes."
+msgstr ""
+
+msgid "A parent’s password unlocks them for a few minutes."
+msgstr ""
+
+msgid "Unlock…"
 msgstr ""

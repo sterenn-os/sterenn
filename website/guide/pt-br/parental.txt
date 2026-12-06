@@ -7,6 +7,8 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 Para abrir o **Controle parental**, clique no bloco dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
+Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
+
 !shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
 
 Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da web, os aplicativos permitidos e a hora de dormir da noite. O que precisa ser verificado aparece no alto da página (veja [Verificar a configuração da família](#checkup)).

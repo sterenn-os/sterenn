@@ -500,7 +500,7 @@ pub fn attempts_path(user: &str) -> PathBuf {
 }
 
 pub fn load_attempts(user: &str) -> Vec<Attempt> {
-    std::fs::read_to_string(attempts_path(user))
+    crate::parental_files::read(&attempts_path(user))
         .ok()
         .and_then(|text| serde_json::from_str::<Value>(&text).ok())
         .and_then(|value| value.as_array().cloned())
