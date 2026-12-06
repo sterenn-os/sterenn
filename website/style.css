@@ -273,11 +273,13 @@ kbd {
   border-radius: 10px;
   background: rgb(255 255 255 / .04);
   color: var(--text);
+  font-family: inherit;
   font-size: .95rem;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color .15s, border-color .15s;
 }
 
@@ -400,7 +402,10 @@ kbd {
 
 /* Two windows: the second one in front, lower right */
 .stage.duo { padding-bottom: 40px; }
-.stage.duo .win:first-child { margin-right: 22%; }
+.stage.duo .shot-link { margin-right: 22%; }
+
+/* The window opens the whole screen in the viewer */
+.stage .shot-link { display: block; max-width: 100%; border-radius: 12px; cursor: zoom-in; }
 
 .stage .win-over {
   position: absolute;
@@ -480,6 +485,28 @@ main {
 }
 
 .section.center + .chapter { margin-top: 0; border-top: 0; padding-top: 88px; }
+
+.chapter > .see { margin: -32px 0 40px; font-weight: 500; }
+
+/* From a tablet's width: the text beside its window, one screen each */
+@media (min-width: 881px) {
+  .chapter {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-rows: 1fr repeat(4, auto) 1fr;
+    column-gap: 56px;
+    margin-top: 72px;
+    padding-top: 72px;
+    text-align: left;
+  }
+  .chapter > :not(.stage) { grid-column: 1; margin-right: 0; margin-left: 0; }
+  .chapter > .eyebrow { grid-row: 2; }
+  .chapter > h2 { grid-row: 3; font-size: clamp(1.9rem, 3.2vw, 2.5rem); }
+  .chapter > .intro { grid-row: 4; margin-bottom: 20px; font-size: 1.08rem; }
+  .chapter > .see { grid-row: 5; margin: 0; }
+  .chapter > .stage { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .section.center + .chapter { padding-top: 72px; }
+}
 
 /* Smaller features: an icon, a title, a sentence, no frame */
 .minis {
@@ -833,7 +860,8 @@ main {
   display: grid;
   /* 660 px keeps guide lines under 80 characters */
   grid-template-columns: 250px minmax(0, 660px);
-  justify-content: center;
+  /* The side menu on the header's left edge */
+  justify-content: start;
   gap: 56px;
 }
 
@@ -1666,6 +1694,15 @@ input:focus-visible + .point {
 
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
+/* On a phone: the ISO is for the computer, where the page can be sent */
+.phone-note { display: none; }
+
+@media (max-width: 700px) {
+  .phone-note { display: block; margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: .92rem; }
+  .phone-note .button { display: none; margin-top: 12px; }
+  .js .phone-note .button { display: inline-flex; }
+}
+
 /* Page not found */
 .lost {
   max-width: 640px;
@@ -1763,7 +1800,7 @@ input:focus-visible + .point {
   .editions { grid-template-columns: 1fr; }
   /* Phones and tablets: one window, the width of the page */
   .stage.duo { padding-bottom: 0; }
-  .stage.duo .win:first-child { margin-right: 0; }
+  .stage.duo .shot-link { margin-right: 0; }
   .stage .win-over { display: none; }
   .footer-cols { grid-template-columns: repeat(3, 1fr); }
   .footer-cols > div:first-child { grid-column: 1 / -1; }

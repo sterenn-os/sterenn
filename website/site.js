@@ -43,6 +43,21 @@ const allLabels = {
 };
 const labels = allLabels[document.documentElement.lang] ?? allLabels.en;
 
+// On a phone, the download panel sends the page to the computer: the share
+// sheet, or its address copied
+for (const share of document.querySelectorAll("[data-share]")) {
+  share.addEventListener("click", async () => {
+    const url = `${location.href.split("#")[0]}#download`;
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        share.textContent = labels.copied;
+      }
+    } catch {}
+  });
+}
+
 // Screen readers do not always read a button whose label changes, so the
 // result is also said in a hidden status region.
 const copyButtons = document.querySelectorAll("[data-copy]");
@@ -251,7 +266,7 @@ if (searchButton) {
 // Screenshots, and the pictures of the guide and of the Why page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
-const shotLinks = [...document.querySelectorAll(".gallery figure > a, .reason figure > a, .shot .enlarge")];
+const shotLinks = [...document.querySelectorAll(".stage > .shot-link, .gallery figure > a, .reason figure > a, .shot .enlarge")];
 if (shotLinks.length && window.HTMLDialogElement) {
   const viewer = document.createElement("dialog");
   viewer.className = "lightbox";
@@ -271,16 +286,22 @@ if (shotLinks.length && window.HTMLDialogElement) {
   image.addEventListener("load", () => {
     zoom.hidden = image.naturalWidth <= frame.clientWidth + 1 && !viewer.classList.contains("zoomed");
   });
+  // On a phone the whole screen is too small to read: the window alone,
+  // the width of the screen (Zoom shows it at its real size)
+  const narrow = matchMedia("(max-width: 700px)");
   const show = (i) => {
     index = (i + shotLinks.length) % shotLinks.length;
     const link = shotLinks[index];
+    // A home window has no figure: the link holds the picture
+    const figure = link.closest("figure") ?? link;
     setZoom(false);
-    image.src = link.href;
-    const figure = link.closest("figure");
+    image.src = narrow.matches ? figure.querySelector("img").currentSrc || link.href : link.href;
     image.alt = figure.querySelector("img").alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
     figcaption?.querySelector(".enlarge")?.remove();
+    // ... and the chapter's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
+    if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
   };
   shotLinks.forEach((link, i) => {
     const open = (event) => {
