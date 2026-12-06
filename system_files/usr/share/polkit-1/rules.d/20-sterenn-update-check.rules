@@ -1,10 +1,11 @@
 // "Check now" in the Updates app (sterenn-update-check.service): any account
-// may look for a new version, as uupd's own rule lets it start the update.
-// The check downloads and changes nothing.
+// may look for a new version from the session on screen, as uupd's own rule
+// lets it start the update. The check downloads and changes nothing.
 polkit.addRule(function (action, subject) {
     if (action.id === "org.freedesktop.systemd1.manage-units"
             && action.lookup("unit") === "sterenn-update-check.service"
-            && action.lookup("verb") === "start") {
+            && action.lookup("verb") === "start"
+            && subject.local && subject.active) {
         return polkit.Result.YES;
     }
     return polkit.Result.NOT_HANDLED;

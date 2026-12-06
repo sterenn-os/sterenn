@@ -253,12 +253,13 @@ for case in "My Disk|1234|My-Disk" "../../etc|1234|etc" "|12345678ABCD|Disk-1234
 done
 
 # --- sterenn-updates-helper --------------------------------------------------
-status_json() { # image [rollback digest] [queued] [booted image, when another is staged]
+status_json() { # image [rollback digest] [queued] [booted image, when another is staged] [bootc's note of an update]
     jq -n --arg image "$1" --arg rollback "${2:-}" --argjson queued "${3:-false}" \
-        --arg booted "${4:-$1}" '{
+        --arg booted "${4:-$1}" --arg cached "${5:-}" '{
         spec: {image: {image: $image}},
         status: {
-            booted: {image: {image: {image: $booted}, imageDigest: "sha256:booted", version: "45.20261127"}},
+            booted: {image: {image: {image: $booted}, imageDigest: "sha256:booted", version: "45.20261127"},
+                cachedUpdate: (if $cached == "" then null else {imageDigest: $cached} end)},
             staged: (if $booted == $image then null else {image: {image: {image: $image}}} end),
             rollback: (if $rollback == "" then null else {image: {imageDigest: $rollback, version: "45.20261126"}} end),
             rollbackQueued: $queued
@@ -367,7 +368,31 @@ BOOTC_SAYS="${found}left" BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn
     run sterenn-bootc upgrade --check
 { [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" \
     && ! -e "${T}/progress/update-found.json" ]]; } && ok || fail "bootc check after Go back: ${output}"
+# A system that updated twice keeps bootc's note of the version left on the
+# commit it went back to: a newer version is still found, and the note of
+# the version set aside goes
+stale="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:left false ghcr.io/sterenn-os/sterenn:stable sha256:left)"
+BOOTC_SAYS="${found}newer" BOOTC_STATUS="${stale}" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${T}/bootc-hold" ]] \
+    && jq -e '.digest == "sha256:newer"' "${T}/progress/update-found.json" >/dev/null; } \
+    && ok || fail "bootc check after Go back, newer version: ${output}"
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+BOOTC_SAYS="${found}newer" BOOTC_STATUS="${stale}" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && ! -e "${T}/bootc-hold" ]] && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "bootc update after Go back, newer version: ${output}"
 rm -f "${T}/bootc-hold"
+# An update waiting for the restart, then a newer one: the newer one is noted
+BOOTC_SAYS="${found}newer" \
+    BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable "" false ghcr.io/sterenn-os/sterenn:stable sha256:waiting)" \
+    run sterenn-bootc upgrade --check
+jq -e '.digest == "sha256:newer"' "${T}/progress/update-found.json" >/dev/null \
+    && ok || fail "bootc check with an update waiting: $(cat "${T}/progress/update-found.json")"
+# A check that prints no digest: bootc's note is all there is
+BOOTC_SAYS=$'Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version: 45.20261127' \
+    BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable "" false ghcr.io/sterenn-os/sterenn:stable sha256:noted)" \
+    run sterenn-bootc upgrade --check
+jq -e '.digest == "sha256:noted"' "${T}/progress/update-found.json" >/dev/null \
+    && ok || fail "bootc check without a digest: $(cat "${T}/progress/update-found.json")"
 
 # --- sterenn-parental-helper -------------------------------------------------
 export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2
