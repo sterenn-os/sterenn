@@ -77,7 +77,7 @@ index c50a72b..2a11ae9 100644
 +session-open = Sessão já aberta
 +power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
 diff --git a/src/common.rs b/src/common.rs
-index 0a768cf..c478bf2 100644
+index 0a768cf..ccdfeba 100644
 --- a/src/common.rs
 +++ b/src/common.rs
 @@ -69,6 +69,11 @@ pub struct Common<M> {
@@ -115,7 +115,7 @@ index 0a768cf..c478bf2 100644
                                      self.surface_images.insert(*surface_id, image);
                                      //TODO: what to do about duplicates?
                                  }
-@@ -526,3 +538,142 @@ impl<M> Common<M> {
+@@ -526,3 +538,145 @@ impl<M> Common<M> {
          ));
      }
  }
@@ -180,27 +180,30 @@ index 0a768cf..c478bf2 100644
 +/// login and lock screens fits in it, in each language
 +const MESSAGE_ROOM: f32 = 3.0 * 21.0 + 2.0 * 8.0;
 +
-+/// Sterenn OS: under the password field, `line` (Caps Lock, a session already
-+/// open, or the spinner while the password is checked), then the message in
-+/// its box or the empty room it takes: the panel keeps its size, and nothing
-+/// moves, when a message comes or goes
++/// Sterenn OS: under the password field, the message in its box, then `line`
++/// (Caps Lock, a session already open, or the spinner while the password is
++/// checked), in a room as high as both with a message of three lines: the
++/// message sits right under the field, and the panel keeps its size when a
++/// message comes or goes
 +pub fn under_password<'a, M: 'a>(
 +    line: cosmic::Element<'a, M>,
 +    message: Option<&'a str>,
 +) -> cosmic::Element<'a, M> {
-+    let message = match message {
-+        Some(message) => message_box(message),
-+        None => widget::space::horizontal().into(),
-+    };
-+    widget::column::with_capacity(2)
++    let room = widget::column::with_capacity(2)
 +        .spacing(12.0)
-+        .push(line)
-+        .push(
-+            widget::row::with_capacity(2)
-+                .width(iced::Length::Fill)
-+                .push(widget::space::vertical().height(iced::Length::Fixed(MESSAGE_ROOM)))
-+                .push(message),
-+        )
++        .width(iced::Length::Fixed(0.0))
++        .push(widget::space::vertical().height(iced::Length::Fixed(MESSAGE_ROOM)))
++        .push(widget::text(""));
++    let mut shown = widget::column::with_capacity(2)
++        .spacing(12.0)
++        .width(iced::Length::Fill);
++    if let Some(message) = message {
++        shown = shown.push(message_box(message));
++    }
++    widget::row::with_capacity(2)
++        .width(iced::Length::Fill)
++        .push(room)
++        .push(shown.push(line))
 +        .into()
 +}
 +
@@ -259,7 +262,7 @@ index 0a768cf..c478bf2 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..ff28b76 100644
+index 2ca3ff2..65bd586 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -300,7 +300,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
@@ -468,9 +471,9 @@ index 2ca3ff2..ff28b76 100644
 -                            .push(widget::indeterminate_circular().size(16.0))
 -                            .push(widget::text(fl!("authenticating"))),
 -                    )
-+            // Sterenn OS: a line, then the message (in a readable box instead
-+            // of red text) or the room it takes. A message stays while
-+            // another password is checked, with the spinner in the line.
++            // Sterenn OS: the message (in a readable box instead of red
++            // text), then a line, in a room kept for them. A message stays
++            // while another password is checked, with the spinner under it.
 +            let line: Element<_> = if self.authenticating {
 +                widget::container(
 +                    widget::row::with_capacity(2)
@@ -1195,7 +1198,7 @@ index 91736b9..1f887cf 100644
 +// Sterenn OS: "Switch user"
 +mod switch_user;
 diff --git a/src/locker.rs b/src/locker.rs
-index 23f538c..38881ef 100644
+index 23f538c..ac6043c 100644
 --- a/src/locker.rs
 +++ b/src/locker.rs
 @@ -88,10 +88,9 @@ pub fn main(user: pwd::Passwd) -> Result<(), Box<dyn std::error::Error>> {
@@ -1322,8 +1325,8 @@ index 23f538c..38881ef 100644
  
 -            // Show either authenticating message or error message in the same location
 -            if self.authenticating {
-+            // Sterenn OS: a line, then the message (in a readable box instead
-+            // of red text) or the room it takes
++            // Sterenn OS: the message (in a readable box instead of red
++            // text), then a line, in a room kept for them
 +            let line: Element<_> = if self.authenticating {
 +                widget::container(
 +                    widget::row::with_capacity(2)
