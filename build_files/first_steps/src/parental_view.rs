@@ -203,8 +203,9 @@ fn days_title(days: Days) -> String {
     }
 }
 
-/// A day's tile, or the round button of several days at once: lighter than
-/// its row; what is picked is outlined in the accent color
+/// A day's tile, or the round button of several days at once: the colors
+/// of a standard button, seen in the light theme too; what is picked is
+/// outlined in the accent color
 fn day_style(picked: bool, round: bool) -> theme::Button {
     fn style(
         (picked, round): (bool, bool),
@@ -213,13 +214,12 @@ fn day_style(picked: bool, round: bool) -> theme::Button {
         focused: bool,
     ) -> widget::button::Style {
         let cosmic = theme.cosmic();
-        let component = &theme.current_container().component;
         let mut style = widget::button::Style::new();
         style.background = Some(cosmic::iced::Background::Color(
             if hover {
-                component.pressed
+                cosmic.button.hover
             } else {
-                component.hover
+                cosmic.button.base
             }
             .into(),
         ));
@@ -228,7 +228,7 @@ fn day_style(picked: bool, round: bool) -> theme::Button {
         } else {
             cosmic.corner_radii.radius_s.into()
         };
-        style.text_color = Some(component.on.into());
+        style.text_color = Some(cosmic.button.on.into());
         if picked {
             style.border_width = 2.0;
             style.border_color = cosmic.accent.base.into();
@@ -404,6 +404,16 @@ pub(super) fn today(account: &Account, now: Option<&Now>) -> (String, Option<f32
     }
 }
 
+/// A row of a title in semibold and its control, without a caption
+fn titled<'a>(title: &'a str, control: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+    settings::item_row(vec![
+        style::row_title(title).width(Length::Fill).into(),
+        control.into(),
+    ])
+    .spacing(theme::spacing().space_s)
+    .into()
+}
+
 /// A caption in the warning color, as wide as its text
 fn warning_word<'a>(caption: String) -> Element<'a, Message> {
     text::caption(caption)
@@ -446,6 +456,8 @@ impl App {
             .iter()
             .filter(|a| !a.admin && a.rules.is_some())
             .collect();
+        // What to check first, at the top, as in Tools
+        content = content.push(self.checkup_status());
         let mut section = settings::section().title(tr("Child accounts"));
         for account in children {
             let (caption, gauge, over) = today(account, self.now.as_ref());
@@ -467,10 +479,21 @@ impl App {
                 if over.is_some() {
                     bar = bar.bar_color(theme::active().cosmic().warning_color());
                 }
-                lines = lines.push(widget::space::vertical().height(4)).push(bar);
+                lines = lines
+                    .push(widget::space::vertical().height(4))
+                    .push(bar)
+                    .push(widget::space::vertical().height(2));
+            }
+            let state = self.state_line(account);
+            if let Some(state) = &state {
+                lines = lines.push(style::dim_caption(state.clone()));
             }
             let caption = match over {
                 Some(over) => format!("{caption} · {over}"),
+                None => caption,
+            };
+            let caption = match state {
+                Some(state) => format!("{caption}. {state}"),
                 None => caption,
             };
             section = section.add(
@@ -536,9 +559,51 @@ impl App {
             }
             content = content.push(section);
         }
-        // The family check-up, in place of a note: the page does not grow
-        content = content.push(self.checkup_line());
         framed(content.into())
+    }
+
+    /// A child's protection at a glance: the web, the applications, tonight's
+    /// bedtime ("Web filter on · 12 apps allowed · Bedtime 20:30")
+    fn state_line(&self, account: &Account) -> Option<String> {
+        let rules = account.rules.as_ref()?;
+        if !(rules.limit_enabled
+            || rules.bedtime_enabled
+            || rules.filters_web()
+            || rules.apps_enabled)
+        {
+            return None;
+        }
+        let mut parts = vec![if rules.only_allowed {
+            tr("Only allowed sites").to_owned()
+        } else if rules.web_filter {
+            tr("Web filter on").to_owned()
+        } else {
+            tr("Web filter off").to_owned()
+        }];
+        parts.push(if rules.apps_enabled {
+            let allowed = match &self.apps {
+                Some(apps) => apps
+                    .iter()
+                    .filter(|app| rules.allowed_apps.contains(&app.id))
+                    .count(),
+                None => rules.allowed_apps.len(),
+            };
+            match allowed {
+                1 => tr("1 app allowed").to_owned(),
+                count => fill(tr("{} apps allowed"), &count.to_string()),
+            }
+        } else {
+            tr("Every app").to_owned()
+        });
+        if rules.bedtime_enabled
+            && let Some(now) = &self.now
+        {
+            parts.push(fill(
+                tr("Bedtime {}"),
+                &parental_rules::clock(rules.bedtime_start_on(now.weekday)),
+            ));
+        }
+        Some(parts.join(" · "))
     }
 
     pub(super) fn child(&self, user: &str) -> Element<'_, Message> {
@@ -600,7 +665,7 @@ impl App {
                 .map(|(_, _, instead)| instead.as_str())
         };
 
-        let mut screen = settings::section().title(tr("Screen time")).add(style::switch_row(
+        let mut screen = settings::section().add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
                     tr("Limit screen time"),
@@ -707,7 +772,7 @@ impl App {
                     Field::BedtimeStartWeekend,
                 ))
                 .add(style::with_field_error(
-                    settings::item(
+                    titled(
                         tr("Until the morning, at"),
                         minutes_button(Field::BedtimeEnd),
                     ),
@@ -721,7 +786,7 @@ impl App {
                 .on_press(Message::OpenSites(account.user.clone(), list))
                 .into()
         };
-        let internet = settings::section().title(tr("Internet")).add(style::switch_row(
+        let internet = settings::section().add(style::switch_row(
             settings::item_row(vec![
                 widget::column::with_capacity(2)
                     .spacing(2)
@@ -856,13 +921,13 @@ impl App {
             .spacing(space_m)
             .push(
                 settings::section()
-                    .add(settings::item(
+                    .add(titled(
                         tr("Name"),
                         widget::text_input(tr("Name"), &self.name)
                             .on_input(Message::Name)
                             .width(Length::Fixed(280.0)),
                     ))
-                    .add(settings::item(
+                    .add(titled(
                         tr("Password"),
                         widget::secure_input(
                             tr("Password"),
@@ -877,7 +942,7 @@ impl App {
                     .add_maybe((!self.faces.is_empty()).then(|| {
                         widget::column::with_capacity(2)
                             .spacing(space_s)
-                            .push(text::body(tr("Picture")))
+                            .push(style::row_title(tr("Picture")))
                             .push(pictures)
                             .padding([space_s, 0])
                     })),

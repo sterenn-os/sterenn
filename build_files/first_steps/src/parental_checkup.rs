@@ -1,14 +1,19 @@
 // Parental controls: the family check-up. What Sterenn OS can check on this
 // computer for the family: two administrators, a password on each adult's
-// account, no terminal a child can open, the web filters running, the
-// parent's own backup, wrong parental codes; then what it cannot check (the
-// BIOS). The points to check come first, each with its button. The home
-// page says how many there are, in place of its note (the page does not
-// grow).
+// account, the service that applies the limits running, no terminal a child
+// can open, the web filters running, the parent's own backup, wrong
+// parental codes; then what it cannot check (the BIOS). The points to check
+// come first, each with its button. The home page shows them at its top, as
+// Tools shows its alerts.
 
 use super::*;
+use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
 use sterenn_apps::parental_code;
+
+/// The height of the home page's status, a card or a line (Tools' too)
+const STATUS_HEIGHT: f32 = 50.0;
+const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
 #[derive(Clone, Debug)]
 pub(super) enum CheckupMessage {
@@ -27,6 +32,9 @@ pub(super) struct Facts {
     no_password: BTreeSet<String>,
     /// The children whose web filter does not run
     filter_down: BTreeSet<String>,
+    /// The service that counts the screen time and applies the rules is
+    /// stopped
+    service_down: bool,
     /// The parent's own backup (None: Déjà Dup is not installed)
     backup: Option<Backup>,
     /// Wrong parental codes today, when a parent should know: how many,
@@ -48,6 +56,11 @@ pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Mes
                     .into_iter()
                     .filter(|user| !filter_runs(user))
                     .collect(),
+                service_down: output(
+                    "systemctl",
+                    &["is-active", "sterenn-parental-controls.service"],
+                )
+                .is_none(),
                 backup: last_backup(),
                 wrong_codes: wrong_codes(),
             })
@@ -301,6 +314,19 @@ impl App {
         if children.is_empty() {
             return finish(points, facts, self);
         }
+        points.push(if facts.service_down {
+            Point::new(
+                Level::Warn,
+                tr("The limits are not applied"),
+                tr("Restart the computer. If it lasts, report the problem."),
+            )
+        } else {
+            Point::new(
+                Level::Fine,
+                tr("Limits"),
+                tr("Screen time is counted and the rules applied."),
+            )
+        });
         // A terminal gets around the applications' rules: for the children
         // who have some
         let validated: Vec<&(&Account, &Rules)> = children
@@ -360,35 +386,52 @@ impl App {
         finish(points, facts, self)
     }
 
-    /// The home page's line, in place of its note: how many points to
-    /// check (nothing before the facts are read)
-    pub(super) fn checkup_line(&self) -> Element<'_, Message> {
-        let space_xs = theme::spacing().space_xs;
+    /// The top of the home page, as Tools' status: the points to check in
+    /// a card, else a line that all is in order (nothing before the facts
+    /// are read). Always as high: the rows under it do not move.
+    pub(super) fn checkup_status(&self) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xs, space_s, ..
+        } = theme::spacing();
         let points = self.points();
-        if points.is_empty() {
-            return widget::space::vertical().height(Length::Fixed(32.0)).into();
-        }
-        let warnings = points.iter().filter(|p| p.level == Level::Warn).count();
-        let said = match warnings {
-            0 => tr("Everything is in order").to_owned(),
-            1 => tr("1 point to check").to_owned(),
-            count => fill(tr("{} points to check"), &count.to_string()),
-        };
-        widget::row::with_capacity(3)
-            .spacing(space_xs)
-            .align_y(Alignment::Center)
-            .push(status_icon(if warnings > 0 {
-                Level::Warn
-            } else {
-                Level::Fine
-            }))
-            .push(text::body(said))
-            .push(
-                widget::button::link(tr("See the check-up"))
-                    .on_press(Message::Checkup(CheckupMessage::Open)),
+        let warned: Vec<&Point> = points.iter().filter(|p| p.level == Level::Warn).collect();
+        let open = Message::Checkup(CheckupMessage::Open);
+        let content: Element<'_, Message> = if points.is_empty() {
+            widget::space::horizontal().width(Length::Shrink).into()
+        } else if warned.is_empty() {
+            widget::row::with_capacity(3)
+                .spacing(space_xs)
+                .align_y(Alignment::Center)
+                .push(status_icon(Level::Fine, 20))
+                .push(text::body(tr("Everything is in order")))
+                .push(widget::button::link(tr("See the check-up")).on_press(open))
+                .into()
+        } else {
+            let said = match warned.len() {
+                1 => tr("1 point to check").to_owned(),
+                count => fill(tr("{} points to check"), &count.to_string()),
+            };
+            let titles: Vec<&str> = warned.iter().map(|point| point.title.as_str()).collect();
+            style::status_card(
+                widget::row::with_capacity(3)
+                    .spacing(space_s)
+                    .align_y(Alignment::Center)
+                    .push(status_icon(Level::Warn, 24))
+                    .push(
+                        widget::column::with_capacity(2)
+                            .push(style::row_title(said))
+                            .push(style::dim_caption(titles.join(" · ")).ellipsize(ONE_LINE))
+                            .width(Length::Fill),
+                    )
+                    .push(widget::button::standard(tr("See the check-up")).on_press(open)),
+                true,
+                f32::INFINITY,
             )
+        };
+        content
             .apply(widget::container)
             .center_x(Length::Fill)
+            .center_y(Length::Fixed(STATUS_HEIGHT))
             .into()
     }
 
@@ -398,7 +441,7 @@ impl App {
         let mut section = settings::section();
         for point in self.points() {
             let mut row = vec![
-                status_icon(point.level),
+                status_icon(point.level, 20),
                 two_lines(point.title, point.caption),
             ];
             if let Some((label, message)) = point.action {
@@ -483,13 +526,13 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
 }
 
 /// A point's mark: in the warning color, the success color, or dimmed
-fn status_icon<'a>(level: Level) -> Element<'a, Message> {
+fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
     let name = match level {
         Level::Warn => "dialog-warning-symbolic",
         Level::Fine => "emblem-ok-symbolic",
         Level::Info => "dialog-information-symbolic",
     };
-    style::symbol(name, 20)
+    style::symbol(name, size)
         .apply(widget::container)
         .class(theme::Container::custom(move |theme| {
             let cosmic = theme.cosmic();
@@ -518,6 +561,9 @@ pub(super) const TEXTS: &[&str] = &[
     "1 point to check",
     "{} points to check",
     "See the check-up",
+    "The limits are not applied",
+    "Limits",
+    "Screen time is counted and the rules applied.",
     "Only one administrator",
     "If {} forgets their password, no one can change it.",
     "Add…",

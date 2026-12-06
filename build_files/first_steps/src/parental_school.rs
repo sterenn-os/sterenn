@@ -34,18 +34,24 @@ impl App {
                 "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same.",
             ),
         };
-        let selected = LIMIT_ENDS.iter().position(|(choice, _)| *choice == end);
+        let selected = LIMIT_ENDS
+            .iter()
+            .position(|(choice, _)| *choice == end)
+            .unwrap_or(0);
+        // Joined buttons rather than a list that opens: each is reached with
+        // the keyboard
         let mut section = settings::section().title(tr("End of screen time")).add(
-            settings::item_row(vec![
-                two_lines(tr("When screen time is up"), caption.to_owned()),
-                widget::dropdown(
-                    LIMIT_ENDS.map(|(_, name)| tr(name)).to_vec(),
+            widget::column::with_capacity(3)
+                .spacing(theme::spacing().space_xxxs)
+                .push(style::row_title(tr("When screen time is up")))
+                .push(style::dim_caption(caption).wrapping(Wrapping::Word))
+                .push(widget::space::vertical().height(theme::spacing().space_xxs))
+                .push(style::choices(
+                    &LIMIT_ENDS.map(|(_, name)| tr(name)),
                     selected,
                     |index| Message::LimitEnd(LIMIT_ENDS[index].0),
-                )
-                .into(),
-            ])
-            .spacing(space_s),
+                ))
+                .apply(|column| settings::item_row(vec![column.into()])),
         );
         if end == LimitEnd::School {
             // The applications kept, by name (those installed)

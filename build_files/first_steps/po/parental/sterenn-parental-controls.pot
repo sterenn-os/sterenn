@@ -158,12 +158,6 @@ msgstr ""
 msgid "Screen time is used up for today."
 msgstr ""
 
-msgid "{} minutes left"
-msgstr ""
-
-msgid "1 minute left"
-msgstr ""
-
 msgid "Your session closes at {}. Save your work."
 msgstr ""
 
@@ -549,7 +543,7 @@ msgid "Remove the rules"
 msgstr ""
 
 # The time left in a child's panel (parental_panel.rs), said to the child
-msgid "You have {} left"
+msgid "{} left"
 msgstr ""
 
 msgid "Your time is up"
@@ -561,7 +555,7 @@ msgstr ""
 msgid "A parent removed today's limit."
 msgstr ""
 
-msgid "{used} used out of {allowed} today"
+msgid "out of {} today"
 msgstr ""
 
 msgid "Your session closes at {}"
@@ -1187,4 +1181,66 @@ msgstr ""
 
 # Above the list of applications, once one shows a suggested age (12+)
 msgid "Age suggested by the app store (Flathub), from what each application declares. It describes its content, not what it lets the child open."
+msgstr ""
+
+# A child's protection at a glance, on the home page (parental_view.rs)
+msgid "Web filter on"
+msgstr ""
+
+msgid "Web filter off"
+msgstr ""
+
+msgid "1 app allowed"
+msgstr ""
+
+msgid "{} apps allowed"
+msgstr ""
+
+msgid "Every app"
+msgstr ""
+
+msgid "Bedtime {}"
+msgstr ""
+
+# The service that applies the limits, in the family check-up (parental_checkup.rs)
+msgid "The limits are not applied"
+msgstr ""
+
+msgid "Limits"
+msgstr ""
+
+msgid "Screen time is counted and the rules applied."
+msgstr ""
+
+# The more time given, in a child's History tab (parental_grants.rs)
+msgid "More time given"
+msgstr ""
+
+msgid "No limit for the rest of the day"
+msgstr ""
+
+msgid "{} more"
+msgstr ""
+
+msgid "Today at {}"
+msgstr ""
+
+msgid "Yesterday at {}"
+msgstr ""
+
+msgid "Typed on the child's screen"
+msgstr ""
+
+msgid "From a parent's account"
+msgstr ""
+
+# Under a parent's password, typed in a child's session (parental_password_view.rs)
+msgid "On a child's account, the parental code is safer."
+msgstr ""
+
+# A site of the parents' block list, said to the child (parental_web_filter.rs)
+msgid "The site {} is blocked"
+msgstr ""
+
+msgid "A parent blocked it. Ask a parent if you need it."
 msgstr ""

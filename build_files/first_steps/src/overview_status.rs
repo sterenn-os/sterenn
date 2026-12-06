@@ -207,36 +207,9 @@ impl Page {
     }
 }
 
-/// A card's frame: the tiles' background, a thin border (the warning
-/// color for an alert)
+/// A card's frame, at most CARD_WIDTH wide
 fn card<'a>(content: Element<'a, Message>, warns: bool) -> Element<'a, Message> {
-    let space_s = theme::spacing().space_s;
-    content
-        .apply(widget::container)
-        .padding([6, space_s])
-        .width(Length::Fill)
-        .max_width(CARD_WIDTH)
-        .class(theme::Container::custom(move |theme| {
-            let cosmic = theme.cosmic();
-            let component = &theme.current_container().component;
-            let mut border = if warns {
-                cosmic.warning_color()
-            } else {
-                cosmic.on_bg_color()
-            };
-            border.alpha = if warns { 0.7 } else { 0.15 };
-            cosmic::iced::widget::container::Style {
-                background: Some(cosmic::iced::Color::from(component.base).into()),
-                text_color: Some(component.on.into()),
-                border: cosmic::iced::Border {
-                    color: border.into(),
-                    width: 1.0,
-                    radius: cosmic.corner_radii.radius_s.into(),
-                },
-                ..Default::default()
-            }
-        }))
-        .into()
+    crate::style::status_card(content, warns, CARD_WIDTH)
 }
 
 /// The card's symbol, its two lines, its buttons

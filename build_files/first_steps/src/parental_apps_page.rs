@@ -46,7 +46,7 @@ impl App {
         rules: &Rules,
     ) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
-        let mut section = settings::section().title(tr("Applications")).add(style::switch_row(
+        let mut section = settings::section().add(style::switch_row(
             settings::item_row(vec![
                 two_lines(
                     tr("Applications validated by a parent"),

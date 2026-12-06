@@ -147,12 +147,8 @@ pub(super) fn agent() {
                     .collect();
                 if !due.is_empty() {
                     warned.extend(due);
-                    let minutes = remaining.div_ceil(60);
-                    let title = if minutes <= 1 {
-                        tr("1 minute left").to_owned()
-                    } else {
-                        fill(tr("{} minutes left"), &minutes.to_string())
-                    };
+                    // As the panel's popup says it: "5 min left"
+                    let title = fill(tr("{} left"), &duration(remaining.div_ceil(60) * 60));
                     let body = if verdict.school_next {
                         fill(
                             tr(
