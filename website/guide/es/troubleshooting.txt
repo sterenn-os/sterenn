@@ -21,7 +21,8 @@ Después, [cuéntanos qué va mal](#report), para que la próxima versión lo co
 
 ::: expert
 ```
-sudo bootc rollback            # usar la versión anterior en el próximo reinicio
+# La versión anterior en el próximo reinicio, la que dejas queda apartada
+pkexec /usr/libexec/sterenn-updates-helper rollback
 sudo systemctl reboot
 ujust toggle-updates disable   # poner en pausa las actualizaciones automáticas
 ujust toggle-updates enable    # volver a activarlas más tarde

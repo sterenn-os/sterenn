@@ -820,6 +820,12 @@ msgstr "{} scorciatoie avviano un programma: per sicurezza, aggiungile di nuovo 
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Una scorciatoia avvia un programma: per sicurezza, aggiungila di nuovo nelle Impostazioni."
 
+msgid "One shortcut was left out: it could end the session or get in the way of typing."
+msgstr "Una scorciatoia è stata esclusa: potrebbe chiudere la sessione o intralciare la scrittura."
+
+msgid "{} shortcuts were left out: they could end the session or get in the way of typing."
+msgstr "{} scorciatoie sono state escluse: potrebbero chiudere la sessione o intralciare la scrittura."
+
 msgid "One setting unknown to this version of Sterenn OS was left out."
 msgstr "Un’impostazione sconosciuta a questa versione di Sterenn OS è stata esclusa."
 
@@ -2014,6 +2020,12 @@ msgstr "Il supporto di questa versione è terminato il {}."
 
 msgid "No newer version has reached this computer for {} weeks."
 msgstr "Nessuna versione più recente è arrivata su questo computer da {} settimane."
+
+msgid "Not checked for {} days"
+msgstr "Non controllato da {} giorni"
+
+msgid "The update could not be checked as genuine. Nothing was installed."
+msgstr "Non è stato possibile verificare l’autenticità dell’aggiornamento. Non è stato installato nulla."
 
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."

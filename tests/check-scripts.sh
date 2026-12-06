@@ -10,7 +10,7 @@
 # - sterenn-reset-password (live session) sets a forgotten password in each
 #   deployment of the installed system, and only that one.
 # - sterenn-report-bug leaves no name in the error of the public report.
-# Run by tests/lint.sh.
+# - upload-iso.sh (CI) counts both ISOs of a run at their new size. By lint.sh.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 BIN="${PWD}/system_files/usr/bin"
@@ -258,6 +258,54 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
 { [[ "${status}" == 0 && "${report}" == *"/root kept"* && "${report}" == *"<user>'s tomatoes"* ]] \
     && ! grep -qiE "lea|léa|marie|dupont|\btom\b" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name: ${report}"
+
+# --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
+# The bucket as it was before the promotion of 2026-12-06, the two new ISOs
+# (sparse files of their real sizes); each upload runs before the other's
+UPLOAD="${PWD}/.github/scripts/upload-iso.sh"
+printf '%s' '{"Contents":[{"Key":"sterenn-live-amd64.iso","Size":3688382622},
+    {"Key":"sterenn-live-amd64.iso.sha256","Size":89},
+    {"Key":"sterenn-live-amd64.iso.sha256.sigstore.json","Size":3200},
+    {"Key":"sterenn-nvidia-live-amd64.iso","Size":4561719580},
+    {"Key":"other.txt","Size":1000}]}' > "${T}/bucket.json"
+stub aws '[[ "$1 $2" != "s3api list-objects-v2" ]] || cat "${T}/bucket.json"'
+stub gh
+stub cosign
+stub sha256sum 'echo "0  $1"'
+mkdir -p "${T}/isos" "${T}/sizes"
+truncate -s 4150792350 "${T}/isos/sterenn-live-amd64.iso"
+truncate -s 5024114972 "${T}/isos/sterenn-nvidia-live-amd64.iso"
+echo 4150792350 > "${T}/sizes/sterenn-live-amd64.size"
+echo 5024114972 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
+upload() { # ISO name, more arguments
+    run AWS_ACCESS_KEY_ID=k AWS_SECRET_ACCESS_KEY=s R2_ACCOUNT_ID=a R2_BUCKET=b \
+        COSIGN_PRIVATE_KEY=key GITHUB_WORKSPACE="${PWD}" GITHUB_SERVER_URL=s \
+        GITHUB_REPOSITORY=r GITHUB_RUN_ID=1 "${UPLOAD}" "${T}/isos" "$@"
+}
+for iso in sterenn-live-amd64 sterenn-nvidia-live-amd64; do
+    upload "${iso}" "${T}/sizes"
+    { [[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 9.17 GB"* ]] \
+        && logged "aws s3 cp --endpoint-url https://a.r2.cloudflarestorage.com --no-progress ${iso}.iso s3://b/${iso}.iso" \
+        && ! grep -q '^gh ' "${LOG}"; } \
+        && ok || fail "upload ${iso}: not 9.17 GB, or not uploaded (${output})"
+done
+# Without sizes: the other ISO at its size in the bucket
+upload sterenn-live-amd64
+[[ "${status}" == 0 && "${output}" == *"R2 bucket after upload: 8.71 GB"* ]] \
+    && ok || fail "upload without sizes: ${output}"
+# Over 9.5 GB: uploaded, with a warning issue
+echo 4500000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
+upload sterenn-live-amd64 "${T}/sizes"
+{ [[ "${status}" == 0 && "${output}" == *"8.65 GB"* ]]; } && ok || fail "upload at 8.65 GB: ${output}"
+echo 5400000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
+upload sterenn-live-amd64 "${T}/sizes"
+{ [[ "${status}" == 0 && "${output}" == *"9.55 GB"* ]] && grep -q '^gh issue create .*R2 bucket over 9.5 GB' "${LOG}" \
+    && grep -q '^aws s3 cp ' "${LOG}"; } && ok || fail "upload at 9.55 GB: ${output}"
+# Over 10 GB together: refused, nothing uploaded
+echo 5900000000 > "${T}/sizes/sterenn-nvidia-live-amd64.size"
+upload sterenn-live-amd64 "${T}/sizes"
+{ [[ "${status}" == 1 && "${output}" == *"10.05 GB"* ]] && grep -q '^gh issue create .*over 10 GB' "${LOG}" \
+    && ! grep -q '^aws s3 cp ' "${LOG}"; } && ok || fail "upload at 10.05 GB: ${output}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

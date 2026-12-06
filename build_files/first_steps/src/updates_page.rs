@@ -669,7 +669,11 @@ impl Page {
         if up_to_date {
             section = section.add(self.health_row(status, channel_text, check, space_s));
         } else {
-            // What waits first, then the version running
+            // Updates off or failing first, then what waits, then the
+            // version running
+            if let Some(row) = self.warning_row(status, space_s) {
+                section = section.add(row);
+            }
             if self.progress.is_none()
                 && let Some(row) = self.found_row(status, space_s)
             {

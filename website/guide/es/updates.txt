@@ -58,7 +58,8 @@ Los fabricantes de ordenadores y de sus piezas (BIOS, SSD, base de conexión…)
 ujust update           # actualizar ya el sistema, las aplicaciones y Homebrew
 ujust toggle-updates   # activar o desactivar las actualizaciones automáticas
 sudo bootc status      # las versiones actual, siguiente y anterior
-sudo bootc rollback    # usar la versión anterior en el próximo reinicio
+# Volver atrás como en la página Actualizar: la versión que dejas no se vuelve a instalar
+pkexec /usr/libexec/sterenn-updates-helper rollback
 ```
 Los canales de actualización y las versiones de semanas pasadas están en [Para usuarios avanzados](../advanced/#channels).
 :::

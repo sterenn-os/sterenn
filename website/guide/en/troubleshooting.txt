@@ -21,7 +21,8 @@ Then [tell us what goes wrong](#report), so that the next version fixes it.
 
 ::: expert
 ```
-sudo bootc rollback            # use the previous version at the next restart
+# The previous version at the next restart, the version left set aside
+pkexec /usr/libexec/sterenn-updates-helper rollback
 sudo systemctl reboot
 ujust toggle-updates disable   # pause automatic updates
 ujust toggle-updates enable    # turn them back on later

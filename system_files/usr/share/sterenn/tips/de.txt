@@ -1,4 +1,4 @@
-**Ein Update hat etwas kaputt gemacht?** Mit `sudo bootc rollback` zur vorherigen Version zurückkehren, dann neu starten.
+**Ein Update hat etwas kaputt gemacht?** **Sterenn OS Werkzeuge** öffnen, dann **Aktualisieren** und **Zu dieser zurück** klicken: Die verlassene Version wird nicht wieder installiert.
 Updates werden im Hintergrund installiert. Mit `ujust update` sofort aktualisieren.
 Apps aus dem **COSMIC Store** installieren: Flathub und COSMIC-Apps.
 Kommandozeilen-Tools mit `brew search` und `brew install` installieren.

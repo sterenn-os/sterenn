@@ -48,13 +48,15 @@ COPY --from=theme-build /out /
 # build_files/first_steps/Cargo.toml)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
 COPY build_files/first_steps /tour
-# COSMIC files that Tools changes (the app list's folders, the dock's
-# favorites): the unit tests read them with COSMIC's own types, at the
+# COSMIC files that Tools changes or takes back (the app list's folders,
+# the dock's favorites, our shortcuts): the unit tests read them, at the
 # path they have in the repository (/tour/../../system_files)
 COPY system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
     /system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups
 COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
     /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
+COPY system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
+    /system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. THIRD-PARTY.txt: the crates built in, with their

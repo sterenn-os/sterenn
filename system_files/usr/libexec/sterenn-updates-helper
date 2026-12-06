@@ -8,6 +8,9 @@ set -euo pipefail
 
 VENDOR="ghcr.io/sterenn-os/"
 HOLD=/var/lib/sterenn/update-hold
+# A new version that waited for the restart when going back: the rollback
+# drops it, sterenn-bootc offers it again after the restart
+DROPPED=/var/lib/sterenn/update-dropped
 
 usage() {
     echo "Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD" \
@@ -45,12 +48,12 @@ case "${1:-} ${2:-} $#" in
 esac
 status="$(bootc status --json)"
 
-# Writes the note of the version set aside, whole or not at all
-write_hold() { # line
-    mkdir -p "${HOLD%/*}"
-    printf '%s\n' "$1" > "${HOLD}.new"
-    sync "${HOLD}.new"
-    mv -f "${HOLD}.new" "${HOLD}"
+# Writes a note, whole or not at all
+write_note() { # file line
+    mkdir -p "${1%/*}"
+    printf '%s\n' "$2" > "$1.new"
+    sync "$1.new"
+    mv -f "$1.new" "$1"
 }
 
 # Goes back to the other version (bootc rollback) and sets the one left
@@ -59,11 +62,15 @@ write_hold() { # line
 # without it would let the next update bring that version back. If the
 # rollback fails, the note goes back to what it was.
 rollback_and_hold() { # digest version
-    local before=""
+    local before="" waiting
     [[ -f "${HOLD}" ]] && before="$(cat "${HOLD}")"
-    [[ -n "$1" ]] && write_hold "$1 $2"
+    [[ -n "$1" ]] && write_note "${HOLD}" "$1 $2"
+    # A new version waiting for the restart is dropped by the rollback
+    waiting="$(jq -r '.status.staged.image // empty | "\(.imageDigest // "") \(.version // "")"' <<<"${status}")"
+    [[ "${waiting%% *}" == "" || "${waiting%% *}" == "$1" ]] || write_note "${DROPPED}" "${waiting}"
     if ! bootc rollback; then
-        if [[ -n "${before}" ]]; then write_hold "${before}"; else rm -f "${HOLD}"; fi
+        if [[ -n "${before}" ]]; then write_note "${HOLD}" "${before}"; else rm -f "${HOLD}"; fi
+        [[ "${waiting%% *}" == "" ]] || rm -f "${DROPPED}"
         exit 1
     fi
     [[ -n "$1" ]] && echo "Version $2 is set aside: updates start again with the next one."
@@ -101,6 +108,12 @@ case "$1" in
         bootc rollback
         rm -f "${HOLD}"
         echo "Going back is cancelled: this version stays."
+        # A new version that waited for the restart was dropped: found again
+        # for the Updates app (it downloads in a moment, being on the disk)
+        if [[ -s "${DROPPED}" ]]; then
+            /usr/libexec/sterenn-bootc upgrade --check > /dev/null 2>&1 \
+                || echo "The new version that was waiting comes back with the next update check."
+        fi
         ;;
     keep)
         # The version running was chosen in the boot menu: the next restart
@@ -135,7 +148,7 @@ case "$1" in
             /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}:${tag}"
         fi
         # Another image to follow: nothing set aside any more
-        rm -f "${HOLD}"
+        rm -f "${HOLD}" "${DROPPED}"
         ;;
     automatic)
         systemctl unmask uupd.timer
@@ -157,7 +170,7 @@ case "$1" in
             exit 0
         fi
         /usr/libexec/sterenn-bootc switch --enforce-container-sigpolicy "${repo}-nvidia:${tag}"
-        rm -f "${HOLD}"
+        rm -f "${HOLD}" "${DROPPED}"
         # The driver is signed with this key: without it, Secure Boot refuses
         # to load the driver. The password is not a secret (see the ujust
         # recipe): the firmware asks for it once, at the machine itself.

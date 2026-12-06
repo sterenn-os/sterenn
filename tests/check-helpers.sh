@@ -58,12 +58,14 @@ stub mountpoint 'exit "${MOUNTED:-1}"'
 # Secure Boot off unless SECURE_BOOT=1; the driver key never enrolled
 stub mokutil '[[ "$1" != --import ]] || cat > /dev/null
 [[ "$1" != --sb-state || "${SECURE_BOOT:-0}" != 1 ]] || echo "SecureBoot enabled"'
-# bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS; FAILING="rollback"
-# or "upgrade"
+# bootc status prints $BOOTC_STATUS, upgrade $BOOTC_SAYS (and $BOOTC_ERROR
+# on its error output); FAILING="rollback" or "upgrade"
 stub bootc 'case "$1" in
     status) printf "%s\n" "${BOOTC_STATUS}" ;;
     rollback) [[ " ${FAILING:-} " != *" rollback "* ]] ;;
-    upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"; [[ " ${FAILING:-} " != *" upgrade "* ]] ;;
+    upgrade) [[ -z "${BOOTC_SAYS:-}" ]] || echo "${BOOTC_SAYS}"
+        [[ -z "${BOOTC_ERROR:-}" ]] || echo "${BOOTC_ERROR}" >&2
+        [[ " ${FAILING:-} " != *" upgrade "* ]] ;;
 esac'
 # fstab checks: the new file fails when VERIFY_NEW=1
 stub findmnt '[[ "${VERIFY_NEW:-0}" == 1 && "$*" == *--verify*fstab.* ]] && exit 1; exit 0'
@@ -97,6 +99,7 @@ copy sterenn-tools-helper \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-updates-helper \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/hold/update-hold|" \
+    -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/hold/update-dropped|" \
     -e "s|/usr/libexec/sterenn-bootc|${STUBS}/sterenn-bootc|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
 copy sterenn-parental-helper \
@@ -112,8 +115,10 @@ copy sterenn-parental-extend-code \
 copy sterenn-bootc \
     -e "s|^BOOTC=/usr/bin/bootc$|BOOTC=${STUBS}/bootc|" \
     -e "s|^HOLD=/var/lib/sterenn/update-hold$|HOLD=${T}/bootc-hold|" \
+    -e "s|^DROPPED=/var/lib/sterenn/update-dropped$|DROPPED=${T}/bootc-dropped|" \
     -e "s|^PROGRESS=/run/sterenn/update-progress.jsonl$|PROGRESS=${T}/progress/update-progress.jsonl|" \
     -e "s|^FOUND=/run/sterenn/update-found.json$|FOUND=${T}/progress/update-found.json|" \
+    -e "s|^ERROR=/run/sterenn/update-error$|ERROR=${T}/progress/update-error|" \
     -e "s|^CHECKED=/var/lib/sterenn/update-checked$|CHECKED=${T}/checked/update-checked|"
 touch "${T}/key.der"
 
@@ -351,6 +356,27 @@ FAILING=rollback BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable s
     run sterenn-updates-helper rollback
 { [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" ]]; } && ok || fail "failed rollback, no note: ${output}"
 
+# Go back while a new version waits for the restart: the rollback drops it,
+# so it is noted for sterenn-bootc; Cancel finds it again at once
+waiting="$(jq -n '{spec: {image: {image: "ghcr.io/sterenn-os/sterenn:stable"}}, status: {
+    booted: {image: {imageDigest: "sha256:booted", version: "45.20261127"}},
+    staged: {image: {imageDigest: "sha256:waiting", version: "45.20261129"}},
+    rollback: {image: {imageDigest: "sha256:previous", version: "45.20261126"}}, rollbackQueued: false}}')"
+BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" \
+    && "$(cat "${T}/hold/update-dropped")" == "sha256:waiting 45.20261129" ]]; } \
+    && ok || fail "rollback with a version waiting: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous true)" \
+    run sterenn-updates-helper cancel-rollback
+{ [[ "${status}" == 0 && ! -e "${T}/hold/update-hold" ]] && logged "bootc rollback" \
+    && logged "sterenn-bootc upgrade --check"; } && ok || fail "cancel-rollback, a version was waiting: ${output}"
+FAILING=rollback BOOTC_STATUS="${waiting}" run sterenn-updates-helper rollback
+{ [[ "${status}" == 1 && ! -e "${T}/hold/update-hold" && ! -e "${T}/hold/update-dropped" ]]; } \
+    && ok || fail "failed rollback with a version waiting: ${output}"
+echo "sha256:waiting 45.20261129" > "${T}/hold/update-dropped"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper channel testing
+[[ ! -e "${T}/hold/update-dropped" ]] && ok || fail "channel change keeps a dropped version: ${output}"
+
 # --- sterenn-bootc -------------------------------------------------------------
 # A check that finds no update, or a download that went well, is noted for
 # the Updates app; an update found or a failure is not
@@ -420,6 +446,63 @@ BOOTC_SAYS=$'Update available for: ghcr.io/sterenn-os/sterenn:stable\n  Version:
     run sterenn-bootc upgrade --check
 jq -e '.digest == "sha256:noted"' "${T}/progress/update-found.json" >/dev/null \
     && ok || fail "bootc check without a digest: $(cat "${T}/progress/update-found.json")"
+
+# bootc's status as the wrapper reads it: booted digest, staged digest,
+# rollback queued
+state_json() { # booted [staged] [queued]
+    jq -n --arg booted "$1" --arg staged "${2:-}" --argjson queued "${3:-false}" '{
+        spec: {image: {image: "ghcr.io/sterenn-os/sterenn:stable"}},
+        status: {
+            booted: {image: {imageDigest: $booted, version: "45.20261127"}},
+            staged: (if $staged == "" then null else {image: {imageDigest: $staged, version: "45.20261129"}} end),
+            rollbackQueued: $queued
+        }}'
+}
+unchanged="No changes in: ghcr.io/sterenn-os/sterenn:stable"
+# Before the restart that goes back, nothing is installed, even a newer
+# version: it would start instead of the previous one
+echo "sha256:booted 45.20261128" > "${T}/bootc-hold"
+echo "sha256:waiting 45.20261129" > "${T}/bootc-dropped"
+BOOTC_SAYS="${found}newer" BOOTC_STATUS="$(state_json sha256:booted "" true)" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && "${output}" == "No changes in: "* && -s "${T}/bootc-hold" && -s "${T}/bootc-dropped" ]] \
+    && ! grep -q "upgrade --quiet" "${LOG}"; } && ok || fail "bootc before the restart that goes back: ${output}"
+# After it, the version that waited is found again, although bootc, which
+# has it already, sees no change; the upgrade stages it
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --check
+{ [[ "${status}" == 0 && "${output}" == "Update available for: "* && ! -e "${T}/bootc-hold" ]] \
+    && jq -e '. == {version: "45.20261129", digest: "sha256:waiting"}' "${T}/progress/update-found.json" >/dev/null; } \
+    && ok || fail "bootc check after going back, a version was waiting: ${output}"
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 0 && ! -e "${T}/bootc-hold" && ! -e "${T}/bootc-dropped" ]] \
+    && logged "bootc upgrade --quiet --progress-fd 3"; } \
+    && ok || fail "bootc update after going back, a version was waiting: ${output}"
+# Staged again, or behind a newer version: the note goes
+echo "sha256:waiting 45.20261129" > "${T}/bootc-dropped"
+BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:previous sha256:waiting)" run sterenn-bootc upgrade --check
+{ [[ "${output}" == "No changes in: "* && ! -e "${T}/bootc-dropped" ]]; } \
+    && ok || fail "bootc check, the dropped version waits again: ${output}"
+echo "sha256:waiting 45.20261129" > "${T}/bootc-dropped"
+BOOTC_SAYS="${found}newer" BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --check
+{ jq -e '.digest == "sha256:newer"' "${T}/progress/update-found.json" >/dev/null && [[ ! -e "${T}/bootc-dropped" ]]; } \
+    && ok || fail "bootc check, newer than the dropped version: ${output}"
+# With a version set aside, a check that fails installs nothing: the upgrade
+# would stage bootc's last download, the version set aside. Its error is
+# noted for the Updates app, and a check that works removes it.
+echo "sha256:left 45.20261128" > "${T}/bootc-hold"
+FAILING=upgrade BOOTC_ERROR="error: Fetching manifest: 503 Service Unavailable" \
+    BOOTC_STATUS="$(state_json sha256:previous)" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 1 && -s "${T}/bootc-hold" ]] && ! grep -q "upgrade --quiet" "${LOG}" \
+    && [[ "$(cat "${T}/progress/update-error")" == "error: Fetching manifest: 503 Service Unavailable" ]]; } \
+    && ok || fail "bootc after going back, registry error: ${output}"
+rm -f "${T}/bootc-hold"
+BOOTC_SAYS="${unchanged}" BOOTC_STATUS="$(state_json sha256:booted)" run sterenn-bootc upgrade --check
+[[ ! -e "${T}/progress/update-error" ]] && ok || fail "bootc check keeps an old error: ${output}"
+FAILING=upgrade BOOTC_ERROR="error: Source image rejected: A signature was required" run sterenn-bootc upgrade --quiet
+{ [[ "${status}" == 1 && "$(cat "${T}/progress/update-error")" == *"Source image rejected"* ]]; } \
+    && ok || fail "bootc download error not noted: ${output}"
+rm -f "${T}/bootc-dropped" "${T}/progress/update-error"
 
 # --- sterenn-parental-helper -------------------------------------------------
 export UID_bob=1001 UID_admin=1000 GROUPS_admin=wheel UID_daemon=2

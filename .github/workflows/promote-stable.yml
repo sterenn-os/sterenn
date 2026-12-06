@@ -316,10 +316,17 @@ jobs:
         run: |
           set -euo pipefail
           creds="${GH_ACTOR}:${GH_TOKEN}"
+          # A registry error is tried again: the other image's stable may
+          # already have moved
           for tag in stable "${RELEASE_TAG}"; do
-            skopeo copy --all --preserve-digests \
-              --src-creds "${creds}" --dest-creds "${creds}" \
-              "docker://${IMAGE}@${DIGEST}" "docker://${IMAGE}:${tag}"
+            for wait in 5 10 20 40 0; do
+              skopeo copy --all --preserve-digests \
+                --src-creds "${creds}" --dest-creds "${creds}" \
+                "docker://${IMAGE}@${DIGEST}" "docker://${IMAGE}:${tag}" && break
+              (( wait > 0 )) || { echo "::error::Could not tag ${IMAGE}:${tag}: stable differs between the images"; exit 1; }
+              echo "::warning::Tagging ${IMAGE}:${tag} failed, trying again in ${wait} s"
+              sleep "${wait}"
+            done
           done
           [[ "$(skopeo inspect --creds "${creds}" --format '{{.Digest}}' "docker://${IMAGE}:stable")" == "${DIGEST}" ]] \
             || { echo "::error::stable digest mismatch after copy"; exit 1; }
@@ -361,6 +368,13 @@ jobs:
           name: ${{ env.ISO_NAME }}-iso
           path: output
 
+      - name: Download the sizes of the run's ISOs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-size-*
+          path: iso-sizes
+          merge-multiple: true
+
       - name: Upload ISO to Cloudflare R2
         env:
           COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
@@ -373,7 +387,7 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
 
   # Promoted without the tests (by hand): the ISOs are built from the new
   # stable, tested and published by build-live-iso.yml on its own

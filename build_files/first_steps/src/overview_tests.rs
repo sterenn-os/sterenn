@@ -226,37 +226,64 @@ fn alert_captions_fit() {
     let alerts = [
         (
             "A USB drive is enough to keep a copy of them, made again every day.",
+            "",
             "Set up",
         ),
-        ("Plug in the drive your copies go to.", "Open"),
+        ("Plug in the drive your copies go to.", "", "Open"),
         (
             "Free up space removes what is unused. Your files stay.",
+            "",
             "Free up space",
         ),
-        ("Open Update to see why.", "Open"),
+        ("Open Update to see why.", "", "Open"),
         (
             "This computer stays on the version you chose, without updates.",
+            "",
             "Open",
         ),
         (
             "New versions of the BIOS, SSD, dock… from their makers.",
+            "",
             "Open",
         ),
         (
             "Allow it once, then follow the blue screen at the next restart.",
+            "",
             "Open",
         ),
-        ("Other disks tells which one, and why.", "Open"),
-        ("Repair puts them back in one click.", "Repair"),
-        ("It starts at the next restart. Nothing urgent.", "Restart"),
+        ("Other disks tells which one, and why.", "", "Open"),
+        ("Repair puts them back in one click.", "", "Repair"),
+        (
+            "It starts at the next restart. Nothing urgent.",
+            "",
+            "Restart",
+        ),
+        // Update, with its longest number or day
+        ("Security fixes no longer arrive by themselves.", "", "Open"),
+        (
+            "The last check that went through was {} days ago.",
+            "365",
+            "Open",
+        ),
+        ("No check has gone through yet.", "", "Open"),
+        (
+            "Support for this version ended on {}.",
+            "30 de septiembre",
+            "Open",
+        ),
+        (
+            "No newer version has reached this computer for {} weeks.",
+            "52",
+            "Open",
+        ),
     ];
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;
-        for (caption, label) in alerts {
-            let shown = in_catalog(catalog, caption);
+        for (caption, value, label) in alerts {
+            let shown = fill(in_catalog(catalog, caption), value);
             let room = 720.0 - 88.0 - button(label) - 8.0 - button("Later");
-            let px = width(shown, 12.0);
+            let px = width(&shown, 12.0);
             if px > room {
                 too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
             }

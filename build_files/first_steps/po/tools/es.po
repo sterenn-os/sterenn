@@ -820,6 +820,12 @@ msgstr "{} atajos abren un programa: por seguridad, vuelve a añadirlos en Confi
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr "Un atajo abre un programa: por seguridad, vuelve a añadirlo en Configuración."
 
+msgid "One shortcut was left out: it could end the session or get in the way of typing."
+msgstr "Se ha omitido un atajo: podría cerrar la sesión o estorbar al escribir."
+
+msgid "{} shortcuts were left out: they could end the session or get in the way of typing."
+msgstr "Se han omitido {} atajos: podrían cerrar la sesión o estorbar al escribir."
+
 msgid "One setting unknown to this version of Sterenn OS was left out."
 msgstr "Se ha omitido un ajuste que esta versión de Sterenn OS no conoce."
 
@@ -2013,7 +2019,13 @@ msgid "Support for this version ended on {}."
 msgstr "El soporte de esta versión terminó el {}."
 
 msgid "No newer version has reached this computer for {} weeks."
-msgstr "No ha llegado ninguna versión más reciente a este ordenador desde hace {} semanas."
+msgstr "No ha llegado ninguna versión nueva a este ordenador desde hace {} semanas."
+
+msgid "Not checked for {} days"
+msgstr "Sin comprobar desde hace {} días"
+
+msgid "The update could not be checked as genuine. Nothing was installed."
+msgstr "No se ha podido comprobar que la actualización sea auténtica. No se ha instalado nada."
 
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
