@@ -11,6 +11,8 @@ After=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-bootc upgrade --check
+# A registry that never answers: the page stops saying "Checking…"
+TimeoutStartSec=5min
 # The same context as uupd's units, which run the same check
 SELinuxContext=system_u:unconfined_r:unconfined_t:s0
 # Sandboxing the check allows: root, which bootc needs to note what it found

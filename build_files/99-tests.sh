@@ -311,6 +311,9 @@ grep -qE '^VERSION="[A-Z][a-z]+ \(F[0-9]+\.[0-9]{8}' /usr/lib/os-release
 grep -qE '^VERSION_CODENAME=[a-z]+$' /usr/lib/os-release
 grep -qE '^IMAGE_VERSION="[0-9]+\.[0-9]{8}' /usr/lib/os-release
 grep -qE '^VERSION_ID="?[0-9]+"?$' /usr/lib/os-release
+# The day Fedora's fixes end, for the Update page's "This version no longer
+# gets security fixes" (updates_checked.rs)
+grep -qE '^SUPPORT_END="?[0-9]{4}-[0-9]{2}-[0-9]{2}"?$' /usr/lib/os-release
 # Links to the repository, also from sterenn-nvidia
 grep -qx 'HOME_URL="https://github.com/sterenn-os/sterenn"' /usr/lib/os-release
 grep -qx 'BUG_REPORT_URL="https://github.com/sterenn-os/sterenn/issues"' /usr/lib/os-release

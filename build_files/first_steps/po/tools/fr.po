@@ -2012,6 +2012,12 @@ msgstr "Le support de cette version a pris fin le {}."
 msgid "No newer version has reached this computer for {} weeks."
 msgstr "Aucune version plus récente n’est arrivée sur cet ordinateur depuis {} semaines."
 
+msgid "Not checked for {} days"
+msgstr "Pas vérifié depuis {} jours"
+
+msgid "The update could not be checked as genuine. Nothing was installed."
+msgstr "L’authenticité de la mise à jour n’a pas pu être vérifiée. Rien n’a été installé."
+
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
 msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger. Elle démarre au prochain redémarrage."

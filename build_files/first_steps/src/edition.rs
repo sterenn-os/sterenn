@@ -18,6 +18,12 @@ pub fn release_name() -> Option<String> {
     os_release("VERSION_CODENAME").and_then(|codename| release_name_of(&codename))
 }
 
+/// The last day the version that runs gets fixes ("2027-12-09",
+/// SUPPORT_END of os-release), None when unknown
+pub fn support_end() -> Option<String> {
+    os_release("SUPPORT_END")
+}
+
 /// "polaris" -> "Polaris"
 fn release_name_of(codename: &str) -> Option<String> {
     let mut chars = codename.chars();

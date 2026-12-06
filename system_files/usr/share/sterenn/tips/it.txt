@@ -1,4 +1,4 @@
-**Un aggiornamento ha rotto qualcosa?** Torna alla versione precedente con `sudo bootc rollback`, poi riavvia.
+**Un aggiornamento ha rotto qualcosa?** Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, e fai clic su **Torna a questa**: la versione lasciata non viene reinstallata.
 Gli aggiornamenti si installano in background. Esegui `ujust update` per aggiornare subito.
 Installa le app da **COSMIC Store**: Flathub e le app di COSMIC.
 Installa strumenti da riga di comando con `brew search` e `brew install`.

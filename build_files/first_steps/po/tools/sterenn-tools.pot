@@ -2013,6 +2013,12 @@ msgstr ""
 msgid "No newer version has reached this computer for {} weeks."
 msgstr ""
 
+msgid "Not checked for {} days"
+msgstr ""
+
+msgid "The update could not be checked as genuine. Nothing was installed."
+msgstr ""
+
 
 msgid "Download it now, or let the automatic update do it. It starts at the next restart."
 msgstr ""
