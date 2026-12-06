@@ -242,6 +242,7 @@ jobs:
       contents: read
       pull-requests: read
     env:
+      # Updated by Renovate (see .github/renovate.json5)
       PLAYWRIGHT_VERSION: "1.63.0"
     steps:
       # Only when the pull request changes the avatars or their pictures; the

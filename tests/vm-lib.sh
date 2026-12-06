@@ -336,6 +336,10 @@ vm_check_system() {
         # 255: SSH itself failed, 124: still starting after 10 minutes
         echo "::warning::${label}: no system state, exit code ${rc}: $(tr '\n' ' ' < "${OUT}/system-state-${label}.err")"
     fi
+    if (( rc == 124 )); then
+        # A slow runner or a stuck unit: what is still queued tells them apart
+        vm 'systemctl list-jobs --no-pager; systemd-analyze blame --no-pager | head -n 15' || true
+    fi
     vm 'journalctl -b --no-pager' > "${OUT}/journal-${label}.log" || true
     vm 'bootc status' > "${OUT}/bootc-status-${label}.txt" || true
     cat "${OUT}/bootc-status-${label}.txt"

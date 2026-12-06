@@ -227,8 +227,9 @@ jobs:
           compression-level: 0
           overwrite: true
 
-      # The ISO's size, in the run's summary. The R2 bucket's own size is
-      # checked when an ISO is uploaded (.github/scripts/upload-iso.sh).
+      # The ISO's size, in the run's summary, and for the uploads: each one
+      # checks the R2 bucket's total with every ISO of the run at its new
+      # size (.github/scripts/upload-iso.sh)
       - name: Check ISO size
         if: steps.image.outputs.published == 'true'
         env:
@@ -239,6 +240,18 @@ jobs:
           size_gb=$(awk -v s="${size}" 'BEGIN { printf "%.2f", s / 1e9 }')
           echo "${ISO_NAME}.iso: ${size_gb} GB"
           echo "${ISO_NAME}.iso: **${size_gb} GB**" >> "${GITHUB_STEP_SUMMARY}"
+          mkdir -p iso-size
+          echo "${size}" > "iso-size/${ISO_NAME}.size"
+
+      - name: Upload the ISO's size
+        if: steps.image.outputs.published == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: iso-size-${{ steps.build.outputs.name }}
+          path: iso-size/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
   # Installs the ISO in a virtual machine, as a person would from a USB stick,
   # boots the installed system and checks it (tests/vm-iso-install-test.sh).
@@ -338,6 +351,14 @@ jobs:
           # be careful when upgrading major versions
           cosign-release: 'v3.1.6'
 
+      - name: Download the sizes of the run's ISOs
+        if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: iso-size-*
+          path: iso-sizes
+          merge-multiple: true
+
       - name: Upload ISO to Cloudflare R2
         if: github.event_name != 'pull_request' && !inputs.image_tag && steps.install-test.outcome == 'success'
         env:
@@ -352,7 +373,7 @@ jobs:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET: ${{ vars.R2_BUCKET }}
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/upload-iso.sh output "${ISO_NAME}"
+        run: .github/scripts/upload-iso.sh output "${ISO_NAME}" iso-sizes
 
   # A failed ISO build or install test opens an issue, closed by the next
   # run that passes (pull requests excluded; promote-stable.yml reports its
