@@ -4,8 +4,9 @@ name: Check app sources
 # exist on Flathub and Homebrew (tests/check-app-sources.sh). Those recipes
 # download too much to run in the boot test. Also looks for vulnerabilities
 # published since in the crates of our Rust programs and in the actions of
-# the workflows, and for a stable image that stopped moving. Runs on Mondays, the day before the stable
-# promotion; a failure opens a "CI failure" issue.
+# the workflows, for a stable image that stopped moving, and for the size
+# of the NVIDIA edition the tour announces. Runs on Mondays, the day before
+# the stable promotion; a failure opens a "CI failure" issue.
 on:
   schedule:
     - cron: '41 4 * * 1'
@@ -131,7 +132,7 @@ jobs:
   # (promote-stable.yml): on Monday it is usually 13 days old. Over 15, the
   # last promotion did not happen and Fedora's fixes wait.
   stable-age:
-    name: Stable image age
+    name: Stable image age and NVIDIA size
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions: {}
@@ -151,6 +152,22 @@ jobs:
           echo "${STABLE}: version ${version}, ${age} days old"
           if (( age > 15 )); then
             echo "::error::stable is ${age} days old: a promotion did not happen (see promote-stable.yml)"
+            exit 1
+          fi
+      - name: The NVIDIA edition is about 4 GB more to download
+        # As the tour says (tour_pages.rs: "about 4 GB to download"): the
+        # layers of the NVIDIA stable image the standard one does not have
+        run: |
+          layers() {
+            skopeo inspect --raw --retry-times 3 "docker://ghcr.io/sterenn-os/$1:stable" \
+              | jq -r '.layers[] | "\(.digest) \(.size)"' | LC_ALL=C sort -u
+          }
+          bytes="$(LC_ALL=C join -v 1 <(layers sterenn-nvidia) <(layers sterenn) \
+            | awk '{ sum += $2 } END { print sum + 0 }')"
+          gb="$(awk -v b="${bytes}" 'BEGIN { printf "%.1f", b / 1e9 }')"
+          echo "The NVIDIA edition downloads ${gb} GB more than the standard one"
+          if (( bytes < 3000000000 || bytes > 5000000000 )); then
+            echo "::error::The NVIDIA edition is ${gb} GB more to download: change \"about 4 GB\" in the tour (tour_pages.rs, tour_view.rs)"
             exit 1
           fi
 
