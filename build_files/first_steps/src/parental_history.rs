@@ -545,6 +545,7 @@ impl App {
             .align_y(Alignment::Center)
             .push(
                 widget::segmented_control::horizontal(&self.history.periods)
+                    .style(style::tabs())
                     .on_activate(|entity| Message::History(HistoryMessage::Period(entity)))
                     .width(Length::Shrink),
             )

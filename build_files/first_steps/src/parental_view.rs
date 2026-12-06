@@ -860,6 +860,7 @@ impl App {
         // tabs: hardly any room kept on their sides, or the longest name
         // ("Tiempo de pantalla", with the mark of the tab shown) is cut
         let tabs = widget::segmented_control::horizontal(&self.tabs)
+            .style(style::tabs())
             .button_padding([2, 0, 2, 0])
             .on_activate(Message::Tab)
             .width(Length::Fill);

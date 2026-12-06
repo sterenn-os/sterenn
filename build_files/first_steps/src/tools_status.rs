@@ -21,6 +21,7 @@ pub const TEXTS: &[&str] = &[
     "An app that comes with Sterenn OS was removed",
     "{} apps that come with Sterenn OS were removed",
     "Repair puts them back in one click.",
+    "Repair puts it back in one click.",
     "NVIDIA’s driver waits for your OK",
     "Allow it once, then follow the blue screen at the next restart.",
     "A disk did not open at startup",
@@ -183,7 +184,12 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                             &count.to_string(),
                         )
                     },
-                    caption: tr("Repair puts them back in one click.").to_owned(),
+                    caption: tr(if count == 1 {
+                        "Repair puts it back in one click."
+                    } else {
+                        "Repair puts them back in one click."
+                    })
+                    .to_owned(),
                     button: "Repair",
                     action: overview::Message::Go(tool),
                 },

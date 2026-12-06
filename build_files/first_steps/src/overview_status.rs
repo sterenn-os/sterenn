@@ -11,6 +11,7 @@
 // forever).
 
 use super::*;
+use crate::style::STATUS_HEIGHT;
 use std::collections::BTreeMap;
 
 pub const TEXTS: &[&str] = &[
@@ -23,11 +24,6 @@ pub const TEXTS: &[&str] = &[
     "Restart",
 ];
 
-/// The height of the zone: a card of two lines and its buttons (the
-/// toolbox of a laptop with an NVIDIA card and other disks still fits
-/// without scrolling in the window COSMIC opens on a 1080p screen, 693 px
-/// high)
-const STATUS_HEIGHT: f32 = 50.0;
 
 /// The width of the card
 const CARD_WIDTH: f32 = 720.0;

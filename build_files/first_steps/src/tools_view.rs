@@ -243,8 +243,10 @@ pub(super) fn frame<'a>(
     };
     widget::column::with_capacity(2)
         .push(
+            // Nothing above the way up: the header lands where Parental
+            // controls has it
             center(body)
-                .padding([space_xxs, 0])
+                .padding([0, 0, space_xxs, 0])
                 .apply(widget::scrollable)
                 .id(cosmic::iced::widget::Id::new(page_keys::PAGE))
                 .height(Length::Fill),

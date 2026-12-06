@@ -763,11 +763,8 @@ impl Page {
             .primary_action(confirm.on_press(Message::Run(job)))
             .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::Cancel));
         if job == Job::Fonts(true) {
-            dialog = dialog.tertiary_action(
-                widget::button::link(tr("Read it"))
-                    .trailing_icon(true)
-                    .on_press(Message::FontsLicense),
-            );
+            dialog = dialog
+                .tertiary_action(crate::style::web_link(tr("Read it"), Message::FontsLicense));
         }
         Some(dialog.into())
     }

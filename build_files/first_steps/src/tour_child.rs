@@ -452,33 +452,42 @@ impl<T: Tour> App<T> {
             .iter()
             .enumerate()
             .map(|(i, (path, handle))| {
-                widget::button::image(handle.clone())
+                let chosen = self.wallpaper.as_deref() == Some(path.as_path());
+                // As on the adults' page: the keyboard's focus shows on the
+                // chosen one too (style::card_style)
+                let image = widget::image(handle.clone())
+                    .content_fit(cosmic::iced::ContentFit::Cover)
+                    .border_radius([9.0; 4])
+                    .width(92)
+                    .height(52);
+                widget::button::custom_image_button(image, None)
+                    .padding(0)
+                    .class(style::card_style(chosen))
                     .name(format!(
                         "{}: {}",
                         tr("Your wallpaper"),
                         style::image_name(path)
                     ))
-                    .width(92)
-                    .height(52)
-                    .selected(self.wallpaper.as_deref() == Some(path.as_path()))
+                    .selected(chosen)
                     .on_press(Message::Wallpaper(i))
                     .into()
             })
             .collect();
+        // A last row that is not full stays in the middle (pictures to pick
+        // are centered, docs/interface.md)
+        let grid = |items| {
+            widget::flex_row(items)
+                .row_spacing(space_s)
+                .column_spacing(space_s)
+                .width(Length::Fill)
+                .justify_content(widget::JustifyContent::CENTER)
+        };
         let mut column = widget::column::with_capacity(4).spacing(space_s);
         if !faces.is_empty() {
-            column = column.push(heading("Your own picture")).push(
-                widget::flex_row(faces)
-                    .row_spacing(space_s)
-                    .column_spacing(space_s),
-            );
+            column = column.push(heading("Your own picture")).push(grid(faces));
         }
         if !thumbs.is_empty() {
-            column = column.push(heading("Your wallpaper")).push(
-                widget::flex_row(thumbs)
-                    .row_spacing(space_s)
-                    .column_spacing(space_s),
-            );
+            column = column.push(heading("Your wallpaper")).push(grid(thumbs));
         }
         column.into()
     }

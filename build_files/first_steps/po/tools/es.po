@@ -116,9 +116,6 @@ msgstr "Usar esta"
 msgid "No older version found."
 msgstr "No se encontró ninguna versión anterior."
 
-msgid "{y}-{m}-{d}"
-msgstr "{d}/{m}/{y}"
-
 msgid "Updates are paused"
 msgstr "Las actualizaciones están en pausa"
 
@@ -1155,7 +1152,7 @@ msgid "Another site"
 msgstr "Otro sitio"
 
 msgid "Documents and sheets"
-msgstr "Documentos y hojas de cálculo"
+msgstr "Documentos y hojas"
 
 msgid "Email"
 msgstr "Correo"
@@ -1441,6 +1438,9 @@ msgstr "Se han eliminado {} aplicaciones incluidas en Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar las recupera con un clic."
+
+msgid "Repair puts it back in one click."
+msgstr "Reparar la recupera con un clic."
 
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "El controlador de NVIDIA espera tu permiso"

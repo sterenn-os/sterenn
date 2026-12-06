@@ -201,6 +201,36 @@ pub fn text_field<'a, M: Clone + 'static>(
         ))
 }
 
+/// The look of a link: its words in the text color, readable on the
+/// translucent window too (the accent there measures 3.5:1), its symbol
+/// (chevron, mark of an outside link) and the mouse's hover in the accent
+/// color
+fn link_look(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
+    let cosmic = theme.cosmic();
+    let mut style = widget::button::Style::new();
+    style.icon_color = Some(cosmic.accent_text_color().into());
+    style.text_color = Some(if hover {
+        cosmic.accent_text_color().into()
+    } else {
+        cosmic.on_bg_color().into()
+    });
+    style.border_radius = cosmic.corner_radii.radius_xs.into();
+    if focused {
+        style.outline_width = 2.0;
+        style.outline_color = cosmic.accent.base.into();
+    }
+    style
+}
+
+fn link_class() -> theme::Button {
+    theme::Button::Custom {
+        active: Box::new(|focused, theme| link_look(theme, focused, false)),
+        disabled: Box::new(|theme| link_look(theme, false, false)),
+        hovered: Box::new(|focused, theme| link_look(theme, focused, true)),
+        pressed: Box::new(|focused, theme| link_look(theme, focused, true)),
+    }
+}
+
 /// The way up one level, above a page's title, as in COSMIC Settings: a
 /// link naming the page it goes back to. Alt + Left and the mouse's back
 /// button do the same; a wizard's steps keep their Back button instead.
@@ -208,24 +238,6 @@ pub fn up_link<'a, M: Clone + 'static>(
     parent: impl Into<Cow<'a, str>>,
     on_press: Option<M>,
 ) -> cosmic::Element<'a, M> {
-    // The name in the text color, readable on the translucent window too,
-    // the chevron and the mouse's hover in the accent color
-    fn style(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
-        let cosmic = theme.cosmic();
-        let mut style = widget::button::Style::new();
-        style.icon_color = Some(cosmic.accent_text_color().into());
-        style.text_color = Some(if hover {
-            cosmic.accent_text_color().into()
-        } else {
-            cosmic.on_bg_color().into()
-        });
-        style.border_radius = cosmic.corner_radii.radius_xs.into();
-        if focused {
-            style.outline_width = 2.0;
-            style.outline_color = cosmic.accent.base.into();
-        }
-        style
-    }
     let parent = parent.into();
     button::icon(symbol_handle("go-previous-symbolic", 16))
         .extra_small()
@@ -235,13 +247,66 @@ pub fn up_link<'a, M: Clone + 'static>(
         .name(parent.clone())
         .label(parent)
         .spacing(theme::spacing().space_xxs)
-        .class(theme::Button::Custom {
-            active: Box::new(|focused, theme| style(theme, focused, false)),
-            disabled: Box::new(|theme| style(theme, false, false)),
-            hovered: Box::new(|focused, theme| style(theme, focused, true)),
-            pressed: Box::new(|focused, theme| style(theme, focused, true)),
-        })
+        .class(link_class())
         .on_press_maybe(on_press)
+        .into()
+}
+
+/// A link to a page on the web, where no button fits (a sentence's end, a
+/// full row of buttons): the up link's look, with the mark of an outside
+/// link. Everything else that is pressed is a button.
+pub fn web_link<'a, M: Clone + 'static>(
+    label: impl Into<Cow<'a, str>> + 'static,
+    on_press: M,
+) -> button::LinkButton<'a, M> {
+    button::link(label)
+        .trailing_icon(true)
+        .height(32)
+        .class(link_class())
+        .on_press(on_press)
+}
+
+/// A standard button that opens a page on the web: the mark of an outside
+/// link after its words, as on the links
+pub fn web_button<'a, M: Clone + 'static>(
+    label: impl Into<Cow<'a, str>>,
+) -> button::TextButton<'a, M> {
+    button::standard(label).trailing_icon(button::link::icon())
+}
+
+/// Tabs and views to pick (a child's tabs, History's periods): COSMIC's
+/// joined buttons, the chosen one's words in the text color as the others
+/// (the accent measures 3.5:1 on the translucent window); its mark and its
+/// lighter ground say which one it is
+pub fn tabs() -> theme::SegmentedButton {
+    theme::SegmentedButton::Custom(Box::new(|theme| {
+        use cosmic::widget::segmented_button::StyleSheet;
+        let mut look = theme.horizontal(&theme::SegmentedButton::Control);
+        let on = theme.current_container().component.on.into();
+        look.active.text_color = on;
+        look.hover.text_color = on;
+        look.pressed.text_color = on;
+        look
+    }))
+}
+
+/// A small window's content above its buttons, both centered and at most
+/// `width` wide: on a small screen or a large scale the content scrolls and
+/// the buttons stay in sight below it
+pub fn above_buttons<'a, M: 'static>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    buttons: impl Into<cosmic::Element<'a, M>>,
+    width: f32,
+) -> cosmic::Element<'a, M> {
+    let fit = |element: cosmic::Element<'a, M>| {
+        widget::container(element)
+            .max_width(width)
+            .apply(widget::container)
+            .center_x(cosmic::iced::Length::Fill)
+    };
+    widget::column::with_capacity(2)
+        .push(widget::scrollable(fit(content.into())).height(cosmic::iced::Length::Fill))
+        .push(fit(buttons.into()))
         .into()
 }
 
@@ -452,6 +517,12 @@ pub fn picture_button<'a, M: Clone + 'a>(
         .apply(crate::whole_pixels::whole_pixels)
 }
 
+/// The height kept for the status at the top of a home page, a card of two
+/// lines and its buttons, or a line (Tools', Parental controls'): the
+/// toolbox of a laptop with an NVIDIA card and other disks still fits
+/// without scrolling in the window COSMIC opens on a 1080p screen, 693 px
+pub const STATUS_HEIGHT: f32 = 50.0;
+
 /// A status card at the top of a page (Tools' home, Parental controls'):
 /// the tiles' background, a thin border, in the warning color for an alert
 pub fn status_card<'a, M: 'static>(
@@ -578,6 +649,20 @@ pub fn layout_cards<'a, M: Clone + 'static>(
     };
     let space_s = theme::spacing().space_s;
     let space_xxs = theme::spacing().space_xxs;
+    // The drawing's corners as round as the card's border, at any width:
+    // the button does not cut what it holds
+    let radius = theme::active().cosmic().corner_radii.radius_s[0] * 230.0 / f32::from(width);
+    let rounded = |drawing: &[u8]| -> Vec<u8> {
+        let drawing = String::from_utf8_lossy(drawing);
+        let clip = format!(
+            "<defs><clipPath id=\"card\"><rect width=\"230\" height=\"129\" rx=\"{radius:.1}\"/></clipPath>"
+        );
+        drawing
+            .replacen("<defs>", &clip, 1)
+            .replacen("</defs>", "</defs><g clip-path=\"url(#card)\">", 1)
+            .replacen("</svg>", "</g></svg>", 1)
+            .into_bytes()
+    };
     [
         (false, "Panel and dock", panel_and_dock),
         (true, "Bar at the bottom", bottom_bar_drawing),
@@ -587,7 +672,7 @@ pub fn layout_cards<'a, M: Clone + 'static>(
         widget::row::with_capacity(2).spacing(space_s),
         |row, (bottom, label, drawing)| {
             let card = widget::button::custom_image_button(
-                widget::svg(widget::svg::Handle::from_memory(drawing))
+                widget::svg(widget::svg::Handle::from_memory(rounded(drawing)))
                     .width(width)
                     .height(width * 9 / 16),
                 None,
@@ -645,11 +730,12 @@ pub fn switch_row<'a, M: Clone + 'static>(
         .into()
 }
 
-/// A layout card: COSMIC's image button (an accent border when chosen),
+/// A layout card or a wallpaper: COSMIC's image button (an accent border
+/// when chosen),
 /// with the ring of its other buttons around it when the keyboard is on it:
 /// the image button draws focus as the same border, unseen on the card
 /// already chosen
-fn card_style(chosen: bool) -> theme::Button {
+pub fn card_style(chosen: bool) -> theme::Button {
     fn style(chosen: bool, theme: &cosmic::Theme, focused: bool) -> button::Style {
         let cosmic = theme.cosmic();
         let mut style = button::Style::new();

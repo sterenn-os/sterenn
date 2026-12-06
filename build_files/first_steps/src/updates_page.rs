@@ -89,7 +89,6 @@ pub const TEXTS: &[&str] = &[
     "Stable version of {}",
     "Use this one",
     "No older version found.",
-    "{y}-{m}-{d}",
     "Updates are paused",
     "This system stays on this version. Resume them to get one tested update a week again.",
     "Resume updates",
@@ -726,7 +725,7 @@ impl Page {
                         row_title(tr("What’s new")).into(),
                         tr("The latest changes, in a few lines.").to_owned(),
                     ),
-                    widget::button::standard(tr("Read"))
+                    crate::style::web_button(tr("Read"))
                         .on_press(Message::OpenReleases)
                         .into(),
                 ])
@@ -928,7 +927,9 @@ impl Page {
         for tag in tags.iter().filter(|tag| Some(tag.as_str()) != current) {
             rows.push(
                 settings::item_row(vec![
-                    text::body(fill(tr("Stable version of {}"), &date(tag)))
+                    // In line with the title above, its symbol's place kept
+                    widget::space::horizontal().width(24).into(),
+                    row_title(fill(tr("Stable version of {}"), &date(tag)))
                         .width(Length::Fill)
                         .into(),
                     crate::common::admin_only(
@@ -967,13 +968,10 @@ fn checked_text(checked: &crate::updates_checked::Checked) -> Option<String> {
 /// "stable-20261119" as a date in the session language
 fn date(tag: &str) -> String {
     let digits = tag.trim_start_matches("stable-");
-    if digits.len() != 8 {
-        return tag.to_owned();
-    }
-    tr("{y}-{m}-{d}")
-        .replace("{y}", &digits[..4])
-        .replace("{m}", &digits[4..6])
-        .replace("{d}", &digits[6..])
+    let day = (digits.len() == 8 && digits.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| crate::when::day(digits[4..6].parse().ok()?, digits[6..].parse().ok()?))
+        .flatten();
+    day.unwrap_or_else(|| tag.to_owned())
 }
 
 #[cfg(test)]
@@ -984,9 +982,11 @@ mod tests {
     #[test]
     fn writes_a_tag_as_a_date() {
         if crate::i18n::language().is_none() {
-            assert_eq!(date("stable-20261119"), "2026-11-19");
+            assert_eq!(date("stable-20261119"), "November 19");
         }
         assert_eq!(date("stable"), "stable");
         assert_eq!(date("stable-2026"), "stable-2026");
+        assert_eq!(date("stable-2026x119"), "stable-2026x119");
+        assert_eq!(date("stable-20261319"), "stable-20261319");
     }
 }
