@@ -507,7 +507,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                     .replace("{time}", time)
                     .replace("{name}", &name),
             )
-            .action("Change it…", Message::Code(CodeMessage::Open)),
+            .action("Change…", Message::Code(CodeMessage::Open)),
         );
     }
     points.push(
@@ -597,7 +597,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
     "{count} today, the last at {time}, in {name}'s session.",
-    "Change it…",
     "Computer start",
     "A password for the start-up settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",
