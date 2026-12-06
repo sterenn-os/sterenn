@@ -324,6 +324,40 @@ pub fn picture_button<'a, M: Clone + 'a>(
         .apply(crate::whole_pixels::whole_pixels)
 }
 
+/// A status card at the top of a page (Tools' home, Parental controls'):
+/// the tiles' background, a thin border, in the warning color for an alert
+pub fn status_card<'a, M: 'static>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    warns: bool,
+    max_width: f32,
+) -> cosmic::Element<'a, M> {
+    widget::container(content)
+        .padding([6, theme::spacing().space_s])
+        .width(cosmic::iced::Length::Fill)
+        .max_width(max_width)
+        .class(theme::Container::custom(move |theme| {
+            let cosmic = theme.cosmic();
+            let component = &theme.current_container().component;
+            let mut border = if warns {
+                cosmic.warning_color()
+            } else {
+                cosmic.on_bg_color()
+            };
+            border.alpha = if warns { 0.7 } else { 0.15 };
+            cosmic::iced::widget::container::Style {
+                background: Some(Color::from(component.base).into()),
+                text_color: Some(component.on.into()),
+                border: cosmic::iced::Border {
+                    color: border.into(),
+                    width: 1.0,
+                    radius: cosmic.corner_radii.radius_s.into(),
+                },
+                ..Default::default()
+            }
+        }))
+        .into()
+}
+
 /// One of two choices, as two joined buttons ("Normal | Large"): the one
 /// picked in the accent color. `second` says which is, `pick` what a press
 /// on each sends.
@@ -332,17 +366,27 @@ pub fn choice<'a, M: Clone + 'static>(
     second: bool,
     pick: impl Fn(bool) -> M,
 ) -> cosmic::Element<'a, M> {
+    choices(&labels, usize::from(second), |index| pick(index == 1))
+}
+
+/// One of a few choices, as joined buttons on the ground of a standard
+/// button, 32 px high: the one picked (`picked`, its index) in the accent
+/// color
+pub fn choices<'a, M: Clone + 'static>(
+    labels: &[&'a str],
+    picked: usize,
+    pick: impl Fn(usize) -> M,
+) -> cosmic::Element<'a, M> {
     fn style(picked: bool, theme: &cosmic::Theme, hover: bool, focused: bool) -> button::Style {
         let cosmic = theme.cosmic();
-        let component = &theme.current_container().component;
         let mut style = button::Style::new();
         style.border_radius = cosmic.corner_radii.radius_xl.into();
         if picked {
             style.background = Some(Color::from(cosmic.accent_color()).into());
             style.text_color = Some(cosmic.accent.on.into());
         } else {
-            style.background = hover.then(|| Color::from(component.pressed).into());
-            style.text_color = Some(component.on.into());
+            style.background = hover.then(|| Color::from(cosmic.button.hover).into());
+            style.text_color = Some(cosmic.button.on.into());
         }
         if focused {
             style.outline_width = 2.0;
@@ -350,31 +394,29 @@ pub fn choice<'a, M: Clone + 'static>(
         }
         style
     }
-    let cosmic::cosmic_theme::Spacing {
-        space_xxs, space_s, ..
-    } = theme::spacing();
-    let side = |label: &'a str, value: bool| {
-        let picked = second == value;
-        widget::button::custom(text::body(label).wrapping(Wrapping::None))
-            .name(label)
-            .selected(picked)
-            .padding([space_xxs, space_s])
-            .class(theme::Button::Custom {
-                active: Box::new(move |focused, theme| style(picked, theme, false, focused)),
-                disabled: Box::new(move |theme| style(picked, theme, false, false)),
-                hovered: Box::new(move |focused, theme| style(picked, theme, true, focused)),
-                pressed: Box::new(move |focused, theme| style(picked, theme, true, focused)),
-            })
-            .on_press(pick(value))
-    };
-    widget::row::with_capacity(2)
-        .push(side(labels[0], false))
-        .push(side(labels[1], true))
-        .apply(widget::container)
-        // The two on one ground, a little lighter than the row's
+    let space_s = theme::spacing().space_s;
+    let mut row = widget::row::with_capacity(labels.len());
+    for (index, label) in labels.iter().copied().enumerate() {
+        let chosen = index == picked;
+        row = row.push(
+            widget::button::custom(text::body(label).wrapping(Wrapping::None))
+                .name(label)
+                .selected(chosen)
+                .padding([5.5, f32::from(space_s)])
+                .class(theme::Button::Custom {
+                    active: Box::new(move |focused, theme| style(chosen, theme, false, focused)),
+                    disabled: Box::new(move |theme| style(chosen, theme, false, false)),
+                    hovered: Box::new(move |focused, theme| style(chosen, theme, true, focused)),
+                    pressed: Box::new(move |focused, theme| style(chosen, theme, true, focused)),
+                })
+                .on_press(pick(index)),
+        );
+    }
+    row.apply(widget::container)
+        // The ground of a standard button, seen in the light theme too
         .class(theme::Container::custom(|theme| {
             cosmic::iced::widget::container::Style {
-                background: Some(Color::from(theme.current_container().component.hover).into()),
+                background: Some(Color::from(theme.cosmic().button.base).into()),
                 border: cosmic::iced::Border {
                     radius: theme.cosmic().corner_radii.radius_xl.into(),
                     ..Default::default()

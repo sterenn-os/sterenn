@@ -1226,7 +1226,7 @@ msgid "Right away"
 msgstr "Sofort"
 
 msgid "Take a screenshot"
-msgstr "Ein Bildschirmfoto aufnehmen"
+msgstr "Bildschirmfoto aufnehmen"
 
 msgid "The whole screen, a window or an area"
 msgstr "Bildschirm, Fenster oder Bereich"
@@ -1238,7 +1238,7 @@ msgid "Every key on one page"
 msgstr "Alle Tasten auf einer Seite"
 
 msgid "Lock the screen"
-msgstr "Den Bildschirm sperren"
+msgstr "Bildschirm sperren"
 
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"

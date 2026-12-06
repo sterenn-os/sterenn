@@ -24,7 +24,7 @@ Si tes parents l'ont permis, les applications pour l'école restent ouvertes une
 2. Un parent vient, choisit combien de temps te donner et tape son mot de passe ou le code parental sur ton ordinateur.
 
 ## Un site ne s'ouvre pas {#websites | Sites web}
-Certains sites sont bloqués sur ton compte, comme ceux faits pour les adultes. Un site dont tu as besoin, pour l'école par exemple, ne s'ouvre pas ? Demande à un parent : il peut l'autoriser.
+Certains sites sont bloqués sur ton compte, comme ceux faits pour les adultes. Quand un parent a bloqué un site, un message te le dit. Un site dont tu as besoin, pour l'école par exemple, ne s'ouvre pas ? Demande à un parent : il peut l'autoriser.
 
 ## Installer une application {#apps | Applications}
 Tu peux utiliser les applications que tes parents ont cochées. Pour en avoir une nouvelle, demande à un parent : l'installer demande son mot de passe, puis il l'autorise. Les programmes téléchargés sur des sites ne se lancent pas sur ton compte.

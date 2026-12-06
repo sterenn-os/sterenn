@@ -1,0 +1,143 @@
+// Parental controls: the more time given to a child, in their History tab,
+// so that a parent also sees the time given on the child's own screen, with
+// the parental code or a password. The grants file keeps two days
+// (sterenn-parental-extend); the codes typed come from the attempts file
+// (parental_code.rs).
+
+use super::*;
+use parental_code::{Attempt, Outcome};
+use parental_rules::Grant;
+
+/// A right code or password typed at most this long before a grant gave it
+const TYPED_BEFORE: i64 = 60;
+
+/// A grant, as the parent reads it
+#[derive(Debug, PartialEq)]
+struct Given {
+    /// 0 today, -1 yesterday
+    day: i64,
+    /// "17:05"
+    clock: String,
+    /// 0: no limit for the rest of the day
+    minutes: u32,
+    /// Typed on the child's screen, rather than given from a parent's account
+    typed: bool,
+}
+
+/// The grants of `user`, newest first
+fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<Given> {
+    let mut given: Vec<Given> = grants
+        .iter()
+        .map(|grant| {
+            let minute = i64::from(now.minute) + (grant.at - now.unix).div_euclid(60);
+            Given {
+                day: minute.div_euclid(24 * 60),
+                clock: parental_rules::clock(minute.rem_euclid(24 * 60) as u32),
+                minutes: grant.minutes,
+                typed: attempts.iter().any(|attempt| {
+                    attempt.user == user
+                        && attempt.outcome == Outcome::Right
+                        && (0..=TYPED_BEFORE).contains(&(grant.at - attempt.at))
+                }),
+            }
+        })
+        .collect();
+    given.reverse();
+    given
+}
+
+impl App {
+    /// The section under the chart, when time was given in the days shown
+    /// (`first` to `last`, day numbers; `today`'s too)
+    pub(super) fn grants_section<'a>(
+        &self,
+        account: &Account,
+        attempts: &[Attempt],
+        now: &Now,
+        (first, last, today): (i64, i64, i64),
+    ) -> Option<Element<'a, Message>> {
+        let space_s = theme::spacing().space_s;
+        let shown: Vec<Given> = given(&account.extra, attempts, &account.user, now)
+            .into_iter()
+            .filter(|given| (first..=last).contains(&(today + given.day)))
+            .collect();
+        if shown.is_empty() {
+            return None;
+        }
+        let mut section = settings::section().title(tr("More time given"));
+        for given in shown {
+            let title = match given.minutes {
+                0 => tr("No limit for the rest of the day").to_owned(),
+                minutes => fill(tr("{} more"), &duration(u64::from(minutes) * 60)),
+            };
+            let when = fill(
+                tr(if given.day == 0 {
+                    "Today at {}"
+                } else {
+                    "Yesterday at {}"
+                }),
+                &given.clock,
+            );
+            let how = tr(if given.typed {
+                "Typed on the child's screen"
+            } else {
+                "From a parent's account"
+            });
+            section = section.add(
+                settings::item_row(vec![two_lines(title, format!("{when} · {how}"))])
+                    .spacing(space_s),
+            );
+        }
+        Some(section.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tells_where_time_was_given() {
+        // 2026-12-06 at 18:00
+        let now = Now {
+            date: "2026-12-06".to_owned(),
+            minute: 18 * 60,
+            weekday: 7,
+            unix: 1_800_000_000,
+        };
+        let grants = [
+            // Yesterday at 19:40, from a parent's account
+            Grant::new(now.unix - (22 * 60 + 20) * 60, 0, true),
+            // Today at 17:05, the code typed 5 seconds before
+            Grant::new(now.unix - 55 * 60, 30, false),
+        ];
+        let right = |user: &str, at: i64| Attempt {
+            at,
+            user: user.to_owned(),
+            outcome: Outcome::Right,
+        };
+        let attempts = [
+            right("lea", now.unix - 55 * 60 - 5),
+            // Another child's code, and one long before the first grant
+            right("tom", now.unix - 55 * 60 - 5),
+            right("lea", now.unix - 23 * 3600),
+        ];
+        assert_eq!(
+            given(&grants, &attempts, "lea", &now),
+            [
+                Given {
+                    day: 0,
+                    clock: "17:05".to_owned(),
+                    minutes: 30,
+                    typed: true,
+                },
+                Given {
+                    day: -1,
+                    clock: "19:40".to_owned(),
+                    minutes: 0,
+                    typed: false,
+                },
+            ]
+        );
+    }
+}

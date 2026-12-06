@@ -24,7 +24,7 @@ Si tus padres lo permitieron, las aplicaciones para la escuela siguen abiertas c
 2. Tu padre o tu madre viene, elige cuánto tiempo darte y escribe su contraseña o el código parental en tu ordenador.
 
 ## Un sitio web no se abre {#websites | Sitios web}
-Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. ¿Un sitio que necesitas, para la escuela por ejemplo, no se abre? Pídeselo a tu padre o a tu madre: pueden permitirlo.
+Algunos sitios web están bloqueados en tu cuenta, como los que son para adultos. Cuando tu padre o tu madre ha bloqueado un sitio, un mensaje te lo dice. ¿Un sitio que necesitas, para la escuela por ejemplo, no se abre? Pídeselo a tu padre o a tu madre: pueden permitirlo.
 
 ## Instalar una aplicación {#apps | Aplicaciones}
 Puedes usar las aplicaciones que tus padres marcaron. Para tener una nueva, pídesela a tu padre o a tu madre: instalarla necesita su contraseña, y luego la permiten. Los programas descargados de sitios web no se abren en tu cuenta.

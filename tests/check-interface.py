@@ -2,10 +2,11 @@
 """What a program can check of the rules every window of Sterenn OS follows
 (docs/interface.md): a button showing only a symbol has a name for screen
 readers; the way back to the page before is the link above the title, and
-"Back" is only a wizard's button; every app window closes its dialogs with
-Escape and goes back with Alt + Left and the mouse's back button; colors
-come from the theme; one scale of titles; windows end through
-sterenn_apps::quit; pictures carry no SVG filter. Run by tests/lint.sh."""
+"Back" is only a wizard's button; no drop-down and no mouse-only control;
+every app window closes its dialogs with Escape and goes back with Alt +
+Left and the mouse's back button; colors come from the theme; one scale of
+titles; windows end through sterenn_apps::quit; pictures carry no SVG
+filter. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -48,6 +49,8 @@ for path in sorted(SRC.glob("*.rs")):
         fail(path, source, match.start(), "colors come from the theme (dark and light)")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
+    for match in re.finditer(r"\b(?:widget::dropdown|mouse_area)\(", source):
+        fail(path, source, match.start(), "the keyboard reaches it: style::choices or style::switch_row")
     for match in re.finditer(r"\biced::exit\(", source):
         fail(path, source, match.start(), "a window ends through sterenn_apps::quit (lib.rs)")
     window = re.search(r"\bimpl\b[^{]*\bApplication for\b", source)

@@ -37,6 +37,8 @@ pub(super) struct History {
     /// The days read when the tab opened (the time used file, newer, is
     /// read again with the accounts)
     days: Vec<Day>,
+    /// The codes and passwords typed, read when the tab opened
+    attempts: Vec<parental_code::Attempt>,
 }
 
 impl History {
@@ -60,12 +62,14 @@ impl History {
                 .build(),
             at: None,
             days: Vec::new(),
+            attempts: Vec::new(),
         }
     }
 
     /// A child's page opens on the tab: its days, today's day shown
     pub(super) fn load(&mut self, account: &Account) {
         self.days = parental_days::all_days(&account.user, &account.usage);
+        self.attempts = parental_code::load();
         self.at = None;
     }
 
@@ -579,7 +583,13 @@ impl App {
         let mut column = widget::column::with_capacity(3)
             .spacing(space_s)
             .push(controls)
-            .push(settings::section().add(chart));
+            .push(settings::section().add(chart))
+            .push_maybe(self.grants_section(
+                account,
+                &self.history.attempts,
+                now,
+                (first, last, today),
+            ));
         if let Some(apps) = self.apps_used(&days, (first, last), total) {
             column = column.push(apps);
         }
