@@ -1,8 +1,8 @@
 // Sterenn OS Tools, Go back (updates_page.rs): the version that starts at
-// the next restart, the one set aside, the previous version and its button,
-// said with their days ("the version of 27 November") rather than their
-// numbers; then how it works. A version chosen in the boot menu gets a
-// button that keeps it.
+// the next restart with the button that cancels it, the one set aside, the
+// previous version and its button, said with their days ("the version of
+// 27 November") rather than their numbers; then how it works. A version
+// chosen in the boot menu gets a button that keeps it.
 
 use super::*;
 
@@ -88,6 +88,15 @@ impl Page {
             return Vec::new();
         };
         if !status.started_by_hand {
+            let cancel: Element<'a, Message> = if self.busy == Some(Busy::Cancelling) {
+                widget::progress_bar::indeterminate_circular().into()
+            } else {
+                crate::common::admin_only(
+                    widget::button::standard(tr("Cancel"))
+                        .on_press_maybe(self.busy.is_none().then_some(Message::CancelRollback))
+                        .into(),
+                )
+            };
             return vec![
                 settings::item_row(vec![
                     state_icon("system-reboot-symbolic", false),
@@ -95,8 +104,14 @@ impl Page {
                         row_title(back_to(&previous.version)).into(),
                         tr("Your files and your own settings stay as they are. Accounts, passwords and Wi-Fi networks changed since then go back to how they were. The version you leave will not be installed again: updates start again with the next one.").to_owned(),
                     ),
-                    widget::button::suggested(tr("Restart"))
-                        .on_press(Message::Restart)
+                    widget::row::with_capacity(2)
+                        .spacing(theme::spacing().space_xs)
+                        .align_y(Alignment::Center)
+                        .push(cancel)
+                        .push(
+                            widget::button::suggested(tr("Restart"))
+                                .on_press_maybe(self.busy.is_none().then_some(Message::Restart)),
+                        )
                         .into(),
                 ])
                 .spacing(space_s)
@@ -185,7 +200,12 @@ impl Page {
                 state_icon("edit-undo-symbolic", false),
                 two_lines(
                     row_title(crate::when::version(&previous.version)).into(),
-                    tr("The one before the last update.").to_owned(),
+                    // What goes back with it, said before the click
+                    format!(
+                        "{} {}",
+                        tr("The one before the last update."),
+                        tr("Accounts, passwords and Wi-Fi networks changed since then go back to how they were.")
+                    ),
                 ),
                 button,
             ])

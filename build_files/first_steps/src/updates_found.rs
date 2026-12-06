@@ -7,7 +7,7 @@
 use super::*;
 
 pub const TEXTS: &[&str] = &[
-    "New version available: {}",
+    "A new version is available",
     "Download it now, or let the automatic update do it. It starts at the next restart.",
     "Download",
     "You are up to date. The version of {} stays set aside.",
@@ -81,15 +81,16 @@ impl Page {
     ) -> Option<Element<'a, Message>> {
         let found = status.new_version()?;
         let mut row = vec![
-            state_icon("software-update-available-symbolic", false),
+            state_icon("software-update-available-symbolic", true),
             two_lines(
-                row_title(fill(
-                    tr("New version available: {}"),
-                    &found.shown_version(),
-                ))
-                .into(),
-                tr("Download it now, or let the automatic update do it. It starts at the next restart.")
-                    .to_owned(),
+                row_title(tr("A new version is available")).into(),
+                format!(
+                    "{}. {}",
+                    crate::when::version(&found.version),
+                    tr(
+                        "Download it now, or let the automatic update do it. It starts at the next restart."
+                    )
+                ),
             ),
         ];
         // Downloading: the progress row under it says how far

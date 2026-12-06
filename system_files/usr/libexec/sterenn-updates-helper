@@ -10,17 +10,19 @@ VENDOR="ghcr.io/sterenn-os/"
 HOLD=/var/lib/sterenn/update-hold
 
 usage() {
-    echo "Usage: ${0##*/} rollback | keep | channel stable|testing | pin stable-YYYYMMDD | edition nvidia" \
-        "| automatic on" >&2
+    echo "Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD" \
+        "| edition nvidia | automatic on" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
-Usage: ${0##*/} rollback | keep | channel stable|testing | pin stable-YYYYMMDD | edition nvidia
-       | automatic on
+Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD
+       | edition nvidia | automatic on
   rollback             start the previous version at the next restart; the
                        version left is not installed again by the updates
+  cancel-rollback      before that restart: the version running stays, and
+                       updates go on as before
   keep                 after choosing the previous version in the boot menu:
                        keep it, the other one is set aside as by rollback
   channel stable|testing
@@ -36,7 +38,7 @@ EOF
 fi
 
 case "${1:-} ${2:-} $#" in
-    "rollback  1" | "keep  1" | "channel stable 2" | "channel testing 2" | "edition nvidia 2" \
+    "rollback  1" | "cancel-rollback  1" | "keep  1" | "channel stable 2" | "channel testing 2" | "edition nvidia 2" \
         | "automatic on 2") ;;
     "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
     *) usage ;;
@@ -81,6 +83,24 @@ case "$1" in
         digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
         version="$(jq -r '.status.booted.image.version // "unknown"' <<<"${status}")"
         rollback_and_hold "${digest}" "${version}"
+        ;;
+    cancel-rollback)
+        # Only a rollback of ours, whose note names the version running: a
+        # version chosen in the boot menu is kept or left by a restart
+        if [[ "$(jq -r '.status.rollbackQueued // false' <<<"${status}")" != true ]]; then
+            echo "This version already starts at every restart."
+            exit 0
+        fi
+        digest="$(jq -r '.status.booted.image.imageDigest // empty' <<<"${status}")"
+        held="$(cut -d ' ' -f 1 "${HOLD}" 2>/dev/null)" || held=""
+        if [[ -z "${digest}" || "${held}" != "${digest}" ]]; then
+            echo "This version was chosen at startup: keep it, or restart to leave it." >&2
+            exit 1
+        fi
+        # A second rollback puts the order back; the note goes once it worked
+        bootc rollback
+        rm -f "${HOLD}"
+        echo "Going back is cancelled: this version stays."
         ;;
     keep)
         # The version running was chosen in the boot menu: the next restart
