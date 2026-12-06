@@ -66,7 +66,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 Sie haben ein Sicherheitsproblem in Sterenn OS gefunden? Melden Sie es vertraulich, wie es die [Sicherheitsrichtlinie](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) erklärt, statt in einer öffentlichen Diskussion.
 
 ## Diese Website {#website | Diese Website}
-Die Website setzt keine Cookies, führt keine Besuchsstatistik und lädt nichts von anderen Websites. Ihre Seiten liefert GitHub Pages aus, die ISO-Dateien Cloudflare: Wie jeder Hoster sehen sie die Internetadresse jedes Besuchs. Ihr Browser behält nur zwei Dinge: die für den Download gewählte Grafikkarte und eine Kopie der Anleitung in Ihrer Sprache, um sie offline zu lesen.
+Die Website setzt keine Cookies, führt keine Besuchsstatistik und lädt nichts von anderen Websites. Ihre Seiten liefert GitHub Pages aus, die ISO-Dateien Cloudflare: Wie jeder Hoster sehen sie die Internetadresse jedes Besuchs. Das Projekt sieht nur Summen: wie viele Downloads, und aus welchen Ländern. Ihr Browser behält nur zwei Dinge: die für den Download gewählte Grafikkarte und eine Kopie der Anleitung in Ihrer Sprache, um sie offline zu lesen.
 
 related:
 - [Jugendschutz: was er nicht verhindern kann](../parental/#limits)

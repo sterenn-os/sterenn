@@ -21,7 +21,7 @@ Les applications s'installent en arrière-plan et apparaissent dans la biblioth�
 2. Tapez le nom de l'application dans la recherche, en haut à gauche, puis cliquez dessus.
 3. Cliquez sur **Installer**.
 
-!shot store | COSMIC Store : les catégories à gauche, et des applications comme Steam, Spotify, Firefox et Discord à droite. | COSMIC Store.
+!shot store | COSMIC Store : les catégories à gauche, et les applications mises en avant à droite. | COSMIC Store.
 
 > note: **Sur le compte d'un enfant**, installer une application demande le mot de passe d'un parent, et l'application reste bloquée tant qu'un parent ne l'a pas autorisée. Voir [Choisir les applications](../parental/#apps).
 
@@ -53,7 +53,7 @@ Les programmes Windows (.exe) et Mac ne s'installent pas ici. Presque tous ont u
 | Retouche photo, dessin | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Installer des applications, *Graphisme et photo* |
 | Vidéo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Installer des applications, *Vidéo et streaming* |
 | Musique, vidéos | Spotify, VLC | **Spotify, VLC**, un lecteur multimédia | COSMIC Store · lecteur multimédia : {{déjà installé}} |
-| Appels, messagerie | Teams, Zoom, Discord | **Les mêmes applications** | Installer des applications, *E-mail, messagerie et visio* · Teams : COSMIC Store |
+| Appels, messagerie | Teams, Zoom, Discord | **Les mêmes applications** | Installer des applications, *E-mail, messagerie et visio*, et *Jeux* pour Discord · Teams : COSMIC Store |
 | Jeux | Steam, Epic, GOG | **Steam, Heroic** | Installer des applications, *Jeux* |
 | Fichiers, archives .zip | Explorateur, Finder, 7-Zip | **Fichiers** | {{Déjà installé}} |
 | Réglages | Panneau de configuration | **Paramètres** | {{Déjà installé}} |
@@ -62,7 +62,7 @@ Les programmes Windows (.exe) et Mac ne s'installent pas ici. Presque tous ont u
 | Sauvegardes | Historique des fichiers, Time Machine | **Sauvegardes** | {{Déjà installé}} |
 | Mots de passe | 1Password, LastPass, Trousseau iCloud | **Bitwarden, Secrets, KeePassXC** | Installer des applications, *Mots de passe* |
 
-Un programme Windows sans équivalent ? **Bottles**, dans COSMIC Store, en fait tourner certains. Les jeux avec anti-triche et les logiciels Adobe ne marchent en général pas.
+Un programme Windows sans équivalent ? **Bottles**, dans **Installer des applications**, *Jeux*, en fait tourner certains. Les jeux avec anti-triche et les logiciels Adobe ne marchent en général pas.
 
 ## Un programme que vous avez téléchargé {#downloaded | Un programme téléchargé}
 - **Une AppImage** (un fichier qui finit par .AppImage) : ouvrez-la. **Gear Lever** l'ajoute à vos applications et la tient à jour.

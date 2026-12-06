@@ -11,7 +11,7 @@ lead: Sterenn OS updates itself in the background, once a week, with a version t
 Your files, your apps and your settings are never touched by an update.
 
 ## See your version {#version | Your version}
-Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **F45.20261124** (Fedora 45, built on 24 November 2026). A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
+Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **Version of November 24 (F45.20261124)**: Fedora 45, built on 24 November 2026. A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
 
 !shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
 

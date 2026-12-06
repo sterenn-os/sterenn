@@ -795,9 +795,12 @@ impl<T: Tour> App<T> {
                 .wrapping(Wrapping::Word),
             )
             .push(
-                widget::button::link(tr("Documentation"))
+                widget::button::link(tr("Sterenn OS guide"))
                     .trailing_icon(true)
-                    .on_press(Message::Run("Documentation", Action::OpenUri(docs_url()))),
+                    .on_press(Message::Run(
+                        "Sterenn OS guide",
+                        Action::OpenUri(docs_url()),
+                    )),
             )
             .apply(widget::container)
             .center_x(Length::Fill);

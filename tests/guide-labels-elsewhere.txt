@@ -83,7 +83,7 @@ Give 30 min
 
 # Names and values shown on screen
 sterenn
-F45.20261124
+Version of November 24 (F45.20261124)
 exFAT
 DCIM
 Command

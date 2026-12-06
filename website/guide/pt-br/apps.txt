@@ -21,7 +21,7 @@ A **COSMIC Store** tem milhares de outros aplicativos, gratuitos, do Flathub. El
 2. Digite o nome do aplicativo na busca, no canto superior esquerdo, e clique nele.
 3. Clique em **Instalar**.
 
-!shot store | A COSMIC Store: as categorias à esquerda, e aplicativos como Steam, Spotify, Firefox e Discord à direita. | A COSMIC Store.
+!shot store | A COSMIC Store: as categorias à esquerda, e os aplicativos em destaque à direita. | A COSMIC Store.
 
 > note: **Na conta de uma criança**, instalar um aplicativo pede a senha de um responsável, e o aplicativo fica bloqueado até que um responsável o permita. Veja [Escolher os aplicativos](../parental/#apps).
 
@@ -53,7 +53,7 @@ Programas do Windows (.exe) e do Mac não se instalam aqui. Quase todos têm um 
 | Edição de fotos, desenho | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Instalar aplicativos, *Gráficos e fotos* |
 | Vídeo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Instalar aplicativos, *Vídeo e streaming* |
 | Música, vídeos | Spotify, VLC | **Spotify, VLC**, um reprodutor de mídia | COSMIC Store · reprodutor de mídia: {{já instalado}} |
-| Chamadas, chat | Teams, Zoom, Discord | **Os mesmos aplicativos** | Instalar aplicativos, *E-mail, chat e chamadas* · Teams: COSMIC Store |
+| Chamadas, chat | Teams, Zoom, Discord | **Os mesmos aplicativos** | Instalar aplicativos, *E-mail, chat e chamadas*, e *Jogos* para o Discord · Teams: COSMIC Store |
 | Jogos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicativos, *Jogos* |
 | Arquivos, arquivos .zip | Explorador de Arquivos, Finder, 7-Zip | **Arquivos** | {{Já instalado}} |
 | Configurações | Painel de Controle | **Configurações** | {{Já instalado}} |
@@ -62,7 +62,7 @@ Programas do Windows (.exe) e do Mac não se instalam aqui. Quase todos têm um 
 | Backups | Histórico de Arquivos, Time Machine | **Backups** | {{Já instalado}} |
 | Senhas | 1Password, LastPass, Chaves do iCloud | **Bitwarden, Secrets, KeePassXC** | Instalar aplicativos, *Senhas* |
 
-Um programa do Windows sem equivalente? O **Bottles**, na COSMIC Store, roda alguns deles. Jogos com antitrapaça e programas da Adobe geralmente não funcionam.
+Um programa do Windows sem equivalente? O **Bottles**, em **Instalar aplicativos**, *Jogos*, roda alguns deles. Jogos com antitrapaça e programas da Adobe geralmente não funcionam.
 
 ## Um programa baixado {#downloaded | Um programa baixado}
 - **Um AppImage** (um arquivo que termina em .AppImage): abra-o. O **Gear Lever** o adiciona aos seus aplicativos e o mantém atualizado.

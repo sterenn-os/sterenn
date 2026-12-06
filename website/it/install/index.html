@@ -27,6 +27,7 @@
   <link rel="icon" href="../../img/sterenn-favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
   <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="stylesheet" href="../../style.css">
 </head>
 <body>
@@ -44,16 +45,16 @@
         <details class="lang">
           <summary class="icon" title="Lingua" aria-label="Lingua: Italiano"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19M4.2 7h15.6M4.2 17h15.6"/></svg><span aria-hidden="true">IT</span></summary>
           <ul>
-            <li><a href="../../de/docs/" hreflang="de" lang="de">Guida di Sterenn OS</a></li>
-            <li><a href="../../docs/" hreflang="en" lang="en">English</a></li>
-            <li><a href="../../es/docs/" hreflang="es" lang="es">Español</a></li>
-            <li><a href="../../fr/docs/" hreflang="fr" lang="fr">Français</a></li>
-            <li><a href="../../it/docs/" hreflang="it" lang="it" aria-current="page">Italiano</a></li>
-            <li><a href="../../pt-br/docs/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+            <li><a href="../../de/install/" hreflang="de" lang="de">Deutsch</a></li>
+            <li><a href="../../install/" hreflang="en" lang="en">English</a></li>
+            <li><a href="../../es/install/" hreflang="es" lang="es">Español</a></li>
+            <li><a href="../../fr/install/" hreflang="fr" lang="fr">Français</a></li>
+            <li><a href="../../it/install/" hreflang="it" lang="it" aria-current="page">Italiano</a></li>
+            <li><a href="../../pt-br/install/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
           </ul>
         </details>
         <a class="icon github" href="https://github.com/sterenn-os/sterenn" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
-        <a class="button primary small" href="../#download">Scarica</a>
+        <a class="button primary small" href="#download">Scarica</a>
         <details class="menu">
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
@@ -95,6 +96,7 @@
           <a class="button primary" href="@ISO_URL@" data-nvidia-href="@ISO_NVIDIA_URL@">Scarica la ISO live</a>
           <p class="note-nvidia">Scheda NVIDIA più vecchia? Scegli la versione AMD o Intel, che usa il driver open source.</p>
           <p class="fine">x86-64<!-- checksum --> · <a href="@ISO_URL@.sha256" data-nvidia-href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_URL@.sha256.sigstore.json" data-nvidia-href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p>
+          <p class="phone-note">Sei su un telefono? Scarica la ISO sul computer dove vuoi installarla. <button type="button" class="button" data-share>Invia questa pagina al tuo computer</button></p>
           <noscript><p class="fine">Versione NVIDIA: <a href="@ISO_NVIDIA_URL@">sterenn-nvidia-live-amd64.iso</a><!-- checksum --> · <a href="@ISO_NVIDIA_URL@.sha256">SHA-256</a> · <a href="@ISO_NVIDIA_URL@.sha256.sigstore.json">firma</a><!-- /checksum --></p></noscript>
           </div></li>
         <li id="usb"><h2>Prepara la chiavetta</h2>
@@ -139,7 +141,7 @@
         <ul>
           <li><a href="../why/">Perché Sterenn OS?</a></li>
           <li><a href="../screenshots/">Screenshot</a></li>
-          <li><a href="../#download">Scarica</a></li>
+          <li><a href="#download">Scarica</a></li>
         </ul>
       </nav>
       <nav aria-labelledby="footer-help">
@@ -161,7 +163,7 @@
         </ul>
       </nav>
     </div>
-    <p class="legal">Costruito su <a href="https://universal-blue.org/">Universal Blue</a>, <a href="https://projectbluefin.io/">Bluefin</a>, <a href="https://fedoraproject.org/">Fedora</a> e <a href="https://system76.com/cosmic">COSMIC</a>. Sterenn OS è un progetto indipendente, non affiliato a questi progetti né approvato da essi. Gli altri nomi e loghi sono marchi dei rispettivi proprietari.</p>
+    <p class="legal">Costruito su <a href="https://fedoraproject.org/">Fedora</a> Atomic e sulle immagini di base di <a href="https://universal-blue.org/">Universal Blue</a>, e ispirato a <a href="https://projectbluefin.io/">Bluefin</a>. Sterenn OS è un progetto indipendente, non affiliato a Fedora, Universal Blue, Bluefin o <a href="https://system76.com/cosmic">COSMIC</a>™ né approvato da essi. Gli altri nomi e loghi sono marchi dei rispettivi proprietari.</p>
   </footer>
 
   <script src="../../site.js"></script>

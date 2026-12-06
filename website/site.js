@@ -1,6 +1,3 @@
-// Lets the styles know that the menus below can open and close.
-document.documentElement.classList.add("js");
-
 // The site root, from this script's own address (site.js sits at the root).
 const siteRoot = new URL(".", document.currentScript.src);
 
@@ -200,14 +197,23 @@ if (searchButton) {
     return [...excerpt.matchAll(/<mark>(.*?)<\/mark>/g)]
       .some(([, word]) => word.replace(/[^\p{L}\p{N}]/gu, "").length >= Math.min(longest, 3));
   };
+  const plain = (text) => (text ?? "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  let queryWords = [];
+  const titled = (sub) => (queryWords.some((word) => plain(sub.title).includes(word)) ? 1 : 0);
+  const weight = (sub) => (sub.weighted_locations ?? []).reduce((sum, at) => sum + (at.balanced_score ?? at.weight ?? 0), 0);
   const results = async (query) => {
     const found = await pagefind.debouncedSearch(query, {}, 150);
     if (found === null) return null;
+    queryWords = query.split(/\s+/).map(plain).filter((word) => word.length >= 2);
     const items = [];
     for (const result of found.results.slice(0, 6)) {
       const data = await result.data();
       if (!close(query, data.excerpt)) continue;
-      for (const sub of (data.sub_results?.length ? data.sub_results : [data]).slice(0, 3)) {
+      // The parts of the page that answer best first: a title with the word
+      // ("Wi-Fi" for wifi), then Pagefind's weight of the words found
+      const subs = [...(data.sub_results?.length ? data.sub_results : [data])];
+      subs.sort((a, b) => titled(b) - titled(a) || weight(b) - weight(a));
+      for (const sub of subs.slice(0, 3)) {
         items.push(`<li><a href="${escape(sub.url)}"><strong>${escape(sub.title ?? data.meta.title)}</strong><span>${sub.excerpt}</span></a></li>`);
       }
     }
@@ -240,16 +246,26 @@ if (searchButton) {
     dialog.showModal();
     dialog.querySelector("input").select();
   };
-  import(new URL("pagefind/pagefind.js", siteRoot).href).then(async (module) => {
-    pagefind = module;
-    await pagefind.options({ baseUrl: siteRoot.pathname });
+  // The search code (45 KB) loads on the first search only: a look at the
+  // index's small entry file tells whether to show the button
+  let loading;
+  const start = async () => {
+    loading ??= import(new URL("pagefind/pagefind.js", siteRoot).href).then(async (module) => {
+      pagefind = module;
+      await pagefind.options({ baseUrl: siteRoot.pathname });
+    });
+    await loading;
+    await open();
+  };
+  fetch(new URL("pagefind/pagefind-entry.json", siteRoot)).then(async (response) => {
+    if (!response.ok) return;
     searchButton.hidden = false;
-    searchButton.addEventListener("click", open);
+    searchButton.addEventListener("click", () => start().catch(() => {}));
     // docs/?search=words: the search opens on them (Sterenn OS Tools'
     // toolbox, when its own search finds nothing better)
     const asked = new URLSearchParams(location.search).get("search");
     if (asked) {
-      await open();
+      await start();
       const input = dialog.querySelector("input");
       input.value = asked;
       input.dispatchEvent(new Event("input"));
@@ -257,7 +273,7 @@ if (searchButton) {
     document.addEventListener("keydown", (event) => {
       if (event.key === "/" && !event.target.closest("input, textarea") && !dialog?.open) {
         event.preventDefault();
-        open();
+        start().catch(() => {});
       }
     });
   }).catch(() => {});
@@ -279,24 +295,40 @@ if (shotLinks.length && window.HTMLDialogElement) {
   let index = 0;
   // Zoom: the picture at its real size, to scroll around on a small screen;
   // offered only when the screen shows it smaller than that
+  // The zoomed picture is scrolled with the arrow keys too: its frame takes
+  // the focus. A whole screen opens on its middle, where the window is.
   const setZoom = (on) => {
     viewer.classList.toggle("zoomed", on);
     zoom.setAttribute("aria-pressed", String(on));
+    if (on) {
+      frame.tabIndex = 0;
+      frame.focus();
+      const whole = image.naturalWidth >= 1920;
+      frame.scrollLeft = whole ? (frame.scrollWidth - frame.clientWidth) / 2 : 0;
+      frame.scrollTop = whole ? (frame.scrollHeight - frame.clientHeight) / 2 : 0;
+    } else {
+      frame.removeAttribute("tabindex");
+    }
   };
   image.addEventListener("load", () => {
     zoom.hidden = image.naturalWidth <= frame.clientWidth + 1 && !viewer.classList.contains("zoomed");
   });
-  // On a phone the whole screen is too small to read: the window alone,
-  // the width of the screen (Zoom shows it at its real size)
-  const narrow = matchMedia("(max-width: 700px)");
+  // The whole screen (1920 px), unless its window would show smaller in it
+  // than on the page, as on a phone or a tablet: then the window alone, the
+  // width of the screen (Zoom shows it at its real size)
+  const alone = (picture) => {
+    const screen = Math.min(innerWidth - 32, (innerHeight - 120) * 16 / 9);
+    return picture.clientWidth > screen * (picture.naturalWidth || 1920) / 1920;
+  };
   const show = (i) => {
     index = (i + shotLinks.length) % shotLinks.length;
     const link = shotLinks[index];
     // A home window has no figure: the link holds the picture
     const figure = link.closest("figure") ?? link;
+    const picture = figure.querySelector("img");
     setZoom(false);
-    image.src = narrow.matches ? figure.querySelector("img").currentSrc || link.href : link.href;
-    image.alt = figure.querySelector("img").alt;
+    image.src = alone(picture) ? picture.currentSrc || link.href : link.href;
+    image.alt = picture.alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
     figcaption?.querySelector(".enlarge")?.remove();
     // ... and the chapter's title is its caption
@@ -324,6 +356,7 @@ if (shotLinks.length && window.HTMLDialogElement) {
     else if (event.target.closest("[data-close]") || event.target === viewer || event.target === frame) viewer.close();
   });
   viewer.addEventListener("keydown", (event) => {
+    if (viewer.classList.contains("zoomed")) return;
     if (event.key === "ArrowLeft") show(index - 1);
     if (event.key === "ArrowRight") show(index + 1);
   });
@@ -337,6 +370,9 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
     navigator.serviceWorker.register(new URL("sw.js", siteRoot), { scope: siteRoot.pathname })
       .then(() => navigator.serviceWorker.ready)
       .then((registration) => {
+        // Not on a connection the visitor asked to spare (Save-Data): only
+        // the pages read are kept then
+        if (navigator.connection?.saveData) return;
         const pages = [...guideNav.querySelectorAll("a")].map((link) => link.href.split("#")[0]);
         const used = performance.getEntriesByType("resource").map((entry) => entry.name);
         registration.active?.postMessage({ guide: [...new Set([...used, ...pages])] });

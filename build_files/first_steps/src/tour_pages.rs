@@ -338,8 +338,8 @@ pub(super) fn linux_rows() -> Vec<Row> {
         ),
         row_button(
             "If you like the terminal",
-            "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all.",
-            "Documentation",
+            "ujust lists the system’s recipes, brew installs command line tools: the guide has them all.",
+            "Sterenn OS guide",
             Action::OpenUri(docs_url()),
         ),
     ]
@@ -685,7 +685,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Who uses this computer?",
     "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow.",
     "Configure",
-    "Documentation",
+    "Sterenn OS guide",
     "This tour and the Keyboard shortcuts app stay in the app library.",
     // Files that do not install here
     "“{}” does not install here",

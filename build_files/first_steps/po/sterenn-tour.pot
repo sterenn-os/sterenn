@@ -52,7 +52,7 @@ msgstr ""
 
 
 
-msgid "Documentation"
+msgid "Sterenn OS guide"
 msgstr ""
 
 msgid "Open"
@@ -718,7 +718,7 @@ msgstr ""
 msgid "If you like the terminal"
 msgstr ""
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
 msgstr ""
 
 msgid "“{}” did not work"

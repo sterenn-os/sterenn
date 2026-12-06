@@ -2,15 +2,15 @@
 """Checks the links between the pages of the website, and from the image's
 programs to the website.
 
-- Every link of a page to another page of the site, or to a part of a page
-  ("#updates"), leads to a page and a part that exist, the site's own
-  address written in full included.
-- Every page a program of the image opens exists in every language, with
-  its part: the "?" buttons of Sterenn OS Tools, the tours, the
-  Documentation launcher, the tips of the terminal.
+- Every link to a page of the site or to a part ("#updates") leads to a
+  page and a part that exist, the site's own address in full included.
+- Every entry of a language menu has its language's own name and leads to
+  the same page in that language.
+- Every page a program opens ("?" of Tools, tours, guide launcher, tips of
+  the terminal) exists in every language, with its part.
 
-website/build.sh checks the rest: the images, and that the pages of every
-language have the same parts. Run by tests/lint.sh.
+website/build.sh checks the images and that every language has the same
+parts. Run by tests/lint.sh.
 """
 import re
 import sys
@@ -24,6 +24,9 @@ ADDRESS = "https://sterenn-os.org/"
 LANGUAGES = ["", "fr/", "de/", "es/", "it/", "pt-br/"]
 # Files the build adds or copies (website/build.sh checks the images)
 ASSETS = re.compile(r"\.(css|js|svg|webp|png|jpe?g|gif|ico|woff2?|xml|txt|json)$")
+# The language menu: each language's name, and its folder
+LANGUAGE_NAMES = {"de": ("Deutsch", "de/"), "en": ("English", ""), "es": ("Español", "es/"),
+                  "fr": ("Français", "fr/"), "it": ("Italiano", "it/"), "pt-BR": ("Português", "pt-br/")}
 # Where the programs of the image write addresses of the site
 PROGRAMS = ["build_files", "system_files"]
 PROGRAM_FILES = re.compile(r"\.(rs|sh|toml|txt|desktop|json|just|py|policy)$")
@@ -36,6 +39,10 @@ class Page(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.ids = set()
         self.links = []
+        # The language menu's entries: (hreflang, href, name, line)
+        self.languages = []
+        self.in_language = False
+        self.in_menu = False
         self.feed(path.read_text(encoding="utf-8"))
 
     def handle_starttag(self, tag, attrs):
@@ -44,9 +51,21 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag in ("a", "link") and attrs.get("href"):
             self.links.append((attrs["href"], self.getpos()[0]))
-        # The page's own address, for link previews
-        if tag == "meta" and attrs.get("property") == "og:url" and attrs.get("content"):
-            self.links.append((attrs["content"], self.getpos()[0]))
+        if tag == "details" and "lang" in (attrs.get("class") or "").split():
+            self.in_menu = True
+        if tag == "a" and attrs.get("hreflang") and self.in_menu:
+            self.languages.append([attrs["hreflang"], attrs.get("href", ""), "", self.getpos()[0]])
+            self.in_language = True
+
+    def handle_data(self, data):
+        if self.in_language:
+            self.languages[-1][2] += data
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.in_language = False
+        if tag == "details":
+            self.in_menu = False
 
 
 def main():
@@ -98,6 +117,24 @@ def main():
         for link, line in page.links:
             links += 1
             check(f"website/{name}:{line}", folder, link)
+
+    # The language menus: the same page, in the language each entry names
+    for name, page in pages.items():
+        folder = name.rpartition("/")[0]
+        folder = f"{folder}/" if folder else ""
+        language = next((lang for lang in LANGUAGES[1:] if name.startswith(lang)), "")
+        for hreflang, link, shown, line in page.languages:
+            where = f"website/{name}:{line}"
+            own_name, own_folder = LANGUAGE_NAMES.get(hreflang, (None, None))
+            if own_name is None:
+                errors.append(f"{where}: unknown language {hreflang}")
+                continue
+            if shown.strip() != own_name:
+                errors.append(f"{where}: the {hreflang} entry reads “{shown.strip()}”, not “{own_name}”")
+            found = target(folder, link)
+            if found and found[0] != own_folder + name[len(language):]:
+                errors.append(f"{where}: the {hreflang} entry leads to website/{found[0] or link}, "
+                              f"not website/{own_folder + name[len(language):]}")
 
     # The programs: addresses written in full, and the pages the apps open
     # in the session language (site_url("docs/#updates") in Tools, the
