@@ -34,7 +34,7 @@ Cuando nadie más es administrador, se pone una contraseña nueva desde la memor
 
 1. Conecta la memoria USB y arranca el ordenador desde ella, como para la instalación.
 2. Cuando aparezca el escritorio de Sterenn OS, y si tu teclado no es estadounidense, añade primero su distribución: consulta [Cambiar la distribución del teclado](../look/#keyboard-layout). Luego abre **Terminal** con [[Ctrl]] + [[Alt]] + [[T]]. Escribe `sterenn-reset-password` y pulsa [[Intro]].
-3. Escribe la frase de contraseña del disco si se pide. Elige tu cuenta y escribe dos veces la contraseña nueva.
+3. Escribe la frase de contraseña del disco si se pide. Elige tu cuenta y escribe dos veces la contraseña nueva. Las preguntas están en inglés: *Passphrase* (la frase de contraseña del disco), *Which system* y *Account* (escribe el número del sistema y luego el de la cuenta), *New password* y *The same password again* (la contraseña nueva, dos veces).
 4. Reinicia el ordenador y quita la memoria USB. Inicia sesión con la contraseña nueva.
 
 > warn: **Un niño podría hacer lo mismo.** Cualquiera que arranque el ordenador desde una memoria USB puede poner una contraseña nueva. Pon una contraseña en la BIOS (UEFI) y desactiva el arranque desde USB: consulta [Control parental: lo que no puede impedir](../parental/#limits).

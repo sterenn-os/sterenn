@@ -170,7 +170,7 @@ impl Page {
                 state_row(
                     Standing::Good,
                     trimmed("Installed and in use."),
-                    tr("You use the NVIDIA edition, with NVIDIA's own driver.").to_owned(),
+                    tr("You use the NVIDIA edition, with NVIDIA’s own driver.").to_owned(),
                     none(),
                 ),
                 NVIDIA_IN_USE,
@@ -178,7 +178,7 @@ impl Page {
             (Some(true), Some(DriverKey::Missing)) => (
                 state_row(
                     Standing::Warns,
-                    tr("NVIDIA's driver waits for your OK").to_owned(),
+                    tr("NVIDIA’s driver waits for your OK").to_owned(),
                     tr("Secure Boot does not let it load yet.").to_owned(),
                     self.button(Job::DriverKey, "Allow", true),
                 ),
@@ -197,7 +197,7 @@ impl Page {
                 state_row(
                     Standing::Plain("pci-card-symbolic"),
                     trimmed("The open driver is in use."),
-                    tr("Linux's own driver works with this card.").to_owned(),
+                    tr("Linux’s own driver works with this card.").to_owned(),
                     self.button(Job::Nvidia, "Use it", true),
                 ),
                 NVIDIA_SWITCH,
@@ -223,7 +223,7 @@ impl Page {
             self.row(
                 "preferences-system-symbolic",
                 "Firmware settings (BIOS/UEFI)",
-                "Restart into the computer's own settings: boot order, virtualization, Secure Boot…",
+                "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
                 self.button(Job::Firmware, "Restart", false),
             )
         } else {

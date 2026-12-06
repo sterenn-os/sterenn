@@ -29,7 +29,7 @@ pub const TEXTS: &[&str] = &[
     "The guided tour of the first start.",
     "Talk to someone",
     "Ask a question",
-    "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough.",
+    "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough.",
     "Report a problem",
     "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account.",
     "Report",
@@ -182,7 +182,7 @@ impl Page {
             .add(row(
                 "dialog-question-symbolic",
                 tr("Ask a question"),
-                "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an e-mail address is enough.",
+                "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough.",
                 open(Message::Questions),
             ))
             .add(

@@ -246,13 +246,14 @@ sed "s|/usr/libexec/sterenn-system-info|${STUBS}/system-info|" \
 chmod +x "${T}/sterenn-report-bug"
 stub system-info 'echo "Image: test"'
 stub getent 'printf "%s\n" "root:x:0:0:root:/root:/bin/bash" \
-    "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash"'
+    "marie:x:1000:1000:Marie Dupont,,,:/home/marie:/bin/bash" "lea:x:1001:1001:Léa:/home/lea:/bin/bash" \
+    "tom:x:1002:1002:Tom:/home/tom:/bin/bash"'
 run HOME=/home/marie \
-    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by Marie; /root kept" \
+    STERENN_REPORT_ERROR="Could not write /home/lea/.config/x for Léa (lea), asked by MARIE; Tom's tomatoes; /root kept" \
     "${T}/sterenn-report-bug" url
 report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.argv[1]))' "${output}")"
-{ [[ "${status}" == 0 && "${report}" == *"/root kept"* ]] \
-    && ! grep -qiE "lea|léa|marie|dupont" <<<"${report}"; } \
+{ [[ "${status}" == 0 && "${report}" == *"/root kept"* && "${report}" == *"<user>'s tomatoes"* ]] \
+    && ! grep -qiE "lea|léa|marie|dupont|\btom\b" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name: ${report}"
 
 echo "scripts: ${pass} checks passed, ${failures} failed"

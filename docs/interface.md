@@ -95,6 +95,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   the theme's. Symbols come from the icon theme through `style::symbol`.
 - Screenshots, of the website, the README and the guide, are in dark mode
   and in English.
+- Pictures carry no SVG filter: a window would blur them again each time
+  it opens. A soft edge is a gradient, or a small picture blurred
+  beforehand (`branding/tour/build.py`).
 
 ## What the lint checks
 
@@ -107,3 +110,4 @@ When a rule does not fit, the rule changes here, for every app at once.
 - A color written in the code rather than taken from the theme.
 - A title size other than the tour's and the page header's.
 - A window that ends without `sterenn_apps::quit`.
+- An SVG filter in a picture of `system_files`.

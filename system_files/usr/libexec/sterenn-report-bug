@@ -25,20 +25,34 @@ info="$(/usr/libexec/sterenn-system-info)"
 if [[ -n "${STERENN_REPORT_ERROR:-}" ]]; then
     # The error may name the home folder or an account, a child's first
     # name among them: hide every person's account and name, the report is
-    # public
+    # public. Names of 2 letters or more, as whole words in any case ("Jo",
+    # not the "jo" of "jobs")
+    export LC_ALL=C.UTF-8
     error="${STERENN_REPORT_ERROR//"${HOME:-/nonexistent}"/'~'}"
+    declare -A hidden=()
     while IFS=: read -r name _ uid _ gecos _; do
         if ! [[ "${uid}" =~ ^[0-9]+$ ]] || (( uid < 1000 || uid >= 60000 )); then
             continue
         fi
-        full="${gecos%%,*}"
-        read -ra words <<<"${full}"
-        for word in "${name}" "${full}" "${words[@]}"; do
-            if [[ ${#word} -ge 3 ]]; then
-                error="${error//"${word}"/<user>}"
+        words="${name} ${gecos%%,*}"
+        for word in ${words//[^[:alnum:]]/ }; do
+            if (( ${#word} >= 2 )); then
+                hidden["${word,,}"]=1
             fi
         done
     done < <(getent passwd)
+    shown=""
+    while [[ "${error}" =~ ^([^[:alnum:]]*)([[:alnum:]]+) ]]; do
+        word="${BASH_REMATCH[2]}"
+        shown+="${BASH_REMATCH[1]}"
+        if [[ -n "${hidden["${word,,}"]:-}" ]]; then
+            shown+="<user>"
+        else
+            shown+="${word}"
+        fi
+        error="${error:${#BASH_REMATCH[0]}}"
+    done
+    error="${shown}${error}"
     info+=$'\n\nError:\n'"${error}"
 fi
 url="${form}&system-info=$(printf '%s\n' "${info}" | jq -sRr @uri)"

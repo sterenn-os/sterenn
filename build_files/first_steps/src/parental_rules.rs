@@ -365,7 +365,7 @@ impl Rules {
 /// The day of the week `days` days after `weekday` (1 = Monday ... 7 =
 /// Sunday)
 pub fn add_days(weekday: u32, days: i64) -> u32 {
-    (i64::from(weekday) - 1 + days).rem_euclid(7) as u32 + 1
+    (i64::from(weekday) - 1).saturating_add(days).rem_euclid(7) as u32 + 1
 }
 
 /// Account names this feature accepts (what useradd makes by default)

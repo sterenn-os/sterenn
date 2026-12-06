@@ -462,86 +462,71 @@ pub struct Report {
 
 /// A custom shortcut list (RON map) without the shortcuts that start a
 /// program (Spawn): the list kept, and how many were left out. None when
-/// the text is not a map.
-pub fn without_programs(ron: &str) -> Option<(String, usize)> {
-    let text = ron.trim();
-    let inner = text.strip_prefix('{')?.strip_suffix('}')?;
-    // Top-level entries, split at commas outside brackets and strings
-    let (mut entries, mut current) = (Vec::new(), String::new());
-    let (mut depth, mut in_string, mut escaped) = (0i32, false, false);
-    for c in inner.chars() {
-        if in_string {
-            current.push(c);
-            match c {
-                _ if escaped => escaped = false,
-                '\\' => escaped = true,
-                '"' => in_string = false,
-                _ => {}
-            }
+/// the text is not a map. RON itself reads the list, and the kept entries
+/// are written as it read them, so COSMIC reads the same thing.
+pub fn without_programs(text: &str) -> Option<(String, usize)> {
+    let Entries(entries) = ron::from_str(text).ok()?;
+    let mut out = String::from("{\n");
+    let (mut kept, mut left_out) = (0, 0);
+    for (key, value) in entries {
+        if holds_text(&value.into_rust().ok()?) {
+            left_out += 1;
             continue;
         }
-        match c {
-            '"' => in_string = true,
-            '(' | '[' | '{' => depth += 1,
-            ')' | ']' | '}' => depth -= 1,
-            ',' if depth == 0 => {
-                entries.push(std::mem::take(&mut current));
-                continue;
-            }
-            _ => {}
-        }
-        if depth < 0 {
-            return None;
-        }
-        current.push(c);
-    }
-    if in_string || depth != 0 {
-        return None;
-    }
-    entries.push(current);
-    let mut kept = Vec::new();
-    let mut left_out = 0;
-    for entry in entries.iter().map(|e| e.trim()).filter(|e| !e.is_empty()) {
-        let value = value_of(entry)?;
-        if value.trim_start().starts_with("Spawn") {
-            left_out += 1;
-        } else {
-            kept.push(entry);
-        }
-    }
-    let mut out = String::from("{\n");
-    for entry in kept {
-        out.push_str("    ");
-        out.push_str(entry);
-        out.push_str(",\n");
+        kept += 1;
+        out.push_str(&format!(
+            "    {}: {},\n",
+            key.trim().get_ron(),
+            value.trim().get_ron()
+        ));
     }
     out.push('}');
-    Some((out, left_out))
+    // Read again: what is written holds the kept shortcuts and nothing else
+    let Entries(written) = ron::from_str(&out).ok()?;
+    let clean = written.len() == kept
+        && written
+            .into_iter()
+            .all(|(_, value)| value.into_rust().is_ok_and(|value| !holds_text(&value)));
+    clean.then_some((out, left_out))
 }
 
-/// The value of a map entry: what follows the first ':' outside brackets
-/// and strings
-fn value_of(entry: &str) -> Option<&str> {
-    let (mut depth, mut in_string, mut escaped) = (0i32, false, false);
-    for (i, c) in entry.char_indices() {
-        if in_string {
-            match c {
-                _ if escaped => escaped = false,
-                '\\' => escaped = true,
-                '"' => in_string = false,
-                _ => {}
+/// The entries of a RON map, each key and value as its RON text
+struct Entries<'a>(Vec<(&'a ron::value::RawValue, &'a ron::value::RawValue)>);
+
+impl<'de: 'a, 'a> serde::Deserialize<'de> for Entries<'a> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Visit<'a>(std::marker::PhantomData<&'a ()>);
+        impl<'de: 'a, 'a> serde::de::Visitor<'de> for Visit<'a> {
+            type Value = Entries<'a>;
+            fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+                f.write_str("a map")
             }
-            continue;
+            fn visit_map<M: serde::de::MapAccess<'de>>(
+                self,
+                mut map: M,
+            ) -> Result<Self::Value, M::Error> {
+                let mut entries = Vec::new();
+                while let Some(entry) = map.next_entry()? {
+                    entries.push(entry);
+                }
+                Ok(Entries(entries))
+            }
         }
-        match c {
-            '"' => in_string = true,
-            '(' | '[' | '{' => depth += 1,
-            ')' | ']' | '}' => depth -= 1,
-            ':' if depth == 0 => return Some(&entry[i + 1..]),
-            _ => {}
-        }
+        deserializer.deserialize_map(Visit(std::marker::PhantomData))
     }
-    None
+}
+
+/// Whether a shortcut's action holds text: a program to start
+/// (Spawn("…")). No other action takes text, so any one that does is left
+/// out with them.
+fn holds_text(value: &ron::Value) -> bool {
+    match value {
+        ron::Value::String(_) | ron::Value::Bytes(_) | ron::Value::Char(_) => true,
+        ron::Value::Seq(items) => items.iter().any(holds_text),
+        ron::Value::Map(map) => map.iter().any(|(k, v)| holds_text(k) || holds_text(v)),
+        ron::Value::Option(Some(inner)) => holds_text(inner),
+        _ => false,
+    }
 }
 
 /// A wallpaper setting that points outside the system's pictures (the
@@ -804,6 +789,29 @@ mod tests {
         assert_eq!(without_programs("{}"), Some(("{\n}".to_owned(), 0)));
         assert_eq!(without_programs("Spawn(\"x\")"), None);
         assert_eq!(without_programs("{ (key: \"a\": Spawn(\"x\") }"), None);
+        // Other ways RON has to write the same: comments, raw names, other
+        // white space, raw strings
+        for custom in [
+            "{ (modifiers: [Super], key: \"t\"): /**/Spawn(\"touch x\") }",
+            "{ (modifiers: [Super], key: \"t\"): r#Spawn(\"touch x\") }",
+            "{ (modifiers: [Super], key: \"t\"): \u{200e}Spawn(\"touch x\") }",
+            "{ (modifiers: [Super], key: \"t\"): Spawn(/* c */ r\"touch x\"), }",
+            "{ (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal), \
+               (modifiers: [Super], key: \"t\"): Spawn(\"touch x\"), \
+               (modifiers: [Super], key: r#\"c\"d\"#): System(Terminal) }",
+        ] {
+            let (kept, left_out) = without_programs(custom).unwrap();
+            assert_eq!(left_out, 1, "{custom}");
+            assert!(!kept.contains("touch"), "{custom}: {kept}");
+        }
+        let (kept, _) = without_programs(
+            "{ (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal), // a comment\n }",
+        )
+        .unwrap();
+        assert_eq!(
+            kept,
+            "{\n    (modifiers: [Super], key: r#\"a\"b\"#): System(Terminal),\n}"
+        );
     }
 
     #[test]

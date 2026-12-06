@@ -78,7 +78,7 @@ index 2a087ea..f45b726 100644
 +
 +# Sterenn OS: "Switch user"
 +switch-user = Cambia utente
-+switch-user-shortcut = Super + Ctrl + ESC
++switch-user-shortcut = Super + Ctrl + Esc
 diff --git a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
 index 855b78e..1597abc 100644
 --- a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl

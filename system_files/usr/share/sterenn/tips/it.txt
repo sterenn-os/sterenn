@@ -4,7 +4,7 @@ Installa le app da **COSMIC Store**: Flathub e le app di COSMIC.
 Installa strumenti da riga di comando con `brew search` e `brew install`.
 `ujust` elenca tutte le scorciatoie, `ujust --choose` ne sceglie una da un menu.
 **Sviluppi software?** `ujust install-dev-tools` aggiunge Docker, IDE e strumenti di virtualizzazione.
-Ti serve un pacchetto di un'altra distribuzione? `distrobox create` avvia Ubuntu, Arch... in un container.
+Ti serve un pacchetto di un’altra distribuzione? `distrobox create` avvia Ubuntu, Arch... in un container.
 **Tailscale è incluso**: accedi con `sudo tailscale up`.
 Hai perso lo stile di Sterenn OS? `ujust reset-cosmic-theme` lo ripristina.
 `ujust install-cli-tools` aggiunge strumenti pratici per il terminale.

@@ -43,8 +43,8 @@ pub const TEXTS: &[&str] = &[
     "{} disk",
     "{} GB",
     "{} TB",
-    "SSD",
-    "hard disk",
+    "{} SSD",
+    "{} hard disk",
     "Linux format ({})",
     "Windows format (NTFS)",
     "Windows and Mac format (exFAT)",
@@ -105,11 +105,8 @@ impl Disk {
 
     /// The row's caption: size and kind, format, then its state or a tip
     pub fn caption(&self) -> String {
-        let mut parts = vec![format!(
-            "{} {}",
-            size_text(self.size),
-            tr(if self.ssd { "SSD" } else { "hard disk" })
-        )];
+        let kind = tr(if self.ssd { "{} SSD" } else { "{} hard disk" });
+        let mut parts = vec![fill(kind, &size_text(self.size))];
         let linux = matches!(self.fstype.as_str(), "ext4" | "btrfs" | "xfs");
         match self.fstype.as_str() {
             "ntfs" => parts.push(tr("Windows format (NTFS)").to_owned()),
@@ -170,7 +167,7 @@ fn shown_path(path: &str) -> String {
 pub fn size_text(bytes: u64) -> String {
     const GB: u64 = 1_000_000_000;
     if bytes >= 1000 * GB {
-        let tenths = (bytes + 50 * GB) / (100 * GB);
+        let tenths = bytes.saturating_add(50 * GB) / (100 * GB);
         let number = if tenths.is_multiple_of(10) {
             (tenths / 10).to_string()
         } else {
