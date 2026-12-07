@@ -33,6 +33,24 @@ done
 mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
+# What runs as root (the parental service, the Family folder, the login
+# check) is built from core/ and pam/ alone: a new crate there is code that
+# runs as root, so it is reviewed and added to this list first
+for package in core:serde_json pam:; do
+    manifest="build_files/first_steps/${package%%:*}/Cargo.toml"
+    allowed=" ${package#*:} "
+    for crate in $(awk '/^\[/ {
+            deps = /^\[(target\..*\.)?(build-)?dependencies\]$/
+            if (/^\[(target\..*\.)?(build-)?dependencies\.[^]]+\]$/) { sub(/^.*dependencies\./, ""); sub(/\]$/, ""); print }
+            next
+        }
+        deps && /^[A-Za-z0-9_-]+ *=/ { sub(/ *=.*/, ""); print }' "${manifest}"); do
+        if [[ "${allowed}" != *" ${crate} "* ]]; then
+            echo "${manifest}: ${crate} would run as root: tests/lint.sh lists the crates allowed there"
+            exit 1
+        fi
+    done
+done
 
 # The Fedora release the image is built on has a Sterenn OS release name, and
 # each name is one word without accents (build_files/release-names)
