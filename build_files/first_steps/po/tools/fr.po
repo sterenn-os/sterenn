@@ -116,9 +116,6 @@ msgstr "Utiliser celle-ci"
 msgid "No older version found."
 msgstr "Aucune version plus ancienne trouvée."
 
-msgid "{y}-{m}-{d}"
-msgstr "{d}/{m}/{y}"
-
 msgid "Updates are paused"
 msgstr "Les mises à jour sont en pause"
 
@@ -1441,6 +1438,9 @@ msgstr "{} applications fournies avec Sterenn OS ont été supprimées"
 
 msgid "Repair puts them back in one click."
 msgstr "Réparer les remet en un clic."
+
+msgid "Repair puts it back in one click."
+msgstr "Réparer la remet en un clic."
 
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "Le pilote de NVIDIA attend votre accord"

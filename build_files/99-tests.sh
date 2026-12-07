@@ -303,6 +303,11 @@ test "$(find /usr/share/backgrounds -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_
 test ! -e /usr/share/backgrounds/cosmic
 test -z "$(find /usr/share/backgrounds -type f -exec sha256sum {} + | cut -d' ' -f1 | sort | uniq -d)"
 grep -q '^LOGO=sterenn-logo$' /usr/lib/os-release
+# Sterenn OS's logo, not Fedora's, behind the logo files programs ask for
+for logo in fedora-gdm-logo fedora-logo-icon fedora-logo-small fedora-logo-sprite \
+    fedora-logo fedora_logo_med fedora_whitelogo_med system-logo-white; do
+    cmp "/ctx/system_files/sterenn/usr/share/pixmaps/${logo}.png" "/usr/share/pixmaps/${logo}.png"
+done
 # The release's name and the version as people read it, with F for Fedora
 # (Sterenn OS Polaris, F45.20261130.1); the machine identifiers keep the
 # numbers alone (40-image-info.sh)

@@ -1164,9 +1164,6 @@ msgid "{count} today, the last at {time}, in {name}'s session."
 msgstr "{count} aujourd’hui, le dernier à {time}, dans la session de {name}."
 
 # Opens the parental code's dialog
-msgid "Change it…"
-msgstr "Le changer…"
-
 msgid "Computer start"
 msgstr "Démarrage de l’ordinateur"
 

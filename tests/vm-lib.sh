@@ -1507,8 +1507,8 @@ EOF_COLOR
 # Add stayed off, and the box took no more keys). The box and Add are found
 # from the top left corner of the Tools window (active_window_corner); the
 # menu opens at the pointer, Paste third.
-WEB_APPS_FIELD=(740 552)
-WEB_APPS_ADD=(865 548)
+WEB_APPS_FIELD=(740 544)
+WEB_APPS_ADD=(865 540)
 WEB_APPS_MENU_PASTE=(35 91)
 
 # active_window_corner <screenshot>

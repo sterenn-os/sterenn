@@ -19,8 +19,8 @@ impl<T: Tour> App<T> {
         let page = &self.pages[self.page_i];
         let last = self.page_i + 1 == self.pages.len();
 
-        // Buttons, as in cosmic-initial-setup: a link on the left, Back and
-        // the suggested action on the right
+        // Buttons, as in cosmic-initial-setup: one on the left, Back and the
+        // suggested action on the right
         let close_label = if self.mode == Mode::Live {
             "Keep trying"
         } else {
@@ -36,7 +36,7 @@ impl<T: Tour> App<T> {
                 Element::from(widget::button::standard(tr("Later")).on_press(Message::Exit))
             }
         } else {
-            Element::from(widget::button::link(tr(close_label)).on_press(Message::Exit))
+            Element::from(widget::button::standard(tr(close_label)).on_press(Message::Exit))
         };
         // Between them, what installs (where the pages started it)
         let mut button_row = widget::row::with_capacity(4)
@@ -78,15 +78,15 @@ impl<T: Tour> App<T> {
         });
 
         // (A child's first page welcomes it by its first name; a list of
-        // apps open has its own title, on the left under the way back to
-        // the page, as in Tools)
+        // apps open has its own title, and Back at the bottom returns to the
+        // page: one way back, as on every step of the tour)
         let title: Element<'_, Message> = match (&page.body, &self.child, self.sub) {
-            (Body::Profiles | Body::Essentials(_), _, Some(n)) => style::below_up_link(
-                style::up_link(tr(page.title), Some(Message::Sub(None))),
+            (Body::Profiles | Body::Essentials(_), _, Some(n)) => {
                 text::title2(tr(CATEGORIES[n].title))
+                    .center()
                     .width(Length::Fill)
-                    .into(),
-            ),
+                    .into()
+            }
             (Body::ChildLook, Some(child), _) => text::title2(child.welcome())
                 .center()
                 .width(Length::Fill)

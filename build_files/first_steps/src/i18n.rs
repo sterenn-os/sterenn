@@ -306,12 +306,18 @@ fn italian(before: &str, value: &str) -> String {
     before.to_owned()
 }
 
-/// Spanish: one o'clock is singular, "a la 1:30" rather than "a las 1:30"
+/// Spanish: one o'clock is singular, "a la 01:30" rather than "a las 01:30"
+/// (the apps write hours with two digits), at the start of a sentence too
 fn spanish(before: &str, value: &str) -> String {
-    match before.strip_suffix("a las ") {
-        Some(rest) if value.starts_with("1:") => format!("{rest}a la "),
-        _ => before.to_owned(),
+    if !(value.starts_with("1:") || value.starts_with("01:")) {
+        return before.to_owned();
     }
+    for (plural, singular) in [("a las ", "a la "), ("A las ", "A la ")] {
+        if let Some(rest) = before.strip_suffix(plural) {
+            return format!("{rest}{singular}");
+        }
+    }
+    before.to_owned()
 }
 
 #[cfg(test)]
@@ -344,6 +350,12 @@ mod tests {
         );
         assert_eq!(it("Fedel {}", "8 GB"), "Fedel 8 GB");
         assert_eq!(spanish("Se cierra a las ", "1:30"), "Se cierra a la ");
+        assert_eq!(
+            spanish("Comprobado hoy a las ", "01:30"),
+            "Comprobado hoy a la "
+        );
+        assert_eq!(spanish("A las ", "01:05"), "A la ");
+        assert_eq!(spanish("A las ", "10:05"), "A las ");
         assert_eq!(spanish("Se cierra a las ", "13:30"), "Se cierra a las ");
         assert_eq!(spanish("Se cierra a las ", "21:00"), "Se cierra a las ");
     }

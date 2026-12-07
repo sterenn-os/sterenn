@@ -501,12 +501,12 @@ impl Page {
         let mut body = widget::column::with_capacity(8)
             .align_x(Alignment::Center)
             .push(text::title3(tr("Toolbox")))
-            // The same 8 px seen between the title, the card and the search
-            // (the card is 4 px lower than its place, the title's line has
-            // room under its letters)
+            // 11 px seen between the title and the card (the card is 4 px
+            // lower than its place, the title's line has room under its
+            // letters), 12 px between the card and the search
             .push(widget::space::vertical().height(2))
             .push(status)
-            .push(widget::space::vertical().height(6))
+            .push(widget::space::vertical().height(12))
             .push(search);
         if self.query.trim().is_empty() {
             let shown = |tool: &Tool| {

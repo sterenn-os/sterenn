@@ -116,9 +116,6 @@ msgstr "Diese verwenden"
 msgid "No older version found."
 msgstr "Keine ältere Version gefunden."
 
-msgid "{y}-{m}-{d}"
-msgstr "{d}.{m}.{y}"
-
 msgid "Updates are paused"
 msgstr "Updates sind pausiert"
 
@@ -893,10 +890,10 @@ msgid "{} TB"
 msgstr "{} TB"
 
 msgid "{} SSD"
-msgstr "{}-SSD"
+msgstr "SSD mit {}"
 
 msgid "{} hard disk"
-msgstr "{}-Festplatte"
+msgstr "Festplatte mit {}"
 
 msgid "Linux format ({})"
 msgstr "Linux-Format ({})"
@@ -1440,6 +1437,9 @@ msgid "{} apps that come with Sterenn OS were removed"
 msgstr "{} Apps von Sterenn OS wurden entfernt"
 
 msgid "Repair puts them back in one click."
+msgstr "Reparieren holt sie mit einem Klick zurück."
+
+msgid "Repair puts it back in one click."
 msgstr "Reparieren holt sie mit einem Klick zurück."
 
 msgid "NVIDIA’s driver waits for your OK"
