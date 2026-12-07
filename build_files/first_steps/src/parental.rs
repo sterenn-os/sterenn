@@ -28,6 +28,7 @@ use sterenn_apps::{
 
 mod parental_access;
 mod parental_accounts;
+mod parental_add_view;
 mod parental_agent;
 mod parental_ages;
 mod parental_apps_page;
