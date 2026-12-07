@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Appareils · Guide de Sterenn OS</title>
-  <meta name="description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
+  <meta name="description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/fr/docs/devices/">
   <meta property="og:title" content="Appareils · Guide de Sterenn OS">
-  <meta property="og:description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
+  <meta property="og:description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,6 +91,7 @@
               <li><a href="#printers">Imprimer et numériser</a></li>
               <li><a href="#wifi">Wi-Fi, son, Bluetooth</a></li>
               <li><a href="#displays">Écrans</a></li>
+              <li><a href="#drawing-tablets">Tablettes graphiques</a></li>
               <li><a href="#battery">Batterie</a></li>
               <li><a href="#computer-name">Le nom de l’ordinateur</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
@@ -143,6 +144,18 @@
     </section>
 
     <section class="block">
+      <h2 id="drawing-tablets">Tablettes graphiques</h2>
+      <p>La plupart des tablettes graphiques marchent dès qu’elles sont branchées : le stylet déplace le pointeur, et appuyer plus fort trace un trait plus épais dans Krita ou GIMP. Avec plusieurs écrans, <b>Paramètres</b> choisit l’écran que couvre le stylet, dans <b>Périphériques d’entrée</b>.</p>
+      <p>Pour régler les boutons du stylet et de la tablette, ou pour une tablette que Linux ne connaît pas, installez OpenTabletDriver :</p>
+      <ol class="do">
+        <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Tablette graphique</b> : elle apparaît dès qu’une tablette est branchée.</li>
+        <li>À côté d’OpenTabletDriver, cliquez sur <b>Installer</b>, puis tapez le mot de passe d’un administrateur.</li>
+        <li>Ouvrez <b>OpenTabletDriver</b>, choisissez la zone de la tablette où vous dessinez, l’écran qu’elle couvre et le rôle de chaque bouton, puis cliquez sur <b>Save</b>.</li>
+      </ol>
+      <p>Il marche dans tous les comptes, ceux des enfants compris, et chaque compte garde ses propres réglages. Il remplace le pilote de Linux : <b>Supprimer</b>, sur la même page, lui rend la tablette.</p>
+    </section>
+
+    <section class="block">
       <h2 id="battery">Ménager la batterie</h2>
       <p>Un portable qui reste branché toute la journée garde sa batterie plus longtemps s’il ne la charge pas à 100 %.</p>
       <ol class="do">
@@ -166,6 +179,7 @@
       </figure>
       <!-- /shot -->
       <p>Les espaces et les accents deviennent ce qu’un réseau accepte : <em>Portable de Léa</em> devient <code>Portable-de-Lea</code>. La même page montre de quoi l’ordinateur est fait.</p>
+      <p>Sur un portable ASUS, elle propose aussi <b>ROG Control Center</b>, qui règle les ventilateurs, l’éclairage du clavier et les performances : cliquez sur <b>Installer</b> à côté du modèle et tapez le mot de passe d’un administrateur, puis cliquez sur <b>Ouvrir</b>.</p>
     </section>
 
     <section class="block">
@@ -184,6 +198,8 @@
             <pre tabindex="0"><code>ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
 ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé du pilote
 ujust update-firmware             # mises à jour du micrologiciel
+ujust install-opentabletdriver    # OpenTabletDriver, pour tous les comptes
+ujust install-asus                # portables ASUS : ROG Control Center
 hostnamectl hostname NOM          # renommer l'ordinateur</code></pre>
             <button type="button" class="copy" data-copy>Copier</button>
           </div>

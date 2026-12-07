@@ -46,6 +46,11 @@ pub struct State {
     pub(super) version: Option<String>,
     /// The name of its release ("Polaris", os-release)
     pub(super) release: Option<String>,
+    /// The drawing tablets plugged in, and OpenTabletDriver installed
+    pub(super) tablets: devices::Tablets,
+    pub(super) tablet_driver: bool,
+    /// An ASUS laptop: whether ROG Control Center is installed
+    pub(super) asus: Option<bool>,
 }
 
 /// The tools whose tile depends on the computer, known before the first
@@ -60,6 +65,8 @@ pub(super) struct Present {
     /// Other disks (lsblk: a few milliseconds)
     pub(super) disks: bool,
     pub(super) nvidia: bool,
+    /// A drawing tablet plugged in, or OpenTabletDriver waiting for one
+    pub(super) tablet: bool,
 }
 
 impl Present {
@@ -68,6 +75,7 @@ impl Present {
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),
             disks: !crate::disks::read().is_empty(),
             nvidia: crate::edition::nvidia().is_some(),
+            tablet: !devices::Tablets::read().is_empty() || devices::driver_installed(),
         }
     }
 }
@@ -264,6 +272,9 @@ pub fn read_state() -> State {
         storage: crate::maintenance::disk(),
         version: crate::edition::image_version(),
         release: crate::edition::release_name(),
+        tablets: devices::Tablets::read(),
+        tablet_driver: has(devices::OTD),
+        asus: devices::asus(),
     }
 }
 

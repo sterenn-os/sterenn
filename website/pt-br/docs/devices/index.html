@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dispositivos · Guia do Sterenn OS</title>
-  <meta name="description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
+  <meta name="description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/pt-br/docs/devices/">
   <meta property="og:title" content="Dispositivos · Guia do Sterenn OS">
-  <meta property="og:description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
+  <meta property="og:description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,6 +91,7 @@
               <li><a href="#printers">Imprimir e digitalizar</a></li>
               <li><a href="#wifi">Wi-Fi, som, Bluetooth</a></li>
               <li><a href="#displays">Telas</a></li>
+              <li><a href="#drawing-tablets">Mesas digitalizadoras</a></li>
               <li><a href="#battery">Bateria</a></li>
               <li><a href="#computer-name">O nome do computador</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
@@ -143,6 +144,18 @@
     </section>
 
     <section class="block">
+      <h2 id="drawing-tablets">Mesas digitalizadoras</h2>
+      <p>A maioria das mesas digitalizadoras funciona assim que é conectada: a caneta move o ponteiro, e pressionar mais forte desenha uma linha mais grossa no Krita ou no GIMP. Com várias telas, as <b>Configurações</b> escolhem a tela que a caneta cobre, em <b>Dispositivos de entrada</b>.</p>
+      <p>Para configurar os botões da caneta e da mesa, ou para uma mesa que o Linux não conhece, instale o OpenTabletDriver:</p>
+      <ol class="do">
+        <li>Abra as <b>Ferramentas do Sterenn OS</b> e depois <b>Mesa digitalizadora</b>: ela aparece assim que uma mesa é conectada.</li>
+        <li>Ao lado de OpenTabletDriver, clique em <b>Instalar</b> e digite a senha de um administrador.</li>
+        <li>Abra o <b>OpenTabletDriver</b>, escolha a área da mesa onde você desenha, a tela que ela cobre e o que cada botão faz, e clique em <b>Save</b>.</li>
+      </ol>
+      <p>Ele funciona em todas as contas, inclusive nas das crianças, e cada conta mantém as próprias configurações. Ele substitui o driver do próprio Linux: <b>Remover</b>, na mesma página, devolve a mesa a ele.</p>
+    </section>
+
+    <section class="block">
       <h2 id="battery">Poupar a bateria</h2>
       <p>Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.</p>
       <ol class="do">
@@ -166,6 +179,7 @@
       </figure>
       <!-- /shot -->
       <p>Espaços e acentos viram o que uma rede aceita: <em>Notebook da Léa</em> vira <code>Notebook-da-Lea</code>. A mesma página mostra do que o computador é feito.</p>
+      <p>Em um notebook ASUS, ela também oferece o <b>ROG Control Center</b>, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em <b>Instalar</b> ao lado do modelo, digite a senha de um administrador e depois clique em <b>Abrir</b>.</p>
     </section>
 
     <section class="block">
@@ -184,6 +198,8 @@
             <pre tabindex="0"><code>ujust toggle-battery-limit        # parar a carga em 80 %, ou não
 ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do driver
 ujust update-firmware             # atualizações de firmware
+ujust install-opentabletdriver    # OpenTabletDriver, para todas as contas
+ujust install-asus                # notebooks ASUS: ROG Control Center
 hostnamectl hostname NOME         # renomear o computador</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>

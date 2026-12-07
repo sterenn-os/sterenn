@@ -11,6 +11,9 @@ pub enum Tool {
     Space,
     Backup,
     Print,
+    /// A drawing tablet: its tile only while one is plugged in, or when
+    /// OpenTabletDriver is installed
+    Tablet,
     Transfer,
     Inside,
     Battery,
@@ -70,6 +73,7 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
             Tool::Parental,
             Tool::Look,
             Tool::Print,
+            Tool::Tablet,
             Tool::Inside,
             Tool::Battery,
             Tool::Nvidia,
@@ -82,13 +86,14 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
 ];
 
 impl Tool {
-    pub const ALL: [Tool; 19] = [
+    pub const ALL: [Tool; 20] = [
         Tool::Update,
         Tool::Apps,
         Tool::WebApps,
         Tool::Space,
         Tool::Backup,
         Tool::Print,
+        Tool::Tablet,
         Tool::Transfer,
         Tool::Inside,
         Tool::Battery,
@@ -113,6 +118,7 @@ impl Tool {
             Tool::Space => "space",
             Tool::Backup => "backup",
             Tool::Print => "print",
+            Tool::Tablet => "tablet",
             Tool::Transfer => "transfer",
             Tool::Inside => "inside",
             Tool::Battery => "battery",
@@ -165,6 +171,11 @@ impl Tool {
                 "Print and scan",
                 "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here.",
                 "Printers and scanners",
+            ),
+            Tool::Tablet => (
+                "Drawing tablet",
+                "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons.",
+                "The pen and its buttons",
             ),
             Tool::Transfer => (
                 "Change computers",
@@ -249,6 +260,7 @@ impl Tool {
             Tool::Space => "tool-brush-symbolic",
             Tool::Backup => "security-high-symbolic",
             Tool::Print => "printer-symbolic",
+            Tool::Tablet => "input-tablet-symbolic",
             // Drawn for Sterenn OS (branding/icons/build.py)
             Tool::Transfer => "sterenn-tools-transfer-symbolic",
             Tool::Inside => "computer-symbolic",
@@ -280,6 +292,7 @@ impl Tool {
             Tool::Transfer => "docs/files/#change-computers",
             Tool::Disks => "docs/files/#other-disks",
             Tool::Print => "docs/devices/#printers",
+            Tool::Tablet => "docs/devices/#drawing-tablets",
             Tool::Inside => "docs/devices/#computer-name",
             Tool::Battery => "docs/devices/#battery",
             Tool::Look => "docs/look/#look",
@@ -300,6 +313,7 @@ impl Tool {
             Tool::Update => Some("ujust update"),
             Tool::Space => Some("ujust clean-system"),
             Tool::Battery => Some("ujust toggle-battery-limit"),
+            Tool::Tablet => Some("ujust install-opentabletdriver"),
             Tool::Look => Some("ujust toggle-dark-mode"),
             // Its name and what it is made of; `hostnamectl hostname NAME`
             // renames it
@@ -350,24 +364,37 @@ mod tests {
         }
     }
 
-    /// Even with every tool shown, no column is longer than five rows (the
-    /// toolbox fits at 693 px), whether the backups (no Déjà Dup) or
-    /// Parental controls (not a parent) are there or not: the next
-    /// essentials take their cards
+    /// No column is longer than five rows (the toolbox fits at 693 px),
+    /// whether the backups (no Déjà Dup) or Parental controls (not a parent)
+    /// are there or not: the next essentials take their cards. Only a laptop
+    /// with an NVIDIA card and a drawing tablet plugged in gets a sixth row
+    /// (the toolbox then scrolls a little).
     #[test]
     fn columns_stay_short() {
         let maybe = [Tool::Backup, Tool::Parental];
+        let devices = [
+            None,
+            Some(Tool::Battery),
+            Some(Tool::Nvidia),
+            Some(Tool::Tablet),
+        ];
         for gone in [&[][..], &maybe[..1], &maybe[1..], &maybe[..]] {
-            let shown = |tool: &&Tool| !gone.contains(tool);
-            let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
-            assert_eq!(cards.len(), CARDS);
-            for (group, tools) in GROUPS {
-                let rows = tools
-                    .iter()
-                    .filter(shown)
-                    .filter(|tool| !cards.contains(tool))
-                    .count();
-                assert!(rows <= 5, "{group} without {gone:?}: {rows} rows");
+            for device in devices {
+                let shown = |tool: &&Tool| !gone.contains(tool) && Some(**tool) != device;
+                let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
+                assert_eq!(cards.len(), CARDS);
+                let most = if device.is_none() { 6 } else { 5 };
+                for (group, tools) in GROUPS {
+                    let rows = tools
+                        .iter()
+                        .filter(shown)
+                        .filter(|tool| !cards.contains(tool))
+                        .count();
+                    assert!(
+                        rows <= most,
+                        "{group} without {gone:?} {device:?}: {rows} rows"
+                    );
+                }
             }
         }
     }

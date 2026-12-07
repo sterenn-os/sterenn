@@ -575,6 +575,7 @@
 + user-unit sterenn-family-folder-session.service # ours (docs/architecture.md)
 + user-unit sterenn-games-folder.service # ours (docs/architecture.md)
 + user-unit sterenn-housekeeping.timer # ours (docs/architecture.md)
++ user-unit sterenn-opentabletdriver.service # ours (docs/architecture.md)
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
 - package fedora-bookmarks
@@ -719,7 +720,7 @@ bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile a44471b1a7
 bluefin /usr/share/ublue-os/homebrew/swift.Brewfile d984f47c730c
 bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile af4fa667536f
 bluefin /usr/share/ublue-os/just/00-entry.just d2685e22fdf4
-bluefin /usr/share/ublue-os/just/apps.just f45c0ae18443
+bluefin /usr/share/ublue-os/just/apps.just b893f8def7be
 bluefin /usr/share/ublue-os/just/default.just edc3d7f54039
 bluefin /usr/share/ublue-os/just/flutter.just ea5031ebdc3a
 bluefin /usr/share/ublue-os/just/shared.just dd8468a341a2

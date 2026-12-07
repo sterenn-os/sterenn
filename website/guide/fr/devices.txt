@@ -1,7 +1,7 @@
 title: Appareils
 nav: Appareils
 head: Appareils · Guide de Sterenn OS
-description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, batterie, nom de l'ordinateur et cartes graphiques NVIDIA.
+description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l'ordinateur et cartes graphiques NVIDIA.
 lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler.
 
 ## Imprimer et numériser {#printers | Imprimer et numériser}
@@ -21,6 +21,17 @@ Cliquez sur les icônes à droite du panneau : le réseau pour rejoindre un Wi-F
 ## Écrans {#displays | Écrans}
 Un deuxième écran ou un vidéoprojecteur marche dès qu'il est branché. Pour le placer, ou pour changer la résolution ou la taille de tout, ouvrez **Paramètres**, puis **Écrans**. Le **Mode nuit** donne à l'écran des couleurs plus chaudes le soir.
 
+## Tablettes graphiques {#drawing-tablets | Tablettes graphiques}
+La plupart des tablettes graphiques marchent dès qu'elles sont branchées : le stylet déplace le pointeur, et appuyer plus fort trace un trait plus épais dans Krita ou GIMP. Avec plusieurs écrans, **Paramètres** choisit l'écran que couvre le stylet, dans **Périphériques d'entrée**.
+
+Pour régler les boutons du stylet et de la tablette, ou pour une tablette que Linux ne connaît pas, installez OpenTabletDriver :
+
+1. Ouvrez **Outils Sterenn OS**, puis **Tablette graphique** : elle apparaît dès qu'une tablette est branchée.
+2. À côté d'OpenTabletDriver, cliquez sur **Installer**, puis tapez le mot de passe d'un administrateur.
+3. Ouvrez **OpenTabletDriver**, choisissez la zone de la tablette où vous dessinez, l'écran qu'elle couvre et le rôle de chaque bouton, puis cliquez sur **Save**.
+
+Il marche dans tous les comptes, ceux des enfants compris, et chaque compte garde ses propres réglages. Il remplace le pilote de Linux : **Supprimer**, sur la même page, lui rend la tablette.
+
 ## Ménager la batterie {#battery | Batterie}
 Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
 
@@ -39,6 +50,8 @@ Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Blue
 
 Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`. La même page montre de quoi l'ordinateur est fait.
 
+Sur un portable ASUS, elle propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
+
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
 Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.
 
@@ -53,6 +66,8 @@ Le clavier de l'écran bleu peut être en QWERTY. Cela n'est demandé qu'une foi
 ujust toggle-battery-limit        # arrêter la charge à 80 %, ou non
 ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé du pilote
 ujust update-firmware             # mises à jour du micrologiciel
+ujust install-opentabletdriver    # OpenTabletDriver, pour tous les comptes
+ujust install-asus                # portables ASUS : ROG Control Center
 hostnamectl hostname NOM          # renommer l'ordinateur
 ```
 :::
