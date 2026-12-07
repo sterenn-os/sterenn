@@ -7,11 +7,11 @@ lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 1. Abra as **Ferramentas do Sterenn OS** e depois **Do seu jeito**.
 2. **Sua imagem**: **Alterar…** abre as imagens para escolher, veja [Mudar a sua imagem](#picture).
 3. **Tela**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
-4. **Tema escuro**: texto claro sobre fundos escuros. Desativado: o tema claro.
+4. **Tema**: **Escuro** ou **Claro**, para todos os aplicativos e a área de trabalho.
 5. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
 6. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
 
-!shot make-it-yours | Do seu jeito: a sua imagem, o tamanho da exibição, o tema escuro, duas disposições para escolher e um link para mais nas Configurações. | Do seu jeito, nas Ferramentas do Sterenn OS.
+!shot make-it-yours | Do seu jeito: a sua imagem, o tamanho da exibição, o tema, escuro ou claro, duas disposições para escolher e um link para mais nas Configurações. | Do seu jeito, nas Ferramentas do Sterenn OS.
 
 O papel de parede, a cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Mais nas Configurações**, abaixo da lista.
 

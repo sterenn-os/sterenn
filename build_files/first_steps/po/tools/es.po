@@ -347,6 +347,18 @@ msgstr "La carga se detiene al 80 %: la batería dura más cuando el portátil e
 msgid "Dark theme"
 msgstr "Tema oscuro"
 
+msgid "Theme"
+msgstr "Tema"
+
+msgid "For every app and the desktop."
+msgstr "Para todas las aplicaciones y el escritorio."
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Light"
+msgstr "Claro"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Todos los ajustes del escritorio vuelven a los valores predeterminados. Se guarda una copia en tu carpeta de configuración."
 
@@ -367,9 +379,6 @@ msgstr "Instalar"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Instaladas. Reinicia las aplicaciones abiertas para verlas."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Texto claro sobre fondo oscuro. Desactivado: el tema claro."
 
 msgid "Panel and dock always visible"
 msgstr "Panel y dock siempre visibles"

@@ -348,6 +348,18 @@ msgstr ""
 msgid "Dark theme"
 msgstr ""
 
+msgid "Theme"
+msgstr ""
+
+msgid "For every app and the desktop."
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr ""
 
@@ -367,9 +379,6 @@ msgid "Install"
 msgstr ""
 
 msgid "Installed. Restart open apps to see them."
-msgstr ""
-
-msgid "Light text on dark backgrounds. Off: the light theme."
 msgstr ""
 
 msgid "Panel and dock always visible"

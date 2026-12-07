@@ -347,6 +347,18 @@ msgstr "A carga para em 80 %: a bateria dura mais quando o notebook fica na toma
 msgid "Dark theme"
 msgstr "Tema escuro"
 
+msgid "Theme"
+msgstr "Tema"
+
+msgid "For every app and the desktop."
+msgstr "Para todos os aplicativos e a área de trabalho."
+
+msgid "Dark"
+msgstr "Escuro"
+
+msgid "Light"
+msgstr "Claro"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Todas as configurações da área de trabalho voltam ao padrão. Uma cópia fica na sua pasta de configurações."
 
@@ -367,9 +379,6 @@ msgstr "Instalar"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Instaladas. Reinicie os aplicativos abertos para vê-las."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Texto claro sobre fundo escuro. Desligado: o tema claro."
 
 msgid "Panel and dock always visible"
 msgstr "Painel e dock sempre visíveis"
