@@ -230,6 +230,13 @@ impl Applied {
             eprintln!("{user}: could not write the web filter's options: {error}");
             return;
         }
+        // dnsmasq runs in its own SELinux domain, which reads only its own
+        // files in /run: the options get the type of dnsmasq's runtime files
+        if Path::new("/sys/fs/selinux/enforce").exists()
+            && !run_quiet("chcon", &["-t", "dnsmasq_var_run_t", &conf_path(uid)])
+        {
+            eprintln!("{user}: could not give the web filter's options to dnsmasq (SELinux)");
+        }
         // Written by the versions before, readable by everyone
         let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
         let _ = std::fs::remove_file(&log);

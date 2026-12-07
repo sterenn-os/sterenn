@@ -1969,6 +1969,9 @@ sites_checks() {
             || problem "an exception to the family filter still goes through it"
         answer="$(vm "stat -c %a ${env}")" || answer=""
         [[ "${answer}" == 600 ]] || problem "the child's filter options are readable by others (${answer})"
+        # (dnsmasq's SELinux domain reads only its own files in /run)
+        answer="$(vm "stat -c %C ${env}")" || answer=""
+        [[ "${answer}" == *:dnsmasq_var_run_t:* ]] || problem "dnsmasq cannot read the child's filter options (${answer})"
         # What the check-up reads: the service runs and the filter's rules
         # are in place
         answer="$(vm "cat /run/sterenn/parental-alive")" || answer=""
