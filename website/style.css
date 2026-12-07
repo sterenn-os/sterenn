@@ -2,16 +2,8 @@
 
 /* Inter (SIL Open Font License, fonts/OFL.txt), served with the site so the
    text looks the same on every system. The latin-ext file only loads for
-   the characters it holds. */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("fonts/inter-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
+   the characters it holds. Latin comes last: for a character both hold
+   (œ), the browser takes the face declared last. */
 @font-face {
   font-family: "Inter";
   font-style: normal;
@@ -19,6 +11,15 @@
   font-display: swap;
   src: url("fonts/inter-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 :root {
@@ -406,6 +407,8 @@ kbd {
 
 /* The window opens the whole screen in the viewer */
 .stage .shot-link { display: block; max-width: 100%; border-radius: 12px; cursor: zoom-in; }
+/* Every picture that opens the viewer says so the same way */
+.gallery figure > a, .reason figure > a { cursor: zoom-in; }
 
 .stage .win-over {
   position: absolute;
@@ -769,6 +772,9 @@ main {
   margin: 0 auto 56px;
 }
 
+/* Install: its title on the header's edge, like Why and Screenshots */
+main.docs:not(.doc-layout) > .block { margin-left: 0; }
+
 .block h2 {
   margin: 0 0 16px;
   font-size: 1.6rem;
@@ -858,8 +864,8 @@ main {
 
 .doc-layout {
   display: grid;
-  /* 660 px keeps guide lines under 80 characters */
-  grid-template-columns: 250px minmax(0, 660px);
+  /* 620 px keeps guide lines under 80 characters (text of 17 px) */
+  grid-template-columns: 250px minmax(0, 620px);
   /* The side menu on the header's left edge */
   justify-content: start;
   gap: 56px;
@@ -962,7 +968,9 @@ main {
   /* A heading reached from a link stays clear of the guide's bar */
   .doc-layout [id] { scroll-margin-top: 64px; }
 
-  /* Without JavaScript the menu just stays open, above the text */
+  /* Without JavaScript the menu just stays open, above the text. Each
+     page sets .js in its head, before this sheet: the menu is never drawn
+     open, then folded */
   .doc-side .doc-nav { padding: 16px 24px; }
 
   .js .doc-toggle {
@@ -1634,7 +1642,7 @@ input:focus-visible + .point {
 
 /* A window at a size one can read, at the bottom of a frame of constant
    height so the page does not move from one picture to the next, and the
-   caption stays right under it */
+   caption stays right under it (desktop: phones below) */
 .picture {
   position: relative;
   display: block;
@@ -1674,10 +1682,14 @@ input:focus-visible + .point {
   .reason.plain figure { position: static; align-self: center; }
 }
 
-/* Phones and tablets: the picture opens under the chosen point */
+/* Phones and tablets: the picture opens under the chosen point, at the
+   full width and as high as the window, so no empty band comes between
+   them; its size is known before it loads */
 @media (max-width: 899px) {
   .reason { display: block; padding: 56px 0; }
   .reason figure { margin: 4px 0 20px; }
+  .picture { aspect-ratio: auto; }
+  .picture img { position: static; display: block; width: 100%; height: auto; margin: 0; }
   .reason figure.still { margin-top: 24px; }
   .reason.plain > ul { margin-top: 8px; }
 }

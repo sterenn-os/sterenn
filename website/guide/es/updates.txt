@@ -11,7 +11,7 @@ lead: Sterenn OS se actualiza solo en segundo plano, una vez por semana, con una
 Una actualización nunca toca tus archivos, tus aplicaciones ni tus ajustes.
 
 ## Ver tu versión {#version | Tu versión}
-Abre **Herramientas de Sterenn OS** y luego **Actualizar**, o la aplicación **Actualizaciones**. La página nombra cada versión por el día en que se creó, seguido de su número, como **F45.20261124** (Fedora 45, creada el 24 de noviembre de 2026). Una segunda versión creada el mismo día, para una corrección urgente, termina en .2: el número las distingue.
+Abre **Herramientas de Sterenn OS** y luego **Actualizar**, o la aplicación **Actualizaciones**. La página nombra cada versión por el día en que se creó, seguido de su número, como **Versión del 24 de noviembre (F45.20261124)**: Fedora 45, creada el 24 de noviembre de 2026. Una segunda versión creada el mismo día, para una corrección urgente, termina en .2: el número las distingue.
 
 !shot update | Actualizar: una nueva versión lista con un botón Reiniciar, la versión que funciona ahora con Comprobar ahora, y luego Novedades, tus aplicaciones y las actualizaciones de dispositivos. | Actualizar, en Herramientas de Sterenn OS: hay una nueva versión lista.
 

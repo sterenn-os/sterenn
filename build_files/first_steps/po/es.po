@@ -50,8 +50,8 @@ msgstr "Activar o desactivar el mosaico"
 
 
 
-msgid "Documentation"
-msgstr "Documentación"
+msgid "Sterenn OS guide"
+msgstr "Guía de Sterenn OS"
 
 msgid "Open"
 msgstr "Abrir"
@@ -716,8 +716,8 @@ msgstr "Abrir DistroShelf"
 msgid "If you like the terminal"
 msgstr "Si te gusta la terminal"
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
-msgstr "ujust muestra las recetas del sistema, brew instala herramientas de línea de comandos: la documentación las recoge todas."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
+msgstr "ujust muestra las recetas del sistema, brew instala herramientas de línea de comandos: la guía las recoge todas."
 
 msgid "“{}” did not work"
 msgstr "«{}» no ha funcionado"

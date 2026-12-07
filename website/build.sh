@@ -119,6 +119,12 @@ for name in $(find "${root}/website" -name '*.html' -exec grep -ohE 'img/guide/[
     guide_errors=1
   fi
 done
+# One name, one picture: a second line of the same name would overwrite the
+# first one's cut
+for name in $(awk '!/^#/ && NF { print $1 }' "${guide_list}" | sort | uniq -d); do
+  echo "::error file=website/guide/images.txt::${name} is listed twice: give the second one its own name"
+  guide_errors=1
+done
 # The Web apps without their sites' logos are for the screenshot comparison
 # only (tools-web-apps): the pages show them with their logos
 if grep -qE '^[a-z0-9-]+ +tools-web-apps( |$)' "${guide_list}" \
@@ -249,10 +255,11 @@ for page in "${all_pages[@]}"; do
     sed -i -E "s#(img/(screenshots|guide)/[a-z0-9-]+\.webp)#\1?v=${shots_v}#g" "${out}/${page}"
   fi
   # The guide's images get their size, so the text does not move as they load
+  # (other attributes may come before src: the home's main picture)
   for image in ${guide_images:-}; do
     grep -q "img/guide/${image}\.webp" "${out}/${page}" || continue
     size="$(identify -format 'width="%w" height="%h"' "${out}/img/guide/${image}.webp")"
-    sed -i -E "s#(<img src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
+    sed -i -E "s#(<img( [a-z-]+=\"[^\"]*\")* src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
 done
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
@@ -272,17 +279,20 @@ convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#0
 # The site's own font (Inter, SIL Open Font License)
 cp -r "${root}/website/fonts" "${out}/"
 
-# Link preview image (og:image): the wallpaper, the logo and, when the
-# screenshots are there, the desktop with Parental controls open
+# Link preview image (og:image): the logo on the night sky of the logo's
+# scene (its left part, without the disc) and, when the screenshots are
+# there, the Parental controls window alone beside it, readable in a preview
 wallpaper="${root}/branding/wallpaper/sterenn-logo-scene.jpg"
+og_logo=( -gravity center -geometry +0+0 )
 og_shot=()
-if [[ -f "${out}/img/screenshots/parental-controls-child.webp" ]]; then
-  og_shot=( '(' "${out}/img/screenshots/parental-controls-child.webp" -resize 880x -bordercolor '#8fc4ff' -border 2 ')'
-            -gravity north -geometry +0+196 -composite )
+if [[ -f "${out}/img/screenshots/parental-controls-child-win.webp" ]]; then
+  og_logo=( -gravity west -geometry +64+0 )
+  og_shot=( '(' "${out}/img/screenshots/parental-controls-child-win.webp" -resize x520 ')'
+            -gravity east -geometry +56+0 -composite )
 fi
-convert "${wallpaper}" -resize 1200x630^ -gravity center -extent 1200x630 \
-  -fill '#050a1a' -colorize 30% \
-  '(' "${root}/website/og-logo.png" -resize x79 ')' -gravity north -geometry +0+70 -composite \
+convert "${wallpaper}" -crop 2200x1155+0+900 +repage -resize 1200x630^ -gravity center -extent 1200x630 \
+  -fill '#050a1a' -colorize 35% \
+  '(' "${root}/website/og-logo.png" -resize 440x ')' "${og_logo[@]}" -composite \
   "${og_shot[@]}" -strip -quality 85 "${out}/img/og.jpg"
 
 # Every image a page links to must be in the site: screenshots, logo,

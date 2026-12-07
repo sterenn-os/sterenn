@@ -21,7 +21,7 @@ Le app si installano in background e compaiono nella libreria delle app. Un'app 
 2. Scrivi il nome dell'app nella ricerca, in alto a sinistra, poi fai clic su di essa.
 3. Fai clic su **Installa**.
 
-!shot store | COSMIC Store: le categorie a sinistra, e app come Steam, Spotify, Firefox e Discord a destra. | COSMIC Store.
+!shot store | COSMIC Store: le categorie a sinistra, e le app in evidenza a destra. | COSMIC Store.
 
 > note: **Sull'account di un bambino**, installare un'app chiede la password di un genitore, e l'app resta bloccata finché un genitore non la consente. Vedi [Scegliere le app](../parental/#apps).
 
@@ -53,7 +53,7 @@ I programmi Windows (.exe) e Mac non si installano qui. Quasi tutti hanno un equ
 | Fotoritocco, disegno | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Installare app, *Grafica e foto* |
 | Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Installare app, *Video e streaming* |
 | Musica, video | Spotify, VLC | **Spotify, VLC**, un lettore multimediale | COSMIC Store · lettore multimediale: {{già installato}} |
-| Chiamate, chat | Teams, Zoom, Discord | **Le stesse app** | Installare app, *Email, chat e chiamate* · Teams: COSMIC Store |
+| Chiamate, chat | Teams, Zoom, Discord | **Le stesse app** | Installare app, *Email, chat e chiamate*, e *Giochi* per Discord · Teams: COSMIC Store |
 | Giochi | Steam, Epic, GOG | **Steam, Heroic** | Installare app, *Giochi* |
 | File, archivi .zip | Esplora file, Finder, 7-Zip | **File** | {{Già installata}} |
 | Impostazioni | Pannello di controllo | **Impostazioni** | {{Già installata}} |
@@ -62,7 +62,7 @@ I programmi Windows (.exe) e Mac non si installano qui. Quasi tutti hanno un equ
 | Backup | Cronologia file, Time Machine | **Backup** | {{Già installata}} |
 | Password | 1Password, LastPass, Portachiavi iCloud | **Bitwarden, Secrets, KeePassXC** | Installare app, *Password* |
 
-Un programma Windows senza equivalente? **Bottles**, in COSMIC Store, ne avvia alcuni. I giochi con anti-cheat e i programmi Adobe di solito non funzionano.
+Un programma Windows senza equivalente? **Bottles**, in **Installare app**, *Giochi*, ne avvia alcuni. I giochi con anti-cheat e i programmi Adobe di solito non funzionano.
 
 ## Un programma scaricato {#downloaded | Un programma scaricato}
 - **Un AppImage** (un file che termina in .AppImage): aprilo. **Gear Lever** lo aggiunge alle tue app e lo tiene aggiornato.
