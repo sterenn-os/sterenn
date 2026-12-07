@@ -6,6 +6,8 @@
 #   !<phrase>  must not be on the screen (a child shown with no limits)
 #   -          nothing worth reading: the picture shows no text
 # Short phrases from one line of the screen: OCR reads a column at a time.
+# Not white text on the accent color (a picked choice, a suggested button):
+# OCR often misses it.
 
 # Getting started
 desktop                  -
@@ -33,13 +35,13 @@ family-folder            Family; Holidays; Recipes; Shopping list
 parental-family          Who uses this computer?; Between 2 h and 3; Add a child; !no limits
 parental-controls        Child accounts; Web filter on; Add a child account
 parental-add-child       Add a child account; Apps for children; Everything can be changed afterwards
-parental-controls-child  Limit screen time; Bedtime; No computer at night; !No limits
-parental-apps            Applications validated by a parent; When screen time is up; Family folder; !No limits
+parental-controls-child  Limit screen time; Bedtime; When screen time is up; !No limits
+parental-apps            Applications validated by a parent; Family folder; !No limits
 parental-apps-list       Applications of Léa; Age suggested by the app store; Firefox; 13+; !0 allowed out of
 parental-internet        Block unsuitable websites; Filter exceptions; Blocked sites; !No limits
 parental-history         History; Most used applications; Average; !No limits
 parental-checkup         Family check-up; No backup of your files; Passwords; Computer start
-parental-more-time       More time for Tom; Extra time; No limit today; A parent confirms
+parental-more-time       More time for Tom; 15 min; No limit; will close at; A parent confirms
 parental-code            Parental code; To give 30 min to Tom; A parent types their code
 parental-time-left       min left; Your session closes at; Ask for more time
 parental-time-over       Time over by; Your session stays open; Ask for more time

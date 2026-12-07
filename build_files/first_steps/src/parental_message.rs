@@ -40,13 +40,9 @@ pub(super) enum Message {
     Created(String, Outcome),
     /// "More time…" on a child's page: the parent gives some from there
     OpenMoreTime(String),
-    /// More time: a ready-made amount, - or +, typed (then done with it)
+    /// More time: an amount, or no limit for the day
     Extra(u32),
-    ExtraStep(bool),
-    ExtraEdit(String),
-    ExtraCommit,
-    /// "No limit today" turned on or off
-    NoLimit(bool),
+    NoLimit,
     /// "Keep to bedtime" turned on or off
     KeepBedtime(bool),
     Give,

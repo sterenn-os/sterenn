@@ -36,14 +36,14 @@ Each day of the week has its own amount of time.
 3. Click a day, or one of the buttons under the days: **School days**, **Weekend** or **All week**.
 4. Set the time with **−** and **+**, or type it, for example `45` or `1:20`.
 
-!shot parental-child | Léa's Screen time tab: 2 h a day on school days, 3 h on Wednesday and at the weekend, then No computer at night. | A child's page: the screen time of each day, and bedtime.
+!shot parental-child | Léa's Screen time tab: 2 h a day on school days, 3 h on Wednesday and at the weekend, then When screen time is up. | A child's page: the screen time of each day, and what happens once it is up.
 
 > note: **Good to know.** Only the time in front of the screen counts: when someone else uses the computer, or when the screen is locked, the time stops. The child is warned 10, 5 and 1 minute before the end.
 
 ## Set bedtime {#bedtime | Bedtime}
 At night, the child's session closes and the login screen refuses it until the morning.
 
-1. On the child's page, **Screen time** tab, turn on **No computer at night**.
+1. On the child's page, **Bedtime** tab, turn on **No computer at night**.
 2. Set the time of **School nights** (Sunday to Thursday) and of **Friday and Saturday**.
 3. Set the morning time in **Until the morning, at**.
 
@@ -68,7 +68,7 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 2. Click **Choose…** next to **Allowed applications**.
 3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then When screen time is up and Family folder. | A child's Applications tab.
+!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then Family folder. | A child's Applications tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
@@ -81,7 +81,7 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
 
 ## When the screen time is up {#homework | Time up}
-Once the screen time is used up, the session closes. On the child's page, **Applications** tab, **When screen time is up** offers two other choices:
+Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:
 
 - **Applications for school**, to let homework be finished: the session stays open with the apps and sites for school only. Choose them in **Applications always allowed** (at first: LibreOffice, GCompris and Scratch) and in **Sites always allowed**, for example the school's website. The other apps close, and the child is warned one minute before.
 - **Only warn**, for teenagers: the session stays open, and the child is told that the time is up. The time over the limit shows in yellow in the **History** tab.
@@ -94,12 +94,12 @@ At bedtime, the session closes all the same.
 The child asks, and a parent gives it on the child's computer, or from their own account.
 
 1. The child clicks **Ask for more time**, in the time left at the top of the screen.
-2. In the window **More time for** followed by the child's name, choose an amount: **15 min**, **30 min**, **1 h**, **2 h**, or type it. For the rest of the day, turn on **No limit today**.
+2. In the window **More time for** followed by the child's name, choose an amount: **15 min**, **30 min**, **1 h** or **2 h**, or **No limit** for the rest of the day.
 3. Click **Give 30 min** (the button says the amount chosen), then choose your account and type your password.
 
-!shot parental-more-time | More time for Tom: 30 min chosen among 15 min, 30 min, 1 h and 2 h, the new closing time, and Give 30 min. | The More time window, on the child's screen.
+!shot parental-more-time | More time for Tom: 30 min chosen among 15 min, 30 min, 1 h, 2 h and No limit, the new closing time, and Give 30 min. | The More time window, on the child's screen.
 
-At most 4 h can be given at once. When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
+When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
 
 ### From your account
 The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same window opens, and you confirm with your password.

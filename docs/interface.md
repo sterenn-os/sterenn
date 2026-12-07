@@ -43,7 +43,7 @@ Few sizes, so that the windows of the product line up:
 | Parental controls | 760 × 760, as high as Tools |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
-| More time, on a child's screen | 440 × 620 |
+| More time, on a child's screen | 480 × 620 |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
 

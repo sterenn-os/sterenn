@@ -1,0 +1,69 @@
+// Parental controls' tests: the names of a child's tabs and the choices of
+// More time fit their room in every language
+
+use super::*;
+use crate::text_width::{catalogs, in_catalog, width};
+
+/// Each tab of a child's page fits once chosen: the page is 640 px wide,
+/// five tabs share it, and a tab keeps 2 px on each side, the 16 px mark
+/// and 4 px after it; the chosen name is semibold, a little wider than the
+/// table's regular letters. A new tab goes in this list, and its name
+/// needs a short form in each language.
+#[test]
+fn tab_names_fit() {
+    const NAMES: [&str; 5] = [
+        "Screen time",
+        "Bedtime",
+        "Applications",
+        "Internet",
+        "History",
+    ];
+    const ROOM: f32 = 640.0 / NAMES.len() as f32 - 2.0 * 2.0 - 16.0 - 4.0;
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs("po/parental") {
+        for name in NAMES {
+            let shown = in_catalog(catalog, name);
+            let px = width(shown, 14.0) * 1.05;
+            if px > ROOM {
+                too_long.push(format!("{lang}: {shown} ({px:.0} px of {ROOM:.0})"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "tab names cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// The amounts of More time and "No limit", each as wide as its words
+/// and 16 px on each side, fit on one line of the window's 460 px of
+/// content, less its 24 px on each side and 8 px to spare
+#[test]
+fn more_time_choices_fit() {
+    const ROOM: f32 = 460.0 - 2.0 * 24.0 - 8.0;
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs("po/parental") {
+        let mut labels: Vec<String> = EXTRA_CHOICES
+            .iter()
+            .map(|minutes| match (minutes / 60, minutes % 60) {
+                (0, m) => in_catalog(catalog, "{m} min").replace("{m}", &m.to_string()),
+                (h, 0) => in_catalog(catalog, "{h} h").replace("{h}", &h.to_string()),
+                _ => panic!("an amount of more time in hours and minutes: {minutes}"),
+            })
+            .collect();
+        labels.push(in_catalog(catalog, "No limit").to_owned());
+        let px: f32 = labels.iter().map(|label| width(label, 14.0) + 32.0).sum();
+        if px > ROOM {
+            too_long.push(format!(
+                "{lang}: {} ({px:.0} px of {ROOM:.0})",
+                labels.join(" · ")
+            ));
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "More time cut:\n{}",
+        too_long.join("\n")
+    );
+}

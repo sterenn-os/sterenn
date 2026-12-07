@@ -149,6 +149,9 @@ msgstr "Mehr Zeit…"
 msgid "More time given to {}."
 msgstr "{} hat mehr Zeit bekommen."
 
+msgid "No limit"
+msgstr "Kein Limit"
+
 msgid "Your session closes at {}. Save your work."
 msgstr "Deine Sitzung endet um {}. Speichere deine Arbeit."
 
@@ -178,9 +181,6 @@ msgstr "Gib eine Uhrzeit ein, zum Beispiel 20:45."
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "Der Jugendschutz erlaubt die Anmeldung gerade nicht. Frag einen Elternteil."
-
-msgid "No limit today"
-msgstr "Heute ohne Limit"
 
 msgid "Saving the settings"
 msgstr "Einstellungen speichern"
@@ -455,12 +455,6 @@ msgstr "Meistgenutzte Apps"
 msgid "Desktop, menus and other applications"
 msgstr "Desktop, Menüs und andere Apps"
 
-msgid "Extra time"
-msgstr "Zusätzliche Zeit"
-
-msgid "Bedtime included, until tomorrow morning"
-msgstr "Schlafenszeit inbegriffen, bis morgen früh"
-
 msgid "The session closes in {}."
 msgstr "In {} endet die Sitzung."
 
@@ -481,9 +475,6 @@ msgstr "{} gewähren"
 
 msgid "Remove the limit"
 msgstr "Limit aufheben"
-
-msgid "At most 4 h. For more, turn on No limit today."
-msgstr "Höchstens 4 Std. Für mehr „Heute ohne Limit“ einschalten."
 
 msgid "Keep to bedtime"
 msgstr "Schlafenszeit einhalten"
