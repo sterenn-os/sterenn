@@ -19,8 +19,9 @@ HOME = re.compile(r"(?:/var)?/home/([^/\s\"'`)\\:;,]+)|/Users/([^/\s\"'`)]+)"
 PHONE = re.compile(r"(?<![\w.+])\+[1-9]\d{0,2}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,5}(?!\d)")
 SVG_EDITOR = re.compile(r"sodipodi:docname|inkscape:export-filename|<dc:(?:creator|rights|publisher)>")
 
+# vscode: the account of dev containers (Flutter's in bluefin-just/flutter.just)
 TEST_ACCOUNTS = {"a", "admin", "alex", "demo", "family", "gone", "lea", "linuxbrew",
-                 "marie", "me", "paul", "runner", "tom", "user"}
+                 "marie", "me", "paul", "runner", "tom", "user", "vscode"}
 # Not anyone's address: an add-on id and URLs from the site filter's tests
 NOT_ADDRESSES = {"ublock0@raymondhill.net", "user@m.youtube.com", "evil.com@laposte.fr"}
 SYSTEMD_UNITS = {"service", "socket", "timer", "path", "target", "mount", "slice", "scope"}
