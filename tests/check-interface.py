@@ -5,7 +5,8 @@ readers; the way back to the page before is the link above the title, and
 "Back" is only a wizard's button; no drop-down and no mouse-only control;
 a switch, a tick box or a radio button sits in style::switch_row; every
 app window closes its dialogs with Escape and goes back with Alt + Left and
-the mouse's back button; colors come from the theme; one scale of titles;
+the mouse's back button; colors come from the theme; no accent-colored
+words but a link to the web and a dialog's third action; one scale of titles;
 text fields are 32 px; windows end through sterenn_apps::quit; pictures
 carry no SVG filter. Run by tests/lint.sh."""
 
@@ -24,7 +25,7 @@ WIZARDS = {"tour_frame.rs", "parental_code_view.rs", "parental_password_view.rs"
 CHEVRON = {"style.rs", "parental_history.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
 ONE_PAGE = {"quick.rs": "the quick menu"}
-COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b")
+COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b|\bColor \{\s*r:")
 # The white symbol on the accent discs, as the dock draws its buttons
 COLOR_OK = {"style.rs"}
 # Windows whose title is centered in the page, not in style::page_header
@@ -84,6 +85,18 @@ for path in sorted(SRC.glob("*.rs")):
         helper = function and (name, function.group(1)) in SWITCH_HELPERS
         if "switch_row(" not in source[begin:end] and not helper:
             fail(path, source, match.start(), "a switch or a tick box sits in style::switch_row")
+    # Accent-colored words are not readable on the translucent window: a
+    # link only through style.rs, a text button only as a dialog's third
+    # action, the chosen tab's words in the text color
+    if name != "style.rs":
+        for match in re.finditer(r"\bbutton::link\(", source):
+            fail(path, source, match.start(), "a link is style::web_link (a page on the web), else a button")
+    for match in re.finditer(r"\bbutton::text\(", source):
+        if "tertiary_action(" not in source[max(0, match.start() - 80) : match.start()]:
+            fail(path, source, match.start(), "a text button is only a dialog's third action")
+    for match in re.finditer(r"\bsegmented_control::horizontal\(", source):
+        if ".style(style::tabs())" not in source[match.end() :].split(";")[0][:400]:
+            fail(path, source, match.start(), "tabs and views to pick use .style(style::tabs())")
     for match in re.finditer(r"\b(?:widget::dropdown|mouse_area)\(", source):
         fail(path, source, match.start(), "the keyboard reaches it: style::choices or style::switch_row")
     for match in re.finditer(r"\biced::exit\(", source):

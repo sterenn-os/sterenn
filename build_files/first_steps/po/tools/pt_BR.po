@@ -116,9 +116,6 @@ msgstr "Usar esta"
 msgid "No older version found."
 msgstr "Nenhuma versão mais antiga encontrada."
 
-msgid "{y}-{m}-{d}"
-msgstr "{d}/{m}/{y}"
-
 msgid "Updates are paused"
 msgstr "As atualizações estão pausadas"
 
@@ -1061,7 +1058,7 @@ msgid "The graphics card’s driver"
 msgstr "O driver da placa de vídeo"
 
 msgid "The version could not be read."
-msgstr "Versão não encontrada."
+msgstr "Não foi possível ler a versão."
 
 msgid "System, apps and devices"
 msgstr "Sistema, aplicativos e dispositivos"
@@ -1441,6 +1438,9 @@ msgstr "{} aplicativos que vêm com o Sterenn OS foram removidos"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar os traz de volta com um clique."
+
+msgid "Repair puts it back in one click."
+msgstr "Reparar o traz de volta com um clique."
 
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "O driver da NVIDIA aguarda sua permissão"

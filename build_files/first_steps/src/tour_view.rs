@@ -420,9 +420,10 @@ impl<T: Tour> App<T> {
                 .border_radius([9.0; 4])
                 .width(w)
                 .height(h);
+            // The keyboard's focus shows on the chosen one too (card_style)
             widget::button::custom_image_button(image, None)
                 .padding(0)
-                .class(theme::Button::Image)
+                .class(style::card_style(self.wallpaper.as_deref() == Some(path)))
                 // For screen readers: "Wallpaper: arcs"
                 .name(format!("{}: {}", tr("Wallpaper"), style::image_name(path)))
                 .selected(self.wallpaper.as_deref() == Some(path))
@@ -616,7 +617,7 @@ impl<T: Tour> App<T> {
                 .wrapping(Wrapping::Word)
                 .width(Length::Fill),
             )
-            .push(widget::button::link(tr("Copy the report")).on_press(Message::CopyReport));
+            .push(widget::button::standard(tr("Copy the report")).on_press(Message::CopyReport));
         widget::column::with_capacity(2)
             .spacing(space_s)
             .push(section(rows))
@@ -792,14 +793,10 @@ impl<T: Tour> App<T> {
                 ))
                 .wrapping(Wrapping::Word),
             )
-            .push(
-                widget::button::link(tr("Sterenn OS guide"))
-                    .trailing_icon(true)
-                    .on_press(Message::Run(
-                        "Sterenn OS guide",
-                        Action::OpenUri(docs_url()),
-                    )),
-            )
+            .push(style::web_link(
+                tr("Sterenn OS guide"),
+                Message::Run("Sterenn OS guide", Action::OpenUri(docs_url())),
+            ))
             .apply(widget::container)
             .center_x(Length::Fill);
         column.push(things).push(last_line).into()

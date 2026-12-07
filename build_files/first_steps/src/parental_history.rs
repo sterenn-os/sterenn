@@ -49,7 +49,7 @@ impl History {
             .iter()
             .find(|entity| self.periods.data::<Period>(*entity) == Some(&Period::Week));
         if let Some(entity) = week {
-            self.periods.activate(entity);
+            self.periods.choose(entity);
         }
     }
 
@@ -59,7 +59,8 @@ impl History {
                 .insert(|b| b.text(tr("Day")).data(Period::Day).activate())
                 .insert(|b| b.text(tr("Week")).data(Period::Week))
                 .insert(|b| b.text(tr("Month")).data(Period::Month))
-                .build(),
+                .build()
+                .marked(),
             at: None,
             days: Vec::new(),
             attempts: Vec::new(),
@@ -293,7 +294,7 @@ impl App {
         let today = Now::read().and_then(|now| day_number(&now.date));
         let period = self.history.period();
         match message {
-            HistoryMessage::Period(entity) => self.history.periods.activate(entity),
+            HistoryMessage::Period(entity) => self.history.periods.choose(entity),
             HistoryMessage::Move(later) => {
                 if let Some(today) = today {
                     let (first, last) = range(period, self.history.at.unwrap_or(today));
@@ -303,7 +304,7 @@ impl App {
             }
             HistoryMessage::Today => self.history.at = None,
             HistoryMessage::Open(day) => {
-                self.history.periods.activate_position(0);
+                self.history.periods.choose_first();
                 self.history.at = today.filter(|today| day < *today).map(|_| day);
             }
         }
@@ -545,6 +546,7 @@ impl App {
             .align_y(Alignment::Center)
             .push(
                 widget::segmented_control::horizontal(&self.history.periods)
+                    .style(style::tabs())
                     .on_activate(|entity| Message::History(HistoryMessage::Period(entity)))
                     .width(Length::Shrink),
             )

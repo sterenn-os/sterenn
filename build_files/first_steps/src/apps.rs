@@ -493,20 +493,33 @@ pub fn checklist<'a, M: Clone + 'static>(
             // A recommended app: its star, said to screen readers too.
             // (On the name's last line when a long name wraps)
             let star = category.recommended.contains(&tool.name);
+            // (an app that cannot be ticked now: its name dimmed too)
+            let name: Element<'a, M> = if enabled {
+                text::body(tool.name).into()
+            } else {
+                crate::style::dim_text(tool.name).into()
+            };
             let label = widget::row::with_capacity(2)
                 .spacing(space_xxs)
                 .align_y(Alignment::End)
-                .push(text::body(tool.name))
+                .push(name)
                 .push_maybe(star.then(|| {
                     crate::style::symbol(STAR, 12)
                         .apply(widget::container)
                         .padding([0, 0, 4, 0])
                 }));
+            // 32 px high at least, as every button (two lines when a long
+            // name wraps)
             let cell = widget::row::with_capacity(2)
-                .spacing(space_xxs)
                 .align_y(Alignment::Center)
-                .push(checkbox)
-                .push(label);
+                .push(widget::space::vertical().height(32).width(0))
+                .push(
+                    widget::row::with_capacity(2)
+                        .spacing(space_xxs)
+                        .align_y(Alignment::Center)
+                        .push(checkbox)
+                        .push(label),
+                );
             let name = if star {
                 format!("{}, {}", tool.name, tr("Recommended"))
             } else {

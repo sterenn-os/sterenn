@@ -168,13 +168,17 @@ impl App {
                 .push(common::symbol("changes-prevent-symbolic", 14))
                 .push(dim_caption(text).wrapping(Wrapping::Word))
         });
-        let help = widget::tooltip(
-            widget::button::icon(common::symbol_handle("dialog-question-symbolic", 0))
-                .name(tr("Help on this tool"))
-                .on_press(Message::Docs(Some(tool))),
-            text::body(tr("Help on this tool")),
-            widget::tooltip::Position::Bottom,
-        );
+        // (not on Get help itself: the page is the help, its first row
+        // opens the guide)
+        let help = (tool != Tool::Help).then(|| {
+            widget::tooltip(
+                widget::button::icon(common::symbol_handle("dialog-question-symbolic", 0))
+                    .name(tr("Help on this tool"))
+                    .on_press(Message::Docs(Some(tool))),
+                text::body(tr("Help on this tool")),
+                widget::tooltip::Position::Bottom,
+            )
+        });
         let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
         under.extend(password.map(Element::from));
         // Your picture: the account's own picture at the top
@@ -185,7 +189,8 @@ impl App {
                 .into(),
             _ => common::tool_icon(icon, 44),
         };
-        let header = crate::style::page_header_with(picture, tr(title), under, Some(help.into()));
+        let header =
+            crate::style::page_header_with(picture, tr(title), under, help.map(Element::from));
         // (until what it shows is read: its header only)
         let rows = if self.ready(tool) {
             self.tool_view(tool)
@@ -243,8 +248,10 @@ pub(super) fn frame<'a>(
     };
     widget::column::with_capacity(2)
         .push(
+            // Nothing above the way up: the header lands where Parental
+            // controls has it
             center(body)
-                .padding([space_xxs, 0])
+                .padding([0, 0, space_xxs, 0])
                 .apply(widget::scrollable)
                 .id(cosmic::iced::widget::Id::new(page_keys::PAGE))
                 .height(Length::Fill),

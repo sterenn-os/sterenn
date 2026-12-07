@@ -7,12 +7,11 @@
 // Tools shows its alerts.
 
 use super::*;
+use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
 use sterenn_apps::parental_code;
 
-/// The height of the home page's status, a card or a line (Tools' too)
-const STATUS_HEIGHT: f32 = 50.0;
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
 #[derive(Clone, Debug)]
@@ -404,7 +403,7 @@ impl App {
                 .align_y(Alignment::Center)
                 .push(status_icon(Level::Fine, 20))
                 .push(text::body(tr("Everything is in order")))
-                .push(widget::button::link(tr("See the check-up")).on_press(open))
+                .push(widget::button::standard(tr("See the check-up")).on_press(open))
                 .into()
         } else {
             let said = match warned.len() {
@@ -446,11 +445,13 @@ impl App {
             ];
             if let Some((label, message)) = point.action {
                 let ready = !self.saving && !self.busy;
-                row.push(
+                // The guide opens in the browser: the mark of an outside link
+                let button = if matches!(message, Message::Checkup(CheckupMessage::OpenGuide)) {
+                    style::web_button(tr(label))
+                } else {
                     widget::button::standard(tr(label))
-                        .on_press_maybe(ready.then_some(message))
-                        .into(),
-                );
+                };
+                row.push(button.on_press_maybe(ready.then_some(message)).into());
             }
             section = section.add(settings::item_row(row).spacing(space_s));
         }
@@ -506,7 +507,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                     .replace("{time}", time)
                     .replace("{name}", &name),
             )
-            .action("Change it…", Message::Code(CodeMessage::Open)),
+            .action("Change…", Message::Code(CodeMessage::Open)),
         );
     }
     points.push(
@@ -596,7 +597,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
     "{count} today, the last at {time}, in {name}'s session.",
-    "Change it…",
     "Computer start",
     "A password for the start-up settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",

@@ -19,10 +19,11 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar of Sterenn OS Tools and Parental controls shows the app's
-  name; Tools also shows, on the left, the account it runs in. The tours,
-  their small windows, More time, the shortcuts sheet and the quick menu
-  show their title in the page instead.
+- The header bar of Sterenn OS Tools, Parental controls and the shortcuts
+  sheet shows the app's name; Tools also shows, on the left, the account it
+  runs in. The tours, their small windows and More time show their title in
+  the page instead. The quick menu, a launcher, shows only its search field,
+  whose words ask the question.
 - The content is centered, 640 px wide, or 880 px for pages of tiles. The
   status card at the top of a first page is 720 px wide.
 - At the window's default size, no page scrolls. A scroll bar is fine only
@@ -103,9 +104,17 @@ Few sizes, so that the windows of the product line up:
   sit on a row or a card when that row is the screen's main action (Add…,
   Set up, Download); every other action on rows, tiles and cards is a
   standard (grey) button. Close is a standard button.
-- Links and text buttons go only on the window's background and in
-  dialogs: on rows, tiles and cards the accent color is not readable
-  enough.
+- Accent-colored words are not readable enough on the translucent
+  window (3.5:1), on rows, tiles and cards. So what is pressed is a
+  button; a link is only for a page on the web where no button fits
+  (`style::web_link`: its words in the text color, the mark of an outside
+  link in the accent color), and for the way up (`style::up_link`).
+  Dialogs keep COSMIC's text button for a third action.
+- Tabs and views to pick (a child's tabs, History's periods) are
+  COSMIC's joined buttons with the chosen one's words in the text color
+  (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say
+  which one it is. They change what is shown; a setting to pick is
+  `style::choices`, filled with the accent color.
 - A button that shows only a symbol has a name for screen readers and a
   tooltip.
 - "Technical details" is a standard button with a chevron, the same in
@@ -115,7 +124,8 @@ Few sizes, so that the windows of the product line up:
   page or another app has none, and neither has a password prompt.
 - A button says what it does with a verb (Set limits), and one verb for
   one action everywhere: Change… to change a setting.
-- A button that leaves for the web shows the symbol of an outside link.
+- A button that leaves for the web shows the symbol of an outside link
+  (`style::web_button`).
 
 ## Going back
 
@@ -179,6 +189,8 @@ Few sizes, so that the windows of the product line up:
 - A title size other than the tour's and the page header's, and a page
   title outside `style::page_header_with` (centered windows apart).
 - A switch, a tick box or a radio button outside `style::switch_row`.
+- A link other than `style::web_link` and `style::up_link`, a text button
+  other than a dialog's third action, and tabs without `style::tabs`.
 - A text field other than `style::text_field` (the password and search
   fields apart).
 - A window that ends without `sterenn_apps::quit`.

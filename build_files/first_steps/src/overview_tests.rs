@@ -193,6 +193,28 @@ fn tile_captions_fit() {
     );
 }
 
+/// Every web app's caption fits on its one line in every language: a
+/// tile is a third of the page (880 px, 16 px between tiles), less its
+/// padding, symbol, mark and spaces: 170 px for the 12 px caption
+#[test]
+fn web_app_captions_fit() {
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for (_, _, caption) in crate::webapps::SITES {
+            let shown = in_catalog(catalog, caption);
+            let px = width(shown, 12.0);
+            if px > 170.0 {
+                too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "web app captions cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
 /// English, then the Tools catalogs (po/tools)
 fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
     let po = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("po/tools");
@@ -253,6 +275,7 @@ fn alert_captions_fit() {
         ),
         ("Other disks tells which one, and why.", "", "Open"),
         ("Repair puts them back in one click.", "", "Repair"),
+        ("Repair puts it back in one click.", "", "Repair"),
         (
             "It starts at the next restart. Nothing urgent.",
             "",

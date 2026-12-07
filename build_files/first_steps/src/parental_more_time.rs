@@ -305,17 +305,7 @@ impl App {
             .push(give);
         // On a small screen or a large scale the rows scroll, the buttons
         // stay in sight below them
-        fn fit<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
-            widget::container(content)
-                .max_width(420.0)
-                .apply(widget::container)
-                .center_x(Length::Fill)
-                .into()
-        }
-        widget::column::with_capacity(2)
-            .push(widget::scrollable(fit(column)).height(Length::Fill))
-            .push(fit(buttons))
-            .into()
+        style::above_buttons(column, buttons, 420.0)
     }
 }
 

@@ -157,11 +157,11 @@ impl App {
                         .wrapping(Wrapping::Word)
                         .width(Length::Fill),
                 )
-                .push(widget::button::text(tr("Allow all")).on_press_maybe(
+                .push(widget::button::standard(tr("Allow all")).on_press_maybe(
                     (allowed_found < found.len()).then_some(Message::AllowAll(true)),
                 ))
                 .push(
-                    widget::button::text(tr("Block all"))
+                    widget::button::standard(tr("Block all"))
                         .on_press_maybe((allowed_found > 0).then_some(Message::AllowAll(false))),
                 ),
         );

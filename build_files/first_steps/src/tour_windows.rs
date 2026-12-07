@@ -60,6 +60,7 @@ impl<T: Tour> App<T> {
         };
         let mut buttons = widget::row::with_capacity(4)
             .spacing(space_s)
+            .padding([space_m, space_l, space_l, space_l])
             .push(widget::space::horizontal())
             .push(widget::button::standard(tr("Close")).on_press(Message::Exit));
         if kind == Package::Windows && self.installed.contains("com.usebottles.bottles") {
@@ -77,8 +78,9 @@ impl<T: Tour> App<T> {
         buttons = buttons.push(widget::button::suggested(search_label).on_press_maybe(
             (!self.leaving).then_some(Message::OpenWith("Open COSMIC Store", search)),
         ));
-        widget::column::with_capacity(6)
+        let content = widget::column::with_capacity(4)
             .spacing(space_m)
+            .padding([space_l, space_l, 0, space_l])
             .push(
                 text::title3(fill(tr("“{}” does not install here"), &name))
                     .wrapping(Wrapping::Word),
@@ -88,19 +90,17 @@ impl<T: Tour> App<T> {
             // The site's table of Windows and Mac programs and their
             // equivalents (a link: the buttons row is full)
             .push_maybe((kind == Package::Windows).then(|| {
-                widget::button::link(tr("See the equivalents of Windows programs"))
-                    .trailing_icon(true)
-                    .on_press(Message::Run(
+                style::web_link(
+                    tr("See the equivalents of Windows programs"),
+                    Message::Run(
                         "See the equivalents of Windows programs",
                         Action::OpenUri(format!("{}apps/#alternatives", docs_url())),
-                    ))
-            }))
-            // At the bottom, with no spacing of its own: a translation that
-            // takes more lines keeps its buttons whole
-            .push(widget::container(buttons).align_bottom(Length::Fill))
-            .padding(space_l)
-            .apply(widget::container)
-            .into()
+                    ),
+                )
+            }));
+        // A translation that takes more lines, or a small screen, scrolls
+        // the text and keeps the buttons whole
+        style::above_buttons(content, buttons, f32::INFINITY)
     }
 
     /// "Send without a cable": how to get photos and files from a phone
@@ -149,25 +149,22 @@ impl<T: Tour> App<T> {
         } else {
             open
         };
-        widget::column::with_capacity(5)
+        let content = widget::column::with_capacity(3)
             .spacing(space_m)
+            .padding([space_l, space_l, 0, space_l])
             .push(text::title3(tr("Send without a cable")))
             .push(
                 text::caption(tr("With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet."))
                     .wrapping(Wrapping::Word),
             )
-            .push(middle)
-            .push(widget::space::vertical())
-            .push(
-                widget::row::with_capacity(3)
-                    .spacing(space_xxs.max(space_s))
-                    .push(widget::space::horizontal())
-                    .push(widget::button::standard(tr("Close")).on_press(Message::Exit))
-                    .push(open),
-            )
-            .padding(space_l)
-            .apply(widget::container)
-            .into()
+            .push(middle);
+        let buttons = widget::row::with_capacity(3)
+            .spacing(space_xxs.max(space_s))
+            .padding([space_m, space_l, space_l, space_l])
+            .push(widget::space::horizontal())
+            .push(widget::button::standard(tr("Close")).on_press(Message::Exit))
+            .push(open);
+        style::above_buttons(content, buttons, f32::INFINITY)
     }
 
     /// "Bring your things": files, photos, bookmarks and email from the
@@ -183,18 +180,15 @@ impl<T: Tour> App<T> {
             .iter()
             .map(|row| row_view(row, space_s))
             .collect();
-        widget::column::with_capacity(4)
+        let content = widget::column::with_capacity(2)
             .spacing(space_m)
+            .padding([space_l, space_l, 0, space_l])
             .push(text::title3(tr("Bring your things")))
-            .push(section(rows))
-            .push(widget::space::vertical())
-            .push(
-                widget::row::with_capacity(2)
-                    .push(widget::space::horizontal())
-                    .push(widget::button::standard(tr("Close")).on_press(Message::Exit)),
-            )
-            .padding(space_l)
-            .apply(widget::container)
-            .into()
+            .push(section(rows));
+        let buttons = widget::row::with_capacity(2)
+            .padding([space_m, space_l, space_l, space_l])
+            .push(widget::space::horizontal())
+            .push(widget::button::standard(tr("Close")).on_press(Message::Exit));
+        style::above_buttons(content, buttons, f32::INFINITY)
     }
 }

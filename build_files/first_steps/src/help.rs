@@ -177,13 +177,20 @@ impl Page {
                 .on_press(message)
                 .into()
         };
+        // The guide, GitHub's questions and its report form open in the
+        // browser: the mark of an outside link says so
+        let open_web = |message: Message| -> Element<'static, Message> {
+            crate::style::web_button(tr("Open"))
+                .on_press(message)
+                .into()
+        };
 
         let mut report = settings::section()
             .add(row(
                 "dialog-question-symbolic",
                 tr("Ask a question"),
                 "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough.",
-                open(Message::Questions),
+                open_web(Message::Questions),
             ))
             .add(
             settings::item_row(vec![
@@ -204,7 +211,7 @@ impl Page {
                     ))
                     .on_press(Message::Details)
                     .into(),
-                widget::button::standard(tr("Report"))
+                crate::style::web_button(tr("Report"))
                     .on_press(Message::Report)
                     .into(),
             ])
@@ -234,6 +241,7 @@ impl Page {
                         tr("Read the guide"),
                         "Updates, software, tips: most answers are there.",
                         widget::button::suggested(tr("Open"))
+                            .trailing_icon(widget::button::link::icon())
                             .on_press(Message::Docs)
                             .into(),
                     ))
