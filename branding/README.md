@@ -1,5 +1,10 @@
 # Sterenn OS branding
 
+The Python scripts name the libraries they need in their header (PEP 723),
+at the versions that drew the pictures of the repository: `uv run SCRIPT`
+installs exactly those. Renovate does not update them: move them to newer
+versions when the pictures are drawn again.
+
 ## Logo
 
 "Sky layers": a disc cut into three bands by two curved gaps, like the
@@ -50,7 +55,7 @@ Regenerate both with `node plymouth/render.js` (Playwright).
 The theme file itself is generated from Fedora's `bgrt.plymouth` during the
 build (`build_files/20-cosmic.sh`), so it follows Fedora's settings.
 
-Regenerate the SVGs with `python3 logo/build.py`.
+Regenerate the SVGs with `uv run logo/build.py`.
 
 ## Wallpaper
 
@@ -144,7 +149,7 @@ The first steps tour shows the wallpapers as small thumbnails (224x126 JPEGs
 in `system_files/usr/share/sterenn/wallpapers/`, same file names; 448x252 for
 the release wallpapers, as the tour shows the release's own larger, in the
 place of four, and leaves the earlier releases' to COSMIC Settings): run
-`python3 branding/tour/thumbnails.py` from the repository root after adding, removing or changing a wallpaper
+`uv run branding/tour/thumbnails.py` from the repository root after adding, removing or changing a wallpaper
 (the image build checks that each wallpaper has its thumbnail).
 
 There are no light versions: the same wallpaper serves both themes. Later
@@ -203,8 +208,8 @@ next to the system information, in place of Bluefin's dinosaurs:
   size). So the disc is as round and smooth as text. Cells have no
   background color: the terminal is translucent, and opaque backgrounds
   would show as dark squares. The light version uses the mark's colors for
-  light backgrounds. Regenerate them with `python3 fastfetch/build.py`
-  (needs fontTools), after any change to the font's logo cells.
+  light backgrounds. Regenerate them with `uv run fastfetch/build.py`
+  after any change to the font's logo cells.
 - `system_files/usr/share/ublue-os/fastfetch.jsonc`: the modules (image, OS,
   COSMIC version, hardware...), with Nerd Font icons
 - `system_files/usr/bin/ublue-fastfetch`: picks the logo for the COSMIC
@@ -215,14 +220,14 @@ next to the system information, in place of Bluefin's dinosaurs:
 ## Shell prompt font
 
 `system_files/usr/share/fonts/sterenn/sterenn-prompt.ttf`, generated
-by `python3 prompt-font/build.py <output>` (fontTools): the arrows, the logo
+by `uv run prompt-font/build.py <output>` (fontTools): the arrows, the logo
 mark and the icons of the Starship prompt
 (`system_files/usr/share/sterenn/starship.toml`), and the cells of the
 fastfetch logo, in plane 16 private use code points. The arrows span COSMIC Terminal's whole line (1.4 times the font
 size, with its default font Noto Sans Mono); Nerd Font arrows only reach the
 font's own height there. Rebuild the font after any change to the script:
 the image copies the committed font, and the Lint workflow fails when it is
-not the one the script builds (`python3 prompt-font/build.py --check <font>`).
+not the one the script builds (`uv run prompt-font/build.py --check <font>`).
 
 ## Icons
 
@@ -248,7 +253,7 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
 
 The files are named like Tela's, and the theme also takes every name that
 Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
-`python3 icons/build.py` after a change.
+`uv run icons/build.py` after a change.
 
 ## Avatars
 
@@ -294,7 +299,7 @@ Regenerate them from `branding/` (every picture, or only those named); the
 output is deterministic:
 
 ```sh
-python3 avatars/build.py
+uv run avatars/build.py
 ```
 
 then compress them losslessly with

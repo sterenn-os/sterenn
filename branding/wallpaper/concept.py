@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
+# ///
 """The fine lines of the line wallpapers, as a transparent SVG (5120x2880),
 cyan to the logo's blue, drawn as thin as the orbits of the arcs and release
 wallpapers:
