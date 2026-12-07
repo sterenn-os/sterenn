@@ -28,6 +28,7 @@ use sterenn_apps::{
     page_keys, process, style, system, toggle, units,
 };
 
+mod ai;
 mod common;
 mod disks;
 mod help;
@@ -122,6 +123,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             more::NAME_TEXTS,
             more::DEVICES_TEXTS,
             help::TEXTS,
+            ai::TEXTS,
             housekeeping::TEXTS,
             failure::TEXTS,
             overview::TEXTS,
@@ -771,12 +773,18 @@ impl Application for App {
                 _ => None,
             })
         });
+        // The AI assistant being set up: its progress, every second
+        let ai = self.help.ai.watching().then(|| {
+            cosmic::iced::time::every(std::time::Duration::from_secs(1))
+                .map(|_| Message::Help(help::Message::Ai(ai::Message::Read)))
+        });
         cosmic::iced::Subscription::batch(
             [
                 Some(self.updates.subscription(shown).map(Message::Updates)),
                 Some(back),
                 Some(page_keys::keys().map(Message::Page)),
                 arrows,
+                ai,
             ]
             .into_iter()
             .flatten(),

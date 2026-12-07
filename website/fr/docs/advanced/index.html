@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Pour les initiés · Guide de Sterenn OS</title>
-  <meta name="description" content="Le terminal, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
+  <meta name="description" content="Le terminal, un assistant IA, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/fr/docs/advanced/">
   <meta property="og:title" content="Pour les initiés · Guide de Sterenn OS">
-  <meta property="og:description" content="Le terminal, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
+  <meta property="og:description" content="Le terminal, un assistant IA, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -93,6 +93,7 @@
           <li><a href="./" aria-current="page">Pour les initiés</a>
             <ul>
               <li><a href="#tools">Dans Outils Sterenn OS</a></li>
+              <li><a href="#ai-assistant">Assistant IA</a></li>
               <li><a href="#terminal">Le terminal</a></li>
               <li><a href="#ujust">Les commandes ujust</a></li>
               <li><a href="#homebrew">Homebrew</a></li>
@@ -133,6 +134,18 @@
         <li><b>Machines virtuelles</b> installe virt-manager, pour faire tourner Windows ou un autre Linux dans une fenêtre.</li>
         <li><b>FlatPark</b> ajoute à COSMIC Store des applications venues d’ailleurs que Flathub. Elles sont moins vérifiées : c’est désactivé par défaut.</li>
       </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="ai-assistant">Un assistant IA sur cet ordinateur</h2>
+      <p>Avec <b>Afficher les détails techniques</b> activé, <b>Obtenir de l’aide</b> propose un <b>Assistant IA</b> : demandez-lui ce qui ne va pas, avec vos mots. Il fonctionne sur cet ordinateur, donc rien de ce que vous tapez n’en sort. Il lit les journaux, les services et le réseau de l’ordinateur avec des outils en lecture seule, et ne change rien. Ses réponses peuvent être fausses : vérifiez une commande avant de la lancer.</p>
+      <ol class="do">
+        <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Obtenir de l’aide</b>, et cliquez sur <b>Configurer…</b> à côté d'<b>Assistant IA</b>.</li>
+        <li>Choisissez un modèle. Chacun dit ce qu’il télécharge et la mémoire qu’il demande, et une étoile marque celui qui convient à cet ordinateur.</li>
+        <li>Cliquez sur <b>Installer</b>. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d’administrateur. Outils peut être fermé pendant ce temps.</li>
+        <li>Cliquez sur <b>Ouvrir</b>.</li>
+      </ol>
+      <p>Il faut un ordinateur x86_64 avec 16 Go de mémoire ou plus, et Homebrew. Il n’est jamais proposé sur le compte d’un enfant. <b>Supprimer</b>, sur la même page, retire le modèle et ce que l’installation a ajouté.</p>
     </section>
 
     <section class="block">

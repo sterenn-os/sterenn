@@ -7,6 +7,7 @@
 // shows those details first, and can copy them. A page or a form that does
 // not open is handed to the window, which shows its card (tools.rs).
 
+use crate::ai;
 use crate::common::{ToastAsk, label, state_icon};
 use crate::failure::{self, Failed};
 use crate::i18n::tr;
@@ -52,6 +53,8 @@ pub enum Message {
     Toast(ToastAsk<Message>),
     /// A page or the form did not open
     Failed(Box<Failed<Message>>),
+    /// The AI assistant (ai.rs)
+    Ai(crate::ai::Message),
 }
 
 pub struct Page {
@@ -59,6 +62,7 @@ pub struct Page {
     details: Option<String>,
     /// What did not work, until the window takes it for its dialog
     failed: Option<Failed<Message>>,
+    pub ai: crate::ai::Ai,
 }
 
 fn system_info() -> String {
@@ -80,6 +84,7 @@ impl Page {
             Page {
                 details: None,
                 failed: None,
+                ai: crate::ai::Ai::new(),
             },
             Task::none(),
         )
@@ -145,11 +150,57 @@ impl Page {
                     Message::Failed,
                 );
             }
-            Message::Failed(failed) => self.failed = Some(*failed),
+            Message::Failed(failed) => {
+                self.failed = Some(*failed);
+                // (a removal that failed left part of the assistant)
+                self.ai.update(ai::Message::Read);
+            }
+            Message::Ai(message) => return self.ai_update(message),
             // The window shows it (tools.rs)
             Message::Toast(_) => {}
         }
         Task::none()
+    }
+
+    /// The AI assistant's page, and what it starts: the setup as a user
+    /// unit, so that it goes on if the window closes
+    fn ai_update(&mut self, message: ai::Message) -> Task<Message> {
+        let retry = Message::Ai(message.clone());
+        match self.ai.update(message) {
+            Some(ai::Run::Setup(model)) => failure::launch(
+                "systemd-run",
+                &[
+                    "--user",
+                    "--unit=sterenn-ai-setup",
+                    "--collect",
+                    "--quiet",
+                    "--",
+                    ai::ASSISTANT,
+                    "setup",
+                    model,
+                ],
+                tr("Install"),
+                retry,
+                Message::Failed,
+            ),
+            Some(ai::Run::Goose) => {
+                failure::launch(ai::ASSISTANT, &["open"], tr("Open"), retry, Message::Failed)
+            }
+            Some(ai::Run::Remove) => Task::perform(
+                failure::run(ai::ASSISTANT, vec!["remove".into()], None),
+                move |outcome| {
+                    cosmic::Action::App(match outcome {
+                        Some(Err(failure)) => Message::Failed(Box::new(Failed::new(
+                            tr("Remove"),
+                            failure,
+                            retry.clone(),
+                        ))),
+                        _ => Message::Ai(ai::Message::Removed),
+                    })
+                },
+            ),
+            None => Task::none(),
+        }
     }
 
     /// What did not work, for the window's dialog (tools.rs)
@@ -157,7 +208,12 @@ impl Page {
         self.failed.take()
     }
 
-    pub fn view(&self) -> Element<'_, Message> {
+    /// The page; with `ai`, the AI assistant's row (technical details shown,
+    /// not a child's account: tools_view.rs)
+    pub fn view(&self, ai: bool) -> Element<'_, Message> {
+        if self.ai.is_open() {
+            return self.ai.view().map(Message::Ai);
+        }
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
         } = theme::spacing();
@@ -250,7 +306,14 @@ impl Page {
                         tr("First steps again"),
                         "The guided tour of the first start.",
                         open(Message::Tour),
-                    )),
+                    ))
+                    .apply(|section| {
+                        if ai {
+                            section.add(self.ai.row().map(Message::Ai))
+                        } else {
+                            section
+                        }
+                    }),
             )
             .push(
                 text::heading(tr("Talk to someone"))

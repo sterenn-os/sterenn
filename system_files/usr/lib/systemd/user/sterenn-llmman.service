@@ -1,0 +1,16 @@
+[Unit]
+Description=Local AI models for the AI assistant (llmman)
+# Enabled in an account by /usr/libexec/sterenn-ai-assistant, which installs
+# llmman with Homebrew
+ConditionPathExists=/home/linuxbrew/.linuxbrew/bin/llmman
+ConditionUser=!@system
+
+[Service]
+# This computer only, without keeping what was asked
+Environment=LLMMAN_HOST=http://127.0.0.1:17434 LLMMAN_NOHISTORY=1
+ExecStart=/home/linuxbrew/.linuxbrew/bin/llmman serve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

@@ -1,6 +1,6 @@
 title: Für Erfahrene
 head: Für Erfahrene · Anleitung für Sterenn OS
-description: Das Terminal, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.
+description: Das Terminal, ein KI-Assistent, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.
 lead: Nichts auf dieser Seite brauchen Sie im Alltag. Sterenn OS ist ein atomares Image auf der Basis von Universal Blue: Das System ist schreibgeschützt und wird als Ganzes aktualisiert, und Ihre Apps und Werkzeuge leben getrennt davon.
 
 ## Die Werkzeuge für Erfahrene {#tools | In den Sterenn OS Werkzeugen}
@@ -12,6 +12,16 @@ In den **Sterenn OS Werkzeugen** bündelt die Schaltfläche **Für Erfahrene**, 
 - **Firmware-Einstellungen (BIOS/UEFI)** startet in die eigenen Einstellungen des Computers neu: Startreihenfolge, Virtualisierung, Secure Boot.
 - **Virtuelle Maschinen** installiert virt-manager, um Windows oder ein anderes Linux in einem Fenster laufen zu lassen.
 - **FlatPark** fügt COSMIC Store Apps von außerhalb von Flathub hinzu. Sie sind weniger geprüft: Es ist standardmäßig ausgeschaltet.
+
+## Ein KI-Assistent auf diesem Computer {#ai-assistant | KI-Assistent}
+Mit **Technische Details anzeigen** bietet **Hilfe erhalten** einen **KI-Assistent** an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, Dienste und das Netzwerk des Computers mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.
+
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten**, und klicken Sie neben **KI-Assistent** auf **Einrichten…**.
+2. Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt.
+3. Klicken Sie auf **Installieren**. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Die Werkzeuge können währenddessen geschlossen werden.
+4. Klicken Sie auf **Öffnen**.
+
+Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr, und Homebrew. Im Konto eines Kindes wird er nie angeboten. **Entfernen** auf derselben Seite entfernt das Modell und was die Einrichtung installiert hat.
 
 ## Das Terminal {#terminal}
 **Terminal** ist im Dock, oder [[Strg]] + [[Alt]] + [[T]]. Jedes neue Terminal zeigt eine Begrüßung mit einem Tipp: `uwelcome toggle` schaltet sie aus oder ein. `fastfetch` zeigt die Systeminformationen.

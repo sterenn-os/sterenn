@@ -1,6 +1,6 @@
 title: Para usuários experientes
 head: Para usuários experientes · Guia do Sterenn OS
-description: O terminal, os comandos ujust, Homebrew, Distrobox, ferramentas de desenvolvimento, canais, versões antigas, máquinas virtuais, o chip TPM2 e Secure Boot.
+description: O terminal, um assistente de IA, os comandos ujust, Homebrew, Distrobox, ferramentas de desenvolvimento, canais, versões antigas, máquinas virtuais, o chip TPM2 e Secure Boot.
 lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem atômica construída sobre a base do Universal Blue: o sistema é somente leitura e atualizado por inteiro, e seus aplicativos e ferramentas ficam separados dele.
 
 ## As ferramentas para usuários experientes {#tools | Nas Ferramentas do Sterenn OS}
@@ -12,6 +12,16 @@ Nas **Ferramentas do Sterenn OS**, o botão **Para usuários experientes**, no f
 - **Configurações do firmware (BIOS/UEFI)** reinicia nas configurações do próprio computador: ordem de inicialização, virtualização, Secure Boot.
 - **Máquinas virtuais** instala o virt-manager, para rodar o Windows ou outro Linux numa janela.
 - **FlatPark** adiciona à COSMIC Store aplicativos de fora do Flathub. Eles são menos verificados: vem desativado.
+
+## Um assistente de IA neste computador {#ai-assistant | Assistente de IA}
+Com **Mostrar os detalhes técnicos** ativado, **Obter ajuda** oferece um **Assistente de IA**: pergunte a ele o que está errado, com suas palavras. Ele funciona neste computador, então nada do que você digita sai dele. Ele lê os registros, os serviços e a rede do computador com ferramentas somente leitura, e não muda nada. As respostas dele podem estar erradas: confira um comando antes de executá-lo.
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**, e clique em **Configurar…** ao lado de **Assistente de IA**.
+2. Escolha um modelo. Cada um diz o que baixa e a memória de que precisa, e uma estrela marca o que combina com este computador.
+3. Clique em **Instalar**. O Goose, o llmman e o modelo são baixados em segundo plano, só na sua conta, sem senha de administrador. As Ferramentas podem ser fechadas enquanto isso.
+4. Clique em **Abrir**.
+
+Ele precisa de um computador x86_64 com 16 GB de memória ou mais, e do Homebrew. Ele nunca é oferecido na conta de uma criança. **Remover**, na mesma página, tira o modelo e o que a configuração instalou.
 
 ## O terminal {#terminal}
 O **Terminal** está no dock, ou [[Ctrl]] + [[Alt]] + [[T]]. Cada novo terminal mostra uma mensagem de boas-vindas com uma dica: `uwelcome toggle` a desativa ou ativa. `fastfetch` mostra as informações do sistema.

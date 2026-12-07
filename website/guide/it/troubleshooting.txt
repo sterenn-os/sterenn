@@ -139,6 +139,7 @@ Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**:
 
 - **Leggi la guida**: questa guida.
 - **Fare una domanda**: altri utenti e gli autori di Sterenn OS rispondono, nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Serve un account GitHub gratuito.
+- **Assistente IA**, una volta mostrati i dettagli tecnici: un'IA che funziona su questo computer, vedi [Un assistente IA su questo computer](../advanced/#ai-assistant).
 - **Segnalare un problema**: vedi qui sotto.
 
 !shot get-help | Ottenere aiuto: la guida e il tour Primi passi, poi Fare una domanda e Segnalare un problema. | Ottenere aiuto, in Strumenti di Sterenn OS.
