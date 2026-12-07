@@ -20,7 +20,7 @@ Le dossier **Famille**, dans Fichiers, est l'exception : toute la famille peut o
 Si tes parents l'ont permis, les applications pour l'école restent ouvertes une fois le temps fini, pour que tu puisses terminer tes devoirs. Ou bien ta session reste ouverte avec seulement un message, et le temps en plus est noté pour tes parents.
 
 ## Demander plus de temps {#more-time | Plus de temps}
-1. Clique sur le disque en haut de l'écran, puis sur **Demander plus de temps**.
+1. Clique sur le disque en haut de l'écran, ou sur le message, puis sur **Demander plus de temps**.
 2. Un parent vient, choisit combien de temps te donner et tape son mot de passe ou le code parental sur ton ordinateur.
 
 ## Un site ne s'ouvre pas {#websites | Sites web}

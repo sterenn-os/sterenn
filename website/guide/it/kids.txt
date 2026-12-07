@@ -20,7 +20,7 @@ La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire
 Se i tuoi genitori lo hanno permesso, le app per la scuola restano aperte quando il tempo è finito, così puoi finire i compiti. Oppure la tua sessione resta aperta con solo un messaggio, e il tempo in più viene annotato per i tuoi genitori.
 
 ## Chiedere più tempo {#more-time | Più tempo}
-1. Fai clic sul disco in alto sullo schermo, poi su **Chiedi più tempo**.
+1. Fai clic sul disco in alto sullo schermo, o sull'avviso, poi su **Chiedi più tempo**.
 2. Un genitore arriva, sceglie quanto tempo darti e scrive la sua password o il codice genitori sul tuo computer.
 
 ## Un sito non si apre {#websites | Siti web}
