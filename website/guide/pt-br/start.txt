@@ -107,9 +107,9 @@ Clique no botão de energia, na ponta direita do painel:
 > note: **Bom saber.** Uma atualização baixada é instalada quando o computador reinicia. Não é preciso mais nada: veja [Atualizações](../updates/).
 
 ## O tour de primeiros passos {#tour | O tour de primeiros passos}
-No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS ou Linux), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e as Ferramentas do Sterenn OS, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
+No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e as Ferramentas do Sterenn OS, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
 
-!shot welcome | A primeira página do tour: de onde você vem (Windows, macOS ou Linux), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
+!shot welcome | A primeira página do tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
 
 Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim da caixa de ferramentas.
 

@@ -99,8 +99,12 @@ fn all_texts() -> Vec<&'static str> {
     texts.extend(tour_child::app_captions());
     texts.extend(tour_desktop::texts());
     for origin in Origin::ALL {
+        let (_, name, caption) = origin.card();
         // (names of operating systems are not translated)
-        texts.push(origin.card().2);
+        if origin == Origin::Phone {
+            texts.push(name);
+        }
+        texts.push(caption);
     }
     texts.extend(apps::texts());
     for thing in Try::ALL {
@@ -117,6 +121,7 @@ fn all_texts() -> Vec<&'static str> {
         Some(Origin::Windows),
         Some(Origin::Mac),
         Some(Origin::Linux),
+        Some(Origin::Phone),
     ];
     for row in belongings_rows() {
         texts.extend([row.title, row.caption]);
@@ -247,7 +252,8 @@ enum Message {
     DisplayDone(bool, Result<(), String>),
     Wallpaper(usize),
     Avatar(usize),
-    Avatars(Vec<(PathBuf, widget::image::Handle)>),
+    /// The pictures cut round, and the one the account has
+    Avatars(Vec<(PathBuf, widget::image::Handle)>, Option<PathBuf>),
     /// The picture is set, or not: the one before it, in that case
     AvatarDone(Option<usize>, usize, Result<(), String>),
     /// One bar at the bottom (true), or the top bar and the dock
@@ -589,12 +595,18 @@ impl<T: Tour> Application for App<T> {
             Some(id) => app.set_window_title(title, id),
             None => Task::none(),
         }];
-        // The pictures, cut round after the window is up (Message::Avatars)
+        // The pictures, cut round after the window is up, and the one in
+        // use, outlined as chosen (Message::Avatars)
         if !app.avatars.is_empty() {
             let paths = app.avatars.iter().map(|(path, _)| path.clone()).collect();
             tasks.push(blocking(
-                move || style::round_pictures(paths, avatar_size),
-                Message::Avatars,
+                move || {
+                    (
+                        style::round_pictures(paths, avatar_size),
+                        system::current_avatar(),
+                    )
+                },
+                |(avatars, current)| Message::Avatars(avatars, current),
             ));
         }
         // (A child's tour installs nothing and sets nothing of the
@@ -702,13 +714,14 @@ impl<T: Tour> Application for App<T> {
                     }
                 }
             }
-            Message::Avatars(avatars) => {
-                // The one chosen meanwhile stays chosen (a picture that
-                // could not be read is left out)
+            Message::Avatars(avatars, current) => {
+                // The one chosen meanwhile stays chosen, or else the one in
+                // use (a picture that could not be read is left out)
                 let chosen = self
                     .avatar
                     .and_then(|i| self.avatars.get(i))
-                    .map(|(path, _)| path.clone());
+                    .map(|(path, _)| path.clone())
+                    .or(current);
                 self.avatar =
                     chosen.and_then(|chosen| avatars.iter().position(|(path, _)| *path == chosen));
                 self.avatars = avatars;

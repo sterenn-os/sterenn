@@ -600,7 +600,8 @@ impl<T: Tour> App<T> {
 }
 
 /// Where every app is: the sentence, with the app library's button drawn in
-/// it as the panel shows it (white on a disc of the accent color)
+/// it as the panel shows it (white on a disc of the accent color), dimmed as
+/// the other notes of the page
 fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
     let line = tr(if bottom_bar {
         LIBRARY_BOTTOM
@@ -608,17 +609,18 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
         LIBRARY_TOP
     });
     let (before, after) = line.split_once("{}").unwrap_or((line, ""));
+    // (as high as the keys drawn in the notes)
     let button = widget::icon::from_name("view-app-grid-symbolic")
-        .size(16)
+        .size(14)
         .apply(widget::container)
-        .padding(4)
+        .padding(3)
         .class(theme::Container::custom(|theme| {
             let cosmic = theme.cosmic();
             cosmic::iced::widget::container::Style {
                 icon_color: Some(cosmic.accent.on.into()),
                 background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
                 border: cosmic::iced::Border {
-                    radius: 12.0.into(),
+                    radius: 10.0.into(),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -632,7 +634,7 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
             .spacing(1)
             .align_y(Alignment::Center)
             .push(button)
-            .push(text::body(after))
+            .push(dim_caption(after))
             .into()
     } else {
         button.into()
@@ -640,9 +642,9 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
     widget::row::with_capacity(3)
         .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
-        .push(text::body(before.trim_end()))
+        .push(dim_caption(before.trim_end()))
         .push(button)
-        .push_maybe((!glued).then(|| text::body(after)))
+        .push_maybe((!glued).then(|| dim_caption(after)))
         .into()
 }
 
