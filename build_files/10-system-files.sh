@@ -171,16 +171,13 @@ for path in "${GNOME_ONLY[@]}"; do
     rm -rf "${STAGE:?}/${path}"
 done
 
-# Bluefin-only ujust recipes: `contribute` (runs a worker for Bluefin's
-# build hive), `bluespeed` (Bluefin's AI stack, `install-ai-tools` remains),
+# Bluefin-only ujust recipes: `bluespeed` (Bluefin's AI stack, `install-ai-tools` remains),
 # `bluefin-apps` (alias of install-system-flatpaks), `bazaar-preview`, and
 # `toggle-testing`, Bluefin's way to its testing tag, which `ujust
 # switch-channel testing` replaces (with stable and dev). Also `bluefin-cli`, which `ujust install-cli-tools` replaces,
 # and Bluefin's developer mode (`toggle-devmode` and its alias `devmode`):
 # Sterenn OS's own `ujust install-dev-tools` offers the same list as the tour
 # and Tools.
-python3 -I /ctx/build_files/drop-just-recipes.py \
-    "${STAGE}/usr/share/ublue-os/just/shared.just" contribute
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/system.just" \
     bluespeed bluefin-apps bazaar-preview toggle-testing bluefin-cli devmode toggle-devmode
