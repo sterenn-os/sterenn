@@ -96,6 +96,18 @@ impl Day {
 pub struct Usage {
     pub today: Day,
     pub history: Vec<Day>,
+    /// The last time the clock was found ahead (see roll), for the family
+    /// check-up
+    pub ahead: Option<Ahead>,
+}
+
+/// A date found ahead of the real one, once network time set the clock
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Ahead {
+    /// The real date, when it was found
+    pub found: String,
+    /// The time counted under the later dates
+    pub seconds: u64,
 }
 
 impl Usage {
@@ -109,15 +121,25 @@ impl Usage {
                 .flatten()
                 .map(Day::from_value)
                 .collect(),
+            ahead: value["ahead"]["found"].as_str().map(|found| Ahead {
+                found: found.to_owned(),
+                seconds: value["ahead"]["seconds"]
+                    .as_u64()
+                    .unwrap_or(0)
+                    .min(u64::from(u32::MAX)),
+            }),
         }
     }
 
     pub fn to_json(&self) -> String {
-        json!({
+        let mut value = json!({
             "today": self.today.to_value(),
             "history": self.history.iter().map(Day::to_value).collect::<Vec<_>>(),
-        })
-        .to_string()
+        });
+        if let Some(ahead) = &self.ahead {
+            value["ahead"] = json!({"found": ahead.found, "seconds": ahead.seconds});
+        }
+        value.to_string()
     }
 
     pub fn load(user: &str) -> Usage {
@@ -143,9 +165,19 @@ impl Usage {
                 return false;
             }
             // Days dated after today were counted under that wrong date too
+            let later: u64 = self
+                .history
+                .iter()
+                .filter(|day| day_number(&day.date).is_some_and(|day| day > today))
+                .map(|day| day.seconds)
+                .sum();
             self.history
                 .retain(|day| day_number(&day.date).is_some_and(|day| day <= today));
             let ahead = std::mem::take(&mut self.today);
+            self.ahead = Some(Ahead {
+                found: now.date.clone(),
+                seconds: ahead.seconds + later,
+            });
             self.today = match self.history.iter().position(|day| day.date == now.date) {
                 Some(i) => self.history.remove(i),
                 None => Day {
@@ -376,6 +408,14 @@ mod tests {
             ("2026-12-03", 200)
         );
         assert!(usage.history.iter().all(|d| d.date.as_str() < "2026-12-03"));
+        // Kept for the check-up: when it was found, and the time counted
+        // under the later dates, the dropped day's included
+        let found = Some(Ahead {
+            found: "2026-12-03".into(),
+            seconds: 300,
+        });
+        assert_eq!(usage.ahead, found);
+        assert_eq!(Usage::from_json(&usage.to_json()).ahead, found);
     }
 
     /// The date in the firmware set to the next day: the day's own time
@@ -406,6 +446,7 @@ mod tests {
         );
         let dates: Vec<&str> = usage.history.iter().map(|d| d.date.as_str()).collect();
         assert_eq!(dates, ["2026-12-04"]);
+        assert_eq!(usage.ahead.as_ref().map(|a| a.seconds), Some(15));
         // The real next day starts at zero
         assert!(usage.roll(&day("2026-12-06"), never));
         assert_eq!(usage.used_today(&day("2026-12-06")), 0);

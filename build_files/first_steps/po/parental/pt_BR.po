@@ -1253,3 +1253,11 @@ msgstr "Desbloquear…"
 # Screen time field (128 pixels wide), when the days picked have different times
 msgid "Varies"
 msgstr "Variável"
+
+# Family check-up: the computer's clock was found set to a later date
+msgid "Date moved forward"
+msgstr "Data adiantada"
+
+# {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
+msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
+msgstr "{when}, o relógio do computador estava em uma data posterior. Tempo usado com essa data: {list}."

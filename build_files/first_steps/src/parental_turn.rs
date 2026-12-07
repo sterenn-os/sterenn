@@ -114,6 +114,7 @@ mod tests {
                 ..Default::default()
             },
             history: Vec::new(),
+            ahead: None,
         }
     }
 

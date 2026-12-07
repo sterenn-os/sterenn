@@ -504,6 +504,32 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             });
         }
     }
+    if let Some(today) = app
+        .now
+        .as_ref()
+        .and_then(|now| parental_rules::day_number(&now.date))
+    {
+        let children = app
+            .accounts
+            .iter()
+            .filter(|account| !account.admin && account.rules.is_some())
+            .map(|account| (account.name.as_str(), &account.usage));
+        if let Some((last, used)) = clock_ahead(children, today) {
+            points.push(
+                Point::new(
+                    Level::Warn,
+                    tr("Date moved forward"),
+                    tr("{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.")
+                        .replace("{when}", &parental_history::day_label(last, today))
+                        .replace("{list}", &names(&used)),
+                )
+                .action(
+                    "Open the guide",
+                    Message::Checkup(CheckupMessage::OpenGuide),
+                ),
+            );
+        }
+    }
     if let Some((count, time, user)) = &facts.wrong_codes {
         let name = app
             .account(user)
@@ -607,15 +633,67 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
     "{count} today, the last at {time}, in {name}’s session.",
+    "Date moved forward",
+    "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "Computer start",
     "A password for the startup settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",
     "{first} and {last}",
 ];
 
+/// The clock found set to a later date in the last week (Usage::roll): the
+/// last day it was found, and each child with the time used under it, from
+/// 15 minutes on (a clock a few minutes ahead at start, as with a second
+/// system, is not worth a word)
+fn clock_ahead<'a>(
+    children: impl Iterator<Item = (&'a str, &'a Usage)>,
+    today: i64,
+) -> Option<(i64, Vec<String>)> {
+    let ahead: Vec<(i64, String)> = children
+        .filter_map(|(name, usage)| {
+            let ahead = usage.ahead.as_ref()?;
+            let found = parental_rules::day_number(&ahead.found)?;
+            (ahead.seconds >= 15 * 60 && (today - 6..=today).contains(&found))
+                .then(|| (found, format!("{name} {}", duration(ahead.seconds))))
+        })
+        .collect();
+    let last = ahead.iter().map(|(found, _)| *found).max()?;
+    Some((last, ahead.into_iter().map(|(_, used)| used).collect()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sterenn_core::parental_usage::Ahead;
+
+    #[test]
+    fn the_clock_found_ahead() {
+        let today = parental_rules::day_number("2026-12-06").unwrap();
+        let usage = |found: &str, seconds| Usage {
+            ahead: Some(Ahead {
+                found: found.into(),
+                seconds,
+            }),
+            ..Usage::default()
+        };
+        let (lea, tom, zoe, max) = (
+            usage("2026-12-05", 7800),
+            usage("2026-12-04", 900),
+            usage("2026-12-06", 899),
+            Usage::default(),
+        );
+        let children = [("Léa", &lea), ("Tom", &tom), ("Zoé", &zoe), ("Max", &max)];
+        assert_eq!(
+            clock_ahead(children.into_iter(), today),
+            Some((
+                today - 1,
+                vec!["Léa 2 h 10 min".into(), "Tom 15 min".into()]
+            ))
+        );
+        // Found more than a week ago: nothing to say
+        let old = usage("2026-11-29", 7800);
+        assert_eq!(clock_ahead([("Léa", &old)].into_iter(), today), None);
+    }
 
     #[test]
     fn names_are_listed() {
