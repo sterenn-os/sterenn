@@ -13,11 +13,11 @@ use super::*;
 /// address of its own: systemd-resolved only listens on 127.0.0.53 and
 /// 127.0.0.54, and SELinux lets dnsmasq bind the DNS port
 const FILTER_UNIT: &str = "sterenn-family-dns@";
-/// Its options (an environment file the unit reads), and the log of its
-/// queries with "Only allowed sites" or a list of blocked sites
+/// Its options (a configuration file the unit gives dnsmasq), and the log
+/// of its queries with "Only allowed sites" or a list of blocked sites
 const FILTER_DIR: &str = "/run/sterenn/parental-dns";
-/// The log is read in pieces of this size at most, and emptied past
-/// LOG_MAX (dnsmasq appends to it)
+/// The log is read in pieces of this size at most, and emptied once read
+/// to its end, or past LOG_MAX (dnsmasq appends to it)
 const LOG_READ: u64 = 256 * 1024;
 const LOG_MAX: u64 = 1024 * 1024;
 /// systemd-resolved's socket, used by glibc's name lookups (nss-resolve)
@@ -102,6 +102,13 @@ fn log_path(uid: u32) -> String {
     format!("{FILTER_DIR}/{uid}.log")
 }
 
+/// The filter's options (sterenn-family-dns@.service), root's only: the
+/// sites lists of a child are not for the other accounts, so they are not
+/// on dnsmasq's command line either
+fn conf_path(uid: u32) -> String {
+    format!("{FILTER_DIR}/{uid}.conf")
+}
+
 impl Applied {
     pub(super) fn web_filter(&mut self, children: Filtered, now: &Now) {
         let uids: BTreeSet<u32> = children.keys().copied().collect();
@@ -123,7 +130,7 @@ impl Applied {
                 "systemctl",
                 &["stop", &format!("{FILTER_UNIT}{uid}.service")],
             );
-            let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
+            let _ = std::fs::remove_file(conf_path(uid));
             let _ = std::fs::remove_file(log_path(uid));
             self.filters.remove(&uid);
             self.logs.remove(&uid);
@@ -208,11 +215,17 @@ impl Applied {
                 );
             }
         }
-        let env = Path::new(FILTER_DIR).join(format!("{uid}.env"));
-        if let Err(error) = write_file(&env, &format!("DNSMASQ_ARGS={args}\n")) {
+        // A configuration file holds the options without their dashes
+        let conf: String = parental_sites::dnsmasq_args(rules, uid, &log)
+            .iter()
+            .map(|arg| format!("{}\n", arg.trim_start_matches("--")))
+            .collect();
+        if let Err(error) = write_root_only(Path::new(&conf_path(uid)), &conf) {
             eprintln!("{user}: could not write the web filter's options: {error}");
             return;
         }
+        // Written by the versions before, readable by everyone
+        let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
         let _ = std::fs::remove_file(&log);
         self.logs.insert(uid, 0);
         if run_quiet("systemctl", &["restart", &unit]) {
@@ -250,7 +263,9 @@ impl Applied {
             bytes.truncate(whole);
             offset += whole as u64;
         }
-        if offset >= LOG_MAX && file.set_len(0).is_ok() {
+        // Read to its end, it is emptied: the names asked are not kept (the
+        // filter appends, so it goes on from the start)
+        if (offset >= size || offset >= LOG_MAX) && file.set_len(0).is_ok() {
             offset = 0;
         }
         self.logs.insert(uid, offset);

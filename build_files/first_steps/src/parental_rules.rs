@@ -544,7 +544,7 @@ impl Now {
     /// never one the session closes before
     pub fn minute_in(&self, seconds: u64) -> u32 {
         let into_minute = self.unix.rem_euclid(60) as u64;
-        ((u64::from(self.minute) + (into_minute + seconds) / 60) % (24 * 60)) as u32
+        ((u64::from(self.minute) + into_minute.saturating_add(seconds) / 60) % (24 * 60)) as u32
     }
 }
 

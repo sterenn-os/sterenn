@@ -1939,7 +1939,7 @@ fake_lock_checks() {
 # are the filter's own answers: no internet needed. Uses parental_checks's
 # rules, problem and probes.
 sites_checks() {
-    local env="/run/sterenn/parental-dns/${child_uid}.env" answer
+    local env="/run/sterenn/parental-dns/${child_uid}.conf" answer
     set_sites() { # <"sites" JSON> <text the filter's options then hold>
         vm "printf '%s\n' '${rules%\}},\"sites\":$1}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
             || { problem "sterenn-parental-helper set failed for the sites ($1)"; return 1; }
@@ -1955,10 +1955,14 @@ sites_checks() {
     if set_sites '{"blocked":["example.org"],"exceptions":["example.net"],"social":true}' '/example.org/'; then
         resolves example.org noname "A blocked site" || problem "a blocked site is not blocked"
         resolves www.tiktok.com noname "A social network" || problem "the social networks are not blocked"
-        vm "grep -qF -- '--server=/example.net/' ${env}" \
+        vm "grep -qF -- 'server=/example.net/' ${env}" \
             || problem "an exception to the family filter still goes through it"
+        answer="$(vm "stat -c %a ${env}")" || answer=""
+        [[ "${answer}" == 600 ]] || problem "the child's filter options are readable by others (${answer})"
+        vm "pgrep -a dnsmasq" | grep -qF example.org \
+            && problem "the child's blocked sites are on dnsmasq's command line"
     fi
-    if set_sites '{"allowed":["example.com"],"only_allowed":true}' '--address=/#/'; then
+    if set_sites '{"allowed":["example.com"],"only_allowed":true}' 'address=/#/'; then
         resolves example.net noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
         answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py 192.0.2.1 443" 2>&1)" || true
         echo "An address of no allowed site, for the child: ${answer}"

@@ -659,13 +659,17 @@ mv "${T}/code.hash" "${T}/rules/code.hash"
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
-printf '%s 30 bedtime\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" > "${T}/state/bob.extra"
+# Three days old, an hour old, and given while the clock was a month ahead
+printf '%s 30 bedtime\n%s 0\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" "$((now + 30 * 86400))" \
+    > "${T}/state/bob.extra"
 run sterenn-parental-extend bob 30 late
 mapfile -t lines < "${T}/state/bob.extra"
 { [[ "${status}" == 0 && "${#lines[@]}" == 2 && "${lines[0]}" == "$((now - 3600)) 0" \
-    && "${lines[1]}" =~ ^[0-9]+\ 30\ late$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+    && "${lines[1]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+{ [[ "$(stat -c %a "${T}/state/bob.extra")" == 640 ]] && logged "chown root:wheel ${T}/state/bob.extra.tmp" \
+    && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
 run sterenn-parental-extend bob day
-[[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0$ ]] && ok || fail "extend bob day: ${output}"
+[[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0\ $(date +%F)$ ]] && ok || fail "extend bob day: ${output}"
 for user in lea ../bob; do
     run sterenn-parental-extend "${user}" 30
     { [[ "${status}" == 1 ]] && [[ ! -e "${T}/state/${user}.extra" ]]; } && ok || fail "extend ${user}: ${output}"

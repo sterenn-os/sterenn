@@ -248,13 +248,21 @@ fn account_exists(user: &str) -> Option<bool> {
     }
 }
 
-/// Writes a file readable by everyone, all at once
-fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
+/// Writes a file only root reads, all at once
+fn write_root_only(path: &Path, text: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
     let tmp = path.with_extension("tmp");
-    std::fs::write(&tmp, text)?;
+    let _ = std::fs::remove_file(&tmp);
+    std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(&tmp)?
+        .write_all(text.as_bytes())?;
     std::fs::rename(tmp, path)
 }
 
@@ -461,8 +469,8 @@ fn run() {
     }
 }
 
-/// The other children do not read a child's screen time, history nor
-/// rules: files written before (open to the accounts outside the children's
+/// The other children do not read a child's screen time, history, rules
+/// nor the time given: files written before (open to the accounts outside the children's
 /// group) are written again, or given the parents' group
 fn protect_usage() {
     use std::os::unix::fs::MetadataExt;
@@ -487,6 +495,13 @@ fn protect_usage() {
             && let Err(error) = restrict(&rules, group, uid)
         {
             eprintln!("{user}: could not protect the rules: {error}");
+        }
+        let extra = parental_rules::extra_path(&user);
+        if open(&extra)
+            && let Some(uid) = uid(&user)
+            && let Err(error) = restrict(&extra, group, uid)
+        {
+            eprintln!("{user}: could not protect the time given: {error}");
         }
         if let Err(error) = parental_days::restrict_history(&user, Some(group)) {
             eprintln!("{user}: could not protect the history: {error}");
