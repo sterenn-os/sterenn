@@ -221,7 +221,6 @@ setup-lima:
     echo "  3. Open your project folder (\$HOME is mounted writable inside the VM)."
     echo "  4. In projects with devcontainers, VS Code will offer 'Reopen in Container'."
 
-
 # Factory reset this device (experimental)
 [group('System')]
 powerwash:
@@ -311,4 +310,3 @@ install-system-flatpaks $confirm="1":
         gum confirm "Install system flatpaks?" || exit 0
     fi
     brew bundle --file="${TARGET_FLATPAK_FILE:-/usr/share/ublue-os/homebrew/system-flatpaks.Brewfile}"
-
