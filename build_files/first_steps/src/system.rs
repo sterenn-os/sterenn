@@ -314,6 +314,24 @@ pub fn set_avatar(path: &Path) -> Result<(), String> {
     .map(|_| ())
 }
 
+/// The account's picture when it is one of Sterenn OS's avatars (followed
+/// to the file when it is a link, as COSMIC Settings' default picture);
+/// None for a photo of one's own or no picture
+pub fn current_avatar() -> Option<PathBuf> {
+    let account = account()?;
+    let reply = busctl(&[
+        "get-property",
+        "org.freedesktop.Accounts",
+        &account,
+        "org.freedesktop.Accounts.User",
+        "IconFile",
+    ])
+    .ok()?;
+    // s "/usr/share/pixmaps/faces/rocket.png"
+    let path = std::fs::canonicalize(reply.split('"').nth(1)?).ok()?;
+    path.starts_with(AVATARS).then_some(path)
+}
+
 /// Whether the account is an administrator (in the wheel group): its
 /// password is the one pkexec asks for, and the parents' account (the
 /// tour and Sterenn OS Tools offer them the parental controls)

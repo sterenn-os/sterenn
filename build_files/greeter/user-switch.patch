@@ -1,5 +1,5 @@
 diff --git a/i18n/de/cosmic_greeter.ftl b/i18n/de/cosmic_greeter.ftl
-index 0d9c17e..46f6053 100644
+index 0d9c17e..156e4ea 100644
 --- a/i18n/de/cosmic_greeter.ftl
 +++ b/i18n/de/cosmic_greeter.ftl
 @@ -36,3 +36,8 @@ auth-error-maxtries = Zu viele fehlgeschlagene Authentifizierungsversuche.
@@ -10,7 +10,7 @@ index 0d9c17e..46f6053 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Benutzer wechseln
 +session-open = Sitzung bereits geöffnet
-+power-sessions-open = Eine Sitzung ist noch geöffnet. Setzen Sie sie fort, um den Computer herunterzufahren oder neu zu starten.
++power-sessions-open = Eine Sitzung ist noch offen. Setze sie fort, um den Computer auszuschalten oder neu zu starten.
 diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
 index fa77b09..ccb86e9 100644
 --- a/i18n/en/cosmic_greeter.ftl
@@ -25,7 +25,7 @@ index fa77b09..ccb86e9 100644
 +session-open = Session already open
 +power-sessions-open = A session is still open. Resume it to shut down or restart the computer.
 diff --git a/i18n/es/cosmic_greeter.ftl b/i18n/es/cosmic_greeter.ftl
-index 5ee8b9d..208149a 100644
+index 5ee8b9d..71d95c6 100644
 --- a/i18n/es/cosmic_greeter.ftl
 +++ b/i18n/es/cosmic_greeter.ftl
 @@ -25,3 +25,8 @@ shutdown-timeout = El ordenador se apagará automáticamente en
@@ -77,7 +77,7 @@ index c50a72b..2a11ae9 100644
 +session-open = Sessão já aberta
 +power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
 diff --git a/src/common.rs b/src/common.rs
-index 0a768cf..9c7e0f5 100644
+index 0a768cf..57935a1 100644
 --- a/src/common.rs
 +++ b/src/common.rs
 @@ -69,6 +69,11 @@ pub struct Common<M> {
@@ -115,7 +115,7 @@ index 0a768cf..9c7e0f5 100644
                                      self.surface_images.insert(*surface_id, image);
                                      //TODO: what to do about duplicates?
                                  }
-@@ -526,3 +538,109 @@ impl<M> Common<M> {
+@@ -526,3 +538,150 @@ impl<M> Common<M> {
          ));
      }
  }
@@ -175,12 +175,53 @@ index 0a768cf..9c7e0f5 100644
 +    .into()
 +}
 +
++/// Sterenn OS: the room kept under the password field for a message: three
++/// lines of body text (21 px each) in the box's padding. Every message of the
++/// login and lock screens fits in it, in each language
++const MESSAGE_ROOM: f32 = 3.0 * 21.0 + 2.0 * 8.0;
++
++/// Sterenn OS: under the password field, the message in its box, then `line`
++/// (Caps Lock, a session already open, or the spinner while the password is
++/// checked), in a room as high as both with a message of three lines: the
++/// message sits right under the field, and the panel keeps its size when a
++/// message comes or goes
++pub fn under_password<'a, M: 'a>(
++    line: cosmic::Element<'a, M>,
++    message: Option<&'a str>,
++) -> cosmic::Element<'a, M> {
++    // (1 px wide: a row leaves out a child with no width, and its room
++    // with it)
++    let room = widget::column::with_capacity(2)
++        .spacing(12.0)
++        .width(iced::Length::Fixed(1.0))
++        .push(widget::space::vertical().height(iced::Length::Fixed(MESSAGE_ROOM)))
++        .push(widget::text(""));
++    let mut shown = widget::column::with_capacity(2)
++        .spacing(12.0)
++        .width(iced::Length::Fill);
++    if let Some(message) = message {
++        shown = shown.push(message_box(message));
++    }
++    // (-1: the messages start under the field's first pixel, not the room's
++    // next one)
++    widget::row::with_capacity(2)
++        .width(iced::Length::Fill)
++        .spacing(-1.0)
++        .push(room)
++        .push(shown.push(line))
++        .into()
++}
++
 +/// Sterenn OS: the picture COSMIC Settings gives a new account
 +const DEFAULT_PICTURE: &str = "/usr/share/pixmaps/faces/pop-robot.png";
 +
 +/// Sterenn OS: how round the corners of an account picture are, as a share of
 +/// its side: half of it, a disc, as in the Sterenn OS apps (the tour, Tools)
 +pub const PICTURE_CORNER: f32 = 0.5;
++
++/// Sterenn OS: the picture of the account above the password field, bigger
++/// than the 64 px pictures of the accounts to pick (78 px in COSMIC)
++pub const SELECTED_PICTURE: f32 = 96.0;
 +
 +/// Sterenn OS: an account picture (COSMIC's default one for an account
 +/// without a picture) as a disc (PICTURE_CORNER) with a smooth edge: the
@@ -226,7 +267,7 @@ index 0a768cf..9c7e0f5 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..adc0081 100644
+index 2ca3ff2..65bd586 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -300,7 +300,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
@@ -344,7 +385,59 @@ index 2ca3ff2..adc0081 100644
              if self.flags.logind_available {
                  button_row = button_row
                      .push(widget::tooltip(
-@@ -874,8 +923,9 @@ impl App {
+@@ -797,16 +846,10 @@ impl App {
+                 .spacing(12.0)
+                 .max_width(280.0);
+ 
+-            let military_time = self
+-                .selected_username
+-                .data_idx
+-                .and_then(|i| self.flags.user_datas.get(i))
+-                .map(|user_data| user_data.time_applet_config.military_time)
+-                .unwrap_or_default();
+-            let space_height = match military_time {
+-                true => 63.0,
+-                false => 10.0,
+-            };
++            // Sterenn OS: the picture as high as the date with either clock
++            // (COSMIC lowers it by 53 px for the 24-hour one): the room under
++            // the password field goes to the messages (common::under_password)
++            let space_height = 10.0;
+ 
+             // Add top spacing for better visual appearance
+             // Bottom of the password text input field should align with bottom of time widget
+@@ -830,24 +873,25 @@ impl App {
+                                 column = column.push(
+                                     widget::container(
+                                         widget::image(icon_handle)
+-                                            .width(Length::Fixed(78.0))
+-                                            .height(Length::Fixed(78.0))
++                                            .width(Length::Fixed(common::SELECTED_PICTURE))
++                                            .height(Length::Fixed(common::SELECTED_PICTURE))
+                                             .content_fit(iced::ContentFit::Fill),
+                                     )
+                                     .padding(0.0)
+                                     .width(Length::Fill)
+-                                    .height(Length::Fixed(78.0))
++                                    .height(Length::Fixed(common::SELECTED_PICTURE))
+                                     .align_x(Alignment::Center),
+                                 );
+                             } else {
+                                 // Empty transparent box for users without icons
+                                 column = column.push(
+                                     widget::container(
+-                                        widget::space::horizontal().width(Length::Fixed(78.0)),
++                                        widget::space::horizontal()
++                                            .width(Length::Fixed(common::SELECTED_PICTURE)),
+                                     )
+                                     .padding(0.0)
+                                     .width(Length::Fill)
+-                                    .height(Length::Fixed(78.0))
++                                    .height(Length::Fixed(common::SELECTED_PICTURE))
+                                     .align_x(Alignment::Center),
+                                 );
+                             }
+@@ -874,8 +918,9 @@ impl App {
                      {
                          match value_opt {
                              Some(value) => {
@@ -356,71 +449,85 @@ index 2ca3ff2..adc0081 100644
                                      let text_input_id = self
                                          .common
                                          .surface_names
-@@ -925,7 +975,31 @@ impl App {
-                                     if self.common.caps_lock {
-                                         column = column.push(widget::text(fl!("caps-lock")));
-                                     } else if self.common.error_opt.is_none() {
--                                        column = column.push(widget::text(""));
-+                                        // Sterenn OS: the password resumes an
-+                                        // open session ("Switch user")
-+                                        if self
-+                                            .open_sessions
-+                                            .contains_key(&self.selected_username.username)
-+                                        {
-+                                            // As tall as the empty line of
-+                                            // the other accounts: picking one
-+                                            // does not move the panel
-+                                            column = column.push(
-+                                                widget::row::with_capacity(2)
-+                                                    .width(Length::Fill)
-+                                                    .align_y(Alignment::Center)
-+                                                    .push(widget::text(""))
-+                                                    .push(
-+                                                        widget::container(widget::text::caption(
-+                                                            fl!("session-open"),
-+                                                        ))
-+                                                        .width(Length::Fill)
-+                                                        .align_x(Alignment::Center),
-+                                                    ),
-+                                            );
-+                                        } else {
-+                                            column = column.push(widget::text(""));
-+                                        }
+@@ -921,12 +966,6 @@ impl App {
                                      }
+ 
+                                     column = column.push(text_input);
+-
+-                                    if self.common.caps_lock {
+-                                        column = column.push(widget::text(fl!("caps-lock")));
+-                                    } else if self.common.error_opt.is_none() {
+-                                        column = column.push(widget::text(""));
+-                                    }
                                  }
                              }
-@@ -949,6 +1023,13 @@ impl App {
+                             None => {
+@@ -949,32 +988,160 @@ impl App {
                  }
              }
  
-+            // Sterenn OS: a message stays while another password is checked,
-+            // with the spinner in the line under it
-+            if self.authenticating
-+                && let Some(error) = &self.common.error_opt
+-            // Show either authenticating message or error message in the same location
+-            if self.authenticating {
+-                column = column.push(
+-                    widget::container(
+-                        widget::row::with_capacity(2)
+-                            .spacing(8.0)
+-                            .align_y(Alignment::Center)
+-                            .push(widget::indeterminate_circular().size(16.0))
+-                            .push(widget::text(fl!("authenticating"))),
+-                    )
++            // Sterenn OS: the message (in a readable box instead of red
++            // text), then a line, in a room kept for them. A message stays
++            // while another password is checked, with the spinner under it.
++            let line: Element<_> = if self.authenticating {
++                widget::container(
++                    widget::row::with_capacity(2)
++                        .spacing(8.0)
++                        .align_y(Alignment::Center)
++                        .push(widget::indeterminate_circular().size(16.0))
++                        .push(widget::text(fl!("authenticating"))),
++                )
++                .width(Length::Fill)
++                .align_x(Alignment::Center)
++                .into()
++            } else if self.common.caps_lock {
++                widget::text(fl!("caps-lock")).into()
++            } else if !self.entering_name
++                && self
++                    .open_sessions
++                    .contains_key(&self.selected_username.username)
 +            {
-+                column = column.push(common::message_box(error));
-+            }
-             // Show either authenticating message or error message in the same location
-             if self.authenticating {
-                 column = column.push(
-@@ -963,10 +1044,8 @@ impl App {
-                     .align_x(Alignment::Center),
-                 );
-             } else if let Some(error) = &self.common.error_opt {
++                // The password resumes an open session ("Switch user"). As
++                // tall as the empty line of the other accounts.
++                widget::row::with_capacity(2)
+                     .width(Length::Fill)
+-                    .align_x(Alignment::Center),
+-                );
+-            } else if let Some(error) = &self.common.error_opt {
 -                column = column.push(
 -                    widget::text(error)
 -                        .class(theme::Text::Color(iced::Color::from_rgb(1.0, 0.0, 0.0))),
 -                );
-+                // Sterenn OS: in a readable box instead of red text
-+                column = column.push(common::message_box(error));
-                 if !self.common.caps_lock {
-                     column = column.push(widget::text(""));
-                 }
-@@ -974,7 +1053,119 @@ impl App {
-                 column = column.push(widget::text(""));
-             }
- 
--            id_container(
+-                if !self.common.caps_lock {
+-                    column = column.push(widget::text(""));
+-                }
++                    .align_y(Alignment::Center)
++                    .push(widget::text(""))
++                    .push(
++                        widget::container(widget::text::caption(fl!("session-open")))
++                            .width(Length::Fill)
++                            .align_x(Alignment::Center),
++                    )
++                    .into()
+             } else {
+-                column = column.push(widget::text(""));
++                widget::text("").into()
++            };
++            column = column.push(common::under_password(
++                line,
++                self.common.error_opt.as_deref(),
++            ));
++
 +            // Sterenn OS: with 2 to 8 accounts, show them as a row of avatars
 +            // (two rows from 5) to pick one in a click; the users menu stays.
 +            // The rows are put under the 280 px column, as a row of 4 is wider
@@ -531,13 +638,14 @@ index 2ca3ff2..adc0081 100644
 +                        .width(Length::Fill)
 +                        .align_x(Alignment::Center),
 +                );
-+            }
-+
+             }
+ 
+-            id_container(
 +            let main_menu = id_container(
                  widget::container(column)
                      .align_x(Alignment::Center)
                      .width(Length::Fill),
-@@ -983,7 +1174,17 @@ impl App {
+@@ -983,7 +1150,17 @@ impl App {
                  } else {
                      iced::id::Id::new("main_menu")
                  },
@@ -556,7 +664,7 @@ index 2ca3ff2..adc0081 100644
          };
  
          let menu = widget::layer_container(
-@@ -1079,6 +1280,35 @@ impl App {
+@@ -1079,6 +1256,35 @@ impl App {
          }
      }
  
@@ -592,7 +700,7 @@ index 2ca3ff2..adc0081 100644
      fn update_user_data(&mut self) -> Task<Message> {
          let user_data = match self
              .selected_username
-@@ -1212,17 +1442,71 @@ impl cosmic::Application for App {
+@@ -1212,17 +1418,71 @@ impl cosmic::Application for App {
              accessibility,
              theme_builder: Default::default(),
              randr_list: None,
@@ -665,7 +773,7 @@ index 2ca3ff2..adc0081 100644
                      && self.authenticating
                  {
                      self.authenticating = false;
-@@ -1233,15 +1517,20 @@ impl cosmic::Application for App {
+@@ -1233,15 +1493,20 @@ impl cosmic::Application for App {
                  // (fingerprint prompts typically come through here), the correct response
                  // is `None`. If we don't ACK, greetd will wait forever and the UI will
                  // appear "stuck" on the last info message.
@@ -688,7 +796,7 @@ index 2ca3ff2..adc0081 100644
                          tracing::info!("output {}: created", output.id());
  
                          let surface_id = SurfaceId::unique();
-@@ -1370,6 +1659,9 @@ impl cosmic::Application for App {
+@@ -1370,6 +1635,9 @@ impl cosmic::Application for App {
                          ]);
                      }
                      OutputEvent::Removed => {
@@ -698,7 +806,7 @@ index 2ca3ff2..adc0081 100644
                          tracing::info!("output {}: removed", output.id());
                          match self.common.surface_ids.remove(&output) {
                              Some(surface_id) => {
-@@ -1429,13 +1721,36 @@ impl cosmic::Application for App {
+@@ -1429,13 +1697,36 @@ impl cosmic::Application for App {
                      ]);
                  }
              }
@@ -735,7 +843,7 @@ index 2ca3ff2..adc0081 100644
                      let data_idx = self
                          .flags
                          .user_datas
-@@ -1443,6 +1758,12 @@ impl cosmic::Application for App {
+@@ -1443,6 +1734,12 @@ impl cosmic::Application for App {
                          .position(|d| d.name == username);
                      self.selected_username = NameIndexPair { username, data_idx };
                      self.common.surface_images.clear();
@@ -748,7 +856,7 @@ index 2ca3ff2..adc0081 100644
                      if let Some(session) = data_idx.and_then(|i| {
                          self.flags
                              .user_datas
-@@ -1459,18 +1780,21 @@ impl cosmic::Application for App {
+@@ -1459,18 +1756,21 @@ impl cosmic::Application for App {
                      }) {
                          session.clone_into(&mut self.selected_session);
                      };
@@ -772,7 +880,7 @@ index 2ca3ff2..adc0081 100644
                  }
              }
              Message::ConfigUpdateUser => {
-@@ -1550,11 +1874,19 @@ impl cosmic::Application for App {
+@@ -1550,11 +1850,19 @@ impl cosmic::Application for App {
                  }
              }
              Message::Auth(response) => {
@@ -794,7 +902,7 @@ index 2ca3ff2..adc0081 100644
                  self.send_request(Request::PostAuthMessageResponse { response });
              }
              Message::AuthError(error) => {
-@@ -1562,7 +1894,8 @@ impl cosmic::Application for App {
+@@ -1562,7 +1870,8 @@ impl cosmic::Application for App {
                  if self.authenticating {
                      // Cancel failed password session so pam_faillock records the attempt.
                      self.authenticating = false;
@@ -804,7 +912,7 @@ index 2ca3ff2..adc0081 100644
                  } else {
                      // The conversation continues, so acknowledge like any other
                      // non-interactive auth message rather than cancelling the session.
-@@ -1570,9 +1903,39 @@ impl cosmic::Application for App {
+@@ -1570,9 +1879,39 @@ impl cosmic::Application for App {
                  }
              }
              Message::Login => {
@@ -846,7 +954,7 @@ index 2ca3ff2..adc0081 100644
  
                  match self.flags.sessions.get(&self.selected_session).cloned() {
                      Some((cmd, env)) => {
-@@ -1586,9 +1949,11 @@ impl cosmic::Application for App {
+@@ -1586,9 +1925,11 @@ impl cosmic::Application for App {
                  self.common.error_opt = Some(error);
                  self.authenticating = false;
  
@@ -859,7 +967,7 @@ index 2ca3ff2..adc0081 100644
                  return self.update_user_data();
              }
              Message::DialogCancel => {
-@@ -1603,27 +1968,29 @@ impl cosmic::Application for App {
+@@ -1603,27 +1944,29 @@ impl cosmic::Application for App {
              Message::DialogConfirm => match self.dialog_page_opt.take() {
                  Some(DialogPage::Restart(_)) => {
                      #[cfg(feature = "logind")]
@@ -907,7 +1015,7 @@ index 2ca3ff2..adc0081 100644
                  }
                  None => {
                      if self.dropdown_opt.is_some() {
-@@ -1662,6 +2029,13 @@ impl cosmic::Application for App {
+@@ -1662,6 +2005,13 @@ impl cosmic::Application for App {
                  .discard();
              }
              Message::Restart | Message::Shutdown => {
@@ -921,7 +1029,7 @@ index 2ca3ff2..adc0081 100644
                  let instant = Instant::now();
  
                  self.dialog_page_opt = Some(if matches!(message, Message::Restart) {
-@@ -1897,7 +2271,15 @@ impl cosmic::Application for App {
+@@ -1897,7 +2247,15 @@ impl cosmic::Application for App {
                          }
                      }
                      if let Some(list) = list {
@@ -938,7 +1046,7 @@ index 2ca3ff2..adc0081 100644
                      } else {
                          tracing::warn!("Failed to apply user display config");
                      }
-@@ -1948,7 +2330,8 @@ impl cosmic::Application for App {
+@@ -1948,7 +2306,8 @@ impl cosmic::Application for App {
      }
  
      fn subscription(&self) -> Subscription<Self::Message> {
@@ -948,7 +1056,7 @@ index 2ca3ff2..adc0081 100644
              self.common.subscription().map(Message::from),
              ipc::subscription(),
              wayland::a11y_subscription().map(Message::WaylandUpdate),
-@@ -1959,10 +2342,68 @@ impl cosmic::Application for App {
+@@ -1959,10 +2318,68 @@ impl cosmic::Application for App {
                  }
                  _ => None,
              }),
@@ -1095,7 +1203,7 @@ index 91736b9..1f887cf 100644
 +// Sterenn OS: "Switch user"
 +mod switch_user;
 diff --git a/src/locker.rs b/src/locker.rs
-index 23f538c..5ce6ee9 100644
+index 23f538c..ac6043c 100644
 --- a/src/locker.rs
 +++ b/src/locker.rs
 @@ -88,10 +88,9 @@ pub fn main(user: pwd::Passwd) -> Result<(), Box<dyn std::error::Error>> {
@@ -1153,42 +1261,130 @@ index 23f538c..5ce6ee9 100644
              if cfg!(feature = "logind") && self.flags.logind_available {
                  button_row = button_row.push(widget::tooltip(
                      widget::button::custom(widget::icon::from_name("system-suspend-symbolic"))
-@@ -612,10 +621,8 @@ impl App {
+@@ -503,11 +512,10 @@ impl App {
+                 .spacing(12.0)
+                 .max_width(280.0);
+ 
+-            let military_time = self.flags.user_data.time_applet_config.military_time;
+-            let space_height = match military_time {
+-                true => 63.0,
+-                false => 10.0,
+-            };
++            // Sterenn OS: the picture as high as the date with either clock
++            // (COSMIC lowers it by 53 px for the 24-hour one): the room under
++            // the password field goes to the messages (common::under_password)
++            let space_height = 10.0;
+ 
+             // Add top spacing for better visual appearance
+             // Bottom of the password text input field should align with bottom of time widget
+@@ -518,23 +526,25 @@ impl App {
+                 column = column.push(
+                     widget::container(
+                         widget::image(icon_handle)
+-                            .width(Length::Fixed(78.0))
+-                            .height(Length::Fixed(78.0))
++                            .width(Length::Fixed(common::SELECTED_PICTURE))
++                            .height(Length::Fixed(common::SELECTED_PICTURE))
+                             .content_fit(iced::ContentFit::Fill),
+                     )
+                     .padding(0.0)
+                     .width(Length::Fill)
+-                    .height(Length::Fixed(78.0))
++                    .height(Length::Fixed(common::SELECTED_PICTURE))
                      .align_x(Alignment::Center),
                  );
-             } else if let Some(error) = &self.common.error_opt {
--                column = column.push(
--                    widget::text(error)
--                        .class(theme::Text::Color(iced::Color::from_rgb(1.0, 0.0, 0.0))),
--                );
-+                // Sterenn OS: in a readable box instead of red text
-+                column = column.push(common::message_box(error));
-                 if !self.common.caps_lock {
-                     column = column.push(widget::text(""));
-                 }
-@@ -623,6 +630,21 @@ impl App {
-                 column = column.push(widget::text(""));
+             } else {
+                 // Empty transparent box for users without icons
+                 column = column.push(
+-                    widget::container(widget::space::horizontal().width(Length::Fixed(78.0)))
+-                        .padding(0.0)
+-                        .width(Length::Fill)
+-                        .height(Length::Fixed(78.0))
+-                        .align_x(Alignment::Center),
++                    widget::container(
++                        widget::space::horizontal().width(Length::Fixed(common::SELECTED_PICTURE)),
++                    )
++                    .padding(0.0)
++                    .width(Length::Fill)
++                    .height(Length::Fixed(common::SELECTED_PICTURE))
++                    .align_x(Alignment::Center),
+                 );
              }
  
+@@ -585,12 +595,6 @@ impl App {
+                         }
+ 
+                         column = column.push(text_input);
+-
+-                        if self.common.caps_lock && !self.authenticating {
+-                            column = column.push(widget::text(fl!("caps-lock")));
+-                        } else if self.common.error_opt.is_none() {
+-                            column = column.push(widget::text(""));
+-                        }
+                     }
+                     None => {
+                         column = column.push(widget::text(prompt));
+@@ -598,29 +602,42 @@ impl App {
+                 }
+             }
+ 
+-            // Show either authenticating message or error message in the same location
+-            if self.authenticating {
++            // Sterenn OS: the message (in a readable box instead of red
++            // text), then a line, in a room kept for them
++            let line: Element<_> = if self.authenticating {
++                widget::container(
++                    widget::row::with_capacity(2)
++                        .spacing(8.0)
++                        .align_y(Alignment::Center)
++                        .push(widget::indeterminate_circular().size(16.0))
++                        .push(widget::text(fl!("authenticating"))),
++                )
++                .width(Length::Fill)
++                .align_x(Alignment::Center)
++                .into()
++            } else if self.common.caps_lock {
++                widget::text(fl!("caps-lock")).into()
++            } else {
++                widget::text("").into()
++            };
++            column = column.push(common::under_password(
++                line,
++                self.common.error_opt.as_deref(),
++            ));
++
 +            // Sterenn OS: "Switch user", for another account while this
 +            // session stays open and locked. It stays on screen while the
 +            // password is checked (it went away, moving the panel)
 +            if self.switch_user {
-+                column = column.push(
-+                    widget::container(
+                 column = column.push(
+                     widget::container(
+-                        widget::row::with_capacity(2)
+-                            .spacing(8.0)
+-                            .align_y(Alignment::Center)
+-                            .push(widget::indeterminate_circular().size(16.0))
+-                            .push(widget::text(fl!("authenticating"))),
 +                        widget::button::standard(fl!("switch-user"))
 +                            .leading_icon(crate::switch_user::ICON.clone())
 +                            .on_press(Message::SwitchUser),
-+                    )
-+                    .width(Length::Fill)
-+                    .align_x(Alignment::Center),
-+                );
-+            }
-+
+                     )
+                     .width(Length::Fill)
+                     .align_x(Alignment::Center),
+                 );
+-            } else if let Some(error) = &self.common.error_opt {
+-                column = column.push(
+-                    widget::text(error)
+-                        .class(theme::Text::Color(iced::Color::from_rgb(1.0, 0.0, 0.0))),
+-                );
+-                if !self.common.caps_lock {
+-                    column = column.push(widget::text(""));
+-                }
+-            } else {
+-                column = column.push(widget::text(""));
+             }
+ 
              widget::container(column)
-                 .align_x(Alignment::Center)
-                 .width(Length::Fill)
-@@ -713,6 +735,7 @@ impl cosmic::Application for App {
+@@ -713,6 +730,7 @@ impl cosmic::Application for App {
              inhibit_opt: None,
              value_tx_opt: None,
              authenticating: false,
@@ -1196,7 +1392,7 @@ index 23f538c..5ce6ee9 100644
          };
  
          let task = if cfg!(feature = "logind") && app.flags.logind_available {
-@@ -732,7 +755,10 @@ impl cosmic::Application for App {
+@@ -732,7 +750,10 @@ impl cosmic::Application for App {
              lock()
          };
  
@@ -1208,7 +1404,7 @@ index 23f538c..5ce6ee9 100644
      }
  
      /// Handle application events here.
-@@ -993,8 +1019,11 @@ impl cosmic::Application for App {
+@@ -993,8 +1014,11 @@ impl cosmic::Application for App {
                          ))
                          .abortable();
  
@@ -1221,7 +1417,7 @@ index 23f538c..5ce6ee9 100644
  
                      self.state = State::Locked {
                          task_handle: locked_handle,
-@@ -1068,6 +1097,9 @@ impl cosmic::Application for App {
+@@ -1068,6 +1092,9 @@ impl cosmic::Application for App {
                          self.common.window_size.remove(surface_id);
                          commands.push(destroy_lock_surface(*surface_id));
                      }
@@ -1231,7 +1427,7 @@ index 23f538c..5ce6ee9 100644
                      if cfg!(feature = "logind") && self.flags.logind_available {
                          return Task::batch(commands);
                          // When logind is available, stick around for more lock signals
-@@ -1143,6 +1175,14 @@ impl cosmic::Application for App {
+@@ -1143,6 +1170,14 @@ impl cosmic::Application for App {
              Message::TimeAppletConfig(config) => {
                  self.flags.user_data.time_applet_config = config;
              }
@@ -1246,7 +1442,7 @@ index 23f538c..5ce6ee9 100644
              Message::Error(error) => {
                  self.common.error_opt = Some(error);
                  self.authenticating = false;
-@@ -1163,8 +1203,10 @@ impl cosmic::Application for App {
+@@ -1163,8 +1198,10 @@ impl cosmic::Application for App {
                      {
                          tracing::warn!("failed to create lockfile {:?}: {}", lockfile, err);
                      }
@@ -1259,7 +1455,7 @@ index 23f538c..5ce6ee9 100644
                  }
                  State::Unlocking => {
                      tracing::info!("session still unlocking");
-@@ -1275,3 +1317,24 @@ impl cosmic::Application for App {
+@@ -1275,3 +1312,24 @@ impl cosmic::Application for App {
          Subscription::batch(subscriptions)
      }
  }

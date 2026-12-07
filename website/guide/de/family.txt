@@ -20,7 +20,7 @@ Am Ende der Tour „Erste Schritte“ sieht ein Elternteil **Wer nutzt diesen Co
 2. Klicken Sie auf **Benutzer hinzufügen**.
 3. Tippen Sie den vollständigen Namen der Person und ein Passwort ein, das sie wählt. Machen Sie das Konto nur dann zum Administratorkonto, wenn diese Person sich um den Computer kümmert.
 
-Die Person kann danach an derselben Stelle ihr Passwort und ihr Bild ändern.
+Die Person kann danach an derselben Stelle ihr Passwort ändern und ihr Bild in den [Sterenn OS Werkzeugen](../look/#picture).
 
 ## Ein Passwort ändern oder zurücksetzen {#password | Passwörter}
 - **Ihr eigenes Passwort**: Öffnen Sie die **Einstellungen**, dann **System & Konten** und dann **Benutzer**. Klicken Sie auf Ihren Namen, dann auf **Passwort ändern**.

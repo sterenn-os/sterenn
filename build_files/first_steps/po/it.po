@@ -1190,7 +1190,7 @@ msgid "Display"
 msgstr "Schermo"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
+msgstr "Grande: testo, puntatore e finestre diventano più grandi insieme."
 
 msgid "Normal"
 msgstr "Normale"

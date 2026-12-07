@@ -84,7 +84,7 @@ Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in 
 **Strumenti di Sterenn OS**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Ogni riquadro apre uno strumento:
 
 - **Ogni giorno**: aggiornare, installare app, app web, liberare spazio, proteggere i tuoi file, stampare e scansionare.
-- **Il mio computer**: cosa c'è dentro, cambiare computer, la batteria, altri dischi, l'aspetto, il driver NVIDIA, i caratteri Microsoft, il controllo parentale.
+- **Il mio computer**: il controllo parentale, l'aspetto e la tua immagine, cosa c'è dentro, la batteria, altri dischi, il driver NVIDIA, cambiare computer, i caratteri Microsoft.
 - **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
 
 !shot toolbox | La cassetta degli attrezzi: un avviso che i tuoi file non sono ancora protetti, un campo di ricerca, poi un riquadro per strumento con il suo stato. | La cassetta degli attrezzi di Strumenti di Sterenn OS.

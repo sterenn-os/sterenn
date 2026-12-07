@@ -11,6 +11,10 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
+// One of several texts in the same place, as high as the tallest: what
+// explains the choice picked changes, and what is under it does not move
+pub use crate::one_of::one_of;
+
 /// A symbol of the icon theme, looked up once per name and size (0: the
 /// theme's usual size). COSMIC looks a name up again each time a page is
 /// built otherwise, and a name the theme lacks (found under a shorter one,
@@ -367,6 +371,43 @@ fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
     let half = size / 2.0;
     let distance = (x - half).hypot(y - half) - half;
     (0.5 - distance).clamp(0.0, 1.0)
+}
+
+/// The side of a person's picture to pick, everywhere: the tour's Make it
+/// yours, Tools' Your picture, a new child's picture. Two rows of eleven
+/// fill the width of a page.
+pub const PICTURE: u16 = 48;
+
+/// The space between pictures to pick inside a section: eleven fill its
+/// 592 px between the row's margins
+pub const PICTURE_GAP: u16 = 6;
+
+/// Pictures to pick in two rows, `gap` pixels apart both ways
+pub fn picture_rows<'a, M: 'a>(
+    pictures: Vec<cosmic::Element<'a, M>>,
+    gap: u16,
+) -> cosmic::Element<'a, M> {
+    let per_row = pictures.len().div_ceil(2).max(1);
+    let mut rows = widget::column::with_capacity(2).spacing(gap);
+    let mut pictures = pictures.into_iter().peekable();
+    while pictures.peek().is_some() {
+        let row: Vec<cosmic::Element<'a, M>> = pictures.by_ref().take(per_row).collect();
+        rows = rows.push(widget::row::with_children(row).spacing(gap));
+    }
+    rows.into()
+}
+
+/// The way up (up_link) above a page's title, apart from it: the link
+/// leads out of the page, the title starts it
+pub fn below_up_link<'a, M: 'a>(
+    up: cosmic::Element<'a, M>,
+    title: cosmic::Element<'a, M>,
+) -> cosmic::Element<'a, M> {
+    widget::column::with_capacity(2)
+        .spacing(theme::spacing().space_s)
+        .push(up)
+        .push(title)
+        .into()
 }
 
 /// A button for a person's picture, `size` pixels wide: the selected (or

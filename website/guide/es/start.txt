@@ -84,7 +84,7 @@ Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de es
 **Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Cada recuadro abre una herramienta:
 
 - **Día a día**: actualizar, instalar aplicaciones, aplicaciones web, liberar espacio, proteger tus archivos, imprimir y escanear.
-- **Mi ordenador**: qué hay dentro, cambiar de ordenador, la batería, otros discos, el aspecto, el controlador NVIDIA, las fuentes de Microsoft, el control parental.
+- **Mi ordenador**: el control parental, el aspecto y tu imagen, qué hay dentro, la batería, otros discos, el controlador NVIDIA, cambiar de ordenador, las fuentes de Microsoft.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
 
 !shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda y un recuadro por herramienta con su estado. | La caja de herramientas de Herramientas de Sterenn OS.

@@ -33,6 +33,9 @@ impl App {
         match back {
             Back::Page(message) => self.handle(message),
             Back::Wait => Task::none(),
+            Back::Leave if self.tool == Some(Tool::Picture) => {
+                self.handle(Message::Open(Some(Tool::Look)))
+            }
             Back::Leave if self.tool.is_some() => self.handle(Message::Open(None)),
             Back::Leave => Task::none(),
         }
@@ -82,6 +85,12 @@ impl App {
             ],
             Tool::Help => vec![self.help.view().map(Message::Help)],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
+            Tool::Picture => vec![self.picture.view().map(Message::Picture)],
+            Tool::Look => vec![
+                self.more
+                    .look_page(self.account.look_picture())
+                    .map(Message::More),
+            ],
             Tool::Advanced => vec![
                 self.updates.advanced(self.details_row(), Message::Updates),
                 more(more::Part::Advanced),
@@ -119,6 +128,11 @@ impl App {
                     free.then_some(Message::More(more::Message::ListOpen(None))),
                 )
             }
+            // Your picture: one level down from Make it yours
+            None if tool == Tool::Picture => style::up_link(
+                tr(Tool::Look.title()),
+                Some(Message::Open(Some(Tool::Look))),
+            ),
             None => style::up_link(tr("Toolbox"), Some(Message::Open(None))),
         };
         // A child or a standard account: the controls that need root ask
@@ -163,12 +177,15 @@ impl App {
         );
         let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
         under.extend(password.map(Element::from));
-        let header = crate::style::page_header_with(
-            common::tool_icon(icon, 44),
-            tr(title),
-            under,
-            Some(help.into()),
-        );
+        // Your picture: the account's own picture at the top
+        let picture = match self.picture.header_picture() {
+            Some(handle) if tool == Tool::Picture => widget::image(handle)
+                .width(Length::Fixed(44.0))
+                .height(Length::Fixed(44.0))
+                .into(),
+            _ => common::tool_icon(icon, 44),
+        };
+        let header = crate::style::page_header_with(picture, tr(title), under, Some(help.into()));
         // (until what it shows is read: its header only)
         let rows = if self.ready(tool) {
             self.tool_view(tool)
@@ -178,9 +195,8 @@ impl App {
         // (nothing under the rows: the footer's own margin keeps them apart
         // from it, and a page that fits in the window never scrolls for
         // an empty space)
-        let body = widget::column::with_capacity(5)
-            .push(up)
-            .push(header)
+        let body = widget::column::with_capacity(4)
+            .push(crate::style::below_up_link(up, header))
             .push(widget::space::vertical().height(space_m))
             .push(rows);
         // The matching command, with technical details shown

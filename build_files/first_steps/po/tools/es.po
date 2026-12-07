@@ -407,6 +407,9 @@ msgstr "Fuentes de Microsoft"
 msgid "Microsoft’s license applies to these fonts."
 msgstr "Estas fuentes están sujetas a la licencia de Microsoft."
 
+msgid "Change…"
+msgstr "Modificar…"
+
 msgid "More in Settings"
 msgstr "Más en Configuración"
 
@@ -1943,8 +1946,8 @@ msgstr "¿Texto y ventanas demasiado pequeños o grandes? Cambia la escala de la
 msgid "Display settings"
 msgstr "Configuración de pantalla"
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
-msgstr "Oscuro o claro, el tamaño de la pantalla y la disposición del escritorio."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
+msgstr "Tu imagen, oscuro o claro, el tamaño de la pantalla y la disposición del escritorio."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, oscuro, claro, disposición, panel, dock, barra de tareas, fondo de pantalla, fondo, colores, apariencia, tamaño del texto, más grande, agrandar, demasiado pequeño"
@@ -2039,3 +2042,21 @@ msgstr "El sistema está al día. La versión del {} sigue apartada."
 
 msgid "You are up to date. Version {} stays set aside."
 msgstr "El sistema está al día. La versión {} sigue apartada."
+
+msgid "On the login and lock screens. One click changes it."
+msgstr "En las pantallas de inicio de sesión y de bloqueo. Basta un clic para cambiarla."
+
+msgid "On the login screen"
+msgstr "En la pantalla de inicio"
+
+msgid "Your picture"
+msgstr "Tu imagen"
+
+msgid "A photo of your own"
+msgstr "Una foto tuya"
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr "En Configuración, haz clic en tu imagen y elige un archivo."
+
+msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
+msgstr "imagen, avatar, imagen de perfil, imagen de usuario, pantalla de inicio de sesión, pantalla de bloqueo, cara, icono"

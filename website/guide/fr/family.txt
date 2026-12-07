@@ -20,7 +20,7 @@ Donnez à chaque personne son propre compte, plutôt que d'en partager un. Ses f
 2. Cliquez sur **Ajouter l'utilisateur**.
 3. Tapez le nom complet de la personne et un mot de passe qu'elle choisit. Faites du compte un administrateur seulement si cette personne s'occupe de l'ordinateur.
 
-La personne peut ensuite changer son mot de passe et son image au même endroit.
+La personne peut ensuite changer son mot de passe au même endroit, et son image dans les [Outils Sterenn OS](../look/#picture).
 
 ## Changer ou réinitialiser un mot de passe {#password | Mots de passe}
 - **Votre propre mot de passe** : ouvrez **Paramètres**, puis **Système et comptes**, puis **Utilisateurs**. Cliquez sur votre nom, puis sur **Modifier le mot de passe**.

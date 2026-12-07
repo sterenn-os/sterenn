@@ -4,6 +4,8 @@
 // share.
 
 use super::*;
+use crate::common::dim_caption;
+use crate::tool_list::Tool;
 
 impl Page {
     /// What the computer is made of, its version of Sterenn OS, how it
@@ -294,7 +296,7 @@ impl Page {
             // The web apps among them, as in the first steps tour
             .push(apps::grid(apps::with_web_apps(
                 tiles,
-                Some(Message::WebApps),
+                Some(Message::Open(Tool::WebApps)),
             )))
             .push(store)
             .into()
@@ -380,12 +382,50 @@ impl Page {
             .into()
     }
 
-    /// The size of the display, dark or light, the layout, the panel and
-    /// dock, more in Settings
-    pub(super) fn look(&self, state: &State) -> Element<'_, Message> {
+    /// Make it yours with the account's picture first (tools_view.rs gives
+    /// it)
+    pub fn look_page(&self, picture: Option<widget::image::Handle>) -> Element<'_, Message> {
+        match &self.state {
+            Some(state) => self.look(state, picture),
+            None => widget::column::with_capacity(0).into(),
+        }
+    }
+
+    /// The account's picture, the size of the display, dark or light, the
+    /// layout, the panel and dock, then more in Settings under them
+    pub(super) fn look(
+        &self,
+        state: &State,
+        picture: Option<widget::image::Handle>,
+    ) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
-            space_xxs, space_s, ..
+            space_xxs,
+            space_xs,
+            space_s,
+            ..
         } = theme::spacing();
+        // Its own page, one level down (tools_picture.rs). The text in line
+        // with the other rows': the picture is 8 px wider than their symbols.
+        let (title, _, caption) = Tool::Picture.texts();
+        let side = crate::tools_account::LOOK_SIDE;
+        let (picture, spacing) = match picture {
+            Some(handle) => (
+                widget::image(handle)
+                    .width(Length::Fixed(f32::from(side)))
+                    .height(Length::Fixed(f32::from(side)))
+                    .into(),
+                space_s - (side - 24),
+            ),
+            None => (state_icon("avatar-default-symbolic", false), space_s),
+        };
+        let picture = settings::item_row(vec![
+            picture,
+            label(tr(title), tr(caption).to_owned()),
+            widget::button::standard(tr("Change…"))
+                .on_press(Message::Open(Tool::Picture))
+                .into(),
+        ])
+        .spacing(spacing);
         // The two layouts drawn small under the row's text, centered in the row
         let layout = widget::column::with_capacity(2)
             .push(
@@ -406,7 +446,8 @@ impl Page {
                     200,
                 ))
                 .center_x(Length::Fill)
-                .padding([space_xxs, space_s, space_s, space_s]),
+                // (under the cards' names, about the room above the title)
+                .padding([space_xxs, space_s, space_xxs, space_s]),
             );
         // Normal or Large (display_size.rs); on screens too small for
         // Large, the scale in Settings
@@ -427,6 +468,7 @@ impl Page {
             ),
         };
         let mut look = settings::section()
+            .add(picture)
             .add(display)
             .add(self.switch(
                 "weather-clear-night-symbolic",
@@ -452,17 +494,24 @@ impl Page {
                 Some(Message::BarsVisible(!state.bars_visible)),
             ));
         }
-        let look = look.add(
-            self.row(
-                "preferences-desktop-appearance-symbolic",
-                "More in Settings",
+        // The rest of COSMIC's look, a link under the rows: one row more
+        // would make the page scroll in the window's first size
+        let more = widget::row::with_capacity(2)
+            .spacing(space_xxs)
+            .align_y(Alignment::Center)
+            .push(dim_caption(tr(
                 "Accent color, wallpaper, panel, dock, fonts…",
-                widget::button::standard(tr("Open"))
-                    .on_press(Message::OpenSettings("appearance"))
-                    .into(),
-            ),
-        );
-        look.into()
+            )))
+            .push(
+                widget::button::link(tr("More in Settings"))
+                    .padding([2, 4])
+                    .on_press(Message::OpenSettings("appearance")),
+            );
+        widget::column::with_capacity(2)
+            .spacing(space_xs)
+            .push(look)
+            .push(more)
+            .into()
     }
 
     /// The Sterenn OS look back, or every COSMIC setting

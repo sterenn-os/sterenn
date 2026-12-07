@@ -128,6 +128,10 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
         Tool::Look,
         "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small",
     ),
+    (
+        Tool::Picture,
+        "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon",
+    ),
     (Tool::Nvidia, "graphics card, GPU, driver, games, NVIDIA"),
     (
         Tool::Fonts,
@@ -814,8 +818,10 @@ mod tests {
             ("chrome", &["apps"]),
             ("mail", &["apps", "settings:default-apps"]),
             ("email", &["apps", "settings:default-apps"]),
+            ("avatar", &["picture"]),
+            ("image", &["picture"]),
         ];
-        assert_eq!(cases.len(), 62);
+        assert_eq!(cases.len(), 64);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {
