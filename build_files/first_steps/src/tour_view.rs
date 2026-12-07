@@ -224,8 +224,17 @@ impl<T: Tour> App<T> {
                     let available = thing.program().is_none_or(in_path);
                     let button = widget::button::standard(tr(label))
                         .on_press_maybe(available.then_some(Message::Try(*thing)));
+                    // Its symbol on a disc, as the rows of the first page,
+                    // and a check mark once tried
+                    let symbol = if self.tried.contains(thing) {
+                        "object-select-symbolic"
+                    } else {
+                        thing.symbol()
+                    };
                     settings::item_row(vec![
-                        state_icon(self.tried.contains(thing)),
+                        widget::container(style::icon_disc(symbol, 32))
+                            .center_x(ROW_START)
+                            .into(),
                         two_lines(text::heading(tr(title)).into(), tr(caption)),
                         button.into(),
                     ])
@@ -263,10 +272,18 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn origin_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        // Four cards: room for a caption on three lines
         let cards = Origin::ALL.iter().fold(
-            widget::row::with_capacity(3).spacing(space_s).height(128),
+            widget::row::with_capacity(4).spacing(space_s).height(148),
             |row, origin| {
                 let (icon, name, caption) = origin.card();
+                // (names of operating systems are not translated: "Windows"
+                // is also a word of the catalog)
+                let name = if *origin == Origin::Phone {
+                    tr(name)
+                } else {
+                    name
+                };
                 let card = widget::column::with_capacity(3)
                     .spacing(4)
                     .align_x(Alignment::Center)

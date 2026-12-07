@@ -430,6 +430,12 @@ msgstr ""
 msgid "Your bearings from the Mac"
 msgstr ""
 
+msgid "Tablet, phone"
+msgstr ""
+
+msgid "Or a first computer"
+msgstr ""
+
 msgid "Office"
 msgstr ""
 
@@ -680,9 +686,6 @@ msgid "Other tools"
 msgstr ""
 
 msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
-msgstr ""
-
-msgid "What is different from your distribution"
 msgstr ""
 
 msgid "Videos and streaming"

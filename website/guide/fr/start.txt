@@ -107,9 +107,9 @@ Cliquez sur le bouton d'alimentation, tout à droite du panneau :
 > note: **Bon à savoir.** Une mise à jour téléchargée s'installe quand l'ordinateur redémarre. Rien d'autre à faire : voir [Mises à jour](../updates/).
 
 ## La visite Premiers pas {#tour | La visite Premiers pas}
-À votre première connexion, une courte visite s'ouvre : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage, le thème et le fond d'écran, votre image, où sont vos applications et les Outils Sterenn OS, des applications à installer et quelques choses à essayer. Chaque bouton fonctionne pour de vrai.
+À votre première connexion, une courte visite s'ouvre : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage, le thème et le fond d'écran, votre image, où sont vos applications et les Outils Sterenn OS, des applications à installer et quelques choses à essayer. Chaque bouton fonctionne pour de vrai.
 
-!shot welcome | La première page de la visite : d'où vous venez (Windows, macOS ou Linux), la taille de l'affichage et les raccourcis d'accessibilité. | La première page de la visite.
+!shot welcome | La première page de la visite : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage et les raccourcis d'accessibilité. | La première page de la visite.
 
 Pour la revoir : dans **Outils Sterenn OS**, cliquez sur **Revoir Premiers pas** en bas de la boîte à outils.
 
