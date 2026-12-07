@@ -22,8 +22,9 @@ pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// every few seconds, and the six days before; not readable by the other
 /// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
 /// parental_days.rs), `<user>.extra` (more time granted by a parent, one
-/// "<unix time> <minutes>" line per grant) and `<user>.refused` (the sites
-/// refused lately with "Only allowed sites", readable by the parents only)
+/// "<unix time> <minutes> [bedtime|late] <date>" line per grant, as the
+/// time used) and `<user>.refused` (the sites refused lately with "Only
+/// allowed sites", readable by the parents only)
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 /// Days kept in the time used file, today included (the days before are
 /// in the history, parental_days.rs)

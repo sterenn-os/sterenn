@@ -129,12 +129,17 @@ read_rules() {
 write_rules() {
     local user="$1" rules="$2" tmp="${CONFIG_DIR}/$1.json.tmp"
     install -d -m 0755 "${CONFIG_DIR}"
-    printf '%s\n' "${rules}" > "${tmp}"
+    (umask 077 && printf '%s\n' "${rules}" > "${tmp}")
     # Read by the parents and by that child's own apps, not by the other
     # children (as the time used, sterenn-parental-daemon)
     chown root:wheel "${tmp}"
     chmod 0640 "${tmp}"
-    setfacl -m "u:${user}:r" "${tmp}" 2>/dev/null || chmod 0644 "${tmp}"
+    if ! setfacl -m "u:${user}:r" "${tmp}" 2>/dev/null; then
+        # Without ACLs the child's apps could not read them: open to all,
+        # and said in the journal
+        chmod 0644 "${tmp}"
+        logger -t sterenn-parental-helper -p warning "No ACL on ${user}'s rules: every account reads them" || true
+    fi
     mv -f "${tmp}" "${CONFIG_DIR}/${user}.json"
     # The group of the child accounts (polkit and D-Bus rules: no VPN of
     # their own, no time zone change), at once; the service keeps it

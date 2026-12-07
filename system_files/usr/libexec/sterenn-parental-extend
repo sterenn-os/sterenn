@@ -37,6 +37,7 @@ file="${STATE_DIR}/${user}.extra"
 now="$(date +%s)"
 # Keep only the last two days, and nothing dated after now (given while the
 # clock was ahead)
+(umask 077
 {
     if [[ -f "${file}" ]]; then
         awk -v since="$((now - 2 * 86400))" -v now="${now}" '$1 >= since && $1 <= now' "${file}"
@@ -45,11 +46,14 @@ now="$(date +%s)"
     # bedtime until it ends the next morning. The day it was given on: a
     # grant counts for that day only, even when the clock changes
     printf '%s %s %s\n' "${now}" "${grant}" "$(date -d "@${now}" +%F)"
-} > "${file}.tmp"
+} > "${file}.tmp")
 # Read by the child and the parents only, as the time used
 chown root:wheel "${file}.tmp"
 chmod 0640 "${file}.tmp"
-setfacl -m "u:${user}:r" "${file}.tmp" 2>/dev/null || chmod 0644 "${file}.tmp"
+if ! setfacl -m "u:${user}:r" "${file}.tmp" 2>/dev/null; then
+    chmod 0644 "${file}.tmp"
+    logger -t sterenn-parental-extend -p warning "No ACL on the time given to ${user}: every account reads it" || true
+fi
 mv -f "${file}.tmp" "${file}"
 if [[ "$2" == day ]]; then
     echo "${user}: no limit today."
