@@ -137,20 +137,23 @@ impl App {
         };
         // A child or a standard account: the controls that need root ask
         // for someone else's password, and carry a padlock
-        // (common::admin_only), said under the purpose of the tools that
-        // have such controls
-        let asks_root = matches!(
-            tool,
-            Tool::Update
-                | Tool::Apps
-                | Tool::Space
-                | Tool::Inside
-                | Tool::Disks
-                | Tool::Nvidia
-                | Tool::Rollback
-                | Tool::Repair
-                | Tool::Advanced
-        );
+        // (common::admin_only), said under the purpose of the pages that
+        // show such controls (Install apps: its lists of apps, not its
+        // tiles)
+        let asks_root = match tool {
+            Tool::Apps => list.is_some(),
+            _ => matches!(
+                tool,
+                Tool::Update
+                    | Tool::Space
+                    | Tool::Inside
+                    | Tool::Disks
+                    | Tool::Nvidia
+                    | Tool::Rollback
+                    | Tool::Repair
+                    | Tool::Advanced
+            ),
+        };
         // Whose password, by name when one person is the administrator,
         // next to the padlock the controls that ask for it carry
         // (common::admin_only)

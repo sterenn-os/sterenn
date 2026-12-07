@@ -7,11 +7,11 @@ lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier
 1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
 2. **Votre image** : **Modifier…** ouvre les images au choix, voir [Changer votre image](#picture).
 3. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
-4. **Thème sombre** : texte clair sur fond sombre. Désactivé : le thème clair.
+4. **Thème** : **Sombre** ou **Clair**, pour toutes les applications et le bureau.
 5. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
 6. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
 
-!shot make-it-yours | À votre goût : votre image, la taille de l'affichage, le thème sombre, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans Outils Sterenn OS.
+!shot make-it-yours | À votre goût : votre image, la taille de l'affichage, le thème, sombre ou clair, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans Outils Sterenn OS.
 
 Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Plus dans les Paramètres**, sous la liste.
 

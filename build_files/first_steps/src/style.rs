@@ -650,7 +650,7 @@ pub fn choices<'a, M: Clone + 'static>(
 }
 
 /// The same with labels made at run time (the amounts of More time), none
-/// to press while `enabled` is false
+/// to press while `enabled` is false (Tools' theme, while it changes)
 pub fn choices_owned<'a, M: Clone + 'static>(
     labels: Vec<String>,
     picked: usize,

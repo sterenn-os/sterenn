@@ -470,12 +470,18 @@ impl Page {
         let mut look = settings::section()
             .add(picture)
             .add(display)
-            .add(self.switch(
+            // Both choices shown, as in the tour (a switch left the light
+            // theme to guess)
+            .add(self.row(
                 "weather-clear-night-symbolic",
-                "Dark theme",
-                "Light text on dark backgrounds. Off: the light theme.",
-                state.dark,
-                Job::Dark,
+                "Theme",
+                "For every app and the desktop.",
+                crate::style::choices_owned(
+                    vec![tr("Dark").to_owned(), tr("Light").to_owned()],
+                    usize::from(!state.dark),
+                    self.busy.is_none(),
+                    |index| Message::Run(Job::Dark(index == 0)),
+                ),
             ))
             .add(layout);
         // The dock only exists with the panel at the top (the bar at the
