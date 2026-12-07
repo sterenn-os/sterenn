@@ -21,7 +21,7 @@ Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek.
 2. Tippen Sie den Namen der App oben links in die Suche und klicken Sie sie an.
 3. Klicken Sie auf **Installieren**.
 
-!shot store | COSMIC Store: links die Kategorien, rechts Apps wie Steam, Spotify, Firefox und Discord. | COSMIC Store.
+!shot store | COSMIC Store: links die Kategorien, rechts die vorgestellten Apps. | COSMIC Store.
 
 > note: **Auf dem Konto eines Kindes** fragt das Installieren einer App nach dem Passwort eines Elternteils, und die App bleibt gesperrt, bis ein Elternteil sie erlaubt. Siehe [Die Apps wählen](../parental/#apps).
 
@@ -53,7 +53,7 @@ Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. 
 | Bildbearbeitung, Zeichnen | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Apps installieren, *Grafik und Fotos* |
 | Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Apps installieren, *Video und Streaming* |
 | Musik, Videos | Spotify, VLC | **Spotify, VLC**, ein Mediaplayer | COSMIC Store · Mediaplayer: {{schon installiert}} |
-| Anrufe, Chat | Teams, Zoom, Discord | **Dieselben Apps** | Apps installieren, *E-Mail, Chat und Anrufe* · Teams: COSMIC Store |
+| Anrufe, Chat | Teams, Zoom, Discord | **Dieselben Apps** | Apps installieren, *E-Mail, Chat und Anrufe*, und *Spiele* für Discord · Teams: COSMIC Store |
 | Spiele | Steam, Epic, GOG | **Steam, Heroic** | Apps installieren, *Spiele* |
 | Dateien, .zip-Archive | Explorer, Finder, 7-Zip | **Dateien** | {{Schon installiert}} |
 | Einstellungen | Systemsteuerung | **Einstellungen** | {{Schon installiert}} |
@@ -62,7 +62,7 @@ Windows-Programme (.exe) und Mac-Programme lassen sich hier nicht installieren. 
 | Sicherungen | Dateiversionsverlauf, Time Machine | **Datensicherung** | {{Schon installiert}} |
 | Passwörter | 1Password, LastPass, iCloud-Schlüsselbund | **Bitwarden, Secrets, KeePassXC** | Apps installieren, *Passwörter* |
 
-Ein Windows-Programm ohne Entsprechung? **Bottles**, im COSMIC Store, führt manche davon aus. Spiele mit Anti-Cheat und Adobe-Programme funktionieren meist nicht.
+Ein Windows-Programm ohne Entsprechung? **Bottles**, in **Apps installieren**, *Spiele*, führt manche davon aus. Spiele mit Anti-Cheat und Adobe-Programme funktionieren meist nicht.
 
 ## Ein heruntergeladenes Programm {#downloaded | Ein heruntergeladenes Programm}
 - **Ein AppImage** (eine Datei, die auf .AppImage endet): Öffnen Sie es. **Gear Lever** fügt es zu Ihren Apps hinzu und hält es aktuell.

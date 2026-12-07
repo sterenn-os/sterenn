@@ -66,7 +66,7 @@ cosign verify-attestation --key cosign.pub --type spdxjson \
 Hai trovato un problema di sicurezza in Sterenn OS? Segnalalo in privato, come spiega la [politica di sicurezza](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), invece che in una discussione pubblica.
 
 ## Questo sito {#website | Questo sito}
-Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l'indirizzo internet di ogni visita. Il tuo browser conserva solo due cose: la scheda grafica scelta per il download e una copia della guida nella tua lingua, per leggerla offline.
+Il sito non usa cookie, non tiene statistiche delle visite e non carica nulla da altri siti. Le sue pagine sono servite da GitHub Pages e i file ISO da Cloudflare: come ogni hosting, vedono l'indirizzo internet di ogni visita. Il progetto vede solo dei totali: quanti download, e da quali paesi. Il tuo browser conserva solo due cose: la scheda grafica scelta per il download e una copia della guida nella tua lingua, per leggerla offline.
 
 related:
 - [Controllo parentale: cosa non può impedire](../parental/#limits)

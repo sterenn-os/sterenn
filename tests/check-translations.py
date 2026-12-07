@@ -221,9 +221,9 @@ SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why
 TWINS = {
     "fr": r"\b(?:[Ll]e|[Cc]e|[Dd]u|[Aa]u|[Uu]n|[Tt]on|[Ss]on) tour\b",  # la visite
     "de": r"\bLayout\b",  # Anordnung
-    "es": r"\b(?:[Ll]a|[Uu]na) visita\b",  # el recorrido
+    "es": r"\b(?:[Ll]a|[Uu]na) visita\b|\b(?:[Ee]l|[Uu]n) terminal\b",  # el recorrido, la terminal
     "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
-    "pt-br": r"\bpen drive\b",  # pendrive
+    "pt-br": r"(?i)\bpen drive\b",  # pendrive
 }
 for lang in ["en", *TWINS]:
     folder = SITE if lang == "en" else SITE / lang

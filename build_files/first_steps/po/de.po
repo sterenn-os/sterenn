@@ -50,8 +50,8 @@ msgstr "Kacheln ein- oder ausschalten"
 
 
 
-msgid "Documentation"
-msgstr "Dokumentation"
+msgid "Sterenn OS guide"
+msgstr "Anleitung für Sterenn OS"
 
 msgid "Open"
 msgstr "Öffnen"
@@ -716,8 +716,8 @@ msgstr "DistroShelf öffnen"
 msgid "If you like the terminal"
 msgstr "Wenn Sie das Terminal mögen"
 
-msgid "ujust lists the system’s recipes, brew installs command line tools: the documentation has them all."
-msgstr "ujust listet die Rezepte des Systems auf, brew installiert Kommandozeilen-Werkzeuge: Die Dokumentation enthält sie alle."
+msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
+msgstr "ujust listet die Rezepte des Systems auf, brew installiert Kommandozeilen-Werkzeuge: Die Anleitung enthält sie alle."
 
 msgid "“{}” did not work"
 msgstr "„{}“ hat nicht geklappt"

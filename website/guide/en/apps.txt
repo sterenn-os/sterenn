@@ -21,7 +21,7 @@ The apps install in the background and show in the App Library. An app ticked an
 2. Type the app's name in the search, at the top left, then click it.
 3. Click **Install**.
 
-!shot store | COSMIC Store: the categories on the left, and apps such as Steam, Spotify, Firefox and Discord on the right. | COSMIC Store.
+!shot store | COSMIC Store: the categories on the left, and the apps it puts forward on the right. | COSMIC Store.
 
 > note: **On a child's account**, installing an app asks for a parent's password, and the app stays blocked until a parent allows it. See [Choose the applications](../parental/#apps).
 
@@ -53,7 +53,7 @@ Windows (.exe) and Mac programs do not install here. Almost every one has a free
 | Photo editing, drawing | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Install apps, *Graphics and photos* |
 | Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Install apps, *Videos and streaming* |
 | Music, videos | Spotify, VLC | **Spotify, VLC, Media Player** | COSMIC Store · Media Player: {{already installed}} |
-| Calls, chat | Teams, Zoom, Discord | **The same apps** | Install apps, *Email, chat and video calls* · Teams: COSMIC Store |
+| Calls, chat | Teams, Zoom, Discord | **The same apps** | Install apps, *Email, chat and video calls*, and *Games* for Discord · Teams: COSMIC Store |
 | Games | Steam, Epic, GOG | **Steam, Heroic** | Install apps, *Games* |
 | Files, .zip archives | Explorer, Finder, 7-Zip | **Files** | {{Already installed}} |
 | Settings | Control Panel | **Settings** | {{Already installed}} |
@@ -62,7 +62,7 @@ Windows (.exe) and Mac programs do not install here. Almost every one has a free
 | Backups | File History, Time Machine | **Backups** | {{Already installed}} |
 | Passwords | 1Password, LastPass, iCloud Keychain | **Bitwarden, Secrets, KeePassXC** | Install apps, *Passwords* |
 
-A Windows program with no equivalent? **Bottles**, in COSMIC Store, runs some of them. Games with anti-cheat and Adobe software usually do not work.
+A Windows program with no equivalent? **Bottles**, in **Install apps**, *Games*, runs some of them. Games with anti-cheat and Adobe software usually do not work.
 
 ## A program you downloaded {#downloaded | A downloaded program}
 - **An AppImage** (a file ending in .AppImage): open it. **Gear Lever** adds it to your apps and keeps it up to date.

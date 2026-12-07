@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Open the Sterenn OS documentation in the browser, in the language of the
 # session when the site has it, in English otherwise (used by the
-# Documentation launcher).
+# guide launcher).
 set -euo pipefail
 
 # The site's folder of a language, from the messages locale as gettext reads

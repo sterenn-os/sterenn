@@ -794,8 +794,8 @@ impl<T: Tour> App<T> {
                 .wrapping(Wrapping::Word),
             )
             .push(style::web_link(
-                tr("Documentation"),
-                Message::Run("Documentation", Action::OpenUri(docs_url())),
+                tr("Sterenn OS guide"),
+                Message::Run("Sterenn OS guide", Action::OpenUri(docs_url())),
             ))
             .apply(widget::container)
             .center_x(Length::Fill);

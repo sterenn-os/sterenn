@@ -21,7 +21,7 @@ Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de apl
 2. Escribe el nombre de la aplicación en la búsqueda, arriba a la izquierda, y haz clic en ella.
 3. Haz clic en **Instalar**.
 
-!shot store | COSMIC Store: las categorías a la izquierda, y aplicaciones como Steam, Spotify, Firefox y Discord a la derecha. | COSMIC Store.
+!shot store | COSMIC Store: las categorías a la izquierda, y las aplicaciones destacadas a la derecha. | COSMIC Store.
 
 > note: **En la cuenta de un niño**, instalar una aplicación pide la contraseña de un padre o una madre, y la aplicación queda bloqueada hasta que un adulto la permita. Consulta [Elegir las aplicaciones](../parental/#apps).
 
@@ -53,7 +53,7 @@ Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen
 | Retoque, dibujo | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Instalar aplicaciones, *Gráficos y fotos* |
 | Vídeo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Instalar aplicaciones, *Vídeo y streaming* |
 | Música, vídeos | Spotify, VLC | **Spotify, VLC**, un reproductor multimedia | COSMIC Store · reproductor multimedia: {{ya instalado}} |
-| Llamadas, chat | Teams, Zoom, Discord | **Las mismas aplicaciones** | Instalar aplicaciones, *Correo, chat y llamadas* · Teams: COSMIC Store |
+| Llamadas, chat | Teams, Zoom, Discord | **Las mismas aplicaciones** | Instalar aplicaciones, *Correo, chat y llamadas*, y *Juegos* para Discord · Teams: COSMIC Store |
 | Juegos | Steam, Epic, GOG | **Steam, Heroic** | Instalar aplicaciones, *Juegos* |
 | Archivos, archivos .zip | Explorador, Finder, 7-Zip | **Archivos** | {{Ya instalada}} |
 | Ajustes | Panel de control | **Configuración** | {{Ya instalada}} |
@@ -62,7 +62,7 @@ Los programas de Windows (.exe) y de Mac no se instalan aquí. Casi todos tienen
 | Copias de seguridad | Historial de archivos, Time Machine | **Copias de seguridad** | {{Ya instalada}} |
 | Contraseñas | 1Password, LastPass, Llavero de iCloud | **Bitwarden, Secrets, KeePassXC** | Instalar aplicaciones, *Contraseñas* |
 
-¿Un programa de Windows sin equivalente? **Bottles**, en COSMIC Store, ejecuta algunos. Los juegos con antitrampas y los programas de Adobe no suelen funcionar.
+¿Un programa de Windows sin equivalente? **Bottles**, en **Instalar aplicaciones**, *Juegos*, ejecuta algunos. Los juegos con antitrampas y los programas de Adobe no suelen funcionar.
 
 ## Un programa que has descargado {#downloaded | Un programa descargado}
 - **Un AppImage** (un archivo que termina en .AppImage): ábrelo. **Gear Lever** lo añade a tus aplicaciones y lo mantiene actualizado.
