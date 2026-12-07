@@ -46,22 +46,32 @@ pub(super) struct Facts {
 pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Message> {
     Task::perform(
         async move {
-            tokio::task::spawn_blocking(move || Facts {
-                no_password: adults
-                    .into_iter()
-                    .filter(|user| password_mode(user) == Some(NO_PASSWORD))
-                    .collect(),
-                filter_down: filtered
-                    .into_iter()
-                    .filter(|user| !filter_runs(user))
-                    .collect(),
-                service_down: output(
-                    "systemctl",
-                    &["is-active", "sterenn-parental-controls.service"],
-                )
-                .is_none(),
-                backup: last_backup(),
-                wrong_codes: wrong_codes(),
+            tokio::task::spawn_blocking(move || {
+                // What the service said at its last tick: nothing yet just
+                // after it started
+                let (stuck, filter_works) = std::fs::read_to_string(parental_rules::ALIVE_PATH)
+                    .ok()
+                    .zip(Now::read())
+                    .and_then(|(text, now)| parental_rules::alive(&text, now.unix))
+                    .unwrap_or((false, true));
+                Facts {
+                    no_password: adults
+                        .into_iter()
+                        .filter(|user| password_mode(user) == Some(NO_PASSWORD))
+                        .collect(),
+                    filter_down: filtered
+                        .into_iter()
+                        .filter(|user| !filter_works || !filter_runs(user))
+                        .collect(),
+                    service_down: stuck
+                        || output(
+                            "systemctl",
+                            &["is-active", "sterenn-parental-controls.service"],
+                        )
+                        .is_none(),
+                    backup: last_backup(),
+                    wrong_codes: wrong_codes(),
+                }
             })
             .await
             .unwrap_or_default()
@@ -289,7 +299,7 @@ impl App {
             [] => Point::new(
                 Level::Fine,
                 tr("Passwords"),
-                tr("Every adult has one: a child cannot open their account."),
+                tr("Every adult has one: a child cannot open an adult’s account."),
             ),
             [one] => Point::new(
                 Level::Warn,
@@ -502,7 +512,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Warn,
                 tr("Wrong parental codes"),
-                tr("{count} today, the last at {time}, in {name}'s session.")
+                tr("{count} today, the last at {time}, in {name}’s session.")
                     .replace("{count}", &count.to_string())
                     .replace("{time}", time)
                     .replace("{name}", &name),
@@ -514,7 +524,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
         Point::new(
             Level::Info,
             tr("Computer start"),
-            tr("A password for the start-up settings (BIOS), no starting from USB: for you to set."),
+            tr("A password for the startup settings (BIOS), no starting from USB: for you to set."),
         )
         .action(
             "Open the guide",
@@ -571,7 +581,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Several administrators",
     "If one forgets their password, another can change it.",
     "Passwords",
-    "Every adult has one: a child cannot open their account.",
+    "Every adult has one: a child cannot open an adult’s account.",
     "{} has no password",
     "{} have no password",
     "A child can open this account from the login screen.",
@@ -596,9 +606,9 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: yesterday.",
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
-    "{count} today, the last at {time}, in {name}'s session.",
+    "{count} today, the last at {time}, in {name}’s session.",
     "Computer start",
-    "A password for the start-up settings (BIOS), no starting from USB: for you to set.",
+    "A password for the startup settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",
     "{first} and {last}",
 ];

@@ -24,7 +24,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 
 A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
 
-> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
+> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e **Aplicativos aprovados por um responsável**. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 
 Uma criança esqueceu a senha? Veja [Mudar ou redefinir uma senha](../family/#password).
 
@@ -121,7 +121,7 @@ A aba **Histórico** guarda um ano de tempo de tela.
 
 !shot parental-history | A aba Histórico de Léa, por semana: uma barra para cada dia, o total da semana e os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
 
-Quando você deu tempo extra nos últimos dois dias, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
+Quando você deu tempo extra hoje ou ontem, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
 
 ## Verificar a configuração da família {#checkup | Verificação da família}
 No alto do início do **Controle parental**, um cartão mostra quantos pontos há a verificar, ou uma linha diz que está tudo em ordem. Clique em **Ver a verificação** para vê-los, primeiro os pontos a verificar:
@@ -162,11 +162,12 @@ A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativo
 ## O que o controle parental não consegue impedir {#limits | Os limites}
 Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.
 
-- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável, e o tempo já usado continua contado mesmo se o relógio estiver errado ao ligar.
+- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado.
 - O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
-- Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede isso, e **Aplicativos aprovados por um responsável** impede que ele seja instalado.
+- Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
+- Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia.
 
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.
 

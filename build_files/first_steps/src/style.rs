@@ -617,6 +617,31 @@ pub fn choices<'a, M: Clone + 'static>(
     picked: usize,
     pick: impl Fn(usize) -> M,
 ) -> cosmic::Element<'a, M> {
+    let labels = labels.iter().map(|label| Cow::Borrowed(*label)).collect();
+    joined(labels, Some(picked), true, false, pick)
+}
+
+/// The same across the whole row, each choice as wide as the others (the
+/// amounts of More time): none picked for a value typed by hand, none to
+/// press while `enabled` is false
+pub fn choices_across<'a, M: Clone + 'static>(
+    labels: Vec<String>,
+    picked: Option<usize>,
+    enabled: bool,
+    pick: impl Fn(usize) -> M,
+) -> cosmic::Element<'a, M> {
+    let labels = labels.into_iter().map(Cow::Owned).collect();
+    joined(labels, picked, enabled, true, pick)
+}
+
+fn joined<'a, M: Clone + 'static>(
+    labels: Vec<Cow<'a, str>>,
+    picked: Option<usize>,
+    enabled: bool,
+    across: bool,
+    pick: impl Fn(usize) -> M,
+) -> cosmic::Element<'a, M> {
+    use cosmic::iced::Length;
     fn style(picked: bool, theme: &cosmic::Theme, hover: bool, focused: bool) -> button::Style {
         let cosmic = theme.cosmic();
         let mut style = button::Style::new();
@@ -634,25 +659,41 @@ pub fn choices<'a, M: Clone + 'static>(
         }
         style
     }
+    // Disabled: the same, faded
+    fn faded(picked: bool, theme: &cosmic::Theme) -> button::Style {
+        let mut style = style(picked, theme, false, false);
+        style.text_color = style.text_color.map(|color| color.scale_alpha(0.5));
+        if let Some(cosmic::iced::Background::Color(color)) = style.background {
+            style.background = Some(color.scale_alpha(0.5).into());
+        }
+        style
+    }
     let space_s = theme::spacing().space_s;
+    let width = if across { Length::Fill } else { Length::Shrink };
     let mut row = widget::row::with_capacity(labels.len());
-    for (index, label) in labels.iter().copied().enumerate() {
-        let chosen = index == picked;
+    for (index, label) in labels.into_iter().enumerate() {
+        let chosen = Some(index) == picked;
+        let mut text = text::body(label.clone()).wrapping(Wrapping::None);
+        if across {
+            text = text.center().width(Length::Fill);
+        }
         row = row.push(
-            widget::button::custom(text::body(label).wrapping(Wrapping::None))
+            widget::button::custom(text)
                 .name(label)
                 .selected(chosen)
                 .padding([5.5, f32::from(space_s)])
+                .width(width)
                 .class(theme::Button::Custom {
                     active: Box::new(move |focused, theme| style(chosen, theme, false, focused)),
-                    disabled: Box::new(move |theme| style(chosen, theme, false, false)),
+                    disabled: Box::new(move |theme| faded(chosen, theme)),
                     hovered: Box::new(move |focused, theme| style(chosen, theme, true, focused)),
                     pressed: Box::new(move |focused, theme| style(chosen, theme, true, focused)),
                 })
-                .on_press(pick(index)),
+                .on_press_maybe(enabled.then(|| pick(index))),
         );
     }
     row.apply(widget::container)
+        .width(width)
         // The ground of a standard button, seen in the light theme too
         .class(theme::Container::custom(|theme| {
             cosmic::iced::widget::container::Style {

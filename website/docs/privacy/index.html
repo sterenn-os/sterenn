@@ -128,7 +128,7 @@
         <li><b>uBlock Origin</b>, which blocks ads and trackers in Firefox, comes from Mozilla's add-on site the first time Firefox opens, then updates its block lists from the sites of their authors.</li>
         <li><b>Thunderbird</b>, the mail app, sends Mozilla technical and usage data, as it does by default. To stop it: in Thunderbird's settings, under Privacy &amp; Security, untick the sending of technical and interaction data.</li>
         <li><b>Web apps</b>: the logos of the sites this tool offers are fetched in the background, once for each account, from Google's icon service, or from the site itself when that service has none. For a site you add, only that site is asked for its name and logo.</li>
-        <li><b>Child accounts with the web filter on</b>: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server.</li>
+        <li><b>Child accounts with the web filter on</b>: to block sites, the names of the sites they open are sent to the CleanBrowsing family filter instead of the usual DNS server. When sites are blocked for a child, the computer notes the names their account asks for in memory, to tell them which site was blocked, and erases this note within seconds: it is never written to the disk.</li>
         <li><b>Tailscale</b> is installed but joins no network until you sign in to it, and its diagnostic logs are never sent to Tailscale.</li>
         <li><b>On your local network</b>, the computer announces its name, so that printers and other devices can find it.</li>
       </ul>

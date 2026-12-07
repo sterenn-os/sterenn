@@ -8,9 +8,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr "Controle parental"
 
-msgid "Choose how long and when your children can use this computer."
-msgstr "Escolha por quanto tempo e quando seus filhos podem usar este computador."
-
 msgid "Child accounts"
 msgstr "Contas infantis"
 
@@ -151,9 +148,6 @@ msgstr "Mais tempo…"
 
 msgid "More time given to {}."
 msgstr "Tempo extra dado a {}."
-
-msgid "Screen time is used up for today."
-msgstr "O tempo de tela acabou por hoje."
 
 msgid "Your session closes at {}. Save your work."
 msgstr "Sua sessão termina às {}. Salve seu trabalho."
@@ -943,7 +937,7 @@ msgid "Screen time is over by {}."
 msgstr "Tempo de tela excedido em {}."
 
 msgid "{} over"
-msgstr "{} a mais"
+msgstr "{} acima do limite"
 
 msgid "Time over by {}"
 msgstr "Tempo excedido em {}"
@@ -1086,8 +1080,8 @@ msgstr "Se um esquecer a senha, outro pode alterá-la."
 msgid "Passwords"
 msgstr "Senhas"
 
-msgid "Every adult has one: a child cannot open their account."
-msgstr "Cada adulto tem uma: uma criança não consegue abrir a conta dele."
+msgid "Every adult has one: a child cannot open an adult’s account."
+msgstr "Cada adulto tem uma: uma criança não consegue abrir a conta de um adulto."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1160,14 +1154,14 @@ msgid "Wrong parental codes"
 msgstr "Códigos dos responsáveis errados"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr "{count} hoje, o último às {time}, na sessão de {name}."
 
 # Opens the parental code's dialog
 msgid "Computer start"
 msgstr "Inicialização do computador"
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr "Uma senha para as configurações de inicialização (BIOS), sem inicialização por USB: cabe a você configurar."
 
 msgid "Open the guide"
@@ -1255,3 +1249,7 @@ msgstr "A senha de um responsável o desbloqueia por alguns minutos."
 
 msgid "Unlock…"
 msgstr "Desbloquear…"
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr "Variável"

@@ -1892,7 +1892,7 @@ msgstr "Entwicklungswerkzeuge"
 msgid "Code editors, languages and containers, in Install apps."
 msgstr "Code-Editoren, Sprachen und Container, in Apps installieren."
 
-msgid "A padlock marks what asks for {}'s password."
+msgid "A padlock marks what asks for {}’s password."
 msgstr "Ein Schloss zeigt, was nach dem Passwort von {} fragt."
 
 msgid "A padlock marks what asks for the password of a parent or an administrator."

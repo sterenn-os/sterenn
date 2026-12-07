@@ -56,7 +56,7 @@ SHARED_EXCEPTIONS = {
     ("Lock the screen", "it"): "tour",
     ("Take a screenshot", "it"): "tour",
 }
-STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_])'(?=[^\W_])")
+STRAIGHT_APOSTROPHE = re.compile(r"(?<=[^\W\d_]|})'(?=[^\W_])")
 # A space that can break a line before French ? ! : ; or inside « »
 FRENCH_SPACE = re.compile(r" [?!:;»]|« ")
 # A place the app fills: {} or {name}

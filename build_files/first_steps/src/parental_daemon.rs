@@ -653,6 +653,9 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
     sync_group(&children);
+    if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
+        eprintln!("Could not tell the check-up that the service runs: {error}");
+    }
 }
 
 /// The group of the child accounts, which polkit and D-Bus rules use: no

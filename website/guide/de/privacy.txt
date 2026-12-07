@@ -17,7 +17,7 @@ Kein Konto, keine Werbung, kein Tracking. Was das System von sich aus kontaktier
 - **uBlock Origin**, das in Firefox Werbung und Tracker blockiert, kommt beim ersten Start von Firefox von der Add-on-Seite von Mozilla und aktualisiert dann seine Sperrlisten von den Websites ihrer Autoren.
 - **Thunderbird**, die E-Mail-App, sendet Mozilla technische und Nutzungsdaten, wie standardmäßig vorgesehen. Zum Abschalten: in den Einstellungen von Thunderbird, Bereich Datenschutz & Sicherheit, das Senden technischer und Interaktionsdaten abwählen.
 - **Web-Apps**: Die Logos der Websites, die dieses Werkzeug anbietet, werden im Hintergrund geholt, einmal für jedes Konto, vom Symboldienst von Google, oder von der Website selbst, wenn dieser Dienst keines hat. Bei einer Website, die Sie hinzufügen, wird nur diese Website nach Name und Logo gefragt.
-- **Kinderkonten mit eingeschaltetem Webfilter**: Um Websites zu sperren, werden die Namen der geöffneten Websites an den Familienfilter von CleanBrowsing statt an den üblichen DNS-Server geschickt.
+- **Kinderkonten mit eingeschaltetem Webfilter**: Um Websites zu sperren, werden die Namen der geöffneten Websites an den Familienfilter von CleanBrowsing statt an den üblichen DNS-Server geschickt. Wenn für ein Kind Websites gesperrt sind, notiert der Computer die von seinem Konto angefragten Namen im Arbeitsspeicher, um ihm zu sagen, welche Website gesperrt wurde, und löscht diese Notiz nach wenigen Sekunden: Sie wird nie auf die Festplatte geschrieben.
 - **Tailscale** ist installiert, tritt aber keinem Netzwerk bei, bis Sie sich dort anmelden, und seine Diagnoseprotokolle werden nie an Tailscale gesendet.
 - **Im lokalen Netzwerk** meldet der Computer seinen Namen, damit Drucker und andere Geräte ihn finden.
 

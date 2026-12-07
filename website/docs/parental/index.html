@@ -144,7 +144,7 @@
       </figure>
       <!-- /shot -->
       <p>The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. <b>Apps for children</b> offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.</p>
-      <p class="note"><strong>An account that already exists?</strong> Under <b>Other accounts</b>, click <b>Set limits</b> next to it. To add the adults of the house too, see <a href="../family/#accounts">An account for each person</a>.</p>
+      <p class="note"><strong>An account that already exists?</strong> Under <b>Other accounts</b>, click <b>Set limits</b> next to it. Its page starts with every rule off: turn on those you want, the web filter and <b>Applications validated by a parent</b> included. To add the adults of the house too, see <a href="../family/#accounts">An account for each person</a>.</p>
       <p>A child forgot their password? See <a href="../family/#password">Change or reset a password</a>.</p>
     </section>
 
@@ -279,7 +279,7 @@
         <figcaption>A week of screen time, with the most used apps. <a class="enlarge" href="../../img/guide/parental-history.webp">Enlarge the image</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>When you gave more time in the last two days, <b>More time given</b> says how much and when, and whether it was typed on the child's screen (with the parental code or a password) or given from a parent's account.</p>
+      <p>When you gave more time today or yesterday, <b>More time given</b> says how much and when, and whether it was typed on the child's screen (with the parental code or a password) or given from a parent's account.</p>
     </section>
 
     <section class="block">
@@ -340,11 +340,12 @@
       <h2 id="limits">What parental controls cannot stop</h2>
       <p>No parental control replaces talking with your child. Here is what Sterenn OS's parental controls cover, and what they do not.</p>
       <ul>
-        <li>Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password, and the time already used is kept even if the clock is wrong at start-up.</li>
+        <li>Screen time, bedtime and the allowed apps work without the internet: the computer checks them itself. A child cannot change the clock or the time zone without a parent's password. If the computer starts with its clock behind (a flat battery), the time already used stays counted.</li>
         <li>The filter refuses the usual ways around it: other DNS servers, encrypted DNS to the best-known public resolvers, and VPNs a child would add. If the filter does not answer, only the filter exceptions open.</li>
-        <li>An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. <b>Only allowed sites</b> stops it, and <b>Applications validated by a parent</b> keeps it from being installed.</li>
+        <li>An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. <b>Only allowed sites</b> stops both. <b>Applications validated by a parent</b> keeps Tor Browser from running, but not an extension added to the browser.</li>
         <li>An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.</li>
         <li>Someone with the computer in hand can start it from a USB stick, with another system.</li>
+        <li>In the computer's startup settings (BIOS, UEFI), someone can move the date forward: as long as the computer stays offline, each new date counts as a new day.</li>
       </ul>
       <p class="note warn"><strong>For the rules to hold.</strong> Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.</p>
       <details class="switch expert">

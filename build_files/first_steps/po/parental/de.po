@@ -8,9 +8,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr "Jugendschutz"
 
-msgid "Choose how long and when your children can use this computer."
-msgstr "Legen Sie fest, wie lange und wann Ihre Kinder diesen Computer nutzen dürfen."
-
 msgid "Child accounts"
 msgstr "Kinderkonten"
 
@@ -24,7 +21,7 @@ msgid "Standard account · no limits"
 msgstr "Standardkonto · keine Limits"
 
 msgid "Set limits"
-msgstr "Grenzen setzen"
+msgstr "Limits setzen"
 
 msgid "Picture"
 msgstr "Bild"
@@ -151,9 +148,6 @@ msgstr "Mehr Zeit…"
 
 msgid "More time given to {}."
 msgstr "{} hat mehr Zeit bekommen."
-
-msgid "Screen time is used up for today."
-msgstr "Die Bildschirmzeit ist für heute aufgebraucht."
 
 msgid "Your session closes at {}. Save your work."
 msgstr "Deine Sitzung endet um {}. Speichere deine Arbeit."
@@ -459,7 +453,7 @@ msgid "Most used applications"
 msgstr "Meistgenutzte Apps"
 
 msgid "Desktop, menus and other applications"
-msgstr "Arbeitsfläche, Menüs und andere Apps"
+msgstr "Desktop, Menüs und andere Apps"
 
 msgid "Extra time"
 msgstr "Zusätzliche Zeit"
@@ -943,7 +937,7 @@ msgid "Screen time is over by {}."
 msgstr "Bildschirmzeit um {} überschritten."
 
 msgid "{} over"
-msgstr "{} mehr"
+msgstr "{} zu viel"
 
 msgid "Time over by {}"
 msgstr "Zeit um {} überschritten"
@@ -1037,7 +1031,7 @@ msgid "A parent’s password"
 msgstr "Passwort eines Elternteils"
 
 msgid "The parent chosen types their password."
-msgstr "Das gewählte Elternteil gibt sein Passwort ein."
+msgstr "Der gewählte Elternteil gibt sein Passwort ein."
 
 msgid "{} types their password."
 msgstr "{} gibt das eigene Passwort ein."
@@ -1086,8 +1080,8 @@ msgstr "Vergisst einer sein Passwort, kann ein anderer es ändern."
 msgid "Passwords"
 msgstr "Passwörter"
 
-msgid "Every adult has one: a child cannot open their account."
-msgstr "Jeder Erwachsene hat eines: Ein Kind kann sein Konto nicht öffnen."
+msgid "Every adult has one: a child cannot open an adult’s account."
+msgstr "Jeder Erwachsene hat eines: Ein Kind kann kein Erwachsenenkonto öffnen."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1160,14 +1154,14 @@ msgid "Wrong parental codes"
 msgstr "Falsche Elterncodes"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr "{count} heute, der letzte um {time}, in der Sitzung von {name}."
 
 # Opens the parental code's dialog
 msgid "Computer start"
 msgstr "Start des Computers"
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr "Ein Passwort für die Starteinstellungen (BIOS), kein Start von USB: Das stellen Sie selbst ein."
 
 msgid "Open the guide"
@@ -1208,7 +1202,7 @@ msgstr "Die Bildschirmzeit wird gezählt und die Regeln angewendet."
 
 # The more time given, in a child's History tab (parental_grants.rs)
 msgid "More time given"
-msgstr "Gegebene zusätzliche Zeit"
+msgstr "Mehr Zeit gegeben"
 
 msgid "No limit for the rest of the day"
 msgstr "Kein Limit für den Rest des Tages"
@@ -1255,3 +1249,7 @@ msgstr "Das Passwort eines Elternteils entsperrt ihn für einige Minuten."
 
 msgid "Unlock…"
 msgstr "Entsperren…"
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr "Unterschiedlich"

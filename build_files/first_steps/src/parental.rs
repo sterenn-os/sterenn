@@ -820,8 +820,7 @@ impl Application for App {
                 self.editing = None;
                 self.wrong = None;
                 if let Some(mut rules) = self.shown_rules() {
-                    let value = field.step(field.get(&rules), up);
-                    field.set(&mut rules, value);
+                    field.step_in(&mut rules, up);
                     return self.update(Message::Rules(rules));
                 }
             }

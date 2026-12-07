@@ -17,7 +17,7 @@ Nessun account, nessuna pubblicità, nessun tracciamento. Cosa contatta il siste
 - **uBlock Origin**, che blocca pubblicità e tracker in Firefox, arriva dal sito dei componenti aggiuntivi di Mozilla al primo avvio di Firefox, poi aggiorna i suoi elenchi di blocco dai siti dei loro autori.
 - **Thunderbird**, l'app di posta, invia a Mozilla dati tecnici e di utilizzo, come fa di serie. Per fermarlo: nelle impostazioni di Thunderbird, sezione Privacy e sicurezza, togli la spunta all'invio dei dati tecnici e di interazione.
 - **App web**: i loghi dei siti che questo strumento propone vengono scaricati in background, una volta per ogni account, dal servizio di icone di Google, o dal sito stesso quando quel servizio non li ha. Per un sito che aggiungi, il nome e il logo vengono chiesti solo a quel sito.
-- **Gli account dei bambini con il filtro web attivo**: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS.
+- **Gli account dei bambini con il filtro web attivo**: per bloccare i siti, i nomi dei siti che aprono vengono inviati al filtro per famiglie di CleanBrowsing invece che al solito server DNS. Quando ci sono siti bloccati per un bambino, il computer annota in memoria i nomi richiesti dal suo account, per dirgli quale sito è stato bloccato, e cancella questa nota in pochi secondi: non viene mai scritta sul disco.
 - **Tailscale** è installato ma non si unisce a nessuna rete finché non vi accedi, e i suoi registri di diagnostica non vengono mai inviati a Tailscale.
 - **Sulla tua rete locale**, il computer annuncia il suo nome, perché stampanti e altri dispositivi lo trovino.
 

@@ -8,9 +8,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr "Contrôle parental"
 
-msgid "Choose how long and when your children can use this computer."
-msgstr "Choisissez combien de temps et quand vos enfants peuvent utiliser cet ordinateur."
-
 msgid "Child accounts"
 msgstr "Comptes enfants"
 
@@ -151,9 +148,6 @@ msgstr "Plus de temps…"
 
 msgid "More time given to {}."
 msgstr "Temps en plus donné à {}."
-
-msgid "Screen time is used up for today."
-msgstr "Le temps d’écran est épuisé pour aujourd’hui."
 
 msgid "Your session closes at {}. Save your work."
 msgstr "Ta session se ferme à {}. Pense à enregistrer ton travail."
@@ -943,7 +937,7 @@ msgid "Screen time is over by {}."
 msgstr "Temps d’écran dépassé de {}."
 
 msgid "{} over"
-msgstr "{} de plus"
+msgstr "{} de trop"
 
 msgid "Time over by {}"
 msgstr "Temps dépassé de {}"
@@ -1086,8 +1080,8 @@ msgstr "Si l’un oublie son mot de passe, un autre peut le changer."
 msgid "Passwords"
 msgstr "Mots de passe"
 
-msgid "Every adult has one: a child cannot open their account."
-msgstr "Chaque adulte en a un : un enfant ne peut pas ouvrir son compte."
+msgid "Every adult has one: a child cannot open an adult’s account."
+msgstr "Chaque adulte en a un : un enfant ne peut pas ouvrir le compte d’un adulte."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1160,14 +1154,14 @@ msgid "Wrong parental codes"
 msgstr "Codes parentaux incorrects"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr "{count} aujourd’hui, le dernier à {time}, dans la session de {name}."
 
 # Opens the parental code's dialog
 msgid "Computer start"
 msgstr "Démarrage de l’ordinateur"
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr "Un mot de passe pour les réglages de démarrage (BIOS), pas de démarrage sur USB : à régler par vous."
 
 msgid "Open the guide"
@@ -1255,3 +1249,7 @@ msgstr "Le mot de passe d’un parent le déverrouille pour quelques minutes."
 
 msgid "Unlock…"
 msgstr "Déverrouiller…"
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr "Variable"
