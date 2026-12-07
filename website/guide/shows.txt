@@ -30,7 +30,7 @@ tools-web-apps-logos     Web apps; WhatsApp; Netflix; Gmail; Another site
 login-family             -
 switch-user-3-login      -
 family-folder            Family; Holidays; Recipes; Shopping list
-parental-family          Who uses this computer?; a day; Add a child; !no limits
+parental-family          Who uses this computer?; Between 2 h and 3 h; Add a child; !no limits
 parental-controls        Child accounts; Web filter on; Add a child account
 parental-add-child       Add a child account; Apps for children; Everything can be changed afterwards
 parental-controls-child  Limit screen time; Bedtime; No computer at night; !No limits

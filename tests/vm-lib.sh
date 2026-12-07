@@ -1289,8 +1289,8 @@ terminal_shot() {
     # fastfetch names the version as on a stable computer, like What's inside
     # (stable_preview), not the test build's
     local preview=""
-    if vm "test -s /run/sterenn/preview-os-release \
-            && mount --bind /run/sterenn/preview-os-release /usr/lib/os-release"; then
+    if [[ -n "$(stable_preview)" ]] \
+        && vm "mount --bind /run/sterenn/preview-os-release /usr/lib/os-release"; then
         preview=1
     fi
     type_text fastfetch
@@ -1298,6 +1298,7 @@ terminal_shot() {
     sleep 6
     screenshot "${SHOTS}/07-terminal"
     [[ -z "${preview}" ]] || vm "umount /usr/lib/os-release" || warn "could not put os-release back"
+    vm "rm -f /run/sterenn/preview-*" || true
     vm "pkill -u ${DEMO_USER} -f '^(/usr/bin/)?cosmic-term'" || true
     sleep 3
 }
