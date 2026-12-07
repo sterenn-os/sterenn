@@ -63,7 +63,7 @@ use tools_view::*;
 const TEXTS: &[&str] = &[
     "Sterenn OS Tools",
     SWITCH_USER_FAILED,
-    "A padlock marks what asks for {}'s password.",
+    "A padlock marks what asks for {}’s password.",
     "A padlock marks what asks for the password of a parent or an administrator.",
     "Toolbox",
     "Open the guide",

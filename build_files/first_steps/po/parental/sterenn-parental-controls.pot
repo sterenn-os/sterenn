@@ -11,9 +11,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr ""
 
-msgid "Choose how long and when your children can use this computer."
-msgstr ""
-
 msgid "Child accounts"
 msgstr ""
 
@@ -153,9 +150,6 @@ msgid "More time…"
 msgstr ""
 
 msgid "More time given to {}."
-msgstr ""
-
-msgid "Screen time is used up for today."
 msgstr ""
 
 msgid "Your session closes at {}. Save your work."
@@ -1089,7 +1083,7 @@ msgstr ""
 msgid "Passwords"
 msgstr ""
 
-msgid "Every adult has one: a child cannot open their account."
+msgid "Every adult has one: a child cannot open an adult’s account."
 msgstr ""
 
 # {}: an adult's name, or several names
@@ -1163,14 +1157,14 @@ msgid "Wrong parental codes"
 msgstr ""
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr ""
 
 # Opens the parental code's dialog
 msgid "Computer start"
 msgstr ""
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr ""
 
 msgid "Open the guide"
@@ -1257,4 +1251,16 @@ msgid "A parent’s password unlocks them for a few minutes."
 msgstr ""
 
 msgid "Unlock…"
+msgstr ""
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr ""
+
+# Family check-up: the computer's clock was found set to a later date
+msgid "Date moved forward"
+msgstr ""
+
+# {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
+msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
 msgstr ""

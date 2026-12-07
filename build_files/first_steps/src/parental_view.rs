@@ -437,14 +437,14 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let mut content = widget::column::with_capacity(4).spacing(space_m);
-        // The parental code in the header: the page does not grow
+        // The parental code in the header: the page does not grow. No
+        // caption, as on the first page of Tools: a family of five fits
+        // without scrolling in every language
         let framed = |content: Element<'a, Message>| {
             self.frame_with(
                 app_icon(),
                 tr("Parental controls").to_owned(),
-                Some(
-                    tr("Choose how long and when your children can use this computer.").to_owned(),
-                ),
+                None,
                 Some(self.code_button()),
                 content,
             )
@@ -639,10 +639,12 @@ impl App {
             Some(Message::Rules(rules))
         };
         // - and + by 15 minutes, and the value itself can be typed in
+        // (days picked with different times: an empty field that says so)
         let minutes_button = |field: Field| -> Element<'_, Message> {
-            let shown = match &self.editing {
-                Some((editing, typed)) if *editing == field => typed.clone(),
-                _ => field.show(field.get(&rules)),
+            let (varies, shown) = match (&self.editing, field.shown(&rules)) {
+                (Some((editing, typed)), _) if *editing == field => ("", typed.clone()),
+                (_, Some(value)) => ("", field.show(value)),
+                (_, None) => (tr("Varies"), String::new()),
             };
             stepper(
                 widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
@@ -650,7 +652,7 @@ impl App {
                     .tooltip(tr("Less time"))
                     .on_press(Message::Step(field, false)),
                 // A visible field, so that it shows it can be typed in
-                style::text_field("", shown)
+                style::text_field(varies, shown)
                     .select_on_focus(true)
                     .on_input(move |typed| Message::Edit(field, typed))
                     .on_submit(|_| Message::Commit)

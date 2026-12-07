@@ -177,33 +177,17 @@ impl App {
             ),
         ])
         .align_y(Alignment::Center);
-        let choices = EXTRA_CHOICES
-            .into_iter()
-            .fold(
-                widget::row::with_capacity(EXTRA_CHOICES.len()).spacing(space_xxs),
-                |row, minutes| {
-                    let label = duration(u64::from(minutes) * 60);
-                    let picked = self.extra_typed.is_none() && self.extra == minutes;
-                    // Same width each, the text centered, as high as the
-                    // buttons (32 pixels)
-                    let class = if picked {
-                        theme::Button::Suggested
-                    } else {
-                        theme::Button::Standard
-                    };
-                    row.push(
-                        widget::button::custom(
-                            text::body(label.clone()).center().width(Length::Fill),
-                        )
-                        .padding([5.5, 8.0])
-                        .width(Length::Fill)
-                        .class(class)
-                        .name(label)
-                        .on_press_maybe(on.then_some(Message::Extra(minutes))),
-                    )
-                },
-            )
-            .width(Length::Fill);
+        // The ready-made amounts, joined as every few-way choice
+        let labels = EXTRA_CHOICES
+            .map(|minutes| duration(u64::from(minutes) * 60))
+            .to_vec();
+        let picked = EXTRA_CHOICES
+            .iter()
+            .position(|minutes| *minutes == self.extra)
+            .filter(|_| self.extra_typed.is_none());
+        let choices = style::choices_across(labels, picked, on, |index| {
+            Message::Extra(EXTRA_CHOICES[index])
+        });
         let no_limit = style::switch_row(
             settings::item_row(vec![
                 two_lines(
@@ -373,7 +357,7 @@ impl ChildTime {
             // From the parent's account, once the session has closed
             Some(
                 tr(match block {
-                    parental_rules::Block::Limit => "Screen time is used up for today.",
+                    parental_rules::Block::Limit => "Screen time is over for today.",
                     parental_rules::Block::Bedtime => "It is bedtime.",
                 })
                 .to_owned(),

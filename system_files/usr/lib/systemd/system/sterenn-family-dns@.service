@@ -12,9 +12,10 @@ Description=Sterenn OS parental controls: web filter of the account %i
 After=network.target
 
 [Service]
-EnvironmentFile=/run/sterenn/parental-dns/%i.env
-ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/dev/null --pid-file \
-    --bind-interfaces --port=53 --no-resolv --no-hosts --cache-size=1000 $DNSMASQ_ARGS
+# The child's options, root's only (its sites lists stay off the command
+# line, which every account can read)
+ExecStart=/usr/sbin/dnsmasq --keep-in-foreground --conf-file=/run/sterenn/parental-dns/%i.conf \
+    --pid-file --bind-interfaces --port=53 --no-resolv --no-hosts --cache-size=1000
 Restart=on-failure
 # It answers the child's programs: as little of the system as it needs (it
 # writes only its log, in /run/sterenn/parental-dns, and fills nftables

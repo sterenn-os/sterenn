@@ -159,6 +159,12 @@ fn day_text(day: u32) -> String {
     }
 }
 
+/// A day as at the start of a sentence: "Today", "Yesterday", "Sat,
+/// December 5"
+pub(super) fn day_label(day: i64, today: i64) -> String {
+    period_label(Period::Day, (day, day), today)
+}
+
 /// The period's name, between the arrows (short: 25 letters at most, in
 /// every language, with "Today" and the arrows beside it)
 fn period_label(period: Period, (first, last): (i64, i64), today: i64) -> String {

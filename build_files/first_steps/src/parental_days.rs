@@ -255,6 +255,7 @@ mod tests {
         let usage = Usage {
             today: day("2026-11-21", 60),
             history: vec![day("2026-11-20", 1200)],
+            ahead: None,
         };
         let all = days_in(&dir, &usage);
         assert_eq!(

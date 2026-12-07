@@ -156,7 +156,7 @@ impl App {
         // (common::admin_only)
         let password = (!system::is_admin() && asks_root).then(|| {
             let text = match system::admin_names() {
-                [name] => fill(tr("A padlock marks what asks for {}'s password."), name),
+                [name] => fill(tr("A padlock marks what asks for {}’s password."), name),
                 _ => tr(
                     "A padlock marks what asks for the password of a parent or an administrator.",
                 )

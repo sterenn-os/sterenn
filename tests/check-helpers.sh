@@ -34,9 +34,10 @@ stub() { # name [body]
     chmod +x "${STUBS}/$1"
 }
 for name in flatpak rpm-ostree umount mount chown groupadd usermod \
-    userdel sterenn-bootc hostnamectl gpasswd setfacl; do
+    userdel sterenn-bootc hostnamectl gpasswd logger; do
     stub "${name}"
 done
+stub setfacl '[[ " ${FAILING:-} " != *" setfacl "* ]]'
 # Fail on request: FAILING="chpasswd" or "systemctl"
 stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
 # (stubs that are given text read all of it, as the real programs do: a
@@ -516,6 +517,10 @@ want='{"limit":{"enabled":true,"weekdays":1440,"weekend":0,"days":[1440,1440,144
 # Readable by the parents and by bob only
 { [[ "$(stat -c %a "${T}/rules/bob.json")" == 640 ]] && logged "chown root:wheel ${T}/rules/bob.json.tmp" \
     && logged "setfacl -m u:bob:r ${T}/rules/bob.json.tmp"; } && ok || fail "rights of bob's rules: $(cat "${LOG}")"
+# Without ACLs: readable by all, and said in the journal
+FAILING="setfacl" INPUT="${T}/input" run sterenn-parental-helper set bob
+{ [[ "${status}" == 0 && "$(stat -c %a "${T}/rules/bob.json")" == 644 ]] \
+    && grep -q "^logger .*No ACL on bob's rules" "${LOG}"; } && ok || fail "rules without ACLs: ${output} $(cat "${LOG}")"
 # One limit a day and a later bedtime on Friday and Saturday
 printf '%s\n' '{"limit":{"enabled":true,"weekdays":60,"weekend":60,"days":[60,90,120,60,60,2000,-1]},"bedtime":{"enabled":true,"start":1230,"start_weekend":1290,"end":420},"web_filter":false}' > "${T}/input"
 INPUT="${T}/input" run sterenn-parental-helper set bob
@@ -659,13 +664,17 @@ mv "${T}/code.hash" "${T}/rules/code.hash"
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
-printf '%s 30 bedtime\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" > "${T}/state/bob.extra"
+# Three days old, an hour old, and given while the clock was a month ahead
+printf '%s 30 bedtime\n%s 0\n%s 0\n' "$((now - 3 * 86400))" "$((now - 3600))" "$((now + 30 * 86400))" \
+    > "${T}/state/bob.extra"
 run sterenn-parental-extend bob 30 late
 mapfile -t lines < "${T}/state/bob.extra"
 { [[ "${status}" == 0 && "${#lines[@]}" == 2 && "${lines[0]}" == "$((now - 3600)) 0" \
-    && "${lines[1]}" =~ ^[0-9]+\ 30\ late$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+    && "${lines[1]}" =~ ^[0-9]+\ 30\ late\ $(date +%F)$ ]]; } && ok || fail "extend bob 30 late: ${output} ${lines[*]}"
+{ [[ "$(stat -c %a "${T}/state/bob.extra")" == 640 ]] && logged "chown root:wheel ${T}/state/bob.extra.tmp" \
+    && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
 run sterenn-parental-extend bob day
-[[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0$ ]] && ok || fail "extend bob day: ${output}"
+[[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0\ $(date +%F)$ ]] && ok || fail "extend bob day: ${output}"
 for user in lea ../bob; do
     run sterenn-parental-extend "${user}" 30
     { [[ "${status}" == 1 ]] && [[ ! -e "${T}/state/${user}.extra" ]]; } && ok || fail "extend ${user}: ${output}"

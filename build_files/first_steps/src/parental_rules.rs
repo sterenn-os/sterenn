@@ -22,8 +22,9 @@ pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// every few seconds, and the six days before; not readable by the other
 /// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
 /// parental_days.rs), `<user>.extra` (more time granted by a parent, one
-/// "<unix time> <minutes>" line per grant) and `<user>.refused` (the sites
-/// refused lately with "Only allowed sites", readable by the parents only)
+/// "<unix time> <minutes> [bedtime|late] <date>" line per grant, as the
+/// time used) and `<user>.refused` (the sites refused lately with "Only
+/// allowed sites", readable by the parents only)
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 /// Days kept in the time used file, today included (the days before are
 /// in the history, parental_days.rs)
@@ -422,19 +423,46 @@ pub fn usage_path(user: &str) -> PathBuf {
 /// How often the service counts the time used and writes it
 pub const TICK_SECONDS: u64 = 15;
 
+/// Where the service says at each tick that it runs and whether the web
+/// filter's rules are in place, "<unix time> <1 or 0>": the check-up reads
+/// it, as `systemctl is-active` does not see a service stuck in a command
+pub const ALIVE_PATH: &str = "/run/sterenn/parental-alive";
+
+/// Said by the service at each tick (written by root, read by the parents)
+pub fn tell_alive(now: &Now, filter_working: bool) -> std::io::Result<()> {
+    let path = std::path::Path::new(ALIVE_PATH);
+    let tmp = path.with_extension("tmp");
+    std::fs::write(&tmp, format!("{} {}\n", now.unix, u8::from(filter_working)))?;
+    std::fs::rename(&tmp, path)
+}
+
+/// What the service last said there: whether it is late by more than four
+/// ticks, and whether the filter's rules are in place
+pub fn alive(text: &str, now_unix: i64) -> Option<(bool, bool)> {
+    let mut words = text.split_whitespace();
+    let at: i64 = words.next()?.parse().ok()?;
+    let filter = words.next()? == "1";
+    Some((now_unix - at > 4 * TICK_SECONDS as i64, filter))
+}
+
 /// Seconds a child used today, up to now: the time since the service last
 /// wrote them is added (at most a tick: nothing counts while the child is
 /// away), so that the warnings, the panel and More time find the same end
 /// whenever they ask
 pub fn used_now(user: &str, now: &Now) -> u64 {
-    let usage = Usage::load(user);
     let written = std::fs::metadata(usage_path(user))
         .and_then(|meta| meta.modified())
         .ok()
-        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok());
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|written| written.as_secs() as i64);
+    used_at(&Usage::load(user), written, now)
+}
+
+/// The same from the time used as read, and when it was written
+fn used_at(usage: &Usage, written: Option<i64>, now: &Now) -> u64 {
     match written {
         Some(written) if usage.today.date == now.date => {
-            usage.today.seconds + uncounted(written.as_secs() as i64, now)
+            usage.today.seconds + uncounted(written, now)
         }
         _ => usage.used_today(now),
     }
@@ -544,7 +572,7 @@ impl Now {
     /// never one the session closes before
     pub fn minute_in(&self, seconds: u64) -> u32 {
         let into_minute = self.unix.rem_euclid(60) as u64;
-        ((u64::from(self.minute) + (into_minute + seconds) / 60) % (24 * 60)) as u32
+        ((u64::from(self.minute) + into_minute.saturating_add(seconds) / 60) % (24 * 60)) as u32
     }
 }
 
@@ -631,6 +659,57 @@ mod tests {
         assert_eq!(day_number("9223372036854775807-12-31"), None);
         assert_eq!(day_number("0-01-01"), None);
         assert_eq!(day_number("9999-12-31"), Some(2_932_896));
+    }
+
+    #[test]
+    fn the_time_used_up_to_now() {
+        let now = Now::parse("2025-12-03 21 04 3 1764792245").unwrap();
+        let usage = Usage::from_json(r#"{"today": {"date": "2025-12-03", "seconds": 600}}"#);
+        // Written 5 s ago: 5 s more; long ago: a tick at most
+        assert_eq!(used_at(&usage, Some(1764792240), &now), 605);
+        assert_eq!(used_at(&usage, Some(1764790000), &now), 600 + TICK_SECONDS);
+        assert_eq!(used_at(&usage, None, &now), 600);
+        // Yesterday's count: nothing used today yet
+        let yesterday = Usage::from_json(r#"{"today": {"date": "2025-12-02", "seconds": 600}}"#);
+        assert_eq!(used_at(&yesterday, Some(1764792240), &now), 0);
+    }
+
+    #[test]
+    fn what_takes_the_web_filter() {
+        assert!(!Rules::none().filters_web());
+        let with = |change: fn(&mut Rules)| {
+            let mut rules = Rules::none();
+            change(&mut rules);
+            rules.filters_web()
+        };
+        assert!(with(|r| r.web_filter = true));
+        assert!(with(|r| r.only_allowed = true));
+        assert!(with(|r| r.block_social = true));
+        assert!(with(|r| {
+            r.blocked_sites.insert("example.org".to_owned());
+        }));
+        // Screen time alone does not
+        assert!(!with(|r| r.limit_enabled = true));
+    }
+
+    #[test]
+    fn account_names() {
+        for user in ["lea", "tom2", "_x", "anne-marie", "a_b", &"a".repeat(32)] {
+            assert!(valid_user(user), "{user}");
+        }
+        for user in [
+            "",
+            "Lea",
+            "2tom",
+            "-x",
+            "a b",
+            "a/b",
+            "../x",
+            "léa",
+            &"a".repeat(33),
+        ] {
+            assert!(!valid_user(user), "{user}");
+        }
     }
 
     #[test]
@@ -772,5 +851,18 @@ mod tests {
         assert_eq!(day_number("nonsense"), None);
         assert!(!valid_user("../etc"));
         assert!(!valid_user("Lea"));
+    }
+
+    #[test]
+    fn what_the_service_said() {
+        let now = 1_765_000_000;
+        assert_eq!(alive("1765000000 1\n", now), Some((false, true)));
+        assert_eq!(alive("1764999950 0", now), Some((false, false)));
+        // Late by more than four ticks: stuck
+        assert_eq!(alive("1764999900 1", now), Some((true, true)));
+        // Clock put back since: not late
+        assert_eq!(alive("1765000300 1", now), Some((false, true)));
+        assert_eq!(alive("", now), None);
+        assert_eq!(alive("soon 1", now), None);
     }
 }

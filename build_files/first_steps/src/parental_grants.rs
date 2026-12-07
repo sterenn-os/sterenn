@@ -24,14 +24,22 @@ struct Given {
     typed: bool,
 }
 
-/// The grants of `user`, newest first
+/// The grants of `user` today and yesterday, newest first (as the guide
+/// says: the file keeps two days, older lines are only those not trimmed
+/// yet; one dated after today was given while the clock was ahead)
 fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<Given> {
     let mut given: Vec<Given> = grants
         .iter()
         .map(|grant| {
-            let minute = i64::from(now.minute) + (grant.at - now.unix).div_euclid(60);
+            let minute = i64::from(now.minute) + grant.at.saturating_sub(now.unix).div_euclid(60);
+            // The day it was given on, when the file says it (the clock
+            // may have changed since)
+            let day = grant
+                .day
+                .zip(parental_rules::day_number(&now.date))
+                .map_or(minute.div_euclid(24 * 60), |(day, today)| day - today);
             Given {
-                day: minute.div_euclid(24 * 60),
+                day,
                 clock: parental_rules::clock(minute.rem_euclid(24 * 60) as u32),
                 minutes: grant.minutes,
                 typed: attempts.iter().any(|attempt| {
@@ -41,6 +49,7 @@ fn given(grants: &[Grant], attempts: &[Attempt], user: &str, now: &Now) -> Vec<G
                 }),
             }
         })
+        .filter(|given| (-1..=0).contains(&given.day))
         .collect();
     given.reverse();
     given
@@ -106,6 +115,8 @@ mod tests {
             unix: 1_800_000_000,
         };
         let grants = [
+            // Five days ago, not trimmed yet: not shown
+            Grant::new(now.unix - 5 * 86400, 30, true),
             // Yesterday at 19:40, from a parent's account
             Grant::new(now.unix - (22 * 60 + 20) * 60, 0, true),
             // Today at 17:05, the code typed 5 seconds before
@@ -139,5 +150,9 @@ mod tests {
                 },
             ]
         );
+        // The day written in the file wins over the clock's arithmetic
+        let dated =
+            [Grant::new(now.unix - 3600, 15, false).on(parental_rules::day_number("2026-12-05"))];
+        assert_eq!(given(&dated, &[], "lea", &now)[0].day, -1);
     }
 }

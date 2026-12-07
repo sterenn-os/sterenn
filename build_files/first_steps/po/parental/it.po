@@ -8,9 +8,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr "Controllo parentale"
 
-msgid "Choose how long and when your children can use this computer."
-msgstr "Scegli per quanto tempo e quando i tuoi figli possono usare questo computer."
-
 msgid "Child accounts"
 msgstr "Account per bambini"
 
@@ -151,9 +148,6 @@ msgstr "Più tempo…"
 
 msgid "More time given to {}."
 msgstr "Tempo in più dato a {}."
-
-msgid "Screen time is used up for today."
-msgstr "Il tempo davanti allo schermo è finito per oggi."
 
 msgid "Your session closes at {}. Save your work."
 msgstr "La tua sessione si chiude alle {}. Salva il tuo lavoro."
@@ -943,7 +937,7 @@ msgid "Screen time is over by {}."
 msgstr "Tempo di utilizzo superato di {}."
 
 msgid "{} over"
-msgstr "{} in più"
+msgstr "{} di troppo"
 
 msgid "Time over by {}"
 msgstr "Tempo superato di {}"
@@ -1086,8 +1080,8 @@ msgstr "Se uno dimentica la password, un altro può cambiarla."
 msgid "Passwords"
 msgstr "Password"
 
-msgid "Every adult has one: a child cannot open their account."
-msgstr "Ogni adulto ne ha una: un bambino non può aprire il suo account."
+msgid "Every adult has one: a child cannot open an adult’s account."
+msgstr "Ogni adulto ne ha una: un bambino non può aprire l’account di un adulto."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1160,14 +1154,14 @@ msgid "Wrong parental codes"
 msgstr "Codici genitori errati"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr "{count} oggi, l’ultimo alle {time}, nella sessione di {name}."
 
 # Opens the parental code's dialog
 msgid "Computer start"
 msgstr "Avvio del computer"
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr "Una password per le impostazioni di avvio (BIOS), niente avvio da USB: tocca a te impostarli."
 
 msgid "Open the guide"
@@ -1255,3 +1249,15 @@ msgstr "La password di un genitore lo sblocca per qualche minuto."
 
 msgid "Unlock…"
 msgstr "Sblocca…"
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr "Variabile"
+
+# Family check-up: the computer's clock was found set to a later date
+msgid "Date moved forward"
+msgstr "Data spostata in avanti"
+
+# {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
+msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
+msgstr "{when}, l’orologio del computer era su una data successiva. Tempo usato con quella data: {list}."

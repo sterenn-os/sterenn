@@ -27,6 +27,10 @@ fn keep_private() {
 /// Writes over a password once it is no longer needed, rather than leave
 /// it in freed memory
 pub(super) fn forget(mut secret: String) {
+    wipe(&mut secret);
+}
+
+fn wipe(secret: &mut String) {
     // SAFETY: zeros keep the text valid UTF-8
     for byte in unsafe { secret.as_mut_vec() } {
         // SAFETY: a byte of the string's own buffer
@@ -224,3 +228,15 @@ pub(super) const TEXTS: &[&str] = &[
     "Wrong password. {} tries left.",
     "Too many tries. A new try is possible at {}.",
 ];
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_password_is_written_over() {
+        let mut secret = String::from("motdepasse·é");
+        let length = secret.len();
+        super::wipe(&mut secret);
+        assert_eq!(secret.len(), length);
+        assert!(secret.bytes().all(|byte| byte == 0));
+    }
+}
