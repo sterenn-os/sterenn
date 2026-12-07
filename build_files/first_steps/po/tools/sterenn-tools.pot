@@ -1494,7 +1494,7 @@ msgstr ""
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr ""
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
 msgstr ""
 
 msgid "battery, charge, charging, laptop, plugged in"
@@ -2060,4 +2060,97 @@ msgid "In Settings, click your picture, then pick a file."
 msgstr ""
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
+msgstr ""
+
+msgid "Drawing tablet"
+msgstr ""
+
+msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
+msgstr ""
+
+msgid "The pen and its buttons"
+msgstr ""
+
+msgid "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon"
+msgstr ""
+
+msgid "Plug it in and draw"
+msgstr ""
+
+msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
+msgstr ""
+
+msgid "Several screens?"
+msgstr ""
+
+msgid "“Settings” chooses the screen the pen covers, under Input devices."
+msgstr ""
+
+msgid "Buttons to set, or a tablet Linux does not know?"
+msgstr ""
+
+msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
+msgstr ""
+
+msgid "Open OpenTabletDriver"
+msgstr ""
+
+msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
+msgstr ""
+
+msgid "Click “Save”"
+msgstr ""
+
+msgid "Each account keeps its own settings."
+msgstr ""
+
+msgid "Back to Linux’s own driver?"
+msgstr ""
+
+msgid "Remove OpenTabletDriver: Linux’s own driver takes the tablet again."
+msgstr ""
+
+msgid "OpenTabletDriver runs it, in every account."
+msgstr ""
+
+msgid "No tablet plugged in"
+msgstr ""
+
+msgid "OpenTabletDriver is ready: plug the tablet in."
+msgstr ""
+
+msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
+msgstr ""
+
+msgid "Ready: the pen and its pressure work in drawing apps."
+msgstr ""
+
+msgid "Most tablets work as soon as they are plugged in."
+msgstr ""
+
+msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
+msgstr ""
+
+msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
+msgstr ""
+
+msgid "Not recognized: a driver may help."
+msgstr ""
+
+msgid "A drawing tablet is not recognized"
+msgstr ""
+
+msgid "OpenTabletDriver may know it."
+msgstr ""
+
+msgid "Apply once the other apps are installed."
+msgstr ""
+
+msgid "Installing {}…"
+msgstr ""
+
+msgid "Removing {}…"
+msgstr ""
+
+msgid "Installing and removing apps…"
 msgstr ""

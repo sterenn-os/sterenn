@@ -1,6 +1,6 @@
 // Sterenn OS Tools: "How it works", under the first row of the tools that
 // have only one (Protect your files, Print and scan, Spare the battery,
-// Microsoft fonts, NVIDIA driver, Go back): two or three steps, each a
+// Microsoft fonts, NVIDIA driver, Drawing tablet, Go back): two or three steps, each a
 // sentence and a line under it, so that the page tells more than its tile.
 // A button a step names is written as the page shows it.
 
@@ -118,6 +118,35 @@ pub const NVIDIA_IN_USE: Steps = &[
     ),
 ];
 
+/// Drawing tablet: Linux's own driver first, OpenTabletDriver when needed
+pub const TABLET: Steps = &[
+    (
+        "Plug it in and draw",
+        "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP.",
+    ),
+    (
+        "Several screens?",
+        "“Settings” chooses the screen the pen covers, under Input devices.",
+    ),
+    (
+        "Buttons to set, or a tablet Linux does not know?",
+        "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it.",
+    ),
+];
+
+/// Drawing tablet with OpenTabletDriver
+pub const TABLET_DRIVER: Steps = &[
+    (
+        "Open OpenTabletDriver",
+        "Choose the part of the tablet you draw on, the screen it covers, and what each button does.",
+    ),
+    ("Click “Save”", "Each account keeps its own settings."),
+    (
+        "Back to Linux’s own driver?",
+        "Remove OpenTabletDriver: Linux’s own driver takes the tablet again.",
+    ),
+];
+
 pub const ROLLBACK: Steps = &[
     (
         "Click “Go back to it”",
@@ -144,6 +173,8 @@ pub fn texts() -> Vec<&'static str> {
         NVIDIA_SWITCH,
         NVIDIA_KEY,
         NVIDIA_IN_USE,
+        TABLET,
+        TABLET_DRIVER,
         ROLLBACK,
     ] {
         for (step, line) in steps {
@@ -218,6 +249,8 @@ mod tests {
             NVIDIA_SWITCH,
             NVIDIA_KEY,
             NVIDIA_IN_USE,
+            TABLET,
+            TABLET_DRIVER,
             ROLLBACK,
         ] {
             assert!((2..=3).contains(&steps.len()));

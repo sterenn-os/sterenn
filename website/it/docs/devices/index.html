@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dispositivi · Guida di Sterenn OS</title>
-  <meta name="description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer e le schede grafiche NVIDIA.">
+  <meta name="description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/it/docs/devices/">
   <meta property="og:title" content="Dispositivi · Guida di Sterenn OS">
-  <meta property="og:description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer e le schede grafiche NVIDIA.">
+  <meta property="og:description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,6 +91,7 @@
               <li><a href="#printers">Stampare e scansionare</a></li>
               <li><a href="#wifi">Wi-Fi, audio, Bluetooth</a></li>
               <li><a href="#displays">Schermi</a></li>
+              <li><a href="#drawing-tablets">Tavolette grafiche</a></li>
               <li><a href="#battery">Batteria</a></li>
               <li><a href="#computer-name">Il nome del computer</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
@@ -143,6 +144,18 @@
     </section>
 
     <section class="block">
+      <h2 id="drawing-tablets">Tavolette grafiche</h2>
+      <p>La maggior parte delle tavolette grafiche funziona appena collegata: la penna muove il puntatore e, premendo più forte, disegna una linea più spessa in Krita o GIMP. Con più schermi, <b>Impostazioni</b> sceglie lo schermo coperto dalla penna, in <b>Dispositivi di immissione</b>.</p>
+      <p>Per impostare i pulsanti della penna e della tavoletta, o per una tavoletta che Linux non conosce, installa OpenTabletDriver:</p>
+      <ol class="do">
+        <li>Apri <b>Strumenti di Sterenn OS</b>, poi <b>Tavoletta grafica</b>: compare appena una tavoletta è collegata.</li>
+        <li>Accanto a OpenTabletDriver, fai clic su <b>Installa</b>, poi scrivi la password di un amministratore.</li>
+        <li>Apri <b>OpenTabletDriver</b>, scegli la zona della tavoletta su cui disegni, lo schermo che copre e cosa fa ogni pulsante, poi fai clic su <b>Save</b>.</li>
+      </ol>
+      <p>Funziona in ogni account, anche in quelli dei bambini, e ogni account conserva le proprie impostazioni. Sostituisce il driver di Linux: <b>Rimuovi</b>, nella stessa pagina, gli restituisce la tavoletta.</p>
+    </section>
+
+    <section class="block">
       <h2 id="battery">Preservare la batteria</h2>
       <p>Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.</p>
       <ol class="do">
@@ -166,6 +179,7 @@
       </figure>
       <!-- /shot -->
       <p>Spazi e accenti diventano ciò che una rete accetta: <em>Portatile di Léa</em> diventa <code>Portatile-di-Lea</code>. La stessa pagina mostra di cosa è fatto il computer.</p>
+      <p>Su un portatile ASUS, propone anche <b>ROG Control Center</b>, che regola le ventole, l’illuminazione della tastiera e le prestazioni: fai clic su <b>Installa</b> accanto al modello, scrivi la password di un amministratore, poi fai clic su <b>Apri</b>.</p>
     </section>
 
     <section class="block">
@@ -184,6 +198,8 @@
             <pre tabindex="0"><code>ujust toggle-battery-limit        # fermare la carica all'80 %, o no
 ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave del driver
 ujust update-firmware             # aggiornamenti del firmware
+ujust install-opentabletdriver    # OpenTabletDriver, per tutti gli account
+ujust install-asus                # portatili ASUS: ROG Control Center
 hostnamectl hostname NOME         # rinominare il computer</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>

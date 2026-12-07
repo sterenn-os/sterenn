@@ -147,6 +147,10 @@ Few sizes, so that the windows of the product line up:
   left of Next at the bottom.
 - A form, such as adding a child account, has Cancel to the left of its
   main button rather than a link.
+- Work that takes a while (apps being installed) never holds the page:
+  the way back stays open, and the toolbox's card or row and the tile of
+  what is at work show a 16 px spinner in place of their chevron, with
+  what it does as their caption ("Installing Krita…").
 
 ## Questions and errors
 

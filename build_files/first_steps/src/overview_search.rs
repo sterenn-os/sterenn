@@ -42,6 +42,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Warn when the disk is almost full", "", Tool::Space),
     ("Backups", "Déjà Dup", Tool::Backup),
     ("Printers and scanners", "", Tool::Print),
+    ("OpenTabletDriver", "", Tool::Tablet),
     ("Name", "Rename", Tool::Inside),
     ("Battery charge limit", "", Tool::Battery),
     ("NVIDIA graphics card", "", Tool::Nvidia),
@@ -109,12 +110,16 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (Tool::Print, "printer, print, scanner, scan, ink"),
     (
+        Tool::Tablet,
+        "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon",
+    ),
+    (
         Tool::Transfer,
         "new computer, old computer, move, migrate, export, import, LocalSend",
     ),
     (
         Tool::Inside,
-        "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information",
+        "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate",
     ),
     (
         Tool::Battery,

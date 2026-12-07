@@ -1493,8 +1493,8 @@ msgstr "Drucker, drucken, Scanner, scannen, Tinte"
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr "neuer Computer, alter Computer, umziehen, migrieren, exportieren, importieren, LocalSend"
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
-msgstr "Name, Computername, umbenennen, Prozessor, CPU, Arbeitsspeicher, RAM, Modell, Info, Systeminformationen"
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgstr "Name, Computername, umbenennen, Prozessor, CPU, Arbeitsspeicher, RAM, Modell, Info, Systeminformationen, ASUS, ROG, Lüfter, Tastaturbeleuchtung, Armoury Crate"
 
 msgid "battery, charge, charging, laptop, plugged in"
 msgstr "Akku, Batterie, Ladung, laden, Laptop, eingesteckt"
@@ -2060,3 +2060,96 @@ msgstr "Klicken Sie in den Einstellungen auf Ihr Bild und wählen Sie dann eine 
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "Bild, Avatar, Profilbild, Benutzerbild, Anmeldebildschirm, Sperrbildschirm, Gesicht, Symbol"
+
+msgid "Drawing tablet"
+msgstr "Grafiktablett"
+
+msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
+msgstr "Für Zeichen-Apps wie Krita: der Stift, sein Druck und die Tasten des Tabletts."
+
+msgid "The pen and its buttons"
+msgstr "Der Stift und seine Tasten"
+
+msgid "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon"
+msgstr "Grafiktablett, Zeichentablett, Stifttablett, Stift, Eingabestift, Zeichnen, Wacom, Huion, XP-Pen, Gaomon"
+
+msgid "Plug it in and draw"
+msgstr "Schließen Sie es an und zeichnen Sie"
+
+msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
+msgstr "Der Stift bewegt den Zeiger, und stärkerer Druck zeichnet in Krita oder GIMP eine dickere Linie."
+
+msgid "Several screens?"
+msgstr "Mehrere Bildschirme?"
+
+msgid "“Settings” chooses the screen the pen covers, under Input devices."
+msgstr "„Einstellungen“ wählt unter Eingabegeräte den Bildschirm, den der Stift abdeckt."
+
+msgid "Buttons to set, or a tablet Linux does not know?"
+msgstr "Tasten einstellen, oder ein Tablett, das Linux nicht kennt?"
+
+msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
+msgstr "Installieren Sie OpenTabletDriver. Er funktioniert in jedem Konto und ersetzt den Linux-eigenen Treiber, bis Sie ihn entfernen."
+
+msgid "Open OpenTabletDriver"
+msgstr "Öffnen Sie OpenTabletDriver"
+
+msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
+msgstr "Wählen Sie den Bereich des Tabletts, auf dem Sie zeichnen, den Bildschirm, den es abdeckt, und was jede Taste tut."
+
+msgid "Click “Save”"
+msgstr "Klicken Sie auf „Save“"
+
+msgid "Each account keeps its own settings."
+msgstr "Jedes Konto behält seine eigenen Einstellungen."
+
+msgid "Back to Linux’s own driver?"
+msgstr "Zurück zum Linux-eigenen Treiber?"
+
+msgid "Remove OpenTabletDriver: Linux’s own driver takes the tablet again."
+msgstr "Entfernen Sie OpenTabletDriver: Der Linux-eigene Treiber übernimmt das Tablett wieder."
+
+msgid "OpenTabletDriver runs it, in every account."
+msgstr "OpenTabletDriver steuert es, in jedem Konto."
+
+msgid "No tablet plugged in"
+msgstr "Kein Tablett angeschlossen"
+
+msgid "OpenTabletDriver is ready: plug the tablet in."
+msgstr "OpenTabletDriver ist bereit: Schließen Sie das Tablett an."
+
+msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
+msgstr "Der Linux-eigene Treiber kennt dieses Tablett nicht. OpenTabletDriver vielleicht schon."
+
+msgid "Ready: the pen and its pressure work in drawing apps."
+msgstr "Bereit: Der Stift und sein Druck funktionieren in Zeichen-Apps."
+
+msgid "Most tablets work as soon as they are plugged in."
+msgstr "Die meisten Tabletts funktionieren, sobald sie angeschlossen sind."
+
+msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
+msgstr "Stellt die Tasten von Stift und Tablett ein und steuert Tabletts, die Linux nicht kennt."
+
+msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
+msgstr "{}. ROG Control Center steuert Lüfter, Tastaturbeleuchtung und Leistung."
+
+msgid "Not recognized: a driver may help."
+msgstr "Nicht erkannt: Ein Treiber kann helfen."
+
+msgid "A drawing tablet is not recognized"
+msgstr "Ein Grafiktablett wird nicht erkannt"
+
+msgid "OpenTabletDriver may know it."
+msgstr "OpenTabletDriver kennt es vielleicht."
+
+msgid "Apply once the other apps are installed."
+msgstr "Erst anwenden, wenn die anderen Apps installiert sind."
+
+msgid "Installing {}…"
+msgstr "Wird installiert: {}…"
+
+msgid "Removing {}…"
+msgstr "Wird entfernt: {}…"
+
+msgid "Installing and removing apps…"
+msgstr "Apps werden installiert und entfernt…"

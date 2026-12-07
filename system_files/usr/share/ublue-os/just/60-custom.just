@@ -693,7 +693,7 @@ _ai-tools action:
         *) echo "Usage: ujust install-ai-tools or ujust remove-ai-tools" >&2; exit 1 ;;
     esac
 
-# Install the ASUS laptop tools (asusctl, ROG Control Center)
+# Install the ASUS laptop tools (asusctl, ROG Control Center), for every account
 [group('Apps')]
 install-asus: (_asus "install")
 
@@ -705,21 +705,25 @@ remove-asus: (_asus "remove")
 _asus action:
     #!/usr/bin/bash
     set -euo pipefail
+    # The same as Sterenn OS Tools' What's inside: its helper installs them
+    # for every account, after an administrator's password
     case "{{ action }}" in
-        install) exec ujust _bluefin-asus ;;
+        install)
+            pkexec /usr/libexec/sterenn-tools-helper asus on
+            echo "ASUS laptop tools installed: open ROG Control Center."
+            ;;
         remove)
-            if ! command -v brew >/dev/null || ! brew list --cask asusctl-linux >/dev/null 2>&1; then
-                echo "The ASUS laptop tools are not installed."
-                exit 0
+            pkexec /usr/libexec/sterenn-tools-helper asus off
+            # An older install with Homebrew, for this account only
+            if command -v brew >/dev/null; then
+                systemctl --user disable --now asusd-user.service 2>/dev/null || true
+                for cask in rog-control-center-linux asusctl-linux; do
+                    if brew list --cask "${cask}" >/dev/null 2>&1; then
+                        brew uninstall --cask "${cask}" || true
+                    fi
+                done
             fi
-            systemctl --user disable --now asusd-user.service 2>/dev/null || true
-            sudo systemctl disable --now asusd.service asus-shutdown.service 2>/dev/null || true
-            for cask in rog-control-center-linux asusctl-linux; do
-                if brew list --cask "${cask}" >/dev/null 2>&1; then
-                    brew uninstall --cask "${cask}" || true
-                fi
-            done
-            echo "ASUS tools removed."
+            echo "ASUS laptop tools removed."
             ;;
         *) echo "Usage: ujust install-asus or ujust remove-asus" >&2; exit 1 ;;
     esac
@@ -750,7 +754,7 @@ _jetbrains-toolbox action:
         *) echo "Usage: ujust install-jetbrains-toolbox or ujust remove-jetbrains-toolbox" >&2; exit 1 ;;
     esac
 
-# Install OpenTabletDriver, for drawing tablets
+# Install OpenTabletDriver, for drawing tablets, for every account
 [group('Apps')]
 install-opentabletdriver: (_opentabletdriver "install")
 
@@ -762,20 +766,27 @@ remove-opentabletdriver: (_opentabletdriver "remove")
 _opentabletdriver action:
     #!/usr/bin/bash
     set -euo pipefail
+    # The same as Sterenn OS Tools' Drawing tablet: its helper installs the
+    # app for every account in place of Linux's own tablet drivers, after an
+    # administrator's password; its daemon then starts in every session
+    # (sterenn-opentabletdriver.service)
+    older() { # an older install, for this account only
+        systemctl --user disable --now opentabletdriver.service 2>/dev/null || true
+        rm -f "${HOME}/.config/systemd/user/opentabletdriver.service"
+        systemctl --user daemon-reload 2>/dev/null || true
+    }
     case "{{ action }}" in
-        install) exec ujust _bluefin-opentabletdriver ;;
+        install)
+            pkexec /usr/libexec/sterenn-tools-helper tablet-driver on
+            older
+            systemctl --user start sterenn-opentabletdriver.service 2>/dev/null || true
+            echo "OpenTabletDriver installed for every account: open it to set the tablet's buttons."
+            ;;
         remove)
-            if ! flatpak info --system net.opentabletdriver.OpenTabletDriver >/dev/null 2>&1 \
-                && [[ ! -e "${HOME}/.config/systemd/user/opentabletdriver.service" ]]; then
-                echo "OpenTabletDriver is not installed."
-                exit 0
-            fi
-            systemctl --user disable --now opentabletdriver.service 2>/dev/null || true
-            rm -f "${HOME}/.config/systemd/user/opentabletdriver.service"
-            systemctl --user daemon-reload
-            sudo rm -f /etc/modprobe.d/blacklist-opentabletdriver.conf /etc/udev/rules.d/71-opentabletdriver.rules
-            flatpak uninstall --system --noninteractive net.opentabletdriver.OpenTabletDriver 2>/dev/null || true
-            echo "OpenTabletDriver removed. Restart to use the usual tablet drivers again."
+            systemctl --user stop sterenn-opentabletdriver.service 2>/dev/null || true
+            older
+            pkexec /usr/libexec/sterenn-tools-helper tablet-driver off
+            echo "OpenTabletDriver removed: Linux's own tablet drivers are back."
             ;;
         *) echo "Usage: ujust install-opentabletdriver or ujust remove-opentabletdriver" >&2; exit 1 ;;
     esac
@@ -994,9 +1005,15 @@ toggle-battery-limit mode="toggle":
         busctl call org.freedesktop.UPower "${battery}" org.freedesktop.UPower.Device \
             EnableChargeThreshold b "${wanted}"
     fi
+    start="$(property "${battery}" ChargeStartThreshold)"
+    end="$(property "${battery}" ChargeEndThreshold)"
+    # ROG Control Center's service (ujust install-asus) sets its own limit at
+    # every start: the same one
+    if [[ "{{ mode }}" != status && -x /usr/local/bin/asusctl ]]; then
+        if [[ "${wanted}" == true ]]; then limit="${end:-80}"; else limit=100; fi
+        /usr/local/bin/asusctl battery limit "${limit}" >/dev/null 2>&1 || true
+    fi
     if [[ "${wanted}" == true ]]; then
-        start="$(property "${battery}" ChargeStartThreshold)"
-        end="$(property "${battery}" ChargeEndThreshold)"
         echo "Battery limit on: charging stops at ${end:-80}% and starts again below ${start:-75}%."
     else
         echo "Battery limit off: the battery charges to 100%."

@@ -1,7 +1,7 @@
 title: Dispositivi
 nav: Dispositivi
 head: Dispositivi · Guida di Sterenn OS
-description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, la batteria, il nome del computer e le schede grafiche NVIDIA.
+description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.
 lead: La maggior parte dei dispositivi funziona appena collegata. Questa pagina mostra dove configurarli.
 
 ## Stampare e scansionare {#printers | Stampare e scansionare}
@@ -21,6 +21,17 @@ Fai clic sulle icone a destra del pannello: la rete per collegarti a un Wi-Fi, l
 ## Schermi {#displays | Schermi}
 Un secondo schermo o un proiettore funziona appena collegato. Per posizionarlo, o per cambiare la risoluzione o la dimensione di tutto, apri **Impostazioni**, poi **Schermi**. **Modalità notturna** dà allo schermo colori più caldi la sera.
 
+## Tavolette grafiche {#drawing-tablets | Tavolette grafiche}
+La maggior parte delle tavolette grafiche funziona appena collegata: la penna muove il puntatore e, premendo più forte, disegna una linea più spessa in Krita o GIMP. Con più schermi, **Impostazioni** sceglie lo schermo coperto dalla penna, in **Dispositivi di immissione**.
+
+Per impostare i pulsanti della penna e della tavoletta, o per una tavoletta che Linux non conosce, installa OpenTabletDriver:
+
+1. Apri **Strumenti di Sterenn OS**, poi **Tavoletta grafica**: compare appena una tavoletta è collegata.
+2. Accanto a OpenTabletDriver, fai clic su **Installa**, poi scrivi la password di un amministratore.
+3. Apri **OpenTabletDriver**, scegli la zona della tavoletta su cui disegni, lo schermo che copre e cosa fa ogni pulsante, poi fai clic su **Save**.
+
+Funziona in ogni account, anche in quelli dei bambini, e ogni account conserva le proprie impostazioni. Sostituisce il driver di Linux: **Rimuovi**, nella stessa pagina, gli restituisce la tavoletta.
+
 ## Preservare la batteria {#battery | Batteria}
 Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.
 
@@ -39,6 +50,8 @@ Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth
 
 Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa `Portatile-di-Lea`. La stessa pagina mostra di cosa è fatto il computer.
 
+Su un portatile ASUS, propone anche **ROG Control Center**, che regola le ventole, l'illuminazione della tastiera e le prestazioni: fai clic su **Installa** accanto al modello, scrivi la password di un amministratore, poi fai clic su **Apri**.
+
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
 Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.
 
@@ -53,6 +66,8 @@ La tastiera della schermata blu può essere in QWERTY. Viene chiesto una sola vo
 ujust toggle-battery-limit        # fermare la carica all'80 %, o no
 ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave del driver
 ujust update-firmware             # aggiornamenti del firmware
+ujust install-opentabletdriver    # OpenTabletDriver, per tutti gli account
+ujust install-asus                # portatili ASUS: ROG Control Center
 hostnamectl hostname NOME         # rinominare il computer
 ```
 :::

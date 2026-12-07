@@ -529,6 +529,8 @@ systemctl --global is-enabled sterenn-housekeeping.timer
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
+# OpenTabletDriver's daemon in every session, once installed for everyone
+systemctl --global is-enabled sterenn-opentabletdriver.service
 test -s /usr/share/icons/sterenn/layer/places/folder-projects.svg
 test -e /usr/share/icons/sterenn/layer/places/folder-games.svg
 grep -q XDG_GAMES_DIR /usr/bin/cosmic-files
@@ -812,7 +814,7 @@ fi
 grep -qx 'Exec=/usr/libexec/sterenn-tools --quick' \
     /usr/share/applications/io.github.sterenn_os.QuickMenu.desktop
 # Web apps (webapps.rs): the programs that make them and open them
-for program in curl gio update-desktop-database; do
+for program in curl gio update-desktop-database tar sha256sum; do
     command -v "${program}"
 done
 for script in sterenn-clean sterenn-tools-helper sterenn-report-bug; do
@@ -822,7 +824,7 @@ grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/steren
     /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy
 # One polkit action per change, picked by pkexec from the helper's first
 # argument: the password prompt says what it is for
-for mode in clean disks driver-key hostname; do
+for mode in clean disks driver-key hostname tablet-driver asus; do
     grep -qx "    <annotate key=\"org.freedesktop.policykit.exec.argv1\">${mode}</annotate>" \
         /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy
 done
@@ -833,7 +835,8 @@ fi
 # name (What's inside): only a hostname, without dots. NTFS disks are opened
 # with the kernel's ntfs3 driver, exFAT with its exfat driver
 for args in "disks" "disks /dev/sda1=on" "disks 1234-ABCD=maybe" "disks 1234-ABCD=on;reboot" \
-    "hostname" "hostname -x" "hostname a.b" "hostname a;reboot" "hostname a b"; do
+    "hostname" "hostname -x" "hostname a.b" "hostname a;reboot" "hostname a b" \
+    "tablet-driver" "tablet-driver yes" "asus" "asus on now"; do
     # shellcheck disable=SC2086 # each case is split into its arguments
     if /usr/libexec/sterenn-tools-helper ${args} 2>/dev/null; then
         echo "sterenn-tools-helper accepted: ${args}"; exit 1

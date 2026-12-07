@@ -69,7 +69,7 @@ impl Page {
             .map_or_else(|| tr("Unknown").to_owned(), crate::when::version_full);
         // What it is made of first, then its name
         settings::section()
-            .add(info_row("computer-symbolic", "Model", model))
+            .add(self.model_row(state, model))
             .add(info_row(
                 "power-profile-performance-symbolic",
                 "Processor and memory",
@@ -268,13 +268,19 @@ impl Page {
             .iter()
             .enumerate()
             .map(|(n, category)| {
-                apps::tile(
-                    category,
-                    apps::tile_caption(category, &BTreeSet::new(), &state.installed[n]),
-                    self.applying
-                        .is_none()
-                        .then_some(Message::ListOpen(Some(n))),
-                )
+                // The kind being installed says so; the others open
+                // meanwhile
+                let open = Some(Message::ListOpen(Some(n)));
+                match self.applying_caption(state) {
+                    Some(caption) if self.applying == Some(n) => {
+                        apps::working_tile(category, caption, open)
+                    }
+                    _ => apps::tile(
+                        category,
+                        apps::tile_caption(category, &BTreeSet::new(), &state.installed[n]),
+                        open,
+                    ),
+                }
             })
             .collect();
         let cosmic_theme::Spacing {
@@ -309,7 +315,8 @@ impl Page {
             space_xxs, space_s, ..
         } = theme::spacing();
         let category = &CATEGORIES[n];
-        let idle = self.applying.is_none();
+        // Its apps being installed: their boxes wait
+        let idle = self.applying != Some(n);
         let installed = &state.installed[n];
         let rows = apps::checklist(
             category,
@@ -336,7 +343,8 @@ impl Page {
             crate::common::admin_only(
                 widget::button::suggested(tr("Apply"))
                     .on_press_maybe(
-                        (changed && self.busy.is_none() && idle).then_some(Message::ListApply(n)),
+                        (changed && self.busy.is_none() && self.applying.is_none())
+                            .then_some(Message::ListApply(n)),
                     )
                     .into(),
             )
@@ -364,6 +372,10 @@ impl Page {
         if !to_remove.is_empty() {
             changes.push(fill(tr("To remove: {}."), &category.names(&to_remove)));
         }
+        // Another kind's apps being installed: Apply after them
+        if changed && self.applying.is_some_and(|applying| applying != n) {
+            changes.push(tr("Apply once the other apps are installed.").to_owned());
+        }
         widget::column::with_capacity(3)
             .spacing(space_s)
             .push(section)
@@ -380,6 +392,21 @@ impl Page {
                     .push(apply),
             )
             .into()
+    }
+
+    /// What the apps being installed say on Install apps' card and tile
+    /// meanwhile: "Installing Krita…"
+    pub(super) fn applying_caption(&self, state: &State) -> Option<String> {
+        let n = self.applying?;
+        let (chosen, installed) = (&self.chosen[n], &state.installed[n]);
+        let new: BTreeSet<usize> = chosen.difference(installed).copied().collect();
+        let old: BTreeSet<usize> = installed.difference(chosen).copied().collect();
+        let category = &CATEGORIES[n];
+        Some(match (new.is_empty(), old.is_empty()) {
+            (false, true) => fill(tr("Installing {}…"), &category.names(&new)),
+            (true, false) => fill(tr("Removing {}…"), &category.names(&old)),
+            _ => tr("Installing and removing apps…").to_owned(),
+        })
     }
 
     /// Make it yours with the account's picture first (tools_view.rs gives
@@ -530,4 +557,47 @@ impl Page {
             ))
             .into()
     }
+}
+
+/// Print and scan: the printers added, or none yet, with the buttons to
+/// Print Settings and Document Scanner (COSMIC Settings has no printer
+/// page); then how it works
+pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
+    let (title, caption) = if state.printers.is_empty() {
+        (
+            tr("No printer added yet.").trim_end_matches('.').to_owned(),
+            tr("Most printers need nothing: turn yours on and print."),
+        )
+    } else {
+        (
+            state
+                .printers
+                .iter()
+                .map(|printer| {
+                    if printer.default {
+                        fill(tr("{} (default)"), &printer.name)
+                    } else {
+                        printer.name.clone()
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join(", "),
+            tr("They show in the print window of every app."),
+        )
+    };
+    let mut buttons = widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_xxs)
+        .push(widget::button::standard(tr("Add or set up")).on_press(Message::OpenPrinters));
+    if state.scanner {
+        buttons = buttons.push(widget::button::standard(tr("Scan")).on_press(Message::OpenScanner));
+    }
+    with_steps(
+        state_row(
+            Standing::Plain("printer-symbolic"),
+            title,
+            caption.to_owned(),
+            buttons.into(),
+        ),
+        crate::tool_steps::PRINT,
+    )
 }

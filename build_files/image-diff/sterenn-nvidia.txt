@@ -575,6 +575,7 @@
 + user-unit sterenn-family-folder-session.service # ours (docs/architecture.md)
 + user-unit sterenn-games-folder.service # ours (docs/architecture.md)
 + user-unit sterenn-housekeeping.timer # ours (docs/architecture.md)
++ user-unit sterenn-opentabletdriver.service # ours (docs/architecture.md)
 + user-unit ublue-user-setup.service # Universal Blue's first-login hooks
 + user-unit xdg-user-dirs.service # the home folders in the account's language
 - package fedora-bookmarks

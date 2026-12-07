@@ -118,6 +118,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             maintenance::TEXTS,
             more::TEXTS,
             more::NAME_TEXTS,
+            more::DEVICES_TEXTS,
             help::TEXTS,
             housekeeping::TEXTS,
             failure::TEXTS,
@@ -585,6 +586,7 @@ impl App {
 fn more_part(tool: Tool) -> more::Part {
     match tool {
         Tool::Print => more::Part::Print,
+        Tool::Tablet => more::Part::Tablet,
         Tool::Transfer => more::Part::Transfer,
         Tool::Inside => more::Part::Inside,
         Tool::Battery => more::Part::Battery,

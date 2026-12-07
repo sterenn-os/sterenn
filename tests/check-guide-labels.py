@@ -32,6 +32,7 @@ NOT_OURS = {
     ("troubleshooting", "no-sound", "Sound"),  # COSMIC Settings
     ("switch", "files", "Desktop"),  # the old computer's folder
     ("files", "restore", "Restore"),  # Déjà Dup
+    ("devices", "drawing-tablets", "Save"),  # OpenTabletDriver, in English only
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store
     # Words of the text, not buttons
     ("privacy", "sends", "Updates"),

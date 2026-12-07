@@ -119,13 +119,13 @@ impl App {
             .then(|| self.more.open_list())
             .flatten();
         let up = match list {
-            Some((n, free)) => {
+            Some(n) => {
                 let category = &apps::CATEGORIES[n];
                 (title, icon) = (category.title, category.icon);
                 lead = apps::TICK_NOTE;
                 style::up_link(
                     tr(tool.texts().0),
-                    free.then_some(Message::More(more::Message::ListOpen(None))),
+                    Some(Message::More(more::Message::ListOpen(None))),
                 )
             }
             // Your picture: one level down from Make it yours
@@ -144,6 +144,7 @@ impl App {
             Tool::Update
                 | Tool::Apps
                 | Tool::Space
+                | Tool::Tablet
                 | Tool::Inside
                 | Tool::Disks
                 | Tool::Nvidia

@@ -46,6 +46,10 @@ pub use jobs::Job;
 // The tools' pages (Inside, Battery, NVIDIA, Advanced, Apps, Look, Repair)
 #[path = "more_views.rs"]
 mod views;
+// Drawing tablets and ASUS laptops
+#[path = "more_devices.rs"]
+mod devices;
+pub use devices::TEXTS as DEVICES_TEXTS;
 
 const UPDATES_HELPER: &str = "/usr/libexec/sterenn-updates-helper";
 const TOOLS_HELPER: &str = "/usr/libexec/sterenn-tools-helper";
@@ -67,6 +71,10 @@ pub const TEXTS: &[&str] = &[
     apps::KEPT_NOTE,
     "To install: {}.",
     "To remove: {}.",
+    "Installing {}…",
+    "Removing {}…",
+    "Installing and removing apps…",
+    "Apply once the other apps are installed.",
     STORE_TITLE,
     STORE_CAPTION,
     // Common
@@ -187,6 +195,7 @@ pub const TEXTS: &[&str] = &[
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Part {
     Print,
+    Tablet,
     Inside,
     Battery,
     Disks,
@@ -218,6 +227,8 @@ pub enum Message {
     OpenScanner,
     /// COSMIC Store: any app outside Install apps' selection
     OpenStore,
+    /// An app: its command, its arguments, its name
+    Launch(&'static str, &'static [&'static str], &'static str),
     /// One bar at the bottom (true), or the top bar and the dock
     Layout(bool),
     /// The top bar and the dock always visible (true), or hidden when a
@@ -274,49 +285,6 @@ pub struct Page {
     disks: disks_view::DisksView,
     /// The computer's name: its field while it is open
     name: name_view::NameView,
-}
-
-/// Print and scan: the printers added, or none yet, with the buttons to
-/// Print Settings and Document Scanner (COSMIC Settings has no printer
-/// page); then how it works
-fn printers_view<'a>(state: &State) -> Element<'a, Message> {
-    let (title, caption) = if state.printers.is_empty() {
-        (
-            tr("No printer added yet.").trim_end_matches('.').to_owned(),
-            tr("Most printers need nothing: turn yours on and print."),
-        )
-    } else {
-        (
-            state
-                .printers
-                .iter()
-                .map(|printer| {
-                    if printer.default {
-                        fill(tr("{} (default)"), &printer.name)
-                    } else {
-                        printer.name.clone()
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join(", "),
-            tr("They show in the print window of every app."),
-        )
-    };
-    let mut buttons = widget::row::with_capacity(2)
-        .spacing(theme::spacing().space_xxs)
-        .push(widget::button::standard(tr("Add or set up")).on_press(Message::OpenPrinters));
-    if state.scanner {
-        buttons = buttons.push(widget::button::standard(tr("Scan")).on_press(Message::OpenScanner));
-    }
-    with_steps(
-        state_row(
-            Standing::Plain("printer-symbolic"),
-            title,
-            caption.to_owned(),
-            buttons.into(),
-        ),
-        crate::tool_steps::PRINT,
-    )
 }
 
 /// A tool's first row, which says where things stand: its symbol (a green
@@ -543,6 +511,10 @@ impl Page {
             Message::OpenStore => {
                 return self.launch(STORE_COMMAND, &[], open_title(STORE), Message::OpenStore);
             }
+            Message::Launch(command, args, name) => {
+                let retry = Message::Launch(command, args, name);
+                return self.launch(command, args, open_title(name), retry);
+            }
             Message::Layout(bottom) => {
                 let name = if bottom {
                     "Bar at the bottom"
@@ -596,8 +568,11 @@ impl Page {
             }
             Message::ListOpen(open) => {
                 self.open = open;
-                // Ticked: what is installed, nothing more
-                if let (Some(n), Some(state)) = (open, &self.state) {
+                // Ticked: what is installed, nothing more (the list being
+                // applied keeps its ticks)
+                if let (Some(n), Some(state)) = (open, &self.state)
+                    && self.applying != Some(n)
+                {
                     self.chosen[n] = state.installed[n].clone();
                 }
             }
@@ -634,7 +609,9 @@ impl Page {
                     }
                     Some(Ok(())) => {
                         let n = list;
-                        self.open = None;
+                        if self.open == Some(list) {
+                            self.open = None;
+                        }
                         // Bitwarden just installed: its Firefox extension
                         // too (devtools.rs)
                         if list == PASSWORDS
@@ -775,16 +752,16 @@ impl Page {
         self.question().or_else(|| self.restore_dialog())
     }
 
-    /// The kind of apps whose list is open in Install apps, and whether it
-    /// can be left (not while its apps are installed)
-    pub fn open_list(&self) -> Option<(usize, bool)> {
-        self.open.map(|n| (n, self.applying.is_none()))
+    /// The kind of apps whose list is open in Install apps
+    pub fn open_list(&self) -> Option<usize> {
+        self.open
     }
 
     /// What Escape or the back button does first on one of these tools
     /// (tools_view.rs): takes the question back, closes the settings file
-    /// being taken back, the name's field, the list of apps open; waits
-    /// while one of them is at work; else goes back to the toolbox
+    /// being taken back, the name's field, the list of apps open (its apps
+    /// keep installing); waits while the others are at work; else goes back
+    /// to the toolbox
     pub fn back(&self, part: Option<Part>) -> Back<Message> {
         if self.asking.is_some() {
             return Back::Page(Message::Cancel);
@@ -802,13 +779,7 @@ impl Page {
                     Back::Page(Message::Name(NameMessage::Cancel))
                 }
             }
-            Some(Part::Apps) if self.open.is_some() => {
-                if self.applying.is_some() {
-                    Back::Wait
-                } else {
-                    Back::Page(Message::ListOpen(None))
-                }
-            }
+            Some(Part::Apps) if self.open.is_some() => Back::Page(Message::ListOpen(None)),
             _ => Back::Leave,
         }
     }
@@ -824,7 +795,8 @@ impl Page {
         };
         content
             .push(match part {
-                Part::Print => printers_view(state),
+                Part::Print => views::printers_view(state),
+                Part::Tablet => self.tablet(state),
                 Part::Inside => self.inside(state),
                 Part::Battery => self.battery(state),
                 Part::Disks => self.disks_list(&state.disks),
@@ -846,6 +818,7 @@ impl Page {
                 Part::Battery => self.present.battery,
                 Part::Disks => self.present.disks,
                 Part::Nvidia => self.present.nvidia,
+                Part::Tablet => self.present.tablet,
                 _ => true,
             };
             return if present {
@@ -913,7 +886,11 @@ impl Page {
                 })
                 .to_owned(),
             ),
-            Part::Apps => Summary::Says(tr("The best known, by need").to_owned()),
+            Part::Tablet => devices::summary(state),
+            Part::Apps => self.applying_caption(state).map_or_else(
+                || Summary::Says(tr("The best known, by need").to_owned()),
+                Summary::Working,
+            ),
             Part::Transfer => Summary::Says(tr("Settings, apps and files").to_owned()),
             Part::Repair | Part::Advanced => Summary::Unknown,
         }

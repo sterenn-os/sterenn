@@ -75,6 +75,11 @@ systemctl --global enable sterenn-housekeeping.timer
 # Projects (/usr/libexec/sterenn-games-folder)
 systemctl --global enable sterenn-games-folder.service
 
+# OpenTabletDriver's daemon in every session, once Sterenn OS Tools or `ujust
+# install-opentabletdriver` installed it for everyone (it starts nothing
+# before)
+systemctl --global enable sterenn-opentabletdriver.service
+
 # The Family folder in Files' sidebar once the computer has two accounts,
 # and its files kept writable by the family (/usr/libexec/sterenn-family-folder)
 systemctl --global enable sterenn-family-folder-session.service
