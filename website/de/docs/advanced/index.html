@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Für Erfahrene · Anleitung für Sterenn OS</title>
-  <meta name="description" content="Das Terminal, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.">
+  <meta name="description" content="Das Terminal, ein KI-Assistent, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/de/docs/advanced/">
   <meta property="og:title" content="Für Erfahrene · Anleitung für Sterenn OS">
-  <meta property="og:description" content="Das Terminal, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.">
+  <meta property="og:description" content="Das Terminal, ein KI-Assistent, ujust-Befehle, Homebrew, Distrobox, Entwicklerwerkzeuge, Update-Kanäle, ältere Versionen, virtuelle Maschinen, der TPM2-Chip und Secure Boot.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -93,6 +93,7 @@
           <li><a href="./" aria-current="page">Für Erfahrene</a>
             <ul>
               <li><a href="#tools">In den Sterenn OS Werkzeugen</a></li>
+              <li><a href="#ai-assistant">KI-Assistent</a></li>
               <li><a href="#terminal">Das Terminal</a></li>
               <li><a href="#ujust">ujust-Befehle</a></li>
               <li><a href="#homebrew">Homebrew</a></li>
@@ -133,6 +134,18 @@
         <li><b>Virtuelle Maschinen</b> installiert virt-manager, um Windows oder ein anderes Linux in einem Fenster laufen zu lassen.</li>
         <li><b>FlatPark</b> fügt COSMIC Store Apps von außerhalb von Flathub hinzu. Sie sind weniger geprüft: Es ist standardmäßig ausgeschaltet.</li>
       </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="ai-assistant">Ein KI-Assistent auf diesem Computer</h2>
+      <p>Mit <b>Technische Details anzeigen</b> bietet <b>Hilfe erhalten</b> einen <b>KI-Assistent</b> an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, Dienste und das Netzwerk des Computers mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.</p>
+      <ol class="do">
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b>, und klicken Sie neben <b>KI-Assistent</b> auf <b>Einrichten…</b>.</li>
+        <li>Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt.</li>
+        <li>Klicken Sie auf <b>Installieren</b>. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Die Werkzeuge können währenddessen geschlossen werden.</li>
+        <li>Klicken Sie auf <b>Öffnen</b>.</li>
+      </ol>
+      <p>Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr, und Homebrew. Im Konto eines Kindes wird er nie angeboten. <b>Entfernen</b> auf derselben Seite entfernt das Modell und was die Einrichtung installiert hat.</p>
     </section>
 
     <section class="block">

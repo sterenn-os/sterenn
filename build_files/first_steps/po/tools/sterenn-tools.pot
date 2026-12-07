@@ -2163,3 +2163,93 @@ msgstr ""
 
 msgid "Installing and removing apps…"
 msgstr ""
+
+msgid "AI assistant"
+msgstr ""
+
+msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
+msgstr ""
+
+msgid "Set up…"
+msgstr ""
+
+msgid "Ready, with {}. Nothing you type leaves this computer."
+msgstr ""
+
+msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
+msgstr ""
+
+msgid "Choose its model"
+msgstr ""
+
+msgid "{} to download, for {} GB of memory. By {}."
+msgstr ""
+
+msgid "Needs {} GB of memory: this computer has {} GB."
+msgstr ""
+
+msgid "Recommended for this computer’s memory ({} GB)."
+msgstr ""
+
+msgid "To download: {} ({}) and the assistant."
+msgstr ""
+
+msgid "To download: {} ({})."
+msgstr ""
+
+msgid "In use."
+msgstr ""
+
+msgid "Pick a model."
+msgstr ""
+
+msgid "Installing the assistant"
+msgstr ""
+
+msgid "Goose, llmman and the read-only tools, with Homebrew."
+msgstr ""
+
+msgid "Downloading {}"
+msgstr ""
+
+msgid "{} of {}"
+msgstr ""
+
+msgid "Starting {}"
+msgstr ""
+
+msgid "The first start fetches the engine that suits this computer."
+msgstr ""
+
+msgid "Ready, with {}"
+msgstr ""
+
+msgid "Goose asks it, on this computer only."
+msgstr ""
+
+msgid "Removing the assistant"
+msgstr ""
+
+msgid "The setup did not finish"
+msgstr ""
+
+msgid "Homebrew is not set up yet."
+msgstr ""
+
+msgid "Goose runs on x86_64 computers only."
+msgstr ""
+
+msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
+msgstr ""
+
+msgid "The model server did not start."
+msgstr ""
+
+msgid "The download did not finish. Check the connection, then try again."
+msgstr ""
+
+msgid "The model did not start: this computer may not have the memory it needs."
+msgstr ""
+
+msgid "The setup stopped before the end."
+msgstr ""

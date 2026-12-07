@@ -139,6 +139,7 @@ Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? D
 
 - **Anleitung lesen**: diese Anleitung.
 - **Eine Frage stellen**: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions). Dafür brauchen Sie ein kostenloses GitHub-Konto.
+- **KI-Assistent**, sobald die technischen Details angezeigt werden: eine KI, die auf diesem Computer läuft, siehe [Ein KI-Assistent auf diesem Computer](../advanced/#ai-assistant).
 - **Ein Problem melden**: siehe unten.
 
 !shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, in den Sterenn OS Werkzeugen.

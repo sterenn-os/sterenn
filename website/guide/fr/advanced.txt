@@ -1,7 +1,7 @@
 title: Pour les initiés
 nav: Pour les initiés
 head: Pour les initiés · Guide de Sterenn OS
-description: Le terminal, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.
+description: Le terminal, un assistant IA, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.
 lead: Rien sur cette page n'est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d'un bloc, et vos applications et vos outils vivent à part.
 
 ## Les outils pour les initiés {#tools | Dans Outils Sterenn OS}
@@ -13,6 +13,16 @@ Dans **Outils Sterenn OS**, le bouton **Pour les initiés**, en bas de la boîte
 - **Réglages du micrologiciel (BIOS/UEFI)** redémarre dans les réglages propres de l'ordinateur : ordre de démarrage, virtualisation, Secure Boot.
 - **Machines virtuelles** installe virt-manager, pour faire tourner Windows ou un autre Linux dans une fenêtre.
 - **FlatPark** ajoute à COSMIC Store des applications venues d'ailleurs que Flathub. Elles sont moins vérifiées : c'est désactivé par défaut.
+
+## Un assistant IA sur cet ordinateur {#ai-assistant | Assistant IA}
+Avec **Afficher les détails techniques** activé, **Obtenir de l'aide** propose un **Assistant IA** : demandez-lui ce qui ne va pas, avec vos mots. Il fonctionne sur cet ordinateur, donc rien de ce que vous tapez n'en sort. Il lit les journaux, les services et le réseau de l'ordinateur avec des outils en lecture seule, et ne change rien. Ses réponses peuvent être fausses : vérifiez une commande avant de la lancer.
+
+1. Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**, et cliquez sur **Configurer…** à côté d'**Assistant IA**.
+2. Choisissez un modèle. Chacun dit ce qu'il télécharge et la mémoire qu'il demande, et une étoile marque celui qui convient à cet ordinateur.
+3. Cliquez sur **Installer**. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d'administrateur. Outils peut être fermé pendant ce temps.
+4. Cliquez sur **Ouvrir**.
+
+Il faut un ordinateur x86_64 avec 16 Go de mémoire ou plus, et Homebrew. Il n'est jamais proposé sur le compte d'un enfant. **Supprimer**, sur la même page, retire le modèle et ce que l'installation a ajouté.
 
 ## Le terminal {#terminal}
 **Terminal** est dans le dock, ou [[Ctrl]] + [[Alt]] + [[T]]. Chaque nouveau terminal affiche un message d'accueil avec une astuce : `uwelcome toggle` le désactive ou le réactive. `fastfetch` affiche les informations du système.

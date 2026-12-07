@@ -1,0 +1,205 @@
+#!/usr/bin/bash
+# The AI assistant of Sterenn OS Tools (Get help, for experienced users),
+# in the person's own account, without an administrator's password: llmman
+# serves the model on 127.0.0.1 only, without prompt history; Goose asks
+# it, with only linux-mcp-server's read-only tools.
+#
+#   sterenn-ai-assistant setup MODEL   install the tools, then download MODEL
+#   sterenn-ai-assistant open          Goose, in the assistant's own profile
+#   sterenn-ai-assistant remove        the model and what setup installed
+#
+# Tools runs setup as a user unit and reads the state file: step= tools,
+# model (done=, total= in bytes), engine, ready or failed (error= homebrew,
+# arch, install, server, download or start).
+set -euo pipefail
+
+BREW_PREFIX="${STERENN_BREW_PREFIX:-/home/linuxbrew/.linuxbrew}"
+BREW="${BREW_PREFIX}/bin/brew"
+HOST=http://127.0.0.1:17434
+UNIT=sterenn-llmman.service
+STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn-ai"
+STATE="${STATE_DIR}/state"
+# The model in use, and what setup installed (removed with the assistant)
+MODEL_FILE="${STATE_DIR}/model"
+INSTALLED="${STATE_DIR}/installed"
+PROFILE="${XDG_DATA_HOME:-${HOME}/.local/share}/sterenn-ai/goose"
+export HOMEBREW_NO_ENV_HINTS=1
+
+# The state, written whole: Tools never reads half of it
+say() {
+    mkdir -p "${STATE_DIR}"
+    printf '%s\n' "pid=$$" "$@" > "${STATE}.new"
+    mv -f "${STATE}.new" "${STATE}"
+}
+
+die() { # what failed, then the words for the log
+    say step=failed "model=${model:-}" "error=$1"
+    echo "$2" >&2
+    exit 1
+}
+
+# llmman answers, once its service has started
+wait_for_server() {
+    local _
+    for _ in $(seq 60); do
+        if curl -sf --max-time 2 "${HOST}/api/version" > /dev/null; then
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+# A model's reference as JSON text (references hold no quote)
+json_model() {
+    [[ "$1" =~ ^[A-Za-z0-9./:_-]+$ ]] || die download "Not a model: $1"
+    printf '{"model":"%s"' "$1"
+}
+
+# Downloads a model through llmman's Ollama API, writing its progress: the
+# bytes of every part, summed
+pull() {
+    local body
+    body="$(json_model "$1"),\"stream\":true}"
+    curl -sSfN -X POST "${HOST}/api/pull" -d "${body}" | python3 -I -c '
+import json, os, sys
+state, model, pid = sys.argv[1:4]
+parts, last = {}, None
+for line in sys.stdin:
+    try:
+        event = json.loads(line)
+    except ValueError:
+        continue
+    if event.get("error"):
+        print(event["error"], file=sys.stderr)
+        sys.exit(1)
+    if event.get("digest") and event.get("total"):
+        parts[event["digest"]] = (event.get("completed", 0), event["total"])
+    done = sum(part[0] for part in parts.values())
+    total = sum(part[1] for part in parts.values())
+    if (done, total) != last:
+        last = (done, total)
+        with open(state + ".new", "w") as out:
+            out.write(f"pid={pid}\nstep=model\nmodel={model}\ndone={done}\ntotal={total}\n")
+        os.replace(state + ".new", state)
+    if event.get("status") == "success":
+        sys.exit(0)
+sys.exit("The download stopped before the end.")
+' "${STATE}" "$1" "$$"
+}
+
+setup() {
+    model="$1"
+    json_model "${model}" > /dev/null
+    [[ "$(uname -m)" == x86_64 ]] || die arch "Goose is made for x86_64 computers only."
+    [[ -x "${BREW}" ]] || die homebrew "Homebrew is not set up yet."
+    say step=tools "model=${model}"
+    mkdir -p "${STATE_DIR}"
+    touch "${INSTALLED}"
+    local formula
+    for formula in llmmanorg/tap/llmman ublue-os/tap/linux-mcp-server; do
+        if ! "${BREW}" list --formula "${formula##*/}" > /dev/null 2>&1; then
+            "${BREW}" install "${formula}" || die install "brew install ${formula} did not work."
+            echo "formula ${formula##*/}" >> "${INSTALLED}"
+        fi
+    done
+    if ! "${BREW}" list --cask goose-linux > /dev/null 2>&1; then
+        "${BREW}" install --cask ublue-os/tap/goose-linux ||
+            die install "brew install --cask goose-linux did not work."
+        echo "cask goose-linux" >> "${INSTALLED}"
+    fi
+    systemctl --user enable --now "${UNIT}" || die server "The model server did not start."
+    wait_for_server || die server "The model server does not answer."
+    say step=model "model=${model}"
+    pull "${model}" || die download "The download of ${model} did not finish."
+    # Loads it once, for llmman to fetch the engine that suits this
+    # computer: the first question then gets its answer without a wait
+    say step=engine "model=${model}"
+    curl -sSf --max-time 1800 -X POST "${HOST}/api/generate" \
+        -d "$(json_model "${model}"),\"prompt\":\"Hi\",\"stream\":false,\"keep_alive\":0,\"options\":{\"num_predict\":1}}" \
+        > /dev/null || die start "The model ${model} did not start."
+    # Another model chosen: the previous one goes, it takes gigabytes
+    local previous=""
+    [[ ! -f "${MODEL_FILE}" ]] || previous="$(< "${MODEL_FILE}")"
+    if [[ -n "${previous}" && "${previous}" != "${model}" ]]; then
+        curl -sf -X DELETE "${HOST}/api/delete" -d "$(json_model "${previous}")}" > /dev/null || true
+    fi
+    echo "${model}" > "${MODEL_FILE}"
+    say step=ready "model=${model}"
+}
+
+# Goose's profile, written at each start: the local model, only the
+# read-only tools, nothing sent to Goose's makers. The person's own Goose
+# settings are never read or changed.
+open_goose() {
+    if [[ ! -f "${MODEL_FILE}" ]]; then
+        echo "The AI assistant is not set up." >&2
+        exit 1
+    fi
+    local model
+    model="$(< "${MODEL_FILE}")"
+    mkdir -p "${PROFILE}/config"
+    cat > "${PROFILE}/config/config.yaml" <<EOF
+# Written by Sterenn OS Tools each time the AI assistant opens
+GOOSE_PROVIDER: ollama
+GOOSE_MODEL: ${model}
+OLLAMA_HOST: ${HOST}
+GOOSE_TELEMETRY_ENABLED: false
+extensions:
+  developer:
+    bundled: true
+    display_name: Developer
+    enabled: false
+    name: developer
+    timeout: 300
+    type: builtin
+  linux-mcp-server:
+    args:
+      - --toolset
+      - FIXED
+      - --no-search-for-ssh-key
+      - --verify-host-keys
+    bundled: false
+    cmd: ${BREW_PREFIX}/bin/linux-mcp-server
+    enabled: true
+    envs: {}
+    name: linux-mcp-server
+    timeout: 300
+    type: stdio
+EOF
+    systemctl --user start "${UNIT}" || true
+    GOOSE_PATH_ROOT="${PROFILE}" GOOSE_DISABLE_KEYRING=1 GOOSE_TELEMETRY_ENABLED=false \
+        exec "${BREW_PREFIX}/bin/goose-desktop"
+}
+
+remove() {
+    if [[ -f "${MODEL_FILE}" ]] && systemctl --user start "${UNIT}" && wait_for_server; then
+        curl -sf -X DELETE "${HOST}/api/delete" -d "$(json_model "$(< "${MODEL_FILE}")")}" \
+            > /dev/null || true
+    fi
+    systemctl --user disable --now "${UNIT}" 2> /dev/null || true
+    local kind name
+    if [[ -f "${INSTALLED}" ]]; then
+        while read -r kind name; do
+            case "${kind}" in
+                formula) "${BREW}" uninstall --formula "${name}" || true ;;
+                cask) "${BREW}" uninstall --cask "${name}" || true ;;
+            esac
+            # llmman installed here: its store and its engines go with it
+            if [[ "${name}" == llmman ]]; then
+                rm -rf "${XDG_DATA_HOME:-${HOME}/.local/share}/llmman"
+            fi
+        done < "${INSTALLED}"
+    fi
+    rm -rf "${STATE_DIR}" "${PROFILE%/goose}"
+}
+
+case "${1:-} $#" in
+    "setup 2") setup "$2" ;;
+    "open 1") open_goose ;;
+    "remove 1") remove ;;
+    *)
+        echo "Usage: ${0##*/} setup MODEL | open | remove" >&2
+        exit 2
+        ;;
+esac

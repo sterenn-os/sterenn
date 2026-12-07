@@ -2162,3 +2162,93 @@ msgstr "Quitando {}…"
 
 msgid "Installing and removing apps…"
 msgstr "Instalando y quitando aplicaciones…"
+
+msgid "AI assistant"
+msgstr "Asistente de IA"
+
+msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
+msgstr "Pregunta a una IA de este ordenador qué falla. Nada de lo que escribes sale de él."
+
+msgid "Set up…"
+msgstr "Configurar…"
+
+msgid "Ready, with {}. Nothing you type leaves this computer."
+msgstr "Listo, con {}. Nada de lo que escribes sale de este ordenador."
+
+msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
+msgstr "Ve cómo está este ordenador y no cambia nada. Sus respuestas pueden ser erróneas."
+
+msgid "Choose its model"
+msgstr "Elegir su modelo"
+
+msgid "{} to download, for {} GB of memory. By {}."
+msgstr "{} para descargar, para {} GB de memoria. De {}."
+
+msgid "Needs {} GB of memory: this computer has {} GB."
+msgstr "Necesita {} GB de memoria: este ordenador tiene {} GB."
+
+msgid "Recommended for this computer’s memory ({} GB)."
+msgstr "Recomendado para la memoria de este ordenador ({} GB)."
+
+msgid "To download: {} ({}) and the assistant."
+msgstr "Para descargar: {} ({}) y el asistente."
+
+msgid "To download: {} ({})."
+msgstr "Para descargar: {} ({})."
+
+msgid "In use."
+msgstr "En uso."
+
+msgid "Pick a model."
+msgstr "Elige un modelo."
+
+msgid "Installing the assistant"
+msgstr "Instalando el asistente"
+
+msgid "Goose, llmman and the read-only tools, with Homebrew."
+msgstr "Goose, llmman y las herramientas de solo lectura, con Homebrew."
+
+msgid "Downloading {}"
+msgstr "Descargando {}"
+
+msgid "{} of {}"
+msgstr "{} de {}"
+
+msgid "Starting {}"
+msgstr "Iniciando {}"
+
+msgid "The first start fetches the engine that suits this computer."
+msgstr "El primer inicio descarga el motor adecuado para este ordenador."
+
+msgid "Ready, with {}"
+msgstr "Listo, con {}"
+
+msgid "Goose asks it, on this computer only."
+msgstr "Goose le pregunta, solo en este ordenador."
+
+msgid "Removing the assistant"
+msgstr "Quitando el asistente"
+
+msgid "The setup did not finish"
+msgstr "La configuración no terminó"
+
+msgid "Homebrew is not set up yet."
+msgstr "Homebrew aún no está instalado."
+
+msgid "Goose runs on x86_64 computers only."
+msgstr "Goose solo funciona en ordenadores x86_64."
+
+msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
+msgstr "Homebrew no pudo instalar las herramientas del asistente. Comprueba la conexión y vuelve a intentarlo."
+
+msgid "The model server did not start."
+msgstr "El servidor de modelos no se inició."
+
+msgid "The download did not finish. Check the connection, then try again."
+msgstr "La descarga no terminó. Comprueba la conexión y vuelve a intentarlo."
+
+msgid "The model did not start: this computer may not have the memory it needs."
+msgstr "El modelo no se inició: puede que este ordenador no tenga la memoria que necesita."
+
+msgid "The setup stopped before the end."
+msgstr "La configuración se detuvo antes del final."

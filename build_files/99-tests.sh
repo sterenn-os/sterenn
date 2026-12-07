@@ -531,6 +531,10 @@ test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
+# The AI assistant's model server: enabled by an account that sets it up,
+# never for everyone
+test -s /usr/lib/systemd/user/sterenn-llmman.service
+if systemctl --global is-enabled sterenn-llmman.service; then exit 1; fi
 test -s /usr/share/icons/sterenn/layer/places/folder-projects.svg
 test -e /usr/share/icons/sterenn/layer/places/folder-games.svg
 grep -q XDG_GAMES_DIR /usr/bin/cosmic-files
@@ -817,7 +821,7 @@ grep -qx 'Exec=/usr/libexec/sterenn-tools --quick' \
 for program in curl gio update-desktop-database tar sha256sum; do
     command -v "${program}"
 done
-for script in sterenn-clean sterenn-tools-helper sterenn-report-bug; do
+for script in sterenn-clean sterenn-tools-helper sterenn-report-bug sterenn-ai-assistant; do
     test -x "/usr/libexec/${script}"
 done
 grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>' \

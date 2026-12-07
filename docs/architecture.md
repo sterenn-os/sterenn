@@ -107,7 +107,7 @@ show parts of several.
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed); ROG Control Center on What's inside of an ASUS laptop | `more_devices.rs` |
 | | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
-| | Get help | `help.rs` |
+| | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
 
 | Command | What it does |
@@ -249,6 +249,7 @@ refuse everything else.
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
+| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
@@ -267,6 +268,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
+| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
 | `sterenn-vm-display` | The session, in a virtual machine | The screen follows the size of the window |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
