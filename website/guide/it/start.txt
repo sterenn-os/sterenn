@@ -81,13 +81,13 @@ Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le 
 Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in fondo a quella pagina.
 
 ## Strumenti di Sterenn OS {#tools}
-**Strumenti di Sterenn OS**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Ogni riquadro apre uno strumento:
+**Strumenti di Sterenn OS**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Le quattro schede grandi in alto aprono ciò che si fa più spesso: aggiornare, installare app, proteggere i tuoi file e il controllo parentale (**Su misura per te** su un account che non è di un genitore). Gli altri strumenti sono sotto, in tre colonne:
 
-- **Ogni giorno**: aggiornare, installare app, app web, liberare spazio, proteggere i tuoi file, stampare e scansionare.
-- **Il mio computer**: il controllo parentale, l'aspetto e la tua immagine, cosa c'è dentro, la batteria, altri dischi, il driver NVIDIA, cambiare computer, i caratteri Microsoft.
+- **App e file**: app web, liberare spazio, cambiare computer, altri dischi, i caratteri Microsoft.
+- **Il mio computer**: l'aspetto e la tua immagine, stampare e scansionare, cosa c'è dentro, la batteria, il driver NVIDIA.
 - **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
 
-!shot toolbox | La cassetta degli attrezzi: un avviso che i tuoi file non sono ancora protetti, un campo di ricerca, poi un riquadro per strumento con il suo stato. | La cassetta degli attrezzi di Strumenti di Sterenn OS.
+!shot toolbox | La cassetta degli attrezzi: un avviso che i tuoi file non sono ancora protetti, un campo di ricerca, quattro schede grandi con il loro stato, poi gli altri strumenti in tre colonne. | La cassetta degli attrezzi di Strumenti di Sterenn OS.
 
 - Una riga in alto avvisa quando qualcosa richiede la tua attenzione, con il pulsante che lo risolve.
 - Scrivi nel campo di ricerca per trovare uno strumento: «stampante», «backup»…

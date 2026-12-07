@@ -81,13 +81,13 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Sterenn OS Werkzeuge {#tools}
-**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Jede Kachel öffnet ein Werkzeug:
+**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Die vier großen Karten oben öffnen, was Sie am häufigsten tun: aktualisieren, Apps installieren, Dateien schützen und den Jugendschutz (**Nach Ihrem Geschmack** auf einem Konto, das keinem Elternteil gehört). Alle anderen Werkzeuge stehen darunter, in drei Spalten:
 
-- **Im Alltag**: aktualisieren, Apps installieren, Web-Apps, Speicherplatz freigeben, Dateien schützen, drucken und scannen.
-- **Mein Computer**: Jugendschutz, das Aussehen und Ihr Bild, was drinsteckt, der Akku, weitere Laufwerke, der NVIDIA-Treiber, Computer wechseln, Microsoft-Schriften.
+- **Apps und Dateien**: Web-Apps, Speicherplatz freigeben, Computer wechseln, weitere Laufwerke, Microsoft-Schriften.
+- **Mein Computer**: das Aussehen und Ihr Bild, drucken und scannen, was drinsteckt, der Akku, der NVIDIA-Treiber.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
 
-!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, dann eine Kachel je Werkzeug mit ihrem Zustand. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
+!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, vier große Karten mit ihrem Zustand, dann die anderen Werkzeuge in drei Spalten. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
 
 - Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.
 - Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…

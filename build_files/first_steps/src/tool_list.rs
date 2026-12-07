@@ -29,33 +29,49 @@ pub enum Tool {
     Advanced,
 }
 
-/// The toolbox's groups of tiles, in order (Advanced: a button under them)
+/// The tools a family uses most, in order: the first CARDS of them shown
+/// are the toolbox's big cards (Parental controls shows only to parents:
+/// Make it yours takes its place for the others)
+pub const ESSENTIALS: &[Tool] = &[
+    Tool::Update,
+    Tool::Apps,
+    Tool::Backup,
+    Tool::Parental,
+    Tool::Look,
+    Tool::WebApps,
+];
+pub const CARDS: usize = 4;
+
+/// The toolbox's groups, a column each under the cards, in order: every
+/// tool with a tile (one shown as a card is left out of its column;
+/// Advanced: a button under them). No column is longer than five rows
+/// whatever the computer shows, so that the toolbox never scrolls in the
+/// window COSMIC opens on a 1080p screen (693 px high).
 pub const GROUPS: &[(&str, &[Tool])] = &[
     (
-        "Every day",
+        "Apps and files",
         &[
             Tool::Update,
             Tool::Apps,
             Tool::WebApps,
-            Tool::Space,
             Tool::Backup,
-            Tool::Print,
+            Tool::Space,
+            Tool::Transfer,
+            Tool::Disks,
+            Tool::Fonts,
         ],
     ),
     (
-        // By theme, so that related tiles stay side by side whichever
-        // show: the people and the look, the machine, then coming from
-        // another computer. Your picture is in Make it yours.
+        // The people and the look, then the machine. Your picture is in
+        // Make it yours.
         "My computer",
         &[
             Tool::Parental,
             Tool::Look,
+            Tool::Print,
             Tool::Inside,
             Tool::Battery,
-            Tool::Disks,
             Tool::Nvidia,
-            Tool::Transfer,
-            Tool::Fonts,
         ],
     ),
     (
@@ -324,6 +340,37 @@ mod tests {
             for tool in *tools {
                 assert!(Tool::ALL.contains(tool), "{tool:?} is not in Tool::ALL");
             }
+        }
+        for tool in ESSENTIALS {
+            assert!(
+                GROUPS.iter().any(|(_, tools)| tools.contains(tool)),
+                "{tool:?} has no group"
+            );
+        }
+    }
+
+    /// Even with every tool shown, and the cards taken by the essentials
+    /// a parent sees, no column is longer than five rows (the toolbox
+    /// fits at 693 px); one fewer card (an essential hidden) puts back one
+    /// row at most
+    #[test]
+    fn columns_stay_short() {
+        let cards: Vec<Tool> = ESSENTIALS.iter().copied().take(CARDS).collect();
+        for (group, tools) in GROUPS {
+            let rows = tools.iter().filter(|tool| !cards.contains(tool)).count();
+            assert!(rows <= 5, "{group}: {rows} rows");
+        }
+        // Without the backups (no Déjà Dup) nor Parental controls (not a
+        // parent), Make it yours and Web apps are cards
+        let cards: Vec<Tool> = ESSENTIALS
+            .iter()
+            .copied()
+            .filter(|tool| !matches!(tool, Tool::Backup | Tool::Parental))
+            .take(CARDS)
+            .collect();
+        for (group, tools) in GROUPS {
+            let rows = tools.iter().filter(|tool| !cards.contains(tool)).count();
+            assert!(rows <= 5, "{group}: {rows} rows");
         }
     }
 }

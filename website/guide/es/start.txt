@@ -81,13 +81,13 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
 ## Herramientas de Sterenn OS {#tools}
-**Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Cada recuadro abre una herramienta:
+**Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Las cuatro tarjetas grandes de arriba abren lo que más se hace: actualizar, instalar aplicaciones, proteger tus archivos y el control parental (**A tu gusto** en una cuenta que no es de un padre o una madre). Las demás herramientas están debajo, en tres columnas:
 
-- **Día a día**: actualizar, instalar aplicaciones, aplicaciones web, liberar espacio, proteger tus archivos, imprimir y escanear.
-- **Mi ordenador**: el control parental, el aspecto y tu imagen, qué hay dentro, la batería, otros discos, el controlador NVIDIA, cambiar de ordenador, las fuentes de Microsoft.
+- **Aplicaciones y archivos**: aplicaciones web, liberar espacio, cambiar de ordenador, otros discos, las fuentes de Microsoft.
+- **Mi ordenador**: el aspecto y tu imagen, imprimir y escanear, qué hay dentro, la batería, el controlador NVIDIA.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
 
-!shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda y un recuadro por herramienta con su estado. | La caja de herramientas de Herramientas de Sterenn OS.
+!shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda, cuatro tarjetas grandes con su estado y luego las demás herramientas en tres columnas. | La caja de herramientas de Herramientas de Sterenn OS.
 
 - Una línea arriba avisa cuando algo necesita tu atención, con el botón que lo arregla.
 - Escribe en el campo de búsqueda para encontrar una herramienta: «impresora», «copia»…

@@ -15,7 +15,7 @@ use crate::failure::{self, Failed};
 use crate::i18n::tr;
 use crate::maintenance::{self, Disk};
 use crate::updates_status::{Summary as System, shown_version};
-use crate::{GROUPS, Tool};
+use crate::{CARDS, ESSENTIALS, GROUPS, Tool};
 use cosmic::app::Task;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::{Alignment, Length};
@@ -469,8 +469,10 @@ impl Page {
 
     /// The toolbox: where things stand (once every tile shown says
     /// something: what needs attention, said by the window, tools_status.rs,
-    /// or a new version waiting), the search, the tiles of the tools shown
-    /// (in GROUPS' order, with what each says); and its footer
+    /// or a new version waiting), the search, then the tools shown: the
+    /// ones a family uses most as big cards, each saying how things are,
+    /// and every other one as a light row in its group's column (in
+    /// GROUPS' order); and its footer
     pub fn view<'a>(
         &'a self,
         tiles: &[(Tool, Summary)],
@@ -481,6 +483,7 @@ impl Page {
             space_xxs,
             space_xs,
             space_s,
+            space_m,
             ..
         } = theme::spacing();
         let settled = tiles
@@ -495,58 +498,58 @@ impl Page {
             .on_submit(|_| Message::Submit)
             .on_clear(Message::Search(String::new()))
             .width(Length::Fixed(440.0));
-        // The group headings sit close to their tiles, so that every tile
-        // fits without scrolling in the window COSMIC opens on a 1080p
-        // screen (693 px high)
         let mut body = widget::column::with_capacity(8)
             .align_x(Alignment::Center)
             .push(text::title3(tr("Toolbox")))
             // The same 8 px seen between the title, the card and the search
             // (the card is 4 px lower than its place, the title's line has
-            // room under its letters); no more, or the toolbox scrolls at
-            // 693 px
+            // room under its letters)
             .push(widget::space::vertical().height(2))
             .push(status)
             .push(widget::space::vertical().height(6))
-            .push(search)
-            .push(widget::space::vertical().height(space_xs));
+            .push(search);
         if self.query.trim().is_empty() {
-            let shown_in = |tools: &[Tool]| {
+            let shown = |tool: &Tool| {
                 tiles
                     .iter()
-                    .filter(move |(tool, summary)| {
-                        tools.contains(tool) && *summary != Summary::Hidden
-                    })
-                    .collect::<Vec<_>>()
+                    .find(|(shown, summary)| shown == tool && *summary != Summary::Hidden)
             };
-            // Tiles keep their roomy height, and get lower only when this
-            // computer shows so many tools that they would not fit otherwise
-            let lines: usize = GROUPS
-                .iter()
-                .map(|(_, tools)| shown_in(tools).len().div_ceil(3))
-                .sum();
-            let height = if lines > ROOMY_LINES {
-                LOW_TILE
-            } else {
-                ROOMY_TILE
-            };
-            for (group, tools) in GROUPS {
-                let shown: Vec<Element<'a, Message>> = shown_in(tools)
-                    .into_iter()
-                    .map(|(tool, summary)| tile(*tool, summary, height))
-                    .collect();
-                body = body
-                    .push(
-                        text::heading(tr(group))
-                            .width(Length::Fill)
-                            .apply(widget::container)
-                            .padding([space_xs, 0, space_xxs, 0]),
-                    )
-                    .push(grid(shown));
-            }
+            let cards: Vec<&(Tool, Summary)> =
+                ESSENTIALS.iter().filter_map(shown).take(CARDS).collect();
+            let in_cards = |tool: &Tool| cards.iter().any(|(card, _)| card == tool);
+            let cards = cards.iter().fold(
+                widget::row::with_capacity(CARDS).spacing(space_xs),
+                |row, (tool, summary)| row.push(card(*tool, summary)),
+            );
+            // A column per group, its heading lined up with the symbols
+            let columns = GROUPS.iter().fold(
+                widget::row::with_capacity(GROUPS.len()).spacing(space_m),
+                |row, (group, tools)| {
+                    let heading = text::heading(tr(group))
+                        .apply(widget::container)
+                        .padding([0, 0, space_xxs, ROW_INSET]);
+                    let column = tools
+                        .iter()
+                        .filter(|tool| !in_cards(tool))
+                        .filter_map(shown)
+                        .fold(
+                            widget::column::with_capacity(tools.len() + 1)
+                                .spacing(2)
+                                .width(Length::Fill)
+                                .push(heading),
+                            |column, (tool, summary)| column.push(tool_row(*tool, summary)),
+                        );
+                    row.push(column)
+                },
+            );
+            body = body
+                .push(widget::space::vertical().height(space_m))
+                .push(cards)
+                .push(widget::space::vertical().height(space_m))
+                .push(columns);
         } else {
             body = body
-                .push(widget::space::vertical().height(space_s))
+                .push(widget::space::vertical().height(space_xs + space_s))
                 .push(self.results());
         }
         let footer = widget::row::with_capacity(4)
@@ -589,76 +592,114 @@ fn warning<'a>(element: Element<'a, Message>) -> Element<'a, Message> {
         .into()
 }
 
-/// A tool's tile: its round symbol, its title, what it says (in the warning
-/// color when it needs attention), as one button that opens it
-/// Tile texts stay on one line, cut with an ellipsis when too long
-const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
-
-/// A tile's usual height, and the lower one used when more than
-/// ROOMY_LINES lines of tiles are shown (a laptop with an NVIDIA card and
-/// other disks shows six), so that every tile fits without scrolling in the
-/// window COSMIC opens on a 1080p screen (693 px high)
-const ROOMY_TILE: f32 = 54.0;
-const LOW_TILE: f32 = 44.0;
-const ROOMY_LINES: usize = 5;
-
-fn tile<'a>(tool: Tool, summary: &Summary, height: f32) -> Element<'a, Message> {
-    let cosmic_theme::Spacing { space_s, .. } = theme::spacing();
-    let (title, _, usual) = tool.texts();
-    // A label, as the title: without the final period of the sentences
-    // some captions share with the pages. Also what a screen reader says
-    // after the tile's name.
-    let said = match summary {
+/// What a tool's tile says, as a label: without the final period of the
+/// sentences some captions share with the pages. Also what a screen
+/// reader says after the tool's name.
+fn said(tool: Tool, summary: &Summary) -> String {
+    let (_, _, usual) = tool.texts();
+    match summary {
         Summary::Warns(caption) | Summary::Says(caption) => caption.as_str(),
         Summary::Unknown | Summary::Hidden => tr(usual),
         Summary::Pending => "",
     }
     .trim_end_matches('.')
-    .to_owned();
-    let caption: Element<'a, Message> = match summary {
-        Summary::Warns(_) => warning(text::caption(said.clone()).ellipsize(ONE_LINE).into()),
-        Summary::Says(_) | Summary::Unknown | Summary::Hidden => {
-            dim_caption(said.clone()).ellipsize(ONE_LINE).into()
-        }
-        // (a line as high, empty, so that the title stays where it is)
-        Summary::Pending => dim_caption(" ").into(),
-    };
-    // A warning: also a badge on the symbol, not the color alone
-    let icon = tool_icon(tool.icon(), 36);
-    let icon = if matches!(summary, Summary::Warns(_)) {
-        cosmic::iced::widget::Stack::new()
-            .push(icon)
-            .push(
-                badge()
-                    .apply(widget::container)
-                    .align_right(Length::Fixed(36.0))
-                    .align_top(Length::Fixed(36.0)),
-            )
-            .into()
-    } else {
-        icon
-    };
-    widget::row::with_capacity(2)
-        .spacing(space_s)
-        .align_y(Alignment::Center)
+    .to_owned()
+}
+
+/// A tool's round symbol, with the badge of a warning: not the color alone
+fn symbol_of<'a>(tool: Tool, size: u16, warns: bool) -> Element<'a, Message> {
+    let icon = tool_icon(tool.icon(), size);
+    if !warns {
+        return icon;
+    }
+    let size = f32::from(size);
+    cosmic::iced::widget::Stack::new()
         .push(icon)
         .push(
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(row_title(tr(title)).ellipsize(ONE_LINE))
-                .push(caption)
-                .width(Length::Fill)
-                .clip(true),
+            badge()
+                .apply(widget::container)
+                // (a little out of the symbol, on its top right)
+                .align_right(Length::Fixed(size + 4.0))
+                .align_top(Length::Fixed(size)),
         )
-        .padding([0, space_s])
-        .height(Length::Fill)
+        .into()
+}
+
+/// A card's caption: two lines at most, room kept for both so that the
+/// cards stay as high whatever they say
+const TWO_LINES: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(2));
+const CAPTION_HEIGHT: f32 = 34.0;
+
+/// A tool a family uses most: a big card with its symbol, its title, and
+/// what it says (in the warning color when it needs attention), as one
+/// button that opens it
+fn card<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xxs, space_s, ..
+    } = theme::spacing();
+    let (title, _, _) = tool.texts();
+    let said = said(tool, summary);
+    let warns = matches!(summary, Summary::Warns(_));
+    let caption: Element<'a, Message> = match summary {
+        Summary::Warns(_) => warning(text::caption(said.clone()).ellipsize(TWO_LINES).into()),
+        Summary::Says(_) | Summary::Unknown | Summary::Hidden => {
+            dim_caption(said.clone()).ellipsize(TWO_LINES).into()
+        }
+        // (an empty line, so that the title stays where it is)
+        Summary::Pending => dim_caption(" ").into(),
+    };
+    widget::column::with_capacity(4)
+        .push(symbol_of(tool, 40, warns))
+        .push(widget::space::vertical().height(space_xxs))
+        .push(row_title(tr(title)).ellipsize(ONE_LINE))
+        .push(
+            caption
+                .apply(widget::container)
+                .padding([2, 0, 0, 0])
+                .height(Length::Fixed(CAPTION_HEIGHT)),
+        )
+        .width(Length::Fill)
+        .clip(true)
+        .padding([14, space_s])
         .apply(widget::button::custom)
         .class(crate::style::tile_style(false))
         .padding(0)
         .width(Length::Fill)
-        .height(Length::Fixed(height))
         .name(tr(title))
         .description(said)
+        .on_press(Message::Go(tool))
+        .into()
+}
+
+/// Card titles and row names stay on one line, cut with an ellipsis when
+/// too long (overview_tests.rs checks that they fit)
+const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
+
+/// A row's height and the room on each side of its symbol (the column's
+/// heading is lined up with the symbol)
+const ROW_HEIGHT: f32 = 36.0;
+const ROW_INSET: u16 = 6;
+
+/// Any other tool: its round symbol and its name, as a light row that
+/// opens it. What it says is on its page (and the screen reader says it);
+/// a warning puts a badge on the symbol, and the card at the top says it.
+fn tool_row<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
+    let (title, _, _) = tool.texts();
+    let warns = matches!(summary, Summary::Warns(_));
+    widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_xs)
+        .align_y(Alignment::Center)
+        .push(symbol_of(tool, 28, warns))
+        .push(text::body(tr(title)).ellipsize(ONE_LINE))
+        .padding([0, ROW_INSET])
+        .height(Length::Fill)
+        .apply(widget::button::custom)
+        .class(crate::style::quiet_tile_style())
+        .padding(0)
+        .width(Length::Fill)
+        .height(Length::Fixed(ROW_HEIGHT))
+        .name(tr(title))
+        .description(said(tool, summary))
         .on_press(Message::Go(tool))
         .into()
 }
@@ -687,26 +728,6 @@ fn badge<'a>() -> Element<'a, Message> {
             }
         }))
         .into()
-}
-
-/// Tiles in three columns
-fn grid<'a>(tiles: Vec<Element<'a, Message>>) -> Element<'a, Message> {
-    let space_xs = theme::spacing().space_xs;
-    let mut lines = widget::column::with_capacity(tiles.len().div_ceil(3)).spacing(space_xs);
-    let mut tiles = tiles.into_iter().peekable();
-    while tiles.peek().is_some() {
-        let mut line = widget::row::with_capacity(3).spacing(space_xs);
-        let mut count = 0;
-        for tile in tiles.by_ref().take(3) {
-            line = line.push(tile);
-            count += 1;
-        }
-        for _ in count..3 {
-            line = line.push(widget::space::horizontal().width(Length::Fill));
-        }
-        lines = lines.push(line);
-    }
-    lines.width(Length::Fill).into()
 }
 
 #[cfg(test)]

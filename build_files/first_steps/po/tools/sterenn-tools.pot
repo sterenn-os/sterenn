@@ -986,7 +986,7 @@ msgstr ""
 msgid "Disks open at startup"
 msgstr ""
 
-msgid "Every day"
+msgid "Apps and files"
 msgstr ""
 
 msgid "First steps again"

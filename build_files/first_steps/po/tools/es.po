@@ -985,8 +985,8 @@ msgstr "Espacio en disco y papelera"
 msgid "Disks open at startup"
 msgstr "Discos abiertos al inicio"
 
-msgid "Every day"
-msgstr "Día a día"
+msgid "Apps and files"
+msgstr "Aplicaciones y archivos"
 
 msgid "First steps again"
 msgstr "Ver de nuevo Primeros pasos"
