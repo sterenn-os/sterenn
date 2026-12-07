@@ -75,13 +75,12 @@ GNOME_ONLY+=(
     usr/share/flatpak/preinstall.d/bazaar.preinstall
     usr/share/ublue-os/bazaar
 )
-# Bluefin's other first-boot lists: Nautilus Previewer needs GNOME's file
-# manager, and Disk Usage Analyzer and Papers are in ours
-# (sterenn.preinstall), the only list a new system reads.
+# Bluefin's other first-boot lists (one file per app since
+# projectbluefin/common #1797: GNOME's apps, its file manager's previewer,
+# GTK3 themes...): ours (sterenn.preinstall) is the only list a new system
+# reads, with the apps that suit COSMIC.
 GNOME_ONLY+=(
-    usr/share/flatpak/preinstall.d/baobab.preinstall
-    usr/share/flatpak/preinstall.d/nautilus-previewer.preinstall
-    usr/share/flatpak/preinstall.d/papers.preinstall
+    usr/share/flatpak/preinstall.d
 )
 # Bluefin's Firefox prefs force hardware video decoding past Firefox's GPU
 # blocklist: Firefox's own defaults are safer. Our Firefox defaults are
@@ -171,19 +170,40 @@ for path in "${GNOME_ONLY[@]}"; do
     rm -rf "${STAGE:?}/${path}"
 done
 
-# Bluefin-only ujust recipes: `contribute` (runs a worker for Bluefin's
-# build hive), `bluespeed` (Bluefin's AI stack, `install-ai-tools` remains),
-# `bluefin-apps` (alias of install-system-flatpaks), `bazaar-preview`, and
-# `toggle-testing`, Bluefin's way to its testing tag, which `ujust
-# switch-channel testing` replaces (with stable and dev). Also `bluefin-cli`, which `ujust install-cli-tools` replaces,
-# and Bluefin's developer mode (`toggle-devmode` and its alias `devmode`):
-# Sterenn OS's own `ujust install-dev-tools` offers the same list as the tour
-# and Tools.
-python3 -I /ctx/build_files/drop-just-recipes.py \
-    "${STAGE}/usr/share/ublue-os/just/shared.just" contribute
+# projectbluefin/common removed many ujust recipes on 2026-12-06 (#1753),
+# moved to its ChairLift app, which is GNOME only. The ones Sterenn OS's
+# commands and its Tools app run (Lima, CNCF, AI and JetBrains tools,
+# tablets, ASUS, Flutter, toggle-updates, reset-system, device-info, and
+# install-system-flatpaks, removed the day before by #1797) come
+# from our copies in build_files/bluefin-just, imported like Bluefin's own
+# were. Fails if upstream ships these files again, to drop our copies then.
+for file in apps flutter; do
+    if [[ -e "${STAGE}/usr/share/ublue-os/just/${file}.just" ]]; then
+        echo "projectbluefin/common ships ${file}.just again: remove build_files/bluefin-just/${file}.just" >&2
+        exit 1
+    fi
+    install -m 0644 "/ctx/build_files/bluefin-just/${file}.just" "${STAGE}/usr/share/ublue-os/just/${file}.just"
+done
+python3 -I - "${STAGE}/usr/share/ublue-os/just/00-entry.just" <<'PY'
+import pathlib, sys
+path = pathlib.Path(sys.argv[1])
+text = path.read_text()
+anchor = 'import? "/usr/share/ublue-os/just/changelog.just"\n'
+if text.count(anchor) != 1 or "apps.just" in text or "flutter.just" in text:
+    sys.exit(f"{path}: imports changed upstream")
+text = text.replace(anchor, 'import? "/usr/share/ublue-os/just/apps.just"\n' + anchor)
+text = text.replace('import? "/usr/share/ublue-os/just/update.just"\n',
+                    'import? "/usr/share/ublue-os/just/update.just"\nimport? "/usr/share/ublue-os/just/flutter.just"\n')
+if "flutter.just" not in text:
+    sys.exit(f"{path}: update.just import not found")
+path.write_text(text)
+PY
+
+# Bluefin-only ujust recipes: `bazaar-preview`, and `bluefin-cli`, which
+# `ujust install-cli-tools` replaces.
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/system.just" \
-    bluespeed bluefin-apps bazaar-preview toggle-testing bluefin-cli devmode toggle-devmode
+    bazaar-preview bluefin-cli
 # Every listed ujust command reads verb-object, like Sterenn OS's own in
 # 60-custom.just (install-, remove-, toggle-, reset-, check-, show-...).
 # Bluefin's names that do not are renamed, regrouped (Apps installs things,
@@ -265,9 +285,10 @@ PY
 # with Universal Blue's password: 60-custom.just has Sterenn OS's own, with
 # the password "sterennos" that the ISO uses too. Its `ujust clean-system`
 # asks question after question: 60-custom.just's runs the script of the
-# "Clean up" button of Sterenn OS Tools (/usr/libexec/sterenn-clean).
+# "Clean up" button of Sterenn OS Tools (/usr/libexec/sterenn-clean); Bluefin
+# no longer has one.
 python3 -I /ctx/build_files/drop-just-recipes.py \
-    "${STAGE}/usr/share/ublue-os/just/default.just" enroll-secure-boot-key clean-system
+    "${STAGE}/usr/share/ublue-os/just/default.just" enroll-secure-boot-key
 
 # Bluefin's zsh profile forces every LC_* variable (and LC_ALL) to en_US for
 # zsh login shells, which overrides the language chosen at install time.
