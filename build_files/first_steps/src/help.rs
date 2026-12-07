@@ -8,7 +8,7 @@
 // not open is handed to the window, which shows its card (tools.rs).
 
 use crate::common::{ToastAsk, label, state_icon};
-use crate::failure::{self, Failed};
+use crate::failure::{self, Failed, REPORT};
 use crate::i18n::tr;
 use cosmic::app::Task;
 use cosmic::iced::{Alignment, Length};
@@ -17,7 +17,6 @@ use cosmic::{Apply, Element, cosmic_theme, theme};
 
 const DOCS: &str = "/usr/bin/sterenn-docs";
 const QUESTIONS: &str = "https://github.com/sterenn-os/sterenn/discussions/categories/q-a";
-const REPORT: &str = "/usr/libexec/sterenn-report-bug";
 const SYSTEM_INFO: &str = "/usr/libexec/sterenn-system-info";
 
 pub const TEXTS: &[&str] = &[
