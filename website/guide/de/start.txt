@@ -81,13 +81,13 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Sterenn OS Werkzeuge {#tools}
-**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Jede Kachel öffnet ein Werkzeug:
+**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Die vier großen Karten oben öffnen, was Sie am häufigsten tun: Apps installieren, Dateien schützen, den Jugendschutz und das Aussehen, **Nach Ihrem Geschmack** (**Web-Apps** auf einem Konto, das keinem Elternteil gehört). Updates brauchen keine Karte: Sie laufen von selbst, und oben im Werkzeugkasten steht, wenn eines Sie braucht. Alle anderen Werkzeuge stehen darunter, in drei Listen:
 
-- **Im Alltag**: aktualisieren, Apps installieren, Web-Apps, Speicherplatz freigeben, Dateien schützen, drucken und scannen.
-- **Mein Computer**: Jugendschutz, das Aussehen und Ihr Bild, was drinsteckt, der Akku, weitere Laufwerke, der NVIDIA-Treiber, Computer wechseln, Microsoft-Schriften.
+- **Apps und Dateien**: Web-Apps, Speicherplatz freigeben, Computer wechseln, weitere Laufwerke, Microsoft-Schriften.
+- **Mein Computer**: die Updates, drucken und scannen, was drinsteckt, der Akku, der NVIDIA-Treiber.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
 
-!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, dann eine Kachel je Werkzeug mit ihrem Zustand. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
+!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, vier große Karten mit ihrem Zustand, dann die anderen Werkzeuge in drei Listen. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
 
 - Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.
 - Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
@@ -107,9 +107,9 @@ Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:
 > note: **Gut zu wissen.** Ein heruntergeladenes Update wird beim Neustart des Computers installiert. Mehr ist nicht nötig: siehe [Updates](../updates/).
 
 ## Die Tour „Erste Schritte“ {#tour | Die Tour „Erste Schritte“}
-Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS oder Linux), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und die Sterenn OS Werkzeuge sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich.
+Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und die Sterenn OS Werkzeuge sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich.
 
-!shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS oder Linux), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
+!shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
 
 Um sie erneut zu sehen: Klicken Sie in den **Sterenn OS Werkzeugen** unten im Werkzeugkasten auf **Erste Schritte erneut ansehen**.
 

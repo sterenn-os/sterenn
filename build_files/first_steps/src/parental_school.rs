@@ -1,4 +1,4 @@
-// Parental controls: "End of screen time", in a child's Applications tab:
+// Parental controls: "End of screen time", in a child's Screen time tab:
 // what happens once the screen time is used up. The session closes, or it
 // stays open with only the applications and the sites picked for school, or
 // it stays open and the child is only told (for teenagers); bedtime closes

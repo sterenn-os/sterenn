@@ -1,7 +1,7 @@
 title: Archivos y copias de seguridad
 head: Archivos y copias de seguridad · Guía de Sterenn OS
-description: Dónde están tus archivos, una copia diaria en una memoria USB, recuperar un archivo, la papelera, liberar espacio, otros discos y cambiar de ordenador.
-lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes una copia. Basta con una memoria USB y unos clics.
+description: Dónde están tus archivos, una copia diaria en un disco, tu red o en línea, recuperar un archivo, la papelera, liberar espacio, otros discos y cambiar de ordenador.
+lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes una copia. Basta con una memoria USB o una cuenta en línea y unos clics.
 
 ## Dónde están tus archivos {#where | Tus archivos}
 **Archivos**, en el dock ([[Super]] + [[E]]), abre tu carpeta personal: **Documentos**, **Descargas**, **Imágenes**, **Música**, **Vídeos** y las demás. Cada persona del ordenador tiene la suya.
@@ -12,23 +12,23 @@ lead: Tus documentos y tus fotos solo están en este ordenador hasta que guardes
 - Para compartir archivos con el resto de la familia, consulta [La carpeta Familia](../family/#family-folder).
 
 ## Proteger tus archivos {#backup | Proteger tus archivos}
-Una copia de tus archivos en una memoria USB u otro disco, que se rehace sola cada día: si el ordenador se rompe o se pierde, no se pierde nada.
+Una copia de tus archivos en una memoria USB, otro disco, una carpeta compartida en tu red, Google Drive o OneDrive, que se rehace sola cada día: si el ordenador se rompe o se pierde, no se pierde nada.
 
-1. Conecta una memoria USB o un disco externo.
+1. Elige dónde van las copias. Una memoria USB o un disco externo: conéctalo y déjalo conectado. Una carpeta compartida en tu red (NAS), Google Drive o OneDrive también sirven.
 2. Abre **Herramientas de Sterenn OS**, luego **Proteger tus archivos**, y haz clic en **Configurar**.
-3. Se abre la aplicación **Copias de seguridad**, que te guía: elige la memoria y empieza la primera copia.
+3. Se abre la aplicación **Copias de seguridad**, que te guía: elige dónde van las copias y empieza la primera copia.
 
-!shot backup | Proteger tus archivos: aún sin configurar, con un botón Configurar, y tres pasos con una memoria USB o un disco externo. | Proteger tus archivos, en Herramientas de Sterenn OS.
+!shot backup | Proteger tus archivos: aún sin configurar, con un botón Configurar, y tres pasos: elige dónde van las copias, elígelo en Copias de seguridad, eso es todo. | Proteger tus archivos, en Herramientas de Sterenn OS.
 
 !shot backups | La aplicación Copias de seguridad la primera vez: un botón para crear la primera copia y otro para restaurar una copia anterior. | Copias de seguridad, la primera vez que se abre.
 
-Después, las nuevas copias se hacen solas. Deja la memoria conectada, o vuelve a conectarla de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.
+Después, las nuevas copias se hacen solas. Si usas una memoria USB o un disco, déjalo conectado, o vuelve a conectarlo de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.
 
 > note: **Conviene saberlo.** Las copias se pueden cifrar con una contraseña: Copias de seguridad te lo pregunta al configurarlo. Sin esa contraseña, nadie puede leerlas, ni siquiera tú.
 
 ## Recuperar un archivo {#restore | Recuperar un archivo}
 1. Un archivo borrado va primero a la **Papelera**: consulta [La papelera](#trash).
-2. ¿Ya no está ahí? Conecta tu memoria de copias, abre **Copias de seguridad** y luego la pestaña **Restaurar**.
+2. ¿Ya no está ahí? Abre **Copias de seguridad** y luego la pestaña **Restaurar**. Si las copias están en una memoria o un disco, conéctalo antes.
 3. Elige la carpeta o el archivo, el día de la copia, y haz clic en **Restaurar**.
 
 ## La papelera {#trash}

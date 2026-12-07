@@ -8,9 +8,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr "Controle parental"
 
-msgid "Choose how long and when your children can use this computer."
-msgstr "Escolha por quanto tempo e quando seus filhos podem usar este computador."
-
 msgid "Child accounts"
 msgstr "Contas infantis"
 
@@ -66,7 +63,7 @@ msgid "Saturday and Sunday"
 msgstr "Sábado e domingo"
 
 msgid "Bedtime"
-msgstr "Hora de dormir"
+msgstr "Noite"
 
 msgid "No computer at night"
 msgstr "Sem computador à noite"
@@ -152,8 +149,8 @@ msgstr "Mais tempo…"
 msgid "More time given to {}."
 msgstr "Tempo extra dado a {}."
 
-msgid "Screen time is used up for today."
-msgstr "O tempo de tela acabou por hoje."
+msgid "No limit"
+msgstr "Sem limite"
 
 msgid "Your session closes at {}. Save your work."
 msgstr "Sua sessão termina às {}. Salve seu trabalho."
@@ -184,9 +181,6 @@ msgstr "Digite um horário, por exemplo 20:45."
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "O controle parental não permite entrar agora. Peça a um responsável."
-
-msgid "No limit today"
-msgstr "Sem limite hoje"
 
 msgid "Saving the settings"
 msgstr "Salvar as configurações"
@@ -461,12 +455,6 @@ msgstr "Aplicativos mais usados"
 msgid "Desktop, menus and other applications"
 msgstr "Área de trabalho, menus e outros aplicativos"
 
-msgid "Extra time"
-msgstr "Tempo extra"
-
-msgid "Bedtime included, until tomorrow morning"
-msgstr "Hora de dormir incluída, até amanhã de manhã"
-
 msgid "The session closes in {}."
 msgstr "A sessão fecha em {}."
 
@@ -487,9 +475,6 @@ msgstr "Dar {}"
 
 msgid "Remove the limit"
 msgstr "Tirar o limite"
-
-msgid "At most 4 h. For more, turn on No limit today."
-msgstr "No máximo 4 h. Para mais, ative Sem limite hoje."
 
 msgid "Keep to bedtime"
 msgstr "Respeitar a hora de dormir"
@@ -943,7 +928,7 @@ msgid "Screen time is over by {}."
 msgstr "Tempo de tela excedido em {}."
 
 msgid "{} over"
-msgstr "{} a mais"
+msgstr "{} acima do limite"
 
 msgid "Time over by {}"
 msgstr "Tempo excedido em {}"
@@ -1086,8 +1071,8 @@ msgstr "Se um esquecer a senha, outro pode alterá-la."
 msgid "Passwords"
 msgstr "Senhas"
 
-msgid "Every adult has one: a child cannot open their account."
-msgstr "Cada adulto tem uma: uma criança não consegue abrir a conta dele."
+msgid "Every adult has one: a child cannot open an adult’s account."
+msgstr "Cada adulto tem uma: uma criança não consegue abrir a conta de um adulto."
 
 # {}: an adult's name, or several names
 msgid "{} has no password"
@@ -1138,8 +1123,8 @@ msgstr "Reinicie o computador. Se continuar, relate o problema."
 msgid "No backup of your files"
 msgstr "Nenhum backup dos seus arquivos"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
-msgstr "Uma cópia em um pendrive os guarda se o computador quebrar."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
+msgstr "Uma cópia num pendrive, na sua rede ou on-line os guarda se o computador quebrar."
 
 msgid "Backup"
 msgstr "Backup"
@@ -1160,17 +1145,14 @@ msgid "Wrong parental codes"
 msgstr "Códigos dos responsáveis errados"
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr "{count} hoje, o último às {time}, na sessão de {name}."
 
 # Opens the parental code's dialog
-msgid "Change it…"
-msgstr "Alterar…"
-
 msgid "Computer start"
 msgstr "Inicialização do computador"
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr "Uma senha para as configurações de inicialização (BIOS), sem inicialização por USB: cabe a você configurar."
 
 msgid "Open the guide"
@@ -1258,3 +1240,15 @@ msgstr "A senha de um responsável o desbloqueia por alguns minutos."
 
 msgid "Unlock…"
 msgstr "Desbloquear…"
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr "Variável"
+
+# Family check-up: the computer's clock was found set to a later date
+msgid "Date moved forward"
+msgstr "Data adiantada"
+
+# {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
+msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
+msgstr "{when}, o relógio do computador estava em uma data posterior. Tempo usado com essa data: {list}."

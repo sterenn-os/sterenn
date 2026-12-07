@@ -116,9 +116,6 @@ msgstr "Usar esta"
 msgid "No older version found."
 msgstr "No se encontró ninguna versión anterior."
 
-msgid "{y}-{m}-{d}"
-msgstr "{d}/{m}/{y}"
-
 msgid "Updates are paused"
 msgstr "Las actualizaciones están en pausa"
 
@@ -350,6 +347,18 @@ msgstr "La carga se detiene al 80 %: la batería dura más cuando el portátil e
 msgid "Dark theme"
 msgstr "Tema oscuro"
 
+msgid "Theme"
+msgstr "Tema"
+
+msgid "For every app and the desktop."
+msgstr "Para todas las aplicaciones y el escritorio."
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Light"
+msgstr "Claro"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Todos los ajustes del escritorio vuelven a los valores predeterminados. Se guarda una copia en tu carpeta de configuración."
 
@@ -370,9 +379,6 @@ msgstr "Instalar"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Instaladas. Reinicia las aplicaciones abiertas para verlas."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Texto claro sobre fondo oscuro. Desactivado: el tema claro."
 
 msgid "Panel and dock always visible"
 msgstr "Panel y dock siempre visibles"
@@ -964,8 +970,8 @@ msgstr "{}: no se pudo cerrar."
 msgid "A copy of your files"
 msgstr "Una copia de tus archivos"
 
-msgid "A copy of your files on a USB drive or another disk, made by itself every day."
-msgstr "Una copia de tus archivos en una memoria USB u otro disco, hecha sola cada día."
+msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
+msgstr "Una copia de tus archivos, hecha sola cada día: en una memoria USB, otro disco, tu red o en línea."
 
 msgid "Apps, look, settings"
 msgstr "Aplicaciones, aspecto, ajustes"
@@ -985,8 +991,8 @@ msgstr "Espacio en disco y papelera"
 msgid "Disks open at startup"
 msgstr "Discos abiertos al inicio"
 
-msgid "Every day"
-msgstr "Día a día"
+msgid "Apps and files"
+msgstr "Aplicaciones y archivos"
 
 msgid "First steps again"
 msgstr "Ver de nuevo Primeros pasos"
@@ -1066,8 +1072,8 @@ msgstr "No se pudo leer la versión."
 msgid "System, apps and devices"
 msgstr "Sistema, aplicaciones y dispositivos"
 
-msgid "Theme and layout"
-msgstr "Tema y disposición"
+msgid "Your picture, theme and layout"
+msgstr "Tu imagen, tema y disposición"
 
 msgid "To the previous version"
 msgstr "A la versión anterior"
@@ -1155,7 +1161,7 @@ msgid "Another site"
 msgstr "Otro sitio"
 
 msgid "Documents and sheets"
-msgstr "Documentos y hojas de cálculo"
+msgstr "Documentos y hojas"
 
 msgid "Email"
 msgstr "Correo"
@@ -1412,8 +1418,8 @@ msgstr "Se aplica en el próximo reinicio. Sin prisa."
 msgid "Your files are not protected yet"
 msgstr "Tus archivos aún no están protegidos"
 
-msgid "A USB drive is enough to keep a copy of them, made again every day."
-msgstr "Basta una memoria USB para guardar una copia, rehecha cada día."
+msgid "A copy every day on a USB drive, a disk, your network or online."
+msgstr "Una copia cada día en una memoria USB, un disco, tu red o en línea."
 
 msgid "Your last backup is {} days old"
 msgstr "Tu última copia es de hace {} días"
@@ -1441,6 +1447,9 @@ msgstr "Se han eliminado {} aplicaciones incluidas en Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar las recupera con un clic."
+
+msgid "Repair puts it back in one click."
+msgstr "Reparar la recupera con un clic."
 
 msgid "NVIDIA’s driver waits for your OK"
 msgstr "El controlador de NVIDIA espera tu permiso"
@@ -1484,8 +1493,8 @@ msgstr "sitio, sitio web, página web, acceso directo, YouTube, Facebook, Instag
 msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
 msgstr "disco, espacio, almacenamiento, lleno, limpiar, limpieza, borrar, eliminar, papelera, lento, caché"
 
-msgid "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files"
-msgstr "copia de seguridad, respaldo, guardar, copia, copiar, USB, disco externo, fotos, documentos, restaurar, archivos perdidos"
+msgid "backup, back up, save, copy, USB, external drive, NAS, cloud, Google Drive, OneDrive, photos, documents, restore, lost files"
+msgstr "copia de seguridad, respaldo, guardar, copia, copiar, USB, disco externo, NAS, nube, Google Drive, OneDrive, fotos, documentos, restaurar, archivos perdidos"
 
 msgid "printer, print, scanner, scan, ink"
 msgstr "impresora, imprimir, escáner, escanear, tinta"
@@ -1493,8 +1502,8 @@ msgstr "impresora, imprimir, escáner, escanear, tinta"
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr "ordenador nuevo, ordenador antiguo, mudarse, migrar, exportar, importar, LocalSend"
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
-msgstr "nombre, nombre del equipo, renombrar, procesador, CPU, memoria, RAM, modelo, acerca de, información del sistema"
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgstr "nombre, nombre del equipo, renombrar, procesador, CPU, memoria, RAM, modelo, acerca de, información del sistema, ASUS, ROG, ventiladores, iluminación del teclado, Armoury Crate"
 
 msgid "battery, charge, charging, laptop, plugged in"
 msgstr "batería, carga, cargar, portátil, enchufado"
@@ -1691,11 +1700,11 @@ msgstr "El controlador propio de Linux funciona con esta tarjeta."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Este ordenador no tiene tarjeta gráfica NVIDIA: su controlador libre ya es el adecuado."
 
-msgid "Plug in a USB drive or an external disk"
-msgstr "Conecta una memoria USB o un disco externo"
+msgid "Choose where the copies go"
+msgstr "Elige dónde van las copias"
 
-msgid "It keeps the copies: leave it plugged in, or plug it in again from time to time."
-msgstr "Guarda las copias: déjalo conectado o vuelve a conectarlo de vez en cuando."
+msgid "A USB drive or a disk left plugged in, a shared folder on your network, Google Drive or OneDrive."
+msgstr "Una memoria USB o un disco que queda conectado, una carpeta compartida en tu red, Google Drive o OneDrive."
 
 msgid "Choose it in Backups"
 msgstr "Elígelo en Copias de seguridad"
@@ -1892,7 +1901,7 @@ msgstr "Herramientas de desarrollo"
 msgid "Code editors, languages and containers, in Install apps."
 msgstr "Editores de código, lenguajes y contenedores, en Instalar aplicaciones."
 
-msgid "A padlock marks what asks for {}'s password."
+msgid "A padlock marks what asks for {}’s password."
 msgstr "Un candado indica lo que pide la contraseña de {}."
 
 msgid "A padlock marks what asks for the password of a parent or an administrator."
@@ -2060,3 +2069,186 @@ msgstr "En Configuración, haz clic en tu imagen y elige un archivo."
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "imagen, avatar, imagen de perfil, imagen de usuario, pantalla de inicio de sesión, pantalla de bloqueo, cara, icono"
+
+msgid "Drawing tablet"
+msgstr "Tableta gráfica"
+
+msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
+msgstr "Para aplicaciones de dibujo como Krita: el lápiz, su presión y los botones de la tableta."
+
+msgid "The pen and its buttons"
+msgstr "El lápiz y sus botones"
+
+msgid "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon"
+msgstr "tableta gráfica, tableta de dibujo, lápiz, lápiz óptico, dibujo, dibujar, Wacom, Huion, XP-Pen, Gaomon"
+
+msgid "Plug it in and draw"
+msgstr "Conéctala y dibuja"
+
+msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
+msgstr "El lápiz mueve el puntero, y al presionar más fuerte se dibuja una línea más gruesa en Krita o GIMP."
+
+msgid "Several screens?"
+msgstr "¿Varias pantallas?"
+
+msgid "“Settings” chooses the screen the pen covers, under Input devices."
+msgstr "«Configuración» elige la pantalla que cubre el lápiz, en Dispositivos de entrada."
+
+msgid "Buttons to set, or a tablet Linux does not know?"
+msgstr "¿Botones que configurar, o una tableta que Linux no conoce?"
+
+msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
+msgstr "Instala OpenTabletDriver. Funciona en todas las cuentas y sustituye al controlador de Linux hasta que lo quites."
+
+msgid "Open OpenTabletDriver"
+msgstr "Abre OpenTabletDriver"
+
+msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
+msgstr "Elige la zona de la tableta en la que dibujas, la pantalla que cubre y lo que hace cada botón."
+
+msgid "Click “Save”"
+msgstr "Pulsa «Save»"
+
+msgid "Each account keeps its own settings."
+msgstr "Cada cuenta guarda sus propios ajustes."
+
+msgid "Back to Linux’s own driver?"
+msgstr "¿Volver al controlador de Linux?"
+
+msgid "Remove OpenTabletDriver: Linux’s own driver takes the tablet again."
+msgstr "Quita OpenTabletDriver: el controlador de Linux vuelve a encargarse de la tableta."
+
+msgid "OpenTabletDriver runs it, in every account."
+msgstr "OpenTabletDriver la gestiona, en todas las cuentas."
+
+msgid "No tablet plugged in"
+msgstr "Ninguna tableta conectada"
+
+msgid "OpenTabletDriver is ready: plug the tablet in."
+msgstr "OpenTabletDriver está listo: conecta la tableta."
+
+msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
+msgstr "El controlador de Linux no conoce esta tableta. OpenTabletDriver quizá sí."
+
+msgid "Ready: the pen and its pressure work in drawing apps."
+msgstr "Lista: el lápiz y su presión funcionan en las aplicaciones de dibujo."
+
+msgid "Most tablets work as soon as they are plugged in."
+msgstr "La mayoría de las tabletas funcionan en cuanto se conectan."
+
+msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
+msgstr "Configura los botones del lápiz y de la tableta, y controla las tabletas que Linux no conoce."
+
+msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
+msgstr "{}. ROG Control Center ajusta sus ventiladores, la iluminación del teclado y el rendimiento."
+
+msgid "Not recognized: a driver may help."
+msgstr "No reconocida: un controlador puede ayudar."
+
+msgid "A drawing tablet is not recognized"
+msgstr "No se reconoce una tableta gráfica"
+
+msgid "OpenTabletDriver may know it."
+msgstr "OpenTabletDriver quizá la conozca."
+
+msgid "Apply once the other apps are installed."
+msgstr "Aplica cuando se hayan instalado las otras aplicaciones."
+
+msgid "Installing {}…"
+msgstr "Instalando {}…"
+
+msgid "Removing {}…"
+msgstr "Quitando {}…"
+
+msgid "Installing and removing apps…"
+msgstr "Instalando y quitando aplicaciones…"
+
+msgid "AI assistant"
+msgstr "Asistente de IA"
+
+msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
+msgstr "Pregunta a una IA de este ordenador qué falla. Nada de lo que escribes sale de él."
+
+msgid "Set up…"
+msgstr "Configurar…"
+
+msgid "Ready, with {}. Nothing you type leaves this computer."
+msgstr "Listo, con {}. Nada de lo que escribes sale de este ordenador."
+
+msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
+msgstr "Ve cómo está este ordenador y no cambia nada. Sus respuestas pueden ser erróneas."
+
+msgid "Choose its model"
+msgstr "Elegir su modelo"
+
+msgid "{} to download, for {} GB of memory. By {}."
+msgstr "{} para descargar, para {} GB de memoria. De {}."
+
+msgid "Needs {} GB of memory: this computer has {} GB."
+msgstr "Necesita {} GB de memoria: este ordenador tiene {} GB."
+
+msgid "Recommended for this computer’s memory ({} GB)."
+msgstr "Recomendado para la memoria de este ordenador ({} GB)."
+
+msgid "To download: {} ({}) and the assistant."
+msgstr "Para descargar: {} ({}) y el asistente."
+
+msgid "To download: {} ({})."
+msgstr "Para descargar: {} ({})."
+
+msgid "In use."
+msgstr "En uso."
+
+msgid "Pick a model."
+msgstr "Elige un modelo."
+
+msgid "Installing the assistant"
+msgstr "Instalando el asistente"
+
+msgid "Goose, llmman and the read-only tools, with Homebrew."
+msgstr "Goose, llmman y las herramientas de solo lectura, con Homebrew."
+
+msgid "Downloading {}"
+msgstr "Descargando {}"
+
+msgid "{} of {}"
+msgstr "{} de {}"
+
+msgid "Starting {}"
+msgstr "Iniciando {}"
+
+msgid "The first start fetches the engine that suits this computer."
+msgstr "El primer inicio descarga el motor adecuado para este ordenador."
+
+msgid "Ready, with {}"
+msgstr "Listo, con {}"
+
+msgid "Goose asks it, on this computer only."
+msgstr "Goose le pregunta, solo en este ordenador."
+
+msgid "Removing the assistant"
+msgstr "Quitando el asistente"
+
+msgid "The setup did not finish"
+msgstr "La configuración no terminó"
+
+msgid "Homebrew is not set up yet."
+msgstr "Homebrew aún no está instalado."
+
+msgid "Goose runs on x86_64 computers only."
+msgstr "Goose solo funciona en ordenadores x86_64."
+
+msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
+msgstr "Homebrew no pudo instalar las herramientas del asistente. Comprueba la conexión y vuelve a intentarlo."
+
+msgid "The model server did not start."
+msgstr "El servidor de modelos no se inició."
+
+msgid "The download did not finish. Check the connection, then try again."
+msgstr "La descarga no terminó. Comprueba la conexión y vuelve a intentarlo."
+
+msgid "The model did not start: this computer may not have the memory it needs."
+msgstr "El modelo no se inició: puede que este ordenador no tenga la memoria que necesita."
+
+msgid "The setup stopped before the end."
+msgstr "La configuración se detuvo antes del final."

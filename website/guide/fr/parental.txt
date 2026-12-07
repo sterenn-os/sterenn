@@ -5,7 +5,7 @@ lead: Des règles simples pour chaque enfant : combien de temps, jusqu'à quelle
 
 > note: **Avant de commencer.** Il vous faut un compte parent, c'est-à-dire un compte administrateur : celui créé à l'installation de Sterenn OS en est un. Donnez-lui un mot de passe que vos enfants ne connaissent pas, sinon ils pourraient changer leurs propres règles.
 
-Pour ouvrir **Contrôle parental**, cliquez sur sa tuile dans **Outils Sterenn OS**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
+Pour ouvrir **Contrôle parental**, cliquez sur sa carte dans **Outils Sterenn OS**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
 
 Sur un autre compte, celui d'un adulte ou d'un enfant, Contrôle parental s'ouvre verrouillé : un parent clique sur **Déverrouiller…** et tape son mot de passe. Il se verrouille de nouveau quelques minutes plus tard.
 
@@ -24,7 +24,7 @@ Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règl
 
 Le compte apparaît sur l'écran de connexion. Il commence avec des règles toutes prêtes, que vous changez ensuite : 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. **Applications pour enfants** propose des applications libres à installer et autoriser avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Cochez celles que vous voulez : aucune n'est cochée d'avance.
 
-> note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **Fixer des limites** à côté de lui. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
+> note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **Fixer des limites** à côté de lui. Sa page commence avec toutes les règles désactivées : activez celles que vous voulez, y compris le filtre web et **Applications validées par un parent**. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
 
 Un enfant a oublié son mot de passe ? Voir [Changer ou réinitialiser un mot de passe](../family/#password).
 
@@ -36,14 +36,14 @@ Chaque jour de la semaine a sa propre durée.
 3. Cliquez sur un jour, ou sur un des boutons sous les jours : **Jours d'école**, **Week-end** ou **Tous les jours**.
 4. Réglez la durée avec **−** et **+**, ou tapez-la, par exemple `45` ou `1:20`.
 
-!shot parental-child | L'onglet Temps d'écran de Léa : 2 h par jour d'école, 3 h le mercredi et le week-end, puis Pas d'ordinateur la nuit. | La page d'un enfant : le temps d'écran de chaque jour, et l'heure du coucher.
+!shot parental-child | L'onglet Temps d'écran de Léa : 2 h par jour d'école, 3 h le mercredi et le week-end, puis Quand le temps d'écran est écoulé. | La page d'un enfant : le temps d'écran de chaque jour, et ce qui se passe une fois écoulé.
 
 > note: **Bon à savoir.** Seul le temps devant l'écran compte : quand quelqu'un d'autre utilise l'ordinateur, ou quand l'écran est verrouillé, le temps s'arrête. L'enfant est prévenu 10, 5 et 1 minute avant la fin.
 
 ## Fixer l'heure du coucher {#bedtime | Heure du coucher}
 La nuit, la session de l'enfant se ferme et l'écran de connexion la refuse jusqu'au matin.
 
-1. Sur la page de l'enfant, onglet **Temps d'écran**, activez **Pas d'ordinateur la nuit**.
+1. Sur la page de l'enfant, onglet **Coucher**, activez **Pas d'ordinateur la nuit**.
 2. Réglez l'heure des **Veilles d'école** (du dimanche au jeudi) et celle de **Vendredi et samedi**.
 3. Réglez l'heure du matin dans **Jusqu'au matin, à**.
 
@@ -68,7 +68,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Quand le temps d'écran est écoulé et Dossier Famille. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Dossier Famille. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -81,7 +81,7 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
 
 ## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
-Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Applications**, **Quand le temps d'écran est écoulé** propose deux autres choix :
+Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Temps d'écran**, **Quand le temps d'écran est écoulé** propose deux autres choix :
 
 - **Applications pour l'école**, pour laisser finir les devoirs : la session reste ouverte avec seulement les applications et les sites pour l'école. Choisissez-les dans **Applications toujours autorisées** (au départ : LibreOffice, GCompris et Scratch) et dans **Sites toujours autorisés**, par exemple l'espace numérique de son école. Les autres applications se ferment, et l'enfant est prévenu une minute avant.
 - **Seulement prévenir**, pour les adolescents : la session reste ouverte, et l'enfant est prévenu que le temps est écoulé. Le temps au-delà de la limite apparaît en jaune dans l'onglet **Historique**.
@@ -94,12 +94,12 @@ Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfan
 L'enfant demande, et un parent accorde le temps sur l'ordinateur de l'enfant, ou depuis son propre compte.
 
 1. L'enfant clique sur **Demander plus de temps**, dans le temps restant en haut de l'écran.
-2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h**, **2 h**, ou tapez-la. Pour le reste de la journée, activez **Sans limite aujourd'hui**.
+2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h** ou **2 h**, ou **Sans limite** pour le reste de la journée.
 3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis choisissez votre compte et tapez votre mot de passe.
 
-!shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h et 2 h, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
+!shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h, 2 h et Sans limite, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
 
-On peut donner 4 h au plus d'un coup. Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
+Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
 
 ### Depuis votre compte
 La session de l'enfant est fermée, ou vous n'êtes pas à côté de lui ? Dans **Contrôle parental**, cliquez sur l'enfant, puis sur **Plus de temps…** en haut. La même fenêtre s'ouvre, et vous confirmez avec votre mot de passe.
@@ -121,7 +121,7 @@ L'onglet **Historique** garde un an de temps d'écran.
 
 !shot parental-history | L'onglet Historique de Léa, par semaine : une barre par jour, le total de la semaine et les applications les plus utilisées. | Une semaine de temps d'écran, avec les applications les plus utilisées.
 
-Quand vous avez donné du temps en plus ces deux derniers jours, **Temps en plus donné** indique combien et quand, et s'il a été saisi sur l'écran de l'enfant (avec le code parental ou un mot de passe) ou donné depuis le compte d'un parent.
+Quand vous avez donné du temps en plus aujourd'hui ou hier, **Temps en plus donné** indique combien et quand, et s'il a été saisi sur l'écran de l'enfant (avec le code parental ou un mot de passe) ou donné depuis le compte d'un parent.
 
 ## Vérifier la configuration de la famille {#checkup | Bilan de la famille}
 En haut de l'accueil de **Contrôle parental**, une carte indique combien de points sont à vérifier, ou une ligne dit que tout est en ordre. Cliquez sur **Voir le bilan** pour les voir, les points à vérifier en premier :
@@ -133,6 +133,7 @@ En haut de l'accueil de **Contrôle parental**, une carte indique combien de poi
 - Le filtre web qui fonctionne pour chaque enfant qui l'a.
 - Une sauvegarde récente de vos propres fichiers.
 - Les codes parentaux erronés du jour.
+- Une date avancée dans la semaine, avec le temps utilisé sous cette date.
 
 !shot parental-checkup | Le bilan de la famille : les points à vérifier d'abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l'ordinateur. | Le bilan de la famille.
 
@@ -162,11 +163,12 @@ Le compte devient un compte standard, sans limite de temps, sans filtre et sans 
 ## Ce que le contrôle parental ne peut pas empêcher {#limits | Les limites}
 Aucun contrôle parental ne remplace le dialogue avec votre enfant. Voici ce que couvre le contrôle parental de Sterenn OS, et ce qu'il ne couvre pas.
 
-- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent, et le temps déjà utilisé reste compté même si l'horloge est fausse au démarrage.
+- Le temps d'écran, l'heure du coucher et les applications autorisées marchent sans Internet : l'ordinateur les vérifie lui-même. Un enfant ne peut pas changer l'heure ni le fuseau horaire sans le mot de passe d'un parent. Si l'ordinateur démarre avec une horloge en retard (pile vide), le temps déjà utilisé reste compté.
 - Le filtre refuse les contournements habituels : autres serveurs DNS, DNS chiffré vers les résolveurs publics les plus connus, et VPN qu'un enfant ajouterait. Si le filtre ne répond pas, seules les exceptions au filtre s'ouvrent.
-- Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou une extension VPN de navigateur, passe le filtre. **Seulement les sites autorisés** l'arrête, et **Applications validées par un parent** empêche de l'installer.
+- Une application qui déguise son trafic en navigation web ordinaire, comme Tor Browser ou une extension VPN de navigateur, passe le filtre. **Seulement les sites autorisés** arrête les deux. **Applications validées par un parent** empêche Tor Browser de s'ouvrir, mais pas une extension ajoutée au navigateur.
 - Une application autorisée peut ouvrir elle-même d'autres programmes : Steam ouvre ses jeux, un terminal lance les commandes qu'on y tape. N'autorisez ces applications que si ce qu'elles ouvrent convient à votre enfant.
 - Quelqu'un qui a l'ordinateur en main peut le démarrer depuis une clé USB, avec un autre système.
+- Dans les réglages de démarrage de l'ordinateur (BIOS, UEFI), on peut avancer la date : tant que l'ordinateur reste hors ligne, chaque nouvelle date compte comme un nouveau jour. Une fois l'ordinateur en ligne et son horloge remise à l'heure, le bilan de la famille le signale, avec le temps utilisé sous cette date.
 
 > warn: **Pour que les règles tiennent.** Choisissez un mot de passe de parent que l'enfant ne connaît pas : tapé dans la session de l'enfant, il ne vaut que pour une seule modification. Mettez aussi un mot de passe dans le BIOS (UEFI) de l'ordinateur, et désactivez-y le démarrage depuis USB.
 

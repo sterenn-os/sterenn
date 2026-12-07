@@ -11,7 +11,7 @@ use overview::Alert;
 
 pub const TEXTS: &[&str] = &[
     "Your files are not protected yet",
-    "A USB drive is enough to keep a copy of them, made again every day.",
+    "A copy every day on a USB drive, a disk, your network or online.",
     "Your last backup is {} days old",
     "Plug in the drive your copies go to.",
     "The disk is almost full: {} free",
@@ -21,6 +21,9 @@ pub const TEXTS: &[&str] = &[
     "An app that comes with Sterenn OS was removed",
     "{} apps that come with Sterenn OS were removed",
     "Repair puts them back in one click.",
+    "Repair puts it back in one click.",
+    "A drawing tablet is not recognized",
+    "OpenTabletDriver may know it.",
     "NVIDIA’s driver waits for your OK",
     "Allow it once, then follow the blue screen at the next restart.",
     "A disk did not open at startup",
@@ -169,6 +172,13 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                 "Other disks tells which one, and why.",
             ),
         )),
+        Tool::Tablet => Some((
+            6,
+            open(
+                tr("A drawing tablet is not recognized").to_owned(),
+                "OpenTabletDriver may know it.",
+            ),
+        )),
         Tool::Repair => match known.missing {
             0 => None,
             count => Some((
@@ -183,7 +193,12 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                             &count.to_string(),
                         )
                     },
-                    caption: tr("Repair puts them back in one click.").to_owned(),
+                    caption: tr(if count == 1 {
+                        "Repair puts it back in one click."
+                    } else {
+                        "Repair puts them back in one click."
+                    })
+                    .to_owned(),
                     button: "Repair",
                     action: overview::Message::Go(tool),
                 },

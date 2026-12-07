@@ -224,8 +224,17 @@ impl<T: Tour> App<T> {
                     let available = thing.program().is_none_or(in_path);
                     let button = widget::button::standard(tr(label))
                         .on_press_maybe(available.then_some(Message::Try(*thing)));
+                    // Its symbol on a disc, as the rows of the first page,
+                    // and a check mark once tried
+                    let symbol = if self.tried.contains(thing) {
+                        "object-select-symbolic"
+                    } else {
+                        thing.symbol()
+                    };
                     settings::item_row(vec![
-                        state_icon(self.tried.contains(thing)),
+                        widget::container(style::icon_disc(symbol, 32))
+                            .center_x(ROW_START)
+                            .into(),
                         two_lines(text::heading(tr(title)).into(), tr(caption)),
                         button.into(),
                     ])
@@ -263,10 +272,18 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn origin_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        // Four cards: room for a caption on three lines
         let cards = Origin::ALL.iter().fold(
-            widget::row::with_capacity(3).spacing(space_s).height(128),
+            widget::row::with_capacity(4).spacing(space_s).height(148),
             |row, origin| {
                 let (icon, name, caption) = origin.card();
+                // (names of operating systems are not translated: "Windows"
+                // is also a word of the catalog)
+                let name = if *origin == Origin::Phone {
+                    tr(name)
+                } else {
+                    name
+                };
                 let card = widget::column::with_capacity(3)
                     .spacing(4)
                     .align_x(Alignment::Center)
@@ -420,9 +437,10 @@ impl<T: Tour> App<T> {
                 .border_radius([9.0; 4])
                 .width(w)
                 .height(h);
+            // The keyboard's focus shows on the chosen one too (card_style)
             widget::button::custom_image_button(image, None)
                 .padding(0)
-                .class(theme::Button::Image)
+                .class(style::card_style(self.wallpaper.as_deref() == Some(path)))
                 // For screen readers: "Wallpaper: arcs"
                 .name(format!("{}: {}", tr("Wallpaper"), style::image_name(path)))
                 .selected(self.wallpaper.as_deref() == Some(path))
@@ -616,7 +634,7 @@ impl<T: Tour> App<T> {
                 .wrapping(Wrapping::Word)
                 .width(Length::Fill),
             )
-            .push(widget::button::link(tr("Copy the report")).on_press(Message::CopyReport));
+            .push(widget::button::standard(tr("Copy the report")).on_press(Message::CopyReport));
         widget::column::with_capacity(2)
             .spacing(space_s)
             .push(section(rows))
@@ -731,7 +749,7 @@ impl<T: Tour> App<T> {
             app_icon("org.gnome.DejaDup"),
             two_lines(
                 text::heading(tr("Protect your files")).into(),
-                tr("Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."),
+                tr("Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."),
             ),
             widget::button::standard(tr("Set up backups"))
                 .on_press_maybe(
@@ -790,16 +808,14 @@ impl<T: Tour> App<T> {
                 text::caption(tr(
                     "This tour and the Keyboard shortcuts app stay in the app library.",
                 ))
-                .wrapping(Wrapping::Word),
+                .wrapping(Wrapping::Word)
+                // (the link keeps its words on one line, the sentence wraps)
+                .width(Length::Fill),
             )
-            .push(
-                widget::button::link(tr("Sterenn OS guide"))
-                    .trailing_icon(true)
-                    .on_press(Message::Run(
-                        "Sterenn OS guide",
-                        Action::OpenUri(docs_url()),
-                    )),
-            )
+            .push(style::web_link(
+                tr("Sterenn OS guide"),
+                Message::Run("Sterenn OS guide", Action::OpenUri(docs_url())),
+            ))
             .apply(widget::container)
             .center_x(Length::Fill);
         column.push(things).push(last_line).into()

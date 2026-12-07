@@ -11,6 +11,9 @@ pub enum Tool {
     Space,
     Backup,
     Print,
+    /// A drawing tablet: its tile only while one is plugged in, or when
+    /// OpenTabletDriver is installed
+    Tablet,
     Transfer,
     Inside,
     Battery,
@@ -29,33 +32,51 @@ pub enum Tool {
     Advanced,
 }
 
-/// The toolbox's groups of tiles, in order (Advanced: a button under them)
+/// The tools a family uses most, in order: the first CARDS of them shown
+/// are the toolbox's big cards (Parental controls shows only to parents:
+/// Web apps takes its place for the others). Not Update: it runs by
+/// itself, and the status card says when it needs someone.
+pub const ESSENTIALS: &[Tool] = &[
+    Tool::Apps,
+    Tool::Backup,
+    Tool::Parental,
+    Tool::Look,
+    Tool::WebApps,
+    Tool::Space,
+];
+pub const CARDS: usize = 4;
+
+/// The toolbox's groups, a column each under the cards, in order: every
+/// tool with a tile (one shown as a card is left out of its column;
+/// Advanced: a button under them). No column is longer than five rows
+/// whatever the computer shows, so that the toolbox never scrolls in the
+/// window COSMIC opens on a 1080p screen (693 px high).
 pub const GROUPS: &[(&str, &[Tool])] = &[
     (
-        "Every day",
+        "Apps and files",
         &[
-            Tool::Update,
             Tool::Apps,
             Tool::WebApps,
-            Tool::Space,
             Tool::Backup,
-            Tool::Print,
+            Tool::Space,
+            Tool::Transfer,
+            Tool::Disks,
+            Tool::Fonts,
         ],
     ),
     (
-        // By theme, so that related tiles stay side by side whichever
-        // show: the people and the look, the machine, then coming from
-        // another computer. Your picture is in Make it yours.
+        // Its updates, the people and the look, then the machine. Your
+        // picture is in Make it yours.
         "My computer",
         &[
+            Tool::Update,
             Tool::Parental,
             Tool::Look,
+            Tool::Print,
+            Tool::Tablet,
             Tool::Inside,
             Tool::Battery,
-            Tool::Disks,
             Tool::Nvidia,
-            Tool::Transfer,
-            Tool::Fonts,
         ],
     ),
     (
@@ -65,13 +86,14 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
 ];
 
 impl Tool {
-    pub const ALL: [Tool; 19] = [
+    pub const ALL: [Tool; 20] = [
         Tool::Update,
         Tool::Apps,
         Tool::WebApps,
         Tool::Space,
         Tool::Backup,
         Tool::Print,
+        Tool::Tablet,
         Tool::Transfer,
         Tool::Inside,
         Tool::Battery,
@@ -96,6 +118,7 @@ impl Tool {
             Tool::Space => "space",
             Tool::Backup => "backup",
             Tool::Print => "print",
+            Tool::Tablet => "tablet",
             Tool::Transfer => "transfer",
             Tool::Inside => "inside",
             Tool::Battery => "battery",
@@ -141,13 +164,18 @@ impl Tool {
             ),
             Tool::Backup => (
                 "Protect your files",
-                "A copy of your files on a USB drive or another disk, made by itself every day.",
+                "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online.",
                 "A copy of your files",
             ),
             Tool::Print => (
                 "Print and scan",
                 "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here.",
                 "Printers and scanners",
+            ),
+            Tool::Tablet => (
+                "Drawing tablet",
+                "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons.",
+                "The pen and its buttons",
             ),
             Tool::Transfer => (
                 "Change computers",
@@ -172,7 +200,7 @@ impl Tool {
             Tool::Look => (
                 "Make it yours",
                 "Your picture, dark or light, the size of the display and the layout of the desktop.",
-                "Theme and layout",
+                "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption
             // is Make it yours' row's (more_views.rs).
@@ -232,6 +260,7 @@ impl Tool {
             Tool::Space => "tool-brush-symbolic",
             Tool::Backup => "security-high-symbolic",
             Tool::Print => "printer-symbolic",
+            Tool::Tablet => "input-tablet-symbolic",
             // Drawn for Sterenn OS (branding/icons/build.py)
             Tool::Transfer => "sterenn-tools-transfer-symbolic",
             Tool::Inside => "computer-symbolic",
@@ -263,6 +292,7 @@ impl Tool {
             Tool::Transfer => "docs/files/#change-computers",
             Tool::Disks => "docs/files/#other-disks",
             Tool::Print => "docs/devices/#printers",
+            Tool::Tablet => "docs/devices/#drawing-tablets",
             Tool::Inside => "docs/devices/#computer-name",
             Tool::Battery => "docs/devices/#battery",
             Tool::Look => "docs/look/#look",
@@ -283,6 +313,7 @@ impl Tool {
             Tool::Update => Some("ujust update"),
             Tool::Space => Some("ujust clean-system"),
             Tool::Battery => Some("ujust toggle-battery-limit"),
+            Tool::Tablet => Some("ujust install-opentabletdriver"),
             Tool::Look => Some("ujust toggle-dark-mode"),
             // Its name and what it is made of; `hostnamectl hostname NAME`
             // renames it
@@ -323,6 +354,47 @@ mod tests {
         for (_, tools) in GROUPS {
             for tool in *tools {
                 assert!(Tool::ALL.contains(tool), "{tool:?} is not in Tool::ALL");
+            }
+        }
+        for tool in ESSENTIALS {
+            assert!(
+                GROUPS.iter().any(|(_, tools)| tools.contains(tool)),
+                "{tool:?} has no group"
+            );
+        }
+    }
+
+    /// No column is longer than five rows (the toolbox fits at 693 px),
+    /// whether the backups (no Déjà Dup) or Parental controls (not a parent)
+    /// are there or not: the next essentials take their cards. Only a laptop
+    /// with an NVIDIA card and a drawing tablet plugged in gets a sixth row
+    /// (the toolbox then scrolls a little).
+    #[test]
+    fn columns_stay_short() {
+        let maybe = [Tool::Backup, Tool::Parental];
+        let devices = [
+            None,
+            Some(Tool::Battery),
+            Some(Tool::Nvidia),
+            Some(Tool::Tablet),
+        ];
+        for gone in [&[][..], &maybe[..1], &maybe[1..], &maybe[..]] {
+            for device in devices {
+                let shown = |tool: &&Tool| !gone.contains(tool) && Some(**tool) != device;
+                let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
+                assert_eq!(cards.len(), CARDS);
+                let most = if device.is_none() { 6 } else { 5 };
+                for (group, tools) in GROUPS {
+                    let rows = tools
+                        .iter()
+                        .filter(shown)
+                        .filter(|tool| !cards.contains(tool))
+                        .count();
+                    assert!(
+                        rows <= most,
+                        "{group} without {gone:?} {device:?}: {rows} rows"
+                    );
+                }
             }
         }
     }

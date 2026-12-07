@@ -17,6 +17,10 @@ pub enum Job {
     Dark(bool),
     ResetTheme,
     ResetConfig,
+    /// OpenTabletDriver, for every account
+    TabletDriver(bool),
+    /// ROG Control Center and its service, on an ASUS laptop
+    Asus,
 }
 
 impl Job {
@@ -38,6 +42,9 @@ impl Job {
             Job::Dark(false) => ujust(&["toggle-dark-mode", "light"]),
             Job::ResetTheme => ujust(&["reset-cosmic-theme", "yes"]),
             Job::ResetConfig => ujust(&["reset-cosmic-config", "yes"]),
+            Job::TabletDriver(true) => ujust(&["install-opentabletdriver"]),
+            Job::TabletDriver(false) => ujust(&["remove-opentabletdriver"]),
+            Job::Asus => ujust(&["install-asus"]),
         }
     }
 
@@ -45,7 +52,10 @@ impl Job {
     /// installed for every account (a padlock in front of its button on
     /// another account, common.rs)
     pub(super) fn asks_admin(self) -> bool {
-        matches!(self, Job::Nvidia | Job::DriverKey | Job::Vms(_))
+        matches!(
+            self,
+            Job::Nvidia | Job::DriverKey | Job::Vms(_) | Job::TabletDriver(_) | Job::Asus
+        )
     }
 
     /// The title of its row, for the card when it does not work
@@ -57,9 +67,11 @@ impl Job {
             Job::Fonts(_) => "Microsoft fonts",
             Job::Vms(_) => "Virtual machines",
             Job::FlatPark(_) => "FlatPark",
-            Job::Dark(_) => "Dark theme",
+            Job::Dark(_) => "Theme",
             Job::ResetTheme => "The Sterenn OS look",
             Job::ResetConfig => "All desktop settings",
+            Job::TabletDriver(_) => "OpenTabletDriver",
+            Job::Asus => "ROG Control Center",
         }
     }
 

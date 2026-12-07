@@ -1,7 +1,8 @@
 // Parental controls: what the parent's window shows (App::view's pages and
 // the widgets they are made of). The History tab is parental_history.rs, the
 // applications parental_apps_page.rs and parental_school.rs, the lists of sites
-// parental_site_lists.rs, the "more time" window parental_more_time.rs.
+// parental_site_lists.rs, the "more time" window parental_more_time.rs, the
+// "Add a child account" page parental_add_view.rs.
 
 use super::*;
 
@@ -156,17 +157,6 @@ fn allowed_caption(rules: &Rules, name: &str) -> String {
             .replace("{name}", name)
             .replace("{count}", &count.to_string()),
     }
-}
-
-/// The rules a new child account gets, in a sentence
-fn starting_rules() -> String {
-    let rules = Rules::default();
-    tr("{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards.")
-        .replace("{weekdays}", &duration(u64::from(rules.limits[0]) * 60))
-        .replace("{weekend}", &duration(u64::from(rules.limits[5]) * 60))
-        .replace("{start}", &parental_rules::clock(rules.bedtime_start))
-        .replace("{end}", &parental_rules::clock(rules.bedtime_end))
-        .replace("{late}", &parental_rules::clock(rules.bedtime_start_weekend))
 }
 
 /// "Monday" ... "Sunday" (1 to 7), translated
@@ -411,7 +401,10 @@ pub(super) fn today(account: &Account, now: Option<&Now>) -> (String, Option<f32
 }
 
 /// A row of a title in semibold and its control, without a caption
-fn titled<'a>(title: &'a str, control: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
+pub(super) fn titled<'a>(
+    title: &'a str,
+    control: impl Into<Element<'a, Message>>,
+) -> Element<'a, Message> {
     settings::item_row(vec![
         style::row_title(title).width(Length::Fill).into(),
         control.into(),
@@ -437,14 +430,14 @@ impl App {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
         let mut content = widget::column::with_capacity(4).spacing(space_m);
-        // The parental code in the header: the page does not grow
+        // The parental code in the header: the page does not grow. No
+        // caption, as on the first page of Tools: a family of five fits
+        // without scrolling in every language
         let framed = |content: Element<'a, Message>| {
             self.frame_with(
                 app_icon(),
                 tr("Parental controls").to_owned(),
-                Some(
-                    tr("Choose how long and when your children can use this computer.").to_owned(),
-                ),
+                None,
                 Some(self.code_button()),
                 content,
             )
@@ -639,10 +632,12 @@ impl App {
             Some(Message::Rules(rules))
         };
         // - and + by 15 minutes, and the value itself can be typed in
+        // (days picked with different times: an empty field that says so)
         let minutes_button = |field: Field| -> Element<'_, Message> {
-            let shown = match &self.editing {
-                Some((editing, typed)) if *editing == field => typed.clone(),
-                _ => field.show(field.get(&rules)),
+            let (varies, shown) = match (&self.editing, field.shown(&rules)) {
+                (Some((editing, typed)), _) if *editing == field => ("", typed.clone()),
+                (_, Some(value)) => ("", field.show(value)),
+                (_, None) => (tr("Varies"), String::new()),
             };
             stepper(
                 widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
@@ -650,7 +645,7 @@ impl App {
                     .tooltip(tr("Less time"))
                     .on_press(Message::Step(field, false)),
                 // A visible field, so that it shows it can be typed in
-                style::text_field("", shown)
+                style::text_field(varies, shown)
                     .select_on_focus(true)
                     .on_input(move |typed| Message::Edit(field, typed))
                     .on_submit(|_| Message::Commit)
@@ -740,21 +735,20 @@ impl App {
                 ));
         }
 
-        let mut bedtime = settings::section()
-            .title(tr("Bedtime"))
-            .add(style::switch_row(
-                settings::item_row(vec![
-                    two_lines(
-                        tr("No computer at night"),
-                        tr("The session closes and logging in is refused during these hours.")
-                            .to_owned(),
-                    ),
-                    toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
-                ])
-                .spacing(space_s),
-                tr("No computer at night"),
-                flip(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v),
-            ));
+        // Bedtime, on a tab of its own (the tab names it)
+        let mut bedtime = settings::section().add(style::switch_row(
+            settings::item_row(vec![
+                two_lines(
+                    tr("No computer at night"),
+                    tr("The session closes and logging in is refused during these hours.")
+                        .to_owned(),
+                ),
+                toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
+            ])
+            .spacing(space_s),
+            tr("No computer at night"),
+            flip(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v),
+        ));
         if rules.bedtime_enabled {
             let start = |title: &str, caption: &str, field: Field| {
                 style::with_field_error(
@@ -856,23 +850,24 @@ impl App {
             .spacing(space_s),
         );
 
-        // One tab at a time, so that the page fits without scrolling. Four
-        // tabs: hardly any room kept on their sides, or the longest name
-        // ("Tiempo de pantalla", with the mark of the tab shown) is cut
+        // One tab at a time, so that the page fits without scrolling. Five
+        // tabs: hardly any room kept on their sides, and short names (the
+        // tests check each fits with the mark of the tab shown)
         let tabs = widget::segmented_control::horizontal(&self.tabs)
+            .style(style::tabs())
             .button_padding([2, 0, 2, 0])
             .on_activate(Message::Tab)
             .width(Length::Fill);
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(tabs);
         content = match self.tabs.active_data::<Tab>().copied().unwrap_or(Tab::Time) {
-            Tab::Time => content.push(screen).push(bedtime),
+            Tab::Time => content.push(screen).push_maybe(
+                rules
+                    .limit_enabled
+                    .then(|| self.school_section(account, &rules)),
+            ),
+            Tab::Bedtime => content.push(bedtime),
             Tab::Apps => content
                 .push(self.apps_section(account, &rules))
-                .push_maybe(
-                    rules
-                        .limit_enabled
-                        .then(|| self.school_section(account, &rules)),
-                )
                 .push(family_section(account, &rules)),
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),
@@ -887,107 +882,6 @@ impl App {
             account.name.clone(),
             Some(caption),
             self.header_actions(account),
-            content.into(),
-        )
-    }
-
-    pub(super) fn add(&self) -> Element<'_, Message> {
-        let space_s = theme::spacing().space_s;
-        let space_m = theme::spacing().space_m;
-        // Once the applications are read: the usual ones are ticked for the
-        // new account
-        let ready = !self.name.trim().is_empty()
-            && !self.password.is_empty()
-            && !self.busy
-            && self.apps.is_some();
-        let create: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
-        } else {
-            widget::button::suggested(tr("Create"))
-                .on_press_maybe(ready.then_some(Message::Create))
-                .into()
-        };
-        // The pictures, in two rows centered in their row, the one picked
-        // outlined
-        let pictures = style::picture_rows(
-            self.faces
-                .iter()
-                .map(|(face, handle)| {
-                    style::picture_button(
-                        handle.clone(),
-                        style::PICTURE,
-                        self.face.as_ref() == Some(face),
-                        // For screen readers: "Picture: rocket"
-                        format!("{}: {}", tr("Picture"), style::image_name(face)),
-                        Message::Face(face.clone()),
-                    )
-                })
-                .collect(),
-            style::PICTURE_GAP,
-        );
-        let content = widget::column::with_capacity(5)
-            .spacing(space_m)
-            .push(
-                settings::section()
-                    .add(titled(
-                        tr("Name"),
-                        style::text_field(tr("Name"), &self.name)
-                            .on_input(Message::Name)
-                            .width(Length::Fixed(280.0)),
-                    ))
-                    .add(titled(
-                        tr("Password"),
-                        widget::secure_input(
-                            tr("Password"),
-                            &self.password,
-                            Some(Message::TogglePassword),
-                            self.password_hidden,
-                        )
-                        .on_input(Message::Password)
-                        .on_submit(|_| Message::Create)
-                        .width(Length::Fixed(280.0)),
-                    ))
-                    .add_maybe((!self.faces.is_empty()).then(|| {
-                        widget::column::with_capacity(2)
-                            .spacing(space_s)
-                            .push(style::row_title(tr("Picture")))
-                            .push(widget::container(pictures).center_x(Length::Fill))
-                            .padding([space_s, 0])
-                    })),
-            )
-            .push(
-                text::caption(tr("The child logs in with this name and password."))
-                    .width(Length::Fill),
-            )
-            // What the account gets, so that a parent is not surprised that
-            // an application does not open
-            .push(
-                settings::section()
-                    .add(settings::item_row(vec![two_lines(
-                        tr("To start with"),
-                        starting_rules(),
-                    )]))
-                    .add(self.kids_row()),
-            )
-            .push(
-                widget::row::with_capacity(2)
-                    .spacing(space_s)
-                    .push(widget::space::horizontal().width(Length::Fill))
-                    .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
-                    .push(create),
-            );
-        let picked = self
-            .faces
-            .iter()
-            .find(|(face, _)| self.face.as_ref() == Some(face));
-        let picture: Element<'_, Message> = match picked {
-            Some((_, handle)) => widget::image(handle.clone()).width(44).height(44).into(),
-            None => app_icon(),
-        };
-        self.frame(
-            picture,
-            tr("Add a child account").to_owned(),
-            None,
             content.into(),
         )
     }

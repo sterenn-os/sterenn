@@ -7,11 +7,11 @@ lead: Make the computer yours: its look, its language and its keyboard.
 1. Open **Sterenn OS Tools**, then **Make it yours**.
 2. **Your picture**: **Change…** opens the pictures to choose from, see [Change your picture](#picture).
 3. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
-4. **Dark theme**: light text on dark backgrounds. Off: the light theme.
+4. **Theme**: **Dark** or **Light**, for every app and the desktop.
 5. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
 6. **Panel and dock always visible**: off, they hide when a window covers them.
 
-!shot make-it-yours | Make it yours: your picture, the display size, the dark theme, two layouts to choose from, and a link to more in Settings. | Make it yours, in Sterenn OS Tools.
+!shot make-it-yours | Make it yours: your picture, the display size, the theme, dark or light, two layouts to choose from, and a link to more in Settings. | Make it yours, in Sterenn OS Tools.
 
 The wallpaper, the accent color, the fonts and more are in **Settings**: click **More in Settings**, under the list.
 

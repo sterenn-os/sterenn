@@ -8,8 +8,9 @@
      and a password given for one is not remembered for another: removing
      what nothing uses any more (Flatpak runtimes installed for everyone,
      update caches), opening internal disks at every startup (/etc/fstab),
-     queuing the NVIDIA driver's key for Secure Boot, and renaming the
-     computer. An administrator password, remembered for a few minutes for
+     queuing the NVIDIA driver's key for Secure Boot, renaming the
+     computer, and installing a drawing tablet driver or the ASUS laptop
+     tools for every account. An administrator password, remembered for a few minutes for
      the same change. -->
 <policyconfig>
   <vendor>Sterenn OS</vendor>
@@ -101,5 +102,49 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">hostname</annotate>
+  </action>
+  <action id="io.github.sterenn_os.tools.tablet-driver">
+    <description>Install or remove a drawing tablet driver</description>
+    <description xml:lang="fr">Installer ou retirer un pilote de tablette à dessin</description>
+    <description xml:lang="de">Einen Treiber für Grafiktabletts installieren oder entfernen</description>
+    <description xml:lang="es">Instalar o quitar un controlador de tableta gráfica</description>
+    <description xml:lang="it">Installare o rimuovere un driver per tavolette grafiche</description>
+    <description xml:lang="pt_BR">Instalar ou remover um driver de mesa digitalizadora</description>
+    <message>An administrator's password is required to install or remove OpenTabletDriver, for every account</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer OpenTabletDriver, pour tous les comptes</message>
+    <message xml:lang="de">Zum Installieren oder Entfernen von OpenTabletDriver für alle Konten ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar OpenTabletDriver para todas las cuentas</message>
+    <message xml:lang="it">Serve la password di un amministratore per installare o rimuovere OpenTabletDriver per tutti gli account</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para instalar ou remover o OpenTabletDriver para todas as contas</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">tablet-driver</annotate>
+  </action>
+  <action id="io.github.sterenn_os.tools.asus">
+    <description>Install or remove the ASUS laptop tools</description>
+    <description xml:lang="fr">Installer ou retirer les outils des portables ASUS</description>
+    <description xml:lang="de">Die Werkzeuge für ASUS-Laptops installieren oder entfernen</description>
+    <description xml:lang="es">Instalar o quitar las herramientas de los portátiles ASUS</description>
+    <description xml:lang="it">Installare o rimuovere gli strumenti dei portatili ASUS</description>
+    <description xml:lang="pt_BR">Instalar ou remover as ferramentas de notebooks ASUS</description>
+    <message>An administrator's password is required to install or remove ROG Control Center and its service, for every account</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer ROG Control Center et son service, pour tous les comptes</message>
+    <message xml:lang="de">Zum Installieren oder Entfernen von ROG Control Center und seinem Dienst für alle Konten ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar ROG Control Center y su servicio para todas las cuentas</message>
+    <message xml:lang="it">Serve la password di un amministratore per installare o rimuovere ROG Control Center e il suo servizio per tutti gli account</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para instalar ou remover o ROG Control Center e seu serviço para todas as contas</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-tools-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">asus</annotate>
   </action>
 </policyconfig>

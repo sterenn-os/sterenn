@@ -27,6 +27,10 @@ fn keep_private() {
 /// Writes over a password once it is no longer needed, rather than leave
 /// it in freed memory
 pub(super) fn forget(mut secret: String) {
+    wipe(&mut secret);
+}
+
+fn wipe(secret: &mut String) {
     // SAFETY: zeros keep the text valid UTF-8
     for byte in unsafe { secret.as_mut_vec() } {
         // SAFETY: a byte of the string's own buffer
@@ -165,9 +169,9 @@ impl App {
                 )
                 .into()
         };
-        widget::column::with_capacity(8)
+        let content = widget::column::with_capacity(7)
             .spacing(space_s)
-            .padding([0, space_m, space_m, space_m])
+            .padding([0, space_m])
             .align_x(Alignment::Center)
             .push(picture)
             .push(
@@ -188,23 +192,17 @@ impl App {
             .push(list)
             .push(widget::space::vertical().height(space_xs))
             .push(field)
-            .push(said)
-            .push(widget::space::vertical().height(Length::Fill))
+            .push(said);
+        let buttons = widget::row::with_capacity(3)
+            .spacing(space_s)
+            .padding([space_s, space_m, space_m, space_m])
+            .push(widget::space::horizontal().width(Length::Fill))
             .push(
-                widget::row::with_capacity(3)
-                    .spacing(space_s)
-                    .push(widget::space::horizontal().width(Length::Fill))
-                    .push(
-                        widget::button::standard(tr("Back")).on_press_maybe(
-                            (!self.busy).then_some(Message::Code(CodeMessage::Back)),
-                        ),
-                    )
-                    .push(confirm),
+                widget::button::standard(tr("Back"))
+                    .on_press_maybe((!self.busy).then_some(Message::Code(CodeMessage::Back))),
             )
-            .max_width(420.0)
-            .apply(widget::container)
-            .center_x(Length::Fill)
-            .into()
+            .push(confirm);
+        style::above_buttons(content, buttons, 460.0)
     }
 }
 
@@ -230,3 +228,15 @@ pub(super) const TEXTS: &[&str] = &[
     "Wrong password. {} tries left.",
     "Too many tries. A new try is possible at {}.",
 ];
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_password_is_written_over() {
+        let mut secret = String::from("motdepasse·é");
+        let length = secret.len();
+        super::wipe(&mut secret);
+        assert_eq!(secret.len(), length);
+        assert!(secret.bytes().all(|byte| byte == 0));
+    }
+}

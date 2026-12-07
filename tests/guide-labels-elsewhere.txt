@@ -47,6 +47,8 @@ DistroShelf
 Bottles
 Gear Lever
 GeForce NOW
+OpenTabletDriver
+ROG Control Center
 LocalSend
 Flatseal
 Tailscale

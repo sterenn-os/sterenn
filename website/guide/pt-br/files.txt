@@ -1,7 +1,7 @@
 title: Arquivos e backups
 head: Arquivos e backups · Guia do Sterenn OS
-description: Onde estão seus arquivos, uma cópia diária num pendrive, recuperar um arquivo, a lixeira, liberar espaço, outros discos e trocar de computador.
-lead: Seus documentos e fotos estão só neste computador até você guardar uma cópia deles. Um pendrive e alguns cliques bastam.
+description: Onde estão seus arquivos, uma cópia diária num disco, na sua rede ou on-line, recuperar um arquivo, a lixeira, liberar espaço, outros discos e trocar de computador.
+lead: Seus documentos e fotos estão só neste computador até você guardar uma cópia deles. Um pendrive ou uma conta on-line e alguns cliques bastam.
 
 ## Onde estão seus arquivos {#where | Seus arquivos}
 O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documentos**, **Downloads**, **Imagens**, **Música**, **Vídeos** e as outras. Cada pessoa do computador tem a sua.
@@ -12,23 +12,23 @@ O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documento
 - Para compartilhar arquivos com o resto da família, veja [A pasta Família](../family/#family-folder).
 
 ## Proteger seus arquivos {#backup | Proteger seus arquivos}
-Uma cópia dos seus arquivos num pendrive ou em outro disco, refeita sozinha todos os dias: se o computador quebrar ou for perdido, nada se perde.
+Uma cópia dos seus arquivos num pendrive, em outro disco, numa pasta compartilhada na sua rede, no Google Drive ou no OneDrive, refeita sozinha todos os dias: se o computador quebrar ou for perdido, nada se perde.
 
-1. Conecte um pendrive ou um disco externo.
+1. Escolha onde ficam as cópias. Um pendrive ou um disco externo: conecte-o e deixe-o conectado. Uma pasta compartilhada na sua rede (NAS), o Google Drive ou o OneDrive também servem.
 2. Abra as **Ferramentas do Sterenn OS**, depois **Proteja seus arquivos**, e clique em **Configurar**.
-3. O aplicativo **Backups** abre e guia você: escolha o pendrive e comece a primeira cópia.
+3. O aplicativo **Backups** abre e guia você: escolha onde ficam as cópias e comece a primeira cópia.
 
-!shot backup | Proteja seus arquivos: ainda não configurado, com um botão Configurar, depois três passos com um pendrive ou um disco externo. | Proteja seus arquivos, nas Ferramentas do Sterenn OS.
+!shot backup | Proteja seus arquivos: ainda não configurado, com um botão Configurar, depois três passos: escolha onde ficam as cópias, escolha-o em Backups, é só isso. | Proteja seus arquivos, nas Ferramentas do Sterenn OS.
 
 !shot backups | O aplicativo Backups na primeira vez: um botão para criar o primeiro backup e outro para restaurar um backup anterior. | Backups, na primeira vez que abre.
 
-Depois, as novas cópias são feitas sozinhas. Deixe o pendrive conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a caixa de ferramentas avisa.
+Depois, as novas cópias são feitas sozinhas. Num pendrive ou disco, deixe-o conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a caixa de ferramentas avisa.
 
 > note: **Bom saber.** As cópias podem ser criptografadas com uma senha: o Backups pergunta na configuração. Sem essa senha, ninguém consegue lê-las, nem você.
 
 ## Recuperar um arquivo {#restore | Recuperar um arquivo}
 1. Um arquivo excluído vai primeiro para a **Lixeira**: veja [A lixeira](#trash).
-2. Não está mais lá? Conecte o pendrive dos backups, abra o **Backups** e depois a aba **Restaurar**.
+2. Não está mais lá? Abra o **Backups** e depois a aba **Restaurar**. Se as cópias estão num pendrive ou disco, conecte-o antes.
 3. Escolha a pasta ou o arquivo, o dia da cópia, e clique em **Restaurar**.
 
 ## A lixeira {#trash}

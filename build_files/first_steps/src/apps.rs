@@ -392,7 +392,17 @@ pub fn tile<'a, M: Clone + 'static>(
     caption: String,
     on_press: Option<M>,
 ) -> Element<'a, M> {
-    any_tile(category.icon, category.title, caption, on_press)
+    any_tile(category.icon, category.title, caption, false, on_press)
+}
+
+/// A category's tile while its apps are installed: a spinner in place of
+/// the arrow, as on the toolbox's rows
+pub fn working_tile<'a, M: Clone + 'static>(
+    category: &'static Category,
+    caption: String,
+    on_press: Option<M>,
+) -> Element<'a, M> {
+    any_tile(category.icon, category.title, caption, true, on_press)
 }
 
 /// The web apps tile, in the place WEB_APPS_AT among the categories' tiles
@@ -404,6 +414,7 @@ pub fn with_web_apps<'a, M: Clone + 'static>(
         WEB_APPS_ICON,
         WEB_APPS_TITLE,
         tr(WEB_APPS_CAPTION).to_owned(),
+        false,
         on_press,
     );
     tiles.insert(WEB_APPS_AT.min(tiles.len()), tile);
@@ -414,6 +425,7 @@ fn any_tile<'a, M: Clone + 'static>(
     icon: &'static str,
     title: &'static str,
     caption: String,
+    working: bool,
     on_press: Option<M>,
 ) -> Element<'a, M> {
     let cosmic::cosmic_theme::Spacing {
@@ -429,7 +441,11 @@ fn any_tile<'a, M: Clone + 'static>(
         .align_y(Alignment::Center)
         .push(crate::style::symbol(icon, 24))
         .push(lines)
-        .push(crate::style::symbol("go-next-symbolic", 16))
+        .push(if working {
+            Element::from(widget::progress_bar::indeterminate_circular().size(16.0))
+        } else {
+            crate::style::symbol("go-next-symbolic", 16).into()
+        })
         // Aligned with the icons and buttons of the settings rows
         .padding([0, space_m])
         .height(Length::Fill)
@@ -493,20 +509,33 @@ pub fn checklist<'a, M: Clone + 'static>(
             // A recommended app: its star, said to screen readers too.
             // (On the name's last line when a long name wraps)
             let star = category.recommended.contains(&tool.name);
+            // (an app that cannot be ticked now: its name dimmed too)
+            let name: Element<'a, M> = if enabled {
+                text::body(tool.name).into()
+            } else {
+                crate::style::dim_text(tool.name).into()
+            };
             let label = widget::row::with_capacity(2)
                 .spacing(space_xxs)
                 .align_y(Alignment::End)
-                .push(text::body(tool.name))
+                .push(name)
                 .push_maybe(star.then(|| {
                     crate::style::symbol(STAR, 12)
                         .apply(widget::container)
                         .padding([0, 0, 4, 0])
                 }));
+            // 32 px high at least, as every button (two lines when a long
+            // name wraps)
             let cell = widget::row::with_capacity(2)
-                .spacing(space_xxs)
                 .align_y(Alignment::Center)
-                .push(checkbox)
-                .push(label);
+                .push(widget::space::vertical().height(32).width(0))
+                .push(
+                    widget::row::with_capacity(2)
+                        .spacing(space_xxs)
+                        .align_y(Alignment::Center)
+                        .push(checkbox)
+                        .push(label),
+                );
             let name = if star {
                 format!("{}, {}", tool.name, tr("Recommended"))
             } else {

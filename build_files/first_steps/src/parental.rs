@@ -2,7 +2,7 @@
 // computer, their applications and a web filter.
 //
 //   sterenn-parental-controls               the parent's window (--add, --checkup)
-//   sterenn-parental-controls --user NAME   a child's page (--tab apps|internet|history) or apps (--apps)
+//   sterenn-parental-controls --user NAME   a child's page (--tab bedtime|apps|internet|history) or apps (--apps)
 //   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
 //   sterenn-parental-controls --agent       the warnings in a child's session
@@ -28,6 +28,7 @@ use sterenn_apps::{
 
 mod parental_access;
 mod parental_accounts;
+mod parental_add_view;
 mod parental_agent;
 mod parental_ages;
 mod parental_apps_page;
@@ -48,6 +49,8 @@ mod parental_school;
 mod parental_site_lists;
 mod parental_texts;
 mod parental_view;
+#[cfg(test)]
+mod text_width;
 use failure::{Card, CardAction, CardMessage, Outcome};
 use i18n::{fill, tr};
 use parental_access::{AccessMessage, load, save};
@@ -63,6 +66,7 @@ use parental_rules::{LimitEnd, Now, Rules, Usage};
 use parental_site_lists::refused_sites;
 use parental_texts::TEXTS;
 use parental_view::*;
+use style::Tabs;
 
 /// Changes the rules, with an administrator's password (polkit remembers it
 /// a few minutes)
@@ -128,9 +132,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     let size = match mode {
-        // The child's picture, the title, the amount, ready-made amounts,
-        // bedtime, no limit, when the session closes and the buttons
-        Mode::MoreTime => cosmic::iced::Size::new(440.0, 620.0),
+        // The child's picture, the title, the amounts, bedtime, when the
+        // session closes and the buttons (wide enough for the amounts in
+        // German, "15 Min." to "Kein Limit")
+        Mode::MoreTime => cosmic::iced::Size::new(480.0, 620.0),
         // As high as Tools; the child's page is in tabs so that it fits
         // (the Screen time tab and the history set the height)
         Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 760.0),
@@ -202,8 +207,10 @@ enum SiteList {
 /// The tabs of a child's page
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Tab {
-    /// Screen time and bedtime
+    /// Screen time, and what happens once it is up
     Time,
+    Bedtime,
+    /// The applications, and the Family folder
     Apps,
     Internet,
     /// The screen time of a day, a week or a month (parental_history.rs)
@@ -214,6 +221,7 @@ impl Tab {
     /// From its name on the command line
     fn named(name: &str) -> Option<Tab> {
         match name {
+            "bedtime" => Some(Tab::Bedtime),
             "apps" => Some(Tab::Apps),
             "internet" => Some(Tab::Internet),
             "history" => Some(Tab::History),
@@ -248,13 +256,9 @@ struct App {
     /// The tabs of a child's page
     tabs: segmented_button::SingleSelectModel,
     busy: bool,
-    /// The more time to give, in minutes, what is typed in its field, and
-    /// "No limit today"
+    /// The more time to give, in minutes, or no limit for the day
     extra: u32,
-    extra_typed: Option<String>,
     no_limit: bool,
-    /// Why the more time typed was not taken, said under its field
-    extra_wrong: Option<String>,
     /// "Keep to bedtime": the more time does not go past it
     keep_bedtime: bool,
     /// The child's rules and time, for the "more time" window (read again
@@ -447,15 +451,15 @@ impl Application for App {
             kids_open: false,
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
+                .insert(|b| b.text(tr("Bedtime")).data(Tab::Bedtime))
                 .insert(|b| b.text(tr("Applications")).data(Tab::Apps))
                 .insert(|b| b.text(tr("Internet")).data(Tab::Internet))
                 .insert(|b| b.text(tr("History")).data(Tab::History))
-                .build(),
+                .build()
+                .marked(),
             busy: false,
             extra: 30,
-            extra_typed: None,
             no_limit: false,
-            extra_wrong: None,
             keep_bedtime: true,
             child: None,
             editing: None,
@@ -553,7 +557,7 @@ impl Application for App {
             }
             Message::Open(user) => {
                 self.page = Page::Child(user);
-                self.tabs.activate_position(0);
+                self.tabs.choose_first();
                 if self.apps.is_none() {
                     return load_apps();
                 }
@@ -562,7 +566,7 @@ impl Application for App {
             Message::Access(message) => return self.access_update(message),
             Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Tab(entity) => {
-                self.tabs.activate(entity);
+                self.tabs.choose(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
                     // The days kept, read once for the tab
                     if let Page::Child(user) = &self.page
@@ -686,7 +690,7 @@ impl Application for App {
                     Some(Ok(())) => {
                         self.password.clear();
                         self.page = Page::Child(user);
-                        self.tabs.activate_position(0);
+                        self.tabs.choose_first();
                         let kids = self.kids_to_install();
                         if kids.is_empty() {
                             return self.reload();
@@ -725,39 +729,19 @@ impl Application for App {
                 None => {}
             },
             Message::Extra(minutes) => {
-                self.extra_typed = None;
-                self.extra_wrong = None;
                 self.extra = minutes;
+                self.no_limit = false;
                 self.child = ChildTime::read(&self.more_time_user());
-            }
-            Message::ExtraStep(up) => {
-                self.extra_typed = None;
-                self.extra_wrong = None;
-                self.extra = extra_step(self.extra, up);
-                self.child = ChildTime::read(&self.more_time_user());
-            }
-            Message::ExtraEdit(typed) => {
-                self.extra_typed = Some(typed);
-                self.extra_wrong = None;
-            }
-            Message::ExtraCommit => {
-                self.child = ChildTime::read(&self.more_time_user());
-                self.commit_extra();
             }
             Message::KeepBedtime(on) => {
                 self.keep_bedtime = on;
                 self.child = ChildTime::read(&self.more_time_user());
             }
-            Message::NoLimit(on) => {
-                self.no_limit = on;
-                self.extra_wrong = None;
+            Message::NoLimit => {
+                self.no_limit = true;
                 self.child = ChildTime::read(&self.more_time_user());
             }
             Message::Give => {
-                // What was typed and not done with yet counts
-                if !self.commit_extra() {
-                    return Task::none();
-                }
                 // In the child's session: the parental code, or a parent's
                 // password, in a step of this window (the parent's own
                 // account asks for their password as usual)
@@ -818,8 +802,7 @@ impl Application for App {
                 self.editing = None;
                 self.wrong = None;
                 if let Some(mut rules) = self.shown_rules() {
-                    let value = field.step(field.get(&rules), up);
-                    field.set(&mut rules, value);
+                    field.step_in(&mut rules, up);
                     return self.update(Message::Rules(rules));
                 }
             }
@@ -987,3 +970,7 @@ impl Application for App {
         None
     }
 }
+
+#[cfg(test)]
+#[path = "parental_tests.rs"]
+mod tests;

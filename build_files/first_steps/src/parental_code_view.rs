@@ -427,9 +427,9 @@ impl App {
                 )
                 .into()
         };
-        widget::column::with_capacity(8)
+        let content = widget::column::with_capacity(6)
             .spacing(space_s)
-            .padding([0, space_m, space_m, space_m])
+            .padding([0, space_m])
             .align_x(Alignment::Center)
             .push(picture)
             .push(
@@ -446,26 +446,20 @@ impl App {
             .push(field)
             .push(said)
             .push(
-                widget::button::link(tr("Use a parent’s password")).on_press_maybe(
+                widget::button::standard(tr("Use a parent’s password")).on_press_maybe(
                     (!self.busy).then_some(Message::Code(CodeMessage::UsePassword)),
                 ),
-            )
-            .push(widget::space::vertical().height(Length::Fill))
+            );
+        let buttons = widget::row::with_capacity(3)
+            .spacing(space_s)
+            .padding([space_s, space_m, space_m, space_m])
+            .push(widget::space::horizontal().width(Length::Fill))
             .push(
-                widget::row::with_capacity(3)
-                    .spacing(space_s)
-                    .push(widget::space::horizontal().width(Length::Fill))
-                    .push(
-                        widget::button::standard(tr("Back")).on_press_maybe(
-                            (!self.busy).then_some(Message::Code(CodeMessage::Back)),
-                        ),
-                    )
-                    .push(confirm),
+                widget::button::standard(tr("Back"))
+                    .on_press_maybe((!self.busy).then_some(Message::Code(CodeMessage::Back))),
             )
-            .max_width(420.0)
-            .apply(widget::container)
-            .center_x(Length::Fill)
-            .into()
+            .push(confirm);
+        style::above_buttons(content, buttons, 460.0)
     }
 }
 

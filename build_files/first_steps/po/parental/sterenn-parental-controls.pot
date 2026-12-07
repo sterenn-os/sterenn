@@ -11,9 +11,6 @@ msgstr ""
 msgid "Parental controls"
 msgstr ""
 
-msgid "Choose how long and when your children can use this computer."
-msgstr ""
-
 msgid "Child accounts"
 msgstr ""
 
@@ -155,7 +152,7 @@ msgstr ""
 msgid "More time given to {}."
 msgstr ""
 
-msgid "Screen time is used up for today."
+msgid "No limit"
 msgstr ""
 
 msgid "Your session closes at {}. Save your work."
@@ -186,9 +183,6 @@ msgid "Type a time, for example 20:45."
 msgstr ""
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
-msgstr ""
-
-msgid "No limit today"
 msgstr ""
 
 msgid "Saving the settings"
@@ -464,12 +458,6 @@ msgstr ""
 msgid "Desktop, menus and other applications"
 msgstr ""
 
-msgid "Extra time"
-msgstr ""
-
-msgid "Bedtime included, until tomorrow morning"
-msgstr ""
-
 msgid "The session closes in {}."
 msgstr ""
 
@@ -489,9 +477,6 @@ msgid "Give {}"
 msgstr ""
 
 msgid "Remove the limit"
-msgstr ""
-
-msgid "At most 4 h. For more, turn on No limit today."
 msgstr ""
 
 msgid "Keep to bedtime"
@@ -1089,7 +1074,7 @@ msgstr ""
 msgid "Passwords"
 msgstr ""
 
-msgid "Every adult has one: a child cannot open their account."
+msgid "Every adult has one: a child cannot open an adult’s account."
 msgstr ""
 
 # {}: an adult's name, or several names
@@ -1141,7 +1126,7 @@ msgstr ""
 msgid "No backup of your files"
 msgstr ""
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
 msgstr ""
 
 msgid "Backup"
@@ -1163,17 +1148,14 @@ msgid "Wrong parental codes"
 msgstr ""
 
 # {count}: how many, {time}: when the last one was typed (17:48), {name}: a child's name
-msgid "{count} today, the last at {time}, in {name}'s session."
+msgid "{count} today, the last at {time}, in {name}’s session."
 msgstr ""
 
 # Opens the parental code's dialog
-msgid "Change it…"
-msgstr ""
-
 msgid "Computer start"
 msgstr ""
 
-msgid "A password for the start-up settings (BIOS), no starting from USB: for you to set."
+msgid "A password for the startup settings (BIOS), no starting from USB: for you to set."
 msgstr ""
 
 msgid "Open the guide"
@@ -1260,4 +1242,16 @@ msgid "A parent’s password unlocks them for a few minutes."
 msgstr ""
 
 msgid "Unlock…"
+msgstr ""
+
+# Screen time field (128 pixels wide), when the days picked have different times
+msgid "Varies"
+msgstr ""
+
+# Family check-up: the computer's clock was found set to a later date
+msgid "Date moved forward"
+msgstr ""
+
+# {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
+msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
 msgstr ""

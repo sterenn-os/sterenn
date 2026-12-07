@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Geräte · Anleitung für Sterenn OS</title>
-  <meta name="description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
+  <meta name="description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/de/docs/devices/">
   <meta property="og:title" content="Geräte · Anleitung für Sterenn OS">
-  <meta property="og:description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
+  <meta property="og:description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,6 +91,7 @@
               <li><a href="#printers">Drucken und scannen</a></li>
               <li><a href="#wifi">WLAN, Ton, Bluetooth</a></li>
               <li><a href="#displays">Bildschirme</a></li>
+              <li><a href="#drawing-tablets">Grafiktabletts</a></li>
               <li><a href="#battery">Akku</a></li>
               <li><a href="#computer-name">Der Name des Computers</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
@@ -143,6 +144,18 @@
     </section>
 
     <section class="block">
+      <h2 id="drawing-tablets">Grafiktabletts</h2>
+      <p>Die meisten Grafiktabletts funktionieren, sobald sie angeschlossen sind: Der Stift bewegt den Zeiger, und stärkerer Druck zeichnet in Krita oder GIMP eine dickere Linie. Bei mehreren Bildschirmen wählen die <b>Einstellungen</b> unter <b>Eingabegeräte</b> den Bildschirm, den der Stift abdeckt.</p>
+      <p>Um die Tasten von Stift und Tablett einzustellen, oder für ein Tablett, das Linux nicht kennt, installieren Sie OpenTabletDriver:</p>
+      <ol class="do">
+        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Grafiktablett</b>: Es erscheint, sobald ein Tablett angeschlossen ist.</li>
+        <li>Klicken Sie neben OpenTabletDriver auf <b>Installieren</b> und geben Sie das Passwort eines Administrators ein.</li>
+        <li>Öffnen Sie <b>OpenTabletDriver</b>, wählen Sie den Bereich des Tabletts, auf dem Sie zeichnen, den Bildschirm, den es abdeckt, und was jede Taste tut, und klicken Sie dann auf <b>Save</b>.</li>
+      </ol>
+      <p>Er funktioniert in jedem Konto, auch in denen der Kinder, und jedes Konto behält seine eigenen Einstellungen. Er ersetzt den Linux-eigenen Treiber: <b>Entfernen</b> auf derselben Seite gibt ihm das Tablett zurück.</p>
+    </section>
+
+    <section class="block">
       <h2 id="battery">Den Akku schonen</h2>
       <p>Ein Laptop, der den ganzen Tag am Netz hängt, hält seinen Akku länger, wenn er ihn nicht auf 100 % lädt.</p>
       <ol class="do">
@@ -166,6 +179,7 @@
       </figure>
       <!-- /shot -->
       <p>Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus <em>Léas Laptop</em> wird <code>Leas-Laptop</code>. Dieselbe Seite zeigt, woraus der Computer besteht.</p>
+      <p>Auf einem ASUS-Laptop bietet sie außerdem <b>ROG Control Center</b> an, das Lüfter, Tastaturbeleuchtung und Leistung steuert: Klicken Sie neben dem Modell auf <b>Installieren</b>, geben Sie das Passwort eines Administrators ein und klicken Sie dann auf <b>Öffnen</b>.</p>
     </section>
 
     <section class="block">
@@ -184,6 +198,8 @@
             <pre tabindex="0"><code>ujust toggle-battery-limit        # bei 80 % aufhören zu laden, oder nicht
 ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des Treibers registrieren
 ujust update-firmware             # Firmware-Updates
+ujust install-opentabletdriver    # OpenTabletDriver, für alle Konten
+ujust install-asus                # ASUS-Laptops: ROG Control Center
 hostnamectl hostname NAME         # den Computer umbenennen</code></pre>
             <button type="button" class="copy" data-copy>Kopieren</button>
           </div>

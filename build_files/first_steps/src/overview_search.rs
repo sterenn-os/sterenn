@@ -42,6 +42,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Warn when the disk is almost full", "", Tool::Space),
     ("Backups", "Déjà Dup", Tool::Backup),
     ("Printers and scanners", "", Tool::Print),
+    ("OpenTabletDriver", "", Tool::Tablet),
     ("Name", "Rename", Tool::Inside),
     ("Battery charge limit", "", Tool::Battery),
     ("NVIDIA graphics card", "", Tool::Nvidia),
@@ -60,11 +61,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         "More apps in COSMIC Store, from outside Flathub. Less checked.",
         Tool::Advanced,
     ),
-    (
-        "Dark theme",
-        "Light text on dark backgrounds. Off: the light theme.",
-        Tool::Look,
-    ),
+    ("Theme", "For every app and the desktop.", Tool::Look),
     (
         "Layout",
         "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
@@ -105,16 +102,20 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Backup,
-        "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files",
+        "backup, back up, save, copy, USB, external drive, NAS, cloud, Google Drive, OneDrive, photos, documents, restore, lost files",
     ),
     (Tool::Print, "printer, print, scanner, scan, ink"),
+    (
+        Tool::Tablet,
+        "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon",
+    ),
     (
         Tool::Transfer,
         "new computer, old computer, move, migrate, export, import, LocalSend",
     ),
     (
         Tool::Inside,
-        "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information",
+        "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate",
     ),
     (
         Tool::Battery,

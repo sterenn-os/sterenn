@@ -6,13 +6,13 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME" >&2
+    echo "Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME | tablet-driver on|off | asus on|off" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
-Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME
+Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME | tablet-driver on|off | asus on|off
   clean         remove the Flatpak runtimes that no app installed for everyone
                 needs any more, and the system's update caches
   driver-key    queue the key that signs NVIDIA's driver for enrollment with
@@ -21,12 +21,18 @@ Usage: ${0##*/} clean | driver-key | disks UUID=on|off... | hostname NAME
                 open an internal data disk at every startup, or stop doing
                 so; prints "<UUID> <reason>" for each disk left as it was
   hostname NAME rename the computer
+  tablet-driver on|off
+                install OpenTabletDriver for every account, in place of
+                Linux's own tablet drivers, or remove it
+  asus on|off   install ROG Control Center and its service (asusctl) for
+                every account, or remove them
 EOF
     exit 0
 fi
 
 case "${1:-} $#" in
     "clean 1" | "driver-key 1") ;;
+    "tablet-driver 2" | "asus 2") [[ "$2" == on || "$2" == off ]] || usage ;;
     "hostname 2")
         # (the letters listed: a range like a-z can match "é" in some locales)
         alnum=0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
@@ -42,6 +48,9 @@ case "${1:-} $#" in
 esac
 
 FSTAB=/etc/fstab
+ETC=/etc
+OPT=/opt
+LOCAL=/usr/local
 MARK=x-sterenn-disk
 MOUNT_ROOT=/var/mnt
 
@@ -96,6 +105,139 @@ games_access() { # on|off folder
         # Nothing left in it: no override at all
         [[ "$(tr -d '[:space:]' < "${file}")" != "[Context]" ]] || rm -f "${file}"
     done
+}
+
+# OpenTabletDriver (`ujust install-opentabletdriver`, Tools' Drawing
+# tablet): the app for everyone, the udev rules of its release, and Linux's
+# own tablet drivers set aside, as OpenTabletDriver asks. Its daemon starts
+# in every session from the image's user unit
+# (sterenn-opentabletdriver.service), once the app is there.
+OTD_APP=net.opentabletdriver.OpenTabletDriver
+OTD_VERSION=0.6.8
+OTD_SHA256=cc376834980138c49e97fc245ba813a361e46c9e8278413c781075f2902e5d45
+OTD_URL="https://github.com/OpenTabletDriver/OpenTabletDriver/releases/download/v${OTD_VERSION}/opentabletdriver-${OTD_VERSION}_linux-x64_simple.tar.gz"
+
+# ROG Control Center and its service (`ujust install-asus`, Tools' What's
+# inside on an ASUS laptop), as Bluefin's casks install them but for every
+# account: the service under /opt, the app under /usr/local (both writable
+# on an image system), from the same pinned build.
+ASUS_VERSION=6.5.0-4
+ASUS_SHA256=91aa192f9b1861dce9ea3077bd7bf839acf97c5349d26435e699e49785fd21e6
+ASUS_URL="https://github.com/daegalus/linux-app-builds/releases/download/asusctl-${ASUS_VERSION}/asusctl-${ASUS_VERSION%-*}-ubuntu-22.04-amd64.tar.gz"
+ASUS_APP=org.opengamingcollective.rog-control-center
+
+# Downloads a release into a folder and unpacks it there, once its checksum
+# matches the one pinned here
+fetch() { # url sha256 folder
+    curl -fsSL --retry 3 -o "$3/download.tar.gz" "$1"
+    if ! echo "$2  $3/download.tar.gz" | sha256sum -c --quiet - >/dev/null 2>&1; then
+        echo "The download does not match its checksum: nothing was changed." >&2
+        return 1
+    fi
+    tar -xzf "$3/download.tar.gz" -C "$3" --strip-components=1
+}
+
+tablet_driver_on() { # folder
+    fetch "${OTD_URL}" "${OTD_SHA256}" "$1"
+    flatpak install --system --noninteractive flathub "${OTD_APP}"
+    install -Dm0644 "$1/70-opentabletdriver.rules" "${ETC}/udev/rules.d/71-opentabletdriver.rules"
+    mkdir -p "${ETC}/modprobe.d"
+    printf 'blacklist hid_uclogic\nblacklist wacom\n' > "${ETC}/modprobe.d/blacklist-opentabletdriver.conf"
+    # Linux's drivers let go of the tablets plugged in now: no restart
+    modprobe -r hid_uclogic wacom 2>/dev/null || :
+    udevadm control --reload
+    udevadm trigger --subsystem-match=hidraw --subsystem-match=misc --subsystem-match=usb
+}
+
+tablet_driver_off() {
+    rm -f "${ETC}/udev/rules.d/71-opentabletdriver.rules" \
+        "${ETC}/modprobe.d/blacklist-opentabletdriver.conf"
+    if flatpak info --system "${OTD_APP}" >/dev/null 2>&1; then
+        flatpak uninstall --system --noninteractive "${OTD_APP}"
+    fi
+    udevadm control --reload
+    # Linux's own drivers take the tablets back
+    udevadm trigger --action=add --subsystem-match=hid
+}
+
+asus_on() { # folder
+    local root="${OPT}/sterenn-asusctl" usr="$1/usr" unit limit=100 device
+    fetch "${ASUS_URL}" "${ASUS_SHA256}" "$1"
+    # The service, its rules and its settings
+    install -d "${root}/bin" "${root}/share" "${ETC}/systemd/system" "${ETC}/asusd"
+    install -m0755 "${usr}/bin/asusd" "${usr}/bin/asus-shutdown" "${usr}/bin/asusctl" "${root}/bin/"
+    rm -rf "${root}/share/asusd"
+    cp -R "${usr}/share/asusd" "${root}/share/"
+    for unit in asusd asus-shutdown; do
+        sed -e '/^Environment=ASUSD_EXEC=/d' -e '/^Environment=ASUS_SHUTDOWN_EXEC=/d' \
+            -e "s|^ExecStart=.*|ExecStart=${root}/bin/${unit}|" \
+            "${usr}/lib/systemd/system/${unit}.service" > "${ETC}/systemd/system/${unit}.service"
+    done
+    install -Dm0644 "${usr}/lib/udev/rules.d/99-asusd.rules" "${ETC}/udev/rules.d/99-asusd.rules"
+    install -Dm0644 "${usr}/share/dbus-1/system.d/asusd.conf" "${ETC}/dbus-1/system.d/asusd.conf"
+    printf 'ASUSD_DATA_DIR=%s\nASUSCTL_AURA_SUPPORT_PATH=%s\nASUSCTL_DATA_DIRS=%s\n' \
+        "${root}/share/asusd" "${root}/share/asusd/aura_support.ron" "${root}/share" \
+        > "${ETC}/asusd/asusd.env"
+    # The app, for every account: its files listed for asus_off
+    install -Dm0755 "${usr}/bin/rog-control-center" "${LOCAL}/bin/rog-control-center"
+    ln -sfn "${root}/bin/asusctl" "${LOCAL}/bin/asusctl"
+    (cd "${usr}/share" && find asusd rog-gui locale metainfo icons -type f) > "${root}/app-files"
+    while IFS= read -r file; do
+        install -Dm0644 "${usr}/share/${file}" "${LOCAL}/share/${file}"
+    done < "${root}/app-files"
+    install -d "${LOCAL}/share/applications"
+    sed "s|^Exec=rog-control-center|Exec=${LOCAL}/bin/rog-control-center|" \
+        "${usr}/share/applications/${ASUS_APP}.desktop" \
+        > "${LOCAL}/share/applications/${ASUS_APP}.desktop"
+    # The service runs from /opt: labeled as a program for SELinux
+    if command -v getenforce >/dev/null && [[ "$(getenforce)" != Disabled ]]; then
+        semanage fcontext -a -t bin_t "${root}/bin(/.*)?" 2>/dev/null \
+            || semanage fcontext -m -t bin_t "${root}/bin(/.*)?" || chcon -R -t bin_t "${root}/bin"
+        restorecon -RF "${root}" "${ETC}/systemd/system" "${ETC}/udev/rules.d" \
+            "${ETC}/dbus-1/system.d" "${ETC}/asusd" || :
+    fi
+    # An older one still running (asus-shutdown only stops on SIGKILL)
+    pkill -KILL -x asus-shutdown || :
+    pkill -KILL -x asusd || :
+    systemctl daemon-reload
+    systemctl reset-failed asusd.service asus-shutdown.service 2>/dev/null || :
+    udevadm control --reload
+    systemctl start asusd.service
+    systemctl enable --now asus-shutdown.service
+    # The battery limit of Spare the battery (UPower), which asusd would
+    # set back to its own at every start
+    for device in $(upower --enumerate 2>/dev/null | grep '/battery_'); do
+        if busctl get-property org.freedesktop.UPower "${device}" org.freedesktop.UPower.Device \
+            ChargeThresholdEnabled 2>/dev/null | grep -q true; then
+            limit="$(busctl get-property org.freedesktop.UPower "${device}" org.freedesktop.UPower.Device \
+                ChargeEndThreshold 2>/dev/null | awk '{print $2}')"
+        fi
+    done
+    "${root}/bin/asusctl" battery limit "${limit:-80}" >/dev/null 2>&1 || :
+}
+
+asus_off() {
+    local root="${OPT}/sterenn-asusctl" file
+    systemctl disable --now asus-shutdown.service 2>/dev/null || :
+    systemctl stop asusd.service 2>/dev/null || :
+    pkill -KILL -x asus-shutdown || :
+    pkill -KILL -x asusd || :
+    if [[ -f "${root}/app-files" ]]; then
+        while IFS= read -r file; do
+            rm -f "${LOCAL}/share/${file}"
+        done < "${root}/app-files"
+    fi
+    rm -f "${LOCAL}/bin/rog-control-center" "${LOCAL}/bin/asusctl" \
+        "${LOCAL}/share/applications/${ASUS_APP}.desktop" \
+        "${ETC}/systemd/system/asusd.service" "${ETC}/systemd/system/asus-shutdown.service" \
+        "${ETC}/udev/rules.d/99-asusd.rules" "${ETC}/dbus-1/system.d/asusd.conf" \
+        "${ETC}/asusd/asusd.env"
+    rm -rf "${root}"
+    if command -v getenforce >/dev/null && [[ "$(getenforce)" != Disabled ]]; then
+        semanage fcontext -d "${root}/bin(/.*)?" 2>/dev/null || :
+    fi
+    systemctl daemon-reload
+    udevadm control --reload
 }
 
 # One column of lsblk for a device ("" when empty)
@@ -282,6 +424,16 @@ case "$1" in
         # that both show the same. NAME is what Tools made of the name typed
         # (more_name.rs).
         hostnamectl hostname "$2"
+        ;;
+    tablet-driver | asus)
+        work="$(mktemp -d)"
+        trap 'rm -rf "${work}"' EXIT
+        case "$1 $2" in
+            "tablet-driver on") tablet_driver_on "${work}" ;;
+            "tablet-driver off") tablet_driver_off ;;
+            "asus on") asus_on "${work}" ;;
+            "asus off") asus_off ;;
+        esac
         ;;
     disks)
         failed=0

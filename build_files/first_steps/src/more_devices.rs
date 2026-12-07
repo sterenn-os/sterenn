@@ -1,0 +1,330 @@
+// Sterenn OS Tools: what some devices need beyond Linux's own drivers. A
+// drawing tablet: the tablets plugged in (udev marks their pen as a tablet,
+// as COSMIC Settings finds them), the USB tablets no driver took, and
+// OpenTabletDriver for their buttons. An ASUS laptop: ROG Control Center
+// for its fans, keyboard lighting and performance.
+
+use super::*;
+
+/// OpenTabletDriver, installed for every account; its daemon starts in every
+/// session (sterenn-opentabletdriver.service)
+pub(super) const OTD: &str = "net.opentabletdriver.OpenTabletDriver";
+/// ROG Control Center, installed for every account by `ujust install-asus`
+const ROG: &str = "/usr/local/bin/rog-control-center";
+
+/// USB makers of drawing tablets: Wacom, Huion and Gaomon, XP-Pen,
+/// UC-Logic (Parblo and others), Veikk
+const MAKERS: &[&str] = &["056a", "256c", "28bd", "5543", "2feb"];
+
+/// The drawing tablets plugged in
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Tablets {
+    /// Those a driver took, by name ("Wacom One by Wacom M")
+    pub(super) known: Vec<String>,
+    /// USB devices of tablet makers when no driver took one
+    pub(super) unknown: Vec<String>,
+}
+
+impl Tablets {
+    pub(super) fn read() -> Self {
+        read_in(Path::new("/sys"), Path::new("/run/udev/data"))
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.known.is_empty() && self.unknown.is_empty()
+    }
+
+    /// The first one's name
+    fn name(&self) -> Option<&str> {
+        self.known
+            .iter()
+            .chain(&self.unknown)
+            .next()
+            .map(String::as_str)
+    }
+}
+
+fn read_in(sys: &Path, udev: &Path) -> Tablets {
+    let read = |path: &Path| {
+        std::fs::read_to_string(path)
+            .map(|text| text.trim().to_owned())
+            .unwrap_or_default()
+    };
+    let mut known = Vec::new();
+    for entry in std::fs::read_dir(sys.join("class/input"))
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let dir = entry.path();
+        // eventN: its udev record is c<major>:<minor>
+        let dev = read(&dir.join("dev"));
+        if dev.is_empty() {
+            continue;
+        }
+        let record = read(&udev.join(format!("c{dev}")));
+        let has = |key: &str| record.lines().any(|line| line == format!("E:{key}=1"));
+        if !has("ID_INPUT_TABLET") || has("ID_INPUT_TABLET_PAD") {
+            continue;
+        }
+        let name = pen_name(&read(&dir.join("device/name")));
+        // (OpenTabletDriver's own virtual tablet is not one)
+        if !name.is_empty() && !name.starts_with("OpenTabletDriver") && !known.contains(&name) {
+            known.push(name);
+        }
+    }
+    known.sort();
+    let mut unknown = Vec::new();
+    if known.is_empty() {
+        for entry in std::fs::read_dir(sys.join("bus/usb/devices"))
+            .into_iter()
+            .flatten()
+            .flatten()
+        {
+            let dir = entry.path();
+            if !MAKERS.contains(&read(&dir.join("idVendor")).as_str()) {
+                continue;
+            }
+            let (maker, product) = (read(&dir.join("manufacturer")), read(&dir.join("product")));
+            let name = if product.to_lowercase().starts_with(&maker.to_lowercase()) {
+                product
+            } else {
+                format!("{maker} {product}").trim().to_owned()
+            };
+            if !name.is_empty() && !unknown.contains(&name) {
+                unknown.push(name);
+            }
+        }
+        unknown.sort();
+    }
+    Tablets { known, unknown }
+}
+
+/// A pen's input name without its last word: "Wacom One by Wacom M Pen"
+fn pen_name(name: &str) -> String {
+    let name = name.trim();
+    for end in [" Pen", " pen", " Stylus", " stylus"] {
+        if let Some(tablet) = name.strip_suffix(end) {
+            return tablet.trim().to_owned();
+        }
+    }
+    name.to_owned()
+}
+
+/// Whether OpenTabletDriver is installed, known before the first frame
+pub(super) fn driver_installed() -> bool {
+    Path::new("/var/lib/flatpak/app").join(OTD).is_dir()
+}
+
+/// An ASUS laptop (as Bluefin's ASUS setup finds one): Some(whether ROG
+/// Control Center is installed)
+pub(super) fn asus() -> Option<bool> {
+    let dmi = |name: &str| {
+        std::fs::read_to_string(Path::new("/sys/class/dmi/id").join(name)).unwrap_or_default()
+    };
+    let vendor = dmi("sys_vendor");
+    let laptop = matches!(
+        dmi("chassis_type").trim(),
+        "8" | "9" | "10" | "11" | "14" | "30" | "31" | "32"
+    );
+    (laptop && vendor.starts_with("ASUS")).then(|| Path::new(ROG).exists())
+}
+
+impl Page {
+    /// Drawing tablet: the tablet plugged in, then OpenTabletDriver, then
+    /// how it works
+    pub(super) fn tablet<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+        let tablets = &state.tablets;
+        let name = tablets.name().map(str::to_owned);
+        let none = || widget::space::horizontal().width(0).into();
+        let open = |label: &'static str, message: Message| -> Element<'a, Message> {
+            widget::button::standard(tr(label)).on_press(message).into()
+        };
+        let first = match (state.tablet_driver, name) {
+            (true, Some(name)) => state_row(
+                Standing::Good,
+                name,
+                tr("OpenTabletDriver runs it, in every account.").to_owned(),
+                open(
+                    "Open",
+                    Message::Launch("flatpak", &["run", OTD], "OpenTabletDriver"),
+                ),
+            ),
+            (true, None) => state_row(
+                Standing::Plain("input-tablet-symbolic"),
+                tr("No tablet plugged in").to_owned(),
+                tr("OpenTabletDriver is ready: plug the tablet in.").to_owned(),
+                open(
+                    "Open",
+                    Message::Launch("flatpak", &["run", OTD], "OpenTabletDriver"),
+                ),
+            ),
+            (false, Some(name)) if tablets.known.is_empty() => state_row(
+                Standing::Warns,
+                name,
+                tr("Linux’s own driver does not know this tablet. OpenTabletDriver may.")
+                    .to_owned(),
+                none(),
+            ),
+            (false, Some(name)) => state_row(
+                Standing::Good,
+                name,
+                tr("Ready: the pen and its pressure work in drawing apps.").to_owned(),
+                open("Settings", Message::OpenSettings("input")),
+            ),
+            (false, None) => state_row(
+                Standing::Plain("input-tablet-symbolic"),
+                tr("No tablet plugged in").to_owned(),
+                tr("Most tablets work as soon as they are plugged in.").to_owned(),
+                none(),
+            ),
+        };
+        let unknown = !state.tablet_driver && tablets.known.is_empty() && !tablets.is_empty();
+        let driver = if state.tablet_driver {
+            self.button(Job::TabletDriver(false), "Remove", false)
+        } else {
+            self.button(Job::TabletDriver(true), "Install", unknown)
+        };
+        widget::column::with_capacity(2)
+            .spacing(theme::spacing().space_s)
+            .push(settings::section().add(first).add(self.row(
+                "preferences-desktop-keyboard-shortcuts-symbolic",
+                "OpenTabletDriver",
+                "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
+                driver,
+            )))
+            .push(crate::tool_steps::view(if state.tablet_driver {
+                crate::tool_steps::TABLET_DRIVER
+            } else {
+                crate::tool_steps::TABLET
+            }))
+            .into()
+    }
+
+    /// What's inside's first row: the model, and on an ASUS laptop the way
+    /// to ROG Control Center
+    pub(super) fn model_row<'a>(&self, state: &State, model: String) -> Element<'a, Message> {
+        let Some(installed) = state.asus else {
+            return info_row("computer-symbolic", "Model", model);
+        };
+        let control = if installed {
+            widget::button::standard(tr("Open"))
+                .on_press(Message::Launch(
+                    "rog-control-center",
+                    &[],
+                    "ROG Control Center",
+                ))
+                .into()
+        } else {
+            self.button(Job::Asus, "Install", false)
+        };
+        settings::item_row(vec![
+            state_icon("computer-symbolic", false),
+            label(
+                tr("Model"),
+                fill(
+                    tr("{}. ROG Control Center sets its fans, keyboard lighting and performance."),
+                    &model,
+                ),
+            ),
+            control,
+        ])
+        .spacing(theme::spacing().space_s)
+        .into()
+    }
+}
+
+/// The tile: the tablet plugged in; hidden without one, unless
+/// OpenTabletDriver waits for it
+pub(super) fn summary(state: &State) -> Summary {
+    match (state.tablets.name(), state.tablet_driver) {
+        (Some(_), false) if state.tablets.known.is_empty() => {
+            Summary::Warns(tr("Not recognized: a driver may help.").to_owned())
+        }
+        (Some(name), _) => Summary::Says(name.to_owned()),
+        (None, true) => Summary::Says(tr("No tablet plugged in").to_owned()),
+        (None, false) => Summary::Hidden,
+    }
+}
+
+pub const TEXTS: &[&str] = &[
+    "OpenTabletDriver runs it, in every account.",
+    "No tablet plugged in",
+    "OpenTabletDriver is ready: plug the tablet in.",
+    "Linux’s own driver does not know this tablet. OpenTabletDriver may.",
+    "Ready: the pen and its pressure work in drawing apps.",
+    "Most tablets work as soon as they are plugged in.",
+    "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
+    "{}. ROG Control Center sets its fans, keyboard lighting and performance.",
+    "Not recognized: a driver may help.",
+];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pen_names() {
+        assert_eq!(pen_name("Wacom One by Wacom M Pen"), "Wacom One by Wacom M");
+        assert_eq!(
+            pen_name("UGTABLET 10 inch PenTablet Stylus"),
+            "UGTABLET 10 inch PenTablet"
+        );
+        assert_eq!(
+            pen_name("HUION Huion Tablet_H640P"),
+            "HUION Huion Tablet_H640P"
+        );
+    }
+
+    /// A pen marked as a tablet is known (its pad is not one more); a
+    /// tablet maker's USB device counts only when no pen was found
+    #[test]
+    fn tablets_from_sysfs() {
+        let root = std::env::temp_dir().join(format!("sterenn-tablets-{}", std::process::id()));
+        let (sys, udev) = (root.join("sys"), root.join("udev"));
+        let write = |path: &Path, text: &str| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, format!("{text}\n")).unwrap();
+        };
+        let usb = sys.join("bus/usb/devices/1-2");
+        write(&usb.join("idVendor"), "28bd");
+        write(&usb.join("manufacturer"), "XP-Pen");
+        write(&usb.join("product"), "Deco 01 V3");
+        write(&sys.join("bus/usb/devices/1-3/idVendor"), "046d");
+        assert_eq!(
+            read_in(&sys, &udev),
+            Tablets {
+                known: vec![],
+                unknown: vec!["XP-Pen Deco 01 V3".into()]
+            }
+        );
+        let event = |n: u32, name: &str, keys: &[&str]| {
+            let dir = sys.join(format!("class/input/event{n}"));
+            write(&dir.join("dev"), &format!("13:{}", 64 + n));
+            write(&dir.join("device/name"), name);
+            let record: Vec<String> = keys.iter().map(|key| format!("E:{key}=1")).collect();
+            write(&udev.join(format!("c13:{}", 64 + n)), &record.join("\n"));
+        };
+        event(3, "Logitech USB Receiver", &["ID_INPUT_MOUSE"]);
+        event(
+            5,
+            "XP-Pen Deco 01 V3 stylus",
+            &["ID_INPUT", "ID_INPUT_TABLET"],
+        );
+        event(
+            6,
+            "XP-Pen Deco 01 V3 Pad",
+            &["ID_INPUT_TABLET", "ID_INPUT_TABLET_PAD"],
+        );
+        event(7, "OpenTabletDriver Virtual Tablet", &["ID_INPUT_TABLET"]);
+        assert_eq!(
+            read_in(&sys, &udev),
+            Tablets {
+                known: vec!["XP-Pen Deco 01 V3".into()],
+                unknown: vec![]
+            }
+        );
+        assert!(read_in(&root.join("missing"), &udev).is_empty());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

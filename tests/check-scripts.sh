@@ -259,6 +259,93 @@ report="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.unquote(sys.a
     && ! grep -qiE "lea|léa|marie|dupont|\btom\b" <<<"${report}"; } \
     && ok || fail "report-bug keeps a name: ${report}"
 
+# --- sterenn-ai-assistant: the AI assistant, in the account only -----------
+# Homebrew in a folder of its own; llmman's API answers through curl's stub:
+# a download in two parts, or an error when FAILING names it
+AI="${LIBEXEC}/sterenn-ai-assistant"
+mkdir -p "${T}/brew/bin" "${T}/ai-home"
+printf '#!/usr/bin/bash\necho "brew $*" >> "${LOG}"\n%s\n' \
+    'if [[ "$1" == list ]]; then grep -qxF "${@: -1}" "${T}/brewed" 2>/dev/null; fi' > "${T}/brew/bin/brew"
+printf '#!/usr/bin/bash\necho "goose-desktop root=${GOOSE_PATH_ROOT} keyring=${GOOSE_DISABLE_KEYRING:-}" >> "${LOG}"\n' \
+    > "${T}/brew/bin/goose-desktop"
+chmod +x "${T}/brew/bin/brew" "${T}/brew/bin/goose-desktop"
+stub uname 'echo "${MACHINE:-x86_64}"'
+stub curl 'url="" body=""
+while (( $# )); do case "$1" in -d) body="$2"; shift ;; http*) url="$1" ;; esac; shift; done
+echo "api ${url##*/} ${body}" >> "${LOG}"
+case "${url##*/}" in
+    pull)
+        [[ " ${FAILING:-} " != *" pull "* ]] || { echo "{\"error\":\"manifest unknown\"}"; exit 0; }
+        printf "%s\n" "{\"status\":\"pulling manifest\"}" \
+            "{\"status\":\"downloading\",\"digest\":\"a\",\"total\":600,\"completed\":200}" \
+            "{\"status\":\"downloading\",\"digest\":\"b\",\"total\":400,\"completed\":400}" \
+            "{\"status\":\"success\"}" ;;
+    generate) [[ " ${FAILING:-} " != *" generate "* ]] ;;
+esac'
+ai() { # [VAR=value...] args...
+    local env=()
+    while [[ "$1" == *=* ]]; do env+=("$1"); shift; done
+    run HOME="${T}/ai-home" STERENN_BREW_PREFIX="${T}/brew" "${env[@]}" "${AI}" "$@"
+}
+state="${T}/ai-home/.local/state/sterenn-ai"
+# Nothing installed yet: the three tools, the model server, the model
+: > "${T}/brewed"
+ai setup qwen3.5:9b-q4_K_M
+{ [[ "${status}" == 0 ]] && logged "brew install llmmanorg/tap/llmman" \
+    && logged "brew install ublue-os/tap/linux-mcp-server" \
+    && logged "brew install --cask ublue-os/tap/goose-linux" \
+    && logged "systemctl --user enable --now sterenn-llmman.service" \
+    && grep -qxF "step=ready" "${state}/state" \
+    && [[ "$(< "${state}/model")" == qwen3.5:9b-q4_K_M ]]; } \
+    && ok || fail "ai setup: ${output} $(tr '\n' ';' < "${LOG}")"
+# (the download's progress: its two parts summed, then ready)
+grep -q '"keep_alive":0' "${LOG}" && ok || fail "ai setup: the model was not started once"
+# Another model: the one before goes; what Homebrew already had stays
+printf '%s\n' llmman linux-mcp-server goose-linux > "${T}/brewed"
+ai setup granite4.2:8b-q4_K_M
+{ [[ "${status}" == 0 ]] && logged 'api delete {"model":"qwen3.5:9b-q4_K_M"}' \
+    && ! grep -q "^brew install" "${LOG}"; } \
+    && ok || fail "ai setup of another model: $(tr '\n' ';' < "${LOG}")"
+# A download that fails says so, for Tools
+ai FAILING=pull setup ministral-3:14b-instruct-q4_K_M
+{ [[ "${status}" == 1 ]] && grep -qxF "step=failed" "${state}/state" \
+    && grep -qxF "error=download" "${state}/state"; } \
+    && ok || fail "ai setup with a failed download: ${status} $(tr '\n' ';' < "${state}/state")"
+ai FAILING=generate setup granite4.2:8b-q4_K_M
+grep -qxF "error=start" "${state}/state" && ok || fail "ai setup: a model that does not start"
+# Not a model's reference, or not an x86_64 computer: nothing installed
+refused() { # what was asked
+    { [[ "${status}" == 1 ]] && ! grep -q "^brew install\|^systemctl" "${LOG}"; } \
+        && ok || fail "ai $1: $(tr '\n' ';' < "${LOG}")"
+}
+ai setup 'x","stream":false'
+refused "setup with a quote"
+ai MACHINE=aarch64 setup granite4.2:8b-q4_K_M
+refused "setup on aarch64"
+# Goose: its own profile, the local model, only the read-only tools
+ai setup granite4.2:8b-q4_K_M
+ai open
+config="${T}/ai-home/.local/share/sterenn-ai/goose/config/config.yaml"
+{ [[ "${status}" == 0 ]] && logged "goose-desktop root=${T}/ai-home/.local/share/sterenn-ai/goose keyring=1" \
+    && grep -qxF "GOOSE_MODEL: granite4.2:8b-q4_K_M" "${config}" \
+    && grep -qxF "OLLAMA_HOST: http://127.0.0.1:17434" "${config}" \
+    && python3 -I -c 'import sys
+text = open(sys.argv[1]).read()
+developer = text.split("  developer:")[1].split("\n  linux-mcp-server:")[0]
+sys.exit("enabled: false" not in developer or "- FIXED" not in text)' "${config}"; } \
+    && ok || fail "ai open: ${output} $(tr '\n' ';' < "${LOG}")"
+# Remove: the model, the server, and only what setup installed
+printf '%s\n' "formula llmman" "cask goose-linux" > "${state}/installed"
+mkdir -p "${T}/ai-home/.local/share/llmman/store"
+ai remove
+{ [[ "${status}" == 0 ]] && logged 'api delete {"model":"granite4.2:8b-q4_K_M"}' \
+    && logged "systemctl --user disable --now sterenn-llmman.service" \
+    && logged "brew uninstall --formula llmman" && logged "brew uninstall --cask goose-linux" \
+    && ! grep -q "brew uninstall --formula linux-mcp-server" "${LOG}" \
+    && [[ ! -e "${state}" && ! -e "${T}/ai-home/.local/share/llmman" \
+        && ! -e "${T}/ai-home/.local/share/sterenn-ai" ]]; } \
+    && ok || fail "ai remove: ${output} $(tr '\n' ';' < "${LOG}")"
+
 # --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
 # The bucket as it was before the promotion of 2026-12-06, the two new ISOs
 # (sparse files of their real sizes); each upload runs before the other's

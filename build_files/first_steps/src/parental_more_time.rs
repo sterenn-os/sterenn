@@ -45,8 +45,6 @@ impl App {
     /// "More time…" on a child's page: the page, from the usual amount
     pub(super) fn open_more_time(&mut self, user: String) {
         self.extra = 30;
-        self.extra_typed = None;
-        self.extra_wrong = None;
         self.no_limit = false;
         self.keep_bedtime = true;
         self.child = ChildTime::read(&user);
@@ -102,27 +100,6 @@ impl App {
         )
     }
 
-    /// The more time typed, taken; false: it was wrong (said under its
-    /// field)
-    pub(super) fn commit_extra(&mut self) -> bool {
-        let Some(typed) = self.extra_typed.take() else {
-            return true;
-        };
-        let wrong = match Field::Limit(Days::ALL).parse(&typed) {
-            Some(minutes) if minutes > EXTRA_MAX => {
-                self.extra = EXTRA_MAX;
-                Some(tr("At most 4 h. For more, turn on No limit today."))
-            }
-            Some(minutes) => {
-                self.extra = minutes.max(EXTRA_MIN);
-                None
-            }
-            None => Some(tr("Type a duration, for example 45 or 1:20.")),
-        };
-        self.extra_wrong = wrong.map(str::to_owned);
-        wrong.is_none()
-    }
-
     /// The child's window: a parent gives more time with their password
     pub(super) fn more_time(&self) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
@@ -145,79 +122,29 @@ impl App {
             return self.code_step(picture, &name);
         }
         let on = !self.no_limit && !self.busy;
-        // The amount: - and +, a field to type it in, then ready-made ones
-        let shown = self
-            .extra_typed
-            .clone()
-            .unwrap_or_else(|| duration(u64::from(self.extra) * 60));
-        let step = |icon: &'static str, up: bool| {
-            let name = if up { tr("More time") } else { tr("Less time") };
-            widget::button::icon(widget::icon::from_name(icon))
-                .name(name)
-                .tooltip(name)
-                .on_press_maybe(on.then_some(Message::ExtraStep(up)))
+        // The amounts, and no limit for the day: one choice, each as wide
+        // as its words (as wide as each other, "Kein Limit" would not fit
+        // next to "15 Min."; the tests check the row fits the window)
+        let mut labels: Vec<String> = EXTRA_CHOICES
+            .map(|minutes| duration(u64::from(minutes) * 60))
+            .to_vec();
+        labels.push(tr("No limit").to_owned());
+        let picked = if self.no_limit {
+            EXTRA_CHOICES.len()
+        } else {
+            EXTRA_CHOICES
+                .iter()
+                .position(|minutes| *minutes == self.extra)
+                .unwrap_or(1)
         };
-        let mut field = style::text_field("", shown)
-            .select_on_focus(true)
-            .width(Length::Fixed(96.0));
-        if on {
-            field = field
-                .on_input(Message::ExtraEdit)
-                .on_submit(|_| Message::ExtraCommit)
-                .on_unfocus(Message::ExtraCommit);
-        }
-        let amount = settings::item_row(vec![
-            style::row_title(tr("Extra time"))
-                .width(Length::Fill)
-                .into(),
-            stepper(
-                step("list-remove-symbolic", false),
-                field,
-                step("list-add-symbolic", true),
-            ),
-        ])
-        .align_y(Alignment::Center);
-        let choices = EXTRA_CHOICES
-            .into_iter()
-            .fold(
-                widget::row::with_capacity(EXTRA_CHOICES.len()).spacing(space_xxs),
-                |row, minutes| {
-                    let label = duration(u64::from(minutes) * 60);
-                    let picked = self.extra_typed.is_none() && self.extra == minutes;
-                    // Same width each, the text centered, as high as the
-                    // buttons (32 pixels)
-                    let class = if picked {
-                        theme::Button::Suggested
-                    } else {
-                        theme::Button::Standard
-                    };
-                    row.push(
-                        widget::button::custom(
-                            text::body(label.clone()).center().width(Length::Fill),
-                        )
-                        .padding([5.5, 8.0])
-                        .width(Length::Fill)
-                        .class(class)
-                        .name(label)
-                        .on_press_maybe(on.then_some(Message::Extra(minutes))),
-                    )
-                },
-            )
-            .width(Length::Fill);
-        let no_limit = style::switch_row(
-            settings::item_row(vec![
-                two_lines(
-                    tr("No limit today"),
-                    tr("Bedtime included, until tomorrow morning").to_owned(),
-                ),
-                widget::toggler(self.no_limit)
-                    .on_toggle_maybe((!self.busy).then_some(Message::NoLimit))
-                    .into(),
-            ])
-            .spacing(space_s),
-            tr("No limit today"),
-            (!self.busy).then_some(Message::NoLimit(!self.no_limit)),
-        );
+        let choices =
+            widget::container(style::choices_owned(labels, picked, !self.busy, |index| {
+                match EXTRA_CHOICES.get(index) {
+                    Some(minutes) => Message::Extra(*minutes),
+                    None => Message::NoLimit,
+                }
+            }))
+            .center_x(Length::Fill);
         // Only with bedtime hours: whether the more time goes past them
         let bedtime = self
             .child
@@ -242,11 +169,8 @@ impl App {
                     on.then_some(Message::KeepBedtime(!self.keep_bedtime)),
                 )
             });
-        let section = settings::section()
-            .add(style::with_field_error(amount, self.extra_wrong.as_deref()))
-            .add(choices)
-            .add_maybe(bedtime)
-            .add(no_limit);
+        // Kept with no limit chosen, faded: nothing moves
+        let section = bedtime.map(|bedtime| settings::section().add(bedtime));
 
         // Now, and once given
         let (status, after) = self
@@ -283,7 +207,8 @@ impl App {
                     )
                     .push_maybe(status.map(centered)),
             )
-            .push(section);
+            .push(choices)
+            .push_maybe(section);
         if let Some(after) = after {
             column = column.push(text::body(after).center().width(Length::Fill));
         }
@@ -305,17 +230,7 @@ impl App {
             .push(give);
         // On a small screen or a large scale the rows scroll, the buttons
         // stay in sight below them
-        fn fit<'a>(content: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
-            widget::container(content)
-                .max_width(420.0)
-                .apply(widget::container)
-                .center_x(Length::Fill)
-                .into()
-        }
-        widget::column::with_capacity(2)
-            .push(widget::scrollable(fit(column)).height(Length::Fill))
-            .push(fit(buttons))
-            .into()
+        style::above_buttons(column, buttons, 460.0)
     }
 }
 
@@ -383,7 +298,7 @@ impl ChildTime {
             // From the parent's account, once the session has closed
             Some(
                 tr(match block {
-                    parental_rules::Block::Limit => "Screen time is used up for today.",
+                    parental_rules::Block::Limit => "Screen time is over for today.",
                     parental_rules::Block::Bedtime => "It is bedtime.",
                 })
                 .to_owned(),

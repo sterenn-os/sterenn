@@ -81,13 +81,13 @@ Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os ma
 Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
 
 ## Ferramentas do Sterenn OS {#tools}
-As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Cada bloco abre uma ferramenta:
+As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Os quatro cartões grandes no alto abrem o que você mais usa: instalar aplicativos, proteger seus arquivos, o controle parental e a aparência, **Do seu jeito** (**Aplicativos web** numa conta que não é de um responsável). As atualizações não têm cartão: elas são feitas sozinhas, e o alto da caixa de ferramentas avisa quando uma precisa de você. As outras ferramentas ficam embaixo, em três listas:
 
-- **No dia a dia**: atualizar, instalar aplicativos, apps da web, liberar espaço, proteger seus arquivos, imprimir e digitalizar.
-- **Meu computador**: o controle parental, a aparência e a sua imagem, o que há dentro, a bateria, outros discos, o driver NVIDIA, trocar de computador, as fontes da Microsoft.
+- **Aplicativos e arquivos**: apps da web, liberar espaço, trocar de computador, outros discos, as fontes da Microsoft.
+- **Meu computador**: as atualizações, imprimir e digitalizar, o que há dentro, a bateria, o driver NVIDIA.
 - **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
 
-!shot toolbox | A caixa de ferramentas: um lembrete de que seus arquivos ainda não estão protegidos, um campo de busca e um bloco por ferramenta com seu estado. | A caixa de ferramentas das Ferramentas do Sterenn OS.
+!shot toolbox | A caixa de ferramentas: um lembrete de que seus arquivos ainda não estão protegidos, um campo de busca, quatro cartões grandes com seu estado e depois as outras ferramentas em três listas. | A caixa de ferramentas das Ferramentas do Sterenn OS.
 
 - Uma linha no alto avisa quando algo precisa da sua atenção, com o botão que resolve.
 - Digite no campo de busca para encontrar uma ferramenta: “impressora”, “backup”…
@@ -107,9 +107,9 @@ Clique no botão de energia, na ponta direita do painel:
 > note: **Bom saber.** Uma atualização baixada é instalada quando o computador reinicia. Não é preciso mais nada: veja [Atualizações](../updates/).
 
 ## O tour de primeiros passos {#tour | O tour de primeiros passos}
-No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS ou Linux), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e as Ferramentas do Sterenn OS, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
+No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e as Ferramentas do Sterenn OS, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
 
-!shot welcome | A primeira página do tour: de onde você vem (Windows, macOS ou Linux), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
+!shot welcome | A primeira página do tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
 
 Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim da caixa de ferramentas.
 

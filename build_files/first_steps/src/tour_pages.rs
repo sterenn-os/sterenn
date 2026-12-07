@@ -12,16 +12,20 @@ pub(super) enum Origin {
     Windows,
     Mac,
     Linux,
+    /// A tablet or a phone, or a first computer: nothing to compare with
+    Phone,
 }
 
 impl Origin {
-    pub(super) const ALL: [Origin; 3] = [Origin::Windows, Origin::Mac, Origin::Linux];
+    pub(super) const ALL: [Origin; 4] =
+        [Origin::Windows, Origin::Mac, Origin::Linux, Origin::Phone];
 
     pub(super) fn key(self) -> &'static str {
         match self {
             Origin::Windows => "windows",
             Origin::Mac => "macos",
             Origin::Linux => "linux",
+            Origin::Phone => "phone",
         }
     }
 
@@ -41,7 +45,12 @@ impl Origin {
             Origin::Linux => (
                 "utilities-terminal-symbolic",
                 "Linux",
-                "What is different from your distribution",
+                "What is different here",
+            ),
+            Origin::Phone => (
+                "smartphone-symbolic",
+                "Tablet, phone",
+                "Or a first computer",
             ),
         }
     }
@@ -92,6 +101,17 @@ impl Try {
                 "Take a screenshot",
                 "Super + Shift + S, or the Print Screen key",
             ),
+        }
+    }
+
+    /// The symbol in front of its row
+    pub(super) fn symbol(self) -> &'static str {
+        match self {
+            Try::Launcher => "system-search-symbolic",
+            Try::AppLibrary => "view-app-grid-symbolic",
+            Try::Workspaces => "preferences-workspaces-symbolic",
+            Try::Tiling => "preferences-window-management-symbolic",
+            Try::Screenshot => "camera-photo-symbolic",
         }
     }
 
@@ -346,11 +366,11 @@ pub(super) fn linux_rows() -> Vec<Row> {
 }
 
 /// Where everything is, for someone new: each row has its "Try" button
-/// when there is something to try (the "Try it" page of the tour when
-/// nobody said where they come from)
-pub(super) fn bearings(origin: Origin) -> Page {
+/// when there is something to try. Nothing to compare with (a tablet, a
+/// phone, or nobody said): the "Try it" page
+pub(super) fn bearings(origin: Option<Origin>) -> Page {
     let rows = match origin {
-        Origin::Linux => {
+        Some(Origin::Linux) => {
             let mut rows = linux_rows();
             rows.insert(
                 1,
@@ -361,7 +381,7 @@ pub(super) fn bearings(origin: Origin) -> Page {
             );
             rows
         }
-        Origin::Mac => vec![
+        Some(Origin::Mac) => vec![
             row(
                 "Command key → Ctrl, most of the time",
                 "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S",
@@ -392,7 +412,7 @@ pub(super) fn bearings(origin: Origin) -> Page {
             ),
             tiling_row("Split View → tiling", TILING),
         ],
-        Origin::Windows => vec![
+        Some(Origin::Windows) => vec![
             row_button(
                 "Windows key → the Super key",
                 "It opens the launcher, like the Start menu: type the name of an app",
@@ -426,17 +446,29 @@ pub(super) fn bearings(origin: Origin) -> Page {
                 Action::Try(Try::Screenshot),
             ),
         ],
+        Some(Origin::Phone) | None => {
+            return Page {
+                note: Some(SHORTCUTS_NOTE),
+                ..Page::new(
+                    "Try it, it is safe",
+                    Some("Each button does the real thing."),
+                    Body::Try,
+                )
+            };
+        }
     };
     Page {
         note: Some(SHORTCUTS_NOTE),
         ..Page::new(
             match origin {
-                Origin::Mac => "Your bearings from the Mac",
-                Origin::Windows => "Your bearings from Windows",
-                Origin::Linux => "What is different here",
+                Some(Origin::Mac) => "Your bearings from the Mac",
+                Some(Origin::Windows) => "Your bearings from Windows",
+                _ => "What is different here",
             },
             Some(match origin {
-                Origin::Linux => "Another Linux, with its own habits, and an app for each of them.",
+                Some(Origin::Linux) => {
+                    "Another Linux, with its own habits, and an app for each of them."
+                }
                 _ => "What changes, and what stays the same. Try it, it is safe.",
             }),
             Body::Rows(rows),
@@ -509,8 +541,8 @@ pub(super) fn belongings_rows() -> Vec<Row> {
 }
 
 /// The pages of a tour. The first steps adapt to the person: the first page
-/// asks where they come from (Windows, macOS or Linux, for the bearings
-/// page), and those coming from Linux how well they know it: five short
+/// asks where they come from (Windows, macOS, Linux, or a tablet or a phone,
+/// for the bearings page), and those coming from Linux how well they know it: five short
 /// pages, or three for the experienced. A child (an account with parental
 /// controls rules) is asked nothing and gets its own first steps
 pub(super) fn pages(
@@ -560,19 +592,7 @@ pub(super) fn pages(
                     Body::Profiles,
                 )
             };
-            // Nobody said where they come from: the shortcuts to try
-            let bearings = match origin {
-                Some(origin) => bearings(origin),
-                None => Page {
-                    note: Some(SHORTCUTS_NOTE),
-                    ..Page::new(
-                        "Try it, it is safe",
-                        Some("Each button does the real thing."),
-                        Body::Try,
-                    )
-                },
-            };
-            vec![welcome, look, desktop, apps, bearings, ready]
+            vec![welcome, look, desktop, apps, bearings(origin), ready]
         }
         Mode::Live => vec![
             Page::new(
@@ -680,7 +700,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Files, photos from a phone, bookmarks and email from before",
     "Show me how",
     "Protect your files",
-    "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder.",
+    "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online.",
     "Set up backups",
     "Who uses this computer?",
     "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow.",
@@ -714,5 +734,18 @@ mod tests {
         let cards = super::HIGHLIGHTS.len();
         assert_eq!(cards % 2, 0, "{cards} cards leave a hole");
         assert!(cards <= 10, "{cards} cards do not fit without scrolling");
+    }
+
+    /// Where the person comes from is read back from its key, and only
+    /// those who have another system to compare with get a comparison
+    #[test]
+    fn origins() {
+        use super::*;
+        for origin in Origin::ALL {
+            assert_eq!(Origin::from_key(origin.key()), Some(origin));
+            let compared = matches!(bearings(Some(origin)).body, Body::Rows(_));
+            assert_eq!(compared, origin != Origin::Phone, "{origin:?}");
+        }
+        assert!(matches!(bearings(None).body, Body::Try));
     }
 }

@@ -11,6 +11,7 @@
 // forever).
 
 use super::*;
+use crate::style::STATUS_HEIGHT;
 use std::collections::BTreeMap;
 
 pub const TEXTS: &[&str] = &[
@@ -22,12 +23,6 @@ pub const TEXTS: &[&str] = &[
     "It starts at the next restart. Nothing urgent.",
     "Restart",
 ];
-
-/// The height of the zone: a card of two lines and its buttons (the
-/// toolbox of a laptop with an NVIDIA card and other disks still fits
-/// without scrolling in the window COSMIC opens on a 1080p screen, 693 px
-/// high)
-const STATUS_HEIGHT: f32 = 50.0;
 
 /// The width of the card
 const CARD_WIDTH: f32 = 720.0;
@@ -126,10 +121,8 @@ impl Page {
                 Backup::Never => Some(Alert {
                     tool,
                     title: tr("Your files are not protected yet").to_owned(),
-                    caption: tr(
-                        "A USB drive is enough to keep a copy of them, made again every day.",
-                    )
-                    .to_owned(),
+                    caption: tr("A copy every day on a USB drive, a disk, your network or online.")
+                        .to_owned(),
                     button: "Set up",
                     action: Message::Backups,
                 }),

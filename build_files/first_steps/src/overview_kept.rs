@@ -162,7 +162,14 @@ pub fn keep(kept: &Kept) {
     let tiles = kept
         .tiles
         .iter()
-        .map(|(tool, summary)| (tool.name().to_owned(), summary.clone()))
+        .map(|(tool, summary)| {
+            // A change under way is over by the next window
+            let summary = match summary {
+                Summary::Working(_) => Summary::Unknown,
+                other => other.clone(),
+            };
+            (tool.name().to_owned(), summary)
+        })
         .collect();
     let alerts = kept
         .alerts

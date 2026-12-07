@@ -86,25 +86,28 @@ sizes, the way back, the errors, the texts.
 
 ### Sterenn OS Tools (`tools.rs`)
 
-A toolbox of tiles named after what people want to do. The tools are
-listed in `tool_list.rs` and drawn by `tools_view.rs`; their code and
-state live in a few pages, and a tool may show parts of several.
+A toolbox named after what people want to do: the tools a family uses
+most as four big cards (`ESSENTIALS`), every other one as a row of its
+group's list. The tools are listed in `tool_list.rs` and drawn by
+`tools_view.rs`; their code and state live in a few pages, and a tool may
+show parts of several.
 
 | Group | Tools | Page |
 | --- | --- | --- |
-| Every day | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
+| Apps and files | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
 | | Web apps | `webapps.rs`, `webapp_*.rs` |
-| | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Protect your files | `overview.rs` |
-| | Print and scan | `more.rs` |
-| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
-| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
-| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
+| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Microsoft fonts | `more.rs` |
+| My computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
 | | Parental controls | Opens the Parental controls app |
+| | Make it yours, Print and scan, What's inside, Spare the battery, NVIDIA driver | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
+| | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed); ROG Control Center on What's inside of an ASUS laptop | `more_devices.rs` |
+| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
-| | Get help | `help.rs` |
+| | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
 
 | Command | What it does |
@@ -221,7 +224,7 @@ administrator's password. Each script accepts only the changes it lists
 | Helper | For | Changes |
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
-| `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key |
+| `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
 | `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time" | More time today, asked with a password every time |
 | `sterenn-parental-extend-code` | "More time" | The same with the parental code: no password asked, the service checks the code |
@@ -245,6 +248,8 @@ refuse everything else.
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language |
+| `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
+| `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
 | `sterenn-appimage-update.timer` (user) | Daily | Updates the AppImages added with Gear Lever |
 | `sterenn-flatpak-catalog.service` | At boot, until the catalog is there | Downloads Flathub's app catalog before the first-boot apps, so that COSMIC Store is ready at the first login |
 | `sterenn-flatpark-off.service` | At boot, once | Turns off the FlatPark remote that older images turned on |
@@ -263,6 +268,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
+| `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
 | `sterenn-vm-display` | The session, in a virtual machine | The screen follows the size of the window |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |

@@ -377,8 +377,8 @@ msgstr "Il tuo aspetto è pronto"
 msgid "Your apps are installed"
 msgstr "Le tue app sono installate"
 
-msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
-msgstr "Collega una chiavetta USB e attiva i backup automatici: Déjà Dup conserva una copia della tua cartella personale."
+msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
+msgstr "Attiva i backup automatici: Déjà Dup conserva una copia della tua cartella personale su una chiavetta USB, la tua rete o online."
 
 msgid "Set up backups"
 msgstr "Configura i backup"
@@ -427,6 +427,12 @@ msgstr "I tuoi punti di riferimento da Windows"
 
 msgid "Your bearings from the Mac"
 msgstr "I tuoi punti di riferimento dal Mac"
+
+msgid "Tablet, phone"
+msgstr "Tablet, telefono"
+
+msgid "Or a first computer"
+msgstr "O un primo computer"
 
 msgid "Office"
 msgstr "Ufficio"
@@ -679,9 +685,6 @@ msgstr "Altri strumenti"
 
 msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
 msgstr "Homebrew è ancora in configurazione: potrai scegliere gli editor di codice e gli strumenti del terminale tra qualche minuto."
-
-msgid "What is different from your distribution"
-msgstr "Cosa cambia rispetto alla tua distribuzione"
 
 msgid "Videos and streaming"
 msgstr "Video e streaming"

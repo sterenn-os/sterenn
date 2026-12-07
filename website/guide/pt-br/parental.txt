@@ -5,7 +5,7 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 > note: **Antes de começar.** Você precisa de uma conta de responsável, ou seja, uma conta de administrador: a criada na instalação do Sterenn OS é uma delas. Dê a ela uma senha que seus filhos não saibam, ou eles poderiam mudar as próprias regras.
 
-Para abrir o **Controle parental**, clique no bloco dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
+Para abrir o **Controle parental**, clique no cartão dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
 Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
 
@@ -24,7 +24,7 @@ Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas re
 
 A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
 
-> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
+> note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e **Aplicativos aprovados por um responsável**. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 
 Uma criança esqueceu a senha? Veja [Mudar ou redefinir uma senha](../family/#password).
 
@@ -36,14 +36,14 @@ Cada dia da semana tem o próprio tempo.
 3. Clique em um dia, ou em um dos botões abaixo dos dias: **Dias de aula**, **Fim de semana** ou **Todos os dias**.
 4. Ajuste o tempo com **−** e **+**, ou digite-o, por exemplo `45` ou `1:20`.
 
-!shot parental-child | A aba Tempo de tela de Léa: 2 h nos dias de aula, 3 h na quarta e no fim de semana, depois Sem computador à noite. | A página de uma criança: o tempo de tela de cada dia, e a hora de dormir.
+!shot parental-child | A aba Tempo de tela de Léa: 2 h nos dias de aula, 3 h na quarta e no fim de semana, depois Quando o tempo de tela acaba. | A página de uma criança: o tempo de tela de cada dia, e o que acontece quando ele acaba.
 
 > note: **Bom saber.** Só conta o tempo diante da tela: quando outra pessoa usa o computador, ou quando a tela está bloqueada, o tempo para. A criança é avisada 10, 5 e 1 minuto antes do fim.
 
 ## Definir a hora de dormir {#bedtime | Hora de dormir}
 À noite, a sessão da criança se fecha e a tela de login a recusa até de manhã.
 
-1. Na página da criança, aba **Tempo de tela**, ative **Sem computador à noite**.
+1. Na página da criança, aba **Noite**, ative **Sem computador à noite**.
 2. Ajuste o horário das **Noites antes de aula** (de domingo a quinta) e o de **Sexta e sábado**.
 3. Ajuste o horário da manhã em **Até de manhã, às**.
 
@@ -68,7 +68,7 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
 3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos.
 
-!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Quando o tempo de tela acaba e Pasta Família. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Pasta Família. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -81,7 +81,7 @@ Ao lado de alguns aplicativos, uma idade como 15+ é a idade recomendada pela lo
 A mesma aba define a **Pasta Família**: desativada, a criança só pode abrir os arquivos que estão nela. Veja [A pasta Família](../family/#family-folder).
 
 ## Quando o tempo de tela acaba {#homework | Tempo acabado}
-Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **Aplicativos**, **Quando o tempo de tela acaba** oferece duas outras opções:
+Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **Tempo de tela**, **Quando o tempo de tela acaba** oferece duas outras opções:
 
 - **Aplicativos para a escola**, para deixar terminar a lição de casa: a sessão continua aberta só com os aplicativos e sites da escola. Escolha-os em **Aplicativos sempre permitidos** (no início: LibreOffice, GCompris e Scratch) e em **Sites sempre permitidos**, por exemplo o site da escola. Os outros aplicativos se fecham, e a criança é avisada um minuto antes.
 - **Só avisar**, para adolescentes: a sessão continua aberta, e a criança é avisada de que o tempo acabou. O tempo acima do limite aparece em amarelo na aba **Histórico**.
@@ -94,12 +94,12 @@ Na hora de dormir, a sessão se fecha do mesmo jeito.
 A criança pede, e um responsável concede no computador da criança, ou da própria conta.
 
 1. A criança clica em **Pedir mais tempo**, no tempo restante no alto da tela.
-2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h**, **2 h**, ou digite-a. Para o resto do dia, ative **Sem limite hoje**.
+2. Na janela **Mais tempo para** seguido do nome da criança, escolha uma duração: **15 min**, **30 min**, **1 h** ou **2 h**, ou **Sem limite** para o resto do dia.
 3. Clique em **Dar 30 min** (o botão mostra a duração escolhida), escolha sua conta e digite sua senha.
 
-!shot parental-more-time | Mais tempo para Tom: 30 min escolhido entre 15 min, 30 min, 1 h e 2 h, o novo horário de fechamento e Dar 30 min. | A janela Mais tempo, na tela da criança.
+!shot parental-more-time | Mais tempo para Tom: 30 min escolhido entre 15 min, 30 min, 1 h, 2 h e Sem limite, o novo horário de fechamento e Dar 30 min. | A janela Mais tempo, na tela da criança.
 
-É possível dar no máximo 4 h de uma vez. Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
+Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
 
 ### Da sua conta
 A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
@@ -121,7 +121,7 @@ A aba **Histórico** guarda um ano de tempo de tela.
 
 !shot parental-history | A aba Histórico de Léa, por semana: uma barra para cada dia, o total da semana e os aplicativos mais usados. | Uma semana de tempo de tela, com os aplicativos mais usados.
 
-Quando você deu tempo extra nos últimos dois dias, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
+Quando você deu tempo extra hoje ou ontem, **Tempo extra dado** diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.
 
 ## Verificar a configuração da família {#checkup | Verificação da família}
 No alto do início do **Controle parental**, um cartão mostra quantos pontos há a verificar, ou uma linha diz que está tudo em ordem. Clique em **Ver a verificação** para vê-los, primeiro os pontos a verificar:
@@ -133,6 +133,7 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - O filtro da web funcionando para cada criança que o tem.
 - Um backup recente dos seus próprios arquivos.
 - Os códigos dos responsáveis errados do dia.
+- Uma data adiantada na última semana, com o tempo usado com essa data.
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
@@ -162,11 +163,12 @@ A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativo
 ## O que o controle parental não consegue impedir {#limits | Os limites}
 Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.
 
-- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável, e o tempo já usado continua contado mesmo se o relógio estiver errado ao ligar.
+- O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado.
 - O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.
-- Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede isso, e **Aplicativos aprovados por um responsável** impede que ele seja instalado.
+- Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
+- Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família avisa, com o tempo usado com essa data.
 
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.
 

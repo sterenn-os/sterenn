@@ -33,11 +33,23 @@ fn frozen(cgroup: &str, events: impl FnOnce(&str) -> Option<String>) -> bool {
 
 /// Whether the lock screen runs in an account's sessions
 pub(super) fn locker_running(uid: u32) -> bool {
-    let read = |path: &str| std::fs::read_to_string(path).ok();
-    parental_apps::processes(uid).into_iter().any(|process| {
+    locker_among(&parental_apps::processes(uid), |path| {
+        std::fs::read_to_string(path).ok()
+    })
+}
+
+/// The same among processes, their /proc and /sys files read with `read`.
+/// Only the system's own program counts: not a copy, nor another program
+/// put at its path in a sandbox
+fn locker_among(
+    processes: &[parental_apps::Process],
+    read: impl Fn(&str) -> Option<String>,
+) -> bool {
+    processes.iter().any(|process| {
         process.exe.as_deref() == Some(Path::new(LOCKER))
+            && process.host_program
             && read(&format!("/proc/{}/stat", process.pid)).is_some_and(|s| running(&s))
-            && !read(&format!("/proc/{}/cgroup", process.pid)).is_some_and(|c| frozen(&c, read))
+            && !read(&format!("/proc/{}/cgroup", process.pid)).is_some_and(|c| frozen(&c, &read))
     })
 }
 
@@ -72,5 +84,45 @@ mod tests {
         assert!(!frozen(cgroup, events("0")));
         assert!(!frozen(cgroup, |_| None));
         assert!(!frozen("", |_| panic!("no group to read")));
+    }
+
+    #[test]
+    fn the_lock_screen_runs() {
+        use parental_apps::Process;
+        use std::path::PathBuf;
+        let locker = |pid, host_program| Process {
+            pid,
+            exe: Some(PathBuf::from(LOCKER)),
+            host_program,
+            ..Process::default()
+        };
+        let files = |path: &str| match path {
+            "/proc/10/stat" => Some("10 (cosmic-greeter) S 1".to_owned()),
+            "/proc/11/stat" => Some("11 (cosmic-greeter) T 1".to_owned()),
+            "/proc/10/cgroup" | "/proc/11/cgroup" => Some("0::/user.slice/a.scope\n".to_owned()),
+            "/sys/fs/cgroup/user.slice/a.scope/cgroup.events" => Some("frozen 0\n".to_owned()),
+            _ => None,
+        };
+        assert!(locker_among(&[locker(10, true)], files));
+        // A copy, or another program at its path in a sandbox
+        assert!(!locker_among(&[locker(10, false)], files));
+        // Stopped, gone meanwhile, another program
+        assert!(!locker_among(&[locker(11, true)], files));
+        assert!(!locker_among(&[locker(12, true)], files));
+        let other = Process {
+            exe: Some(PathBuf::from("/usr/bin/sleep")),
+            ..locker(10, true)
+        };
+        assert!(!locker_among(&[other], files));
+        assert!(!locker_among(&[], files));
+        // Frozen with its control group
+        let frozen_group = |path: &str| {
+            if path.ends_with("cgroup.events") {
+                Some("frozen 1\n".to_owned())
+            } else {
+                files(path)
+            }
+        };
+        assert!(!locker_among(&[locker(10, true)], frozen_group));
     }
 }

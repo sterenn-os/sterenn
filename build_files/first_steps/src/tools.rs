@@ -28,6 +28,7 @@ use sterenn_apps::{
     page_keys, process, style, system, toggle, units,
 };
 
+mod ai;
 mod common;
 mod disks;
 mod help;
@@ -36,6 +37,8 @@ mod maintenance;
 mod more;
 mod overview;
 mod quick;
+#[cfg(test)]
+mod text_width;
 mod tool_list;
 mod tool_steps;
 mod tools_account;
@@ -55,7 +58,7 @@ mod webapp_site;
 mod webapps;
 mod when;
 use i18n::tr;
-pub use tool_list::{GROUPS, Tool};
+pub use tool_list::{CARDS, ESSENTIALS, GROUPS, Tool};
 use tools_view::*;
 
 /// The window's own texts; each page lists its own, and the tools theirs
@@ -63,7 +66,7 @@ use tools_view::*;
 const TEXTS: &[&str] = &[
     "Sterenn OS Tools",
     SWITCH_USER_FAILED,
-    "A padlock marks what asks for {}'s password.",
+    "A padlock marks what asks for {}’s password.",
     "A padlock marks what asks for the password of a parent or an administrator.",
     "Toolbox",
     "Open the guide",
@@ -118,7 +121,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             maintenance::TEXTS,
             more::TEXTS,
             more::NAME_TEXTS,
+            more::DEVICES_TEXTS,
             help::TEXTS,
+            ai::TEXTS,
             housekeeping::TEXTS,
             failure::TEXTS,
             overview::TEXTS,
@@ -585,6 +590,7 @@ impl App {
 fn more_part(tool: Tool) -> more::Part {
     match tool {
         Tool::Print => more::Part::Print,
+        Tool::Tablet => more::Part::Tablet,
         Tool::Transfer => more::Part::Transfer,
         Tool::Inside => more::Part::Inside,
         Tool::Battery => more::Part::Battery,
@@ -767,12 +773,18 @@ impl Application for App {
                 _ => None,
             })
         });
+        // The AI assistant being set up: its progress, every second
+        let ai = self.help.ai.watching().then(|| {
+            cosmic::iced::time::every(std::time::Duration::from_secs(1))
+                .map(|_| Message::Help(help::Message::Ai(ai::Message::Read)))
+        });
         cosmic::iced::Subscription::batch(
             [
                 Some(self.updates.subscription(shown).map(Message::Updates)),
                 Some(back),
                 Some(page_keys::keys().map(Message::Page)),
                 arrows,
+                ai,
             ]
             .into_iter()
             .flatten(),

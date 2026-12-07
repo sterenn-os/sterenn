@@ -7,12 +7,11 @@
 // Tools shows its alerts.
 
 use super::*;
+use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
 use sterenn_apps::parental_code;
 
-/// The height of the home page's status, a card or a line (Tools' too)
-const STATUS_HEIGHT: f32 = 50.0;
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
 #[derive(Clone, Debug)]
@@ -47,22 +46,32 @@ pub(super) struct Facts {
 pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Message> {
     Task::perform(
         async move {
-            tokio::task::spawn_blocking(move || Facts {
-                no_password: adults
-                    .into_iter()
-                    .filter(|user| password_mode(user) == Some(NO_PASSWORD))
-                    .collect(),
-                filter_down: filtered
-                    .into_iter()
-                    .filter(|user| !filter_runs(user))
-                    .collect(),
-                service_down: output(
-                    "systemctl",
-                    &["is-active", "sterenn-parental-controls.service"],
-                )
-                .is_none(),
-                backup: last_backup(),
-                wrong_codes: wrong_codes(),
+            tokio::task::spawn_blocking(move || {
+                // What the service said at its last tick: nothing yet just
+                // after it started
+                let (stuck, filter_works) = std::fs::read_to_string(parental_rules::ALIVE_PATH)
+                    .ok()
+                    .zip(Now::read())
+                    .and_then(|(text, now)| parental_rules::alive(&text, now.unix))
+                    .unwrap_or((false, true));
+                Facts {
+                    no_password: adults
+                        .into_iter()
+                        .filter(|user| password_mode(user) == Some(NO_PASSWORD))
+                        .collect(),
+                    filter_down: filtered
+                        .into_iter()
+                        .filter(|user| !filter_works || !filter_runs(user))
+                        .collect(),
+                    service_down: stuck
+                        || output(
+                            "systemctl",
+                            &["is-active", "sterenn-parental-controls.service"],
+                        )
+                        .is_none(),
+                    backup: last_backup(),
+                    wrong_codes: wrong_codes(),
+                }
             })
             .await
             .unwrap_or_default()
@@ -290,7 +299,7 @@ impl App {
             [] => Point::new(
                 Level::Fine,
                 tr("Passwords"),
-                tr("Every adult has one: a child cannot open their account."),
+                tr("Every adult has one: a child cannot open an adult’s account."),
             ),
             [one] => Point::new(
                 Level::Warn,
@@ -404,7 +413,7 @@ impl App {
                 .align_y(Alignment::Center)
                 .push(status_icon(Level::Fine, 20))
                 .push(text::body(tr("Everything is in order")))
-                .push(widget::button::link(tr("See the check-up")).on_press(open))
+                .push(widget::button::standard(tr("See the check-up")).on_press(open))
                 .into()
         } else {
             let said = match warned.len() {
@@ -446,11 +455,13 @@ impl App {
             ];
             if let Some((label, message)) = point.action {
                 let ready = !self.saving && !self.busy;
-                row.push(
+                // The guide opens in the browser: the mark of an outside link
+                let button = if matches!(message, Message::Checkup(CheckupMessage::OpenGuide)) {
+                    style::web_button(tr(label))
+                } else {
                     widget::button::standard(tr(label))
-                        .on_press_maybe(ready.then_some(message))
-                        .into(),
-                );
+                };
+                row.push(button.on_press_maybe(ready.then_some(message)).into());
             }
             section = section.add(settings::item_row(row).spacing(space_s));
         }
@@ -472,7 +483,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Warn,
                 tr("No backup of your files"),
-                tr("A copy on a USB drive keeps them if the computer breaks down."),
+                tr("A copy on a USB drive, your network or online keeps them if the computer breaks down."),
             )
             .action("Set up", Message::Checkup(CheckupMessage::OpenBackup)),
         ),
@@ -493,6 +504,32 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             });
         }
     }
+    if let Some(today) = app
+        .now
+        .as_ref()
+        .and_then(|now| parental_rules::day_number(&now.date))
+    {
+        let children = app
+            .accounts
+            .iter()
+            .filter(|account| !account.admin && account.rules.is_some())
+            .map(|account| (account.name.as_str(), &account.usage));
+        if let Some((last, used)) = clock_ahead(children, today) {
+            points.push(
+                Point::new(
+                    Level::Warn,
+                    tr("Date moved forward"),
+                    tr("{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.")
+                        .replace("{when}", &parental_history::day_label(last, today))
+                        .replace("{list}", &names(&used)),
+                )
+                .action(
+                    "Open the guide",
+                    Message::Checkup(CheckupMessage::OpenGuide),
+                ),
+            );
+        }
+    }
     if let Some((count, time, user)) = &facts.wrong_codes {
         let name = app
             .account(user)
@@ -501,19 +538,19 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Warn,
                 tr("Wrong parental codes"),
-                tr("{count} today, the last at {time}, in {name}'s session.")
+                tr("{count} today, the last at {time}, in {name}’s session.")
                     .replace("{count}", &count.to_string())
                     .replace("{time}", time)
                     .replace("{name}", &name),
             )
-            .action("Change it…", Message::Code(CodeMessage::Open)),
+            .action("Change…", Message::Code(CodeMessage::Open)),
         );
     }
     points.push(
         Point::new(
             Level::Info,
             tr("Computer start"),
-            tr("A password for the start-up settings (BIOS), no starting from USB: for you to set."),
+            tr("A password for the startup settings (BIOS), no starting from USB: for you to set."),
         )
         .action(
             "Open the guide",
@@ -570,7 +607,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Several administrators",
     "If one forgets their password, another can change it.",
     "Passwords",
-    "Every adult has one: a child cannot open their account.",
+    "Every adult has one: a child cannot open an adult’s account.",
     "{} has no password",
     "{} have no password",
     "A child can open this account from the login screen.",
@@ -587,7 +624,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The web filter does not run for {}",
     "Restart the computer. If it lasts, report the problem.",
     "No backup of your files",
-    "A copy on a USB drive keeps them if the computer breaks down.",
+    "A copy on a USB drive, your network or online keeps them if the computer breaks down.",
     "Set up",
     "Backup",
     "Back up…",
@@ -595,17 +632,68 @@ pub(super) const TEXTS: &[&str] = &[
     "Last copy of your files: yesterday.",
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
-    "{count} today, the last at {time}, in {name}'s session.",
-    "Change it…",
+    "{count} today, the last at {time}, in {name}’s session.",
+    "Date moved forward",
+    "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}.",
     "Computer start",
-    "A password for the start-up settings (BIOS), no starting from USB: for you to set.",
+    "A password for the startup settings (BIOS), no starting from USB: for you to set.",
     "Open the guide",
     "{first} and {last}",
 ];
 
+/// The clock found set to a later date in the last week (Usage::roll): the
+/// last day it was found, and each child with the time used under it, from
+/// 15 minutes on (a clock a few minutes ahead at start, as with a second
+/// system, is not worth a word)
+fn clock_ahead<'a>(
+    children: impl Iterator<Item = (&'a str, &'a Usage)>,
+    today: i64,
+) -> Option<(i64, Vec<String>)> {
+    let ahead: Vec<(i64, String)> = children
+        .filter_map(|(name, usage)| {
+            let ahead = usage.ahead.as_ref()?;
+            let found = parental_rules::day_number(&ahead.found)?;
+            (ahead.seconds >= 15 * 60 && (today - 6..=today).contains(&found))
+                .then(|| (found, format!("{name} {}", duration(ahead.seconds))))
+        })
+        .collect();
+    let last = ahead.iter().map(|(found, _)| *found).max()?;
+    Some((last, ahead.into_iter().map(|(_, used)| used).collect()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sterenn_core::parental_usage::Ahead;
+
+    #[test]
+    fn the_clock_found_ahead() {
+        let today = parental_rules::day_number("2026-12-06").unwrap();
+        let usage = |found: &str, seconds| Usage {
+            ahead: Some(Ahead {
+                found: found.into(),
+                seconds,
+            }),
+            ..Usage::default()
+        };
+        let (lea, tom, zoe, max) = (
+            usage("2026-12-05", 7800),
+            usage("2026-12-04", 900),
+            usage("2026-12-06", 899),
+            Usage::default(),
+        );
+        let children = [("Léa", &lea), ("Tom", &tom), ("Zoé", &zoe), ("Max", &max)];
+        assert_eq!(
+            clock_ahead(children.into_iter(), today),
+            Some((
+                today - 1,
+                vec!["Léa 2 h 10 min".into(), "Tom 15 min".into()]
+            ))
+        );
+        // Found more than a week ago: nothing to say
+        let old = usage("2026-11-29", 7800);
+        assert_eq!(clock_ahead([("Léa", &old)].into_iter(), today), None);
+    }
 
     #[test]
     fn names_are_listed() {

@@ -452,33 +452,42 @@ impl<T: Tour> App<T> {
             .iter()
             .enumerate()
             .map(|(i, (path, handle))| {
-                widget::button::image(handle.clone())
+                let chosen = self.wallpaper.as_deref() == Some(path.as_path());
+                // As on the adults' page: the keyboard's focus shows on the
+                // chosen one too (style::card_style)
+                let image = widget::image(handle.clone())
+                    .content_fit(cosmic::iced::ContentFit::Cover)
+                    .border_radius([9.0; 4])
+                    .width(92)
+                    .height(52);
+                widget::button::custom_image_button(image, None)
+                    .padding(0)
+                    .class(style::card_style(chosen))
                     .name(format!(
                         "{}: {}",
                         tr("Your wallpaper"),
                         style::image_name(path)
                     ))
-                    .width(92)
-                    .height(52)
-                    .selected(self.wallpaper.as_deref() == Some(path.as_path()))
+                    .selected(chosen)
                     .on_press(Message::Wallpaper(i))
                     .into()
             })
             .collect();
+        // A last row that is not full stays in the middle (pictures to pick
+        // are centered, docs/interface.md)
+        let grid = |items| {
+            widget::flex_row(items)
+                .row_spacing(space_s)
+                .column_spacing(space_s)
+                .width(Length::Fill)
+                .justify_content(widget::JustifyContent::CENTER)
+        };
         let mut column = widget::column::with_capacity(4).spacing(space_s);
         if !faces.is_empty() {
-            column = column.push(heading("Your own picture")).push(
-                widget::flex_row(faces)
-                    .row_spacing(space_s)
-                    .column_spacing(space_s),
-            );
+            column = column.push(heading("Your own picture")).push(grid(faces));
         }
         if !thumbs.is_empty() {
-            column = column.push(heading("Your wallpaper")).push(
-                widget::flex_row(thumbs)
-                    .row_spacing(space_s)
-                    .column_spacing(space_s),
-            );
+            column = column.push(heading("Your wallpaper")).push(grid(thumbs));
         }
         column.into()
     }
@@ -591,7 +600,8 @@ impl<T: Tour> App<T> {
 }
 
 /// Where every app is: the sentence, with the app library's button drawn in
-/// it as the panel shows it (white on a disc of the accent color)
+/// it as the panel shows it (white on a disc of the accent color), dimmed as
+/// the other notes of the page
 fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
     let line = tr(if bottom_bar {
         LIBRARY_BOTTOM
@@ -599,17 +609,18 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
         LIBRARY_TOP
     });
     let (before, after) = line.split_once("{}").unwrap_or((line, ""));
+    // (as high as the keys drawn in the notes)
     let button = widget::icon::from_name("view-app-grid-symbolic")
-        .size(16)
+        .size(14)
         .apply(widget::container)
-        .padding(4)
+        .padding(3)
         .class(theme::Container::custom(|theme| {
             let cosmic = theme.cosmic();
             cosmic::iced::widget::container::Style {
                 icon_color: Some(cosmic.accent.on.into()),
                 background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
                 border: cosmic::iced::Border {
-                    radius: 12.0.into(),
+                    radius: 10.0.into(),
                     ..Default::default()
                 },
                 ..Default::default()
@@ -623,7 +634,7 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
             .spacing(1)
             .align_y(Alignment::Center)
             .push(button)
-            .push(text::body(after))
+            .push(dim_caption(after))
             .into()
     } else {
         button.into()
@@ -631,9 +642,9 @@ fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
     widget::row::with_capacity(3)
         .spacing(theme::spacing().space_xxs)
         .align_y(Alignment::Center)
-        .push(text::body(before.trim_end()))
+        .push(dim_caption(before.trim_end()))
         .push(button)
-        .push_maybe((!glued).then(|| text::body(after)))
+        .push_maybe((!glued).then(|| dim_caption(after)))
         .into()
 }
 

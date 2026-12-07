@@ -60,6 +60,8 @@ def words(text):
     """Lower case, without accents, curly quotes as straight ones"""
     text = unicodedata.normalize("NFKD", text.replace("’", "'").replace("‘", "'"))
     text = "".join(c for c in text if not unicodedata.combining(c)).lower()
+    # OCR often drops the apostrophe: "What's" and "Whats" read the same
+    text = text.replace("'", "")
     return re.findall(r"[a-z0-9+]+", text)
 
 
