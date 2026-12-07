@@ -1,8 +1,8 @@
 // Parental controls: the time settings of a child account (the screen
-// time of each day, the starts and the end of bedtime) and the more time a
-// parent gives: their bounds, the steps of their - and + buttons, how they
-// are shown and what can be typed in them, whatever the language. Also the
-// days picked to set their screen time.
+// time of each day, the starts and the end of bedtime): their bounds, the
+// steps of their - and + buttons, how they are shown and what can be typed
+// in them, whatever the language. Also the amounts of more time a parent
+// gives, and the days picked to set their screen time.
 
 use super::*;
 
@@ -11,23 +11,9 @@ pub(super) const STEP: u32 = 15;
 /// Bounds of a daily screen time, in minutes
 pub(super) const LIMIT_MIN: u32 = 5;
 pub(super) const LIMIT_MAX: u32 = 12 * 60;
-/// More time a parent can give at once, in minutes, and its - and + step
-/// (more: "No limit today")
-pub(super) const EXTRA_MIN: u32 = 5;
-pub(super) const EXTRA_MAX: u32 = 4 * 60;
-pub(super) const EXTRA_STEP: u32 = 5;
-/// The ready-made amounts of more time, in minutes
+/// The amounts of more time a parent can give at once, in minutes (more:
+/// no limit for the day)
 pub(super) const EXTRA_CHOICES: [u32; 4] = [15, 30, 60, 120];
-
-/// More time one step up or down: the next multiple of the step
-pub(super) fn extra_step(value: u32, up: bool) -> u32 {
-    let next = if up {
-        value / EXTRA_STEP * EXTRA_STEP + EXTRA_STEP
-    } else {
-        (value.div_ceil(EXTRA_STEP) * EXTRA_STEP).saturating_sub(EXTRA_STEP)
-    };
-    next.clamp(EXTRA_MIN, EXTRA_MAX)
-}
 
 /// "1 h 20 min", "2 h", "25 min"
 pub(super) fn duration(seconds: u64) -> String {

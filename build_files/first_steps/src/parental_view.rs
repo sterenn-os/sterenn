@@ -742,21 +742,20 @@ impl App {
                 ));
         }
 
-        let mut bedtime = settings::section()
-            .title(tr("Bedtime"))
-            .add(style::switch_row(
-                settings::item_row(vec![
-                    two_lines(
-                        tr("No computer at night"),
-                        tr("The session closes and logging in is refused during these hours.")
-                            .to_owned(),
-                    ),
-                    toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
-                ])
-                .spacing(space_s),
-                tr("No computer at night"),
-                flip(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v),
-            ));
+        // Bedtime, on a tab of its own (the tab names it)
+        let mut bedtime = settings::section().add(style::switch_row(
+            settings::item_row(vec![
+                two_lines(
+                    tr("No computer at night"),
+                    tr("The session closes and logging in is refused during these hours.")
+                        .to_owned(),
+                ),
+                toggle(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v).into(),
+            ])
+            .spacing(space_s),
+            tr("No computer at night"),
+            flip(rules.bedtime_enabled, |r, v| r.bedtime_enabled = v),
+        ));
         if rules.bedtime_enabled {
             let start = |title: &str, caption: &str, field: Field| {
                 style::with_field_error(
@@ -858,9 +857,9 @@ impl App {
             .spacing(space_s),
         );
 
-        // One tab at a time, so that the page fits without scrolling. Four
-        // tabs: hardly any room kept on their sides, or the longest name
-        // ("Tiempo de pantalla", with the mark of the tab shown) is cut
+        // One tab at a time, so that the page fits without scrolling. Five
+        // tabs: hardly any room kept on their sides, and short names (the
+        // tests check each fits with the mark of the tab shown)
         let tabs = widget::segmented_control::horizontal(&self.tabs)
             .style(style::tabs())
             .button_padding([2, 0, 2, 0])
@@ -868,14 +867,14 @@ impl App {
             .width(Length::Fill);
         let mut content = widget::column::with_capacity(3).spacing(space_m).push(tabs);
         content = match self.tabs.active_data::<Tab>().copied().unwrap_or(Tab::Time) {
-            Tab::Time => content.push(screen).push(bedtime),
+            Tab::Time => content.push(screen).push_maybe(
+                rules
+                    .limit_enabled
+                    .then(|| self.school_section(account, &rules)),
+            ),
+            Tab::Bedtime => content.push(bedtime),
             Tab::Apps => content
                 .push(self.apps_section(account, &rules))
-                .push_maybe(
-                    rules
-                        .limit_enabled
-                        .then(|| self.school_section(account, &rules)),
-                )
                 .push(family_section(account, &rules)),
             Tab::Internet => content.push(internet).push(chosen),
             Tab::History => content.push(self.history(account, &rules)),
@@ -938,18 +937,27 @@ impl App {
                             .on_input(Message::Name)
                             .width(Length::Fixed(280.0)),
                     ))
-                    .add(titled(
-                        tr("Password"),
-                        widget::secure_input(
-                            tr("Password"),
-                            &self.password,
-                            Some(Message::TogglePassword),
-                            self.password_hidden,
-                        )
-                        .on_input(Message::Password)
-                        .on_submit(|_| Message::Create)
-                        .width(Length::Fixed(280.0)),
-                    ))
+                    // What the name and password are for, said where they
+                    // are typed
+                    .add(
+                        settings::item_row(vec![
+                            two_lines(
+                                tr("Password"),
+                                tr("The child logs in with this name and password.").to_owned(),
+                            ),
+                            widget::secure_input(
+                                tr("Password"),
+                                &self.password,
+                                Some(Message::TogglePassword),
+                                self.password_hidden,
+                            )
+                            .on_input(Message::Password)
+                            .on_submit(|_| Message::Create)
+                            .width(Length::Fixed(280.0))
+                            .into(),
+                        ])
+                        .spacing(space_s),
+                    )
                     .add_maybe((!self.faces.is_empty()).then(|| {
                         widget::column::with_capacity(2)
                             .spacing(space_s)
@@ -957,10 +965,6 @@ impl App {
                             .push(widget::container(pictures).center_x(Length::Fill))
                             .padding([space_s, 0])
                     })),
-            )
-            .push(
-                text::caption(tr("The child logs in with this name and password."))
-                    .width(Length::Fill),
             )
             // What the account gets, so that a parent is not surprised that
             // an application does not open

@@ -63,7 +63,7 @@ msgid "Saturday and Sunday"
 msgstr "Sábado e domingo"
 
 msgid "Bedtime"
-msgstr "Hora de dormir"
+msgstr "Noite"
 
 msgid "No computer at night"
 msgstr "Sem computador à noite"
@@ -149,6 +149,9 @@ msgstr "Mais tempo…"
 msgid "More time given to {}."
 msgstr "Tempo extra dado a {}."
 
+msgid "No limit"
+msgstr "Sem limite"
+
 msgid "Your session closes at {}. Save your work."
 msgstr "Sua sessão termina às {}. Salve seu trabalho."
 
@@ -178,9 +181,6 @@ msgstr "Digite um horário, por exemplo 20:45."
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "O controle parental não permite entrar agora. Peça a um responsável."
-
-msgid "No limit today"
-msgstr "Sem limite hoje"
 
 msgid "Saving the settings"
 msgstr "Salvar as configurações"
@@ -455,12 +455,6 @@ msgstr "Aplicativos mais usados"
 msgid "Desktop, menus and other applications"
 msgstr "Área de trabalho, menus e outros aplicativos"
 
-msgid "Extra time"
-msgstr "Tempo extra"
-
-msgid "Bedtime included, until tomorrow morning"
-msgstr "Hora de dormir incluída, até amanhã de manhã"
-
 msgid "The session closes in {}."
 msgstr "A sessão fecha em {}."
 
@@ -481,9 +475,6 @@ msgstr "Dar {}"
 
 msgid "Remove the limit"
 msgstr "Tirar o limite"
-
-msgid "At most 4 h. For more, turn on No limit today."
-msgstr "No máximo 4 h. Para mais, ative Sem limite hoje."
 
 msgid "Keep to bedtime"
 msgstr "Respeitar a hora de dormir"

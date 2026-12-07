@@ -36,14 +36,14 @@ Jeder Wochentag hat seine eigene Zeit.
 3. Klicken Sie auf einen Tag oder auf eine der Schaltflächen unter den Tagen: **Schultage**, **Wochenende** oder **Jeden Tag**.
 4. Stellen Sie die Zeit mit **−** und **+** ein, oder tippen Sie sie ein, zum Beispiel `45` oder `1:20`.
 
-!shot parental-child | Der Reiter Bildschirmzeit von Léa: 2 Stunden an Schultagen, 3 Stunden am Mittwoch und am Wochenende, dann Kein Computer in der Nacht. | Die Seite eines Kindes: die Bildschirmzeit jedes Tages und die Schlafenszeit.
+!shot parental-child | Der Reiter Bildschirmzeit von Léa: 2 Stunden an Schultagen, 3 Stunden am Mittwoch und am Wochenende, dann Wenn die Bildschirmzeit um ist. | Die Seite eines Kindes: die Bildschirmzeit jedes Tages und was danach geschieht.
 
 > note: **Gut zu wissen.** Nur die Zeit vor dem Bildschirm zählt: Wenn jemand anderes den Computer nutzt oder der Bildschirm gesperrt ist, hält die Zeit an. Das Kind wird 10, 5 und 1 Minute vor dem Ende gewarnt.
 
 ## Die Schlafenszeit festlegen {#bedtime | Schlafenszeit}
 Nachts schließt sich die Sitzung des Kindes, und der Anmeldebildschirm verweigert sie bis zum Morgen.
 
-1. Schalten Sie auf der Seite des Kindes, Reiter **Bildschirmzeit**, **Kein Computer in der Nacht** ein.
+1. Schalten Sie auf der Seite des Kindes, Reiter **Schlafenszeit**, **Kein Computer in der Nacht** ein.
 2. Stellen Sie die Uhrzeit für **Vor Schultagen** (Sonntag bis Donnerstag) und für **Freitag und Samstag** ein.
 3. Stellen Sie die Uhrzeit am Morgen unter **Bis zum Morgen, um** ein.
 
@@ -68,7 +68,7 @@ Mit **Von Eltern freigegebene Apps** nutzt das Kind nur die Apps, die Sie angeha
 2. Klicken Sie neben **Erlaubte Apps** auf **Auswählen…**.
 3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
 
-!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Wenn die Bildschirmzeit um ist und Ordner „Familie“. | Der Reiter Apps eines Kindes.
+!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Ordner „Familie“. | Der Reiter Apps eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -81,7 +81,7 @@ Neben manchen Apps steht ein Alter wie 15+: das vom App-Store (Flathub) empfohle
 Derselbe Reiter regelt den **Ordner „Familie“**: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe [Der Ordner Familie](../family/#family-folder).
 
 ## Wenn die Bildschirmzeit um ist {#homework | Zeit um}
-Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite des Kindes, Reiter **Apps**, bietet **Wenn die Bildschirmzeit um ist** zwei andere Möglichkeiten:
+Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite des Kindes, Reiter **Bildschirmzeit**, bietet **Wenn die Bildschirmzeit um ist** zwei andere Möglichkeiten:
 
 - **Apps für die Schule**, damit die Hausaufgaben fertig werden: Die Sitzung bleibt nur mit den Apps und Websites für die Schule geöffnet. Wählen Sie sie unter **Immer erlaubte Apps** (anfangs: LibreOffice, GCompris und Scratch) und unter **Immer erlaubte Websites**, zum Beispiel die Website der Schule. Die anderen Apps schließen sich, und das Kind wird eine Minute vorher gewarnt.
 - **Nur warnen**, für Jugendliche: Die Sitzung bleibt geöffnet, und das Kind erfährt, dass die Zeit um ist. Die Zeit über dem Limit erscheint gelb im Reiter **Verlauf**.
@@ -94,12 +94,12 @@ Zur Schlafenszeit schließt sich die Sitzung trotzdem.
 Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes oder von seinem eigenen Konto aus.
 
 1. Das Kind klickt auf **Um mehr Zeit bitten**, in der Restzeit oben am Bildschirm.
-2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.**, **2 Std.**, oder tippen Sie sie ein. Für den Rest des Tages schalten Sie **Heute ohne Limit** ein.
+2. Wählen Sie im Fenster **Mehr Zeit für** mit dem Namen des Kindes eine Dauer: **15 Min.**, **30 Min.**, **1 Std.** oder **2 Std.**, oder **Kein Limit** für den Rest des Tages.
 3. Klicken Sie auf **30 Min. gewähren** (die Schaltfläche nennt die gewählte Dauer), wählen Sie dann Ihr Konto und tippen Sie Ihr Passwort ein.
 
-!shot parental-more-time | Mehr Zeit für Tom: 30 Min. gewählt, aus 15 Min., 30 Min., 1 Std. und 2 Std., die neue Uhrzeit des Endes und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
+!shot parental-more-time | Mehr Zeit für Tom: 30 Min. gewählt, aus 15 Min., 30 Min., 1 Std., 2 Std. und Kein Limit, die neue Uhrzeit des Endes und 30 Min. gewähren. | Das Fenster Mehr Zeit, auf dem Bildschirm des Kindes.
 
-Höchstens 4 Stunden lassen sich auf einmal geben. Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
+Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
 
 ### Von Ihrem Konto aus
 Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.

@@ -459,7 +459,7 @@ impl App {
                     .on_press_maybe((!self.busy).then_some(Message::Code(CodeMessage::Back))),
             )
             .push(confirm);
-        style::above_buttons(content, buttons, 420.0)
+        style::above_buttons(content, buttons, 460.0)
     }
 }
 
