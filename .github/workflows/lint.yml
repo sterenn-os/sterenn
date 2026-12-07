@@ -129,7 +129,7 @@ jobs:
       pull-requests: read
     env:
       # Updated by Renovate (see .github/renovate.json5)
-      RENOVATE_VERSION: "45.1.2"
+      RENOVATE_VERSION: "45.14.1"
     steps:
       # Only when the pull request changes the config, or this workflow (a new
       # Node.js or Renovate version for the validator itself); the job is
@@ -154,7 +154,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.changed.outputs.changed == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
@@ -243,7 +243,7 @@ jobs:
       pull-requests: read
     env:
       # Updated by Renovate (see .github/renovate.json5)
-      PLAYWRIGHT_VERSION: "1.63.0"
+      PLAYWRIGHT_VERSION: "1.65.2"
     steps:
       # Only when the pull request changes the avatars or their pictures; the
       # job is skipped quickly otherwise
@@ -267,7 +267,7 @@ jobs:
 
       - name: Set up Node.js
         if: steps.changed.outputs.changed == 'true'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
