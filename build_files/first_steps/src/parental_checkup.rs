@@ -7,9 +7,9 @@
 // Tools shows its alerts.
 
 use super::*;
+use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
-use crate::style::STATUS_HEIGHT;
 use sterenn_apps::parental_code;
 
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));

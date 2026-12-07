@@ -27,6 +27,9 @@ default wallpaper and the boot screen show.
   letters, beside the mark in the website's header and footer
 - `logo/sterenn-favicon.svg`: the website's tab icon, the mark in its colors
   for light backgrounds when the browser is light
+- `system_files/usr/share/pixmaps/fedora*.png`, `system-logo-white.png`: the
+  mark or the logo under the names of Fedora's logo files, which programs
+  such as the installer ask for
 
 ## Boot screen
 

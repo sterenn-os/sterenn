@@ -105,3 +105,18 @@ if shutil.which("rsvg-convert"):
                     "-o", str(HERE / "sterenn-logo.png")], check=True)
     subprocess.run(["rsvg-convert", "-h", "200", str(HERE / "sterenn-os-logo-horizontal-dark.svg"),
                     "-o", str(HERE.parents[1] / "website/og-logo.png")], check=True)
+    # Sterenn OS's logo over the pictures of Fedora's logo package that
+    # programs ask for by name (the installer among them): the mark, or the
+    # word for a light page (fedora-logo...) or a dark one (white, gdm)
+    pixmaps = HERE.parents[1] / "system_files/usr/share/pixmaps"
+    for target, source, height in (
+            ("fedora-logo-icon.png", "sterenn-logo.svg", 256),
+            ("fedora-logo-sprite.png", "sterenn-logo.svg", 256),
+            ("fedora-logo.png", "sterenn-logo-horizontal-light.svg", 128),
+            ("fedora_logo_med.png", "sterenn-logo-horizontal-light.svg", 96),
+            ("fedora-logo-small.png", "sterenn-logo-horizontal-light.svg", 48),
+            ("fedora_whitelogo_med.png", "sterenn-logo-horizontal-dark.svg", 96),
+            ("fedora-gdm-logo.png", "sterenn-logo-horizontal-dark.svg", 64),
+            ("system-logo-white.png", "sterenn-logo-horizontal-dark.svg", 128)):
+        subprocess.run(["rsvg-convert", "-h", str(height), str(HERE / source),
+                        "-o", str(pixmaps / target)], check=True)

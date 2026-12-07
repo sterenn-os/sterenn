@@ -580,6 +580,11 @@ impl<T: Tour> Application for App<T> {
             Mode::Belongings => tr("Bring your things").to_owned(),
             Mode::Open(file) => fill(tr("“{}” does not install here"), &short_name(file)),
         };
+        // The sheet's header bar (it has one, for its close button) shows
+        // its name, as in Tools and Parental controls
+        if mode == Mode::Shortcuts {
+            app.set_header_title(title.clone());
+        }
         let mut tasks = vec![match app.core.main_window_id() {
             Some(id) => app.set_window_title(title, id),
             None => Task::none(),

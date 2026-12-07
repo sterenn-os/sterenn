@@ -63,6 +63,7 @@ use parental_rules::{LimitEnd, Now, Rules, Usage};
 use parental_site_lists::refused_sites;
 use parental_texts::TEXTS;
 use parental_view::*;
+use style::Tabs;
 
 /// Changes the rules, with an administrator's password (polkit remembers it
 /// a few minutes)
@@ -450,7 +451,8 @@ impl Application for App {
                 .insert(|b| b.text(tr("Applications")).data(Tab::Apps))
                 .insert(|b| b.text(tr("Internet")).data(Tab::Internet))
                 .insert(|b| b.text(tr("History")).data(Tab::History))
-                .build(),
+                .build()
+                .marked(),
             busy: false,
             extra: 30,
             extra_typed: None,
@@ -553,7 +555,7 @@ impl Application for App {
             }
             Message::Open(user) => {
                 self.page = Page::Child(user);
-                self.tabs.activate_position(0);
+                self.tabs.choose_first();
                 if self.apps.is_none() {
                     return load_apps();
                 }
@@ -562,7 +564,7 @@ impl Application for App {
             Message::Access(message) => return self.access_update(message),
             Message::Page(key) => return sterenn_apps::page_keys::scroll(key),
             Message::Tab(entity) => {
-                self.tabs.activate(entity);
+                self.tabs.choose(entity);
                 if self.tabs.active_data::<Tab>() == Some(&Tab::History) {
                     // The days kept, read once for the tab
                     if let Page::Child(user) = &self.page
@@ -686,7 +688,7 @@ impl Application for App {
                     Some(Ok(())) => {
                         self.password.clear();
                         self.page = Page::Child(user);
-                        self.tabs.activate_position(0);
+                        self.tabs.choose_first();
                         let kids = self.kids_to_install();
                         if kids.is_empty() {
                             return self.reload();

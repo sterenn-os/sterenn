@@ -40,7 +40,8 @@ GNOME_ONLY=(
     usr/share/ublue-os/user-setup.hooks.d/25-damask-setup.sh
 )
 # Bluefin branding: wallpapers, the dinosaur boot (Plymouth) watermark and the
-# Bluefin logos that replace Fedora's. Fedora's own files are kept instead.
+# Bluefin logos that replace Fedora's. Ours replace them instead
+# (system_files/usr/share/pixmaps, made by branding/logo/build.py).
 GNOME_ONLY+=(
     usr/share/backgrounds/bluefin
     usr/share/gnome-background-properties

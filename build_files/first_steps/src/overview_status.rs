@@ -24,7 +24,6 @@ pub const TEXTS: &[&str] = &[
     "Restart",
 ];
 
-
 /// The width of the card
 const CARD_WIDTH: f32 = 720.0;
 

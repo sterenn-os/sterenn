@@ -276,8 +276,8 @@ pub fn web_button<'a, M: Clone + 'static>(
 
 /// Tabs and views to pick (a child's tabs, History's periods): COSMIC's
 /// joined buttons, the chosen one's words in the text color as the others
-/// (the accent measures 3.5:1 on the translucent window); its mark and its
-/// lighter ground say which one it is
+/// (the accent measures 3.5:1 on the translucent window); its check mark
+/// (`Tabs`) and its lighter ground say which one it is
 pub fn tabs() -> theme::SegmentedButton {
     theme::SegmentedButton::Custom(Box::new(|theme| {
         use cosmic::widget::segmented_button::StyleSheet;
@@ -288,6 +288,47 @@ pub fn tabs() -> theme::SegmentedButton {
         look.pressed.text_color = on;
         look
     }))
+}
+
+/// The tabs' models (`tabs`): COSMIC draws its check mark only in its own
+/// look, so here the mark is the chosen tab's icon, moved by `choose`
+pub trait Tabs {
+    /// The model as built, its first chosen tab marked
+    fn marked(self) -> Self;
+    fn choose(&mut self, entity: widget::segmented_button::Entity);
+    fn choose_first(&mut self);
+}
+
+impl Tabs for widget::segmented_button::SingleSelectModel {
+    fn marked(mut self) -> Self {
+        let first = self.active();
+        self.choose(first);
+        self
+    }
+
+    fn choose(&mut self, entity: widget::segmented_button::Entity) {
+        self.activate(entity);
+        let all: Vec<_> = self.iter().collect();
+        for tab in all {
+            if tab == entity {
+                self.icon_set(
+                    tab,
+                    widget::icon::from_name("object-select-symbolic")
+                        .size(16)
+                        .icon(),
+                );
+            } else {
+                self.icon_remove(tab);
+            }
+        }
+    }
+
+    fn choose_first(&mut self) {
+        let first = self.iter().next();
+        if let Some(first) = first {
+            self.choose(first);
+        }
+    }
 }
 
 /// A small window's content above its buttons, both centered and at most

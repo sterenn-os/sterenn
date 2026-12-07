@@ -19,10 +19,11 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar of Sterenn OS Tools and Parental controls shows the app's
-  name; Tools also shows, on the left, the account it runs in. The tours,
-  their small windows, More time, the shortcuts sheet and the quick menu
-  show their title in the page instead.
+- The header bar of Sterenn OS Tools, Parental controls and the shortcuts
+  sheet shows the app's name; Tools also shows, on the left, the account it
+  runs in. The tours, their small windows and More time show their title in
+  the page instead. The quick menu, a launcher, shows only its search field,
+  whose words ask the question.
 - The content is centered, 640 px wide, or 880 px for pages of tiles. The
   status card at the top of a first page is 720 px wide.
 - At the window's default size, no page scrolls. A scroll bar is fine only
@@ -111,7 +112,9 @@ Few sizes, so that the windows of the product line up:
   Dialogs keep COSMIC's text button for a third action.
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
-  (`style::tabs`); its mark and lighter ground say which one it is.
+  (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say
+  which one it is. They change what is shown; a setting to pick is
+  `style::choices`, filled with the accent color.
 - A button that shows only a symbol has a name for screen readers and a
   tooltip.
 - "Technical details" is a standard button with a chevron, the same in
