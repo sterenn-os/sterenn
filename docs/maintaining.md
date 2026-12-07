@@ -336,7 +336,9 @@ top.
   addons.mozilla.org API key of the Mozilla account that owns the theme.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
-  theme's id.
+  theme's id. When Mozilla takes longer than a run waits (40 minutes), run
+  the workflow again on the branch: it fetches the version once approved
+  (`web-ext/signed.mjs`) instead of sending it again.
 
 ### Change the signing key
 
