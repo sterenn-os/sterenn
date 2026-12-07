@@ -133,6 +133,7 @@ At the top of the home of **Parental controls**, a card shows how many points to
 - The web filter running for each child who has it.
 - A recent backup of your own files.
 - The wrong parental codes of the day.
+- A date moved forward in the last week, with the time used under it.
 
 !shot parental-checkup | The family check-up: the points to check first, each with its button, then what is in order and the computer's start. | The family check-up.
 
@@ -167,7 +168,7 @@ No parental control replaces talking with your child. Here is what Sterenn OS's 
 - An app that hides its traffic as ordinary web browsing, such as Tor Browser or a VPN browser extension, gets past the filter. **Only allowed sites** stops both. **Applications validated by a parent** keeps Tor Browser from running, but not an extension added to the browser.
 - An allowed app can open other programs itself: Steam opens its games, a terminal runs the commands typed in it. Allow such apps only if what they open suits your child.
 - Someone with the computer in hand can start it from a USB stick, with another system.
-- In the computer's startup settings (BIOS, UEFI), someone can move the date forward: as long as the computer stays offline, each new date counts as a new day.
+- In the computer's startup settings (BIOS, UEFI), someone can move the date forward: as long as the computer stays offline, each new date counts as a new day. Once the computer is back online and its clock set right, the family check-up shows it, with the time used under that date.
 
 > warn: **For the rules to hold.** Choose a parent password the child does not know: typed in the child's session, it works for one change only. Also set a password in the computer's BIOS (UEFI), and turn off starting from USB there.
 

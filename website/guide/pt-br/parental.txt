@@ -133,6 +133,7 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - O filtro da web funcionando para cada criança que o tem.
 - Um backup recente dos seus próprios arquivos.
 - Os códigos dos responsáveis errados do dia.
+- Uma data adiantada na última semana, com o tempo usado com essa data.
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
@@ -167,7 +168,7 @@ Nenhum controle parental substitui a conversa com seu filho. Veja o que o contro
 - Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. **Só sites permitidos** impede os dois. **Aplicativos aprovados por um responsável** impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.
 - Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.
 - Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.
-- Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia.
+- Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família avisa, com o tempo usado com essa data.
 
 > warn: **Para que as regras funcionem.** Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.
 

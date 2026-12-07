@@ -133,6 +133,7 @@ Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos ha
 - El filtro web funcionando para cada niño que lo tiene.
 - Una copia de seguridad reciente de tus propios archivos.
 - Los códigos parentales incorrectos del día.
+- Una fecha adelantada en la última semana, con el tiempo usado con esa fecha.
 
 !shot parental-checkup | La revisión familiar: primero los puntos que revisar, cada uno con su botón, luego lo que está en orden y el arranque del ordenador. | La revisión familiar.
 
@@ -167,7 +168,7 @@ Ningún control parental sustituye a hablar con tu hijo. Esto es lo que cubre el
 - Una aplicación que disfraza su tráfico de navegación web normal, como Tor Browser o una extensión de VPN del navegador, se salta el filtro. **Solo sitios permitidos** detiene a los dos. **Aplicaciones validadas por un padre o una madre** impide que se abra Tor Browser, pero no una extensión añadida al navegador.
 - Una aplicación permitida puede abrir otros programas por sí misma: Steam abre sus juegos y una terminal ejecuta las órdenes que se escriben en él. Permite estas aplicaciones solo si lo que abren es adecuado para tu hijo.
 - Alguien con el ordenador en las manos puede arrancarlo desde una memoria USB, con otro sistema.
-- En los ajustes de arranque del ordenador (BIOS, UEFI) se puede adelantar la fecha: mientras el ordenador siga sin conexión, cada fecha nueva cuenta como un día nuevo.
+- En los ajustes de arranque del ordenador (BIOS, UEFI) se puede adelantar la fecha: mientras el ordenador siga sin conexión, cada fecha nueva cuenta como un día nuevo. Cuando el ordenador vuelve a estar en línea y su reloj se corrige, la revisión familiar lo indica, con el tiempo usado con esa fecha.
 
 > warn: **Para que las reglas se cumplan.** Elige una contraseña de padre o madre que el niño no sepa: escrita en la sesión del niño, sirve para un solo cambio. Pon también una contraseña en la BIOS (UEFI) del ordenador y desactiva allí el arranque desde USB.
 

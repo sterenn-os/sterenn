@@ -133,6 +133,7 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 - Der Webfilter läuft für jedes Kind, das ihn hat.
 - Eine aktuelle Sicherung Ihrer eigenen Dateien.
 - Die falschen Elterncodes des Tages.
+- Ein in der letzten Woche vorgestelltes Datum, mit der darunter genutzten Zeit.
 
 !shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
@@ -167,7 +168,7 @@ Kein Jugendschutz ersetzt das Gespräch mit Ihrem Kind. Hier steht, was der Juge
 - Eine App, die ihren Verkehr als gewöhnliches Surfen tarnt, etwa der Tor Browser oder eine VPN-Erweiterung im Browser, kommt am Filter vorbei. **Nur erlaubte Websites** stoppt beide. **Von Eltern freigegebene Apps** verhindert, dass der Tor Browser startet, aber keine Erweiterung im Browser.
 - Eine erlaubte App kann selbst andere Programme öffnen: Steam öffnet seine Spiele, ein Terminal führt die darin eingetippten Befehle aus. Erlauben Sie solche Apps nur, wenn das, was sie öffnen, zu Ihrem Kind passt.
 - Wer den Computer in der Hand hat, kann ihn mit einem anderen System von einem USB-Stick starten.
-- In den Starteinstellungen des Computers (BIOS, UEFI) lässt sich das Datum vorstellen: Solange der Computer offline bleibt, zählt jedes neue Datum als neuer Tag.
+- In den Starteinstellungen des Computers (BIOS, UEFI) lässt sich das Datum vorstellen: Solange der Computer offline bleibt, zählt jedes neue Datum als neuer Tag. Sobald der Computer wieder online ist und seine Uhr stimmt, zeigt der Familien-Check es an, mit der unter diesem Datum genutzten Zeit.
 
 > warn: **Damit die Regeln halten.** Wählen Sie ein Elternpasswort, das das Kind nicht kennt: In der Sitzung des Kindes eingetippt, gilt es nur für eine einzige Änderung. Setzen Sie außerdem ein Passwort im BIOS (UEFI) des Computers und schalten Sie dort den Start von USB aus.
 
