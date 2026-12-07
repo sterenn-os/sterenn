@@ -713,15 +713,29 @@ _asus action:
             echo "ASUS laptop tools installed: open ROG Control Center."
             ;;
         remove)
-            pkexec /usr/libexec/sterenn-tools-helper asus off
             # An older install with Homebrew, for this account only
+            older=()
             if command -v brew >/dev/null; then
-                systemctl --user disable --now asusd-user.service 2>/dev/null || true
                 for cask in rog-control-center-linux asusctl-linux; do
                     if brew list --cask "${cask}" >/dev/null 2>&1; then
-                        brew uninstall --cask "${cask}" || true
+                        older+=("${cask}")
                     fi
                 done
+            fi
+            everyone=false
+            if [[ -e /opt/sterenn-asusctl || -e /etc/systemd/system/asusd.service ]]; then
+                everyone=true
+            fi
+            if [[ "${everyone}" == false && ${#older[@]} -eq 0 ]]; then
+                echo "The ASUS laptop tools are not installed."
+                exit 0
+            fi
+            if [[ "${everyone}" == true ]]; then
+                pkexec /usr/libexec/sterenn-tools-helper asus off
+            fi
+            if (( ${#older[@]} )); then
+                systemctl --user disable --now asusd-user.service 2>/dev/null || true
+                brew uninstall --cask "${older[@]}" || true
             fi
             echo "ASUS laptop tools removed."
             ;;
@@ -783,9 +797,20 @@ _opentabletdriver action:
             echo "OpenTabletDriver installed for every account: open it to set the tablet's buttons."
             ;;
         remove)
+            everyone=false
+            if flatpak info --system net.opentabletdriver.OpenTabletDriver >/dev/null 2>&1 \
+                || [[ -e /etc/modprobe.d/blacklist-opentabletdriver.conf ]]; then
+                everyone=true
+            fi
+            if [[ "${everyone}" == false && ! -e "${HOME}/.config/systemd/user/opentabletdriver.service" ]]; then
+                echo "OpenTabletDriver is not installed."
+                exit 0
+            fi
             systemctl --user stop sterenn-opentabletdriver.service 2>/dev/null || true
             older
-            pkexec /usr/libexec/sterenn-tools-helper tablet-driver off
+            if [[ "${everyone}" == true ]]; then
+                pkexec /usr/libexec/sterenn-tools-helper tablet-driver off
+            fi
             echo "OpenTabletDriver removed: Linux's own tablet drivers are back."
             ;;
         *) echo "Usage: ujust install-opentabletdriver or ujust remove-opentabletdriver" >&2; exit 1 ;;
