@@ -4,7 +4,6 @@
 /// Every text, for the translation check
 pub(super) const TEXTS: &[&str] = &[
     "Parental controls",
-    "Choose how long and when your children can use this computer.",
     "Child accounts",
     "Other accounts",
     "Administrator · no limits",
@@ -38,6 +37,7 @@ pub(super) const TEXTS: &[&str] = &[
     "School days",
     "Weekend",
     "All week",
+    "Varies",
     "School nights",
     "Sunday to Thursday",
     "Friday and Saturday",
@@ -70,7 +70,6 @@ pub(super) const TEXTS: &[&str] = &[
     "You confirm with your password.",
     "More time…",
     "More time given to {}.",
-    "Screen time is used up for today.",
     "Extra time",
     "No limit today",
     "Bedtime included, until tomorrow morning",

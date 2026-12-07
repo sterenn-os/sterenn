@@ -1949,7 +1949,7 @@ fake_lock_checks() {
 # are the filter's own answers: no internet needed. Uses parental_checks's
 # rules, problem and probes.
 sites_checks() {
-    local env="/run/sterenn/parental-dns/${child_uid}.env" answer
+    local env="/run/sterenn/parental-dns/${child_uid}.conf" answer
     set_sites() { # <"sites" JSON> <text the filter's options then hold>
         vm "printf '%s\n' '${rules%\}},\"sites\":$1}' | /usr/libexec/sterenn-parental-helper set ${PARENTAL_CHILD}" \
             || { problem "sterenn-parental-helper set failed for the sites ($1)"; return 1; }
@@ -1965,10 +1965,21 @@ sites_checks() {
     if set_sites '{"blocked":["example.org"],"exceptions":["example.net"],"social":true}' '/example.org/'; then
         resolves example.org noname "A blocked site" || problem "a blocked site is not blocked"
         resolves www.tiktok.com noname "A social network" || problem "the social networks are not blocked"
-        vm "grep -qF -- '--server=/example.net/' ${env}" \
+        vm "grep -qF -- 'server=/example.net/' ${env}" \
             || problem "an exception to the family filter still goes through it"
+        answer="$(vm "stat -c %a ${env}")" || answer=""
+        [[ "${answer}" == 600 ]] || problem "the child's filter options are readable by others (${answer})"
+        # (dnsmasq's SELinux domain reads only its own files in /run)
+        answer="$(vm "stat -c %C ${env}")" || answer=""
+        [[ "${answer}" == *:dnsmasq_var_run_t:* ]] || problem "dnsmasq cannot read the child's filter options (${answer})"
+        # What the check-up reads: the service runs and the filter's rules
+        # are in place
+        answer="$(vm "cat /run/sterenn/parental-alive")" || answer=""
+        [[ "${answer}" == *" 1" ]] || problem "the service does not tell the check-up that the filter works (${answer})"
+        vm "pgrep -a dnsmasq" | grep -qF example.org \
+            && problem "the child's blocked sites are on dnsmasq's command line"
     fi
-    if set_sites '{"allowed":["example.com"],"only_allowed":true}' '--address=/#/'; then
+    if set_sites '{"allowed":["example.com"],"only_allowed":true}' 'address=/#/'; then
         resolves example.net noname "A site not allowed" || problem "a site not allowed answers with Only allowed sites"
         answer="$(vm "runuser -u ${PARENTAL_CHILD} -- python3 ${PROBES}/connect.py 192.0.2.1 443" 2>&1)" || true
         echo "An address of no allowed site, for the child: ${answer}"
@@ -1985,6 +1996,9 @@ sites_checks() {
         if wait_for 40 "grep -q example.net /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused"; then
             answer="$(vm "stat -c '%a %G' /var/lib/sterenn/parental-controls/${PARENTAL_CHILD}.refused")" || answer=""
             [[ "${answer}" == "640 wheel" ]] || problem "the sites refused to the child are readable by others (${answer})"
+            # The names asked, which tell the child a site was refused
+            answer="$(vm "stat -c %a /run/sterenn/parental-dns/${child_uid}.log")" || answer=""
+            [[ "${answer}" == *0 ]] || problem "the names the child's account asks are readable by others (${answer})"
         else
             problem "the sites refused with Only allowed sites are not kept for the parents"
             vm "ls -l /run/sterenn/parental-dns; tail -n 5 /run/sterenn/parental-dns/${child_uid}.log" || true
@@ -2337,6 +2351,10 @@ PROBE
     local entry rules_file="/var/lib/sterenn/parental-rules/${PARENTAL_CHILD}.json"
     vm "runuser -u ${DEMO_USER} -- test -r ${rules_file}" \
         && problem "a child's rules are readable by an adult who is not a parent"
+    local rights
+    rights="$(vm "stat -c '%a %U %G' ${rules_file}")" || rights=""
+    [[ "${rights}" == "640 root wheel" ]] \
+        || problem "a child's rules file is not root's, for the parents and that child to read (${rights})"
     if demo_start /usr/libexec/sterenn-parental-controls; then
         sleep 12
         screenshot "${SHOTS}/09-parental-locked"
@@ -2396,9 +2414,10 @@ PROBE
     # second child (the screenshots show one family: Alex, Léa and Tom)
     vm "usermod -c Tom ${DEMO_USER}" || warn "could not rename the test user Tom"
     # The time zone: an adult's session changes it, a child's asks a parent
-    # (polkit's answer for a program of the session: 0 yes, 2 a password)
-    local zone="runuser -u ${DEMO_USER} -- sh -c \
-        'pkcheck --action-id org.freedesktop.timedate1.set-timezone --process \$\$'"
+    # (polkit's answer for a program of the graphical session, the panel:
+    # 0 yes, 2 a password; a command over ssh is in no active session)
+    local zone="pkcheck --action-id org.freedesktop.timedate1.set-timezone \
+        --process \$(pgrep -u ${DEMO_USER} -x cosmic-panel | head -n 1)"
     local adult_zone=1
     vm "${zone}" >/dev/null 2>&1 \
         || { adult_zone=0; warn "polkit does not let the adult change the time zone: the child's check is skipped"; }

@@ -16,6 +16,9 @@ pub struct Grant {
     /// The minutes may also go past the bedtime start (the parent turned
     /// "Keep to bedtime" off)
     pub past_bedtime: bool,
+    /// The day it was given on, as the clock read it then
+    /// (parental_usage::day_number); None in lines written before
+    pub day: Option<i64>,
 }
 
 impl Grant {
@@ -24,17 +27,37 @@ impl Grant {
             at,
             minutes,
             past_bedtime,
+            day: None,
         }
     }
 
-    /// A line of the grants file: "unix minutes [bedtime|late]" (no third
-    /// word: a grant from before the choice, which went past bedtime)
+    /// The same grant, given on that day
+    pub fn on(self, day: Option<i64>) -> Grant {
+        Grant { day, ..self }
+    }
+
+    /// A line of the grants file: "unix minutes [bedtime|late] [YYYY-MM-DD]"
+    /// (no "bedtime": a grant from before the choice, which went past
+    /// bedtime, or "no limit today"; no date: a line written before)
     fn parse(line: &str) -> Option<Grant> {
         let mut parts = line.split_whitespace();
         let at = parts.next()?.parse().ok()?;
         let minutes = parts.next()?.parse().ok()?;
-        let past_bedtime = parts.next() != Some("bedtime");
-        Some(Grant::new(at, minutes, past_bedtime))
+        let rest: Vec<&str> = parts.collect();
+        let past_bedtime = !rest.contains(&"bedtime");
+        let day = rest
+            .iter()
+            .find_map(|word| crate::parental_usage::day_number(word));
+        Some(Grant::new(at, minutes, past_bedtime).on(day))
+    }
+
+    /// Given today: on today's date, or since midnight for a line without
+    /// a date (one hour off on the days the clock changes)
+    fn today(&self, now: &Now) -> bool {
+        match (self.day, crate::parental_usage::day_number(&now.date)) {
+            (Some(day), Some(today)) => day == today,
+            _ => self.at >= now.unix.saturating_sub(i64::from(now.minute) * 60),
+        }
     }
 }
 
@@ -86,13 +109,19 @@ pub struct Verdict {
 
 /// Applies the rules to the time used and the time granted
 pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict {
+    // A grant dated after now was given while the clock was ahead: it
+    // counts for nothing, or it would lift the limits every day until then
+    let extra: Vec<Grant> = extra
+        .iter()
+        .filter(|grant| grant.at <= now.unix)
+        .copied()
+        .collect();
     // More time granted today adds to the daily limit; granted less than
     // its length ago and allowed past bedtime, it also allows that long past
     // the bedtime start
-    let day_start = now.unix.saturating_sub(i64::from(now.minute) * 60);
     let extra_today: u64 = extra
         .iter()
-        .filter(|grant| grant.at >= day_start)
+        .filter(|grant| grant.today(now))
         .map(|grant| u64::from(grant.minutes) * 60)
         .sum();
     let bedtime_at = |at: i64| rules.is_bedtime(weekday_at(now, at), minute_at(now, at));
@@ -130,7 +159,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     // bedtime hours still apply)
     let unlimited_today = extra
         .iter()
-        .any(|grant| grant.at >= day_start && grant.minutes == 0);
+        .any(|grant| grant.today(now) && grant.minutes == 0);
     let allowed_today = rules
         .daily_limit(now.weekday)
         .filter(|_| !unlimited_today)
@@ -148,7 +177,7 @@ pub fn verdict(rules: &Rules, used: u64, extra: &[Grant], now: &Now) -> Verdict 
     } else {
         next_bedtime(rules, now, from)
     }
-    .map(|start| (start - now.unix).max(0) as u64);
+    .map(|start| start.saturating_sub(now.unix).max(0) as u64);
 
     let blocked = if bedtime_now && !in_override {
         Some(Block::Bedtime)
@@ -243,6 +272,7 @@ fn next_bedtime(rules: &Rules, now: &Now, at: i64) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::parental_usage::day_number;
 
     fn now(minute: u32, weekday: u32) -> Now {
         Now {
@@ -474,9 +504,84 @@ mod tests {
         );
         assert_eq!(Grant::parse("100 30 late"), Some(Grant::new(100, 30, true)));
         assert_eq!(Grant::parse("100 30"), Some(Grant::new(100, 30, true)));
+        let day = day_number("2027-03-27");
+        assert_eq!(
+            Grant::parse("100 30 bedtime 2027-03-27"),
+            Some(Grant::new(100, 30, false).on(day))
+        );
+        assert_eq!(
+            Grant::parse("100 0 2027-03-27"),
+            Some(Grant::new(100, 0, true).on(day))
+        );
         // Both: the first end wins
         let rules = Rules::default();
         let v = verdict(&rules, 110 * 60, &[], &now(20 * 60, 5));
         assert_eq!(v.remaining, Some(10 * 60));
+    }
+
+    #[test]
+    fn grants_dated_ahead_count_for_nothing() {
+        // Given while the clock was 30 days ahead: back on time, neither the
+        // limit nor bedtime moves
+        let rules = Rules::default();
+        let n = now(18 * 60, 5);
+        let ahead = n.unix + 30 * 86400;
+        let given = [
+            Grant::new(ahead, 0, true),
+            Grant::new(ahead, 30, false),
+            Grant::new(ahead, 30, true),
+        ];
+        for used in [0, 60 * 60, 120 * 60] {
+            assert_eq!(
+                verdict(&rules, used, &given, &n),
+                verdict(&rules, used, &[], &n)
+            );
+        }
+        let night = now(22 * 60, 5);
+        assert_eq!(
+            verdict(&rules, 0, &given, &night).blocked,
+            Some(Block::Bedtime)
+        );
+    }
+
+    #[test]
+    fn grants_count_on_their_own_day() {
+        let rules = Rules {
+            bedtime_enabled: false,
+            ..Rules::default()
+        };
+        // Spring: the clock skips an hour at 02:00, so on Sunday at 10:00
+        // only 9 hours have passed since midnight. "No limit today" and
+        // 30 min given on Saturday at 23:15 were Saturday's.
+        let sunday = Now {
+            date: "2027-03-28".into(),
+            minute: 10 * 60,
+            weekday: 7,
+            unix: 1_806_224_400,
+        };
+        let saturday = day_number("2027-03-27");
+        let at = sunday.unix - (9 * 60 + 45) * 60;
+        let given = [
+            Grant::new(at, 0, true).on(saturday),
+            Grant::new(at, 30, true).on(saturday),
+        ];
+        let alone = verdict(&rules, 0, &[], &sunday).allowed_today;
+        assert_eq!(alone, Some(180 * 60));
+        assert_eq!(verdict(&rules, 0, &given, &sunday).allowed_today, alone);
+        // Autumn: the clock goes back an hour at 03:00, so 30 min given on
+        // Sunday at 00:20 are 3 h 40 old at 03:00 the second time: still
+        // Sunday's
+        let late = Now {
+            date: "2027-10-31".into(),
+            minute: 3 * 60,
+            weekday: 7,
+            unix: 1_824_944_400,
+        };
+        let given =
+            [Grant::new(late.unix - (3 * 60 + 40) * 60, 30, true).on(day_number(&late.date))];
+        assert_eq!(
+            verdict(&rules, 0, &given, &late).allowed_today,
+            Some(210 * 60)
+        );
     }
 }

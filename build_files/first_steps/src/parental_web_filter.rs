@@ -13,11 +13,11 @@ use super::*;
 /// address of its own: systemd-resolved only listens on 127.0.0.53 and
 /// 127.0.0.54, and SELinux lets dnsmasq bind the DNS port
 const FILTER_UNIT: &str = "sterenn-family-dns@";
-/// Its options (an environment file the unit reads), and the log of its
-/// queries with "Only allowed sites" or a list of blocked sites
+/// Its options (a configuration file the unit gives dnsmasq), and the log
+/// of its queries with "Only allowed sites" or a list of blocked sites
 const FILTER_DIR: &str = "/run/sterenn/parental-dns";
-/// The log is read in pieces of this size at most, and emptied past
-/// LOG_MAX (dnsmasq appends to it)
+/// The log is read in pieces of this size at most, and emptied once read
+/// to its end, or past LOG_MAX (dnsmasq appends to it)
 const LOG_READ: u64 = 256 * 1024;
 const LOG_MAX: u64 = 1024 * 1024;
 /// systemd-resolved's socket, used by glibc's name lookups (nss-resolve)
@@ -102,7 +102,20 @@ fn log_path(uid: u32) -> String {
     format!("{FILTER_DIR}/{uid}.log")
 }
 
+/// The filter's options (sterenn-family-dns@.service), root's only: the
+/// sites lists of a child are not for the other accounts, so they are not
+/// on dnsmasq's command line either
+fn conf_path(uid: u32) -> String {
+    format!("{FILTER_DIR}/{uid}.conf")
+}
+
 impl Applied {
+    /// Whether the filter's rules are in place for the children who have
+    /// one (they are tried again at each tick)
+    pub(super) fn filter_working(&self) -> bool {
+        self.filtered.as_ref().is_none_or(BTreeSet::is_empty) || self.nft.is_some()
+    }
+
     pub(super) fn web_filter(&mut self, children: Filtered, now: &Now) {
         let uids: BTreeSet<u32> = children.keys().copied().collect();
         // Re-applied every time: systemd-resolved makes a new socket when it
@@ -123,7 +136,7 @@ impl Applied {
                 "systemctl",
                 &["stop", &format!("{FILTER_UNIT}{uid}.service")],
             );
-            let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
+            let _ = std::fs::remove_file(conf_path(uid));
             let _ = std::fs::remove_file(log_path(uid));
             self.filters.remove(&uid);
             self.logs.remove(&uid);
@@ -208,11 +221,24 @@ impl Applied {
                 );
             }
         }
-        let env = Path::new(FILTER_DIR).join(format!("{uid}.env"));
-        if let Err(error) = write_file(&env, &format!("DNSMASQ_ARGS={args}\n")) {
+        // A configuration file holds the options without their dashes
+        let conf: String = parental_sites::dnsmasq_args(rules, uid, &log)
+            .iter()
+            .map(|arg| format!("{}\n", arg.trim_start_matches("--")))
+            .collect();
+        if let Err(error) = write_root_only(Path::new(&conf_path(uid)), &conf) {
             eprintln!("{user}: could not write the web filter's options: {error}");
             return;
         }
+        // dnsmasq runs in its own SELinux domain, which reads only its own
+        // files in /run: the options get the type of dnsmasq's runtime files
+        if Path::new("/sys/fs/selinux/enforce").exists()
+            && !run_quiet("chcon", &["-t", "dnsmasq_var_run_t", &conf_path(uid)])
+        {
+            eprintln!("{user}: could not give the web filter's options to dnsmasq (SELinux)");
+        }
+        // Written by the versions before, readable by everyone
+        let _ = std::fs::remove_file(format!("{FILTER_DIR}/{uid}.env"));
         let _ = std::fs::remove_file(&log);
         self.logs.insert(uid, 0);
         if run_quiet("systemctl", &["restart", &unit]) {
@@ -226,33 +252,14 @@ impl Applied {
     /// The names the child's filter was asked for since the last time, from
     /// its log
     fn new_queries(&mut self, uid: u32) -> Vec<(Option<u32>, String)> {
-        use std::io::{Read, Seek, SeekFrom};
-        let path = log_path(uid);
         let Ok(mut file) = std::fs::OpenOptions::new()
             .read(true)
             .write(true)
-            .open(&path)
+            .open(log_path(uid))
         else {
             return Vec::new();
         };
-        let size = file.metadata().map_or(0, |m| m.len());
-        let mut offset = self.logs.get(&uid).copied().unwrap_or(0);
-        if offset > size {
-            offset = 0;
-        }
-        let mut bytes = Vec::new();
-        if offset < size
-            && file.seek(SeekFrom::Start(offset)).is_ok()
-            && (&mut file).take(LOG_READ).read_to_end(&mut bytes).is_ok()
-        {
-            // Whole lines only: the rest is read next time
-            let whole = bytes.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1);
-            bytes.truncate(whole);
-            offset += whole as u64;
-        }
-        if offset >= LOG_MAX && file.set_len(0).is_ok() {
-            offset = 0;
-        }
+        let (bytes, offset) = read_log(&mut file, self.logs.get(&uid).copied().unwrap_or(0));
         self.logs.insert(uid, offset);
         parental_sites::queries(&String::from_utf8_lossy(&bytes))
     }
@@ -321,9 +328,66 @@ fn apply_nft(rules: &str) -> bool {
         .is_ok_and(|status| status.success())
 }
 
+/// The whole lines a log got since `offset`, and where to go on next time.
+/// Read to its end, it is emptied: the names asked are not kept (the filter
+/// appends, so it goes on from the start)
+fn read_log(file: &mut std::fs::File, offset: u64) -> (Vec<u8>, u64) {
+    use std::io::{Read, Seek, SeekFrom};
+    let size = file.metadata().map_or(0, |m| m.len());
+    let mut offset = if offset > size { 0 } else { offset };
+    let mut bytes = Vec::new();
+    if offset < size
+        && file.seek(SeekFrom::Start(offset)).is_ok()
+        && (&mut *file).take(LOG_READ).read_to_end(&mut bytes).is_ok()
+    {
+        // Whole lines only: the rest is read next time
+        let whole = bytes.iter().rposition(|b| *b == b'\n').map_or(0, |i| i + 1);
+        bytes.truncate(whole);
+        offset += whole as u64;
+    }
+    if (offset >= size || offset >= LOG_MAX) && file.set_len(0).is_ok() {
+        offset = 0;
+    }
+    (bytes, offset)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_log_is_read_once_then_emptied() {
+        use std::io::Write;
+        let path = std::env::temp_dir().join(format!("sterenn-filter-log-{}", std::process::id()));
+        let open = || {
+            std::fs::OpenOptions::new()
+                .read(true)
+                .append(true)
+                .create(true)
+                .open(&path)
+                .expect("log")
+        };
+        let mut file = open();
+        file.write_all(b"query[A] a.org from 10.0.0.1\nquery[A] b.o")
+            .expect("write");
+        // The whole lines; the cut one waits
+        let (bytes, offset) = read_log(&mut file, 0);
+        assert_eq!(bytes, b"query[A] a.org from 10.0.0.1\n");
+        assert_eq!(offset, 29);
+        assert_eq!(std::fs::metadata(&path).expect("log").len(), 41);
+        // The rest of it: read to the end, the log is emptied
+        file.write_all(b"rg from 10.0.0.1\n").expect("write");
+        let (bytes, offset) = read_log(&mut file, offset);
+        assert_eq!(bytes, b"query[A] b.org from 10.0.0.1\n");
+        assert_eq!(offset, 0);
+        assert_eq!(std::fs::metadata(&path).expect("log").len(), 0);
+        // Emptied by someone else meanwhile: from the start again
+        file.write_all(b"query[A] c.org from 10.0.0.1\n")
+            .expect("write");
+        let (bytes, _) = read_log(&mut open(), 500);
+        assert_eq!(bytes, b"query[A] c.org from 10.0.0.1\n");
+        let _ = std::fs::remove_file(&path);
+    }
 
     /// The web filter's rules only ever apply to the filtered accounts:
     /// every rule that redirects or refuses starts with their ids, and each

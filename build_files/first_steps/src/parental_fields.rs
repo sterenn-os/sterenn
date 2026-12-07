@@ -93,7 +93,7 @@ impl Field {
         !matches!(self, Field::Limit(_))
     }
 
-    /// The value shown: for several days, the first one's
+    /// The value: for several days, the first one's
     pub(super) fn get(self, rules: &Rules) -> u32 {
         match self {
             Field::Limit(days) => days
@@ -116,6 +116,26 @@ impl Field {
             Field::BedtimeStart => rules.bedtime_start = value,
             Field::BedtimeStartWeekend => rules.bedtime_start_weekend = value,
             Field::BedtimeEnd => rules.bedtime_end = value,
+        }
+    }
+
+    /// The value shown: none when the days picked have different times,
+    /// so that the first day's is never taken for the others'
+    pub(super) fn shown(self, rules: &Rules) -> Option<u32> {
+        let value = self.get(rules);
+        self.holds(rules, value).then_some(value)
+    }
+
+    /// One step up or down: each day picked from its own time
+    pub(super) fn step_in(self, rules: &mut Rules, up: bool) {
+        match self {
+            Field::Limit(days) => {
+                for weekday in days.list() {
+                    let limit = &mut rules.limits[weekday as usize - 1];
+                    *limit = self.step(*limit, up);
+                }
+            }
+            _ => self.set(rules, self.step(self.get(rules), up)),
         }
     }
 
@@ -215,7 +235,7 @@ impl Field {
 
 #[cfg(test)]
 mod tests {
-    use super::{Days, Field};
+    use super::{Days, Field, Rules};
 
     const ALL: Field = Field::Limit(Days::ALL);
 
@@ -282,5 +302,29 @@ mod tests {
         assert_eq!(Field::BedtimeStart.step(1435, true), 0);
         assert_eq!(Field::BedtimeStart.step(0, false), 1425);
         assert_eq!(Field::BedtimeStart.step(10, false), 0);
+    }
+
+    #[test]
+    fn days_with_different_times() {
+        let mut rules = Rules::none();
+        rules.limits = [60, 60, 90, 60, 60, 120, 120];
+        // Monday and Tuesday share a time, the school days do not
+        let monday_tuesday = Field::Limit(Days(0b11));
+        let weekdays = Field::Limit(Days::WEEKDAYS);
+        assert_eq!(monday_tuesday.shown(&rules), Some(60));
+        assert_eq!(weekdays.shown(&rules), None);
+        // Each day goes one step from its own time; the other days stay
+        weekdays.step_in(&mut rules, true);
+        assert_eq!(rules.limits, [75, 75, 105, 75, 75, 120, 120]);
+        weekdays.step_in(&mut rules, false);
+        weekdays.step_in(&mut rules, false);
+        assert_eq!(rules.limits, [45, 45, 75, 45, 45, 120, 120]);
+        // A typed time is for every day picked
+        weekdays.set(&mut rules, 30);
+        assert_eq!(weekdays.shown(&rules), Some(30));
+        assert_eq!(rules.limits[5..], [120, 120]);
+        // Times of day keep a single value
+        Field::BedtimeEnd.step_in(&mut rules, true);
+        assert_eq!(Field::BedtimeEnd.shown(&rules), Some(rules.bedtime_end));
     }
 }

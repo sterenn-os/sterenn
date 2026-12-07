@@ -24,7 +24,7 @@ Ogni bambino ha il suo account: i suoi file, il suo sfondo e le sue regole.
 
 L'account compare nella schermata di accesso. Parte con regole già pronte, che cambi dopo: 2 h al giorno (3 h il sabato e la domenica), niente computer dalle 20:30 alle 07:00 (21:30 il venerdì e il sabato), siti non adatti bloccati e solo le app abituali. **App per bambini** propone app libere da installare e consentire con l'account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Spunta quelle che vuoi: nessuna è spuntata in anticipo.
 
-> note: **Un account che esiste già?** In **Altri account**, fai clic su **Imposta dei limiti** accanto a esso. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
+> note: **Un account che esiste già?** In **Altri account**, fai clic su **Imposta dei limiti** accanto a esso. La sua pagina parte con tutte le regole disattivate: attiva quelle che vuoi, anche il filtro web e **App approvate da un genitore**. Per aggiungere anche gli adulti di casa, vedi [Un account per ogni persona](../family/#accounts).
 
 Un bambino ha dimenticato la password? Vedi [Cambiare o reimpostare una password](../family/#password).
 
@@ -121,7 +121,7 @@ La scheda **Cronologia** conserva un anno di tempo di utilizzo.
 
 !shot parental-history | La scheda Cronologia di Léa, per settimana: una barra per giorno, il totale della settimana e le app più usate. | Una settimana di tempo di utilizzo, con le app più usate.
 
-Quando hai concesso tempo in più negli ultimi due giorni, **Tempo in più concesso** dice quanto e quando, e se è stato digitato sullo schermo del bambino (con il codice genitori o una password) o dato dall'account di un genitore.
+Quando hai concesso tempo in più oggi o ieri, **Tempo in più concesso** dice quanto e quando, e se è stato digitato sullo schermo del bambino (con il codice genitori o una password) o dato dall'account di un genitore.
 
 ## Controllare la configurazione della famiglia {#checkup | Check-up della famiglia}
 In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti punti sono da controllare, oppure una riga dice che è tutto in ordine. Fai clic su **Vedi il check-up** per vederli, prima i punti da controllare:
@@ -133,6 +133,7 @@ In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti
 - Il filtro web attivo per ogni bambino che lo ha.
 - Un backup recente dei tuoi file.
 - I codici genitori errati del giorno.
+- Una data spostata in avanti nell'ultima settimana, con il tempo usato con quella data.
 
 !shot parental-checkup | Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il check-up della famiglia.
 
@@ -162,11 +163,12 @@ L'account diventa un account standard, senza limite di tempo, senza filtro e sen
 ## Cosa il controllo parentale non può impedire {#limits | I limiti}
 Nessun controllo parentale sostituisce il dialogo con tuo figlio. Ecco cosa copre il controllo parentale di Sterenn OS, e cosa no.
 
-- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore, e il tempo già usato resta conteggiato anche se l'orologio è sbagliato all'avvio.
+- Il tempo di utilizzo, l'ora di andare a letto e le app consentite funzionano senza internet: il computer li controlla da solo. Un bambino non può cambiare l'ora né il fuso orario senza la password di un genitore. Se il computer si avvia con l'orologio indietro (batteria scarica), il tempo già usato resta conteggiato.
 - Il filtro rifiuta i soliti modi per aggirarlo: altri server DNS, il DNS cifrato verso i resolver pubblici più noti e le VPN che un bambino aggiungerebbe. Se il filtro non risponde, si aprono solo le eccezioni al filtro.
-- Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** la ferma, e **App approvate da un genitore** ne impedisce l'installazione.
+- Un'app che maschera il suo traffico da normale navigazione web, come Tor Browser o un'estensione VPN del browser, supera il filtro. **Solo siti consentiti** li ferma entrambi. **App approvate da un genitore** impedisce a Tor Browser di aprirsi, ma non a un'estensione aggiunta al browser.
 - Un'app consentita può aprire da sola altri programmi: Steam apre i suoi giochi, un terminale esegue i comandi digitati al suo interno. Consenti queste app solo se ciò che aprono è adatto a tuo figlio.
 - Chi ha il computer tra le mani può avviarlo da una chiavetta USB, con un altro sistema.
+- Nelle impostazioni di avvio del computer (BIOS, UEFI) si può spostare avanti la data: finché il computer resta offline, ogni nuova data conta come un nuovo giorno. Quando il computer torna online e il suo orologio viene corretto, il check-up della famiglia lo segnala, con il tempo usato con quella data.
 
 > warn: **Perché le regole tengano.** Scegli una password da genitore che il bambino non conosce: digitata nella sessione del bambino, vale per una sola modifica. Imposta anche una password nel BIOS (UEFI) del computer, e lì disattiva l'avvio da USB.
 

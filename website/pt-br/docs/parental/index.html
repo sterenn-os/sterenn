@@ -146,7 +146,7 @@
       </figure>
       <!-- /shot -->
       <p>A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. <b>Aplicativos para crianças</b> oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.</p>
-      <p class="note"><strong>Uma conta que já existe?</strong> Em <b>Outras contas</b>, clique em <b>Definir limites</b> ao lado dela. Para adicionar também os adultos da casa, veja <a href="../family/#accounts">Uma conta para cada pessoa</a>.</p>
+      <p class="note"><strong>Uma conta que já existe?</strong> Em <b>Outras contas</b>, clique em <b>Definir limites</b> ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e <b>Aplicativos aprovados por um responsável</b>. Para adicionar também os adultos da casa, veja <a href="../family/#accounts">Uma conta para cada pessoa</a>.</p>
       <p>Uma criança esqueceu a senha? Veja <a href="../family/#password">Mudar ou redefinir uma senha</a>.</p>
     </section>
 
@@ -281,7 +281,7 @@
         <figcaption>Uma semana de tempo de tela, com os aplicativos mais usados. <a class="enlarge" href="../../../img/guide/parental-history.webp">Ampliar a imagem</a></figcaption>
       </figure>
       <!-- /shot -->
-      <p>Quando você deu tempo extra nos últimos dois dias, <b>Tempo extra dado</b> diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.</p>
+      <p>Quando você deu tempo extra hoje ou ontem, <b>Tempo extra dado</b> diz quanto e quando, e se foi digitado na tela da criança (com o código dos responsáveis ou uma senha) ou dado pela conta de um responsável.</p>
     </section>
 
     <section class="block">
@@ -295,6 +295,7 @@
         <li>O filtro da web funcionando para cada criança que o tem.</li>
         <li>Um backup recente dos seus próprios arquivos.</li>
         <li>Os códigos dos responsáveis errados do dia.</li>
+        <li>Uma data adiantada na última semana, com o tempo usado com essa data.</li>
       </ul>
       <!-- shot:parental-checkup -->
       <figure class="shot">
@@ -342,11 +343,12 @@
       <h2 id="limits">O que o controle parental não consegue impedir</h2>
       <p>Nenhum controle parental substitui a conversa com seu filho. Veja o que o controle parental do Sterenn OS cobre, e o que não cobre.</p>
       <ul>
-        <li>O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável, e o tempo já usado continua contado mesmo se o relógio estiver errado ao ligar.</li>
+        <li>O tempo de tela, a hora de dormir e os aplicativos permitidos funcionam sem internet: o próprio computador os verifica. Uma criança não pode mudar o relógio nem o fuso horário sem a senha de um responsável. Se o computador ligar com o relógio atrasado (bateria descarregada), o tempo já usado continua contado.</li>
         <li>O filtro recusa os jeitos comuns de contorná-lo: outros servidores DNS, DNS criptografado para os resolvedores públicos mais conhecidos e VPNs que uma criança adicionaria. Se o filtro não responde, só as exceções ao filtro abrem.</li>
-        <li>Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. <b>Só sites permitidos</b> impede isso, e <b>Aplicativos aprovados por um responsável</b> impede que ele seja instalado.</li>
+        <li>Um aplicativo que disfarça seu tráfego de navegação comum, como o Tor Browser ou uma extensão de VPN do navegador, passa pelo filtro. <b>Só sites permitidos</b> impede os dois. <b>Aplicativos aprovados por um responsável</b> impede que o Tor Browser abra, mas não uma extensão adicionada ao navegador.</li>
         <li>Um aplicativo permitido pode abrir outros programas sozinho: a Steam abre seus jogos, um terminal executa os comandos digitados nele. Permita esses aplicativos só se o que eles abrem for adequado para seu filho.</li>
         <li>Alguém com o computador nas mãos pode iniciá-lo por um pendrive, com outro sistema.</li>
+        <li>Nas configurações de inicialização do computador (BIOS, UEFI), dá para adiantar a data: enquanto o computador ficar sem internet, cada nova data conta como um novo dia. Quando o computador volta a ficar online e o relógio é acertado, a verificação da família avisa, com o tempo usado com essa data.</li>
       </ul>
       <p class="note warn"><strong>Para que as regras funcionem.</strong> Escolha uma senha de responsável que a criança não saiba: digitada na sessão da criança, ela vale para uma única mudança. Defina também uma senha na BIOS (UEFI) do computador e desative ali a inicialização por USB.</p>
       <details class="switch expert">
