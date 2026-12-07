@@ -517,7 +517,7 @@ impl<T: Tour> Application for App<T> {
         // pictures are bigger)
         let avatar_size = match &child {
             Some(_) => 2 * u32::from(tour_child::CHILD_AVATAR),
-            None => 86,
+            None => 2 * u32::from(style::PICTURE),
         };
         let (wallpapers, avatars) = if first_steps {
             (

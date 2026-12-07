@@ -59,10 +59,14 @@ Few sizes, so that the windows of the product line up:
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
-- Tiles use `style::tile_style`; one of two choices is `style::choice`,
+- Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
+  of tiles; one of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
   the keyboard.
+- A caption that changes with the choice goes under the choices, as high
+  as its longest version (`style::one_of`), so that the choices never move
+  when another one is picked.
 - A switch, a tick box or a radio button sits in `style::switch_row`: the
   whole row takes the click, Tab and Enter.
 - In a list of apps to install, nothing is ticked in advance: a ticked box
@@ -73,13 +77,19 @@ Few sizes, so that the windows of the product line up:
   search fields.
 - A picture to pick (`style::picture_button`) shows the chosen one with a
   ring on its edge and the keyboard focus with a second ring outside.
+  Account pictures to pick are `style::PICTURE` (48 px) in two rows
+  (`style::picture_rows`) wherever they are: the tour, Tools' Your picture,
+  a new child's account. Only the child's tour shows them bigger.
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
   `style::status_card` (Tools' alerts, the family check-up), always as high
   so that the rows under it do not move.
 - In a list of accounts, "Administrator" goes under the person's name. The
-  pictures of the login and lock screens carry no such mark.
+  pictures of the login and lock screens carry no such mark. There, the
+  accounts to pick are 64 px and the chosen one, above the password field,
+  96 px; under the field, the room for a message of three lines is kept,
+  so that the panel keeps its size (`build_files/greeter/user-switch.patch`).
 - Keyboard shortcuts are keycaps (`style::keycap`).
 - A command appears only with technical details shown: the window does
   what the command would. The one exception is the note of the
@@ -112,7 +122,8 @@ Few sizes, so that the windows of the product line up:
 - One level up is a link above the page's title, naming the page it goes
   back to (`style::up_link`), as in COSMIC Settings: the name in the text
   color, readable on the translucent window, the chevron in the accent
-  color. One way back shows at a time.
+  color, with 16 px under it (`style::below_up_link`). One way back shows
+  at a time.
 - Alt + Left and the mouse's back button do the same, in every app.
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later.

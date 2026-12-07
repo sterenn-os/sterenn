@@ -16,6 +16,9 @@ pub enum Tool {
     Battery,
     Disks,
     Look,
+    /// The account's picture (tools_picture.rs): no tile, one level down
+    /// from Make it yours
+    Picture,
     Nvidia,
     Fonts,
     /// Opens the Parental controls app (no page of its own)
@@ -40,16 +43,19 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
         ],
     ),
     (
+        // By theme, so that related tiles stay side by side whichever
+        // show: the people and the look, the machine, then coming from
+        // another computer. Your picture is in Make it yours.
         "My computer",
         &[
+            Tool::Parental,
+            Tool::Look,
             Tool::Inside,
-            Tool::Transfer,
             Tool::Battery,
             Tool::Disks,
-            Tool::Look,
             Tool::Nvidia,
+            Tool::Transfer,
             Tool::Fonts,
-            Tool::Parental,
         ],
     ),
     (
@@ -59,7 +65,7 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
 ];
 
 impl Tool {
-    pub const ALL: [Tool; 18] = [
+    pub const ALL: [Tool; 19] = [
         Tool::Update,
         Tool::Apps,
         Tool::WebApps,
@@ -71,6 +77,7 @@ impl Tool {
         Tool::Battery,
         Tool::Disks,
         Tool::Look,
+        Tool::Picture,
         Tool::Nvidia,
         Tool::Fonts,
         Tool::Parental,
@@ -94,6 +101,7 @@ impl Tool {
             Tool::Battery => "battery",
             Tool::Disks => "disks",
             Tool::Look => "look",
+            Tool::Picture => "picture",
             Tool::Nvidia => "nvidia",
             Tool::Fonts => "fonts",
             Tool::Parental => "parental-controls",
@@ -163,8 +171,15 @@ impl Tool {
             ),
             Tool::Look => (
                 "Make it yours",
-                "Dark or light, the size of the display and the layout of the desktop.",
+                "Your picture, dark or light, the size of the display and the layout of the desktop.",
                 "Theme and layout",
+            ),
+            // The tour's words for the same choice. No tile: its caption
+            // is Make it yours' row's (more_views.rs).
+            Tool::Picture => (
+                "Your picture",
+                "On the login and lock screens. One click changes it.",
+                "On the login screen",
             ),
             Tool::Nvidia => (
                 "NVIDIA driver",
@@ -223,6 +238,7 @@ impl Tool {
             Tool::Battery => "battery-level-80-symbolic",
             Tool::Disks => "drive-multidisk-symbolic",
             Tool::Look => "preferences-appearance-symbolic",
+            Tool::Picture => "avatar-default-symbolic",
             Tool::Nvidia => "pci-card-symbolic",
             Tool::Fonts => "font-symbolic",
             Tool::Parental => "preferences-system-parental-controls-symbolic",
@@ -250,6 +266,7 @@ impl Tool {
             Tool::Inside => "docs/devices/#computer-name",
             Tool::Battery => "docs/devices/#battery",
             Tool::Look => "docs/look/#look",
+            Tool::Picture => "docs/look/#picture",
             Tool::Nvidia => "docs/devices/#nvidia",
             Tool::Fonts => "docs/look/#fonts",
             Tool::Parental => "docs/parental/",

@@ -485,11 +485,13 @@ impl Page {
                     )
                 }),
         );
+        // The toolbox's gaps between tiles (overview.rs)
+        let space_xs = theme::spacing().space_xs;
         let mut grid =
-            widget::column::with_capacity(tiles.len().div_ceil(PER_LINE)).spacing(space_s);
+            widget::column::with_capacity(tiles.len().div_ceil(PER_LINE)).spacing(space_xs);
         let mut tiles = tiles.into_iter().peekable();
         while tiles.peek().is_some() {
-            let mut line = widget::row::with_capacity(PER_LINE).spacing(space_s);
+            let mut line = widget::row::with_capacity(PER_LINE).spacing(space_xs);
             let mut count = 0;
             for tile in tiles.by_ref().take(PER_LINE) {
                 line = line.push(tile);

@@ -1829,8 +1829,8 @@ switch_user_steps() {
     # Another account picked, then the test user's again (the avatars of a
     # login screen with two accounts, the test user's on the left): the
     # panel stays in place
-    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,516
-    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,516
+    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,536
+    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,536
     park_pointer
     resume "first time" || return 1
     vm 'systemctl -q is-active sterenn-login-screen@7.service' \
@@ -2645,8 +2645,9 @@ parental_time_up_checks() {
     # refusal below in a light box (build_files/greeter/user-switch.patch)
     screenshot "${SHOTS}/09-login-family"
     type_text "${DEMO_PASSWORD}"
-    # Checked, then refused: the panel moves once, for the message
-    login_frames 09-parental-refused-frames 4 1 key:ret
+    # Checked, then refused: the message takes the room kept for it under
+    # the password field, the panel does not move
+    login_frames 09-parental-refused-frames 4 0 key:ret
     sleep 6
     screenshot "${SHOTS}/09-parental-refused"
     sleep 20

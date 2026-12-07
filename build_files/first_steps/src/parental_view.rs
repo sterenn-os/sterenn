@@ -38,12 +38,15 @@ impl App {
             caption.map(|caption| style::dim_caption(caption).wrapping(Wrapping::Word).into());
         let header = style::page_header_with(picture, title, caption.into_iter().collect(), action);
         // (the way up has its own padding; without it, the same space)
-        let up = self
-            .up()
-            .unwrap_or_else(|| widget::space::vertical().height(space_xxs).into());
-        widget::column::with_capacity(6)
-            .push(up)
-            .push(header)
+        let top = match self.up() {
+            Some(up) => style::below_up_link(up, header),
+            None => widget::column::with_capacity(2)
+                .push(widget::space::vertical().height(space_xxs))
+                .push(header)
+                .into(),
+        };
+        widget::column::with_capacity(5)
+            .push(top)
             .push(widget::space::vertical().height(space_m))
             .push(content)
             .push(widget::space::vertical().height(space_l))
@@ -96,9 +99,11 @@ pub(super) fn faces() -> (Vec<(PathBuf, widget::image::Handle)>, Task<Message>) 
     let waiting = style::waiting_pictures(&faces);
     let task = Task::perform(
         async move {
-            tokio::task::spawn_blocking(move || style::round_pictures(faces, 72))
-                .await
-                .unwrap_or_default()
+            tokio::task::spawn_blocking(move || {
+                style::round_pictures(faces, 2 * u32::from(style::PICTURE))
+            })
+            .await
+            .unwrap_or_default()
         },
         |faces| cosmic::Action::App(Message::Faces(faces)),
     );
@@ -904,21 +909,22 @@ impl App {
         };
         // The pictures, in two rows centered in their row, the one picked
         // outlined
-        let mut pictures = widget::column::with_capacity(2).spacing(8);
-        for chunk in self.faces.chunks(self.faces.len().div_ceil(2).max(1)) {
-            let mut row = widget::row::with_capacity(chunk.len()).spacing(8);
-            for (face, handle) in chunk {
-                row = row.push(style::picture_button(
-                    handle.clone(),
-                    36,
-                    self.face.as_ref() == Some(face),
-                    // For screen readers: "Picture: rocket"
-                    format!("{}: {}", tr("Picture"), style::image_name(face)),
-                    Message::Face(face.clone()),
-                ));
-            }
-            pictures = pictures.push(row);
-        }
+        let pictures = style::picture_rows(
+            self.faces
+                .iter()
+                .map(|(face, handle)| {
+                    style::picture_button(
+                        handle.clone(),
+                        style::PICTURE,
+                        self.face.as_ref() == Some(face),
+                        // For screen readers: "Picture: rocket"
+                        format!("{}: {}", tr("Picture"), style::image_name(face)),
+                        Message::Face(face.clone()),
+                    )
+                })
+                .collect(),
+            style::PICTURE_GAP,
+        );
         let content = widget::column::with_capacity(5)
             .spacing(space_m)
             .push(

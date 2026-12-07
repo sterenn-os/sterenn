@@ -20,7 +20,7 @@ Alla fine del tour dei primi passi, un genitore vede **Chi usa questo computer?*
 2. Fai clic su **Aggiungi utente**.
 3. Scrivi il nome completo della persona e una password scelta da lei. Rendi l'account amministratore solo se questa persona si occupa del computer.
 
-La persona può poi cambiare la sua password e la sua immagine nello stesso posto.
+La persona può poi cambiare la sua password nello stesso posto, e la sua immagine negli [Strumenti di Sterenn OS](../look/#picture).
 
 ## Cambiare o reimpostare una password {#password | Password}
 - **La tua password**: apri **Impostazioni**, poi **Sistema e account**, poi **Utenti**. Fai clic sul tuo nome, poi su **Cambia password**.

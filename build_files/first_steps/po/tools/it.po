@@ -407,6 +407,9 @@ msgstr "Caratteri Microsoft"
 msgid "Microsoft’s license applies to these fonts."
 msgstr "Questi caratteri sono soggetti alla licenza di Microsoft."
 
+msgid "Change…"
+msgstr "Modifica…"
+
 msgid "More in Settings"
 msgstr "Altro nelle Impostazioni"
 
@@ -1926,7 +1929,7 @@ msgid "Display"
 msgstr "Schermo"
 
 msgid "Large: the text, the pointer and the windows get bigger at once."
-msgstr "Grande: il testo, il puntatore e le finestre diventano più grandi in un colpo solo."
+msgstr "Grande: testo, puntatore e finestre diventano più grandi insieme."
 
 msgid "Normal"
 msgstr "Normale"
@@ -1943,8 +1946,8 @@ msgstr "Testo e finestre troppo piccoli o troppo grandi? Cambia la scala dello s
 msgid "Display settings"
 msgstr "Impostazioni dello schermo"
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
-msgstr "Scuro o chiaro, la dimensione della visualizzazione e la disposizione del desktop."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
+msgstr "La tua immagine, scuro o chiaro, la dimensione dello schermo e la disposizione del desktop."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, scuro, chiaro, disposizione, pannello, dock, barra delle applicazioni, sfondo, colori, aspetto, dimensione del testo, più grande, ingrandire, troppo piccolo"
@@ -2039,3 +2042,21 @@ msgstr "Il sistema è aggiornato. La versione del {} resta messa da parte."
 
 msgid "You are up to date. Version {} stays set aside."
 msgstr "Il sistema è aggiornato. La versione {} resta messa da parte."
+
+msgid "On the login and lock screens. One click changes it."
+msgstr "Nelle schermate di accesso e di blocco. Basta un clic per cambiarla."
+
+msgid "On the login screen"
+msgstr "Nella schermata di accesso"
+
+msgid "Your picture"
+msgstr "La tua immagine"
+
+msgid "A photo of your own"
+msgstr "Una tua foto"
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr "In Impostazioni, clicca sulla tua immagine, poi scegli un file."
+
+msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
+msgstr "immagine, avatar, immagine del profilo, immagine utente, schermata di accesso, schermata di blocco, volto, icona"

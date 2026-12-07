@@ -81,12 +81,12 @@ impl<T: Tour> App<T> {
         // apps open has its own title, on the left under the way back to
         // the page, as in Tools)
         let title: Element<'_, Message> = match (&page.body, &self.child, self.sub) {
-            (Body::Profiles | Body::Essentials(_), _, Some(n)) => widget::column::with_capacity(2)
-                .spacing(space_xxs)
-                .push(style::up_link(tr(page.title), Some(Message::Sub(None))))
-                .push(text::title2(tr(CATEGORIES[n].title)))
-                .width(Length::Fill)
-                .into(),
+            (Body::Profiles | Body::Essentials(_), _, Some(n)) => style::below_up_link(
+                style::up_link(tr(page.title), Some(Message::Sub(None))),
+                text::title2(tr(CATEGORIES[n].title))
+                    .width(Length::Fill)
+                    .into(),
+            ),
             (Body::ChildLook, Some(child), _) => text::title2(child.welcome())
                 .center()
                 .width(Length::Fill)

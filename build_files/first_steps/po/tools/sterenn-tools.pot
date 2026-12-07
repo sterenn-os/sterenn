@@ -408,6 +408,9 @@ msgstr ""
 msgid "Microsoft’s license applies to these fonts."
 msgstr ""
 
+msgid "Change…"
+msgstr ""
+
 msgid "More in Settings"
 msgstr ""
 
@@ -1944,7 +1947,7 @@ msgstr ""
 msgid "Display settings"
 msgstr ""
 
-msgid "Dark or light, the size of the display and the layout of the desktop."
+msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
 msgstr ""
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
@@ -2039,4 +2042,22 @@ msgid "You are up to date. The version of {} stays set aside."
 msgstr ""
 
 msgid "You are up to date. Version {} stays set aside."
+msgstr ""
+
+msgid "On the login and lock screens. One click changes it."
+msgstr ""
+
+msgid "On the login screen"
+msgstr ""
+
+msgid "Your picture"
+msgstr ""
+
+msgid "A photo of your own"
+msgstr ""
+
+msgid "In Settings, click your picture, then pick a file."
+msgstr ""
+
+msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr ""

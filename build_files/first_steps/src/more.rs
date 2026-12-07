@@ -160,6 +160,7 @@ pub const TEXTS: &[&str] = &[
     "The panel and dock hide when a window covers them.",
     "Open {}",
     "Document Scanner",
+    "Change…",
     "More in Settings",
     "Accent color, wallpaper, panel, dock, fonts…",
     "Open",
@@ -226,8 +227,9 @@ pub enum Message {
     /// Open a category's list of apps (a number of CATEGORIES), or go back
     /// to the tiles (None)
     ListOpen(Option<usize>),
-    /// The web apps tile: opens the Web apps tool (the window does, tools.rs)
-    WebApps,
+    /// Another tool: the web apps tile, Make it yours' picture (the window
+    /// opens it, tools.rs)
+    Open(crate::tool_list::Tool),
     /// For experienced users' Development tools: Install apps, its list of
     /// developer tools open (the window does, tools.rs)
     DevTools,
@@ -582,7 +584,7 @@ impl Page {
                 );
             }
             // The window shows them (tools.rs)
-            Message::Toast(_) | Message::WebApps | Message::DevTools => {}
+            Message::Toast(_) | Message::Open(_) | Message::DevTools => {}
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::FontsLicense => {
                 return self.launch(
@@ -829,7 +831,7 @@ impl Page {
                 Part::Inside => self.inside(state),
                 Part::Battery => self.battery(state),
                 Part::Disks => self.disks_list(&state.disks),
-                Part::Look => self.look(state),
+                Part::Look => self.look(state, None),
                 Part::Nvidia => self.nvidia(state),
                 Part::Fonts => self.fonts(state),
                 Part::Apps => self.software(state),

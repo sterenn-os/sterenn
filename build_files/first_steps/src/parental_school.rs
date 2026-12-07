@@ -16,6 +16,19 @@ pub(super) const LIMIT_ENDS: [(LimitEnd, &str); 3] = [
     (LimitEnd::Warn, "Only warn"),
 ];
 
+/// What happens with each choice once the screen time is used up
+fn limit_end_caption(end: LimitEnd) -> &'static str {
+    match end {
+        LimitEnd::Close => "The session closes. A parent can give more time.",
+        LimitEnd::School => {
+            "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same."
+        }
+        LimitEnd::Warn => {
+            "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same."
+        }
+    }
+}
+
 impl App {
     /// The "End of screen time" section
     pub(super) fn school_section<'a>(
@@ -25,32 +38,41 @@ impl App {
     ) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
         let end = rules.limit_end();
-        let caption = match end {
-            LimitEnd::Close => tr("The session closes. A parent can give more time."),
-            LimitEnd::School => tr(
-                "To finish homework: the session stays open, with these applications only. At bedtime, it closes all the same.",
-            ),
-            LimitEnd::Warn => tr(
-                "The session stays open with only a warning, and the time over the limit shows in the history. At bedtime, it closes all the same.",
-            ),
-        };
         let selected = LIMIT_ENDS
             .iter()
             .position(|(choice, _)| *choice == end)
             .unwrap_or(0);
+        // What the choice does, under the choices: in a place as high as the
+        // longest of the three, so that the choices and the rows under them
+        // stay put when another is picked
+        let captions = LIMIT_ENDS
+            .iter()
+            .map(|(choice, _)| {
+                style::dim_caption(tr(limit_end_caption(*choice)))
+                    .wrapping(Wrapping::Word)
+                    .width(Length::Fill)
+                    .into()
+            })
+            .collect();
         // Joined buttons rather than a list that opens: each is reached with
-        // the keyboard
+        // the keyboard. The caption of the choice goes under them, as high as
+        // the longest one (style::one_of), so that they never move.
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_xs,
+            ..
+        } = theme::spacing();
         let mut section = settings::section().title(tr("End of screen time")).add(
-            widget::column::with_capacity(3)
-                .spacing(theme::spacing().space_xxxs)
+            widget::column::with_capacity(5)
                 .push(style::row_title(tr("When screen time is up")))
-                .push(style::dim_caption(caption).wrapping(Wrapping::Word))
-                .push(widget::space::vertical().height(theme::spacing().space_xxs))
+                .push(widget::space::vertical().height(space_xs))
                 .push(style::choices(
                     &LIMIT_ENDS.map(|(_, name)| tr(name)),
                     selected,
                     |index| Message::LimitEnd(LIMIT_ENDS[index].0),
                 ))
+                .push(widget::space::vertical().height(space_xxs))
+                .push(style::one_of(captions, selected))
                 .apply(|column| settings::item_row(vec![column.into()])),
         );
         if end == LimitEnd::School {
