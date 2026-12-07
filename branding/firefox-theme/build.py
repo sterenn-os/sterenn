@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Sterenn theme for Firefox: a static theme (colors and pictures).
+"""Build the Sterenn theme for Firefox 157 and later: a static theme.
 
 One theme holds both looks; Firefox picks "dark_theme" while COSMIC is dark.
-The colors are those of the frosted Sterenn OS windows over the wallpaper,
-and the tab strip carries what every release wallpaper shares: the star
-with its four rays and its circles, seen in perspective, on a sky of small
-stars. Nothing in it belongs to one release, so it needs no new version when
-the wallpaper changes. The drawing stays in the tab strip, clear of the
-address bar and the buttons (the toolbars are nearly opaque). Made for Firefox 157 and later
-(the "Nova" look: no shadow under the selected tab, backgrounds_area).
+Its colors are those of the frosted Sterenn windows. The tab strip carries
+what every release wallpaper shares (the four-ray star, its circles seen in
+perspective, small stars), so a new wallpaper needs no new version. The
+toolbars are nearly opaque: nothing is drawn behind the address bar.
 
 Firefox installs only add-ons signed by Mozilla: sign-firefox-theme.yml has
 this output signed into system_files/usr/share/sterenn/firefox/
