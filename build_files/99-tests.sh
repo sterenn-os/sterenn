@@ -455,8 +455,8 @@ done
 for recipe in devmode toggle-devmode bug-report setup-vms setup-lima install-system-flatpaks cncf \
               bios bios-info logs-this-boot logs-last-boot benchmark check-sb-key powerwash \
               jetbrains-toolbox toggle-user-motd device-info toggle-vms _bluefin-vms \
-              _bluefin-lima _bluefin-cncf-tools _bluefin-ai-tools _bluefin-asus _bluefin-jetbrains-toolbox \
-              _bluefin-opentabletdriver flutter install-flutter; do
+              _bluefin-lima _bluefin-cncf-tools _bluefin-ai-tools _bluefin-jetbrains-toolbox \
+              flutter install-flutter; do
     if tr ' ' '\n' <<<"${recipes}" | grep -qx -- "${recipe}"; then echo "ujust ${recipe} still listed"; exit 1; fi
     just --justfile /usr/share/ublue-os/just/00-entry.just --show "${recipe}" >/dev/null
 done

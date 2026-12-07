@@ -224,9 +224,7 @@ python3 -I /ctx/build_files/rename-just-recipes.py "${STAGE}"/usr/share/ublue-os
     "setup-lima=_bluefin-lima>install-lima" \
     "cncf=_bluefin-cncf-tools>install-cncf-tools" \
     "install-ai-tools=_bluefin-ai-tools>install-ai-tools" \
-    "install-asus=_bluefin-asus>install-asus" \
     "install-jetbrains-toolbox=_bluefin-jetbrains-toolbox>install-jetbrains-toolbox" \
-    "install-opentabletdriver=_bluefin-opentabletdriver>install-opentabletdriver" \
     "install-system-flatpaks=reset-default-apps@Apps|Reinstall the default apps" \
     "bios=reboot-to-bios@System|Restart into the firmware settings (BIOS/UEFI)" \
     "bios-info=show-bios-info@System|Show the motherboard and firmware version" \
