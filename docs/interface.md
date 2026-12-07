@@ -59,7 +59,8 @@ Few sizes, so that the windows of the product line up:
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
-- Tiles use `style::tile_style`; one of two choices is `style::choice`,
+- Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
+  of tiles; one of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
   the keyboard.

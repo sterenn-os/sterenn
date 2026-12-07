@@ -77,7 +77,7 @@ index c50a72b..2a11ae9 100644
 +session-open = Sessão já aberta
 +power-sessions-open = Ainda há uma sessão aberta. Retome-a para desligar ou reiniciar o computador.
 diff --git a/src/common.rs b/src/common.rs
-index 0a768cf..ccdfeba 100644
+index 0a768cf..57935a1 100644
 --- a/src/common.rs
 +++ b/src/common.rs
 @@ -69,6 +69,11 @@ pub struct Common<M> {
@@ -115,7 +115,7 @@ index 0a768cf..ccdfeba 100644
                                      self.surface_images.insert(*surface_id, image);
                                      //TODO: what to do about duplicates?
                                  }
-@@ -526,3 +538,145 @@ impl<M> Common<M> {
+@@ -526,3 +538,150 @@ impl<M> Common<M> {
          ));
      }
  }
@@ -189,9 +189,11 @@ index 0a768cf..ccdfeba 100644
 +    line: cosmic::Element<'a, M>,
 +    message: Option<&'a str>,
 +) -> cosmic::Element<'a, M> {
++    // (1 px wide: a row leaves out a child with no width, and its room
++    // with it)
 +    let room = widget::column::with_capacity(2)
 +        .spacing(12.0)
-+        .width(iced::Length::Fixed(0.0))
++        .width(iced::Length::Fixed(1.0))
 +        .push(widget::space::vertical().height(iced::Length::Fixed(MESSAGE_ROOM)))
 +        .push(widget::text(""));
 +    let mut shown = widget::column::with_capacity(2)
@@ -200,8 +202,11 @@ index 0a768cf..ccdfeba 100644
 +    if let Some(message) = message {
 +        shown = shown.push(message_box(message));
 +    }
++    // (-1: the messages start under the field's first pixel, not the room's
++    // next one)
 +    widget::row::with_capacity(2)
 +        .width(iced::Length::Fill)
++        .spacing(-1.0)
 +        .push(room)
 +        .push(shown.push(line))
 +        .into()
