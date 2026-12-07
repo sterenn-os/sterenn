@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Static checks, run on pull requests (.github/workflows/lint.yml) and by
-# `just lint`; each one below says what it guards. actionlint, zizmor and
-# cargo deny only run when they are installed (the workflow runs them
+# `just lint`; each one below says what it guards. actionlint, zizmor, ruff
+# and cargo deny only run when they are installed (the workflow runs them
 # separately).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -200,6 +200,10 @@ if command -v actionlint >/dev/null; then
 fi
 if command -v zizmor >/dev/null; then
     zizmor --offline --no-progress --min-severity medium .github
+fi
+# The Python scripts' mistakes (ruff.toml)
+if command -v ruff >/dev/null; then
+    ruff check --no-cache .
 fi
 # Licenses, sources and known vulnerabilities of the Rust dependencies
 # (deny.toml); needs the network

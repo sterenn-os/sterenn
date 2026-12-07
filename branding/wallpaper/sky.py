@@ -6,7 +6,7 @@ Needs numpy, pillow and scipy.
 """
 import numpy as np, math, sys
 from PIL import Image
-from scipy.ndimage import map_coordinates, gaussian_filter
+from scipy.ndimage import gaussian_filter
 W, H = 5120, 2880
 S = 2  # nebula computed at half res, then upscaled
 w, h = W//S, H//S
