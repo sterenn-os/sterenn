@@ -1,7 +1,7 @@
 title: Fichiers et sauvegardes
 head: Fichiers et sauvegardes · Guide de Sterenn OS
-description: Où sont vos fichiers, une copie chaque jour sur une clé USB, récupérer un fichier, la corbeille, libérer de l'espace, les autres disques, changer d'ordinateur.
-lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n'en gardez pas une copie. Une clé USB et quelques clics suffisent.
+description: Où sont vos fichiers, une copie chaque jour sur un disque, votre réseau ou en ligne, récupérer un fichier, la corbeille, libérer de l'espace, les autres disques, changer d'ordinateur.
+lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n'en gardez pas une copie. Une clé USB ou un compte en ligne et quelques clics suffisent.
 
 ## Où sont vos fichiers {#where | Vos fichiers}
 **Fichiers**, dans le dock ([[Super]] + [[E]]), ouvre votre dossier personnel : **Documents**, **Téléchargements**, **Images**, **Musique**, **Vidéos** et les autres. Chaque personne de l'ordinateur a le sien.
@@ -12,23 +12,23 @@ lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n
 - Pour partager des fichiers avec le reste de la famille, voir [Le dossier Famille](../family/#family-folder).
 
 ## Protéger vos fichiers {#backup | Protéger vos fichiers}
-Une copie de vos fichiers sur une clé USB ou un autre disque, refaite toute seule chaque jour : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
+Une copie de vos fichiers sur une clé USB, un autre disque, un dossier partagé sur votre réseau, Google Drive ou OneDrive, refaite toute seule chaque jour : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
 
-1. Branchez une clé USB ou un disque externe.
+1. Choisissez où vont les copies. Une clé USB ou un disque externe : branchez-le et laissez-le branché. Un dossier partagé sur votre réseau (NAS), Google Drive ou OneDrive conviennent aussi.
 2. Ouvrez **Outils Sterenn OS**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**.
-3. L'application **Sauvegardes** s'ouvre et vous guide : choisissez le disque, puis lancez la première copie.
+3. L'application **Sauvegardes** s'ouvre et vous guide : choisissez où vont les copies, puis lancez la première copie.
 
-!shot backup | Protéger vos fichiers : pas encore en place, avec un bouton Mettre en place, puis trois étapes avec une clé USB ou un disque externe. | Protéger vos fichiers, dans Outils Sterenn OS.
+!shot backup | Protéger vos fichiers : pas encore en place, avec un bouton Mettre en place, puis trois étapes : choisissez où vont les copies, choisissez-le dans Sauvegardes, c'est tout. | Protéger vos fichiers, dans Outils Sterenn OS.
 
 !shot backups | L'application Sauvegardes la première fois : un bouton pour créer la première sauvegarde, et un autre pour restaurer une sauvegarde précédente. | Sauvegardes, à la première ouverture.
 
-Les copies suivantes se font ensuite toutes seules. Laissez le disque branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.
+Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.
 
 > note: **Bon à savoir.** Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.
 
 ## Récupérer un fichier {#restore | Récupérer un fichier}
 1. Un fichier supprimé va d'abord dans la **Corbeille** : voir [La corbeille](#trash).
-2. Il n'y est plus ? Branchez votre disque de sauvegarde, ouvrez **Sauvegardes**, puis l'onglet **Restaurer**.
+2. Il n'y est plus ? Ouvrez **Sauvegardes**, puis l'onglet **Restaurer**. Si les copies sont sur un disque, branchez-le d'abord.
 3. Choisissez le dossier ou le fichier, le jour de la copie, puis cliquez sur **Restaurer**.
 
 ## La corbeille {#trash}

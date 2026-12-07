@@ -732,7 +732,7 @@ impl<T: Tour> App<T> {
             app_icon("org.gnome.DejaDup"),
             two_lines(
                 text::heading(tr("Protect your files")).into(),
-                tr("Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."),
+                tr("Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."),
             ),
             widget::button::standard(tr("Set up backups"))
                 .on_press_maybe(
@@ -791,7 +791,9 @@ impl<T: Tour> App<T> {
                 text::caption(tr(
                     "This tour and the Keyboard shortcuts app stay in the app library.",
                 ))
-                .wrapping(Wrapping::Word),
+                .wrapping(Wrapping::Word)
+                // (the link keeps its words on one line, the sentence wraps)
+                .width(Length::Fill),
             )
             .push(style::web_link(
                 tr("Sterenn OS guide"),

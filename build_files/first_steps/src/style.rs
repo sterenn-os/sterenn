@@ -405,6 +405,34 @@ pub fn tile_style(selected: bool) -> theme::Button {
     }
 }
 
+/// A row of a list that opens a page (the toolbox's lists of tools): no
+/// background of its own, the list's hover color under the mouse, and
+/// with the keyboard focus the ring of the tiles
+pub fn list_row_style() -> theme::Button {
+    fn style(theme: &cosmic::Theme, hover: bool, focused: bool) -> cosmic::widget::button::Style {
+        let cosmic = theme.cosmic();
+        let component = &theme.current_container().component;
+        let mut style = cosmic::widget::button::Style::new();
+        if hover {
+            style.background = Some(cosmic::iced::Background::Color(component.hover.into()));
+        }
+        style.border_radius = cosmic.corner_radii.radius_xs.into();
+        style.text_color = Some(component.on.into());
+        style.icon_color = Some(component.on.into());
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
+    theme::Button::Custom {
+        active: Box::new(|focused, theme| style(theme, false, focused)),
+        disabled: Box::new(|theme| style(theme, false, false)),
+        hovered: Box::new(|focused, theme| style(theme, true, focused)),
+        pressed: Box::new(|focused, theme| style(theme, true, focused)),
+    }
+}
+
 /// What a picture of ours may take once decoded: an account picture or a
 /// site's icon is small, a bigger one is refused rather than filling memory
 pub fn picture_limits() -> image::Limits {

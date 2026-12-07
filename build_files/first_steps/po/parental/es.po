@@ -1132,8 +1132,8 @@ msgstr "Reinicia el ordenador. Si sigue así, informa del problema."
 msgid "No backup of your files"
 msgstr "Ninguna copia de seguridad de tus archivos"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
-msgstr "Una copia en una memoria USB los conserva si el ordenador se estropea."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
+msgstr "Una copia en una memoria USB, tu red o en línea los conserva si el ordenador se estropea."
 
 msgid "Backup"
 msgstr "Copia de seguridad"

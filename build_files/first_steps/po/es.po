@@ -377,8 +377,8 @@ msgstr "Tu apariencia está lista"
 msgid "Your apps are installed"
 msgstr "Tus aplicaciones están instaladas"
 
-msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
-msgstr "Conecta una memoria USB y activa las copias de seguridad automáticas: Déjà Dup guarda una copia de tu carpeta personal."
+msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
+msgstr "Activa las copias de seguridad automáticas: Déjà Dup guarda una copia de tu carpeta personal en una memoria USB, tu red o en línea."
 
 msgid "Set up backups"
 msgstr "Configurar copias de seguridad"

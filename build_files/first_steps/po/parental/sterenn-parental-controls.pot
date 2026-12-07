@@ -1135,7 +1135,7 @@ msgstr ""
 msgid "No backup of your files"
 msgstr ""
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
 msgstr ""
 
 msgid "Backup"

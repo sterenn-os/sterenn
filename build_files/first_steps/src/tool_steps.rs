@@ -15,8 +15,8 @@ pub type Steps = &'static [(&'static str, &'static str)];
 
 pub const BACKUP: Steps = &[
     (
-        "Plug in a USB drive or an external disk",
-        "It keeps the copies: leave it plugged in, or plug it in again from time to time.",
+        "Choose where the copies go",
+        "A USB drive or a disk left plugged in, a shared folder on your network, Google Drive or OneDrive.",
     ),
     (
         "Choose it in Backups",

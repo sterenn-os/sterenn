@@ -483,7 +483,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
             Point::new(
                 Level::Warn,
                 tr("No backup of your files"),
-                tr("A copy on a USB drive keeps them if the computer breaks down."),
+                tr("A copy on a USB drive, your network or online keeps them if the computer breaks down."),
             )
             .action("Set up", Message::Checkup(CheckupMessage::OpenBackup)),
         ),
@@ -624,7 +624,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The web filter does not run for {}",
     "Restart the computer. If it lasts, report the problem.",
     "No backup of your files",
-    "A copy on a USB drive keeps them if the computer breaks down.",
+    "A copy on a USB drive, your network or online keeps them if the computer breaks down.",
     "Set up",
     "Backup",
     "Back up…",

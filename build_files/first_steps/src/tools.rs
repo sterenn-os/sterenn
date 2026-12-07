@@ -55,7 +55,7 @@ mod webapp_site;
 mod webapps;
 mod when;
 use i18n::tr;
-pub use tool_list::{GROUPS, Tool};
+pub use tool_list::{CARDS, ESSENTIALS, GROUPS, Tool};
 use tools_view::*;
 
 /// The window's own texts; each page lists its own, and the tools theirs

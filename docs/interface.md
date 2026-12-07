@@ -61,7 +61,11 @@ Few sizes, so that the windows of the product line up:
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
-  of tiles; one of two choices is `style::choice`,
+  of tiles. A first page keeps a few tiles: the toolbox shows four big
+  cards, for what a family does most, and every other tool as a row of
+  its group's list (`style::list_row_style`: a 28 px symbol, the name and
+  the chevron of a page that opens, in COSMIC's list box, as high as the
+  longest list), its state on its own page. One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
   the keyboard.
@@ -109,7 +113,9 @@ Few sizes, so that the windows of the product line up:
   button; a link is only for a page on the web where no button fits
   (`style::web_link`: its words in the text color, the mark of an outside
   link in the accent color), and for the way up (`style::up_link`).
-  Dialogs keep COSMIC's text button for a third action.
+  Beside a sentence, a link keeps its words on one line: the sentence
+  fills the row and wraps. Dialogs keep COSMIC's text button for a third
+  action.
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
   (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say
@@ -168,8 +174,9 @@ Few sizes, so that the windows of the product line up:
   dock draws its buttons, and the pictures the apps draw themselves (a web
   app's icon). Symbols come from the icon theme; `style::symbol` keeps
   those shown often.
-- A text shown on one line fits in every language: the toolbox's tile
-  captions and warnings have a test that measures them (`overview.rs`).
+- A text shown on one line fits in every language: the toolbox's card
+  captions, tool names and warnings have tests that measure them
+  (`overview.rs`).
 - Screenshots, of the website, the README and the guide, are in dark mode
   and in English.
 - Pictures carry no SVG filter: a window would blur them again each time

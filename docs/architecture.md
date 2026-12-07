@@ -86,23 +86,25 @@ sizes, the way back, the errors, the texts.
 
 ### Sterenn OS Tools (`tools.rs`)
 
-A toolbox of tiles named after what people want to do. The tools are
-listed in `tool_list.rs` and drawn by `tools_view.rs`; their code and
-state live in a few pages, and a tool may show parts of several.
+A toolbox named after what people want to do: the tools a family uses
+most as four big cards (`ESSENTIALS`), every other one as a row of its
+group's list. The tools are listed in `tool_list.rs` and drawn by
+`tools_view.rs`; their code and state live in a few pages, and a tool may
+show parts of several.
 
 | Group | Tools | Page |
 | --- | --- | --- |
-| Every day | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
+| Apps and files | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
 | | Web apps | `webapps.rs`, `webapp_*.rs` |
-| | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Protect your files | `overview.rs` |
-| | Print and scan | `more.rs` |
-| My computer | What's inside, Spare the battery, Make it yours, NVIDIA driver, Microsoft fonts | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
-| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
-| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
+| | Other disks | `more_disks.rs`, `disks.rs` |
+| | Microsoft fonts | `more.rs` |
+| My computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
 | | Parental controls | Opens the Parental controls app |
+| | Make it yours, Print and scan, What's inside, Spare the battery, NVIDIA driver | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
+| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help | `help.rs` |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |

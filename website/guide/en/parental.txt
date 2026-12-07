@@ -5,7 +5,7 @@ lead: Simple rules for each child: how long, until what time, which websites and
 
 > note: **Before you start.** You need a parent account, that is an administrator account: the one made when Sterenn OS was installed is one. Give it a password your children do not know, or they could change their own rules.
 
-To open **Parental controls**, click its tile in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
+To open **Parental controls**, click its card in **Sterenn OS Tools**, or look for it in the App Library ([[Super]] + [[A]]).
 
 On any other account, an adult's or a child's, Parental controls open locked: a parent clicks **Unlock…** and types their password. They lock again a few minutes later.
 

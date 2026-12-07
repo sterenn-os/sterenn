@@ -1,5 +1,5 @@
-// The toolbox's tests: tile and warning captions that fit in every
-// language, and what the tiles compare
+// The toolbox's tests: card captions, tool names and warnings that fit
+// in every language, and what the tiles compare
 
 use super::*;
 
@@ -136,13 +136,44 @@ fn width(text: &str, size: f32) -> f32 {
         .sum()
 }
 
-/// Every tile caption fits on its one line in every language: in the
-/// window's default size a tile leaves about 205 px to its caption
-/// (12 px text; "Guide, questions, report a problem", 196 px, shows
-/// whole). Captions with a value get a long example of it. A new tile
-/// caption goes in this list.
+/// A text cut into lines of at most `room` px, word by word (a word
+/// wider than the room alone on its line), as the cards wrap their
+/// captions
+fn lines(text: &str, size: f32, room: f32) -> usize {
+    let mut lines = 0;
+    let mut line = String::new();
+    for word in text.split(' ') {
+        let longer = if line.is_empty() {
+            word.to_owned()
+        } else {
+            format!("{line} {word}")
+        };
+        if !line.is_empty() && width(&longer, size) > room {
+            lines += 1;
+            line = word.to_owned();
+        } else {
+            line = longer;
+        }
+    }
+    lines + usize::from(!line.is_empty())
+}
+
+/// The room of a card's texts: four cards 12 px apart in the 880 px of
+/// the toolbox, 16 px of padding on each side
+const CARD_TEXT: f32 = (880.0 - 3.0 * 12.0) / 4.0 - 2.0 * 16.0;
+
+/// The room of a row's name: three lists 12 px apart, the list's padding
+/// and the row's on each side, its 28 px symbol and 12 px after it, then
+/// 12 px and the 16 px chevron
+const ROW_TEXT: f32 =
+    (880.0 - 2.0 * 12.0) / 3.0 - 2.0 * 6.0 - 2.0 * 8.0 - 28.0 - 12.0 - 12.0 - 16.0;
+
+/// Every caption a card can show fits on its two lines in every
+/// language (12 px text; every tool's usual caption is checked, as any
+/// may become a card). Captions with a value get a long example of it. A
+/// new caption goes in this list.
 #[test]
-fn tile_captions_fit() {
+fn card_captions_fit() {
     let mut captions: Vec<(&str, &str)> = Tool::ALL
         .iter()
         .filter(|tool| **tool != Tool::Advanced)
@@ -155,6 +186,7 @@ fn tile_captions_fit() {
         ("Last backup yesterday.", ""),
         ("Ready at the next restart.", ""),
         ("Updates are paused", ""),
+        ("Update problem", ""),
         ("One device has an update.", ""),
         ("{} devices have an update.", "12"),
         ("The version could not be read.", ""),
@@ -180,15 +212,42 @@ fn tile_captions_fit() {
     for (lang, catalog) in &catalogs() {
         for (text, value) in &captions {
             let shown = fill(in_catalog(catalog, text), value);
-            let px = width(&shown, 12.0);
-            if px > 200.0 {
-                too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
+            let count = lines(&shown, 12.0, CARD_TEXT);
+            if count > 2 {
+                too_long.push(format!("{lang}: {shown} ({count} lines)"));
             }
         }
     }
     assert!(
         too_long.is_empty(),
-        "tile captions cut:\n{}",
+        "card captions cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// Every tool's name fits on its one line in every language: on a card
+/// (14 px, semibold: a little wider than the table's regular letters),
+/// and in a row (14 px)
+#[test]
+fn tool_names_fit() {
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for (_, tools) in GROUPS {
+            for tool in *tools {
+                let name = in_catalog(catalog, tool.title());
+                let px = width(name, 14.0);
+                if ESSENTIALS.contains(tool) && px * 1.05 > CARD_TEXT {
+                    too_long.push(format!("{lang}: card {name} ({px:.0} px)"));
+                }
+                if px > ROW_TEXT {
+                    too_long.push(format!("{lang}: row {name} ({px:.0} px)"));
+                }
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "tool names cut:\n{}",
         too_long.join("\n")
     );
 }
@@ -247,7 +306,7 @@ fn in_catalog<'a>(catalog: &'a [(String, String)], text: &'a str) -> &'a str {
 fn alert_captions_fit() {
     let alerts = [
         (
-            "A USB drive is enough to keep a copy of them, made again every day.",
+            "A copy every day on a USB drive, a disk, your network or online.",
             "",
             "Set up",
         ),

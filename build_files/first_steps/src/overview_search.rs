@@ -105,7 +105,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Backup,
-        "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files",
+        "backup, back up, save, copy, USB, external drive, NAS, cloud, Google Drive, OneDrive, photos, documents, restore, lost files",
     ),
     (Tool::Print, "printer, print, scanner, scan, ink"),
     (

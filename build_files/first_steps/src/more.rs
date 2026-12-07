@@ -895,14 +895,8 @@ impl Page {
                     Summary::Says(tr("None opens at startup yet.").to_owned())
                 }
             }
-            Part::Look => Summary::Says(
-                tr(if state.dark {
-                    "Dark theme"
-                } else {
-                    "Light theme"
-                })
-                .to_owned(),
-            ),
+            // (what it holds: the theme can be seen anyway)
+            Part::Look => Summary::Unknown,
             Part::Nvidia => match (state.nvidia, state.driver_key) {
                 (None, _) => Summary::Hidden,
                 (Some(true), Some(DriverKey::Missing)) => {

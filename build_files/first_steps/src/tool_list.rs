@@ -29,33 +29,50 @@ pub enum Tool {
     Advanced,
 }
 
-/// The toolbox's groups of tiles, in order (Advanced: a button under them)
+/// The tools a family uses most, in order: the first CARDS of them shown
+/// are the toolbox's big cards (Parental controls shows only to parents:
+/// Web apps takes its place for the others). Not Update: it runs by
+/// itself, and the status card says when it needs someone.
+pub const ESSENTIALS: &[Tool] = &[
+    Tool::Apps,
+    Tool::Backup,
+    Tool::Parental,
+    Tool::Look,
+    Tool::WebApps,
+    Tool::Space,
+];
+pub const CARDS: usize = 4;
+
+/// The toolbox's groups, a column each under the cards, in order: every
+/// tool with a tile (one shown as a card is left out of its column;
+/// Advanced: a button under them). No column is longer than five rows
+/// whatever the computer shows, so that the toolbox never scrolls in the
+/// window COSMIC opens on a 1080p screen (693 px high).
 pub const GROUPS: &[(&str, &[Tool])] = &[
     (
-        "Every day",
+        "Apps and files",
         &[
-            Tool::Update,
             Tool::Apps,
             Tool::WebApps,
-            Tool::Space,
             Tool::Backup,
-            Tool::Print,
+            Tool::Space,
+            Tool::Transfer,
+            Tool::Disks,
+            Tool::Fonts,
         ],
     ),
     (
-        // By theme, so that related tiles stay side by side whichever
-        // show: the people and the look, the machine, then coming from
-        // another computer. Your picture is in Make it yours.
+        // Its updates, the people and the look, then the machine. Your
+        // picture is in Make it yours.
         "My computer",
         &[
+            Tool::Update,
             Tool::Parental,
             Tool::Look,
+            Tool::Print,
             Tool::Inside,
             Tool::Battery,
-            Tool::Disks,
             Tool::Nvidia,
-            Tool::Transfer,
-            Tool::Fonts,
         ],
     ),
     (
@@ -141,7 +158,7 @@ impl Tool {
             ),
             Tool::Backup => (
                 "Protect your files",
-                "A copy of your files on a USB drive or another disk, made by itself every day.",
+                "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online.",
                 "A copy of your files",
             ),
             Tool::Print => (
@@ -172,7 +189,7 @@ impl Tool {
             Tool::Look => (
                 "Make it yours",
                 "Your picture, dark or light, the size of the display and the layout of the desktop.",
-                "Theme and layout",
+                "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption
             // is Make it yours' row's (more_views.rs).
@@ -323,6 +340,34 @@ mod tests {
         for (_, tools) in GROUPS {
             for tool in *tools {
                 assert!(Tool::ALL.contains(tool), "{tool:?} is not in Tool::ALL");
+            }
+        }
+        for tool in ESSENTIALS {
+            assert!(
+                GROUPS.iter().any(|(_, tools)| tools.contains(tool)),
+                "{tool:?} has no group"
+            );
+        }
+    }
+
+    /// Even with every tool shown, no column is longer than five rows (the
+    /// toolbox fits at 693 px), whether the backups (no Déjà Dup) or
+    /// Parental controls (not a parent) are there or not: the next
+    /// essentials take their cards
+    #[test]
+    fn columns_stay_short() {
+        let maybe = [Tool::Backup, Tool::Parental];
+        for gone in [&[][..], &maybe[..1], &maybe[1..], &maybe[..]] {
+            let shown = |tool: &&Tool| !gone.contains(tool);
+            let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
+            assert_eq!(cards.len(), CARDS);
+            for (group, tools) in GROUPS {
+                let rows = tools
+                    .iter()
+                    .filter(shown)
+                    .filter(|tool| !cards.contains(tool))
+                    .count();
+                assert!(rows <= 5, "{group} without {gone:?}: {rows} rows");
             }
         }
     }
