@@ -555,7 +555,7 @@ bluefin /etc/containers/registries.d/projectbluefin.yaml 3a4b6386b3d9
 bluefin /etc/containers/registries.d/quay.io-toolbx-images.yaml b4c0de23b2a0
 bluefin /etc/containers/registries.d/ublue-os.yaml fcd907f2e40e
 bluefin /etc/profile.d/brew-bash-completion.sh 527f96a81a95
-bluefin /etc/profile.d/brew.sh 709edd1e80f0
+bluefin /etc/profile.d/brew.sh abd69f09dd64
 bluefin /etc/profile.d/caffeinate.sh 21c6d155fb23
 bluefin /etc/profile.d/ublue-fastfetch.sh 599e28e4ddb3
 bluefin /etc/profile.d/uwelcome.sh 05316f14af47
@@ -570,6 +570,7 @@ bluefin /usr/bin/rechunker-group-fix 42fd1117a03e
 bluefin /usr/bin/ublue-bling 3226ec5c6c7e
 bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
 bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
+bluefin /usr/bin/ublue-firstboot-date b559f342cfac
 bluefin /usr/bin/ublue-image-info.sh 9b9ab427c2dd
 bluefin /usr/bin/ublue-privileged-setup 83867c49c459
 bluefin /usr/bin/ublue-system-setup 56d331e910d2
@@ -583,6 +584,8 @@ bluefin /usr/lib/systemd/system-preset/00-rechunker-group-fix.preset 34c503a739c
 bluefin /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
 bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9
 bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset 8f75cf54d81e
+bluefin /usr/lib/systemd/system-preset/04-ublue-booted-image.preset 5dad5fc18061
+bluefin /usr/lib/systemd/system-preset/05-ublue-firstboot-date.preset 3b0c66a0bec3
 bluefin /usr/lib/systemd/system/brew-setup.service fc4341cafce6
 bluefin /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
 bluefin /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
@@ -590,8 +593,13 @@ bluefin /usr/lib/systemd/system/brew-upgrade.service b137176bb4d6
 bluefin /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
 bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 4418a3103b8d
 bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer e192edebac5a
-bluefin /usr/lib/systemd/system/flatpak-preinstall.service 4f29d43bf1db
+bluefin /usr/lib/systemd/system/flatpak-preinstall.service ba912c46be13
+bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service -> ../ublue-booted-image.service
+bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path -> ../ublue-firstboot-date.path
 bluefin /usr/lib/systemd/system/rechunker-group-fix.service 578c8d58eed9
+bluefin /usr/lib/systemd/system/ublue-booted-image.service d58601963f64
+bluefin /usr/lib/systemd/system/ublue-firstboot-date.path 63420428bf6c
+bluefin /usr/lib/systemd/system/ublue-firstboot-date.service 3236abb988a5
 bluefin /usr/lib/systemd/system/ublue-system-setup.service 3724671e5c0e
 bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c
 bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3
@@ -647,6 +655,7 @@ bluefin /usr/lib/udev/rules.d/99-uupd-on-ac.rules b3c18d7a28c5
 bluefin /usr/libexec/brew-preinstall b25228042a5f
 bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
 bluefin /usr/libexec/ublue-booted-image a2a256648cf9
+bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9
 bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
 bluefin /usr/libexec/ublue-luks-tpm2-autounlock c460e59f61ae
 bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793
@@ -656,7 +665,7 @@ bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
 bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
 bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67
 bluefin /usr/share/ublue-os/bling/env.sh a3183df68507
-bluefin /usr/share/ublue-os/fastfetch.jsonc 1f5637d68be9
+bluefin /usr/share/ublue-os/fastfetch.jsonc 1c90b9280aa8
 bluefin /usr/share/ublue-os/goose/config.yaml 0e786ac52d4a
 bluefin /usr/share/ublue-os/homebrew/ai-tools.Brewfile 4e72bb9b7fb9
 bluefin /usr/share/ublue-os/homebrew/cli.Brewfile 71102191157e
@@ -666,24 +675,23 @@ bluefin /usr/share/ublue-os/homebrew/fonts-dev.Brewfile 15678b81fbdc
 bluefin /usr/share/ublue-os/homebrew/fonts.Brewfile a23cab477177
 bluefin /usr/share/ublue-os/homebrew/ide.Brewfile ed0bfb4b5d5d
 bluefin /usr/share/ublue-os/homebrew/k8s-tools.Brewfile cdf4ba2e433f
-bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile b9d63eab1b7b
+bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile d766a62ac535
 bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile a44471b1a768
 bluefin /usr/share/ublue-os/homebrew/swift.Brewfile d984f47c730c
-bluefin /usr/share/ublue-os/homebrew/system-dx-flatpaks.Brewfile 7d7b903e145f
-bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile e76460304b95
+bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile af4fa667536f
 bluefin /usr/share/ublue-os/just/00-entry.just d2685e22fdf4
-bluefin /usr/share/ublue-os/just/apps.just a00cc9d7cf18
-bluefin /usr/share/ublue-os/just/default.just 1fa4664803ab
-bluefin /usr/share/ublue-os/just/flutter.just e5cd501c85a4
-bluefin /usr/share/ublue-os/just/shared.just f5685a89ed5e
-bluefin /usr/share/ublue-os/just/system.just d639f5b30632
+bluefin /usr/share/ublue-os/just/apps.just f45c0ae18443
+bluefin /usr/share/ublue-os/just/default.just edc3d7f54039
+bluefin /usr/share/ublue-os/just/flutter.just ea5031ebdc3a
+bluefin /usr/share/ublue-os/just/shared.just dd8468a341a2
+bluefin /usr/share/ublue-os/just/system.just 28cd148d3406
 bluefin /usr/share/ublue-os/just/ujust-flags ab2cd7d8d243
-bluefin /usr/share/ublue-os/just/update.just 877103c70293
+bluefin /usr/share/ublue-os/just/update.just 9755df791033
 bluefin /usr/share/ublue-os/oem/ASUS/logo 8310a590208f
-bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile 53670fc77c55
+bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile 69c6f2d4901e
 bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf a47b72c0f26e
 bluefin /usr/share/ublue-os/oem/Framework/logo b9ced4ad8db3
 bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile bad3f897e898
 bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh 98ade63aaef6
-bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh 6eebb4a36976
-bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh d89235675c72
+bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh c4952221f766
+bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh d706569a849f
