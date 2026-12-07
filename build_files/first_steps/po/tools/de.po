@@ -347,6 +347,18 @@ msgstr "Das Laden stoppt bei 80 %: Der Akku hält länger, wenn der Laptop einge
 msgid "Dark theme"
 msgstr "Dunkles Design"
 
+msgid "Theme"
+msgstr "Design"
+
+msgid "For every app and the desktop."
+msgstr "Für alle Apps und den Desktop."
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Light"
+msgstr "Hell"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Alle Desktop-Einstellungen gehen auf die Vorgaben zurück. Eine Kopie bleibt in Ihrem Einstellungsordner."
 
@@ -367,9 +379,6 @@ msgstr "Installieren"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Installiert. Starten Sie offene Apps neu, um sie zu sehen."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Heller Text auf dunklem Grund. Aus: das helle Design."
 
 msgid "Panel and dock always visible"
 msgstr "Leiste und Dock immer sichtbar"

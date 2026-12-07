@@ -61,11 +61,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         "More apps in COSMIC Store, from outside Flathub. Less checked.",
         Tool::Advanced,
     ),
-    (
-        "Dark theme",
-        "Light text on dark backgrounds. Off: the light theme.",
-        Tool::Look,
-    ),
+    ("Theme", "For every app and the desktop.", Tool::Look),
     (
         "Layout",
         "Panel and dock: like the Mac. One bar at the bottom: like Windows.",

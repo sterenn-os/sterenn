@@ -36,14 +36,14 @@ Chaque jour de la semaine a sa propre durée.
 3. Cliquez sur un jour, ou sur un des boutons sous les jours : **Jours d'école**, **Week-end** ou **Tous les jours**.
 4. Réglez la durée avec **−** et **+**, ou tapez-la, par exemple `45` ou `1:20`.
 
-!shot parental-child | L'onglet Temps d'écran de Léa : 2 h par jour d'école, 3 h le mercredi et le week-end, puis Pas d'ordinateur la nuit. | La page d'un enfant : le temps d'écran de chaque jour, et l'heure du coucher.
+!shot parental-child | L'onglet Temps d'écran de Léa : 2 h par jour d'école, 3 h le mercredi et le week-end, puis Quand le temps d'écran est écoulé. | La page d'un enfant : le temps d'écran de chaque jour, et ce qui se passe une fois écoulé.
 
 > note: **Bon à savoir.** Seul le temps devant l'écran compte : quand quelqu'un d'autre utilise l'ordinateur, ou quand l'écran est verrouillé, le temps s'arrête. L'enfant est prévenu 10, 5 et 1 minute avant la fin.
 
 ## Fixer l'heure du coucher {#bedtime | Heure du coucher}
 La nuit, la session de l'enfant se ferme et l'écran de connexion la refuse jusqu'au matin.
 
-1. Sur la page de l'enfant, onglet **Temps d'écran**, activez **Pas d'ordinateur la nuit**.
+1. Sur la page de l'enfant, onglet **Coucher**, activez **Pas d'ordinateur la nuit**.
 2. Réglez l'heure des **Veilles d'école** (du dimanche au jeudi) et celle de **Vendredi et samedi**.
 3. Réglez l'heure du matin dans **Jusqu'au matin, à**.
 
@@ -68,7 +68,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Quand le temps d'écran est écoulé et Dossier Famille. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Dossier Famille. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -81,7 +81,7 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
 
 ## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
-Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Applications**, **Quand le temps d'écran est écoulé** propose deux autres choix :
+Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Temps d'écran**, **Quand le temps d'écran est écoulé** propose deux autres choix :
 
 - **Applications pour l'école**, pour laisser finir les devoirs : la session reste ouverte avec seulement les applications et les sites pour l'école. Choisissez-les dans **Applications toujours autorisées** (au départ : LibreOffice, GCompris et Scratch) et dans **Sites toujours autorisés**, par exemple l'espace numérique de son école. Les autres applications se ferment, et l'enfant est prévenu une minute avant.
 - **Seulement prévenir**, pour les adolescents : la session reste ouverte, et l'enfant est prévenu que le temps est écoulé. Le temps au-delà de la limite apparaît en jaune dans l'onglet **Historique**.
@@ -94,12 +94,12 @@ Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfan
 L'enfant demande, et un parent accorde le temps sur l'ordinateur de l'enfant, ou depuis son propre compte.
 
 1. L'enfant clique sur **Demander plus de temps**, dans le temps restant en haut de l'écran.
-2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h**, **2 h**, ou tapez-la. Pour le reste de la journée, activez **Sans limite aujourd'hui**.
+2. Dans la fenêtre **Plus de temps pour** suivi du prénom de l'enfant, choisissez une durée : **15 min**, **30 min**, **1 h** ou **2 h**, ou **Sans limite** pour le reste de la journée.
 3. Cliquez sur **Donner 30 min** (le bouton indique la durée choisie), puis choisissez votre compte et tapez votre mot de passe.
 
-!shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h et 2 h, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
+!shot parental-more-time | Plus de temps pour Tom : 30 min choisi parmi 15 min, 30 min, 1 h, 2 h et Sans limite, la nouvelle heure de fermeture, et Donner 30 min. | La fenêtre Plus de temps, sur l'écran de l'enfant.
 
-On peut donner 4 h au plus d'un coup. Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
+Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du coucher** choisit si la session se ferme quand même à l'heure du coucher.
 
 ### Depuis votre compte
 La session de l'enfant est fermée, ou vous n'êtes pas à côté de lui ? Dans **Contrôle parental**, cliquez sur l'enfant, puis sur **Plus de temps…** en haut. La même fenêtre s'ouvre, et vous confirmez avec votre mot de passe.

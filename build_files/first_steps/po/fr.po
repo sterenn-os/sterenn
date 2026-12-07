@@ -428,6 +428,12 @@ msgstr "Vos repères de Windows"
 msgid "Your bearings from the Mac"
 msgstr "Vos repères du Mac"
 
+msgid "Tablet, phone"
+msgstr "Tablette, téléphone"
+
+msgid "Or a first computer"
+msgstr "Ou un premier ordinateur"
+
 msgid "Office"
 msgstr "Bureautique"
 
@@ -679,9 +685,6 @@ msgstr "Autres outils"
 
 msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
 msgstr "Homebrew est encore en cours d’installation : les éditeurs de code et les outils du terminal pourront être choisis dans quelques minutes."
-
-msgid "What is different from your distribution"
-msgstr "Ce qui change par rapport à votre distribution"
 
 msgid "Videos and streaming"
 msgstr "Vidéo et streaming"

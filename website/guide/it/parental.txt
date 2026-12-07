@@ -32,18 +32,18 @@ Un bambino ha dimenticato la password? Vedi [Cambiare o reimpostare una password
 Ogni giorno della settimana ha il suo tempo.
 
 1. In **Controllo parentale**, fai clic sul nome del bambino.
-2. Nella scheda **Tempo di utilizzo**, controlla che **Limita il tempo di utilizzo** sia attivo.
+2. Nella scheda **Tempo d'uso**, controlla che **Limita il tempo di utilizzo** sia attivo.
 3. Fai clic su un giorno, o su uno dei pulsanti sotto i giorni: **Giorni di scuola**, **Fine settimana** o **Tutti i giorni**.
 4. Regola il tempo con **−** e **+**, o scrivilo, per esempio `45` o `1:20`.
 
-!shot parental-child | La scheda Tempo di utilizzo di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Niente computer di notte. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e l'ora di andare a letto.
+!shot parental-child | La scheda Tempo d'uso di Léa: 2 h nei giorni di scuola, 3 h il mercoledì e nel fine settimana, poi Quando il tempo di utilizzo è finito. | La pagina di un bambino: il tempo di utilizzo di ogni giorno, e cosa succede quando finisce.
 
 > note: **Buono a sapersi.** Conta solo il tempo davanti allo schermo: quando un'altra persona usa il computer, o quando lo schermo è bloccato, il tempo si ferma. Il bambino viene avvisato 10, 5 e 1 minuto prima della fine.
 
 ## Fissare l'ora di andare a letto {#bedtime | Ora di andare a letto}
 Di notte, la sessione del bambino si chiude e la schermata di accesso la rifiuta fino al mattino.
 
-1. Nella pagina del bambino, scheda **Tempo di utilizzo**, attiva **Niente computer di notte**.
+1. Nella pagina del bambino, scheda **Notte**, attiva **Niente computer di notte**.
 2. Regola l'ora delle **Sere prima della scuola** (dalla domenica al giovedì) e quella di **Venerdì e sabato**.
 3. Regola l'ora del mattino in **Fino al mattino, alle**.
 
@@ -68,7 +68,7 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 2. Fai clic su **Scegli…** accanto a **App consentite**.
 3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima.
 
-!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Quando il tempo di utilizzo è finito e Cartella Famiglia. | La scheda App di un bambino.
+!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Cartella Famiglia. | La scheda App di un bambino.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
 
@@ -81,7 +81,7 @@ Accanto ad alcune app, un'età come 15+ è l'età consigliata dal negozio di app
 La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il bambino può solo aprirne i file. Vedi [La cartella Famiglia](../family/#family-folder).
 
 ## Quando il tempo di utilizzo è finito {#homework | Tempo finito}
-Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del bambino, scheda **App**, **Quando il tempo di utilizzo è finito** offre altre due scelte:
+Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del bambino, scheda **Tempo d'uso**, **Quando il tempo di utilizzo è finito** offre altre due scelte:
 
 - **App per la scuola**, per lasciar finire i compiti: la sessione resta aperta solo con le app e i siti per la scuola. Sceglili in **App sempre consentite** (all'inizio: LibreOffice, GCompris e Scratch) e in **Siti sempre consentiti**, per esempio il sito della scuola. Le altre app si chiudono, e il bambino viene avvisato un minuto prima.
 - **Solo avvisare**, per gli adolescenti: la sessione resta aperta, e il bambino viene avvisato che il tempo è finito. Il tempo oltre il limite appare in giallo nella scheda **Cronologia**.
@@ -94,12 +94,12 @@ All'ora di andare a letto, la sessione si chiude comunque.
 Il bambino lo chiede, e un genitore lo concede sul computer del bambino, o dal proprio account.
 
 1. Il bambino fa clic su **Chiedi più tempo**, nel tempo rimasto in alto sullo schermo.
-2. Nella finestra **Più tempo per** seguito dal nome del bambino, scegli una durata: **15 min**, **30 min**, **1 h**, **2 h**, o scrivila. Per il resto della giornata, attiva **Nessun limite oggi**.
+2. Nella finestra **Più tempo per** seguito dal nome del bambino, scegli una durata: **15 min**, **30 min**, **1 h** o **2 h**, o **Nessun limite** per il resto della giornata.
 3. Fai clic su **Dai 30 min** (il pulsante indica la durata scelta), poi scegli il tuo account e scrivi la tua password.
 
-!shot parental-more-time | Più tempo per Tom: 30 min scelto tra 15 min, 30 min, 1 h e 2 h, la nuova ora di chiusura e Dai 30 min. | La finestra Più tempo, sullo schermo del bambino.
+!shot parental-more-time | Più tempo per Tom: 30 min scelto tra 15 min, 30 min, 1 h, 2 h e Nessun limite, la nuova ora di chiusura e Dai 30 min. | La finestra Più tempo, sullo schermo del bambino.
 
-Si possono dare al massimo 4 h alla volta. Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di andare a letto** sceglie se la sessione si chiude comunque a quell'ora.
+Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di andare a letto** sceglie se la sessione si chiude comunque a quell'ora.
 
 ### Dal tuo account
 La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Si apre la stessa finestra, e confermi con la tua password.

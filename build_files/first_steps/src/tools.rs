@@ -36,6 +36,8 @@ mod maintenance;
 mod more;
 mod overview;
 mod quick;
+#[cfg(test)]
+mod text_width;
 mod tool_list;
 mod tool_steps;
 mod tools_account;

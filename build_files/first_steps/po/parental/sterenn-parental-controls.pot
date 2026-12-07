@@ -152,6 +152,9 @@ msgstr ""
 msgid "More time given to {}."
 msgstr ""
 
+msgid "No limit"
+msgstr ""
+
 msgid "Your session closes at {}. Save your work."
 msgstr ""
 
@@ -180,9 +183,6 @@ msgid "Type a time, for example 20:45."
 msgstr ""
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
-msgstr ""
-
-msgid "No limit today"
 msgstr ""
 
 msgid "Saving the settings"
@@ -458,12 +458,6 @@ msgstr ""
 msgid "Desktop, menus and other applications"
 msgstr ""
 
-msgid "Extra time"
-msgstr ""
-
-msgid "Bedtime included, until tomorrow morning"
-msgstr ""
-
 msgid "The session closes in {}."
 msgstr ""
 
@@ -483,9 +477,6 @@ msgid "Give {}"
 msgstr ""
 
 msgid "Remove the limit"
-msgstr ""
-
-msgid "At most 4 h. For more, turn on No limit today."
 msgstr ""
 
 msgid "Keep to bedtime"

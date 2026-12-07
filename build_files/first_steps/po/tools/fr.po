@@ -347,6 +347,18 @@ msgstr "La charge s’arrête à 80 % : la batterie dure plus longtemps quand l
 msgid "Dark theme"
 msgstr "Thème sombre"
 
+msgid "Theme"
+msgstr "Thème"
+
+msgid "For every app and the desktop."
+msgstr "Pour toutes les applications et le bureau."
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Tous les réglages du bureau reviennent aux valeurs par défaut. Une copie est gardée dans votre dossier de configuration."
 
@@ -367,9 +379,6 @@ msgstr "Installer"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Installées. Relancez les applications ouvertes pour les voir."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Texte clair sur fond sombre. Désactivé : le thème clair."
 
 msgid "Panel and dock always visible"
 msgstr "Panneau et dock toujours visibles"

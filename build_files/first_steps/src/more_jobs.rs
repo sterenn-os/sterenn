@@ -67,7 +67,7 @@ impl Job {
             Job::Fonts(_) => "Microsoft fonts",
             Job::Vms(_) => "Virtual machines",
             Job::FlatPark(_) => "FlatPark",
-            Job::Dark(_) => "Dark theme",
+            Job::Dark(_) => "Theme",
             Job::ResetTheme => "The Sterenn OS look",
             Job::ResetConfig => "All desktop settings",
             Job::TabletDriver(_) => "OpenTabletDriver",

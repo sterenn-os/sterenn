@@ -7,11 +7,11 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
 2. **Ihr Bild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
 3. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
-4. **Dunkles Design**: heller Text auf dunklem Hintergrund. Aus: das helle Design.
+4. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
 5. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
 6. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
 
-!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, die Größe der Anzeige, das dunkle Design, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
+!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
 
 Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie unter der Liste auf **Mehr in den Einstellungen**.
 

@@ -347,6 +347,18 @@ msgstr "La carica si ferma all’80 %: la batteria dura di più quando il portat
 msgid "Dark theme"
 msgstr "Tema scuro"
 
+msgid "Theme"
+msgstr "Tema"
+
+msgid "For every app and the desktop."
+msgstr "Per tutte le app e il desktop."
+
+msgid "Dark"
+msgstr "Scuro"
+
+msgid "Light"
+msgstr "Chiaro"
+
 msgid "Every desktop setting goes back to the defaults. A copy is kept in your settings folder."
 msgstr "Tutte le impostazioni del desktop tornano a quelle predefinite. Una copia resta nella cartella delle impostazioni."
 
@@ -367,9 +379,6 @@ msgstr "Installa"
 
 msgid "Installed. Restart open apps to see them."
 msgstr "Installati. Riavvia le app aperte per vederli."
-
-msgid "Light text on dark backgrounds. Off: the light theme."
-msgstr "Testo chiaro su sfondo scuro. Disattivato: il tema chiaro."
 
 msgid "Panel and dock always visible"
 msgstr "Pannello e dock sempre visibili"
