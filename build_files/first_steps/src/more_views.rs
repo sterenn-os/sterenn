@@ -494,7 +494,7 @@ impl Page {
                 Some(Message::BarsVisible(!state.bars_visible)),
             ));
         }
-        // The rest of COSMIC's look, a link under the rows: one row more
+        // The rest of COSMIC's look, a button under the rows: one row more
         // would make the page scroll in the window's first size
         let more = widget::row::with_capacity(2)
             .spacing(space_xxs)
@@ -503,8 +503,7 @@ impl Page {
                 "Accent color, wallpaper, panel, dock, fonts…",
             )))
             .push(
-                widget::button::link(tr("More in Settings"))
-                    .padding([2, 4])
+                widget::button::standard(tr("More in Settings"))
                     .on_press(Message::OpenSettings("appearance")),
             );
         widget::column::with_capacity(2)
