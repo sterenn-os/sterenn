@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dispositivi · Guida di Sterenn OS</title>
-  <meta name="description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
+  <meta name="description" content="Stampanti e scanner, telefoni, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/it/docs/devices/">
   <meta property="og:title" content="Dispositivi · Guida di Sterenn OS">
-  <meta property="og:description" content="Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
+  <meta property="og:description" content="Stampanti e scanner, telefoni, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Dispositivi</a>
             <ul>
               <li><a href="#printers">Stampare e scansionare</a></li>
+              <li><a href="#phone">Il tuo telefono</a></li>
               <li><a href="#wifi">Wi-Fi, audio, Bluetooth</a></li>
               <li><a href="#displays">Schermi</a></li>
               <li><a href="#drawing-tablets">Tavolette grafiche</a></li>
@@ -131,6 +132,23 @@
       </figure>
       <!-- /shot -->
       <p>Per scansionare, fai clic su <b>Scansiona</b> nella stessa pagina, oppure apri <b>Scanner di documenti</b>: trova gli scanner in rete e quelli collegati via USB.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Il tuo telefono</h2>
+      <p>Le foto del telefono sul computer, file nei due sensi e le notifiche del telefono sullo schermo: apri <b>Strumenti di Sterenn OS</b>, poi <b>Il tuo telefono</b>, e scegli Android o iPhone.</p>
+      <ul>
+        <li><b>Un telefono Android</b> si collega una volta, tramite il Wi-Fi, con l’app gratuita KDE Connect: scansiona il codice che mostra la pagina per installarla, poi aprila sul telefono. Sul computer, fai clic su <b>Collega…</b> accanto al telefono, poi controlla che i due schermi mostrino lo stesso codice. Una volta collegato, la pagina apre le foto del telefono in <b>File</b>, gli invia file e mostra le sue notifiche sul computer, dove puoi rispondere ai messaggi.</li>
+        <li><b>Un iPhone</b> invia foto e file con LocalSend, già installato: scansiona il codice per installare l’app gratuita sull’iPhone, poi aprila su entrambi, sullo stesso Wi-Fi. Le foto arrivano in <b>Scaricati</b>. Un iPhone tiene le sue notifiche per sé.</li>
+        <li><b>Con un cavo</b>, qualsiasi telefono: sbloccalo e consenti l’accesso ai suoi file, oppure tocca Autorizza su un iPhone. Compare nella barra laterale di <b>File</b>: le foto sono nella cartella <b>DCIM</b>.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../../img/guide/phone.webp" loading="lazy" alt="Il tuo telefono: un Pixel 8 collegato e connesso con la sua batteria, poi le sue foto, l’invio di file e le sue notifiche.">
+        <figcaption>Il tuo telefono, in Strumenti di Sterenn OS. <a class="enlarge" href="../../../img/guide/phone.webp">Ingrandisci l’immagine</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Ogni account collega i propri telefoni. Un genitore può disattivarlo per un bambino: vedi <a href="../parental/#apps">Scegliere le app</a>.</p>
     </section>
 
     <section class="block">
@@ -200,6 +218,7 @@ ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave
 ujust update-firmware             # aggiornamenti del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, per tutti gli account
 ujust install-asus                # portatili ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # telefoni visti da KDE Connect
 hostnamectl hostname NOME         # rinominare il computer</code></pre>
             <button type="button" class="copy" data-copy>Copia</button>
           </div>

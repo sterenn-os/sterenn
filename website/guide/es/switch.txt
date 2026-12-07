@@ -14,8 +14,8 @@ lead: Tus archivos, fotos, marcadores y correo te acompañan en unos pocos pasos
 - **¿Tus archivos están en OneDrive, iCloud o Google Drive?** Abre el sitio web del servicio en Firefox y descárgalos.
 
 ## Las fotos de tu teléfono {#phone | Fotos del teléfono}
-- **Un teléfono Android**: conéctalo con su cable USB, desbloquéalo y elige la transferencia de archivos en la notificación que muestra. El teléfono se abre en Archivos: las fotos están en la carpeta **DCIM**.
-- **Un iPhone, o sin cable**: abre **LocalSend**, ya instalado, e instala la aplicación gratuita LocalSend en el teléfono. En la misma wifi, envía las fotos desde el teléfono: el ordenador las recibe en **Descargas**.
+- **Con su cable**: conecta el teléfono y desbloquéalo. Un teléfono Android pregunta para qué sirve el cable: elige la transferencia de archivos. Un iPhone pregunta si debe confiar en el ordenador: pulsa Confiar. El teléfono aparece en **Archivos**: las fotos están en la carpeta **DCIM**.
+- **Por la wifi**: abre **Herramientas de Sterenn OS** y luego **Tu móvil**. Vincula una vez un móvil Android y luego trae sus fotos y notificaciones, y recibe las fotos de un iPhone con LocalSend. Consulta [Tu móvil](../devices/#phone).
 - **Fotos que ya están en línea** (Google Fotos, iCloud): abre el sitio web del servicio en Firefox para verlas o descargarlas.
 
 ## Marcadores y contraseñas {#browser | Marcadores y contraseñas}

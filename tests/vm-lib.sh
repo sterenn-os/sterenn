@@ -782,6 +782,7 @@ desktop_tour() {
         "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
         "06-tools-backup|/usr/libexec/sterenn-tools --tool backup" \
         "06-tools-print|/usr/libexec/sterenn-tools --tool print" \
+        "06-tools-phone|STERENN_TOOLS_PREVIEW=phone /usr/libexec/sterenn-tools --tool phone" \
         "06-backups|deja-dup" \
         "06-tools-web-apps|STERENN_TOOLS_PREVIEW=offline /usr/libexec/sterenn-tools --tool web-apps" \
         "06-tools-web-apps-logos|/usr/libexec/sterenn-tools --tool web-apps" \

@@ -49,8 +49,9 @@ updates | Updates | Wie Sterenn OS aktuell bleibt, und wie Sie zurückgehen.
 - [Wie Updates funktionieren](updates/#how)
 - [Ein Update abschließen](updates/#restart)
 - [Zur vorherigen Version zurückgehen](updates/#go-back)
-devices | Geräte | Drucker, WLAN, Ton, Bildschirme und Akku.
+devices | Geräte | Drucker, Handys, WLAN, Ton, Bildschirme und Akku.
 - [Drucken und scannen](devices/#printers)
+- [Ihr Handy](devices/#phone)
 - [WLAN, Ton und Bluetooth](devices/#wifi)
 - [Den Computer umbenennen](devices/#computer-name)
 look | Aussehen, Sprache und Tastatur | Dunkel oder hell, größer, Ihre Sprache und Ihre Tastatur.

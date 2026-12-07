@@ -1,7 +1,7 @@
 title: Dispositivos
 nav: Dispositivos
 head: Dispositivos · Guía de Sterenn OS
-description: Impresoras y escáneres, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.
+description: Impresoras y escáneres, móviles, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.
 lead: La mayoría de los dispositivos funcionan en cuanto se conectan. Esta página muestra dónde configurarlos.
 
 ## Imprimir y escanear {#printers | Imprimir y escanear}
@@ -14,6 +14,17 @@ La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola
 !shot print | Imprimir y escanear: ninguna impresora añadida, los botones Añadir o configurar y Escanear, y tres pasos para imprimir. | Imprimir y escanear, en Herramientas de Sterenn OS.
 
 Para escanear, haz clic en **Escanear** en la misma página, o abre **Escáner de documentos**: encuentra los escáneres de la red y los conectados por USB.
+
+## Tu móvil {#phone | Tu móvil}
+Las fotos del móvil en el ordenador, archivos en ambos sentidos y las notificaciones del móvil en la pantalla: abre **Herramientas de Sterenn OS**, luego **Tu móvil**, y elige Android o iPhone.
+
+- **Un móvil Android** se vincula una vez, por la wifi, con la aplicación gratuita KDE Connect: escanea el código que muestra la página para instalarla y ábrela en el móvil. En el ordenador, haz clic en **Vincular…** junto al móvil y comprueba que las dos pantallas muestran el mismo código. Una vez vinculado, la página abre las fotos del móvil en **Archivos**, le envía archivos y muestra sus notificaciones en el ordenador, donde puedes responder a los mensajes.
+- **Un iPhone** envía fotos y archivos con LocalSend, ya instalado: escanea el código para instalar la aplicación gratuita en el iPhone y ábrela en los dos, en la misma wifi. Las fotos llegan a **Descargas**. Un iPhone se guarda sus notificaciones.
+- **Con un cable**, cualquier móvil: desbloquéalo y permite el acceso a sus archivos, o pulsa Confiar en un iPhone. Aparece en la barra lateral de **Archivos**: las fotos están en la carpeta **DCIM**.
+
+!shot phone | Tu móvil: un Pixel 8 vinculado y conectado con su batería, luego sus fotos, el envío de archivos y sus notificaciones. | Tu móvil, en Herramientas de Sterenn OS.
+
+Cada cuenta vincula sus propios móviles. Un padre o una madre puede desactivarlo para un niño: consulta [Elegir las aplicaciones](../parental/#apps).
 
 ## Wifi, sonido y Bluetooth {#wifi | Wifi, sonido, Bluetooth}
 Haz clic en los iconos de la derecha del panel: la red para conectarte a una wifi, el altavoz para el volumen y la salida, Bluetooth para emparejar unos auriculares o un ratón. Todo lo demás está en **Configuración**, en **Red e inalámbrico**, **Sonido** y **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrar la clave d
 ujust update-firmware             # actualizaciones del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas las cuentas
 ujust install-asus                # portátiles ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # móviles que ve KDE Connect
 hostnamectl hostname NOMBRE       # cambiar el nombre del ordenador
 ```
 :::

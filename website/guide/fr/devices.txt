@@ -1,7 +1,7 @@
 title: Appareils
 nav: Appareils
 head: Appareils · Guide de Sterenn OS
-description: Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l'ordinateur et cartes graphiques NVIDIA.
+description: Imprimantes et scanners, téléphones, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l'ordinateur et cartes graphiques NVIDIA.
 lead: La plupart des appareils marchent dès qu'ils sont branchés. Cette page montre où les régler.
 
 ## Imprimer et numériser {#printers | Imprimer et numériser}
@@ -14,6 +14,17 @@ La plupart des imprimantes n'ont besoin de rien : allumez la vôtre, et elle app
 !shot print | Imprimer et numériser : aucune imprimante ajoutée, les boutons Ajouter ou régler et Numériser, puis trois étapes pour imprimer. | Imprimer et numériser, dans Outils Sterenn OS.
 
 Pour numériser, cliquez sur **Numériser** sur la même page, ou ouvrez **Numériseur de documents** : il trouve les scanners du réseau et ceux branchés en USB.
+
+## Votre téléphone {#phone | Votre téléphone}
+Les photos du téléphone sur l'ordinateur, des fichiers dans les deux sens et les notifications du téléphone à l'écran : ouvrez **Outils Sterenn OS**, puis **Votre téléphone**, et choisissez Android ou iPhone.
+
+- **Un téléphone Android** se relie une fois, par le Wi-Fi, avec l'application gratuite KDE Connect : scannez le code que montre la page pour l'installer, puis ouvrez-la sur le téléphone. Sur l'ordinateur, cliquez sur **Relier…** à côté du téléphone, puis vérifiez que les deux écrans montrent le même code. Une fois relié, la page ouvre les photos du téléphone dans **Fichiers**, lui envoie des fichiers et affiche ses notifications sur l'ordinateur, où vous pouvez répondre aux messages.
+- **Un iPhone** envoie photos et fichiers avec LocalSend, déjà installé : scannez le code pour installer l'application gratuite sur l'iPhone, puis ouvrez-la des deux côtés, sur le même Wi-Fi. Les photos arrivent dans **Téléchargements**. Un iPhone garde ses notifications pour lui.
+- **Avec un câble**, n'importe quel téléphone : déverrouillez-le et autorisez l'accès à ses fichiers, ou appuyez sur Se fier sur un iPhone. Il apparaît dans la barre latérale de **Fichiers** : les photos sont dans le dossier **DCIM**.
+
+!shot phone | Votre téléphone : un Pixel 8 relié et connecté avec sa batterie, puis ses photos, l'envoi de fichiers et ses notifications. | Votre téléphone, dans Outils Sterenn OS.
+
+Chaque compte relie ses propres téléphones. Un parent peut le désactiver pour un enfant : voir [Choisir les applications](../parental/#apps).
 
 ## Wi-Fi, son et Bluetooth {#wifi | Wi-Fi, son, Bluetooth}
 Cliquez sur les icônes à droite du panneau : le réseau pour rejoindre un Wi-Fi, le haut-parleur pour le volume et la sortie du son, Bluetooth pour appairer un casque ou une souris. Tout le reste est dans **Paramètres**, sous **Réseau et sans fil**, **Son** et **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé d
 ujust update-firmware             # mises à jour du micrologiciel
 ujust install-opentabletdriver    # OpenTabletDriver, pour tous les comptes
 ujust install-asus                # portables ASUS : ROG Control Center
+kdeconnect-cli --list-devices     # téléphones vus par KDE Connect
 hostnamectl hostname NOM          # renommer l'ordinateur
 ```
 :::

@@ -79,6 +79,9 @@ pub struct Rules {
     /// May add and change files in the Family folder (family_folder.rs);
     /// off: only open them
     pub family_folder: bool,
+    /// May link a phone (Sterenn OS Tools > Your phone, KDE Connect); off:
+    /// KDE Connect does not run in the account
+    pub phone: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
     /// (bedtime closes it all the same); off: it closes
@@ -129,6 +132,7 @@ impl Default for Rules {
             block_social: false,
             only_allowed: false,
             family_folder: true,
+            phone: true,
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
@@ -202,6 +206,7 @@ impl Rules {
             block_social: value["sites"]["social"].as_bool().unwrap_or(false),
             only_allowed: value["sites"]["only_allowed"].as_bool().unwrap_or(false),
             family_folder: value["family_folder"].as_bool().unwrap_or(true),
+            phone: value["phone"].as_bool().unwrap_or(true),
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -235,6 +240,7 @@ impl Rules {
                 "only_allowed": self.only_allowed,
             },
             "family_folder": self.family_folder,
+            "phone": self.phone,
             "school": {
                 "enabled": self.school_enabled,
                 "apps": self.school_apps,
@@ -788,6 +794,11 @@ mod tests {
         family.family_folder = false;
         assert_eq!(Rules::from_json(&family.to_json()), Some(family.clone()));
         assert!(Rules::from_json("{}").is_some_and(|rules| rules.family_folder));
+        // Linking a phone: off, and allowed in rules made before it
+        let mut phone = family.clone();
+        phone.phone = false;
+        assert_eq!(Rules::from_json(&phone.to_json()), Some(phone.clone()));
+        assert!(Rules::from_json("{}").is_some_and(|rules| rules.phone));
         // A file that is not JSON, or JSON of another shape: the default
         // rules, never none
         for damaged in [

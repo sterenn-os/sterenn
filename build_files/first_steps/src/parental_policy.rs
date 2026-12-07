@@ -67,6 +67,17 @@ impl Policy {
         policy
     }
 
+    /// The same, and KDE Connect's programs stopped too, however they were
+    /// started: a child who may not link a phone (Rules::phone)
+    pub fn without_phone(mut self) -> Policy {
+        for program in KDE_CONNECT {
+            self.programs.insert(PathBuf::from(program));
+            self.names
+                .insert((*program).to_owned(), "KDE Connect".to_owned());
+        }
+        self
+    }
+
     /// Whether a process must stop. `place` tells where a file one of its
     /// arguments names is, as the process sees it (see [`Process::place`]).
     pub fn check(&self, process: &Process, place: &dyn Fn(&str) -> Place) -> Option<Stop> {
@@ -349,6 +360,16 @@ const ESSENTIAL: &[&str] = &[
 /// ... nor the session's own (COSMIC's settings, panel, files' helpers)
 const ESSENTIAL_DIRS: &[&str] = &["/usr/libexec/"];
 
+/// KDE Connect: its daemon (which talks to the phones) and its windows
+const KDE_CONNECT: &[&str] = &[
+    "/usr/bin/kdeconnectd",
+    "/usr/bin/kdeconnect-app",
+    "/usr/bin/kdeconnect-cli",
+    "/usr/bin/kdeconnect-handler",
+    "/usr/bin/kdeconnect-indicator",
+    "/usr/bin/kdeconnect-sms",
+];
+
 /// A process of a child account, read from /proc
 #[derive(Debug, Default)]
 pub struct Process {
@@ -518,6 +539,22 @@ mod tests {
         } else {
             Place::Missing
         }
+    }
+
+    #[test]
+    fn stops_kde_connect_only_without_a_phone() {
+        let apps = [app("files", None, Some("/usr/bin/cosmic-files"))];
+        let allowed: BTreeSet<String> = ["files".to_owned()].into();
+        let session = "0::/user.slice/user-1001.slice/session-3.scope\n";
+        let daemon = process(Some("/usr/bin/kdeconnectd"), 0, session, &["kdeconnectd"]);
+        let files = process(Some("/usr/bin/cosmic-files"), 0, session, &["cosmic-files"]);
+        assert_eq!(Policy::new(&apps, &allowed).check(&daemon, &place), None);
+        let policy = Policy::new(&apps, &allowed).without_phone();
+        assert_eq!(
+            policy.check(&daemon, &place),
+            Some(Stop::App("KDE Connect".to_owned()))
+        );
+        assert_eq!(policy.check(&files, &place), None);
     }
 
     #[test]

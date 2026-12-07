@@ -106,7 +106,7 @@ An Android phone
 An AppImage
 An account that already exists?
 An app of Install apps
-An iPhone, or without a cable
+An iPhone
 Another adult
 Any other app
 AppImages and containers
@@ -133,6 +133,7 @@ Maximize it
 New to Sterenn OS?
 On a child's account
 On your local network
+Over the Wi-Fi
 Photos already online
 Rather one bar at the bottom, like Windows?
 See all your windows
@@ -160,6 +161,7 @@ Warnings
 When the time is up
 Windows is still on this computer
 Windows side by side
+With its cable
 With the launcher
 You forgot yours, and no one else is an administrator
 You used Chrome or Edge

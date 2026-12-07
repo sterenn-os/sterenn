@@ -49,8 +49,9 @@ updates | Mises à jour | Comment Sterenn OS reste à jour, et comment revenir e
 - [Comment marchent les mises à jour](updates/#how)
 - [Terminer une mise à jour](updates/#restart)
 - [Revenir à la version précédente](updates/#go-back)
-devices | Appareils | Imprimantes, Wi-Fi, son, écrans et batterie.
+devices | Appareils | Imprimantes, téléphones, Wi-Fi, son, écrans et batterie.
 - [Imprimer et numériser](devices/#printers)
+- [Votre téléphone](devices/#phone)
 - [Wi-Fi, son et Bluetooth](devices/#wifi)
 - [Renommer l'ordinateur](devices/#computer-name)
 look | Apparence, langue et clavier | Sombre ou clair, plus grand, votre langue et votre clavier.

@@ -509,9 +509,9 @@ pub(super) fn belongings_rows() -> Vec<Row> {
         ),
         row_button(
             "Photos from a phone",
-            "Without a cable, with LocalSend. Or plug it in and allow file transfer on the phone: it shows up in Files.",
-            "Without a cable",
-            Action::Launch(&[TOUR, "--phone"]),
+            "Android or iPhone, with or without a cable: Sterenn OS Tools shows you how.",
+            "Get the photos",
+            Action::Launch(&[TOOLS, "--tool", "phone"]),
         ),
         row_button(
             "From another Sterenn OS computer",
@@ -618,7 +618,7 @@ pub(super) fn pages(
                 Body::Install,
             ),
         ],
-        Mode::Open(_) | Mode::Shortcuts | Mode::Phone | Mode::Belongings => Vec::new(),
+        Mode::Open(_) | Mode::Shortcuts | Mode::Belongings => Vec::new(),
     }
 }
 
@@ -654,13 +654,6 @@ pub(super) const TEXTS: &[&str] = &[
     "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
     "Panel and dock",
     "Bar at the bottom",
-    // Send without a cable (--phone)
-    "Send without a cable",
-    "With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet.",
-    "On the phone, scan this code and install LocalSend (Play Store or App Store).",
-    "Open LocalSend here and on the phone, on the same Wi-Fi.",
-    "On the phone, pick the photos, then this computer. They arrive in Downloads. It works the other way too.",
-    "Open LocalSend",
     // Your apps (the categories: apps.rs)
     "Install and continue",
     "Installing: {} of {}",

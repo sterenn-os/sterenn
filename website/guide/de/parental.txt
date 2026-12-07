@@ -68,7 +68,7 @@ Mit **Von Eltern freigegebene Apps** nutzt das Kind nur die Apps, die Sie angeha
 2. Klicken Sie neben **Erlaubte Apps** auf **Auswählen…**.
 3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
 
-!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Ordner „Familie“. | Der Reiter Apps eines Kindes.
+!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Ordner „Familie“ und Ein Handy verbinden. | Der Reiter Apps eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -79,6 +79,8 @@ Neben manchen Apps steht ein Alter wie 15+: das vom App-Store (Flathub) empfohle
 > warn: **Wichtig.** Ein Terminal kann Befehle ausführen, die die Regeln nicht prüfen. Ist eines erlaubt, weist die Seite Sie darauf hin: Klicken Sie auf **Sperren**, wenn das Kind es nicht braucht.
 
 Derselbe Reiter regelt den **Ordner „Familie“**: Ist er ausgeschaltet, kann das Kind die Dateien darin nur öffnen. Siehe [Der Ordner Familie](../family/#family-folder).
+
+**Ein Handy verbinden**, gleich darunter, erlaubt dem Kind, ein Handy mit seinem eigenen Konto zu verbinden, mit [Ihr Handy](../devices/#phone). Ist es ausgeschaltet, kommen die Fotos des Handys nur per Kabel. Die Änderung gilt ab der nächsten Anmeldung des Kindes.
 
 ## Wenn die Bildschirmzeit um ist {#homework | Zeit um}
 Ist die Bildschirmzeit aufgebraucht, schließt sich die Sitzung. Auf der Seite des Kindes, Reiter **Bildschirmzeit**, bietet **Wenn die Bildschirmzeit um ist** zwei andere Möglichkeiten:

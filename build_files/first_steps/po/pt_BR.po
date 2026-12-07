@@ -272,30 +272,6 @@ msgstr "Papel de parede"
 msgid "Your picture"
 msgstr "Sua imagem"
 
-msgid "Send without a cable"
-msgstr "Enviar sem cabo"
-
-msgid "With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet."
-msgstr "Com o LocalSend, já neste computador. Os arquivos vão direto pelo seu Wi-Fi, criptografados, sem passar pela internet."
-
-msgid "On the phone, scan this code and install LocalSend (Play Store or App Store)."
-msgstr "No celular, escaneie este código e instale o LocalSend (Play Store ou App Store)."
-
-msgid "Open LocalSend here and on the phone, on the same Wi-Fi."
-msgstr "Abra o LocalSend aqui e no celular, no mesmo Wi-Fi."
-
-msgid "On the phone, pick the photos, then this computer. They arrive in Downloads. It works the other way too."
-msgstr "No celular, escolha as fotos e depois este computador. Elas chegam em Downloads. Também funciona no sentido contrário."
-
-msgid "Open LocalSend"
-msgstr "Abrir o LocalSend"
-
-msgid "Without a cable, with LocalSend. Or plug it in and allow file transfer on the phone: it shows up in Files."
-msgstr "Sem cabo, com o LocalSend. Ou conecte-o e permita a transferência de arquivos no celular: ele aparece em Arquivos."
-
-msgid "Without a cable"
-msgstr "Sem cabo"
-
 msgid "Layout"
 msgstr "Disposição"
 
@@ -1245,3 +1221,11 @@ msgstr "Depois, sua sessão continua aberta até a hora de dormir, e seus respon
 
 msgid "Then, your session stays open, and your parents see the extra time."
 msgstr "Depois, sua sessão continua aberta, e seus responsáveis veem o tempo a mais."
+
+# Your phone (tools_phone.rs)
+
+msgid "Android or iPhone, with or without a cable: Sterenn OS Tools shows you how."
+msgstr "Android ou iPhone, com ou sem cabo: as Ferramentas do Sterenn OS mostram como."
+
+msgid "Get the photos"
+msgstr "Pegar as fotos"
