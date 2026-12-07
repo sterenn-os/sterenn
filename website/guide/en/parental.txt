@@ -128,7 +128,7 @@ At the top of the home of **Parental controls**, a card shows how many points to
 
 - Two administrators, so that a forgotten password can be changed.
 - A password on each adult's account, so that a child cannot open it from the login screen.
-- The service that counts the screen time and applies the rules running.
+- The service that counts the screen time and applies the rules: it must be running.
 - No terminal among the apps a child may use.
 - The web filter running for each child who has it.
 - A recent backup of your own files.

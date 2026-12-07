@@ -36,8 +36,23 @@ self.addEventListener("fetch", (event) => {
   })());
 });
 
+// A page the guide no longer has (not in its language's list) leaves
+async function forgetGone(cache, urls) {
+  const pages = new Set(urls.map((url) => new URL(url)).filter((url) => url.pathname.endsWith("/"))
+    .map((url) => url.origin + url.pathname));
+  const folder = [...pages].map((page) => new URL(page).pathname.match(/^(.*\/)?docs\//)?.[0]).find(Boolean);
+  if (!folder) return;
+  for (const request of await cache.keys()) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith(folder) && url.pathname.endsWith("/") && !pages.has(url.origin + url.pathname)) {
+      await cache.delete(request);
+    }
+  }
+}
+
 async function keepGuide(urls) {
   const cache = await caches.open(CACHE);
+  await forgetGone(cache, urls);
   for (const url of urls) {
     if (!kept(new URL(url))) continue;
     const known = await cache.match(url, { ignoreSearch: true });

@@ -18,8 +18,6 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops
-
 ROOT = Path(__file__).resolve().parent.parent
 LIGHT_SHARE = 0.25
 
@@ -45,6 +43,9 @@ def site_shots():
 
 def light_share(path):
     """The share of white or light grey pixels in the middle of the screen."""
+    # Here only: the lint lists the shots (site_shots) without Pillow
+    from PIL import Image, ImageChops
+
     image = Image.open(path).convert("RGB")
     width, height = image.size
     middle = image.crop((width // 4, height // 4, width * 3 // 4, height * 3 // 4))

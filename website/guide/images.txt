@@ -77,7 +77,7 @@ go-back-window       tools-rollback             window
 free-up-space-window tools-space                window
 whats-inside         tools-inside               window
 install-apps-window  tools-software             window
-repair               tools-repair               window
+repair-window        tools-repair               window
 change-computers-window tools-transfer          window
 web-apps-window      tools-web-apps-logos       window
 advanced             tools-advanced             window
