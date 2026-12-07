@@ -379,7 +379,7 @@ msgstr ""
 msgid "Your apps are installed"
 msgstr ""
 
-msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
+msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
 msgstr ""
 
 msgid "Set up backups"

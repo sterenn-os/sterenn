@@ -680,7 +680,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Files, photos from a phone, bookmarks and email from before",
     "Show me how",
     "Protect your files",
-    "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder.",
+    "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online.",
     "Set up backups",
     "Who uses this computer?",
     "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow.",

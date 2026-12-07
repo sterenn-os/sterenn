@@ -377,8 +377,8 @@ msgstr "Votre apparence est réglée"
 msgid "Your apps are installed"
 msgstr "Vos applications sont installées"
 
-msgid "Plug in a USB drive and turn on automatic backups: Déjà Dup keeps a copy of your home folder."
-msgstr "Branchez une clé USB et activez les sauvegardes automatiques : Déjà Dup garde une copie de votre dossier personnel."
+msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
+msgstr "Activez les sauvegardes automatiques : Déjà Dup garde une copie de votre dossier personnel sur une clé USB, votre réseau ou en ligne."
 
 msgid "Set up backups"
 msgstr "Configurer les sauvegardes"

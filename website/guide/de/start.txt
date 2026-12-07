@@ -81,13 +81,13 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Sterenn OS Werkzeuge {#tools}
-**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Die vier großen Karten oben öffnen, was Sie am häufigsten tun: aktualisieren, Apps installieren, Dateien schützen und den Jugendschutz (**Nach Ihrem Geschmack** auf einem Konto, das keinem Elternteil gehört). Alle anderen Werkzeuge stehen darunter, in drei Spalten:
+**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Die vier großen Karten oben öffnen, was Sie am häufigsten tun: Apps installieren, Dateien schützen, den Jugendschutz und das Aussehen, **Nach Ihrem Geschmack** (**Web-Apps** auf einem Konto, das keinem Elternteil gehört). Updates brauchen keine Karte: Sie laufen von selbst, und oben im Werkzeugkasten steht, wenn eines Sie braucht. Alle anderen Werkzeuge stehen darunter, in drei Listen:
 
 - **Apps und Dateien**: Web-Apps, Speicherplatz freigeben, Computer wechseln, weitere Laufwerke, Microsoft-Schriften.
-- **Mein Computer**: das Aussehen und Ihr Bild, drucken und scannen, was drinsteckt, der Akku, der NVIDIA-Treiber.
+- **Mein Computer**: die Updates, drucken und scannen, was drinsteckt, der Akku, der NVIDIA-Treiber.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
 
-!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, vier große Karten mit ihrem Zustand, dann die anderen Werkzeuge in drei Spalten. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
+!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, vier große Karten mit ihrem Zustand, dann die anderen Werkzeuge in drei Listen. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
 
 - Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.
 - Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…

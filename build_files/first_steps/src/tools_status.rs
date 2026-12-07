@@ -11,7 +11,7 @@ use overview::Alert;
 
 pub const TEXTS: &[&str] = &[
     "Your files are not protected yet",
-    "A USB drive is enough to keep a copy of them, made again every day.",
+    "A copy every day on a USB drive, a disk, your network or online.",
     "Your last backup is {} days old",
     "Plug in the drive your copies go to.",
     "The disk is almost full: {} free",

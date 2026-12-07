@@ -1138,8 +1138,8 @@ msgstr "Riavvia il computer. Se continua, segnala il problema."
 msgid "No backup of your files"
 msgstr "Nessun backup dei tuoi file"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
-msgstr "Una copia su una chiavetta USB li conserva se il computer si guasta."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
+msgstr "Una copia su una chiavetta USB, la tua rete o online li conserva se il computer si guasta."
 
 msgid "Backup"
 msgstr "Backup"

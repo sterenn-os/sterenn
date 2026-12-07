@@ -62,10 +62,10 @@ Few sizes, so that the windows of the product line up:
   the control on the right.
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
   of tiles. A first page keeps a few tiles: the toolbox shows four big
-  cards, for what a family does most, and every other tool as a light
-  row (`style::quiet_tile_style`: a 28 px symbol and the name, a
-  background only under the mouse) in its group's column, its state on
-  its own page. One of two choices is `style::choice`,
+  cards, for what a family does most, and every other tool as a row of
+  its group's list (`style::list_row_style`: a 28 px symbol, the name and
+  the chevron of a page that opens, in COSMIC's list box, as high as the
+  longest list), its state on its own page. One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
   the keyboard.
@@ -113,7 +113,9 @@ Few sizes, so that the windows of the product line up:
   button; a link is only for a page on the web where no button fits
   (`style::web_link`: its words in the text color, the mark of an outside
   link in the accent color), and for the way up (`style::up_link`).
-  Dialogs keep COSMIC's text button for a third action.
+  Beside a sentence, a link keeps its words on one line: the sentence
+  fills the row and wraps. Dialogs keep COSMIC's text button for a third
+  action.
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
   (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say

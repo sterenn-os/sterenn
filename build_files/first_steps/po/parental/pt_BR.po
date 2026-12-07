@@ -1138,8 +1138,8 @@ msgstr "Reinicie o computador. Se continuar, relate o problema."
 msgid "No backup of your files"
 msgstr "Nenhum backup dos seus arquivos"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
-msgstr "Uma cópia em um pendrive os guarda se o computador quebrar."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
+msgstr "Uma cópia num pendrive, na sua rede ou on-line os guarda se o computador quebrar."
 
 msgid "Backup"
 msgstr "Backup"

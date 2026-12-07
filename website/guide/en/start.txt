@@ -81,13 +81,13 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
 ## Sterenn OS Tools {#tools}
-**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. The four big cards at the top open what you do most: update, install apps, protect your files and parental controls (**Make it yours** on an account that is not a parent's). Every other tool is listed under them, in three columns:
+**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. The four big cards at the top open what you do most: install apps, protect your files, parental controls and make it yours (**Web apps** on an account that is not a parent's). Updates need no card: they run by themselves, and the top of the toolbox says when one needs you. Every other tool is listed under them, in three lists:
 
 - **Apps and files**: web apps, free up space, change computers, other disks, Microsoft fonts.
-- **My computer**: the look and your picture, print and scan, what's inside, the battery, the NVIDIA driver.
+- **My computer**: updates, print and scan, what's inside, the battery, the NVIDIA driver.
 - **When something is wrong**: go back to the previous version, repair, get help.
 
-!shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, four big cards with their state, then the other tools in three columns. | The toolbox of Sterenn OS Tools.
+!shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, four big cards with their state, then the other tools in three lists. | The toolbox of Sterenn OS Tools.
 
 - A line at the top says when something needs your attention, with the button that fixes it.
 - Type in the search field to find a tool: "printer", "backup"…

@@ -1,7 +1,7 @@
 title: File e backup
 head: File e backup · Guida di Sterenn OS
-description: Dove sono i tuoi file, una copia fatta ogni giorno su una chiavetta USB, recuperare un file, il cestino, liberare spazio, altri dischi e cambiare computer.
-lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne tieni una copia. Bastano una chiavetta USB e qualche clic.
+description: Dove sono i tuoi file, una copia fatta ogni giorno su un disco, la tua rete o online, recuperare un file, il cestino, liberare spazio, altri dischi e cambiare computer.
+lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne tieni una copia. Bastano una chiavetta USB o un account online e qualche clic.
 
 ## Dove sono i tuoi file {#where | I tuoi file}
 **File**, nel dock ([[Super]] + [[E]]), apre la tua cartella home: **Documenti**, **Scaricati**, **Immagini**, **Musica**, **Video** e le altre. Ogni persona del computer ha la sua.
@@ -12,23 +12,23 @@ lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne
 - Per condividere file con il resto della famiglia, vedi [La cartella Famiglia](../family/#family-folder).
 
 ## Proteggere i tuoi file {#backup | Proteggere i tuoi file}
-Una copia dei tuoi file su una chiavetta USB o un altro disco, rifatta da sola ogni giorno: se il computer si guasta o va perso, non si perde nulla.
+Una copia dei tuoi file su una chiavetta USB, un altro disco, una cartella condivisa sulla tua rete, Google Drive o OneDrive, rifatta da sola ogni giorno: se il computer si guasta o va perso, non si perde nulla.
 
-1. Collega una chiavetta USB o un disco esterno.
+1. Scegli dove vanno le copie. Una chiavetta USB o un disco esterno: collegalo e lascialo collegato. Vanno bene anche una cartella condivisa sulla tua rete (NAS), Google Drive o OneDrive.
 2. Apri **Strumenti di Sterenn OS**, poi **Proteggi i tuoi file**, e fai clic su **Configura**.
-3. Si apre l'app **Backup**, che ti guida: scegli la chiavetta, poi avvia la prima copia.
+3. Si apre l'app **Backup**, che ti guida: scegli dove vanno le copie, poi avvia la prima copia.
 
-!shot backup | Proteggi i tuoi file: non ancora configurato, con un pulsante Configura, poi tre passi con una chiavetta USB o un disco esterno. | Proteggi i tuoi file, in Strumenti di Sterenn OS.
+!shot backup | Proteggi i tuoi file: non ancora configurato, con un pulsante Configura, poi tre passi: scegli dove vanno le copie, sceglilo in Backup, è tutto. | Proteggi i tuoi file, in Strumenti di Sterenn OS.
 
 !shot backups | L'app Backup la prima volta che si apre: un pulsante per creare il primo backup e uno per ripristinare un backup precedente. | Backup, la prima volta che si apre.
 
-Le nuove copie si fanno poi da sole. Lascia la chiavetta collegata, o ricollegala ogni tanto: quando l'ultima copia diventa vecchia, la cassetta degli attrezzi te lo dice.
+Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la cassetta degli attrezzi te lo dice.
 
 > note: **Buono a sapersi.** Le copie possono essere cifrate con una password: Backup te lo chiede durante la configurazione. Senza quella password, nessuno può leggerle, nemmeno tu.
 
 ## Recuperare un file {#restore | Recuperare un file}
 1. Un file eliminato va prima nel **Cestino**: vedi [Il cestino](#trash).
-2. Non c'è più? Collega la chiavetta dei backup, apri **Backup**, poi la scheda **Ripristina**.
+2. Non c'è più? Apri **Backup**, poi la scheda **Ripristina**. Se le copie sono su una chiavetta o un disco, collegalo prima.
 3. Scegli la cartella o il file, il giorno della copia, poi fai clic su **Ripristina**.
 
 ## Il cestino {#trash}

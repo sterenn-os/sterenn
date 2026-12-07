@@ -31,14 +31,15 @@ pub enum Tool {
 
 /// The tools a family uses most, in order: the first CARDS of them shown
 /// are the toolbox's big cards (Parental controls shows only to parents:
-/// Make it yours takes its place for the others)
+/// Web apps takes its place for the others). Not Update: it runs by
+/// itself, and the status card says when it needs someone.
 pub const ESSENTIALS: &[Tool] = &[
-    Tool::Update,
     Tool::Apps,
     Tool::Backup,
     Tool::Parental,
     Tool::Look,
     Tool::WebApps,
+    Tool::Space,
 ];
 pub const CARDS: usize = 4;
 
@@ -51,7 +52,6 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
     (
         "Apps and files",
         &[
-            Tool::Update,
             Tool::Apps,
             Tool::WebApps,
             Tool::Backup,
@@ -62,10 +62,11 @@ pub const GROUPS: &[(&str, &[Tool])] = &[
         ],
     ),
     (
-        // The people and the look, then the machine. Your picture is in
-        // Make it yours.
+        // Its updates, the people and the look, then the machine. Your
+        // picture is in Make it yours.
         "My computer",
         &[
+            Tool::Update,
             Tool::Parental,
             Tool::Look,
             Tool::Print,
@@ -157,7 +158,7 @@ impl Tool {
             ),
             Tool::Backup => (
                 "Protect your files",
-                "A copy of your files on a USB drive or another disk, made by itself every day.",
+                "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online.",
                 "A copy of your files",
             ),
             Tool::Print => (
@@ -188,7 +189,7 @@ impl Tool {
             Tool::Look => (
                 "Make it yours",
                 "Your picture, dark or light, the size of the display and the layout of the desktop.",
-                "Theme and layout",
+                "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption
             // is Make it yours' row's (more_views.rs).
@@ -349,28 +350,25 @@ mod tests {
         }
     }
 
-    /// Even with every tool shown, and the cards taken by the essentials
-    /// a parent sees, no column is longer than five rows (the toolbox
-    /// fits at 693 px); one fewer card (an essential hidden) puts back one
-    /// row at most
+    /// Even with every tool shown, no column is longer than five rows (the
+    /// toolbox fits at 693 px), whether the backups (no Déjà Dup) or
+    /// Parental controls (not a parent) are there or not: the next
+    /// essentials take their cards
     #[test]
     fn columns_stay_short() {
-        let cards: Vec<Tool> = ESSENTIALS.iter().copied().take(CARDS).collect();
-        for (group, tools) in GROUPS {
-            let rows = tools.iter().filter(|tool| !cards.contains(tool)).count();
-            assert!(rows <= 5, "{group}: {rows} rows");
-        }
-        // Without the backups (no Déjà Dup) nor Parental controls (not a
-        // parent), Make it yours and Web apps are cards
-        let cards: Vec<Tool> = ESSENTIALS
-            .iter()
-            .copied()
-            .filter(|tool| !matches!(tool, Tool::Backup | Tool::Parental))
-            .take(CARDS)
-            .collect();
-        for (group, tools) in GROUPS {
-            let rows = tools.iter().filter(|tool| !cards.contains(tool)).count();
-            assert!(rows <= 5, "{group}: {rows} rows");
+        let maybe = [Tool::Backup, Tool::Parental];
+        for gone in [&[][..], &maybe[..1], &maybe[1..], &maybe[..]] {
+            let shown = |tool: &&Tool| !gone.contains(tool);
+            let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
+            assert_eq!(cards.len(), CARDS);
+            for (group, tools) in GROUPS {
+                let rows = tools
+                    .iter()
+                    .filter(shown)
+                    .filter(|tool| !cards.contains(tool))
+                    .count();
+                assert!(rows <= 5, "{group} without {gone:?}: {rows} rows");
+            }
         }
     }
 }

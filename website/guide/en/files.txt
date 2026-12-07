@@ -1,7 +1,7 @@
 title: Files and backups
 head: Files and backups · Sterenn OS guide
-description: Where your files are, a copy of them made every day on a USB drive, getting a file back, the trash, freeing up space, other disks and changing computers.
-lead: Your documents and photos are only on this computer until you keep a copy of them. A USB drive and a few clicks are enough.
+description: Where your files are, a copy of them made every day on a drive, your network or online, getting a file back, the trash, freeing up space, other disks and changing computers.
+lead: Your documents and photos are only on this computer until you keep a copy of them. A USB drive or an online account and a few clicks are enough.
 
 ## Where your files are {#where | Your files}
 **Files**, in the dock ([[Super]] + [[E]]), opens your home folder: **Documents**, **Downloads**, **Pictures**, **Music**, **Videos** and the others. Every person on the computer has their own.
@@ -12,23 +12,23 @@ lead: Your documents and photos are only on this computer until you keep a copy 
 - To share files with the rest of the family, see [The Family folder](../family/#family-folder).
 
 ## Protect your files {#backup | Protect your files}
-A copy of your files on a USB drive or another disk, made again by itself every day: if the computer breaks or is lost, nothing is lost.
+A copy of your files on a USB drive, another disk, a shared folder on your network, Google Drive or OneDrive, made again by itself every day: if the computer breaks or is lost, nothing is lost.
 
-1. Plug in a USB drive or an external disk.
+1. Choose where the copies go. A USB drive or an external disk: plug it in and leave it plugged in. A shared folder on your network (NAS), Google Drive or OneDrive work too.
 2. Open **Sterenn OS Tools**, then **Protect your files**, and click **Set up**.
-3. The **Backups** app opens and guides you: choose the drive, then start the first copy.
+3. The **Backups** app opens and guides you: choose where the copies go, then start the first copy.
 
-!shot backup | Protect your files: not set up yet, with a Set up button, then three steps with a USB drive or an external disk. | Protect your files, in Sterenn OS Tools.
+!shot backup | Protect your files: not set up yet, with a Set up button, then three steps: choose where the copies go, choose it in Backups, that's all. | Protect your files, in Sterenn OS Tools.
 
 !shot backups | The Backups app the first time it opens: a button to create the first backup, and one to restore a previous backup. | Backups, the first time it opens.
 
-New copies are then made on their own. Leave the drive plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
+New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
 
 > note: **Good to know.** The copies can be encrypted with a password: Backups asks when you set it up. Without that password, nobody can read them, you included.
 
 ## Get a file back {#restore | Get a file back}
 1. A deleted file goes to the **Trash** first: see [The trash](#trash).
-2. Not there any more? Plug in your backup drive, open **Backups**, then the **Restore** tab.
+2. Not there any more? Open **Backups**, then the **Restore** tab. If the copies are on a drive, plug it in first.
 3. Pick the folder or the file, choose the day of the copy, then click **Restore**.
 
 ## The trash {#trash}

@@ -521,32 +521,34 @@ impl Page {
                 widget::row::with_capacity(CARDS).spacing(space_xs),
                 |row, (tool, summary)| row.push(card(*tool, summary)),
             );
-            // A column per group, its heading lined up with the symbols
-            let columns = GROUPS.iter().fold(
-                widget::row::with_capacity(GROUPS.len()).spacing(space_m),
-                |row, (group, tools)| {
-                    let heading = text::heading(tr(group))
-                        .apply(widget::container)
-                        .padding([0, 0, space_xxs, ROW_INSET]);
-                    let column = tools
+            // Every other tool, in its group's list: a heading above, the
+            // rows in COSMIC's list box, as on the tools' pages. The lists
+            // are as high as the longest, so that they line up.
+            let groups: Vec<(&'static str, Vec<&(Tool, Summary)>)> = GROUPS
+                .iter()
+                .map(|(group, tools)| {
+                    let tools = tools
                         .iter()
                         .filter(|tool| !in_cards(tool))
                         .filter_map(shown)
-                        .fold(
-                            widget::column::with_capacity(tools.len() + 1)
-                                .spacing(2)
-                                .width(Length::Fill)
-                                .push(heading),
-                            |column, (tool, summary)| column.push(tool_row(*tool, summary)),
-                        );
-                    row.push(column)
-                },
+                        .collect();
+                    (*group, tools)
+                })
+                .collect();
+            let longest = groups
+                .iter()
+                .map(|(_, tools)| tools.len())
+                .max()
+                .unwrap_or(0);
+            let lists = groups.into_iter().fold(
+                widget::row::with_capacity(GROUPS.len()).spacing(space_xs),
+                |row, (group, tools)| row.push(group_list(group, &tools, longest)),
             );
             body = body
                 .push(widget::space::vertical().height(space_m))
                 .push(cards)
-                .push(widget::space::vertical().height(space_m))
-                .push(columns);
+                .push(widget::space::vertical().height(space_xs))
+                .push(lists);
         } else {
             body = body
                 .push(widget::space::vertical().height(space_xs + space_s))
@@ -626,9 +628,18 @@ fn symbol_of<'a>(tool: Tool, size: u16, warns: bool) -> Element<'a, Message> {
 }
 
 /// A card's caption: two lines at most, room kept for both so that the
-/// cards stay as high whatever they say
-const TWO_LINES: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(2));
+/// cards stay as high whatever they say. Short sentences that wrap
+/// (overview_tests.rs checks that they fit): an ellipsis on the second
+/// line would start it with the space of the break (cosmic-text). The
+/// web apps' list has no end: one line, cut.
 const CAPTION_HEIGHT: f32 = 34.0;
+fn caption_lines(tool: Tool) -> Ellipsize {
+    if tool == Tool::WebApps {
+        ONE_LINE
+    } else {
+        Ellipsize::None
+    }
+}
 
 /// A tool a family uses most: a big card with its symbol, its title, and
 /// what it says (in the warning color when it needs attention), as one
@@ -641,10 +652,14 @@ fn card<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
     let said = said(tool, summary);
     let warns = matches!(summary, Summary::Warns(_));
     let caption: Element<'a, Message> = match summary {
-        Summary::Warns(_) => warning(text::caption(said.clone()).ellipsize(TWO_LINES).into()),
-        Summary::Says(_) | Summary::Unknown | Summary::Hidden => {
-            dim_caption(said.clone()).ellipsize(TWO_LINES).into()
-        }
+        Summary::Warns(_) => warning(
+            text::caption(said.clone())
+                .ellipsize(caption_lines(tool))
+                .into(),
+        ),
+        Summary::Says(_) | Summary::Unknown | Summary::Hidden => dim_caption(said.clone())
+            .ellipsize(caption_lines(tool))
+            .into(),
         // (an empty line, so that the title stays where it is)
         Summary::Pending => dim_caption(" ").into(),
     };
@@ -675,26 +690,70 @@ fn card<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
 /// too long (overview_tests.rs checks that they fit)
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 
-/// A row's height and the room on each side of its symbol (the column's
-/// heading is lined up with the symbol)
-const ROW_HEIGHT: f32 = 36.0;
-const ROW_INSET: u16 = 6;
+/// A row's height in a group's list, and the room on each side of the
+/// list's rows
+const ROW_HEIGHT: f32 = 40.0;
+const LIST_PADDING: u16 = 6;
 
-/// Any other tool: its round symbol and its name, as a light row that
-/// opens it. What it says is on its page (and the screen reader says it);
-/// a warning puts a badge on the symbol, and the card at the top says it.
+/// A group's list: its heading, then its tools in COSMIC's list box,
+/// separated as in COSMIC's lists, the box as high as `rows` rows
+fn group_list<'a>(
+    group: &'static str,
+    tools: &[&(Tool, Summary)],
+    rows: usize,
+) -> Element<'a, Message> {
+    let space_xxs = theme::spacing().space_xxs;
+    let mut list = widget::column::with_capacity(tools.len() * 2);
+    for (n, (tool, summary)) in tools.iter().enumerate() {
+        if n > 0 {
+            // (from the name, as far as the chevron's end)
+            list = list.push(
+                widget::divider::horizontal::default()
+                    .apply(widget::container)
+                    .padding([0, 0, 0, 48]),
+            );
+        }
+        list = list.push(tool_row(*tool, summary));
+    }
+    // The rows, their dividers, and the padding above and below
+    let rows = rows as f32;
+    let height = rows * ROW_HEIGHT + (rows - 1.0).max(0.0) + 2.0 * f32::from(LIST_PADDING);
+    widget::column::with_capacity(2)
+        .spacing(space_xxs)
+        .width(Length::Fill)
+        .push(text::heading(tr(group)))
+        .push(
+            list.width(Length::Fill)
+                .apply(widget::container)
+                .padding(LIST_PADDING)
+                .width(Length::Fill)
+                .height(Length::Fixed(height))
+                .class(theme::Container::List),
+        )
+        .into()
+}
+
+/// Any other tool: its round symbol, its name and the chevron of a page
+/// that opens, as one row of its group's list. What it says is on its
+/// page (and the screen reader says it); a warning puts a badge on the
+/// symbol, and the card at the top says it.
 fn tool_row<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
     let (title, _, _) = tool.texts();
     let warns = matches!(summary, Summary::Warns(_));
-    widget::row::with_capacity(2)
+    widget::row::with_capacity(3)
         .spacing(theme::spacing().space_xs)
         .align_y(Alignment::Center)
         .push(symbol_of(tool, 28, warns))
-        .push(text::body(tr(title)).ellipsize(ONE_LINE))
-        .padding([0, ROW_INSET])
+        .push(
+            text::body(tr(title))
+                .ellipsize(ONE_LINE)
+                .width(Length::Fill),
+        )
+        .push(crate::common::symbol("go-next-symbolic", 16))
+        .padding([0, theme::spacing().space_xxs])
         .height(Length::Fill)
         .apply(widget::button::custom)
-        .class(crate::style::quiet_tile_style())
+        .class(crate::style::list_row_style())
         .padding(0)
         .width(Length::Fill)
         .height(Length::Fixed(ROW_HEIGHT))

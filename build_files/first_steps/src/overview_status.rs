@@ -121,10 +121,8 @@ impl Page {
                 Backup::Never => Some(Alert {
                     tool,
                     title: tr("Your files are not protected yet").to_owned(),
-                    caption: tr(
-                        "A USB drive is enough to keep a copy of them, made again every day.",
-                    )
-                    .to_owned(),
+                    caption: tr("A copy every day on a USB drive, a disk, your network or online.")
+                        .to_owned(),
                     button: "Set up",
                     action: Message::Backups,
                 }),

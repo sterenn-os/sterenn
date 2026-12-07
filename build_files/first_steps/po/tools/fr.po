@@ -961,8 +961,8 @@ msgstr "{} : n’a pas pu être fermé."
 msgid "A copy of your files"
 msgstr "Une copie de vos fichiers"
 
-msgid "A copy of your files on a USB drive or another disk, made by itself every day."
-msgstr "Une copie de vos fichiers sur une clé USB ou un autre disque, faite toute seule chaque jour."
+msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
+msgstr "Une copie de vos fichiers, faite toute seule chaque jour : sur une clé USB, un autre disque, votre réseau ou en ligne."
 
 msgid "Apps, look, settings"
 msgstr "Applications, apparence, réglages"
@@ -1063,8 +1063,8 @@ msgstr "Version impossible à lire."
 msgid "System, apps and devices"
 msgstr "Système, applications et appareils"
 
-msgid "Theme and layout"
-msgstr "Thème et disposition"
+msgid "Your picture, theme and layout"
+msgstr "Votre image, thème et disposition"
 
 msgid "To the previous version"
 msgstr "Vers la version précédente"
@@ -1409,8 +1409,8 @@ msgstr "Elle démarre au prochain redémarrage. Rien ne presse."
 msgid "Your files are not protected yet"
 msgstr "Vos fichiers ne sont pas encore protégés"
 
-msgid "A USB drive is enough to keep a copy of them, made again every day."
-msgstr "Une clé USB suffit pour en garder une copie, refaite chaque jour."
+msgid "A copy every day on a USB drive, a disk, your network or online."
+msgstr "Une copie chaque jour sur clé USB, disque, réseau ou en ligne."
 
 msgid "Your last backup is {} days old"
 msgstr "Votre dernière copie remonte à {} jours"
@@ -1484,8 +1484,8 @@ msgstr "site, site web, page web, raccourci, YouTube, Facebook, Instagram, Spoti
 msgid "disk, space, storage, full, clean, clean up, delete, trash, slow, cache"
 msgstr "disque, espace, stockage, plein, nettoyer, nettoyage, supprimer, effacer, corbeille, lent, cache"
 
-msgid "backup, back up, save, copy, USB, external drive, photos, documents, restore, lost files"
-msgstr "sauvegarde, sauvegarder, copie, copier, clé USB, disque externe, photos, documents, restaurer, fichiers perdus"
+msgid "backup, back up, save, copy, USB, external drive, NAS, cloud, Google Drive, OneDrive, photos, documents, restore, lost files"
+msgstr "sauvegarde, sauvegarder, copie, copier, clé USB, disque externe, NAS, cloud, nuage, Google Drive, OneDrive, photos, documents, restaurer, fichiers perdus"
 
 msgid "printer, print, scanner, scan, ink"
 msgstr "imprimante, imprimer, impression, scanner, numériser, encre"
@@ -1691,11 +1691,11 @@ msgstr "Le pilote de Linux fonctionne avec cette carte."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Pas de carte graphique NVIDIA dans cet ordinateur : son pilote libre est déjà le bon."
 
-msgid "Plug in a USB drive or an external disk"
-msgstr "Branchez une clé USB ou un disque externe"
+msgid "Choose where the copies go"
+msgstr "Choisissez où vont les copies"
 
-msgid "It keeps the copies: leave it plugged in, or plug it in again from time to time."
-msgstr "Les copies y sont gardées : laissez-le branché, ou rebranchez-le de temps en temps."
+msgid "A USB drive or a disk left plugged in, a shared folder on your network, Google Drive or OneDrive."
+msgstr "Une clé USB ou un disque qui reste branché, un dossier partagé sur votre réseau, Google Drive ou OneDrive."
 
 msgid "Choose it in Backups"
 msgstr "Choisissez-le dans Sauvegardes"

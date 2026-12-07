@@ -1138,8 +1138,8 @@ msgstr "Starten Sie den Computer neu. Bleibt es so, melden Sie das Problem."
 msgid "No backup of your files"
 msgstr "Keine Sicherung Ihrer Dateien"
 
-msgid "A copy on a USB drive keeps them if the computer breaks down."
-msgstr "Eine Kopie auf einem USB-Stick bewahrt sie, falls der Computer ausfällt."
+msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
+msgstr "Eine Kopie auf einem USB-Stick, im Netzwerk oder online bewahrt sie, falls der Computer ausfällt."
 
 msgid "Backup"
 msgstr "Sicherung"

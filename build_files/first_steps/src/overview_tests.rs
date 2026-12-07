@@ -162,9 +162,11 @@ fn lines(text: &str, size: f32, room: f32) -> usize {
 /// the toolbox, 16 px of padding on each side
 const CARD_TEXT: f32 = (880.0 - 3.0 * 12.0) / 4.0 - 2.0 * 16.0;
 
-/// The room of a row's name: three columns 24 px apart, the row's inset
-/// on each side, its 28 px symbol and 12 px after it
-const ROW_TEXT: f32 = (880.0 - 2.0 * 24.0) / 3.0 - 2.0 * 6.0 - 28.0 - 12.0;
+/// The room of a row's name: three lists 12 px apart, the list's padding
+/// and the row's on each side, its 28 px symbol and 12 px after it, then
+/// 12 px and the 16 px chevron
+const ROW_TEXT: f32 =
+    (880.0 - 2.0 * 12.0) / 3.0 - 2.0 * 6.0 - 2.0 * 8.0 - 28.0 - 12.0 - 12.0 - 16.0;
 
 /// Every caption a card can show fits on its two lines in every
 /// language (12 px text; every tool's usual caption is checked, as any
@@ -304,7 +306,7 @@ fn in_catalog<'a>(catalog: &'a [(String, String)], text: &'a str) -> &'a str {
 fn alert_captions_fit() {
     let alerts = [
         (
-            "A USB drive is enough to keep a copy of them, made again every day.",
+            "A copy every day on a USB drive, a disk, your network or online.",
             "",
             "Set up",
         ),

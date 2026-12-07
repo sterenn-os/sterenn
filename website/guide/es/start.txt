@@ -81,13 +81,13 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
 ## Herramientas de Sterenn OS {#tools}
-**Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Las cuatro tarjetas grandes de arriba abren lo que más se hace: actualizar, instalar aplicaciones, proteger tus archivos y el control parental (**A tu gusto** en una cuenta que no es de un padre o una madre). Las demás herramientas están debajo, en tres columnas:
+**Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Las cuatro tarjetas grandes de arriba abren lo que más se hace: instalar aplicaciones, proteger tus archivos, el control parental y el aspecto, **A tu gusto** (**Aplicaciones web** en una cuenta que no es de un padre o una madre). Las actualizaciones no tienen tarjeta: se hacen solas, y la parte de arriba de la caja de herramientas te avisa cuando una te necesita. Las demás herramientas están debajo, en tres listas:
 
 - **Aplicaciones y archivos**: aplicaciones web, liberar espacio, cambiar de ordenador, otros discos, las fuentes de Microsoft.
-- **Mi ordenador**: el aspecto y tu imagen, imprimir y escanear, qué hay dentro, la batería, el controlador NVIDIA.
+- **Mi ordenador**: las actualizaciones, imprimir y escanear, qué hay dentro, la batería, el controlador NVIDIA.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
 
-!shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda, cuatro tarjetas grandes con su estado y luego las demás herramientas en tres columnas. | La caja de herramientas de Herramientas de Sterenn OS.
+!shot toolbox | La caja de herramientas: un aviso de que tus archivos aún no están protegidos, un campo de búsqueda, cuatro tarjetas grandes con su estado y luego las demás herramientas en tres listas. | La caja de herramientas de Herramientas de Sterenn OS.
 
 - Una línea arriba avisa cuando algo necesita tu atención, con el botón que lo arregla.
 - Escribe en el campo de búsqueda para encontrar una herramienta: «impresora», «copia»…
