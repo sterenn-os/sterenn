@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what some devices need beyond Linux's own drivers. A
+// Control Center: what some devices need beyond Linux's own drivers. A
 // drawing tablet: the tablets plugged in (udev marks their pen as a tablet,
 // as COSMIC Settings finds them), the USB tablets no driver took, and
 // OpenTabletDriver for their buttons. An ASUS laptop: ROG Control Center

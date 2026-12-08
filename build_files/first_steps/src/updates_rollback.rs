@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Go back (updates_page.rs): the version that starts at
+// Control Center, Go back (updates_page.rs): the version that starts at
 // the next restart with the button that cancels it, the one set aside, the
 // previous version and its button, said with their days and numbers ("the
 // version of 27 November (F45.20261127.1)"); then how it works. A version

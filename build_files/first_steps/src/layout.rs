@@ -1,4 +1,4 @@
-// The desktop's layout, shared by the tour (main.rs) and Sterenn OS Tools
+// The desktop's layout, shared by the tour (main.rs) and Control Center
 // (more.rs), like the layout page of COSMIC's own first-run assistant:
 //
 //   - Panel and dock: Sterenn OS's default, close to the Mac.

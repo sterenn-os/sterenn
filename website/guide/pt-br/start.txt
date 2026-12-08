@@ -1,6 +1,6 @@
 title: Primeiros passos
 head: Primeiros passos · Guia do Sterenn OS
-description: A área de trabalho do Sterenn OS: o painel e o dock, abrir um aplicativo, janelas e espaços de trabalho, o menu rápido, os atalhos e as Ferramentas.
+description: A área de trabalho do Sterenn OS: o painel e o dock, abrir um aplicativo, janelas e espaços de trabalho, o menu rápido, os atalhos e a Central de controle.
 lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coisa, como abrir um aplicativo e onde encontrar uma ferramenta.
 
 ## A área de trabalho num relance {#desktop | A área de trabalho}
@@ -27,14 +27,14 @@ lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coi
 
 !shot dock | O dock: seis ícones de aplicativos, cada um com um número em cima. | O dock.
 
-1. Ferramentas do Sterenn OS: atualizações, aplicativos, backups e mais.
+1. Central de controle: atualizações, aplicativos, backups e mais.
 2. Firefox, o navegador.
 3. Arquivos.
 4. Terminal.
 5. Editor de texto.
 6. COSMIC Store, para mais aplicativos.
 
-**Configurações**, para todos os ajustes do computador, fica no fim do menu das **Ferramentas do Sterenn OS**, e na biblioteca de aplicativos.
+**Configurações**, para todos os ajustes do computador, fica no fim do menu da **Central de controle**, e na biblioteca de aplicativos.
 
 Muitos atalhos usam a tecla [[Super]]: na maioria dos teclados, é a tecla com o logotipo do Windows.
 
@@ -62,7 +62,7 @@ Os **espaços de trabalho** são áreas de trabalho separadas, uma por atividade
 ## O menu rápido {#quick-menu}
 Pressione [[Super]] + [[Alt]] + [[Espaço]] de qualquer lugar e digite o que quer fazer: “impressora”, “wi-fi”, “backup”… O menu rápido encontra a ferramenta ou a configuração certa. Pressione o atalho de novo, ou [[Esc]], para fechá-lo.
 
-!shot quick-menu | O menu rápido: um campo de busca, três ações rápidas com seus atalhos, cinco ferramentas como Atualizar e Instalar aplicativos, e A caixa de ferramentas inteira. | O menu rápido.
+!shot quick-menu | O menu rápido: um campo de busca, três ações rápidas com seus atalhos, cinco ferramentas como Atualizar e Instalar aplicativos, e Abrir a Central de controle. | O menu rápido.
 
 ## Atalhos de teclado {#shortcuts}
 Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os mais úteis:
@@ -81,8 +81,8 @@ Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os ma
 
 Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
 
-## Ferramentas do Sterenn OS {#tools}
-As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Elas abrem em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. O menu à esquerda abre o resto:
+## Central de controle {#tools}
+A **Central de controle**, primeira no dock, reúne o que você precisa para cuidar do computador, sem terminal. Elas abrem em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. O menu à esquerda abre o resto:
 
 - **Instalar aplicativos**: os aplicativos, os aplicativos web, as fontes da Microsoft.
 - **Do seu jeito**: sua imagem, o tema, a disposição.
@@ -91,7 +91,7 @@ As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa
 - **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
 - **Configurações**, por último: todos os ajustes do computador, numa janela à parte.
 
-!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | As Ferramentas do Sterenn OS, abertas em Seu computador.
+!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | A Central de controle, aberta em Seu computador.
 
 - Cada linha diz como estão as coisas, com o botão mais usado, como **Verificar agora** ou **Limpar**. Clique na própria linha para abrir a ferramenta inteira.
 - Uma linha com um alerta precisa da sua atenção. **Mais tarde** a deixa de lado por uma semana. O que precisa de você em outra página aparece no alto de **Seu computador**.
@@ -112,11 +112,11 @@ Clique no botão de energia, na ponta direita do painel:
 > note: **Bom saber.** Uma atualização baixada é instalada quando o computador reinicia. Não é preciso mais nada: veja [Atualizações](../updates/).
 
 ## O tour de primeiros passos {#tour | O tour de primeiros passos}
-No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e as Ferramentas do Sterenn OS, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
+No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da tela, o tema e o papel de parede, sua foto, onde estão seus aplicativos e a Central de controle, aplicativos para instalar e algumas coisas para testar. Cada botão faz a ação de verdade.
 
 !shot welcome | A primeira página do tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
 
-Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim de **Quando algo dá errado**.
+Para vê-lo de novo: na **Central de controle**, clique em **Rever Primeiros passos**, no fim de **Quando algo dá errado**.
 
 related:
 - [Instalar os aplicativos de que você precisa](../apps/)

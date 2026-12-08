@@ -1,4 +1,4 @@
-// Sterenn OS Tools: a tool's page in the window (tools.rs). The way up to
+// Control Center: a tool's page in the window (tools.rs). The way up to
 // its theme's page (none for a tool the menu opens itself), its header
 // (its symbol, its name, what it does, the "?" of its guide), its rows,
 // which come from the pages that hold their state, and with technical

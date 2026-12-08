@@ -1,4 +1,4 @@
-// Web apps, a tool of Sterenn OS Tools: a site in its own window, with its
+// Web apps, a tool of Control Center: a site in its own window, with its
 // icon in the app list and in the dock, as on a phone. This file is the
 // page; the rest is in four modules:
 //   webapp_launcher.rs  ids, launcher, Firefox profile, dock pin

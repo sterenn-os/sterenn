@@ -191,8 +191,8 @@ msgstr "„{}“ hat nicht geklappt"
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Keine Internetverbindung. Verbinden Sie sich mit einem Netzwerk und versuchen Sie es erneut. Nichts wurde geändert."
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."

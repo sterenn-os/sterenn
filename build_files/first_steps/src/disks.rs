@@ -1,4 +1,4 @@
-// "Other disks" in Sterenn OS Tools: the internal data disks (a second
+// "Other disks" in Control Center: the internal data disks (a second
 // disk, Windows' D:, a games disk) that can open at every startup, so
 // Files, Steam and other apps always find them at the same place. Reading
 // is done here, without root (lsblk, /etc/fstab); the change is made by

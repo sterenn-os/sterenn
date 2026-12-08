@@ -1,16 +1,16 @@
 title: Aplicaciones
 head: Aplicaciones · Guía de Sterenn OS
 description: Instala las aplicaciones más conocidas en pocos clics, encuentra otras en COSMIC Store, abre tus sitios favoritos como aplicaciones y sustituye tus programas.
-lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, dos lugares: una breve selección en Herramientas de Sterenn OS, y todas las demás aplicaciones en COSMIC Store.
+lead: Firefox, Thunderbird, Archivos y lo esencial ya están. Para lo demás, dos lugares: una breve selección en el Centro de control, y todas las demás aplicaciones en COSMIC Store.
 
 ## Instalar las aplicaciones más conocidas {#install-apps | Las más conocidas}
 **Instalar aplicaciones** es una selección, no una tienda: para cada necesidad, las aplicaciones más conocidas, gratuitas, con las más usadas señaladas con una estrella. Nada viene marcado de antemano.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Instalar aplicaciones**.
+1. Abre el **Centro de control** y luego **Instalar aplicaciones**.
 2. Haz clic en una necesidad, por ejemplo **Ofimática** o **Juegos**.
 3. Marca las aplicaciones que quieres, desmarca las que quieres quitar y haz clic en **Aplicar**.
 
-!shot install-apps | Instalar aplicaciones: diez necesidades, de Ofimática a Desarrollo, cada una con algunos nombres de aplicaciones, y un botón para abrir COSMIC Store. | Instalar aplicaciones, en Herramientas de Sterenn OS.
+!shot install-apps | Instalar aplicaciones: diez necesidades, de Ofimática a Desarrollo, cada una con algunos nombres de aplicaciones, y un botón para abrir COSMIC Store. | Instalar aplicaciones, en el Centro de control.
 
 Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de aplicaciones. Una aplicación marcada y en gris viene con Sterenn OS. El recorrido de primeros pasos ofrece la misma selección.
 
@@ -28,11 +28,11 @@ Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de apl
 ## Tus sitios favoritos como aplicaciones {#web-apps | Aplicaciones web}
 WhatsApp, Netflix, Gmail o cualquier otro sitio puede abrirse en su propia ventana, con su icono entre tus aplicaciones, como una aplicación.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Aplicaciones web** en **Instalar aplicaciones**.
+1. Abre el **Centro de control** y luego **Aplicaciones web** en **Instalar aplicaciones**.
 2. Haz clic en **+** junto a un sitio. Para otro, escribe su dirección en **Otro sitio** y haz clic en **Añadir**.
 3. Para tenerlo también en el dock, activa antes **Añadir también al dock**.
 
-!shot web-apps | Aplicaciones web: quince sitios conocidos, cada uno con un botón +, y un campo para añadir otro sitio. | Aplicaciones web, en Herramientas de Sterenn OS.
+!shot web-apps | Aplicaciones web: quince sitios conocidos, cada uno con un botón +, y un campo para añadir otro sitio. | Aplicaciones web, en el Centro de control.
 
 Las aplicaciones web se abren con Firefox: se aplican su protección contra anuncios y rastreadores, y también el control parental. Inicia sesión una vez en cada una.
 

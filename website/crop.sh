@@ -105,7 +105,7 @@ cut_window() {
 }
 
 # Usage: cut_page <screenshot> <out.webp>
-#   A page of an app such as Sterenn OS Tools: what it shows, from its title
+#   A page of an app such as Control Center: what it shows, from its title
 #   to its last row, without the title bar, the buttons at the bottom of the
 #   window, the menu at its side and the empty sides. Smaller than the whole
 #   window, it stays readable on the page.
@@ -132,7 +132,7 @@ cut_page() {
 }
 
 # Usage: menu_width <screenshot> <WxH+X+Y>
-#   How wide the menu at the left of a page is (Sterenn OS Tools), 0
+#   How wide the menu at the left of a page is (Control Center), 0
 #   without one: its panel, lighter than the window, runs down the whole
 #   side (its middle half is read), at least 150 px wide and less than half
 #   the page. A page's lists and text never fill a column from top to

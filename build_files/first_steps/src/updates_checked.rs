@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Update: whether updates go through, for "Checked today
+// Control Center, Update: whether updates go through, for "Checked today
 // at 14:05" and the warnings of the Update page and of its row. Each time
 // the system is found up to date, or downloads its update, sterenn-bootc
 // touches /var/lib/sterenn/update-checked, which a restart keeps. The daily

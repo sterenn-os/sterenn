@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Get help: an AI assistant that runs on this computer,
+// Control Center, Get help: an AI assistant that runs on this computer,
 // for experienced users (technical details shown), never on a child's
 // account. Goose asks a model served on this computer (llmman), and reads
 // how the computer is doing through read-only tools: it changes nothing.

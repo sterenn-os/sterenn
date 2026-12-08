@@ -754,7 +754,7 @@ desktop_tour() {
 
     # Files (the folder icons: the test user's home, in grid view), Settings
     # (accent, theme), COSMIC Store (our rebuild, which no other step starts:
-    # a crash fails vm_check_crashes), Sterenn OS Tools (its home, tools, the
+    # a crash fails vm_check_crashes), Control Center (its home, tools, the
     # computer's name being changed, a failure card, the developer tools
     # and games lists, Change computers, Web apps
     # without its sites' logos for the screenshot comparison, then with the
@@ -916,7 +916,7 @@ desktop_tour() {
             screenshot "${SHOTS}/06-updates"
             close_app '^/usr/libexec/sterenn-updates'
         fi
-        # Go back, in Sterenn OS Tools: the same computer once that update
+        # Go back, in Control Center: the same computer once that update
         # is installed, the version before it still there
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
             && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then

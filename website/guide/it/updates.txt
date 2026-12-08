@@ -11,9 +11,9 @@ lead: Sterenn OS si aggiorna da solo in background, una volta a settimana, con u
 Un aggiornamento non tocca mai i tuoi file, le tue app e le tue impostazioni.
 
 ## Vedere la tua versione {#version | La tua versione}
-Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La pagina indica ogni versione con il giorno in cui è stata creata, seguito dal suo numero, come **Versione del 24 novembre (F45.20261124)**: Fedora 45, creata il 24 novembre 2026. Una seconda versione creata lo stesso giorno, per una correzione urgente, finisce con .2: il numero le distingue.
+Apri il **Centro di controllo**, poi **Aggiornare**, oppure l'app **Aggiornamenti**. La pagina indica ogni versione con il giorno in cui è stata creata, seguito dal suo numero, come **Versione del 24 novembre (F45.20261124)**: Fedora 45, creata il 24 novembre 2026. Una seconda versione creata lo stesso giorno, per una correzione urgente, finisce con .2: il numero le distingue.
 
-!shot update | Aggiornare: una nuova versione pronta con un pulsante Riavvia, la versione in uso ora con Controlla ora, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, in Strumenti di Sterenn OS: una nuova versione è pronta.
+!shot update | Aggiornare: una nuova versione pronta con un pulsante Riavvia, la versione in uso ora con Controlla ora, poi Novità, le tue app e gli aggiornamenti dei dispositivi. | Aggiornare, nel Centro di controllo: una nuova versione è pronta.
 
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
 - **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina dice **È disponibile una nuova versione**: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
@@ -28,27 +28,27 @@ Quando una nuova versione è scaricata, la pagina dice **Una nuova versione è p
 ## Tornare alla versione precedente {#go-back | Tornare indietro}
 Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. I tuoi file e le tue impostazioni personali restano come sono.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Tornare indietro** in **Quando qualcosa non va**.
+1. Apri il **Centro di controllo**, poi **Tornare indietro** in **Quando qualcosa non va**.
 2. Fai clic su **Torna a questa**, poi scrivi la password di un genitore o di un amministratore.
 3. Fai clic su **Riavvia**: il computer si avvia com'era prima dell'ultimo aggiornamento.
 
 Hai cambiato idea prima di riavviare? Fai clic su **Annulla**: il computer resta sulla versione che usa ora.
 
-!shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, in Strumenti di Sterenn OS.
+!shot go-back | Tornare indietro: la versione prima dell'ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi. | Tornare indietro, nel Centro di controllo.
 
 Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 
 ## Usare una versione più vecchia {#older | Una versione più vecchia}
 Per il raro caso in cui tornare indietro di una versione non basta, puoi installare la versione stabile di una settimana passata.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Per utenti esperti**.
+1. Apri il **Centro di controllo**, poi **Per utenti esperti**.
 2. Accanto a **Una versione precedente**, fai clic su **Scegli…**, poi su **Usa questa** accanto alla settimana che vuoi.
 3. Riavvia il computer.
 
 Il computer resta poi su quella versione, senza aggiornamenti. La pagina **Aggiornare** dice **Gli aggiornamenti sono in pausa**: fai clic su **Riprendi gli aggiornamenti** per ricevere di nuovo un aggiornamento testato a settimana.
 
 ## Ricevere le novità in anticipo {#early | Novità in anticipo}
-In **Strumenti di Sterenn OS**, **Per utenti esperti**, attiva **Ricevi le novità in anticipo**: un aggiornamento ogni giorno invece di una volta a settimana, prima ma meno testato. Lascialo disattivato su un computer di famiglia.
+Nel **Centro di controllo**, **Per utenti esperti**, attiva **Ricevi le novità in anticipo**: un aggiornamento ogni giorno invece di una volta a settimana, prima ma meno testato. Lascialo disattivato su un computer di famiglia.
 
 ## Aggiornare i dispositivi {#devices | Aggiornamenti dei dispositivi}
 I produttori dei computer e dei loro componenti (BIOS, SSD, dock…) pubblicano nuove versioni del loro firmware. Nella pagina **Aggiornare**, accanto a **Aggiornamenti dei dispositivi**, fai clic su **Apri**: l'app **Firmware** elenca ciò che si può aggiornare.

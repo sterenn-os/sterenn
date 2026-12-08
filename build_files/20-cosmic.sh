@@ -82,7 +82,7 @@ touch /etc/skel/.config/cosmic-initial-setup-done
 mkdir -p /etc/skel/.config/sterenn
 touch /etc/skel/.config/sterenn/first-steps-pending
 
-# The Updates launcher (Sterenn OS Tools on its Updates page, built with the
+# The Updates launcher (Control Center on its Updates page, built with the
 # tour) replaces the "System Update" launcher of Bluefin's shared files, which
 # ran `ujust update` in a terminal: its "Download" runs the same update
 # (uupd-manual.service), and `ujust update` stays for the terminal.

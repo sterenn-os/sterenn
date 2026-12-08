@@ -283,7 +283,7 @@ PY
 # with Universal Blue's password: 60-custom.just has Sterenn OS's own, with
 # the password "sterennos" that the ISO uses too. Its `ujust clean-system`
 # asks question after question: 60-custom.just's runs the script of the
-# "Clean up" button of Sterenn OS Tools (/usr/libexec/sterenn-clean); Bluefin
+# "Clean up" button of Control Center (/usr/libexec/sterenn-clean); Bluefin
 # no longer has one.
 python3 -I /ctx/build_files/drop-just-recipes.py \
     "${STAGE}/usr/share/ublue-os/just/default.just" enroll-secure-boot-key

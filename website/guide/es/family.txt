@@ -20,7 +20,7 @@ Al final del recorrido de primeros pasos, un padre o una madre ve **¿Quién usa
 2. Haz clic en **Añadir usuario**.
 3. Escribe el nombre completo de la persona y una contraseña que elija ella. Haz la cuenta de administrador solo si esa persona se ocupa del ordenador.
 
-Después, la persona puede cambiar su contraseña en el mismo lugar, y su imagen en [Herramientas de Sterenn OS](../look/#picture).
+Después, la persona puede cambiar su contraseña en el mismo lugar, y su imagen en el [Centro de control](../look/#picture).
 
 ## Cambiar o restablecer una contraseña {#password | Contraseñas}
 - **Tu propia contraseña**: abre **Configuración**, luego **Sistema y Cuentas** y luego **Usuarios**. Haz clic en tu nombre y luego en **Cambiar la contraseña**.

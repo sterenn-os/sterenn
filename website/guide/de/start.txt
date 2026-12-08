@@ -1,6 +1,6 @@
 title: Der Einstieg
 head: Der Einstieg · Anleitung für Sterenn OS
-description: Der Desktop von Sterenn OS: Leiste und Dock, Apps öffnen, Fenster und Arbeitsflächen, das Schnellmenü, Tastenkürzel und die Sterenn OS Werkzeuge.
+description: Der Desktop von Sterenn OS: Leiste und Dock, Apps öffnen, Fenster und Arbeitsflächen, das Schnellmenü, Tastenkürzel und das Kontrollzentrum.
 lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was ist, wie Sie eine App öffnen und wo Sie ein Werkzeug finden.
 
 ## Der Desktop auf einen Blick {#desktop | Der Desktop}
@@ -27,14 +27,14 @@ lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was is
 
 !shot dock | Das Dock: sechs App-Symbole, jedes mit einer Nummer darüber. | Das Dock.
 
-1. Sterenn OS Werkzeuge: Updates, Apps, Sicherungen und mehr.
+1. Kontrollzentrum: Updates, Apps, Sicherungen und mehr.
 2. Firefox, der Webbrowser.
 3. Dateien.
 4. Terminal.
 5. Texteditor.
 6. COSMIC Store, für weitere Apps.
 
-**Einstellungen**, für alle Einstellungen des Computers, steht unten im Menü der **Sterenn OS Werkzeuge** und in der App-Bibliothek.
+**Einstellungen**, für alle Einstellungen des Computers, steht unten im Menü des **Kontrollzentrums** und in der App-Bibliothek.
 
 Viele Tastenkürzel nutzen die Taste [[Super]]: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.
 
@@ -62,7 +62,7 @@ Um eine App im Dock zu behalten, öffnen Sie sie, klicken Sie mit der rechten Ma
 ## Das Schnellmenü {#quick-menu}
 Drücken Sie überall [[Super]] + [[Alt]] + [[Leertaste]] und tippen Sie, was Sie tun möchten: „Drucker“, „WLAN“, „Sicherung“… Das Schnellmenü findet das passende Werkzeug oder die passende Einstellung. Drücken Sie das Tastenkürzel erneut oder [[Esc]], um es zu schließen.
 
-!shot quick-menu | Das Schnellmenü: ein Suchfeld, drei schnelle Aktionen mit ihren Tastenkürzeln, fünf Werkzeuge wie Aktualisieren und Apps installieren, und Der ganze Werkzeugkasten. | Das Schnellmenü.
+!shot quick-menu | Das Schnellmenü: ein Suchfeld, drei schnelle Aktionen mit ihren Tastenkürzeln, fünf Werkzeuge wie Aktualisieren und Apps installieren, und Kontrollzentrum öffnen. | Das Schnellmenü.
 
 ## Tastenkürzel {#shortcuts}
 Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen. Die nützlichsten:
@@ -81,8 +81,8 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
-## Sterenn OS Werkzeuge {#tools}
-**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Sie öffnen sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Das Menü links öffnet den Rest:
+## Kontrollzentrum {#tools}
+Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Sie öffnen sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Das Menü links öffnet den Rest:
 
 - **Apps installieren**: die Apps, Web-Apps, Microsoft-Schriften.
 - **Nach Ihrem Geschmack**: Ihr Bild, das Design, die Anordnung.
@@ -91,7 +91,7 @@ Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den
 - **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
 - **Einstellungen**, ganz unten: alle Einstellungen des Computers, in einem eigenen Fenster.
 
-!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Die Sterenn OS Werkzeuge, geöffnet auf Ihr Computer.
+!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Das Kontrollzentrum, geöffnet auf Ihr Computer.
 
 - Jede Zeile sagt, wie es steht, mit der Schaltfläche, die Sie am häufigsten brauchen, etwa **Jetzt prüfen** oder **Aufräumen**. Klicken Sie auf die Zeile selbst, um das ganze Werkzeug zu öffnen.
 - Eine Zeile mit einer Warnung braucht Ihre Aufmerksamkeit. **Später** legt sie für eine Woche beiseite. Was Sie auf einer anderen Seite braucht, steht oben auf **Ihr Computer**.
@@ -112,11 +112,11 @@ Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:
 > note: **Gut zu wissen.** Ein heruntergeladenes Update wird beim Neustart des Computers installiert. Mehr ist nicht nötig: siehe [Updates](../updates/).
 
 ## Die Tour „Erste Schritte“ {#tour | Die Tour „Erste Schritte“}
-Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und die Sterenn OS Werkzeuge sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich.
+Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und das Kontrollzentrum sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich.
 
 !shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
 
-Um sie erneut zu sehen: Klicken Sie in den **Sterenn OS Werkzeugen** unten unter **Wenn etwas nicht stimmt** auf **Erste Schritte erneut ansehen**.
+Um sie erneut zu sehen: Klicken Sie im **Kontrollzentrum** unten unter **Wenn etwas nicht stimmt** auf **Erste Schritte erneut ansehen**.
 
 related:
 - [Die Apps installieren, die Sie brauchen](../apps/)

@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what needs attention outside the page shown, at the
+// Control Center: what needs attention outside the page shown, at the
 // top of Your computer (tools_menu.rs): a card that says it in plain
 // words, with the button that does it and "Later"; with more than one, the
 // most urgent, the next one named under it. The window lists what needs

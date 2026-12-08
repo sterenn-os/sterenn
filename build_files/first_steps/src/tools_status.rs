@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what needs attention, in plain words, for the card at
+// Control Center: what needs attention, in plain words, for the card at
 // the top of Your computer (overview_status.rs, tools_menu.rs): one alert
 // for each row that warns, the most urgent first, each with the button
 // that deals with it. The pages that know say it: overview.rs for the

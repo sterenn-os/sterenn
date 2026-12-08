@@ -20,7 +20,7 @@ At the end of the first steps tour, a parent sees **Who uses this computer?**: t
 2. Click **Add user**.
 3. Type the person's full name and a password they choose. Make the account an administrator only if this person looks after the computer.
 
-The person can then change their password in the same place, and their picture in [Sterenn OS Tools](../look/#picture).
+The person can then change their password in the same place, and their picture in [Control Center](../look/#picture).
 
 ## Change or reset a password {#password | Passwords}
 - **Your own password**: open **Settings**, then **System & accounts**, then **Users**. Click your name, then **Change password**.

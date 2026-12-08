@@ -15,10 +15,10 @@ lead: Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopi
 Eine Kopie Ihrer Dateien auf einem USB-Stick, einem anderen Laufwerk, in einem freigegebenen Ordner im Netzwerk, auf Google Drive oder OneDrive, jeden Tag von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
 
 1. Wählen Sie, wohin die Kopien kommen. Ein USB-Stick oder eine externe Festplatte: Schließen Sie sie an und lassen Sie sie angeschlossen. Ein freigegebener Ordner im Netzwerk (NAS), Google Drive oder OneDrive gehen auch.
-2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**.
+2. Öffnen Sie das **Kontrollzentrum**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**.
 3. Die App **Datensicherung** öffnet sich und führt Sie: Wählen Sie, wohin die Kopien kommen, und starten Sie die erste Kopie.
 
-!shot backup | Dateien schützen: noch nicht eingerichtet, mit einer Schaltfläche Einrichten, dann drei Schritte: Wählen Sie, wohin die Kopien kommen, wählen Sie es in Datensicherung aus, das ist alles. | Dateien schützen, in den Sterenn OS Werkzeugen.
+!shot backup | Dateien schützen: noch nicht eingerichtet, mit einer Schaltfläche Einrichten, dann drei Schritte: Wählen Sie, wohin die Kopien kommen, wählen Sie es in Datensicherung aus, das ist alles. | Dateien schützen, im Kontrollzentrum.
 
 !shot backups | Die App Datensicherung beim ersten Öffnen: eine Schaltfläche für die erste Sicherung und eine, um eine frühere Sicherung wiederherzustellen. | Die Datensicherung, beim ersten Öffnen.
 
@@ -37,32 +37,32 @@ Eine gelöschte Datei kommt in den **Papierkorb**, in der Seitenleiste von Datei
 Dateien, die länger als 30 Tage im Papierkorb liegen, werden von selbst gelöscht. Um sie zu behalten, schalten Sie unten in **Speicherplatz freigeben** die Option **Dateien löschen, die länger als 30 Tage im Papierkorb liegen** aus.
 
 ## Speicherplatz freigeben {#free-up-space | Speicherplatz freigeben}
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Speicherplatz freigeben**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Speicherplatz freigeben**.
 2. Klicken Sie auf **Aufräumen**: Das entfernt, was nichts mehr nutzt, etwa Reste entfernter Apps und alte Downloads des Systems. Ihre Dateien bleiben, wie sie sind.
 3. **Leeren** leert den Papierkorb. **Anzeigen, was Platz belegt** zeigt die größten Ordner.
 
-!shot free-up-space | Speicherplatz freigeben: belegter und freier Platz, System aufräumen, der Papierkorb und zwei automatische Optionen, beide eingeschaltet. | Speicherplatz freigeben, in den Sterenn OS Werkzeugen.
+!shot free-up-space | Speicherplatz freigeben: belegter und freier Platz, System aufräumen, der Papierkorb und zwei automatische Optionen, beide eingeschaltet. | Speicherplatz freigeben, im Kontrollzentrum.
 
 Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10 % frei, oder weniger als 20 GB auf einem großen Laufwerk. Im Konto eines Kindes erscheint sie nicht.
 
 ## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
 Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Weitere Laufwerke** unter **Geräte**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Weitere Laufwerke** unter **Geräte**.
 2. Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf **Anwenden**.
 
-!shot other-disks | Weitere Laufwerke: eine Festplatte im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt, und eine Schaltfläche Anwenden. | Weitere Laufwerke, in den Sterenn OS Werkzeugen.
+!shot other-disks | Weitere Laufwerke: eine Festplatte im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt, und eine Schaltfläche Anwenden. | Weitere Laufwerke, im Kontrollzentrum.
 
 Ein Laufwerk im Windows-Format (NTFS) öffnet sich nur, wenn Windows ganz heruntergefahren wurde: Schalten Sie in Windows den Schnellstart aus. Das Laufwerk, von dem Windows startet, bleibt geschlossen, damit ihm nichts schaden kann. USB-Sticks sind nicht betroffen: Sie öffnen sich, wenn Sie sie anschließen.
 
 ## Computer wechseln {#change-computers | Computer wechseln}
 Nehmen Sie Ihre Einstellungen, Ihre Apps und Ihre Dateien auf einen anderen Computer mit Sterenn OS mit.
 
-1. Öffnen Sie auf dem alten Computer die **Sterenn OS Werkzeuge**, dann **Computer wechseln**, und klicken Sie neben **Meine Einstellungen speichern** auf **Speichern**. Eine Datei wird in **Dokumente** gespeichert: Kopieren Sie sie auf einen USB-Stick.
+1. Öffnen Sie auf dem alten Computer das **Kontrollzentrum**, dann **Computer wechseln**, und klicken Sie neben **Meine Einstellungen speichern** auf **Speichern**. Eine Datei wird in **Dokumente** gespeichert: Kopieren Sie sie auf einen USB-Stick.
 2. Kopieren Sie auch Ihre Dokumente und Fotos auf den USB-Stick, oder schicken Sie sie per WLAN mit **LocalSend**, auf beiden Computern geöffnet.
 3. Öffnen Sie auf dem neuen Computer dieselbe Seite, klicken Sie auf **Übernehmen…**, wählen Sie die gespeicherte Datei, haken Sie an, was Sie zurückhaben möchten, und klicken Sie auf **Übernehmen**.
 
-!shot change-computers | Computer wechseln: Ihre Einstellungen speichern, sie übernehmen und Ihre Dateien mit LocalSend senden. | Computer wechseln, in den Sterenn OS Werkzeugen.
+!shot change-computers | Computer wechseln: Ihre Einstellungen speichern, sie übernehmen und Ihre Dateien mit LocalSend senden. | Computer wechseln, im Kontrollzentrum.
 
 Die Einstellungsdatei enthält das Aussehen, die Tastatur und die Tastenkürzel sowie die Liste Ihrer Apps, die sich von selbst wieder installieren.
 

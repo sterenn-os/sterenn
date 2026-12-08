@@ -20,7 +20,7 @@ No fim do tour de primeiros passos, um responsável vê **Quem usa este computad
 2. Clique em **Adicionar usuário**.
 3. Digite o nome completo da pessoa e uma senha escolhida por ela. Só torne a conta administradora se essa pessoa cuida do computador.
 
-Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem nas [Ferramentas do Sterenn OS](../look/#picture).
+Depois, a pessoa pode mudar a senha no mesmo lugar, e a imagem na [Central de controle](../look/#picture).
 
 ## Mudar ou redefinir uma senha {#password | Senhas}
 - **Sua própria senha**: abra as **Configurações**, depois **Sistema e Contas** e depois **Usuários**. Clique no seu nome e depois em **Alterar senha**.

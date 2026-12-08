@@ -10,7 +10,7 @@ Los ajustes de esta página están en **Configuración**, **Accesibilidad**. El 
 ## Hacerlo todo más grande {#bigger | Más grande}
 **Grande** agranda a la vez el texto, el puntero y las ventanas. **Normal** lo deshace.
 
-1. Abre **Herramientas de Sterenn OS** y luego **A tu gusto**.
+1. Abre el **Centro de control** y luego **A tu gusto**.
 2. Junto a **Pantalla**, haz clic en **Grande**.
 
 La misma opción está en la primera página del recorrido de primeros pasos. En una pantalla pequeña, la fila es **Escala de la pantalla**: haz clic en **Configuración de pantalla**. Para pasos más finos, abre **Configuración**, luego **Pantallas**, y cambia la **Escala**.
@@ -27,7 +27,7 @@ El lector de pantalla lee en voz alta lo que tiene el foco del teclado: botones,
 - Pulsa [[Super]] + [[Alt]] + [[S]] para activarlo o desactivarlo, en cualquier sitio.
 - O activa **Lector de pantalla** en **Configuración**, **Accesibilidad**.
 
-Las aplicaciones propias de Sterenn OS, Herramientas de Sterenn OS, Control parental y el recorrido Primeros pasos, aún no se leen en voz alta: el kit de herramientas con el que están hechas no pasa lo que muestran al lector de pantalla. Todos sus botones, interruptores y casillas se alcanzan con [[Tab]], e [[Intro]] los pulsa.
+Las aplicaciones propias de Sterenn OS, Centro de control, Control parental y el recorrido Primeros pasos, aún no se leen en voz alta: el kit de herramientas con el que están hechas no pasa lo que muestran al lector de pantalla. Todos sus botones, interruptores y casillas se alcanzan con [[Tab]], e [[Intro]] los pulsa.
 
 ## Contraste y colores {#contrast | Contraste y colores}
 En **Configuración**, **Accesibilidad**:

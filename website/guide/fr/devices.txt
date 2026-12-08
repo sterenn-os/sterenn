@@ -9,9 +9,9 @@ La plupart des imprimantes n'ont besoin de rien : allumez la vôtre, et elle app
 
 1. Allumez l'imprimante.
 2. Dans n'importe quelle application, choisissez **Imprimer**, puis l'imprimante.
-3. Elle n'y est pas ? Ouvrez **Outils Sterenn OS**, puis **Imprimer et numériser** dans **Appareils**, et cliquez sur **Ajouter ou régler** pour l'ajouter à la main ou changer ses réglages.
+3. Elle n'y est pas ? Ouvrez le **Centre de contrôle**, puis **Imprimer et numériser** dans **Appareils**, et cliquez sur **Ajouter ou régler** pour l'ajouter à la main ou changer ses réglages.
 
-!shot print | Imprimer et numériser : aucune imprimante ajoutée, les boutons Ajouter ou régler et Numériser, puis trois étapes pour imprimer. | Imprimer et numériser, dans Outils Sterenn OS.
+!shot print | Imprimer et numériser : aucune imprimante ajoutée, les boutons Ajouter ou régler et Numériser, puis trois étapes pour imprimer. | Imprimer et numériser, dans le Centre de contrôle.
 
 Pour numériser, cliquez sur **Numériser** sur la même page, ou ouvrez **Numériseur de documents** : il trouve les scanners du réseau et ceux branchés en USB.
 
@@ -26,7 +26,7 @@ La plupart des tablettes graphiques marchent dès qu'elles sont branchées : le 
 
 Pour régler les boutons du stylet et de la tablette, ou pour une tablette que Linux ne connaît pas, installez OpenTabletDriver :
 
-1. Ouvrez **Outils Sterenn OS**, puis **Tablette graphique** dans **Appareils** : elle apparaît dès qu'une tablette est branchée.
+1. Ouvrez le **Centre de contrôle**, puis **Tablette graphique** dans **Appareils** : elle apparaît dès qu'une tablette est branchée.
 2. À côté d'OpenTabletDriver, cliquez sur **Installer**, puis tapez le mot de passe d'un administrateur.
 3. Ouvrez **OpenTabletDriver**, choisissez la zone de la tablette où vous dessinez, l'écran qu'elle couvre et le rôle de chaque bouton, puis cliquez sur **Save**.
 
@@ -35,7 +35,7 @@ Il marche dans tous les comptes, ceux des enfants compris, et chaque compte gard
 ## Ménager la batterie {#battery | Batterie}
 Un portable qui reste branché toute la journée garde sa batterie plus longtemps s'il ne la charge pas à 100 %.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Ménager la batterie** dans **Appareils**.
+1. Ouvrez le **Centre de contrôle**, puis **Ménager la batterie** dans **Appareils**.
 2. Activez **Limite de charge de la batterie** : la charge s'arrête à 80 %.
 
 Désactivez-la avant un voyage, pour que la batterie se charge complètement, et réactivez-la au retour. Le changement prend effet tout de suite et reste après un redémarrage.
@@ -43,7 +43,7 @@ Désactivez-la avant un voyage, pour que la batterie se charge complètement, et
 ## Renommer l'ordinateur {#computer-name | Le nom de l'ordinateur}
 Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Bluetooth : **sterenn** au départ.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Ce qu'il y a dedans**.
+1. Ouvrez le **Centre de contrôle**, puis **Ce qu'il y a dedans**.
 2. Sous **Nom**, cliquez sur **Renommer**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
 
 !shot computer-name | Ce qu'il y a dedans : le modèle, le processeur, la mémoire, la carte graphique, le stockage et la version, et le nom de l'ordinateur en train d'être changé. | Renommer l'ordinateur, dans Ce qu'il y a dedans.
@@ -55,7 +55,7 @@ Sur un portable ASUS, elle propose aussi **ROG Control Center**, qui règle les 
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
 Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Pilote NVIDIA** dans **Appareils**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
+1. Ouvrez le **Centre de contrôle**, puis **Pilote NVIDIA** dans **Appareils**, et cliquez sur **L'utiliser**. L'édition NVIDIA se télécharge en arrière-plan. Vos fichiers et vos applications restent tels quels.
 2. Redémarrez quand elle est prête.
 3. Si l'ordinateur utilise Secure Boot, la page demande ensuite d'autoriser le pilote une fois : cliquez sur **Autoriser**, puis redémarrez. Sur l'écran bleu, choisissez **Enroll MOK**, puis **Continue** et **Yes**, tapez `sterennos`, et choisissez **Reboot**.
 

@@ -1,4 +1,4 @@
-# German translation of Sterenn OS Tools
+# German translation of Control Center
 # (build_files/first_steps/src/tools.rs and its pages).
 msgid ""
 msgstr ""
@@ -125,8 +125,8 @@ msgstr "Dieses System bleibt bei dieser Version. Setzen Sie sie fort, um wieder 
 msgid "Resume updates"
 msgstr "Updates fortsetzen"
 
-msgid "Sterenn OS Tools"
-msgstr "Sterenn OS Werkzeuge"
+msgid "Control Center"
+msgstr "Kontrollzentrum"
 
 msgid "Disk space"
 msgstr "Speicherplatz"
@@ -539,8 +539,8 @@ msgstr "Etwas Unerwartetes ist schiefgegangen. Nichts wurde geändert."
 msgid "Technical details"
 msgstr "Technische Details"
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
@@ -1072,9 +1072,6 @@ msgstr "Ihr Bild, Design und Anordnung"
 msgid "To the previous version"
 msgstr "Zur vorherigen Version"
 
-msgid "Toolbox"
-msgstr "Werkzeugkasten"
-
 msgid "Up to date, version {}"
 msgstr "Aktuell, Version {}"
 
@@ -1279,8 +1276,8 @@ msgstr "Bildschirm sperren"
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"
 
-msgid "The whole toolbox"
-msgstr "Der ganze Werkzeugkasten"
+msgid "Open Control Center"
+msgstr "Kontrollzentrum öffnen"
 
 
 msgid "Shift"

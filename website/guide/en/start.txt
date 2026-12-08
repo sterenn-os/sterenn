@@ -1,6 +1,6 @@
 title: Getting started
 head: Getting started · Sterenn OS guide
-description: The Sterenn OS desktop: the panel and the dock, opening an app, windows and workspaces, the quick menu, keyboard shortcuts and Sterenn OS Tools.
+description: The Sterenn OS desktop: the panel and the dock, opening an app, windows and workspaces, the quick menu, keyboard shortcuts and Control Center.
 lead: The few things to know to feel at home: where things are, how to open an app, and where to find a tool.
 
 ## The desktop at a glance {#desktop | The desktop}
@@ -27,14 +27,14 @@ lead: The few things to know to feel at home: where things are, how to open an a
 
 !shot dock | The dock: six app icons, each with a number above it. | The dock.
 
-1. Sterenn OS Tools: updates, apps, backups and more.
+1. Control Center: updates, apps, backups and more.
 2. Firefox, the web browser.
 3. Files.
 4. Terminal.
 5. Text Editor.
 6. COSMIC Store, for more apps.
 
-**Settings**, for every setting of the computer, is at the bottom of the menu of **Sterenn OS Tools**, and in the App Library.
+**Settings**, for every setting of the computer, is at the bottom of the menu of **Control Center**, and in the App Library.
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 
@@ -62,7 +62,7 @@ To keep an app in the dock, open it, right-click its icon in the dock, then choo
 ## The quick menu {#quick-menu}
 Press [[Super]] + [[Alt]] + [[Space]] from anywhere, then type what you want to do: "printer", "wifi", "backup"… The quick menu finds the right tool or setting. Press the shortcut again, or [[Escape]], to close it.
 
-!shot quick-menu | The quick menu: a search field, three quick actions with their shortcuts, five tools such as Update and Install apps, and The whole toolbox. | The quick menu.
+!shot quick-menu | The quick menu: a search field, three quick actions with their shortcuts, five tools such as Update and Install apps, and Open Control Center. | The quick menu.
 
 ## Keyboard shortcuts {#shortcuts}
 Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
@@ -81,8 +81,8 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
-## Sterenn OS Tools {#tools}
-**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. The menu on the left opens the rest:
+## Control Center {#tools}
+**Control Center**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. The menu on the left opens the rest:
 
 - **Install apps**: the apps, web apps, Microsoft fonts.
 - **Make it yours**: your picture, the theme, the layout.
@@ -91,7 +91,7 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 - **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
 - **Settings**, last: every setting of the computer, in a window of its own.
 
-!shot toolbox | Your computer: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Sterenn OS Tools, open on Your computer.
+!shot toolbox | Your computer: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Control Center, open on Your computer.
 
 - Each line says how things stand, with the button you need most, such as **Check now** or **Clean up**. Click the line itself to open the whole tool.
 - A line with a warning needs your attention. **Later** puts it aside for a week. What needs you on another page shows at the top of **Your computer**.
@@ -112,11 +112,11 @@ Click the power button, at the far right of the panel:
 > note: **Good to know.** A downloaded update is installed when the computer restarts. Nothing else is needed: see [Updates](../updates/).
 
 ## The first steps tour {#tour | The first steps tour}
-At your first login, a short tour opens: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, the theme and wallpaper, your picture, where your apps and Sterenn OS Tools are, apps to install and a few things to try. Each button does the real thing.
+At your first login, a short tour opens: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, the theme and wallpaper, your picture, where your apps and Control Center are, apps to install and a few things to try. Each button does the real thing.
 
 !shot welcome | The first page of the tour: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, and the accessibility shortcuts. | The first page of the tour.
 
-To see it again: in **Sterenn OS Tools**, click **First steps again** at the bottom of **When something is wrong**.
+To see it again: in **Control Center**, click **First steps again** at the bottom of **When something is wrong**.
 
 related:
 - [Install the apps you need](../apps/)

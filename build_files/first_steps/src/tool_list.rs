@@ -1,4 +1,4 @@
-// The tools of Sterenn OS Tools (tools.rs): each one's name on the command
+// The tools of Control Center (tools.rs): each one's name on the command
 // line, its texts, its symbol, its part of the guide and the command that
 // does the same, and the menu's entries, each with its tools
 // (tools_menu.rs).

@@ -113,7 +113,7 @@ case "$1" in
 esac'
 stub systemctl
 stub sleep
-# Sterenn OS Tools shows the message and ends with 1; TOOLS=missing: not there
+# Control Center shows the message and ends with 1; TOOLS=missing: not there
 stub sterenn-tools '[[ "${TOOLS:-}" != missing ]] || exit 127; echo "message shown" >&2; exit 1'
 sed "s|/usr/libexec/sterenn-tools|${STUBS}/sterenn-tools|g" "${LIBEXEC}/sterenn-switch-user" \
     > "${T}/sterenn-switch-user"
@@ -152,7 +152,7 @@ not_switched "no session"
 not_switched "the lock fails" XDG_SESSION_ID=3 LOCKS=fail
 not_switched "the lock screen never shows" XDG_SESSION_ID=3 LOCKS=0
 [[ "${output}" == "message shown" ]] && ok || fail "switch user: no message (${output})"
-# Without Sterenn OS Tools, the message is still on the error output
+# Without Control Center, the message is still on the error output
 run XDG_SESSION_ID=3 LOCKS=fail TOOLS=missing "${T}/sterenn-switch-user"
 { [[ "${status}" == 1 ]] && grep -q "Could not switch user" <<<"${output}" \
     && ! grep -q "^systemctl" "${LOG}"; } && ok || fail "switch user without Tools: ${output}"

@@ -12,7 +12,7 @@ lead: Des réponses pas à pas pour tous les jours, avec des images des écrans.
 - **Sterenn OS n'est pas encore installé ?** Suivez le [guide d'installation](../install/).
 
 ::: topics
-start | Bien démarrer | Le bureau, vos applications, vos fenêtres et Outils Sterenn OS.
+start | Bien démarrer | Le bureau, vos applications, vos fenêtres et le Centre de contrôle.
 - [Le bureau en un coup d'œil](start/#desktop)
 - [Ouvrir une application](start/#open-apps)
 - [Organiser vos fenêtres](start/#windows)

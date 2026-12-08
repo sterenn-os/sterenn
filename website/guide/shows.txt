@@ -13,7 +13,7 @@
 # Getting started
 desktop                  -
 app-library              Type to search apps; Firefox; Thunderbird; COSMIC Settings
-quick-menu               What do you want to do?; Take a screenshot; Install apps; The whole toolbox
+quick-menu               What do you want to do?; Take a screenshot; Install apps; Open Control Center
 shortcuts                Open the launcher; Take a screenshot; Lock the screen
 switch-user-1-menu       Lock Screen; Switch User
 first-steps-1            Welcome to Sterenn OS; Where do you come from?; Windows; Linux

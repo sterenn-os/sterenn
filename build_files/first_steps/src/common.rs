@@ -1,4 +1,4 @@
-// What the tools of Sterenn OS Tools share (tools.rs): their toasts, their
+// What the tools of Control Center share (tools.rs): their toasts, their
 // round symbol, the rows' text and symbols, and running a command in the
 // background.
 

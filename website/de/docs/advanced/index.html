@@ -92,7 +92,7 @@
           <li><a href="../privacy/">Datenschutz und Sicherheit</a></li>
           <li><a href="./" aria-current="page">Für Erfahrene</a>
             <ul>
-              <li><a href="#tools">In den Sterenn OS Werkzeugen</a></li>
+              <li><a href="#tools">Im Kontrollzentrum</a></li>
               <li><a href="#ai-assistant">KI-Assistent</a></li>
               <li><a href="#terminal">Das Terminal</a></li>
               <li><a href="#ujust">ujust-Befehle</a></li>
@@ -121,11 +121,11 @@
 
     <section class="block">
       <h2 id="tools">Die Werkzeuge für Erfahrene</h2>
-      <p>In den <b>Sterenn OS Werkzeugen</b> bündelt <b>Für Erfahrene</b>, unten im Menü, was nützlich ist, wenn Sie wissen, was Sie tun.</p>
+      <p>Im <b>Kontrollzentrum</b> bündelt <b>Für Erfahrene</b>, unten im Menü, was nützlich ist, wenn Sie wissen, was Sie tun.</p>
       <!-- shot:experienced -->
       <figure class="shot">
         <img src="../../../img/guide/experienced.webp" loading="lazy" alt="Für Erfahrene: technische Details, Neuerungen früher, eine ältere Version, Firmware, virtuelle Maschinen, Entwicklungswerkzeuge und FlatPark.">
-        <figcaption>Für Erfahrene, in den Sterenn OS Werkzeugen. <a class="enlarge" href="../../../img/guide/experienced.webp">Bild vergrößern</a></figcaption>
+        <figcaption>Für Erfahrene, im Kontrollzentrum. <a class="enlarge" href="../../../img/guide/experienced.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
@@ -140,9 +140,9 @@
       <h2 id="ai-assistant">Ein KI-Assistent auf diesem Computer</h2>
       <p>Mit <b>Technische Details anzeigen</b> bietet <b>Hilfe erhalten</b> einen <b>KI-Assistent</b> an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, Dienste und das Netzwerk des Computers mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.</p>
       <ol class="do">
-        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b> unter <b>Wenn etwas nicht stimmt</b>, und klicken Sie neben <b>KI-Assistent</b> auf <b>Einrichten…</b>.</li>
+        <li>Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>Hilfe erhalten</b> unter <b>Wenn etwas nicht stimmt</b>, und klicken Sie neben <b>KI-Assistent</b> auf <b>Einrichten…</b>.</li>
         <li>Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt.</li>
-        <li>Klicken Sie auf <b>Installieren</b>. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Die Werkzeuge können währenddessen geschlossen werden.</li>
+        <li>Klicken Sie auf <b>Installieren</b>. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Das Kontrollzentrum kann währenddessen geschlossen werden.</li>
         <li>Klicken Sie auf <b>Öffnen</b>.</li>
       </ol>
       <p>Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr, und Homebrew. Im Konto eines Kindes wird er nie angeboten. <b>Entfernen</b> auf derselben Seite entfernt das Modell und was die Einrichtung installiert hat.</p>
@@ -223,7 +223,7 @@ distrobox enter arch</code></pre>
       <h2 id="channels">Update-Kanäle und Versionen</h2>
       <ul>
         <li><code>stable</code>, der Standard: ein Update pro Woche, nach einer Woche Tests auf <code>testing</code>.</li>
-        <li><code>testing</code>: ein Update jeden Tag. <b>Neuerungen früher erhalten</b> in den Sterenn OS Werkzeugen wechselt dorthin.</li>
+        <li><code>testing</code>: ein Update jeden Tag. <b>Neuerungen früher erhalten</b> im Kontrollzentrum wechselt dorthin.</li>
         <li><code>dev</code>: jede Änderung, für Testerinnen und Tester.</li>
       </ul>
       <div class="code">
@@ -238,7 +238,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
         <button type="button" class="copy" data-copy>Kopieren</button>
       </div>
-      <p><b>Eine ältere Version</b>, in den Sterenn OS Werkzeugen, macht dasselbe mit einem Fenster: siehe <a href="../updates/#older">Eine ältere Version nutzen</a>.</p>
+      <p><b>Eine ältere Version</b>, im Kontrollzentrum, macht dasselbe mit einem Fenster: siehe <a href="../updates/#older">Eine ältere Version nutzen</a>.</p>
     </section>
 
     <section class="block">
@@ -252,7 +252,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
 
     <section class="block">
       <h2 id="secure-boot">Secure Boot und NVIDIA</h2>
-      <p>Auf dem NVIDIA-Image mit eingeschaltetem Secure Boot lädt der Treiber erst, wenn sein Schlüssel registriert ist. <b>NVIDIA-Treiber</b>, in den Sterenn OS Werkzeugen, führt Sie. Im Terminal führen Sie den Befehl unten aus und starten neu: Ein blauer Bildschirm fragt nach <b>Enroll MOK</b>, mit dem Passwort <code>sterennos</code> (auf einer QWERTY-Belegung getippt).</p>
+      <p>Auf dem NVIDIA-Image mit eingeschaltetem Secure Boot lädt der Treiber erst, wenn sein Schlüssel registriert ist. <b>NVIDIA-Treiber</b>, im Kontrollzentrum, führt Sie. Im Terminal führen Sie den Befehl unten aus und starten neu: Ein blauer Bildschirm fragt nach <b>Enroll MOK</b>, mit dem Passwort <code>sterennos</code> (auf einer QWERTY-Belegung getippt).</p>
       <div class="code">
         <pre tabindex="0"><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Kopieren</button>

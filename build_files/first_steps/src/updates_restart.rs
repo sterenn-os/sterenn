@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Update and Go back (updates_page.rs): "Restart" asks
+// Control Center, Update and Go back (updates_page.rs): "Restart" asks
 // first, as the restart into the firmware settings does, since the other
 // windows close without a word.
 

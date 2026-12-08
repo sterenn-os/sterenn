@@ -1,4 +1,4 @@
-# Brazilian Portuguese translation of Sterenn OS Tools
+# Brazilian Portuguese translation of Control Center
 # (build_files/first_steps/src/tools.rs and its pages).
 msgid ""
 msgstr ""
@@ -125,8 +125,8 @@ msgstr "Este sistema fica nesta versão. Retome-as para voltar a receber uma atu
 msgid "Resume updates"
 msgstr "Retomar as atualizações"
 
-msgid "Sterenn OS Tools"
-msgstr "Ferramentas do Sterenn OS"
+msgid "Control Center"
+msgstr "Central de controle"
 
 msgid "Disk space"
 msgstr "Espaço em disco"
@@ -539,8 +539,8 @@ msgstr "Algo inesperado deu errado. Nada foi alterado."
 msgid "Technical details"
 msgstr "Detalhes técnicos"
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "O disco está cheio ({} livres). Libere espaço com Ferramentas do Sterenn OS e tente de novo."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "O disco está cheio ({} livres). Libere espaço com a Central de controle e tente de novo."
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "O relatório abre no navegador, já preenchido: a versão do Sterenn OS, o hardware e este erro. Nenhum arquivo ou dado pessoal. Você revisa antes de enviar; escreva no seu idioma. Para enviar é preciso uma conta no GitHub."
@@ -1072,9 +1072,6 @@ msgstr "Sua imagem, tema e disposição"
 msgid "To the previous version"
 msgstr "Para a versão anterior"
 
-msgid "Toolbox"
-msgstr "Caixa de ferramentas"
-
 msgid "Up to date, version {}"
 msgstr "Atualizado, versão {}"
 
@@ -1279,8 +1276,8 @@ msgstr "Bloquear a tela"
 msgid "Your windows stay open"
 msgstr "Suas janelas continuam abertas"
 
-msgid "The whole toolbox"
-msgstr "A caixa de ferramentas inteira"
+msgid "Open Control Center"
+msgstr "Abrir a Central de controle"
 
 
 msgid "Shift"

@@ -1,4 +1,4 @@
-// Sterenn OS Tools (overview.rs): what the rows of the menu's pages said
+// Control Center (overview.rs): what the rows of the menu's pages said
 // when they were last read in full, and what needed attention then, kept
 // in the cache folder. The next window shows it from its first frame,
 // while it reads what they say now, so that a text changes only when what

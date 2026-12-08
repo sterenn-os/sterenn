@@ -334,7 +334,7 @@ pub fn current_avatar() -> Option<PathBuf> {
 
 /// Whether the account is an administrator (in the wheel group): its
 /// password is the one pkexec asks for, and the parents' account (the
-/// tour and Sterenn OS Tools offer them the parental controls)
+/// tour and Control Center offer them the parental controls)
 pub fn is_admin() -> bool {
     static ADMIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ADMIN.get_or_init(|| {
@@ -370,7 +370,7 @@ fn getent(args: &[&str]) -> String {
 /// The administrators' first names, as their accounts give them (the
 /// first word of the full name, else the login): the wheel group's
 /// members, which every account can read. For "A padlock marks what asks
-/// for Marie's password" (Sterenn OS Tools, on a child's account)
+/// for Marie's password" (Control Center, on a child's account)
 pub fn admin_names() -> &'static [String] {
     static NAMES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
     NAMES.get_or_init(|| {

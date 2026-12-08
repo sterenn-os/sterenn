@@ -1,4 +1,4 @@
-// Update, the first tool of Sterenn OS Tools: the system version in one
+// Update, the first tool of Control Center: the system version in one
 // page, without jargon. It shows the current version, the one waiting for
 // a restart and the previous one, and lets people check now (and download
 // what the check found), go back,

@@ -1,6 +1,6 @@
-// The quick menu of Sterenn OS Tools (`sterenn-tools --quick`, on
+// The quick menu of Control Center (`sterenn-tools --quick`, on
 // Super + Alt + Space): a small window with what people do most, a search,
-// and the whole toolbox one click away. The same shortcut, Escape or a click
+// and all of Control Center one click away. The same shortcut, Escape or a click
 // elsewhere closes it. It opens the tools themselves (tools.rs), so they
 // stay in one place.
 
@@ -26,8 +26,8 @@ pub const TEXTS: &[&str] = &[
     "Every key on one page",
     "Lock the screen",
     "Your windows stay open",
-    "The whole toolbox",
-    "Toolbox",
+    "Open Control Center",
+    "Control Center",
     "Nothing found.",
     "Shift",
     "Escape",
@@ -312,7 +312,7 @@ impl Application for App {
         let mut group = None;
         for (i, entry) in shown.iter().enumerate() {
             let this = if matches!(entry, Entry::Tool(_)) {
-                "Toolbox"
+                "Control Center"
             } else {
                 "Right away"
             };
@@ -336,7 +336,7 @@ impl Application for App {
         let footer = widget::row::with_capacity(2)
             .align_y(Alignment::Center)
             .push(widget::space::horizontal().width(Length::Fill))
-            .push(widget::button::standard(tr("The whole toolbox")).on_press(Message::Toolbox));
+            .push(widget::button::standard(tr("Open Control Center")).on_press(Message::Toolbox));
         widget::column::with_capacity(4)
             .spacing(space_xs)
             .push(search)

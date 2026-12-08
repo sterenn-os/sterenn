@@ -8,14 +8,14 @@ After an update, the computer no longer reaches the desktop? Start the previous 
 
 1. Turn the computer on and press [[Escape]] a few times (or hold [[Shift]]) until the boot menu shows.
 2. Pick the second entry, marked `ostree:1`: it is the version you had before the update.
-3. Once on the desktop, open **Sterenn OS Tools**, then **Go back** in **When something is wrong**. Click **Keep it**, then type the password of a parent or an administrator, so that the next startups use this version too.
+3. Once on the desktop, open **Control Center**, then **Go back** in **When something is wrong**. Click **Keep it**, then type the password of a parent or an administrator, so that the next startups use this version too.
 
 !shot go-back-keep | Go back after starting the previous version: the version that would start again at the next restart, and a Keep it button. | Go back, after starting the previous version.
 
 The new version is then set aside: updates will not install it again and start again with the next one, which usually fixes the problem.
 
 ## Something is wrong since an update {#bad-update | Since an update}
-Go back to the version you had before: open **Sterenn OS Tools**, then **Go back** in **When something is wrong**, click **Go back to it**, then **Restart**. Your files and your own settings stay as they are. See [Go back to the previous version](../updates/#go-back).
+Go back to the version you had before: open **Control Center**, then **Go back** in **When something is wrong**, click **Go back to it**, then **Restart**. Your files and your own settings stay as they are. See [Go back to the previous version](../updates/#go-back).
 
 Then [tell us what goes wrong](#report), so that the next version fixes it.
 
@@ -45,14 +45,14 @@ If it started after an update, go back to the previous version instead: see [The
 ## Repair the look, the settings or the apps {#repair | Repair}
 A panel, the dock or a shortcut stopped behaving, the Sterenn OS look is gone, or an app that comes with Sterenn OS is missing?
 
-1. Open **Sterenn OS Tools**, then **Repair** in **When something is wrong**.
+1. Open **Control Center**, then **Repair** in **When something is wrong**.
 2. Click the button of what to put back, then log out and back in to finish.
 
 - **The Sterenn OS look**, **Restore**: the colors, the dark theme, the icons, the fonts and the wallpaper. The panel, the dock, the keyboard and the shortcuts stay.
 - **All desktop settings**, **Reset**: every desktop setting back to the defaults. A copy of the current ones is kept.
 - **Apps that come with Sterenn OS**, **Reinstall**: puts back those that were removed.
 
-!shot repair | Repair: the apps that come with Sterenn OS, the Sterenn OS look with Restore, and every desktop setting with Reset. | Repair, in Sterenn OS Tools.
+!shot repair | Repair: the apps that come with Sterenn OS, the Sterenn OS look with Restore, and every desktop setting with Reset. | Repair, in Control Center.
 
 ## An app does not work {#apps | An app}
 1. Close the app, then open it again.
@@ -100,7 +100,7 @@ flatpak kill org.example.App
 ## The printer is not found {#printer | Printer}
 1. Check that the printer is on, has paper, and is connected: by its USB cable, or to the same Wi-Fi as the computer.
 2. Turn the printer off and on again, then print again from the app.
-3. Still not in the print window? Open **Sterenn OS Tools**, then **Print and scan** in **Devices**, and click **Add or set up**. See [Print and scan](../devices/#printers).
+3. Still not in the print window? Open **Control Center**, then **Print and scan** in **Devices**, and click **Add or set up**. See [Print and scan](../devices/#printers).
 
 ## A USB drive does not show {#usb | USB drive}
 1. Look in the sidebar of **Files**: drives show there, not on the desktop.
@@ -117,7 +117,7 @@ flatpak kill org.example.App
 
 ## Updates do not install {#no-updates | Updates}
 1. Check that the computer is connected to the internet.
-2. Open **Sterenn OS Tools**, then **Update**, and click **Check now**, then **Download** if a new version shows.
+2. Open **Control Center**, then **Update**, and click **Check now**, then **Download** if a new version shows.
 3. The page says **Updates are paused**? The computer stays on a version you chose: click **Resume updates**.
 4. The disk is full? See [Free up space](../files/#free-up-space).
 
@@ -130,22 +130,22 @@ ujust toggle-updates
 :::
 
 ## The NVIDIA driver does not load {#nvidia | NVIDIA}
-On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Sterenn OS Tools**, then **NVIDIA driver** in **Devices**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
+On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open **Control Center**, then **NVIDIA driver** in **Devices**: the page shows what to do, step by step. See [NVIDIA graphics cards](../devices/#nvidia).
 
 Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
 
 ## Get help {#help | Get help}
-Open **Sterenn OS Tools**, then **Get help** in **When something is wrong**:
+Open **Control Center**, then **Get help** in **When something is wrong**:
 
 - **Read the guide**: this guide.
 - **Ask a question**: other users and the makers of Sterenn OS answer, in the [Discussions](https://github.com/sterenn-os/sterenn/discussions). Needs a free GitHub account.
 - **AI assistant**, once technical details are shown: an AI that runs on this computer, see [An AI assistant on this computer](../advanced/#ai-assistant).
 - **Report a problem**: see below.
 
-!shot get-help | Get help: the guide and the first steps tour, then Ask a question and Report a problem. | Get help, in Sterenn OS Tools.
+!shot get-help | Get help: the guide and the first steps tour, then Ask a question and Report a problem. | Get help, in Control Center.
 
 ## Report a problem {#report | Report a problem}
-1. On the computer with the problem, open **Sterenn OS Tools**, then **Get help** in **When something is wrong**.
+1. On the computer with the problem, open **Control Center**, then **Get help** in **When something is wrong**.
 2. Next to **Report a problem**, click **Report**. **Technical details** shows what the report will hold first.
 3. The report opens in your browser, filled in with the details of the computer, without personal data. Say what you did and what happened, then send it. It needs a GitHub account.
 

@@ -130,7 +130,7 @@
       <ol class="do">
         <li>Allumez l’ordinateur et appuyez plusieurs fois sur <kbd>Échap</kbd> (ou maintenez <kbd>Maj</kbd>) jusqu’à ce que le menu de démarrage s’affiche.</li>
         <li>Choisissez la deuxième entrée, marquée <code>ostree:1</code> : c’est la version que vous aviez avant la mise à jour.</li>
-        <li>Une fois sur le bureau, ouvrez <b>Outils Sterenn OS</b>, puis <b>Revenir en arrière</b> dans <b>Quand ça ne va pas</b>. Cliquez sur <b>La garder</b>, puis tapez le mot de passe d’un parent ou d’un administrateur, pour que les démarrages suivants utilisent aussi cette version.</li>
+        <li>Une fois sur le bureau, ouvrez le <b>Centre de contrôle</b>, puis <b>Revenir en arrière</b> dans <b>Quand ça ne va pas</b>. Cliquez sur <b>La garder</b>, puis tapez le mot de passe d’un parent ou d’un administrateur, pour que les démarrages suivants utilisent aussi cette version.</li>
       </ol>
       <!-- shot:go-back-keep -->
       <figure class="shot">
@@ -143,7 +143,7 @@
 
     <section class="block">
       <h2 id="bad-update">Quelque chose ne va pas depuis une mise à jour</h2>
-      <p>Revenez à la version que vous aviez avant : ouvrez <b>Outils Sterenn OS</b>, puis <b>Revenir en arrière</b> dans <b>Quand ça ne va pas</b>, cliquez sur <b>Revenir à celle-ci</b>, puis sur <b>Redémarrer</b>. Vos fichiers et vos réglages personnels restent tels quels. Voir <a href="../updates/#go-back">Revenir à la version précédente</a>.</p>
+      <p>Revenez à la version que vous aviez avant : ouvrez le <b>Centre de contrôle</b>, puis <b>Revenir en arrière</b> dans <b>Quand ça ne va pas</b>, cliquez sur <b>Revenir à celle-ci</b>, puis sur <b>Redémarrer</b>. Vos fichiers et vos réglages personnels restent tels quels. Voir <a href="../updates/#go-back">Revenir à la version précédente</a>.</p>
       <p>Ensuite, <a href="#report">dites-nous ce qui ne va pas</a>, pour que la prochaine version le corrige.</p>
       <details class="switch expert">
         <summary><strong>Pour les initiés</strong></summary>
@@ -179,7 +179,7 @@ sudo systemctl reboot</code></pre>
       <h2 id="repair">Réparer l’apparence, les réglages ou les applications</h2>
       <p>Un panneau, le dock ou un raccourci ne se comporte plus comme avant, l’apparence de Sterenn OS a disparu, ou une application fournie avec Sterenn OS manque ?</p>
       <ol class="do">
-        <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Réparer</b> dans <b>Quand ça ne va pas</b>.</li>
+        <li>Ouvrez le <b>Centre de contrôle</b>, puis <b>Réparer</b> dans <b>Quand ça ne va pas</b>.</li>
         <li>Cliquez sur le bouton de ce qu’il faut remettre, puis déconnectez-vous et reconnectez-vous pour terminer.</li>
       </ol>
       <ul>
@@ -190,7 +190,7 @@ sudo systemctl reboot</code></pre>
       <!-- shot:repair -->
       <figure class="shot">
         <img src="../../../img/guide/repair.webp" loading="lazy" alt="Réparer : les applications fournies avec Sterenn OS, l’apparence de Sterenn OS avec Rétablir, et tous les réglages du bureau avec Réinitialiser.">
-        <figcaption>Réparer, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/repair.webp">Agrandir l’image</a></figcaption>
+        <figcaption>Réparer, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/repair.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -264,7 +264,7 @@ flatpak kill org.example.App</code></pre>
       <ol class="do">
         <li>Vérifiez que l’imprimante est allumée, a du papier et est reliée : par son câble USB, ou au même Wi-Fi que l’ordinateur.</li>
         <li>Éteignez puis rallumez l’imprimante, puis imprimez de nouveau depuis l’application.</li>
-        <li>Toujours absente de la fenêtre d’impression ? Ouvrez <b>Outils Sterenn OS</b>, puis <b>Imprimer et numériser</b> dans <b>Appareils</b>, et cliquez sur <b>Ajouter ou régler</b>. Voir <a href="../devices/#printers">Imprimer et numériser</a>.</li>
+        <li>Toujours absente de la fenêtre d’impression ? Ouvrez le <b>Centre de contrôle</b>, puis <b>Imprimer et numériser</b> dans <b>Appareils</b>, et cliquez sur <b>Ajouter ou régler</b>. Voir <a href="../devices/#printers">Imprimer et numériser</a>.</li>
       </ol>
     </section>
 
@@ -293,7 +293,7 @@ flatpak kill org.example.App</code></pre>
       <h2 id="no-updates">Les mises à jour ne s’installent pas</h2>
       <ol class="do">
         <li>Vérifiez que l’ordinateur est connecté à Internet.</li>
-        <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Mettre à jour</b>, et cliquez sur <b>Vérifier maintenant</b>, puis sur <b>Télécharger</b> si une nouvelle version s’affiche.</li>
+        <li>Ouvrez le <b>Centre de contrôle</b>, puis <b>Mettre à jour</b>, et cliquez sur <b>Vérifier maintenant</b>, puis sur <b>Télécharger</b> si une nouvelle version s’affiche.</li>
         <li>La page indique <b>Les mises à jour sont en pause</b> ? L’ordinateur reste sur une version que vous avez choisie : cliquez sur <b>Reprendre les mises à jour</b>.</li>
         <li>Le disque est plein ? Voir <a href="../files/#free-up-space">Libérer de l’espace</a>.</li>
       </ol>
@@ -312,13 +312,13 @@ ujust toggle-updates</code></pre>
 
     <section class="block">
       <h2 id="nvidia">Le pilote NVIDIA ne se charge pas</h2>
-      <p>Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu’une fois autorisé. Ouvrez <b>Outils Sterenn OS</b>, puis <b>Pilote NVIDIA</b> dans <b>Appareils</b> : la page montre quoi faire, étape par étape. Voir <a href="../devices/#nvidia">Cartes graphiques NVIDIA</a>.</p>
+      <p>Sur un ordinateur avec Secure Boot, le pilote NVIDIA ne se charge qu’une fois autorisé. Ouvrez le <b>Centre de contrôle</b>, puis <b>Pilote NVIDIA</b> dans <b>Appareils</b> : la page montre quoi faire, étape par étape. Voir <a href="../devices/#nvidia">Cartes graphiques NVIDIA</a>.</p>
       <p>Vous avez installé l’édition standard sur un ordinateur avec une carte NVIDIA ? La même page propose l’édition NVIDIA : cliquez sur <b>L’utiliser</b>.</p>
     </section>
 
     <section class="block">
       <h2 id="help">Obtenir de l’aide</h2>
-      <p>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b> :</p>
+      <p>Ouvrez le <b>Centre de contrôle</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b> :</p>
       <ul>
         <li><b>Lire le guide</b> : ce guide.</li>
         <li><b>Poser une question</b> : d’autres utilisateurs et les créateurs de Sterenn OS répondent, dans les <a href="https://github.com/sterenn-os/sterenn/discussions" hreflang="en">Discussions</a> (en anglais). Il faut un compte GitHub gratuit.</li>
@@ -328,7 +328,7 @@ ujust toggle-updates</code></pre>
       <!-- shot:get-help -->
       <figure class="shot">
         <img src="../../../img/guide/get-help.webp" loading="lazy" alt="Obtenir de l’aide : le guide et la visite Premiers pas, puis Poser une question et Signaler un problème.">
-        <figcaption>Obtenir de l’aide, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/get-help.webp">Agrandir l’image</a></figcaption>
+        <figcaption>Obtenir de l’aide, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/get-help.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -336,7 +336,7 @@ ujust toggle-updates</code></pre>
     <section class="block">
       <h2 id="report">Signaler un problème</h2>
       <ol class="do">
-        <li>Sur l’ordinateur qui a le problème, ouvrez <b>Outils Sterenn OS</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b>.</li>
+        <li>Sur l’ordinateur qui a le problème, ouvrez le <b>Centre de contrôle</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b>.</li>
         <li>À côté de <b>Signaler un problème</b>, cliquez sur <b>Signaler</b>. <b>Détails techniques</b> montre d’abord ce que le rapport contiendra.</li>
         <li>Le rapport s’ouvre dans votre navigateur, rempli avec les détails de l’ordinateur, sans données personnelles. Dites ce que vous avez fait et ce qui s’est passé, puis envoyez-le. Il faut un compte GitHub.</li>
       </ol>

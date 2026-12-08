@@ -1,6 +1,6 @@
 # How the apps look and behave
 
-Every window Sterenn OS adds (the tours, Sterenn OS Tools, Parental
+Every window Sterenn OS adds (the tours, Control Center, Parental
 controls, their dialogs and the panel applet) follows these rules, so that
 a family finds the same gestures and the same sizes everywhere. They follow
 COSMIC Settings wherever it has an answer.
@@ -19,13 +19,13 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar of Sterenn OS Tools, Parental controls and the shortcuts
+- The header bar of Control Center, Parental controls and the shortcuts
   sheet shows the app's name; Tools also shows, on the left, the account it
   runs in. The tours, their small windows and More time show their title in
   the page instead. The quick menu, a launcher, shows only its search field,
   whose words ask the question.
 - The content is centered, 640 px wide.
-- Sterenn OS Tools keeps its tools behind a menu on the left (COSMIC's
+- Control Center keeps its tools behind a menu on the left (COSMIC's
   navigation bar, `tools_menu.rs`), which COSMIC hides when the window is
   narrow. An entry opens its tools themselves: the rows of a page of
   tools, or the tool, when it is the only one. Never a home page, nor a
@@ -46,7 +46,7 @@ Few sizes, so that the windows of the product line up:
 
 | Window | Default size |
 | --- | --- |
-| Sterenn OS Tools | 1000 × 760 |
+| Control Center | 1000 × 760 |
 | Parental controls | 760 × 760, as high as Tools |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |

@@ -12,7 +12,7 @@ lead: Respuestas paso a paso para el día a día, con imágenes de las pantallas
 - **¿Sterenn OS aún no está instalado?** Sigue la [guía de instalación](../install/).
 
 ::: topics
-start | Primeros pasos | El escritorio, tus aplicaciones, tus ventanas y Herramientas de Sterenn OS.
+start | Primeros pasos | El escritorio, tus aplicaciones, tus ventanas y el Centro de control.
 - [El escritorio de un vistazo](start/#desktop)
 - [Abrir una aplicación](start/#open-apps)
 - [Organizar tus ventanas](start/#windows)

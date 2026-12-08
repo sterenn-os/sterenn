@@ -1,4 +1,4 @@
-// Sterenn OS Tools: the menu at the side of the window, a few themes named
+// Control Center: the menu at the side of the window, a few themes named
 // after what people want to do (tool_list.rs), and the page of each theme:
 // a row for each of its tools, saying how things are, with the tool's own
 // action when it has one (the row itself opens the tool's page). Install

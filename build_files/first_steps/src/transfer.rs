@@ -1,4 +1,4 @@
-// "Change computers", a tool of Sterenn OS Tools: the settings people chose
+// "Change computers", a tool of Control Center: the settings people chose
 // and the list of their apps, saved to a JSON file, then taken back on
 // another Sterenn OS computer. Never a personal file, a password, an
 // account or browser history, nor what belongs to the machine (screens,

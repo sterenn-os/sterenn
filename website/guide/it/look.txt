@@ -4,14 +4,14 @@ description: Scuro o chiaro, uno schermo più grande, il pannello e il dock, lo 
 lead: Rendi tuo il computer: il suo aspetto, la sua lingua e la sua tastiera.
 
 ## Scuro o chiaro, dimensione e disposizione {#look | L'aspetto}
-1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
+1. Apri il **Centro di controllo**, poi **Su misura per te**.
 2. **La tua immagine**: **Modifica…** apre le immagini tra cui scegliere, vedi [Cambiare la tua immagine](#picture).
 3. **Schermo**: **Grande** ingrandisce insieme il testo, il puntatore e le finestre.
 4. **Tema**: **Scuro** o **Chiaro**, per tutte le app e il desktop.
 5. **Disposizione**: **Pannello e dock**, come sul Mac, o **Barra in basso**, come su Windows.
 6. **Pannello e dock sempre visibili**: se disattivato, si nascondono quando una finestra li copre.
 
-!shot make-it-yours | Su misura per te: la tua immagine, la grandezza dello schermo, il tema, scuro o chiaro, due disposizioni tra cui scegliere e un link per altro nelle Impostazioni. | Su misura per te, in Strumenti di Sterenn OS.
+!shot make-it-yours | Su misura per te: la tua immagine, la grandezza dello schermo, il tema, scuro o chiaro, due disposizioni tra cui scegliere e un link per altro nelle Impostazioni. | Su misura per te, nel Centro di controllo.
 
 Lo sfondo, il colore di accento, i caratteri e altro sono nelle **Impostazioni**: fai clic su **Altro nelle Impostazioni**, sotto l'elenco.
 
@@ -22,7 +22,7 @@ Per riavere l'aspetto di Sterenn OS dopo molte modifiche, vedi [Riparare](../tro
 ## Cambiare la tua immagine {#picture | La tua immagine}
 La tua immagine compare nelle schermate di accesso e di blocco.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**, e clicca su **Modifica…** accanto a **La tua immagine**. Anche la tua immagine, in alto a sinistra negli Strumenti, la apre.
+1. Apri il **Centro di controllo**, poi **Su misura per te**, e clicca su **Modifica…** accanto a **La tua immagine**. Anche la tua immagine, in alto a sinistra nel Centro di controllo, la apre.
 2. Clicca sull'immagine che ti piace: cambia subito.
 3. Per usare una foto, clicca su **Apri** accanto a **Una tua foto**. In **Impostazioni**, clicca sulla tua immagine, poi scegli un file.
 
@@ -41,7 +41,7 @@ Ogni persona del computer può avere la sua lingua.
 ## Caratteri Microsoft {#fonts | Caratteri Microsoft}
 I documenti fatti su Windows usano caratteri come Arial, Times New Roman o Verdana. Senza di essi, altri caratteri li sostituiscono, e il documento può apparire diverso.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Caratteri Microsoft** in **Installare app**.
+1. Apri il **Centro di controllo**, poi **Caratteri Microsoft** in **Installare app**.
 2. Fai clic su **Installa**, poi riavvia le app che erano aperte.
 
 A questi caratteri si applica la licenza di Microsoft.

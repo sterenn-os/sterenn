@@ -226,7 +226,7 @@ pub fn write_profile(profile: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(profile.join("chrome"))?;
     std::fs::write(
         profile.join("user.js"),
-        "// Sterenn OS web app (Sterenn OS Tools)\n\
+        "// Sterenn OS web app (Control Center)\n\
          user_pref(\"toolkit.legacyUserProfileCustomizations.stylesheets\", true);\n\
          user_pref(\"browser.tabs.inTitlebar\", 0);\n\
          user_pref(\"browser.toolbars.bookmarks.visibility\", \"never\");\n\

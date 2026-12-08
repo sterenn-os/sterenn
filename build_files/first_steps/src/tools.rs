@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what people would otherwise do with commands (ujust,
+// Control Center: what people would otherwise do with commands (ujust,
 // bootc…), as tools named after what they want to do, under a menu of a
 // few themes (tools_menu.rs). This file is the window: it owns the pages,
 // one toaster and the failure dialog, and hands each tool to the page
@@ -67,7 +67,7 @@ use tools_view::*;
 /// The window's own texts; each page lists its own, and the tools theirs
 /// (tool_list.rs)
 const TEXTS: &[&str] = &[
-    "Sterenn OS Tools",
+    "Control Center",
     SWITCH_USER_FAILED,
     "A padlock marks what asks for {}’s password.",
     "A padlock marks what asks for the password of a parent or an administrator.",
@@ -738,9 +738,9 @@ impl Application for App {
         };
         app.select_entry();
         // Its name in the header bar too, as in the dock and the launcher
-        app.set_header_title(tr("Sterenn OS Tools").to_owned());
+        app.set_header_title(tr("Control Center").to_owned());
         let title = match app.core.main_window_id() {
-            Some(id) => app.set_window_title(tr("Sterenn OS Tools").to_owned(), id),
+            Some(id) => app.set_window_title(tr("Control Center").to_owned(), id),
             None => Task::none(),
         };
         (

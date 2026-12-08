@@ -104,8 +104,8 @@ msgstr "{}: Der Treiber ist bereits im System."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{}: Der NVIDIA-Treiber ist bereit."
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Sterenn OS Tools → NVIDIA driver."
-msgstr "{}. Für Spiele wechseln Sie nach der Installation zur NVIDIA-Edition: ein Klick in Sterenn OS Werkzeuge → NVIDIA-Treiber."
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
+msgstr "{}. Für Spiele wechseln Sie nach der Installation zur NVIDIA-Edition: ein Klick im Kontrollzentrum → NVIDIA-Treiber."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{}: kein Treiber, die Anzeige kann langsam sein."
@@ -203,8 +203,8 @@ msgstr "Eine geführte Tour"
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
 msgstr "Design, Apps für den Alltag und Ihre Gewohnheiten von Windows oder Mac."
 
-msgid "Sterenn OS Tools"
-msgstr "Sterenn OS Werkzeuge"
+msgid "Control Center"
+msgstr "Kontrollzentrum"
 
 msgid "Backups, printers, changing computers… all without a terminal."
 msgstr "Sicherungen, Drucker, Computerwechsel… alles ohne Terminal."
@@ -728,8 +728,8 @@ msgstr "„{}“ hat nicht geklappt"
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Keine Internetverbindung. Verbinden Sie sich mit einem Netzwerk und versuchen Sie es erneut. Nichts wurde geändert."
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Der Server antwortet nicht. Versuchen Sie es in ein paar Minuten erneut."
@@ -815,8 +815,8 @@ msgstr "Was hier anders ist, und Ihre Werkzeuge."
 msgid "From another Sterenn OS computer"
 msgstr "Von einem anderen Sterenn-OS-Computer"
 
-msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
-msgstr "Ihre Einstellungen und die Liste Ihrer Apps, mit der dort in Sterenn OS Werkzeuge → Computer wechseln gespeicherten Datei."
+msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
+msgstr "Ihre Einstellungen und die Liste Ihrer Apps, mit der dort im Kontrollzentrum → Computer wechseln gespeicherten Datei."
 
 msgid "Restore…"
 msgstr "Übernehmen…"

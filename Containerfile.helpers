@@ -39,7 +39,7 @@ COPY --from=theme-build /out /
 
 # Sterenn OS's tours: "First steps" on installed systems and the live ISO's
 # welcome tour, built with libcosmic like COSMIC's first-run assistant
-# (see build_files/first_steps/src/main.rs), and the Sterenn OS Tools (with
+# (see build_files/first_steps/src/main.rs), and the Control Center (with
 # its Updates page) and Parental controls apps, which look the same
 # (src/tools.rs, src/parental.rs; with
 # the parental controls service, src/parental_daemon.rs, the Family

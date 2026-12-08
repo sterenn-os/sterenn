@@ -1,5 +1,5 @@
 // The kinds of apps Sterenn OS offers to install without a terminal, the
-// same in the first steps tour and in Sterenn OS Tools (Install apps): the
+// same in the first steps tour and in Control Center (Install apps): the
 // same categories in the same order, as tiles that open a list to tick.
 // Nothing is ticked in advance: a ticked box is an app installed, or one the
 // person chose. The recommended apps, for each need the ones most used on
@@ -318,7 +318,7 @@ pub fn without_kept(category: &Category, apps: &BTreeSet<usize>) -> BTreeSet<usi
 
 /// The web apps tile: among the tiles of the categories, after the
 /// messaging apps (WhatsApp has no Linux app: its web app is the way), it
-/// opens the Web apps tool of Sterenn OS Tools
+/// opens the Web apps tool of Control Center
 pub const WEB_APPS_AT: usize = 2;
 pub const WEB_APPS_TITLE: &str = "Web apps";
 pub const WEB_APPS_CAPTION: &str = "WhatsApp, Netflix, Gmail…";

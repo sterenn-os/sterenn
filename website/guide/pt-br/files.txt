@@ -15,10 +15,10 @@ O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documento
 Uma cópia dos seus arquivos num pendrive, em outro disco, numa pasta compartilhada na sua rede, no Google Drive ou no OneDrive, refeita sozinha todos os dias: se o computador quebrar ou for perdido, nada se perde.
 
 1. Escolha onde ficam as cópias. Um pendrive ou um disco externo: conecte-o e deixe-o conectado. Uma pasta compartilhada na sua rede (NAS), o Google Drive ou o OneDrive também servem.
-2. Abra as **Ferramentas do Sterenn OS**, depois **Proteja seus arquivos**, e clique em **Configurar**.
+2. Abra a **Central de controle**, depois **Proteja seus arquivos**, e clique em **Configurar**.
 3. O aplicativo **Backups** abre e guia você: escolha onde ficam as cópias e comece a primeira cópia.
 
-!shot backup | Proteja seus arquivos: ainda não configurado, com um botão Configurar, depois três passos: escolha onde ficam as cópias, escolha-o em Backups, é só isso. | Proteja seus arquivos, nas Ferramentas do Sterenn OS.
+!shot backup | Proteja seus arquivos: ainda não configurado, com um botão Configurar, depois três passos: escolha onde ficam as cópias, escolha-o em Backups, é só isso. | Proteja seus arquivos, na Central de controle.
 
 !shot backups | O aplicativo Backups na primeira vez: um botão para criar o primeiro backup e outro para restaurar um backup anterior. | Backups, na primeira vez que abre.
 
@@ -37,32 +37,32 @@ Um arquivo que você exclui vai para a **Lixeira**, na barra lateral do Arquivos
 Os arquivos que ficam na lixeira por mais de 30 dias são excluídos sozinhos. Para mantê-los, desative **Excluir os arquivos que estão na lixeira há mais de 30 dias** em **Liberar espaço**, abaixo.
 
 ## Liberar espaço {#free-up-space | Liberar espaço}
-1. Abra as **Ferramentas do Sterenn OS** e depois **Liberar espaço**.
+1. Abra a **Central de controle** e depois **Liberar espaço**.
 2. Clique em **Limpar**: isso remove o que nada mais usa, como o que os aplicativos removidos deixaram para trás e os downloads antigos do sistema. Seus arquivos continuam como estão.
 3. **Esvaziar** esvazia a lixeira. **Ver o que ocupa espaço** mostra quais pastas são as maiores.
 
-!shot free-up-space | Liberar espaço: o espaço usado e livre, a limpeza do sistema, a lixeira e duas opções automáticas, as duas ativadas. | Liberar espaço, nas Ferramentas do Sterenn OS.
+!shot free-up-space | Liberar espaço: o espaço usado e livre, a limpeza do sistema, a lixeira e duas opções automáticas, as duas ativadas. | Liberar espaço, na Central de controle.
 
 Quando o disco está quase cheio, uma notificação avisa você: menos de 10 % livre, ou menos de 20 GB num disco grande. Ela não aparece na conta de uma criança.
 
 ## Outros discos {#other-disks | Outros discos}
 Um segundo disco dentro do computador, ou a unidade D: do Windows, pode abrir a cada inicialização, sempre no mesmo lugar, para que o Arquivos, a Steam e seus aplicativos o encontrem.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Outros discos** em **Dispositivos**.
+1. Abra a **Central de controle** e depois **Outros discos** em **Dispositivos**.
 2. Marque os discos que devem abrir na inicialização e clique em **Aplicar**.
 
-!shot other-disks | Outros discos: um disco rígido em formato Linux, ótimo para uma biblioteca do Steam, desmarcado, e um botão Aplicar. | Outros discos, nas Ferramentas do Sterenn OS.
+!shot other-disks | Outros discos: um disco rígido em formato Linux, ótimo para uma biblioteca do Steam, desmarcado, e um botão Aplicar. | Outros discos, na Central de controle.
 
 Um disco em formato Windows (NTFS) só abre se o Windows foi desligado por completo: no Windows, desative a Inicialização rápida. O disco de onde o Windows roda continua fechado, para que nada possa danificá-lo. Pendrives não entram nisso: eles abrem quando você os conecta.
 
 ## Trocar de computador {#change-computers | Trocar de computador}
 Leve suas configurações, seus aplicativos e seus arquivos para outro computador com Sterenn OS.
 
-1. No computador antigo, abra as **Ferramentas do Sterenn OS**, depois **Trocar de computador**, e clique em **Salvar** ao lado de **Salvar minhas configurações**. Um arquivo é salvo em **Documentos**: copie-o para um pendrive.
+1. No computador antigo, abra a **Central de controle**, depois **Trocar de computador**, e clique em **Salvar** ao lado de **Salvar minhas configurações**. Um arquivo é salvo em **Documentos**: copie-o para um pendrive.
 2. Copie também seus documentos e fotos para o pendrive, ou envie-os pelo Wi-Fi com o **LocalSend**, aberto nos dois computadores.
 3. No computador novo, abra a mesma página, clique em **Recuperar…**, escolha o arquivo salvo, marque o que quer de volta e clique em **Recuperar**.
 
-!shot change-computers | Trocar de computador: salvar suas configurações, recuperá-las e enviar seus arquivos com o LocalSend. | Trocar de computador, nas Ferramentas do Sterenn OS.
+!shot change-computers | Trocar de computador: salvar suas configurações, recuperá-las e enviar seus arquivos com o LocalSend. | Trocar de computador, na Central de controle.
 
 O arquivo de configurações guarda a aparência, o teclado e os atalhos, e a lista dos seus aplicativos, que se instalam de novo sozinhos.
 

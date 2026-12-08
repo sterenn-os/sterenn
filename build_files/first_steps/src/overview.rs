@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what the rows of the menu's pages say for the tools
+// Control Center: what the rows of the menu's pages say for the tools
 // whose facts no page of their own reads (the backups, the disk space, the
 // devices with a firmware update), the search in the header bar, and the
 // "Protect your files" tool. It only reads: nothing changes from here. The

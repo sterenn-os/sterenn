@@ -11,9 +11,9 @@ lead: Sterenn OS updates itself in the background, once a week, with a version t
 Your files, your apps and your settings are never touched by an update.
 
 ## See your version {#version | Your version}
-Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **Version of November 24 (F45.20261124)**: Fedora 45, built on 24 November 2026. A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
+Open **Control Center**, then **Update**, or the **Updates** app. The page names each version by the day it was built, followed by its number, such as **Version of November 24 (F45.20261124)**: Fedora 45, built on 24 November 2026. A second version built the same day, for an urgent fix, ends in .2: the number tells them apart.
 
-!shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Sterenn OS Tools: a new version is ready.
+!shot update | Update: a new version ready with a Restart button, the version running now with Check now, then What's new, your apps and device updates. | Update, in Control Center: a new version is ready.
 
 - **What's new**, **Read**: the latest changes, in a few lines.
 - **Check now** looks for a new version right away, without downloading it. When there is one, the page says **A new version is available**: **Download** gets it ready for the next restart, or the automatic update does it by itself.
@@ -28,27 +28,27 @@ When a new version is downloaded, the page says **A new version is ready**. Noth
 ## Go back to the previous version {#go-back | Go back}
 Something wrong since the last update? Go back to the version you had before. Your files and your own settings stay as they are.
 
-1. Open **Sterenn OS Tools**, then **Go back** in **When something is wrong**.
+1. Open **Control Center**, then **Go back** in **When something is wrong**.
 2. Click **Go back to it**, then type the password of a parent or an administrator.
 3. Click **Restart**: the computer starts as it was before the last update.
 
 Changed your mind before restarting? Click **Cancel**: the computer stays on the version it runs now.
 
-!shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Sterenn OS Tools.
+!shot go-back | Go back: the version before the last update, with a Go back to it button, and how it works in three steps. | Go back, in Control Center.
 
 Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
 
 ## Use an older version {#older | An older version}
 For the rare case where going back one version is not enough, you can install the stable version of a past week.
 
-1. Open **Sterenn OS Tools**, then **For experienced users**.
+1. Open **Control Center**, then **For experienced users**.
 2. Next to **An older version**, click **Choose…**, then **Use this one** next to the week you want.
 3. Restart the computer.
 
 The computer then stays on that version, without updates. The **Update** page says **Updates are paused**: click **Resume updates** to get one tested update a week again.
 
 ## Get new features early {#early | New features early}
-In **Sterenn OS Tools**, **For experienced users**, turn on **Get new features early**: an update every day instead of once a week, sooner but less tested. Leave it off on a family computer.
+In **Control Center**, **For experienced users**, turn on **Get new features early**: an update every day instead of once a week, sooner but less tested. Leave it off on a family computer.
 
 ## Update the devices {#devices | Device updates}
 The makers of computers and of their parts (BIOS, SSD, dock…) publish new versions of their firmware. On the **Update** page, next to **Device updates**, click **Open**: the **Firmware** app lists what can be updated.

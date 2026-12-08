@@ -34,7 +34,7 @@ pub static TOUR: Catalog = Catalog {
     template_name: "sterenn-tour.pot",
 };
 
-/// Sterenn OS Tools (sterenn-tools)
+/// Control Center (sterenn-tools)
 pub static TOOLS: Catalog = Catalog {
     languages: &[
         ("de", include_str!("../po/tools/de.po")),

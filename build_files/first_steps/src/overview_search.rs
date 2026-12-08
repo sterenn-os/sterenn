@@ -1,4 +1,4 @@
-// Sterenn OS Tools, the search in the header bar (overview.rs): through
+// Control Center, the search in the header bar (overview.rs): through
 // every tool, every setting inside the tools, every kind of apps and the
 // pages of COSMIC Settings, in the words people use ("wifi", "printer",
 // "slow"), in the window's language or in English, without minding accents.

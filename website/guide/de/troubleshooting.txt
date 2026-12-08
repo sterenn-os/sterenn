@@ -8,14 +8,14 @@ Nach einem Update kommt der Computer nicht mehr bis zum Desktop? Starten Sie die
 
 1. Schalten Sie den Computer ein und drücken Sie mehrmals [[Esc]] (oder halten Sie [[Umschalt]] gedrückt), bis das Startmenü erscheint.
 2. Wählen Sie den zweiten Eintrag, markiert mit `ostree:1`: Das ist die Version, die Sie vor dem Update hatten.
-3. Öffnen Sie auf dem Desktop die **Sterenn OS Werkzeuge** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**. Klicken Sie auf **Behalten** und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.
+3. Öffnen Sie auf dem Desktop das **Kontrollzentrum** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**. Klicken Sie auf **Behalten** und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.
 
 !shot go-back-keep | Zurückgehen nach dem Start der vorherigen Version: die Version, die beim nächsten Neustart wieder starten würde, und eine Schaltfläche Behalten. | Zurückgehen, nach dem Start der vorherigen Version.
 
 Die neue Version wird dann übersprungen: Die Updates installieren sie nicht wieder und gehen mit der nächsten weiter, die das Problem meist behebt.
 
 ## Seit einem Update stimmt etwas nicht {#bad-update | Seit einem Update}
-Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Zurückgehen** unter **Wenn etwas nicht stimmt**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
+Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie das **Kontrollzentrum**, dann **Zurückgehen** unter **Wenn etwas nicht stimmt**, klicken Sie auf **Zu dieser zurück** und dann auf **Neu starten**. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe [Zur vorherigen Version zurückgehen](../updates/#go-back).
 
 Dann [sagen Sie uns, was nicht stimmt](#report), damit die nächste Version es behebt.
 
@@ -45,14 +45,14 @@ Fing es nach einem Update an, gehen Sie stattdessen zur vorherigen Version zurü
 ## Aussehen, Einstellungen oder Apps reparieren {#repair | Reparieren}
 Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, das Aussehen von Sterenn OS ist weg, oder eine App, die zu Sterenn OS gehört, fehlt?
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Reparieren** unter **Wenn etwas nicht stimmt**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Reparieren** unter **Wenn etwas nicht stimmt**.
 2. Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.
 
 - **Das Aussehen von Sterenn OS**, **Wiederherstellen**: die Farben, das dunkle Design, die Symbole, die Schriften und das Hintergrundbild. Leiste, Dock, Tastatur und Tastenkürzel bleiben.
 - **Alle Desktop-Einstellungen**, **Zurücksetzen**: jede Desktop-Einstellung zurück auf den Standard. Eine Kopie der aktuellen wird aufbewahrt.
 - **Apps, die Sterenn OS mitbringt**, **Neu installieren**: holt die entfernten zurück.
 
-!shot repair | Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen. | Reparieren, in den Sterenn OS Werkzeugen.
+!shot repair | Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen. | Reparieren, im Kontrollzentrum.
 
 ## Eine App funktioniert nicht {#apps | Eine App}
 1. Schließen Sie die App und öffnen Sie sie wieder.
@@ -100,7 +100,7 @@ flatpak kill org.example.App
 ## Der Drucker wird nicht gefunden {#printer | Drucker}
 1. Prüfen Sie, ob der Drucker an ist, Papier hat und verbunden ist: über sein USB-Kabel oder mit demselben WLAN wie der Computer.
 2. Schalten Sie den Drucker aus und wieder ein und drucken Sie dann erneut aus der App.
-3. Immer noch nicht im Druckfenster? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen** unter **Geräte**, und klicken Sie auf **Hinzufügen oder einrichten**. Siehe [Drucken und scannen](../devices/#printers).
+3. Immer noch nicht im Druckfenster? Öffnen Sie das **Kontrollzentrum**, dann **Drucken und Scannen** unter **Geräte**, und klicken Sie auf **Hinzufügen oder einrichten**. Siehe [Drucken und scannen](../devices/#printers).
 
 ## Ein USB-Stick erscheint nicht {#usb | USB-Stick}
 1. Sehen Sie in der Seitenleiste von **Dateien** nach: Sticks erscheinen dort, nicht auf dem Desktop.
@@ -117,7 +117,7 @@ flatpak kill org.example.App
 
 ## Updates installieren sich nicht {#no-updates | Updates}
 1. Prüfen Sie, ob der Computer mit dem Internet verbunden ist.
-2. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**, dann auf **Herunterladen**, wenn eine neue Version erscheint.
+2. Öffnen Sie das **Kontrollzentrum**, dann **Aktualisieren**, und klicken Sie auf **Jetzt prüfen**, dann auf **Herunterladen**, wenn eine neue Version erscheint.
 3. Die Seite zeigt **Updates sind pausiert**? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf **Updates fortsetzen**.
 4. Die Festplatte ist voll? Siehe [Speicherplatz freigeben](../files/#free-up-space).
 
@@ -130,22 +130,22 @@ ujust toggle-updates
 :::
 
 ## Der NVIDIA-Treiber lädt nicht {#nvidia | NVIDIA}
-Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **NVIDIA-Treiber** unter **Geräte**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
+Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie das **Kontrollzentrum** und dann **NVIDIA-Treiber** unter **Geräte**: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe [NVIDIA-Grafikkarten](../devices/#nvidia).
 
 Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
 
 ## Hilfe erhalten {#help | Hilfe erhalten}
-Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**:
+Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**:
 
 - **Anleitung lesen**: diese Anleitung.
 - **Eine Frage stellen**: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den [Diskussionen](https://github.com/sterenn-os/sterenn/discussions). Dafür brauchen Sie ein kostenloses GitHub-Konto.
 - **KI-Assistent**, sobald die technischen Details angezeigt werden: eine KI, die auf diesem Computer läuft, siehe [Ein KI-Assistent auf diesem Computer](../advanced/#ai-assistant).
 - **Ein Problem melden**: siehe unten.
 
-!shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, in den Sterenn OS Werkzeugen.
+!shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, im Kontrollzentrum.
 
 ## Ein Problem melden {#report | Ein Problem melden}
-1. Öffnen Sie auf dem Computer mit dem Problem die **Sterenn OS Werkzeuge** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**.
+1. Öffnen Sie auf dem Computer mit dem Problem das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**.
 2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Technische Details** zeigt vorher, was der Bericht enthalten wird.
 3. Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.
 

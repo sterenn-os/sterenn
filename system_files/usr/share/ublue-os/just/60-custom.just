@@ -240,7 +240,7 @@ _microsoft-fonts action confirm:
     echo "Most documents do not need them: Sterenn OS already has look-alike fonts"
     echo "with the same sizes (Liberation, Carlito, Caladea)."
     # `yes`: the license was accepted already ("Accept and install" in
-    # Sterenn OS Tools, which shows the license link)
+    # Control Center, which shows the license link)
     if [[ "{{ confirm }}" != yes ]]; then
         read -r -p "Do you accept the license and want to install them? [y/N] " answer
         [[ "${answer}" =~ ^[YyOo] ]] || { echo "Nothing installed."; exit 0; }
@@ -705,7 +705,7 @@ remove-asus: (_asus "remove")
 _asus action:
     #!/usr/bin/bash
     set -euo pipefail
-    # The same as Sterenn OS Tools' What's inside: its helper installs them
+    # The same as Control Center's What's inside: its helper installs them
     # for every account, after an administrator's password
     case "{{ action }}" in
         install)
@@ -780,7 +780,7 @@ remove-opentabletdriver: (_opentabletdriver "remove")
 _opentabletdriver action:
     #!/usr/bin/bash
     set -euo pipefail
-    # The same as Sterenn OS Tools' Drawing tablet: its helper installs the
+    # The same as Control Center's Drawing tablet: its helper installs the
     # app for every account in place of Linux's own tablet drivers, after an
     # administrator's password; its daemon then starts in every session
     # (sterenn-opentabletdriver.service)
@@ -1102,7 +1102,7 @@ report-bug mode="open":
     # The details (sterenn-system-info) hold no personal data. They go
     # into the "System details" field of the bug report form through its
     # URL (sterenn-report-bug, also run by "Report a problem" in
-    # Sterenn OS Tools): nothing is sent until the report is submitted.
+    # Control Center): nothing is sent until the report is submitted.
     form="https://github.com/sterenn-os/sterenn/issues/new?template=bug_report.yml"
     info="$(/usr/libexec/sterenn-system-info)"
     case "{{ mode }}" in
@@ -1140,7 +1140,7 @@ report-bug mode="open":
 clean-system confirm="ask":
     #!/usr/bin/bash
     set -euo pipefail
-    # Same script as "Clean up" in Sterenn OS Tools (Free up space).
+    # Same script as "Clean up" in Control Center (Free up space).
     # Unused Flatpak runtimes, dangling Podman/Docker images, old Homebrew
     # downloads, update caches. Named images, containers and volumes stay:
     # `podman system prune` removes those when you are sure.
@@ -1154,6 +1154,6 @@ clean-system confirm="ask":
 enroll-secure-boot-key:
     #!/usr/bin/bash
     set -euo pipefail
-    # Same as "Allow" in Sterenn OS Tools, NVIDIA driver (password sterennos,
+    # Same as "Allow" in Control Center, NVIDIA driver (password sterennos,
     # see the helper)
     sudo /usr/libexec/sterenn-tools-helper driver-key

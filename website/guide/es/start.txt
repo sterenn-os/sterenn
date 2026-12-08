@@ -1,6 +1,6 @@
 title: Primeros pasos
 head: Primeros pasos · Guía de Sterenn OS
-description: El escritorio de Sterenn OS: el panel y el dock, abrir una aplicación, ventanas y espacios de trabajo, el menú rápido, los atajos y Herramientas de Sterenn OS.
+description: El escritorio de Sterenn OS: el panel y el dock, abrir una aplicación, ventanas y espacios de trabajo, el menú rápido, los atajos y el Centro de control.
 lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, cómo abrir una aplicación y dónde encontrar una herramienta.
 
 ## El escritorio de un vistazo {#desktop | El escritorio}
@@ -27,14 +27,14 @@ lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, c
 
 !shot dock | El dock: seis iconos de aplicaciones, cada uno con un número encima. | El dock.
 
-1. Herramientas de Sterenn OS: actualizaciones, aplicaciones, copias de seguridad y más.
+1. Centro de control: actualizaciones, aplicaciones, copias de seguridad y más.
 2. Firefox, el navegador web.
 3. Archivos.
 4. Terminal.
 5. Editor de texto.
 6. COSMIC Store, para más aplicaciones.
 
-**Configuración**, para todos los ajustes del ordenador, está abajo del menú de **Herramientas de Sterenn OS**, y en la biblioteca de aplicaciones.
+**Configuración**, para todos los ajustes del ordenador, está abajo del menú del **Centro de control**, y en la biblioteca de aplicaciones.
 
 Muchos atajos usan la tecla [[Super]]: en la mayoría de los teclados, es la tecla con el logotipo de Windows.
 
@@ -62,7 +62,7 @@ Los **espacios de trabajo** son escritorios separados, uno por actividad: tu tra
 ## El menú rápido {#quick-menu}
 Pulsa [[Super]] + [[Alt]] + [[Espacio]] desde cualquier sitio y escribe lo que quieres hacer: «impresora», «wifi», «copia»… El menú rápido encuentra la herramienta o el ajuste adecuado. Pulsa de nuevo el atajo, o [[Esc]], para cerrarlo.
 
-!shot quick-menu | El menú rápido: un campo de búsqueda, tres acciones rápidas con sus atajos, cinco herramientas como Actualizar e Instalar aplicaciones, y Toda la caja de herramientas. | El menú rápido.
+!shot quick-menu | El menú rápido: un campo de búsqueda, tres acciones rápidas con sus atajos, cinco herramientas como Actualizar e Instalar aplicaciones, y Abrir el Centro de control. | El menú rápido.
 
 ## Atajos de teclado {#shortcuts}
 Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más útiles:
@@ -81,8 +81,8 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
-## Herramientas de Sterenn OS {#tools}
-**Herramientas de Sterenn OS**, la primera del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Tu ordenador**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre, liberar espacio, cambiar de ordenador y qué hay dentro. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. El menú de la izquierda abre el resto:
+## Centro de control {#tools}
+El **Centro de control**, el primero del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Tu ordenador**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre, liberar espacio, cambiar de ordenador y qué hay dentro. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. El menú de la izquierda abre el resto:
 
 - **Instalar aplicaciones**: las aplicaciones, las aplicaciones web, las fuentes de Microsoft.
 - **A tu gusto**: tu imagen, el tema, la disposición.
@@ -91,7 +91,7 @@ Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de es
 - **Para usuarios avanzados**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
 - **Configuración**, al final: todos los ajustes del ordenador, en una ventana aparte.
 
-!shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | Herramientas de Sterenn OS, abierta en Tu ordenador.
+!shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | El Centro de control, abierto en Tu ordenador.
 
 - Cada línea dice cómo están las cosas, con el botón que más se usa, como **Comprobar ahora** o **Limpiar**. Haz clic en la línea misma para abrir toda la herramienta.
 - Una línea con un aviso necesita tu atención. **Más tarde** la deja de lado durante una semana. Lo que te necesita en otra página aparece arriba de **Tu ordenador**.
@@ -112,11 +112,11 @@ Haz clic en el botón de apagado, en el extremo derecho del panel:
 > note: **Conviene saberlo.** Una actualización descargada se instala cuando el ordenador se reinicia. No hace falta nada más: consulta [Actualizaciones](../updates/).
 
 ## El recorrido de primeros pasos {#tour | El recorrido de primeros pasos}
-Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla, el tema y el fondo, tu foto, dónde están tus aplicaciones y las Herramientas de Sterenn OS, aplicaciones para instalar y algunas cosas para probar. Cada botón funciona de verdad.
+Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla, el tema y el fondo, tu foto, dónde están tus aplicaciones y el Centro de control, aplicaciones para instalar y algunas cosas para probar. Cada botón funciona de verdad.
 
 !shot welcome | La primera página del recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla y los atajos de accesibilidad. | La primera página del recorrido.
 
-Para verlo de nuevo: en **Herramientas de Sterenn OS**, haz clic en **Ver de nuevo Primeros pasos**, abajo de **Cuando algo va mal**.
+Para verlo de nuevo: en el **Centro de control**, haz clic en **Ver de nuevo Primeros pasos**, abajo de **Cuando algo va mal**.
 
 related:
 - [Instalar las aplicaciones que necesitas](../apps/)

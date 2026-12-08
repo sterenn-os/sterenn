@@ -22,7 +22,7 @@ locked() {
     [[ "$(loginctl show-session "${session}" -p LockedHint --value 2>/dev/null)" == yes ]]
 }
 
-# The message comes from Sterenn OS Tools, which has it in every language
+# The message comes from Control Center, which has it in every language
 # (its catalog): a notification, and the same text on the error output
 failed() {
     /usr/libexec/sterenn-tools --switch-user-failed || [[ $? == 1 ]] \

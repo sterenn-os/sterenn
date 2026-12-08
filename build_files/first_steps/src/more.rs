@@ -1,4 +1,4 @@
-// The tools of Sterenn OS Tools that turn ujust commands into buttons:
+// The tools of Control Center that turn ujust commands into buttons:
 // printing, what's inside, the battery, other disks, the look, the NVIDIA
 // driver, fonts, apps, changing computers, repairs, and the tools for
 // experienced users. Each button runs `ujust <recipe>` without a terminal

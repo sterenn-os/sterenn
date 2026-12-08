@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
-<!-- Sterenn OS Tools (/usr/libexec/sterenn-tools) and `ujust
+<!-- Control Center (/usr/libexec/sterenn-tools) and `ujust
      clean-system` run /usr/libexec/sterenn-tools-helper as root with pkexec.
      One action per change it makes, picked by pkexec from the helper's first
      argument (exec.argv1), so that the password prompt says what it is for

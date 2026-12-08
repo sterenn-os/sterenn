@@ -1,4 +1,4 @@
-// Sterenn OS Tools: "How it works", under the first row of the tools that
+// Control Center: "How it works", under the first row of the tools that
 // have only one (Protect your files, Print and scan, Spare the battery,
 // Microsoft fonts, NVIDIA driver, Drawing tablet, Go back): two or three steps, each a
 // sentence and a line under it, so that the page tells more than its tile.

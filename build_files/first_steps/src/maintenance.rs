@@ -1,4 +1,4 @@
-// "Free up space" in Sterenn OS Tools and what goes with it: how full the
+// "Free up space" in Control Center and what goes with it: how full the
 // disk is, "Clean up" (/usr/libexec/sterenn-clean, the script of `ujust
 // clean-system`), the trash, the apps that come with Sterenn OS when some
 // were removed, and firmware updates (GNOME Firmware).

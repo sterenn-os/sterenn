@@ -1,4 +1,4 @@
-# Texts of Sterenn OS Tools (build_files/first_steps/src/tools.rs and its
+# Texts of Control Center (build_files/first_steps/src/tools.rs and its
 # pages: updates_page.rs, maintenance.rs, help.rs).
 # To add a language: copy this file to <language>.po in this folder (pt_BR
 # for a regional variant), fill in every msgstr and add the file to the
@@ -126,7 +126,7 @@ msgstr ""
 msgid "Resume updates"
 msgstr ""
 
-msgid "Sterenn OS Tools"
+msgid "Control Center"
 msgstr ""
 
 msgid "Disk space"
@@ -540,7 +540,7 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr ""
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
@@ -1073,9 +1073,6 @@ msgstr ""
 msgid "To the previous version"
 msgstr ""
 
-msgid "Toolbox"
-msgstr ""
-
 msgid "Up to date, version {}"
 msgstr ""
 
@@ -1280,7 +1277,7 @@ msgstr ""
 msgid "Your windows stay open"
 msgstr ""
 
-msgid "The whole toolbox"
+msgid "Open Control Center"
 msgstr ""
 
 

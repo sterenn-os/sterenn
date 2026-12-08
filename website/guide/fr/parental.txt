@@ -5,7 +5,7 @@ lead: Des règles simples pour chaque enfant : combien de temps, jusqu'à quelle
 
 > note: **Avant de commencer.** Il vous faut un compte parent, c'est-à-dire un compte administrateur : celui créé à l'installation de Sterenn OS en est un. Donnez-lui un mot de passe que vos enfants ne connaissent pas, sinon ils pourraient changer leurs propres règles.
 
-Pour ouvrir **Contrôle parental**, cliquez sur sa ligne dans **Votre ordinateur**, dans **Outils Sterenn OS**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
+Pour ouvrir **Contrôle parental**, cliquez sur sa ligne dans **Votre ordinateur**, dans le **Centre de contrôle**, ou cherchez-le dans la bibliothèque d'applications ([[Super]] + [[A]]).
 
 Sur un autre compte, celui d'un adulte ou d'un enfant, Contrôle parental s'ouvre verrouillé : un parent clique sur **Déverrouiller…** et tape son mot de passe. Il se verrouille de nouveau quelques minutes plus tard.
 

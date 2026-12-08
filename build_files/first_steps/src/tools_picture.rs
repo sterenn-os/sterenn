@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Your picture: the account's picture, on the login and
+// Control Center, Your picture: the account's picture, on the login and
 // lock screens and at the top of this window. Sterenn OS's avatars, as in
 // the first steps tour (the one picked is used at once, through
 // AccountsService: system::set_avatar), or a photo of one's own in COSMIC

@@ -92,7 +92,7 @@
           <li><a href="../privacy/">Privacy and security</a></li>
           <li><a href="./" aria-current="page">For experienced users</a>
             <ul>
-              <li><a href="#tools">In Sterenn OS Tools</a></li>
+              <li><a href="#tools">In Control Center</a></li>
               <li><a href="#ai-assistant">AI assistant</a></li>
               <li><a href="#terminal">The terminal</a></li>
               <li><a href="#ujust">ujust commands</a></li>
@@ -120,11 +120,11 @@
 
     <section class="block">
       <h2 id="tools">The tools for experienced users</h2>
-      <p>In <b>Sterenn OS Tools</b>, <b>For experienced users</b>, at the bottom of the menu, gathers what is useful when you know what you are doing.</p>
+      <p>In <b>Control Center</b>, <b>For experienced users</b>, at the bottom of the menu, gathers what is useful when you know what you are doing.</p>
       <!-- shot:experienced -->
       <figure class="shot">
         <img src="../../img/guide/experienced.webp" loading="lazy" alt="For experienced users: technical details, early features, an older version, firmware settings, virtual machines, development tools and FlatPark.">
-        <figcaption>For experienced users, in Sterenn OS Tools. <a class="enlarge" href="../../img/guide/experienced.webp">Enlarge the image</a></figcaption>
+        <figcaption>For experienced users, in Control Center. <a class="enlarge" href="../../img/guide/experienced.webp">Enlarge the image</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
@@ -139,9 +139,9 @@
       <h2 id="ai-assistant">An AI assistant on this computer</h2>
       <p>With <b>Show technical details</b> on, <b>Get help</b> offers an <b>AI assistant</b>: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.</p>
       <ol class="do">
-        <li>Open <b>Sterenn OS Tools</b>, then <b>Get help</b> in <b>When something is wrong</b>, and click <b>Set up…</b> next to <b>AI assistant</b>.</li>
+        <li>Open <b>Control Center</b>, then <b>Get help</b> in <b>When something is wrong</b>, and click <b>Set up…</b> next to <b>AI assistant</b>.</li>
         <li>Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer.</li>
-        <li>Click <b>Install</b>. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Tools can be closed meanwhile.</li>
+        <li>Click <b>Install</b>. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Control Center can be closed meanwhile.</li>
         <li>Click <b>Open</b>.</li>
       </ol>
       <p>It needs an x86_64 computer with 16 GB of memory or more, and Homebrew. It is never offered on a child's account. <b>Remove</b>, on the same page, takes away the model and what the setup installed.</p>
@@ -222,7 +222,7 @@ distrobox enter arch</code></pre>
       <h2 id="channels">Update channels and versions</h2>
       <ul>
         <li><code>stable</code>, the default: one update a week, after a week of tests on <code>testing</code>.</li>
-        <li><code>testing</code>: an update every day. <b>Get new features early</b> in Sterenn OS Tools switches to it.</li>
+        <li><code>testing</code>: an update every day. <b>Get new features early</b> in Control Center switches to it.</li>
         <li><code>dev</code>: every change, for testers.</li>
       </ul>
       <div class="code">
@@ -237,7 +237,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
         <button type="button" class="copy" data-copy>Copy</button>
       </div>
-      <p><b>An older version</b>, in Sterenn OS Tools, does the same with a window: see <a href="../updates/#older">Use an older version</a>.</p>
+      <p><b>An older version</b>, in Control Center, does the same with a window: see <a href="../updates/#older">Use an older version</a>.</p>
     </section>
 
     <section class="block">
@@ -251,7 +251,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
 
     <section class="block">
       <h2 id="secure-boot">Secure Boot and NVIDIA</h2>
-      <p>On the NVIDIA image with Secure Boot on, the driver only loads once its key is enrolled. <b>NVIDIA driver</b>, in Sterenn OS Tools, guides you. In a terminal, run the command below and restart: a blue screen asks to <b>Enroll MOK</b>, with the password <code>sterennos</code> (typed on a QWERTY layout).</p>
+      <p>On the NVIDIA image with Secure Boot on, the driver only loads once its key is enrolled. <b>NVIDIA driver</b>, in Control Center, guides you. In a terminal, run the command below and restart: a blue screen asks to <b>Enroll MOK</b>, with the password <code>sterennos</code> (typed on a QWERTY layout).</p>
       <div class="code">
         <pre tabindex="0"><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Copy</button>

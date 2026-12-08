@@ -84,7 +84,7 @@ sizes, the way back, the errors, the texts.
 | `sterenn-tour --check` | No window: every text of the tours is in their catalog (the image test) |
 | `sterenn-tour --check-shortcuts FILE...` | No window: every shortcut of the sheet is one COSMIC has, in its defaults or the files given (the image test) |
 
-### Sterenn OS Tools (`tools.rs`)
+### Control Center (`tools.rs`, Tools in the code)
 
 Tools named after what people want to do, under a menu of a few themes
 (`tool_list.rs`, `tools_menu.rs`). A theme's page has a row for each of its

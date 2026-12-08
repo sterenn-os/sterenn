@@ -10,7 +10,7 @@ The settings of this page are in **Settings**, **Accessibility**. The accessibil
 ## Make everything bigger {#bigger | Bigger}
 **Large** makes the text, the pointer and the windows bigger at once. **Normal** takes it back.
 
-1. Open **Sterenn OS Tools**, then **Make it yours**.
+1. Open **Control Center**, then **Make it yours**.
 2. Next to **Display**, click **Large**.
 
 The same choice is on the first page of the first steps tour. On a small screen, the row is **Screen scale** instead: click **Display settings**. For finer steps, open **Settings**, then **Displays**, and change the **Scale**.
@@ -27,7 +27,7 @@ The screen reader reads aloud what is under the keyboard focus: buttons, menus, 
 - Press [[Super]] + [[Alt]] + [[S]] to turn it on or off, anywhere.
 - Or turn on **Screen reader** in **Settings**, **Accessibility**.
 
-Sterenn OS's own apps, Sterenn OS Tools, Parental controls and the first steps tour, are not read aloud yet: the toolkit they are built with does not pass what they show to the screen reader. All their buttons, switches and boxes can be reached with [[Tab]], and [[Enter]] presses them.
+Sterenn OS's own apps, Control Center, Parental controls and the first steps tour, are not read aloud yet: the toolkit they are built with does not pass what they show to the screen reader. All their buttons, switches and boxes can be reached with [[Tab]], and [[Enter]] presses them.
 
 ## Contrast and colors {#contrast | Contrast and colors}
 In **Settings**, **Accessibility**:

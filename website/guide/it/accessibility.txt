@@ -10,7 +10,7 @@ Le impostazioni di questa pagina sono in **Impostazioni**, **Accessibilità**. I
 ## Ingrandire tutto {#bigger | Più grande}
 **Grande** ingrandisce insieme il testo, il puntatore e le finestre. **Normale** torna indietro.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Su misura per te**.
+1. Apri il **Centro di controllo**, poi **Su misura per te**.
 2. Accanto a **Schermo**, fai clic su **Grande**.
 
 La stessa scelta è sulla prima pagina del tour dei primi passi. Su uno schermo piccolo, la riga è invece **Scala dello schermo**: fai clic su **Impostazioni dello schermo**. Per passi più fini, apri **Impostazioni**, poi **Schermi**, e cambia la **Scala**.
@@ -27,7 +27,7 @@ Il lettore dello schermo legge ad alta voce ciò che ha il focus della tastiera:
 - Premi [[Super]] + [[Alt]] + [[S]] per attivarlo o disattivarlo, ovunque.
 - Oppure attiva **Lettore schermo** in **Impostazioni**, **Accessibilità**.
 
-Le app proprie di Sterenn OS, Strumenti di Sterenn OS, Controllo parentale e il tour Primi passi, non vengono ancora lette ad alta voce: il toolkit con cui sono fatte non passa ciò che mostrano al lettore dello schermo. Tutti i loro pulsanti, interruttori e caselle si raggiungono con [[Tab]], e [[Invio]] li preme.
+Le app proprie di Sterenn OS, Centro di controllo, Controllo parentale e il tour Primi passi, non vengono ancora lette ad alta voce: il toolkit con cui sono fatte non passa ciò che mostrano al lettore dello schermo. Tutti i loro pulsanti, interruttori e caselle si raggiungono con [[Tab]], e [[Invio]] li preme.
 
 ## Contrasto e colori {#contrast | Contrasto e colori}
 In **Impostazioni**, **Accessibilità**:

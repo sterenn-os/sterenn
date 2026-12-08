@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# The changes Sterenn OS Tools makes to the system, run as root through
+# The changes Control Center makes to the system, run as root through
 # pkexec after an administrator's password (one polkit action per change,
 # picked from the first argument). Only the changes of --help, and every
 # argument is checked again here: the helper has the last word, not the app.

@@ -92,7 +92,7 @@
           <li><a href="../privacy/">Privacy e sicurezza</a></li>
           <li><a href="./" aria-current="page">Per utenti esperti</a>
             <ul>
-              <li><a href="#tools">In Strumenti di Sterenn OS</a></li>
+              <li><a href="#tools">Nel Centro di controllo</a></li>
               <li><a href="#ai-assistant">Assistente IA</a></li>
               <li><a href="#terminal">Il terminale</a></li>
               <li><a href="#ujust">Comandi ujust</a></li>
@@ -121,11 +121,11 @@
 
     <section class="block">
       <h2 id="tools">Gli strumenti per utenti esperti</h2>
-      <p>In <b>Strumenti di Sterenn OS</b>, <b>Per utenti esperti</b>, in fondo al menu, raccoglie ciò che è utile quando sai cosa stai facendo.</p>
+      <p>Nel <b>Centro di controllo</b>, <b>Per utenti esperti</b>, in fondo al menu, raccoglie ciò che è utile quando sai cosa stai facendo.</p>
       <!-- shot:experienced -->
       <figure class="shot">
         <img src="../../../img/guide/experienced.webp" loading="lazy" alt="Per utenti esperti: dettagli tecnici, novità in anticipo, una versione precedente, firmware, macchine virtuali, strumenti di sviluppo e FlatPark.">
-        <figcaption>Per utenti esperti, in Strumenti di Sterenn OS. <a class="enlarge" href="../../../img/guide/experienced.webp">Ingrandisci l’immagine</a></figcaption>
+        <figcaption>Per utenti esperti, nel Centro di controllo. <a class="enlarge" href="../../../img/guide/experienced.webp">Ingrandisci l’immagine</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
@@ -140,9 +140,9 @@
       <h2 id="ai-assistant">Un assistente IA su questo computer</h2>
       <p>Con <b>Mostra i dettagli tecnici</b> attivo, <b>Ottenere aiuto</b> propone un <b>Assistente IA</b>: chiedigli cosa non va, con parole tue. Funziona su questo computer, quindi niente di ciò che scrivi ne esce. Legge i registri, i servizi e la rete del computer con strumenti di sola lettura, e non cambia nulla. Le sue risposte possono essere sbagliate: controlla un comando prima di eseguirlo.</p>
       <ol class="do">
-        <li>Apri <b>Strumenti di Sterenn OS</b>, poi <b>Ottenere aiuto</b> in <b>Quando qualcosa non va</b>, e fai clic su <b>Configura…</b> accanto ad <b>Assistente IA</b>.</li>
+        <li>Apri il <b>Centro di controllo</b>, poi <b>Ottenere aiuto</b> in <b>Quando qualcosa non va</b>, e fai clic su <b>Configura…</b> accanto ad <b>Assistente IA</b>.</li>
         <li>Scegli un modello. Ognuno dice cosa scarica e la memoria che richiede, e una stella indica quello adatto a questo computer.</li>
-        <li>Fai clic su <b>Installa</b>. Goose, llmman e il modello si scaricano in background, solo nel tuo account, senza password di amministratore. Nel frattempo puoi chiudere Strumenti.</li>
+        <li>Fai clic su <b>Installa</b>. Goose, llmman e il modello si scaricano in background, solo nel tuo account, senza password di amministratore. Nel frattempo puoi chiudere il Centro di controllo.</li>
         <li>Fai clic su <b>Apri</b>.</li>
       </ol>
       <p>Serve un computer x86_64 con 16 GB di memoria o più, e Homebrew. Non viene mai proposto nell’account di un bambino. <b>Rimuovi</b>, nella stessa pagina, toglie il modello e ciò che la configurazione ha installato.</p>
@@ -223,7 +223,7 @@ distrobox enter arch</code></pre>
       <h2 id="channels">Canali di aggiornamento e versioni</h2>
       <ul>
         <li><code>stable</code>, quello predefinito: un aggiornamento a settimana, dopo una settimana di test su <code>testing</code>.</li>
-        <li><code>testing</code>: un aggiornamento ogni giorno. <b>Ricevi le novità in anticipo</b>, in Strumenti di Sterenn OS, passa a questo canale.</li>
+        <li><code>testing</code>: un aggiornamento ogni giorno. <b>Ricevi le novità in anticipo</b>, nel Centro di controllo, passa a questo canale.</li>
         <li><code>dev</code>: ogni modifica, per chi fa test.</li>
       </ul>
       <div class="code">
@@ -238,7 +238,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>
       </div>
-      <p><b>Una versione precedente</b>, in Strumenti di Sterenn OS, fa lo stesso con una finestra: vedi <a href="../updates/#older">Usare una versione più vecchia</a>.</p>
+      <p><b>Una versione precedente</b>, nel Centro di controllo, fa lo stesso con una finestra: vedi <a href="../updates/#older">Usare una versione più vecchia</a>.</p>
     </section>
 
     <section class="block">
@@ -252,7 +252,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
 
     <section class="block">
       <h2 id="secure-boot">Secure Boot e NVIDIA</h2>
-      <p>Sull’immagine NVIDIA con Secure Boot attivo, il driver si carica solo quando la sua chiave è registrata. <b>Driver NVIDIA</b>, in Strumenti di Sterenn OS, ti guida. In un terminale, esegui il comando qui sotto e riavvia: una schermata blu chiede <b>Enroll MOK</b>, con la password <code>sterennos</code> (digitata con un layout QWERTY).</p>
+      <p>Sull’immagine NVIDIA con Secure Boot attivo, il driver si carica solo quando la sua chiave è registrata. <b>Driver NVIDIA</b>, nel Centro di controllo, ti guida. In un terminale, esegui il comando qui sotto e riavvia: una schermata blu chiede <b>Enroll MOK</b>, con la password <code>sterennos</code> (digitata con un layout QWERTY).</p>
       <div class="code">
         <pre tabindex="0"><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Copia</button>

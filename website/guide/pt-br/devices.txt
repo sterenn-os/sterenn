@@ -9,9 +9,9 @@ A maioria das impressoras não precisa de nada: ligue a sua, e ela aparece sozin
 
 1. Ligue a impressora.
 2. Em qualquer aplicativo, escolha **Imprimir** e depois a impressora.
-3. Não aparece? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar** em **Dispositivos**, e clique em **Adicionar ou configurar** para adicioná-la manualmente ou mudar as configurações dela.
+3. Não aparece? Abra a **Central de controle**, depois **Imprimir e digitalizar** em **Dispositivos**, e clique em **Adicionar ou configurar** para adicioná-la manualmente ou mudar as configurações dela.
 
-!shot print | Imprimir e digitalizar: nenhuma impressora adicionada, os botões Adicionar ou configurar e Digitalizar, depois três passos para imprimir. | Imprimir e digitalizar, nas Ferramentas do Sterenn OS.
+!shot print | Imprimir e digitalizar: nenhuma impressora adicionada, os botões Adicionar ou configurar e Digitalizar, depois três passos para imprimir. | Imprimir e digitalizar, na Central de controle.
 
 Para digitalizar, clique em **Digitalizar** na mesma página, ou abra o **Digitalizador de documentos**: ele encontra os scanners da rede e os ligados por USB.
 
@@ -26,7 +26,7 @@ A maioria das mesas digitalizadoras funciona assim que é conectada: a caneta mo
 
 Para configurar os botões da caneta e da mesa, ou para uma mesa que o Linux não conhece, instale o OpenTabletDriver:
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Mesa digitalizadora** em **Dispositivos**: ela aparece assim que uma mesa é conectada.
+1. Abra a **Central de controle** e depois **Mesa digitalizadora** em **Dispositivos**: ela aparece assim que uma mesa é conectada.
 2. Ao lado de OpenTabletDriver, clique em **Instalar** e digite a senha de um administrador.
 3. Abra o **OpenTabletDriver**, escolha a área da mesa onde você desenha, a tela que ela cobre e o que cada botão faz, e clique em **Save**.
 
@@ -35,7 +35,7 @@ Ele funciona em todas as contas, inclusive nas das crianças, e cada conta mant�
 ## Poupar a bateria {#battery | Bateria}
 Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Poupar a bateria** em **Dispositivos**.
+1. Abra a **Central de controle** e depois **Poupar a bateria** em **Dispositivos**.
 2. Ative **Limite de carga da bateria**: a carga para em 80 %.
 
 Desative antes de uma viagem, para que a bateria carregue por completo, e ative de novo na volta. A mudança vale na hora e continua depois de reiniciar.
@@ -43,7 +43,7 @@ Desative antes de uma viagem, para que a bateria carregue por completo, e ative 
 ## Renomear o computador {#computer-name | O nome do computador}
 Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth: **sterenn** no início.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **O que há dentro**.
+1. Abra a **Central de controle** e depois **O que há dentro**.
 2. Em **Nome**, clique em **Renomear**, digite o nome que quiser e clique em **Salvar**.
 
 !shot computer-name | O que há dentro: o modelo, o processador, a memória, a placa de vídeo, o armazenamento e a versão, e o nome do computador sendo mudado. | Renomeando o computador, em O que há dentro.
@@ -55,7 +55,7 @@ Em um notebook ASUS, ela também oferece o **ROG Control Center**, que ajusta as
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
 Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
 
-1. Abra as **Ferramentas do Sterenn OS**, depois **Driver NVIDIA** em **Dispositivos**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
+1. Abra a **Central de controle**, depois **Driver NVIDIA** em **Dispositivos**, e clique em **Usar**. A edição NVIDIA é baixada em segundo plano. Seus arquivos e aplicativos continuam como estão.
 2. Reinicie quando ela estiver pronta.
 3. Se o computador usa Secure Boot, a página pede depois para permitir o driver uma vez: clique em **Permitir** e reinicie. Na tela azul, escolha **Enroll MOK**, depois **Continue** e **Yes**, digite `sterennos` e escolha **Reboot**.
 

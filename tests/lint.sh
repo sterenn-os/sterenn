@@ -164,7 +164,7 @@ tests/check-helpers.sh
 tests/check-scripts.sh
 
 # The website's links lead to pages and parts that exist, and so do the pages
-# the apps open ("?" in Sterenn OS Tools, the tours, the guide launcher)
+# the apps open ("?" in Control Center, the tours, the guide launcher)
 python3 -I tests/check-site-links.py
 
 # Every screenshot the site shows says what it must show (the boot test

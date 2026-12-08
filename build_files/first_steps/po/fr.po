@@ -104,8 +104,8 @@ msgstr "{} : le pilote est déjà dans le système."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{} : le pilote NVIDIA est prêt."
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Sterenn OS Tools → NVIDIA driver."
-msgstr "{}. Pour les jeux, passez à l’édition NVIDIA après l’installation : un clic dans Outils Sterenn OS → Pilote NVIDIA."
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
+msgstr "{}. Pour les jeux, passez à l’édition NVIDIA après l’installation : un clic dans le Centre de contrôle → Pilote NVIDIA."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{} : pas de pilote, l’affichage peut être lent."
@@ -203,8 +203,8 @@ msgstr "Une visite guidée"
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
 msgstr "Thème, applications du quotidien et vos repères de Windows ou Mac."
 
-msgid "Sterenn OS Tools"
-msgstr "Outils Sterenn OS"
+msgid "Control Center"
+msgstr "Centre de contrôle"
 
 msgid "Backups, printers, changing computers… all without a terminal."
 msgstr "Sauvegardes, imprimantes, changement d’ordinateur… sans terminal."
@@ -728,8 +728,8 @@ msgstr "« {} » n’a pas abouti"
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "Pas de connexion à Internet. Connectez-vous à un réseau, puis réessayez. Rien n’a été modifié."
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Le disque est plein ({} libres). Libérez de l’espace avec Outils Sterenn OS, puis réessayez."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Le disque est plein ({} libres). Libérez de l’espace avec le Centre de contrôle, puis réessayez."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "Le serveur ne répond pas. Réessayez dans quelques minutes."
@@ -815,8 +815,8 @@ msgstr "Ce qui change ici, et vos outils."
 msgid "From another Sterenn OS computer"
 msgstr "Depuis un autre ordinateur Sterenn OS"
 
-msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
-msgstr "Vos réglages et la liste de vos applications, avec le fichier enregistré là-bas dans Outils Sterenn OS → Changer d’ordinateur."
+msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
+msgstr "Vos réglages et la liste de vos applications, avec le fichier enregistré là-bas dans le Centre de contrôle → Changer d’ordinateur."
 
 msgid "Restore…"
 msgstr "Reprendre…"

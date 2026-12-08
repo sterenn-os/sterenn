@@ -1,4 +1,4 @@
-// Sterenn OS Tools: every change a button of more.rs makes. Its command (the
+// Control Center: every change a button of more.rs makes. Its command (the
 // same as in a terminal), the title of its row, the question asked first
 // when it cannot be undone in one click, and what is said when it worked.
 

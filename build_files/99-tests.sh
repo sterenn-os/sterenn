@@ -152,7 +152,7 @@ for id in com.system76.CosmicTheme.Mode com.system76.CosmicBackground \
     fi
 done
 test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.interface color-scheme)" = "'prefer-dark'"
-# Dock: Sterenn OS Tools first (the launcher is in the panel). Firefox is a
+# Dock: Control Center first (the launcher is in the panel). Firefox is a
 # flatpak (COSMIC's default lists the Firefox RPM id "firefox"). Every pinned app is either a first-boot flatpak (its icon in
 # the theme's style: check_app_icons.py below) or in the image, with an icon
 # in the Sterenn OS icon theme (its layer, Tela and their aliases) or one of
@@ -795,7 +795,7 @@ fi
 # with cosmic-randr (src/display_size.rs)
 command -v cosmic-randr >/dev/null
 
-# Sterenn OS Tools: its launchers (the Updates one opens its Updates page,
+# Control Center: its launchers (the Updates one opens its Updates page,
 # so does /usr/libexec/sterenn-updates), its translations, the root helpers
 # it runs with pkexec (polkit actions, limited to those programs), the
 # scripts it shares with `ujust clean-system` and `ujust report-bug`, and

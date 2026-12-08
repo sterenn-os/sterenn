@@ -4,14 +4,14 @@ description: Oscuro o claro, una pantalla más grande, el panel y el dock, el fo
 lead: Haz tuyo el ordenador: su aspecto, su idioma y su teclado.
 
 ## Oscuro o claro, tamaño y disposición {#look | El aspecto}
-1. Abre **Herramientas de Sterenn OS** y luego **A tu gusto**.
+1. Abre el **Centro de control** y luego **A tu gusto**.
 2. **Tu imagen**: **Modificar…** abre las imágenes para elegir, ver [Cambiar tu imagen](#picture).
 3. **Pantalla**: **Grande** agranda a la vez el texto, el puntero y las ventanas.
 4. **Tema**: **Oscuro** o **Claro**, para todas las aplicaciones y el escritorio.
 5. **Disposición**: **Panel y dock**, como en el Mac, o **Barra abajo**, como en Windows.
 6. **Panel y dock siempre visibles**: desactivado, se ocultan cuando una ventana los tapa.
 
-!shot make-it-yours | A tu gusto: tu imagen, el tamaño de la pantalla, el tema, oscuro o claro, dos disposiciones para elegir y un enlace para ver más en Configuración. | A tu gusto, en Herramientas de Sterenn OS.
+!shot make-it-yours | A tu gusto: tu imagen, el tamaño de la pantalla, el tema, oscuro o claro, dos disposiciones para elegir y un enlace para ver más en Configuración. | A tu gusto, en el Centro de control.
 
 El fondo de pantalla, el color de acento, las fuentes y más están en **Configuración**: haz clic en **Más en Configuración**, bajo la lista.
 
@@ -22,7 +22,7 @@ Para recuperar el aspecto de Sterenn OS después de muchos cambios, consulta [Re
 ## Cambiar tu imagen {#picture | Tu imagen}
 Tu imagen aparece en las pantallas de inicio de sesión y de bloqueo.
 
-1. Abre **Herramientas de Sterenn OS**, luego **A tu gusto**, y haz clic en **Modificar…** junto a **Tu imagen**. Tu imagen, arriba a la izquierda de Herramientas, también la abre.
+1. Abre el **Centro de control**, luego **A tu gusto**, y haz clic en **Modificar…** junto a **Tu imagen**. Tu imagen, arriba a la izquierda del Centro de control, también la abre.
 2. Haz clic en la imagen que te guste: cambia al instante.
 3. Para usar una foto, haz clic en **Abrir** junto a **Una foto tuya**. En **Configuración**, haz clic en tu imagen y elige un archivo.
 
@@ -41,7 +41,7 @@ Cada persona del ordenador puede tener su propio idioma.
 ## Fuentes de Microsoft {#fonts | Fuentes de Microsoft}
 Los documentos hechos en Windows usan fuentes como Arial, Times New Roman o Verdana. Sin ellas, otras fuentes las sustituyen y el documento puede verse distinto.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Fuentes de Microsoft** en **Instalar aplicaciones**.
+1. Abre el **Centro de control** y luego **Fuentes de Microsoft** en **Instalar aplicaciones**.
 2. Haz clic en **Instalar** y reinicia las aplicaciones que estaban abiertas.
 
 La licencia de Microsoft se aplica a estas fuentes.

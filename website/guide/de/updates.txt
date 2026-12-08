@@ -11,9 +11,9 @@ lead: Sterenn OS aktualisiert sich im Hintergrund, einmal pro Woche, mit einer v
 Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie angetastet.
 
 ## Ihre Version sehen {#version | Ihre Version}
-Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt jede Version nach dem Tag, an dem sie gebaut wurde, gefolgt von ihrer Nummer, etwa **Version vom 24. November (F45.20261124)**: Fedora 45, gebaut am 24. November 2026. Eine zweite Version vom selben Tag, für eine dringende Korrektur, endet auf .2: Die Nummer unterscheidet sie.
+Öffnen Sie das **Kontrollzentrum** und dann **Aktualisieren**, oder die App **Updates**. Die Seite nennt jede Version nach dem Tag, an dem sie gebaut wurde, gefolgt von ihrer Nummer, etwa **Version vom 24. November (F45.20261124)**: Fedora 45, gebaut am 24. November 2026. Eine zweite Version vom selben Tag, für eine dringende Korrektur, endet auf .2: Die Nummer unterscheidet sie.
 
-!shot update | Aktualisieren: eine neue Version bereit, mit einer Schaltfläche Neu starten, die jetzt laufende Version mit Jetzt prüfen, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, in den Sterenn OS Werkzeugen: Eine neue Version ist bereit.
+!shot update | Aktualisieren: eine neue Version bereit, mit einer Schaltfläche Neu starten, die jetzt laufende Version mit Jetzt prüfen, dann Neuigkeiten, Ihre Apps und Geräte-Updates. | Aktualisieren, im Kontrollzentrum: Eine neue Version ist bereit.
 
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
 - **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite **Eine neue Version ist verfügbar**: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
@@ -28,27 +28,27 @@ Ist eine neue Version heruntergeladen, zeigt die Seite **Eine neue Version ist b
 ## Zur vorherigen Version zurückgehen {#go-back | Zurückgehen}
 Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**.
 2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
 3. Klicken Sie auf **Neu starten**: Der Computer startet wie vor dem letzten Update.
 
 Sie haben es sich vor dem Neustart anders überlegt? Klicken Sie auf **Abbrechen**: Der Computer bleibt bei der Version, die jetzt läuft.
 
-!shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, in den Sterenn OS Werkzeugen.
+!shot go-back | Zurückgehen: die Version vor dem letzten Update, mit einer Schaltfläche Zu dieser zurück, und wie es funktioniert, in drei Schritten. | Zurückgehen, im Kontrollzentrum.
 
 Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
 
 ## Eine ältere Version nutzen {#older | Eine ältere Version}
 Für den seltenen Fall, dass eine Version zurück nicht reicht, können Sie die stabile Version einer vergangenen Woche installieren.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Für Erfahrene**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Für Erfahrene**.
 2. Klicken Sie neben **Eine ältere Version** auf **Auswählen…** und dann neben der gewünschten Woche auf **Diese verwenden**.
 3. Starten Sie den Computer neu.
 
 Der Computer bleibt dann auf dieser Version, ohne Updates. Die Seite **Aktualisieren** zeigt **Updates sind pausiert**: Klicken Sie auf **Updates fortsetzen**, um wieder ein getestetes Update pro Woche zu bekommen.
 
 ## Neuerungen früher erhalten {#early | Neuerungen früher}
-Schalten Sie in den **Sterenn OS Werkzeugen**, **Für Erfahrene**, die Option **Neuerungen früher erhalten** ein: ein Update jeden Tag statt einmal pro Woche, früher, aber weniger getestet. Lassen Sie sie auf einem Familiencomputer aus.
+Schalten Sie im **Kontrollzentrum**, **Für Erfahrene**, die Option **Neuerungen früher erhalten** ein: ein Update jeden Tag statt einmal pro Woche, früher, aber weniger getestet. Lassen Sie sie auf einem Familiencomputer aus.
 
 ## Die Geräte aktualisieren {#devices | Geräte-Updates}
 Die Hersteller von Computern und ihren Teilen (BIOS, SSD, Dock…) veröffentlichen neue Versionen ihrer Firmware. Klicken Sie auf der Seite **Aktualisieren** neben **Geräte-Updates** auf **Öffnen**: Die App **Firmware** listet auf, was sich aktualisieren lässt.

@@ -106,7 +106,7 @@ msgstr ""
 msgid "{}: the NVIDIA driver is ready."
 msgstr ""
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Sterenn OS Tools → NVIDIA driver."
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
 msgstr ""
 
 msgid "{}: no driver, the picture may be slow."
@@ -205,7 +205,7 @@ msgstr ""
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
 msgstr ""
 
-msgid "Sterenn OS Tools"
+msgid "Control Center"
 msgstr ""
 
 msgid "Backups, printers, changing computers… all without a terminal."
@@ -730,7 +730,7 @@ msgstr ""
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr ""
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr ""
 
 msgid "The server does not answer. Try again in a few minutes."
@@ -817,7 +817,7 @@ msgstr ""
 msgid "From another Sterenn OS computer"
 msgstr ""
 
-msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
+msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
 msgstr ""
 
 msgid "Restore…"
