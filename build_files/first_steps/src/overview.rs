@@ -600,7 +600,9 @@ fn warning<'a>(element: Element<'a, Message>) -> Element<'a, Message> {
 fn said(tool: Tool, summary: &Summary) -> String {
     let (_, _, usual) = tool.texts();
     match summary {
-        Summary::Warns(caption) | Summary::Says(caption) => caption.as_str(),
+        Summary::Warns(caption) | Summary::Says(caption) | Summary::Working(caption) => {
+            caption.as_str()
+        }
         Summary::Unknown | Summary::Hidden => tr(usual),
         Summary::Pending => "",
     }
@@ -659,6 +661,12 @@ fn card<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
         ),
         Summary::Says(_) | Summary::Unknown | Summary::Hidden => dim_caption(said.clone())
             .ellipsize(caption_lines(tool))
+            .into(),
+        // A change it is making, wherever the person went meanwhile
+        Summary::Working(_) => widget::row::with_capacity(2)
+            .spacing(space_xxs)
+            .push(spinner())
+            .push(dim_caption(said.clone()).ellipsize(ONE_LINE))
             .into(),
         // (an empty line, so that the title stays where it is)
         Summary::Pending => dim_caption(" ").into(),
@@ -749,7 +757,11 @@ fn tool_row<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
                 .ellipsize(ONE_LINE)
                 .width(Length::Fill),
         )
-        .push(crate::common::symbol("go-next-symbolic", 16))
+        .push(if matches!(summary, Summary::Working(_)) {
+            spinner()
+        } else {
+            crate::common::symbol("go-next-symbolic", 16).into()
+        })
         .padding([0, theme::spacing().space_xxs])
         .height(Length::Fill)
         .apply(widget::button::custom)
@@ -760,6 +772,14 @@ fn tool_row<'a>(tool: Tool, summary: &Summary) -> Element<'a, Message> {
         .name(tr(title))
         .description(said(tool, summary))
         .on_press(Message::Go(tool))
+        .into()
+}
+
+/// A change under way, in a card's caption or in place of a row's chevron
+/// (as big as the chevron)
+fn spinner<'a>() -> Element<'a, Message> {
+    widget::progress_bar::indeterminate_circular()
+        .size(16.0)
         .into()
 }
 

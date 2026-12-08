@@ -1,7 +1,7 @@
 title: Dispositivos
 nav: Dispositivos
 head: Dispositivos · Guia do Sterenn OS
-description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, a bateria, o nome do computador e as placas de vídeo NVIDIA.
+description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.
 lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los.
 
 ## Imprimir e digitalizar {#printers | Imprimir e digitalizar}
@@ -21,6 +21,17 @@ Clique nos ícones à direita do painel: a rede para entrar num Wi-Fi, o alto-fa
 ## Telas {#displays | Telas}
 Uma segunda tela ou um projetor funciona assim que é conectado. Para posicioná-lo, ou para mudar a resolução ou o tamanho de tudo, abra as **Configurações** e depois **Telas**. **Luz noturna** deixa as cores da tela mais quentes à noite.
 
+## Mesas digitalizadoras {#drawing-tablets | Mesas digitalizadoras}
+A maioria das mesas digitalizadoras funciona assim que é conectada: a caneta move o ponteiro, e pressionar mais forte desenha uma linha mais grossa no Krita ou no GIMP. Com várias telas, as **Configurações** escolhem a tela que a caneta cobre, em **Dispositivos de entrada**.
+
+Para configurar os botões da caneta e da mesa, ou para uma mesa que o Linux não conhece, instale o OpenTabletDriver:
+
+1. Abra as **Ferramentas do Sterenn OS** e depois **Mesa digitalizadora**: ela aparece assim que uma mesa é conectada.
+2. Ao lado de OpenTabletDriver, clique em **Instalar** e digite a senha de um administrador.
+3. Abra o **OpenTabletDriver**, escolha a área da mesa onde você desenha, a tela que ela cobre e o que cada botão faz, e clique em **Save**.
+
+Ele funciona em todas as contas, inclusive nas das crianças, e cada conta mantém as próprias configurações. Ele substitui o driver do próprio Linux: **Remover**, na mesma página, devolve a mesa a ele.
+
 ## Poupar a bateria {#battery | Bateria}
 Um notebook que fica na tomada o dia todo conserva a bateria por mais tempo se não carregar até 100 %.
 
@@ -39,6 +50,8 @@ Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth:
 
 Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Notebook-da-Lea`. A mesma página mostra do que o computador é feito.
 
+Em um notebook ASUS, ela também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
+
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
 Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.
 
@@ -53,6 +66,8 @@ O teclado da tela azul pode estar em QWERTY americano. Isso só é pedido uma ve
 ujust toggle-battery-limit        # parar a carga em 80 %, ou não
 ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do driver
 ujust update-firmware             # atualizações de firmware
+ujust install-opentabletdriver    # OpenTabletDriver, para todas as contas
+ujust install-asus                # notebooks ASUS: ROG Control Center
 hostnamectl hostname NOME         # renomear o computador
 ```
 :::

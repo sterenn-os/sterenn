@@ -36,6 +36,9 @@ impl App {
             Back::Leave if self.tool == Some(Tool::Picture) => {
                 self.handle(Message::Open(Some(Tool::Look)))
             }
+            Back::Leave if self.tool == Some(Tool::Help) && self.help.ai.is_open() => {
+                self.handle(Message::Help(help::Message::Ai(crate::ai::Message::Close)))
+            }
             Back::Leave if self.tool.is_some() => self.handle(Message::Open(None)),
             Back::Leave => Task::none(),
         }
@@ -83,7 +86,11 @@ impl App {
                     .map(Message::Maintenance),
                 more(more::Part::Repair),
             ],
-            Tool::Help => vec![self.help.view().map(Message::Help)],
+            Tool::Help => vec![
+                self.help
+                    .view(self.details && self.help.ai.allowed())
+                    .map(Message::Help),
+            ],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
             Tool::Picture => vec![self.picture.view().map(Message::Picture)],
             Tool::Look => vec![
@@ -119,13 +126,22 @@ impl App {
             .then(|| self.more.open_list())
             .flatten();
         let up = match list {
-            Some((n, free)) => {
+            Some(n) => {
                 let category = &apps::CATEGORIES[n];
                 (title, icon) = (category.title, category.icon);
                 lead = apps::TICK_NOTE;
                 style::up_link(
                     tr(tool.texts().0),
-                    free.then_some(Message::More(more::Message::ListOpen(None))),
+                    Some(Message::More(more::Message::ListOpen(None))),
+                )
+            }
+            // The AI assistant: one level down from Get help
+            None if tool == Tool::Help && self.help.ai.is_open() => {
+                (title, icon) = ("AI assistant", "chat-symbolic");
+                lead = "It sees how this computer is doing and changes nothing. Its answers can be wrong.";
+                style::up_link(
+                    tr(tool.texts().0),
+                    Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),
                 )
             }
             // Your picture: one level down from Make it yours
@@ -146,6 +162,7 @@ impl App {
                 tool,
                 Tool::Update
                     | Tool::Space
+                    | Tool::Tablet
                     | Tool::Inside
                     | Tool::Disks
                     | Tool::Nvidia
@@ -208,21 +225,25 @@ impl App {
             .push(widget::space::vertical().height(space_m))
             .push(rows);
         // The matching command, with technical details shown
-        let footer = tool.command().filter(|_| self.details).map(|command| {
-            widget::row::with_capacity(4)
-                .spacing(space_xxs)
-                .align_y(Alignment::Center)
-                .push(widget::space::horizontal().width(Length::Fill))
-                .push(dim_caption(tr("In a terminal:")))
-                .push(text::monotext(command).size(13))
-                .push(
-                    widget::button::icon(common::symbol_handle("edit-copy-symbolic", 0))
-                        .name(tr("Copy"))
-                        .tooltip(tr("Copy"))
-                        .on_press(Message::CopyCommand(command)),
-                )
-                .into()
-        });
+        // (the AI assistant has no command: Get help's is not its own)
+        let footer = tool
+            .command()
+            .filter(|_| self.details && !(tool == Tool::Help && self.help.ai.is_open()))
+            .map(|command| {
+                widget::row::with_capacity(4)
+                    .spacing(space_xxs)
+                    .align_y(Alignment::Center)
+                    .push(widget::space::horizontal().width(Length::Fill))
+                    .push(dim_caption(tr("In a terminal:")))
+                    .push(text::monotext(command).size(13))
+                    .push(
+                        widget::button::icon(common::symbol_handle("edit-copy-symbolic", 0))
+                            .name(tr("Copy"))
+                            .tooltip(tr("Copy"))
+                            .on_press(Message::CopyCommand(command)),
+                    )
+                    .into()
+            });
         // Web apps: its tiles as wide as the toolbox's
         let width = if tool == Tool::WebApps { WIDE } else { 640.0 };
         frame(body.into(), footer, width)

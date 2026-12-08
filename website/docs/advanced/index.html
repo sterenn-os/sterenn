@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>For experienced users · Sterenn OS guide</title>
-  <meta name="description" content="The terminal, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.">
+  <meta name="description" content="The terminal, an AI assistant, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/docs/advanced/">
   <meta property="og:title" content="For experienced users · Sterenn OS guide">
-  <meta property="og:description" content="The terminal, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.">
+  <meta property="og:description" content="The terminal, an AI assistant, ujust commands, Homebrew, Distrobox, developer tools, update channels, older versions, virtual machines, the TPM2 chip and Secure Boot.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -93,6 +93,7 @@
           <li><a href="./" aria-current="page">For experienced users</a>
             <ul>
               <li><a href="#tools">In Sterenn OS Tools</a></li>
+              <li><a href="#ai-assistant">AI assistant</a></li>
               <li><a href="#terminal">The terminal</a></li>
               <li><a href="#ujust">ujust commands</a></li>
               <li><a href="#homebrew">Homebrew</a></li>
@@ -132,6 +133,18 @@
         <li><b>Virtual machines</b> installs virt-manager, to run Windows or another Linux in a window.</li>
         <li><b>FlatPark</b> adds apps from outside Flathub to COSMIC Store. They are less checked: it is off by default.</li>
       </ul>
+    </section>
+
+    <section class="block">
+      <h2 id="ai-assistant">An AI assistant on this computer</h2>
+      <p>With <b>Show technical details</b> on, <b>Get help</b> offers an <b>AI assistant</b>: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.</p>
+      <ol class="do">
+        <li>Open <b>Sterenn OS Tools</b>, then <b>Get help</b>, and click <b>Set up…</b> next to <b>AI assistant</b>.</li>
+        <li>Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer.</li>
+        <li>Click <b>Install</b>. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Tools can be closed meanwhile.</li>
+        <li>Click <b>Open</b>.</li>
+      </ol>
+      <p>It needs an x86_64 computer with 16 GB of memory or more, and Homebrew. It is never offered on a child's account. <b>Remove</b>, on the same page, takes away the model and what the setup installed.</p>
     </section>
 
     <section class="block">

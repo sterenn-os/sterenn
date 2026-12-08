@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devices · Sterenn OS guide</title>
-  <meta name="description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, the battery, the computer's name and NVIDIA graphics cards.">
+  <meta name="description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/docs/devices/">
   <meta property="og:title" content="Devices · Sterenn OS guide">
-  <meta property="og:description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, the battery, the computer's name and NVIDIA graphics cards.">
+  <meta property="og:description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -91,6 +91,7 @@
               <li><a href="#printers">Print and scan</a></li>
               <li><a href="#wifi">Wi-Fi, sound, Bluetooth</a></li>
               <li><a href="#displays">Screens</a></li>
+              <li><a href="#drawing-tablets">Drawing tablets</a></li>
               <li><a href="#battery">Battery</a></li>
               <li><a href="#computer-name">The computer's name</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
@@ -142,6 +143,18 @@
     </section>
 
     <section class="block">
+      <h2 id="drawing-tablets">Drawing tablets</h2>
+      <p>Most drawing tablets work as soon as they are plugged in: the pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP. With several screens, <b>Settings</b> chooses the screen the pen covers, under <b>Input devices</b>.</p>
+      <p>To set the buttons of the pen and the tablet, or for a tablet that Linux does not know, install OpenTabletDriver:</p>
+      <ol class="do">
+        <li>Open <b>Sterenn OS Tools</b>, then <b>Drawing tablet</b>: it shows up once a tablet is plugged in.</li>
+        <li>Next to OpenTabletDriver, click <b>Install</b>, then type an administrator's password.</li>
+        <li>Open <b>OpenTabletDriver</b>, choose the part of the tablet you draw on, the screen it covers and what each button does, then click <b>Save</b>.</li>
+      </ol>
+      <p>It works in every account, children's included, and each account keeps its own settings. It replaces Linux's own driver: <b>Remove</b>, on the same page, gives the tablet back to it.</p>
+    </section>
+
+    <section class="block">
       <h2 id="battery">Spare the battery</h2>
       <p>A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100 %.</p>
       <ol class="do">
@@ -165,6 +178,7 @@
       </figure>
       <!-- /shot -->
       <p>Spaces and accents become what a network accepts: <em>Léa's laptop</em> becomes <code>Leas-laptop</code>. The same page shows what the computer is made of.</p>
+      <p>On an ASUS laptop, it also offers <b>ROG Control Center</b>, which sets the fans, the keyboard lighting and the performance: click <b>Install</b> next to the model and type an administrator's password, then click <b>Open</b>.</p>
     </section>
 
     <section class="block">
@@ -183,6 +197,8 @@
             <pre tabindex="0"><code>ujust toggle-battery-limit        # stop charging at 80 %, or not
 ujust enroll-secure-boot-key      # NVIDIA with Secure Boot: enroll the driver's key
 ujust update-firmware             # firmware updates
+ujust install-opentabletdriver    # OpenTabletDriver, for every account
+ujust install-asus                # ASUS laptops: ROG Control Center
 hostnamectl hostname NAME         # rename the computer</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>

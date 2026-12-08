@@ -1502,8 +1502,8 @@ msgstr "imprimante, imprimer, impression, scanner, numériser, encre"
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr "nouvel ordinateur, ancien ordinateur, déménager, migrer, exporter, importer, LocalSend"
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information"
-msgstr "nom, nom de l’ordinateur, renommer, processeur, CPU, mémoire, RAM, modèle, à propos, informations système"
+msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgstr "nom, nom de l’ordinateur, renommer, processeur, CPU, mémoire, RAM, modèle, à propos, informations système, ASUS, ROG, ventilateurs, éclairage du clavier, Armoury Crate"
 
 msgid "battery, charge, charging, laptop, plugged in"
 msgstr "batterie, charge, recharger, ordinateur portable, branché"
@@ -2069,3 +2069,186 @@ msgstr "Dans les Paramètres, cliquez sur votre image, puis choisissez un fichie
 
 msgid "picture, avatar, profile picture, user picture, login screen, lock screen, face, icon"
 msgstr "image, avatar, image de profil, image de l’utilisateur, écran de connexion, écran de verrouillage, visage, icône"
+
+msgid "Drawing tablet"
+msgstr "Tablette graphique"
+
+msgid "For drawing apps such as Krita: the pen, its pressure and the tablet’s buttons."
+msgstr "Pour les applications de dessin comme Krita : le stylet, sa pression et les boutons de la tablette."
+
+msgid "The pen and its buttons"
+msgstr "Le stylet et ses boutons"
+
+msgid "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon"
+msgstr "tablette graphique, tablette à dessin, stylet, crayon, dessin, dessiner, Wacom, Huion, XP-Pen, Gaomon"
+
+msgid "Plug it in and draw"
+msgstr "Branchez-la et dessinez"
+
+msgid "The pen moves the pointer, and pressing harder draws a thicker line in Krita or GIMP."
+msgstr "Le stylet déplace le pointeur, et appuyer plus fort trace un trait plus épais dans Krita ou GIMP."
+
+msgid "Several screens?"
+msgstr "Plusieurs écrans ?"
+
+msgid "“Settings” chooses the screen the pen covers, under Input devices."
+msgstr "« Paramètres » choisit l’écran que couvre le stylet, dans Périphériques d’entrée."
+
+msgid "Buttons to set, or a tablet Linux does not know?"
+msgstr "Des boutons à régler, ou une tablette que Linux ne connaît pas ?"
+
+msgid "Install OpenTabletDriver. It works in every account, and replaces Linux’s own driver until you remove it."
+msgstr "Installez OpenTabletDriver. Il fonctionne dans tous les comptes, et remplace le pilote de Linux jusqu’à ce que vous le supprimiez."
+
+msgid "Open OpenTabletDriver"
+msgstr "Ouvrez OpenTabletDriver"
+
+msgid "Choose the part of the tablet you draw on, the screen it covers, and what each button does."
+msgstr "Choisissez la zone de la tablette où vous dessinez, l’écran qu’elle couvre et le rôle de chaque bouton."
+
+msgid "Click “Save”"
+msgstr "Cliquez sur « Save »"
+
+msgid "Each account keeps its own settings."
+msgstr "Chaque compte garde ses propres réglages."
+
+msgid "Back to Linux’s own driver?"
+msgstr "Revenir au pilote de Linux ?"
+
+msgid "Remove OpenTabletDriver: Linux’s own driver takes the tablet again."
+msgstr "Supprimez OpenTabletDriver : le pilote de Linux reprend la tablette."
+
+msgid "OpenTabletDriver runs it, in every account."
+msgstr "OpenTabletDriver la gère, dans tous les comptes."
+
+msgid "No tablet plugged in"
+msgstr "Aucune tablette branchée"
+
+msgid "OpenTabletDriver is ready: plug the tablet in."
+msgstr "OpenTabletDriver est prêt : branchez la tablette."
+
+msgid "Linux’s own driver does not know this tablet. OpenTabletDriver may."
+msgstr "Le pilote de Linux ne connaît pas cette tablette. OpenTabletDriver la connaît peut-être."
+
+msgid "Ready: the pen and its pressure work in drawing apps."
+msgstr "Prête : le stylet et sa pression fonctionnent dans les applications de dessin."
+
+msgid "Most tablets work as soon as they are plugged in."
+msgstr "La plupart des tablettes fonctionnent dès qu’elles sont branchées."
+
+msgid "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know."
+msgstr "Règle les boutons du stylet et de la tablette, et pilote les tablettes que Linux ne connaît pas."
+
+msgid "{}. ROG Control Center sets its fans, keyboard lighting and performance."
+msgstr "{}. ROG Control Center règle ses ventilateurs, l’éclairage du clavier et les performances."
+
+msgid "Not recognized: a driver may help."
+msgstr "Non reconnue : un pilote peut aider."
+
+msgid "A drawing tablet is not recognized"
+msgstr "Une tablette graphique n’est pas reconnue"
+
+msgid "OpenTabletDriver may know it."
+msgstr "OpenTabletDriver la connaît peut-être."
+
+msgid "Apply once the other apps are installed."
+msgstr "Appliquez une fois les autres applications installées."
+
+msgid "Installing {}…"
+msgstr "Installation : {}…"
+
+msgid "Removing {}…"
+msgstr "Suppression : {}…"
+
+msgid "Installing and removing apps…"
+msgstr "Installation et suppression d’applications…"
+
+msgid "AI assistant"
+msgstr "Assistant IA"
+
+msgid "Ask an AI on this computer what goes wrong. Nothing you type leaves it."
+msgstr "Demandez à une IA de cet ordinateur ce qui ne va pas. Rien de ce que vous tapez n’en sort."
+
+msgid "Set up…"
+msgstr "Configurer…"
+
+msgid "Ready, with {}. Nothing you type leaves this computer."
+msgstr "Prêt, avec {}. Rien de ce que vous tapez ne sort de cet ordinateur."
+
+msgid "It sees how this computer is doing and changes nothing. Its answers can be wrong."
+msgstr "Il voit comment va cet ordinateur et ne change rien. Ses réponses peuvent être fausses."
+
+msgid "Choose its model"
+msgstr "Choisir son modèle"
+
+msgid "{} to download, for {} GB of memory. By {}."
+msgstr "{} à télécharger, pour {} Go de mémoire. Par {}."
+
+msgid "Needs {} GB of memory: this computer has {} GB."
+msgstr "Demande {} Go de mémoire : cet ordinateur en a {} Go."
+
+msgid "Recommended for this computer’s memory ({} GB)."
+msgstr "Recommandé pour la mémoire de cet ordinateur ({} Go)."
+
+msgid "To download: {} ({}) and the assistant."
+msgstr "À télécharger : {} ({}) et l’assistant."
+
+msgid "To download: {} ({})."
+msgstr "À télécharger : {} ({})."
+
+msgid "In use."
+msgstr "Utilisé."
+
+msgid "Pick a model."
+msgstr "Choisissez un modèle."
+
+msgid "Installing the assistant"
+msgstr "Installation de l’assistant"
+
+msgid "Goose, llmman and the read-only tools, with Homebrew."
+msgstr "Goose, llmman et les outils en lecture seule, avec Homebrew."
+
+msgid "Downloading {}"
+msgstr "Téléchargement de {}"
+
+msgid "{} of {}"
+msgstr "{} sur {}"
+
+msgid "Starting {}"
+msgstr "Démarrage de {}"
+
+msgid "The first start fetches the engine that suits this computer."
+msgstr "Le premier démarrage récupère le moteur adapté à cet ordinateur."
+
+msgid "Ready, with {}"
+msgstr "Prêt, avec {}"
+
+msgid "Goose asks it, on this computer only."
+msgstr "Goose l’interroge, sur cet ordinateur seulement."
+
+msgid "Removing the assistant"
+msgstr "Suppression de l’assistant"
+
+msgid "The setup did not finish"
+msgstr "L’installation n’est pas allée au bout"
+
+msgid "Homebrew is not set up yet."
+msgstr "Homebrew n’est pas encore installé."
+
+msgid "Goose runs on x86_64 computers only."
+msgstr "Goose ne fonctionne que sur les ordinateurs x86_64."
+
+msgid "Homebrew could not install the assistant’s tools. Check the connection, then try again."
+msgstr "Homebrew n’a pas pu installer les outils de l’assistant. Vérifiez la connexion, puis réessayez."
+
+msgid "The model server did not start."
+msgstr "Le serveur de modèles n’a pas démarré."
+
+msgid "The download did not finish. Check the connection, then try again."
+msgstr "Le téléchargement n’est pas allé au bout. Vérifiez la connexion, puis réessayez."
+
+msgid "The model did not start: this computer may not have the memory it needs."
+msgstr "Le modèle n’a pas démarré : cet ordinateur n’a peut-être pas la mémoire qu’il lui faut."
+
+msgid "The setup stopped before the end."
+msgstr "L’installation s’est arrêtée avant la fin."

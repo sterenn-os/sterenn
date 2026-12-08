@@ -22,6 +22,8 @@ pub const TEXTS: &[&str] = &[
     "{} apps that come with Sterenn OS were removed",
     "Repair puts them back in one click.",
     "Repair puts it back in one click.",
+    "A drawing tablet is not recognized",
+    "OpenTabletDriver may know it.",
     "NVIDIA’s driver waits for your OK",
     "Allow it once, then follow the blue screen at the next restart.",
     "A disk did not open at startup",
@@ -168,6 +170,13 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
             open(
                 tr("A disk did not open at startup").to_owned(),
                 "Other disks tells which one, and why.",
+            ),
+        )),
+        Tool::Tablet => Some((
+            6,
+            open(
+                tr("A drawing tablet is not recognized").to_owned(),
+                "OpenTabletDriver may know it.",
             ),
         )),
         Tool::Repair => match known.missing {

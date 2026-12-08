@@ -34,7 +34,7 @@ stub() { # name [body]
     chmod +x "${STUBS}/$1"
 }
 for name in flatpak rpm-ostree umount mount chown groupadd usermod \
-    userdel sterenn-bootc hostnamectl gpasswd logger; do
+    userdel sterenn-bootc hostnamectl gpasswd logger modprobe udevadm pkill upower; do
     stub "${name}"
 done
 stub setfacl '[[ " ${FAILING:-} " != *" setfacl "* ]]'
@@ -82,6 +82,37 @@ case "$1" in
     -g) echo "$2" ;;
 esac'
 
+# Downloads: the fake releases made below (CORRUPT=1: not the bytes pinned)
+stub curl 'out=""; prev=""
+for arg in "$@"; do [[ "${prev}" != -o ]] || out="${arg}"; prev="${arg}"; done
+case "${@: -1}" in *asusctl*) cp "${T}/fake-asus.tar.gz" "${out}" ;; *) cp "${T}/fake-otd.tar.gz" "${out}" ;; esac
+[[ "${CORRUPT:-0}" != 1 ]] || echo corrupt >> "${out}"'
+# SELinux off, as on the machines running these tests
+stub getenforce 'echo Disabled'
+
+# Fake releases of OpenTabletDriver and asusctl, laid out as the real ones
+fake="${T}/fake/opentabletdriver-Simple"
+mkdir -p "${fake}"
+echo 'KERNEL=="uinput", TAG+="uaccess"' > "${fake}/70-opentabletdriver.rules"
+tar -czf "${T}/fake-otd.tar.gz" -C "${T}/fake" opentabletdriver-Simple
+fake="${T}/fake/asusctl-6.5.0-ubuntu-22.04-amd64/usr"
+mkdir -p "${fake}"/{bin,lib/systemd/system,lib/udev/rules.d,share/dbus-1/system.d,share/asusd,share/rog-gui,share/applications} \
+    "${fake}"/share/{locale/fr/LC_MESSAGES,metainfo,icons/hicolor/512x512/apps}
+for program in asusd asus-shutdown rog-control-center; do printf '#!/bin/sh\n' > "${fake}/bin/${program}"; done
+printf '#!/bin/sh\necho "asusctl $*" >> "${LOG}"\n' > "${fake}/bin/asusctl"
+for unit in asusd:ASUSD asus-shutdown:ASUS_SHUTDOWN; do
+    printf '[Service]\nEnvironment=%s_EXEC=/usr/bin/%s\nExecStart=/bin/sh -c x\n' "${unit#*:}" "${unit%:*}" \
+        > "${fake}/lib/systemd/system/${unit%:*}.service"
+done
+touch "${fake}/lib/udev/rules.d/99-asusd.rules" "${fake}/share/dbus-1/system.d/asusd.conf" \
+    "${fake}/share/asusd/aura_support.ron" "${fake}/share/rog-gui/layout.ron" \
+    "${fake}/share/locale/fr/LC_MESSAGES/rog-control-center.mo" "${fake}/share/metainfo/rog.xml" \
+    "${fake}/share/icons/hicolor/512x512/apps/rog-control-center.png"
+printf '[Desktop Entry]\nExec=rog-control-center\n' \
+    > "${fake}/share/applications/org.opengamingcollective.rog-control-center.desktop"
+tar -czf "${T}/fake-asus.tar.gz" -C "${T}/fake" asusctl-6.5.0-ubuntu-22.04-amd64
+sum() { sha256sum "$1" | cut -d' ' -f1; }
+
 # --- Copies of the helpers, with their paths in ${T} ----------------------
 copy() { # helper sed-expression...
     local helper="$1" copy="${T}/$1"
@@ -95,6 +126,11 @@ copy() { # helper sed-expression...
 }
 copy sterenn-tools-helper \
     -e "s|^FSTAB=/etc/fstab$|FSTAB=${T}/fstab|" \
+    -e "s|^ETC=/etc$|ETC=${T}/etc|" \
+    -e "s|^OPT=/opt$|OPT=${T}/opt|" \
+    -e "s|^LOCAL=/usr/local$|LOCAL=${T}/local|" \
+    -e "s|^OTD_SHA256=.*|OTD_SHA256=$(sum "${T}/fake-otd.tar.gz")|" \
+    -e "s|^ASUS_SHA256=.*|ASUS_SHA256=$(sum "${T}/fake-asus.tar.gz")|" \
     -e "s|^MOUNT_ROOT=/var/mnt$|MOUNT_ROOT=${T}/mnt|" \
     -e "s|/var/lib/flatpak/overrides|${T}/overrides|g" \
     -e "s|/etc/pki/akmods/certs/akmods-ublue.der|${T}/key.der|"
@@ -160,6 +196,12 @@ refused sterenn-tools-helper hostname my.pc
 refused sterenn-tools-helper hostname "pc;reboot"
 refused sterenn-tools-helper hostname "$(printf 'a%.0s' {1..64})"
 refused sterenn-tools-helper hostname pc other
+refused sterenn-tools-helper tablet-driver
+refused sterenn-tools-helper tablet-driver yes
+refused sterenn-tools-helper tablet-driver on now
+refused sterenn-tools-helper asus
+refused sterenn-tools-helper asus install
+refused sterenn-tools-helper asus off "; reboot"
 refused sterenn-updates-helper
 refused sterenn-updates-helper rollback now
 refused sterenn-updates-helper keep it
@@ -215,6 +257,41 @@ run sterenn-tools-helper hostname "$(printf 'a%.0s' {1..63})"
 run sterenn-tools-helper driver-key
 { [[ "${status}" == 0 ]] && logged "mokutil --import ${T}/key.der" && ! grep -qv '^mokutil ' "${LOG}"; } \
     && ok || fail "driver-key: ${output}"
+
+# OpenTabletDriver: nothing changes when the download is not the one pinned
+CORRUPT=1 run sterenn-tools-helper tablet-driver on
+{ [[ "${status}" != 0 ]] && ! grep -q '^flatpak' "${LOG}" && [[ ! -e "${T}/etc/modprobe.d" ]]; } \
+    && ok || fail "tablet driver from a corrupt download: ${output}"
+# Else the app for everyone, its rules, Linux's drivers set aside at once
+run sterenn-tools-helper tablet-driver on
+{ [[ "${status}" == 0 ]] && logged "flatpak install --system --noninteractive flathub net.opentabletdriver.OpenTabletDriver" \
+    && grep -q uaccess "${T}/etc/udev/rules.d/71-opentabletdriver.rules" \
+    && [[ "$(cat "${T}/etc/modprobe.d/blacklist-opentabletdriver.conf")" == $'blacklist hid_uclogic\nblacklist wacom' ]] \
+    && logged "modprobe -r hid_uclogic wacom"; } && ok || fail "tablet driver on: ${output}"
+# Removed: Linux's drivers take the tablets back
+run sterenn-tools-helper tablet-driver off
+{ [[ "${status}" == 0 ]] && logged "flatpak uninstall --system --noninteractive net.opentabletdriver.OpenTabletDriver" \
+    && [[ ! -e "${T}/etc/udev/rules.d/71-opentabletdriver.rules" && ! -e "${T}/etc/modprobe.d/blacklist-opentabletdriver.conf" ]] \
+    && logged "udevadm trigger --action=add --subsystem-match=hid"; } && ok || fail "tablet driver off: ${output}"
+
+# ROG Control Center: the service from /opt, the app for every account, the
+# battery limit kept (none here: 100 %)
+CORRUPT=1 run sterenn-tools-helper asus on
+{ [[ "${status}" != 0 && ! -e "${T}/opt/sterenn-asusctl" ]] && ! grep -q '^systemctl' "${LOG}"; } \
+    && ok || fail "asus from a corrupt download: ${output}"
+run sterenn-tools-helper asus on
+desktop="${T}/local/share/applications/org.opengamingcollective.rog-control-center.desktop"
+{ [[ "${status}" == 0 && -x "${T}/opt/sterenn-asusctl/bin/asusd" && -x "${T}/local/bin/rog-control-center" ]] \
+    && grep -qx "ExecStart=${T}/opt/sterenn-asusctl/bin/asusd" "${T}/etc/systemd/system/asusd.service" \
+    && ! grep -q ASUSD_EXEC "${T}/etc/systemd/system/asusd.service" \
+    && grep -qx "Exec=${T}/local/bin/rog-control-center" "${desktop}" \
+    && [[ -e "${T}/local/share/locale/fr/LC_MESSAGES/rog-control-center.mo" && -e "${T}/etc/asusd/asusd.env" ]] \
+    && logged "systemctl start asusd.service" && logged "asusctl battery limit 100"; } \
+    && ok || fail "asus on: ${output}"
+run sterenn-tools-helper asus off
+{ [[ "${status}" == 0 && ! -e "${T}/opt/sterenn-asusctl" && ! -e "${desktop}" && ! -e "${T}/local/bin/asusctl" ]] \
+    && [[ ! -e "${T}/local/share/locale/fr/LC_MESSAGES/rog-control-center.mo" && ! -e "${T}/etc/systemd/system/asusd.service" ]] \
+    && logged "systemctl disable --now asus-shutdown.service"; } && ok || fail "asus off: ${output}"
 
 # A disk that is not there
 printf 'UUID=0000-1111 / ext4 defaults 0 1\n' > "${T}/fstab"

@@ -39,7 +39,7 @@ jobs:
   sign:
     name: Sign Firefox theme
     runs-on: ubuntu-26.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     permissions:
       contents: write  # push the firefox-theme-signed branch
     steps:
@@ -82,10 +82,20 @@ jobs:
           fi
           "${WEB_EXT}" lint --source-dir theme --self-hosted
           version="$(jq -r .version theme/manifest.json)"
+          id="$(jq -r .browser_specific_settings.gecko.id theme/manifest.json)"
           mkdir -p signed
-          if ! "${WEB_EXT}" sign --channel unlisted \
-              --source-dir theme --artifacts-dir signed; then
-            echo "::error::Mozilla did not sign version ${version}. It signs each version once: if an earlier run got it signed, raise VERSION in branding/firefox-theme/build.py"
+          # A version sent by an earlier run is fetched, not sent again:
+          # Mozilla takes each version once
+          sent=0
+          node branding/firefox-theme/web-ext/signed.mjs "${id}" "${version}" signed || sent=$?
+          if [[ ${sent} -eq 3 ]]; then
+            if ! "${WEB_EXT}" sign --channel unlisted --approval-timeout 2400000 \
+                --source-dir theme --artifacts-dir signed; then
+              echo "::error::Mozilla did not sign version ${version} (see above). If it is still waiting for Mozilla's approval, run this workflow again on this branch later: it fetches the version once approved"
+              exit 1
+            fi
+          elif [[ ${sent} -ne 0 ]]; then
+            echo "::error::Version ${version} was sent before and Mozilla has not signed it (see above). Run this workflow again later, or raise VERSION in branding/firefox-theme/build.py if Mozilla refused it"
             exit 1
           fi
           shopt -s nullglob
