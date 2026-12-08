@@ -248,6 +248,9 @@ msgstr "Informar de un problema"
 msgid "Report"
 msgstr "Informar"
 
+msgid "What the report holds:"
+msgstr "Lo que contiene el informe:"
+
 msgid "Copy"
 msgstr "Copiar"
 
@@ -1279,6 +1282,9 @@ msgstr "Menú rápido"
 msgid "What do you want to do?"
 msgstr "¿Qué quieres hacer?"
 
+msgid "Nothing in Control Center."
+msgstr "Nada en el Centro de control."
+
 msgid "Right away"
 msgstr "Ahora mismo"
 
@@ -1541,8 +1547,8 @@ msgstr "fuente, fuentes, tipografía, Arial, Times New Roman, Word, Windows, doc
 msgid "child, children, kids, parental control, screen time, bedtime, family"
 msgstr "niño, niños, hijos, control parental, tiempo de pantalla, hora de dormir, familia"
 
-msgid "go back, previous version, undo, broken, problem after an update, restore"
-msgstr "volver, versión anterior, deshacer, roto, problema tras una actualización, restaurar"
+msgid "go back, previous version, undo, broken, problem after an update, restore, rollback"
+msgstr "volver, versión anterior, deshacer, roto, problema tras una actualización, restaurar, rollback"
 
 msgid "repair, fix, broken, reset, missing, problem, restore"
 msgstr "reparar, arreglar, roto, restablecer, falta, problema, restaurar"
@@ -1571,8 +1577,8 @@ msgstr "foto, fotos, imágenes, dibujo, edición de imágenes, Photoshop"
 msgid "video, videos, music, editing, recording, streaming, VLC"
 msgstr "vídeo, vídeos, música, edición, grabación, streaming, VLC"
 
-msgid "games, gaming, play, controller"
-msgstr "juegos, juego, jugar, mando"
+msgid "games, gaming, play, controller, Minecraft, Fortnite"
+msgstr "juegos, juego, jugar, mando, Minecraft, Fortnite"
 
 msgid "school, homework, education, learning, math, science"
 msgstr "escuela, colegio, deberes, educación, aprender, matemáticas, ciencias"
@@ -1901,11 +1907,14 @@ msgstr "El recorrido guiado del primer arranque."
 msgid "Talk to someone"
 msgstr "Hablar con alguien"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
-msgstr "Responden otros usuarios y los autores de Sterenn OS, en GitHub, el sitio donde se hace. Necesita una cuenta gratuita: basta con una dirección de correo."
+msgid "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address."
+msgstr "En GitHub, el sitio donde se hace Sterenn OS. Basta con una cuenta gratuita: una dirección de correo."
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
-msgstr "Prepara un informe con los datos de este ordenador, sin datos personales. Necesita la misma cuenta gratuita de GitHub."
+msgid "Other users and the makers of Sterenn OS answer."
+msgstr "Responden otros usuarios y los autores de Sterenn OS."
+
+msgid "Prepares a report with the details of this computer, without personal data."
+msgstr "Prepara un informe con los datos de este ordenador, sin datos personales."
 
 msgid "Open Files"
 msgstr "Abrir Archivos"

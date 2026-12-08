@@ -146,7 +146,7 @@ Open **Control Center**, then **Get help** in **When something is wrong**:
 
 ## Report a problem {#report | Report a problem}
 1. On the computer with the problem, open **Control Center**, then **Get help** in **When something is wrong**.
-2. Next to **Report a problem**, click **Report**. **Technical details** shows what the report will hold first.
+2. Next to **Report a problem**, click **Report**. **Technical details**, under the list, shows first what the report will hold.
 3. The report opens in your browser, filled in with the details of the computer, without personal data. Say what you did and what happened, then send it. It needs a GitHub account.
 
 ::: expert

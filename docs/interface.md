@@ -31,6 +31,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
+  Typing anywhere starts a search, unless a text field has the focus.
+  When nothing matches, a line says so, above the row that searches the
+  guide.
   Under its title, Your computer gives a verdict in one sentence: all is
   well, or how many things need attention (its rows that warn, and what
   the card says of the other pages).

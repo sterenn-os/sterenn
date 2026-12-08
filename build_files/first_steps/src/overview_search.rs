@@ -12,6 +12,7 @@ pub const TEXTS: &[&str] = &[
     "What do you want to do?",
     "In {}",
     "In Settings",
+    "Nothing in Control Center.",
     "Search “{}” in the guide",
     "Opens the Sterenn OS guide",
     "Enter",
@@ -149,7 +150,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Rollback,
-        "go back, previous version, undo, broken, problem after an update, restore",
+        "go back, previous version, undo, broken, problem after an update, restore, rollback",
     ),
     (
         Tool::Repair,
@@ -185,7 +186,10 @@ const APPS_WORDS: &[(&str, &str)] = &[
         "Videos and streaming",
         "video, videos, music, editing, recording, streaming, VLC",
     ),
-    ("Games", "games, gaming, play, controller"),
+    (
+        "Games",
+        "games, gaming, play, controller, Minecraft, Fortnite",
+    ),
     (
         "School and science",
         "school, homework, education, learning, math, science",
@@ -308,7 +312,7 @@ impl Found {
     fn message(self) -> Message {
         match self {
             Found::Tool(tool) | Found::Setting(_, tool) => Message::Go(tool),
-            Found::Apps(_) => Message::Go(Tool::Apps),
+            Found::Apps(n) => Message::Apps(n),
             Found::Cosmic(title, page) => Message::Settings(title, page),
         }
     }
@@ -476,8 +480,8 @@ fn search_in(
                     english.extend(words(text));
                 }
             }
-            // (and what a tool does only as whole words: its sentences hold
-            // many short ones)
+            // (and what a tool does only as whole words of four letters or
+            // more: its sentences hold many short ones, "son nom")
             let lead = words(translate(place.lead));
             let at_least = |least: u32, score: u32| if score >= least { score } else { 0 };
             let mut score = 0;
@@ -487,7 +491,11 @@ fn search_in(
                     2 * at_least(2, matches(word, &english_title)),
                     matches(word, &others),
                     at_least(2, matches(word, &english)),
-                    at_least(3, matches(word, &lead)),
+                    if word.chars().count() >= 4 {
+                        at_least(3, matches(word, &lead))
+                    } else {
+                        0
+                    },
                 ]
                 .into_iter()
                 .max()
@@ -539,6 +547,11 @@ impl Page {
         !self.query.trim().is_empty()
     }
 
+    /// What is typed in the search
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+
     /// The search emptied: a tool or a menu's entry was opened (tools.rs)
     pub fn clear_search(&mut self) {
         self.query.clear();
@@ -568,6 +581,14 @@ impl Page {
         let query = self.query.trim();
         let found = search(query);
         let mut list = widget::column::with_capacity(found.len() + 2).spacing(space_xxs);
+        // (nothing found: said, above the guide's row)
+        if found.is_empty() {
+            list = list.push(
+                text::body(tr("Nothing in Control Center."))
+                    .apply(widget::container)
+                    .padding([space_xxs, theme::spacing().space_s]),
+            );
+        }
         for (i, place) in found.iter().enumerate() {
             let (icon, title, caption): (Element<'_, Message>, &str, String) = match *place {
                 Found::Tool(tool) => {
@@ -772,6 +793,26 @@ mod tests {
         }
     }
 
+    /// A word of three letters is not looked for in what a tool does: "son"
+    /// is the sound, not What's inside ("son nom")
+    #[test]
+    fn short_words_stay_out_of_the_leads() {
+        let french = translator("fr");
+        let found = search_in("son", &|_| true, &french);
+        assert!(!found.contains(&Found::Tool(Tool::Inside)), "{found:?}");
+        assert_eq!(found.first(), Some(&Found::Cosmic("Sound", "sound")));
+    }
+
+    /// A kind of apps opens its own list, not the tiles of Install apps
+    #[test]
+    fn a_kind_of_apps_opens_its_list() {
+        let english = |text| text;
+        let found = search_in("games", &|_| true, &english);
+        let games = Found::Apps(crate::apps::GAMES);
+        assert_eq!(found.first(), Some(&games));
+        assert!(matches!(games.message(), Message::Apps(crate::apps::GAMES)));
+    }
+
     /// What people type in French (the review of the toolbox, 30 Nov 2026)
     /// leads first where they want to go: a tool, or a page of COSMIC
     /// Settings. Where two places fit, the first one of them.
@@ -849,8 +890,11 @@ mod tests {
             ("email", &["apps", "settings:default-apps"]),
             ("avatar", &["picture"]),
             ("image", &["picture"]),
+            ("minecraft", &["apps"]),
+            ("fortnite", &["apps"]),
+            ("rollback", &["rollback"]),
         ];
-        assert_eq!(cases.len(), 64);
+        assert_eq!(cases.len(), 67);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {

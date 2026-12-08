@@ -146,7 +146,7 @@ Abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal*
 
 ## Informar de un problema {#report | Informar de un problema}
 1. En el ordenador con el problema, abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal**.
-2. Junto a **Informar de un problema**, haz clic en **Informar**. **Detalles técnicos** muestra antes lo que contendrá el informe.
+2. Junto a **Informar de un problema**, haz clic en **Informar**. **Detalles técnicos**, bajo la lista, muestra antes lo que contendrá el informe.
 3. El informe se abre en tu navegador, rellenado con los datos del ordenador, sin datos personales. Cuenta lo que hiciste y lo que pasó, y envíalo. Necesitas una cuenta de GitHub.
 
 ::: expert

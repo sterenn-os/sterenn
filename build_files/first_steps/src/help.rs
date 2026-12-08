@@ -3,9 +3,10 @@
 // report-bug`, as buttons.
 // "Report a problem" runs /usr/libexec/sterenn-report-bug, the same
 // script as `ujust report-bug`: it opens the bug report form with the system
-// details filled in (sterenn-system-info: no personal data). The page
-// shows those details first, and can copy them. A page or a form that does
-// not open is handed to the window, which shows its card (tools.rs).
+// details filled in (sterenn-system-info: no personal data). Technical
+// details, under the list, shows those details first, and can copy them. A
+// page or a form that does not open is handed to the window, which shows
+// its card (tools.rs).
 
 use crate::ai;
 use crate::common::{ToastAsk, label, state_icon};
@@ -28,11 +29,13 @@ pub const TEXTS: &[&str] = &[
     "First steps again",
     "The guided tour of the first start.",
     "Talk to someone",
+    "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
     "Ask a question",
-    "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough.",
+    "Other users and the makers of Sterenn OS answer.",
     "Report a problem",
-    "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account.",
+    "Prepares a report with the details of this computer, without personal data.",
     "Report",
+    "What the report holds:",
     "Copy",
     "Copied.",
 ];
@@ -240,21 +243,29 @@ impl Page {
                 .into()
         };
 
-        let mut report = settings::section()
+        // (GitHub, where both happen, is said once, under the heading)
+        let report = settings::section()
             .add(row(
                 "dialog-question-symbolic",
                 tr("Ask a question"),
-                "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough.",
+                "Other users and the makers of Sterenn OS answer.",
                 open_web(Message::Questions),
             ))
-            .add(
-            settings::item_row(vec![
-                state_icon("mail-message-new-symbolic", false),
-                label(
-                    tr("Report a problem"),
-                    tr("Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account.").to_owned(),
-                ),
-                // The details as in a failure's card
+            .add(row(
+                "mail-message-new-symbolic",
+                tr("Report a problem"),
+                "Prepares a report with the details of this computer, without personal data.",
+                crate::style::web_button(tr("Report"))
+                    .on_press(Message::Report)
+                    .into(),
+            ));
+        // What the report holds, under the list: the details as in a
+        // failure's card, then a button to copy them
+        let details = widget::row::with_capacity(2)
+            .spacing(space_xxs)
+            .align_y(Alignment::Center)
+            .push(crate::style::dim_caption(tr("What the report holds:")))
+            .push(
                 widget::button::standard(tr("Technical details"))
                     .trailing_icon(crate::style::symbol_handle(
                         if self.details.is_some() {
@@ -264,16 +275,11 @@ impl Page {
                         },
                         0,
                     ))
-                    .on_press(Message::Details)
-                    .into(),
-                crate::style::web_button(tr("Report"))
-                    .on_press(Message::Report)
-                    .into(),
-            ])
-            .spacing(space_s),
-        );
-        if let Some(details) = &self.details {
-            report = report.add(
+                    .on_press(Message::Details),
+            )
+            .width(Length::Fill);
+        let shown = self.details.as_ref().map(|details| {
+            settings::section().add(
                 widget::column::with_capacity(2)
                     .spacing(space_xxs)
                     .push(
@@ -283,10 +289,10 @@ impl Page {
                     )
                     .push(widget::button::standard(tr("Copy")).on_press(Message::Copy))
                     .padding([space_xxs, space_s]),
-            );
-        }
+            )
+        });
 
-        let content = widget::column::with_capacity(4)
+        let content = widget::column::with_capacity(6)
             .spacing(space_s)
             .align_x(Alignment::Center)
             .push(
@@ -315,12 +321,19 @@ impl Page {
                     }),
             )
             .push(
-                text::heading(tr("Talk to someone"))
+                widget::column::with_capacity(2)
+                    .spacing(2)
+                    .push(text::heading(tr("Talk to someone")))
+                    .push(crate::style::dim_caption(tr(
+                        "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address.",
+                    )))
                     .width(Length::Fill)
                     .apply(widget::container)
                     .padding([space_xxs, 0, 0, 0]),
             )
-            .push(report);
+            .push(report)
+            .push(details)
+            .push_maybe(shown);
         content.into()
     }
 }

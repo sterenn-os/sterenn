@@ -110,6 +110,9 @@ pub enum Message {
     Submit,
     /// Opens a tool (handled by the window, tools.rs)
     Go(Tool),
+    /// Opens a kind of apps of Install apps, its list (apps::CATEGORIES;
+    /// handled by the window)
+    Apps(usize),
     Backups,
     /// The first steps tour again
     Tour,
@@ -309,7 +312,7 @@ impl Page {
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::Later(tool) => self.put_aside(tool),
             // (tools.rs opens the tool)
-            Message::Go(_) => {}
+            Message::Go(_) | Message::Apps(_) => {}
         }
         Task::none()
     }
