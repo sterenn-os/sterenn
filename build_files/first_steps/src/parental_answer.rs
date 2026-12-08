@@ -275,7 +275,14 @@ impl App {
             }
             AnswerMessage::Done(user, item, word, result) => {
                 self.answering.busy = false;
-                let refresh = self.refresh();
+                // After an answer, the files again: on another adult's
+                // account, the helper hands them over anew (Always changed
+                // the rules too)
+                let refresh = if matches!(result, Some(Ok(()))) {
+                    self.reload()
+                } else {
+                    self.refresh()
+                };
                 let name = self
                     .account(&user)
                     .map_or(user.clone(), |account| account.name.clone());

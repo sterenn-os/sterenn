@@ -116,6 +116,16 @@ Dopo 3 codici o password errati bisogna aspettare prima di riprovare, ogni volta
 
 Hai dimenticato il codice o ne vuoi un altro? Fai clic su **Modifica…** accanto a **Codice genitori** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 
+## Quando un bambino chiede un sito o un'app {#ask | Una richiesta}
+Quando il computer rifiuta un sito che non è tra i **Siti consentiti**, o un'app che non hai spuntato, il suo messaggio propone **Chiedi a un genitore**. Il bambino ci fa clic: la richiesta parte, senza password.
+
+- Sei accanto al bambino? Nella stessa finestra, **Consenti oggi** apre il sito o l'app fino a mezzanotte, con il codice genitori o la tua password.
+- Altrimenti, la richiesta ti aspetta. In alto in **Controllo parentale**, una scheda mostra la più vecchia: fai clic su **Rifiuta**, o su **Consenti…** poi **Oggi** (fino a mezzanotte) o **Sempre** (il sito o l'app si aggiunge agli elenchi del bambino). La richiesta successiva prende allora il suo posto. Anche il **Centro di controllo** le mostra, sulla riga **Controllo parentale**, e una notifica ti avvisa quando accedi.
+
+Il bambino viene avvisato della tua risposta. **Annulla**, subito dopo **Rifiuta**, rimette la richiesta in attesa. Aspettano al massimo dieci richieste per bambino, e un sito rifiutato non si può richiedere di nuovo lo stesso giorno. Quello che è stato consentito fino a mezzanotte compare nella scheda **Cronologia**, sotto **Consentito fino a mezzanotte**.
+
+> note: **Buono a sapersi.** Si può chiedere solo quello che il computer ha appena rifiutato: non un sito bloccato dal filtro web o da **Altri siti bloccati**, né un'app da installare.
+
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
 
@@ -147,6 +157,7 @@ Le regole non sono una sorpresa per il bambino: il computer gliele spiega con pa
 - **Un tour tutto suo** al primo accesso: sceglie la sua immagine e il suo sfondo, scopre **Le tue regole** (il suo tempo, la sua ora di andare a letto, come chiedere di più) e le sue app.
 - **Un disco nel pannello**, in alto sullo schermo, che si svuota con il passare del tempo. Facendo clic si vedono il tempo rimasto, quando si chiude la sessione e il pulsante **Chiedi più tempo**. Negli ultimi 10 minuti cambia colore e mostra i minuti che restano.
 - **Avvisi** 10, 5 e 1 minuto prima della fine, per salvare il suo lavoro.
+- Un messaggio per ogni sito o app rifiutato, con **Chiedi a un genitore** quando un genitore può consentirlo (vedi [Una richiesta](#ask)).
 
 !shot child-tour-rules | Le tue regole, nel tour del bambino: il tempo di ogni giorno, il disco in alto sullo schermo, gli avvisi e come chiedere più tempo. | La pagina Le tue regole del tour del bambino.
 

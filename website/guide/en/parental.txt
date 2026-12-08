@@ -116,6 +116,16 @@ After 3 wrong codes or passwords, the next try has to wait, longer each time: 15
 
 Forgot the code, or want another one? Click **Change…** next to **Parental code** and type a new one twice. **Remove the code** goes back to the password alone.
 
+## When a child asks for a site or an app {#ask | A child asks}
+When the computer refuses a site that is not among the **Allowed sites**, or an app you did not tick, its message comes with **Ask a parent**. The child clicks it: the request is sent, without a password.
+
+- You are next to the child? In the same window, **Allow today** opens the site or the app until midnight, with the parental code or your password.
+- Otherwise, the request waits for you. At the top of **Parental controls**, a card shows the oldest one: click **Refuse**, or **Allow…** then **Today** (until midnight) or **Always** (the site or the app joins the child's lists). The next request then takes its place. **Control Center** shows them too, on the **Parental controls** line, and a notification tells you when you log in.
+
+The child is told your answer. **Undo**, just after **Refuse**, puts the request back. Ten requests at most wait for each child, and a refused site cannot be asked for again the same day. What was allowed until midnight shows in the **History** tab, under **Allowed until midnight**.
+
+> note: **Good to know.** Only what the computer just refused can be asked for: not a site blocked by the web filter or by **Other blocked sites**, nor an app to install.
+
 ## See the time spent {#history | Time spent}
 The **History** tab keeps a year of screen time.
 
@@ -147,6 +157,7 @@ The rules are no surprise for the child: the computer explains them in simple wo
 - **A tour of their own** at their first login: they pick their picture and wallpaper, discover **Your rules** (their time, their bedtime, how to ask for more) and their apps.
 - **A disc in the panel**, at the top of the screen, that empties as the time goes. Clicking it shows the time left, when the session closes, and the button **Ask for more time**. In the last 10 minutes, it changes color and shows the minutes left.
 - **Warnings** 10, 5 and 1 minute before the end, to save their work.
+- A message for each site or app refused, with **Ask a parent** when a parent can allow it (see [When a child asks](#ask)).
 
 !shot child-tour-rules | Your rules, in the child's tour: the time for each day, the disc at the top of the screen, the warnings, and how to ask for more time. | The page Your rules of the child's tour.
 
