@@ -106,8 +106,6 @@ Few sizes, so that the windows of the product line up:
 - A row of such a page that is not a tool has the same shape: the first
   steps tour, or a page of COSMIC Settings under the heading In Settings,
   its symbol without the accent disc because it is not ours.
-- One symbol stands for one thing: a menu entry and the tools of the
-  menu's pages each have their own (`tool_list.rs` has the test).
 - A state on an icon is a mark on its corner (`style::mark`, placed by
   `style::marked` and `style::warned`), 18 px, one look in every app:
   a quiet grey "+" for what can be added, a spinner on the same grey while
@@ -180,6 +178,11 @@ Few sizes, so that the windows of the product line up:
 - An app's own icon stands only for that app: in a list of apps, among the
   apps a tour shows, on its launcher. A folder keeps the icon COSMIC Files
   gives it, and a person their picture.
+- One symbol stands for one thing: a menu entry and the tools of the
+  menu's pages each have their own (`tool_list.rs` has the test). A thing
+  keeps its symbol wherever it shows: the screen for the display and its
+  scale, a disc half dark for the theme, the moon for bedtime, the grid
+  for the apps.
 
 ## Buttons and links
 
