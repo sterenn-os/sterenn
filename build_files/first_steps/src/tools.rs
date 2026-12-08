@@ -648,9 +648,9 @@ impl App {
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
-            // For the parents (administrators), when the app is there
+            // For every adult, when the app is there (tools_account::offered)
             Tool::Parental => {
-                if system::is_admin() && std::path::Path::new(PARENTAL).is_file() {
+                if tools_account::offered(tool) && std::path::Path::new(PARENTAL).is_file() {
                     Summary::Unknown
                 } else {
                     Summary::Hidden

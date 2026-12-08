@@ -137,16 +137,16 @@ pub fn child() -> bool {
     *CHILD.get_or_init(|| !system::is_admin() && housekeeping::is_child())
 }
 
-/// Whether this account gets a tool: Parental controls is the parents',
-/// For experienced users is not a child's
+/// Whether this account gets a tool: every adult gets Parental controls (an
+/// adult who is not an administrator unlocks it with a parent's password,
+/// parental_access.rs), a child neither it nor For experienced users
 pub fn offered(tool: Tool) -> bool {
-    offered_to(tool, system::is_admin(), child())
+    offered_to(tool, child())
 }
 
-fn offered_to(tool: Tool, admin: bool, child: bool) -> bool {
+fn offered_to(tool: Tool, child: bool) -> bool {
     match tool {
-        Tool::Parental => admin,
-        Tool::Advanced => !child,
+        Tool::Parental | Tool::Advanced => !child,
         _ => true,
     }
 }
@@ -174,12 +174,10 @@ mod tests {
 
     #[test]
     fn a_child_gets_neither_the_parents_tools_nor_the_experts() {
-        assert!(offered_to(Tool::Parental, true, false));
-        assert!(!offered_to(Tool::Parental, false, false));
-        assert!(!offered_to(Tool::Parental, false, true));
-        assert!(offered_to(Tool::Advanced, true, false));
-        assert!(offered_to(Tool::Advanced, false, false));
-        assert!(!offered_to(Tool::Advanced, false, true));
-        assert!(offered_to(Tool::Look, false, true));
+        assert!(offered_to(Tool::Parental, false));
+        assert!(!offered_to(Tool::Parental, true));
+        assert!(offered_to(Tool::Advanced, false));
+        assert!(!offered_to(Tool::Advanced, true));
+        assert!(offered_to(Tool::Look, true));
     }
 }
