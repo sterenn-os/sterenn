@@ -93,6 +93,11 @@ impl App {
                     .map(Message::Help),
             ],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
+            Tool::Apps => vec![
+                self.more
+                    .apps_page(&self.webapps.names())
+                    .map(Message::More),
+            ],
             Tool::Picture => vec![self.picture.view().map(Message::Picture)],
             Tool::Phone => vec![self.phone.view().map(Message::Phone)],
             Tool::Look => vec![

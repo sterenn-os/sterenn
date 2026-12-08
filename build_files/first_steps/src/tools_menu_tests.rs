@@ -234,3 +234,38 @@ fn every_tool_has_its_way_up() {
         }
     }
 }
+
+/// Install apps' tiles: what each says under its title before anything is
+/// installed fits on its one line in every language (12 px), so that the
+/// ellipsis only cuts a long list of apps (apps::any_tile: two tiles a line,
+/// each its padding, its 24 px symbol and its 16 px arrow)
+#[test]
+fn tile_captions_fit() {
+    let cosmic::cosmic_theme::Spacing {
+        space_xs,
+        space_s,
+        space_m,
+        ..
+    } = cosmic::theme::spacing();
+    let tile = (PAGE_WIDTH - f32::from(space_xs)) / 2.0;
+    let room = tile - 2.0 * f32::from(space_m) - 24.0 - 16.0 - 2.0 * f32::from(space_s);
+    let captions = crate::apps::CATEGORIES
+        .iter()
+        .map(|category| category.caption)
+        .chain([crate::apps::WEB_APPS_CAPTION]);
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for caption in captions.clone() {
+            let text = in_catalog(catalog, caption);
+            let px = width(text, 12.0);
+            if px > room {
+                too_long.push(format!("{lang}: {text} ({px:.0} px of {room:.0})"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "tile captions cut:\n{}",
+        too_long.join("\n")
+    );
+}

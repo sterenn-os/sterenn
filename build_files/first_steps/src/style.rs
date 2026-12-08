@@ -20,6 +20,11 @@ pub use crate::one_of::one_of;
 mod pictures;
 pub use pictures::*;
 
+// A state on an icon's corner, and the tick of "all right"
+#[path = "style_marks.rs"]
+mod marks;
+pub use marks::*;
+
 /// A symbol of the icon theme, looked up once per name and size (0: the
 /// theme's usual size). COSMIC looks a name up again each time a page is
 /// built otherwise, and a name the theme lacks (found under a shorter one,

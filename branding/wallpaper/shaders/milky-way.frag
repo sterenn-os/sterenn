@@ -1,4 +1,4 @@
-// The Milky Way above a planet: the gentle curve of a deep blue world along
+// The Milky Way above a planet: the gentle curve of a deep indigo world along
 // the bottom of the frame, its thin atmosphere glowing where its star is
 // about to rise, under a soft band of stars and gas.
 void main() {
@@ -14,6 +14,7 @@ void main() {
   float wisp = ridged(vec3(q * vec2(3., 7.) + 5., 1.), 6);
   vec3 glow = mix(DEEP, mix(BRAND, ICE, .25), .4 + .6 * gas) * band * pow(gas, 1.6) * (.6 + .8 * wisp);
   float dust = smoothstep(.45, .75, fbm(vec3(q * vec2(3., 9.) + vec2(0., wob * 4.), 7.), 6)) * exp(-pow((y + .012) / .06, 2.));
+  glow *= mix(vec3(1.), MW_TINT, exp(-y * y / .007));   // its heart tinted (milky-way.palette.glsl)
   col += glow * (1. - .8 * dust) * .9;
   col += nightSky(frag + res.y * vec2(5.7, 4.3), 1. + 6. * band);
   // the planet: a huge sphere whose top just shows above the bottom edge

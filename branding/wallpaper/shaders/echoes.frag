@@ -1,6 +1,6 @@
 // Background for the logo mark: orbits around the planet of the logo, in
 // fainter and fainter rings, a few small planets ride on them, over a
-// night-blue field. logo_mark.py lays the stars of the sky over it.
+// slate-blue field (echoes.palette.glsl). logo_mark.py lays the mark over it.
 // LOGO = centre of the logo, R = the base of the orbits' spacing (frame
 // heights); set them with SHADER_DEFINES="$(python3 logo_mark.py --defines)".
 #ifndef LOGO

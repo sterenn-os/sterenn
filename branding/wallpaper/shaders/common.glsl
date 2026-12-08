@@ -1,18 +1,42 @@
 // Shared helpers for the Sterenn OS wallpaper shaders.
-// Palette (sRGB hex -> linear-ish floats are converted with srgb()).
+// Palette (sRGB hex -> linear-ish floats are converted with srgb()). A
+// wallpaper's own colours (NAME.palette.glsl, read before this file by
+// render.js) take the place of these.
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 vec3 hex(int h) { return srgb(vec3(float((h >> 16) & 255), float((h >> 8) & 255), float(h & 255)) / 255.); }
+#ifndef INK
 #define INK hex(0x0a1030)
+#endif
+#ifndef ABYSS
 #define ABYSS hex(0x13205c)
+#endif
+#ifndef DEEP
 #define DEEP hex(0x1d47c4)
+#endif
+#ifndef BRAND
 #define BRAND hex(0x4f8dff)
+#endif
+#ifndef SKY
 #define SKY hex(0x8fb6ff)
+#endif
+#ifndef ICE
 #define ICE hex(0xcfe0ff)
+#endif
+#ifndef HAZE
 #define HAZE hex(0xeef3ff)
+#endif
+#ifndef VIOLET
 #define VIOLET hex(0x7b6cff)
+#endif
+#ifndef ORCHID
 #define ORCHID hex(0xb9a4ff)
+#endif
+#ifndef CYAN
 #define CYAN hex(0x5fe3ff)
+#endif
+#ifndef WARM
 #define WARM hex(0xffc6a3)
+#endif
 
 // hash12, hash13 ("Hash without Sine") are published under the MIT
 // licence, aces is a published curve fit: branding/shader-notices.txt
@@ -69,18 +93,27 @@ float ridged(vec3 p, int oct) {
   for (int i = 0; i < 8; i++) { if (i >= oct) break; float n = 1. - abs(2. * vnoise(p) - 1.); s += a * n * n; p = p * 2.07 + vec3(3.1, 1.7, 5.3); a *= .5; }
   return s;
 }
-// The night-blue field of the arcs, release and waves wallpapers, lighter
-// around glow (both in frame heights, y up, 0 at the centre).
+// The night-blue field of the release wallpapers, lighter around glow (both
+// in frame heights, y up, 0 at the centre). The arcs wallpaper gives it its
+// own colours (echoes.palette.glsl).
+#ifndef FIELD_LOW
+#define FIELD_LOW hex(0x14234a)
+#define FIELD_HIGH hex(0x1a2f63)
+#define FIELD_GLOW hex(0x22407e)
+#endif
 vec3 nightField(vec2 p, vec2 glow) {
-  vec3 col = mix(hex(0x14234a), hex(0x1a2f63), smoothstep(-.6, .6, p.y + p.x * .3));
-  return mix(col, hex(0x22407e), exp(-dot(p - glow, p - glow) / .5) * .6);
+  vec3 col = mix(FIELD_LOW, FIELD_HIGH, smoothstep(-.6, .6, p.y + p.x * .3));
+  return mix(col, FIELD_GLOW, exp(-dot(p - glow, p - glow) / .5) * .6);
 }
 mat2 rot(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
-// Deep blue sky that never goes black: the logo's blue, lighter at the
-// top, slow clouds of colour.
+// The sky of the painted wallpapers, in their palette's colours: never
+// black, lighter at the top, slow clouds of colour. SKY_GAIN dims it.
+#ifndef SKY_GAIN
+#define SKY_GAIN 1.
+#endif
 vec3 skyBase(vec2 p) {
   float n = fbm2(p * .9 + 3., 4);
   vec3 c = mix(mix(DEEP, ABYSS, .45), mix(ABYSS, BRAND, .28), smoothstep(-.6, .6, p.y + (n - .5) * .5));
-  return c * (.30 + .25 * n);
+  return c * (.30 + .25 * n) * SKY_GAIN;
 }
 float sdSeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0., 1.)); }

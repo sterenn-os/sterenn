@@ -255,10 +255,14 @@ impl Page {
             .into()
     }
 
-    /// The kinds of apps as tiles, then the way to COSMIC Store for any
-    /// other app (a selection, not a store); or the list of the category
-    /// opened
-    pub(super) fn software<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
+    /// The kinds of apps as tiles (the web apps' one names `web_apps`, the
+    /// sites added), then the way to COSMIC Store for any other app (a
+    /// selection, not a store); or the list of the category opened
+    pub(super) fn software<'a>(
+        &'a self,
+        state: &'a State,
+        web_apps: &[String],
+    ) -> Element<'a, Message> {
         if let Some(n) = self.open {
             return self.list(state, n);
         }
@@ -316,6 +320,7 @@ impl Page {
             // The web apps among them, as in the first steps tour
             .push(apps::grid(apps::with_web_apps(
                 tiles,
+                web_apps,
                 Some(Message::Open(Tool::WebApps)),
             )))
             .push(store)
@@ -421,6 +426,15 @@ impl Page {
             (true, false) => fill(tr("Removing {}…"), &category.names(&old)),
             _ => tr("Installing and removing apps…").to_owned(),
         })
+    }
+
+    /// Install apps, its web apps' tile naming the sites added (tools_view.rs
+    /// gives them: Web apps' page knows them)
+    pub fn apps_page(&self, web_apps: &[String]) -> Element<'_, Message> {
+        match &self.state {
+            Some(state) => self.software(state, web_apps),
+            None => widget::column::with_capacity(0).into(),
+        }
     }
 
     /// Make it yours with the account's picture first (tools_view.rs gives

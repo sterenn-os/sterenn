@@ -813,7 +813,9 @@ impl Page {
                 Part::Look => self.look(state, None),
                 Part::Nvidia => self.nvidia(state),
                 Part::Fonts => self.fonts(state),
-                Part::Apps => self.software(state),
+                // (Control Center shows it through apps_page, with the web
+                // apps added)
+                Part::Apps => self.software(state, &[]),
                 Part::Transfer => self.transfer(state),
                 Part::Repair => self.repair(),
                 Part::Advanced => self.advanced(state),

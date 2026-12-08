@@ -12,32 +12,17 @@
 
 use std::path::{Path, PathBuf};
 
-/// What launchers of web apps start with
-pub const ID_PREFIX: &str = "io.github.sterenn_os.WebApp_";
+// What the apps share of a web app: its id, its address, the list of them
+// (web_apps.rs, also read by the tour)
+pub use crate::web_apps::{ID_PREFIX, URL_KEY, WebApp, applications, installed, valid_id};
 
 /// The launchers' own category, which the app list's folder shows
 pub const CATEGORY: &str = "X-Sterenn-WebApp";
 
-/// The launcher's key that keeps the web app's address
-pub const URL_KEY: &str = "X-Sterenn-WebApp-Url";
-
 pub const FIREFOX: &str = "org.mozilla.firefox";
-
-/// A web app found on this account
-#[derive(Clone, Debug, PartialEq)]
-pub struct WebApp {
-    pub id: String,
-    pub name: String,
-    pub url: String,
-}
 
 fn data_home() -> PathBuf {
     crate::system::xdg("XDG_DATA_HOME", ".local/share")
-}
-
-/// The folder of this account's launchers
-pub fn applications() -> PathBuf {
-    data_home().join("applications")
 }
 
 /// The app list and the dock read launchers and icons again
@@ -117,14 +102,6 @@ pub fn app_id(url: &str) -> Option<String> {
     ))
 }
 
-/// A web app's id as this tool makes them: what follows the prefix names
-/// a folder (its profile, its icons), so only letters, digits and "_"
-pub fn valid_id(id: &str) -> bool {
-    id.strip_prefix(ID_PREFIX).is_some_and(|name| {
-        !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
-    })
-}
-
 /// An address as typed ("laposte.fr", "https://www.laposte.fr/colis") made
 /// into a web address; None when it does not look like one. Only characters
 /// that are safe in a launcher's command line are kept.
@@ -165,37 +142,6 @@ pub fn normalize(typed: &str) -> Option<String> {
             format!("{url}/")
         }
     })
-}
-
-/// The web apps of this account, by name
-pub fn installed() -> Vec<WebApp> {
-    let Ok(entries) = std::fs::read_dir(applications()) else {
-        return Vec::new();
-    };
-    let mut apps: Vec<WebApp> = entries
-        .flatten()
-        .filter_map(|entry| {
-            let file = entry.file_name().into_string().ok()?;
-            let id = file.strip_suffix(".desktop")?;
-            if !valid_id(id) {
-                return None;
-            }
-            let content = std::fs::read_to_string(entry.path()).ok()?;
-            let value = |key: &str| {
-                content
-                    .lines()
-                    .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
-                    .map(str::to_owned)
-            };
-            Some(WebApp {
-                id: id.to_owned(),
-                name: value("Name")?,
-                url: value(URL_KEY)?,
-            })
-        })
-        .collect();
-    apps.sort_by_key(|app| app.name.to_lowercase());
-    apps
 }
 
 /// The launcher: Firefox with the web app's profile, under its own id
@@ -349,16 +295,6 @@ mod tests {
             assert!(normalize(url).is_some(), "{url}");
             assert!(app_id(url).is_some_and(|id| valid_id(&id)), "{url}");
         }
-    }
-
-    #[test]
-    fn validates_ids() {
-        assert!(valid_id("io.github.sterenn_os.WebApp_laposte_fr"));
-        assert!(!valid_id("io.github.sterenn_os.WebApp_"));
-        assert!(!valid_id("io.github.sterenn_os.WebApp_.."));
-        assert!(!valid_id("io.github.sterenn_os.WebApp_a/b"));
-        assert!(!valid_id("io.github.sterenn_os.WebApp_a b"));
-        assert!(!valid_id("org.mozilla.firefox"));
     }
 
     #[test]

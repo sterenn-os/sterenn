@@ -4,15 +4,14 @@
 # dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
 # ///
 """The fine lines of the line wallpapers, as a transparent SVG (5120x2880),
-cyan to the logo's blue, drawn as thin as the orbits of the arcs and release
-wallpapers:
-- waves: waves of lines rising to the right
+drawn as thin as the orbits of the arcs and release wallpapers:
+- waves: waves of lines rising to the right, sky blue to turquoise
 - shooting-stars: a meteor shower, every trail from the same point
 - star-trails: a long exposure, the stars turning around the pole, set at
   the place of the release wallpapers' star (release.py HERO); the Little
   Bear's stars draw their true arcs, Polaris the small one by the pole
 Usage: concept.py waves|shooting-stars|star-trails OUT.svg. Render with
-render.js, then lay over shaders/field.frag with compose.py lines (build.sh).
+render.js, then lay over its field (field.py) with compose.py lines (build.sh).
 """
 import math
 import random
@@ -24,6 +23,7 @@ from stars import STARS
 
 W, H = 5120, 2880
 BRAND, CYAN = (0x4f, 0x8d, 0xff), (0x5f, 0xe3, 0xff)
+SEA_BLUE, TURQUOISE = (0x41, 0xa6, 0xf5), (0x8f, 0xf7, 0xee)
 HAZE = (0xee, 0xf3, 0xff)
 GOLD = (0xff, 0xe2, 0xc4)
 
@@ -34,9 +34,9 @@ def mix(a, b, t):
 
 
 def waves():
-    o = ['<defs><filter id="g2" x="-50%" y="-50%" width="200%" height="200%">'
-         '<feGaussianBlur stdDeviation="90"/></filter></defs>',
-         '<ellipse cx="3000" cy="1500" rx="1700" ry="600" fill="#4f8dff" opacity=".12" filter="url(#g2)"/>']
+    # the open sea's colours, a little stronger than the other line wallpapers'
+    # lines: no stars, the waves are the whole picture
+    o = []
     for j in range(46):
         t = j / 45
         y0 = 2300 - t * 900
@@ -48,8 +48,8 @@ def waves():
             y = y0 + amp * math.sin(x / W * 2.4 * math.pi + ph) * (.6 + .4 * math.sin(x / W * math.pi)) - t * 0.12 * x
             pts.append(f"{x} {y:.1f}")
         s = math.sin(t * math.pi)
-        o.append(f'<path d="M{" L".join(pts)}" fill="none" stroke="{mix(BRAND, CYAN, t)}" '
-                 f'stroke-width="{2.2 + 2.4 * s:.2f}" opacity="{.22 + .5 * s:.2f}"/>')
+        o.append(f'<path d="M{" L".join(pts)}" fill="none" stroke="{mix(SEA_BLUE, TURQUOISE, t)}" '
+                 f'stroke-width="{2.2 + 2.4 * s:.2f}" opacity="{min((.22 + .5 * s) * 1.22, 1):.2f}"/>')
     return o
 
 
