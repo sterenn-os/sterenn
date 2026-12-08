@@ -148,9 +148,23 @@ vec3 worldBelow(vec3 col, vec2 uv, vec3 globe, sampler2D ground, mat3 turn, vec3
   lit = mix(lit, air * (day * 1.25 + .02), pow(1. - n.z, 3.) * mix(.45, .8, cloudy));
   return mix(col, lit, smoothstep(globe.z, globe.z - 2.5 / iResolution.y, er));
 }
+// A dust of fine stars, for a sky without a nebula.
+vec3 starDust(vec2 uv) {
+  return (starfield(uv, 7., .16, SEED) + starfield(uv + 3.7, 14., .2, SEED + 5.) * .6 + starfield(uv - 1.9, 29., .28, SEED + 9.) * .22) * vec3(.95, .96, 1.);
+}
+// Where the subject stands in the picture (its middle, its radius) and how
+// the sky answers it there: a TONE below 0 sinks the sky behind a light
+// subject, above 0 lights it behind a dark one. There the gas keeps its
+// colors but calms down, and no bright star comes near: on a small picture
+// the subject is what the eye finds first. A picture sets both before it
+// draws its sky; without them the sky is the same everywhere.
+vec3 HOLD = vec3(0., 0., -1.);
+float TONE = 0.;
+float held(vec2 uv) { vec2 d = uv - HOLD.xy; return HOLD.z > 0. ? exp(-dot(d, d) / (HOLD.z * HOLD.z)) : 0.; }
 // A sea of clouds under the line y = horizon, seen from above: tops in the
-// light, blue shade, gaps down to what lies `below`, `haze` far away.
-vec3 cloudSea(vec3 col, vec2 uv, float horizon, vec3 below, vec3 haze) {
+// light, blue shade, gaps down to what lies `below`, `haze` far away. The
+// clouds part by `part` where the subject is held.
+vec3 cloudSea(vec3 col, vec2 uv, float horizon, vec3 below, vec3 haze, float part) {
   float h = horizon - uv.y;
   if (h <= 0.) return col;
   vec2 g = vec2(uv.x, 1.) / (h + .07);
@@ -158,6 +172,7 @@ vec3 cloudSea(vec3 col, vec2 uv, float horizon, vec3 below, vec3 haze) {
   w += .45 * warp(w, .7);
   float cover = fbm(w, 7), toward = fbm(w + vec3(-.14, .1, 0.), 5);
   float shade = sat(.55 + (cover - toward) * 5.);
+  cover -= part * held(uv);
   vec3 cloud = mix(hex(0x6f8fc4), vec3(1., .98, .94), shade) * 1.12;
   vec3 res = mix(below * (.75 + .6 * fbm(vec3(g * 3., 2.), 4)), cloud, smoothstep(.43, .6, cover));
   return mix(res, haze, exp(-h / .06));
@@ -175,6 +190,8 @@ float glint(vec2 p, float size) {
 // a second hue, lanes of dust, stars of every size. uv in -1..1; amount is
 // how much of the nebula shows.
 vec3 deepSky(vec2 uv, float amount) {
+  float near = held(uv);
+  amount *= 1. - .8 * near;
   float n = fbm(vec3(uv * 1.3 + SEED, SEED), 5);
   float d = length(uv - vec2(-.12, .16));
   float v = smoothstep(1.3, .0, d + (n - .5) * .6);
@@ -188,11 +205,12 @@ vec3 deepSky(vec2 uv, float amount) {
   col *= 1. - .6 * smoothstep(.47, .72, fbm(w * 2.1 + 17., 6)) * smoothstep(.75, .35, gas) * amount;
   // stars: dust of faint ones, thicker where the gas is, a few bright ones
   float st = starfield(uv, 6., .16, SEED) + starfield(uv + 3.7, 13., .2, SEED + 5.) * .6 + starfield(uv - 1.9, 29., .3, SEED + 9.) * .3 * (.4 + gas);
-  col += st * mix(vec3(1.), pale * 1.6, .35) * .9;
+  col *= 1. + TONE * near;
+  col += st * mix(vec3(1.), pale * 1.6, .35) * .9 * (1. - .6 * near);
   for (int i = 0; i < 5; i++) {
     vec3 h = hash33(vec3(float(i) * 7.3 + 1., SEED, 3.1));
     vec2 at = (h.xy * 2. - 1.) * .92;
-    col += mix(vec3(1., .93, .82), vec3(.8, .9, 1.), h.z) * glint(uv - at, .035 + .045 * h.z * h.z) * .6;
+    col += mix(vec3(1., .93, .82), vec3(.8, .9, 1.), h.z) * glint(uv - at, .035 + .045 * h.z * h.z) * .6 * (1. - held(at));
   }
   return col;
 }

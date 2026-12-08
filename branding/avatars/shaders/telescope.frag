@@ -79,7 +79,8 @@ vec2 map(vec3 p) {
 vec3 far(vec2 uv) {
   vec3 col = deepSky(uv, .25) * .45;
   col += (starfield(uv, 17., .3, SEED + 2.) * .5 + starfield(uv + 1.3, 33., .35, SEED + 4.) * .3) * vec3(.85, .95, 1.);
-  col += aurora(uv, -.08) * .72;
+  // the aurora dances on the right: the tube points at the dark of the night
+  col += aurora(uv, -.08) * .78 * mix(.1, 1., smoothstep(-.35, .6, uv.x - .25 * uv.y));
   float peak = SHORE + .03 + .24 * fbm(vec3(uv.x * 1.6 + 7., 2., 0.), 5);
   float snow = smoothstep(.1, .02, peak - uv.y) * smoothstep(.45, .6, fbm(vec3(uv.x * 9., uv.y * 16., 4.), 4) + (uv.y - SHORE) * .6);
   vec3 rockc = mix(hex(0x0c1c1c), hex(0x8fd8c0) * .7, snow);
@@ -89,12 +90,14 @@ vec3 far(vec2 uv) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // moonlight from the upper left, the aurora's green from behind
-  KEYC = vec3(.8, .88, 1.) * 1.45;
+  // moonlight from the upper left on the telescope more than on the hill,
+  // the aurora's green from behind
+  KEYC = vec3(.8, .88, 1.) * 1.9;
   RIMC = hex(0x9dff6a) * 1.5;
   // the far shore of a lake mirrors all of it
   float under = SHORE - uv.y;
   vec2 at = under > 0. ? vec2(uv.x + .01 * sin(under * 170. + uv.x * 9.) * smoothstep(0., .05, under), SHORE + under) : uv;
+  HOLD = vec3(-.22, .36, .5); TONE = -.5;
   vec3 col = far(at);
   if (under > 0.) col = col * .6 + hex(0x0d2a2a) * .2;
   mat3 cam = rotX(-PITCH);
@@ -123,7 +126,7 @@ void main() {
       grit = mix(grit, mix(hex(0x2f4a16), hex(0x5d7a26), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
       m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone) * .42, .95, 0., vec3(0));
     }
-    if (hit.y == 9.) RIMC *= .12;
+    if (hit.y == 9.) { RIMC *= .12; KEYC *= .75; }
     col = light(p, n, v, m);
     if (hit.y == 3.) {
       // the lens: coated glass, mirroring the sky in blue and violet

@@ -30,7 +30,8 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv) * .8;
+  HOLD = vec3(C.xy, .78); TONE = -.6;
+  vec3 col = backdrop(uv);
   // ridges of firs one behind the other, mist between them, the nearest
   // ones in the light of the beam
   vec2 pool = vec2(-.17, -.86);

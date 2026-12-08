@@ -1,7 +1,7 @@
 // A blue giant under its storms (giant.jpg, NASA's map of Neptune) and two
 // moons, each on the thin line of its orbit.
 uniform sampler2D giant;
-const float RP = .40;
+const float RP = .46;
 vec3 N;
 // One moon and its orbit: radius of the orbit, where the moon is on it, its size and color.
 void moon(inout vec3 col, vec2 uv, float zs, vec3 L, float orb, float ang, float mr, vec3 mc, float seed) {
@@ -27,6 +27,7 @@ void moon(inout vec3 col, vec2 uv, float zs, vec3 L, float orb, float ang, float
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
+  HOLD = vec3(0., 0., .78); TONE = -.45;
   vec3 col = deepSky(uv, .6) * .85;
   vec3 L = normalize(vec3(-.78, .5, .37));
   N = rotZ(radians(16.)) * rotX(radians(-64.)) * vec3(0, 0, 1);

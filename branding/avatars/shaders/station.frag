@@ -9,6 +9,7 @@ mat3 pose() { return rotZ(radians(-22.)) * rotX(radians(40.)) * rotY(radians(-28
 const float EYE = 3.6;
 // Height of the modules' axis under the truss.
 const float DECK = -.16;
+const vec3 EARTH = vec3(-.3, -2.36, 1.95);   // its disc in the picture: middle, radius
 // A module along y, from y0 to y1: a drum whose ends taper to a docking ring.
 float module(vec3 p, float y0, float y1, float r) {
   float h = (y1 - y0) * .5;
@@ -103,8 +104,11 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
-  col = worldBelow(col, uv, vec3(-.3, -2.36, 1.95), earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
+  // the black of space, the better to see the station; the color of the sky
+  // is a glow over the edge of the Earth
+  float high = length(uv - EARTH.xy) - EARTH.z;
+  vec3 col = vec3(.004, .004, .012) + SKY_IN * 1.15 * exp(-max(high, 0.) / .3) + starDust(uv) * smoothstep(0., .35, high);
+  col = worldBelow(col, uv, EARTH, earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
   vec3 ro = vec3(0, 0, EYE), rd = normalize(vec3(uv, -EYE));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)

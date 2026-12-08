@@ -1119,6 +1119,7 @@ grep -q '^\[layer/apps\]' /usr/share/icons/sterenn/index.theme
 for icon in apps/com.system76.CosmicPanelAppButton apps/com.system76.CosmicPanelWorkspacesButton \
     apps/com.system76.CosmicPanelLauncherButton apps/com.system76.CosmicAppLibrary \
     apps/com.system76.CosmicStore apps/com.system76.CosmicSettings apps/com.system76.CosmicFiles \
+    apps/org.mozilla.firefox apps/org.mozilla.thunderbird \
     places/default-folder places/folder places/folder-download places/inode-directory \
     places/user-home places/user-trash mimetypes/text-plain mimetypes/image-jpeg mimetypes/application-zip; do
     test -s "/usr/share/icons/sterenn/layer/${icon}.svg"

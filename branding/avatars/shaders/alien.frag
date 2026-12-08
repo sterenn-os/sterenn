@@ -33,6 +33,7 @@ void main() {
   LDIR = normalize(vec3(-.74, .45, .5));
   KEYC = vec3(1., .95, .88) * 1.8;
   RIMC = hex(0xff6fd0) * 1.8;
+  HOLD = vec3(0., .2, .62); TONE = -.35;
   vec3 col = backdrop(uv);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);

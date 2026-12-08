@@ -772,15 +772,14 @@ mod tests {
         // Every word counts
         let battery = pages("battery limit");
         assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));
-        // Only what the account gets: Parental controls for the parents, For
-        // experienced users and its settings not for a child
-        let parent = |tool| tool != Tool::Parental;
+        // Only what the account gets: neither Parental controls nor For
+        // experienced users and its settings for a child
+        let child = |tool| tool != Tool::Parental && tool != Tool::Advanced;
         assert!(
-            !search_in("parental", &parent, &english)
+            !search_in("parental", &child, &english)
                 .into_iter()
                 .any(|found| found == Found::Tool(Tool::Parental))
         );
-        let child = |tool| tool != Tool::Parental && tool != Tool::Advanced;
         for query in ["terminal", "BIOS", "FlatPark", "virtual machines"] {
             let found = search_in(query, &child, &english);
             assert!(

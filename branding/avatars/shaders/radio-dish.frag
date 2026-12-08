@@ -60,7 +60,9 @@ void main() {
   RIMC = hex(0x8fb0ff) * 1.2;
   float up = uv.y - FAR;
   vec3 col = mix(SKY_IN * 1.1, SKY_OUT * .32 + hex(0x1a1440) * .5, smoothstep(.1, 1., up));
-  col = mix(col, hex(0xffb36a) * 1.25, exp(-max(up, 0.) / .16) * (.55 + .45 * smoothstep(1.2, -.6, uv.x)));
+  // the glow of the horizon, on the left where the Sun went down: the dish
+  // stands against the dusk
+  col = mix(col, hex(0xffb36a) * 1.25, exp(-max(up, 0.) / .16) * (.28 + .72 * smoothstep(.9, -.7, uv.x)));
   float night = smoothstep(.15, .7, up);
   col += milkyWay(uv, vec2(.25, .5), radians(-52.)) * night * 1.15;
   col += (starfield(uv, 11., .22, SEED) + starfield(uv + 2.1, 23., .3, SEED + 3.) * .5) * (.25 + .75 * night);

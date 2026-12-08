@@ -52,7 +52,9 @@ void main() {
   vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .3, up)), SKY_OUT * .4, smoothstep(.25, 1.25, up));
   col += starfield(uv, 9., .14, SEED) * smoothstep(.55, 1.1, up) * .6;
   col += vec3(1., .97, .9) * (glint(uv - SOL, .2) * .7 + exp(-sd / .3) * .4);
-  col = cloudSea(col, uv, HORIZON, hex(0x0d3566), haze);
+  // the clouds part under the capsule: its white hull stands against the sea
+  HOLD = vec3(.12, -.6, .42);
+  col = cloudSea(col, uv, HORIZON, hex(0x0d3566), haze, .5);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
