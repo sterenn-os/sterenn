@@ -112,7 +112,7 @@ Fai clic sul pulsante di spegnimento, all'estrema destra del pannello:
 > note: **Buono a sapersi.** Un aggiornamento scaricato si installa al riavvio del computer. Non serve altro: vedi [Aggiornamenti](../updates/).
 
 ## Il tour dei primi passi {#tour | Il tour dei primi passi}
-Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e il Centro di controllo, le app da installare e qualche cosa da provare. Ogni pulsante funziona davvero.
+Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e il Centro di controllo, le app da installare e qualche cosa da provare. Ogni pulsante funziona davvero. **Più tardi** lo chiude: torna una volta, al tuo prossimo accesso.
 
 !shot welcome | La prima pagina del tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la grandezza della visualizzazione e le scorciatoie di accessibilità. | La prima pagina del tour.
 

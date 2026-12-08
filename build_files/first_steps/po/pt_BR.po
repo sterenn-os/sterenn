@@ -293,6 +293,9 @@ msgstr "Painel e dock"
 msgid "Bar at the bottom"
 msgstr "Barra embaixo"
 
+msgid "{}, current choice"
+msgstr "{}, opção atual"
+
 msgid "Development"
 msgstr "Desenvolvimento"
 
@@ -622,6 +625,42 @@ msgstr "Igual ao Windows"
 
 msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
 msgstr "Alt + Tab, Ctrl + C e Ctrl + V, Super + Shift + S para uma captura de tela, Ctrl + Shift + Esc para o gerenciador de tarefas"
+
+msgid "Your bearings from the phone"
+msgstr "Suas referências do celular"
+
+msgid "App drawer → All your apps"
+msgstr "Gaveta de aplicativos → Todos os seus aplicativos"
+
+msgid "The grid of all your apps: Super + A"
+msgstr "A grade de todos os seus aplicativos: Super + A"
+
+msgid "Play Store, App Store → COSMIC Store"
+msgstr "Play Store, App Store → COSMIC Store"
+
+msgid "Recent apps → Super + W"
+msgstr "Apps recentes → Super + W"
+
+msgid "Your open windows at a glance, to go from one to another"
+msgstr "Suas janelas abertas num relance, para passar de uma para outra"
+
+msgid "Gallery and files → Files"
+msgstr "Galeria e arquivos → Arquivos"
+
+msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgstr "Fotos, documentos e downloads, organizados em pastas: Super + E"
+
+msgid "Screenshot → Super + Shift + S"
+msgstr "Captura de tela → Super + Shift + S"
+
+msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgstr "Ou a tecla Print Screen: a tela inteira, uma janela ou uma área"
+
+msgid "Closing an app → the cross of its window"
+msgstr "Fechar um aplicativo → o X da janela"
+
+msgid "At the top right. On a computer, an app stays open until you close it."
+msgstr "No canto superior direito. No computador, um aplicativo fica aberto até você fechá-lo."
 
 msgid "Command key → Ctrl, most of the time"
 msgstr "Tecla Command → Ctrl, na maioria das vezes"

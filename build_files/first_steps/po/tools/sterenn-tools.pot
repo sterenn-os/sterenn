@@ -411,6 +411,9 @@ msgstr ""
 msgid "Bar at the bottom"
 msgstr ""
 
+msgid "{}, current choice"
+msgstr ""
+
 msgid "Log out and back in to finish."
 msgstr ""
 

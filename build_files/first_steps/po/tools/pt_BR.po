@@ -410,6 +410,9 @@ msgstr "Painel e dock"
 msgid "Bar at the bottom"
 msgstr "Barra embaixo"
 
+msgid "{}, current choice"
+msgstr "{}, opção atual"
+
 msgid "Log out and back in to finish."
 msgstr "Saia e entre de novo para concluir."
 

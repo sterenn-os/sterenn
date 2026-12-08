@@ -12,7 +12,7 @@ pub(super) enum Origin {
     Windows,
     Mac,
     Linux,
-    /// A tablet or a phone, or a first computer: nothing to compare with
+    /// A tablet or a phone, or a first computer: compared with the phone
     Phone,
 }
 
@@ -366,8 +366,8 @@ pub(super) fn linux_rows() -> Vec<Row> {
 }
 
 /// Where everything is, for someone new: each row has its "Try" button
-/// when there is something to try. Nothing to compare with (a tablet, a
-/// phone, or nobody said): the "Try it" page
+/// when there is something to try. Nobody said where they come from: the
+/// "Try it" page
 pub(super) fn bearings(origin: Option<Origin>) -> Page {
     let rows = match origin {
         Some(Origin::Linux) => {
@@ -439,14 +439,50 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
             ),
             // (LibreOffice: on the apps page, with Word and Excel files)
             tiling_row("Snap → tiling", TILING),
-            row_button(
+            // A reminder: nothing to try
+            row(
                 "Same as on Windows",
                 "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager",
+            ),
+        ],
+        // (also for a first computer: the phone is what most people know)
+        Some(Origin::Phone) => vec![
+            row_button(
+                "App drawer → All your apps",
+                "The grid of all your apps: Super + A",
+                "Try",
+                Action::Try(Try::AppLibrary),
+            ),
+            row_button(
+                "Play Store, App Store → COSMIC Store",
+                "Apps install and update from there",
+                "Open",
+                Action::Launch(&["cosmic-store"]),
+            ),
+            row_button(
+                "Recent apps → Super + W",
+                "Your open windows at a glance, to go from one to another",
+                "Try",
+                Action::Try(Try::Workspaces),
+            ),
+            row_button(
+                "Gallery and files → Files",
+                "Photos, documents and downloads, sorted in folders: Super + E",
+                "Try",
+                Action::Launch(&["cosmic-files"]),
+            ),
+            row_button(
+                "Screenshot → Super + Shift + S",
+                "Or the Print Screen key: the whole screen, a window or an area",
                 "Try",
                 Action::Try(Try::Screenshot),
             ),
+            row(
+                "Closing an app → the cross of its window",
+                "At the top right. On a computer, an app stays open until you close it.",
+            ),
         ],
-        Some(Origin::Phone) | None => {
+        None => {
             return Page {
                 note: Some(SHORTCUTS_NOTE),
                 ..Page::new(
@@ -463,6 +499,7 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
             match origin {
                 Some(Origin::Mac) => "Your bearings from the Mac",
                 Some(Origin::Windows) => "Your bearings from Windows",
+                Some(Origin::Phone) => "Your bearings from the phone",
                 _ => "What is different here",
             },
             Some(match origin {
@@ -672,6 +709,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
     "Panel and dock",
     "Bar at the bottom",
+    "{}, current choice",
     // Your apps (the categories: apps.rs)
     "Install and continue",
     "Installing: {} of {}",
@@ -753,15 +791,18 @@ mod tests {
         assert!(cards <= 10, "{cards} cards do not fit without scrolling");
     }
 
-    /// Where the person comes from is read back from its key, and only
-    /// those who have another system to compare with get a comparison
+    /// Where the person comes from is read back from its key, and each
+    /// gets a comparison with what they know: a phone too
     #[test]
     fn origins() {
         use super::*;
         for origin in Origin::ALL {
             assert_eq!(Origin::from_key(origin.key()), Some(origin));
-            let compared = matches!(bearings(Some(origin)).body, Body::Rows(_));
-            assert_eq!(compared, origin != Origin::Phone, "{origin:?}");
+            let Body::Rows(rows) = bearings(Some(origin)).body else {
+                panic!("{origin:?}: no comparison");
+            };
+            // (Windows has the most: six rows fit without scrolling)
+            assert!(rows.len() <= 6, "{origin:?}: {} rows", rows.len());
         }
         assert!(matches!(bearings(None).body, Body::Try));
     }

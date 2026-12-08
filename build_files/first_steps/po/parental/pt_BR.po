@@ -1296,3 +1296,6 @@ msgstr "Conectar um celular"
 
 msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
 msgstr "{name} pode conectar um celular: fotos, arquivos e notificações dele nesta conta. Desativado: só pelo cabo."
+
+msgid "{}, current choice"
+msgstr "{}, opção atual"

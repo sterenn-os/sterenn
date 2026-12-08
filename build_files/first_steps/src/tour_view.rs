@@ -299,7 +299,7 @@ impl<T: Tour> App<T> {
                         .class(card_style(self.origin == Some(*origin)))
                         .height(Length::Fill)
                         .width(Length::Fill)
-                        .name(name)
+                        .name(style::chosen_name(name, self.origin == Some(*origin)))
                         .description(tr(caption))
                         .on_press(Message::Origin(*origin)),
                 )
@@ -444,8 +444,12 @@ impl<T: Tour> App<T> {
             widget::button::custom_image_button(image, None)
                 .padding(0)
                 .class(style::card_style(self.wallpaper.as_deref() == Some(path)))
-                // For screen readers: "Wallpaper: arcs"
-                .name(format!("{}: {}", tr(label), style::image_name(path)))
+                // For screen readers: "Wallpaper: arcs", and whether it is
+                // the current one
+                .name(style::chosen_name(
+                    format!("{}: {}", tr(label), style::image_name(path)),
+                    self.wallpaper.as_deref() == Some(path),
+                ))
                 .selected(self.wallpaper.as_deref() == Some(path))
                 .on_press(Message::Wallpaper(i))
         };

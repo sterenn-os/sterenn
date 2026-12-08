@@ -295,6 +295,9 @@ msgstr ""
 msgid "Bar at the bottom"
 msgstr ""
 
+msgid "{}, current choice"
+msgstr ""
+
 msgid "Development"
 msgstr ""
 
@@ -623,6 +626,42 @@ msgid "Same as on Windows"
 msgstr ""
 
 msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
+msgstr ""
+
+msgid "Your bearings from the phone"
+msgstr ""
+
+msgid "App drawer → All your apps"
+msgstr ""
+
+msgid "The grid of all your apps: Super + A"
+msgstr ""
+
+msgid "Play Store, App Store → COSMIC Store"
+msgstr ""
+
+msgid "Recent apps → Super + W"
+msgstr ""
+
+msgid "Your open windows at a glance, to go from one to another"
+msgstr ""
+
+msgid "Gallery and files → Files"
+msgstr ""
+
+msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgstr ""
+
+msgid "Screenshot → Super + Shift + S"
+msgstr ""
+
+msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgstr ""
+
+msgid "Closing an app → the cross of its window"
+msgstr ""
+
+msgid "At the top right. On a computer, an app stays open until you close it."
 msgstr ""
 
 msgid "Command key → Ctrl, most of the time"
