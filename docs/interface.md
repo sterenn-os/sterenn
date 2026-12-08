@@ -72,7 +72,9 @@ Few sizes, so that the windows of the product line up:
   each, the tool's own action (Check now, Set up, Clean up…), then the
   chevron of its page. The whole row opens the tool; the action does the
   one thing people come for without opening it. A state that warns is in
-  the warning color, with Later beside the action to put it aside.
+  the warning color, with Later beside the action to put it aside. Only
+  the first warning's action is suggested, and none when the card at the
+  top of the page has a button: one suggested button per screen.
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with

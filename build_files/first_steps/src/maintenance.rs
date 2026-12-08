@@ -371,9 +371,8 @@ impl Page {
         self.state.as_ref().map_or(0, |state| state.missing.len())
     }
 
-    /// Free up space's row on Your computer (tools_menu.rs): Clean up, the
-    /// suggested action when the disk is almost full (None while it runs:
-    /// the row says it)
+    /// Free up space's row on Your computer (tools_menu.rs): Clean up (None
+    /// while it runs: the row says it)
     pub fn clean_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
         if self.cleaning() {
             return None;

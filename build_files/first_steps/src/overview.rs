@@ -479,14 +479,17 @@ impl Page {
     }
 
     /// Protect your files' button on its row: Set up, or Open the Backups
-    /// app, the suggested action while the files are not protected (None:
-    /// not read yet)
-    pub fn backup_control(&self) -> Option<Element<'_, Message>> {
+    /// app (None: not read yet)
+    pub fn backup_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
         let backup = self.facts.as_ref()?.backup.as_ref()?;
-        let button = match backup {
-            Backup::Never => widget::button::suggested(tr("Set up")),
-            Backup::Last(days) if *days > BACKUP_DAYS => widget::button::suggested(tr("Open")),
-            Backup::Last(_) => widget::button::standard(tr("Open")),
+        let label = match backup {
+            Backup::Never => tr("Set up"),
+            Backup::Last(_) => tr("Open"),
+        };
+        let button = if suggested {
+            widget::button::suggested(label)
+        } else {
+            widget::button::standard(label)
         };
         Some(button.on_press(Message::Backups).into())
     }

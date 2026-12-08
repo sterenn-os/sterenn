@@ -143,15 +143,22 @@ impl Page {
     /// action. Restart when a version waits for it, Download when one was
     /// found, else Check now (not on a version of its own, which does not
     /// update). None while a change runs: the row says it.
-    pub fn row_control(&self) -> Option<Element<'_, Message>> {
+    pub fn row_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
+        let button = |label| {
+            if suggested {
+                widget::button::suggested(tr(label))
+            } else {
+                widget::button::standard(tr(label))
+            }
+        };
         let status = self.status.as_ref()?.as_ref().ok()?;
         if self.busy.is_some() || self.progress.is_some() || status.rollback_queued {
             return None;
         }
         let button = if status.staged.is_some() {
-            widget::button::suggested(tr("Restart")).on_press(Message::Restart)
+            button("Restart").on_press(Message::Restart)
         } else if status.new_version().is_some() {
-            widget::button::suggested(tr("Download")).on_press(Message::Download)
+            button("Download").on_press(Message::Download)
         } else if matches!(
             status.booted.channel(),
             Some(Channel::Stable | Channel::Testing | Channel::Dev)

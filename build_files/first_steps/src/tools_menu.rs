@@ -95,6 +95,15 @@ impl App {
         if padlock && let Some(line) = self.password_line() {
             under.push(line);
         }
+        // One suggested button on the page: the card's, else the first
+        // warning's action
+        let card = self.card(section);
+        let card_asks = card.is_some() && !matches!(self.tile(Tool::Apps), Summary::Working(_));
+        let first_warning = tiles
+            .iter()
+            .find(|(_, summary)| matches!(summary, Summary::Warns(_)))
+            .map(|(tool, _)| *tool)
+            .filter(|_| !card_asks);
         let header = crate::style::page_header_with(
             common::tool_icon(section.icon(), 44),
             tr(section.title()),
@@ -111,7 +120,7 @@ impl App {
                         .padding([0, 0, 0, 52]),
                 );
             }
-            list = list.push(self.row(*tool, summary));
+            list = list.push(self.row(*tool, summary, first_warning == Some(*tool)));
         }
         let list = list
             .width(Length::Fill)
@@ -122,7 +131,7 @@ impl App {
         let mut body = widget::column::with_capacity(5)
             .push(header)
             .push(widget::space::vertical().height(space_m));
-        if let Some(card) = self.card(section) {
+        if let Some(card) = card {
             body = body
                 .push(card)
                 .push(widget::space::vertical().height(space_s));
@@ -170,7 +179,7 @@ impl App {
     /// warning color when it needs attention: the badge on the symbol says
     /// it without the color), its own action and "Later" on a warning, and
     /// the chevron of its page, or a spinner while it changes something
-    fn row(&self, tool: Tool, summary: &Summary) -> Element<'_, Message> {
+    fn row(&self, tool: Tool, summary: &Summary, suggested: bool) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
             space_xxs,
             space_xs,
@@ -189,7 +198,7 @@ impl App {
         let mut controls = widget::row::with_capacity(2)
             .spacing(space_xxs)
             .align_y(Alignment::Center);
-        if let Some(control) = self.row_control(tool, warns) {
+        if let Some(control) = self.row_control(tool, suggested) {
             controls = controls.push(control);
         }
         if warns {
@@ -227,25 +236,25 @@ impl App {
             .into()
     }
 
-    /// A tool's own action on its row, as on its page (None: the row only
-    /// opens the page)
-    fn row_control(&self, tool: Tool, warns: bool) -> Option<Element<'_, Message>> {
+    /// A tool's own action on its row, as on its page, in the accent color
+    /// when suggested (None: the row only opens the page)
+    fn row_control(&self, tool: Tool, suggested: bool) -> Option<Element<'_, Message>> {
         match tool {
             Tool::Update => self
                 .updates
-                .row_control()
+                .row_control(suggested)
                 .map(|control| control.map(Message::Updates)),
             Tool::Backup => self
                 .overview
-                .backup_control()
+                .backup_control(suggested)
                 .map(|control| control.map(Message::Overview)),
             Tool::Space => self
                 .maintenance
-                .clean_control(warns)
+                .clean_control(suggested)
                 .map(|control| control.map(Message::Maintenance)),
             Tool::Print | Tool::Tablet | Tool::Battery => self
                 .more
-                .row_control(more_part(tool))
+                .row_control(more_part(tool), suggested)
                 .map(|control| control.map(Message::More)),
             Tool::Help => Some(
                 widget::button::standard(tr("Open the guide"))

@@ -238,7 +238,7 @@ impl Page {
     /// A device's own action, on its row of Devices (tools_menu.rs), as on
     /// its page: Add or set up a printer, Install OpenTabletDriver for a
     /// tablet no driver took (Open once installed), the battery's switch
-    pub fn row_control(&self, part: Part) -> Option<Element<'_, Message>> {
+    pub fn row_control(&self, part: Part, suggested: bool) -> Option<Element<'_, Message>> {
         let state = self.state.as_ref()?;
         match part {
             Part::Print => Some(
@@ -256,7 +256,7 @@ impl Page {
                     .into(),
             ),
             Part::Tablet if offers_driver(state) => {
-                Some(self.button(Job::TabletDriver(true), "Install", true))
+                Some(self.button(Job::TabletDriver(true), "Install", suggested))
             }
             Part::Battery => state
                 .battery_limit
