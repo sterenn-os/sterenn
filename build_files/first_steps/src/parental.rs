@@ -132,18 +132,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             apps: args.iter().any(|arg| arg == "--apps"),
         }
     };
-    let size = match mode {
+    let (size, narrowest) = match mode {
         // The child's picture, the title, the amounts, bedtime, when the
         // session closes and the buttons (wide enough for the amounts in
         // German, "15 Min." to "Kein Limit")
-        Mode::MoreTime => cosmic::iced::Size::new(480.0, 620.0),
+        Mode::MoreTime => (cosmic::iced::Size::new(480.0, 620.0), 440.0),
         // As high as Tools; the child's page is in tabs so that it fits
-        // (the Screen time tab and the history set the height)
-        Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 760.0),
+        // (the Screen time tab and the history set the height). As narrow
+        // as a third of a 1920-pixel screen: the five tabs still fit, the
+        // widest being German's chosen first one
+        Mode::Parent { .. } => (cosmic::iced::Size::new(760.0, 760.0), 640.0),
     };
     let settings = Settings::default()
         .size(size)
-        .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
+        .size_limits(Limits::NONE.min_width(narrowest).min_height(340.0));
     cosmic::app::run::<App>(settings, mode)?;
     Ok(())
 }
@@ -606,12 +608,19 @@ impl Application for App {
             Message::AddAdult => process::spawn("cosmic-settings", &["users"]),
             // (unlocked: on every page, to lock again in time)
             Message::Focused => {
+                // (Add a child opened with the app, before its window was
+                // there to take the keyboard)
+                let typing = (matches!(self.page, Page::Add)
+                    && self.name.is_empty()
+                    && self.password.is_empty())
+                .then(|| widget::text_input::focus(field_id()));
                 if sterenn_apps::parental_files::given()
                     || (self.accounts_read
                         && matches!(self.page, Page::Home | Page::Family | Page::Checkup))
                 {
-                    return self.refresh();
+                    return Task::batch([self.refresh(), typing.unwrap_or_else(Task::none)]);
                 }
+                return typing.unwrap_or_else(Task::none);
             }
             Message::Face(face) => self.face = Some(face),
             Message::Faces(faces) => self.faces = faces,
@@ -628,11 +637,12 @@ impl Application for App {
                 self.kids.clear();
                 self.kids_open = false;
                 self.page = Page::Add;
+                let typing = widget::text_input::focus(field_id());
                 // The usual applications are ticked for the new account
                 if self.apps.is_none() {
-                    return Task::batch([faces, load_apps()]);
+                    return Task::batch([faces, typing, load_apps()]);
                 }
-                return faces;
+                return Task::batch([faces, typing]);
             }
             Message::Rules(rules) => {
                 let Some(user) = self.shown_user().map(str::to_owned) else {
@@ -872,6 +882,7 @@ impl Application for App {
                 self.site_invalid = false;
                 self.refused = refused_sites(&user);
                 self.page = Page::Sites(user, list);
+                return widget::text_input::focus(field_id());
             }
             Message::SiteInput(site) => {
                 self.site = site;

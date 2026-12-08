@@ -475,12 +475,12 @@ pub(super) fn titled<'a>(
     .into()
 }
 
-/// A caption in the warning color, as wide as its text
-pub(super) fn warning_word<'a>(caption: String) -> Element<'a, Message> {
+/// Time past the limit, as wide as its text (`style::over_color`)
+pub(super) fn over_word<'a>(caption: String) -> Element<'a, Message> {
     text::caption(caption)
         .class(theme::Text::Custom(|theme| {
             cosmic::iced::widget::text::Style {
-                color: Some(theme.cosmic().warning_color().into()),
+                color: Some(style::over_color(theme).into()),
                 ..Default::default()
             }
         }))
@@ -615,9 +615,12 @@ impl App {
                                 tr("Screen time: {}"),
                                 &mid_sentence(days_title(self.days)),
                             )))
+                            // (on two rows in a narrow window)
                             .push(
-                                widget::row::with_children(groups)
-                                    .spacing(theme::spacing().space_xxs),
+                                widget::flex_row(Vec::from(groups))
+                                    .row_spacing(theme::spacing().space_xxs)
+                                    .column_spacing(theme::spacing().space_xxs)
+                                    .width(Length::Fill),
                             )
                             .width(Length::Fill)
                             .into(),
@@ -787,7 +790,7 @@ impl App {
         let (caption, _, over) = today(account, self.now.as_ref());
         let under = widget::row::with_capacity(2)
             .push(style::dim_caption(caption))
-            .push_maybe(over.map(|over| warning_word(format!(" · {over}"))));
+            .push_maybe(over.map(|over| over_word(format!(" · {over}"))));
         self.frame_with(
             avatar(account, 44),
             account.name.clone(),

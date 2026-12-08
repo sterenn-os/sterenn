@@ -133,6 +133,7 @@ impl App {
                 .align_y(Alignment::Center)
                 .push(
                     style::text_field(example, &self.site)
+                        .id(field_id())
                         .on_input(Message::SiteInput)
                         .on_submit(|_| Message::AddSite)
                         .width(Length::Fill),

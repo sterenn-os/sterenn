@@ -293,7 +293,30 @@ msgstr ""
 msgid "To start with"
 msgstr ""
 
-msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
+# The rules a new child account gets, one line each; {weekdays} and {weekend}: "2 h"
+msgid "{weekdays} a day, {weekend} at the weekend."
+msgstr ""
+
+msgid "No computer from {start} to {end} ({late} on Friday and Saturday)."
+msgstr ""
+
+msgid "Unsuitable websites blocked."
+msgstr ""
+
+msgid "Only the usual applications."
+msgstr ""
+
+msgid "Everything can be changed afterwards, on the child’s page."
+msgstr ""
+
+# Beside Create while it is greyed: what it still waits for
+msgid "The name and the password are missing."
+msgstr ""
+
+msgid "The name is missing."
+msgstr ""
+
+msgid "The password is missing."
 msgstr ""
 
 msgid "Can run commands that the rules do not check."
@@ -790,7 +813,7 @@ msgstr ""
 msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
 msgstr ""
 
-msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
+msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
 msgstr ""
 
 msgid "Done"

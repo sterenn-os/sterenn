@@ -15,6 +15,12 @@ pub(super) const LIMIT_MAX: u32 = 12 * 60;
 /// no limit for the day)
 pub(super) const EXTRA_CHOICES: [u32; 4] = [15, 30, 60, 120];
 
+/// The first field of a page: the keyboard goes there when it opens (the
+/// child's name, the site to add)
+pub(super) fn field_id() -> widget::Id {
+    widget::Id::new("parental-field")
+}
+
 /// "1 h 20 min", "2 h", "25 min"
 pub(super) fn duration(seconds: u64) -> String {
     let minutes = seconds / 60;

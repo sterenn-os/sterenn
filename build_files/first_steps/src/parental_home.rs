@@ -34,11 +34,13 @@ impl App {
         if !first_run {
             content = content.push(self.checkup_status());
         }
-        let mut section = settings::section().title(tr("Child accounts"));
-        for account in children {
-            section = section.add(self.child_row(account));
+        // The children's rows are buttons as wide as the card, their light
+        // following its corners: they bring their own padding
+        let mut list = widget::list_column().list_item_padding(0);
+        for (n, account) in children.into_iter().enumerate() {
+            list = list.add(self.child_row(account, n == 0));
         }
-        section = section.add(
+        let list = list.list_item_padding([theme::spacing().space_xxs, space_m]).add(
             settings::item_row(vec![
                 two_lines(
                     tr("Add a child account"),
@@ -55,7 +57,7 @@ impl App {
             ])
             .spacing(space_s),
         );
-        content = content.push(section);
+        content = content.push(settings::section::with_column(list).title(tr("Child accounts")));
         if first_run {
             content = content.push(self.checkup_status());
         }
@@ -99,13 +101,13 @@ impl App {
 
     /// A child's row: today's screen time, a bar, the state of the rules;
     /// it opens the child's page
-    fn child_row<'a>(&self, account: &'a Account) -> Element<'a, Message> {
+    fn child_row<'a>(&self, account: &'a Account, first: bool) -> Element<'a, Message> {
         let (caption, gauge, over) = today(account, self.now.as_ref());
         // Past the limit with only a warning: "· 25 min over" after the
-        // time, and the bar, in the warning color
+        // time, and the bar, in yellow
         let mut line = widget::row::with_capacity(2).push(style::dim_caption(caption.clone()));
         if let Some(over) = &over {
-            line = line.push(warning_word(format!(" · {over}")));
+            line = line.push(over_word(format!(" · {over}")));
         }
         let mut lines = widget::column::with_capacity(3)
             .spacing(2)
@@ -117,7 +119,7 @@ impl App {
                 .width(Length::Fill)
                 .girth(6);
             if over.is_some() {
-                bar = bar.bar_color(theme::active().cosmic().warning_color());
+                bar = bar.bar_color(style::over_color(&theme::active()));
             }
             lines = lines
                 .push(widget::space::vertical().height(4))
@@ -144,8 +146,13 @@ impl App {
             ])
             .spacing(theme::spacing().space_s),
         )
-        .class(theme::Button::MenuItem)
-        .padding(0)
+        .class(style::card_row(if first {
+            let [top_left, top_right, ..] = theme::active().cosmic().radius_s();
+            [top_left, top_right, 0.0, 0.0]
+        } else {
+            [0.0; 4]
+        }))
+        .padding([theme::spacing().space_xxs, theme::spacing().space_m])
         .width(Length::Fill)
         .name(account.name.clone())
         .description(caption)

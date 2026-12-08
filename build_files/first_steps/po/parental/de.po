@@ -290,8 +290,31 @@ msgstr "„{}“ kann auf diesem Konto nicht starten: Skripte sind nicht erlaubt
 msgid "To start with"
 msgstr "Zu Beginn"
 
-msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
-msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end} ({late} freitags und samstags), ungeeignete Websites gesperrt, nur die üblichen Apps. Alles lässt sich danach ändern."
+# The rules a new child account gets, one line each; {weekdays} and {weekend}: "2 h"
+msgid "{weekdays} a day, {weekend} at the weekend."
+msgstr "{weekdays} pro Tag, {weekend} am Wochenende."
+
+msgid "No computer from {start} to {end} ({late} on Friday and Saturday)."
+msgstr "Kein Computer von {start} bis {end} ({late} freitags und samstags)."
+
+msgid "Unsuitable websites blocked."
+msgstr "Ungeeignete Websites gesperrt."
+
+msgid "Only the usual applications."
+msgstr "Nur die üblichen Apps."
+
+msgid "Everything can be changed afterwards, on the child’s page."
+msgstr "Alles lässt sich danach ändern, auf der Seite des Kindes."
+
+# Beside Create while it is greyed: what it still waits for
+msgid "The name and the password are missing."
+msgstr "Name und Passwort fehlen noch."
+
+msgid "The name is missing."
+msgstr "Der Name fehlt noch."
+
+msgid "The password is missing."
+msgstr "Das Passwort fehlt noch."
 
 msgid "Can run commands that the rules do not check."
 msgstr "Kann Befehle ausführen, die die Regeln nicht prüfen."
@@ -787,8 +810,8 @@ msgstr "Installiert und erlaubt: {}."
 msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
 msgstr "Keine ausgewählt. Scratch, GCompris, Tux Paint und andere können mit dem Konto installiert werden."
 
-msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
-msgstr "Freie Apps von Flathub. Die angehakten werden mit dem Konto installiert und für das Kind erlaubt."
+msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
+msgstr "Freie Apps aus dem App-Store (Flathub). Die angehakten werden mit dem Konto installiert und für das Kind erlaubt."
 
 msgid "Done"
 msgstr "Fertig"
