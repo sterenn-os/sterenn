@@ -566,23 +566,19 @@ pub(crate) fn said(tool: Tool, summary: &Summary) -> String {
     .to_owned()
 }
 
-/// A tool's round symbol, with the badge of a warning: not the color alone
-pub(crate) fn symbol_of<'a, M: 'static>(tool: Tool, size: u16, warns: bool) -> Element<'a, M> {
+/// A tool's round symbol, with the mark of a warning on its corner: not
+/// the color alone
+pub(crate) fn symbol_of<'a, M: Clone + 'static>(
+    tool: Tool,
+    size: u16,
+    warns: bool,
+) -> Element<'a, M> {
     let icon = tool_icon(tool.icon(), size);
-    if !warns {
-        return icon;
+    if warns {
+        crate::style::warned(icon)
+    } else {
+        icon
     }
-    let size = f32::from(size);
-    cosmic::iced::widget::Stack::new()
-        .push(icon)
-        .push(
-            badge()
-                .apply(widget::container)
-                // (a little out of the symbol, on its top right)
-                .align_right(Length::Fixed(size + 4.0))
-                .align_top(Length::Fixed(size)),
-        )
-        .into()
 }
 
 /// Row titles and captions stay on one line, cut with an ellipsis when
@@ -594,32 +590,6 @@ pub(crate) const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Line
 pub(crate) fn spinner<'a, M: Clone + 'a>() -> Element<'a, M> {
     widget::progress_bar::indeterminate_circular()
         .size(16.0)
-        .into()
-}
-
-/// The badge of a row that needs attention: "!" in a small disk of the
-/// warning color, ringed with the list's background so that it stands off
-/// the symbol
-fn badge<'a, M: 'a>() -> Element<'a, M> {
-    text::caption("!")
-        .size(11)
-        .font(cosmic::font::bold())
-        .apply(widget::container)
-        .center(Length::Fixed(16.0))
-        .class(theme::Container::custom(|theme| {
-            let cosmic = theme.cosmic();
-            let component = &theme.current_container().component;
-            cosmic::iced::widget::container::Style {
-                text_color: Some(cosmic.bg_color().into()),
-                background: Some(cosmic::iced::Color::from(cosmic.warning_color()).into()),
-                border: cosmic::iced::Border {
-                    color: component.base.into(),
-                    width: 2.0,
-                    radius: 8.0.into(),
-                },
-                ..Default::default()
-            }
-        }))
         .into()
 }
 

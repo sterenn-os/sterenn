@@ -11,6 +11,7 @@
 use crate::common::{Back, ToastAsk, dim_caption, label, row_title, toast, tool_icon};
 use crate::failure::{self, Failed, Failure};
 use crate::i18n::{fill, tr};
+use crate::style::{self, Mark};
 use crate::webapp_folder::{restart_app_library, update_folder};
 use crate::webapp_icons::{
     cache_icon, cache_paths, cached_icon, icon_missing, install_icon, set_icon, site_icons,
@@ -425,6 +426,12 @@ impl Page {
         )
     }
 
+    /// The names of the web apps added, in their order (Install apps' tile
+    /// shows them)
+    pub fn names(&self) -> Vec<String> {
+        self.apps.iter().map(|app| app.name.clone()).collect()
+    }
+
     pub fn view(&self) -> Element<'_, Message> {
         let cosmic_theme::Spacing { space_s, .. } = theme::spacing();
         // The popular sites, then the other web apps, three per line
@@ -444,11 +451,16 @@ impl Page {
                 let icon = app
                     .and_then(|app| icon_file(&app.id))
                     .or_else(|| self.site_icons.get(i).cloned().flatten());
+                let mark = match (adding, app.is_some()) {
+                    (true, _) => Mark::Working,
+                    (false, true) => Mark::Done,
+                    (false, false) => Mark::Add,
+                };
                 tile(
                     name.to_owned(),
                     caption,
                     icon,
-                    app.is_some(),
+                    mark,
                     (!adding).then_some(Message::Site(i)),
                 )
             })
@@ -466,7 +478,7 @@ impl Page {
                         app.name.clone(),
                         host(&app.url).unwrap_or(&app.url).to_owned(),
                         icon_file(&app.id),
-                        true,
+                        Mark::Done,
                         Some(Message::AskRemove(app.id.clone())),
                     )
                 }),
@@ -480,7 +492,7 @@ impl Page {
                         host(url).unwrap_or(url).to_owned(),
                         tr("Adding…").to_owned(),
                         None,
-                        false,
+                        Mark::Working,
                         None,
                     )
                 }),
@@ -555,58 +567,28 @@ impl Page {
     }
 }
 
-/// A site's tile: its icon (a globe while it has none) with a "+" on its
-/// corner, a tick once added, then its name and a caption, which have the
-/// rest of the tile
+/// A site's tile: its icon (a globe while it has none) with a quiet "+"
+/// on its corner, a spinner while it is added, a green tick once added
+/// (style::mark), then its name and a caption, which have the rest of the
+/// tile
 fn tile<'a>(
     name: String,
     caption: String,
     icon: Option<PathBuf>,
-    added: bool,
+    mark: Mark,
     on_press: Option<Message>,
 ) -> Element<'a, Message> {
     let space_s = theme::spacing().space_s;
     let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
+    let added = mark == Mark::Done;
     let icon: Element<'a, Message> = match icon {
         Some(file) => widget::icon(widget::icon::from_path(file)).size(32).into(),
         None => tool_icon("web-browser-symbolic", 32),
     };
-    // (in the accent color, ringed with the tile's background so that it
-    // stands off the icon)
-    let mark = crate::common::symbol(
-        if added {
-            "object-select-symbolic"
-        } else {
-            "list-add-symbolic"
-        },
-        10,
-    )
-    .apply(widget::container)
-    .center(Length::Fixed(MARK))
-    .class(theme::Container::custom(|theme| {
-        let cosmic = theme.cosmic();
-        let component = &theme.current_container().component;
-        cosmic::iced::widget::container::Style {
-            icon_color: Some(cosmic.on_accent_color().into()),
-            background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
-            border: cosmic::iced::Border {
-                color: component.base.into(),
-                width: 2.0,
-                radius: (MARK / 2.0).into(),
-            },
-            ..Default::default()
-        }
-    }));
-    // (a little out of the icon, on its bottom right)
-    let icon = cosmic::iced::widget::Stack::new().push(icon).push(
-        mark.apply(widget::container)
-            .align_right(Length::Fixed(38.0))
-            .align_bottom(Length::Fixed(38.0)),
-    );
     widget::row::with_capacity(3)
         .spacing(space_s)
         .align_y(Alignment::Center)
-        .push(icon)
+        .push(style::marked(icon, style::mark(mark, added)))
         .push(
             widget::column::with_capacity(2)
                 .spacing(2)
@@ -618,7 +600,7 @@ fn tile<'a>(
         .padding([0, space_s])
         .height(Length::Fill)
         .apply(widget::button::custom)
-        .class(crate::style::tile_style(added))
+        .class(style::tile_style(added))
         .padding(0)
         .width(Length::Fill)
         .height(Length::Fixed(54.0))
@@ -627,9 +609,6 @@ fn tile<'a>(
         .on_press_maybe(on_press)
         .into()
 }
-
-/// The "+" or the tick on a site's icon: its size
-const MARK: f32 = 18.0;
 
 /// Why a site of an address typed by the person gave no page: no network
 /// (`online`: false when the computer is known to be offline), else the

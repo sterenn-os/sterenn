@@ -108,6 +108,23 @@ Few sizes, so that the windows of the product line up:
   its symbol without the accent disc because it is not ours.
 - One symbol stands for one thing: a menu entry and the tools of the
   menu's pages each have their own (`tool_list.rs` has the test).
+- A state on an icon is a mark on its corner (`style::mark`, placed by
+  `style::marked` and `style::warned`), 18 px, one look in every app:
+  a quiet grey "+" for what can be added, a spinner on the same grey while
+  it is added, a green tick for what is already there (added, installed,
+  tried), "!" in the warning color for what needs a look. Green says
+  "already there" and "all right"; the accent color stays for what one
+  picks (tick boxes, tabs, a picked tile). A state never replaces the
+  symbol of a row: the mark is added to it. The color is never the only
+  sign: the symbol changes, and the caption says it too.
+- "All right" or "done" in front of a row is the green tick in a circle
+  (`style::done_icon`), as big as the list's other symbols. In a list of
+  discs, a row done keeps its disc, with the green mark on its edge
+  (the tour's last page). On a line of words (a tile's apps already
+  there), a small green tick goes before the names (`style::done_tick`).
+- A tile says what it holds on one line under its title, cut with an
+  ellipsis; the whole sentence goes to screen readers. The tile keeps its
+  height however many apps there are (`apps::Says`).
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
@@ -270,6 +287,9 @@ Few sizes, so that the windows of the product line up:
 - A title size other than the tour's and the page header's, and a page
   title outside `style::page_header_with` (centered windows apart).
 - A switch, a tick box or a radio button outside `style::switch_row`.
+- A mark or a tick made in place: a layer over an icon outside
+  `style::marked` and `style::warned`, a "done" tick other than
+  `style::done_icon` and `style::done_tick`.
 - A link other than `style::web_link` and `style::up_link`, a text button
   other than a dialog's third action, and tabs without `style::tabs`.
 - A text field other than `style::text_field` (the password and search
