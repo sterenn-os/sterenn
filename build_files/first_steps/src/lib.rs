@@ -27,6 +27,7 @@ pub mod page_keys;
 pub mod style;
 pub mod system;
 pub mod toggle;
+pub mod web_apps;
 mod whole_pixels;
 
 /// Ends the app once its window is closed, without libcosmic's own exit:
