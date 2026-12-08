@@ -1,6 +1,6 @@
 // A comet: its bright head high on the right, two tails streaming towards
 // the lower left, a straight blue ion tail and a wide, gently curved dust
-// tail, across a deep blue sky.
+// tail, across a glacier-blue sky.
 void main() {
   vec2 frag = gl_FragCoord.xy, res = iResolution, p = (frag - .5 * res) / res.y;
   vec3 col = skyBase(p);

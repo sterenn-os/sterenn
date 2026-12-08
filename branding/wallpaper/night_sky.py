@@ -12,10 +12,11 @@ scale (frame heights per radian) and where its centre sits (heights of the
 frame, y up, 0 at the centre). Before the turn north is up and east to the
 left, as on a sky chart.
 Needs numpy and pillow.
-Usage: night_sky.py IMAGE.png RA DEC TURN SCALE X Y   (draws over the image)
+Usage: night_sky.py IMAGE.png RA DEC TURN SCALE X Y [--to MAG] [--size K]
+[--gain K] [--fade Y0 Y1]   (draws over the image; see draw())
 """
+import argparse
 import math
-import sys
 
 import numpy as np
 from PIL import Image
@@ -82,14 +83,19 @@ def dots(img, x, y, radius, alpha, color):
         part[:] = part * (1 - a) + color[i] * a
 
 
-def draw(img, chart, to=FAINTEST, keep_off=(), lines=(), box=None):
+def draw(img, chart, to=FAINTEST, keep_off=(), lines=(), box=None, size=1., gain=1., fade=None):
     """Draw the stars of a chart over img (float RGB, 0 to 1). None within
     keep_off (x, y, radius), on lines (x0, y0, x1, y1) or inside box
-    (x0, y0, x1, y1), all in frame units."""
+    (x0, y0, x1, y1), all in frame units. size and gain scale the dots and
+    their light; fade (y0, y1) thins them out below y1, none left below y0,
+    as a sky does towards a lit horizon."""
     h, w = img.shape[:2]
     sky = stars(to)
     x, y, near = place(chart, sky[:, 0], sky[:, 1])
     keep = near & (np.abs(x) < w / h / 2 + .02) & (np.abs(y) < .52)
+    if fade:
+        t = np.clip((y - fade[0]) / (fade[1] - fade[0]), 0, 1)
+        keep &= np.random.default_rng(3).uniform(0, 1, len(x)) < t * t * (3 - 2 * t)
     for x0, y0, r in keep_off:
         keep &= np.hypot(x - x0, y - y0) > r
     for x0, y0, x1, y1 in lines:
@@ -98,13 +104,21 @@ def draw(img, chart, to=FAINTEST, keep_off=(), lines=(), box=None):
     if box:
         keep &= ~((x > box[0]) & (x < box[2]) & (y > box[1]) & (y < box[3]))
     x, y, mag, bv = x[keep], y[keep], sky[keep, 2], sky[keep, 3]
-    radius = np.interp(mag, [1.5, 3., 4.5, 6., 7., 8.5], [3.6, 2.7, 1.9, 1.25, .9, .6]) * h / 1440
-    alpha = np.interp(mag, [1.5, 4.5, 6., 7., 8.5], [.95, .85, .7, .5, .3])
+    radius = np.interp(mag, [1.5, 3., 4.5, 6., 7., 8.5], [3.6, 2.7, 1.9, 1.25, .9, .6]) * h / 1440 * size
+    alpha = np.interp(mag, [1.5, 4.5, 6., 7., 8.5], [.95, .85, .7, .5, .3]) * gain
     color = .62 * np.array([.93, .96, 1.]) + .38 * tint(bv)
     dots(img, (x + w / h / 2) * h, (.5 - y) * h, radius, alpha, color)
 
 
 if __name__ == "__main__":
-    picture = np.asarray(Image.open(sys.argv[1]).convert("RGB")).astype(np.float32) / 255
-    draw(picture, [float(v) for v in sys.argv[2:8]])
-    Image.fromarray((np.clip(picture, 0, 1) * 255 + .5).astype(np.uint8)).save(sys.argv[1])
+    args = argparse.ArgumentParser()
+    args.add_argument("image")
+    args.add_argument("chart", type=float, nargs=6)
+    args.add_argument("--to", type=float, default=FAINTEST)
+    args.add_argument("--size", type=float, default=1.)
+    args.add_argument("--gain", type=float, default=1.)
+    args.add_argument("--fade", type=float, nargs=2)
+    args = args.parse_args()
+    picture = np.asarray(Image.open(args.image).convert("RGB")).astype(np.float32) / 255
+    draw(picture, args.chart, to=args.to, size=args.size, gain=args.gain, fade=args.fade)
+    Image.fromarray((np.clip(picture, 0, 1) * 255 + .5).astype(np.uint8)).save(args.image)

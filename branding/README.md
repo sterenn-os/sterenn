@@ -66,30 +66,30 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
   default COSMIC wallpaper and the greeter background of its release (see
   below)
 - `sterenn-arcs.jpg`: the logo mark, left of centre, with fainter orbits
-  around it, over a sky of small stars (`wallpaper/shaders/echoes.frag`,
+  around it, on a slate-blue field with no stars (`wallpaper/shaders/echoes.frag`,
   `wallpaper/logo_mark.py`), the default before Sterenn OS Polaris, offered
   in Settings
-- `sterenn-comet.jpg`: a comet high on the right, its straight blue ion tail
-  and its wider, curved dust tail streaming towards the lower left, offered
-  in Settings
-- `sterenn-crescent.jpg`: a large night-blue planet lit from behind, only a
+- `sterenn-comet.jpg`: a comet high on the right, its straight ion tail
+  and its wider, curved dust tail streaming towards the lower left, in a
+  glacier-blue sky, offered in Settings
+- `sterenn-crescent.jpg`: a large violet planet lit from behind, only a
   thin crescent showing on its left, opening to the right, with a small
-  moon in the opening, offered in Settings
-- `sterenn-milky-way.jpg`: the Milky Way rising above the curve of a deep
-  blue planet along the bottom, its thin atmosphere glowing where its star
-  is about to rise, offered in Settings
-- `sterenn-ringed-planet.jpg`: a giant ringed planet towards the lower
-  right, its finely grooved rings sweeping across the frame and casting
-  their shadow on its cloud bands, offered in Settings
+  moon in the opening, in a violet sky, offered in Settings
+- `sterenn-milky-way.jpg`: the Milky Way, its heart rosy, rising above the
+  curve of a planet along the bottom, its thin atmosphere glowing where its
+  star is about to rise, in a dark indigo sky, offered in Settings
+- `sterenn-ringed-planet.jpg`: a giant amber planet towards the lower
+  right, its finely grooved pale gold rings sweeping across the frame and
+  casting their shadow on its cloud bands, offered in Settings
 - `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
-  from the same point of the sky, over the night-blue field and small stars
-  of the arcs wallpaper, offered in Settings
+  from the same point of the sky, in a dusk sky (azure horizon, indigo
+  above) whose fine small stars fade towards the horizon, offered in Settings
 - `sterenn-star-trails.jpg`: a long exposure in fine lines, the stars
   turning around the pole, set at the place of the release wallpapers' star
   (the Little Bear's stars draw their true arcs, Polaris the small one by
-  the pole), offered in Settings
-- `sterenn-waves.jpg`: waves of fine lines, cyan to blue, over the
-  night-blue field and small stars of the arcs wallpaper, offered in Settings
+  the pole), in a deep night with a teal glow low down, offered in Settings
+- `sterenn-waves.jpg`: waves of fine lines, sky blue to turquoise, on the
+  petrol blue of the open sea, with no stars, offered in Settings
 
 COSMIC Settings lists the wallpapers in the order of the folders on disk
 (alphabetical in the deployed image), so the file names put the release
@@ -162,20 +162,27 @@ rendered tile by tile with WebGL 2 in Playwright's headless Chromium by
 `wallpaper/shaders/render.js NAME OUT.png [WIDTH HEIGHT]`. They keep the
 top panel and the dock readable: no black edges, nothing dazzling behind
 them. Nothing bright sits in the middle either: the windows' frosted glass
-lets it through, behind their text. The sky behind them (`skyBase` in `common.glsl`) is the logo's blue,
-lighter at the top, as on the arcs and the release wallpapers.
+lets it through, behind their text. The sky behind them (`skyBase` in
+`common.glsl`) is lighter at the top, in each wallpaper's own colours.
+
+Each wallpaper has a background of its own, so that no two look alike: only
+the release wallpapers share theirs, as a series. A shader wallpaper's
+colours are in `wallpaper/shaders/NAME.palette.glsl`, read before
+`common.glsl`, whose palette and night-blue field they replace. Stars only
+where the subject is a sky: none on the arcs and the waves.
 
 The line wallpapers (waves, shooting stars, star trails) are drawn as SVG by
 `wallpaper/concept.py`, rendered by `wallpaper/render.js` and laid over their
-field (`wallpaper/shaders/field.frag`, lighter around its `GLOW`) by
-`wallpaper/compose.py lines`, with a fine grain against banding. The
-night-blue field of the arcs, release and line wallpapers is `nightField` in
+own field (`wallpaper/field.py`: a few colours mixed in OKLab, with soft
+lights) by `wallpaper/compose.py lines`, with a fine grain against banding.
+The night-blue field of the release wallpapers is `nightField` in
 `common.glsl`.
 
-The small stars of the arcs, release and line wallpapers come from
+The small stars of the release wallpapers and the shooting stars come from
 `wallpaper/night_sky.py`: a sky scattered with a fixed seed as the real one
 is, few bright stars and many faint ones, more of them towards the Milky Way,
-drawn as flat dots sized by magnitude. Each wallpaper shows the part of that
+drawn as flat dots sized by magnitude (finer on the shooting stars, and
+thinning out towards their horizon). Each wallpaper shows the part of that
 sky its chart names (the release wallpapers, the part around their
 constellation), so no two have the same stars. It uses no star catalogue:
 only the constellations of `wallpaper/stars.py` are real. The shader
