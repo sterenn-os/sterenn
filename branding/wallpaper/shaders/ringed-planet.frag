@@ -1,4 +1,4 @@
-// A giant ringed planet rising from the lower right corner, its thin rings
+// A giant amber planet rising from the lower right corner, its thin rings
 // sweeping across the frame, under a quiet night-blue sky with a few stars.
 const float TILT = .24;                          // sine of the rings' opening
 float span(float x, float a, float b, float s) { return smoothstep(a - s, a + s, x) * smoothstep(b + s, b - s, x); }
@@ -35,7 +35,7 @@ void main() {
   float m = matter(er, fwidth(er));
   float toward = dot(hit, ld);
   float shade = smoothstep(1.03, .97, sqrt(max(er * er - toward * toward, 0.))) * step(toward, 0.);
-  vec3 rc = mix(mix(BRAND, CYAN, .6), mix(mix(SKY, ICE, .45), ORCHID, .22), smoothstep(1.3, 1.98, er));
+  vec3 rc = mix(RING_IN, RING_OUT, smoothstep(1.3, 1.98, er));   // colours: ringed-planet.palette.glsl
   rc *= (.3 + .5 * m) * (1. - .92 * shade);
   float ra = m * .82;
   // the planet: soft cloud bands along the rings, the rings' shadow below them
@@ -48,15 +48,15 @@ void main() {
   float lon = atan(n.x, dot(n, vec3(0., -pole.z, pole.y)));
   float wave = lat + .025 * (fbm2(vec2(lon * 2.5, lat * 9.), 4) - .5);
   float bands = fbm2(vec2(wave * 11., 4.), 5) * .7 + .3 * fbm2(vec2(wave * 34., lon * .8), 4);
-  vec3 pc = mix(ABYSS, mix(DEEP, BRAND, .22), .2 + .75 * bands) * (.14 + .86 * day);
+  vec3 pc = mix(PLANET_LOW, PLANET_HIGH, .2 + .75 * bands) * (.14 + .86 * day);
   float under = -lat / dot(ld, pole);              // way to the ring plane, towards the light
   float sr = length(n + max(under, 0.) * ld);
   pc *= 1. - .62 * matter(sr, fwidth(sr)) * step(0., under);
-  pc += mix(SKY, ICE, .3) * pow(1. - n.z, 3.5) * (.12 + .5 * day);   // atmosphere rim
+  pc += PLANET_RIM * pow(1. - n.z, 3.5) * (.12 + .5 * day);   // atmosphere rim
   // far half of the rings, the planet, then the near half over it
   float out_ = max(r - 1., 0.) * pr;
   float side = max(0., dot(normalize(q), normalize(ld.xy)));
-  col += BRAND * .12 * exp(-out_ / .07) + mix(BRAND, CYAN, .3) * exp(-out_ / .005) * side * .14;
+  col += PLANET_AIR * .12 * exp(-out_ / .07) + mix(PLANET_AIR, PLANET_RIM, .3) * exp(-out_ / .005) * side * .14;
   if (hit.z <= 0.) col = mix(col, rc, ra);
   col = mix(col, pc, body);
   if (hit.z > 0.) col = mix(col, rc, ra);
