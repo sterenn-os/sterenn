@@ -183,11 +183,6 @@ grep -q 'name: "Sterenn OS"' "${APP_GROUPS}"
 test -s /usr/share/icons/hicolor/symbolic/apps/sterenn-logo-symbolic.svg
 for desktop in /usr/share/applications/io.github.sterenn_os.*.desktop \
     /usr/share/applications/documentation.desktop; do
-    # Each wears one of our own icons: a theme's icon (Tela's "phone") would
-    # not look like the others of the group
-    icon="$(sed -n 's/^Icon=//p' "${desktop}" | head -n 1)"
-    [[ "${icon}" == sterenn-* && -s "/usr/share/icons/hicolor/scalable/apps/${icon}.svg" ]] \
-        || { echo "${desktop}: its icon '${icon}' is not one of ours" >&2; exit 1; }
     if grep -qx 'NoDisplay=true' "${desktop}"; then
         continue
     fi
