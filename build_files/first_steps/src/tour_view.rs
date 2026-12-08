@@ -232,9 +232,7 @@ impl<T: Tour> App<T> {
                         thing.symbol()
                     };
                     settings::item_row(vec![
-                        widget::container(style::icon_disc(symbol, 32))
-                            .center_x(ROW_START)
-                            .into(),
+                        row_disc(symbol),
                         two_lines(text::heading(tr(title)).into(), tr(caption)),
                         button.into(),
                     ])
@@ -473,35 +471,49 @@ impl<T: Tour> App<T> {
     }
 
     /// What this computer needs, found by system::computer(): only what
-    /// asks for an action (Control Center has the rest)
-    pub(super) fn computer_rows<'a>(&'a self, space_s: u16) -> Vec<Element<'a, Message>> {
+    /// asks for an action (Control Center has the rest). Each with its short
+    /// name, which the last page lists when there are several.
+    pub(super) fn computer_rows<'a>(
+        &'a self,
+        space_s: u16,
+    ) -> Vec<(&'static str, Element<'a, Message>)> {
         let Some(computer) = &self.computer else {
             return Vec::new();
         };
-        let item =
-            |done: bool, title: String, caption: String, end: Option<Element<'a, Message>>| {
-                let mut text_column = widget::column::with_capacity(2)
-                    .spacing(2)
-                    .push(text::heading(title))
-                    .width(Length::Fill);
-                if !caption.is_empty() {
-                    text_column = text_column.push(dim_caption(caption).wrapping(Wrapping::Word));
-                }
-                let mut items = vec![state_icon(done), text_column.into()];
-                items.extend(end);
-                Element::from(settings::item_row(items).spacing(space_s))
+        // Something to do: its symbol on a disc, as Control Center shows it
+        let item = |symbol: Option<&'static str>,
+                    title: String,
+                    caption: String,
+                    end: Option<Element<'a, Message>>| {
+            let mut text_column = widget::column::with_capacity(2)
+                .spacing(2)
+                .push(text::heading(title))
+                .width(Length::Fill);
+            if !caption.is_empty() {
+                text_column = text_column.push(dim_caption(caption).wrapping(Wrapping::Word));
+            }
+            let start = match symbol {
+                Some(symbol) => row_disc(symbol),
+                None => state_icon(true),
             };
+            let mut items = vec![start, text_column.into()];
+            items.extend(end);
+            Element::from(settings::item_row(items).spacing(space_s))
+        };
         let mut rows = Vec::new();
         if computer.online == Some(false) {
-            rows.push(item(
-                false,
-                tr("No internet connection").to_owned(),
-                tr("Apps and updates need it.").to_owned(),
-                Some(action_button(
-                    "Network settings",
-                    "Network settings",
-                    &Action::Launch(&["cosmic-settings", "network"]),
-                )),
+            rows.push((
+                "Internet connection",
+                item(
+                    Some("network-offline-symbolic"),
+                    tr("No internet connection").to_owned(),
+                    tr("Apps and updates need it.").to_owned(),
+                    Some(action_button(
+                        "Network settings",
+                        "Network settings",
+                        &Action::Launch(&["cosmic-settings", "network"]),
+                    )),
+                ),
             ));
         }
         match (computer.nvidia, &self.nvidia) {
@@ -511,31 +523,33 @@ impl<T: Tour> App<T> {
                     caption.push(' ');
                     caption.push_str(tr("At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."));
                 }
-                rows.push(item(
-                    true,
-                    tr("NVIDIA graphics card").to_owned(),
-                    caption,
-                    None,
+                rows.push((
+                    "NVIDIA graphics card",
+                    item(None, tr("NVIDIA graphics card").to_owned(), caption, None),
                 ));
             }
             (Some(false), state) => {
                 let switching = *state == Nvidia::Switching;
-                rows.push(item(
-                    false,
-                    tr("NVIDIA graphics card").to_owned(),
-                    tr(if switching {
-                        "Downloading the NVIDIA edition… This can take a while."
-                    } else {
-                        "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
-                    })
-                    .to_owned(),
-                    Some(
-                        widget::button::suggested(tr("Switch"))
-                            .on_press_maybe(
-                                (!switching && Path::new(system::UPDATES_HELPER).exists())
-                                    .then_some(Message::SwitchNvidia),
-                            )
-                            .into(),
+                rows.push((
+                    "NVIDIA graphics card",
+                    item(
+                        Some("pci-card-symbolic"),
+                        tr("NVIDIA graphics card").to_owned(),
+                        tr(if switching {
+                            "Downloading the NVIDIA edition… This can take a while."
+                        } else {
+                            "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+                        })
+                        .to_owned(),
+                        // (Get started is the page's suggested button)
+                        Some(
+                            widget::button::standard(tr("Switch"))
+                                .on_press_maybe(
+                                    (!switching && Path::new(system::UPDATES_HELPER).exists())
+                                        .then_some(Message::SwitchNvidia),
+                                )
+                                .into(),
+                        ),
                     ),
                 ));
             }
@@ -544,30 +558,36 @@ impl<T: Tour> App<T> {
         if let Some(devices) = &computer.firmware
             && !devices.is_empty()
         {
-            rows.push(item(
-                false,
-                tr("Firmware updates are available").to_owned(),
-                devices.join(", "),
-                Some(action_button(
-                    "Open Firmware",
-                    "Open Firmware",
-                    &Action::Launch(FIRMWARE),
-                )),
+            rows.push((
+                "Firmware",
+                item(
+                    Some("application-x-firmware-symbolic"),
+                    tr("Firmware updates are available").to_owned(),
+                    devices.join(", "),
+                    Some(action_button(
+                        "Open Firmware",
+                        "Open Firmware",
+                        &Action::Launch(FIRMWARE),
+                    )),
+                ),
             ));
         }
         if let Some(on) = computer.battery_limit {
-            rows.push(style::switch_row(
-                settings::item_row(vec![
-                    row_icon("battery-level-80-symbolic"),
-                    two_lines(
-                        text::heading(tr("Take care of the battery")).into(),
-                        tr("Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."),
-                    ),
-                    widget::toggler(on).on_toggle(Message::Battery).into(),
-                ])
-                .spacing(space_s),
-                tr("Take care of the battery"),
-                Some(Message::Battery(!on)),
+            rows.push((
+                "Battery",
+                style::switch_row(
+                    settings::item_row(vec![
+                        row_disc("battery-level-80-symbolic"),
+                        two_lines(
+                            text::heading(tr("Take care of the battery")).into(),
+                            tr("Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."),
+                        ),
+                        widget::toggler(on).on_toggle(Message::Battery).into(),
+                    ])
+                    .spacing(space_s),
+                    tr("Take care of the battery"),
+                    Some(Message::Battery(!on)),
+                ),
             ));
         }
         rows
@@ -709,56 +729,79 @@ impl<T: Tour> App<T> {
     }
 
     pub(super) fn ready_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+        // What is done, in one row: the look, the apps, and what works
+        // differently from other systems
         let mut done = Vec::new();
-        let check = |title: String, caption: Option<String>| -> Element<'a, Message> {
-            let mut column = widget::column::with_capacity(2)
-                .spacing(2)
-                .push(text::heading(title));
-            if let Some(caption) = caption {
-                column = column.push(dim_caption(caption).wrapping(Wrapping::Word));
-            }
-            settings::item_row(vec![state_icon(true), column.width(Length::Fill).into()])
-                .spacing(space_s)
-                .into()
-        };
         if self.look_changed {
-            done.push(check(tr("Your look is set").to_owned(), None));
+            done.push(tr("Your look is set.").to_owned());
         }
         match (&self.install, self.install_count()) {
-            (_, Some((finished, all))) => {
-                done.push(check(
-                    fill(
-                        &fill(tr("Installing: {} of {}"), &finished.to_string()),
-                        &all.to_string(),
-                    ),
-                    Some(tr("They show up in the app library as they arrive.").to_owned()),
-                ));
-            }
-            (Install::Done, _) => done.push(check(tr("Your apps are installed").to_owned(), None)),
+            (_, Some((finished, all))) => done.push(fill(
+                &fill(
+                    tr("Your apps are installing: {} of {}."),
+                    &finished.to_string(),
+                ),
+                &all.to_string(),
+            )),
+            (Install::Done, _) => done.push(tr("Your apps are installed.").to_owned()),
             _ => {}
         }
-        // What works differently from other systems
-        done.push(check(
-            tr("Everything updates by itself").to_owned(),
-            Some(
-                tr("In the background, applied at the next restart. The previous version stays one click away.")
-                    .to_owned(),
-            ),
-        ));
-        let backups = settings::item_row(vec![
-            app_icon("org.gnome.DejaDup"),
-            two_lines(
-                text::heading(tr("Protect your files")).into(),
-                tr("Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."),
-            ),
-            widget::button::standard(tr("Set up backups"))
-                .on_press_maybe(
-                    in_path("deja-dup")
-                        .then_some(Message::Run("Set up backups", Action::Launch(&["deja-dup"]))),
-                )
+        done.push(tr("Updates happen in the background and apply at the next restart.").to_owned());
+        let done = settings::item_row(vec![
+            state_icon(true),
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(text::heading(tr("Everything updates by itself")))
+                .push(dim_caption(done.join(" ")).wrapping(Wrapping::Word))
+                .width(Length::Fill)
                 .into(),
         ])
         .spacing(space_s);
+        // What the computer needs: several things in one row, so that the
+        // family and the guide stay in sight (Show lists them)
+        let mut computer = self.computer_rows(space_s);
+        if computer.len() >= 2 && !self.computer_shown {
+            let names: Vec<&str> = computer.iter().map(|(name, _)| tr(name)).collect();
+            computer = vec![(
+                "",
+                settings::item_row(vec![
+                    row_disc("computer-symbolic"),
+                    widget::column::with_capacity(2)
+                        .spacing(2)
+                        .push(text::heading(fill(
+                            tr("{} things to look at on this computer"),
+                            &names.len().to_string(),
+                        )))
+                        .push(dim_caption(names.join(", ")).wrapping(Wrapping::Word))
+                        .width(Length::Fill)
+                        .into(),
+                    widget::button::standard(tr("Show"))
+                        .on_press(Message::ShowComputer)
+                        .into(),
+                ])
+                .spacing(space_s)
+                .into(),
+            )];
+        }
+        let computer: Vec<Element<'a, Message>> =
+            computer.into_iter().map(|(_, row)| row).collect();
+        // For the parents (administrators): the people's accounts, the
+        // children's with their limits
+        let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
+            settings::item_row(vec![
+                app_icon("sterenn-parental-controls"),
+                two_lines(
+                    text::heading(tr("Who uses this computer?")).into(),
+                    tr("An account for each person. For the children: screen time, allowed sites and apps."),
+                ),
+                action_button(
+                    "Set up",
+                    "Who uses this computer?",
+                    &Action::Launch(&[PARENTAL, "--family"]),
+                ),
+            ])
+            .spacing(space_s)
+        });
         let belongings = settings::item_row(vec![
             app_icon("sterenn-tour-files"),
             two_lines(
@@ -772,41 +815,40 @@ impl<T: Tour> App<T> {
             ),
         ])
         .spacing(space_s);
-        // For the parents (administrators): the people's accounts, the
-        // children's with their limits
-        let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
-            settings::item_row(vec![
-                app_icon("sterenn-parental-controls"),
-                two_lines(
-                    text::heading(tr("Who uses this computer?")).into(),
-                    tr("An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."),
-                ),
-                action_button(
-                    "Configure",
-                    "Who uses this computer?",
-                    &Action::Launch(&[PARENTAL, "--family"]),
-                ),
-            ])
-            .spacing(space_s)
-        });
+        // (Control Center's symbol for its Protect your files tool)
+        let backups = settings::item_row(vec![
+            row_disc("security-high-symbolic"),
+            two_lines(
+                text::heading(tr("Protect your files")).into(),
+                tr("An automatic copy of your files, on a USB drive, your network or online."),
+            ),
+            widget::button::standard(tr("Set up"))
+                .on_press_maybe(in_path("deja-dup").then_some(Message::Run(
+                    "Protect your files",
+                    Action::Launch(&["deja-dup"]),
+                )))
+                .into(),
+        ])
+        .spacing(space_s);
         // (An install that did not work: a dialog, see App::dialog)
-        let mut column = widget::column::with_capacity(4).spacing(space_s);
-        let computer = self.computer_rows(space_s);
-        column = column.push(section(done));
+        let mut column = widget::column::with_capacity(4)
+            .spacing(space_s)
+            .push(settings::section().add(done));
         if !computer.is_empty() {
             column = column.push(section(computer));
         }
-        let mut things = settings::section().add(backups).add(belongings);
+        let mut things = settings::section();
         if let Some(parental) = parental {
             things = things.add(parental);
         }
-        // The documentation, as a link on the last line
+        let things = things.add(belongings).add(backups);
+        // Where the tour stays, and the documentation as a link
         let last_line = widget::row::with_capacity(2)
             .spacing(space_s)
             .align_y(Alignment::Center)
             .push(
                 text::caption(tr(
-                    "This tour and the Keyboard shortcuts app stay in the app library.",
+                    "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”.",
                 ))
                 .wrapping(Wrapping::Word)
                 // (the link keeps its words on one line, the sentence wraps)
@@ -820,6 +862,14 @@ impl<T: Tour> App<T> {
             .center_x(Length::Fill);
         column.push(things).push(last_line).into()
     }
+}
+
+/// A symbol on an accent disc in front of a row, as on the "Try it" page,
+/// where an app's icon would stand
+pub(super) fn row_disc<'a>(symbol: &'static str) -> Element<'a, Message> {
+    widget::container(style::icon_disc(symbol, 32))
+        .center_x(ROW_START)
+        .into()
 }
 
 /// The origin cards: a tile, with an accent border when chosen

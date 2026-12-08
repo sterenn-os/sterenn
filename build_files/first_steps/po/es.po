@@ -17,6 +17,12 @@ msgstr "Cerrar"
 msgid "Later"
 msgstr "Más tarde"
 
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr "«Más tarde» cierra el recorrido: vuelve una vez, en tu próximo inicio de sesión."
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr "«Más tarde» cierra el recorrido: se queda en tus aplicaciones como «Primeros pasos»."
+
 msgid "Step {} of {}"
 msgstr "Paso {} de {}"
 
@@ -41,6 +47,9 @@ msgstr "Abrir COSMIC Store"
 msgid "Protect your files"
 msgstr "Proteger tus archivos"
 
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr "Una copia automática de tus archivos, en una memoria USB, tu red o en línea."
+
 msgid "Tile your windows"
 msgstr "Organizar tus ventanas en mosaico"
 
@@ -52,6 +61,9 @@ msgstr "Activar o desactivar el mosaico"
 
 msgid "Sterenn OS guide"
 msgstr "Guía de Sterenn OS"
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
+msgstr "Este recorrido se queda en tus aplicaciones como «Primeros pasos», junto a «Atajos de teclado»."
 
 msgid "Open"
 msgstr "Abrir"
@@ -254,9 +266,6 @@ msgstr "Seguir probando"
 msgid "Installing your apps: {} of {}"
 msgstr "Instalando tus aplicaciones: {} de {}"
 
-msgid "They show up in the app library as they arrive."
-msgstr "Aparecen en la biblioteca de aplicaciones a medida que llegan."
-
 msgid "Theme"
 msgstr "Tema"
 
@@ -302,8 +311,8 @@ msgstr "Configuración de red"
 msgid "NVIDIA graphics card"
 msgstr "Tarjeta gráfica NVIDIA"
 
-msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
-msgstr "La edición NVIDIA de Sterenn OS incluye su controlador: unos 4 GB de descarga, y se inicia en el siguiente reinicio."
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+msgstr "La edición NVIDIA incluye su controlador: unos 4 GB de descarga, activa desde el siguiente reinicio."
 
 msgid "Switch"
 msgstr "Cambiar"
@@ -329,6 +338,21 @@ msgstr "Cuidar la batería"
 msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
 msgstr "Dejar de cargar al 80 % cuando el portátil está siempre enchufado: la batería dura más."
 
+msgid "{} things to look at on this computer"
+msgstr "{} cosas que revisar en este ordenador"
+
+msgid "Internet connection"
+msgstr "Conexión a Internet"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Battery"
+msgstr "Batería"
+
+msgid "Show"
+msgstr "Mostrar"
+
 msgid "Screen scale"
 msgstr "Escala de la pantalla"
 
@@ -346,21 +370,6 @@ msgstr "Activar"
 
 msgid "Turn off"
 msgstr "Desactivar"
-
-msgid "Your look is set"
-msgstr "Tu apariencia está lista"
-
-msgid "Your apps are installed"
-msgstr "Tus aplicaciones están instaladas"
-
-msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
-msgstr "Activa las copias de seguridad automáticas: Déjà Dup guarda una copia de tu carpeta personal en una memoria USB, tu red o en línea."
-
-msgid "Set up backups"
-msgstr "Configurar copias de seguridad"
-
-msgid "This tour and the Keyboard shortcuts app stay in the app library."
-msgstr "Este recorrido y la aplicación Atajos de teclado siguen en la biblioteca de aplicaciones."
 
 msgid "“{}” does not install here"
 msgstr "«{}» no se instala aquí"
@@ -515,8 +524,8 @@ msgstr "El primer botón de la barra, abajo a la izquierda. Super + A también l
 msgid "Search"
 msgstr "Buscar"
 
-msgid "The button next to it, or the Super key: type the name of an app, then Enter."
-msgstr "El botón de al lado, o la tecla Super: escribe el nombre de una aplicación y luego Intro."
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
+msgstr "El botón de al lado, o la tecla Super (la del logotipo de Windows): escribe el nombre de una aplicación y luego Intro."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "El icono de Sterenn OS, el primero del dock: actualizaciones, copias de seguridad, impresoras y ayuda."
@@ -761,8 +770,23 @@ msgstr "Recomendadas: las más usadas en Linux."
 msgid "Everything updates by itself"
 msgstr "Todo se actualiza solo"
 
-msgid "In the background, applied at the next restart. The previous version stays one click away."
-msgstr "En segundo plano, se aplica en el próximo reinicio. La versión anterior queda a un clic."
+msgid "Your look is set."
+msgstr "Tu apariencia está lista."
+
+msgid "Your apps are installing: {} of {}."
+msgstr "Tus aplicaciones se están instalando: {} de {}."
+
+msgid "Your apps are installed."
+msgstr "Tus aplicaciones están instaladas."
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr "Las actualizaciones se hacen en segundo plano y se aplican en el próximo reinicio."
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr "Una cuenta para cada persona. Para los niños: tiempo de pantalla, sitios y aplicaciones permitidos."
+
+msgid "Set up"
+msgstr "Configurar"
 
 msgid "Files, photos from a phone, bookmarks and email from before"
 msgstr "Archivos, fotos del móvil, marcadores y correo de antes"
@@ -1003,12 +1027,6 @@ msgstr "WhatsApp, Netflix, Gmail…"
 
 msgid "Who uses this computer?"
 msgstr "¿Quién usa este ordenador?"
-
-msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr "Una cuenta para cada persona y, para los niños: tiempo de pantalla, hora de dormir, sitios filtrados y las aplicaciones que permitas."
-
-msgid "Configure"
-msgstr "Configurar"
 
 msgid "Every shortcut: Super + F1."
 msgstr "Todos los atajos: Super + F1."

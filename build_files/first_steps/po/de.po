@@ -17,6 +17,12 @@ msgstr "Schließen"
 msgid "Later"
 msgstr "Später"
 
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr "„Später“ schließt die Tour: Bei Ihrer nächsten Anmeldung öffnet sie sich noch einmal."
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr "„Später“ schließt die Tour: Sie bleibt in Ihren Apps als „Erste Schritte“."
+
 msgid "Step {} of {}"
 msgstr "Schritt {} von {}"
 
@@ -41,6 +47,9 @@ msgstr "COSMIC Store öffnen"
 msgid "Protect your files"
 msgstr "Dateien schützen"
 
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr "Eine automatische Kopie Ihrer Dateien, auf einem USB-Stick, im Netzwerk oder online."
+
 msgid "Tile your windows"
 msgstr "Fenster kacheln"
 
@@ -52,6 +61,9 @@ msgstr "Kacheln ein- oder ausschalten"
 
 msgid "Sterenn OS guide"
 msgstr "Anleitung für Sterenn OS"
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
+msgstr "Diese Tour bleibt in Ihren Apps als „Erste Schritte“, neben „Tastenkürzel“."
 
 msgid "Open"
 msgstr "Öffnen"
@@ -254,9 +266,6 @@ msgstr "Weiter ausprobieren"
 msgid "Installing your apps: {} of {}"
 msgstr "Ihre Apps werden installiert: {} von {}"
 
-msgid "They show up in the app library as they arrive."
-msgstr "Sie erscheinen nach und nach in der App-Bibliothek."
-
 msgid "Theme"
 msgstr "Design"
 
@@ -302,8 +311,8 @@ msgstr "Netzwerkeinstellungen"
 msgid "NVIDIA graphics card"
 msgstr "NVIDIA-Grafikkarte"
 
-msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
-msgstr "Die NVIDIA-Ausgabe von Sterenn OS enthält ihren Treiber: etwa 4 GB zum Herunterladen, danach startet sie beim nächsten Neustart."
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+msgstr "Die NVIDIA-Ausgabe enthält ihren Treiber: etwa 4 GB zum Herunterladen, aktiv ab dem nächsten Neustart."
 
 msgid "Switch"
 msgstr "Wechseln"
@@ -329,6 +338,21 @@ msgstr "Den Akku schonen"
 msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
 msgstr "Das Laden bei 80 % beenden, wenn der Laptop angeschlossen bleibt: Der Akku hält länger."
 
+msgid "{} things to look at on this computer"
+msgstr "{} Dinge an diesem Computer ansehen"
+
+msgid "Internet connection"
+msgstr "Internetverbindung"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Battery"
+msgstr "Akku"
+
+msgid "Show"
+msgstr "Anzeigen"
+
 msgid "Screen scale"
 msgstr "Bildschirmskalierung"
 
@@ -346,21 +370,6 @@ msgstr "Einschalten"
 
 msgid "Turn off"
 msgstr "Ausschalten"
-
-msgid "Your look is set"
-msgstr "Ihr Aussehen ist eingestellt"
-
-msgid "Your apps are installed"
-msgstr "Ihre Apps sind installiert"
-
-msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
-msgstr "Schalten Sie automatische Sicherungen ein: Déjà Dup bewahrt eine Kopie Ihres persönlichen Ordners auf einem USB-Stick, im Netzwerk oder online auf."
-
-msgid "Set up backups"
-msgstr "Sicherungen einrichten"
-
-msgid "This tour and the Keyboard shortcuts app stay in the app library."
-msgstr "Diese Tour und die App Tastenkürzel bleiben in der App-Bibliothek."
 
 msgid "“{}” does not install here"
 msgstr "„{}“ lässt sich hier nicht installieren"
@@ -515,8 +524,8 @@ msgstr "Die erste Schaltfläche der Leiste, unten links. Super + A öffnet sie a
 msgid "Search"
 msgstr "Suchen"
 
-msgid "The button next to it, or the Super key: type the name of an app, then Enter."
-msgstr "Die Schaltfläche daneben oder die Super-Taste: den Namen einer App tippen, dann die Eingabetaste."
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
+msgstr "Die Schaltfläche daneben oder die Super-Taste (die mit dem Windows-Logo): den Namen einer App tippen, dann die Eingabetaste."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "Das Symbol von Sterenn OS, das erste im Dock: Updates, Sicherungen, Drucker und Hilfe."
@@ -761,8 +770,23 @@ msgstr "Empfohlen: die unter Linux meistgenutzten."
 msgid "Everything updates by itself"
 msgstr "Alles aktualisiert sich von selbst"
 
-msgid "In the background, applied at the next restart. The previous version stays one click away."
-msgstr "Im Hintergrund, beim nächsten Neustart übernommen. Die vorherige Version bleibt einen Klick entfernt."
+msgid "Your look is set."
+msgstr "Ihr Aussehen ist eingestellt."
+
+msgid "Your apps are installing: {} of {}."
+msgstr "Ihre Apps werden installiert: {} von {}."
+
+msgid "Your apps are installed."
+msgstr "Ihre Apps sind installiert."
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr "Updates laufen im Hintergrund und werden beim nächsten Neustart übernommen."
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr "Ein Konto für jede Person. Für die Kinder: Bildschirmzeit, erlaubte Websites und Apps."
+
+msgid "Set up"
+msgstr "Einrichten"
 
 msgid "Files, photos from a phone, bookmarks and email from before"
 msgstr "Dateien, Fotos vom Handy, Lesezeichen und E-Mails von früher"
@@ -1003,12 +1027,6 @@ msgstr "WhatsApp, Netflix, Gmail…"
 
 msgid "Who uses this computer?"
 msgstr "Wer nutzt diesen Computer?"
-
-msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr "Ein Konto für jede Person, und für die Kinder: Bildschirmzeit, Schlafenszeit, gefilterte Websites und die Apps, die Sie erlauben."
-
-msgid "Configure"
-msgstr "Einrichten"
 
 msgid "Every shortcut: Super + F1."
 msgstr "Alle Tastenkürzel: Super + F1."

@@ -90,6 +90,16 @@ pub fn tour_read(name: &str) -> Option<String> {
         .map(|value| value.trim().to_owned())
 }
 
+/// Takes one away (nothing to do when it is not there)
+pub fn tour_forget(name: &str) {
+    let path = config_dir().join("sterenn").join(name);
+    if let Err(error) = std::fs::remove_file(path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        eprintln!("Could not remove {name}: {error}");
+    }
+}
+
 pub fn tour_write(name: &str, value: &str) {
     let dir = config_dir().join("sterenn");
     if let Err(error) =

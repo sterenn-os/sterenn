@@ -476,6 +476,16 @@ pub(super) fn bearings(origin: Option<Origin>) -> Page {
     }
 }
 
+/// sterenn-first-steps-autostart opens the tour at a login when this file
+/// is in ~/.config/sterenn, and takes it away
+pub(super) const PENDING: &str = "first-steps-pending";
+/// Later was pressed once: the tour came back, and comes back no more
+pub(super) const LATER_USED: &str = "first-steps-later";
+
+/// Under the first page: what Later does (Message::Later)
+const LATER_ONCE: &str = "“Later” closes the tour: it comes back once, at your next login.";
+const LATER_STAYS: &str = "“Later” closes the tour: it stays in your apps as “First steps”.";
+
 /// Under the bearings: where the other shortcuts are
 pub(super) const SHORTCUTS_NOTE: &str = "Every shortcut: Super + F1.";
 
@@ -556,13 +566,20 @@ pub(super) fn pages(
             if let Some(child) = child {
                 return tour_child::pages(child);
             }
-            let welcome = Page::new(
-                "Welcome to Sterenn OS",
-                Some(
-                    "Your system is installed and ready. Where do you come from? The tour adapts to you.",
-                ),
-                Body::Origin,
-            );
+            let welcome = Page {
+                note: Some(if system::tour_read(LATER_USED).is_some() {
+                    LATER_STAYS
+                } else {
+                    LATER_ONCE
+                }),
+                ..Page::new(
+                    "Welcome to Sterenn OS",
+                    Some(
+                        "Your system is installed and ready. Where do you come from? The tour adapts to you.",
+                    ),
+                    Body::Origin,
+                )
+            };
             let ready = Page::new(
                 "You are ready",
                 Some("What is done, and what is left for when you want."),
@@ -628,6 +645,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Next",
     "Close",
     "Later",
+    LATER_ONCE,
+    LATER_STAYS,
     "Step {} of {}",
     "First steps",
     "Open",
@@ -643,7 +662,6 @@ pub(super) const TEXTS: &[&str] = &[
     "I know it well",
     "I know it well: a shorter tour, in three steps.",
     "Installing your apps: {} of {}",
-    "They show up in the app library as they arrive.",
     // Look
     "Theme",
     "Dark",
@@ -664,7 +682,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Apps and updates need it.",
     "Network settings",
     "NVIDIA graphics card",
-    "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart.",
+    "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart.",
     "Switch",
     "Downloading the NVIDIA edition… This can take a while.",
     "The NVIDIA edition starts at the next restart.",
@@ -673,6 +691,12 @@ pub(super) const TEXTS: &[&str] = &[
     "Open Firmware",
     "Take care of the battery",
     "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer.",
+    // (the row that names them when there are several)
+    "{} things to look at on this computer",
+    "Internet connection",
+    "Firmware",
+    "Battery",
+    "Show",
     "Screen scale",
     "Text and windows too small or too big? Change the scale of the screen.",
     "Display settings",
@@ -685,21 +709,21 @@ pub(super) const TEXTS: &[&str] = &[
     "Turn on",
     "Turn off",
     // Ready
-    "Your look is set",
-    "Your apps are installed",
     "Everything updates by itself",
-    "In the background, applied at the next restart. The previous version stays one click away.",
+    "Your look is set.",
+    "Your apps are installing: {} of {}.",
+    "Your apps are installed.",
+    "Updates happen in the background and apply at the next restart.",
+    "Who uses this computer?",
+    "An account for each person. For the children: screen time, allowed sites and apps.",
+    "Set up",
     "Bring your things",
     "Files, photos from a phone, bookmarks and email from before",
     "Show me how",
     "Protect your files",
-    "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online.",
-    "Set up backups",
-    "Who uses this computer?",
-    "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow.",
-    "Configure",
+    "An automatic copy of your files, on a USB drive, your network or online.",
     "Sterenn OS guide",
-    "This tour and the Keyboard shortcuts app stay in the app library.",
+    "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”.",
     // Files that do not install here
     "“{}” does not install here",
     "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative.",

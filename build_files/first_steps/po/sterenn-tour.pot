@@ -19,6 +19,12 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr ""
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr ""
+
 msgid "Step {} of {}"
 msgstr ""
 
@@ -43,6 +49,9 @@ msgstr ""
 msgid "Protect your files"
 msgstr ""
 
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr ""
+
 msgid "Tile your windows"
 msgstr ""
 
@@ -53,6 +62,9 @@ msgstr ""
 
 
 msgid "Sterenn OS guide"
+msgstr ""
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
 msgstr ""
 
 msgid "Open"
@@ -256,9 +268,6 @@ msgstr ""
 msgid "Installing your apps: {} of {}"
 msgstr ""
 
-msgid "They show up in the app library as they arrive."
-msgstr ""
-
 msgid "Theme"
 msgstr ""
 
@@ -304,7 +313,7 @@ msgstr ""
 msgid "NVIDIA graphics card"
 msgstr ""
 
-msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
 msgstr ""
 
 msgid "Switch"
@@ -331,6 +340,21 @@ msgstr ""
 msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
 msgstr ""
 
+msgid "{} things to look at on this computer"
+msgstr ""
+
+msgid "Internet connection"
+msgstr ""
+
+msgid "Firmware"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
 msgid "Screen scale"
 msgstr ""
 
@@ -347,21 +371,6 @@ msgid "Turn on"
 msgstr ""
 
 msgid "Turn off"
-msgstr ""
-
-msgid "Your look is set"
-msgstr ""
-
-msgid "Your apps are installed"
-msgstr ""
-
-msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
-msgstr ""
-
-msgid "Set up backups"
-msgstr ""
-
-msgid "This tour and the Keyboard shortcuts app stay in the app library."
 msgstr ""
 
 msgid "“{}” does not install here"
@@ -517,7 +526,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-msgid "The button next to it, or the Super key: type the name of an app, then Enter."
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr ""
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
@@ -763,7 +772,22 @@ msgstr ""
 msgid "Everything updates by itself"
 msgstr ""
 
-msgid "In the background, applied at the next restart. The previous version stays one click away."
+msgid "Your look is set."
+msgstr ""
+
+msgid "Your apps are installing: {} of {}."
+msgstr ""
+
+msgid "Your apps are installed."
+msgstr ""
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr ""
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr ""
+
+msgid "Set up"
 msgstr ""
 
 msgid "Files, photos from a phone, bookmarks and email from before"
@@ -1004,12 +1028,6 @@ msgid "WhatsApp, Netflix, Gmail…"
 msgstr ""
 
 msgid "Who uses this computer?"
-msgstr ""
-
-msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr ""
-
-msgid "Configure"
 msgstr ""
 
 msgid "Every shortcut: Super + F1."
