@@ -118,9 +118,10 @@ Few sizes, so that the windows of the product line up:
   symbol of a row: the mark is added to it. The color is never the only
   sign: the symbol changes, and the caption says it too.
 - "All right" or "done" in front of a row is the green tick in a circle
-  (`style::done_icon`), as big as the list's other symbols. On a line of
-  words (a tile's apps already there), a small green tick goes before the
-  names (`style::done_tick`).
+  (`style::done_icon`), as big as the list's other symbols. In a list of
+  discs, a row done keeps its disc, with the green mark on its edge
+  (the tour's last page). On a line of words (a tile's apps already
+  there), a small green tick goes before the names (`style::done_tick`).
 - A tile says what it holds on one line under its title, cut with an
   ellipsis; the whole sentence goes to screen readers. The tile keeps its
   height however many apps there are (`apps::Says`).
