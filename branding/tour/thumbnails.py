@@ -1,4 +1,8 @@
 #!/usr/bin/python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0"]
+# ///
 """Small copies of the wallpapers, for the first steps tour's "Make it yours"
 page (build_files/first_steps): decoding the 5K originals would make the
 page slow and heavy. 224 x 126 (shown at 92 x 52, sharp on HiDPI screens);

@@ -19,8 +19,8 @@ decisions are made is in [GOVERNANCE.md](GOVERNANCE.md).
 1. Open a pull request against `main`. Everything in the repository is in
    English: code, comments, docs and commit messages.
 2. CI builds the image, installs it in a virtual machine, boots it and checks
-   the desktop (screenshots in the run summary); shell scripts and workflows
-   are linted. A pull request is merged once this is green.
+   the desktop (screenshots in the run summary); shell scripts, Python
+   scripts and workflows are linted. A pull request is merged once this is green.
 3. Pull requests are squash-merged.
 
 No personal information goes in the repository, which is public: commit

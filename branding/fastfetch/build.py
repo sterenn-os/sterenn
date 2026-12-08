@@ -1,4 +1,8 @@
 #!/usr/bin/python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1"]
+# ///
 """Write the Sterenn OS logo as terminal art for fastfetch.
 
 Writes system_files/usr/share/ublue-os/fastfetch/sterenn-{dark,light}.txt

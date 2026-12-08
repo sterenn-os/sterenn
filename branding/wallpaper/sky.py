@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
+# ///
 """Background layer of the Sterenn OS wallpaper: sky gradient, a procedural
 Milky Way (domain-warped fractal noise, ridged-noise dust lanes) and stars.
 Writes sky.png, 5120x2880.
@@ -6,7 +10,7 @@ Needs numpy, pillow and scipy.
 """
 import numpy as np, math, sys
 from PIL import Image
-from scipy.ndimage import map_coordinates, gaussian_filter
+from scipy.ndimage import gaussian_filter
 W, H = 5120, 2880
 S = 2  # nebula computed at half res, then upscaled
 w, h = W//S, H//S

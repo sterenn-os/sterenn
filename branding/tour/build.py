@@ -1,4 +1,8 @@
 #!/usr/bin/python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["pillow==13.0.0"]
+# ///
 """Illustrations of the Sterenn OS tours (build_files/first_steps).
 
 - tour-welcome.svg (600 x 220), written to system_files/usr/share/sterenn:

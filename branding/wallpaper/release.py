@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
+# ///
 """The release wallpapers: one per Sterenn OS release, after its star
 (build_files/release-names), each its release's default wallpaper. They
 make a series:

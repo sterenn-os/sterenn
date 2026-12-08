@@ -1,7 +1,7 @@
 name: Lint
 # Static checks of pull requests, in about a minute: shellcheck on every shell
-# script and rustfmt on the Rust programs (tests/lint.sh), and actionlint and
-# zizmor on the workflows, so a script mistake
+# script and rustfmt on the Rust programs (tests/lint.sh), ruff on the Python
+# scripts, and actionlint and zizmor on the workflows, so a script mistake
 # shows before the image build and its boot test end. The website's links
 # are checked too, with the pages of it the apps open. A change to the Rust
 # dependencies is checked with cargo deny (deny.toml). A change to the Renovate
@@ -16,6 +16,8 @@ on:
       - main
     paths:
       - '**.sh'
+      - '**.py'
+      - 'ruff.toml'
       - 'build_files/**.rs'
       - 'build_files/**/Cargo.toml'
       - 'build_files/**/Cargo.lock'
@@ -77,6 +79,13 @@ jobs:
         uses: docker://ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
         with:
           args: --offline --no-progress --min-severity medium .github
+
+      # The Python scripts' mistakes: an unused import or variable, a name
+      # never defined (ruff.toml)
+      - name: ruff
+        uses: docker://ghcr.io/astral-sh/ruff:0.17.6@sha256:2671e9bf3e50c24a88e731f209f9bf01c0360da6857ae36bca680b222efc3528
+        with:
+          args: check --no-cache .
 
   dependencies:
     name: Rust dependencies

@@ -51,8 +51,8 @@ mod views;
 mod devices;
 pub use devices::TEXTS as DEVICES_TEXTS;
 
-const UPDATES_HELPER: &str = "/usr/libexec/sterenn-updates-helper";
-const TOOLS_HELPER: &str = "/usr/libexec/sterenn-tools-helper";
+use crate::disks::HELPER as TOOLS_HELPER;
+use crate::system::UPDATES_HELPER;
 const FONTS_LICENSE: &str = "https://corefonts.sourceforge.net/eula.htm";
 const VMS: &str = "org.virt_manager.virt-manager";
 const SCANNER: &str = "org.gnome.SimpleScan";
