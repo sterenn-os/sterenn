@@ -153,7 +153,7 @@ impl Section {
             Section::Look => "preferences-appearance-symbolic",
             Section::Devices => "printer-symbolic",
             Section::Trouble => "sterenn-tools-maintenance-symbolic",
-            Section::Advanced => "preferences-other-symbolic",
+            Section::Advanced => "utilities-terminal-symbolic",
         }
     }
 }
@@ -349,7 +349,7 @@ impl Tool {
             // says "settings" everywhere else)
             Tool::Repair => "sterenn-tools-maintenance-symbolic",
             Tool::Help => "help-browser-symbolic",
-            Tool::Advanced => "preferences-other-symbolic",
+            Tool::Advanced => "utilities-terminal-symbolic",
         }
     }
 

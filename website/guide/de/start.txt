@@ -25,7 +25,7 @@ lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was is
 
 **Das Dock**, unten: Ihre Lieblings-Apps. Klicken Sie auf ein Symbol, um seine App zu öffnen.
 
-!shot dock | Das Dock: sieben App-Symbole, jedes mit einer Nummer darüber. | Das Dock.
+!shot dock | Das Dock: sechs App-Symbole, jedes mit einer Nummer darüber. | Das Dock.
 
 1. Sterenn OS Werkzeuge: Updates, Apps, Sicherungen und mehr.
 2. Firefox, der Webbrowser.
@@ -33,7 +33,8 @@ lead: Das Wenige, das Sie wissen müssen, um sich zu Hause zu fühlen: wo was is
 4. Terminal.
 5. Texteditor.
 6. COSMIC Store, für weitere Apps.
-7. Einstellungen.
+
+**Einstellungen**, für alle Einstellungen des Computers, steht unten im Menü der **Sterenn OS Werkzeuge** und in der App-Bibliothek.
 
 Viele Tastenkürzel nutzen die Taste [[Super]]: Auf den meisten Tastaturen ist das die Taste mit dem Windows-Logo.
 
@@ -88,6 +89,7 @@ Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den
 - **Geräte**: drucken und scannen, ein Grafiktablett, weitere Laufwerke, der Akku, der NVIDIA-Treiber.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
 - **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
+- **Einstellungen**, ganz unten: alle Einstellungen des Computers, in einem eigenen Fenster.
 
 !shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Die Sterenn OS Werkzeuge, geöffnet auf Ihr Computer.
 

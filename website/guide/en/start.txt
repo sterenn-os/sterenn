@@ -25,7 +25,7 @@ lead: The few things to know to feel at home: where things are, how to open an a
 
 **The dock**, at the bottom: your favorite apps. Click an icon to open its app.
 
-!shot dock | The dock: seven app icons, each with a number above it. | The dock.
+!shot dock | The dock: six app icons, each with a number above it. | The dock.
 
 1. Sterenn OS Tools: updates, apps, backups and more.
 2. Firefox, the web browser.
@@ -33,7 +33,8 @@ lead: The few things to know to feel at home: where things are, how to open an a
 4. Terminal.
 5. Text Editor.
 6. COSMIC Store, for more apps.
-7. Settings.
+
+**Settings**, for every setting of the computer, is at the bottom of the menu of **Sterenn OS Tools**, and in the App Library.
 
 Many shortcuts use the [[Super]] key: on most keyboards, it is the key with the Windows logo.
 
@@ -88,6 +89,7 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 - **Devices**: print and scan, a drawing tablet, other disks, the battery, the NVIDIA driver.
 - **When something is wrong**: go back to the previous version, repair, get help.
 - **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
+- **Settings**, last: every setting of the computer, in a window of its own.
 
 !shot toolbox | Your computer: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Sterenn OS Tools, open on Your computer.
 

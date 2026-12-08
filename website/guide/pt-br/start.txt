@@ -25,7 +25,7 @@ lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coi
 
 **O dock**, embaixo: seus aplicativos favoritos. Clique em um ícone para abrir o aplicativo.
 
-!shot dock | O dock: sete ícones de aplicativos, cada um com um número em cima. | O dock.
+!shot dock | O dock: seis ícones de aplicativos, cada um com um número em cima. | O dock.
 
 1. Ferramentas do Sterenn OS: atualizações, aplicativos, backups e mais.
 2. Firefox, o navegador.
@@ -33,7 +33,8 @@ lead: O pouco que você precisa saber para se sentir em casa: onde fica cada coi
 4. Terminal.
 5. Editor de texto.
 6. COSMIC Store, para mais aplicativos.
-7. Configurações.
+
+**Configurações**, para todos os ajustes do computador, fica no fim do menu das **Ferramentas do Sterenn OS**, e na biblioteca de aplicativos.
 
 Muitos atalhos usam a tecla [[Super]]: na maioria dos teclados, é a tecla com o logotipo do Windows.
 
@@ -88,6 +89,7 @@ As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa
 - **Dispositivos**: imprimir e digitalizar, uma mesa digitalizadora, outros discos, a bateria, o driver NVIDIA.
 - **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
 - **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
+- **Configurações**, por último: todos os ajustes do computador, numa janela à parte.
 
 !shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | As Ferramentas do Sterenn OS, abertas em Seu computador.
 

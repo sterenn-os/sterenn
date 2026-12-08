@@ -25,7 +25,7 @@ lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, co
 
 **Le dock**, en bas : vos applications préférées. Cliquez sur une icône pour ouvrir son application.
 
-!shot dock | Le dock : sept icônes d'applications, chacune avec un numéro au-dessus. | Le dock.
+!shot dock | Le dock : six icônes d'applications, chacune avec un numéro au-dessus. | Le dock.
 
 1. Outils Sterenn OS : mises à jour, applications, sauvegardes et plus.
 2. Firefox, le navigateur web.
@@ -33,7 +33,8 @@ lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, co
 4. Terminal.
 5. Éditeur de texte.
 6. COSMIC Store, pour plus d'applications.
-7. Paramètres.
+
+**Paramètres**, pour tous les réglages de l'ordinateur, est en bas du menu d'**Outils Sterenn OS**, et dans la bibliothèque d'applications.
 
 Beaucoup de raccourcis utilisent la touche [[Super]] : sur la plupart des claviers, c'est la touche avec le logo Windows.
 
@@ -88,6 +89,7 @@ Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en 
 - **Appareils** : imprimer et numériser, une tablette graphique, les autres disques, la batterie, le pilote NVIDIA.
 - **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide.
 - **Pour les initiés**, en bas du menu : voir [Pour les initiés](../advanced/).
+- **Paramètres**, tout en bas : tous les réglages de l'ordinateur, dans une fenêtre à part.
 
 !shot toolbox | Votre ordinateur : le menu à gauche, un champ de recherche en haut, puis Mettre à jour avec Vérifier maintenant, Protéger vos fichiers avec Mettre en place, Contrôle parental, Libérer de l'espace avec Nettoyer, Changer d'ordinateur et Ce qu'il y a dedans, chacun avec son état. | Outils Sterenn OS, ouvert sur Votre ordinateur.
 

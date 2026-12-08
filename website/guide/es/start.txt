@@ -25,7 +25,7 @@ lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, c
 
 **El dock**, abajo: tus aplicaciones favoritas. Haz clic en un icono para abrir su aplicación.
 
-!shot dock | El dock: siete iconos de aplicaciones, cada uno con un número encima. | El dock.
+!shot dock | El dock: seis iconos de aplicaciones, cada uno con un número encima. | El dock.
 
 1. Herramientas de Sterenn OS: actualizaciones, aplicaciones, copias de seguridad y más.
 2. Firefox, el navegador web.
@@ -33,7 +33,8 @@ lead: Lo poco que hay que saber para sentirte en casa: dónde está cada cosa, c
 4. Terminal.
 5. Editor de texto.
 6. COSMIC Store, para más aplicaciones.
-7. Configuración.
+
+**Configuración**, para todos los ajustes del ordenador, está abajo del menú de **Herramientas de Sterenn OS**, y en la biblioteca de aplicaciones.
 
 Muchos atajos usan la tecla [[Super]]: en la mayoría de los teclados, es la tecla con el logotipo de Windows.
 
@@ -88,6 +89,7 @@ Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de es
 - **Dispositivos**: imprimir y escanear, una tableta gráfica, otros discos, la batería, el controlador NVIDIA.
 - **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
 - **Para usuarios avanzados**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
+- **Configuración**, al final: todos los ajustes del ordenador, en una ventana aparte.
 
 !shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | Herramientas de Sterenn OS, abierta en Tu ordenador.
 

@@ -25,7 +25,7 @@ lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come apri
 
 **Il dock**, in basso: le tue app preferite. Fai clic su un'icona per aprire la sua app.
 
-!shot dock | Il dock: sette icone di app, ognuna con un numero sopra. | Il dock.
+!shot dock | Il dock: sei icone di app, ognuna con un numero sopra. | Il dock.
 
 1. Strumenti di Sterenn OS: aggiornamenti, app, backup e altro.
 2. Firefox, il browser web.
@@ -33,7 +33,8 @@ lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come apri
 4. Terminale.
 5. Editor di testo.
 6. COSMIC Store, per altre app.
-7. Impostazioni.
+
+**Impostazioni**, per tutte le impostazioni del computer, è in fondo al menu di **Strumenti di Sterenn OS**, e nella libreria delle app.
 
 Molte scorciatoie usano il tasto [[Super]]: sulla maggior parte delle tastiere, è il tasto con il logo di Windows.
 
@@ -88,6 +89,7 @@ Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in 
 - **Dispositivi**: stampare e scansionare, una tavoletta grafica, altri dischi, la batteria, il driver NVIDIA.
 - **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
 - **Per utenti esperti**, in fondo al menu: vedi [Per utenti esperti](../advanced/).
+- **Impostazioni**, in fondo: tutte le impostazioni del computer, in una finestra a parte.
 
 !shot toolbox | Il tuo computer: il menu a sinistra, un campo di ricerca in alto, poi Aggiornare con Controlla ora, Proteggi i tuoi file con Configura, Controllo parentale, Liberare spazio con Pulisci, Cambiare computer e Cosa c'è dentro, ognuno con il suo stato. | Strumenti di Sterenn OS, aperto su Il tuo computer.
 

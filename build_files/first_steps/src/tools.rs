@@ -217,6 +217,8 @@ pub enum Message {
     Open(Option<Tool>),
     /// An entry of the menu (tools_menu.rs)
     Section(Section),
+    /// COSMIC Settings, the menu's last entry
+    Settings,
     /// Alt + Left or the mouse's back button: one step back
     /// (tools_view.rs)
     Back,
@@ -383,6 +385,13 @@ impl App {
                 &[],
                 common::open_title(tr("Parental controls")),
                 Message::Open(Some(Tool::Parental)),
+                Message::Failed,
+            ),
+            Message::Settings => failure::launch(
+                "cosmic-settings",
+                &[],
+                common::open_title(tr("Settings")),
+                Message::Settings,
                 Message::Failed,
             ),
             Message::Open(tool) => {
@@ -680,6 +689,9 @@ impl Application for App {
     }
 
     fn on_nav_select(&mut self, id: widget::nav_bar::Id) -> Task<Message> {
+        if self.nav.data::<tools_menu::SettingsEntry>(id).is_some() {
+            return self.handle(Message::Settings);
+        }
         match self.nav.data::<Section>(id).copied() {
             Some(section) => self.handle(Message::Section(section)),
             None => Task::none(),

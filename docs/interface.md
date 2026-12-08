@@ -31,6 +31,8 @@ When a rule does not fit, the rule changes here, for every app at once.
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
+  The menu's last entry, Settings, opens COSMIC Settings in a window of its
+  own and leaves the page shown as it is: the dock has no Settings icon.
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as every optional row shown at once or a child's
   list of applications. A layout is never squeezed to avoid one.

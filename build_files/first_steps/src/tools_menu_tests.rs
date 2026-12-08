@@ -151,8 +151,9 @@ fn row_captions_fit() {
 fn menu_entries_fit() {
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
-        for section in SECTIONS {
-            let name = in_catalog(catalog, section.title());
+        let titles = SECTIONS.map(Section::title);
+        for title in titles.iter().chain(&["Settings"]) {
+            let name = in_catalog(catalog, title);
             let px = width(name, 14.0);
             if px > 230.0 {
                 too_long.push(format!("{lang}: {name} ({px:.0} px)"));

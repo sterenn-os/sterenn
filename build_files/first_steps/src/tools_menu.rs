@@ -19,7 +19,13 @@ const ROW_HEIGHT: f32 = 56.0;
 /// The room around a theme's rows, inside the list box
 const LIST_PADDING: u16 = 6;
 
-/// The menu: an entry for each theme, For experienced users apart
+/// The menu's last entry: COSMIC Settings, an app of its own (the page
+/// shown stays)
+#[derive(Clone, Copy)]
+pub(super) struct SettingsEntry;
+
+/// The menu: an entry for each theme, then apart For experienced users and
+/// Settings
 pub(super) fn menu() -> nav_bar::Model {
     let mut model = nav_bar::Model::default();
     for section in SECTIONS {
@@ -31,7 +37,15 @@ pub(super) fn menu() -> nav_bar::Model {
             .divider_above(section == Section::Advanced);
     }
     model
+        .insert()
+        .text(tr("Settings"))
+        .icon(widget::icon::from_name(SETTINGS_ICON).size(16).icon())
+        .data(SettingsEntry);
+    model
 }
+
+/// COSMIC Settings' symbol, a gear (For experienced users has a terminal)
+pub(super) const SETTINGS_ICON: &str = "preferences-system-symbolic";
 
 /// The tools with a row on a theme's page, in the menu's order
 pub(super) fn rows() -> impl Iterator<Item = Tool> {

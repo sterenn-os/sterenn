@@ -113,6 +113,7 @@ show parts of several.
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
+| Settings | Opens COSMIC Settings (the page shown stays) | `tools_menu.rs` |
 
 | Command | What it does |
 | --- | --- |
