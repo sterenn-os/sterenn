@@ -8,9 +8,7 @@ pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
     // Accessibility, from the first page: what COSMIC's first-run assistant
     // (skipped, see build_files/20-cosmic.sh) offered
     settings::item_row(vec![
-        widget::icon::from_name("sterenn-tour-accessibility")
-            .size(40)
-            .into(),
+        row_disc("preferences-desktop-accessibility-symbolic"),
         two_lines(text::heading(tr("Accessibility")).into(), tr(ACCESSIBILITY)),
         action_button(
             "Settings",
@@ -22,8 +20,8 @@ pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
     .into()
 }
 
-/// The width of what starts a row: an app's icon fills it, a symbol sits
-/// in its middle, so that the texts of all rows start at the same place
+/// The width of what starts a row: a symbol, or its disc, sits in its
+/// middle, so that the texts of all rows start at the same place
 const ROW_START: u16 = 40;
 
 /// A row's symbolic icon
@@ -33,11 +31,6 @@ pub(super) fn row_icon<'a>(name: &'static str) -> Element<'a, Message> {
         .apply(widget::container)
         .center_x(ROW_START)
         .into()
-}
-
-/// An app's own icon in front of a row, in color
-pub(super) fn app_icon<'a>(name: &'static str) -> Element<'a, Message> {
-    widget::icon::from_name(name).size(ROW_START).into()
 }
 
 /// A state symbol in front of a row: done (the green tick of all apps,
@@ -322,12 +315,10 @@ impl<T: Tour> App<T> {
         });
         // Display: Normal or Large, everything bigger at once
         // (display_size.rs); on screens too small for it, the scale in
-        // Settings
+        // Settings (the screen's symbol, as in Control Center)
         let scale = match self.display {
             Some(large) => settings::item_row(vec![
-                widget::icon::from_name("sterenn-tour-computer")
-                    .size(40)
-                    .into(),
+                row_disc("video-display-symbolic"),
                 two_lines(
                     text::heading(tr("Display")).into(),
                     tr("Large: the text, the pointer and the windows get bigger at once."),
@@ -335,9 +326,7 @@ impl<T: Tour> App<T> {
                 style::choice([tr("Normal"), tr("Large")], large, Message::Display),
             ]),
             None => settings::item_row(vec![
-                widget::icon::from_name("sterenn-tour-computer")
-                    .size(40)
-                    .into(),
+                row_disc("video-display-symbolic"),
                 two_lines(
                     text::heading(tr("Screen scale")).into(),
                     tr("Text and windows too small or too big? Change the scale of the screen."),
@@ -805,10 +794,11 @@ impl<T: Tour> App<T> {
         let computer: Vec<Element<'a, Message>> =
             computer.into_iter().map(|(_, row)| row).collect();
         // For the parents (administrators): the people's accounts, the
-        // children's with their limits
+        // children's with their limits (Control Center's symbol for
+        // Parental controls)
         let parental = (system::is_admin() && Path::new(PARENTAL).is_file()).then(|| {
             settings::item_row(vec![
-                app_icon("sterenn-parental-controls"),
+                row_disc("preferences-system-parental-controls-symbolic"),
                 two_lines(
                     text::heading(tr("Who uses this computer?")).into(),
                     tr("An account for each person. For the children: screen time, allowed sites and apps."),
@@ -822,7 +812,7 @@ impl<T: Tour> App<T> {
             .spacing(space_s)
         });
         let belongings = settings::item_row(vec![
-            app_icon("sterenn-tour-files"),
+            row_disc("folder-symbolic"),
             two_lines(
                 text::heading(tr("Bring your things")).into(),
                 tr("Files, photos from a phone, bookmarks and email from before"),
@@ -883,8 +873,8 @@ impl<T: Tour> App<T> {
     }
 }
 
-/// A symbol on an accent disc in front of a row, as on the "Try it" page,
-/// where an app's icon would stand
+/// A symbol on an accent disc in front of a row: every row of the tour
+/// that is not an app's (an app's own icon stands for the app)
 pub(super) fn row_disc<'a>(symbol: &'static str) -> Element<'a, Message> {
     widget::container(style::icon_disc(symbol, 32))
         .center_x(ROW_START)

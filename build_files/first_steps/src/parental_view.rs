@@ -282,14 +282,14 @@ fn account_section<'a>(
     rules: &Rules,
     remove: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
-    let switch = |icon: &'static str,
+    let switch = |picture: Element<'a, Message>,
                   title: &'static str,
                   caption: &'static str,
                   on: bool,
                   change: fn(bool) -> Message| {
         style::switch_row(
             settings::item_row(vec![
-                widget::icon::from_name(icon).size(32).into(),
+                picture,
                 two_lines(tr(title), tr(caption).replace("{name}", &account.name)),
                 widget::toggler(on).on_toggle(change).into(),
             ])
@@ -301,14 +301,16 @@ fn account_section<'a>(
     settings::section()
         .title(fill(tr("{}’s account"), &account.name))
         .add(switch(
-            "folder-family",
+            // The folder itself, as COSMIC Files shows it
+            widget::icon::from_name("folder-family").size(32).into(),
             "Family folder",
             "{name} can add and change files there. Off: {name} can only open them.",
             rules.family_folder,
             Message::FamilyFolder,
         ))
         .add(switch(
-            "phone",
+            // (Control Center's symbol for Your phone)
+            style::icon_disc("smartphone-symbolic", 32),
             "Link a phone",
             "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
             rules.phone,
