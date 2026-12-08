@@ -260,9 +260,11 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
-small scene on a disc: a nebula of its own color for a sky, or the place
-where the subject is (Mars at the end of the day, the Moon under the Earth,
-a lake under an aurora), lit as in a film. A thin light edge sets the disc
+small scene on a disc: a nebula of its own color for a sky, calmer behind
+the subject, the black of space with that color as a glow where a nebula
+would fight the subject (the Earth, the satellite, the station), or the
+place where the subject is (Mars at the end of the day, the Moon under the
+Earth, a lake under an aurora), lit as in a film. A thin light edge sets the disc
 off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
 the two giant planets and the galaxy are the real ones, from NASA's pictures
 and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
