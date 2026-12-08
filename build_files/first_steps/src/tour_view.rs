@@ -40,7 +40,8 @@ pub(super) fn app_icon<'a>(name: &'static str) -> Element<'a, Message> {
     widget::icon::from_name(name).size(ROW_START).into()
 }
 
-/// A state symbol in front of a row: done (accent color) or to look at
+/// A state symbol in front of a row: done (the green tick of all apps,
+/// style::done_icon) or to look at
 pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
     if !done {
         // To do: a small dimmed dot, as in a list, which the check mark
@@ -65,21 +66,13 @@ pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
             .center_y(20)
             .into();
     }
-    widget::icon::from_name("object-select-symbolic")
-        .size(20)
-        .apply(widget::container)
+    widget::container(style::done_icon(20))
         .center_x(ROW_START)
-        .class(theme::Container::custom(|theme| {
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(theme.cosmic().accent_color().into()),
-                ..Default::default()
-            }
-        }))
         .into()
 }
 
-/// A hardware check's symbol: a check mark in the accent color (all
-/// right), or information, warning or error symbols in the theme's colors
+/// A hardware check's symbol: the green tick (all right), or information,
+/// warning or error symbols in the theme's colors
 pub(super) fn status_icon<'a>(status: readiness::Status) -> Element<'a, Message> {
     use readiness::Status;
     let name = match status {
@@ -195,7 +188,11 @@ impl<T: Tour> App<T> {
                             apps::WEB_APPS_TITLE,
                             Action::Launch(WEB_APPS),
                         ));
-                        vec![apps::grid(apps::with_web_apps(tiles, web_apps))]
+                        vec![apps::grid(apps::with_web_apps(
+                            tiles,
+                            &self.web_apps,
+                            web_apps,
+                        ))]
                     }
                 };
                 return widget::column::with_children(body).spacing(space_s).into();
@@ -225,14 +222,14 @@ impl<T: Tour> App<T> {
                     let button = widget::button::standard(tr(label))
                         .on_press_maybe(available.then_some(Message::Try(*thing)));
                     // Its symbol on a disc, as the rows of the first page,
-                    // and a check mark once tried
-                    let symbol = if self.tried.contains(thing) {
-                        "object-select-symbolic"
+                    // and the green tick on its corner once tried
+                    let start = if self.tried.contains(thing) {
+                        done_disc(thing.symbol())
                     } else {
-                        thing.symbol()
+                        row_disc(thing.symbol())
                     };
                     settings::item_row(vec![
-                        row_disc(symbol),
+                        start,
                         two_lines(text::heading(tr(title)).into(), tr(caption)),
                         button.into(),
                     ])
@@ -490,7 +487,9 @@ impl<T: Tour> App<T> {
             return Vec::new();
         };
         // Something to do: its symbol on a disc, as Control Center shows it
-        let item = |symbol: Option<&'static str>,
+        // (with the green tick once done)
+        let item = |symbol: &'static str,
+                    done: bool,
                     title: String,
                     caption: String,
                     end: Option<Element<'a, Message>>| {
@@ -501,9 +500,10 @@ impl<T: Tour> App<T> {
             if !caption.is_empty() {
                 text_column = text_column.push(dim_caption(caption).wrapping(Wrapping::Word));
             }
-            let start = match symbol {
-                Some(symbol) => row_disc(symbol),
-                None => state_icon(true),
+            let start = if done {
+                done_disc(symbol)
+            } else {
+                row_disc(symbol)
             };
             let mut items = vec![start, text_column.into()];
             items.extend(end);
@@ -514,7 +514,8 @@ impl<T: Tour> App<T> {
             rows.push((
                 "Internet connection",
                 item(
-                    Some("network-offline-symbolic"),
+                    "network-offline-symbolic",
+                    false,
                     tr("No internet connection").to_owned(),
                     tr("Apps and updates need it.").to_owned(),
                     Some(action_button(
@@ -534,7 +535,13 @@ impl<T: Tour> App<T> {
                 }
                 rows.push((
                     "NVIDIA graphics card",
-                    item(None, tr("NVIDIA graphics card").to_owned(), caption, None),
+                    item(
+                        "pci-card-symbolic",
+                        true,
+                        tr("NVIDIA graphics card").to_owned(),
+                        caption,
+                        None,
+                    ),
                 ));
             }
             (Some(false), state) => {
@@ -542,7 +549,8 @@ impl<T: Tour> App<T> {
                 rows.push((
                     "NVIDIA graphics card",
                     item(
-                        Some("pci-card-symbolic"),
+                        "pci-card-symbolic",
+                        false,
                         tr("NVIDIA graphics card").to_owned(),
                         tr(if switching {
                             "Downloading the NVIDIA edition… This can take a while."
@@ -570,7 +578,8 @@ impl<T: Tour> App<T> {
             rows.push((
                 "Firmware",
                 item(
-                    Some("application-x-firmware-symbolic"),
+                    "application-x-firmware-symbolic",
+                    false,
                     tr("Firmware updates are available").to_owned(),
                     devices.join(", "),
                     Some(action_button(
@@ -756,8 +765,9 @@ impl<T: Tour> App<T> {
             _ => {}
         }
         done.push(tr("Updates happen in the background and apply at the next restart.").to_owned());
+        // (the symbol of Control Center's Update, as the rows under it)
         let done = settings::item_row(vec![
-            state_icon(true),
+            done_disc("software-update-available-symbolic"),
             widget::column::with_capacity(2)
                 .spacing(2)
                 .push(text::heading(tr("Everything updates by itself")))
@@ -877,6 +887,16 @@ impl<T: Tour> App<T> {
 /// where an app's icon would stand
 pub(super) fn row_disc<'a>(symbol: &'static str) -> Element<'a, Message> {
     widget::container(style::icon_disc(symbol, 32))
+        .center_x(ROW_START)
+        .into()
+}
+
+/// The same, done: the green tick on the disc's edge (style::mark), so
+/// that a row done keeps the look of the rows beside it. The disc stays
+/// where it was, the tick a little out of it, off its symbol.
+pub(super) fn done_disc<'a>(symbol: &'static str) -> Element<'a, Message> {
+    let disc = widget::container(style::icon_disc(symbol, 32)).center(Length::Fixed(38.0));
+    widget::container(style::marked(disc.into(), style::mark(Mark::Done, false)))
         .center_x(ROW_START)
         .into()
 }

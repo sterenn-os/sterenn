@@ -116,28 +116,19 @@ pub enum Standing {
 /// The symbol of a row that says where things stand: a green tick, the
 /// warning sign in the warning color, or the row's own symbol
 pub fn standing_icon<'a, M: 'static>(standing: Standing) -> Element<'a, M> {
-    let (name, warns) = match standing {
-        Standing::Good => ("emblem-default-symbolic", false),
-        Standing::Warns => ("dialog-warning-symbolic", true),
-        Standing::Plain(name) => return state_icon(name, false),
-    };
-    symbol(name, 24)
-        .apply(widget::container)
-        .class(theme::Container::custom(move |theme| {
-            let cosmic = theme.cosmic();
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(
-                    if warns {
-                        cosmic.warning_color()
-                    } else {
-                        cosmic.success_color()
-                    }
-                    .into(),
-                ),
-                ..Default::default()
-            }
-        }))
-        .into()
+    match standing {
+        Standing::Good => crate::style::done_icon(24),
+        Standing::Warns => symbol("dialog-warning-symbolic", 24)
+            .apply(widget::container)
+            .class(theme::Container::custom(|theme| {
+                cosmic::iced::widget::container::Style {
+                    icon_color: Some(theme.cosmic().warning_color().into()),
+                    ..Default::default()
+                }
+            }))
+            .into(),
+        Standing::Plain(name) => state_icon(name, false),
+    }
 }
 
 pub use crate::style::{

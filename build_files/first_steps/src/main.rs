@@ -25,7 +25,7 @@ use std::time::Duration;
 // crate::failure, crate::i18n...
 use sterenn_apps::{
     apps, devtools, display_size, failure, flatpaks, hardware, i18n, layout, process, style,
-    system, toggle, units,
+    system, toggle, units, web_apps,
 };
 
 mod readiness;
@@ -46,7 +46,7 @@ use failure::{Card, CardAction, CardMessage, Failed, Failure, Outcome};
 use i18n::{fill, tr};
 use process::spawn;
 use shortcuts::{KEY_LABELS, SHORTCUTS, close_open_sheet};
-use style::dim_caption;
+use style::{Mark, dim_caption};
 use system::{Computer, Package, in_path};
 use tour_apps::*;
 use tour_child::Child;
@@ -266,8 +266,9 @@ enum Message {
     InstallAgain(Vec<String>, Vec<usize>),
     /// Every few seconds: which apps are installed now
     Tick,
-    /// Flatpak apps, Homebrew tools, first-boot apps still installing
-    Apps(BTreeSet<String>, BTreeSet<usize>, bool),
+    /// Flatpak apps, Homebrew tools, first-boot apps still installing, the
+    /// web apps' names
+    Apps(BTreeSet<String>, BTreeSet<usize>, bool, Vec<String>),
     /// A child opens one of its apps (a number of Child::apps)
     OpenApp(usize),
     Computer(Computer),
@@ -343,6 +344,8 @@ struct App<T: Tour> {
     look_changed: bool,
     // Apps
     installed: BTreeSet<String>,
+    /// The web apps added (Control Center's Web apps): their names
+    web_apps: Vec<String>,
     preinstall: Vec<String>,
     preinstall_running: bool,
     /// The apps ticked in each category's list (numbers of
@@ -548,6 +551,7 @@ impl<T: Tour> Application for App<T> {
             bottom_bar: layout::bottom_bar(),
             look_changed: false,
             installed: BTreeSet::new(),
+            web_apps: Vec::new(),
             preinstall: if first_steps {
                 system::preinstall_apps()
             } else {
@@ -786,7 +790,7 @@ impl<T: Tour> Application for App<T> {
             Message::Tick => {
                 return check_apps();
             }
-            Message::Apps(apps, brew, running) => {
+            Message::Apps(apps, brew, running, web_apps) => {
                 // Bitwarden just installed: its Firefox extension too
                 if self.bitwarden_pending && apps.contains(BITWARDEN) {
                     self.bitwarden_pending = false;
@@ -797,6 +801,7 @@ impl<T: Tour> Application for App<T> {
                 self.installed = apps;
                 self.brew = brew;
                 self.preinstall_running = running;
+                self.web_apps = web_apps;
             }
             Message::OpenApp(i) => return self.open_child_app(i),
             Message::Computer(computer) => {

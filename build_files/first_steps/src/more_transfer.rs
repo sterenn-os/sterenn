@@ -474,7 +474,7 @@ impl Page {
                 let mut section = settings::section();
                 for (done, line) in rows {
                     let icon = if *done {
-                        state_icon("object-select-symbolic", true)
+                        crate::style::done_icon(24)
                     } else {
                         state_icon("dialog-information-symbolic", false)
                     };

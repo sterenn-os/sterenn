@@ -293,8 +293,9 @@ pub(super) fn check_apps() -> Task<Message> {
                 system::installed_apps(),
                 brew_installed(),
                 system::preinstall_running(),
+                web_apps::names(),
             )
         },
-        |(apps, brew, running)| Message::Apps(apps, brew, running),
+        |(apps, brew, running, web_apps)| Message::Apps(apps, brew, running, web_apps),
     )
 }

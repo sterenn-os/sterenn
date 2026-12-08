@@ -564,11 +564,12 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
     points
 }
 
-/// A point's mark: in the warning color, the success color, or dimmed
+/// A point's mark: the warning sign in the warning color, the green tick
+/// of "all right" (style::done_icon), or information dimmed
 pub(super) fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
     let name = match level {
         Level::Warn => "dialog-warning-symbolic",
-        Level::Fine => "emblem-ok-symbolic",
+        Level::Fine => return style::done_icon(size),
         Level::Info => "dialog-information-symbolic",
     };
     style::symbol(name, size)
@@ -577,8 +578,8 @@ pub(super) fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
             let cosmic = theme.cosmic();
             let color = match level {
                 Level::Warn => cosmic.warning_color(),
-                Level::Fine => cosmic.success_color(),
-                Level::Info => {
+                // (information; all right has the tick above)
+                _ => {
                     let mut color = cosmic.on_bg_color();
                     color.alpha = 0.6;
                     color

@@ -1,6 +1,6 @@
-// A crescent: a large night-blue planet seen almost against its star, only
+// A crescent: a large violet planet seen almost against its star, only
 // a thin lit edge on its left, opening to the right, with a small moon in
-// the opening, over a calm deep blue sky.
+// the opening, over a calm violet sky.
 void main() {
   vec2 frag = gl_FragCoord.xy, res = iResolution, p = (frag - .5 * res) / res.y;
   float px = 1. / res.y;

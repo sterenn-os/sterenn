@@ -27,7 +27,7 @@ const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 // crate::failure, crate::i18n...
 use sterenn_apps::{
     apps, devtools, display_size, edition, failure, flatpaks, hardware, i18n, layout, network,
-    page_keys, process, style, system, toggle, units,
+    page_keys, process, style, system, toggle, units, web_apps,
 };
 
 mod ai;
