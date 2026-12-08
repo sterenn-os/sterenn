@@ -2,7 +2,8 @@
 // so that a parent also sees the time given on the child's own screen, with
 // the parental code or a password. The grants file keeps two days
 // (sterenn-parental-extend); the codes typed come from the attempts file
-// (parental_code.rs).
+// (parental_code.rs). Under it, the sites and applications allowed until
+// midnight, from the child's requests (parental_requests.rs).
 
 use super::*;
 use parental_code::{Attempt, Outcome};
@@ -96,6 +97,64 @@ impl App {
                 settings::item_row(vec![two_lines(title, format!("{when} · {how}"))])
                     .spacing(space_s),
             );
+        }
+        Some(section.into())
+    }
+}
+
+impl App {
+    /// The sites and applications allowed for a day in the days shown,
+    /// answering the child's requests
+    pub(super) fn day_grants_section<'a>(
+        &self,
+        account: &Account,
+        now: &Now,
+        (first, last, today): (i64, i64, i64),
+    ) -> Option<Element<'a, Message>> {
+        let space_s = theme::spacing().space_s;
+        let rows: Vec<Element<'a, Message>> = account
+            .requests
+            .answered
+            .iter()
+            .rev()
+            .filter(|answered| answered.answer == parental_requests::Answer::Today)
+            .filter_map(|answered| {
+                let day = parental_rules::day_number(&answered.day)?;
+                if !(first..=last).contains(&day) || day < today - 1 {
+                    return None;
+                }
+                let minute = i64::from(now.minute)
+                    + (i64::try_from(answered.unix).ok()? - now.unix).div_euclid(60);
+                let clock = parental_rules::clock(minute.rem_euclid(24 * 60) as u32);
+                let when = fill(
+                    tr(if day == today {
+                        "Today at {}"
+                    } else {
+                        "Yesterday at {}"
+                    }),
+                    &clock,
+                );
+                let how = tr(if answered.here {
+                    "Typed on the child’s screen"
+                } else {
+                    "From a parent’s account"
+                });
+                Some(
+                    settings::item_row(vec![two_lines(
+                        self.item_label(&answered.item),
+                        format!("{when} · {how}"),
+                    )])
+                    .spacing(space_s)
+                    .into(),
+                )
+            })
+            .collect();
+        if rows.is_empty() {
+            return None;
+        }
+        let mut section = settings::section().title(tr("Allowed until midnight"));
+        for row in rows {
+            section = section.add(row);
         }
         Some(section.into())
     }

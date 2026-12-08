@@ -1299,3 +1299,150 @@ msgstr ""
 
 msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
 msgstr ""
+
+# A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
+
+# {what}: a site or an application's name; {name}: the child
+msgid "To allow {what} for {name} today."
+msgstr ""
+
+msgid "Ask a parent"
+msgstr ""
+
+msgid "{} asks for a site"
+msgstr ""
+
+msgid "{} asks for an application"
+msgstr ""
+
+msgid "Not among the sites allowed on this account."
+msgstr ""
+
+msgid "Not allowed on this account yet."
+msgstr ""
+
+msgid "Request sent"
+msgstr ""
+
+msgid "A parent will see it when they log in."
+msgstr ""
+
+msgid "Too many requests are waiting"
+msgstr ""
+
+msgid "A parent must answer them first."
+msgstr ""
+
+msgid "A parent said no today"
+msgstr ""
+
+msgid "You can ask again tomorrow."
+msgstr ""
+
+msgid "The request could not be sent"
+msgstr ""
+
+msgid "Try again later."
+msgstr ""
+
+msgid "Is a parent here? They can allow it for today with the parental code or their password."
+msgstr ""
+
+msgid "Is a parent here? They can allow it for today with their password."
+msgstr ""
+
+msgid "Allow today"
+msgstr ""
+
+# {name}: a child; {what}: a site or an application's name
+msgid "{name} asks for {what}"
+msgstr ""
+
+msgid "Site"
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "then 1 more request"
+msgstr ""
+
+# After a request: how many more wait after it
+msgid "then {} more requests"
+msgstr ""
+
+msgid "Refuse"
+msgstr ""
+
+msgid "Allow…"
+msgstr ""
+
+# {what}: a site or an application's name; {name}: the child
+msgid "Allow {what} for {name}?"
+msgstr ""
+
+msgid "Until midnight. Tomorrow, the site is blocked again."
+msgstr ""
+
+msgid "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab."
+msgstr ""
+
+msgid "Until midnight. Tomorrow, the application is closed to {} again."
+msgstr ""
+
+msgid "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab."
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Age suggested by the app store (Flathub): {}."
+msgstr ""
+
+# {what}: a site or an application's name; {name}: the child
+msgid "Request refused: {what} for {name}."
+msgstr ""
+
+# {what}: a site or an application's name; {name}: the child
+msgid "{what} allowed for {name} until midnight."
+msgstr ""
+
+# {what}: a site or an application's name; {name}: the child
+msgid "{what} allowed for {name}."
+msgstr ""
+
+msgid "A child’s request"
+msgstr ""
+
+msgid "This account only opens the sites a parent allowed."
+msgstr ""
+
+msgid "A parent must allow it first."
+msgstr ""
+
+msgid "You can open {} today"
+msgstr ""
+
+msgid "A parent allowed it until midnight."
+msgstr ""
+
+msgid "You can open {}"
+msgstr ""
+
+msgid "A parent allowed it."
+msgstr ""
+
+msgid "A parent said no to {}"
+msgstr ""
+
+msgid "{} requests from your children"
+msgstr ""
+
+msgid "They wait for your answer in Parental controls."
+msgstr ""
+
+msgid "Answer"
+msgstr ""
+
+msgid "Allowed until midnight"
+msgstr ""

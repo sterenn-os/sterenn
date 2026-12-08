@@ -4,8 +4,7 @@
 //
 //   sterenn-parental-daemon run            the service
 //   sterenn-parental-daemon login-check    the login screen's check (PAM)
-//   sterenn-parental-daemon refusal        the login screen's message when
-//                                          the check gives no reason
+//   sterenn-parental-daemon refusal        the login screen's message
 //   sterenn-parental-daemon status         what the rules allow now (tests)
 //   sterenn-parental-daemon forget <user>  erases an account's rules and
 //                                          what the service kept about it
@@ -247,7 +246,11 @@ fn write_for(
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    let tmp = path.with_extension("tmp");
+    // Named after the whole name: the applications' thread may write
+    // another file of the same account meanwhile
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(".tmp");
+    let tmp = std::path::PathBuf::from(tmp);
     let _ = std::fs::remove_file(&tmp);
     std::fs::OpenOptions::new()
         .write(true)
@@ -420,7 +423,7 @@ fn run() {
             Some(now) => tick(&now, elapsed, &mut applied),
             None => eprintln!("Could not read the time: no rules applied"),
         }
-        std::thread::sleep(TICK);
+        parental_asks::wait(TICK);
     }
 }
 

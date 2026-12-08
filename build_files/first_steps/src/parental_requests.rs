@@ -124,7 +124,7 @@ pub struct Answered {
     pub unix: u64,
     pub day: String,
     /// Given on the child's own screen, with the parental code or a parent's
-    /// password (the History tab says it; the child is not told again)
+    /// password (the History tab says it)
     pub here: bool,
     /// When it was asked (None: allowed without a request); an answer
     /// taken back puts the request back as it was
@@ -226,9 +226,9 @@ impl Requests {
     }
 
     fn said_no_today(&self, item: &Item, today: &str) -> bool {
-        self.answered
-            .iter()
-            .any(|answered| answered.answer == Answer::No && answered.day == today && &answered.item == item)
+        self.answered.iter().any(|answered| {
+            answered.answer == Answer::No && answered.day == today && &answered.item == item
+        })
     }
 
     /// A child's request: Ok(true) when it is new, Ok(false) when it was
@@ -306,6 +306,46 @@ impl Requests {
         }
         rules
     }
+}
+
+/// A child's rules with what was allowed today, from its file (read only
+/// when something was answered: the applications check reads the rules
+/// every 2 s)
+pub fn with_grants_now(user: &str, rules: Rules) -> Rules {
+    let requests = Requests::load(user);
+    if requests.answered.is_empty() {
+        return rules;
+    }
+    match crate::parental_rules::Now::read() {
+        Some(now) => requests.with_grants(rules, &now.date),
+        None => rules,
+    }
+}
+
+/// Every child's requests waiting, each with its account, the oldest first
+/// (a parent's group reads the service's files)
+pub fn all_waiting(unix: u64) -> Vec<(String, Asked)> {
+    let Ok(files) = std::fs::read_dir(STATE_DIR) else {
+        return Vec::new();
+    };
+    let mut waiting: Vec<(String, Asked)> = files
+        .filter_map(Result::ok)
+        .filter_map(|file| {
+            let name = file.file_name().to_string_lossy().into_owned();
+            let user = name.strip_suffix(".requests")?.to_owned();
+            crate::parental_rules::valid_user(&user).then_some(user)
+        })
+        .flat_map(|user| {
+            let mut requests = Requests::load(&user);
+            requests.trim(unix);
+            requests
+                .waiting
+                .into_iter()
+                .map(move |asked| (user.clone(), asked))
+        })
+        .collect();
+    waiting.sort_by_key(|(_, asked)| asked.unix);
+    waiting
 }
 
 /// Something the service refused that the child may ask for, and when
@@ -398,11 +438,17 @@ mod tests {
         let mut requests = Requests::default();
         assert_eq!(requests.ask(site("scratch.mit.edu"), NOON, DAY), Ok(true));
         // The same twice: one request, the first time kept
-        assert_eq!(requests.ask(site("scratch.mit.edu"), NOON + 60, DAY), Ok(false));
+        assert_eq!(
+            requests.ask(site("scratch.mit.edu"), NOON + 60, DAY),
+            Ok(false)
+        );
         assert_eq!(requests.waiting.len(), 1);
         assert_eq!(requests.waiting[0].unix, NOON);
         for n in 1..MAX_WAITING {
-            assert_eq!(requests.ask(site(&format!("site{n}.org")), NOON, DAY), Ok(true));
+            assert_eq!(
+                requests.ask(site(&format!("site{n}.org")), NOON, DAY),
+                Ok(true)
+            );
         }
         assert_eq!(
             requests.ask(site("one-more.org"), NOON, DAY),
@@ -434,7 +480,9 @@ mod tests {
     fn undo_puts_the_request_back_as_it_was() {
         let mut requests = Requests::default();
         requests.ask(site("discord.com"), NOON, DAY).expect("asked");
-        requests.ask(site("scratch.mit.edu"), NOON + 30, DAY).expect("asked");
+        requests
+            .ask(site("scratch.mit.edu"), NOON + 30, DAY)
+            .expect("asked");
         requests.answer(site("discord.com"), Answer::No, false, NOON + 60, DAY);
         assert!(requests.take_back(&site("discord.com"), DAY));
         assert_eq!(requests.waiting.len(), 2);
@@ -448,7 +496,9 @@ mod tests {
     #[test]
     fn a_grant_for_today_ends_at_midnight() {
         let mut requests = Requests::default();
-        requests.ask(site("scratch.mit.edu"), NOON, DAY).expect("asked");
+        requests
+            .ask(site("scratch.mit.edu"), NOON, DAY)
+            .expect("asked");
         requests.answer(site("scratch.mit.edu"), Answer::Today, true, NOON + 60, DAY);
         let app = Item::new("app", "com.discordapp.Discord").expect("an app");
         requests.answer(app, Answer::Today, false, NOON + 90, DAY);
@@ -459,7 +509,10 @@ mod tests {
         rules.only_allowed = true;
         let today = requests.with_grants(rules.clone(), DAY);
         assert_eq!(today.allowed_sites, ["scratch.mit.edu".to_owned()].into());
-        assert_eq!(today.allowed_apps, ["com.discordapp.Discord".to_owned()].into());
+        assert_eq!(
+            today.allowed_apps,
+            ["com.discordapp.Discord".to_owned()].into()
+        );
         // The next day: the rules as the parent left them
         assert_eq!(requests.with_grants(rules.clone(), "2026-12-09"), rules);
     }
@@ -467,13 +520,27 @@ mod tests {
     #[test]
     fn requests_and_answers_are_kept_a_while() {
         let mut requests = Requests::default();
-        requests.ask(site("old.org"), NOON - 8 * 86_400, DAY).expect("asked");
+        requests
+            .ask(site("old.org"), NOON - 8 * 86_400, DAY)
+            .expect("asked");
         requests.ask(site("new.org"), NOON, DAY).expect("asked");
-        requests.ask(site("ahead.org"), NOON + 3600, DAY).expect("asked");
-        requests.answer(site("a.org"), Answer::No, false, NOON - 3 * 86_400, "2026-12-05");
+        requests
+            .ask(site("ahead.org"), NOON + 3600, DAY)
+            .expect("asked");
+        requests.answer(
+            site("a.org"),
+            Answer::No,
+            false,
+            NOON - 3 * 86_400,
+            "2026-12-05",
+        );
         requests.answer(site("b.org"), Answer::Today, false, NOON - 3600, DAY);
         requests.trim(NOON);
-        let names: Vec<&str> = requests.waiting.iter().map(|a| a.item.name.as_str()).collect();
+        let names: Vec<&str> = requests
+            .waiting
+            .iter()
+            .map(|a| a.item.name.as_str())
+            .collect();
         assert_eq!(names, ["new.org"]);
         assert_eq!(requests.answered.len(), 1);
         // Written and read back the same

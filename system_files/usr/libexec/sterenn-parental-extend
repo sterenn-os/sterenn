@@ -2,18 +2,15 @@
 # More screen time for a child account, given by a parent with their password
 # from the child's session ("Ask for more time", run through pkexec: polkit
 # action io.github.sterenn_os.parental.extend, asked every time).
-#
 #   sterenn-parental-extend <user> MINUTES [bedtime|late]
 #   sterenn-parental-extend <user> day
 #   sterenn-parental-extend <user> allow site|app <name>
 #
 # MINUTES: 5 to 240 (4 h), added to today's limit; with "late", given during
 # bedtime or just before, they also allow that long past it ("bedtime", the
-# default: the session closes at bedtime all the same). day: no limit for the
-# rest of the day, bedtime included (see
-# build_files/first_steps/src/parental_rules.rs). allow: a site or an
-# application the child was just refused and asked for, until midnight (the
-# service checks it: build_files/first_steps/src/parental_asks.rs).
+# default). day: no limit for the rest of the day, bedtime included
+# (parental_rules.rs). allow: what the child was refused and asked for, until
+# midnight (parental_asks.rs checks it).
 set -euo pipefail
 
 STATE_DIR=/var/lib/sterenn/parental-controls

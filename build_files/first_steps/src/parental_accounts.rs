@@ -13,6 +13,8 @@ pub(super) struct Account {
     pub(super) rules: Option<Rules>,
     pub(super) usage: Usage,
     pub(super) extra: Vec<parental_rules::Grant>,
+    /// A child's requests waiting, and the answers of the last two days
+    pub(super) requests: parental_requests::Requests,
     pub(super) avatar: Option<widget::image::Handle>,
 }
 
@@ -54,6 +56,7 @@ pub(super) fn accounts() -> Vec<Account> {
             }
             let name = gecos.split(',').next().unwrap_or_default().trim();
             let avatar = Path::new(AVATARS).join(user);
+            let rules = Rules::load(user);
             Some(Account {
                 user: (*user).to_owned(),
                 name: if name.is_empty() {
@@ -62,7 +65,12 @@ pub(super) fn accounts() -> Vec<Account> {
                     name.to_owned()
                 },
                 admin: wheel.contains(*user),
-                rules: Rules::load(user),
+                requests: if rules.is_some() {
+                    parental_requests::Requests::load(user)
+                } else {
+                    parental_requests::Requests::default()
+                },
+                rules,
                 usage: Usage::load(user),
                 extra: parental_rules::load_extra(user),
                 // No picture of their own: COSMIC's default one (our

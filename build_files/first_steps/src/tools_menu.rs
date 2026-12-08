@@ -373,6 +373,15 @@ impl App {
                     .on_press(Message::Overview(overview::Message::Docs))
                     .into(),
             ),
+            // The children's requests, in Parental controls
+            Tool::Parental if self.overview.requests() > 0 => {
+                let button = if suggested {
+                    widget::button::suggested(tr("Answer"))
+                } else {
+                    widget::button::standard(tr("Answer"))
+                };
+                Some(button.on_press(Message::Open(Some(Tool::Parental))).into())
+            }
             _ => None,
         }
     }

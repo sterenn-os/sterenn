@@ -48,21 +48,21 @@ pub(super) fn watch_apps() {
         }
         let children: Vec<(String, Ids, Rules, bool)> =
             watched(parental_rules::children(), &admins, &school, |user| {
-                Rules::load(user).map(|rules| parental_asks::with_grants(user, rules))
+                Rules::load(user).map(|rules| parental_requests::with_grants_now(user, rules))
             })
-                .into_iter()
-                .filter_map(|(user, rules, in_school)| {
-                    let known = match ids.1.get(&user) {
-                        Some(known) => known.clone(),
-                        None => {
-                            let known = Ids::of(&user, uid(&user)?);
-                            ids.1.insert(user.clone(), known.clone());
-                            known
-                        }
-                    };
-                    Some((user, known, rules, in_school))
-                })
-                .collect();
+            .into_iter()
+            .filter_map(|(user, rules, in_school)| {
+                let known = match ids.1.get(&user) {
+                    Some(known) => known.clone(),
+                    None => {
+                        let known = Ids::of(&user, uid(&user)?);
+                        ids.1.insert(user.clone(), known.clone());
+                        known
+                    }
+                };
+                Some((user, known, rules, in_school))
+            })
+            .collect();
         if children.is_empty() {
             watcher.children.clear();
             continue;
@@ -230,7 +230,10 @@ impl Watcher {
         // An application not allowed can be asked for (not those closed
         // once the time is up): the agent tells the child, with a button
         if let (parental_apps::Stop::App(_), false) = (&stop, school)
-            && let Some(id) = self.children.get(&uid).and_then(|(_, policy, _)| policy.launcher(process))
+            && let Some(id) = self
+                .children
+                .get(&uid)
+                .and_then(|(_, policy, _)| policy.launcher(process))
             && let Some(item) = Item::new("app", &id)
             && parental_asks::note(&user, uid, item, unix_now())
         {

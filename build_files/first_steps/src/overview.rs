@@ -64,6 +64,9 @@ pub const TEXTS: &[&str] = &[
     "Set up",
     "Open",
     "Version {}",
+    "1 request from your children",
+    "{} requests from your children",
+    "Answer",
 ];
 
 /// fwupd's list is asked for again when a menu's page is shown once the last
@@ -79,6 +82,9 @@ pub struct Facts {
     /// None: Déjà Dup is not installed
     backup: Option<Backup>,
     disk: Option<Disk>,
+    /// The children's requests waiting for a parent (Parental controls'
+    /// files, which only parents read)
+    requests: usize,
 }
 
 /// The same facts for the rows: the free space as they show it (it
@@ -91,7 +97,7 @@ impl PartialEq for Facts {
                 .as_ref()
                 .map(|disk| (crate::units::size(disk.free), almost_full(disk)))
         };
-        self.backup == other.backup && disk(self) == disk(other)
+        self.backup == other.backup && disk(self) == disk(other) && self.requests == other.requests
     }
 }
 
@@ -188,9 +194,13 @@ fn firmware() -> Option<usize> {
 }
 
 fn read_facts() -> Facts {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs());
     Facts {
         backup: backup(),
         disk: maintenance::disk(),
+        requests: sterenn_apps::parental_requests::all_waiting(now).len(),
     }
 }
 
@@ -222,6 +232,11 @@ impl Page {
                 ),
             ]),
         )
+    }
+
+    /// The children's requests waiting for a parent
+    pub fn requests(&self) -> usize {
+        self.facts.as_ref().map_or(0, |facts| facts.requests)
     }
 
     /// A menu's page is shown (tools.rs): the facts are read again in the

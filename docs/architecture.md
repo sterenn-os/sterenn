@@ -145,8 +145,9 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-controls --checkup` | The parent | The family check-up: what to check so that the rules hold (`parental_checkup.rs`) |
 | `sterenn-parental-controls --family` | The parent | "Who uses this computer?": the adults and the children in one list, a button to add each (`parental_family.rs`) |
 | `sterenn-parental-controls --panel` | Every session (COSMIC's panel) | The time left as a disc in a child's panel (`parental_panel.rs`); nothing shows for an account without time rules |
-| `sterenn-parental-controls --agent` | The child (autostart) | Warns before the session closes, tells the service which app is in front |
+| `sterenn-parental-controls --agent` | Every session (autostart) | In a child's: warns before the session closes, tells the service which app is in front, shows what the service refused with "Ask a parent" and the parent's answer. In a parent's: the children's requests waiting (`parental_agent_asks.rs`) |
 | `sterenn-parental-controls --more-time` | The child, with a parent's password or the parental code | Gives more time there and then |
+| `sterenn-parental-controls --ask site\|app NAME` | The child, from the notification of what was refused | Sends the request to the parents; a parent who is there can allow it until midnight with their password or the parental code (`parental_ask.rs`) |
 | `sterenn-parental-controls --check` | The image test | No window: every text of the app is in its catalog |
 | `sterenn-parental-daemon run` | root (`sterenn-parental-controls.service`) | Counts screen time, closes sessions, sets up each child's web filter, stops apps that are not allowed |
 | `sterenn-parental-daemon login-check` | root, from PAM | Refuses a login at bedtime or once the day's time is used |
@@ -154,13 +155,15 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-daemon status` | root, the tests | What the rules allow each child now, as text |
 | `sterenn-parental-daemon forget USER` | root, from `sterenn-parental-helper` | Erases an account's rules and what the service kept about it, when the account is deleted |
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
+| `sterenn-parental-daemon ask USER site\|app NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most (`parental_requests.rs`, `parental_asks.rs`) |
+| `sterenn-parental-daemon answer USER site\|app NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer; what is allowed today is added to the child's rules until midnight |
 | `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Counted with the codes: same tries, same wait (`parental_code_check.rs`) |
 
 Rules are JSON files in `/var/lib/sterenn/parental-rules/<user>.json`, the
 same whichever version of the system starts (older images kept them in
 `/etc/sterenn/parental-controls/`, moved at boot by
 `sterenn-parental-rules-move.service`); what the service keeps (screen time,
-more time, sites refused) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
+more time, sites refused, a child's requests and the answers) is in `/var/lib/sterenn/parental-controls/`. A child can read its own screen
 time, not another child's. A year of days is kept for the History tab, one
 file a month in `<user>.history/`, which only the administrators read, as
 the codes typed (`code-attempts`). Read rights are given (the `wheel` group,
@@ -232,9 +235,10 @@ administrator's password. Each script accepts only the changes it lists
 | --- | --- | --- |
 | `sterenn-updates-helper` | Update | Go back, the channel, an older version, the NVIDIA edition |
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
-| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the files shown on an account that is not a parent's |
-| `sterenn-parental-extend` | "More time" | More time today, asked with a password every time |
-| `sterenn-parental-extend-code` | "More time" | The same with the parental code: no password asked, the service checks the code |
+| `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, the files shown on an account that is not a parent's |
+| `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
+| `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight |
+| `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
 
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.

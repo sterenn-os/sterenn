@@ -91,8 +91,16 @@ mod tests {
         };
         assert!(agent_among(&[process(AGENT, &[AGENT, "--agent"], true)]));
         // The window, a copy of it, or the same path in a sandbox
-        assert!(!agent_among(&[process(AGENT, &[AGENT, "--more-time"], true)]));
-        assert!(!agent_among(&[process("/home/lea/agent", &["x", "--agent"], true)]));
+        assert!(!agent_among(&[process(
+            AGENT,
+            &[AGENT, "--more-time"],
+            true
+        )]));
+        assert!(!agent_among(&[process(
+            "/home/lea/agent",
+            &["x", "--agent"],
+            true
+        )]));
         assert!(!agent_among(&[process(AGENT, &[AGENT, "--agent"], false)]));
         assert!(!agent_among(&[]));
     }

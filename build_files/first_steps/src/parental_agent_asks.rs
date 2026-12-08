@@ -1,0 +1,228 @@
+// Parental controls, in a session: what a child asks a parent for
+// (parental_requests.rs). In a child's session, a site or an application
+// that the service refused comes with "Ask a parent", and the parent's
+// answer is told. In a parent's session, the children's requests waiting
+// are told at login, then as they come.
+
+use super::*;
+use parental_requests::{Answer, Item, Kind, Requests};
+
+/// A "no" is told once the parent's Undo is gone (its toast lasts a few
+/// seconds)
+const NO_AFTER: u64 = 20;
+
+/// The notification of a refusal or an answer: the next one replaces it
+static ASKS: Slot = Slot::new((None, None));
+
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs())
+}
+
+/// What a request is for, as people read it: the site, or the
+/// application's name
+pub(super) fn label(item: &Item, apps: &[parental_apps::App]) -> String {
+    match item.kind {
+        Kind::Site => item.name.clone(),
+        Kind::App => apps
+            .iter()
+            .find(|app| app.id == item.name)
+            .map_or_else(|| item.name.clone(), |app| app.name.clone()),
+    }
+}
+
+/// The launchers, to name an application: the system's and the child's own
+fn apps(lang: &str) -> Vec<parental_apps::App> {
+    let mut dirs: Vec<PathBuf> = parental_apps::APP_DIRS.iter().map(PathBuf::from).collect();
+    if let Some(home) = std::env::var_os("HOME") {
+        dirs.insert(
+            0,
+            Path::new(&home).join(".local/share/flatpak/exports/share/applications"),
+        );
+    }
+    parental_apps::installed_in(&dirs, lang)
+}
+
+/// In a child's session, as long as it lasts: what was refused since it
+/// started, then what a parent answered
+pub(super) fn child(user: &str) {
+    let started = unix_now();
+    let lang = i18n::locale();
+    let mut refusals: BTreeSet<(Item, u64)> = BTreeSet::new();
+    let mut answers: BTreeSet<(Item, u64)> = BTreeSet::new();
+    loop {
+        let now = unix_now();
+        let blocked = parental_requests::load_blocked(user);
+        let new: Vec<&parental_requests::Blocked> = blocked
+            .iter()
+            .filter(|b| b.unix + 5 >= started && !refusals.contains(&(b.item.clone(), b.unix)))
+            .collect();
+        // The most recent only (the file has it first)
+        if let Some(newest) = new.first() {
+            tell_refused(&newest.item, &lang);
+        }
+        refusals = blocked.iter().map(|b| (b.item.clone(), b.unix)).collect();
+        let requests = Requests::load(user);
+        for answered in &requests.answered {
+            let key = (answered.item.clone(), answered.unix);
+            let undoable = answered.answer == Answer::No && now < answered.unix + NO_AFTER;
+            if answered.unix + 5 < started || answers.contains(&key) || undoable {
+                continue;
+            }
+            answers.insert(key);
+            tell_answer(&answered.item, answered.answer, &lang);
+        }
+        answers.retain(|(item, unix)| {
+            requests
+                .answered
+                .iter()
+                .any(|answered| &answered.item == item && answered.unix == *unix)
+        });
+        std::thread::sleep(std::time::Duration::from_secs(2));
+    }
+}
+
+/// "Discord is not allowed", with "Ask a parent"
+fn tell_refused(item: &Item, lang: &str) {
+    let (title, body) = match item.kind {
+        Kind::Site => (
+            fill(tr("The site {} is not allowed"), &item.name),
+            tr("This account only opens the sites a parent allowed."),
+        ),
+        Kind::App => (
+            fill(tr("{} is not allowed"), &label(item, &apps(lang))),
+            tr("A parent must allow it first."),
+        ),
+    };
+    let [kind, name] = item.args();
+    show(
+        &ASKS,
+        Shown {
+            title,
+            body: body.to_owned(),
+            urgent: false,
+            stays: true,
+        },
+        Some(Button {
+            label: tr("Ask a parent").to_owned(),
+            args: vec!["--ask".to_owned(), kind, name],
+        }),
+    );
+}
+
+fn tell_answer(item: &Item, answer: Answer, lang: &str) {
+    let what = label(item, &apps(lang));
+    let (title, body) = match answer {
+        Answer::Today => (
+            fill(tr("You can open {} today"), &what),
+            tr("A parent allowed it until midnight."),
+        ),
+        Answer::Always => (
+            fill(tr("You can open {}"), &what),
+            tr("A parent allowed it."),
+        ),
+        Answer::No => (
+            fill(tr("A parent said no to {}"), &what),
+            tr("You can ask again tomorrow."),
+        ),
+    };
+    show(
+        &ASKS,
+        Shown {
+            title,
+            body: body.to_owned(),
+            urgent: false,
+            stays: true,
+        },
+        None,
+    );
+}
+
+/// A person's name, as their account has it
+fn person(user: &str) -> String {
+    let output = std::process::Command::new("getent")
+        .args(["passwd", user])
+        .output()
+        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+        .unwrap_or_default();
+    let name = output.split(':').nth(4).unwrap_or_default();
+    let name = name.split(',').next().unwrap_or_default().trim();
+    if name.is_empty() {
+        user.to_owned()
+    } else {
+        name.to_owned()
+    }
+}
+
+/// In a parent's session: the requests waiting at login, then each new one
+pub(super) fn parent() {
+    let lang = i18n::locale();
+    let mut told = 0;
+    loop {
+        let waiting = parental_requests::all_waiting(unix_now());
+        let newest = waiting
+            .iter()
+            .map(|(_, asked)| asked.unix)
+            .max()
+            .unwrap_or(0);
+        if newest > told {
+            told = newest;
+            let title = match waiting.as_slice() {
+                [(user, asked)] => tr("{name} asks for {what}")
+                    .replace("{name}", &person(user))
+                    .replace("{what}", &label(&asked.item, &apps(&lang))),
+                _ => fill(
+                    tr("{} requests from your children"),
+                    &waiting.len().to_string(),
+                ),
+            };
+            show(
+                &ASKS,
+                Shown {
+                    title,
+                    body: tr("They wait for your answer in Parental controls.").to_owned(),
+                    urgent: false,
+                    stays: false,
+                },
+                Some(Button {
+                    label: tr("Answer").to_owned(),
+                    args: Vec::new(),
+                }),
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_secs(10));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_application_is_named_as_its_launcher_says() {
+        let apps = [parental_apps::App {
+            id: "com.discordapp.Discord".to_owned(),
+            name: "Discord".to_owned(),
+            comment: String::new(),
+            icon: String::new(),
+            flatpak: None,
+            program: None,
+            categories: Vec::new(),
+        }];
+        let item = |kind, name| Item::new(kind, name).expect("an item");
+        assert_eq!(
+            label(&item("app", "com.discordapp.Discord"), &apps),
+            "Discord"
+        );
+        // Gone meanwhile: its id
+        assert_eq!(
+            label(&item("app", "org.example.Gone"), &apps),
+            "org.example.Gone"
+        );
+        assert_eq!(
+            label(&item("site", "scratch.mit.edu"), &apps),
+            "scratch.mit.edu"
+        );
+    }
+}

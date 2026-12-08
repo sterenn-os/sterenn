@@ -133,6 +133,7 @@ fn facts_compare_as_the_tiles_show_them() {
             used: 500_000_000_000 - free,
             free,
         }),
+        requests: 0,
     };
     assert_eq!(facts(120_000_000_000, 1), facts(120_000_004_096, 1));
     assert_ne!(facts(120_000_000_000, 1), facts(110_000_000_000, 1));

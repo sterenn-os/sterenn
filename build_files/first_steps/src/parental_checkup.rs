@@ -156,7 +156,7 @@ fn wrong_codes() -> Option<(usize, String, String)> {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Level {
+pub(super) enum Level {
     /// A point to check
     Warn,
     Fine,
@@ -565,7 +565,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
 }
 
 /// A point's mark: in the warning color, the success color, or dimmed
-fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
+pub(super) fn status_icon<'a>(level: Level, size: u16) -> Element<'a, Message> {
     let name = match level {
         Level::Warn => "dialog-warning-symbolic",
         Level::Fine => "emblem-ok-symbolic",

@@ -208,7 +208,9 @@ impl App {
 
 /// "To give 30 min to Léa.", or the day without a limit
 pub(super) fn what_for(app: &App, name: &str) -> String {
-    if app.no_limit {
+    if let Mode::Ask(item) = &app.mode {
+        app.ask_what_for(item, name)
+    } else if app.no_limit {
         fill(tr("To remove today’s limit for {}."), name)
     } else {
         tr("To give {time} to {name}.")

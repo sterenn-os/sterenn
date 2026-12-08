@@ -790,6 +790,10 @@ mapfile -t lines < "${T}/state/bob.extra"
     && logged "setfacl -m u:bob:r ${T}/state/bob.extra.tmp"; } && ok || fail "rights of bob's grants: $(cat "${LOG}")"
 run sterenn-parental-extend bob day
 [[ "$(tail -n 1 "${T}/state/bob.extra")" =~ ^[0-9]+\ 0\ $(date +%F)$ ]] && ok || fail "extend bob day: ${output}"
+# What the child asked for, allowed until midnight with a parent's password
+run sterenn-parental-extend bob allow app com.discordapp.Discord
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob app com.discordapp.Discord today here"; } \
+    && ok || fail "extend bob allow: ${output}"
 for user in lea ../bob; do
     run sterenn-parental-extend "${user}" 30
     { [[ "${status}" == 1 ]] && [[ ! -e "${T}/state/${user}.extra" ]]; } && ok || fail "extend ${user}: ${output}"

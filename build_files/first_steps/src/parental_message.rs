@@ -1,5 +1,5 @@
 // Parental controls: what the windows' controls send to the app
-// (parental.rs)
+// (parental.rs), and what a card's "Try again" does again
 
 use super::*;
 
@@ -109,4 +109,24 @@ pub(super) enum Message {
     Remove(parental_remove::Remove),
     /// The history tab's controls
     History(parental_history::HistoryMessage),
+    /// The child's request sent, or not
+    Sent(parental_ask::Delivery),
+    /// A parent answering a child's request
+    Answer(AnswerMessage),
+}
+
+/// What a card's "Try again" does again
+#[derive(Clone, Debug)]
+pub(super) enum Retry {
+    Save(String, Rules),
+    Create,
+    Give,
+    Remove(String),
+    /// Installing the apps for children
+    Kids(Vec<String>),
+    /// Choosing the parental code (typed again)
+    Code,
+    Unlock,
+    /// An answer to a child's request: the child, the item, the answer
+    Answer(String, parental_requests::Item, &'static str),
 }

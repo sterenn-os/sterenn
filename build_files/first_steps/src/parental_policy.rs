@@ -55,7 +55,10 @@ impl Policy {
             } else if let Some(program) = &app.program {
                 let key = program.to_string_lossy().into_owned();
                 policy.names.insert(key.clone(), app.name.clone());
-                policy.launchers.entry(key).or_insert_with(|| app.id.clone());
+                policy
+                    .launchers
+                    .entry(key)
+                    .or_insert_with(|| app.id.clone());
                 if ok {
                     kept.insert(program.clone());
                 } else {
@@ -612,7 +615,12 @@ mod tests {
             Some(Stop::App("DISCORD".to_owned()))
         );
         // What the child can ask a parent for: the launcher
-        let discord = process(Some("/app/discord/Discord"), 0, &scope("com.discordapp.Discord"), &[]);
+        let discord = process(
+            Some("/app/discord/Discord"),
+            0,
+            &scope("com.discordapp.Discord"),
+            &[],
+        );
         assert_eq!(policy.launcher(&discord).as_deref(), Some("discord"));
         let term = process(Some("/usr/bin/cosmic-term"), 0, session, &[]);
         assert_eq!(policy.launcher(&term).as_deref(), Some("term"));

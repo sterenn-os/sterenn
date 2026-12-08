@@ -2611,3 +2611,13 @@ msgstr "Tabla periódica"
 msgid "Flashcards to memorize"
 msgstr "Tarjetas para memorizar"
 
+# The children's requests, on the Parental controls row (tools.rs)
+
+msgid "{} requests from your children"
+msgstr "{} solicitudes de tus hijos"
+
+msgid "1 request from your children"
+msgstr "1 solicitud de tus hijos"
+
+msgid "Answer"
+msgstr "Responder"
