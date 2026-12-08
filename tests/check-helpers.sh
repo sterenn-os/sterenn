@@ -1,7 +1,8 @@
 #!/usr/bin/bash
 # Tests of the helpers that run as root through pkexec (system_files/usr/
 # libexec: sterenn-tools-helper, sterenn-updates-helper, sterenn-parental-helper,
-# sterenn-parental-extend, sterenn-parental-extend-code). They are the privilege boundary: whatever the
+# sterenn-parental-extend, sterenn-parental-extend-code, sterenn-parental-ask).
+# They are the privilege boundary: whatever the
 # calling user passes, a helper must only do the few changes it documents.
 #
 # Each helper runs from a copy whose system paths point into a temporary
@@ -145,7 +146,10 @@ copy sterenn-parental-helper \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-extend \
     -e "s|^STATE_DIR=/var/lib/sterenn/parental-controls$|STATE_DIR=${T}/state|" \
-    -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|"
+    -e "s|/var/lib/sterenn/parental-rules/|${T}/rules/|" \
+    -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
+copy sterenn-parental-ask \
+    -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|"
 copy sterenn-parental-extend-code \
     -e "s|/usr/libexec/sterenn-parental-daemon|${STUBS}/sterenn-parental-daemon|" \
     -e "s|/usr/libexec/sterenn-parental-extend|${T}/sterenn-parental-extend|"
@@ -233,6 +237,18 @@ refused sterenn-parental-helper install-apps "edu.mit.Scratch net.supertuxkart.S
 refused sterenn-parental-helper set-code 1234
 refused sterenn-parental-helper remove-code now
 refused sterenn-parental-helper read bob
+refused sterenn-parental-helper answer bob site scratch.mit.edu
+refused sterenn-parental-helper answer bob site scratch.mit.edu maybe
+refused sterenn-parental-helper answer bob web scratch.mit.edu today
+refused sterenn-parental-helper answer bob site "a b.org" today
+refused sterenn-parental-helper answer bob site "x.org;id" today
+refused sterenn-parental-helper answer bob app ../x today
+refused sterenn-parental-helper answer Bob site scratch.mit.edu today
+refused sterenn-parental-helper answer bob site scratch.mit.edu today here
+refused sterenn-parental-ask
+refused sterenn-parental-ask bob site
+refused sterenn-parental-ask bob web scratch.mit.edu
+refused sterenn-parental-ask bob site scratch.mit.edu now
 refused sterenn-parental-extend
 refused sterenn-parental-extend bob
 refused sterenn-parental-extend bob 4
@@ -240,6 +256,8 @@ refused sterenn-parental-extend bob 241
 refused sterenn-parental-extend bob 05
 refused sterenn-parental-extend bob 10 forever
 refused sterenn-parental-extend bob day late
+refused sterenn-parental-extend bob allow web scratch.mit.edu
+refused sterenn-parental-extend bob allow site
 
 # --- sterenn-tools-helper ----------------------------------------------------
 run sterenn-tools-helper clean
@@ -738,6 +756,26 @@ run sterenn-parental-helper remove-code
     && "$(ls "${T}/rules" | wc -l)" == "$((before - 1))" ]]; } && ok || fail "remove-code: ${output}"
 mv "${T}/code.hash" "${T}/rules/code.hash"
 
+# A parent's answer to a child's request: for today or refused, the service
+# keeps it; for good, the site or the app joins the child's rules first
+cp "${T}/rules/bob.json" "${T}/bob.before"
+run sterenn-parental-helper answer bob site scratch.mit.edu today
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site scratch.mit.edu today" \
+    && cmp -s "${T}/rules/bob.json" "${T}/bob.before"; } && ok || fail "answer today: ${output}"
+run sterenn-parental-helper answer bob site scratch.mit.edu always
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob site scratch.mit.edu always" \
+    && jq -e '.sites.allowed == ["lumni.fr","scratch.mit.edu"] and .apps.allowed == ["org.mozilla.firefox"]' \
+        "${T}/rules/bob.json" >/dev/null; } && ok || fail "answer always for a site: ${output} $(cat "${T}/rules/bob.json")"
+run sterenn-parental-helper answer bob app com.discordapp.Discord always
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon answer bob app com.discordapp.Discord always" \
+    && jq -e '.apps.allowed == ["com.discordapp.Discord","org.mozilla.firefox"]' "${T}/rules/bob.json" >/dev/null; } \
+    && ok || fail "answer always for an app: ${output} $(cat "${T}/rules/bob.json")"
+cp "${T}/bob.before" "${T}/rules/bob.json"
+for user in admin lea; do
+    run sterenn-parental-helper answer "${user}" site scratch.mit.edu always
+    { [[ "${status}" == 1 ]] && ! grep -q "parental-daemon" "${LOG}"; } && ok || fail "answer for ${user}: ${output}"
+done
+
 # --- sterenn-parental-extend -------------------------------------------------
 mkdir -p "${T}/state"
 now="$(date +%s)"
@@ -783,6 +821,25 @@ PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code --parent ale
     && ok || fail "extend-code with another parent's password: ${status} ${output}"
 PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code --parent marie lea 30
 { [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code with a password for another account: ${output}"
+# A site the child asked for, allowed until midnight on its own screen
+printf '2468\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site scratch.mit.edu
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon code-check bob" \
+    && logged "sterenn-parental-daemon answer bob site scratch.mit.edu today here"; } \
+    && ok || fail "extend-code allow: ${output}"
+printf '1357\n' > "${T}/input"
+PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site scratch.mit.edu
+{ [[ "${status}" == 10 ]] && ! grep -q "answer" "${LOG}"; } && ok || fail "extend-code allow with a wrong code: ${output}"
+
+# --- sterenn-parental-ask ----------------------------------------------------
+# Only for the account that runs it, through pkexec; the service decides
+run sterenn-parental-ask bob site scratch.mit.edu
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "ask without pkexec: ${output}"
+PKEXEC_UID=1001 run sterenn-parental-ask lea site scratch.mit.edu
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "ask for another account: ${output}"
+PKEXEC_UID=1001 run sterenn-parental-ask bob app com.discordapp.Discord
+{ [[ "${status}" == 0 ]] && logged "sterenn-parental-daemon ask bob app com.discordapp.Discord"; } \
+    && ok || fail "ask: ${output}"
 
 echo "helpers: ${pass} checks passed, ${failures} failed"
 ((failures == 0))

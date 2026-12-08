@@ -7,7 +7,9 @@
      remembered for a few minutes (one per change would be too many). More time, asked from a child's session: an administrator
      password every time, so that the child cannot ask again on its own; or
      the parental code, which the program itself checks (no password: wrong
-     codes lead to a wait). -->
+     codes lead to a wait). A child asking a parent for a site or an app it
+     was refused: no password, only for its own account and only what the
+     service refused lately. -->
 <policyconfig>
   <vendor>Sterenn OS</vendor>
   <vendor_url>https://sterenn-os.org/</vendor_url>
@@ -73,5 +75,26 @@
       <allow_active>yes</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-parental-extend-code</annotate>
+  </action>
+  <action id="io.github.sterenn_os.parental.ask">
+    <description>Ask a parent for a site or an app</description>
+    <description xml:lang="fr">Demander un site ou une application à un parent</description>
+    <description xml:lang="de">Ein Elternteil um eine Website oder eine App bitten</description>
+    <description xml:lang="es">Pedir un sitio o una aplicación a un padre o una madre</description>
+    <description xml:lang="it">Chiedere un sito o un’app a un genitore</description>
+    <description xml:lang="pt_BR">Pedir um site ou um app a um responsável</description>
+    <message>Asking a parent for a site or an app</message>
+    <message xml:lang="fr">Demande d’un site ou d’une application à un parent</message>
+    <message xml:lang="de">Ein Elternteil um eine Website oder eine App bitten</message>
+    <message xml:lang="es">Pedir un sitio o una aplicación a un padre o una madre</message>
+    <message xml:lang="it">Richiesta di un sito o di un’app a un genitore</message>
+    <message xml:lang="pt_BR">Pedido de um site ou de um app a um responsável</message>
+    <icon_name>sterenn-parental-controls</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-parental-ask</annotate>
   </action>
 </policyconfig>

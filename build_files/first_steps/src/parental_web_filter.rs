@@ -291,18 +291,29 @@ impl Applied {
             .filter_map(|(_, name)| parental_sites::refused_site(name, &reachable))
             .collect();
         let unix = u64::try_from(now.unix).unwrap_or(0);
-        // The child is told, or a site refused looks like the internet is down
+        // The child is told, or a site refused looks like the internet is down.
+        // It can ask a parent for it (not for the sites of school, once the
+        // time is up): the session's agent tells it then, with a button.
         let asked = parental_sites::asked_for(&queries, &reachable);
+        let school = SCHOOL
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .contains(user);
         if let Some(site) = parental_sites::to_tell(self.told.entry(uid).or_default(), &asked, unix)
         {
-            parental_watch::notify_child(
-                user,
-                uid,
-                &tr("The site {} is not allowed").replacen("{}", &site, 1),
-                tr(
-                    "This account only opens the sites a parent allowed. Ask a parent if you need it.",
-                ),
-            );
+            let agent_tells = parental_requests::Item::new("site", &site)
+                .filter(|_| !school)
+                .is_some_and(|item| parental_asks::note(user, uid, item, unix));
+            if !agent_tells {
+                parental_watch::notify_child(
+                    user,
+                    uid,
+                    &tr("The site {} is not allowed").replacen("{}", &site, 1),
+                    tr(
+                        "This account only opens the sites a parent allowed. Ask a parent if you need it.",
+                    ),
+                );
+            }
         }
         let mut attempts = parental_sites::load_attempts(user);
         if parental_sites::record(&mut attempts, &refused, &reachable, unix)

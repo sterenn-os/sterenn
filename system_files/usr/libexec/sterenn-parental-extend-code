@@ -1,11 +1,13 @@
 #!/usr/bin/bash
 # More screen time given from the child's own session (pkexec, polkit action
-# io.github.sterenn_os.parental.extend-code, no password asked), with the
+# io.github.sterenn_os.parental.extend-code, no password asked), or a site or
+# an application it asked for allowed until midnight, with the
 # parental code, or with --parent, that parent's password, typed in the
 # Parental controls window. It comes on the standard input; the service
 # checks and notes it, with the same tries for both.
 #
 #   sterenn-parental-extend-code [--parent <parent>] <user> MINUTES [bedtime|late] | day
+#   sterenn-parental-extend-code [--parent <parent>] <user> allow site|app <name>
 #
 # Exit status: 0 given, 10 wrong (tries left on the standard output), 11 too
 # many wrong tries (when to try again, unix time), 12 no parental code, 13

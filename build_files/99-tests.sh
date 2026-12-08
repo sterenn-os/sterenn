@@ -923,19 +923,22 @@ for program in sterenn-parental-controls sterenn-parental-daemon; do
     fi
 done
 /usr/libexec/sterenn-parental-controls --check
-for helper in sterenn-parental-helper sterenn-parental-extend sterenn-parental-extend-code; do
+for helper in sterenn-parental-helper sterenn-parental-extend sterenn-parental-extend-code \
+        sterenn-parental-ask; do
     test -x "/usr/libexec/${helper}"
     grep -q "<annotate key=\"org.freedesktop.policykit.exec.path\">/usr/libexec/${helper}</annotate>" \
         /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy
 done
 grep -q '<allow_active>auth_admin</allow_active>' /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy
-# With the parental code, no password, and only in the session at the screen
+# With the parental code, and a child's request: no password, and only in
+# the session at the screen
 python3 - <<'PY'
 import xml.etree.ElementTree as ET
 root = ET.parse("/usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy").getroot()
-action = root.find("action[@id='io.github.sterenn_os.parental.extend-code']")
-defaults = {key: action.findtext(f"defaults/{key}") for key in ("allow_any", "allow_inactive", "allow_active")}
-assert defaults == {"allow_any": "no", "allow_inactive": "no", "allow_active": "yes"}, defaults
+for name in ("extend-code", "ask"):
+    action = root.find(f"action[@id='io.github.sterenn_os.parental.{name}']")
+    defaults = {key: action.findtext(f"defaults/{key}") for key in ("allow_any", "allow_inactive", "allow_active")}
+    assert defaults == {"allow_any": "no", "allow_inactive": "no", "allow_active": "yes"}, (name, defaults)
 PY
 systemctl is-enabled sterenn-parental-controls.service sterenn-parental-rules-move.service
 command -v dnsmasq nft setfacl notify-send >/dev/null
@@ -966,6 +969,12 @@ if /usr/libexec/sterenn-parental-extend root 600 2>/dev/null; then
 fi
 if /usr/libexec/sterenn-parental-extend-code root 30 </dev/null 2>/dev/null; then
     echo "sterenn-parental-extend-code gave time without pkexec"; exit 1
+fi
+if /usr/libexec/sterenn-parental-ask root site example.org 2>/dev/null; then
+    echo "sterenn-parental-ask sent a request without pkexec"; exit 1
+fi
+if /usr/libexec/sterenn-parental-daemon ask root site example.org 2>/dev/null; then
+    echo "sterenn-parental-daemon took a request for an account without rules"; exit 1
 fi
 if echo 1234 | /usr/libexec/sterenn-parental-daemon code-check root 2>/dev/null; then
     echo "sterenn-parental-daemon accepted a code without one chosen"; exit 1

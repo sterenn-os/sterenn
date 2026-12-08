@@ -10,6 +10,7 @@
 //   sterenn-parental-daemon forget <user>  erases an account's rules and
 //                                          what the service kept about it
 //   sterenn-parental-daemon code-set | code-check <user> | password-check <user> <parent>
+//   sterenn-parental-daemon ask | answer ...  a child's requests (parental_asks.rs)
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write;
@@ -18,8 +19,10 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 mod exec_events;
+mod parental_asks;
 mod parental_code_check;
 mod parental_lock;
+mod parental_session;
 mod parental_turn;
 mod parental_watch;
 mod parental_web_filter;
@@ -31,6 +34,7 @@ use sterenn_core::i18n::{self, tr};
 use sterenn_core::parental_apps;
 use sterenn_core::parental_days;
 use sterenn_core::parental_ids::{self, Ids};
+use sterenn_core::parental_requests;
 use sterenn_core::parental_rules::{self, Block, Now, Rules, Usage};
 use sterenn_core::parental_sites::{self, TABLE};
 
@@ -56,6 +60,8 @@ fn main() {
             args.get(1),
             args.get(2),
         )),
+        Some("ask") => std::process::exit(parental_asks::ask(&args[1..])),
+        Some("answer") => std::process::exit(parental_asks::answer(&args[1..])),
         Some("refusal") => {
             // The login screen's message when the check gives no reason
             system_language();
@@ -66,7 +72,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent>"
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | ask | answer"
             );
             std::process::exit(2);
         }
@@ -77,57 +83,6 @@ fn main() {
 fn uid(user: &str) -> Option<u32> {
     let output = Command::new("id").args(["-u", user]).output().ok()?;
     String::from_utf8_lossy(&output.stdout).trim().parse().ok()
-}
-
-/// The home folder of an account
-fn home(user: &str) -> Option<std::path::PathBuf> {
-    let output = Command::new("getent")
-        .args(["passwd", user])
-        .output()
-        .ok()?;
-    let line = String::from_utf8_lossy(&output.stdout).into_owned();
-    let home = line.trim_end().split(':').nth(5)?;
-    home.starts_with('/').then(|| home.into())
-}
-
-/// The application in front in a child's session: the app id its agent
-/// wrote less than half a minute ago (parental_rules::FOCUS). The file is
-/// the child's: opened without following links, without waiting (not a
-/// pipe), a few bytes at most, and only an app id is kept from it.
-fn focused_app(user: &str) -> Option<String> {
-    use std::io::Read;
-    use std::os::unix::fs::OpenOptionsExt;
-    let path = home(user)?.join(parental_rules::FOCUS);
-    let file = std::fs::OpenOptions::new()
-        .read(true)
-        .custom_flags(libc_flags())
-        .open(path)
-        .ok()?;
-    let metadata = file.metadata().ok()?;
-    if !metadata.is_file()
-        || metadata
-            .modified()
-            .ok()?
-            .elapsed()
-            .unwrap_or_default()
-            .as_secs()
-            > parental_rules::FOCUS_FRESH
-    {
-        return None;
-    }
-    let mut text = String::new();
-    file.take(256).read_to_string(&mut text).ok()?;
-    parental_rules::clean_app_id(&text)
-}
-
-/// O_NOFOLLOW | O_NONBLOCK (Linux's values; no libc crate here)
-fn libc_flags() -> i32 {
-    const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) {
-        0o100_000
-    } else {
-        0o400_000
-    };
-    O_NOFOLLOW | 0o4000
 }
 
 /// One login session (loginctl)
@@ -538,6 +493,8 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
+        // With what a parent allowed for today only
+        let rules = parental_requests::Requests::load(&user).with_grants(rules, &now.date);
         let mine = sessions(&user);
         let locker = mine.iter().any(|s| s.shown && s.locked) && locker_running(uid);
         for (id, new) in applied.sessions_to_lock(&mine, locker) {
@@ -581,7 +538,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             },
             now,
             clock_set,
-            || focused_app(&user),
+            || parental_session::focused_app(&user),
         );
         let usage = turn.usage;
         // A day ended: the week's days go in the history too, kept a year
