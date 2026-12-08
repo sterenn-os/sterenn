@@ -1,5 +1,5 @@
 // Parental controls: the parental code (parental_code.rs). The parent
-// chooses it from the home page's header, in a dialog; in the child's "More
+// chooses it from the home page (its row under the parents), in a dialog; in the child's "More
 // time" window, a parent then types it in a step of the same window, or
 // their password (parental_password_view.rs). The service checks it
 // (parental_code_check.rs).
@@ -52,7 +52,8 @@ pub(super) enum Check {
 pub(super) struct Code {
     /// The parent's dialog, when open: its two fields
     dialog: Option<(String, String)>,
-    /// A code is chosen (read when the dialog or the child's window opens)
+    /// A code is chosen (read with the accounts, and when the dialog or the
+    /// child's window opens)
     pub(super) exists: bool,
     /// The child's window: the code step shown, what is typed, and what
     /// the service said of the last code
@@ -168,6 +169,7 @@ impl App {
                 self.busy = false;
                 match result {
                     Some(Ok(())) => {
+                        self.code.exists = saved;
                         let toast = self.toast(if saved {
                             "Parental code saved"
                         } else {
@@ -293,13 +295,6 @@ impl App {
         Task::perform(failure::run("pkexec", command, input), move |result| {
             cosmic::Action::App(Message::Code(CodeMessage::Done(saved, result)))
         })
-    }
-
-    /// The home page header's button
-    pub(super) fn code_button(&self) -> Element<'_, Message> {
-        widget::button::standard(tr("Parental code…"))
-            .on_press_maybe((!self.busy).then_some(Message::Code(CodeMessage::Open)))
-            .into()
     }
 
     /// The parent's dialog: the code twice; once one is chosen, removing it
@@ -480,7 +475,6 @@ pub(super) fn now_unix() -> i64 {
 
 /// Every text of the parental code, for the translation check
 pub(super) const TEXTS: &[&str] = &[
-    "Parental code…",
     "Parental code",
     "Choose a parental code",
     "It only gives more time to a child. To change a rule, your password is still asked.",

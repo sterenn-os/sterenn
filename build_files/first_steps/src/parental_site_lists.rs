@@ -1,5 +1,5 @@
-// Parental controls: a child's lists of sites: blocked (with the social
-// networks), exceptions to the family filter, allowed (with the sites
+// Parental controls: a child's lists of sites: blocked (the social networks
+// are a switch of the Internet tab), exceptions to the family filter, allowed (with the sites
 // refused lately, for "Only allowed sites"), or for school (the only ones
 // once the screen time is used up, with "Keep the applications for school").
 
@@ -83,8 +83,7 @@ impl App {
         self.update(Message::Rules(rules))
     }
 
-    /// A child's list of sites: blocked (with the social networks),
-    /// exceptions to the filter, or allowed (with the sites refused lately,
+    /// A child's list of sites: blocked, exceptions to the filter, or allowed (with the sites refused lately,
     /// for "Only allowed sites")
     pub(super) fn sites_page(&self, user: &str, list: SiteList) -> Element<'_, Message> {
         let space_s = theme::spacing().space_s;
@@ -98,7 +97,6 @@ impl App {
             );
         };
         let rules = account.rules.clone().unwrap_or_else(Rules::none);
-        let blocked = list == SiteList::Blocked;
         let (title, example, sites, note) = match list {
             SiteList::Blocked => (
                 tr("Sites blocked for {}"),
@@ -118,16 +116,14 @@ impl App {
                 tr("Sites allowed for {}"),
                 tr("Add a site, for example vikidia.org"),
                 &rules.allowed_sites,
-                tr(
-                    "Only these sites open, with the fonts and libraries many sites load from elsewhere.",
-                ),
+                tr("Only these sites open, with what they need to show their pages."),
             ),
             SiteList::School => (
                 tr("Sites for school for {}"),
                 tr("Add a site, for example vikidia.org"),
                 &rules.school_sites,
                 tr(
-                    "Once the screen time is used up, only these sites open, with the fonts and libraries many sites load from elsewhere.",
+                    "Once the screen time is used up, only these sites open, with what they need to show their pages.",
                 ),
             ),
         };
@@ -137,6 +133,7 @@ impl App {
                 .align_y(Alignment::Center)
                 .push(
                     style::text_field(example, &self.site)
+                        .id(field_id())
                         .on_input(Message::SiteInput)
                         .on_submit(|_| Message::AddSite)
                         .width(Length::Fill),
@@ -154,24 +151,6 @@ impl App {
         let mut content = widget::column::with_capacity(5)
             .spacing(space_m)
             .push(settings::section().add(settings::item_row(vec![adding.into()])));
-        if blocked {
-            content = content.push(
-                settings::section().title(tr("Ready to use")).add(style::switch_row(
-                    settings::item_row(vec![
-                        two_lines(
-                            tr("Social networks"),
-                            tr("TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications").to_owned(),
-                        ),
-                        widget::checkbox(rules.block_social)
-                            .on_toggle(Message::BlockSocial)
-                            .into(),
-                    ])
-                    .spacing(space_s),
-                    tr("Social networks"),
-                    Some(Message::BlockSocial(!rules.block_social)),
-                )),
-            );
-        }
         let mut yours = settings::section().title(tr("Your sites"));
         if sites.is_empty() {
             yours = yours.add(settings::item_row(vec![

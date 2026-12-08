@@ -9,7 +9,7 @@ Per aprire **Controllo parentale**, fai clic sulla sua riga in **Il tuo computer
 
 Su qualsiasi altro account, di un adulto o di un bambino, Controllo parentale si apre bloccato: un genitore fa clic su **Sblocca…** e digita la sua password. Si blocca di nuovo qualche minuto dopo.
 
-!shot parental-home | Controllo parentale: Léa in Account per bambini, con il tempo di utilizzo di oggi e il suo filtro web, le sue app e l'ora di andare a letto, poi un pulsante per aggiungere un bambino, e Alex in Altri account. | La pagina iniziale di Controllo parentale.
+!shot parental-home | Controllo parentale: Léa in Account per bambini, con il tempo di utilizzo di oggi e il suo filtro web, le sue app e l'ora di andare a letto, poi un pulsante per aggiungere un bambino, e il codice genitori in Genitore: Alex. | La pagina iniziale di Controllo parentale.
 
 Sotto il nome di ogni bambino: il tempo di utilizzo di oggi, poi il filtro web, le app consentite e l'ora di andare a letto della sera. Ciò che va controllato compare in alto nella pagina (vedi [Controllare la configurazione della famiglia](#checkup)).
 
@@ -53,11 +53,12 @@ Il bambino viene avvisato prima che la sessione si chiuda, come per il tempo di 
 La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e in ogni app.
 
 - **Blocca i siti non adatti** è attivo fin dall'inizio: i contenuti per adulti, il gioco d'azzardo e i siti malevoli sono bloccati, e la ricerca sicura è imposta.
-- **Siti bloccati** aggiunge siti a tua scelta. L'elenco già pronto **Social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
+- **Blocca i social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
+- **Altri siti bloccati** aggiunge siti a tua scelta. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
-- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
+- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
 
-!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati. | La scheda Internet di un bambino.
+!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
 Un sito viene bloccato con tutti i suoi indirizzi: `youtube.com` blocca anche `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 
 1. Nella pagina del bambino, apri la scheda **App**.
 2. Fai clic su **Scegli…** accanto a **App consentite**.
-3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima.
+3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima. Ogni app resta al suo posto finché non riapri l'elenco.
 
-!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Cartella Famiglia e Collegare un telefono. | La scheda App di un bambino.
+!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi in L'account di Léa, Cartella Famiglia, Collegare un telefono e Rimuovi le regole. | La scheda App di un bambino.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
 
@@ -104,16 +105,16 @@ Il bambino lo chiede, e un genitore lo concede sul computer del bambino, o dal p
 Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di andare a letto** sceglie se la sessione si chiude comunque a quell'ora.
 
 ### Dal tuo account
-La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Si apre la stessa finestra, e confermi con la tua password.
+La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Le stesse scelte si aprono sopra la pagina del bambino, e confermi con la tua password.
 
 ### Con un codice genitori
-Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Codice genitori…** in alto, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
+Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Scegli…** accanto a **Codice genitori**, sotto il nome dei genitori, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
 
 !shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Usa la password di un genitore, Indietro e Conferma. | Un genitore digita il codice sullo schermo del bambino.
 
 Dopo 3 codici o password errati bisogna aspettare prima di riprovare, ogni volta più a lungo: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
 
-Hai dimenticato il codice o ne vuoi un altro? Fai di nuovo clic su **Codice genitori…** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
+Hai dimenticato il codice o ne vuoi un altro? Fai clic su **Modifica…** accanto a **Codice genitori** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
@@ -133,13 +134,12 @@ In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti
 - Il servizio che conta il tempo di utilizzo e applica le regole, in funzione.
 - Nessun terminale tra le app che un bambino può usare.
 - Il filtro web attivo per ogni bambino che lo ha.
-- Un backup recente dei tuoi file.
 - I codici genitori errati del giorno.
 - Una data spostata in avanti nell'ultima settimana, con il tempo usato con quella data.
 
 !shot parental-checkup | Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il check-up della famiglia.
 
-Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. L'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
+Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. Sotto, la pagina mostra anche il backup dei tuoi file, e ricorda che l'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
 
 ## Cosa vede tuo figlio {#child-view | Cosa vede il bambino}
 Le regole non sono una sorpresa per il bambino: il computer gliele spiega con parole semplici.
@@ -157,8 +157,8 @@ Quando il tempo è finito o è ora di andare a letto, la sessione si chiude, e l
 ## Quando un bambino cresce {#grown-up | Un bambino cresce}
 Un bambino cresciuto può tenere il suo account senza le regole.
 
-1. Fai clic su **Non è più un bambino…**, in alto nella pagina del bambino.
-2. Leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
+1. Nella pagina del bambino, apri la scheda **App**: **Rimuovi le regole** è la sua ultima riga, sotto l'account del bambino.
+2. Fai clic su **Rimuovi…**, leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
 
 L'account diventa un account standard, senza limite di tempo, senza filtro e senza app da approvare. Le sue regole, il suo tempo di utilizzo e la sua cronologia vengono eliminati. L'account, i suoi file e le sue app restano.
 
