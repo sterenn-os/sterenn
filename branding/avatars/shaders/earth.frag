@@ -18,14 +18,14 @@ float clouds(vec3 q) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  HOLD = vec3(0., 0., .98); TONE = -.5;
-  vec3 col = backdrop(uv);
+  // the black of space, hardly a veil of gas: the blue is the Earth's alone
+  vec3 col = deepSky(uv, .2) * .6;
   float r = length(uv);
   vec3 L = normalize(vec3(-.76, .36, .5));
   // glow of the air just outside the disc, on the lit side
   vec3 nl = vec3(uv / max(r, 1e-4), 0.);
   float dayl = sat(dot(nl, L) * 1.1 + .45);
-  col += hex(0x6fb4ff) * exp(-max(r - R, 0.) / .028) * dayl * .9 * step(R, r);
+  col += hex(0x6fb4ff) * (exp(-max(r - R, 0.) / .028) * .9 + exp(-max(r - R, 0.) / .1) * .3) * dayl * step(R, r);
   vec2 md = uv - MOON.xy;
   if (length(md) < MOON.z) {
     vec3 far = srgb(texture(moon, rot(radians(30.)) * md / MOON.z * .485 + .5).rgb);

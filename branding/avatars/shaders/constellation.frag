@@ -19,11 +19,11 @@ void main() {
   float d = min(min(min(seg(uv, place(0), place(1)), seg(uv, place(1), place(2))), min(seg(uv, place(2), place(3)), seg(uv, place(3), place(0)))),
                 min(min(seg(uv, place(3), place(4)), seg(uv, place(4), place(5))), seg(uv, place(5), place(6))));
   // lines thick enough to be seen on a small picture
-  col += hex(0xbfefff) * smoothstep(.013, .006, d) * .75;
+  col += hex(0xbfefff) * smoothstep(.0105, .0045, d) * .7;
   for (int i = 0; i < 7; i++) {
     vec2 p = uv - place(i);
     float b = pow(2.512, 2.2 - MAG[i]), r = length(p);
-    float core = exp(-r * r / (.0011 * b)), glow = exp(-r / (.034 * sqrt(b)));
+    float core = exp(-r * r / (.00075 * b)), glow = exp(-r / (.032 * sqrt(b)));
     float spike = exp(-abs(p.x) / .003) * exp(-abs(p.y) / (.035 * b)) + exp(-abs(p.y) / .003) * exp(-abs(p.x) / (.035 * b));
     vec3 tint = i == 0 ? hex(0xffc98a) : hex(0xaee6ff);
     col += vec3(1., .98, .95) * core * 4. + tint * (glow * .55 + spike * .5) * b;

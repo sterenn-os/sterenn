@@ -148,6 +148,10 @@ vec3 worldBelow(vec3 col, vec2 uv, vec3 globe, sampler2D ground, mat3 turn, vec3
   lit = mix(lit, air * (day * 1.25 + .02), pow(1. - n.z, 3.) * mix(.45, .8, cloudy));
   return mix(col, lit, smoothstep(globe.z, globe.z - 2.5 / iResolution.y, er));
 }
+// A dust of fine stars, for a sky without a nebula.
+vec3 starDust(vec2 uv) {
+  return (starfield(uv, 7., .16, SEED) + starfield(uv + 3.7, 14., .2, SEED + 5.) * .6 + starfield(uv - 1.9, 29., .28, SEED + 9.) * .22) * vec3(.95, .96, 1.);
+}
 // Where the subject stands in the picture (its middle, its radius) and how
 // the sky answers it there: a TONE below 0 sinks the sky behind a light
 // subject, above 0 lights it behind a dark one. There the gas keeps its
