@@ -14,7 +14,7 @@
 use crate::devtools::{self, BITWARDEN, DEV_TOOLS, DevTool, ToolKind};
 use crate::i18n::{fill, tr};
 use crate::style::dim_caption;
-use cosmic::iced::core::text::Wrapping;
+use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, theme};
@@ -429,6 +429,25 @@ pub fn texts() -> Vec<&'static str> {
     texts
 }
 
+/// What a tile says under its title, on one line
+#[derive(Clone, Debug, PartialEq)]
+pub enum Says {
+    /// Words: a few of its apps, the apps chosen, what is being installed
+    Words(String),
+    /// The names of its apps already on the computer, after a green tick
+    There(String),
+}
+
+impl Says {
+    /// The whole sentence, which a screen reader says
+    pub fn sentence(&self) -> String {
+        match self {
+            Says::Words(words) => words.clone(),
+            Says::There(names) => fill(tr("Installed: {}"), names),
+        }
+    }
+}
+
 /// What a tile says under its title: the apps chosen, else the apps
 /// installed (not counting those that come with Sterenn OS), else a few of
 /// its apps
@@ -436,15 +455,15 @@ pub fn tile_caption(
     category: &Category,
     chosen: &BTreeSet<usize>,
     installed: &BTreeSet<usize>,
-) -> String {
+) -> Says {
     let new: BTreeSet<usize> = chosen.difference(installed).copied().collect();
     let installed = without_kept(category, installed);
     if !new.is_empty() {
-        fill(tr("Chosen: {}"), &category.names(&new))
+        Says::Words(fill(tr("Chosen: {}"), &category.names(&new)))
     } else if !installed.is_empty() {
-        fill(tr("Installed: {}"), &category.names(&installed))
+        Says::There(category.names(&installed))
     } else {
-        tr(category.caption).to_owned()
+        Says::Words(tr(category.caption).to_owned())
     }
 }
 
@@ -452,10 +471,10 @@ pub fn tile_caption(
 /// button that opens its list
 pub fn tile<'a, M: Clone + 'static>(
     category: &'static Category,
-    caption: String,
+    says: Says,
     on_press: Option<M>,
 ) -> Element<'a, M> {
-    any_tile(category.icon, category.title, caption, false, on_press)
+    any_tile(category.icon, category.title, says, false, on_press)
 }
 
 /// A category's tile while its apps are installed: a spinner in place of
@@ -465,21 +484,28 @@ pub fn working_tile<'a, M: Clone + 'static>(
     caption: String,
     on_press: Option<M>,
 ) -> Element<'a, M> {
-    any_tile(category.icon, category.title, caption, true, on_press)
+    any_tile(
+        category.icon,
+        category.title,
+        Says::Words(caption),
+        true,
+        on_press,
+    )
 }
 
-/// The web apps tile, in the place WEB_APPS_AT among the categories' tiles
+/// The web apps tile, in the place WEB_APPS_AT among the categories' tiles:
+/// the names of the web apps added (web_apps::names), else a few sites
 pub fn with_web_apps<'a, M: Clone + 'static>(
     mut tiles: Vec<Element<'a, M>>,
+    added: &[String],
     on_press: Option<M>,
 ) -> Vec<Element<'a, M>> {
-    let tile = any_tile(
-        WEB_APPS_ICON,
-        WEB_APPS_TITLE,
-        tr(WEB_APPS_CAPTION).to_owned(),
-        false,
-        on_press,
-    );
+    let says = if added.is_empty() {
+        Says::Words(tr(WEB_APPS_CAPTION).to_owned())
+    } else {
+        Says::There(added.join(", "))
+    };
+    let tile = any_tile(WEB_APPS_ICON, WEB_APPS_TITLE, says, false, on_press);
     tiles.insert(WEB_APPS_AT.min(tiles.len()), tile);
     tiles
 }
@@ -487,17 +513,33 @@ pub fn with_web_apps<'a, M: Clone + 'static>(
 fn any_tile<'a, M: Clone + 'static>(
     icon: &'static str,
     title: &'static str,
-    caption: String,
+    says: Says,
     working: bool,
     on_press: Option<M>,
 ) -> Element<'a, M> {
     let cosmic::cosmic_theme::Spacing {
-        space_s, space_m, ..
+        space_xxs,
+        space_s,
+        space_m,
+        ..
     } = theme::spacing();
+    // One line under the title, cut with an ellipsis: the tile keeps its
+    // height however many apps there are
+    let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
+    let caption = says.sentence();
+    let under: Element<'a, M> = match says {
+        Says::Words(words) => dim_caption(words).ellipsize(one_line).into(),
+        Says::There(names) => widget::row::with_capacity(2)
+            .spacing(space_xxs)
+            .align_y(Alignment::Center)
+            .push(crate::style::done_tick())
+            .push(dim_caption(names).ellipsize(one_line))
+            .into(),
+    };
     let lines = widget::column::with_capacity(2)
         .spacing(2)
         .push(text::heading(tr(title)))
-        .push(dim_caption(caption.clone()).wrapping(Wrapping::Word))
+        .push(under)
         .width(Length::Fill);
     widget::row::with_capacity(3)
         .spacing(space_s)
@@ -725,5 +767,42 @@ mod tests {
         for (name, _) in WHAT {
             assert!(apps.contains(name), "{name}: in no list");
         }
+    }
+
+    /// A tile says what is chosen first, then what is already there (its
+    /// names after the tick, the whole sentence for a screen reader), else
+    /// a few of its apps; what comes with Sterenn OS is not counted
+    #[test]
+    fn tiles_say_what_is_there() {
+        let games = &CATEGORIES[GAMES];
+        let at = |name: &str| games.tools().position(|tool| tool.name == name).unwrap();
+        let (steam, heroic) = (at("Steam"), at("Heroic"));
+        let none = BTreeSet::new();
+        assert_eq!(
+            tile_caption(games, &none, &none),
+            Says::Words(games.caption.to_owned())
+        );
+        let installed = BTreeSet::from([steam, heroic]);
+        let there = tile_caption(games, &none, &installed);
+        assert_eq!(there, Says::There("Steam, Heroic".to_owned()));
+        assert_eq!(there.sentence(), "Installed: Steam, Heroic");
+        // (ticked and still to install: chosen)
+        let chosen = BTreeSet::from([steam]);
+        assert_eq!(
+            tile_caption(games, &chosen, &none),
+            Says::Words("Chosen: Steam".to_owned())
+        );
+        // (ticked and installed: there)
+        assert_eq!(
+            tile_caption(games, &chosen, &chosen),
+            Says::There("Steam".to_owned())
+        );
+        // Firefox alone is not something installed by the person
+        let browsers = &CATEGORIES[BROWSERS];
+        let firefox = BTreeSet::from([0]);
+        assert!(matches!(
+            tile_caption(browsers, &none, &firefox),
+            Says::Words(_)
+        ));
     }
 }

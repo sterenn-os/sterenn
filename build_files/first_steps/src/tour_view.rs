@@ -40,7 +40,8 @@ pub(super) fn app_icon<'a>(name: &'static str) -> Element<'a, Message> {
     widget::icon::from_name(name).size(ROW_START).into()
 }
 
-/// A state symbol in front of a row: done (accent color) or to look at
+/// A state symbol in front of a row: done (the green tick of all apps,
+/// style::done_icon) or to look at
 pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
     if !done {
         // To do: a small dimmed dot, as in a list, which the check mark
@@ -65,21 +66,13 @@ pub(super) fn state_icon<'a>(done: bool) -> Element<'a, Message> {
             .center_y(20)
             .into();
     }
-    widget::icon::from_name("object-select-symbolic")
-        .size(20)
-        .apply(widget::container)
+    widget::container(style::done_icon(20))
         .center_x(ROW_START)
-        .class(theme::Container::custom(|theme| {
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(theme.cosmic().accent_color().into()),
-                ..Default::default()
-            }
-        }))
         .into()
 }
 
-/// A hardware check's symbol: a check mark in the accent color (all
-/// right), or information, warning or error symbols in the theme's colors
+/// A hardware check's symbol: the green tick (all right), or information,
+/// warning or error symbols in the theme's colors
 pub(super) fn status_icon<'a>(status: readiness::Status) -> Element<'a, Message> {
     use readiness::Status;
     let name = match status {
@@ -195,7 +188,11 @@ impl<T: Tour> App<T> {
                             apps::WEB_APPS_TITLE,
                             Action::Launch(WEB_APPS),
                         ));
-                        vec![apps::grid(apps::with_web_apps(tiles, web_apps))]
+                        vec![apps::grid(apps::with_web_apps(
+                            tiles,
+                            &self.web_apps,
+                            web_apps,
+                        ))]
                     }
                 };
                 return widget::column::with_children(body).spacing(space_s).into();
@@ -225,14 +222,15 @@ impl<T: Tour> App<T> {
                     let button = widget::button::standard(tr(label))
                         .on_press_maybe(available.then_some(Message::Try(*thing)));
                     // Its symbol on a disc, as the rows of the first page,
-                    // and a check mark once tried
-                    let symbol = if self.tried.contains(thing) {
-                        "object-select-symbolic"
+                    // and the green tick on its corner once tried
+                    let disc = style::icon_disc(thing.symbol(), 32);
+                    let start = if self.tried.contains(thing) {
+                        style::marked(disc, style::mark(Mark::Done, false))
                     } else {
-                        thing.symbol()
+                        disc
                     };
                     settings::item_row(vec![
-                        row_disc(symbol),
+                        widget::container(start).center_x(ROW_START).into(),
                         two_lines(text::heading(tr(title)).into(), tr(caption)),
                         button.into(),
                     ])

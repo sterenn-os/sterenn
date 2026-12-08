@@ -8,7 +8,8 @@ app window closes its dialogs with Escape and goes back with Alt + Left and
 the mouse's back button; colors come from the theme; no accent-colored
 words but a link to the web and a dialog's third action; one scale of titles;
 text fields are 32 px; windows end through sterenn_apps::quit; pictures
-carry no SVG filter. Run by tests/lint.sh."""
+carry no SVG filter; a state on an icon and the tick of "all right" have
+one look (style_marks.rs). Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -34,6 +35,11 @@ CENTERED = {"overview.rs", "parental_code_view.rs", "parental_family.rs", "paren
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window) and the service
 EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs"}
+# The marks on icons and the ticks of "all right" (docs/interface.md)
+MARKS = {"style_marks.rs"}
+# The tick: the marks, the chosen tab (style.rs), and Updates' row to keep
+# a version, an action rather than a state
+TICK_OK = MARKS | {"style.rs", "updates_rollback.rs"}
 # A function that only builds the switch of a row its caller wraps:
 # (file, function)
 SWITCH_HELPERS = {("more.rs", "toggler")}
@@ -64,6 +70,14 @@ for path in sorted(SRC.glob("*.rs")):
     for match in COLOR.finditer(source):
         if name not in COLOR_OK or "WHITE" not in match.group(0):
             fail(path, source, match.start(), "colors come from the theme (dark and light)")
+    if name not in MARKS:
+        for match in re.finditer(r"\bStack::new\(", source):
+            fail(path, source, match.start(), "a layer over an icon is a mark: style::marked, style::warned")
+        for match in re.finditer(r'"emblem-(?:ok|default)-symbolic"', source):
+            fail(path, source, match.start(), "all right is style::done_icon, a green tick in a circle")
+    if name not in TICK_OK:
+        for match in re.finditer(r'"object-select-symbolic"', source):
+            fail(path, source, match.start(), "a tick of a state is style::mark, style::done_icon or style::done_tick")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
     if name != "style.rs" and name not in CENTERED:
