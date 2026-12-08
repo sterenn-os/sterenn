@@ -80,9 +80,13 @@ Few sizes, so that the windows of the product line up:
   of the section it belongs to.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
+- A tour's last page fits whatever state the computer is in: what is done
+  is one row, and what is left to look at on the computer is one row
+  ("2 things to look at", Show) as soon as there are two.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
-  the control on the right.
+  the control on the right. A row that only reminds (shortcuts to know)
+  has no button: a button opens or tries what the row is about.
 - A row that opens a page is a button as wide as its card, lit within
   the card's corners (`style::card_row`).
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
@@ -131,7 +135,7 @@ Few sizes, so that the windows of the product line up:
   ring on its edge and the keyboard focus with a second ring outside.
   Account pictures to pick are `style::PICTURE` (48 px) in two rows
   (`style::picture_rows`) wherever they are: the tour, Tools' Your picture,
-  a new child's account. Only the child's tour shows them bigger.
+  a new child's account, the child's tour.
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
@@ -178,6 +182,9 @@ Few sizes, so that the windows of the product line up:
   `style::choices`, filled with the accent color.
 - A button that shows only a symbol has a name for screen readers and a
   tooltip.
+- A choice tells screen readers it is the current one
+  (`style::chosen_name`, in `style::choices`, `style::picture_button` and
+  `style::layout_cards`): COSMIC's buttons say nothing of it.
 - "Technical details" is a standard button with a chevron, the same in
   failure cards, failure dialogs and Help.
 - A label ends with "…" only when what it opens asks something before the

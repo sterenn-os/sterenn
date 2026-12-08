@@ -168,6 +168,7 @@ pub const TEXTS: &[&str] = &[
     "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
     "Panel and dock",
     "Bar at the bottom",
+    "{}, current choice",
     "Panel and dock always visible",
     "Off: they hide when a window covers them.",
     "The panel and dock hide when a window covers them.",

@@ -579,6 +579,17 @@ pub fn below_up_link<'a, M: 'a>(
         .into()
 }
 
+/// What screen readers say for a choice: its name, and whether it is the
+/// current one (COSMIC's buttons tell them nothing about it)
+pub fn chosen_name(name: impl Into<String>, chosen: bool) -> String {
+    let name = name.into();
+    if chosen {
+        crate::i18n::fill(crate::i18n::tr("{}, current choice"), &name)
+    } else {
+        name
+    }
+}
+
 /// The height kept for the status at the top of a home page, a card of two
 /// lines and its buttons, or a line (Parental controls'): the page still
 /// fits without scrolling in the window COSMIC opens on a 1080p screen,
@@ -709,7 +720,7 @@ fn joined<'a, M: Clone + 'static>(
         let text = text::body(label.clone()).wrapping(Wrapping::None);
         row = row.push(
             widget::button::custom(text)
-                .name(label)
+                .name(chosen_name(label, chosen))
                 .selected(chosen)
                 .padding([5.5, f32::from(space_s)])
                 .class(theme::Button::Custom {
@@ -791,7 +802,7 @@ pub fn layout_cards<'a, M: Clone + 'static>(
             .class(card_style(bottom_bar == bottom))
             .padding(0)
             // For screen readers: the card's name, shown under it
-            .name(crate::i18n::tr(label))
+            .name(chosen_name(crate::i18n::tr(label), bottom_bar == bottom))
             .on_press(on_press(bottom));
             row.push(
                 widget::column::with_capacity(2)

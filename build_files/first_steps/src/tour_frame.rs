@@ -33,7 +33,7 @@ impl<T: Tour> App<T> {
             if last {
                 Element::from(widget::space::horizontal().width(Length::Shrink))
             } else {
-                Element::from(widget::button::standard(tr("Later")).on_press(Message::Exit))
+                Element::from(widget::button::standard(tr("Later")).on_press(Message::Later))
             }
         } else {
             Element::from(widget::button::standard(tr(close_label)).on_press(Message::Exit))
@@ -74,7 +74,7 @@ impl<T: Tour> App<T> {
                 install
             }
         } else {
-            widget::button::suggested(tr("Get started")).on_press(Message::Exit)
+            widget::button::suggested(tr("Get started")).on_press(Message::Finish)
         });
 
         // (A child's first page welcomes it by its first name; a list of
@@ -158,7 +158,10 @@ impl<T: Tour> App<T> {
         if let Some((label, action)) = &page.button_after {
             content = content.push(action_button(label, label, action));
         }
-        if let Some(note) = page.note.filter(|_| !list_open) {
+        // (with Linux picked, the row that asks how well they know it takes
+        // the room of the first page's note)
+        let linux_row = matches!(page.body, Body::Origin) && self.origin == Some(Origin::Linux);
+        if let Some(note) = page.note.filter(|_| !list_open && !linux_row) {
             content = content.push(
                 with_keys_centered(tr(note))
                     .apply(widget::container)
@@ -203,7 +206,11 @@ pub(super) fn action_button<'a>(
         Action::Try(thing) => thing.program().is_none_or(in_path),
         _ => true,
     };
-    let button = widget::button::standard(tr(label));
+    // (one that opens a page on the web shows it, docs/interface.md)
+    let button = match action {
+        Action::OpenUri(_) => style::web_button(tr(label)),
+        _ => widget::button::standard(tr(label)),
+    };
     if available {
         button.on_press(Message::Run(title, action.clone()))
     } else {
