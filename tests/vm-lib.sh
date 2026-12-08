@@ -2126,6 +2126,48 @@ time_left_shot() { # [screenshot name]
     sleep 2
 }
 
+# Only a warning (Rules::warn_only): the session stays open past the limit,
+# and the time over it is counted for the parent's history. Part of
+# parental_checks (the test user is a child with more time given): its
+# screenshot is the website's, so it comes before the window size checks.
+time_over_checks() {
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+        || { problem "sterenn-parental-helper set failed for only a warning"; return; }
+    set_used 1600
+    if ! wait_for 45 "journalctl -b --no-pager -u sterenn-parental-controls.service \
+            -g '${DEMO_USER}: screen time used up, the session stays open'"; then
+        problem "the service did not keep the session open with only a warning"
+        vm '/usr/libexec/sterenn-parental-daemon status' || true
+        return
+    fi
+    wait_for 40 "jq -e '.today.over > 0' /var/lib/sterenn/parental-controls/${DEMO_USER}.json" \
+        || problem "the time past the limit is not counted with only a warning"
+    vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
+        || problem "the session was closed although the rules only warn"
+    # As the website shows it: 2 h a day, 25 min over (with the more time
+    # given before)
+    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
+        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
+        || problem "sterenn-parental-helper set failed for a usual day with only a warning"
+    local allowed
+    allowed="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
+        | sed -n "s/^${DEMO_USER}: .*allowed \([0-9]*\)s.*/\1/p")" || allowed=""
+    if [[ -n "${allowed}" ]]; then
+        set_used $((allowed + 1500))
+        # (the applet reads it every 10 s)
+        sleep 12
+        time_left_shot 09-parental-time-over
+    else
+        warn "the time allowed was not found for the screenshot of the time over"
+    fi
+    # Back under the limit (a rule that closes the session comes next): the
+    # warning goes
+    set_used 2700
+    wait_for 30 "! pgrep -u ${DEMO_USER} -x notify-send" \
+        || warn "the warning of the time over stays on screen once the time is back under the limit"
+}
+
 # The child's tour (tour_child.rs), with the test user as a child on screen:
 # three pages, where Enter turns the page and closes the last one (the
 # adults' tour has five). Part of parental_checks (problem).
@@ -2597,6 +2639,7 @@ PROBE
         vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
     fi
     vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
+    time_over_checks
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website
     # shows its rules); parental_time_up_checks goes back to 10 minutes
     usual_rules || problem "sterenn-parental-helper set failed for the tour's rules"
@@ -2646,38 +2689,7 @@ parental_time_up_checks() {
         problem "the service did not leave only the applications for school when the time was up"
         vm '/usr/libexec/sterenn-parental-daemon status' || true
     fi
-    # Only a warning (Rules::warn_only): the session stays open past the
-    # limit, and the time over it is counted for the parent's history
-    vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":10,\"weekend\":10,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
-        | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
-        || problem "sterenn-parental-helper set failed for only a warning"
-    if wait_for 45 "journalctl -b --no-pager -u sterenn-parental-controls.service \
-            -g '${DEMO_USER}: screen time used up, the session stays open'"; then
-        wait_for 40 "jq -e '.today.over > 0' /var/lib/sterenn/parental-controls/${DEMO_USER}.json" \
-            || problem "the time past the limit is not counted with only a warning"
-        vm "pgrep -u ${DEMO_USER} -x cosmic-panel" >/dev/null \
-            || problem "the session was closed although the rules only warn"
-        # As the website shows it: 2 h a day, 25 min over (with the more time
-        # given before)
-        vm "echo '{\"limit\":{\"enabled\":true,\"weekdays\":120,\"weekend\":120,\"warn_only\":true},\"bedtime\":{\"enabled\":false,\"start\":0,\"end\":0},\"web_filter\":false}' \
-            | /usr/libexec/sterenn-parental-helper set ${DEMO_USER}" \
-            || problem "sterenn-parental-helper set failed for a usual day with only a warning"
-        local allowed
-        allowed="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>/dev/null \
-            | sed -n "s/^${DEMO_USER}: .*allowed \([0-9]*\)s.*/\1/p")" || allowed=""
-        if [[ -n "${allowed}" ]]; then
-            set_used $((allowed + 1500))
-            # (the applet reads it every 10 s)
-            sleep 12
-            time_left_shot 09-parental-time-over
-        else
-            warn "the time allowed was not found for the screenshot of the time over"
-        fi
-    else
-        problem "the service did not keep the session open with only a warning"
-        vm '/usr/libexec/sterenn-parental-daemon status' || true
-    fi
-    # Without either again: the session closes, below
+    # Without them: the session closes, below
     demo_rules "" || problem "sterenn-parental-helper set failed"
 
     # Each account gets its own picture, as a family would choose them
