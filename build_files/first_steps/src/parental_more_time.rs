@@ -2,9 +2,9 @@
 // the warning before it closes (parental_agent.rs). A parent gives some more
 // time, or no limit for the day, with their password or the parental code
 // (parental_code_view.rs); the window shows when the session will close.
-// The same page opens from a child's page in the parent's own account
-// ("More time…"), even once the child's session has closed: there, the
-// parent confirms with their own password.
+// The same choices open from a child's page in the parent's own account
+// ("More time…"), in a dialog over the page, even once the child's session
+// has closed: there, the parent confirms with their own password.
 
 use super::*;
 
@@ -95,27 +95,60 @@ impl App {
         })
     }
 
-    /// The child's window: a parent gives more time with their password
-    pub(super) fn more_time(&self) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs,
-            space_s,
-            space_m,
-            ..
-        } = theme::spacing();
-        let user = self.more_time_user();
-        let account = self.account(&user);
-        let name = account.map_or(user.clone(), |account| account.name.clone());
-        let picture: Element<'_, Message> = match account {
-            Some(account) => avatar(account, 64),
-            None => widget::icon::from_name(ICON).size(64).into(),
+    /// The parent's More time, in a dialog over the child's page: the same
+    /// choices, confirmed with their own password
+    pub(super) fn more_time_dialog(&self) -> Option<Element<'_, Message>> {
+        let (Mode::Parent { .. }, Page::MoreTime(user)) = (&self.mode, &self.page) else {
+            return None;
         };
-        if self.code.password.is_some() {
-            return self.password_step(picture, &name);
+        let name = self
+            .account(user)
+            .map_or(user.clone(), |account| account.name.clone());
+        let (choices, status) = self.more_time_choices();
+        let mut dialog = widget::dialog()
+            .title(fill(tr("More time for {}"), &name))
+            .control(choices)
+            .primary_action(self.give_button())
+            .secondary_action(widget::button::standard(tr("Cancel")).on_press(Message::Close));
+        if let Some(status) = status {
+            dialog = dialog.body(status);
         }
-        if self.code.step {
-            return self.code_step(picture, &name);
+        Some(dialog.into())
+    }
+
+    /// Enter, when no button or field takes it: Give, the suggested button
+    /// of the amounts (not under a question, nor on the code's steps)
+    pub(super) fn enter(&mut self) -> Task<Message> {
+        let choosing = match &self.mode {
+            Mode::MoreTime => !self.code.step && self.code.password.is_none(),
+            Mode::Parent { .. } => matches!(self.page, Page::MoreTime(_)),
+        };
+        if choosing && !self.busy && self.question().is_none() {
+            return self.update(Message::Give);
         }
+        Task::none()
+    }
+
+    /// Give, saying the amount chosen; a spinner while it is given
+    fn give_button(&self) -> Element<'_, Message> {
+        if self.busy {
+            return widget::progress_bar::indeterminate_circular().into();
+        }
+        let label = if self.no_limit {
+            tr("Remove the limit").to_owned()
+        } else {
+            fill(tr("Give {}"), &duration(u64::from(self.extra) * 60))
+        };
+        widget::button::suggested(label)
+            .on_press(Message::Give)
+            .into()
+    }
+
+    /// The amounts, bedtime, the time the session will close and how it is
+    /// confirmed; and the time now, said apart (the window's caption, the
+    /// dialog's body)
+    fn more_time_choices(&self) -> (Element<'_, Message>, Option<String>) {
+        let space_s = theme::spacing().space_s;
         let on = !self.no_limit && !self.busy;
         // The amounts, and no limit for the day: one choice, each as wide
         // as its words (as wide as each other, "Kein Limit" would not fit
@@ -173,21 +206,46 @@ impl App {
             .as_ref()
             .map(|child| child.texts(self.no_limit, self.extra, self.keep_bedtime))
             .unwrap_or_default();
-
-        let give: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
+        let confirm = if matches!(self.page, Page::MoreTime(_)) {
+            tr("You confirm with your password.")
+        } else if self.code.exists {
+            tr("A parent confirms with the parental code or their password.")
         } else {
-            let label = if self.no_limit {
-                tr("Remove the limit").to_owned()
-            } else {
-                fill(tr("Give {}"), &duration(u64::from(self.extra) * 60))
-            };
-            widget::button::suggested(label)
-                .on_press(Message::Give)
-                .into()
+            tr("A parent confirms with their password.")
         };
-        let centered = |line: String| style::dim_caption(line).center().width(Length::Fill);
-        let mut column = widget::column::with_capacity(8)
+        let column = widget::column::with_capacity(4)
+            .spacing(space_s)
+            .push(choices)
+            .push_maybe(section)
+            .push_maybe(after.map(|after| text::body(after).center().width(Length::Fill)))
+            .push(style::dim_caption(confirm).center().width(Length::Fill));
+        (column.into(), status)
+    }
+
+    /// The child's window: a parent gives more time with the parental code
+    /// or their password
+    pub(super) fn more_time(&self) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_s,
+            space_m,
+            ..
+        } = theme::spacing();
+        let user = self.more_time_user();
+        let account = self.account(&user);
+        let name = account.map_or(user.clone(), |account| account.name.clone());
+        let picture: Element<'_, Message> = match account {
+            Some(account) => avatar(account, 64),
+            None => widget::icon::from_name(ICON).size(64).into(),
+        };
+        if self.code.password.is_some() {
+            return self.password_step(picture, &name);
+        }
+        if self.code.step {
+            return self.code_step(picture, &name);
+        }
+        let (choices, status) = self.more_time_choices();
+        let column = widget::column::with_capacity(3)
             .spacing(space_s)
             .padding([0, space_m])
             .align_x(Alignment::Center)
@@ -200,32 +258,21 @@ impl App {
                             .center()
                             .width(Length::Fill),
                     )
-                    .push_maybe(status.map(centered)),
+                    .push_maybe(
+                        status
+                            .map(|status| style::dim_caption(status).center().width(Length::Fill)),
+                    ),
             )
-            .push(choices)
-            .push_maybe(section);
-        if let Some(after) = after {
-            column = column.push(text::body(after).center().width(Length::Fill));
-        }
-        let column = column.push(centered(
-            if matches!(self.page, Page::MoreTime(_)) {
-                tr("You confirm with your password.")
-            } else if self.code.exists {
-                tr("A parent confirms with the parental code or their password.")
-            } else {
-                tr("A parent confirms with their password.")
-            }
-            .to_owned(),
-        ));
+            .push(choices);
         let buttons = widget::row::with_capacity(3)
             .spacing(space_s)
             .padding([space_s, space_m, space_m, space_m])
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Cancel")).on_press(Message::Close))
-            .push(give);
-        // On a small screen or a large scale the rows scroll, the buttons
-        // stay in sight below them
-        style::above_buttons(column, buttons, 460.0)
+            .push(self.give_button());
+        // In the middle of the window; on a small screen or a large scale
+        // the rows scroll, the buttons stay in sight below them
+        style::centered_above_buttons(column, buttons, 460.0)
     }
 }
 

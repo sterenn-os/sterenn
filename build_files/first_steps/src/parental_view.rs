@@ -72,7 +72,7 @@ impl App {
             Page::Apps(user) | Page::SchoolApps(user) | Page::Sites(user, _) => self
                 .account(user)
                 .map_or(user.clone(), |account| account.name.clone()),
-            Page::Child(_) | Page::Checkup => tr(self.first_title()).to_owned(),
+            Page::Child(_) | Page::MoreTime(_) | Page::Checkup => tr(self.first_title()).to_owned(),
             _ => return None,
         };
         Some(style::up_link(parent, Some(Message::Back)))

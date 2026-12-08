@@ -102,6 +102,9 @@ pub(super) enum Message {
     RemoveSite(String),
     /// "Allow" next to a site refused lately
     AllowRefused(String),
+    /// Enter, when no button or field takes it: the suggested button of
+    /// More time
+    Enter,
     /// "Remove the rules", once a child has grown up
     Remove(parental_remove::Remove),
     /// The history tab's controls

@@ -105,7 +105,7 @@ The child asks, and a parent gives it on the child's computer, or from their own
 When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
 
 ### From your account
-The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same window opens, and you confirm with your password.
+The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same choices open over the child's page, and you confirm with your password.
 
 ### With a parental code
 So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Choose…** next to **Parental code**, under the parents' names, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**. Forgot it? **Use a parent's password**, under the field, asks for your password instead. The code only gives more time: changing a rule still asks for your password.

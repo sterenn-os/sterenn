@@ -105,7 +105,7 @@ Il bambino lo chiede, e un genitore lo concede sul computer del bambino, o dal p
 Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di andare a letto** sceglie se la sessione si chiude comunque a quell'ora.
 
 ### Dal tuo account
-La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Si apre la stessa finestra, e confermi con la tua password.
+La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Le stesse scelte si aprono sopra la pagina del bambino, e confermi con la tua password.
 
 ### Con un codice genitori
 Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Scegli…** accanto a **Codice genitori**, sotto il nome dei genitori, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.

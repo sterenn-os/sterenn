@@ -87,7 +87,9 @@ Few sizes, so that the windows of the product line up:
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
-  the keyboard.
+  the keyboard, and the focus ring shows on the picked one too. Where
+  choosing is all there is to do (More time), Enter presses the suggested
+  button when no button or field takes it.
 - A caption that changes with the choice goes under the choices, as high
   as its longest version (`style::one_of`), so that the choices never move
   when another one is picked.

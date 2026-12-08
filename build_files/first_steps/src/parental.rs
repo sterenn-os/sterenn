@@ -334,6 +334,18 @@ fn load_apps() -> Task<Message> {
 }
 
 impl App {
+    /// A change that did not work, or a question before one
+    fn question(&self) -> Option<Element<'_, Message>> {
+        if self.kids_open && self.page == Page::Add {
+            return Some(self.kids_dialog());
+        }
+        self.card
+            .as_ref()
+            .map(|card| card.dialog(Message::Card))
+            .or_else(|| self.remove_dialog())
+            .or_else(|| self.code_dialog())
+    }
+
     fn toast(&mut self, message: &'static str) -> Task<Message> {
         self.toasts
             .push(widget::toaster::Toast::new(tr(message)))
@@ -384,9 +396,10 @@ impl App {
 
     /// Escape, Alt + Left, the mouse's back button and the link above a
     /// page's title: a dialog closes first, then one level up, from a
-    /// child's lists to the child's page, from the others to the first page
+    /// child's lists (and More time) to the child's page, from the others to
+    /// the first page
     fn back(&mut self) -> Task<Message> {
-        if self.dialog().is_some() || matches!(self.mode, Mode::MoreTime) {
+        if self.question().is_some() || matches!(self.mode, Mode::MoreTime) {
             self.card = None;
             self.removing = None;
             self.kids_open = false;
@@ -829,32 +842,7 @@ impl Application for App {
                 self.editing = Some((field, typed));
                 self.wrong = None;
             }
-            Message::Commit => {
-                let Some((field, typed)) = self.editing.take() else {
-                    return Task::none();
-                };
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                match field.parse(&typed) {
-                    Some(value) if field.holds(&rules, value) => {}
-                    Some(value) => {
-                        field.set(&mut rules, value);
-                        return self.update(Message::Rules(rules));
-                    }
-                    None => {
-                        // Under the field, as wide as it and its buttons
-                        let instead = if field.is_clock() {
-                            tr("For example 20:45.")
-                        } else {
-                            tr("For example 45 or 1:20.")
-                        };
-                        self.wrong = self
-                            .shown_user()
-                            .map(|user| (user.to_owned(), field, instead.to_owned()));
-                    }
-                }
-            }
+            Message::Commit => return self.commit(),
             Message::AppsLoaded(apps, launchers, ages) => {
                 self.apps = Some(apps);
                 self.launchers = launchers;
@@ -914,6 +902,7 @@ impl Application for App {
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
             Message::Close => return self.more_time_close(),
+            Message::Enter => return self.enter(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
         Task::none()
@@ -931,23 +920,17 @@ impl Application for App {
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
             (Mode::Parent { .. }, Page::Checkup) => self.checkup(),
-            (Mode::Parent { .. }, Page::MoreTime(_)) => self.more_time(),
+            // Its dialog over the child's page (App::dialog)
+            (Mode::Parent { .. }, Page::MoreTime(user)) => self.child(user),
         };
         widget::toaster(&self.toasts, page)
     }
 
-    /// A change that did not work, or a question before one: a dialog over
-    /// the page (a card in the page would push its rows down), as in
-    /// Control Center and the tour
+    /// A dialog over the page (a card in the page would push its rows
+    /// down), as in Control Center and the tour: a question, else the
+    /// parent's More time
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        if self.kids_open && self.page == Page::Add {
-            return Some(self.kids_dialog());
-        }
-        self.card
-            .as_ref()
-            .map(|card| card.dialog(Message::Card))
-            .or_else(|| self.remove_dialog())
-            .or_else(|| self.code_dialog())
+        self.question().or_else(|| self.more_time_dialog())
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
@@ -966,6 +949,11 @@ impl Application for App {
             }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
+            // Not when a button or a field has it: they take Enter
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::Enter),
+                ..
+            }) if status == event::Status::Ignored => Some(Message::Enter),
             _ => None,
         });
         let page = sterenn_apps::page_keys::keys().map(Message::Page);

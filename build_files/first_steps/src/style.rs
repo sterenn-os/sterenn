@@ -351,6 +351,34 @@ pub fn above_buttons<'a, M: 'static>(
         .into()
 }
 
+/// The same, the content in the middle of the space above the buttons
+/// while it fits (the window of More time and its steps): it scrolls, from
+/// the top, only once it does not
+pub fn centered_above_buttons<'a, M: 'static>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    buttons: impl Into<cosmic::Element<'a, M>>,
+    width: f32,
+) -> cosmic::Element<'a, M> {
+    use cosmic::iced::Length;
+    let fit = |element: cosmic::Element<'a, M>| {
+        widget::container(element)
+            .max_width(width)
+            .apply(widget::container)
+            .center_x(Length::Fill)
+    };
+    // As high as the content, at most the room there is: the spaces
+    // around it share what is left
+    let middle = widget::column::with_capacity(3)
+        .push(widget::space::vertical().height(Length::Fill))
+        .push(widget::scrollable(fit(content.into())))
+        .push(widget::space::vertical().height(Length::Fill))
+        .height(Length::Fill);
+    widget::column::with_capacity(2)
+        .push(middle)
+        .push(fit(buttons.into()))
+        .into()
+}
+
 /// The ground of a picked tile or day: its own ground with a fifth of the
 /// accent color, so that a pick never looks like the keyboard focus (a
 /// ring). White words keep more than 4.5:1 on it in the dark theme.
@@ -708,6 +736,12 @@ fn joined<'a, M: Clone + 'static>(
         if focused {
             style.outline_width = 2.0;
             style.outline_color = cosmic.accent.base.into();
+            // On the accent ground, a gap of the row's ground before the
+            // ring, so that the ring shows
+            if picked {
+                style.border_width = 2.0;
+                style.border_color = cosmic.button.base.into();
+            }
         }
         style
     }

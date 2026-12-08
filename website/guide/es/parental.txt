@@ -105,7 +105,7 @@ El niño lo pide, y un padre o una madre se lo da en el ordenador del niño, o d
 Cuando el tiempo dado pasa de la hora de dormir, **Respetar la hora de dormir** elige si la sesión se cierra igualmente a la hora de dormir.
 
 ### Desde tu cuenta
-¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Se abre la misma ventana, y confirmas con tu contraseña.
+¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Las mismas opciones se abren sobre la página del niño, y confirmas con tu contraseña.
 
 ### Con un código parental
 Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Elegir…** junto a **Código parental**, bajo el nombre de los padres, y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. ¿Olvidaste el código? **Usar la contraseña de un padre o una madre**, bajo el campo, pide tu contraseña en su lugar. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.

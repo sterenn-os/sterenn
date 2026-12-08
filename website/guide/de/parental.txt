@@ -105,7 +105,7 @@ Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes o
 Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
 
 ### Von Ihrem Konto aus
-Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.
+Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dieselbe Auswahl öffnet sich über der Seite des Kindes, und Sie bestätigen mit Ihrem Passwort.
 
 ### Mit einem Elterncode
 Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** neben **Elterncode**, unter den Namen der Eltern, auf **Auswählen…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.

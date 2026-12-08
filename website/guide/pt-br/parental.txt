@@ -105,7 +105,7 @@ A criança pede, e um responsável concede no computador da criança, ou da pró
 Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
 
 ### Da sua conta
-A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
+A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. As mesmas opções se abrem sobre a página da criança, e você confirma com sua senha.
 
 ### Com um código dos responsáveis
 Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Escolher…** ao lado de **Código dos responsáveis**, abaixo do nome dos responsáveis, e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.

@@ -219,6 +219,38 @@ impl Field {
     }
 }
 
+impl App {
+    /// A time typed, once Enter is pressed or the field left: saved if it
+    /// changes the rules, else what to type instead, under the field
+    pub(super) fn commit(&mut self) -> Task<Message> {
+        let Some((field, typed)) = self.editing.take() else {
+            return Task::none();
+        };
+        let Some(mut rules) = self.shown_rules() else {
+            return Task::none();
+        };
+        match field.parse(&typed) {
+            Some(value) if field.holds(&rules, value) => {}
+            Some(value) => {
+                field.set(&mut rules, value);
+                return self.update(Message::Rules(rules));
+            }
+            None => {
+                // As wide as the field and its buttons (the tests check it)
+                let instead = if field.is_clock() {
+                    tr("For example 20:45.")
+                } else {
+                    tr("For example 45 or 1:20.")
+                };
+                self.wrong = self
+                    .shown_user()
+                    .map(|user| (user.to_owned(), field, instead.to_owned()));
+            }
+        }
+        Task::none()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{Days, Field, Rules};
