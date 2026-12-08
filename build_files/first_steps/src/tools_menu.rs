@@ -74,22 +74,29 @@ pub(super) const TEXTS: &[&str] = &[
 pub(super) struct SettingsEntry;
 
 /// The menu: an entry for each theme, then apart For experienced users and
-/// Settings
+/// Settings. Only the entries this account gets (a child's has no For
+/// experienced users, tools_account.rs).
 pub(super) fn menu() -> nav_bar::Model {
     let mut model = nav_bar::Model::default();
-    for section in SECTIONS {
+    let sections = SECTIONS
+        .into_iter()
+        .filter(|section| section.page().is_none_or(tools_account::offered));
+    let mut apart = false;
+    for section in sections {
+        apart = section == Section::Advanced;
         model
             .insert()
             .text(tr(section.title()))
             .icon(widget::icon::from_name(section.icon()).size(16).icon())
             .data(section)
-            .divider_above(section == Section::Advanced);
+            .divider_above(apart);
     }
     model
         .insert()
         .text(tr("Settings"))
         .icon(widget::icon::from_name(SETTINGS_ICON).size(16).icon())
-        .data(SettingsEntry);
+        .data(SettingsEntry)
+        .divider_above(!apart);
     model
 }
 

@@ -5,7 +5,7 @@ description: Il tuo account, il tuo tempo di utilizzo, chiedere più tempo, i si
 lead: I tuoi genitori hanno scelto alcune regole per il tuo account. Ecco come funzionano, e cosa possono vedere i tuoi genitori. Leggetela insieme.
 
 ## Il tuo account {#account | Il tuo account}
-Questo account è tuo: i tuoi file, il tuo sfondo e la tua immagine. Gli altri bambini di casa hanno il loro, e non possono aprire i tuoi file.
+Questo account è tuo: i tuoi file, il tuo sfondo e la tua immagine. Gli altri bambini di casa hanno il loro, e non possono aprire i tuoi file. Per cambiare lo sfondo, la tua immagine o il tema, apri il **Centro di controllo**: si apre su **Su misura per te**.
 
 La cartella **Famiglia**, in File, è l'eccezione: tutta la famiglia può aprire quello che c'è dentro.
 

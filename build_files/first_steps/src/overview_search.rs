@@ -71,7 +71,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Panel and dock always visible", "", Tool::Look),
     (
         "More in Settings",
-        "Accent color, wallpaper, panel, dock, fonts…",
+        "Accent color, panel, dock, fonts…",
         Tool::Look,
     ),
     ("The Sterenn OS look", "", Tool::Repair),
@@ -378,12 +378,12 @@ struct Place {
 }
 
 /// Every place, in the order of the results that match as well: the tools,
-/// the settings inside them, the kinds of apps, the pages of COSMIC Settings
-fn places(admin: bool) -> Vec<Place> {
+/// the settings inside them, the kinds of apps, the pages of COSMIC Settings.
+/// Only the tools this account gets (`offered`) and their settings.
+fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
     let tools = Tool::ALL
         .into_iter()
-        // (Parental controls: for the parents, as its row)
-        .filter(|tool| *tool != Tool::Parental || admin)
+        .filter(|tool| offered(*tool))
         .map(|tool| {
             let (title, lead, usual) = tool.texts();
             let mut words = vec![usual];
@@ -401,13 +401,17 @@ fn places(admin: bool) -> Vec<Place> {
                 names: String::new(),
             }
         });
-    let settings = SETTINGS.iter().map(|&(title, caption, tool)| Place {
-        found: Found::Setting(title, tool),
-        title,
-        words: vec![caption],
-        lead: "",
-        names: String::new(),
-    });
+    let settings =
+        SETTINGS
+            .iter()
+            .filter(|(_, _, tool)| offered(*tool))
+            .map(|&(title, caption, tool)| Place {
+                found: Found::Setting(title, tool),
+                title,
+                words: vec![caption],
+                lead: "",
+                names: String::new(),
+            });
     let apps = crate::apps::CATEGORIES
         .iter()
         .enumerate()
@@ -446,14 +450,14 @@ fn places(admin: bool) -> Vec<Place> {
 /// title counts twice as much as another
 fn search_in(
     query: &str,
-    admin: bool,
+    offered: &dyn Fn(Tool) -> bool,
     translate: &dyn Fn(&'static str) -> &'static str,
 ) -> Vec<Found> {
     let asked = words(query);
     if asked.is_empty() {
         return Vec::new();
     }
-    let mut found: Vec<(u32, Found)> = places(admin)
+    let mut found: Vec<(u32, Found)> = places(offered)
         .into_iter()
         .filter_map(|place| {
             let title = words(translate(place.title));
@@ -507,7 +511,7 @@ fn search_in(
 
 /// What the search finds, in the window's language
 pub(super) fn search(query: &str) -> Vec<Found> {
-    search_in(query, crate::system::is_admin(), &tr)
+    search_in(query, &crate::tools_account::offered, &tr)
 }
 
 /// A text for an address: letters, digits and -_.~ as they are, the rest
@@ -732,7 +736,7 @@ mod tests {
     fn finds_settings() {
         let english = |text| text;
         let pages = |query| {
-            search_in(query, true, &english)
+            search_in(query, &|_| true, &english)
                 .into_iter()
                 .map(place)
                 .collect::<Vec<_>>()
@@ -747,12 +751,25 @@ mod tests {
         // Every word counts
         let battery = pages("battery limit");
         assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));
-        // Parental controls: for the parents only, as its row
+        // Only what the account gets: Parental controls for the parents, For
+        // experienced users and its settings not for a child
+        let parent = |tool| tool != Tool::Parental;
         assert!(
-            !search_in("parental", false, &english)
+            !search_in("parental", &parent, &english)
                 .into_iter()
                 .any(|found| found == Found::Tool(Tool::Parental))
         );
+        let child = |tool| tool != Tool::Parental && tool != Tool::Advanced;
+        for query in ["terminal", "BIOS", "FlatPark", "virtual machines"] {
+            let found = search_in(query, &child, &english);
+            assert!(
+                !found.iter().any(|found| matches!(
+                    found,
+                    Found::Tool(Tool::Advanced) | Found::Setting(_, Tool::Advanced)
+                )),
+                "{query}: {found:?}"
+            );
+        }
     }
 
     /// What people type in French (the review of the toolbox, 30 Nov 2026)
@@ -762,7 +779,7 @@ mod tests {
     fn everyday_words_lead_to_the_right_place() {
         let french = translator("fr");
         let first = |query: &str| {
-            search_in(query, true, &french)
+            search_in(query, &|_| true, &french)
                 .first()
                 .copied()
                 .map_or_else(|| "nothing".to_owned(), place)
@@ -859,7 +876,7 @@ mod tests {
             ("pt_BR", "tela", "settings:displays"),
         ] {
             let translate = translator(code);
-            let found = search_in(query, true, &translate)
+            let found = search_in(query, &|_| true, &translate)
                 .first()
                 .copied()
                 .map_or_else(|| "nothing".to_owned(), place);

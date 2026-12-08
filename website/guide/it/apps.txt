@@ -8,7 +8,7 @@ lead: Firefox, Thunderbird, File e l'essenziale ci sono già. Per il resto, due 
 
 1. Apri il **Centro di controllo**, poi **Installare app**.
 2. Fai clic su un'esigenza, per esempio **Ufficio** o **Giochi**.
-3. Spunta le app che vuoi, togli la spunta a quelle da rimuovere, poi fai clic su **Applica**.
+3. Spunta le app che vuoi, togli la spunta a quelle da rimuovere, poi fai clic su **Applica**. Poche parole sotto ogni nome dicono a cosa serve l'app.
 
 !shot install-apps | Installare app: dieci esigenze, da Ufficio a Sviluppo, ognuna con qualche nome di app, e un pulsante per aprire COSMIC Store. | Installare app, nel Centro di controllo.
 

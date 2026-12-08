@@ -282,6 +282,68 @@ pub const PASSWORDS: usize = 3;
 /// The browsers: Firefox first, already there
 pub const BROWSERS: usize = 2;
 
+/// The width of a group's name, on the left of its apps
+pub const HEADING: f32 = 130.0;
+
+/// What each app is, in a few words under its name: enough to choose one
+/// without knowing it (Heroic, Bottles, Anki…). One line in every language
+/// (tools' tests). Not the developer tools (checklist).
+pub const WHAT: &[(&str, &str)] = &[
+    ("LibreOffice", "Text, spreadsheets, slides"),
+    ("OnlyOffice", "Looks like Microsoft Office"),
+    ("PDF Arranger", "Merge and sort PDF pages"),
+    ("Thunderbird", "Email, calendar, contacts"),
+    ("Evolution", "For Outlook and Exchange"),
+    ("Geary", "Simple, light email"),
+    ("Signal", "Private messaging"),
+    ("Telegram", "Messages, groups, channels"),
+    ("Element", "Group chats"),
+    ("Zoom", "Video meetings"),
+    ("Firefox", "Mozilla’s browser"),
+    ("Chrome", "Google’s browser"),
+    ("Edge", "Microsoft’s browser"),
+    ("Brave", "Blocks ads and trackers"),
+    ("Vivaldi", "Many settings to adjust"),
+    ("Chromium", "Chrome without Google"),
+    ("Bitwarden", "On every device, free"),
+    ("Secrets", "Simple and clear"),
+    ("KeePassXC", "Many options"),
+    ("GIMP", "Edit and retouch photos"),
+    ("Inkscape", "Drawings, logos, posters"),
+    ("Krita", "Digital painting"),
+    ("darktable", "Develop RAW photos"),
+    ("Shotwell", "Sort and view your photos"),
+    ("Blender", "3D and animation"),
+    ("Scribus", "Page layout, flyers"),
+    ("OBS Studio", "Record or stream your screen"),
+    ("Kdenlive", "Video editing"),
+    ("Shotcut", "Simple video editing"),
+    ("HandBrake", "Convert videos"),
+    ("Audacity", "Record and edit sound"),
+    ("Steam", "The big game store"),
+    ("Heroic", "Epic, GOG, Amazon games"),
+    ("Lutris", "All your games in one place"),
+    ("GeForce NOW", "Play without a gaming PC"),
+    ("Bottles", "Windows games and apps"),
+    ("ProtonPlus", "For more Windows games"),
+    ("RetroArch", "Games from old consoles"),
+    ("Prism Launcher", "Minecraft (Java Edition)"),
+    ("Discord", "Chat while you play"),
+    ("GCompris", "Learning games, ages 2 to 10"),
+    ("Tux Paint", "Drawing for little ones"),
+    ("Stellarium", "Explore the night sky"),
+    ("GeoGebra", "Geometry and functions"),
+    ("Kalzium", "Periodic table"),
+    ("Anki", "Flashcards to memorize"),
+];
+
+/// What an app is (WHAT)
+pub fn what(name: &str) -> Option<&'static str> {
+    WHAT.iter()
+        .find(|(app, _)| *app == name)
+        .map(|(_, what)| *what)
+}
+
 /// Firefox's and Thunderbird's Flatpaks
 pub const FIREFOX_APP: &str = "org.mozilla.firefox";
 pub const THUNDERBIRD_APP: &str = "org.mozilla.thunderbird";
@@ -356,6 +418,7 @@ pub fn texts() -> Vec<&'static str> {
         WEB_APPS_TITLE,
         WEB_APPS_CAPTION,
     ];
+    texts.extend(WHAT.iter().map(|(_, what)| *what));
     for category in CATEGORIES {
         texts.extend([category.title, category.caption, category.done]);
         texts.extend(Some(category.note).filter(|note| !note.is_empty()));
@@ -480,8 +543,10 @@ pub fn grid<'a, M: 'static>(tiles: Vec<Element<'a, M>>) -> Element<'a, M> {
     lines.width(Length::Fill).into()
 }
 
-/// A category's apps by group, each with its checkbox: the group's name on
-/// the left, its apps in three columns on the right. `can_tick` says
+/// A category's apps by group, each with its checkbox and what it is in a
+/// few words: the group's name on the left, its apps in two columns on the
+/// right. The developer tools, known by their names, have no words: three
+/// columns, so that their long list does not scroll. `can_tick` says
 /// whether an app's box can change (numbers of Category::tools()).
 pub fn checklist<'a, M: Clone + 'static>(
     category: &'static Category,
@@ -492,6 +557,8 @@ pub fn checklist<'a, M: Clone + 'static>(
     let cosmic::cosmic_theme::Spacing {
         space_xxs, space_s, ..
     } = theme::spacing();
+    let described = category.tools().all(|tool| what(tool.name).is_some());
+    let columns = if described { 2 } else { 3 };
     let mut rows = Vec::with_capacity(category.groups.len());
     let mut next = 0;
     for (heading, tools) in category.groups {
@@ -515,7 +582,7 @@ pub fn checklist<'a, M: Clone + 'static>(
             } else {
                 crate::style::dim_text(tool.name).into()
             };
-            let label = widget::row::with_capacity(2)
+            let name = widget::row::with_capacity(2)
                 .spacing(space_xxs)
                 .align_y(Alignment::End)
                 .push(name)
@@ -524,11 +591,19 @@ pub fn checklist<'a, M: Clone + 'static>(
                         .apply(widget::container)
                         .padding([0, 0, 4, 0])
                 }));
-            // 32 px high at least, as every button (two lines when a long
-            // name wraps)
+            let words = what(tool.name).map(tr);
+            let label = widget::column::with_capacity(2)
+                .push(name)
+                .push_maybe(words.map(|words| dim_caption(words).wrapping(Wrapping::Word)));
+            // 32 px high at least, as every button; 40 with words (more
+            // when a long name wraps)
             let cell = widget::row::with_capacity(2)
                 .align_y(Alignment::Center)
-                .push(widget::space::vertical().height(32).width(0))
+                .push(
+                    widget::space::vertical()
+                        .height(if described { 40 } else { 32 })
+                        .width(0),
+                )
                 .push(
                     widget::row::with_capacity(2)
                         .spacing(space_xxs)
@@ -536,26 +611,34 @@ pub fn checklist<'a, M: Clone + 'static>(
                         .push(checkbox)
                         .push(label),
                 );
-            let name = if star {
-                format!("{}, {}", tool.name, tr("Recommended"))
-            } else {
-                tool.name.to_owned()
-            };
+            // (said to screen readers: its name, what it is, the star)
+            let mut name = String::from(tool.name);
+            for more in words.into_iter().chain(star.then(|| tr("Recommended"))) {
+                name.push_str(", ");
+                name.push_str(more);
+            }
             cells.push(
                 crate::style::switch_row(cell, name, enabled.then(|| on_tick(i, !on)))
                     .apply(widget::container)
-                    .width(Length::Fixed(140.0))
+                    .width(Length::FillPortion(1))
                     .into(),
             );
         }
-        let mut lines = widget::column::with_capacity(cells.len().div_ceil(3))
+        let mut lines = widget::column::with_capacity(cells.len().div_ceil(columns))
             .spacing(space_xxs)
             .width(Length::Fill);
         let mut cells = cells.into_iter().peekable();
         while cells.peek().is_some() {
-            let mut line = widget::row::with_capacity(3).spacing(space_s);
-            for cell in cells.by_ref().take(3) {
+            let mut line = widget::row::with_capacity(columns).spacing(space_s);
+            let mut count = 0;
+            for cell in cells.by_ref().take(columns) {
                 line = line.push(cell);
+                count += 1;
+            }
+            // (the last line's empty places, so that every column keeps its
+            // width)
+            for _ in count..columns {
+                line = line.push(widget::space::horizontal().width(Length::FillPortion(1)));
             }
             lines = lines.push(line);
         }
@@ -565,7 +648,7 @@ pub fn checklist<'a, M: Clone + 'static>(
                 .push(
                     text::heading(tr(heading))
                         .wrapping(Wrapping::Word)
-                        .width(Length::Fixed(150.0)),
+                        .width(Length::Fixed(HEADING)),
                 )
                 .push(lines)
                 .padding([space_xxs, space_s])
@@ -623,6 +706,11 @@ mod tests {
         assert!(CATEGORIES[1].tools().any(kept));
         let mut apps = BTreeSet::new();
         for category in CATEGORIES {
+            // Every app says what it is, but the developer tools
+            for tool in category.tools() {
+                let dev = std::ptr::eq(category, &CATEGORIES[DEVELOPMENT]);
+                assert_eq!(what(tool.name).is_some(), !dev, "{}", tool.name);
+            }
             // Every recommended app is in its list
             assert!(!category.recommended.is_empty(), "{}", category.title);
             for name in category.recommended {
@@ -632,6 +720,10 @@ mod tests {
             for tool in category.tools() {
                 assert!(apps.insert(tool.name), "{}", tool.name);
             }
+        }
+        // (and no words for an app that is in no list)
+        for (name, _) in WHAT {
+            assert!(apps.contains(name), "{name}: in no list");
         }
     }
 }

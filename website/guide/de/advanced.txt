@@ -4,7 +4,7 @@ description: Das Terminal, ein KI-Assistent, ujust-Befehle, Homebrew, Distrobox,
 lead: Nichts auf dieser Seite brauchen Sie im Alltag. Sterenn OS ist ein atomares Image auf der Basis von Universal Blue: Das System ist schreibgeschützt und wird als Ganzes aktualisiert, und Ihre Apps und Werkzeuge leben getrennt davon.
 
 ## Die Werkzeuge für Erfahrene {#tools | Im Kontrollzentrum}
-Im **Kontrollzentrum** bündelt **Für Erfahrene**, unten im Menü, was nützlich ist, wenn Sie wissen, was Sie tun.
+Im **Kontrollzentrum** bündelt **Für Erfahrene**, unten im Menü, was nützlich ist, wenn Sie wissen, was Sie tun. Auf dem Konto eines Kindes fehlt dieser Eintrag.
 
 !shot experienced | Für Erfahrene: technische Details, Neuerungen früher, eine ältere Version, Firmware, virtuelle Maschinen, Entwicklungswerkzeuge und FlatPark. | Für Erfahrene, im Kontrollzentrum.
 

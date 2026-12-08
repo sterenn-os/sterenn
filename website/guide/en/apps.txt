@@ -8,7 +8,7 @@ lead: Firefox, Thunderbird, Files and the essentials are already there. For the 
 
 1. Open **Control Center**, then **Install apps**.
 2. Click a need, for example **Office** or **Games**.
-3. Tick the apps you want, untick those to remove, then click **Apply**.
+3. Tick the apps you want, untick those to remove, then click **Apply**. A few words under each name say what the app is.
 
 !shot install-apps | Install apps: ten needs, from Office to Development, each with a few app names, and a button to open COSMIC Store. | Install apps, in Control Center.
 

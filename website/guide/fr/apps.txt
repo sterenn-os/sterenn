@@ -8,7 +8,7 @@ lead: Firefox, Thunderbird, Fichiers et l'essentiel sont déjà là. Pour le res
 
 1. Ouvrez le **Centre de contrôle**, puis **Installer des applications**.
 2. Cliquez sur un besoin, par exemple **Bureautique** ou **Jeux**.
-3. Cochez les applications que vous voulez, décochez celles à retirer, puis cliquez sur **Appliquer**.
+3. Cochez les applications que vous voulez, décochez celles à retirer, puis cliquez sur **Appliquer**. Quelques mots sous chaque nom disent à quoi sert l'application.
 
 !shot install-apps | Installer des applications : dix besoins, de Bureautique à Développement, chacun avec quelques noms d'applications, et un bouton pour ouvrir COSMIC Store. | Installer des applications, dans le Centre de contrôle.
 

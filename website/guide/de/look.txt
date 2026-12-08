@@ -6,14 +6,15 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 ## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
 1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
 2. **Ihr Bild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
-3. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
-4. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
-5. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
-6. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
+3. **Hintergrundbild**: **Ändern…** öffnet die Hintergrundbilder der **Einstellungen**: ein Bild von Sterenn OS oder eines Ihrer Fotos.
+4. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
+5. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
+6. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
+7. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
 
-!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, im Kontrollzentrum.
+!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, das Hintergrundbild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, im Kontrollzentrum.
 
-Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie unter der Liste auf **Mehr in den Einstellungen**.
+Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie unter der Liste auf **Mehr in den Einstellungen**.
 
 !shot settings | Die Einstellungen, Aussehen: Dunkel oder Hell, dann die Designs als Bilder, Sterenn Dark gewählt. | Das Aussehen, in den Einstellungen.
 

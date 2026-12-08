@@ -5,7 +5,7 @@ description: Le terminal, un assistant IA, les commandes ujust, Homebrew, Distro
 lead: Rien sur cette page n'est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d'un bloc, et vos applications et vos outils vivent à part.
 
 ## Les outils pour les initiés {#tools | Dans le Centre de contrôle}
-Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassemble ce qui sert quand on sait ce qu'on fait.
+Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassemble ce qui sert quand on sait ce qu'on fait. Cette entrée n'apparaît pas sur le compte d'un enfant.
 
 !shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans le Centre de contrôle.
 

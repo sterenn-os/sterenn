@@ -277,7 +277,7 @@ impl Tool {
             ),
             Tool::Look => (
                 "Make it yours",
-                "Your picture, dark or light, the size of the display and the layout of the desktop.",
+                "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop.",
                 "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption

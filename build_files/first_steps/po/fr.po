@@ -1229,3 +1229,142 @@ msgstr "Android ou iPhone, avec ou sans câble : le Centre de contrôle vous mo
 
 msgid "Get the photos"
 msgstr "Récupérer les photos"
+
+msgid "Text, spreadsheets, slides"
+msgstr "Texte, tableur, présentations"
+
+msgid "Looks like Microsoft Office"
+msgstr "Proche de Microsoft Office"
+
+msgid "Merge and sort PDF pages"
+msgstr "Fusionner et trier des PDF"
+
+msgid "Email, calendar, contacts"
+msgstr "E-mail, agenda, contacts"
+
+msgid "For Outlook and Exchange"
+msgstr "Pour Outlook et Exchange"
+
+msgid "Simple, light email"
+msgstr "E-mail simple et léger"
+
+msgid "Private messaging"
+msgstr "Messagerie privée"
+
+msgid "Messages, groups, channels"
+msgstr "Messages, groupes, chaînes"
+
+msgid "Group chats"
+msgstr "Discussions de groupe"
+
+msgid "Video meetings"
+msgstr "Réunions en vidéo"
+
+msgid "Mozilla’s browser"
+msgstr "Le navigateur de Mozilla"
+
+msgid "Google’s browser"
+msgstr "Le navigateur de Google"
+
+msgid "Microsoft’s browser"
+msgstr "Le navigateur de Microsoft"
+
+msgid "Blocks ads and trackers"
+msgstr "Bloque pubs et pisteurs"
+
+msgid "Many settings to adjust"
+msgstr "Très personnalisable"
+
+msgid "Chrome without Google"
+msgstr "Chrome sans Google"
+
+msgid "On every device, free"
+msgstr "Sur tous vos appareils, gratuit"
+
+msgid "Simple and clear"
+msgstr "Simple et clair"
+
+msgid "Many options"
+msgstr "Plein d’options"
+
+msgid "Edit and retouch photos"
+msgstr "Retoucher des photos"
+
+msgid "Drawings, logos, posters"
+msgstr "Dessins, logos, affiches"
+
+msgid "Digital painting"
+msgstr "Peinture numérique"
+
+msgid "Develop RAW photos"
+msgstr "Développer des photos RAW"
+
+msgid "Sort and view your photos"
+msgstr "Trier et voir vos photos"
+
+msgid "3D and animation"
+msgstr "3D et animation"
+
+msgid "Page layout, flyers"
+msgstr "Mise en page, prospectus"
+
+msgid "Record or stream your screen"
+msgstr "Filmer ou diffuser l’écran"
+
+msgid "Video editing"
+msgstr "Montage vidéo"
+
+msgid "Simple video editing"
+msgstr "Montage vidéo simple"
+
+msgid "Convert videos"
+msgstr "Convertir des vidéos"
+
+msgid "Record and edit sound"
+msgstr "Enregistrer et éditer du son"
+
+msgid "The big game store"
+msgstr "Le grand magasin de jeux"
+
+msgid "Epic, GOG, Amazon games"
+msgstr "Jeux Epic, GOG, Amazon"
+
+msgid "All your games in one place"
+msgstr "Tous vos jeux réunis"
+
+msgid "Play without a gaming PC"
+msgstr "Jouer sans carte graphique"
+
+msgid "Windows games and apps"
+msgstr "Jeux et logiciels Windows"
+
+msgid "For more Windows games"
+msgstr "Pour plus de jeux Windows"
+
+msgid "Games from old consoles"
+msgstr "Consoles d’autrefois"
+
+msgid "Minecraft (Java Edition)"
+msgstr "Minecraft (Java Edition)"
+
+msgid "Chat while you play"
+msgstr "Discuter en jouant"
+
+msgid "Learning games, ages 2 to 10"
+msgstr "Jeux éducatifs, 2 à 10 ans"
+
+msgid "Drawing for little ones"
+msgstr "Dessin pour les petits"
+
+msgid "Explore the night sky"
+msgstr "Le ciel étoilé"
+
+msgid "Geometry and functions"
+msgstr "Géométrie et fonctions"
+
+msgid "Periodic table"
+msgstr "Tableau périodique"
+
+msgid "Flashcards to memorize"
+msgstr "Cartes pour mémoriser"
+

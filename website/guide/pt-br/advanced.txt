@@ -4,7 +4,7 @@ description: O terminal, um assistente de IA, os comandos ujust, Homebrew, Distr
 lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem atômica construída sobre a base do Universal Blue: o sistema é somente leitura e atualizado por inteiro, e seus aplicativos e ferramentas ficam separados dele.
 
 ## As ferramentas para usuários experientes {#tools | Na Central de controle}
-Na **Central de controle**, **Para usuários experientes**, no fim do menu, reúne o que é útil quando você sabe o que está fazendo.
+Na **Central de controle**, **Para usuários experientes**, no fim do menu, reúne o que é útil quando você sabe o que está fazendo. Essa entrada não aparece na conta de uma criança.
 
 !shot experienced | Para usuários experientes: detalhes técnicos, novidades antes, uma versão mais antiga, firmware, máquinas virtuais, ferramentas de desenvolvimento e FlatPark. | Para usuários experientes, na Central de controle.
 

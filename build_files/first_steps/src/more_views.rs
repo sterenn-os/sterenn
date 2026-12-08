@@ -434,8 +434,9 @@ impl Page {
         }
     }
 
-    /// The account's picture, the size of the display, dark or light, the
-    /// layout, the panel and dock, then more in Settings under them
+    /// The account's picture, the wallpaper, the size of the display, dark
+    /// or light, the layout, the panel and dock, then more in Settings under
+    /// them
     pub(super) fn look(
         &self,
         state: &State,
@@ -512,6 +513,18 @@ impl Page {
         };
         let mut look = settings::section()
             .add(picture)
+            // (what a child wants to change first: Settings' own page, with
+            // the Sterenn OS wallpapers and a photo of one's own)
+            .add(
+                self.row(
+                    "preferences-desktop-wallpaper-symbolic",
+                    "Wallpaper",
+                    "A picture of Sterenn OS, or one of your photos.",
+                    widget::button::standard(tr("Change…"))
+                        .on_press(Message::OpenSettings("wallpaper"))
+                        .into(),
+                ),
+            )
             .add(display)
             // Both choices shown, as in the tour (a switch left the light
             // theme to guess)
@@ -548,9 +561,7 @@ impl Page {
         let more = widget::row::with_capacity(2)
             .spacing(space_xxs)
             .align_y(Alignment::Center)
-            .push(dim_caption(tr(
-                "Accent color, wallpaper, panel, dock, fonts…",
-            )))
+            .push(dim_caption(tr("Accent color, panel, dock, fonts…")))
             .push(
                 widget::button::standard(tr("More in Settings"))
                     .on_press(Message::OpenSettings("appearance")),

@@ -714,6 +714,13 @@ impl Application for App {
     }
 
     fn init(core: Core, first: Option<Tool>) -> (Self, Task<Message>) {
+        // A child's window opens on Make it yours: the other pages are
+        // mostly the parents' (and For experienced users is not there)
+        let first = match first {
+            Some(tool) if tools_account::offered(tool) => Some(tool),
+            _ if tools_account::child() => Some(Tool::Look),
+            _ => None,
+        };
         let (overview, overview_task) = overview::Page::new();
         let (updates, updates_task) = updates_page::Page::new();
         let (maintenance, maintenance_task) = maintenance::Page::new();
@@ -749,7 +756,9 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             kept: overview::kept(),
-            details: tools_details::shown(),
+            // (never on a child's account: the commands are For experienced
+            // users')
+            details: tools_details::shown() && !tools_account::child(),
             account: tools_account::Account::current(),
         };
         app.select_entry();

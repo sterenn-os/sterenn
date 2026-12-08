@@ -5,7 +5,7 @@ description: Tu cuenta, tu tiempo de pantalla, pedir más tiempo, los sitios web
 lead: Tus padres eligieron algunas reglas para tu cuenta. Aquí tienes cómo funcionan y lo que tus padres pueden ver. Leedlo juntos.
 
 ## Tu cuenta {#account | Tu cuenta}
-Esta cuenta es tuya: tus archivos, tu fondo de pantalla y tu foto. Los otros niños de la casa tienen la suya, y no pueden abrir tus archivos.
+Esta cuenta es tuya: tus archivos, tu fondo de pantalla y tu foto. Los otros niños de la casa tienen la suya, y no pueden abrir tus archivos. Para cambiar tu fondo de pantalla, tu imagen o el tema, abre el **Centro de control**: se abre en **A tu gusto**.
 
 La carpeta **Familia**, en Archivos, es la excepción: toda la familia puede abrir lo que hay dentro.
 

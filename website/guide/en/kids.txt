@@ -5,7 +5,7 @@ description: Your own account, your screen time, asking for more time, blocked w
 lead: Your parents chose a few rules for your account. Here is how they work, and what your parents can see. Read it together.
 
 ## Your account {#account | Your account}
-This account is yours: your files, your wallpaper and your picture. The other children of the house have their own, and they cannot open your files.
+This account is yours: your files, your wallpaper and your picture. The other children of the house have their own, and they cannot open your files. To change your wallpaper, your picture or the theme, open **Control Center**: it opens on **Make it yours**.
 
 The **Family** folder, in Files, is the exception: everyone in the family can open what is in it.
 

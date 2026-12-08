@@ -8,7 +8,7 @@ lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den R
 
 1. Öffnen Sie das **Kontrollzentrum** und dann **Apps installieren**.
 2. Klicken Sie auf einen Bedarf, zum Beispiel **Büro** oder **Spiele**.
-3. Haken Sie die gewünschten Apps an, entfernen Sie den Haken bei denen, die weg sollen, und klicken Sie auf **Anwenden**.
+3. Haken Sie die gewünschten Apps an, entfernen Sie den Haken bei denen, die weg sollen, und klicken Sie auf **Anwenden**. Ein paar Worte unter jedem Namen sagen, wofür die App da ist.
 
 !shot install-apps | Apps installieren: zehn Bereiche, von Büro bis Entwicklung, jeder mit einigen App-Namen, und eine Schaltfläche, die COSMIC Store öffnet. | Apps installieren, im Kontrollzentrum.
 

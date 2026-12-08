@@ -1,9 +1,34 @@
-// overview.rs' tests: the web apps' names and captions, and the warnings
-// of the card on Your computer, fit in every language; what the rows
-// compare
+// overview.rs' tests: the web apps' names and captions, the words under
+// each app of the lists, and the warnings of the card on Your computer, fit
+// in every language; what the rows compare
 
 use super::*;
 use crate::text_width::{in_catalog, width};
+
+/// The few words under each app of Install apps' lists (and the tour's,
+/// the same texts) fit on one line in every language: the 640 px page
+/// leaves 536 px beside the groups' names, for two columns 12 px apart;
+/// in a column, the checkbox and the spaces around it take 25 px before
+/// the words (12 px). Measured on the pages drawn.
+#[test]
+fn app_words_fit() {
+    const ROOM: f32 = (536.0 - crate::apps::HEADING - 12.0) / 2.0 - 25.0;
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for (name, words) in crate::apps::WHAT {
+            let shown = in_catalog(catalog, words);
+            let px = width(shown, 12.0);
+            if px > ROOM {
+                too_long.push(format!("{lang}: {name}: {shown} ({px:.0} px)"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "app words on two lines:\n{}",
+        too_long.join("\n")
+    );
+}
 
 /// Every web app's name and caption fit on their one line in every
 /// language: a tile is a third of the 640 px page, 8 px between tiles,

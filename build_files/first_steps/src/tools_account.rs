@@ -1,6 +1,8 @@
 // Control Center: whose account the window is open in, at the start of
 // its header bar: picture, first name and role. A parent who opens Tools in
-// a child's session sees it at once.
+// a child's session sees it at once. A child's window opens on Make it
+// yours and leaves out For experienced users (tools.rs, tools_menu.rs,
+// overview_search.rs).
 
 use super::*;
 use std::path::Path;
@@ -114,6 +116,28 @@ pub fn picture_file(login: &str) -> std::path::PathBuf {
     Path::new(PICTURES).join(login)
 }
 
+/// Whether this account is a child of Parental controls (an administrator
+/// whose account still has rules is not). Read once: the account does not
+/// change while the window is open.
+pub fn child() -> bool {
+    static CHILD: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CHILD.get_or_init(|| !system::is_admin() && housekeeping::is_child())
+}
+
+/// Whether this account gets a tool: Parental controls is the parents',
+/// For experienced users is not a child's
+pub fn offered(tool: Tool) -> bool {
+    offered_to(tool, system::is_admin(), child())
+}
+
+fn offered_to(tool: Tool, admin: bool, child: bool) -> bool {
+    match tool {
+        Tool::Parental => admin,
+        Tool::Advanced => !child,
+        _ => true,
+    }
+}
+
 /// An administrator whose account still has rules is an administrator
 fn role(admin: bool, child: bool) -> &'static str {
     match (admin, child) {
@@ -133,5 +157,16 @@ mod tests {
         assert_eq!(role(true, true), "Administrator account");
         assert_eq!(role(false, true), "Child account");
         assert_eq!(role(false, false), "Standard account");
+    }
+
+    #[test]
+    fn a_child_gets_neither_the_parents_tools_nor_the_experts() {
+        assert!(offered_to(Tool::Parental, true, false));
+        assert!(!offered_to(Tool::Parental, false, false));
+        assert!(!offered_to(Tool::Parental, false, true));
+        assert!(offered_to(Tool::Advanced, true, false));
+        assert!(offered_to(Tool::Advanced, false, false));
+        assert!(!offered_to(Tool::Advanced, false, true));
+        assert!(offered_to(Tool::Look, false, true));
     }
 }

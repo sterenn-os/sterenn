@@ -266,8 +266,8 @@ msgstr "TB"
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr "Mais aplicativos na COSMIC Store, fora do Flathub. Menos verificados."
 
-msgid "Accent color, wallpaper, panel, dock, fonts…"
-msgstr "Cor de destaque, papel de parede, painel, dock, fontes…"
+msgid "Accent color, panel, dock, fonts…"
+msgstr "Cor de destaque, painel, dock, fontes…"
 
 msgid "Accept and install"
 msgstr "Aceitar e instalar"
@@ -415,6 +415,9 @@ msgstr "Estas fontes seguem a licença da Microsoft."
 
 msgid "Change…"
 msgstr "Alterar…"
+
+msgid "A picture of Sterenn OS, or one of your photos."
+msgstr "Uma imagem do Sterenn OS ou uma de suas fotos."
 
 msgid "More in Settings"
 msgstr "Mais nas Configurações"
@@ -1973,8 +1976,8 @@ msgstr "Texto e janelas pequenos ou grandes demais? Mude a escala da tela."
 msgid "Display settings"
 msgstr "Configurações de tela"
 
-msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
-msgstr "Sua imagem, escuro ou claro, o tamanho da exibição e a disposição da área de trabalho."
+msgid "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop."
+msgstr "Sua imagem, o papel de parede, escuro ou claro, o tamanho da exibição e a disposição da área de trabalho."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "tema, escuro, claro, layout, painel, dock, barra de tarefas, papel de parede, fundo, cores, aparência, tamanho do texto, maior, aumentar, pequeno demais"
@@ -2448,3 +2451,142 @@ msgstr "Conectar um celular está desativado"
 
 msgid "A parent turned it off for this account. Photos can still come by cable."
 msgstr "Um responsável desativou isso para esta conta. As fotos ainda podem vir pelo cabo."
+
+msgid "Text, spreadsheets, slides"
+msgstr "Textos, planilhas, slides"
+
+msgid "Looks like Microsoft Office"
+msgstr "Como o Microsoft Office"
+
+msgid "Merge and sort PDF pages"
+msgstr "Juntar e ordenar PDFs"
+
+msgid "Email, calendar, contacts"
+msgstr "E-mail, agenda, contatos"
+
+msgid "For Outlook and Exchange"
+msgstr "Para Outlook e Exchange"
+
+msgid "Simple, light email"
+msgstr "E-mail simples e leve"
+
+msgid "Private messaging"
+msgstr "Mensagens privadas"
+
+msgid "Messages, groups, channels"
+msgstr "Mensagens, grupos, canais"
+
+msgid "Group chats"
+msgstr "Conversas em grupo"
+
+msgid "Video meetings"
+msgstr "Reuniões por vídeo"
+
+msgid "Mozilla’s browser"
+msgstr "O navegador da Mozilla"
+
+msgid "Google’s browser"
+msgstr "O navegador do Google"
+
+msgid "Microsoft’s browser"
+msgstr "O navegador da Microsoft"
+
+msgid "Blocks ads and trackers"
+msgstr "Bloqueia anúncios e rastreio"
+
+msgid "Many settings to adjust"
+msgstr "Muito personalizável"
+
+msgid "Chrome without Google"
+msgstr "Chrome sem Google"
+
+msgid "On every device, free"
+msgstr "Em todos os aparelhos, grátis"
+
+msgid "Simple and clear"
+msgstr "Simples e claro"
+
+msgid "Many options"
+msgstr "Muitas opções"
+
+msgid "Edit and retouch photos"
+msgstr "Editar fotos"
+
+msgid "Drawings, logos, posters"
+msgstr "Desenhos, logos, cartazes"
+
+msgid "Digital painting"
+msgstr "Pintura digital"
+
+msgid "Develop RAW photos"
+msgstr "Revelar fotos RAW"
+
+msgid "Sort and view your photos"
+msgstr "Organizar e ver suas fotos"
+
+msgid "3D and animation"
+msgstr "3D e animação"
+
+msgid "Page layout, flyers"
+msgstr "Diagramação, folhetos"
+
+msgid "Record or stream your screen"
+msgstr "Gravar ou transmitir a tela"
+
+msgid "Video editing"
+msgstr "Edição de vídeo"
+
+msgid "Simple video editing"
+msgstr "Edição de vídeo simples"
+
+msgid "Convert videos"
+msgstr "Converter vídeos"
+
+msgid "Record and edit sound"
+msgstr "Gravar e editar áudio"
+
+msgid "The big game store"
+msgstr "A grande loja de jogos"
+
+msgid "Epic, GOG, Amazon games"
+msgstr "Jogos da Epic, GOG, Amazon"
+
+msgid "All your games in one place"
+msgstr "Todos os seus jogos juntos"
+
+msgid "Play without a gaming PC"
+msgstr "Jogar sem PC gamer"
+
+msgid "Windows games and apps"
+msgstr "Jogos e apps do Windows"
+
+msgid "For more Windows games"
+msgstr "Para mais jogos do Windows"
+
+msgid "Games from old consoles"
+msgstr "Jogos de consoles antigos"
+
+msgid "Minecraft (Java Edition)"
+msgstr "Minecraft (Java Edition)"
+
+msgid "Chat while you play"
+msgstr "Converse enquanto joga"
+
+msgid "Learning games, ages 2 to 10"
+msgstr "Jogos educativos, 2 a 10 anos"
+
+msgid "Drawing for little ones"
+msgstr "Desenho para os pequenos"
+
+msgid "Explore the night sky"
+msgstr "Explore o céu noturno"
+
+msgid "Geometry and functions"
+msgstr "Geometria e funções"
+
+msgid "Periodic table"
+msgstr "Tabela periódica"
+
+msgid "Flashcards to memorize"
+msgstr "Cartões para memorizar"
+
