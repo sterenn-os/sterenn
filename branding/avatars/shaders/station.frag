@@ -103,8 +103,8 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // a calmer, darker sky: the white modules and gold wings stand out from it
-  vec3 col = deepSky(uv, .6) * .5;
+  HOLD = vec3(C.xy, .75); TONE = -.6;
+  vec3 col = backdrop(uv);
   col = worldBelow(col, uv, vec3(-.3, -2.36, 1.95), earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
   vec3 ro = vec3(0, 0, EYE), rd = normalize(vec3(uv, -EYE));
   vec2 hit = march(ro, rd);

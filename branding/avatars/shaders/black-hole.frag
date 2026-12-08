@@ -37,6 +37,7 @@ void main() {
     }
     p = pn;
   }
+  HOLD = vec3(0., 0., .8); TONE = -.3;
   vec3 bg = backdrop(uv);
   // the shadow, and a soft glow of the hot gas around it
   float rr = length(uv);

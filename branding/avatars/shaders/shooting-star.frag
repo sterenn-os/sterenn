@@ -2,6 +2,7 @@
 // along the horizon, the trail fading behind the head.
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
+  HOLD = vec3(.1, .15, .62); TONE = -.45;
   vec3 col = backdrop(uv);
   // the Earth below: a wide curve, dark sea and clouds lit by the Moon
   vec2 c = vec2(.1, -2.62); float RE = 2.2;
@@ -21,7 +22,7 @@ void main() {
   vec2 head = vec2(-.2, .0);
   vec2 d = rot(radians(-30.)) * (uv - head);
   float s = d.x, w = d.y;
-  float tw = .012 + .05 * sat(s) * (1. - .55 * sat(s));
+  float tw = .017 + .066 * sat(s) * (1. - .55 * sat(s));
   float trail = exp(-w * w / (tw * tw)) * smoothstep(-.01, .03, s) * pow(max(1. - s / 1.05, 0.), 1.5);
   trail *= .7 + .6 * fbm(vec3(s * 14., w * 40., 2.), 4);
   vec3 tc = mix(hex(0xff5a1f), hex(0xffd27a), exp(-s * 3.5));
@@ -32,6 +33,6 @@ void main() {
   float sp = starfield(d * vec2(1., 2.2) + vec2(0., .5), 22., .55, 3.) * exp(-abs(w) / .05) * smoothstep(.05, .2, s) * smoothstep(1., .4, s);
   col += hex(0xffb35a) * sp * 1.5;
   float hr = length(uv - head);
-  col += vec3(1., .96, .88) * exp(-hr * hr / .0016) * 3. + hex(0xffc76a) * exp(-hr * hr / .012) * .9 + hex(0x7fe0ff) * exp(-hr / .05) * .25;
+  col += vec3(1., .96, .88) * exp(-hr * hr / .0028) * 3. + hex(0xffc76a) * exp(-hr * hr / .018) * .9 + hex(0x7fe0ff) * exp(-hr / .05) * .25;
   fragColor = finish(col, gl_FragCoord.xy);
 }

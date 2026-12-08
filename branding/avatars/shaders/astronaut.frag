@@ -57,6 +57,7 @@ vec3 visorEnv(vec3 rd) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
+  HOLD = vec3(0., .25, .72); TONE = -.3;
   vec3 col = backdrop(uv);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);

@@ -18,6 +18,7 @@ float clouds(vec3 q) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
+  HOLD = vec3(0., 0., .98); TONE = -.5;
   vec3 col = backdrop(uv);
   float r = length(uv);
   vec3 L = normalize(vec3(-.76, .36, .5));

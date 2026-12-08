@@ -79,7 +79,8 @@ vec2 map(vec3 p) {
 vec3 far(vec2 uv) {
   vec3 col = deepSky(uv, .25) * .45;
   col += (starfield(uv, 17., .3, SEED + 2.) * .5 + starfield(uv + 1.3, 33., .35, SEED + 4.) * .3) * vec3(.85, .95, 1.);
-  col += aurora(uv, -.08) * .72;
+  // the aurora dances on the right: the tube points at the dark of the night
+  col += aurora(uv, -.08) * .78 * mix(.1, 1., smoothstep(-.35, .6, uv.x - .25 * uv.y));
   float peak = SHORE + .03 + .24 * fbm(vec3(uv.x * 1.6 + 7., 2., 0.), 5);
   float snow = smoothstep(.1, .02, peak - uv.y) * smoothstep(.45, .6, fbm(vec3(uv.x * 9., uv.y * 16., 4.), 4) + (uv.y - SHORE) * .6);
   vec3 rockc = mix(hex(0x0c1c1c), hex(0x8fd8c0) * .7, snow);
@@ -96,6 +97,7 @@ void main() {
   // the far shore of a lake mirrors all of it
   float under = SHORE - uv.y;
   vec2 at = under > 0. ? vec2(uv.x + .01 * sin(under * 170. + uv.x * 9.) * smoothstep(0., .05, under), SHORE + under) : uv;
+  HOLD = vec3(-.22, .36, .5); TONE = -.5;
   vec3 col = far(at);
   if (under > 0.) col = col * .6 + hex(0x0d2a2a) * .2;
   mat3 cam = rotX(-PITCH);
@@ -106,8 +108,7 @@ void main() {
     vec3 p = ro + rd * hit.x, n = normalAt(p), v = -rd;
     vec3 q = transpose(pose()) * (p - C) / S;
     Mat m = Mat(vec3(.8), .5, 0., vec3(0));
-    // a dark blue tube, a shape cut out of the aurora
-    if (hit.y == 1.) m = Mat(hex(0x1d2c52), .22, .2, vec3(0));
+    if (hit.y == 1.) m = Mat(hex(0xe6e4dc), .2, 0., vec3(0));
     else if (hit.y == 2.) m = Mat(hex(0x1a1f28), .35, .2, vec3(0));
     else if (hit.y == 4.) m = Mat(hex(0xd9a441), .28, 1., vec3(0));
     else if (hit.y == 5.) m = Mat(hex(0x2f3742), .4, .5, vec3(0));
