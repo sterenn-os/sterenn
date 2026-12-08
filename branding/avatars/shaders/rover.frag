@@ -126,15 +126,19 @@ void main() {
   vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
   // the light of a low Sun, from the left
   LDIR = normalize(vec3(-.74, .30, .34));
-  KEYC = vec3(1., .78, .55) * 2.1;
-  RIMC = hex(0xffd2a0) * 1.3;
+  KEYC = vec3(1., .78, .55) * 2.5;
+  // the blue of the sky around the Sun edges it: it stands out from the dust
+  RIMC = hex(0xb4d2ff) * 1.7;
   // dust in the air: the sky pales towards the horizon
   vec3 mid = vec3(0, SOIL - DUNE, 0) - ro;
   float above = length(mid - rd * dot(mid, rd)) - DUNE;
   vec3 haze = mix(SKY_IN, hex(0xf3cfa2), .6) * .85;
   float up = uv.y - FAR;
-  vec3 col = mix(haze * 1.15, SKY_IN * .9, smoothstep(.0, .5, up));
-  col = mix(col, SKY_OUT * .5, smoothstep(.35, 1.1, up));
+  // the dust glows around the Sun, the rest of the sky darkens: the rover
+  // stands against the dusk
+  float glow = exp(-length(uv - SOL) / .42);
+  vec3 col = mix(haze * (.4 + .65 * glow), SKY_IN * .45, smoothstep(.0, .32, up));
+  col = mix(col, SKY_OUT * .3, smoothstep(.25, .9, up));
   // thin streaks of dust high up, the first stars
   col += hex(0xffdcb0) * .16 * smoothstep(.5, .78, fbm(vec3(uv.x * 1.4 + 3., uv.y * 7., 3.), 5)) * smoothstep(.05, .4, up);
   col += starfield(uv, 9., .12, SEED) * smoothstep(.35, .8, up) * .5;
@@ -147,10 +151,10 @@ void main() {
     float k = float(i), top = FAR + .09 - .04 * k + (.15 - .02 * k) * ridge(uv.x + k * 3.1, 1.1 + k * .8, 2. + k, .85);
     float face = fbm(vec3(uv.x * 30., uv.y * 9., k), 4);
     vec3 rockc = mix(hex(0x7a3a20), hex(0xb0603a), face) * (.55 + .5 * smoothstep(.0, -.08, uv.y - top));
-    rockc = mix(rockc, haze, .82 - .22 * k);
+    rockc = mix(rockc * .5, haze * (.35 + .5 * glow), .62 - .2 * k);
     col = mix(col, rockc, smoothstep(.004, -.004, uv.y - top));
   }
-  col = mix(col, haze, .55 * exp(-max(above, 0.) / .16));
+  col = mix(col, haze * (.5 + .5 * glow), (.2 + .4 * glow) * exp(-max(above, 0.) / .16));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y > 0. && hit.y < 9.)
   if (hit.y > 0.) {
@@ -195,9 +199,12 @@ void main() {
       vec3 rk = mix(hex(0x4a3a36), dust, smoothstep(.55, .95, n.y) * .45) * (.75 + .5 * vnoise(p * 60.));
       m = Mat(mix(sand, rk, stone), .95, 0., vec3(0));
     }
+    // the ground in less sunlight than the rover, and only a little of the
+    // edge light: the rover stands out from it
+    if (hit.y == 9.) { RIMC = hex(0xffd2a0) * .45; KEYC *= .6; }
     col = light(p, n, v, m);
     // the far ground fades into the dust of the air
-    if (hit.y == 9.) col = mix(col, haze, .5 * smoothstep(.5, 3.2, -p.z));
+    if (hit.y == 9.) col = mix(col * .62, haze * (.3 + .5 * glow), .5 * smoothstep(.5, 3.2, -p.z));
   }
   fragColor = finish(col, gl_FragCoord.xy);
 }

@@ -55,7 +55,7 @@ void main() {
   // the high sky, already dark, over clouds that the flames light from above
   float up = uv.y - HORIZON;
   vec3 haze = mix(SKY_IN, vec3(1.), .5);
-  vec3 col = mix(haze, backdrop(uv), smoothstep(.0, .45, up));
+  vec3 col = mix(haze, backdrop(uv) * .6, smoothstep(.0, .4, up));
   vec3 fire = hex(0xff9a3c) * exp(-length((uv - vec2(-.62, -.74)) * vec2(1., 1.6)) / .3);
   col = cloudSea(col, uv, HORIZON, hex(0x0b3d4a), haze) * (1. + 2.2 * fire * step(up, 0.)) + fire * .25 * step(up, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));

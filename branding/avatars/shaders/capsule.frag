@@ -49,7 +49,7 @@ void main() {
   // the sky from up here: dark above, pale at the horizon, the Sun on the left
   float up = uv.y - HORIZON, sd = length(uv - SOL);
   vec3 haze = mix(SKY_IN, vec3(1.), .6);
-  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .3, up)), SKY_OUT * .4, smoothstep(.25, 1.25, up));
+  vec3 col = mix(mix(haze, SKY_IN * .8, smoothstep(.0, .3, up)), SKY_OUT * .3, smoothstep(.2, 1.1, up));
   col += starfield(uv, 9., .14, SEED) * smoothstep(.55, 1.1, up) * .6;
   col += vec3(1., .97, .9) * (glint(uv - SOL, .2) * .7 + exp(-sd / .3) * .4);
   col = cloudSea(col, uv, HORIZON, hex(0x0d3566), haze);
@@ -82,8 +82,9 @@ void main() {
       vec2 s = vec2((mod(a - HATCH + PI, 2. * PI) - PI) * rad, pp.y);
       float seams = max(smoothstep(.006, .002, abs(fract(a / (2. * PI) * 12.) - .5) * rad * .52), smoothstep(.006, .002, abs(pp.y - .13)));
       // soot swept up the hull from the heat shield
-      float soot = smoothstep(.34, .62, fbm(vec3(a * 9., pp.y * 2.2, 3.), 5) + smoothstep(.22, -.25, pp.y) * .3);
-      vec3 paint = mix(hex(0xe9e8e4), hex(0x5c4f45), soot * .85) * (1. - .35 * seams);
+      // (dark enough to stand out from the clouds below)
+      float soot = smoothstep(.22, .56, fbm(vec3(a * 9., pp.y * 2.2, 3.), 5) + smoothstep(.22, -.25, pp.y) * .45);
+      vec3 paint = mix(hex(0xe9e8e4), hex(0x4a3e36), soot * .9) * (1. - .35 * seams);
       m = Mat(paint, .42, 0., vec3(0));
       // the tunnel on top is bare metal
       if (pp.y > .225) m = Mat(hex(0xaeb4bb), .35, .8, vec3(0));

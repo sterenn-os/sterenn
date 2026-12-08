@@ -44,7 +44,8 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = backdrop(uv);
+  // a calmer, darker sky: the gold body and the lit wings stand out from it
+  vec3 col = deepSky(uv, .7) * .55;
   // Mars below, in the thin dust of its air
   col = worldBelow(col, uv, vec3(1.08, -1.92, 1.72), mars, rotY(radians(118.)) * rotX(radians(-52.)), hex(0xe2905a) * .5, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
@@ -69,7 +70,7 @@ void main() {
       vec2 at = vec2((w.x + .245) / .49 * 8., (w.y + .31) / .62 * 12.), cell = abs(fract(at) - .5);
       float line = smoothstep(.4, .47, max(cell.x, cell.y));
       float face = step(.006, w.z) * step(abs(w.y), .3) * step(abs(w.x), .235);
-      m = Mat(mix(hex(0x0c1a52), hex(0x1a3894), hash12(floor(at) + 3. * sign(q.x))), .12, .25, vec3(0));
+      m = Mat(mix(hex(0x1a2f7a), hex(0x2f58c8), hash12(floor(at) + 3. * sign(q.x))), .12, .25, vec3(0));
       m.alb = mix(hex(0xaab0b8), mix(m.alb, hex(0x7d8cb4), line), face);
       if (face < .5) { m.rough = .4; m.metal = 1.; }
     }

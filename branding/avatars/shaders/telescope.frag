@@ -89,8 +89,9 @@ vec3 far(vec2 uv) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // moonlight from the upper left, the aurora's green from behind
-  KEYC = vec3(.8, .88, 1.) * 1.45;
+  // moonlight from the upper left on the telescope more than on the hill,
+  // the aurora's green from behind
+  KEYC = vec3(.8, .88, 1.) * 1.9;
   RIMC = hex(0x9dff6a) * 1.5;
   // the far shore of a lake mirrors all of it
   float under = SHORE - uv.y;
@@ -105,7 +106,8 @@ void main() {
     vec3 p = ro + rd * hit.x, n = normalAt(p), v = -rd;
     vec3 q = transpose(pose()) * (p - C) / S;
     Mat m = Mat(vec3(.8), .5, 0., vec3(0));
-    if (hit.y == 1.) m = Mat(hex(0xe6e4dc), .2, 0., vec3(0));
+    // a dark blue tube, a shape cut out of the aurora
+    if (hit.y == 1.) m = Mat(hex(0x1d2c52), .22, .2, vec3(0));
     else if (hit.y == 2.) m = Mat(hex(0x1a1f28), .35, .2, vec3(0));
     else if (hit.y == 4.) m = Mat(hex(0xd9a441), .28, 1., vec3(0));
     else if (hit.y == 5.) m = Mat(hex(0x2f3742), .4, .5, vec3(0));
@@ -123,7 +125,7 @@ void main() {
       grit = mix(grit, mix(hex(0x2f4a16), hex(0x5d7a26), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
       m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone) * .42, .95, 0., vec3(0));
     }
-    if (hit.y == 9.) RIMC *= .12;
+    if (hit.y == 9.) { RIMC *= .12; KEYC *= .75; }
     col = light(p, n, v, m);
     if (hit.y == 3.) {
       // the lens: coated glass, mirroring the sky in blue and violet
