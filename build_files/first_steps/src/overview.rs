@@ -49,6 +49,7 @@ pub const TEXTS: &[&str] = &[
     "Up to date, version {}",
     "Ready at the next restart.",
     "Updates are paused",
+    "Automatic updates are off",
     "The version could not be read.",
     "One device has an update.",
     "{} devices have an update.",
@@ -353,6 +354,11 @@ impl Page {
             Some(Ok(System {
                 staged: Some(_), ..
             })) => Summary::Says(tr("Ready at the next restart.").to_owned()),
+            // A choice, not a problem: said as such
+            Some(Ok(System {
+                health: Health::Off,
+                ..
+            })) => Summary::Warns(tr("Automatic updates are off").to_owned()),
             Some(Ok(system)) if system.health.warns() => {
                 Summary::Warns(tr("Update problem").to_owned())
             }

@@ -2614,3 +2614,22 @@ msgstr "Tavola periodica"
 msgid "Flashcards to memorize"
 msgstr "Schede per memorizzare"
 
+msgid "Automatic updates"
+msgstr "Aggiornamenti automatici"
+
+msgid ""
+"On (recommended): security fixes arrive by themselves.\n"
+"Off: nothing arrives until you check yourself."
+msgstr ""
+"Attivato (consigliato): le correzioni di sicurezza arrivano da sole.\n"
+"Disattivato: non arriva nulla finché non controlli tu."
+
+msgid "They no longer update by themselves either: update them in COSMIC Store."
+msgstr "Nemmeno loro si aggiornano più da sole: fallo in COSMIC Store."
+
+msgid "Download it when you want. It starts at the next restart."
+msgstr "Scaricala quando vuoi. Si avvia al prossimo riavvio."
+
+msgid "Automatic updates are off"
+msgstr "Aggiornamenti automatici disattivati"
+

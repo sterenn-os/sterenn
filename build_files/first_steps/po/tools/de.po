@@ -2614,3 +2614,22 @@ msgstr "Periodensystem"
 msgid "Flashcards to memorize"
 msgstr "Karteikarten zum Lernen"
 
+msgid "Automatic updates"
+msgstr "Automatische Updates"
+
+msgid ""
+"On (recommended): security fixes arrive by themselves.\n"
+"Off: nothing arrives until you check yourself."
+msgstr ""
+"An (empfohlen): Sicherheitskorrekturen kommen von selbst.\n"
+"Aus: Nichts kommt, bis Sie selbst nachsehen."
+
+msgid "They no longer update by themselves either: update them in COSMIC Store."
+msgstr "Auch sie aktualisieren sich nicht mehr von selbst: Das geht in COSMIC Store."
+
+msgid "Download it when you want. It starts at the next restart."
+msgstr "Laden Sie sie herunter, wann Sie möchten. Sie startet beim nächsten Neustart."
+
+msgid "Automatic updates are off"
+msgstr "Automatische Updates ausgeschaltet"
+

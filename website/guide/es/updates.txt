@@ -38,6 +38,14 @@ Cuando se ha descargado una nueva versión, la página dice **Hay una nueva vers
 
 Las cuentas, contraseñas y redes wifi cambiadas desde la actualización vuelven a como estaban. La versión que has dejado no se volverá a instalar: las actualizaciones siguen con la próxima, que suele corregir el problema. ¿El ordenador ya no arranca? Consulta [Solución de problemas](../troubleshooting/#no-boot).
 
+## Desactivar las actualizaciones automáticas {#automatic | Actualizaciones automáticas}
+Las actualizaciones automáticas traen las correcciones de seguridad: déjalas activadas salvo que tengas un buen motivo, como una conexión limitada durante un tiempo.
+
+1. Abre el **Centro de control** y luego **Actualizar**.
+2. Desactiva **Actualizaciones automáticas** y escribe la contraseña de un padre, una madre o un administrador.
+
+Ya no se descarga nada solo, ni el sistema ni las aplicaciones: haz clic de vez en cuando en **Comprobar ahora** y luego en **Descargar** cuando aparezca una nueva versión, y actualiza las aplicaciones en COSMIC Store. La primera línea de la página dice que están desactivadas, y también la línea **Actualizar** de **Tu ordenador** una semana después, y luego una semana después de cada **Más tarde**. Para volver a activarlas, activa de nuevo el interruptor o haz clic en **Volver a activarlas**.
+
 ## Usar una versión anterior {#older | Una versión anterior}
 Para el raro caso en que volver una versión atrás no basta, puedes instalar la versión estable de una semana pasada.
 
