@@ -18,9 +18,9 @@ Ihre Dateien, Ihre Apps und Ihre Einstellungen werden von einem Update nie anget
 - **Neuigkeiten**, **Lesen**: die letzten Änderungen, in wenigen Zeilen.
 - **Jetzt prüfen** sucht sofort nach einer neuen Version, ohne sie herunterzuladen. Gibt es eine, zeigt die Seite **Eine neue Version ist verfügbar**: **Herunterladen** bereitet sie für den nächsten Neustart vor, sonst übernimmt das automatische Update.
 
-Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso der obere Rand des Werkzeugkastens. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
+Kommen Updates seit mehreren Tagen nicht mehr an, oder wurden die automatischen Updates ausgeschaltet? Die erste Zeile sagt es mit einem Warnzeichen, ebenso die Zeile **Aktualisieren** auf **Ihr Computer**. **Wieder einschalten** fragt nach dem Passwort eines Elternteils oder Administrators.
 
-Erhält Ihre Version keine Korrekturen mehr, weil ihr Support endete oder seit acht Wochen keine neuere Version angekommen ist? Die erste Zeile zeigt **Diese Version erhält keine Sicherheitskorrekturen mehr**, ebenso der obere Rand des Werkzeugkastens.
+Erhält Ihre Version keine Korrekturen mehr, weil ihr Support endete oder seit acht Wochen keine neuere Version angekommen ist? Die erste Zeile zeigt **Diese Version erhält keine Sicherheitskorrekturen mehr**, ebenso die Zeile **Aktualisieren** auf **Ihr Computer**.
 
 ## Ein Update abschließen {#restart | Ein Update abschließen}
 Ist eine neue Version heruntergeladen, zeigt die Seite **Eine neue Version ist bereit**. Es eilt nicht: Sie wird installiert, wenn Sie den Computer das nächste Mal neu starten oder einschalten. Um es gleich zu tun, speichern Sie Ihre Arbeit und klicken auf **Neu starten**, dann auf **Jetzt neu starten**.
@@ -28,7 +28,7 @@ Ist eine neue Version heruntergeladen, zeigt die Seite **Eine neue Version ist b
 ## Zur vorherigen Version zurückgehen {#go-back | Zurückgehen}
 Stimmt seit dem letzten Update etwas nicht? Gehen Sie zur Version zurück, die Sie vorher hatten. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen**.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Zurückgehen** unter **Wenn etwas nicht stimmt**.
 2. Klicken Sie auf **Zu dieser zurück** und tippen Sie das Passwort eines Elternteils oder Administrators ein.
 3. Klicken Sie auf **Neu starten**: Der Computer startet wie vor dem letzten Update.
 

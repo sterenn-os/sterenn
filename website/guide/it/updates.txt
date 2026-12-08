@@ -18,9 +18,9 @@ Apri **Strumenti di Sterenn OS**, poi **Aggiornare**, oppure l'app **Aggiornamen
 - **Novità**, **Leggi**: gli ultimi cambiamenti, in poche righe.
 - **Controlla ora** cerca subito una nuova versione, senza scaricarla. Se c'è, la pagina dice **È disponibile una nuova versione**: **Scarica** la prepara per il prossimo riavvio, altrimenti ci pensa l'aggiornamento automatico.
 
-Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la parte alta della cassetta degli attrezzi. **Riattivali** chiede la password di un genitore o di un amministratore.
+Gli aggiornamenti non arrivano da diversi giorni, o gli aggiornamenti automatici sono stati disattivati? La prima riga lo dice, con un segnale di avviso, come anche la riga **Aggiornare** di **Il tuo computer**. **Riattivali** chiede la password di un genitore o di un amministratore.
 
-La tua versione non riceve più correzioni, perché il suo supporto è finito o perché da otto settimane non arriva una versione più recente? La prima riga dice **Questa versione non riceve più correzioni di sicurezza**, come anche la parte alta della cassetta degli attrezzi.
+La tua versione non riceve più correzioni, perché il suo supporto è finito o perché da otto settimane non arriva una versione più recente? La prima riga dice **Questa versione non riceve più correzioni di sicurezza**, come anche la riga **Aggiornare** di **Il tuo computer**.
 
 ## Completare un aggiornamento {#restart | Completare un aggiornamento}
 Quando una nuova versione è scaricata, la pagina dice **Una nuova versione è pronta**. Non c'è fretta: si installa la prossima volta che riavvii o accendi il computer. Per farlo subito, salva il tuo lavoro e fai clic su **Riavvia**, poi su **Riavvia ora**.
@@ -28,7 +28,7 @@ Quando una nuova versione è scaricata, la pagina dice **Una nuova versione è p
 ## Tornare alla versione precedente {#go-back | Tornare indietro}
 Qualcosa non va dall'ultimo aggiornamento? Torna alla versione che avevi prima. I tuoi file e le tue impostazioni personali restano come sono.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Tornare indietro**.
+1. Apri **Strumenti di Sterenn OS**, poi **Tornare indietro** in **Quando qualcosa non va**.
 2. Fai clic su **Torna a questa**, poi scrivi la password di un genitore o di un amministratore.
 3. Fai clic su **Riavvia**: il computer si avvia com'era prima dell'ultimo aggiornamento.
 

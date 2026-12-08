@@ -992,9 +992,6 @@ msgstr ""
 msgid "Disks open at startup"
 msgstr ""
 
-msgid "Apps and files"
-msgstr ""
-
 msgid "First steps again"
 msgstr ""
 
@@ -1020,9 +1017,6 @@ msgid "Install apps"
 msgstr ""
 
 msgid "Make it yours"
-msgstr ""
-
-msgid "My computer"
 msgstr ""
 
 msgid "NVIDIA driver"
@@ -1101,6 +1095,24 @@ msgid "What’s inside"
 msgstr ""
 
 msgid "When something is wrong"
+msgstr ""
+
+msgid "Your computer"
+msgstr ""
+
+msgid "Devices"
+msgstr ""
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr ""
+
+msgid "Its updates, your files and room on the disk."
+msgstr ""
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr ""
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
 msgstr ""
 
 msgid "Settings, apps and files"
@@ -1201,7 +1213,7 @@ msgstr ""
 msgid "You will have to sign in again if you add it back."
 msgstr ""
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
 msgstr ""
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
@@ -1398,22 +1410,10 @@ msgstr ""
 msgid "Version of {}"
 msgstr ""
 
-msgid "All is well."
-msgstr ""
-
-msgid "Sterenn OS looks after itself."
-msgstr ""
-
 msgid "Later"
 msgstr ""
 
 msgid "Also: {}"
-msgstr ""
-
-msgid "An update is ready"
-msgstr ""
-
-msgid "It starts at the next restart. Nothing urgent."
 msgstr ""
 
 msgid "Your files are not protected yet"

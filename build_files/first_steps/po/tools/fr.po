@@ -991,9 +991,6 @@ msgstr "Espace disque et corbeille"
 msgid "Disks open at startup"
 msgstr "Disques ouverts au démarrage"
 
-msgid "Apps and files"
-msgstr "Applications et fichiers"
-
 msgid "First steps again"
 msgstr "Revoir Premiers pas"
 
@@ -1020,9 +1017,6 @@ msgstr "Installer des applications"
 
 msgid "Make it yours"
 msgstr "À votre goût"
-
-msgid "My computer"
-msgstr "Mon ordinateur"
 
 msgid "NVIDIA driver"
 msgstr "Pilote NVIDIA"
@@ -1101,6 +1095,24 @@ msgstr "Ce qu’il y a dedans"
 
 msgid "When something is wrong"
 msgstr "Quand ça ne va pas"
+
+msgid "Your computer"
+msgstr "Votre ordinateur"
+
+msgid "Devices"
+msgstr "Appareils"
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr "Ses mises à jour, vos fichiers, les limites de la famille et la place sur le disque."
+
+msgid "Its updates, your files and room on the disk."
+msgstr "Ses mises à jour, vos fichiers et la place sur le disque."
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr "Imprimantes, scanners et les autres appareils de cet ordinateur."
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
+msgstr "Revenir à la version précédente, réparer ce qui manque, ou demander de l’aide."
 
 msgid "Settings, apps and files"
 msgstr "Réglages, applications et fichiers"
@@ -1200,8 +1212,8 @@ msgstr "Retirer {}"
 msgid "You will have to sign in again if you add it back."
 msgstr "Il faudra vous reconnecter si vous l’ajoutez à nouveau."
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
-msgstr "Elles s’ouvrent avec Firefox : la protection contre les pubs et le pistage, et le contrôle parental, s’appliquent aussi. Connectez-vous une fois dans chacune."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
+msgstr "Elles s’ouvrent dans Firefox, avec sa protection contre les pubs et le contrôle parental."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Cette adresse ne semble pas correcte. Tapez-la comme dans la barre d’adresse, par exemple laposte.fr."
@@ -1397,23 +1409,11 @@ msgstr "{day} {month}"
 msgid "Version of {}"
 msgstr "Version du {}"
 
-msgid "All is well."
-msgstr "Tout va bien."
-
-msgid "Sterenn OS looks after itself."
-msgstr "Sterenn OS s’occupe de lui-même."
-
 msgid "Later"
 msgstr "Plus tard"
 
 msgid "Also: {}"
 msgstr "Aussi : {}"
-
-msgid "An update is ready"
-msgstr "Une mise à jour est prête"
-
-msgid "It starts at the next restart. Nothing urgent."
-msgstr "Elle démarre au prochain redémarrage. Rien ne presse."
 
 msgid "Your files are not protected yet"
 msgstr "Vos fichiers ne sont pas encore protégés"
@@ -1440,10 +1440,10 @@ msgid "Open Update to see why."
 msgstr "Ouvrez Mettre à jour pour savoir pourquoi."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Une application fournie avec Sterenn OS a été supprimée"
+msgstr "Une application de Sterenn OS a été supprimée"
 
 msgid "{} apps that come with Sterenn OS were removed"
-msgstr "{} applications fournies avec Sterenn OS ont été supprimées"
+msgstr "{} applications de Sterenn OS ont été supprimées"
 
 msgid "Repair puts them back in one click."
 msgstr "Réparer les remet en un clic."
@@ -1455,7 +1455,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Le pilote de NVIDIA attend votre accord"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Autorisez-le une fois, puis suivez l’écran bleu au prochain redémarrage."
+msgstr "Autorisez-le une fois, puis suivez l’écran bleu au redémarrage."
 
 msgid "A disk did not open at startup"
 msgstr "Un disque ne s’est pas ouvert au démarrage"

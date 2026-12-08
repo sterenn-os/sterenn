@@ -22,7 +22,7 @@ Una copia de tus archivos en una memoria USB, otro disco, una carpeta compartida
 
 !shot backups | La aplicación Copias de seguridad la primera vez: un botón para crear la primera copia y otro para restaurar una copia anterior. | Copias de seguridad, la primera vez que se abre.
 
-Después, las nuevas copias se hacen solas. Si usas una memoria USB o un disco, déjalo conectado, o vuelve a conectarlo de vez en cuando: cuando la última copia se queda antigua, la caja de herramientas te avisa.
+Después, las nuevas copias se hacen solas. Si usas una memoria USB o un disco, déjalo conectado, o vuelve a conectarlo de vez en cuando: cuando la última copia se queda antigua, la línea **Proteger tus archivos** de **Tu ordenador** te avisa.
 
 > note: **Conviene saberlo.** Las copias se pueden cifrar con una contraseña: Copias de seguridad te lo pregunta al configurarlo. Sin esa contraseña, nadie puede leerlas, ni siquiera tú.
 
@@ -48,7 +48,7 @@ Cuando el disco está casi lleno, una notificación te avisa: menos del 10 % lib
 ## Otros discos {#other-disks | Otros discos}
 Un segundo disco dentro del ordenador, o la unidad D: de Windows, puede abrirse en cada inicio, siempre en el mismo lugar, para que Archivos, Steam y tus aplicaciones lo encuentren.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Otros discos**.
+1. Abre **Herramientas de Sterenn OS** y luego **Otros discos** en **Dispositivos**.
 2. Marca los discos que se abren al iniciar y haz clic en **Aplicar**.
 
 !shot other-disks | Otros discos: un disco duro en formato Linux, ideal para una biblioteca de Steam, sin marcar, y un botón Aplicar. | Otros discos, en Herramientas de Sterenn OS.

@@ -396,7 +396,7 @@ pub fn tile<'a, M: Clone + 'static>(
 }
 
 /// A category's tile while its apps are installed: a spinner in place of
-/// the arrow, as on the toolbox's rows
+/// the arrow, as on the menu's rows
 pub fn working_tile<'a, M: Clone + 'static>(
     category: &'static Category,
     caption: String,

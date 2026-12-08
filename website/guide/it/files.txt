@@ -22,7 +22,7 @@ Una copia dei tuoi file su una chiavetta USB, un altro disco, una cartella condi
 
 !shot backups | L'app Backup la prima volta che si apre: un pulsante per creare il primo backup e uno per ripristinare un backup precedente. | Backup, la prima volta che si apre.
 
-Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la cassetta degli attrezzi te lo dice.
+Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** di **Il tuo computer** te lo dice.
 
 > note: **Buono a sapersi.** Le copie possono essere cifrate con una password: Backup te lo chiede durante la configurazione. Senza quella password, nessuno può leggerle, nemmeno tu.
 
@@ -48,7 +48,7 @@ Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10 % libero, o 
 ## Altri dischi {#other-disks | Altri dischi}
 Un secondo disco dentro il computer, o l'unità D: di Windows, può aprirsi a ogni avvio, sempre nello stesso posto, così che File, Steam e le tue app lo trovino.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Altri dischi**.
+1. Apri **Strumenti di Sterenn OS**, poi **Altri dischi** in **Dispositivi**.
 2. Spunta i dischi da aprire all'avvio, poi fai clic su **Applica**.
 
 !shot other-disks | Altri dischi: un disco rigido in formato Linux, ideale per una libreria di Steam, non spuntato, e un pulsante Applica. | Altri dischi, in Strumenti di Sterenn OS.

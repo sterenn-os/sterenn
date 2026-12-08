@@ -138,6 +138,56 @@ impl Page {
     }
 }
 
+impl Page {
+    /// Update's row on Your computer (tools_menu.rs): the page's main
+    /// action. Restart when a version waits for it, Download when one was
+    /// found, else Check now (not on a version of its own, which does not
+    /// update). None while a change runs: the row says it.
+    pub fn row_control(&self) -> Option<Element<'_, Message>> {
+        let status = self.status.as_ref()?.as_ref().ok()?;
+        if self.busy.is_some() || self.progress.is_some() || status.rollback_queued {
+            return None;
+        }
+        let button = if status.staged.is_some() {
+            widget::button::suggested(tr("Restart")).on_press(Message::Restart)
+        } else if status.new_version().is_some() {
+            widget::button::suggested(tr("Download")).on_press(Message::Download)
+        } else if matches!(
+            status.booted.channel(),
+            Some(Channel::Stable | Channel::Testing | Channel::Dev)
+        ) {
+            widget::button::standard(tr("Check now")).on_press(Message::CheckNow)
+        } else {
+            return None;
+        };
+        Some(button.into())
+    }
+
+    /// What Update's row says while the check or the download runs, and
+    /// how far the download is (None: neither runs)
+    pub fn working(&self) -> Option<String> {
+        if let Some(progress) = &self.progress {
+            return Some(progress.text());
+        }
+        match self.busy? {
+            Busy::Checking => Some(tr("Checking…").to_owned()),
+            Busy::Downloading => {
+                Some(tr("Downloading the new version… This can take a few minutes.").to_owned())
+            }
+            _ => None,
+        }
+    }
+
+    /// A new version was found and is not downloaded yet (Update's row
+    /// says it, unless one already waits for its restart)
+    pub fn found(&self) -> bool {
+        self.status
+            .as_ref()
+            .and_then(|status| status.as_ref().ok())
+            .is_some_and(|status| status.staged.is_none() && status.new_version().is_some())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

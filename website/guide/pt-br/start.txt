@@ -81,16 +81,19 @@ Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os ma
 Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
 
 ## Ferramentas do Sterenn OS {#tools}
-As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Os quatro cartões grandes no alto abrem o que você mais usa: instalar aplicativos, proteger seus arquivos, o controle parental e a aparência, **Do seu jeito** (**Aplicativos web** numa conta que não é de um responsável). As atualizações não têm cartão: elas são feitas sozinhas, e o alto da caixa de ferramentas avisa quando uma precisa de você. As outras ferramentas ficam embaixo, em três listas:
+As **Ferramentas do Sterenn OS**, primeiras no dock, reúnem o que você precisa para cuidar do computador, sem terminal. Elas abrem em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. O menu à esquerda abre o resto:
 
-- **Aplicativos e arquivos**: apps da web, liberar espaço, trocar de computador, outros discos, as fontes da Microsoft.
-- **Meu computador**: as atualizações, imprimir e digitalizar, o que há dentro, a bateria, o driver NVIDIA.
+- **Instalar aplicativos**: os aplicativos, os aplicativos web, as fontes da Microsoft.
+- **Do seu jeito**: sua imagem, o tema, a disposição.
+- **Dispositivos**: imprimir e digitalizar, uma mesa digitalizadora, outros discos, a bateria, o driver NVIDIA.
 - **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
+- **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
 
-!shot toolbox | A caixa de ferramentas: um lembrete de que seus arquivos ainda não estão protegidos, um campo de busca, quatro cartões grandes com seu estado e depois as outras ferramentas em três listas. | A caixa de ferramentas das Ferramentas do Sterenn OS.
+!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | As Ferramentas do Sterenn OS, abertas em Seu computador.
 
-- Uma linha no alto avisa quando algo precisa da sua atenção, com o botão que resolve.
-- Digite no campo de busca para encontrar uma ferramenta: “impressora”, “backup”…
+- Cada linha diz como estão as coisas, com o botão mais usado, como **Verificar agora** ou **Limpar**. Clique na própria linha para abrir a ferramenta inteira.
+- Uma linha com um alerta precisa da sua atenção. **Mais tarde** a deixa de lado por uma semana. O que precisa de você em outra página aparece no alto de **Seu computador**.
+- Digite no campo de busca, no alto, para encontrar uma ferramenta: “impressora”, “backup”…
 - Em cada ferramenta, o botão **?** abre a parte dela neste guia.
 - Um cadeado marca o que pede a senha de um responsável ou de um administrador.
 
@@ -111,7 +114,7 @@ No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS,
 
 !shot welcome | A primeira página do tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
 
-Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim da caixa de ferramentas.
+Para vê-lo de novo: nas **Ferramentas do Sterenn OS**, clique em **Rever Primeiros passos**, no fim de **Quando algo dá errado**.
 
 related:
 - [Instalar os aplicativos de que você precisa](../apps/)

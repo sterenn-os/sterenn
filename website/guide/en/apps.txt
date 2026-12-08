@@ -28,7 +28,7 @@ The apps install in the background and show in the App Library. An app ticked an
 ## Your favorite sites as apps {#web-apps | Web apps}
 WhatsApp, Netflix, Gmail or any other site can open in its own window, with its icon in your apps, like an app.
 
-1. Open **Sterenn OS Tools**, then **Web apps**.
+1. Open **Sterenn OS Tools**, then **Web apps** in **Install apps**.
 2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
 3. To keep it in the dock too, turn on **Also add to the dock** first.
 

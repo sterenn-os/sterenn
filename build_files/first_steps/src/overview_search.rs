@@ -1,9 +1,10 @@
-// Sterenn OS Tools, the toolbox (overview.rs): its search, through every tool,
-// every setting inside the tools, every kind of apps and the pages of COSMIC
-// Settings, in the words people use ("wifi", "printer", "slow"), in the
-// window's language or in English, without minding accents. The best
-// matches first, each as a row that opens it; Enter opens the one chosen,
-// the arrows choose. Last, always: the same words in the guide.
+// Sterenn OS Tools, the search in the header bar (overview.rs): through
+// every tool, every setting inside the tools, every kind of apps and the
+// pages of COSMIC Settings, in the words people use ("wifi", "printer",
+// "slow"), in the window's language or in English, without minding accents.
+// The best matches first, each as a row that opens it, in place of the
+// page; Enter opens the one chosen, the arrows choose. Last, always: the
+// same words in the guide.
 
 use super::*;
 
@@ -377,7 +378,7 @@ struct Place {
 fn places(admin: bool) -> Vec<Place> {
     let tools = Tool::ALL
         .into_iter()
-        // (Parental controls: for the parents, as its tile)
+        // (Parental controls: for the parents, as its row)
         .filter(|tool| *tool != Tool::Parental || admin)
         .map(|tool| {
             let (title, lead, usual) = tool.texts();
@@ -524,10 +525,16 @@ pub(super) fn guide_url(query: &str) -> String {
 }
 
 impl Page {
-    /// Whether the toolbox shows the search's results (the arrows choose
-    /// among them, tools.rs)
+    /// Whether the window shows the search's results, in place of the page
+    /// (the arrows choose among them, tools.rs)
     pub fn is_searching(&self) -> bool {
         !self.query.trim().is_empty()
+    }
+
+    /// The search emptied: a tool or a menu's entry was opened (tools.rs)
+    pub fn clear_search(&mut self) {
+        self.query.clear();
+        self.selected = 0;
     }
 
     /// Up or down among the results, the guide's row last
@@ -548,7 +555,7 @@ impl Page {
     }
 
     /// The results: a row for each, the guide's last, then the keys
-    pub(super) fn results(&self) -> Element<'_, Message> {
+    pub fn results(&self) -> Element<'_, Message> {
         let space_xxs = theme::spacing().space_xxs;
         let query = self.query.trim();
         let found = search(query);
@@ -641,7 +648,7 @@ fn result_row<'a>(
 }
 
 /// A round symbol without the accent color: what is not a tool of the
-/// toolbox (COSMIC Settings, the guide)
+/// window (COSMIC Settings, the guide)
 fn plain_icon<'a>(name: &'static str) -> Element<'a, Message> {
     crate::common::symbol(name, 16)
         .apply(widget::container)
@@ -736,7 +743,7 @@ mod tests {
         // Every word counts
         let battery = pages("battery limit");
         assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));
-        // Parental controls: for the parents only, as its tile
+        // Parental controls: for the parents only, as its row
         assert!(
             !search_in("parental", false, &english)
                 .into_iter()

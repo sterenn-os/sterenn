@@ -27,6 +27,7 @@ pub const TEXTS: &[&str] = &[
     "Lock the screen",
     "Your windows stay open",
     "The whole toolbox",
+    "Toolbox",
     "Nothing found.",
     "Shift",
     "Escape",

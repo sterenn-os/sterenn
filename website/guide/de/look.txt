@@ -41,7 +41,7 @@ Jede Person am Computer kann ihre eigene Sprache haben.
 ## Microsoft-Schriften {#fonts | Microsoft-Schriften}
 Unter Windows erstellte Dokumente nutzen Schriften wie Arial, Times New Roman oder Verdana. Ohne sie springen andere Schriften ein, und das Dokument kann anders aussehen.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Microsoft-Schriften**.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Microsoft-Schriften** unter **Apps installieren**.
 2. Klicken Sie auf **Installieren** und starten Sie die Apps neu, die geöffnet waren.
 
 Für diese Schriften gilt die Lizenz von Microsoft.

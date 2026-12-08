@@ -1,10 +1,11 @@
 // Sterenn OS Tools: what needs attention, in plain words, for the card at
-// the top of the toolbox (overview_status.rs): one alert for each tile that
-// warns, the most urgent first, each with the button that deals with it.
-// The pages that know say it: the toolbox for the backups and the disk
-// space, Update for the system and the devices, Repair for the apps. Before
-// its page is read, a tile that warns from what it said last time has the
-// alert it had then (kept with the tiles, overview_kept.rs).
+// the top of Your computer (overview_status.rs, tools_menu.rs): one alert
+// for each row that warns, the most urgent first, each with the button
+// that deals with it. The pages that know say it: overview.rs for the
+// backups and the disk space, Update for the system and the devices,
+// Repair for the apps. Before its page is read, a row that warns from what
+// it said last time has the alert it had then (kept with the rows,
+// overview_kept.rs).
 
 use super::*;
 use overview::Alert;
@@ -31,8 +32,8 @@ pub const TEXTS: &[&str] = &[
 ];
 
 impl App {
-    /// What needs attention, from the tiles shown (the window's view): the
-    /// most urgent first
+    /// What needs attention, from the rows shown (tools_menu.rs): the most
+    /// urgent first
     pub(super) fn alerts(&self, tiles: &[(Tool, Summary)]) -> Vec<Alert> {
         self.ranked_alerts(tiles)
             .into_iter()
@@ -53,9 +54,9 @@ impl App {
         alerts
     }
 
-    /// A tile's warning in plain words, and how urgent it is (0: the most)
+    /// A row's warning in plain words, and how urgent it is (0: the most)
     fn alert(&self, tool: Tool, caption: &str) -> (u8, Alert) {
-        // Not read yet: the alert of last time, as its tile shows what it
+        // Not read yet: the alert of last time, as its row shows what it
         // said last time, so that the card does not change as the window
         // opens
         if !self.tile_read(tool)
@@ -71,23 +72,11 @@ impl App {
         };
         alert_for(tool, caption, known)
     }
-
-    /// A new version waits for the next restart (the card says it when
-    /// nothing needs attention)
-    pub(super) fn staged(&self) -> bool {
-        matches!(
-            self.updates.system(),
-            Some(Ok(updates_status::Summary {
-                staged: Some(_),
-                ..
-            }))
-        )
-    }
 }
 
 /// What the pages know when the card is drawn
 struct Known {
-    /// The toolbox's own alert for the tool (the backups, the disk space)
+    /// overview.rs' own alert for the tool (the backups, the disk space)
     own: Option<Alert>,
     /// The system's version, as Update read it
     system: Option<Result<updates_status::Summary, String>>,
@@ -97,7 +86,7 @@ struct Known {
     missing: usize,
 }
 
-/// A tile's warning in plain words, and how urgent it is (0: the most)
+/// A row's warning in plain words, and how urgent it is (0: the most)
 fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
     let open = |title: String, caption: &'static str| Alert {
         tool,
@@ -207,7 +196,7 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
         _ => None,
     };
     // A warning without words of its own, or not read yet on this computer:
-    // the tile's caption, and the tool's name
+    // the row's caption, and the tool's name
     found.unwrap_or_else(|| (7, open(caption.to_owned(), tool.title())))
 }
 

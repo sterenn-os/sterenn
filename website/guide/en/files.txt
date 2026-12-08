@@ -22,7 +22,7 @@ A copy of your files on a USB drive, another disk, a shared folder on your netwo
 
 !shot backups | The Backups app the first time it opens: a button to create the first backup, and one to restore a previous backup. | Backups, the first time it opens.
 
-New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
+New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the **Protect your files** line of **Your computer** tells you.
 
 > note: **Good to know.** The copies can be encrypted with a password: Backups asks when you set it up. Without that password, nobody can read them, you included.
 
@@ -48,7 +48,7 @@ When the disk is almost full, a notification warns you: under 10 % free, or unde
 ## Other disks {#other-disks | Other disks}
 A second disk inside the computer, or Windows' D: drive, can open at every startup, always at the same place, so that Files, Steam and your apps find it.
 
-1. Open **Sterenn OS Tools**, then **Other disks**.
+1. Open **Sterenn OS Tools**, then **Other disks** in **Devices**.
 2. Tick the disks to open at startup, then click **Apply**.
 
 !shot other-disks | Other disks: a hard disk in Linux format, good for a Steam library, not ticked, and an Apply button. | Other disks, in Sterenn OS Tools.

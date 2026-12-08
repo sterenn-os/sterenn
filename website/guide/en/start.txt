@@ -81,16 +81,19 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
 ## Sterenn OS Tools {#tools}
-**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. The four big cards at the top open what you do most: install apps, protect your files, parental controls and make it yours (**Web apps** on an account that is not a parent's). Updates need no card: they run by themselves, and the top of the toolbox says when one needs you. Every other tool is listed under them, in three lists:
+**Sterenn OS Tools**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. The menu on the left opens the rest:
 
-- **Apps and files**: web apps, free up space, change computers, other disks, Microsoft fonts.
-- **My computer**: updates, print and scan, what's inside, the battery, the NVIDIA driver.
+- **Install apps**: the apps, web apps, Microsoft fonts.
+- **Make it yours**: your picture, the theme, the layout.
+- **Devices**: print and scan, a drawing tablet, other disks, the battery, the NVIDIA driver.
 - **When something is wrong**: go back to the previous version, repair, get help.
+- **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
 
-!shot toolbox | The toolbox: a reminder that your files are not protected yet, a search field, four big cards with their state, then the other tools in three lists. | The toolbox of Sterenn OS Tools.
+!shot toolbox | Your computer: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Sterenn OS Tools, open on Your computer.
 
-- A line at the top says when something needs your attention, with the button that fixes it.
-- Type in the search field to find a tool: "printer", "backup"…
+- Each line says how things stand, with the button you need most, such as **Check now** or **Clean up**. Click the line itself to open the whole tool.
+- A line with a warning needs your attention. **Later** puts it aside for a week. What needs you on another page shows at the top of **Your computer**.
+- Type in the search field at the top to find a tool: "printer", "backup"…
 - In each tool, the **?** button opens its part of this guide.
 - A padlock marks what asks for the password of a parent or an administrator.
 
@@ -111,7 +114,7 @@ At your first login, a short tour opens: where you come from (Windows, macOS, Li
 
 !shot welcome | The first page of the tour: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, and the accessibility shortcuts. | The first page of the tour.
 
-To see it again: in **Sterenn OS Tools**, click **First steps again** at the bottom of the toolbox.
+To see it again: in **Sterenn OS Tools**, click **First steps again** at the bottom of **When something is wrong**.
 
 related:
 - [Install the apps you need](../apps/)

@@ -4,7 +4,7 @@ description: The terminal, an AI assistant, ujust commands, Homebrew, Distrobox,
 lead: Nothing on this page is needed day to day. Sterenn OS is an atomic image built on the Universal Blue base: the system is read-only and updated as a whole, and your apps and tools live apart from it.
 
 ## The tools for experienced users {#tools | In Sterenn OS Tools}
-In **Sterenn OS Tools**, the button **For experienced users**, at the bottom of the toolbox, gathers what is useful when you know what you are doing.
+In **Sterenn OS Tools**, **For experienced users**, at the bottom of the menu, gathers what is useful when you know what you are doing.
 
 !shot experienced | For experienced users: technical details, early features, an older version, firmware settings, virtual machines, development tools and FlatPark. | For experienced users, in Sterenn OS Tools.
 
@@ -16,7 +16,7 @@ In **Sterenn OS Tools**, the button **For experienced users**, at the bottom of 
 ## An AI assistant on this computer {#ai-assistant | AI assistant}
 With **Show technical details** on, **Get help** offers an **AI assistant**: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.
 
-1. Open **Sterenn OS Tools**, then **Get help**, and click **Set up…** next to **AI assistant**.
+1. Open **Sterenn OS Tools**, then **Get help** in **When something is wrong**, and click **Set up…** next to **AI assistant**.
 2. Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer.
 3. Click **Install**. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Tools can be closed meanwhile.
 4. Click **Open**.

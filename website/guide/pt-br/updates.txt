@@ -18,9 +18,9 @@ Abra as **Ferramentas do Sterenn OS** e depois **Atualizar**, ou o aplicativo **
 - **Novidades**, **Ler**: as últimas mudanças, em poucas linhas.
 - **Verificar agora** procura uma nova versão na hora, sem baixá-la. Se houver uma, a página diz **Uma nova versão está disponível**: **Baixar** a prepara para a próxima reinicialização, ou a atualização automática faz isso sozinha.
 
-As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como o alto da caixa de ferramentas. **Ativar de novo** pede a senha de um responsável ou de um administrador.
+As atualizações não chegam há vários dias, ou as atualizações automáticas foram desligadas? A primeira linha avisa, com um sinal de alerta, assim como a linha **Atualizar** de **Seu computador**. **Ativar de novo** pede a senha de um responsável ou de um administrador.
 
-Sua versão não recebe mais correções, porque o suporte dela terminou ou porque nenhuma versão mais nova chegou há oito semanas? A primeira linha diz **Esta versão não recebe mais correções de segurança**, assim como o alto da caixa de ferramentas.
+Sua versão não recebe mais correções, porque o suporte dela terminou ou porque nenhuma versão mais nova chegou há oito semanas? A primeira linha diz **Esta versão não recebe mais correções de segurança**, assim como a linha **Atualizar** de **Seu computador**.
 
 ## Concluir uma atualização {#restart | Concluir uma atualização}
 Quando uma nova versão é baixada, a página diz **Uma nova versão está pronta**. Não há pressa: ela é instalada na próxima vez que você reiniciar ou ligar o computador. Para fazer agora, salve seu trabalho e clique em **Reiniciar** e depois em **Reiniciar agora**.
@@ -28,7 +28,7 @@ Quando uma nova versão é baixada, a página diz **Uma nova versão está pront
 ## Voltar para a versão anterior {#go-back | Voltar atrás}
 Algo deu errado desde a última atualização? Volte para a versão que você tinha antes. Seus arquivos e suas configurações pessoais continuam como estão.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás** em **Quando algo dá errado**.
 2. Clique em **Voltar para esta** e digite a senha de um responsável ou de um administrador.
 3. Clique em **Reiniciar**: o computador inicia como estava antes da última atualização.
 

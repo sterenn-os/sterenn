@@ -351,7 +351,7 @@ pub fn above_buttons<'a, M: 'static>(
         .into()
 }
 
-/// A tile (the toolbox's tools, the tour's origin cards, the kinds of
+/// A tile (the web apps, the tour's origin cards, the kinds of
 /// apps): a settings-row background, an accent border when chosen, a little
 /// lighter under the mouse, and with the keyboard focus the ring of
 /// COSMIC's buttons around it (a custom style is told whether the button
@@ -405,7 +405,7 @@ pub fn tile_style(selected: bool) -> theme::Button {
     }
 }
 
-/// A row of a list that opens a page (the toolbox's lists of tools): no
+/// A row of a list that opens a page (the menu's pages of tools): no
 /// background of its own, the list's hover color under the mouse, and
 /// with the keyboard focus the ring of the tiles
 pub fn list_row_style() -> theme::Button {
@@ -587,9 +587,9 @@ pub fn picture_button<'a, M: Clone + 'a>(
 }
 
 /// The height kept for the status at the top of a home page, a card of two
-/// lines and its buttons, or a line (Tools', Parental controls'): the
-/// toolbox of a laptop with an NVIDIA card and other disks still fits
-/// without scrolling in the window COSMIC opens on a 1080p screen, 693 px
+/// lines and its buttons, or a line (Parental controls'): the page still
+/// fits without scrolling in the window COSMIC opens on a 1080p screen,
+/// 693 px
 pub const STATUS_HEIGHT: f32 = 50.0;
 
 /// A status card at the top of a page (Tools' home, Parental controls'):

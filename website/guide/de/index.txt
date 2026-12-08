@@ -12,7 +12,7 @@ lead: Antworten Schritt für Schritt für den Alltag, mit Bildern der Bildschirm
 - **Sterenn OS ist noch nicht installiert?** Folgen Sie der [Installationsanleitung](../install/).
 
 ::: topics
-start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und der Werkzeugkasten.
+start | Der Einstieg | Der Desktop, Ihre Apps, Ihre Fenster und die Sterenn OS Werkzeuge.
 - [Der Desktop auf einen Blick](start/#desktop)
 - [Eine App öffnen](start/#open-apps)
 - [Ihre Fenster ordnen](start/#windows)

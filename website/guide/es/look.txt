@@ -41,7 +41,7 @@ Cada persona del ordenador puede tener su propio idioma.
 ## Fuentes de Microsoft {#fonts | Fuentes de Microsoft}
 Los documentos hechos en Windows usan fuentes como Arial, Times New Roman o Verdana. Sin ellas, otras fuentes las sustituyen y el documento puede verse distinto.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Fuentes de Microsoft**.
+1. Abre **Herramientas de Sterenn OS** y luego **Fuentes de Microsoft** en **Instalar aplicaciones**.
 2. Haz clic en **Instalar** y reinicia las aplicaciones que estaban abiertas.
 
 La licencia de Microsoft se aplica a estas fuentes.

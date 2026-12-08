@@ -22,7 +22,7 @@ Eine Kopie Ihrer Dateien auf einem USB-Stick, einem anderen Laufwerk, in einem f
 
 !shot backups | Die App Datensicherung beim ersten Öffnen: eine Schaltfläche für die erste Sicherung und eine, um eine frühere Sicherung wiederherzustellen. | Die Datensicherung, beim ersten Öffnen.
 
-Die weiteren Kopien entstehen dann von selbst. Auf einem Laufwerk: Lassen Sie es angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen der Werkzeugkasten.
+Die weiteren Kopien entstehen dann von selbst. Auf einem Laufwerk: Lassen Sie es angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Ihr Computer**.
 
 > note: **Gut zu wissen.** Die Kopien lassen sich mit einem Passwort verschlüsseln: Die Datensicherung fragt beim Einrichten danach. Ohne dieses Passwort kann niemand sie lesen, auch Sie nicht.
 
@@ -48,7 +48,7 @@ Wenn das Laufwerk fast voll ist, warnt Sie eine Benachrichtigung: weniger als 10
 ## Weitere Laufwerke {#other-disks | Weitere Laufwerke}
 Eine zweite Festplatte im Computer oder das Laufwerk D: von Windows kann sich bei jedem Start öffnen, immer an derselben Stelle, damit Dateien, Steam und Ihre Apps es finden.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Weitere Laufwerke**.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Weitere Laufwerke** unter **Geräte**.
 2. Haken Sie die Laufwerke an, die sich beim Start öffnen sollen, und klicken Sie auf **Anwenden**.
 
 !shot other-disks | Weitere Laufwerke: eine Festplatte im Linux-Format, gut für eine Steam-Bibliothek, nicht angehakt, und eine Schaltfläche Anwenden. | Weitere Laufwerke, in den Sterenn OS Werkzeugen.

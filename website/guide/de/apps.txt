@@ -28,7 +28,7 @@ Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek.
 ## Ihre Lieblingsseiten als Apps {#web-apps | Web-Apps}
 WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fenster öffnen, mit ihrem Symbol bei Ihren Apps, wie eine App.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Web-Apps**.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Web-Apps** unter **Apps installieren**.
 2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
 3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
 

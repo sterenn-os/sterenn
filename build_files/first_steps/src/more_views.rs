@@ -287,16 +287,32 @@ impl Page {
             space_s, space_m, ..
         } = theme::spacing();
         // Any other app: COSMIC Store, with its own icon
-        let store = settings::section().add(
-            settings::item_row(vec![
-                widget::icon::from_name(STORE_ICON).size(32).into(),
-                label(tr(STORE_TITLE), tr(STORE_CAPTION).to_owned()),
-                widget::button::standard(open_title(STORE))
-                    .on_press(Message::OpenStore)
-                    .into(),
-            ])
-            .spacing(space_s),
-        );
+        let store = settings::section()
+            .add(
+                settings::item_row(vec![
+                    widget::icon::from_name(STORE_ICON).size(32).into(),
+                    label(tr(STORE_TITLE), tr(STORE_CAPTION).to_owned()),
+                    widget::button::standard(open_title(STORE))
+                        .on_press(Message::OpenStore)
+                        .into(),
+                ])
+                .spacing(space_s),
+            )
+            // Fonts for documents made on Windows: installed like an app (its
+            // own page, one level down, says more)
+            .add(
+                settings::item_row(vec![
+                    widget::container(crate::common::symbol("font-x-generic-symbolic", 24))
+                        .center(Length::Fixed(32.0))
+                        .into(),
+                    label(
+                        tr(Tool::Fonts.title()),
+                        tr(Tool::Fonts.texts().1).to_owned(),
+                    ),
+                    self.install(state.fonts, Job::Fonts),
+                ])
+                .spacing(space_s),
+            );
         widget::column::with_capacity(2)
             .spacing(space_m)
             // The web apps among them, as in the first steps tour

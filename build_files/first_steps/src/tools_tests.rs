@@ -97,7 +97,7 @@ fn every_screen_hands_what_did_not_work_to_the_window() {
     assert!(matches!(retry, webapps::Message::Add(None, again) if again == url));
 
     // A program started from a button that did not open (failure::launch
-    // answers with the screen's Failed message): the toolbox, Help
+    // answers with the screen's Failed message): overview.rs, Help
     let (mut page, _) = overview::Page::new();
     let failed = Failed::new("Open Backups", failure(), overview::Message::Docs);
     let _ = page.update(overview::Message::Failed(Box::new(failed)));
@@ -152,7 +152,7 @@ fn asks_before_emptying_the_trash() {
 
 /// Escape, Alt + Left and the mouse's back button step back: what a
 /// tool has open closes first (the list of apps, the name's field, the
-/// address typed), then the tool; on the toolbox, the search empties
+/// address typed), then the tool; on a theme's page, the search empties
 #[test]
 fn steps_back_one_thing_at_a_time() {
     let (mut page, _) = more::Page::new();

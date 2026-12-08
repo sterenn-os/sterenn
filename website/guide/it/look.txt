@@ -41,7 +41,7 @@ Ogni persona del computer può avere la sua lingua.
 ## Caratteri Microsoft {#fonts | Caratteri Microsoft}
 I documenti fatti su Windows usano caratteri come Arial, Times New Roman o Verdana. Senza di essi, altri caratteri li sostituiscono, e il documento può apparire diverso.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Caratteri Microsoft**.
+1. Apri **Strumenti di Sterenn OS**, poi **Caratteri Microsoft** in **Installare app**.
 2. Fai clic su **Installa**, poi riavvia le app che erano aperte.
 
 A questi caratteri si applica la licenza di Microsoft.

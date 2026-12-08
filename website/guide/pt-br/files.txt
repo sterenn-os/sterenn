@@ -22,7 +22,7 @@ Uma cópia dos seus arquivos num pendrive, em outro disco, numa pasta compartilh
 
 !shot backups | O aplicativo Backups na primeira vez: um botão para criar o primeiro backup e outro para restaurar um backup anterior. | Backups, na primeira vez que abre.
 
-Depois, as novas cópias são feitas sozinhas. Num pendrive ou disco, deixe-o conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a caixa de ferramentas avisa.
+Depois, as novas cópias são feitas sozinhas. Num pendrive ou disco, deixe-o conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a linha **Proteja seus arquivos** de **Seu computador** avisa.
 
 > note: **Bom saber.** As cópias podem ser criptografadas com uma senha: o Backups pergunta na configuração. Sem essa senha, ninguém consegue lê-las, nem você.
 
@@ -48,7 +48,7 @@ Quando o disco está quase cheio, uma notificação avisa você: menos de 10 % l
 ## Outros discos {#other-disks | Outros discos}
 Um segundo disco dentro do computador, ou a unidade D: do Windows, pode abrir a cada inicialização, sempre no mesmo lugar, para que o Arquivos, a Steam e seus aplicativos o encontrem.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Outros discos**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Outros discos** em **Dispositivos**.
 2. Marque os discos que devem abrir na inicialização e clique em **Aplicar**.
 
 !shot other-disks | Outros discos: um disco rígido em formato Linux, ótimo para uma biblioteca do Steam, desmarcado, e um botão Aplicar. | Outros discos, nas Ferramentas do Sterenn OS.

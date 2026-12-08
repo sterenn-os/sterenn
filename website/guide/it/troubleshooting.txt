@@ -8,14 +8,14 @@ Dopo un aggiornamento, il computer non arriva più al desktop? Avvia la versione
 
 1. Accendi il computer e premi [[Esc]] qualche volta (o tieni premuto [[Maiusc]]) finché non compare il menu di avvio.
 2. Scegli la seconda voce, indicata con `ostree:1`: è la versione che avevi prima dell'aggiornamento.
-3. Una volta sul desktop, apri **Strumenti di Sterenn OS**, poi **Tornare indietro**. Fai clic su **Tienila**, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.
+3. Una volta sul desktop, apri **Strumenti di Sterenn OS**, poi **Tornare indietro** in **Quando qualcosa non va**. Fai clic su **Tienila**, poi scrivi la password di un genitore o di un amministratore, perché anche i prossimi avvii usino questa versione.
 
 !shot go-back-keep | Tornare indietro dopo aver avviato la versione precedente: la versione che tornerebbe al prossimo riavvio, e un pulsante Tienila. | Tornare indietro, dopo aver avviato la versione precedente.
 
 La nuova versione è poi messa da parte: gli aggiornamenti non la reinstallano e riprendono con la successiva, che di solito corregge il problema.
 
 ## Qualcosa non va da un aggiornamento {#bad-update | Da un aggiornamento}
-Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni personali restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
+Torna alla versione che avevi prima: apri **Strumenti di Sterenn OS**, poi **Tornare indietro** in **Quando qualcosa non va**, fai clic su **Torna a questa**, poi su **Riavvia**. I tuoi file e le tue impostazioni personali restano come sono. Vedi [Tornare alla versione precedente](../updates/#go-back).
 
 Poi [dicci cosa non va](#report), perché la prossima versione lo corregga.
 
@@ -45,7 +45,7 @@ Se è iniziato dopo un aggiornamento, torna invece alla versione precedente: ved
 ## Riparare l'aspetto, le impostazioni o le app {#repair | Riparare}
 Un pannello, il dock o una scorciatoia non funziona più bene, l'aspetto di Sterenn OS è sparito, o manca un'app inclusa in Sterenn OS?
 
-1. Apri **Strumenti di Sterenn OS**, poi **Riparare**.
+1. Apri **Strumenti di Sterenn OS**, poi **Riparare** in **Quando qualcosa non va**.
 2. Fai clic sul pulsante di ciò che vuoi rimettere, poi esci e rientra per finire.
 
 - **L'aspetto di Sterenn OS**, **Ripristina**: i colori, il tema scuro, le icone, i caratteri e lo sfondo. Il pannello, il dock, la tastiera e le scorciatoie restano.
@@ -100,7 +100,7 @@ flatpak kill org.example.App
 ## La stampante non si trova {#printer | Stampante}
 1. Controlla che la stampante sia accesa, abbia carta e sia collegata: con il suo cavo USB, o allo stesso Wi-Fi del computer.
 2. Spegni e riaccendi la stampante, poi stampa di nuovo dall'app.
-3. Ancora assente dalla finestra di stampa? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura**. Vedi [Stampare e scansionare](../devices/#printers).
+3. Ancora assente dalla finestra di stampa? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare** in **Dispositivi**, e fai clic su **Aggiungi o configura**. Vedi [Stampare e scansionare](../devices/#printers).
 
 ## Una chiavetta USB non compare {#usb | Chiavetta USB}
 1. Guarda nella barra laterale di **File**: le chiavette compaiono lì, non sul desktop.
@@ -130,12 +130,12 @@ ujust toggle-updates
 :::
 
 ## Il driver NVIDIA non si carica {#nvidia | NVIDIA}
-Su un computer con Secure Boot, il driver NVIDIA si carica solo una volta consentito. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA**: la pagina mostra cosa fare, passo per passo. Vedi [Schede grafiche NVIDIA](../devices/#nvidia).
+Su un computer con Secure Boot, il driver NVIDIA si carica solo una volta consentito. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA** in **Dispositivi**: la pagina mostra cosa fare, passo per passo. Vedi [Schede grafiche NVIDIA](../devices/#nvidia).
 
 Hai installato l'edizione standard su un computer con una scheda NVIDIA? La stessa pagina propone l'edizione NVIDIA: fai clic su **Usala**.
 
 ## Ottenere aiuto {#help | Ottenere aiuto}
-Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**:
+Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto** in **Quando qualcosa non va**:
 
 - **Leggi la guida**: questa guida.
 - **Fare una domanda**: altri utenti e gli autori di Sterenn OS rispondono, nelle [Discussioni](https://github.com/sterenn-os/sterenn/discussions). Serve un account GitHub gratuito.
@@ -145,7 +145,7 @@ Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**:
 !shot get-help | Ottenere aiuto: la guida e il tour Primi passi, poi Fare una domanda e Segnalare un problema. | Ottenere aiuto, in Strumenti di Sterenn OS.
 
 ## Segnalare un problema {#report | Segnalare un problema}
-1. Sul computer con il problema, apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**.
+1. Sul computer con il problema, apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto** in **Quando qualcosa non va**.
 2. Accanto a **Segnalare un problema**, fai clic su **Segnala**. **Dettagli tecnici** mostra prima cosa conterrà la segnalazione.
 3. La segnalazione si apre nel tuo browser, compilata con i dati del computer, senza dati personali. Scrivi cosa hai fatto e cosa è successo, poi inviala. Serve un account GitHub.
 

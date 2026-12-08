@@ -9,7 +9,7 @@ La mayoría de las impresoras no necesitan nada: enciende la tuya y aparece sola
 
 1. Enciende la impresora.
 2. En cualquier aplicación, elige **Imprimir** y luego la impresora.
-3. ¿No aparece? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear**, y haz clic en **Añadir o configurar** para añadirla a mano o cambiar sus ajustes.
+3. ¿No aparece? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear** en **Dispositivos**, y haz clic en **Añadir o configurar** para añadirla a mano o cambiar sus ajustes.
 
 !shot print | Imprimir y escanear: ninguna impresora añadida, los botones Añadir o configurar y Escanear, y tres pasos para imprimir. | Imprimir y escanear, en Herramientas de Sterenn OS.
 
@@ -26,7 +26,7 @@ La mayoría de las tabletas gráficas funcionan en cuanto se conectan: el lápiz
 
 Para configurar los botones del lápiz y de la tableta, o para una tableta que Linux no conoce, instala OpenTabletDriver:
 
-1. Abre **Herramientas de Sterenn OS** y luego **Tableta gráfica**: aparece en cuanto se conecta una tableta.
+1. Abre **Herramientas de Sterenn OS** y luego **Tableta gráfica** en **Dispositivos**: aparece en cuanto se conecta una tableta.
 2. Junto a OpenTabletDriver, haz clic en **Instalar** y escribe la contraseña de un administrador.
 3. Abre **OpenTabletDriver**, elige la zona de la tableta en la que dibujas, la pantalla que cubre y lo que hace cada botón, y haz clic en **Save**.
 
@@ -35,7 +35,7 @@ Funciona en todas las cuentas, también en las de los niños, y cada cuenta guar
 ## Cuidar la batería {#battery | Batería}
 Un portátil que está enchufado todo el día conserva mejor su batería si no carga al 100 %.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Cuidar la batería**.
+1. Abre **Herramientas de Sterenn OS** y luego **Cuidar la batería** en **Dispositivos**.
 2. Activa **Límite de carga de la batería**: la carga se detiene al 80 %.
 
 Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a activarlo al volver. El cambio se aplica enseguida y se mantiene tras un reinicio.
@@ -55,7 +55,7 @@ En un portátil ASUS, también ofrece **ROG Control Center**, que ajusta los ven
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
 Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.
 
-1. Abre **Herramientas de Sterenn OS**, luego **Controlador NVIDIA**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
+1. Abre **Herramientas de Sterenn OS**, luego **Controlador NVIDIA** en **Dispositivos**, y haz clic en **Usarla**. La edición NVIDIA se descarga en segundo plano. Tus archivos y tus aplicaciones se quedan como están.
 2. Reinicia cuando esté lista.
 3. Si el ordenador usa Secure Boot, la página pide después permitir el controlador una vez: haz clic en **Permitir** y reinicia. En la pantalla azul, elige **Enroll MOK**, luego **Continue** y **Yes**, escribe `sterennos` y elige **Reboot**.
 

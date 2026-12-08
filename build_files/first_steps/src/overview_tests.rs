@@ -1,143 +1,34 @@
-// The toolbox's tests: card captions, tool names and warnings that fit
-// in every language, and what the tiles compare
+// overview.rs' tests: the web apps' names and captions, and the warnings
+// of the card on Your computer, fit in every language; what the rows
+// compare
 
 use super::*;
 use crate::text_width::{in_catalog, width};
 
-/// A text cut into lines of at most `room` px, word by word (a word
-/// wider than the room alone on its line), as the cards wrap their
-/// captions
-fn lines(text: &str, size: f32, room: f32) -> usize {
-    let mut lines = 0;
-    let mut line = String::new();
-    for word in text.split(' ') {
-        let longer = if line.is_empty() {
-            word.to_owned()
-        } else {
-            format!("{line} {word}")
-        };
-        if !line.is_empty() && width(&longer, size) > room {
-            lines += 1;
-            line = word.to_owned();
-        } else {
-            line = longer;
-        }
-    }
-    lines + usize::from(!line.is_empty())
-}
-
-/// The room of a card's texts: four cards 12 px apart in the 880 px of
-/// the toolbox, 16 px of padding on each side
-const CARD_TEXT: f32 = (880.0 - 3.0 * 12.0) / 4.0 - 2.0 * 16.0;
-
-/// The room of a row's name: three lists 12 px apart, the list's padding
-/// and the row's on each side, its 28 px symbol and 12 px after it, then
-/// 12 px and the 16 px chevron
-const ROW_TEXT: f32 =
-    (880.0 - 2.0 * 12.0) / 3.0 - 2.0 * 6.0 - 2.0 * 8.0 - 28.0 - 12.0 - 12.0 - 16.0;
-
-/// Every caption a card can show fits on its two lines in every
-/// language (12 px text; every tool's usual caption is checked, as any
-/// may become a card). Captions with a value get a long example of it. A
-/// new caption goes in this list.
+/// Every web app's name and caption fit on their one line in every
+/// language: a tile is a third of the 640 px page, 8 px between tiles,
+/// less its padding, its 32 px icon and 12 px after it: 140 px for the
+/// name (14 px, semibold) and the 12 px caption
 #[test]
-fn card_captions_fit() {
-    let mut captions: Vec<(&str, &str)> = Tool::ALL
-        .iter()
-        .filter(|tool| **tool != Tool::Advanced)
-        .map(|tool| (tool.texts().2, ""))
-        .collect();
-    captions.extend([
-        ("Up to date", ""),
-        ("Up to date, version {}", "F45.20261128.1"),
-        ("Version of {}", "28 de fevereiro"),
-        ("Last backup yesterday.", ""),
-        ("Ready at the next restart.", ""),
-        ("Updates are paused", ""),
-        ("Update problem", ""),
-        ("One device has an update.", ""),
-        ("{} devices have an update.", "12"),
-        ("The version could not be read.", ""),
-        ("Not set up yet.", ""),
-        ("Last backup today.", ""),
-        ("Last backup {} days ago.", "99"),
-        ("Almost full: {} free.", "999.9 MB"),
-        ("{} free", "999.9 GB"),
-        ("No printer added yet.", ""),
-        ("Charging stops at 80 %.", ""),
-        ("Off: charges to 100 %.", ""),
-        ("None opens at startup yet.", ""),
-        ("Dark theme", ""),
-        ("Light theme", ""),
-        ("Its driver waits for your OK.", ""),
-        ("Installed and in use.", ""),
-        ("The open driver is in use.", ""),
-        ("Installed.", ""),
-        ("1 app removed. Put it back?", ""),
-        ("{} apps removed. Put them back?", "12"),
-    ]);
+fn web_app_texts_fit() {
+    const ROOM: f32 = (640.0 - 2.0 * 8.0) / 3.0 - 2.0 * 12.0 - 32.0 - 12.0;
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
-        for (text, value) in &captions {
-            let shown = fill(in_catalog(catalog, text), value);
-            let count = lines(&shown, 12.0, CARD_TEXT);
-            if count > 2 {
-                too_long.push(format!("{lang}: {shown} ({count} lines)"));
+        for (name, _, caption) in crate::webapps::SITES {
+            let px = width(name, 14.0) * 1.05;
+            if px > ROOM {
+                too_long.push(format!("{lang}: {name} ({px:.0} px)"));
             }
-        }
-    }
-    assert!(
-        too_long.is_empty(),
-        "card captions cut:\n{}",
-        too_long.join("\n")
-    );
-}
-
-/// Every tool's name fits on its one line in every language: on a card
-/// (14 px, semibold: a little wider than the table's regular letters),
-/// and in a row (14 px)
-#[test]
-fn tool_names_fit() {
-    let mut too_long = Vec::new();
-    for (lang, catalog) in &catalogs() {
-        for (_, tools) in GROUPS {
-            for tool in *tools {
-                let name = in_catalog(catalog, tool.title());
-                let px = width(name, 14.0);
-                if ESSENTIALS.contains(tool) && px * 1.05 > CARD_TEXT {
-                    too_long.push(format!("{lang}: card {name} ({px:.0} px)"));
-                }
-                if px > ROW_TEXT {
-                    too_long.push(format!("{lang}: row {name} ({px:.0} px)"));
-                }
-            }
-        }
-    }
-    assert!(
-        too_long.is_empty(),
-        "tool names cut:\n{}",
-        too_long.join("\n")
-    );
-}
-
-/// Every web app's caption fits on its one line in every language: a
-/// tile is a third of the page (880 px, 16 px between tiles), less its
-/// padding, symbol, mark and spaces: 170 px for the 12 px caption
-#[test]
-fn web_app_captions_fit() {
-    let mut too_long = Vec::new();
-    for (lang, catalog) in &catalogs() {
-        for (_, _, caption) in crate::webapps::SITES {
             let shown = in_catalog(catalog, caption);
             let px = width(shown, 12.0);
-            if px > 170.0 {
+            if px > ROOM {
                 too_long.push(format!("{lang}: {shown} ({px:.0} px)"));
             }
         }
     }
     assert!(
         too_long.is_empty(),
-        "web app captions cut:\n{}",
+        "web app texts cut:\n{}",
         too_long.join("\n")
     );
 }
@@ -147,75 +38,51 @@ fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
     crate::text_width::catalogs("po/tools")
 }
 
-/// The caption of a warning at the top of the toolbox fits on its one
-/// line beside the card's two buttons, in every language: the card is
-/// 720 px, its padding, symbol and spaces take 88 px, a button its label
-/// (14 px text) and 32 px, and 8 px between them. A new warning goes in
-/// this list, with its button.
+/// A warning of the card on Your computer fits on its lines beside the
+/// card's two buttons, in every language: its title (14 px, semibold) and
+/// its caption (12 px). The card is as wide as the page, 640 px; its
+/// padding, border, symbol and spaces take 76 px, a button its label
+/// (14 px text) and 32 px, and 8 px between them. Only the tools of the other pages
+/// warn there (their own rows say the others). A new warning goes in this
+/// list, with its button.
 #[test]
 fn alert_captions_fit() {
     let alerts = [
-        (
-            "A copy every day on a USB drive, a disk, your network or online.",
-            "",
-            "Set up",
-        ),
-        ("Plug in the drive your copies go to.", "", "Open"),
-        (
-            "Free up space removes what is unused. Your files stay.",
-            "",
-            "Free up space",
-        ),
-        ("Open Update to see why.", "", "Open"),
-        (
-            "This computer stays on the version you chose, without updates.",
-            "",
-            "Open",
-        ),
-        (
-            "New versions of the BIOS, SSD, dock… from their makers.",
-            "",
-            "Open",
-        ),
+        ("NVIDIA’s driver waits for your OK", "", "Open"),
         (
             "Allow it once, then follow the blue screen at the next restart.",
             "",
             "Open",
         ),
+        ("A disk did not open at startup", "", "Open"),
         ("Other disks tells which one, and why.", "", "Open"),
+        ("A drawing tablet is not recognized", "", "Open"),
+        ("OpenTabletDriver may know it.", "", "Open"),
+        (
+            "An app that comes with Sterenn OS was removed",
+            "",
+            "Repair",
+        ),
+        (
+            "{} apps that come with Sterenn OS were removed",
+            "12",
+            "Repair",
+        ),
         ("Repair puts them back in one click.", "", "Repair"),
         ("Repair puts it back in one click.", "", "Repair"),
-        (
-            "It starts at the next restart. Nothing urgent.",
-            "",
-            "Restart",
-        ),
-        // Update, with its longest number or day
-        ("Security fixes no longer arrive by themselves.", "", "Open"),
-        (
-            "The last check that went through was {} days ago.",
-            "365",
-            "Open",
-        ),
-        ("No check has gone through yet.", "", "Open"),
-        (
-            "Support for this version ended on {}.",
-            "30 de septiembre",
-            "Open",
-        ),
-        (
-            "No newer version has reached this computer for {} weeks.",
-            "52",
-            "Open",
-        ),
     ];
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         let button = |label: &str| width(in_catalog(catalog, label), 14.0) + 32.0;
-        for (caption, value, label) in alerts {
-            let shown = fill(in_catalog(catalog, caption), value);
-            let room = 720.0 - 88.0 - button(label) - 8.0 - button("Later");
-            let px = width(&shown, 12.0);
+        for (text, value, label) in alerts {
+            let shown = fill(in_catalog(catalog, text), value);
+            let room = 640.0 - 76.0 - button(label) - 8.0 - button("Later");
+            // (a title, its first letter in capitals, or a caption)
+            let px = if shown.ends_with('.') {
+                width(&shown, 12.0)
+            } else {
+                width(&shown, 14.0) * 1.05
+            };
             if px > room {
                 too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
             }
@@ -223,14 +90,14 @@ fn alert_captions_fit() {
     }
     assert!(
         too_long.is_empty(),
-        "warning captions cut:\n{}",
+        "warnings cut:\n{}",
         too_long.join("\n")
     );
 }
 
-/// The toolbox is drawn again after reading its facts only when a tile
-/// would say something else: not for the few bytes the disk gains or
-/// loses all the time
+/// A page is drawn again after reading the facts only when a row would
+/// say something else: not for the few bytes the disk gains or loses all
+/// the time
 #[test]
 fn facts_compare_as_the_tiles_show_them() {
     let facts = |free: u64, backup: u64| Facts {
@@ -244,6 +111,6 @@ fn facts_compare_as_the_tiles_show_them() {
     assert_eq!(facts(120_000_000_000, 1), facts(120_000_004_096, 1));
     assert_ne!(facts(120_000_000_000, 1), facts(110_000_000_000, 1));
     assert_ne!(facts(120_000_000_000, 1), facts(120_000_000_000, 2));
-    // Almost full: the tile warns
+    // Almost full: the row warns
     assert_ne!(facts(51_000_000_000, 1), facts(49_000_000_000, 1));
 }

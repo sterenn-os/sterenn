@@ -1,7 +1,8 @@
 // Sterenn OS Tools: what people would otherwise do with commands (ujust,
-// bootc…), as a toolbox of tiles named after what they want to do. This
-// file is the window: it owns the pages, one toaster and the failure
-// dialog, and hands each tool to the page that holds its code.
+// bootc…), as tools named after what they want to do, under a menu of a
+// few themes (tools_menu.rs). This file is the window: it owns the pages,
+// one toaster and the failure dialog, and hands each tool to the page
+// that holds its code.
 //
 // Each button runs the same program as the matching ujust command, so the
 // terminal and the window do the same thing. No notification about
@@ -16,9 +17,10 @@ use cosmic::widget::{self, text, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Apply, Element, cosmic_theme, executor, theme};
 use failure::{Card, CardAction, CardMessage, Failed};
 
-/// The first steps tour, opened again from the toolbox
+/// The first steps tour, opened again from When something is wrong
 const TOUR: &str = "/usr/libexec/sterenn-tour";
-/// The Parental controls app (its own window: the toolbox's tile opens it)
+/// The Parental controls app (its own window: its row on Your computer
+/// opens it)
 const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
 
 // What the apps share (lib.rs), reached from this program's own modules as
@@ -43,6 +45,7 @@ mod tool_list;
 mod tool_steps;
 mod tools_account;
 mod tools_details;
+mod tools_menu;
 mod tools_picture;
 mod tools_status;
 mod tools_view;
@@ -58,7 +61,7 @@ mod webapp_site;
 mod webapps;
 mod when;
 use i18n::tr;
-pub use tool_list::{CARDS, ESSENTIALS, GROUPS, Tool};
+pub use tool_list::{SECTIONS, Section, Tool};
 use tools_view::*;
 
 /// The window's own texts; each page lists its own, and the tools theirs
@@ -68,7 +71,6 @@ const TEXTS: &[&str] = &[
     SWITCH_USER_FAILED,
     "A padlock marks what asks for {}’s password.",
     "A padlock marks what asks for the password of a parent or an administrator.",
-    "Toolbox",
     "Open the guide",
     "First steps again",
     "Help on this tool",
@@ -173,7 +175,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-/// The tool the window opens on (None: the toolbox), from its options
+/// The tool the window opens on (None: Your computer), from its options
 fn first_tool(args: &[String]) -> Option<Tool> {
     // Run as /usr/libexec/sterenn-updates (a link): Update
     if args
@@ -211,14 +213,16 @@ pub enum Message {
     Help(help::Message),
     WebApps(webapps::Message),
     Picture(tools_picture::Message),
-    /// A tool, or the toolbox (None)
+    /// A tool, or the page of the menu's entry it is under (None)
     Open(Option<Tool>),
+    /// An entry of the menu (tools_menu.rs)
+    Section(Section),
     /// Alt + Left or the mouse's back button: one step back
     /// (tools_view.rs)
     Back,
     /// Page Up, Page Down, Home or End (page_keys.rs)
     Page(page_keys::PageKey),
-    /// The documentation of a tool, or of the toolbox (None)
+    /// The documentation of a tool, or the guide (None)
     Docs(Option<Tool>),
     /// A tool's command, to the clipboard
     CopyCommand(&'static str),
@@ -235,8 +239,11 @@ pub enum Message {
 
 struct App {
     core: Core,
-    /// The tool shown; None: the toolbox
+    /// The tool shown; None: its entry's page (a theme's tools)
     tool: Option<Tool>,
+    /// The menu's entry shown, and the menu (tools_menu.rs)
+    section: Section,
+    nav: widget::nav_bar::Model,
     overview: overview::Page,
     updates: updates_page::Page,
     maintenance: maintenance::Page,
@@ -248,9 +255,9 @@ struct App {
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
     cards: Vec<Card<Message>>,
-    /// What the toolbox said when it was last read in full (kept in the
-    /// cache folder, overview.rs): what it shows until what it says now is
-    /// read
+    /// What the rows said when they were last read in full (kept in the
+    /// cache folder, overview.rs): what they show until what they say now
+    /// is read
     kept: overview::Kept,
     /// Technical details shown, this account's choice (tools_details.rs)
     details: bool,
@@ -259,7 +266,7 @@ struct App {
 }
 
 impl App {
-    /// A tool or the toolbox was opened (coming from `from`): what it
+    /// A tool or a theme's page was opened (coming from `from`): what it
     /// shows is read again, in the background, so that it shows at once
     /// with what was known, then what changed
     fn shown(&mut self, from: Option<Tool>) -> Task<Message> {
@@ -271,7 +278,7 @@ impl App {
                 self.overview
                     .shown(from == Some(Tool::Update))
                     .map(|action| action.map(Message::Overview)),
-                // (Update's tile)
+                // (Update's row)
                 updates(&mut self.updates),
             ]),
             Some(Tool::Update | Tool::Rollback | Tool::Advanced) => updates(&mut self.updates),
@@ -379,16 +386,34 @@ impl App {
                 Message::Failed,
             ),
             Message::Open(tool) => {
+                if let Some(tool) = tool {
+                    self.section = Section::of(tool);
+                    self.overview.clear_search();
+                }
+                self.select_entry();
                 let from = std::mem::replace(&mut self.tool, tool);
                 self.shown(from)
+            }
+            Message::Section(section) => {
+                self.section = section;
+                self.select_entry();
+                self.overview.clear_search();
+                let from = std::mem::replace(&mut self.tool, section.page());
+                self.shown(from)
+            }
+            // Something typed in the search: its results, in place of the
+            // page
+            Message::Overview(overview::Message::Search(query)) => {
+                if !query.trim().is_empty() {
+                    self.tool = None;
+                }
+                self.overview
+                    .update(overview::Message::Search(query))
+                    .map(|action| action.map(Message::Overview))
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
             Message::Back => self.on_escape(),
             Message::Page(key) => page_keys::scroll(key),
-            // The card's Restart: as Update's
-            Message::Overview(overview::Message::Restart) => {
-                self.route(Message::Updates(updates_page::Message::Restart))
-            }
             Message::Docs(tool) => {
                 let path = tool.map_or("docs/", Tool::docs);
                 failure::launch(
@@ -471,10 +496,22 @@ impl App {
                 .updates
                 .update(message)
                 .map(|action| action.map(Message::Updates)),
-            Message::Maintenance(message) => self
-                .maintenance
-                .update(message)
-                .map(|action| action.map(Message::Maintenance)),
+            Message::Maintenance(message) => {
+                // Cleaned up: the free space on Free up space's row too
+                let done = matches!(message, maintenance::Message::Done(..));
+                let task = self
+                    .maintenance
+                    .update(message)
+                    .map(|action| action.map(Message::Maintenance));
+                if !done {
+                    return task;
+                }
+                let facts = self
+                    .overview
+                    .shown(false)
+                    .map(|action| action.map(Message::Overview));
+                Task::batch([task, facts])
+            }
             Message::More(message) => self
                 .more
                 .update(message)
@@ -486,7 +523,7 @@ impl App {
         }
     }
 
-    /// Whether what a tool's tile says was read since the window opened
+    /// Whether what a tool's row says was read since the window opened
     fn tile_read(&self, tool: Tool) -> bool {
         match tool {
             Tool::Update => self.updates.system().is_some() && self.overview.firmware_read(),
@@ -506,7 +543,7 @@ impl App {
         }
     }
 
-    /// What a tool's tile shows as the window opens: what it says once
+    /// What a tool's row shows as the window opens: what it says once
     /// read, until then what it said last time (overview.rs)
     fn tile(&self, tool: Tool) -> Summary {
         let kept = self.kept.tiles.iter().find(|(kept, _)| *kept == tool);
@@ -517,10 +554,10 @@ impl App {
         )
     }
 
-    /// Once every tile was read, what they say and what needs attention is
+    /// Once every row was read, what they say and what needs attention is
     /// kept for the next window (only when it changed)
     fn keep_tiles(&mut self) {
-        let tools = || GROUPS.iter().flat_map(|(_, tools)| tools.iter().copied());
+        let tools = tools_menu::rows;
         if !tools().all(|tool| self.tile_read(tool)) {
             return;
         }
@@ -535,12 +572,22 @@ impl App {
         }
     }
 
-    /// What a tool's tile says: the parts of the pages that know
+    /// What a tool's row says: the parts of the pages that know
     fn summary(&self, tool: Tool) -> Summary {
         match tool {
-            Tool::Update => self
-                .overview
-                .update_summary(self.updates.system(), self.details),
+            // (what Check now and Download do, said where they were pressed)
+            Tool::Update => match self.updates.working() {
+                Some(caption) => Summary::Working(caption),
+                None if self.updates.found() => {
+                    Summary::Says(tr("A new version is available").to_owned())
+                }
+                None => self
+                    .overview
+                    .update_summary(self.updates.system(), self.details),
+            },
+            Tool::Space if self.maintenance.cleaning() => {
+                Summary::Working(tr("Cleaning up…").to_owned())
+            }
             Tool::Backup | Tool::Space => self.overview.summary(tool),
             Tool::Rollback => match self.updates.previous() {
                 Some(version) => Summary::Says(when::version(version)),
@@ -623,6 +670,22 @@ impl Application for App {
         vec![self.account.view()]
     }
 
+    /// The search, in the middle of the header bar: from every page
+    fn header_center(&self) -> Vec<Element<'_, Message>> {
+        vec![self.overview.search_field().map(Message::Overview)]
+    }
+
+    fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
+        Some(&self.nav)
+    }
+
+    fn on_nav_select(&mut self, id: widget::nav_bar::Id) -> Task<Message> {
+        match self.nav.data::<Section>(id).copied() {
+            Some(section) => self.handle(Message::Section(section)),
+            None => Task::none(),
+        }
+    }
+
     fn init(core: Core, first: Option<Tool>) -> (Self, Task<Message>) {
         let (overview, overview_task) = overview::Page::new();
         let (updates, updates_task) = updates_page::Page::new();
@@ -646,6 +709,8 @@ impl Application for App {
         let mut app = App {
             core,
             tool: first,
+            section: first.map_or(Section::Computer, Section::of),
+            nav: tools_menu::menu(),
             overview,
             updates,
             maintenance,
@@ -659,6 +724,7 @@ impl Application for App {
             details: tools_details::shown(),
             account: tools_account::Account::current(),
         };
+        app.select_entry();
         // Its name in the header bar too, as in the dock and the launcher
         app.set_header_title(tr("Sterenn OS Tools").to_owned());
         let title = match app.core.main_window_id() {
@@ -705,7 +771,7 @@ impl Application for App {
         {
             return Some(dialog.map(Message::Maintenance));
         }
-        // (the question before a restart: Update, Go back, the toolbox's card)
+        // (the question before a restart: Update, its row, Go back)
         if let Some(dialog) = self.updates.dialog() {
             return Some(dialog.map(Message::Updates));
         }
@@ -714,8 +780,8 @@ impl Application for App {
 
     /// Escape closes the dialog of what did not work; else it steps back:
     /// takes a question back (Web apps', a tool's before a change), closes
-    /// what the tool has open, goes back to the toolbox, empties the search
-    /// (tools_view.rs)
+    /// what the tool has open, goes up to its theme's page, empties the
+    /// search (tools_view.rs)
     fn on_escape(&mut self) -> Task<Message> {
         if !self.cards.is_empty() {
             self.cards.remove(0);
@@ -731,21 +797,18 @@ impl Application for App {
         None
     }
 
-    /// Ctrl + F: the toolbox's search, from any tool
+    /// Ctrl + F: the search, in the header bar
     fn on_search(&mut self) -> Task<Message> {
-        let back = if self.tool.is_some() {
-            self.handle(Message::Open(None))
-        } else {
-            Task::none()
-        };
-        Task::batch([back, widget::text_input::focus(overview::search_id())])
+        widget::text_input::focus(overview::search_id())
     }
 
     fn subscription(&self) -> cosmic::iced::Subscription<Message> {
         use cosmic::iced::{Event, event, keyboard, mouse};
+        // (Your computer: Update's row says how far a download is)
         let shown = match self.tool {
             Some(Tool::Update) => Some(updates_page::Part::Main),
             Some(Tool::Advanced) => Some(updates_page::Part::Advanced),
+            None if self.section == Section::Computer => Some(updates_page::Part::Main),
             _ => None,
         };
         // Back as in a web browser: Alt + Left (not when a field has it), the
@@ -760,7 +823,7 @@ impl Application for App {
             _ => None,
         });
         // Up and down choose among the search's results
-        let arrows = (self.tool.is_none() && self.overview.is_searching()).then(|| {
+        let arrows = self.overview.is_searching().then(|| {
             event::listen_with(|event, _, _| match event {
                 Event::Keyboard(keyboard::Event::KeyPressed {
                     key: keyboard::Key::Named(keyboard::key::Named::ArrowDown),
@@ -794,31 +857,8 @@ impl Application for App {
     fn view(&self) -> Element<'_, Message> {
         let page = match self.tool {
             Some(tool) => self.tool_page(tool),
-            None => {
-                let tiles: Vec<(Tool, Summary)> = GROUPS
-                    .iter()
-                    .flat_map(|(_, tools)| tools.iter())
-                    .map(|&tool| (tool, self.tile(tool)))
-                    .collect();
-                let alerts = self.alerts(&tiles);
-                // A warning put aside ("Later"): its tile without the
-                // warning color, until the week is over
-                let tiles: Vec<(Tool, Summary)> = tiles
-                    .into_iter()
-                    .map(|(tool, summary)| match summary {
-                        Summary::Warns(caption) if self.overview.is_aside(tool) => {
-                            (tool, Summary::Says(caption))
-                        }
-                        summary => (tool, summary),
-                    })
-                    .collect();
-                let (body, footer) = self.overview.view(&tiles, &alerts, self.staged());
-                frame(
-                    body.map(Message::Overview),
-                    Some(footer.map(Message::Overview)),
-                    WIDE,
-                )
-            }
+            None if self.overview.is_searching() => self.results_page(),
+            None => self.section_page(self.section),
         };
         widget::toaster(&self.toasts, page)
     }

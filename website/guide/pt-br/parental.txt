@@ -5,7 +5,7 @@ lead: Regras simples para cada criança: quanto tempo, até que horas, quais sit
 
 > note: **Antes de começar.** Você precisa de uma conta de responsável, ou seja, uma conta de administrador: a criada na instalação do Sterenn OS é uma delas. Dê a ela uma senha que seus filhos não saibam, ou eles poderiam mudar as próprias regras.
 
-Para abrir o **Controle parental**, clique no cartão dele nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
+Para abrir o **Controle parental**, clique na linha dele em **Seu computador**, nas **Ferramentas do Sterenn OS**, ou procure-o na biblioteca de aplicativos ([[Super]] + [[A]]).
 
 Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
 

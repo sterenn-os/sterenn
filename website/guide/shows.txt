@@ -69,4 +69,4 @@ settings-accessibility   Accessibility; Magnifier; High contrast; Invert colors
 tools-repair             Repair; Apps that come with Sterenn OS; The Sterenn OS look; All desktop settings
 tools-help               Get help; Read the guide; Ask a question; Report a problem
 tools-advanced           For experienced users; Show technical details; Get new features early
-tools-overview           Toolbox; Update; Install apps; Protect your files; What's inside
+tools-overview           Your computer; Update; Install apps; Protect your files; What's inside

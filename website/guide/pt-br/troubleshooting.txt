@@ -8,14 +8,14 @@ Depois de uma atualização, o computador não chega mais à área de trabalho? 
 
 1. Ligue o computador e pressione [[Esc]] algumas vezes (ou segure [[Shift]]) até o menu de inicialização aparecer.
 2. Escolha a segunda entrada, marcada `ostree:1`: é a versão que você tinha antes da atualização.
-3. Já na área de trabalho, abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás**. Clique em **Mantê-la** e digite a senha de um responsável ou de um administrador, para que as próximas inicializações também usem essa versão.
+3. Já na área de trabalho, abra as **Ferramentas do Sterenn OS** e depois **Voltar atrás** em **Quando algo dá errado**. Clique em **Mantê-la** e digite a senha de um responsável ou de um administrador, para que as próximas inicializações também usem essa versão.
 
 !shot go-back-keep | Voltar atrás depois de iniciar a versão anterior: a versão que voltaria na próxima reinicialização, e um botão Mantê-la. | Voltar atrás, depois de iniciar a versão anterior.
 
 A versão nova é então deixada de lado: as atualizações não a instalam de novo e recomeçam com a próxima, que geralmente corrige o problema.
 
 ## Algo deu errado desde uma atualização {#bad-update | Desde uma atualização}
-Volte para a versão que você tinha antes: abra as **Ferramentas do Sterenn OS**, depois **Voltar atrás**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e suas configurações pessoais continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).
+Volte para a versão que você tinha antes: abra as **Ferramentas do Sterenn OS**, depois **Voltar atrás** em **Quando algo dá errado**, clique em **Voltar para esta** e depois em **Reiniciar**. Seus arquivos e suas configurações pessoais continuam como estão. Veja [Voltar para a versão anterior](../updates/#go-back).
 
 Depois, [conte para nós o que deu errado](#report), para que a próxima versão corrija.
 
@@ -45,7 +45,7 @@ Se começou depois de uma atualização, volte para a versão anterior em vez di
 ## Reparar o visual, as configurações ou os aplicativos {#repair | Reparar}
 Um painel, o dock ou um atalho deixou de funcionar direito, o visual do Sterenn OS sumiu, ou falta um aplicativo que vem com o Sterenn OS?
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Reparar**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Reparar** em **Quando algo dá errado**.
 2. Clique no botão do que deve voltar, e encerre a sessão e entre de novo para terminar.
 
 - **O visual do Sterenn OS**, **Restaurar**: as cores, o tema escuro, os ícones, as fontes e o papel de parede. O painel, o dock, o teclado e os atalhos continuam.
@@ -100,7 +100,7 @@ flatpak kill org.example.App
 ## A impressora não é encontrada {#printer | Impressora}
 1. Confira se a impressora está ligada, tem papel e está conectada: pelo cabo USB, ou ao mesmo Wi-Fi do computador.
 2. Desligue e ligue a impressora de novo, e imprima outra vez a partir do aplicativo.
-3. Ainda não aparece na janela de impressão? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar**, e clique em **Adicionar ou configurar**. Veja [Imprimir e digitalizar](../devices/#printers).
+3. Ainda não aparece na janela de impressão? Abra as **Ferramentas do Sterenn OS**, depois **Imprimir e digitalizar** em **Dispositivos**, e clique em **Adicionar ou configurar**. Veja [Imprimir e digitalizar](../devices/#printers).
 
 ## Um pendrive não aparece {#usb | Pendrive}
 1. Olhe na barra lateral do **Arquivos**: os pendrives aparecem lá, não na área de trabalho.
@@ -130,12 +130,12 @@ ujust toggle-updates
 :::
 
 ## O driver NVIDIA não carrega {#nvidia | NVIDIA}
-Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra as **Ferramentas do Sterenn OS** e depois **Driver NVIDIA**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
+Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido. Abra as **Ferramentas do Sterenn OS** e depois **Driver NVIDIA** em **Dispositivos**: a página mostra o que fazer, passo a passo. Veja [Placas de vídeo NVIDIA](../devices/#nvidia).
 
 Instalou a edição padrão num computador com placa NVIDIA? A mesma página oferece a edição NVIDIA: clique em **Usar**.
 
 ## Obter ajuda {#help | Obter ajuda}
-Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
+Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda** em **Quando algo dá errado**:
 
 - **Ler o guia**: este guia.
 - **Fazer uma pergunta**: outros usuários e os criadores do Sterenn OS respondem, nas [Discussões](https://github.com/sterenn-os/sterenn/discussions). É preciso uma conta gratuita do GitHub.
@@ -145,7 +145,7 @@ Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**:
 !shot get-help | Obter ajuda: o guia e o tour Primeiros passos, depois Fazer uma pergunta e Relatar um problema. | Obter ajuda, nas Ferramentas do Sterenn OS.
 
 ## Relatar um problema {#report | Relatar um problema}
-1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**.
+1. No computador com o problema, abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda** em **Quando algo dá errado**.
 2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Detalhes técnicos** mostra antes o que o relatório vai conter.
 3. O relatório abre no seu navegador, preenchido com os dados do computador, sem dados pessoais. Conte o que você fez e o que aconteceu, e envie. É preciso uma conta do GitHub.
 

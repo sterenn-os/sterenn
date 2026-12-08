@@ -28,7 +28,7 @@ A **COSMIC Store** tem milhares de outros aplicativos, gratuitos, do Flathub. El
 ## Seus sites favoritos como aplicativos {#web-apps | Aplicativos web}
 WhatsApp, Netflix, Gmail ou qualquer outro site pode abrir na própria janela, com seu ícone entre os seus aplicativos, como um aplicativo.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Aplicativos web**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Aplicativos web** em **Instalar aplicativos**.
 2. Clique em **+** ao lado de um site. Para outro, digite o endereço em **Outro site** e clique em **Adicionar**.
 3. Para tê-lo também no dock, ative antes **Adicionar também ao dock**.
 

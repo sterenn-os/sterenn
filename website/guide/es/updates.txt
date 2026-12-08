@@ -18,9 +18,9 @@ Abre **Herramientas de Sterenn OS** y luego **Actualizar**, o la aplicación **A
 - **Novedades**, **Leer**: los últimos cambios, en pocas líneas.
 - **Comprobar ahora** busca una nueva versión enseguida, sin descargarla. Si la hay, la página dice **Hay una nueva versión disponible**: **Descargar** la prepara para el próximo reinicio, o la actualización automática lo hace sola.
 
-¿Las actualizaciones no llegan desde hace varios días, o se desactivaron las actualizaciones automáticas? La primera línea lo dice, con una señal de aviso, y también la parte de arriba de la caja de herramientas. **Volver a activarlas** pide la contraseña de un padre, una madre o un administrador.
+¿Las actualizaciones no llegan desde hace varios días, o se desactivaron las actualizaciones automáticas? La primera línea lo dice, con una señal de aviso, y también la línea **Actualizar** de **Tu ordenador**. **Volver a activarlas** pide la contraseña de un padre, una madre o un administrador.
 
-¿Tu versión ya no recibe correcciones, porque su soporte terminó o porque no ha llegado ninguna versión más reciente en ocho semanas? La primera línea dice **Esta versión ya no recibe correcciones de seguridad**, y también la parte de arriba de la caja de herramientas.
+¿Tu versión ya no recibe correcciones, porque su soporte terminó o porque no ha llegado ninguna versión más reciente en ocho semanas? La primera línea dice **Esta versión ya no recibe correcciones de seguridad**, y también la línea **Actualizar** de **Tu ordenador**.
 
 ## Terminar una actualización {#restart | Terminar una actualización}
 Cuando se ha descargado una nueva versión, la página dice **Hay una nueva versión lista**. No hay prisa: se instala la próxima vez que reinicies o enciendas el ordenador. Para hacerlo ya, guarda tu trabajo y haz clic en **Reiniciar** y luego en **Reiniciar ahora**.
@@ -28,7 +28,7 @@ Cuando se ha descargado una nueva versión, la página dice **Hay una nueva vers
 ## Volver a la versión anterior {#go-back | Volver atrás}
 ¿Algo va mal desde la última actualización? Vuelve a la versión que tenías antes. Tus archivos y tus ajustes personales se quedan como están.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Volver atrás**.
+1. Abre **Herramientas de Sterenn OS** y luego **Volver atrás** en **Cuando algo va mal**.
 2. Haz clic en **Volver a esta** y escribe la contraseña de un padre, una madre o un administrador.
 3. Haz clic en **Reiniciar**: el ordenador arranca como antes de la última actualización.
 

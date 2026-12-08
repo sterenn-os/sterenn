@@ -763,8 +763,8 @@ impl Page {
     /// What Escape or the back button does first on one of these tools
     /// (tools_view.rs): takes the question back, closes the settings file
     /// being taken back, the name's field, the list of apps open (its apps
-    /// keep installing); waits while the others are at work; else goes back
-    /// to the toolbox
+    /// keep installing); waits while the others are at work; else goes up
+    /// to the page the tool is under
     pub fn back(&self, part: Option<Part>) -> Back<Message> {
         if self.asking.is_some() {
             return Back::Page(Message::Cancel);
@@ -814,7 +814,7 @@ impl Page {
             .into()
     }
 
-    /// What the toolbox's tile says about a tool (tools.rs)
+    /// What a tool's row says (tools.rs)
     pub fn summary(&self, part: Part) -> Summary {
         let Some(state) = &self.state else {
             let present = match part {
@@ -899,7 +899,7 @@ impl Page {
         }
     }
 
-    /// Whether the state was read (the toolbox's line waits for it)
+    /// Whether the state was read (the rows wait for it)
     pub fn is_read(&self) -> bool {
         self.state.is_some()
     }

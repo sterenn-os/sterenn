@@ -22,7 +22,7 @@ Une copie de vos fichiers sur une clé USB, un autre disque, un dossier partagé
 
 !shot backups | L'application Sauvegardes la première fois : un bouton pour créer la première sauvegarde, et un autre pour restaurer une sauvegarde précédente. | Sauvegardes, à la première ouverture.
 
-Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.
+Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **Votre ordinateur** vous le dit.
 
 > note: **Bon à savoir.** Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.
 
@@ -48,7 +48,7 @@ Quand le disque est presque plein, une notification vous prévient : moins de 10
 ## Autres disques {#other-disks | Autres disques}
 Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Autres disques**.
+1. Ouvrez **Outils Sterenn OS**, puis **Autres disques** dans **Appareils**.
 2. Cochez les disques à ouvrir au démarrage, puis cliquez sur **Appliquer**.
 
 !shot other-disks | Autres disques : un disque dur au format Linux, bien pour une bibliothèque Steam, non coché, et un bouton Appliquer. | Autres disques, dans Outils Sterenn OS.

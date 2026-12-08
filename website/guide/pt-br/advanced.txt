@@ -4,7 +4,7 @@ description: O terminal, um assistente de IA, os comandos ujust, Homebrew, Distr
 lead: Nada nesta página é necessário no dia a dia. O Sterenn OS é uma imagem atômica construída sobre a base do Universal Blue: o sistema é somente leitura e atualizado por inteiro, e seus aplicativos e ferramentas ficam separados dele.
 
 ## As ferramentas para usuários experientes {#tools | Nas Ferramentas do Sterenn OS}
-Nas **Ferramentas do Sterenn OS**, o botão **Para usuários experientes**, no fim da caixa de ferramentas, reúne o que é útil quando você sabe o que está fazendo.
+Nas **Ferramentas do Sterenn OS**, **Para usuários experientes**, no fim do menu, reúne o que é útil quando você sabe o que está fazendo.
 
 !shot experienced | Para usuários experientes: detalhes técnicos, novidades antes, uma versão mais antiga, firmware, máquinas virtuais, ferramentas de desenvolvimento e FlatPark. | Para usuários experientes, nas Ferramentas do Sterenn OS.
 
@@ -16,7 +16,7 @@ Nas **Ferramentas do Sterenn OS**, o botão **Para usuários experientes**, no f
 ## Um assistente de IA neste computador {#ai-assistant | Assistente de IA}
 Com **Mostrar os detalhes técnicos** ativado, **Obter ajuda** oferece um **Assistente de IA**: pergunte a ele o que está errado, com suas palavras. Ele funciona neste computador, então nada do que você digita sai dele. Ele lê os registros, os serviços e a rede do computador com ferramentas somente leitura, e não muda nada. As respostas dele podem estar erradas: confira um comando antes de executá-lo.
 
-1. Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda**, e clique em **Configurar…** ao lado de **Assistente de IA**.
+1. Abra as **Ferramentas do Sterenn OS** e depois **Obter ajuda** em **Quando algo dá errado**, e clique em **Configurar…** ao lado de **Assistente de IA**.
 2. Escolha um modelo. Cada um diz o que baixa e a memória de que precisa, e uma estrela marca o que combina com este computador.
 3. Clique em **Instalar**. O Goose, o llmman e o modelo são baixados em segundo plano, só na sua conta, sem senha de administrador. As Ferramentas podem ser fechadas enquanto isso.
 4. Clique em **Abrir**.

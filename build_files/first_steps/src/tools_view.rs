@@ -1,8 +1,8 @@
-// Sterenn OS Tools: a tool's page in the window (tools.rs). The way back
-// to the toolbox, its header (its symbol, its name, what it does, the "?"
-// of its guide), its rows, which come from the pages that hold their
-// state, and with technical details shown (tools_details.rs), the
-// matching command.
+// Sterenn OS Tools: a tool's page in the window (tools.rs). The way up to
+// its theme's page (none for a tool the menu opens itself), its header
+// (its symbol, its name, what it does, the "?" of its guide), its rows,
+// which come from the pages that hold their state, and with technical
+// details shown (tools_details.rs), the matching command.
 
 use super::*;
 
@@ -10,8 +10,8 @@ impl App {
     /// Escape (once the dialog of what did not work is closed), Alt + Left
     /// and the mouse's back button: one step back. The question before a
     /// restart first; on a tool, what the tool has open (its question, its
-    /// field, its list), then the toolbox; on the toolbox, the search
-    /// emptied.
+    /// field, its list), then the page it is under; on a theme's page, the
+    /// search emptied.
     pub(super) fn back(&mut self) -> Task<Message> {
         if self.updates.asking_restart() {
             return self.handle(Message::Updates(updates_page::Message::CancelRestart));
@@ -39,8 +39,10 @@ impl App {
             Back::Leave if self.tool == Some(Tool::Help) && self.help.ai.is_open() => {
                 self.handle(Message::Help(help::Message::Ai(crate::ai::Message::Close)))
             }
-            Back::Leave if self.tool.is_some() => self.handle(Message::Open(None)),
-            Back::Leave => Task::none(),
+            Back::Leave => match self.tool.map(|tool| (tool, up_to(tool))) {
+                Some((_, Some(up))) => self.handle(up),
+                _ => Task::none(),
+            },
         }
     }
 
@@ -125,31 +127,34 @@ impl App {
         let list = (tool == Tool::Apps)
             .then(|| self.more.open_list())
             .flatten();
+        // The way up: a kind of apps to Install apps, the AI assistant to
+        // Get help, a tool to the page it is under (none for a tool the
+        // menu opens itself)
         let up = match list {
             Some(n) => {
                 let category = &apps::CATEGORIES[n];
                 (title, icon) = (category.title, category.icon);
                 lead = apps::TICK_NOTE;
-                style::up_link(
+                Some(style::up_link(
                     tr(tool.texts().0),
                     Some(Message::More(more::Message::ListOpen(None))),
-                )
+                ))
             }
-            // The AI assistant: one level down from Get help
             None if tool == Tool::Help && self.help.ai.is_open() => {
                 (title, icon) = ("AI assistant", "chat-symbolic");
                 lead = "It sees how this computer is doing and changes nothing. Its answers can be wrong.";
-                style::up_link(
+                Some(style::up_link(
                     tr(tool.texts().0),
                     Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),
-                )
+                ))
             }
-            // Your picture: one level down from Make it yours
-            None if tool == Tool::Picture => style::up_link(
-                tr(Tool::Look.title()),
-                Some(Message::Open(Some(Tool::Look))),
-            ),
-            None => style::up_link(tr("Toolbox"), Some(Message::Open(None))),
+            None => up_to(tool).map(|up| {
+                let parent = match &up {
+                    Message::Open(Some(parent)) => parent.title(),
+                    _ => Section::of(tool).title(),
+                };
+                style::up_link(tr(parent), Some(up))
+            }),
         };
         // A child or a standard account: the controls that need root ask
         // for someone else's password, and carry a padlock
@@ -171,23 +176,7 @@ impl App {
                     | Tool::Advanced
             ),
         };
-        // Whose password, by name when one person is the administrator,
-        // next to the padlock the controls that ask for it carry
-        // (common::admin_only)
-        let password = (!system::is_admin() && asks_root).then(|| {
-            let text = match system::admin_names() {
-                [name] => fill(tr("A padlock marks what asks for {}’s password."), name),
-                _ => tr(
-                    "A padlock marks what asks for the password of a parent or an administrator.",
-                )
-                .to_owned(),
-            };
-            widget::row::with_capacity(2)
-                .spacing(space_xxs)
-                .align_y(Alignment::Center)
-                .push(common::symbol("changes-prevent-symbolic", 14))
-                .push(dim_caption(text).wrapping(Wrapping::Word))
-        });
+        let password = asks_root.then(|| self.password_line()).flatten();
         // (not on Get help itself: the page is the help, its first row
         // opens the guide)
         let help = (tool != Tool::Help).then(|| {
@@ -200,7 +189,7 @@ impl App {
             )
         });
         let mut under = vec![dim_caption(tr(lead)).wrapping(Wrapping::Word).into()];
-        under.extend(password.map(Element::from));
+        under.extend(password);
         // Your picture: the account's own picture at the top
         let picture = match self.picture.header_picture() {
             Some(handle) if tool == Tool::Picture => widget::image(handle)
@@ -221,7 +210,10 @@ impl App {
         // from it, and a page that fits in the window never scrolls for
         // an empty space)
         let body = widget::column::with_capacity(4)
-            .push(crate::style::below_up_link(up, header))
+            .push(match up {
+                Some(up) => crate::style::below_up_link(up, header),
+                None => header,
+            })
             .push(widget::space::vertical().height(space_m))
             .push(rows);
         // The matching command, with technical details shown
@@ -244,14 +236,43 @@ impl App {
                     )
                     .into()
             });
-        // Web apps: its tiles as wide as the toolbox's
-        let width = if tool == Tool::WebApps { WIDE } else { 640.0 };
-        frame(body.into(), footer, width)
+        frame(body.into(), footer, tools_menu::PAGE_WIDTH)
+    }
+
+    /// Whose password the padlock asks for, by name when one person is the
+    /// administrator, said under the purpose of the pages whose controls
+    /// carry one (common::admin_only); None for an administrator
+    pub(super) fn password_line(&self) -> Option<Element<'_, Message>> {
+        if system::is_admin() {
+            return None;
+        }
+        let text = match system::admin_names() {
+            [name] => fill(tr("A padlock marks what asks for {}’s password."), name),
+            _ => tr("A padlock marks what asks for the password of a parent or an administrator.")
+                .to_owned(),
+        };
+        Some(
+            widget::row::with_capacity(2)
+                .spacing(theme::spacing().space_xxs)
+                .align_y(Alignment::Center)
+                .push(common::symbol("changes-prevent-symbolic", 14))
+                .push(dim_caption(text).wrapping(Wrapping::Word))
+                .into(),
+        )
     }
 }
 
-/// The width of the toolbox (and of the pages with tiles)
-pub(super) const WIDE: f32 = 880.0;
+/// Where a tool's way up goes: Web apps and Microsoft fonts to Install
+/// apps, Your picture to Make it yours, a tool listed on a theme's page to
+/// that page (None: a tool the menu opens itself)
+pub(super) fn up_to(tool: Tool) -> Option<Message> {
+    let section = Section::of(tool);
+    match section.page() {
+        Some(page) if page == tool => None,
+        Some(page) => Some(Message::Open(Some(page))),
+        None => Some(Message::Section(section)),
+    }
+}
 
 /// A page: its content, which scrolls only when the window is made smaller
 /// than its default size, and its footer, if any, always at the bottom

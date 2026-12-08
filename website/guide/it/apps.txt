@@ -28,7 +28,7 @@ Le app si installano in background e compaiono nella libreria delle app. Un'app 
 ## I tuoi siti preferiti come app {#web-apps | App web}
 WhatsApp, Netflix, Gmail o qualsiasi altro sito può aprirsi nella sua finestra, con la sua icona tra le tue app, come un'app.
 
-1. Apri **Strumenti di Sterenn OS**, poi **App web**.
+1. Apri **Strumenti di Sterenn OS**, poi **App web** in **Installare app**.
 2. Fai clic su **+** accanto a un sito. Per un altro, scrivi il suo indirizzo in **Un altro sito**, poi fai clic su **Aggiungi**.
 3. Per averlo anche nel dock, attiva prima **Aggiungi anche al dock**.
 

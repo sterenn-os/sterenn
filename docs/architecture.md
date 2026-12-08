@@ -86,33 +86,37 @@ sizes, the way back, the errors, the texts.
 
 ### Sterenn OS Tools (`tools.rs`)
 
-A toolbox named after what people want to do: the tools a family uses
-most as four big cards (`ESSENTIALS`), every other one as a row of its
-group's list. The tools are listed in `tool_list.rs` and drawn by
+Tools named after what people want to do, under a menu of a few themes
+(`tool_list.rs`, `tools_menu.rs`). A theme's page has a row for each of its
+tools, saying how things are, with the tool's own action on the row (Check
+now, Set up, Clean up…); Install apps, Make it yours and For experienced
+users are the tool's page itself. The search is in the header bar
+(`overview_search.rs`). Your computer, the page the window opens on, also
+says what needs attention on the other pages (`overview_status.rs`,
+`tools_status.rs`), as the menu has no badges. The tools are drawn by
 `tools_view.rs`; their code and state live in a few pages, and a tool may
 show parts of several.
 
-| Group | Tools | Page |
+| Menu | Tools | Page |
 | --- | --- | --- |
-| Apps and files | Install apps | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository) |
-| | Web apps | `webapps.rs`, `webapp_*.rs` |
+| Your computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
 | | Protect your files | `overview.rs` |
+| | Parental controls | Opens the Parental controls app |
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
+| | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `more_name.rs`, `hardware.rs`, `more_devices.rs` |
+| Install apps | Install apps; Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
+| Make it yours | Make it yours; Your picture one level down | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
+| Devices | Print and scan, Spare the battery, NVIDIA driver | `more.rs` |
+| | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
-| | Microsoft fonts | `more.rs` |
-| My computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Parental controls | Opens the Parental controls app |
-| | Make it yours, Print and scan, What's inside, Spare the battery, NVIDIA driver | `more.rs`, `more_name.rs`, `hardware.rs`, `display_size.rs` |
-| | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed); ROG Control Center on What's inside of an ASUS laptop | `more_devices.rs` |
-| | Your picture, one level down from Make it yours | `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
 
 | Command | What it does |
 | --- | --- |
-| `sterenn-tools` | The window, on the toolbox |
+| `sterenn-tools` | The window, on Your computer |
 | `sterenn-tools --tool NAME` | The window, on one tool (`Tool::name`) |
 | `sterenn-tools --updates` | The window, on Update (the Updates launcher) |
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
@@ -236,7 +240,7 @@ refuse everything else.
 
 | Unit | When | What |
 | --- | --- | --- |
-| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and the toolbox warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
+| `uupd.timer` (Universal Blue) | Daily | Updates the system, Flatpaks and Homebrew. `sterenn-bootc` keeps it from installing again a version left with "Go back" (`/var/lib/sterenn/update-hold`), or any version before the restart that goes back, finds again a new version that Go back dropped while it waited for the restart (`/var/lib/sterenn/update-dropped`), and notes in `/var/lib/sterenn/update-checked` when the system was last found up to date: Update and its row warn when updates stop going through or the timer is off (`updates_checked.rs`). Check now in Update runs only its check (`sterenn-update-check.service`), which notes the version found in `/run/sterenn/update-found.json`, or the last line of its error in `/run/sterenn/update-error` (a standard account cannot read the journal). Download then runs `uupd-manual.service` |
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |

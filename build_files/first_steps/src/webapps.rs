@@ -27,10 +27,10 @@ use cosmic::widget::{self, settings};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use std::path::PathBuf;
 
-/// Tiles on a line (the page is as wide as the toolbox, WIDE in tools.rs):
-/// three, so that names and captions are not cut, in tiles as low as the
-/// toolbox's smaller ones, so that the page still fits without scrolling
-/// in the window COSMIC opens on a 1080p screen (693 px high)
+/// Tiles on a line, in a page as wide as the others beside the menu:
+/// three, so that names and captions are not cut (the "+" is on the icon),
+/// in low tiles, so that the page still fits without scrolling in the
+/// window COSMIC opens on a 1080p screen (693 px high)
 const PER_LINE: usize = 3;
 
 /// Sites people use most, in the order of the grid: name, address, caption
@@ -88,7 +88,7 @@ pub const TEXTS: &[&str] = &[
     "Also add to the dock",
     "Otherwise its icon shows in the dock while it is open.",
     "Remove",
-    "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one.",
+    "They open in Firefox, with its protection against ads and the parental controls.",
     "{} is in your apps.",
     "Open",
     "Remove {}?",
@@ -397,7 +397,7 @@ impl Page {
 
     /// What Escape or the back button does first (tools_view.rs): takes
     /// the question back, then empties the address typed, then goes back to
-    /// the toolbox
+    /// Install apps
     pub fn back(&self) -> Back<Message> {
         if self.asking.is_some() {
             Back::Page(Message::Keep)
@@ -485,7 +485,7 @@ impl Page {
                     )
                 }),
         );
-        // The toolbox's gaps between tiles (overview.rs)
+        // (the gaps of Install apps' tiles)
         let space_xs = theme::spacing().space_xs;
         let mut grid =
             widget::column::with_capacity(tiles.len().div_ceil(PER_LINE)).spacing(space_xs);
@@ -547,7 +547,7 @@ impl Page {
             )
             .push(
                 dim_caption(tr(
-                    "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one.",
+                    "They open in Firefox, with its protection against ads and the parental controls.",
                 ))
                 .wrapping(Wrapping::Word),
             )
@@ -555,8 +555,9 @@ impl Page {
     }
 }
 
-/// A site's tile: its icon (a globe while it has none), its name, a caption,
-/// and a tick once added (a "+" before)
+/// A site's tile: its icon (a globe while it has none) with a "+" on its
+/// corner, a tick once added, then its name and a caption, which have the
+/// rest of the tile
 fn tile<'a>(
     name: String,
     caption: String,
@@ -566,17 +567,41 @@ fn tile<'a>(
 ) -> Element<'a, Message> {
     let space_s = theme::spacing().space_s;
     let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
-    let icon = match icon {
+    let icon: Element<'a, Message> = match icon {
         Some(file) => widget::icon(widget::icon::from_path(file)).size(32).into(),
         None => tool_icon("web-browser-symbolic", 32),
     };
+    // (in the accent color, ringed with the tile's background so that it
+    // stands off the icon)
     let mark = crate::common::symbol(
         if added {
             "object-select-symbolic"
         } else {
             "list-add-symbolic"
         },
-        16,
+        10,
+    )
+    .apply(widget::container)
+    .center(Length::Fixed(MARK))
+    .class(theme::Container::custom(|theme| {
+        let cosmic = theme.cosmic();
+        let component = &theme.current_container().component;
+        cosmic::iced::widget::container::Style {
+            icon_color: Some(cosmic.on_accent_color().into()),
+            background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
+            border: cosmic::iced::Border {
+                color: component.base.into(),
+                width: 2.0,
+                radius: (MARK / 2.0).into(),
+            },
+            ..Default::default()
+        }
+    }));
+    // (a little out of the icon, on its bottom right)
+    let icon = cosmic::iced::widget::Stack::new().push(icon).push(
+        mark.apply(widget::container)
+            .align_right(Length::Fixed(38.0))
+            .align_bottom(Length::Fixed(38.0)),
     );
     widget::row::with_capacity(3)
         .spacing(space_s)
@@ -590,7 +615,6 @@ fn tile<'a>(
                 .width(Length::Fill)
                 .clip(true),
         )
-        .push(mark)
         .padding([0, space_s])
         .height(Length::Fill)
         .apply(widget::button::custom)
@@ -603,6 +627,9 @@ fn tile<'a>(
         .on_press_maybe(on_press)
         .into()
 }
+
+/// The "+" or the tick on a site's icon: its size
+const MARK: f32 = 18.0;
 
 /// Why a site of an address typed by the person gave no page: no network
 /// (`online`: false when the computer is known to be offline), else the

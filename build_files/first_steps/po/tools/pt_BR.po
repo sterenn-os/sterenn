@@ -991,9 +991,6 @@ msgstr "Espaço em disco e lixeira"
 msgid "Disks open at startup"
 msgstr "Discos abertos na inicialização"
 
-msgid "Apps and files"
-msgstr "Aplicativos e arquivos"
-
 msgid "First steps again"
 msgstr "Rever Primeiros passos"
 
@@ -1020,9 +1017,6 @@ msgstr "Instalar aplicativos"
 
 msgid "Make it yours"
 msgstr "Do seu jeito"
-
-msgid "My computer"
-msgstr "Meu computador"
 
 msgid "NVIDIA driver"
 msgstr "Driver NVIDIA"
@@ -1101,6 +1095,24 @@ msgstr "O que há dentro"
 
 msgid "When something is wrong"
 msgstr "Quando algo dá errado"
+
+msgid "Your computer"
+msgstr "Seu computador"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr "Suas atualizações, seus arquivos, os limites da família e o espaço no disco."
+
+msgid "Its updates, your files and room on the disk."
+msgstr "Suas atualizações, seus arquivos e o espaço no disco."
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr "Impressoras, scanners e os outros dispositivos deste computador."
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
+msgstr "Voltar à versão anterior, consertar o que falta ou pedir ajuda."
 
 msgid "Settings, apps and files"
 msgstr "Ajustes, aplicativos e arquivos"
@@ -1200,8 +1212,8 @@ msgstr "Remover {}"
 msgid "You will have to sign in again if you add it back."
 msgstr "Será preciso entrar de novo se você adicioná-lo outra vez."
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
-msgstr "Eles abrem com o Firefox: a proteção contra anúncios e rastreamento e o controle parental também valem para eles. Entre uma vez em cada um."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
+msgstr "Eles abrem no Firefox, com a proteção contra anúncios e o controle parental."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Este endereço não parece certo. Digite-o como na barra de endereços, por exemplo g1.com.br."
@@ -1397,23 +1409,11 @@ msgstr "{day} de {month}"
 msgid "Version of {}"
 msgstr "Versão de {}"
 
-msgid "All is well."
-msgstr "Tudo certo."
-
-msgid "Sterenn OS looks after itself."
-msgstr "O Sterenn OS cuida de si mesmo."
-
 msgid "Later"
 msgstr "Mais tarde"
 
 msgid "Also: {}"
 msgstr "Também: {}"
-
-msgid "An update is ready"
-msgstr "Uma atualização está pronta"
-
-msgid "It starts at the next restart. Nothing urgent."
-msgstr "Ela começa na próxima reinicialização. Sem pressa."
 
 msgid "Your files are not protected yet"
 msgstr "Seus arquivos ainda não estão protegidos"
@@ -1440,10 +1440,10 @@ msgid "Open Update to see why."
 msgstr "Abra Atualizar para saber por quê."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Um aplicativo que vem com o Sterenn OS foi removido"
+msgstr "Um aplicativo do Sterenn OS foi removido"
 
 msgid "{} apps that come with Sterenn OS were removed"
-msgstr "{} aplicativos que vêm com o Sterenn OS foram removidos"
+msgstr "{} aplicativos do Sterenn OS foram removidos"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar os traz de volta com um clique."

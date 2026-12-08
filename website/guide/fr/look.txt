@@ -41,7 +41,7 @@ Chaque personne de l'ordinateur peut avoir sa propre langue.
 ## Polices Microsoft {#fonts | Polices Microsoft}
 Les documents faits sur Windows utilisent des polices comme Arial, Times New Roman ou Verdana. Sans elles, d'autres polices les remplacent, et le document peut paraître différent.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft**.
+1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft** dans **Installer des applications**.
 2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
 
 La licence de Microsoft s'applique à ces polices.

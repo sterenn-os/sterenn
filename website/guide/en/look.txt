@@ -41,7 +41,7 @@ Each person on the computer can have their own language.
 ## Microsoft fonts {#fonts | Microsoft fonts}
 Documents made on Windows use fonts such as Arial, Times New Roman or Verdana. Without them, other fonts stand in, and the document can look different.
 
-1. Open **Sterenn OS Tools**, then **Microsoft fonts**.
+1. Open **Sterenn OS Tools**, then **Microsoft fonts** in **Install apps**.
 2. Click **Install**, then restart the apps that were open.
 
 Microsoft's license applies to these fonts.

@@ -18,9 +18,9 @@ Open **Sterenn OS Tools**, then **Update**, or the **Updates** app. The page nam
 - **What's new**, **Read**: the latest changes, in a few lines.
 - **Check now** looks for a new version right away, without downloading it. When there is one, the page says **A new version is available**: **Download** gets it ready for the next restart, or the automatic update does it by itself.
 
-Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the top of the toolbox. **Turn them back on** asks for the password of a parent or an administrator.
+Updates have not gone through for several days, or the automatic updates were turned off? The first line says so, with a warning sign, and so does the **Update** line of **Your computer**. **Turn them back on** asks for the password of a parent or an administrator.
 
-Your version no longer gets fixes, because its support has ended or no newer version has reached the computer for eight weeks? The first line says **This version no longer gets security fixes**, and so does the top of the toolbox.
+Your version no longer gets fixes, because its support has ended or no newer version has reached the computer for eight weeks? The first line says **This version no longer gets security fixes**, and so does the **Update** line of **Your computer**.
 
 ## Finish an update {#restart | Finish an update}
 When a new version is downloaded, the page says **A new version is ready**. Nothing is urgent: it is installed the next time you restart or turn on the computer. To do it now, save your work, then click **Restart** and **Restart now**.
@@ -28,7 +28,7 @@ When a new version is downloaded, the page says **A new version is ready**. Noth
 ## Go back to the previous version {#go-back | Go back}
 Something wrong since the last update? Go back to the version you had before. Your files and your own settings stay as they are.
 
-1. Open **Sterenn OS Tools**, then **Go back**.
+1. Open **Sterenn OS Tools**, then **Go back** in **When something is wrong**.
 2. Click **Go back to it**, then type the password of a parent or an administrator.
 3. Click **Restart**: the computer starts as it was before the last update.
 

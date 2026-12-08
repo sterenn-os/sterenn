@@ -1,5 +1,5 @@
 // When the files of the account in use were last backed up (Déjà Dup, set
-// up by each person), for Sterenn OS Tools' toolbox and the parental
+// up by each person), for Sterenn OS Tools' Your computer and the parental
 // controls' family check-up.
 
 use std::process::{Command, Stdio};

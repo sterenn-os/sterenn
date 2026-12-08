@@ -4,7 +4,7 @@ description: La terminal, un asistente de IA, los comandos ujust, Homebrew, Dist
 lead: Nada de esta página hace falta en el día a día. Sterenn OS es una imagen atómica creada sobre la base de Universal Blue: el sistema es de solo lectura y se actualiza entero, y tus aplicaciones y herramientas viven aparte.
 
 ## Las herramientas para usuarios avanzados {#tools | En Herramientas de Sterenn OS}
-En **Herramientas de Sterenn OS**, el botón **Para usuarios avanzados**, abajo de la caja de herramientas, reúne lo que resulta útil cuando sabes lo que haces.
+En **Herramientas de Sterenn OS**, **Para usuarios avanzados**, abajo del menú, reúne lo que resulta útil cuando sabes lo que haces.
 
 !shot experienced | Para usuarios avanzados: detalles técnicos, novedades antes, una versión anterior, firmware, máquinas virtuales, herramientas de desarrollo y FlatPark. | Para usuarios avanzados, en Herramientas de Sterenn OS.
 
@@ -16,7 +16,7 @@ En **Herramientas de Sterenn OS**, el botón **Para usuarios avanzados**, abajo 
 ## Un asistente de IA en este ordenador {#ai-assistant | Asistente de IA}
 Con **Mostrar los detalles técnicos** activado, **Obtener ayuda** ofrece un **Asistente de IA**: pregúntale qué falla, con tus palabras. Funciona en este ordenador, así que nada de lo que escribes sale de él. Lee los registros, los servicios y la red del ordenador con herramientas de solo lectura, y no cambia nada. Sus respuestas pueden ser erróneas: comprueba un comando antes de ejecutarlo.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**, y haz clic en **Configurar…** junto a **Asistente de IA**.
+1. Abre **Herramientas de Sterenn OS** y luego **Obtener ayuda** en **Cuando algo va mal**, y haz clic en **Configurar…** junto a **Asistente de IA**.
 2. Elige un modelo. Cada uno dice lo que descarga y la memoria que necesita, y una estrella marca el que conviene a este ordenador.
 3. Haz clic en **Instalar**. Goose, llmman y el modelo se descargan en segundo plano, solo en tu cuenta, sin contraseña de administrador. Puedes cerrar Herramientas mientras tanto.
 4. Haz clic en **Abrir**.

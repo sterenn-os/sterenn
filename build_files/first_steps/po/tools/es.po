@@ -991,9 +991,6 @@ msgstr "Espacio en disco y papelera"
 msgid "Disks open at startup"
 msgstr "Discos abiertos al inicio"
 
-msgid "Apps and files"
-msgstr "Aplicaciones y archivos"
-
 msgid "First steps again"
 msgstr "Ver de nuevo Primeros pasos"
 
@@ -1020,9 +1017,6 @@ msgstr "Instalar aplicaciones"
 
 msgid "Make it yours"
 msgstr "A tu gusto"
-
-msgid "My computer"
-msgstr "Mi ordenador"
 
 msgid "NVIDIA driver"
 msgstr "Controlador NVIDIA"
@@ -1101,6 +1095,24 @@ msgstr "Qué hay dentro"
 
 msgid "When something is wrong"
 msgstr "Cuando algo va mal"
+
+msgid "Your computer"
+msgstr "Tu ordenador"
+
+msgid "Devices"
+msgstr "Dispositivos"
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr "Sus actualizaciones, tus archivos, los límites de la familia y el espacio en el disco."
+
+msgid "Its updates, your files and room on the disk."
+msgstr "Sus actualizaciones, tus archivos y el espacio en el disco."
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr "Impresoras, escáneres y los demás dispositivos de este ordenador."
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
+msgstr "Volver a la versión anterior, reparar lo que falta o pedir ayuda."
 
 msgid "Settings, apps and files"
 msgstr "Ajustes, aplicaciones y archivos"
@@ -1200,8 +1212,8 @@ msgstr "Quitar {}"
 msgid "You will have to sign in again if you add it back."
 msgstr "Tendrá que volver a iniciar sesión si la añade de nuevo."
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
-msgstr "Se abren con Firefox: la protección contra anuncios y rastreo, y el control parental, también se aplican. Inicia sesión una vez en cada una."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
+msgstr "Se abren en Firefox, con su protección contra anuncios y el control parental."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Esta dirección no parece correcta. Escríbela como en la barra de direcciones, por ejemplo correos.es."
@@ -1397,23 +1409,11 @@ msgstr "{day} de {month}"
 msgid "Version of {}"
 msgstr "Versión del {}"
 
-msgid "All is well."
-msgstr "Todo va bien."
-
-msgid "Sterenn OS looks after itself."
-msgstr "Sterenn OS se ocupa de sí mismo."
-
 msgid "Later"
 msgstr "Más tarde"
 
 msgid "Also: {}"
 msgstr "También: {}"
-
-msgid "An update is ready"
-msgstr "Hay una actualización lista"
-
-msgid "It starts at the next restart. Nothing urgent."
-msgstr "Se aplica en el próximo reinicio. Sin prisa."
 
 msgid "Your files are not protected yet"
 msgstr "Tus archivos aún no están protegidos"
@@ -1440,10 +1440,10 @@ msgid "Open Update to see why."
 msgstr "Abre Actualizar para saber por qué."
 
 msgid "An app that comes with Sterenn OS was removed"
-msgstr "Se ha eliminado una aplicación incluida en Sterenn OS"
+msgstr "Se ha eliminado una aplicación de Sterenn OS"
 
 msgid "{} apps that come with Sterenn OS were removed"
-msgstr "Se han eliminado {} aplicaciones incluidas en Sterenn OS"
+msgstr "Se han eliminado {} aplicaciones de Sterenn OS"
 
 msgid "Repair puts them back in one click."
 msgstr "Reparar las recupera con un clic."

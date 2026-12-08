@@ -28,7 +28,7 @@ Las aplicaciones se instalan en segundo plano y aparecen en la biblioteca de apl
 ## Tus sitios favoritos como aplicaciones {#web-apps | Aplicaciones web}
 WhatsApp, Netflix, Gmail o cualquier otro sitio puede abrirse en su propia ventana, con su icono entre tus aplicaciones, como una aplicación.
 
-1. Abre **Herramientas de Sterenn OS** y luego **Aplicaciones web**.
+1. Abre **Herramientas de Sterenn OS** y luego **Aplicaciones web** en **Instalar aplicaciones**.
 2. Haz clic en **+** junto a un sitio. Para otro, escribe su dirección en **Otro sitio** y haz clic en **Añadir**.
 3. Para tenerlo también en el dock, activa antes **Añadir también al dock**.
 

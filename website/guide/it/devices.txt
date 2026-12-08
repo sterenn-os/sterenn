@@ -9,7 +9,7 @@ La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua, e comp
 
 1. Accendi la stampante.
 2. In qualsiasi app, scegli **Stampa**, poi la stampante.
-3. Non c'è? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
+3. Non c'è? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare** in **Dispositivi**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
 
 !shot print | Stampare e scansionare: nessuna stampante aggiunta, i pulsanti Aggiungi o configura e Scansiona, poi tre passi per stampare. | Stampare e scansionare, in Strumenti di Sterenn OS.
 
@@ -26,7 +26,7 @@ La maggior parte delle tavolette grafiche funziona appena collegata: la penna mu
 
 Per impostare i pulsanti della penna e della tavoletta, o per una tavoletta che Linux non conosce, installa OpenTabletDriver:
 
-1. Apri **Strumenti di Sterenn OS**, poi **Tavoletta grafica**: compare appena una tavoletta è collegata.
+1. Apri **Strumenti di Sterenn OS**, poi **Tavoletta grafica** in **Dispositivi**: compare appena una tavoletta è collegata.
 2. Accanto a OpenTabletDriver, fai clic su **Installa**, poi scrivi la password di un amministratore.
 3. Apri **OpenTabletDriver**, scegli la zona della tavoletta su cui disegni, lo schermo che copre e cosa fa ogni pulsante, poi fai clic su **Save**.
 
@@ -35,7 +35,7 @@ Funziona in ogni account, anche in quelli dei bambini, e ogni account conserva l
 ## Preservare la batteria {#battery | Batteria}
 Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Preservare la batteria**.
+1. Apri **Strumenti di Sterenn OS**, poi **Preservare la batteria** in **Dispositivi**.
 2. Attiva **Limite di carica della batteria**: la carica si ferma all'80 %.
 
 Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e riattivalo al ritorno. La modifica vale subito e resta dopo un riavvio.
@@ -55,7 +55,7 @@ Su un portatile ASUS, propone anche **ROG Control Center**, che regola le ventol
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
 Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
+1. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA** in **Dispositivi**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
 2. Riavvia quando è pronta.
 3. Se il computer usa Secure Boot, la pagina chiede poi di consentire il driver una volta: fai clic su **Consenti**, poi riavvia. Nella schermata blu, scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
 

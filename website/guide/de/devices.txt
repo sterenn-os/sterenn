@@ -9,7 +9,7 @@ Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint vo
 
 1. Schalten Sie den Drucker ein.
 2. Wählen Sie in einer beliebigen App **Drucken** und dann den Drucker.
-3. Nicht da? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen**, und klicken Sie auf **Hinzufügen oder einrichten**, um ihn von Hand hinzuzufügen oder seine Einstellungen zu ändern.
+3. Nicht da? Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Drucken und Scannen** unter **Geräte**, und klicken Sie auf **Hinzufügen oder einrichten**, um ihn von Hand hinzuzufügen oder seine Einstellungen zu ändern.
 
 !shot print | Drucken und Scannen: noch kein Drucker hinzugefügt, die Schaltflächen Hinzufügen oder einrichten und Scannen, dann drei Schritte zum Drucken. | Drucken und Scannen, in den Sterenn OS Werkzeugen.
 
@@ -26,7 +26,7 @@ Die meisten Grafiktabletts funktionieren, sobald sie angeschlossen sind: Der Sti
 
 Um die Tasten von Stift und Tablett einzustellen, oder für ein Tablett, das Linux nicht kennt, installieren Sie OpenTabletDriver:
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Grafiktablett**: Es erscheint, sobald ein Tablett angeschlossen ist.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Grafiktablett** unter **Geräte**: Es erscheint, sobald ein Tablett angeschlossen ist.
 2. Klicken Sie neben OpenTabletDriver auf **Installieren** und geben Sie das Passwort eines Administrators ein.
 3. Öffnen Sie **OpenTabletDriver**, wählen Sie den Bereich des Tabletts, auf dem Sie zeichnen, den Bildschirm, den es abdeckt, und was jede Taste tut, und klicken Sie dann auf **Save**.
 
@@ -35,7 +35,7 @@ Er funktioniert in jedem Konto, auch in denen der Kinder, und jedes Konto behäl
 ## Den Akku schonen {#battery | Akku}
 Ein Laptop, der den ganzen Tag am Netz hängt, hält seinen Akku länger, wenn er ihn nicht auf 100 % lädt.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Akku schonen**.
+1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Akku schonen** unter **Geräte**.
 2. Schalten Sie **Ladegrenze des Akkus** ein: Das Laden hört bei 80 % auf.
 
 Schalten Sie sie vor einer Reise aus, damit der Akku voll lädt, und danach wieder ein. Die Änderung wirkt sofort und bleibt nach einem Neustart erhalten.
@@ -55,7 +55,7 @@ Auf einem ASUS-Laptop bietet sie außerdem **ROG Control Center** an, das Lüfte
 ## NVIDIA-Grafikkarten {#nvidia | NVIDIA}
 Mit einer NVIDIA-Karte laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, der mit der NVIDIA-Ausgabe von Sterenn OS kommt.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **NVIDIA-Treiber**, und klicken Sie auf **Verwenden**. Die NVIDIA-Ausgabe wird im Hintergrund heruntergeladen. Ihre Dateien und Apps bleiben, wie sie sind.
+1. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **NVIDIA-Treiber** unter **Geräte**, und klicken Sie auf **Verwenden**. Die NVIDIA-Ausgabe wird im Hintergrund heruntergeladen. Ihre Dateien und Apps bleiben, wie sie sind.
 2. Starten Sie neu, wenn sie bereit ist.
 3. Nutzt der Computer Secure Boot, bittet die Seite danach, den Treiber einmal zu erlauben: Klicken Sie auf **Erlauben** und starten Sie neu. Wählen Sie auf dem blauen Bildschirm **Enroll MOK**, dann **Continue** und **Yes**, tippen Sie `sterennos` ein und wählen Sie **Reboot**.
 

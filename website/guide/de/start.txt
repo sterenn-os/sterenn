@@ -81,16 +81,19 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Sterenn OS Werkzeuge {#tools}
-**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Die vier großen Karten oben öffnen, was Sie am häufigsten tun: Apps installieren, Dateien schützen, den Jugendschutz und das Aussehen, **Nach Ihrem Geschmack** (**Web-Apps** auf einem Konto, das keinem Elternteil gehört). Updates brauchen keine Karte: Sie laufen von selbst, und oben im Werkzeugkasten steht, wenn eines Sie braucht. Alle anderen Werkzeuge stehen darunter, in drei Listen:
+**Sterenn OS Werkzeuge**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Sie öffnen sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Das Menü links öffnet den Rest:
 
-- **Apps und Dateien**: Web-Apps, Speicherplatz freigeben, Computer wechseln, weitere Laufwerke, Microsoft-Schriften.
-- **Mein Computer**: die Updates, drucken und scannen, was drinsteckt, der Akku, der NVIDIA-Treiber.
+- **Apps installieren**: die Apps, Web-Apps, Microsoft-Schriften.
+- **Nach Ihrem Geschmack**: Ihr Bild, das Design, die Anordnung.
+- **Geräte**: drucken und scannen, ein Grafiktablett, weitere Laufwerke, der Akku, der NVIDIA-Treiber.
 - **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
+- **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
 
-!shot toolbox | Der Werkzeugkasten: ein Hinweis, dass Ihre Dateien noch nicht geschützt sind, ein Suchfeld, vier große Karten mit ihrem Zustand, dann die anderen Werkzeuge in drei Listen. | Der Werkzeugkasten der Sterenn OS Werkzeuge.
+!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Die Sterenn OS Werkzeuge, geöffnet auf Ihr Computer.
 
-- Eine Zeile oben meldet, was Ihre Aufmerksamkeit braucht, mit der Schaltfläche, die es behebt.
-- Tippen Sie in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
+- Jede Zeile sagt, wie es steht, mit der Schaltfläche, die Sie am häufigsten brauchen, etwa **Jetzt prüfen** oder **Aufräumen**. Klicken Sie auf die Zeile selbst, um das ganze Werkzeug zu öffnen.
+- Eine Zeile mit einer Warnung braucht Ihre Aufmerksamkeit. **Später** legt sie für eine Woche beiseite. Was Sie auf einer anderen Seite braucht, steht oben auf **Ihr Computer**.
+- Tippen Sie oben in das Suchfeld, um ein Werkzeug zu finden: „Drucker“, „Sicherung“…
 - In jedem Werkzeug öffnet die Schaltfläche **?** seinen Teil dieser Anleitung.
 - Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administrators fragt.
 
@@ -111,7 +114,7 @@ Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windo
 
 !shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
 
-Um sie erneut zu sehen: Klicken Sie in den **Sterenn OS Werkzeugen** unten im Werkzeugkasten auf **Erste Schritte erneut ansehen**.
+Um sie erneut zu sehen: Klicken Sie in den **Sterenn OS Werkzeugen** unten unter **Wenn etwas nicht stimmt** auf **Erste Schritte erneut ansehen**.
 
 related:
 - [Die Apps installieren, die Sie brauchen](../apps/)
