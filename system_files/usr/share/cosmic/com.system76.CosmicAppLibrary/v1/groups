@@ -7,6 +7,7 @@
             "io.github.sterenn_os.Welcome",
             "io.github.sterenn_os.Tools",
             "io.github.sterenn_os.Updates",
+            "io.github.sterenn_os.Phone",
             "io.github.sterenn_os.ParentalControls",
             "io.github.sterenn_os.ParentalControls.MoreTime",
             "io.github.sterenn_os.Shortcuts",
@@ -45,7 +46,12 @@
         icon: "folder-symbolic",
         filter: Categories(
             categories: ["Utility"],
-            exclude: ["com.system76.CosmicEdit", "com.system76.CosmicFiles", "documentation"],
+            exclude: [
+                "com.system76.CosmicEdit",
+                "com.system76.CosmicFiles",
+                "documentation",
+                "io.github.sterenn_os.Phone",
+            ],
             include: ["nm-connection-editor"],
         ),
     ),

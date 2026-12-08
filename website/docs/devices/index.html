@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Devices · Sterenn OS guide</title>
-  <meta name="description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
+  <meta name="description" content="Printers and scanners, phones, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/docs/devices/">
   <meta property="og:title" content="Devices · Sterenn OS guide">
-  <meta property="og:description" content="Printers and scanners, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
+  <meta property="og:description" content="Printers and scanners, phones, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Devices</a>
             <ul>
               <li><a href="#printers">Print and scan</a></li>
+              <li><a href="#phone">Your phone</a></li>
               <li><a href="#wifi">Wi-Fi, sound, Bluetooth</a></li>
               <li><a href="#displays">Screens</a></li>
               <li><a href="#drawing-tablets">Drawing tablets</a></li>
@@ -130,6 +131,23 @@
       </figure>
       <!-- /shot -->
       <p>To scan, click <b>Scan</b> on the same page, or open <b>Document Scanner</b>: it finds the scanners on the network and plugged in by USB.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Your phone</h2>
+      <p>Photos from the phone to the computer, files both ways, and the phone's notifications on the screen: open <b>Sterenn OS Tools</b>, then <b>Your phone</b>, and pick Android or iPhone.</p>
+      <ul>
+        <li><b>An Android phone</b> links once, over the Wi-Fi, with the free KDE Connect app: scan the code the page shows to install it, and open it on the phone. On the computer, click <b>Link…</b> next to the phone, then check that both screens show the same code. Once linked, the page opens the phone's photos in <b>Files</b>, sends files to it, and shows its notifications on the computer, where you can answer messages.</li>
+        <li><b>An iPhone</b> sends photos and files with LocalSend, already installed: scan the code to install the free app on the iPhone, then open it on both, on the same Wi-Fi. The photos arrive in <b>Downloads</b>. An iPhone keeps its notifications to itself.</li>
+        <li><b>With a cable</b>, any phone: unlock it and allow access to its files, or press Trust on an iPhone. It shows in the sidebar of <b>Files</b>: the photos are in the <b>DCIM</b> folder.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../img/guide/phone.webp" loading="lazy" alt="Your phone: a Pixel 8 linked and connected with its battery, then its photos, sending files to it and its notifications.">
+        <figcaption>Your phone, in Sterenn OS Tools. <a class="enlarge" href="../../img/guide/phone.webp">Enlarge the image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Each account links its own phones. A parent can turn this off for a child: see <a href="../parental/#apps">Choose the apps</a>.</p>
     </section>
 
     <section class="block">
@@ -199,6 +217,7 @@ ujust enroll-secure-boot-key      # NVIDIA with Secure Boot: enroll the driver's
 ujust update-firmware             # firmware updates
 ujust install-opentabletdriver    # OpenTabletDriver, for every account
 ujust install-asus                # ASUS laptops: ROG Control Center
+kdeconnect-cli --list-devices     # phones seen by KDE Connect
 hostnamectl hostname NAME         # rename the computer</code></pre>
             <button type="button" class="copy" data-copy>Copy</button>
           </div>

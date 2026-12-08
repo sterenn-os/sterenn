@@ -14,8 +14,8 @@ lead: Vos fichiers, vos photos, vos favoris et votre courrier vous suivent en qu
 - **Vos fichiers sont dans OneDrive, iCloud ou Google Drive ?** Ouvrez le site du service dans Firefox et téléchargez-les.
 
 ## Les photos de votre téléphone {#phone | Photos du téléphone}
-- **Un téléphone Android** : branchez-le avec son câble USB, déverrouillez-le et choisissez le transfert de fichiers dans la notification qu'il affiche. Le téléphone s'ouvre dans Fichiers : les photos sont dans le dossier **DCIM**.
-- **Un iPhone, ou sans câble** : ouvrez **LocalSend**, déjà installé, et installez l'application gratuite LocalSend sur le téléphone. Sur le même Wi-Fi, envoyez les photos depuis le téléphone : l'ordinateur les reçoit dans **Téléchargements**.
+- **Avec son câble** : branchez le téléphone et déverrouillez-le. Un téléphone Android demande à quoi sert le câble : choisissez le transfert de fichiers. Un iPhone demande s'il peut se fier à l'ordinateur : appuyez sur Se fier. Le téléphone apparaît dans **Fichiers** : les photos sont dans le dossier **DCIM**.
+- **Par le Wi-Fi** : ouvrez **Outils Sterenn OS**, puis **Votre téléphone**. Il relie une fois un téléphone Android, puis en ramène les photos et les notifications, et reçoit les photos d'un iPhone avec LocalSend. Voir [Votre téléphone](../devices/#phone).
 - **Des photos déjà en ligne** (Google Photos, iCloud) : ouvrez le site du service dans Firefox pour les voir ou les télécharger.
 
 ## Favoris et mots de passe {#browser | Favoris et mots de passe}

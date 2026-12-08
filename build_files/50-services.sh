@@ -93,6 +93,23 @@ if [[ ! -e /usr/lib/firewalld/services/localsend.xml ]]; then
     install -m 0644 /usr/share/sterenn/firewalld/localsend.xml /usr/lib/firewalld/services/localsend.xml
 fi
 firewall-offline-cmd --zone=public --add-service=localsend
+# KDE Connect (Sterenn OS Tools > Your phone) finds Android phones and talks
+# to them on ports 1714-1764, also closed by the public zone. They only
+# answer while its daemon runs: from login for an account that linked a
+# phone, or while Your phone looks for one. A phone gets linked only once
+# both screens showed the same code.
+firewall-offline-cmd --zone=public --add-service=kdeconnect
+sed -i 's@^Exec=.*@Exec=/usr/libexec/sterenn-phone-daemon@' \
+    /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
+sed -i 's@^Exec=.*@Exec=/usr/libexec/sterenn-phone-daemon --activated@' \
+    /usr/share/dbus-1/services/org.kde.kdeconnect.service
+# Its own launchers stay out of the App Library: Your phone links the phone
+# and opens KDE Connect for its other options. Still there for links that
+# open them (kdeconnect://, Share).
+for app in app daemon handler nonplasma sms; do
+    sed -i -e '/^NoDisplay=/d' -e 's@^\[Desktop Entry\]$@[Desktop Entry]\nNoDisplay=true@' \
+        "/usr/share/applications/org.kde.kdeconnect.${app}.desktop"
+done
 # No remote login from whatever network the computer is on (a café's
 # Wi-Fi): sshd is off, and if someone turns it on, it only answers in a zone
 # chosen for it (firewalld's "home" zone has ssh).

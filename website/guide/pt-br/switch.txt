@@ -14,8 +14,8 @@ lead: Seus arquivos, fotos, favoritos e e-mails vêm junto em poucos passos. Fa�
 - **Seus arquivos estão no OneDrive, no iCloud ou no Google Drive?** Abra o site do serviço no Firefox e baixe-os.
 
 ## As fotos do celular {#phone | Fotos do celular}
-- **Um celular Android**: conecte-o com o cabo USB, desbloqueie-o e escolha a transferência de arquivos na notificação que ele mostra. O celular abre no Arquivos: as fotos estão na pasta **DCIM**.
-- **Um iPhone, ou sem cabo**: abra o **LocalSend**, já instalado, e instale o aplicativo gratuito LocalSend no celular. No mesmo Wi-Fi, envie as fotos a partir do celular: o computador as recebe em **Downloads**.
+- **Com o cabo**: conecte o celular e desbloqueie-o. Um celular Android pergunta para que serve o cabo: escolha a transferência de arquivos. Um iPhone pergunta se deve confiar no computador: toque em Confiar. O celular aparece no **Arquivos**: as fotos estão na pasta **DCIM**.
+- **Pelo Wi-Fi**: abra as **Ferramentas do Sterenn OS** e depois **Seu celular**. Ele conecta uma vez um celular Android e depois traz as fotos e as notificações dele, e recebe as fotos de um iPhone com o LocalSend. Veja [Seu celular](../devices/#phone).
 - **Fotos que já estão on-line** (Google Fotos, iCloud): abra o site do serviço no Firefox para vê-las ou baixá-las.
 
 ## Favoritos e senhas {#browser | Favoritos e senhas}

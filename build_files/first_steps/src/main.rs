@@ -66,13 +66,9 @@ const INSTALLERS: [&str; 2] = [
     "/usr/share/applications/anaconda.desktop",
 ];
 const UPDATES_APP: &str = "/usr/libexec/sterenn-updates";
-/// This program, for the windows it opens (--phone)
+/// This program, for the windows it opens (--belongings)
 const TOUR: &str = "/usr/libexec/sterenn-tour";
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
-/// LocalSend (first-boot app): files between phones and computers
-const LOCALSEND: &[&str] = &["flatpak", "run", "org.localsend.localsend_app"];
-/// A QR code of LocalSend's download page, for the phone
-const LOCALSEND_QR: &str = "/usr/share/sterenn/localsend-qr.svg";
 
 /// One shortcut per line (the Settings button next to it opens the rest)
 const ACCESSIBILITY: &str = "Screen reader: Super + Alt + S\nZoom: Super + = and Super + -";
@@ -83,8 +79,6 @@ enum Mode {
     Live,
     Open(PathBuf),
     Shortcuts,
-    /// "Send without a cable": files between the phone and the computer
-    Phone,
     /// "Bring your things": files, photos, bookmarks and email from before
     Belongings,
 }
@@ -197,12 +191,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .resizable(None);
             cosmic::app::run::<App<OpenDialog>>(settings, Mode::Open(file))?;
         }
-        Some("--phone") => {
-            let settings = Settings::default()
-                .size(cosmic::iced::Size::new(DIALOG_WIDTH, 440.0))
-                .resizable(None);
-            cosmic::app::run::<App<PhoneDialog>>(settings, Mode::Phone)?;
-        }
         Some("--belongings") => {
             let settings = Settings::default()
                 .size(cosmic::iced::Size::new(DIALOG_WIDTH, 660.0))
@@ -311,10 +299,6 @@ impl Tour for LiveTour {
 struct OpenDialog;
 impl Tour for OpenDialog {
     const APP_ID: &'static str = "io.github.sterenn_os.OpenPackage";
-}
-struct PhoneDialog;
-impl Tour for PhoneDialog {
-    const APP_ID: &'static str = "io.github.sterenn_os.PhoneTransfer";
 }
 struct BelongingsDialog;
 impl Tour for BelongingsDialog {
@@ -582,7 +566,6 @@ impl<T: Tour> Application for App<T> {
             Mode::Live => tr("Welcome to Sterenn OS").to_owned(),
             Mode::FirstSteps => tr("First steps").to_owned(),
             Mode::Shortcuts => tr("Keyboard shortcuts").to_owned(),
-            Mode::Phone => tr("Send without a cable").to_owned(),
             Mode::Belongings => tr("Bring your things").to_owned(),
             Mode::Open(file) => fill(tr("“{}” does not install here"), &short_name(file)),
         };
@@ -615,7 +598,7 @@ impl<T: Tour> Application for App<T> {
             tasks.push(check_apps());
             tasks.push(blocking(system::computer, Message::Computer));
         }
-        if matches!(mode, Mode::Open(_) | Mode::Phone) {
+        if matches!(mode, Mode::Open(_)) {
             tasks.push(check_apps());
         }
         if mode == Mode::Live {
@@ -960,7 +943,6 @@ impl<T: Tour> Application for App<T> {
         match &self.mode {
             Mode::Open(file) => self.open_view(file),
             Mode::Shortcuts => self.shortcuts_view(),
-            Mode::Phone => self.phone_view(),
             Mode::Belongings => self.belongings_view(),
             Mode::FirstSteps | Mode::Live => self.page_view(),
         }

@@ -20,6 +20,7 @@ impl App {
             None => self.overview.back().map(Message::Overview),
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
             Some(Tool::Space) => self.maintenance.back().map(Message::Maintenance),
+            Some(Tool::Phone) if self.phone.back() => Back::Wait,
             // (the other tools: only the questions of more.rs)
             Some(tool) => {
                 let part = match tool {
@@ -93,6 +94,7 @@ impl App {
             ],
             Tool::WebApps => vec![self.webapps.view().map(Message::WebApps)],
             Tool::Picture => vec![self.picture.view().map(Message::Picture)],
+            Tool::Phone => vec![self.phone.view().map(Message::Phone)],
             Tool::Look => vec![
                 self.more
                     .look_page(self.account.look_picture())

@@ -68,7 +68,7 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 2. Click **Choose…** next to **Allowed applications**.
 3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then Family folder. | A child's Applications tab.
+!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then Family folder and Link a phone. | A child's Applications tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
@@ -79,6 +79,8 @@ Next to some apps, an age such as 15+ is the age suggested by the app store (Fla
 > warn: **Important.** A terminal can run commands that the rules do not check. When one is allowed, the page tells you: click **Block it** if the child does not need it.
 
 The same tab sets the **Family folder**: off, the child can only open the files in it. See [The Family folder](../family/#family-folder).
+
+**Link a phone**, just below, lets the child link a phone to their own account, with [Your phone](../devices/#phone). Off, the phone's photos can only come by cable. The change takes effect the next time the child signs in.
 
 ## When the screen time is up {#homework | Time up}
 Once the screen time is used up, the session closes. On the child's page, **Screen time** tab, **When screen time is up** offers two other choices:

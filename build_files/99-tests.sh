@@ -559,6 +559,27 @@ command -v gio >/dev/null
 # LocalSend: first-boot app, its port open, the tour's QR code
 grep -q '^\[Flatpak Preinstall org.localsend.localsend_app\]' /usr/share/flatpak/preinstall.d/sterenn.preinstall
 firewall-offline-cmd --zone=public --query-service=localsend >/dev/null
+# Your phone: KDE Connect, its daemon only for an account that linked a
+# phone, its launchers hidden; phones and cameras plugged in show in Files
+test -x /usr/bin/kdeconnectd
+grep -qx 'Exec=/usr/libexec/sterenn-phone-daemon' /etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-phone-daemon --activated' /usr/share/dbus-1/services/org.kde.kdeconnect.service
+if grep -q '^SystemdService=' /usr/share/dbus-1/services/org.kde.kdeconnect.service; then
+    echo "KDE Connect is started by a systemd unit, not sterenn-phone-daemon" >&2; exit 1
+fi
+test -x /usr/libexec/sterenn-phone-daemon
+for app in app daemon handler nonplasma sms; do
+    grep -qx 'NoDisplay=true' "/usr/share/applications/org.kde.kdeconnect.${app}.desktop" \
+        || { echo "KDE Connect launcher ${app} shows in the App Library" >&2; exit 1; }
+done
+for plugin in battery findmyphone notifications sftp share; do
+    test -s "/usr/lib64/qt6/plugins/kdeconnect/kdeconnect_${plugin}.so"
+done
+command -v sshfs >/dev/null
+for backend in mtp afc gphoto2; do
+    test -x "/usr/libexec/gvfsd-${backend}"
+    test -s "/usr/share/gvfs/mounts/${backend}.mount"
+done
 # Nothing else answers from the network by default: no SSH server, and the
 # firewall on, in its public zone, with no port opened by hand and only
 # these services (not even ssh)
@@ -570,7 +591,7 @@ done
 systemctl is-enabled firewalld.service
 test "$(firewall-offline-cmd --get-default-zone)" = public
 test -z "$(firewall-offline-cmd --zone=public --list-ports)"
-test "$(firewall-offline-cmd --zone=public --list-services | tr ' ' '\n' | sort | paste -sd ' ')" = "dhcpv6-client localsend mdns"
+test "$(firewall-offline-cmd --zone=public --list-services | tr ' ' '\n' | sort | paste -sd ' ')" = "dhcpv6-client kdeconnect localsend mdns"
 test -s /usr/share/sterenn/localsend-qr.svg
 # No Bluefin GNOME dconf settings (the folder itself may come from Fedora)
 if compgen -G '/etc/dconf/db/distro.d/*bluefin*' >/dev/null; then
@@ -777,8 +798,8 @@ grep -qx 'Exec=/usr/libexec/sterenn-tour --shortcuts' \
     /usr/share/applications/io.github.sterenn_os.Shortcuts.desktop
 grep -qx 'Exec=/usr/libexec/sterenn-tour --open %f' \
     /usr/share/applications/io.github.sterenn_os.OpenPackage.desktop
-grep -qx 'Exec=/usr/libexec/sterenn-tour --phone' \
-    /usr/share/applications/io.github.sterenn_os.PhoneTransfer.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-tools --tool phone' \
+    /usr/share/applications/io.github.sterenn_os.Phone.desktop
 grep -qx 'Exec=/usr/libexec/sterenn-tour --belongings' \
     /usr/share/applications/io.github.sterenn_os.Belongings.desktop
 for type in application/x-ms-dos-executable application/x-msi application/vnd.debian.binary-package \

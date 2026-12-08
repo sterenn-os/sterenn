@@ -1,7 +1,7 @@
 title: Devices
 nav: Devices
 head: Devices · Sterenn OS guide
-description: Printers and scanners, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.
+description: Printers and scanners, phones, Wi-Fi, sound, Bluetooth, screens, drawing tablets, the battery, the computer's name and NVIDIA graphics cards.
 lead: Most devices work as soon as they are plugged in. This page shows where to set them up.
 
 ## Print and scan {#printers | Print and scan}
@@ -14,6 +14,17 @@ Most printers need nothing: turn yours on, and it shows up by itself in the prin
 !shot print | Print and scan: no printer added yet, the buttons Add or set up and Scan, then three steps to print. | Print and scan, in Sterenn OS Tools.
 
 To scan, click **Scan** on the same page, or open **Document Scanner**: it finds the scanners on the network and plugged in by USB.
+
+## Your phone {#phone | Your phone}
+Photos from the phone to the computer, files both ways, and the phone's notifications on the screen: open **Sterenn OS Tools**, then **Your phone**, and pick Android or iPhone.
+
+- **An Android phone** links once, over the Wi-Fi, with the free KDE Connect app: scan the code the page shows to install it, and open it on the phone. On the computer, click **Link…** next to the phone, then check that both screens show the same code. Once linked, the page opens the phone's photos in **Files**, sends files to it, and shows its notifications on the computer, where you can answer messages.
+- **An iPhone** sends photos and files with LocalSend, already installed: scan the code to install the free app on the iPhone, then open it on both, on the same Wi-Fi. The photos arrive in **Downloads**. An iPhone keeps its notifications to itself.
+- **With a cable**, any phone: unlock it and allow access to its files, or press Trust on an iPhone. It shows in the sidebar of **Files**: the photos are in the **DCIM** folder.
+
+!shot phone | Your phone: a Pixel 8 linked and connected with its battery, then its photos, sending files to it and its notifications. | Your phone, in Sterenn OS Tools.
+
+Each account links its own phones. A parent can turn this off for a child: see [Choose the apps](../parental/#apps).
 
 ## Wi-Fi, sound and Bluetooth {#wifi | Wi-Fi, sound, Bluetooth}
 Click the icons on the right of the panel: the network to join a Wi-Fi, the speaker for the volume and the output, Bluetooth to pair headphones or a mouse. Everything else is in **Settings**, under **Network & wireless**, **Sound** and **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA with Secure Boot: enroll the driver's
 ujust update-firmware             # firmware updates
 ujust install-opentabletdriver    # OpenTabletDriver, for every account
 ujust install-asus                # ASUS laptops: ROG Control Center
+kdeconnect-cli --list-devices     # phones seen by KDE Connect
 hostnamectl hostname NAME         # rename the computer
 ```
 :::

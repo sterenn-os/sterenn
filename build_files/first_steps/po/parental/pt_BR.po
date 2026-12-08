@@ -1252,3 +1252,11 @@ msgstr "Data adiantada"
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
 msgstr "{when}, o relógio do computador estava em uma data posterior. Tempo usado com essa data: {list}."
+
+# Linking a phone (parental_view.rs)
+
+msgid "Link a phone"
+msgstr "Conectar um celular"
+
+msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
+msgstr "{name} pode conectar um celular: fotos, arquivos e notificações dele nesta conta. Desativado: só pelo cabo."

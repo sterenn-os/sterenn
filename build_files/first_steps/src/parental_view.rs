@@ -256,25 +256,40 @@ fn short_duration(minutes: u32) -> String {
 }
 
 /// The Family folder that the accounts share (family_folder.rs): whether
-/// the child may add and change files there, or only open them. A change
-/// counts from the child's next login.
+/// the child may add and change files there, or only open them; and
+/// whether the child may link a phone (Sterenn OS Tools > Your phone). A
+/// change counts from the child's next login.
 fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
-    settings::section()
-        .add(style::switch_row(
+    let switch = |icon: &'static str,
+                  title: &'static str,
+                  caption: &'static str,
+                  on: bool,
+                  change: fn(bool) -> Message| {
+        style::switch_row(
             settings::item_row(vec![
-                widget::icon::from_name("folder-family").size(32).into(),
-                two_lines(
-                    tr("Family folder"),
-                    tr("{name} can add and change files there. Off: {name} can only open them.")
-                        .replace("{name}", &account.name),
-                ),
-                widget::toggler(rules.family_folder)
-                    .on_toggle(Message::FamilyFolder)
-                    .into(),
+                widget::icon::from_name(icon).size(32).into(),
+                two_lines(tr(title), tr(caption).replace("{name}", &account.name)),
+                widget::toggler(on).on_toggle(change).into(),
             ])
             .spacing(theme::spacing().space_s),
-            tr("Family folder"),
-            Some(Message::FamilyFolder(!rules.family_folder)),
+            tr(title),
+            Some(change(!on)),
+        )
+    };
+    settings::section()
+        .add(switch(
+            "folder-family",
+            "Family folder",
+            "{name} can add and change files there. Off: {name} can only open them.",
+            rules.family_folder,
+            Message::FamilyFolder,
+        ))
+        .add(switch(
+            "phone",
+            "Link a phone",
+            "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
+            rules.phone,
+            Message::Phone,
         ))
         .into()
 }

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Geräte · Anleitung für Sterenn OS</title>
-  <meta name="description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
+  <meta name="description" content="Drucker und Scanner, Handys, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/de/docs/devices/">
   <meta property="og:title" content="Geräte · Anleitung für Sterenn OS">
-  <meta property="og:description" content="Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
+  <meta property="og:description" content="Drucker und Scanner, Handys, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Geräte</a>
             <ul>
               <li><a href="#printers">Drucken und scannen</a></li>
+              <li><a href="#phone">Ihr Handy</a></li>
               <li><a href="#wifi">WLAN, Ton, Bluetooth</a></li>
               <li><a href="#displays">Bildschirme</a></li>
               <li><a href="#drawing-tablets">Grafiktabletts</a></li>
@@ -131,6 +132,23 @@
       </figure>
       <!-- /shot -->
       <p>Zum Scannen klicken Sie auf derselben Seite auf <b>Scannen</b> oder öffnen den <b>Dokumentenscanner</b>: Er findet die Scanner im Netzwerk und die per USB angeschlossenen.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Ihr Handy</h2>
+      <p>Die Fotos des Handys auf dem Computer, Dateien in beide Richtungen und die Benachrichtigungen des Handys auf dem Bildschirm: Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Ihr Handy</b>, und wählen Sie Android oder iPhone.</p>
+      <ul>
+        <li><b>Ein Android-Handy</b> wird einmal über das WLAN verbunden, mit der kostenlosen App KDE Connect: Scannen Sie den Code, den die Seite zeigt, um sie zu installieren, und öffnen Sie sie auf dem Handy. Klicken Sie am Computer neben dem Handy auf <b>Verbinden…</b> und prüfen Sie, dass beide Bildschirme denselben Code zeigen. Danach öffnet die Seite die Fotos des Handys in <b>Dateien</b>, sendet ihm Dateien und zeigt seine Benachrichtigungen am Computer, wo Sie auf Nachrichten antworten können.</li>
+        <li><b>Ein iPhone</b> sendet Fotos und Dateien mit LocalSend, das schon installiert ist: Scannen Sie den Code, um die kostenlose App auf dem iPhone zu installieren, und öffnen Sie sie auf beiden Seiten, im selben WLAN. Die Fotos landen in <b>Downloads</b>. Ein iPhone behält seine Benachrichtigungen für sich.</li>
+        <li><b>Mit Kabel</b>, jedes Handy: Entsperren Sie es und erlauben Sie den Zugriff auf seine Dateien, oder tippen Sie auf einem iPhone auf Vertrauen. Es erscheint in der Seitenleiste von <b>Dateien</b>: Die Fotos liegen im Ordner <b>DCIM</b>.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../../img/guide/phone.webp" loading="lazy" alt="Ihr Handy: ein Pixel 8, verbunden und erreichbar, mit seinem Akku, dann seine Fotos, Dateien senden und seine Benachrichtigungen.">
+        <figcaption>Ihr Handy, in den Sterenn OS Werkzeugen. <a class="enlarge" href="../../../img/guide/phone.webp">Bild vergrößern</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Jedes Konto verbindet seine eigenen Handys. Eltern können das für ein Kind ausschalten: siehe <a href="../parental/#apps">Die Apps wählen</a>.</p>
     </section>
 
     <section class="block">
@@ -200,6 +218,7 @@ ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des T
 ujust update-firmware             # Firmware-Updates
 ujust install-opentabletdriver    # OpenTabletDriver, für alle Konten
 ujust install-asus                # ASUS-Laptops: ROG Control Center
+kdeconnect-cli --list-devices     # Handys, die KDE Connect sieht
 hostnamectl hostname NAME         # den Computer umbenennen</code></pre>
             <button type="button" class="copy" data-copy>Kopieren</button>
           </div>

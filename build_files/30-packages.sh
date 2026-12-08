@@ -113,6 +113,16 @@ EVERYDAY_PACKAGES=(
     # never ran. Going back to the Flatpak once COSMIC has it means moving the
     # settings too (dconf /org/gnome/deja-dup/ -> the Flatpak's keyfile).
     deja-dup
+    # Phones and cameras plugged in, in COSMIC Files: Android (MTP), iPhone
+    # and iPad (AFC, through usbmuxd and libimobiledevice above) and cameras
+    # (PTP, also an iPhone's photos)
+    gvfs-mtp
+    gvfs-afc
+    gvfs-gphoto2
+    # An Android phone over Wi-Fi (Sterenn OS Tools > Your phone): its
+    # photos, files both ways, its notifications. Its daemon only runs for an
+    # account that linked a phone (50-services.sh)
+    kde-connect
 )
 dnf5 -y install "${EVERYDAY_PACKAGES[@]}"
 

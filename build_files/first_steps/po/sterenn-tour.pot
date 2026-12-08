@@ -274,30 +274,6 @@ msgstr ""
 msgid "Your picture"
 msgstr ""
 
-msgid "Send without a cable"
-msgstr ""
-
-msgid "With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet."
-msgstr ""
-
-msgid "On the phone, scan this code and install LocalSend (Play Store or App Store)."
-msgstr ""
-
-msgid "Open LocalSend here and on the phone, on the same Wi-Fi."
-msgstr ""
-
-msgid "On the phone, pick the photos, then this computer. They arrive in Downloads. It works the other way too."
-msgstr ""
-
-msgid "Open LocalSend"
-msgstr ""
-
-msgid "Without a cable, with LocalSend. Or plug it in and allow file transfer on the phone: it shows up in Files."
-msgstr ""
-
-msgid "Without a cable"
-msgstr ""
-
 msgid "Layout"
 msgstr ""
 
@@ -1246,4 +1222,12 @@ msgid "Then, your session stays open until bedtime, and your parents see the ext
 msgstr ""
 
 msgid "Then, your session stays open, and your parents see the extra time."
+msgstr ""
+
+# Your phone (tools_phone.rs)
+
+msgid "Android or iPhone, with or without a cable: Sterenn OS Tools shows you how."
+msgstr ""
+
+msgid "Get the photos"
 msgstr ""
