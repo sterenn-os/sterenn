@@ -57,6 +57,17 @@ msgstr "Bildschirmzeit"
 msgid "Limit screen time"
 msgstr "Bildschirmzeit begrenzen"
 
+# The row of the days picked on the Screen time tab: {} is a day (Tuesday, written mid-sentence: mardi), "Monday to Friday" or "Mon, Wed, Fri"
+msgid "Screen time: {}"
+msgstr "Bildschirmzeit: {}"
+
+# Under a time's field when what was typed is not a time: as wide as the field and its two buttons (200 px)
+msgid "For example 45 or 1:20."
+msgstr "Zum Beispiel 45 oder 1:20."
+
+msgid "For example 20:45."
+msgstr "Zum Beispiel 20:45."
+
 msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Nur die Zeit vor dem Bildschirm zählt. Hinweise 10, 5 und 1 Minute vor dem Ende."
 
@@ -176,12 +187,6 @@ msgstr "Du kannst dich morgen wieder anmelden."
 
 msgid "You can log in again tomorrow at {}."
 msgstr "Du kannst dich morgen um {} wieder anmelden."
-
-msgid "Type a duration, for example 45 or 1:20."
-msgstr "Gib eine Dauer ein, zum Beispiel 45 oder 1:20."
-
-msgid "Type a time, for example 20:45."
-msgstr "Gib eine Uhrzeit ein, zum Beispiel 20:45."
 
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "Der Jugendschutz erlaubt die Anmeldung gerade nicht. Frag einen Elternteil."
@@ -303,41 +308,21 @@ msgstr "Sperren"
 msgid "Only allowed sites"
 msgstr "Nur erlaubte Websites"
 
-msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
-msgstr "Für die Jüngsten: {} öffnet nur die Websites Ihrer Liste. Online-Spiele, Videoanrufe und VPNs funktionieren nicht."
-
 msgid "Change…"
 msgstr "Ändern…"
-
-msgid "Chosen sites"
-msgstr "Ausgewählte Websites"
-
-msgid "Blocked sites"
-msgstr "Gesperrte Websites"
 
 msgid "Allowed sites"
 msgstr "Erlaubte Websites"
 
-msgid "Social networks"
-msgstr "Soziale Netzwerke"
+# Under a list of allowed sites: what they need is the fonts and libraries many sites load from elsewhere
+msgid "Only these sites open, with what they need to show their pages."
+msgstr "Nur diese Websites öffnen sich, mit dem, was sie zum Anzeigen ihrer Seiten brauchen."
 
-msgid "Social networks and one other site"
-msgstr "Soziale Netzwerke und eine weitere Website"
-
-msgid "Social networks and {} other sites"
-msgstr "Soziale Netzwerke und {} weitere Websites"
+msgid "Once the screen time is used up, only these sites open, with what they need to show their pages."
+msgstr "Ist die Bildschirmzeit aufgebraucht, öffnen sich nur diese Websites, mit dem, was sie zum Anzeigen ihrer Seiten brauchen."
 
 msgid "No app"
 msgstr "Keine App"
-
-msgid "None"
-msgstr "Keine"
-
-msgid "One site"
-msgstr "Eine Website"
-
-msgid "{} sites"
-msgstr "{} Websites"
 
 msgid "None: {} cannot open any site"
 msgstr "Keine: {} kann keine Website öffnen"
@@ -350,6 +335,27 @@ msgstr "Die einzigen Websites, die {name} öffnen kann: {count}"
 
 msgid "Filter exceptions"
 msgstr "Ausnahmen vom Filter"
+
+# The Internet tab: social networks, then the sites the parent blocked (by name, or this caption when there are none)
+msgid "Block social networks"
+msgstr "Soziale Netzwerke sperren"
+
+msgid "Other blocked sites"
+msgstr "Weitere gesperrte Websites"
+
+msgid "None. For a site you want blocked."
+msgstr "Keine. Für eine Website, die Sie sperren möchten."
+
+# {list}: the first three sites, "roblox.com, twitch.tv, x.com"; {count}: how many more
+msgid "{list} and {count} more"
+msgstr "{list} und {count} weitere"
+
+# The Internet tab's section of "Only allowed sites"
+msgid "For the youngest"
+msgstr "Für die Jüngsten"
+
+msgid "{} only opens the sites of your list. Online games, video calls and VPNs do not work."
+msgstr "{} öffnet nur die Websites Ihrer Liste. Online-Spiele, Videoanrufe und VPNs funktionieren nicht."
 
 msgid "None. For a site the filter blocks by mistake."
 msgstr "Keine. Für eine Website, die der Filter zu Unrecht sperrt."
@@ -381,9 +387,6 @@ msgstr "Hinzufügen"
 msgid "This is not the address of a website."
 msgstr "Das ist keine Website-Adresse."
 
-msgid "Ready to use"
-msgstr "Fertige Auswahl"
-
 msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
 msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps"
 
@@ -410,9 +413,6 @@ msgstr "Eine Website wird mit all ihren Adressen gesperrt: youtube.com sperrt au
 
 msgid "These sites open even if the filter blocks them."
 msgstr "Diese Websites öffnen sich, auch wenn der Filter sie sperrt."
-
-msgid "Only these sites open, with the fonts and libraries many sites load from elsewhere."
-msgstr "Nur diese Websites öffnen sich, mit den Schriften und Bibliotheken, die viele Websites anderswo laden."
 
 msgid "today, {}"
 msgstr "heute, {}"
@@ -510,12 +510,6 @@ msgstr "Weniger Zeit"
 msgid "More time"
 msgstr "Mehr Zeit"
 
-msgid "No longer a child…"
-msgstr "Kein Kind mehr…"
-
-msgid "No longer a child"
-msgstr "Kein Kind mehr"
-
 msgid "Remove the rules of {}?"
 msgstr "Regeln von {} entfernen?"
 
@@ -527,6 +521,16 @@ msgstr "Regeln, Bildschirmzeit und Verlauf werden gelöscht. Das Konto, seine Da
 
 msgid "Remove the rules"
 msgstr "Regeln entfernen"
+
+# The last row of a child's Applications tab, under "{}’s account" (the section of Family folder and Link a phone)
+msgid "{}’s account"
+msgstr "Konto von {}"
+
+msgid "When {} has grown up: their account becomes a standard account, with no limit or filter."
+msgstr "Wenn {} erwachsen ist: Das Konto wird ein Standardkonto, ohne Limits und Filter."
+
+msgid "Remove…"
+msgstr "Entfernen…"
 
 # The time left in a child's panel (parental_panel.rs), said to the child
 msgid "{} left"
@@ -859,9 +863,6 @@ msgstr "Die Bildschirmzeit endet um {}."
 msgid "Sites for school for {}"
 msgstr "Websites für die Schule für {}"
 
-msgid "Once the screen time is used up, only these sites open, with the fonts and libraries many sites load from elsewhere."
-msgstr "Ist die Bildschirmzeit aufgebraucht, öffnen sich nur diese Websites, mit den Schriften und Bibliotheken, die viele Websites anderswo laden."
-
 msgid "When screen time is up"
 msgstr "Wenn die Bildschirmzeit um ist"
 
@@ -902,10 +903,7 @@ msgstr "Wochenende"
 msgid "All week"
 msgstr "Jeden Tag"
 
-# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
-msgid "End of screen time"
-msgstr "Ende der Bildschirmzeit"
-
+# When screen time is up (parental_school.rs): the session closes, the applications for school stay, or only a warning
 msgid "Close the session"
 msgstr "Sitzung beenden"
 

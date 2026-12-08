@@ -53,11 +53,12 @@ A criança é avisada antes de a sessão se fechar, como no tempo de tela. Lembr
 A aba **Internet** define o que a criança pode abrir, em todos os navegadores e todos os aplicativos.
 
 - **Bloquear sites inadequados** fica ativado desde o início: conteúdo adulto, apostas e sites maliciosos são bloqueados, e a busca segura é obrigatória.
-- **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
+- **Bloquear as redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
+- **Outros sites bloqueados** adiciona sites de sua escolha. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
-!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Exceções ao filtro, Só sites permitidos e Sites bloqueados. | A aba Internet de uma criança.
+!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Outros sites bloqueados, Exceções ao filtro e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
 
 Um site é bloqueado com todos os seus endereços: `youtube.com` também bloqueia `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 
 1. Na página da criança, abra a aba **Aplicativos**.
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
-3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos.
+3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos. Cada aplicativo fica no lugar até a lista ser aberta de novo.
 
-!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Pasta Família e Conectar um celular. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois em A conta de Léa, Pasta Família, Conectar um celular e Remover as regras. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -156,8 +157,8 @@ Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de 
 ## Quando a criança cresce {#grown-up | A criança cresce}
 Uma criança que cresceu pode manter a conta sem as regras.
 
-1. Clique em **Não é mais uma criança…**, no alto da página da criança.
-2. Leia o que muda e clique em **Remover as regras**.
+1. Na página da criança, abra a aba **Aplicativos**: **Remover as regras** é a última linha dela, abaixo da conta da criança.
+2. Clique em **Remover…**, leia o que muda e clique em **Remover as regras**.
 
 A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativos para aprovar. As regras, o tempo de tela e o histórico dela são apagados. A conta, os arquivos e os aplicativos dela continuam.
 

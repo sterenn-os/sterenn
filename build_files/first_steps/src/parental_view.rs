@@ -17,15 +17,18 @@ impl App {
         caption: Option<String>,
         content: Element<'a, Message>,
     ) -> Element<'a, Message> {
-        self.frame_with(picture, title, caption, None, content)
+        let caption =
+            caption.map(|caption| style::dim_caption(caption).wrapping(Wrapping::Word).into());
+        self.frame_with(picture, title, caption.into_iter().collect(), None, content)
     }
 
-    /// The same, with a button at the end of the header
+    /// The same, with what goes under the title, and a button at the end
+    /// of the header
     pub(super) fn frame_with<'a>(
         &'a self,
         picture: Element<'a, Message>,
         title: String,
-        caption: Option<String>,
+        under: Vec<Element<'a, Message>>,
         action: Option<Element<'a, Message>>,
         content: Element<'a, Message>,
     ) -> Element<'a, Message> {
@@ -35,9 +38,7 @@ impl App {
             space_l,
             ..
         } = theme::spacing();
-        let caption =
-            caption.map(|caption| style::dim_caption(caption).wrapping(Wrapping::Word).into());
-        let header = style::page_header_with(picture, title, caption.into_iter().collect(), action);
+        let header = style::page_header_with(picture, title, under, action);
         // (the way up has its own padding; without it, the same space)
         let top = match self.up() {
             Some(up) => style::below_up_link(up, header),
@@ -121,16 +122,16 @@ pub(super) fn two_lines<'a>(first: impl Into<String>, caption: String) -> Elemen
         .into()
 }
 
-/// What a child's blocked sites are: "Social networks and 2 other sites"
+/// The sites a parent blocked, by name: "roblox.com, twitch.tv", then
+/// how many more past three
 fn blocked_caption(rules: &Rules) -> String {
-    let count = rules.blocked_sites.len();
-    match (rules.block_social, count) {
-        (true, 0) => tr("Social networks").to_owned(),
-        (true, 1) => tr("Social networks and one other site").to_owned(),
-        (true, _) => fill(tr("Social networks and {} other sites"), &count.to_string()),
-        (false, 0) => tr("None").to_owned(),
-        (false, 1) => tr("One site").to_owned(),
-        (false, _) => fill(tr("{} sites"), &count.to_string()),
+    let names: Vec<&str> = rules.blocked_sites.iter().map(String::as_str).collect();
+    match names.len() {
+        0 => tr("None. For a site you want blocked.").to_owned(),
+        1..=3 => names.join(", "),
+        count => tr("{list} and {count} more")
+            .replace("{list}", &names[..3].join(", "))
+            .replace("{count}", &(count - 3).to_string()),
     }
 }
 
@@ -199,9 +200,22 @@ fn days_title(days: Days) -> String {
     }
 }
 
+/// The days in the middle of a sentence ("Screen time: Tuesday"): with a
+/// small letter in the languages that write them so (mardi, martes...)
+fn mid_sentence(title: String) -> String {
+    if !matches!(i18n::language(), Some("fr" | "es" | "it" | "pt_BR")) {
+        return title;
+    }
+    let mut chars = title.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_lowercase().chain(chars).collect()
+    })
+}
+
 /// A day's tile, or the round button of several days at once: the colors
 /// of a standard button, seen in the light theme too; what is picked is
-/// outlined in the accent color
+/// tinted and outlined in the accent color (style::picked_ground), the
+/// keyboard focus a ring around it
 fn day_style(picked: bool, round: bool) -> theme::Button {
     fn style(
         (picked, round): (bool, bool),
@@ -211,14 +225,17 @@ fn day_style(picked: bool, round: bool) -> theme::Button {
     ) -> widget::button::Style {
         let cosmic = theme.cosmic();
         let mut style = widget::button::Style::new();
-        style.background = Some(cosmic::iced::Background::Color(
-            if hover {
-                cosmic.button.hover
-            } else {
-                cosmic.button.base
-            }
-            .into(),
-        ));
+        let ground: cosmic::iced::Color = if hover {
+            cosmic.button.hover
+        } else {
+            cosmic.button.base
+        }
+        .into();
+        style.background = Some(cosmic::iced::Background::Color(if picked {
+            style::picked_ground(ground, cosmic.accent.base.into())
+        } else {
+            ground
+        }));
         style.border_radius = if round {
             cosmic.corner_radii.radius_xl.into()
         } else {
@@ -255,11 +272,16 @@ fn short_duration(minutes: u32) -> String {
     }
 }
 
-/// The Family folder that the accounts share (family_folder.rs): whether
-/// the child may add and change files there, or only open them; and
-/// whether the child may link a phone (Control Center > Your phone). A
-/// change counts from the child's next login.
-fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
+/// The child's account: the Family folder that the accounts share
+/// (family_folder.rs), whether the child may add and change files there, or
+/// only open them; whether the child may link a phone (Control Center >
+/// Your phone), a change counting from the child's next login; and the
+/// rules removed once the child has grown up (parental_remove.rs)
+fn account_section<'a>(
+    account: &Account,
+    rules: &Rules,
+    remove: Option<Element<'a, Message>>,
+) -> Element<'a, Message> {
     let switch = |icon: &'static str,
                   title: &'static str,
                   caption: &'static str,
@@ -277,6 +299,7 @@ fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> 
         )
     };
     settings::section()
+        .title(fill(tr("{}’s account"), &account.name))
         .add(switch(
             "folder-family",
             "Family folder",
@@ -291,6 +314,7 @@ fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> 
             rules.phone,
             Message::Phone,
         ))
+        .add_maybe(remove)
         .into()
 }
 
@@ -364,6 +388,29 @@ pub(super) fn avatar<'a>(account: &Account, size: u16) -> Element<'a, Message> {
             .size(size)
             .into(),
     }
+}
+
+/// A time's - and + buttons and its field (stepper), side by side
+pub(super) const STEPPER_WIDTH: f32 = 32.0 + 4.0 + 128.0 + 4.0 + 32.0;
+/// The room under it, one line of caption
+const ERROR_ROOM: f32 = 2.0 + 17.0;
+
+/// Under a time's field: what to type instead of a time that could not be
+/// read, in the warning color, as wide as the field and its buttons (the
+/// tests check that it fits); the same room without it
+fn error_room<'a>(wrong: Option<String>) -> Element<'a, Message> {
+    text::caption(wrong.unwrap_or_default())
+        .class(theme::Text::Custom(|theme| {
+            cosmic::iced::widget::text::Style {
+                color: Some(theme.cosmic().warning_color().into()),
+                ..Default::default()
+            }
+        }))
+        .wrapping(Wrapping::None)
+        .center()
+        .width(Length::Fixed(STEPPER_WIDTH))
+        .height(Length::Fixed(ERROR_ROOM - 2.0))
+        .into()
 }
 
 /// A value between a - and a + button. A focused button's ring is drawn
@@ -468,38 +515,45 @@ impl App {
             Some(Message::Rules(rules))
         };
         // - and + by 15 minutes, and the value itself can be typed in
-        // (days picked with different times: an empty field that says so)
+        // (days picked with different times: an empty field that says so).
+        // Under it, the room for what to type instead of a time that could
+        // not be read: the row does not grow when it shows.
         let minutes_button = |field: Field| -> Element<'_, Message> {
             let (varies, shown) = match (&self.editing, field.shown(&rules)) {
                 (Some((editing, typed)), _) if *editing == field => ("", typed.clone()),
                 (_, Some(value)) => ("", field.show(value)),
                 (_, None) => (tr("Varies"), String::new()),
             };
-            stepper(
-                widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
-                    .name(tr("Less time"))
-                    .tooltip(tr("Less time"))
-                    .on_press(Message::Step(field, false)),
-                // A visible field, so that it shows it can be typed in
-                style::text_field(varies, shown)
-                    .select_on_focus(true)
-                    .on_input(move |typed| Message::Edit(field, typed))
-                    .on_submit(|_| Message::Commit)
-                    .on_unfocus(Message::Commit)
-                    .width(Length::Fixed(128.0)),
-                widget::button::icon(widget::icon::from_name("list-add-symbolic"))
-                    .name(tr("More time"))
-                    .tooltip(tr("More time"))
-                    .on_press(Message::Step(field, true)),
-            )
-        };
-
-        // What to type instead, under a time that could not be read
-        let wrong = |field: Field| {
-            self.wrong
+            let wrong = self
+                .wrong
                 .as_ref()
                 .filter(|(child, wrong, _)| *child == user && *wrong == field)
-                .map(|(_, _, instead)| instead.as_str())
+                .map(|(_, _, instead)| instead.clone());
+            // A visible field, so that it shows it can be typed in
+            let mut typed = style::text_field(varies, shown)
+                .select_on_focus(true)
+                .on_input(move |typed| Message::Edit(field, typed))
+                .on_submit(|_| Message::Commit)
+                .on_unfocus(Message::Commit)
+                .width(Length::Fixed(128.0));
+            if wrong.is_some() {
+                typed = typed.error("");
+            }
+            widget::column::with_capacity(2)
+                .spacing(2)
+                .push(stepper(
+                    widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
+                        .name(tr("Less time"))
+                        .tooltip(tr("Less time"))
+                        .on_press(Message::Step(field, false)),
+                    typed,
+                    widget::button::icon(widget::icon::from_name("list-add-symbolic"))
+                        .name(tr("More time"))
+                        .tooltip(tr("More time"))
+                        .on_press(Message::Step(field, true)),
+                ))
+                .push(error_room(wrong))
+                .into()
         };
 
         let mut screen = settings::section().add(style::switch_row(
@@ -553,11 +607,14 @@ impl App {
                         .spacing(theme::spacing().space_xxs)
                         .into(),
                 ]))
-                .add(style::with_field_error(
+                .add(
                     settings::item_row(vec![
                         widget::column::with_capacity(2)
                             .spacing(theme::spacing().space_xxxs)
-                            .push(style::row_title(days_title(self.days)))
+                            .push(style::row_title(fill(
+                                tr("Screen time: {}"),
+                                &mid_sentence(days_title(self.days)),
+                            )))
                             .push(
                                 widget::row::with_children(groups)
                                     .spacing(theme::spacing().space_xxs),
@@ -567,8 +624,7 @@ impl App {
                         minutes_button(Field::Limit(self.days)),
                     ])
                     .spacing(space_s),
-                    wrong(Field::Limit(self.days)),
-                ));
+                );
         }
 
         // Bedtime, on a tab of its own (the tab names it)
@@ -587,14 +643,11 @@ impl App {
         ));
         if rules.bedtime_enabled {
             let start = |title: &str, caption: &str, field: Field| {
-                style::with_field_error(
-                    settings::item_row(vec![
-                        two_lines(title, caption.to_owned()),
-                        minutes_button(field),
-                    ])
-                    .spacing(space_s),
-                    wrong(field),
-                )
+                settings::item_row(vec![
+                    two_lines(title, caption.to_owned()),
+                    minutes_button(field),
+                ])
+                .spacing(space_s)
             };
             bedtime = bedtime
                 .add(start(
@@ -607,13 +660,18 @@ impl App {
                     tr("No school the next day"),
                     Field::BedtimeStartWeekend,
                 ))
-                .add(style::with_field_error(
-                    titled(
-                        tr("Until the morning, at"),
+                .add(
+                    settings::item_row(vec![
+                        // In line with the field, above the room under it
+                        widget::column::with_capacity(2)
+                            .push(style::row_title(tr("Until the morning, at")))
+                            .push(widget::space::vertical().height(ERROR_ROOM))
+                            .width(Length::Fill)
+                            .into(),
                         minutes_button(Field::BedtimeEnd),
-                    ),
-                    wrong(Field::BedtimeEnd),
-                ));
+                    ])
+                    .spacing(space_s),
+                );
         }
 
         // The lists of sites, each on a page of its own
@@ -645,46 +703,62 @@ impl App {
             tr("Block unsuitable websites"),
             flip(rules.web_filter, |r, v| r.web_filter = v),
         ))
-        // The filter's exceptions, under it: only while it decides what
-        // opens (with "Only allowed sites", the list does)
+        // The social networks, the sites the parent blocked and the
+        // filter's exceptions: only while everything else opens (with "Only
+        // allowed sites", the list decides)
+        .add_maybe((!rules.only_allowed).then(|| {
+            style::switch_row(
+                settings::item_row(vec![
+                    two_lines(
+                        tr("Block social networks"),
+                        tr("TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications").to_owned(),
+                    ),
+                    toggle(rules.block_social, |r, v| r.block_social = v).into(),
+                ])
+                .spacing(space_s),
+                tr("Block social networks"),
+                flip(rules.block_social, |r, v| r.block_social = v),
+            )
+        }))
+        .add_maybe((!rules.only_allowed).then(|| {
+            settings::item_row(vec![
+                two_lines(tr("Other blocked sites"), blocked_caption(&rules)),
+                modify(SiteList::Blocked),
+            ])
+            .spacing(space_s)
+        }))
         .add_maybe((rules.web_filter && !rules.only_allowed).then(|| {
             settings::item_row(vec![
                 two_lines(tr("Filter exceptions"), exceptions_caption(&rules)),
                 modify(SiteList::Exceptions),
             ])
             .spacing(space_s)
-        }))
-        .add(style::switch_row(
-            settings::item_row(vec![
-                two_lines(
-                    tr("Only allowed sites"),
-                    fill(
-                        tr("For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."),
-                        &account.name,
+        }));
+        // Only the sites of a list, with the list under it
+        let youngest = settings::section()
+            .title(tr("For the youngest"))
+            .add(style::switch_row(
+                settings::item_row(vec![
+                    two_lines(
+                        tr("Only allowed sites"),
+                        fill(
+                            tr("{} only opens the sites of your list. Online games, video calls and VPNs do not work."),
+                            &account.name,
+                        ),
                     ),
-                ),
-                toggle(rules.only_allowed, |r, v| r.only_allowed = v).into(),
-            ])
-            .spacing(space_s),
-            tr("Only allowed sites"),
-            flip(rules.only_allowed, |r, v| r.only_allowed = v),
-        ));
-        // One list, after the way Internet works: everything opens but the
-        // blocked sites, or only the allowed ones (with "Only allowed sites")
-        let chosen = settings::section().title(tr("Chosen sites")).add(
-            if rules.only_allowed {
+                    toggle(rules.only_allowed, |r, v| r.only_allowed = v).into(),
+                ])
+                .spacing(space_s),
+                tr("Only allowed sites"),
+                flip(rules.only_allowed, |r, v| r.only_allowed = v),
+            ))
+            .add_maybe(rules.only_allowed.then(|| {
                 settings::item_row(vec![
                     two_lines(tr("Allowed sites"), allowed_caption(&rules, &account.name)),
                     modify(SiteList::Allowed),
                 ])
-            } else {
-                settings::item_row(vec![
-                    two_lines(tr("Blocked sites"), blocked_caption(&rules)),
-                    modify(SiteList::Blocked),
-                ])
-            }
-            .spacing(space_s),
-        );
+                .spacing(space_s)
+            }));
 
         // One tab at a time, so that the page fits without scrolling. Five
         // tabs: hardly any room kept on their sides, and short names (the
@@ -704,19 +778,20 @@ impl App {
             Tab::Bedtime => content.push(bedtime),
             Tab::Apps => content
                 .push(self.apps_section(account, &rules))
-                .push(family_section(account, &rules)),
-            Tab::Internet => content.push(internet).push(chosen),
+                .push(account_section(account, &rules, self.remove_row(account))),
+            Tab::Internet => content.push(internet).push(youngest),
             Tab::History => content.push(self.history(account, &rules)),
         };
+        // Past the limit with only a warning: "· 25 min over" in the
+        // warning color, as on the first page
         let (caption, _, over) = today(account, self.now.as_ref());
-        let caption = match over {
-            Some(over) => format!("{caption} · {over}"),
-            None => caption,
-        };
+        let under = widget::row::with_capacity(2)
+            .push(style::dim_caption(caption))
+            .push_maybe(over.map(|over| warning_word(format!(" · {over}"))));
         self.frame_with(
             avatar(account, 44),
             account.name.clone(),
-            Some(caption),
+            vec![under.into()],
             self.header_actions(account),
             content.into(),
         )

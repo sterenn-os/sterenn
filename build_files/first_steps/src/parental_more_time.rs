@@ -81,23 +81,18 @@ impl App {
         }
     }
 
-    /// The buttons of a child's page header: more time, when a limit or
-    /// bedtime applies, and "No longer a child…"
+    /// The button of a child's page header, the everyday action: more
+    /// time, when a limit or bedtime applies
     pub(super) fn header_actions(&self, account: &Account) -> Option<Element<'_, Message>> {
-        let remove = self.remove_button(account)?;
         let rules = account.rules.as_ref()?;
-        let more_time = (rules.limit_enabled || rules.bedtime_enabled).then(|| {
-            widget::button::standard(tr("More time…")).on_press_maybe(
-                (!self.saving && !self.busy).then(|| Message::OpenMoreTime(account.user.clone())),
-            )
-        });
-        Some(
-            widget::row::with_capacity(2)
-                .spacing(theme::spacing().space_xs)
-                .push_maybe(more_time)
-                .push(remove)
-                .into(),
-        )
+        (rules.limit_enabled || rules.bedtime_enabled).then(|| {
+            widget::button::standard(tr("More time…"))
+                .on_press_maybe(
+                    (!self.saving && !self.busy)
+                        .then(|| Message::OpenMoreTime(account.user.clone())),
+                )
+                .into()
+        })
     }
 
     /// The child's window: a parent gives more time with their password

@@ -280,6 +280,9 @@ struct App {
     /// The suggested age of the applications that declare one, by id
     ages: BTreeMap<String, u8>,
     search: String,
+    /// The applications allowed when the list opened: the rows stay in
+    /// their group while ticked and unticked (parental_apps_page.rs)
+    grouped: Option<BTreeSet<String>>,
     /// A site being typed in a list of sites, and whether it was not a
     /// site's name when added
     site: String,
@@ -287,7 +290,7 @@ struct App {
     /// The sites refused lately to the child shown ("Only allowed sites"),
     /// and when ("today, 16:42")
     refused: Vec<(String, String)>,
-    /// The child account whose rules "No longer a child…" asks about
+    /// The child account whose rules "Remove…" asks about
     removing: Option<String>,
     /// What did not work, until closed or done again
     card: Option<Card<Retry>>,
@@ -471,6 +474,7 @@ impl Application for App {
             launchers: Vec::new(),
             ages: BTreeMap::new(),
             search: String::new(),
+            grouped: None,
             site: String::new(),
             site_invalid: false,
             refused: Vec::new(),
@@ -523,6 +527,10 @@ impl Application for App {
                 self.accounts_read = true;
                 self.now = Now::read();
                 self.code.exists = parental_code::has_code();
+                // Opened on the list of applications
+                if matches!(self.page, Page::Apps(_)) && self.grouped.is_none() {
+                    self.group_apps();
+                }
                 // Opened on a tab of a child's page: once its account is
                 // read (the history needs its days)
                 if let Mode::Parent { tab, .. } = &mut self.mode
@@ -835,10 +843,11 @@ impl Application for App {
                         return self.update(Message::Rules(rules));
                     }
                     None => {
+                        // Under the field, as wide as it and its buttons
                         let instead = if field.is_clock() {
-                            tr("Type a time, for example 20:45.")
+                            tr("For example 20:45.")
                         } else {
-                            tr("Type a duration, for example 45 or 1:20.")
+                            tr("For example 45 or 1:20.")
                         };
                         self.wrong = self
                             .shown_user()
@@ -854,6 +863,7 @@ impl Application for App {
             Message::OpenApps(user) => {
                 self.search.clear();
                 self.page = Page::Apps(user);
+                self.group_apps();
                 if self.apps.is_none() {
                     return load_apps();
                 }
@@ -881,13 +891,6 @@ impl Application for App {
             }
             Message::AddSite => return self.add_site(),
             Message::RemoveSite(site) => return self.remove_site(site),
-            Message::BlockSocial(on) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                rules.block_social = on;
-                return self.update(Message::Rules(rules));
-            }
             Message::History(message) => return self.history_update(message),
             Message::AllowRefused(site) => return self.allow_refused(site),
             Message::AppsEnabled(on) => return self.apps_enabled(on),

@@ -100,11 +100,9 @@ pub(super) enum Message {
     AddSite,
     /// A site removed from the list shown
     RemoveSite(String),
-    /// "Social networks" ticked or unticked
-    BlockSocial(bool),
     /// "Allow" next to a site refused lately
     AllowRefused(String),
-    /// "No longer a child…"
+    /// "Remove the rules", once a child has grown up
     Remove(parental_remove::Remove),
     /// The history tab's controls
     History(parental_history::HistoryMessage),

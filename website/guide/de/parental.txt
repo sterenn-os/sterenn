@@ -53,11 +53,12 @@ Das Kind wird gewarnt, bevor sich die Sitzung schließt, wie bei der Bildschirmz
 Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser und jeder App.
 
 - **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
-- **Gesperrte Websites** fügt eigene Websites hinzu. Die fertige Liste **Soziale Netzwerke** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
+- **Soziale Netzwerke sperren** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
+- **Weitere gesperrte Websites** fügt eigene Websites hinzu. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt.
-- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
+- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste, eingestellt unter **Erlaubte Websites** gleich darunter. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
 
-!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites. | Der Reiter Internet eines Kindes.
+!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, Weitere gesperrte Websites, Ausnahmen vom Filter und, für die Jüngsten, Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
 
 Eine Website wird mit allen ihren Adressen gesperrt: `youtube.com` sperrt auch `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Mit **Von Eltern freigegebene Apps** nutzt das Kind nur die Apps, die Sie angeha
 
 1. Öffnen Sie auf der Seite des Kindes den Reiter **Apps**.
 2. Klicken Sie neben **Erlaubte Apps** auf **Auswählen…**.
-3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
+3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller. Eine App bleibt an ihrem Platz, bis die Liste wieder geöffnet wird.
 
-!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Ordner „Familie“ und Ein Handy verbinden. | Der Reiter Apps eines Kindes.
+!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann unter Konto von Léa Ordner „Familie“, Ein Handy verbinden und Regeln entfernen. | Der Reiter Apps eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -156,8 +157,8 @@ Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der
 ## Wenn ein Kind groß wird {#grown-up | Ein Kind wird groß}
 Ein groß gewordenes Kind kann sein Konto ohne die Regeln behalten.
 
-1. Klicken Sie oben auf der Seite des Kindes auf **Kein Kind mehr…**.
-2. Lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
+1. Öffnen Sie auf der Seite des Kindes den Reiter **Apps**: **Regeln entfernen** ist seine letzte Zeile, unter dem Konto des Kindes.
+2. Klicken Sie auf **Entfernen…**, lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
 
 Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugebende Apps. Seine Regeln, seine Bildschirmzeit und sein Verlauf werden gelöscht. Das Konto, seine Dateien und seine Apps bleiben.
 

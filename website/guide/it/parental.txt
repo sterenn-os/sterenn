@@ -53,11 +53,12 @@ Il bambino viene avvisato prima che la sessione si chiuda, come per il tempo di 
 La scheda **Internet** stabilisce cosa può aprire il bambino, in ogni browser e in ogni app.
 
 - **Blocca i siti non adatti** è attivo fin dall'inizio: i contenuti per adulti, il gioco d'azzardo e i siti malevoli sono bloccati, e la ricerca sicura è imposta.
-- **Siti bloccati** aggiunge siti a tua scelta. L'elenco già pronto **Social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
+- **Blocca i social network** blocca TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e altri, siti web e app.
+- **Altri siti bloccati** aggiunge siti a tua scelta. Un messaggio avvisa il bambino quando prova ad aprire un sito che hai bloccato.
 - **Eccezioni al filtro** lascia passare un sito che il filtro blocca per errore.
-- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
+- **Solo siti consentiti**, per i più piccoli: il bambino apre solo i siti del tuo elenco, impostato in **Siti consentiti** subito sotto. I siti **Bloccati di recente** si aggiungono con un clic. I giochi online, le videochiamate e le VPN non funzionano. Un messaggio avvisa il bambino quando un sito non è nel tuo elenco.
 
-!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati. | La scheda Internet di un bambino.
+!shot parental-internet | La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Blocca i social network, Altri siti bloccati, Eccezioni al filtro e, per i più piccoli, Solo siti consentiti. | La scheda Internet di un bambino.
 
 Un sito viene bloccato con tutti i suoi indirizzi: `youtube.com` blocca anche `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 
 1. Nella pagina del bambino, apri la scheda **App**.
 2. Fai clic su **Scegli…** accanto a **App consentite**.
-3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima.
+3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima. Ogni app resta al suo posto finché non riapri l'elenco.
 
-!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Cartella Famiglia e Collegare un telefono. | La scheda App di un bambino.
+!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi in L'account di Léa, Cartella Famiglia, Collegare un telefono e Rimuovi le regole. | La scheda App di un bambino.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
 
@@ -156,8 +157,8 @@ Quando il tempo è finito o è ora di andare a letto, la sessione si chiude, e l
 ## Quando un bambino cresce {#grown-up | Un bambino cresce}
 Un bambino cresciuto può tenere il suo account senza le regole.
 
-1. Fai clic su **Non è più un bambino…**, in alto nella pagina del bambino.
-2. Leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
+1. Nella pagina del bambino, apri la scheda **App**: **Rimuovi le regole** è la sua ultima riga, sotto l'account del bambino.
+2. Fai clic su **Rimuovi…**, leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
 
 L'account diventa un account standard, senza limite di tempo, senza filtro e senza app da approvare. Le sue regole, il suo tempo di utilizzo e la sua cronologia vengono eliminati. L'account, i suoi file e le sue app restano.
 

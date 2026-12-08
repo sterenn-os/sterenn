@@ -53,11 +53,12 @@ El niño recibe un aviso antes de que se cierre la sesión, como con el tiempo d
 La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegadores y todas las aplicaciones.
 
 - **Bloquear sitios web inapropiados** está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.
-- **Sitios bloqueados** añade tus propios sitios. La lista ya preparada **Redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
+- **Bloquear las redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
+- **Otros sitios bloqueados** añade tus propios sitios. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
-- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
+- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
 
-!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Excepciones al filtro, Solo sitios permitidos y Sitios bloqueados. | La pestaña Internet de un niño.
+!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Bloquear las redes sociales, Otros sitios bloqueados, Excepciones al filtro y, para los más pequeños, Solo sitios permitidos. | La pestaña Internet de un niño.
 
 Un sitio se bloquea con todas sus direcciones: `youtube.com` también bloquea `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 
 1. En la página del niño, abre la pestaña **Aplicaciones**.
 2. Haz clic en **Elegir…** junto a **Aplicaciones permitidas**.
-3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido.
+3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido. Cada aplicación se queda en su sitio hasta que vuelves a abrir la lista.
 
-!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego Carpeta Familia y Vincular un móvil. | La pestaña Aplicaciones de un niño.
+!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego, en La cuenta de Léa, Carpeta Familia, Vincular un móvil y Quitar las reglas. | La pestaña Aplicaciones de un niño.
 
 Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
 
@@ -156,8 +157,8 @@ Cuando se acaba el tiempo o llega la hora de dormir, la sesión se cierra, y la 
 ## Cuando un niño crece {#grown-up | Un niño crece}
 Un niño que ya es mayor puede conservar su cuenta sin las reglas.
 
-1. Haz clic en **Ya no es un niño…**, arriba de la página del niño.
-2. Lee lo que cambia y haz clic en **Quitar las reglas**.
+1. En la página del niño, abre la pestaña **Aplicaciones**: **Quitar las reglas** es su última fila, bajo la cuenta del niño.
+2. Haz clic en **Quitar…**, lee lo que cambia y haz clic en **Quitar las reglas**.
 
 La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro y sin aplicaciones que validar. Sus reglas, su tiempo de pantalla y su historial se borran. La cuenta, sus archivos y sus aplicaciones se quedan.
 

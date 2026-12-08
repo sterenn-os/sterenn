@@ -53,11 +53,12 @@ L'enfant est prévenu avant que sa session se ferme, comme pour le temps d'écra
 L'onglet **Internet** règle ce que l'enfant peut ouvrir, dans tous les navigateurs et toutes les applications.
 
 - **Bloquer les sites inadaptés** est activé dès le départ : les contenus pour adultes, les jeux d'argent et les sites malveillants sont bloqués, et la recherche sécurisée est imposée.
-- **Sites bloqués** ajoute vos propres sites. La liste toute prête **Réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
+- **Bloquer les réseaux sociaux** bloque TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit et d'autres, sites et applications.
+- **Autres sites bloqués** ajoute vos propres sites. Un message prévient l'enfant quand il essaie d'ouvrir un site que vous avez bloqué.
 - **Exceptions au filtre** laisse passer un site que le filtre bloque par erreur.
-- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Un message prévient l'enfant quand un site n'est pas dans votre liste.
+- **Seulement les sites autorisés**, pour les plus jeunes : l'enfant n'ouvre que les sites de votre liste, réglée dans **Sites autorisés** juste en dessous. Les sites **Bloqués récemment** s'y ajoutent d'un clic. Les jeux en ligne, les appels vidéo et les VPN ne marchent pas. Un message prévient l'enfant quand un site n'est pas dans votre liste.
 
-!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Exceptions au filtre, Seulement les sites autorisés et Sites bloqués. | L'onglet Internet d'un enfant.
+!shot parental-internet | L'onglet Internet de Léa : Bloquer les sites inadaptés est activé, puis Bloquer les réseaux sociaux, Autres sites bloqués, Exceptions au filtre et, pour les plus jeunes, Seulement les sites autorisés. | L'onglet Internet d'un enfant.
 
 Un site est bloqué avec toutes ses adresses : `youtube.com` bloque aussi `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 
 1. Sur la page de l'enfant, ouvrez l'onglet **Applications**.
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
-3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite.
+3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite. Une application reste à sa place jusqu'à la prochaine ouverture de la liste.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Dossier Famille et Relier un téléphone. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone et Retirer les règles. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -156,8 +157,8 @@ Quand le temps est écoulé ou qu'il est l'heure du coucher, la session se ferme
 ## Quand un enfant grandit {#grown-up | Un enfant grandit}
 Un enfant devenu grand peut garder son compte sans les règles.
 
-1. Cliquez sur **Ce n'est plus un enfant…** en haut de la page de l'enfant.
-2. Lisez ce qui change, puis cliquez sur **Retirer les règles**.
+1. Sur la page de l'enfant, ouvrez l'onglet **Applications** : **Retirer les règles** est sa dernière ligne, sous le compte de l'enfant.
+2. Cliquez sur **Retirer…**, lisez ce qui change, puis cliquez sur **Retirer les règles**.
 
 Le compte devient un compte standard, sans limite de temps, sans filtre et sans applications à valider. Ses règles, son temps d'écran et son historique sont effacés. Le compte, ses fichiers et ses applications restent.
 

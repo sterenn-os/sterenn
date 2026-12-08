@@ -73,6 +73,9 @@ Few sizes, so that the windows of the product line up:
   the control on the right.
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
   of tiles.
+- What is picked never looks like the keyboard focus: a picked tile or
+  day has a tinted ground (`style::picked_ground`) and an accent border,
+  the focus is a ring around the button.
 - A tool in a page of tools is a 56 px row in COSMIC's list box
   (`tools_menu.rs`): a 32 px symbol, its name and its state on one line
   each, the tool's own action (Check now, Set up, Clean up…), then the
@@ -179,7 +182,8 @@ Few sizes, so that the windows of the product line up:
 - Something typed that cannot be taken is said under its field, inside its
   row, in the warning color (`style::with_field_error`), until the next
   change. The parental code's and password's steps say it the same way,
-  centered under the digits.
+  centered under the digits. Under a time's field (Parental controls),
+  the room for it is kept, so that the row does not grow when it shows.
 - An action that did not work opens the failure card or dialog
   (`failure.rs`).
 - A toast only says that something went well, with Undo or Open when

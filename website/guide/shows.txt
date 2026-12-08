@@ -37,9 +37,9 @@ parental-family          Who uses this computer?; Between 2 h and 3; Add a child
 parental-controls        Child accounts; Web filter on; Add a child account; Parental code
 parental-add-child       Add a child account; Apps for children; Everything can be changed afterwards
 parental-controls-child  Limit screen time; Bedtime; When screen time is up; !No limits
-parental-apps            Applications validated by a parent; Family folder; !No limits
+parental-apps            Applications validated by a parent; Family folder; Remove the rules; !No limits
 parental-apps-list       Applications of Léa; Age suggested by the app store; Firefox; 13+; !0 allowed out of
-parental-internet        Block unsuitable websites; Filter exceptions; Blocked sites; !No limits
+parental-internet        Block unsuitable websites; Block social networks; Other blocked sites; Filter exceptions; !No limits
 parental-history         History; Most used applications; Average; !No limits
 parental-checkup         Family check-up; No backup of your files; Passwords; Computer start
 parental-more-time       More time for Tom; 15 min; No limit; will close at; A parent confirms

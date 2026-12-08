@@ -351,11 +351,25 @@ pub fn above_buttons<'a, M: 'static>(
         .into()
 }
 
+/// The ground of a picked tile or day: its own ground with a fifth of the
+/// accent color, so that a pick never looks like the keyboard focus (a
+/// ring). White words keep more than 4.5:1 on it in the dark theme.
+pub fn picked_ground(ground: Color, accent: Color) -> Color {
+    let mix = |own: f32, accent: f32| own * 0.8 + accent * 0.2;
+    Color {
+        r: mix(ground.r, accent.r),
+        g: mix(ground.g, accent.g),
+        b: mix(ground.b, accent.b),
+        a: ground.a,
+    }
+}
+
 /// A tile (the web apps, the tour's origin cards, the kinds of
-/// apps): a settings-row background, an accent border when chosen, a little
-/// lighter under the mouse, and with the keyboard focus the ring of
-/// COSMIC's buttons around it (a custom style is told whether the button
-/// has the keyboard focus, not whether it is selected)
+/// apps): a settings-row background, tinted with an accent border when
+/// chosen (`picked_ground`), a little lighter under the mouse, and with the
+/// keyboard focus the ring of COSMIC's buttons around it (a custom style is
+/// told whether the button has the keyboard focus, not whether it is
+/// selected)
 pub fn tile_style(selected: bool) -> theme::Button {
     fn style(
         selected: bool,
@@ -366,14 +380,17 @@ pub fn tile_style(selected: bool) -> theme::Button {
         let cosmic = theme.cosmic();
         let component = &theme.current_container().component;
         let mut style = cosmic::widget::button::Style::new();
-        style.background = Some(cosmic::iced::Background::Color(
-            if hover {
-                component.hover
-            } else {
-                component.base
-            }
-            .into(),
-        ));
+        let ground: Color = if hover {
+            component.hover
+        } else {
+            component.base
+        }
+        .into();
+        style.background = Some(cosmic::iced::Background::Color(if selected {
+            picked_ground(ground, cosmic.accent.base.into())
+        } else {
+            ground
+        }));
         style.border_radius = cosmic.corner_radii.radius_s.into();
         style.text_color = Some(component.on.into());
         style.icon_color = Some(if selected {
