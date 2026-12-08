@@ -775,14 +775,14 @@ grep -qx 'Exec=/usr/libexec/sterenn-first-steps-autostart' \
     /etc/xdg/autostart/io.github.sterenn_os.FirstSteps.desktop
 test -f /usr/share/applications/io.github.sterenn_os.FirstSteps.desktop
 test -f /usr/share/icons/hicolor/scalable/apps/sterenn-welcome.svg
-# Color icons of the tour pages (build_files/first_steps/src/main.rs), found
-# in the Sterenn OS icon theme (its layer, Tela) or hicolor
-for icon in sterenn-welcome sterenn-tour-store sterenn-tour-computer sterenn-tour-keyboard \
-    sterenn-tour-files sterenn-tour-accessibility sterenn-tour-passwords \
+# Icons of the tour pages (build_files/first_steps/src/main.rs): the apps'
+# own, in color, and the symbols of a child's rules drawn for Sterenn OS,
+# found in the Sterenn OS icon theme (its layer, Tela) or hicolor
+for icon in sterenn-welcome sterenn-tour-store sterenn-tour-keyboard \
+    sterenn-tour-files sterenn-tour-passwords \
     sterenn-update sterenn-parental-controls sterenn-tools com.system76.CosmicStore \
     webapp-manager org.mozilla.firefox steam cs-tiling org.gnome.Terminal \
-    sterenn-tour-time sterenn-tour-disc sterenn-tour-bedtime \
-    sterenn-tour-more-time sterenn-tour-web-filter; do
+    sterenn-time-left-symbolic sterenn-more-time-symbolic sterenn-web-filter-symbolic; do
     [[ -n "$(find /usr/share/icons/sterenn /usr/share/icons/Tela-circle-4f8dff \
         /usr/share/icons/hicolor -name "${icon}.svg" -print -quit)" ]] \
         || { echo "Tour icon ${icon} not found" >&2; exit 1; }

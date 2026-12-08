@@ -170,6 +170,17 @@ Few sizes, so that the windows of the product line up:
   what the command would. The one exception is the note of the
   Development list of Install apps, whose readers are developers.
 
+## Symbols and icons
+
+- What starts a row is a symbol of the icon theme: on an accent disc
+  (`style::icon_disc`, 32 px) in the tours, in Parental controls and on
+  Control Center's pages of tools, alone in a tool's own rows
+  (`common::state_icon`). A symbol the theme does not have is drawn on its
+  grid, 16 px with lines 2 px wide (`branding/icons/build.py`).
+- An app's own icon stands only for that app: in a list of apps, among the
+  apps a tour shows, on its launcher. A folder keeps the icon COSMIC Files
+  gives it, and a person their picture.
+
 ## Buttons and links
 
 - Every button, pill and text field is 32 px high, COSMIC's standard
@@ -296,3 +307,5 @@ Few sizes, so that the windows of the product line up:
   fields apart).
 - A window that ends without `sterenn_apps::quit`.
 - An SVG filter in a picture of `system_files`.
+- A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol
+  goes.

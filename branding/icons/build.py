@@ -424,17 +424,8 @@ TILING = tela_app(
     '<rect x="33" y="33" width="15" height="14" rx="2.5" fill="#fff" opacity=".45"/>'
 )
 
-# The first steps tour's page icons, in the same style as the dock buttons
-# (and the Keyboard shortcuts app's icon)
-# Your computer: a screen on its stand
-TOUR_COMPUTER = tela_app(
-    '<path d="M27.5 43h9l1.5 5h-12z" fill="#fff" opacity=".45"/>'
-    '<rect x="21" y="47" width="22" height="3.4" rx="1.7" fill="#fff"/>'
-    '<rect x="14" y="16" width="36" height="27" rx="3.5" fill="#fff"/>'
-    '<rect x="17.5" y="19.5" width="29" height="20" rx="1.5" fill="#4f8dff"/>'
-    '<path d="M17.5 33.5L31 19.5h8L17.5 39.5z" fill="#fff" opacity=".3"/>'
-)
-# Keyboard shortcuts: a keyboard
+# Keyboard shortcuts' launcher: a keyboard, in the same style as the dock
+# buttons
 TOUR_KEYBOARD = tela_app(
     '<rect x="12" y="20" width="40" height="25" rx="4" fill="#fff"/>'
     + "".join(f'<rect x="{16 + i * 6.6:.1f}" y="24" width="5" height="5" rx="1.2" fill="#4f8dff" opacity=".55"/>'
@@ -443,12 +434,6 @@ TOUR_KEYBOARD = tela_app(
               for i in range(4))
     + '<rect x="22" y="37.5" width="20" height="4" rx="1.2" fill="#4f8dff"/>'
 )
-# Accessibility (the welcome page's row): a person, arms open
-TOUR_ACCESSIBILITY = tela_app(
-    '<circle cx="32" cy="18.5" r="4" fill="#fff"/>'
-    '<path d="M19 26.5l13 2 13-2M32 28.5v8M32 36.5l-6 11M32 36.5l6 11" fill="none" stroke="#fff" '
-    'stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>'
-)
 # Your passwords: a password field (four dots on translucent white) and a key
 TOUR_PASSWORDS = tela_app(
     '<rect x="13" y="16" width="38" height="15" rx="4" fill="#fff" opacity=".45"/>'
@@ -456,44 +441,9 @@ TOUR_PASSWORDS = tela_app(
     + '<path d="M24 33a8 8 0 1 1 0 16a8 8 0 0 1 0-16zm0 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'
     'M31 39.3h17v4.4h-3v4h-4v-4h-2.5v3h-4v-3H31z" fill="#fff" fill-rule="evenodd"/>'
 )
-# A child's first steps tour, the rows of "Your rules": the screen time (a
-# clock), the time left as the panel shows it (a disc partly empty), the
-# bedtime (a crescent moon), the warnings before the end (a bell), more time
-# (a plus in a ring) and the protected internet (a shield, ticked)
-TOUR_RING = '<circle cx="32" cy="32" r="13" fill="none" stroke="#fff" stroke-width="3.6"{}/>'
-TOUR_TIME = tela_app(
-    TOUR_RING.format("")
-    + '<path d="M32 24.5v8l5.5 3.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" '
-    'stroke-linejoin="round"/>'
-)
-TOUR_DISC = tela_app(
-    TOUR_RING.format(' opacity=".45"')
-    + '<path d="M32 32V23.4a8.6 8.6 0 1 1-7.45 12.9z" fill="#fff"/>'
-)
-TOUR_BEDTIME = tela_app(
-    '<path d="M35.5 17.6a14.8 14.8 0 1 0 11 19.6a11.6 11.6 0 0 1-11-19.6z" fill="#fff"/>'
-    '<circle cx="43.5" cy="21.5" r="1.9" fill="#fff" opacity=".45"/>'
-)
-TOUR_MORE_TIME = tela_app(
-    TOUR_RING.format(' opacity=".45"')
-    + '<path d="M32 25.5v13M25.5 32h13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
-)
-TOUR_WEB_FILTER = tela_app(
-    '<path d="M32 15.5l12.5 4.6v9.9c0 8.4-5.2 14.6-12.5 17.5c-7.3-2.9-12.5-9.1-12.5-17.5v-9.9z" '
-    'fill="#fff"/>'
-    '<path d="M26 31.5l4.5 4.5 7.8-8.6" fill="none" stroke="#4f8dff" stroke-width="3.6" '
-    'stroke-linecap="round" stroke-linejoin="round"/>'
-)
 TOUR_ICONS = {
-    "sterenn-tour-accessibility": TOUR_ACCESSIBILITY,
     "sterenn-tour-passwords": TOUR_PASSWORDS,
-    "sterenn-tour-computer": TOUR_COMPUTER,
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
-    "sterenn-tour-time": TOUR_TIME,
-    "sterenn-tour-disc": TOUR_DISC,
-    "sterenn-tour-bedtime": TOUR_BEDTIME,
-    "sterenn-tour-more-time": TOUR_MORE_TIME,
-    "sterenn-tour-web-filter": TOUR_WEB_FILTER,
 }
 
 # Control Center's Appearance page: a palette with its paint wells
@@ -536,7 +486,7 @@ TOOLS_SYMBOLIC = {
                               + circle_arrow(13.5, 345, 220, ".45", width=4.6, head=6.6)),
     # The wrench and screwdriver
     "maintenance": tools_symbolic(WRENCH),
-    # A screen on its stand (TOUR_COMPUTER), the screen hollow
+    # A screen on its stand, the screen hollow
     "computer": tools_symbolic(
         '<path fill-rule="evenodd" d="M17.5 16h29a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5h-29'
         'a3.5 3.5 0 0 1-3.5-3.5v-20a3.5 3.5 0 0 1 3.5-3.5zM18.5 20.5v18h27v-18z" fill="#fff"/>'
@@ -736,6 +686,21 @@ PLACES_SYMBOLIC = {
 }
 
 
+# The rows of a child's rules in the first steps tour, which the icon
+# themes have no symbol for, drawn like Tela's symbols (lines 2 px wide on
+# the 16 px grid): the time left as the panel's disc shows it, in the ring
+# of a clock face; more time, a plus in the same ring; the protected
+# internet, a shield with a tick
+RING = "M8 0a8 8 0 1 0 0 16a8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12a6 6 0 0 1 0-12z"
+SHIELD = ("M8 .4l6.6 2.3v5.5c0 3.6-2.7 6.2-6.6 7.7c-3.9-1.5-6.6-4.1-6.6-7.7V2.7z"
+          "M8 2.5L3.4 4.1v4.1c0 2.5 1.8 4.4 4.6 5.6c2.8-1.2 4.6-3.1 4.6-5.6V4.1z")
+RULES_SYMBOLIC = {
+    "sterenn-time-left-symbolic": RING + "M8 8V3.8a4.2 4.2 0 1 1-3.64 6.3z",
+    "sterenn-more-time-symbolic": RING + "M7 4.5h2V7h2.5v2H9v2.5H7V9H4.5V7H7z",
+    "sterenn-web-filter-symbolic": SHIELD + "M10.3 5.3l1.4 1.4-4.45 4.45-2.7-2.7 1.4-1.4 1.3 1.3z",
+}
+
+
 def symbolic(d):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
             f'<path fill="{SYMBOLIC_COLOR}" fill-rule="evenodd" d="{d}"/></svg>\n')
@@ -788,6 +753,8 @@ def main():
     for name, icon in TOOLS_SYMBOLIC.items():
         (HICOLOR_APPS / f"sterenn-tools-{name}-symbolic.svg").write_text(icon)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
+    for name, d in RULES_SYMBOLIC.items():
+        (HICOLOR_APPS / f"{name}.svg").write_text(symbolic(d))
     # Bring your things and the phone transfer: a folder in the accent
     for name, icon in {**TOUR_ICONS, "sterenn-tour-files": TOUR_FILES}.items():
         (HICOLOR_APPS / f"{name}.svg").write_text(icon)
