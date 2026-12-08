@@ -248,6 +248,9 @@ msgstr "Ein Problem melden"
 msgid "Report"
 msgstr "Melden"
 
+msgid "What the report holds:"
+msgstr "Was der Bericht enthält:"
+
 msgid "Copy"
 msgstr "Kopieren"
 
@@ -266,11 +269,14 @@ msgstr "TB"
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr "Mehr Apps im COSMIC Store, außerhalb von Flathub. Weniger geprüft."
 
-msgid "Accent color, wallpaper, panel, dock, fonts…"
-msgstr "Akzentfarbe, Hintergrundbild, Leiste, Dock, Schriften…"
+msgid "Accent color, panel, dock, fonts…"
+msgstr "Akzentfarbe, Leiste, Dock, Schriften…"
 
 msgid "Accept and install"
 msgstr "Akzeptieren und installieren"
+
+msgid "Tools"
+msgstr "Werkzeuge"
 
 msgid "All desktop settings"
 msgstr "Alle Desktop-Einstellungen"
@@ -341,8 +347,8 @@ msgstr "Dieser Computer startet im alten BIOS-Modus. Um seine Einstellungen zu �
 msgid "Cancel"
 msgstr "Abbrechen"
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
-msgstr "Das Laden stoppt bei 80 %: Der Akku hält länger, wenn der Laptop eingesteckt bleibt."
+msgid "The battery lasts longer when the laptop stays plugged in."
+msgstr "Der Akku hält länger, wenn der Laptop eingesteckt bleibt."
 
 msgid "Dark theme"
 msgstr "Dunkles Design"
@@ -415,6 +421,9 @@ msgstr "Für diese Schriften gilt die Lizenz von Microsoft."
 
 msgid "Change…"
 msgstr "Ändern…"
+
+msgid "A picture of Sterenn OS, or one of your photos."
+msgstr "Ein Bild von Sterenn OS oder eines Ihrer Fotos."
 
 msgid "More in Settings"
 msgstr "Mehr in den Einstellungen"
@@ -973,8 +982,8 @@ msgstr "Eine Kopie Ihrer Dateien"
 msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
 msgstr "Eine Kopie Ihrer Dateien, jeden Tag ganz von selbst: auf einem USB-Stick, einem anderen Laufwerk, im Netzwerk oder online."
 
-msgid "Apps, look, settings"
-msgstr "Apps, Aussehen, Einstellungen"
+msgid "An app that came with Sterenn OS or its look is gone?"
+msgstr "Eine mitgelieferte App oder das ursprüngliche Aussehen fehlt?"
 
 msgid "Arial, Times New Roman, Verdana…"
 msgstr "Arial, Times New Roman, Verdana…"
@@ -1003,8 +1012,8 @@ msgstr "Hilfe erhalten"
 msgid "Go back"
 msgstr "Zurückgehen"
 
-msgid "Guide, questions, report a problem"
-msgstr "Anleitung, Fragen, Problem melden"
+msgid "The guide, a question to ask, a problem to report"
+msgstr "Die Anleitung, eine Frage stellen, ein Problem melden"
 
 msgid "Help on this tool"
 msgstr "Hilfe zu diesem Werkzeug"
@@ -1069,8 +1078,11 @@ msgstr "System, Apps und Geräte"
 msgid "Your picture, theme and layout"
 msgstr "Ihr Bild, Design und Anordnung"
 
-msgid "To the previous version"
-msgstr "Zur vorherigen Version"
+msgid "Something wrong since an update? Back to the previous version"
+msgstr "Probleme seit einem Update? Zurück zur vorherigen Version"
+
+msgid "Something wrong since an update? Back to the version of {}"
+msgstr "Probleme seit einem Update? Zurück zur Version vom {}"
 
 msgid "Up to date, version {}"
 msgstr "Aktuell, Version {}"
@@ -1099,14 +1111,32 @@ msgstr "Ihr Computer"
 msgid "Devices"
 msgstr "Geräte"
 
-msgid "Its updates, your files, the family’s limits and room on the disk."
-msgstr "Seine Updates, Ihre Dateien, die Grenzen der Familie und Platz auf der Festplatte."
+msgid "All is well: nothing to do for now."
+msgstr "Alles in Ordnung: Im Moment ist nichts zu tun."
 
-msgid "Its updates, your files and room on the disk."
-msgstr "Seine Updates, Ihre Dateien und Platz auf der Festplatte."
+msgid "One thing needs your attention."
+msgstr "Ein Punkt braucht Ihre Aufmerksamkeit."
+
+msgid "{} things need your attention."
+msgstr "{} Punkte brauchen Ihre Aufmerksamkeit."
 
 msgid "Printers, scanners and the other devices of this computer."
 msgstr "Drucker, Scanner und die anderen Geräte dieses Computers."
+
+msgid "Resolution, scale, several screens"
+msgstr "Auflösung, Skalierung, mehrere Bildschirme"
+
+msgid "Speakers, headphones, microphone"
+msgstr "Lautsprecher, Kopfhörer, Mikrofon"
+
+msgid "Headphones, speakers, controllers, mice"
+msgstr "Kopfhörer, Lautsprecher, Controller, Maus"
+
+msgid "Mouse and keyboard"
+msgstr "Maus und Tastatur"
+
+msgid "Speed, touchpad, keyboard layout"
+msgstr "Geschwindigkeit, Touchpad, Tastaturbelegung"
 
 msgid "Go back to the previous version, repair what is missing, or ask for help."
 msgstr "Zur vorherigen Version zurück, Fehlendes reparieren oder um Hilfe bitten."
@@ -1169,7 +1199,7 @@ msgstr "Auch zum Dock hinzufügen"
 msgid "Another site"
 msgstr "Eine andere Seite"
 
-msgid "Documents and sheets"
+msgid "Texts and tables"
 msgstr "Texte und Tabellen"
 
 msgid "Email"
@@ -1254,6 +1284,9 @@ msgstr "Schnellmenü"
 
 msgid "What do you want to do?"
 msgstr "Was möchten Sie tun?"
+
+msgid "Nothing in Control Center."
+msgstr "Nichts im Kontrollzentrum."
 
 msgid "Right away"
 msgstr "Sofort"
@@ -1517,8 +1550,8 @@ msgstr "Schrift, Schriftart, Schriftarten, Arial, Times New Roman, Word, Windows
 msgid "child, children, kids, parental control, screen time, bedtime, family"
 msgstr "Kind, Kinder, Kindersicherung, Bildschirmzeit, Schlafenszeit, Familie"
 
-msgid "go back, previous version, undo, broken, problem after an update, restore"
-msgstr "zurück, vorherige Version, rückgängig, kaputt, Problem nach einem Update, wiederherstellen"
+msgid "go back, previous version, undo, broken, problem after an update, restore, rollback"
+msgstr "zurück, vorherige Version, rückgängig, kaputt, Problem nach einem Update, wiederherstellen, Rollback"
 
 msgid "repair, fix, broken, reset, missing, problem, restore"
 msgstr "reparieren, beheben, kaputt, zurücksetzen, fehlt, Problem, wiederherstellen"
@@ -1547,8 +1580,8 @@ msgstr "Foto, Fotos, Bilder, Zeichnen, Bildbearbeitung, Photoshop"
 msgid "video, videos, music, editing, recording, streaming, VLC"
 msgstr "Video, Videos, Musik, Schnitt, Aufnahme, Streaming, VLC"
 
-msgid "games, gaming, play, controller"
-msgstr "Spiele, Spiel, spielen, Controller"
+msgid "games, gaming, play, controller, Minecraft, Fortnite"
+msgstr "Spiele, Spiel, spielen, Controller, Minecraft, Fortnite"
 
 msgid "school, homework, education, learning, math, science"
 msgstr "Schule, Hausaufgaben, Bildung, lernen, Mathe, Wissenschaft"
@@ -1672,6 +1705,9 @@ msgstr "Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein und drucken 
 
 msgid "They show in the print window of every app."
 msgstr "Sie erscheinen im Druckfenster jeder App."
+
+msgid "It shows in the print window of every app."
+msgstr "Er erscheint im Druckfenster jeder App."
 
 msgid "Not installed"
 msgstr "Nicht installiert"
@@ -1877,11 +1913,14 @@ msgstr "Die geführte Tour vom ersten Start."
 msgid "Talk to someone"
 msgstr "Mit jemandem sprechen"
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
-msgstr "Andere Nutzer und die Macher von Sterenn OS antworten, auf GitHub, der Website, auf der es entsteht. Braucht ein kostenloses Konto: Eine E-Mail-Adresse genügt."
+msgid "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address."
+msgstr "Auf GitHub, der Website, auf der Sterenn OS entsteht. Ein kostenloses Konto genügt: eine E-Mail-Adresse."
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
-msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten. Braucht dasselbe kostenlose GitHub-Konto."
+msgid "Other users and the makers of Sterenn OS answer."
+msgstr "Andere Nutzer und die Macher von Sterenn OS antworten."
+
+msgid "Prepares a report with the details of this computer, without personal data."
+msgstr "Bereitet einen Bericht mit den Angaben dieses Computers vor, ohne persönliche Daten."
 
 msgid "Open Files"
 msgstr "Dateien öffnen"
@@ -1952,8 +1991,8 @@ msgstr "Text und Fenster zu klein oder zu groß? Ändern Sie die Skalierung des 
 msgid "Display settings"
 msgstr "Anzeigeeinstellungen"
 
-msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
-msgstr "Ihr Bild, dunkel oder hell, die Größe der Anzeige und die Anordnung des Desktops."
+msgid "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop."
+msgstr "Ihr Bild, das Hintergrundbild, dunkel oder hell, die Größe der Anzeige und die Anordnung des Desktops."
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
 msgstr "Design, Thema, dunkel, hell, Layout, Leiste, Dock, Taskleiste, Hintergrundbild, Hintergrund, Farben, Aussehen, Textgröße, größer, vergrößern, zu klein"
@@ -2184,8 +2223,14 @@ msgstr "{} zum Herunterladen, für {} GB Arbeitsspeicher. Von {}."
 msgid "Needs {} GB of memory: this computer has {} GB."
 msgstr "Braucht {} GB Arbeitsspeicher: Dieser Computer hat {} GB."
 
-msgid "Recommended for this computer’s memory ({} GB)."
-msgstr "Empfohlen für den Arbeitsspeicher dieses Computers ({} GB)."
+msgid "Slow here: quick with a {} GB graphics card."
+msgstr "Hier langsam: schnell mit einer Grafikkarte mit {} GB."
+
+msgid "Recommended for this computer’s memory ({} GB) and graphics card ({} GB)."
+msgstr "Empfohlen für den Arbeitsspeicher ({} GB) und die Grafikkarte ({} GB) dieses Computers."
+
+msgid "Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI."
+msgstr "Empfohlen für den Arbeitsspeicher dieses Computers ({} GB). Seine Grafikkarte beschleunigt KI nicht."
 
 msgid "To download: {} ({}) and the assistant."
 msgstr "Herunterzuladen: {} ({}) und der Assistent."
@@ -2427,3 +2472,142 @@ msgstr "Handy verbinden ist ausgeschaltet"
 
 msgid "A parent turned it off for this account. Photos can still come by cable."
 msgstr "Ein Elternteil hat es für dieses Konto ausgeschaltet. Fotos gehen weiterhin per Kabel."
+
+msgid "Text, spreadsheets, slides"
+msgstr "Texte, Tabellen, Folien"
+
+msgid "Looks like Microsoft Office"
+msgstr "Wie Microsoft Office"
+
+msgid "Merge and sort PDF pages"
+msgstr "PDFs zusammenfügen"
+
+msgid "Email, calendar, contacts"
+msgstr "E-Mail, Kalender, Kontakte"
+
+msgid "For Outlook and Exchange"
+msgstr "Für Outlook und Exchange"
+
+msgid "Simple, light email"
+msgstr "Einfache, schlanke E-Mail"
+
+msgid "Private messaging"
+msgstr "Private Nachrichten"
+
+msgid "Messages, groups, channels"
+msgstr "Nachrichten, Gruppen, Kanäle"
+
+msgid "Group chats"
+msgstr "Gruppenchats"
+
+msgid "Video meetings"
+msgstr "Videokonferenzen"
+
+msgid "Mozilla’s browser"
+msgstr "Der Browser von Mozilla"
+
+msgid "Google’s browser"
+msgstr "Der Browser von Google"
+
+msgid "Microsoft’s browser"
+msgstr "Der Browser von Microsoft"
+
+msgid "Blocks ads and trackers"
+msgstr "Blockiert Werbung, Tracker"
+
+msgid "Many settings to adjust"
+msgstr "Vielseitig anpassbar"
+
+msgid "Chrome without Google"
+msgstr "Chrome ohne Google"
+
+msgid "On every device, free"
+msgstr "Auf allen Geräten, kostenlos"
+
+msgid "Simple and clear"
+msgstr "Einfach und übersichtlich"
+
+msgid "Many options"
+msgstr "Viele Optionen"
+
+msgid "Edit and retouch photos"
+msgstr "Fotos bearbeiten"
+
+msgid "Drawings, logos, posters"
+msgstr "Zeichnungen, Logos, Plakate"
+
+msgid "Digital painting"
+msgstr "Digitales Malen"
+
+msgid "Develop RAW photos"
+msgstr "RAW-Fotos entwickeln"
+
+msgid "Sort and view your photos"
+msgstr "Fotos sortieren und ansehen"
+
+msgid "3D and animation"
+msgstr "3D und Animation"
+
+msgid "Page layout, flyers"
+msgstr "Seitenlayout, Flyer"
+
+msgid "Record or stream your screen"
+msgstr "Aufnahme und Streaming"
+
+msgid "Video editing"
+msgstr "Videoschnitt"
+
+msgid "Simple video editing"
+msgstr "Einfacher Videoschnitt"
+
+msgid "Convert videos"
+msgstr "Videos umwandeln"
+
+msgid "Record and edit sound"
+msgstr "Ton aufnehmen, bearbeiten"
+
+msgid "The big game store"
+msgstr "Der große Spiele-Shop"
+
+msgid "Epic, GOG, Amazon games"
+msgstr "Spiele von Epic, GOG, Amazon"
+
+msgid "All your games in one place"
+msgstr "Alle Ihre Spiele an einem Ort"
+
+msgid "Play without a gaming PC"
+msgstr "Spielen ohne Gaming-PC"
+
+msgid "Windows games and apps"
+msgstr "Windows-Spiele und -Apps"
+
+msgid "For more Windows games"
+msgstr "Für mehr Windows-Spiele"
+
+msgid "Games from old consoles"
+msgstr "Spiele alter Konsolen"
+
+msgid "Minecraft (Java Edition)"
+msgstr "Minecraft (Java Edition)"
+
+msgid "Chat while you play"
+msgstr "Chatten beim Spielen"
+
+msgid "Learning games, ages 2 to 10"
+msgstr "Lernspiele, 2 bis 10 Jahre"
+
+msgid "Drawing for little ones"
+msgstr "Malen für die Kleinen"
+
+msgid "Explore the night sky"
+msgstr "Der Sternenhimmel"
+
+msgid "Geometry and functions"
+msgstr "Geometrie und Funktionen"
+
+msgid "Periodic table"
+msgstr "Periodensystem"
+
+msgid "Flashcards to memorize"
+msgstr "Karteikarten zum Lernen"
+

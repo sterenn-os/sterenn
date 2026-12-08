@@ -1231,3 +1231,142 @@ msgstr ""
 
 msgid "Get the photos"
 msgstr ""
+
+msgid "Text, spreadsheets, slides"
+msgstr ""
+
+msgid "Looks like Microsoft Office"
+msgstr ""
+
+msgid "Merge and sort PDF pages"
+msgstr ""
+
+msgid "Email, calendar, contacts"
+msgstr ""
+
+msgid "For Outlook and Exchange"
+msgstr ""
+
+msgid "Simple, light email"
+msgstr ""
+
+msgid "Private messaging"
+msgstr ""
+
+msgid "Messages, groups, channels"
+msgstr ""
+
+msgid "Group chats"
+msgstr ""
+
+msgid "Video meetings"
+msgstr ""
+
+msgid "Mozilla’s browser"
+msgstr ""
+
+msgid "Google’s browser"
+msgstr ""
+
+msgid "Microsoft’s browser"
+msgstr ""
+
+msgid "Blocks ads and trackers"
+msgstr ""
+
+msgid "Many settings to adjust"
+msgstr ""
+
+msgid "Chrome without Google"
+msgstr ""
+
+msgid "On every device, free"
+msgstr ""
+
+msgid "Simple and clear"
+msgstr ""
+
+msgid "Many options"
+msgstr ""
+
+msgid "Edit and retouch photos"
+msgstr ""
+
+msgid "Drawings, logos, posters"
+msgstr ""
+
+msgid "Digital painting"
+msgstr ""
+
+msgid "Develop RAW photos"
+msgstr ""
+
+msgid "Sort and view your photos"
+msgstr ""
+
+msgid "3D and animation"
+msgstr ""
+
+msgid "Page layout, flyers"
+msgstr ""
+
+msgid "Record or stream your screen"
+msgstr ""
+
+msgid "Video editing"
+msgstr ""
+
+msgid "Simple video editing"
+msgstr ""
+
+msgid "Convert videos"
+msgstr ""
+
+msgid "Record and edit sound"
+msgstr ""
+
+msgid "The big game store"
+msgstr ""
+
+msgid "Epic, GOG, Amazon games"
+msgstr ""
+
+msgid "All your games in one place"
+msgstr ""
+
+msgid "Play without a gaming PC"
+msgstr ""
+
+msgid "Windows games and apps"
+msgstr ""
+
+msgid "For more Windows games"
+msgstr ""
+
+msgid "Games from old consoles"
+msgstr ""
+
+msgid "Minecraft (Java Edition)"
+msgstr ""
+
+msgid "Chat while you play"
+msgstr ""
+
+msgid "Learning games, ages 2 to 10"
+msgstr ""
+
+msgid "Drawing for little ones"
+msgstr ""
+
+msgid "Explore the night sky"
+msgstr ""
+
+msgid "Geometry and functions"
+msgstr ""
+
+msgid "Periodic table"
+msgstr ""
+
+msgid "Flashcards to memorize"
+msgstr ""
+

@@ -235,6 +235,11 @@ impl Page {
 }
 
 impl Page {
+    /// Whether this computer has a Bluetooth adapter
+    pub fn has_bluetooth(&self) -> bool {
+        self.present.bluetooth
+    }
+
     /// A device's own action, on its row of Devices (tools_menu.rs), as on
     /// its page: Add or set up a printer, Install OpenTabletDriver for a
     /// tablet no driver took (Open once installed), the battery's switch

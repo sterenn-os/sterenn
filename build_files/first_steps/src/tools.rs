@@ -133,6 +133,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             overview::TEXTS,
             overview::STATUS_TEXTS,
             tools_status::TEXTS,
+            tools_menu::TEXTS,
             tools_account::TEXTS,
             tools_phone::TEXTS,
             tools_details::TEXTS,
@@ -228,6 +229,8 @@ pub enum Message {
     Back,
     /// Page Up, Page Down, Home or End (page_keys.rs)
     Page(page_keys::PageKey),
+    /// Text typed while no field has the keys: it goes to the search
+    Typed(String),
     /// The documentation of a tool, or the guide (None)
     Docs(Option<Tool>),
     /// A tool's command, to the clipboard
@@ -429,6 +432,26 @@ impl App {
                     .map(|action| action.map(Message::Overview))
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
+            // A kind of apps the search found: Install apps, its list open
+            Message::Overview(overview::Message::Apps(n)) => {
+                let open = self.route(Message::Open(Some(Tool::Apps)));
+                let list = self.route(Message::More(more::Message::ListOpen(Some(n))));
+                Task::batch([open, list])
+            }
+            // Typing anywhere searches, as in the launcher (not behind a
+            // dialog)
+            Message::Typed(text) => {
+                if self.dialog().is_some() {
+                    return Task::none();
+                }
+                let query = format!("{}{text}", self.overview.query());
+                let id = overview::search_id();
+                Task::batch([
+                    self.route(Message::Overview(overview::Message::Search(query))),
+                    widget::text_input::focus(id.clone()),
+                    widget::text_input::move_cursor_to_end(id),
+                ])
+            }
             Message::Back => self.on_escape(),
             Message::Page(key) => page_keys::scroll(key),
             Message::Docs(tool) => {
@@ -488,13 +511,9 @@ impl App {
             Message::More(more::Message::Open(tool)) => self.route(Message::Open(Some(tool))),
             // For experienced users' Development tools: Install apps, its
             // list of developer tools open
-            Message::More(more::Message::DevTools) => {
-                let open = self.route(Message::Open(Some(Tool::Apps)));
-                let list = self.route(Message::More(more::Message::ListOpen(Some(
-                    apps::DEVELOPMENT,
-                ))));
-                Task::batch([open, list])
-            }
+            Message::More(more::Message::DevTools) => self.route(Message::Overview(
+                overview::Message::Apps(apps::DEVELOPMENT),
+            )),
             Message::WebApps(webapps::Message::Toast(ask)) => self.toast(ask, Message::WebApps),
             Message::Help(help::Message::Toast(ask)) => self.toast(ask, Message::Help),
             Message::WebApps(message) => self
@@ -611,10 +630,11 @@ impl App {
                 Summary::Working(tr("Cleaning up…").to_owned())
             }
             Tool::Backup | Tool::Space => self.overview.summary(tool),
-            Tool::Rollback => match self.updates.previous() {
-                Some(version) => Summary::Says(when::version(version)),
-                None => Summary::Unknown,
-            },
+            Tool::Rollback => self
+                .updates
+                .previous()
+                .and_then(when::back_to)
+                .map_or(Summary::Unknown, Summary::Says),
             Tool::Repair => match self.maintenance.missing() {
                 0 => Summary::Unknown,
                 1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),
@@ -697,6 +717,12 @@ impl Application for App {
         vec![self.overview.search_field().map(Message::Overview)]
     }
 
+    fn on_window_resize(&mut self, id: cosmic::iced::window::Id, width: f32, _height: f32) {
+        if self.core.main_window_is(id) {
+            self.account.fit(width);
+        }
+    }
+
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
     }
@@ -712,6 +738,13 @@ impl Application for App {
     }
 
     fn init(core: Core, first: Option<Tool>) -> (Self, Task<Message>) {
+        // A child's window opens on Make it yours: the other pages are
+        // mostly the parents' (and For experienced users is not there)
+        let first = match first {
+            Some(tool) if tools_account::offered(tool) => Some(tool),
+            _ if tools_account::child() => Some(Tool::Look),
+            _ => None,
+        };
         let (overview, overview_task) = overview::Page::new();
         let (updates, updates_task) = updates_page::Page::new();
         let (maintenance, maintenance_task) = maintenance::Page::new();
@@ -747,7 +780,9 @@ impl Application for App {
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             kept: overview::kept(),
-            details: tools_details::shown(),
+            // (never on a child's account: the commands are For experienced
+            // users')
+            details: tools_details::shown() && !tools_account::child(),
             account: tools_account::Account::current(),
         };
         app.select_entry();
@@ -853,6 +888,24 @@ impl Application for App {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             _ => None,
         });
+        // Text typed while no field has the keys starts a search (shortcuts
+        // with Ctrl, Alt or Super are left alone)
+        let typed = event::listen_with(|event, status, _| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                text: Some(text),
+                modifiers,
+                ..
+            }) if status == event::Status::Ignored
+                && !modifiers.control()
+                && !modifiers.alt()
+                && !modifiers.logo()
+                && !text.trim().is_empty()
+                && !text.chars().any(char::is_control) =>
+            {
+                Some(Message::Typed(text.to_string()))
+            }
+            _ => None,
+        });
         // Up and down choose among the search's results
         let arrows = self.overview.is_searching().then(|| {
             event::listen_with(|event, _, _| match event {
@@ -876,6 +929,7 @@ impl Application for App {
             [
                 Some(self.updates.subscription(shown).map(Message::Updates)),
                 Some(back),
+                Some(typed),
                 Some(page_keys::keys().map(Message::Page)),
                 arrows,
                 ai,

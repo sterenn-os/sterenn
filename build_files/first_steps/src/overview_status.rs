@@ -205,7 +205,7 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
         .spacing(space_xxs)
         .align_y(Alignment::Center)
         .push(widget::button::suggested(tr(alert.button)).on_press(alert.action.clone()))
-        .push(widget::button::standard(tr("Later")).on_press(Message::Later(alert.tool)));
+        .push(crate::style::quiet_button(tr("Later")).on_press(Message::Later(alert.tool)));
     let symbol = warning(crate::common::symbol("dialog-warning-symbolic", 24).into());
     card(
         card_row(

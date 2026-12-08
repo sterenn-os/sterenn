@@ -249,6 +249,9 @@ msgstr ""
 msgid "Report"
 msgstr ""
 
+msgid "What the report holds:"
+msgstr ""
+
 msgid "Copy"
 msgstr ""
 
@@ -267,10 +270,13 @@ msgstr ""
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr ""
 
-msgid "Accent color, wallpaper, panel, dock, fonts…"
+msgid "Accent color, panel, dock, fonts…"
 msgstr ""
 
 msgid "Accept and install"
+msgstr ""
+
+msgid "Tools"
 msgstr ""
 
 msgid "All desktop settings"
@@ -342,7 +348,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
+msgid "The battery lasts longer when the laptop stays plugged in."
 msgstr ""
 
 msgid "Dark theme"
@@ -415,6 +421,9 @@ msgid "Microsoft’s license applies to these fonts."
 msgstr ""
 
 msgid "Change…"
+msgstr ""
+
+msgid "A picture of Sterenn OS, or one of your photos."
 msgstr ""
 
 msgid "More in Settings"
@@ -974,7 +983,7 @@ msgstr ""
 msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
 msgstr ""
 
-msgid "Apps, look, settings"
+msgid "An app that came with Sterenn OS or its look is gone?"
 msgstr ""
 
 msgid "Arial, Times New Roman, Verdana…"
@@ -1004,7 +1013,7 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-msgid "Guide, questions, report a problem"
+msgid "The guide, a question to ask, a problem to report"
 msgstr ""
 
 msgid "Help on this tool"
@@ -1070,7 +1079,10 @@ msgstr ""
 msgid "Your picture, theme and layout"
 msgstr ""
 
-msgid "To the previous version"
+msgid "Something wrong since an update? Back to the previous version"
+msgstr ""
+
+msgid "Something wrong since an update? Back to the version of {}"
 msgstr ""
 
 msgid "Up to date, version {}"
@@ -1100,13 +1112,31 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
-msgid "Its updates, your files, the family’s limits and room on the disk."
+msgid "All is well: nothing to do for now."
 msgstr ""
 
-msgid "Its updates, your files and room on the disk."
+msgid "One thing needs your attention."
+msgstr ""
+
+msgid "{} things need your attention."
 msgstr ""
 
 msgid "Printers, scanners and the other devices of this computer."
+msgstr ""
+
+msgid "Resolution, scale, several screens"
+msgstr ""
+
+msgid "Speakers, headphones, microphone"
+msgstr ""
+
+msgid "Headphones, speakers, controllers, mice"
+msgstr ""
+
+msgid "Mouse and keyboard"
+msgstr ""
+
+msgid "Speed, touchpad, keyboard layout"
 msgstr ""
 
 msgid "Go back to the previous version, repair what is missing, or ask for help."
@@ -1170,7 +1200,7 @@ msgstr ""
 msgid "Another site"
 msgstr ""
 
-msgid "Documents and sheets"
+msgid "Texts and tables"
 msgstr ""
 
 msgid "Email"
@@ -1254,6 +1284,9 @@ msgid "Quick menu"
 msgstr ""
 
 msgid "What do you want to do?"
+msgstr ""
+
+msgid "Nothing in Control Center."
 msgstr ""
 
 msgid "Right away"
@@ -1518,7 +1551,7 @@ msgstr ""
 msgid "child, children, kids, parental control, screen time, bedtime, family"
 msgstr ""
 
-msgid "go back, previous version, undo, broken, problem after an update, restore"
+msgid "go back, previous version, undo, broken, problem after an update, restore, rollback"
 msgstr ""
 
 msgid "repair, fix, broken, reset, missing, problem, restore"
@@ -1548,7 +1581,7 @@ msgstr ""
 msgid "video, videos, music, editing, recording, streaming, VLC"
 msgstr ""
 
-msgid "games, gaming, play, controller"
+msgid "games, gaming, play, controller, Minecraft, Fortnite"
 msgstr ""
 
 msgid "school, homework, education, learning, math, science"
@@ -1672,6 +1705,9 @@ msgid "Most printers need nothing: turn yours on and print."
 msgstr ""
 
 msgid "They show in the print window of every app."
+msgstr ""
+
+msgid "It shows in the print window of every app."
 msgstr ""
 
 msgid "Not installed"
@@ -1878,10 +1914,13 @@ msgstr ""
 msgid "Talk to someone"
 msgstr ""
 
-msgid "Other users and the makers of Sterenn OS answer, on GitHub, the site where it is made. Needs a free account: an email address is enough."
+msgid "On GitHub, the site where Sterenn OS is made. A free account is enough: an email address."
 msgstr ""
 
-msgid "Prepares a report with the details of this computer, without personal data. Needs the same free GitHub account."
+msgid "Other users and the makers of Sterenn OS answer."
+msgstr ""
+
+msgid "Prepares a report with the details of this computer, without personal data."
 msgstr ""
 
 msgid "Open Files"
@@ -1953,7 +1992,7 @@ msgstr ""
 msgid "Display settings"
 msgstr ""
 
-msgid "Your picture, dark or light, the size of the display and the layout of the desktop."
+msgid "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop."
 msgstr ""
 
 msgid "theme, dark, light, layout, panel, dock, taskbar, wallpaper, background, colors, appearance, text size, bigger, larger, too small"
@@ -2185,7 +2224,13 @@ msgstr ""
 msgid "Needs {} GB of memory: this computer has {} GB."
 msgstr ""
 
-msgid "Recommended for this computer’s memory ({} GB)."
+msgid "Slow here: quick with a {} GB graphics card."
+msgstr ""
+
+msgid "Recommended for this computer’s memory ({} GB) and graphics card ({} GB)."
+msgstr ""
+
+msgid "Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI."
 msgstr ""
 
 msgid "To download: {} ({}) and the assistant."
@@ -2428,3 +2473,142 @@ msgstr ""
 
 msgid "A parent turned it off for this account. Photos can still come by cable."
 msgstr ""
+
+msgid "Text, spreadsheets, slides"
+msgstr ""
+
+msgid "Looks like Microsoft Office"
+msgstr ""
+
+msgid "Merge and sort PDF pages"
+msgstr ""
+
+msgid "Email, calendar, contacts"
+msgstr ""
+
+msgid "For Outlook and Exchange"
+msgstr ""
+
+msgid "Simple, light email"
+msgstr ""
+
+msgid "Private messaging"
+msgstr ""
+
+msgid "Messages, groups, channels"
+msgstr ""
+
+msgid "Group chats"
+msgstr ""
+
+msgid "Video meetings"
+msgstr ""
+
+msgid "Mozilla’s browser"
+msgstr ""
+
+msgid "Google’s browser"
+msgstr ""
+
+msgid "Microsoft’s browser"
+msgstr ""
+
+msgid "Blocks ads and trackers"
+msgstr ""
+
+msgid "Many settings to adjust"
+msgstr ""
+
+msgid "Chrome without Google"
+msgstr ""
+
+msgid "On every device, free"
+msgstr ""
+
+msgid "Simple and clear"
+msgstr ""
+
+msgid "Many options"
+msgstr ""
+
+msgid "Edit and retouch photos"
+msgstr ""
+
+msgid "Drawings, logos, posters"
+msgstr ""
+
+msgid "Digital painting"
+msgstr ""
+
+msgid "Develop RAW photos"
+msgstr ""
+
+msgid "Sort and view your photos"
+msgstr ""
+
+msgid "3D and animation"
+msgstr ""
+
+msgid "Page layout, flyers"
+msgstr ""
+
+msgid "Record or stream your screen"
+msgstr ""
+
+msgid "Video editing"
+msgstr ""
+
+msgid "Simple video editing"
+msgstr ""
+
+msgid "Convert videos"
+msgstr ""
+
+msgid "Record and edit sound"
+msgstr ""
+
+msgid "The big game store"
+msgstr ""
+
+msgid "Epic, GOG, Amazon games"
+msgstr ""
+
+msgid "All your games in one place"
+msgstr ""
+
+msgid "Play without a gaming PC"
+msgstr ""
+
+msgid "Windows games and apps"
+msgstr ""
+
+msgid "For more Windows games"
+msgstr ""
+
+msgid "Games from old consoles"
+msgstr ""
+
+msgid "Minecraft (Java Edition)"
+msgstr ""
+
+msgid "Chat while you play"
+msgstr ""
+
+msgid "Learning games, ages 2 to 10"
+msgstr ""
+
+msgid "Drawing for little ones"
+msgstr ""
+
+msgid "Explore the night sky"
+msgstr ""
+
+msgid "Geometry and functions"
+msgstr ""
+
+msgid "Periodic table"
+msgstr ""
+
+msgid "Flashcards to memorize"
+msgstr ""
+

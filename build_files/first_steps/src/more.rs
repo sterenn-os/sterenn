@@ -87,6 +87,7 @@ pub const TEXTS: &[&str] = &[
     "Printers and scanners",
     "Most printers need nothing: turn yours on and print.",
     "They show in the print window of every app.",
+    "It shows in the print window of every app.",
     "{} (default)",
     "Add or set up",
     "Printers",
@@ -108,7 +109,7 @@ pub const TEXTS: &[&str] = &[
     "No battery on this computer: nothing to set.",
     "This computer starts in legacy BIOS mode. To open its settings, press the key shown when it powers on, often F2, F10 or Del.",
     "Battery charge limit",
-    "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in.",
+    "The battery lasts longer when the laptop stays plugged in.",
     "NVIDIA graphics card",
     "Use the NVIDIA edition of Sterenn OS, with NVIDIA’s own driver, for games and graphics apps.",
     "You use the NVIDIA edition, with NVIDIA’s own driver.",
@@ -141,6 +142,7 @@ pub const TEXTS: &[&str] = &[
     "Microsoft’s license applies to these fonts.",
     "Read it",
     "Accept and install",
+    "Tools",
     "Virtual machines",
     "virt-manager, to run Windows or another Linux in a window.",
     "FlatPark",
@@ -172,8 +174,10 @@ pub const TEXTS: &[&str] = &[
     "Open {}",
     "Document Scanner",
     "Change…",
+    "Wallpaper",
+    "A picture of Sterenn OS, or one of your photos.",
     "More in Settings",
-    "Accent color, wallpaper, panel, dock, fonts…",
+    "Accent color, panel, dock, fonts…",
     "Open",
     "The Sterenn OS look",
     "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
@@ -878,7 +882,9 @@ impl Page {
                 (Some(true), Some(DriverKey::Missing)) => {
                     Summary::Warns(tr("Its driver waits for your OK.").to_owned())
                 }
-                (Some(true), _) => Summary::Says(tr("Installed and in use.").to_owned()),
+                // In use: nothing to do, so no row (the search still finds
+                // its page)
+                (Some(true), _) => Summary::Hidden,
                 (Some(false), _) => Summary::Says(tr("The open driver is in use.").to_owned()),
             },
             Part::Fonts => Summary::Says(

@@ -118,7 +118,7 @@ impl App {
         widget::dialog()
             .title(tr("Apps for children"))
             .body(tr(
-                "Free apps from Flathub. Those you tick are installed with the account and allowed for the child.",
+                "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child.",
             ))
             .control(list)
             .primary_action(

@@ -39,6 +39,7 @@ mod parental_fields;
 mod parental_focus;
 mod parental_grants;
 mod parental_history;
+mod parental_home;
 mod parental_kids;
 mod parental_message;
 mod parental_more_time;
@@ -131,18 +132,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             apps: args.iter().any(|arg| arg == "--apps"),
         }
     };
-    let size = match mode {
+    let (size, narrowest) = match mode {
         // The child's picture, the title, the amounts, bedtime, when the
         // session closes and the buttons (wide enough for the amounts in
         // German, "15 Min." to "Kein Limit")
-        Mode::MoreTime => cosmic::iced::Size::new(480.0, 620.0),
+        Mode::MoreTime => (cosmic::iced::Size::new(480.0, 620.0), 440.0),
         // As high as Tools; the child's page is in tabs so that it fits
-        // (the Screen time tab and the history set the height)
-        Mode::Parent { .. } => cosmic::iced::Size::new(760.0, 760.0),
+        // (the Screen time tab and the history set the height). As narrow
+        // as a third of a 1920-pixel screen: the five tabs still fit, the
+        // widest being German's chosen first one
+        Mode::Parent { .. } => (cosmic::iced::Size::new(760.0, 760.0), 640.0),
     };
     let settings = Settings::default()
         .size(size)
-        .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
+        .size_limits(Limits::NONE.min_width(narrowest).min_height(340.0));
     cosmic::app::run::<App>(settings, mode)?;
     Ok(())
 }
@@ -279,6 +282,9 @@ struct App {
     /// The suggested age of the applications that declare one, by id
     ages: BTreeMap<String, u8>,
     search: String,
+    /// The applications allowed when the list opened: the rows stay in
+    /// their group while ticked and unticked (parental_apps_page.rs)
+    grouped: Option<BTreeSet<String>>,
     /// A site being typed in a list of sites, and whether it was not a
     /// site's name when added
     site: String,
@@ -286,7 +292,7 @@ struct App {
     /// The sites refused lately to the child shown ("Only allowed sites"),
     /// and when ("today, 16:42")
     refused: Vec<(String, String)>,
-    /// The child account whose rules "No longer a child…" asks about
+    /// The child account whose rules "Remove…" asks about
     removing: Option<String>,
     /// What did not work, until closed or done again
     card: Option<Card<Retry>>,
@@ -330,6 +336,18 @@ fn load_apps() -> Task<Message> {
 }
 
 impl App {
+    /// A change that did not work, or a question before one
+    fn question(&self) -> Option<Element<'_, Message>> {
+        if self.kids_open && self.page == Page::Add {
+            return Some(self.kids_dialog());
+        }
+        self.card
+            .as_ref()
+            .map(|card| card.dialog(Message::Card))
+            .or_else(|| self.remove_dialog())
+            .or_else(|| self.code_dialog())
+    }
+
     fn toast(&mut self, message: &'static str) -> Task<Message> {
         self.toasts
             .push(widget::toaster::Toast::new(tr(message)))
@@ -380,9 +398,10 @@ impl App {
 
     /// Escape, Alt + Left, the mouse's back button and the link above a
     /// page's title: a dialog closes first, then one level up, from a
-    /// child's lists to the child's page, from the others to the first page
+    /// child's lists (and More time) to the child's page, from the others to
+    /// the first page
     fn back(&mut self) -> Task<Message> {
-        if self.dialog().is_some() || matches!(self.mode, Mode::MoreTime) {
+        if self.question().is_some() || matches!(self.mode, Mode::MoreTime) {
             self.card = None;
             self.removing = None;
             self.kids_open = false;
@@ -470,6 +489,7 @@ impl Application for App {
             launchers: Vec::new(),
             ages: BTreeMap::new(),
             search: String::new(),
+            grouped: None,
             site: String::new(),
             site_invalid: false,
             refused: Vec::new(),
@@ -521,6 +541,11 @@ impl Application for App {
                 self.accounts = accounts;
                 self.accounts_read = true;
                 self.now = Now::read();
+                self.code.exists = parental_code::has_code();
+                // Opened on the list of applications
+                if matches!(self.page, Page::Apps(_)) && self.grouped.is_none() {
+                    self.group_apps();
+                }
                 // Opened on a tab of a child's page: once its account is
                 // read (the history needs its days)
                 if let Mode::Parent { tab, .. } = &mut self.mode
@@ -583,12 +608,19 @@ impl Application for App {
             Message::AddAdult => process::spawn("cosmic-settings", &["users"]),
             // (unlocked: on every page, to lock again in time)
             Message::Focused => {
+                // (Add a child opened with the app, before its window was
+                // there to take the keyboard)
+                let typing = (matches!(self.page, Page::Add)
+                    && self.name.is_empty()
+                    && self.password.is_empty())
+                .then(|| widget::text_input::focus(field_id()));
                 if sterenn_apps::parental_files::given()
                     || (self.accounts_read
                         && matches!(self.page, Page::Home | Page::Family | Page::Checkup))
                 {
-                    return self.refresh();
+                    return Task::batch([self.refresh(), typing.unwrap_or_else(Task::none)]);
                 }
+                return typing.unwrap_or_else(Task::none);
             }
             Message::Face(face) => self.face = Some(face),
             Message::Faces(faces) => self.faces = faces,
@@ -605,11 +637,12 @@ impl Application for App {
                 self.kids.clear();
                 self.kids_open = false;
                 self.page = Page::Add;
+                let typing = widget::text_input::focus(field_id());
                 // The usual applications are ticked for the new account
                 if self.apps.is_none() {
-                    return Task::batch([faces, load_apps()]);
+                    return Task::batch([faces, typing, load_apps()]);
                 }
-                return faces;
+                return Task::batch([faces, typing]);
             }
             Message::Rules(rules) => {
                 let Some(user) = self.shown_user().map(str::to_owned) else {
@@ -819,31 +852,7 @@ impl Application for App {
                 self.editing = Some((field, typed));
                 self.wrong = None;
             }
-            Message::Commit => {
-                let Some((field, typed)) = self.editing.take() else {
-                    return Task::none();
-                };
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                match field.parse(&typed) {
-                    Some(value) if field.holds(&rules, value) => {}
-                    Some(value) => {
-                        field.set(&mut rules, value);
-                        return self.update(Message::Rules(rules));
-                    }
-                    None => {
-                        let instead = if field.is_clock() {
-                            tr("Type a time, for example 20:45.")
-                        } else {
-                            tr("Type a duration, for example 45 or 1:20.")
-                        };
-                        self.wrong = self
-                            .shown_user()
-                            .map(|user| (user.to_owned(), field, instead.to_owned()));
-                    }
-                }
-            }
+            Message::Commit => return self.commit(),
             Message::AppsLoaded(apps, launchers, ages) => {
                 self.apps = Some(apps);
                 self.launchers = launchers;
@@ -852,6 +861,7 @@ impl Application for App {
             Message::OpenApps(user) => {
                 self.search.clear();
                 self.page = Page::Apps(user);
+                self.group_apps();
                 if self.apps.is_none() {
                     return load_apps();
                 }
@@ -872,6 +882,7 @@ impl Application for App {
                 self.site_invalid = false;
                 self.refused = refused_sites(&user);
                 self.page = Page::Sites(user, list);
+                return widget::text_input::focus(field_id());
             }
             Message::SiteInput(site) => {
                 self.site = site;
@@ -879,13 +890,6 @@ impl Application for App {
             }
             Message::AddSite => return self.add_site(),
             Message::RemoveSite(site) => return self.remove_site(site),
-            Message::BlockSocial(on) => {
-                let Some(mut rules) = self.shown_rules() else {
-                    return Task::none();
-                };
-                rules.block_social = on;
-                return self.update(Message::Rules(rules));
-            }
             Message::History(message) => return self.history_update(message),
             Message::AllowRefused(site) => return self.allow_refused(site),
             Message::AppsEnabled(on) => return self.apps_enabled(on),
@@ -909,6 +913,7 @@ impl Application for App {
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
             Message::Close => return self.more_time_close(),
+            Message::Enter => return self.enter(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
         Task::none()
@@ -926,23 +931,17 @@ impl Application for App {
             (Mode::Parent { .. }, Page::Sites(user, list)) => self.sites_page(user, *list),
             (Mode::Parent { .. }, Page::Add) => self.add(),
             (Mode::Parent { .. }, Page::Checkup) => self.checkup(),
-            (Mode::Parent { .. }, Page::MoreTime(_)) => self.more_time(),
+            // Its dialog over the child's page (App::dialog)
+            (Mode::Parent { .. }, Page::MoreTime(user)) => self.child(user),
         };
         widget::toaster(&self.toasts, page)
     }
 
-    /// A change that did not work, or a question before one: a dialog over
-    /// the page (a card in the page would push its rows down), as in
-    /// Control Center and the tour
+    /// A dialog over the page (a card in the page would push its rows
+    /// down), as in Control Center and the tour: a question, else the
+    /// parent's More time
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        if self.kids_open && self.page == Page::Add {
-            return Some(self.kids_dialog());
-        }
-        self.card
-            .as_ref()
-            .map(|card| card.dialog(Message::Card))
-            .or_else(|| self.remove_dialog())
-            .or_else(|| self.code_dialog())
+        self.question().or_else(|| self.more_time_dialog())
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
@@ -961,6 +960,11 @@ impl Application for App {
             }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
+            // Not when a button or a field has it: they take Enter
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::Enter),
+                ..
+            }) if status == event::Status::Ignored => Some(Message::Enter),
             _ => None,
         });
         let page = sterenn_apps::page_keys::keys().map(Message::Page);

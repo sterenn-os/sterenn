@@ -5,7 +5,7 @@ description: Dein Konto, deine Bildschirmzeit, um mehr Zeit bitten, gesperrte We
 lead: Deine Eltern haben ein paar Regeln für dein Konto gewählt. Hier steht, wie sie funktionieren und was deine Eltern sehen können. Lest es zusammen.
 
 ## Dein Konto {#account | Dein Konto}
-Dieses Konto gehört dir: deine Dateien, dein Hintergrundbild und dein Bild. Die anderen Kinder im Haus haben ihr eigenes, und sie können deine Dateien nicht öffnen.
+Dieses Konto gehört dir: deine Dateien, dein Hintergrundbild und dein Bild. Die anderen Kinder im Haus haben ihr eigenes, und sie können deine Dateien nicht öffnen. Um dein Hintergrundbild, dein Bild oder das Design zu ändern, öffne das **Kontrollzentrum**: Es öffnet sich bei **Nach Ihrem Geschmack**.
 
 Der Ordner **Familie** in Dateien ist die Ausnahme: Die ganze Familie kann öffnen, was darin liegt.
 

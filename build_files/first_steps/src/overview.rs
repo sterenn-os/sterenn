@@ -16,6 +16,7 @@ use crate::common::{
 use crate::failure::{self, Failed};
 use crate::i18n::tr;
 use crate::maintenance::{self, Disk};
+use crate::updates_checked::Health;
 use crate::updates_status::{Summary as System, shown_version};
 use cosmic::app::Task;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
@@ -37,8 +38,8 @@ mod search;
 // Where things stand, at the top
 #[path = "overview_status.rs"]
 mod status;
-pub(crate) use search::fold;
 pub use search::texts as search_texts;
+pub(crate) use search::{fold, plain_icon};
 #[cfg(test)]
 pub use status::BUTTONS as ALERT_BUTTONS;
 pub use status::{Alert, TEXTS as STATUS_TEXTS, working_card};
@@ -109,6 +110,9 @@ pub enum Message {
     Submit,
     /// Opens a tool (handled by the window, tools.rs)
     Go(Tool),
+    /// Opens a kind of apps of Install apps, its list (apps::CATEGORIES;
+    /// handled by the window)
+    Apps(usize),
     Backups,
     /// The first steps tour again
     Tour,
@@ -308,7 +312,7 @@ impl Page {
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::Later(tool) => self.put_aside(tool),
             // (tools.rs opens the tool)
-            Message::Go(_) => {}
+            Message::Go(_) | Message::Apps(_) => {}
         }
         Task::none()
     }
@@ -332,7 +336,16 @@ impl Page {
     /// updates_page.rs; None while it is read), and the devices with a
     /// firmware update
     pub fn update_summary(&self, system: Option<Result<System, String>>, details: bool) -> Summary {
-        let firmware = self.firmware.flatten();
+        match self.devices_waiting(system.as_ref()) {
+            Some(1) => return Summary::Warns(tr("One device has an update.").to_owned()),
+            Some(devices) => {
+                return Summary::Warns(fill(
+                    tr("{} devices have an update."),
+                    &devices.to_string(),
+                ));
+            }
+            None => {}
+        }
         match system {
             Some(Ok(System { paused: true, .. })) => {
                 Summary::Warns(tr("Updates are paused").to_owned())
@@ -343,21 +356,39 @@ impl Page {
             Some(Ok(system)) if system.health.warns() => {
                 Summary::Warns(tr("Update problem").to_owned())
             }
-            Some(Ok(system)) => match firmware {
-                Some(1) => Summary::Warns(tr("One device has an update.").to_owned()),
-                Some(devices) if devices > 1 => {
-                    Summary::Warns(fill(tr("{} devices have an update."), &devices.to_string()))
-                }
-                // (technical details shown: with the version's number)
-                _ if details => Summary::Says(fill(
-                    tr("Up to date, version {}"),
-                    &shown_version(&system.version),
-                )),
-                _ => Summary::Says(tr("Up to date").to_owned()),
-            },
+            // No check went through lately: the page's own words, not "Up
+            // to date" (updates_health.rs)
+            Some(Ok(System {
+                health: Health::NotYet,
+                ..
+            })) => Summary::Says(tr("Not checked yet").to_owned()),
+            Some(Ok(System {
+                health: Health::NotRecently(checked),
+                ..
+            })) => Summary::Says(fill(
+                tr("Not checked for {} days"),
+                &checked.days_ago.to_string(),
+            )),
+            // (technical details shown: with the version's number)
+            Some(Ok(system)) if details => Summary::Says(fill(
+                tr("Up to date, version {}"),
+                &shown_version(&system.version),
+            )),
+            Some(Ok(_)) => Summary::Says(tr("Up to date").to_owned()),
             Some(Err(_)) => Summary::Warns(tr("The version could not be read.").to_owned()),
             None => Summary::Unknown,
         }
+    }
+
+    /// The devices with a firmware update, when they are what Update's row
+    /// warns about: the system itself has nothing more urgent to say. The
+    /// row's button then opens their updates (tools_menu.rs).
+    pub fn devices_waiting(&self, system: Option<&Result<System, String>>) -> Option<usize> {
+        let system = system?.as_ref().ok()?;
+        if system.paused || system.staged.is_some() || system.health.warns() {
+            return None;
+        }
+        self.firmware.flatten().filter(|devices| *devices > 0)
     }
 
     /// Whether the facts were read (Protect your files' and Free up space's

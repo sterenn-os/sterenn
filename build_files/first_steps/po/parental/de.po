@@ -38,8 +38,12 @@ msgstr "Heute: {}"
 msgid "Add a child account"
 msgstr "Kinderkonto hinzufügen"
 
-msgid "An account without administrator rights, ready in one click"
-msgstr "Ein Konto ohne Administratorrechte, mit einem Klick bereit"
+# Under "Add a child account" on the first page: before any child, then once there is one
+msgid "Each child has an account, with their own files and limits ready from the start."
+msgstr "Jedes Kind hat sein eigenes Konto, mit seinen Dateien und Limits, die von Anfang an bereitstehen."
+
+msgid "With their own files, and limits ready from the start"
+msgstr "Mit eigenen Dateien und Limits, die von Anfang an bereitstehen"
 
 msgid "Add…"
 msgstr "Hinzufügen…"
@@ -52,6 +56,17 @@ msgstr "Bildschirmzeit"
 
 msgid "Limit screen time"
 msgstr "Bildschirmzeit begrenzen"
+
+# The row of the days picked on the Screen time tab: {} is a day (Tuesday, written mid-sentence: mardi), "Monday to Friday" or "Mon, Wed, Fri"
+msgid "Screen time: {}"
+msgstr "Bildschirmzeit: {}"
+
+# Under a time's field when what was typed is not a time: as wide as the field and its two buttons (200 px)
+msgid "For example 45 or 1:20."
+msgstr "Zum Beispiel 45 oder 1:20."
+
+msgid "For example 20:45."
+msgstr "Zum Beispiel 20:45."
 
 msgid "Only time in front of the screen counts. Warnings 10, 5 and 1 minute before the end."
 msgstr "Nur die Zeit vor dem Bildschirm zählt. Hinweise 10, 5 und 1 Minute vor dem Ende."
@@ -173,12 +188,6 @@ msgstr "Du kannst dich morgen wieder anmelden."
 msgid "You can log in again tomorrow at {}."
 msgstr "Du kannst dich morgen um {} wieder anmelden."
 
-msgid "Type a duration, for example 45 or 1:20."
-msgstr "Gib eine Dauer ein, zum Beispiel 45 oder 1:20."
-
-msgid "Type a time, for example 20:45."
-msgstr "Gib eine Uhrzeit ein, zum Beispiel 20:45."
-
 msgid "Parental controls do not allow logging in now. Ask a parent."
 msgstr "Der Jugendschutz erlaubt die Anmeldung gerade nicht. Frag einen Elternteil."
 
@@ -281,8 +290,31 @@ msgstr "„{}“ kann auf diesem Konto nicht starten: Skripte sind nicht erlaubt
 msgid "To start with"
 msgstr "Zu Beginn"
 
-msgid "{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards."
-msgstr "{weekdays} pro Tag ({weekend} am Wochenende), kein Computer von {start} bis {end} ({late} freitags und samstags), ungeeignete Websites gesperrt, nur die üblichen Apps. Alles lässt sich danach ändern."
+# The rules a new child account gets, one line each; {weekdays} and {weekend}: "2 h"
+msgid "{weekdays} a day, {weekend} at the weekend."
+msgstr "{weekdays} pro Tag, {weekend} am Wochenende."
+
+msgid "No computer from {start} to {end} ({late} on Friday and Saturday)."
+msgstr "Kein Computer von {start} bis {end} ({late} freitags und samstags)."
+
+msgid "Unsuitable websites blocked."
+msgstr "Ungeeignete Websites gesperrt."
+
+msgid "Only the usual applications."
+msgstr "Nur die üblichen Apps."
+
+msgid "Everything can be changed afterwards, on the child’s page."
+msgstr "Alles lässt sich danach ändern, auf der Seite des Kindes."
+
+# Beside Create while it is greyed: what it still waits for
+msgid "The name and the password are missing."
+msgstr "Name und Passwort fehlen noch."
+
+msgid "The name is missing."
+msgstr "Der Name fehlt noch."
+
+msgid "The password is missing."
+msgstr "Das Passwort fehlt noch."
 
 msgid "Can run commands that the rules do not check."
 msgstr "Kann Befehle ausführen, die die Regeln nicht prüfen."
@@ -299,41 +331,21 @@ msgstr "Sperren"
 msgid "Only allowed sites"
 msgstr "Nur erlaubte Websites"
 
-msgid "For the youngest: {} only opens the sites of your list. Online games, video calls and VPNs do not work."
-msgstr "Für die Jüngsten: {} öffnet nur die Websites Ihrer Liste. Online-Spiele, Videoanrufe und VPNs funktionieren nicht."
-
 msgid "Change…"
 msgstr "Ändern…"
-
-msgid "Chosen sites"
-msgstr "Ausgewählte Websites"
-
-msgid "Blocked sites"
-msgstr "Gesperrte Websites"
 
 msgid "Allowed sites"
 msgstr "Erlaubte Websites"
 
-msgid "Social networks"
-msgstr "Soziale Netzwerke"
+# Under a list of allowed sites: what they need is the fonts and libraries many sites load from elsewhere
+msgid "Only these sites open, with what they need to show their pages."
+msgstr "Nur diese Websites öffnen sich, mit dem, was sie zum Anzeigen ihrer Seiten brauchen."
 
-msgid "Social networks and one other site"
-msgstr "Soziale Netzwerke und eine weitere Website"
-
-msgid "Social networks and {} other sites"
-msgstr "Soziale Netzwerke und {} weitere Websites"
+msgid "Once the screen time is used up, only these sites open, with what they need to show their pages."
+msgstr "Ist die Bildschirmzeit aufgebraucht, öffnen sich nur diese Websites, mit dem, was sie zum Anzeigen ihrer Seiten brauchen."
 
 msgid "No app"
 msgstr "Keine App"
-
-msgid "None"
-msgstr "Keine"
-
-msgid "One site"
-msgstr "Eine Website"
-
-msgid "{} sites"
-msgstr "{} Websites"
 
 msgid "None: {} cannot open any site"
 msgstr "Keine: {} kann keine Website öffnen"
@@ -346,6 +358,27 @@ msgstr "Die einzigen Websites, die {name} öffnen kann: {count}"
 
 msgid "Filter exceptions"
 msgstr "Ausnahmen vom Filter"
+
+# The Internet tab: social networks, then the sites the parent blocked (by name, or this caption when there are none)
+msgid "Block social networks"
+msgstr "Soziale Netzwerke sperren"
+
+msgid "Other blocked sites"
+msgstr "Weitere gesperrte Websites"
+
+msgid "None. For a site you want blocked."
+msgstr "Keine. Für eine Website, die Sie sperren möchten."
+
+# {list}: the first three sites, "roblox.com, twitch.tv, x.com"; {count}: how many more
+msgid "{list} and {count} more"
+msgstr "{list} und {count} weitere"
+
+# The Internet tab's section of "Only allowed sites"
+msgid "For the youngest"
+msgstr "Für die Jüngsten"
+
+msgid "{} only opens the sites of your list. Online games, video calls and VPNs do not work."
+msgstr "{} öffnet nur die Websites Ihrer Liste. Online-Spiele, Videoanrufe und VPNs funktionieren nicht."
 
 msgid "None. For a site the filter blocks by mistake."
 msgstr "Keine. Für eine Website, die der Filter zu Unrecht sperrt."
@@ -377,9 +410,6 @@ msgstr "Hinzufügen"
 msgid "This is not the address of a website."
 msgstr "Das ist keine Website-Adresse."
 
-msgid "Ready to use"
-msgstr "Fertige Auswahl"
-
 msgid "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and applications"
 msgstr "TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps"
 
@@ -406,9 +436,6 @@ msgstr "Eine Website wird mit all ihren Adressen gesperrt: youtube.com sperrt au
 
 msgid "These sites open even if the filter blocks them."
 msgstr "Diese Websites öffnen sich, auch wenn der Filter sie sperrt."
-
-msgid "Only these sites open, with the fonts and libraries many sites load from elsewhere."
-msgstr "Nur diese Websites öffnen sich, mit den Schriften und Bibliotheken, die viele Websites anderswo laden."
 
 msgid "today, {}"
 msgstr "heute, {}"
@@ -506,12 +533,6 @@ msgstr "Weniger Zeit"
 msgid "More time"
 msgstr "Mehr Zeit"
 
-msgid "No longer a child…"
-msgstr "Kein Kind mehr…"
-
-msgid "No longer a child"
-msgstr "Kein Kind mehr"
-
 msgid "Remove the rules of {}?"
 msgstr "Regeln von {} entfernen?"
 
@@ -523,6 +544,16 @@ msgstr "Regeln, Bildschirmzeit und Verlauf werden gelöscht. Das Konto, seine Da
 
 msgid "Remove the rules"
 msgstr "Regeln entfernen"
+
+# The last row of a child's Applications tab, under "{}’s account" (the section of Family folder and Link a phone)
+msgid "{}’s account"
+msgstr "Konto von {}"
+
+msgid "When {} has grown up: their account becomes a standard account, with no limit or filter."
+msgstr "Wenn {} erwachsen ist: Das Konto wird ein Standardkonto, ohne Limits und Filter."
+
+msgid "Remove…"
+msgstr "Entfernen…"
 
 # The time left in a child's panel (parental_panel.rs), said to the child
 msgid "{} left"
@@ -779,8 +810,8 @@ msgstr "Installiert und erlaubt: {}."
 msgid "None chosen. Scratch, GCompris, Tux Paint and others can be installed with the account."
 msgstr "Keine ausgewählt. Scratch, GCompris, Tux Paint und andere können mit dem Konto installiert werden."
 
-msgid "Free apps from Flathub. Those you tick are installed with the account and allowed for the child."
-msgstr "Freie Apps von Flathub. Die angehakten werden mit dem Konto installiert und für das Kind erlaubt."
+msgid "Free apps from the app store (Flathub). Those you tick are installed with the account and allowed for the child."
+msgstr "Freie Apps aus dem App-Store (Flathub). Die angehakten werden mit dem Konto installiert und für das Kind erlaubt."
 
 msgid "Done"
 msgstr "Fertig"
@@ -855,9 +886,6 @@ msgstr "Die Bildschirmzeit endet um {}."
 msgid "Sites for school for {}"
 msgstr "Websites für die Schule für {}"
 
-msgid "Once the screen time is used up, only these sites open, with the fonts and libraries many sites load from elsewhere."
-msgstr "Ist die Bildschirmzeit aufgebraucht, öffnen sich nur diese Websites, mit den Schriften und Bibliotheken, die viele Websites anderswo laden."
-
 msgid "When screen time is up"
 msgstr "Wenn die Bildschirmzeit um ist"
 
@@ -898,10 +926,7 @@ msgstr "Wochenende"
 msgid "All week"
 msgstr "Jeden Tag"
 
-# End of screen time (parental_school.rs): the session closes, the applications for school stay, or only a warning
-msgid "End of screen time"
-msgstr "Ende der Bildschirmzeit"
-
+# When screen time is up (parental_school.rs): the session closes, the applications for school stay, or only a warning
 msgid "Close the session"
 msgstr "Sitzung beenden"
 
@@ -946,11 +971,22 @@ msgid "{days} days over the limit, {time} in all"
 msgstr "{days} Tage über dem Limit, {time} insgesamt"
 
 # The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
-msgid "Parental code…"
-msgstr "Elterncode…"
-
 msgid "Parental code"
 msgstr "Elterncode"
+
+# The first page's section of the parents (the administrators): {} is a name, or names ("Marie and Paul")
+msgid "Parent: {}"
+msgstr "Elternteil: {}"
+
+msgid "Parents: {}"
+msgstr "Eltern: {}"
+
+# The "Parental code" row of the first page, once a code is chosen, then before
+msgid "Chosen. It gives more time on a child’s account, without your password."
+msgstr "Gewählt. Er gibt auf dem Konto eines Kindes mehr Zeit, ohne Ihr Passwort."
+
+msgid "To give more time on a child’s account without typing your password there."
+msgstr "Um auf dem Konto eines Kindes mehr Zeit zu geben, ohne dort Ihr Passwort einzugeben."
 
 msgid "Choose a parental code"
 msgstr "Einen Elterncode wählen"

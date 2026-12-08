@@ -82,12 +82,12 @@ Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le 
 Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in fondo a quella pagina.
 
 ## Centro di controllo {#tools}
-Il **Centro di controllo**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Si apre su **Il tuo computer**: gli aggiornamenti, proteggere i tuoi file, il controllo parentale sull'account di un genitore, liberare spazio, cambiare computer e cosa c'è dentro. Gli aggiornamenti si fanno da soli, e la loro riga ti avvisa quando uno ha bisogno di te. Il menu a sinistra apre il resto:
+Il **Centro di controllo**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Si apre su **Il tuo computer**: gli aggiornamenti, proteggere i tuoi file, il controllo parentale sull'account di un genitore, liberare spazio, cambiare computer e cosa c'è dentro. Gli aggiornamenti si fanno da soli, e la loro riga ti avvisa quando uno ha bisogno di te. Sotto il titolo della pagina, una frase dice se va tutto bene o quanti punti richiedono la tua attenzione. Il menu a sinistra apre il resto:
 
 - **Installare app**: le app, le app web, i caratteri Microsoft.
 - **Su misura per te**: la tua immagine, il tema, la disposizione.
-- **Dispositivi**: stampare e scansionare, una tavoletta grafica, altri dischi, la batteria, il driver NVIDIA.
-- **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
+- **Dispositivi**: stampare e scansionare, il tuo telefono, una tavoletta grafica, altri dischi, la batteria, il driver NVIDIA quando ha bisogno di te, poi le pagine delle Impostazioni per schermi, audio, Bluetooth, mouse e tastiera.
+- **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto, rivedere i primi passi.
 - **Per utenti esperti**, in fondo al menu: vedi [Per utenti esperti](../advanced/).
 - **Impostazioni**, in fondo: tutte le impostazioni del computer, in una finestra a parte.
 
@@ -116,7 +116,7 @@ Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS, Linux, un
 
 !shot welcome | La prima pagina del tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la grandezza della visualizzazione e le scorciatoie di accessibilità. | La prima pagina del tour.
 
-Per rivederlo: nel **Centro di controllo**, fai clic su **Rivedi Primi passi**, in fondo a **Quando qualcosa non va**.
+Per rivederlo: nel **Centro di controllo**, fai clic su **Rivedi Primi passi**, in **Quando qualcosa non va**.
 
 related:
 - [Installare le app che ti servono](../apps/)

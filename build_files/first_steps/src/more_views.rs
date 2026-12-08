@@ -4,7 +4,6 @@
 // share.
 
 use super::*;
-use crate::common::dim_caption;
 use crate::tool_list::Tool;
 
 impl Page {
@@ -230,6 +229,7 @@ impl Page {
             )
         };
         settings::section()
+            .title(tr("Tools"))
             .add(firmware)
             .add(self.row(
                 "computer-symbolic",
@@ -434,8 +434,9 @@ impl Page {
         }
     }
 
-    /// The account's picture, the size of the display, dark or light, the
-    /// layout, the panel and dock, then more in Settings under them
+    /// The account's picture, the wallpaper, the size of the display, dark
+    /// or light, the layout, the panel and dock, then more in Settings under
+    /// them
     pub(super) fn look(
         &self,
         state: &State,
@@ -512,6 +513,18 @@ impl Page {
         };
         let mut look = settings::section()
             .add(picture)
+            // (what a child wants to change first: Settings' own page, with
+            // the Sterenn OS wallpapers and a photo of one's own)
+            .add(
+                self.row(
+                    "preferences-desktop-wallpaper-symbolic",
+                    "Wallpaper",
+                    "A picture of Sterenn OS, or one of your photos.",
+                    widget::button::standard(tr("Change…"))
+                        .on_press(Message::OpenSettings("wallpaper"))
+                        .into(),
+                ),
+            )
             .add(display)
             // Both choices shown, as in the tour (a switch left the light
             // theme to guess)
@@ -543,14 +556,11 @@ impl Page {
                 Some(Message::BarsVisible(!state.bars_visible)),
             ));
         }
-        // The rest of COSMIC's look, a button under the rows: one row more
-        // would make the page scroll in the window's first size
+        // The rest of COSMIC's look, a button under the rows, at the right
+        // as on the other pages: one row more would make the page scroll in
+        // the window's first size (the search finds it by what it holds)
         let more = widget::row::with_capacity(2)
-            .spacing(space_xxs)
-            .align_y(Alignment::Center)
-            .push(dim_caption(tr(
-                "Accent color, wallpaper, panel, dock, fonts…",
-            )))
+            .push(widget::space::horizontal().width(Length::Fill))
             .push(
                 widget::button::standard(tr("More in Settings"))
                     .on_press(Message::OpenSettings("appearance")),
@@ -604,7 +614,11 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
                 })
                 .collect::<Vec<_>>()
                 .join(", "),
-            tr("They show in the print window of every app."),
+            if state.printers.len() == 1 {
+                tr("It shows in the print window of every app.")
+            } else {
+                tr("They show in the print window of every app.")
+            },
         )
     };
     let mut buttons = widget::row::with_capacity(2)

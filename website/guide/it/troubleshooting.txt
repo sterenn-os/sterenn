@@ -146,7 +146,7 @@ Apri il **Centro di controllo**, poi **Ottenere aiuto** in **Quando qualcosa non
 
 ## Segnalare un problema {#report | Segnalare un problema}
 1. Sul computer con il problema, apri il **Centro di controllo**, poi **Ottenere aiuto** in **Quando qualcosa non va**.
-2. Accanto a **Segnalare un problema**, fai clic su **Segnala**. **Dettagli tecnici** mostra prima cosa conterrà la segnalazione.
+2. Accanto a **Segnalare un problema**, fai clic su **Segnala**. **Dettagli tecnici**, sotto l'elenco, mostra prima cosa conterrà la segnalazione.
 3. La segnalazione si apre nel tuo browser, compilata con i dati del computer, senza dati personali. Scrivi cosa hai fatto e cosa è successo, poi inviala. Serve un account GitHub.
 
 ::: expert

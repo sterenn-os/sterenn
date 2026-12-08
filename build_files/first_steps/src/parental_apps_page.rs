@@ -179,14 +179,15 @@ impl App {
                 .width(Length::Fill),
             );
         }
-        for (heading, allowed) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
+        // Grouped as when the list opened: a row ticked or unticked stays
+        // where it is, under the parent's mouse
+        let grouped = self.grouped.as_ref().unwrap_or(&rules.allowed_apps);
+        for (heading, group) in [(tr("Allowed"), true), (tr("Blocked"), false)] {
             let mut section = settings::section().title(heading);
             let mut any = false;
-            for app in found
-                .iter()
-                .filter(|a| rules.allowed_apps.contains(&a.id) == allowed)
-            {
+            for app in found.iter().filter(|a| grouped.contains(&a.id) == group) {
                 any = true;
+                let allowed = rules.allowed_apps.contains(&app.id);
                 let icon = if app.icon.starts_with('/') {
                     widget::icon::from_path(app.icon.clone().into())
                 } else {
@@ -243,6 +244,12 @@ impl App {
             );
         }
         self.frame(avatar(account, 44), title, None, content.into())
+    }
+
+    /// The list's groups made again: when it opens, and after Allow all,
+    /// Block all and Undo
+    pub(super) fn group_apps(&mut self) {
+        self.grouped = self.shown_rules().map(|rules| rules.allowed_apps);
     }
 
     /// "Applications validated by a parent" turned on or off
@@ -310,6 +317,7 @@ impl App {
         if changed == 0 {
             return Task::none();
         }
+        self.grouped = Some(rules.allowed_apps.clone());
         let text = match (on, changed) {
             (true, 1) => tr("One application allowed").to_owned(),
             (false, 1) => tr("One application blocked").to_owned(),
@@ -337,6 +345,7 @@ impl App {
             return Task::none();
         };
         rules.allowed_apps = allowed;
+        self.grouped = Some(rules.allowed_apps.clone());
         self.update(Message::Rules(rules))
     }
 }

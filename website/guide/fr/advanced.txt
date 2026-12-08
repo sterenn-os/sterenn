@@ -5,7 +5,7 @@ description: Le terminal, un assistant IA, les commandes ujust, Homebrew, Distro
 lead: Rien sur cette page n'est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d'un bloc, et vos applications et vos outils vivent à part.
 
 ## Les outils pour les initiés {#tools | Dans le Centre de contrôle}
-Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassemble ce qui sert quand on sait ce qu'on fait.
+Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassemble ce qui sert quand on sait ce qu'on fait. Cette entrée n'apparaît pas sur le compte d'un enfant.
 
 !shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans le Centre de contrôle.
 
@@ -18,7 +18,7 @@ Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassembl
 Avec **Afficher les détails techniques** activé, **Obtenir de l'aide** propose un **Assistant IA** : demandez-lui ce qui ne va pas, avec vos mots. Il fonctionne sur cet ordinateur, donc rien de ce que vous tapez n'en sort. Il lit les journaux, les services et le réseau de l'ordinateur avec des outils en lecture seule, et ne change rien. Ses réponses peuvent être fausses : vérifiez une commande avant de la lancer.
 
 1. Ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça ne va pas**, et cliquez sur **Configurer…** à côté d'**Assistant IA**.
-2. Choisissez un modèle. Chacun dit ce qu'il télécharge et la mémoire qu'il demande, et une étoile marque celui qui convient à cet ordinateur.
+2. Choisissez un modèle. Chacun dit ce qu'il télécharge et la mémoire qu'il demande, et une étoile marque celui qui convient à cet ordinateur, selon sa mémoire et sa carte graphique. Sans carte graphique qui accélère l'IA, c'est le processeur qui travaille : un modèle plus léger répond plus vite.
 3. Cliquez sur **Installer**. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d'administrateur. Le Centre de contrôle peut être fermé pendant ce temps.
 4. Cliquez sur **Ouvrir**.
 

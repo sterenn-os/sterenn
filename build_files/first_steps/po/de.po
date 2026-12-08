@@ -1229,3 +1229,142 @@ msgstr "Android oder iPhone, mit oder ohne Kabel: das Kontrollzentrum zeigt Ihne
 
 msgid "Get the photos"
 msgstr "Fotos holen"
+
+msgid "Text, spreadsheets, slides"
+msgstr "Texte, Tabellen, Folien"
+
+msgid "Looks like Microsoft Office"
+msgstr "Wie Microsoft Office"
+
+msgid "Merge and sort PDF pages"
+msgstr "PDFs zusammenfügen"
+
+msgid "Email, calendar, contacts"
+msgstr "E-Mail, Kalender, Kontakte"
+
+msgid "For Outlook and Exchange"
+msgstr "Für Outlook und Exchange"
+
+msgid "Simple, light email"
+msgstr "Einfache, schlanke E-Mail"
+
+msgid "Private messaging"
+msgstr "Private Nachrichten"
+
+msgid "Messages, groups, channels"
+msgstr "Nachrichten, Gruppen, Kanäle"
+
+msgid "Group chats"
+msgstr "Gruppenchats"
+
+msgid "Video meetings"
+msgstr "Videokonferenzen"
+
+msgid "Mozilla’s browser"
+msgstr "Der Browser von Mozilla"
+
+msgid "Google’s browser"
+msgstr "Der Browser von Google"
+
+msgid "Microsoft’s browser"
+msgstr "Der Browser von Microsoft"
+
+msgid "Blocks ads and trackers"
+msgstr "Blockiert Werbung, Tracker"
+
+msgid "Many settings to adjust"
+msgstr "Vielseitig anpassbar"
+
+msgid "Chrome without Google"
+msgstr "Chrome ohne Google"
+
+msgid "On every device, free"
+msgstr "Auf allen Geräten, kostenlos"
+
+msgid "Simple and clear"
+msgstr "Einfach und übersichtlich"
+
+msgid "Many options"
+msgstr "Viele Optionen"
+
+msgid "Edit and retouch photos"
+msgstr "Fotos bearbeiten"
+
+msgid "Drawings, logos, posters"
+msgstr "Zeichnungen, Logos, Plakate"
+
+msgid "Digital painting"
+msgstr "Digitales Malen"
+
+msgid "Develop RAW photos"
+msgstr "RAW-Fotos entwickeln"
+
+msgid "Sort and view your photos"
+msgstr "Fotos sortieren und ansehen"
+
+msgid "3D and animation"
+msgstr "3D und Animation"
+
+msgid "Page layout, flyers"
+msgstr "Seitenlayout, Flyer"
+
+msgid "Record or stream your screen"
+msgstr "Aufnahme und Streaming"
+
+msgid "Video editing"
+msgstr "Videoschnitt"
+
+msgid "Simple video editing"
+msgstr "Einfacher Videoschnitt"
+
+msgid "Convert videos"
+msgstr "Videos umwandeln"
+
+msgid "Record and edit sound"
+msgstr "Ton aufnehmen, bearbeiten"
+
+msgid "The big game store"
+msgstr "Der große Spiele-Shop"
+
+msgid "Epic, GOG, Amazon games"
+msgstr "Spiele von Epic, GOG, Amazon"
+
+msgid "All your games in one place"
+msgstr "Alle Ihre Spiele an einem Ort"
+
+msgid "Play without a gaming PC"
+msgstr "Spielen ohne Gaming-PC"
+
+msgid "Windows games and apps"
+msgstr "Windows-Spiele und -Apps"
+
+msgid "For more Windows games"
+msgstr "Für mehr Windows-Spiele"
+
+msgid "Games from old consoles"
+msgstr "Spiele alter Konsolen"
+
+msgid "Minecraft (Java Edition)"
+msgstr "Minecraft (Java Edition)"
+
+msgid "Chat while you play"
+msgstr "Chatten beim Spielen"
+
+msgid "Learning games, ages 2 to 10"
+msgstr "Lernspiele, 2 bis 10 Jahre"
+
+msgid "Drawing for little ones"
+msgstr "Malen für die Kleinen"
+
+msgid "Explore the night sky"
+msgstr "Der Sternenhimmel"
+
+msgid "Geometry and functions"
+msgstr "Geometrie und Funktionen"
+
+msgid "Periodic table"
+msgstr "Periodensystem"
+
+msgid "Flashcards to memorize"
+msgstr "Karteikarten zum Lernen"
+

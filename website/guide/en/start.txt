@@ -82,12 +82,12 @@ Press [[Super]] + [[F1]] to see every shortcut on one page. The most useful:
 To change a shortcut, click **Change them in Settings** at the bottom of that page.
 
 ## Control Center {#tools}
-**Control Center**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. The menu on the left opens the rest:
+**Control Center**, first in the dock, gathers what you need to look after the computer, without a terminal. It opens on **Your computer**: updates, protect your files, parental controls on a parent's account, free up space, change computers and what's inside. Updates run by themselves, and their line says when one needs you. Under the page's title, one sentence says whether all is well, or how many things need your attention. The menu on the left opens the rest:
 
 - **Install apps**: the apps, web apps, Microsoft fonts.
 - **Make it yours**: your picture, the theme, the layout.
-- **Devices**: print and scan, a drawing tablet, other disks, the battery, the NVIDIA driver.
-- **When something is wrong**: go back to the previous version, repair, get help.
+- **Devices**: print and scan, your phone, a drawing tablet, other disks, the battery, the NVIDIA driver when it needs you, then the pages of Settings for displays, sound, Bluetooth, the mouse and the keyboard.
+- **When something is wrong**: go back to the previous version, repair, get help, see the first steps again.
 - **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
 - **Settings**, last: every setting of the computer, in a window of its own.
 
@@ -116,7 +116,7 @@ At your first login, a short tour opens: where you come from (Windows, macOS, Li
 
 !shot welcome | The first page of the tour: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, and the accessibility shortcuts. | The first page of the tour.
 
-To see it again: in **Control Center**, click **First steps again** at the bottom of **When something is wrong**.
+To see it again: in **Control Center**, click **First steps again** in **When something is wrong**.
 
 related:
 - [Install the apps you need](../apps/)

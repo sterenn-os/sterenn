@@ -1,6 +1,8 @@
 // Control Center: whose account the window is open in, at the start of
 // its header bar: picture, first name and role. A parent who opens Tools in
-// a child's session sees it at once.
+// a child's session sees it at once. A child's window opens on Make it
+// yours and leaves out For experienced users (tools.rs, tools_menu.rs,
+// overview_search.rs).
 
 use super::*;
 use std::path::Path;
@@ -15,12 +17,18 @@ const DEFAULT_PICTURE: &str = "pop-robot.png";
 /// (more_views.rs); drawn at twice that for sharp edges on a scaled display
 const SIDE: u16 = 24;
 pub const LOOK_SIDE: u16 = 32;
+/// Under this window width, the role leaves the header bar first, so that
+/// the search keeps its size: with the role, the account takes up to about
+/// 320 px, the window's buttons 120 and the search 340
+const ROLE_ROOM: f32 = 840.0;
 
 pub struct Account {
     name: String,
     role: &'static str,
     picture: Option<widget::image::Handle>,
     look_picture: Option<widget::image::Handle>,
+    /// Whether the window is wide enough for the role
+    wide: bool,
 }
 
 impl Account {
@@ -39,7 +47,13 @@ impl Account {
             role: role(system::is_admin(), housekeeping::is_child()),
             picture: draw(SIDE),
             look_picture: draw(LOOK_SIDE),
+            wide: true,
         }
+    }
+
+    /// The window's new width (tools.rs)
+    pub fn fit(&mut self, window_width: f32) {
+        self.wide = window_width >= ROLE_ROOM;
     }
 
     /// A picture just picked in Your picture (tools_picture.rs): the copy
@@ -70,9 +84,10 @@ impl Account {
                     .height(Length::Fixed(f32::from(SIDE))),
             );
         }
-        let row = row
-            .push(style::row_title(self.name.as_str()))
-            .push(style::dim_text(format!("· {}", tr(self.role))));
+        let row = row.push(style::row_title(self.name.as_str())).push_maybe(
+            self.wide
+                .then(|| style::dim_text(format!("· {}", tr(self.role)))),
+        );
         // The text in its usual colors, a light background under the mouse
         fn style(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
             let cosmic = theme.cosmic();
@@ -114,6 +129,28 @@ pub fn picture_file(login: &str) -> std::path::PathBuf {
     Path::new(PICTURES).join(login)
 }
 
+/// Whether this account is a child of Parental controls (an administrator
+/// whose account still has rules is not). Read once: the account does not
+/// change while the window is open.
+pub fn child() -> bool {
+    static CHILD: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *CHILD.get_or_init(|| !system::is_admin() && housekeeping::is_child())
+}
+
+/// Whether this account gets a tool: Parental controls is the parents',
+/// For experienced users is not a child's
+pub fn offered(tool: Tool) -> bool {
+    offered_to(tool, system::is_admin(), child())
+}
+
+fn offered_to(tool: Tool, admin: bool, child: bool) -> bool {
+    match tool {
+        Tool::Parental => admin,
+        Tool::Advanced => !child,
+        _ => true,
+    }
+}
+
 /// An administrator whose account still has rules is an administrator
 fn role(admin: bool, child: bool) -> &'static str {
     match (admin, child) {
@@ -133,5 +170,16 @@ mod tests {
         assert_eq!(role(true, true), "Administrator account");
         assert_eq!(role(false, true), "Child account");
         assert_eq!(role(false, false), "Standard account");
+    }
+
+    #[test]
+    fn a_child_gets_neither_the_parents_tools_nor_the_experts() {
+        assert!(offered_to(Tool::Parental, true, false));
+        assert!(!offered_to(Tool::Parental, false, false));
+        assert!(!offered_to(Tool::Parental, false, true));
+        assert!(offered_to(Tool::Advanced, true, false));
+        assert!(offered_to(Tool::Advanced, false, false));
+        assert!(!offered_to(Tool::Advanced, false, true));
+        assert!(offered_to(Tool::Look, false, true));
     }
 }

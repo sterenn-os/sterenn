@@ -31,11 +31,23 @@ When a rule does not fit, the rule changes here, for every app at once.
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
+  Typing anywhere starts a search, unless a text field has the focus.
+  On a narrow window, the account's role leaves the header bar first, so
+  that the search keeps its size.
+  When nothing matches, a line says so, above the row that searches the
+  guide.
+  Under its title, Your computer gives a verdict in one sentence: all is
+  well, or how many things need attention (its rows that warn, and what
+  the card says of the other pages).
   The menu's last entry, Settings, opens COSMIC Settings in a window of its
   own and leaves the page shown as it is: the dock has no Settings icon.
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as every optional row shown at once or a child's
   list of applications. A layout is never squeezed to avoid one.
+- A window does not get narrower than its pages need in every language:
+  Parental controls stops at 640 px, a third of a 1920 px screen, where a
+  child's five tabs still fit. Buttons side by side in a row (the days at
+  once) go on to a second line rather than being cut.
 - Page Up, Page Down, Home and End move the page (`page_keys.rs`).
 - Our apps end through `sterenn_apps::quit` (`lib.rs`), never through
   libcosmic's own exit.
@@ -62,25 +74,42 @@ Few sizes, so that the windows of the product line up:
   caption, on the left; a button at its right (help, More time…) is
   lined up with the title. However many lines the caption has, the
   picture, the title and the button stay in the same place.
+- That button is the page's everyday action, and the only one there. A
+  setting done once (the parental code) is a row of the page, and an
+  action that ends something (removing a child's rules) a row at the end
+  of the section it belongs to.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - Rows are COSMIC settings sections: the title in semibold
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
+- A row that opens a page is a button as wide as its card, lit within
+  the card's corners (`style::card_row`).
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
   of tiles.
+- What is picked never looks like the keyboard focus: a picked tile or
+  day has a tinted ground (`style::picked_ground`) and an accent border,
+  the focus is a ring around the button.
 - A tool in a page of tools is a 56 px row in COSMIC's list box
   (`tools_menu.rs`): a 32 px symbol, its name and its state on one line
   each, the tool's own action (Check now, Set up, Clean up…), then the
   chevron of its page. The whole row opens the tool; the action does the
   one thing people come for without opening it. A state that warns is in
-  the warning color, with Later beside the action to put it aside. Only
-  the first warning's action is suggested, and none when the card at the
-  top of the page has a button: one suggested button per screen.
+  the warning color, with Later beside the action to put it aside: a quiet
+  button (`style::quiet_button`), so that the row keeps one filled button.
+  Only the first warning's action is suggested, and none when the card at
+  the top of the page has a button: one suggested button per screen.
+- A row of such a page that is not a tool has the same shape: the first
+  steps tour, or a page of COSMIC Settings under the heading In Settings,
+  its symbol without the accent disc because it is not ours.
+- One symbol stands for one thing: a menu entry and the tools of the
+  menu's pages each have their own (`tool_list.rs` has the test).
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
-  the keyboard.
+  the keyboard, and the focus ring shows on the picked one too. Where
+  choosing is all there is to do (More time), Enter presses the suggested
+  button when no button or field takes it.
 - A caption that changes with the choice goes under the choices, as high
   as its longest version (`style::one_of`), so that the choices never move
   when another one is picked.
@@ -90,8 +119,14 @@ Few sizes, so that the windows of the product line up:
   is an app installed, or one the person chose. The recommended apps carry
   a star, explained under the list (`apps::checklist`, `apps::notes`).
   Next to Apply, Tools says what it will install or remove.
+- Each app of those lists says what it is in a few words under its name
+  (`apps::WHAT`, one line in every language), two apps per line. The
+  developer tools, known by their names, have none: three per line, so
+  that their long list does not scroll.
 - A text field is `style::text_field`, 32 px high like the password and
   search fields.
+- A page that starts with a field to type in (a new child's name, a site
+  to add) puts the keyboard in it when it opens.
 - A picture to pick (`style::picture_button`) shows the chosen one with a
   ring on its edge and the keyboard focus with a second ring outside.
   Account pictures to pick are `style::PICTURE` (48 px) in two rows
@@ -121,7 +156,12 @@ Few sizes, so that the windows of the product line up:
 - One suggested (accent) button per screen, for its main action. It can
   sit on a row or a card when that row is the screen's main action (Add…,
   Set up, Download); every other action on rows, tiles and cards is a
-  standard (grey) button. Close is a standard button.
+  standard (grey) button. Close is a standard button. Later, which only
+  puts a warning aside, is `style::quiet_button`: as big as a standard
+  button, its words in the text color, no ground until the mouse is over
+  it.
+- A greyed main button says, beside it, what it still waits for (Create:
+  the name, the password).
 - Accent-colored words are not readable enough on the translucent
   window (3.5:1), on rows, tiles and cards. So what is pressed is a
   button; a link is only for a page on the web where no button fits
@@ -133,7 +173,8 @@ Few sizes, so that the windows of the product line up:
 - Tabs and views to pick (a child's tabs, History's periods) are
   COSMIC's joined buttons with the chosen one's words in the text color
   (`style::tabs`); its check mark (`style::Tabs`) and lighter ground say
-  which one it is. They change what is shown; a setting to pick is
+  which one it is. Each tab is rounded, so that the keyboard's ring
+  around one is too. They change what is shown; a setting to pick is
   `style::choices`, filled with the accent color.
 - A button that shows only a symbol has a name for screen readers and a
   tooltip.
@@ -175,7 +216,8 @@ Few sizes, so that the windows of the product line up:
 - Something typed that cannot be taken is said under its field, inside its
   row, in the warning color (`style::with_field_error`), until the next
   change. The parental code's and password's steps say it the same way,
-  centered under the digits.
+  centered under the digits. Under a time's field (Parental controls),
+  the room for it is kept, so that the row does not grow when it shows.
 - An action that did not work opens the failure card or dialog
   (`failure.rs`).
 - A toast only says that something went well, with Undo or Open when
@@ -193,6 +235,12 @@ Few sizes, so that the windows of the product line up:
   dock draws its buttons, and the pictures the apps draw themselves (a web
   app's icon). Symbols come from the icon theme; `style::symbol` keeps
   those shown often.
+- The warning color is for what asks for something to be done (a point
+  of a check-up, a wrong entry). Time past a limit that only warns is
+  something to know: it is in the theme's yellow (`style::over_color`),
+  the same on the parental home, a child's page, the history and the
+  child's panel. In the light theme, where yellow words cannot be read,
+  it is a dark amber mixed from the theme's oranges.
 - A text shown on one line fits in every language: Tools' menu entries,
   rows, their actions and its alerts have tests that measure them
   (`tools_menu_tests.rs`, `overview_tests.rs`).

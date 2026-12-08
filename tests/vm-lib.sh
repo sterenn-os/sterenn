@@ -2053,6 +2053,45 @@ family_folder_checks() {
         || problem "sterenn-parental-helper set failed"
 }
 
+# panel_report <screenshot> <name>: what the panel showed when the time left
+# was not found in it, for the logs: the most orange pixel near the top, the
+# panel's colors along its middle line, the screen and the school one in
+# 120 px squares (windows are darker than the wallpaper), what runs in the
+# session, the COSMIC settings changed lately and the screen's mode. The
+# screenshot is kept as <name>-missed.
+panel_report() {
+    cp "$1" "${SHOTS}/$2-missed.${1##*.}" 2>/dev/null || true
+    python3 -I - "$1" "${SHOTS}/09-parental-school.png" <<'EOF_PANEL_REPORT' || true
+import os
+import sys
+from PIL import Image
+
+image = Image.open(sys.argv[1]).convert("RGB")
+best = max(((r - b, x, y, (r, g, b)) for x in range(image.width) for y in range(0, 48, 2)
+            for r, g, b in [image.getpixel((x, y))]), default=None)
+print(f"Most orange near the top: {best[3]} at {best[1]},{best[2]}")
+line = []
+for x in range(448, 1472, 32):
+    box = image.crop((x, 12, x + 32, 36)).resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+    line.append("%02x%02x%02x" % box)
+print("Panel from x 448, 32 px a step:", " ".join(line))
+for path in sys.argv[1:]:
+    if not os.path.exists(path):
+        continue
+    shot = Image.open(path).convert("RGB")
+    print(f"{os.path.basename(path)} in 120 px squares:")
+    for y in range(0, shot.height, 120):
+        print(" ", " ".join("%02x%02x%02x" % shot.crop((x, y, x + 120, y + 120)).resize(
+            (1, 1), Image.Resampling.BOX).getpixel((0, 0)) for x in range(0, shot.width, 120)))
+EOF_PANEL_REPORT
+    vm "ps -u ${DEMO_USER} -o pid=,etimes=,args=" | cut -c1-150 || true
+    vm "find ~${DEMO_USER}/.config/cosmic -type f -mmin -20 -printf '%TT %p: ' -exec head -c 120 {} \\; -printf '\\n'; \
+        head -n 3 ~${DEMO_USER}/.config/cosmic/com.system76.CosmicPanel.*/v1/autohide \
+            ~${DEMO_USER}/.config/cosmic/com.system76.CosmicComp/v1/autotile* 2>&1" | cut -c1-200 || true
+    vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} cosmic-randr list --kdl" 2>/dev/null \
+        | grep -E 'current|scale|position' | head -n 4 || true
+}
+
 # The time left in the test user's panel, open as a child opens it: a click
 # on its disc, then another to close it. Part of parental_checks; a missing
 # screenshot is a warning.
@@ -2066,10 +2105,12 @@ time_left_shot() { # [screenshot name]
             [[ -s "${shot}" ]] && break
         done
         x="$(time_left_x "${shot}")" || x=""
-        rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
         [[ -n "${x}" ]] && break
+        (( try == 2 )) && panel_report "${shot}" "${name}"
+        rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
         sleep 5
     done
+    rm -f "${OUT}/panel.png" "${OUT}/panel.ppm"
     if [[ -z "${x}" ]]; then
         warn "the time left was not found in the panel"
         return 0

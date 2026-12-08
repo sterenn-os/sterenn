@@ -33,7 +33,12 @@ fn controls(catalog: &[(String, String)], labels: &[&str]) -> f32 {
 /// warning; the padlock for a standard account)
 fn widest(tool: Tool) -> &'static [&'static [&'static str]] {
     match tool {
-        Tool::Update => &[&["Check now", "Later"], &["Download"], &["Restart"]],
+        Tool::Update => &[
+            &["Check now", "Later"],
+            &["Open", "Later"],
+            &["Download"],
+            &["Restart"],
+        ],
         Tool::Backup => &[&["Set up", "Later"], &["Open", "Later"]],
         Tool::Space => &[&["padlock", "Clean up", "Later"]],
         Tool::Print => &[&["Add or set up"]],
@@ -82,8 +87,10 @@ fn row_captions_fit() {
         ("A new version is available", "", &["Download"]),
         ("Updates are paused", "", &["Later"]),
         ("Update problem", "", &["Check now", "Later"]),
-        ("One device has an update.", "", &["Check now", "Later"]),
-        ("{} devices have an update.", "12", &["Check now", "Later"]),
+        ("One device has an update.", "", &["Open", "Later"]),
+        ("{} devices have an update.", "12", &["Open", "Later"]),
+        ("Not checked yet", "", &["Check now"]),
+        ("Not checked for {} days", "99", &["Check now"]),
         ("The version could not be read.", "", &["Later"]),
         ("Checking…", "", &[]),
         ("Not set up yet.", "", &["Set up", "Later"]),
@@ -108,12 +115,19 @@ fn row_captions_fit() {
         ("Off: charges to 100 %.", "", &["switch"]),
         ("None opens at startup yet.", "", &[]),
         ("Its driver waits for your OK.", "", &["Later"]),
-        ("Installed and in use.", "", &[]),
         ("The open driver is in use.", "", &[]),
-        ("Version of {}", "28 de fevereiro", &[]),
+        (
+            "Something wrong since an update? Back to the version of {}",
+            "28 de fevereiro",
+            &[],
+        ),
+        ("The guided tour of the first start.", "", &[]),
         ("1 app removed. Put it back?", "", &["Later"]),
         ("{} apps removed. Put them back?", "12", &["Later"]),
     ];
+    for (_, _, caption, _) in SETTINGS_PAGES {
+        captions.push((caption, "", &[]));
+    }
     // (every tool's usual caption, with its usual button)
     for tool in rows() {
         let labels: &[&str] = match tool {
