@@ -142,7 +142,7 @@ pub fn picture_button<'a, M: Clone + 'a>(
         })
         .padding(0)
         .on_press(on_press)
-        .name(name)
+        .name(super::chosen_name(name, selected))
         .apply(crate::whole_pixels::whole_pixels)
 }
 

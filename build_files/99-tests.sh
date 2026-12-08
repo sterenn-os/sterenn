@@ -778,10 +778,10 @@ test -f /usr/share/icons/hicolor/scalable/apps/sterenn-welcome.svg
 # Color icons of the tour pages (build_files/first_steps/src/main.rs), found
 # in the Sterenn OS icon theme (its layer, Tela) or hicolor
 for icon in sterenn-welcome sterenn-tour-store sterenn-tour-computer sterenn-tour-keyboard \
-    sterenn-tour-files sterenn-tour-accessibility sterenn-tour-passwords org.gnome.DejaDup \
+    sterenn-tour-files sterenn-tour-accessibility sterenn-tour-passwords \
     sterenn-update sterenn-parental-controls sterenn-tools com.system76.CosmicStore \
     webapp-manager org.mozilla.firefox steam cs-tiling org.gnome.Terminal \
-    sterenn-tour-time sterenn-tour-disc sterenn-tour-bedtime sterenn-tour-warning \
+    sterenn-tour-time sterenn-tour-disc sterenn-tour-bedtime \
     sterenn-tour-more-time sterenn-tour-web-filter; do
     [[ -n "$(find /usr/share/icons/sterenn /usr/share/icons/Tela-circle-4f8dff \
         /usr/share/icons/hicolor -name "${icon}.svg" -print -quit)" ]] \

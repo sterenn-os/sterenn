@@ -232,6 +232,11 @@ enum Message {
     Run(&'static str, Action),
     CloseToast(widget::ToastId),
     Exit,
+    /// Later, or Escape on a page of the first steps: closes the tour, which
+    /// comes back once, at the next login
+    Later,
+    /// Get started, on the last page: the tour is done
+    Finish,
     Origin(Origin),
     Dark(bool),
     /// Display: Large (true) or Normal; what the screens allow; done
@@ -272,6 +277,9 @@ enum Message {
     CopyReport,
     SwitchNvidia,
     NvidiaDone(Outcome),
+    /// The last page lists each thing the computer needs, rather than one
+    /// row that names them
+    ShowComputer,
     Battery(bool),
     BatteryDone(bool, Result<(), String>),
     Try(Try),
@@ -359,6 +367,8 @@ struct App<T: Tour> {
     /// Live session: None while the checks run
     readiness: Option<Vec<readiness::Check>>,
     nvidia: Nvidia,
+    /// Show, on the last page's row of what the computer needs
+    computer_shown: bool,
     tried: BTreeSet<Try>,
     tiling: bool,
     /// The welcome page's Display: Large (true) or Normal, None when the
@@ -456,7 +466,7 @@ impl<T: Tour> App<T> {
                 },
             )
         } else {
-            (self.mode == Mode::FirstSteps).then_some(Message::Exit)
+            (self.mode == Mode::FirstSteps).then_some(Message::Finish)
         }
     }
 }
@@ -503,12 +513,8 @@ impl<T: Tour> Application for App<T> {
             .and_then(Origin::from_key);
         let experienced = system::tour_read("tour-level").as_deref() == Some(EXPERIENCED);
         let child = first_steps.then(Child::load).flatten();
-        // Twice the size shown, for sharp HiDPI screens (a child's
-        // pictures are bigger)
-        let avatar_size = match &child {
-            Some(_) => 2 * u32::from(tour_child::CHILD_AVATAR),
-            None => 2 * u32::from(style::PICTURE),
-        };
+        // Twice the size shown, for sharp HiDPI screens
+        let avatar_size = 2 * u32::from(style::PICTURE);
         let (wallpapers, avatars) = if first_steps {
             (
                 system::wallpapers()
@@ -558,6 +564,7 @@ impl<T: Tour> Application for App<T> {
             computer: None,
             readiness: None,
             nvidia: Nvidia::Idle,
+            computer_shown: false,
             tried: BTreeSet::new(),
             tiling: system::tiling(),
             display: None,
@@ -645,6 +652,22 @@ impl<T: Tour> Application for App<T> {
             }
             Message::CloseToast(id) => self.toasts.remove(id),
             Message::Exit => sterenn_apps::quit(),
+            Message::Later => {
+                // (sterenn-first-steps-autostart opens the tour when the
+                // pending file is there, and takes it away)
+                if system::tour_read(LATER_USED).is_none() {
+                    system::tour_write(LATER_USED, "");
+                    system::tour_write(PENDING, "");
+                }
+                sterenn_apps::quit()
+            }
+            Message::Finish => {
+                // (Later, then the tour opened from the app library and
+                // finished: it is not to come back)
+                system::tour_forget(PENDING);
+                sterenn_apps::quit()
+            }
+            Message::ShowComputer => self.computer_shown = true,
             Message::Level(experienced) => {
                 self.experienced = experienced;
                 system::tour_write("tour-level", if experienced { EXPERIENCED } else { "" });
@@ -891,6 +914,10 @@ impl<T: Tour> Application for App<T> {
         }
         if self.sub.is_some() {
             return self.update(Message::Sub(None));
+        }
+        // On a tour's page, Escape is Later (docs/interface.md)
+        if self.mode == Mode::FirstSteps {
+            return self.update(Message::Later);
         }
         sterenn_apps::quit()
     }

@@ -90,6 +90,16 @@ pub fn tour_read(name: &str) -> Option<String> {
         .map(|value| value.trim().to_owned())
 }
 
+/// Takes one away (nothing to do when it is not there)
+pub fn tour_forget(name: &str) {
+    let path = config_dir().join("sterenn").join(name);
+    if let Err(error) = std::fs::remove_file(path)
+        && error.kind() != std::io::ErrorKind::NotFound
+    {
+        eprintln!("Could not remove {name}: {error}");
+    }
+}
+
 pub fn tour_write(name: &str, value: &str) {
     let dir = config_dir().join("sterenn");
     if let Err(error) =
@@ -723,10 +733,17 @@ pub fn search_term(path: &Path) -> String {
         previous_lower = c.is_lowercase();
         spaced.push(c);
     }
-    let words: Vec<String> = spaced
+    let mut words: Vec<String> = spaced
         .split(|c: char| !c.is_alphanumeric())
         .map(str::to_lowercase)
         .filter(|word| !word.is_empty())
+        .collect();
+    // "Set-Up" and "SetUp" are "setup" in two words
+    while let Some(at) = words.windows(2).position(|pair| pair == ["set", "up"]) {
+        words.splice(at..at + 2, ["setup".to_owned()]);
+    }
+    let words: Vec<String> = words
+        .into_iter()
         // Versions, build numbers and the like
         .filter(|word| !word.chars().any(|c| c.is_ascii_digit()))
         .filter(|word| !NOISE.contains(&word.as_str()))
@@ -856,6 +873,8 @@ mod tests {
             ("vlc-3.0.21-win64.exe", "vlc"),
             ("steam_latest.deb", "steam"),
             ("teamviewer.x86_64.rpm", "teamviewer"),
+            ("Photoshop_Set-Up.exe", "photoshop"),
+            ("FirefoxSetUp.exe", "firefox"),
         ] {
             assert_eq!(search_term(Path::new(file)), term, "{file}");
         }

@@ -34,8 +34,10 @@ NOT_OURS = {
     ("files", "restore", "Restore"),  # Déjà Dup
     ("devices", "drawing-tablets", "Save"),  # OpenTabletDriver, in English only
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store
+    ("updates", "devices", "Firmware"),  # GNOME's Firmware app
     # Words of the text, not buttons
     ("privacy", "sends", "Updates"),
+    ("privacy", "sends", "Firmware"),
     ("start", "windows", "Workspaces"),
     ("start", "windows", "Go from one window to the next"),
     ("troubleshooting", "slow", "Restart"),

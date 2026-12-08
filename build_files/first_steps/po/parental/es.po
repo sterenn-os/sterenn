@@ -1297,6 +1297,9 @@ msgstr "Vincular un móvil"
 msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
 msgstr "{name} puede vincular un móvil: sus fotos, archivos y notificaciones en esta cuenta. Desactivado: solo por cable."
 
+msgid "{}, current choice"
+msgstr "{}, opción actual"
+
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
 
 # {what}: a site or an application's name; {name}: the child

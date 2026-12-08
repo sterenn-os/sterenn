@@ -1297,6 +1297,9 @@ msgstr "Ein Handy verbinden"
 msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
 msgstr "{name} kann ein Handy verbinden: seine Fotos, Dateien und Benachrichtigungen in diesem Konto. Aus: nur per Kabel."
 
+msgid "{}, current choice"
+msgstr "{}, aktuelle Auswahl"
+
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
 
 # {what}: a site or an application's name; {name}: the child
