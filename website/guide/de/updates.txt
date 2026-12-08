@@ -38,6 +38,14 @@ Sie haben es sich vor dem Neustart anders überlegt? Klicken Sie auf **Abbrechen
 
 Seit dem Update geänderte Konten, Passwörter und WLAN-Netze kehren zu ihrem damaligen Stand zurück. Die verlassene Version wird nicht wieder installiert: Die Updates gehen mit der nächsten weiter, die das Problem meist behebt. Der Computer startet nicht mehr? Siehe [Problemlösung](../troubleshooting/#no-boot).
 
+## Automatische Updates ausschalten {#automatic | Automatische Updates}
+Automatische Updates bringen die Sicherheitskorrekturen: Lassen Sie sie eingeschaltet, außer aus gutem Grund, etwa bei einer zeitweise begrenzten Verbindung.
+
+1. Öffnen Sie das **Kontrollzentrum** und dann **Aktualisieren**.
+2. Schalten Sie **Automatische Updates** aus und geben Sie dann das Passwort eines Elternteils oder Administrators ein.
+
+Dann wird nichts mehr von selbst heruntergeladen, weder das System noch die Apps: Klicken Sie ab und zu auf **Jetzt prüfen** und dann auf **Herunterladen**, wenn eine neue Version erscheint, und aktualisieren Sie die Apps in COSMIC Store. Die erste Zeile der Seite sagt, dass sie ausgeschaltet sind, ebenso die Zeile **Aktualisieren** auf **Ihr Computer** eine Woche später und dann eine Woche nach jedem **Später**. Um sie wieder einzuschalten, schalten Sie den Schalter wieder ein oder klicken Sie auf **Wieder einschalten**.
+
 ## Eine ältere Version nutzen {#older | Eine ältere Version}
 Für den seltenen Fall, dass eine Version zurück nicht reicht, können Sie die stabile Version einer vergangenen Woche installieren.
 

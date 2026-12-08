@@ -9,7 +9,8 @@ the mouse's back button; colors come from the theme; no accent-colored
 words but a link to the web and a dialog's third action; one scale of titles;
 text fields are 32 px; windows end through sterenn_apps::quit; pictures
 carry no SVG filter; a state on an icon and the tick of "all right" have
-one look (style_marks.rs). Run by tests/lint.sh."""
+one look (style_marks.rs); a row starts with a symbol, not with a
+launcher's picture. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -78,6 +79,10 @@ for path in sorted(SRC.glob("*.rs")):
     if name not in TICK_OK:
         for match in re.finditer(r'"object-select-symbolic"', source):
             fail(path, source, match.start(), "a tick of a state is style::mark, style::done_icon or style::done_tick")
+    # The pictures drawn like the dock's buttons are our launchers' icons:
+    # a row starts with a symbol, on a disc where it is ours
+    for match in re.finditer(r'"sterenn-tour-[a-z-]+"', source):
+        fail(path, source, match.start(), "a row starts with a symbol (style::icon_disc), not a launcher's icon")
     for match in re.finditer(r"\btext::title[14]\(", source):
         fail(path, source, match.start(), "titles: title2 (a tour's page), title3 (a page header)")
     if name != "style.rs" and name not in CENTERED:

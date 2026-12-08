@@ -251,8 +251,9 @@ fn duration(seconds: u64) -> String {
     }
 }
 
-/// A rule said to the child: the icon of its row, a title, a caption, and
-/// whether the row has the button that shows how to ask for more time
+/// A rule said to the child: the symbol of its row (the icon theme's, or
+/// drawn for Sterenn OS in branding/icons/build.py), a title, a caption,
+/// and whether the row has the button that shows how to ask for more time
 #[derive(Debug, PartialEq)]
 pub(super) struct RuleRow {
     pub(super) icon: &'static str,
@@ -331,7 +332,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
             caption.push_str(tr(warn));
         }
         rows.push(RuleRow {
-            icon: "sterenn-tour-time",
+            icon: "preferences-system-time-symbolic",
             title,
             caption,
             more_time: false,
@@ -339,7 +340,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
         // Where that time shows all day: the panel's disc
         // (parental_panel.rs)
         rows.push(RuleRow {
-            icon: "sterenn-tour-disc",
+            icon: "sterenn-time-left-symbolic",
             title: tr(if child.bottom_bar {
                 DISC_BOTTOM
             } else {
@@ -367,7 +368,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
             None => tr(BEDTIME_CAPTION).to_owned(),
         };
         rows.push(RuleRow {
-            icon: "sterenn-tour-bedtime",
+            icon: "weather-clear-night-symbolic",
             title: fill(
                 &fill(tr(BEDTIME), &parental_rules::clock(start)),
                 &parental_rules::clock(rules.bedtime_end),
@@ -381,7 +382,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
     // does not scroll, whatever the language)
     if rules.limit_enabled || bedtime {
         rows.push(RuleRow {
-            icon: "sterenn-tour-more-time",
+            icon: "sterenn-more-time-symbolic",
             title: tr(MORE_TIME).to_owned(),
             caption: tr(if sterenn_apps::parental_code::has_code() {
                 MORE_TIME_CODE_CAPTION
@@ -394,7 +395,7 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
     }
     if rules.filters_web() {
         rows.push(RuleRow {
-            icon: "sterenn-tour-web-filter",
+            icon: "sterenn-web-filter-symbolic",
             title: tr(WEB).to_owned(),
             caption: tr(if rules.only_allowed {
                 WEB_ONLY_CAPTION
@@ -481,7 +482,7 @@ impl<T: Tour> App<T> {
             .into_iter()
             .map(|rule| {
                 let mut items: Vec<Element<'a, Message>> = vec![
-                    widget::icon::from_name(rule.icon).size(40).into(),
+                    row_disc(rule.icon),
                     widget::column::with_capacity(2)
                         .spacing(2)
                         .push(text::heading(rule.title))
@@ -624,11 +625,11 @@ mod tests {
         assert_eq!(
             icons,
             [
-                "sterenn-tour-time",
-                "sterenn-tour-disc",
-                "sterenn-tour-bedtime",
-                "sterenn-tour-more-time",
-                "sterenn-tour-web-filter",
+                "preferences-system-time-symbolic",
+                "sterenn-time-left-symbolic",
+                "weather-clear-night-symbolic",
+                "sterenn-more-time-symbolic",
+                "sterenn-web-filter-symbolic",
             ]
         );
         assert_eq!(all[0].title, "2 h a day, 3 h at the weekend");
@@ -686,7 +687,10 @@ mod tests {
             limit_enabled: false,
             ..Rules::default()
         };
-        assert_eq!(rule_rows(&child(night))[0].icon, "sterenn-tour-bedtime");
+        assert_eq!(
+            rule_rows(&child(night))[0].icon,
+            "weather-clear-night-symbolic"
+        );
         // Only the web filter: no warnings, nothing to ask more time for
         let web = Rules {
             limit_enabled: false,
@@ -695,7 +699,7 @@ mod tests {
         };
         let rows = rule_rows(&child(web));
         assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].icon, "sterenn-tour-web-filter");
+        assert_eq!(rows[0].icon, "sterenn-web-filter-symbolic");
         // A bedtime that starts when it ends is no bedtime
         let no_night = Rules {
             limit_enabled: false,

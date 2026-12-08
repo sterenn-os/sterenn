@@ -38,6 +38,14 @@ Hai cambiato idea prima di riavviare? Fai clic su **Annulla**: il computer resta
 
 Account, password e reti Wi-Fi cambiati dopo l'aggiornamento tornano com'erano. La versione che hai lasciato non verrà reinstallata: gli aggiornamenti riprendono con la successiva, che di solito corregge il problema. Il computer non si avvia più? Vedi [Risoluzione dei problemi](../troubleshooting/#no-boot).
 
+## Disattivare gli aggiornamenti automatici {#automatic | Aggiornamenti automatici}
+Gli aggiornamenti automatici portano le correzioni di sicurezza: lasciali attivati, salvo un buon motivo, come una connessione limitata per un periodo.
+
+1. Apri il **Centro di controllo**, poi **Aggiornare**.
+2. Disattiva **Aggiornamenti automatici**, poi digita la password di un genitore o di un amministratore.
+
+Da quel momento non si scarica più nulla da solo, né il sistema né le app: fai clic ogni tanto su **Controlla ora**, poi su **Scarica** quando compare una nuova versione, e aggiorna le app in COSMIC Store. La prima riga della pagina dice che sono disattivati, come anche la riga **Aggiornare** di **Il tuo computer** una settimana dopo, poi una settimana dopo ogni **Più tardi**. Per riattivarli, riattiva l'interruttore o fai clic su **Riattivali**.
+
 ## Usare una versione più vecchia {#older | Una versione più vecchia}
 Per il raro caso in cui tornare indietro di una versione non basta, puoi installare la versione stabile di una settimana passata.
 

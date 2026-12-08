@@ -540,10 +540,21 @@ impl App {
                 .overview
                 .update(message)
                 .map(|action| action.map(Message::Overview)),
-            Message::Updates(message) => self
-                .updates
-                .update(message)
-                .map(|action| action.map(Message::Updates)),
+            Message::Updates(message) => {
+                let aside = updates_page::Page::turned_off(&message).then(|| {
+                    self.overview
+                        .update(overview::Message::Later(Tool::Update))
+                        .map(|action| action.map(Message::Overview))
+                });
+                let task = self
+                    .updates
+                    .update(message)
+                    .map(|action| action.map(Message::Updates));
+                match aside {
+                    Some(aside) => Task::batch([aside, task]),
+                    None => task,
+                }
+            }
             Message::Maintenance(message) => {
                 // Cleaned up: the free space on Free up space's row too
                 let done = matches!(message, maintenance::Message::Done(..));

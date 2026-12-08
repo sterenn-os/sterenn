@@ -27,6 +27,7 @@ pub const TEXTS: &[&str] = &[
 const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Check now", "", Tool::Update),
     ("What’s new", "", Tool::Update),
+    ("Automatic updates", "", Tool::Update),
     (
         "Device updates",
         "New versions of the BIOS, SSD, dock… from their makers.",

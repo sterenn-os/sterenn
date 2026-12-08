@@ -348,7 +348,8 @@ impl Tool {
             Tool::Look => "preferences-appearance-symbolic",
             Tool::Picture => "avatar-default-symbolic",
             Tool::Nvidia => "pci-card-symbolic",
-            Tool::Fonts => "font-symbolic",
+            // (the symbol of the fonts in its rows)
+            Tool::Fonts => "font-x-generic-symbolic",
             Tool::Parental => "preferences-system-parental-controls-symbolic",
             Tool::Rollback => "edit-undo-symbolic",
             // (the wrench and screwdriver are When something is wrong's)

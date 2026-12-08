@@ -14,14 +14,14 @@ DROPPED=/var/lib/sterenn/update-dropped
 
 usage() {
     echo "Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD" \
-        "| edition nvidia | automatic on" >&2
+        "| edition nvidia | automatic on|off" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
 Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin stable-YYYYMMDD
-       | edition nvidia | automatic on
+       | edition nvidia | automatic on|off
   rollback             start the previous version at the next restart; the
                        version left is not installed again by the updates
   cancel-rollback      before that restart: the version running stays, and
@@ -32,17 +32,19 @@ Usage: ${0##*/} rollback | cancel-rollback | keep | channel stable|testing | pin
                        follow the weekly or the daily image, from the next
                        restart
   pin stable-YYYYMMDD  stay on the stable image of a past week: no updates
-                       until "channel stable"
+                       until "channel stable", which also turns the automatic
+                       updates back on
   edition nvidia       follow the NVIDIA image of the same channel
-  automatic on         the daily automatic update again, when it was turned
-                       off
+  automatic on|off     the daily automatic update (system, flatpaks and
+                       AppImages) on again, or off: nothing is downloaded
+                       until it is turned back on or asked for
 EOF
     exit 0
 fi
 
 case "${1:-} ${2:-} $#" in
     "rollback  1" | "cancel-rollback  1" | "keep  1" | "channel stable 2" | "channel testing 2" | "edition nvidia 2" \
-        | "automatic on 2") ;;
+        | "automatic on 2" | "automatic off 2") ;;
     "pin stable-"[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]" 2") ;;
     *) usage ;;
 esac
@@ -75,6 +77,21 @@ rollback_and_hold() { # digest version
     fi
     [[ -n "$1" ]] && echo "Version $2 is set aside: updates start again with the next one."
     return 0
+}
+
+# The daily automatic update, uupd.timer: the system, flatpaks and (through
+# sterenn-appimage-update, which checks it) AppImages. Turned off, it stays
+# off across updates (the change is in /etc). `ujust toggle-updates` does the
+# same in a terminal.
+automatic() { # on|off
+    if [[ "$1" == on ]]; then
+        systemctl unmask uupd.timer
+        systemctl enable --now uupd.timer
+        echo "Automatic updates are on again."
+    else
+        systemctl disable --now uupd.timer
+        echo "Automatic updates are off: nothing is downloaded until they are turned back on."
+    fi
 }
 
 case "$1" in
@@ -149,11 +166,14 @@ case "$1" in
         fi
         # Another image to follow: nothing set aside any more
         rm -f "${HOLD}" "${DROPPED}"
+        # Back from a past week ("Resume updates"): updates start again as a
+        # whole, also when they were turned off before
+        if [[ "$1" == channel && "${booted##*:}" == stable-[0-9]* ]]; then
+            automatic on
+        fi
         ;;
     automatic)
-        systemctl unmask uupd.timer
-        systemctl enable --now uupd.timer
-        echo "Automatic updates are on again."
+        automatic "$2"
         ;;
     edition)
         # Asked by the first steps tour and by Tools when an NVIDIA graphics

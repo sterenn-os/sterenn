@@ -38,6 +38,14 @@ Vous changez d'avis avant de redémarrer ? Cliquez sur **Annuler** : l'ordinateu
 
 Les comptes, mots de passe et réseaux Wi-Fi modifiés depuis la mise à jour reviennent à leur état d'alors. La version que vous avez quittée ne sera pas réinstallée : les mises à jour reprennent avec la suivante, qui corrige en général le problème. L'ordinateur ne démarre plus ? Voir [Dépannage](../troubleshooting/#no-boot).
 
+## Couper les mises à jour automatiques {#automatic | Mises à jour automatiques}
+Les mises à jour automatiques apportent les correctifs de sécurité : laissez-les activées, sauf bonne raison, comme une connexion limitée pendant un temps.
+
+1. Ouvrez le **Centre de contrôle**, puis **Mettre à jour**.
+2. Désactivez **Mises à jour automatiques**, puis tapez le mot de passe d'un parent ou d'un administrateur.
+
+Plus rien ne se télécharge tout seul, ni le système ni les applications : cliquez de temps en temps sur **Vérifier maintenant**, puis sur **Télécharger** quand une nouvelle version s'affiche, et mettez à jour les applications dans COSMIC Store. La première ligne de la page indique qu'elles sont coupées, tout comme la ligne **Mettre à jour** de **Votre ordinateur** une semaine plus tard, puis une semaine après chaque **Plus tard**. Pour les réactiver, réactivez l'interrupteur ou cliquez sur **Les réactiver**.
+
 ## Utiliser une version plus ancienne {#older | Une version plus ancienne}
 Pour le cas rare où revenir d'une version ne suffit pas, vous pouvez installer la version stable d'une semaine passée.
 

@@ -253,10 +253,13 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   Rust...) stay Tela's.
 - the live ISO's welcome tour and installer (`iso_files/welcome/*.svg`): the
   mark on a night-blue disk
-- the first steps tour's page icons and the Keyboard shortcuts app's icon
-  (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-tour-*.svg`),
+- our launchers' icons (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-*.svg`),
   in the style of the dock buttons: an accent disk, white symbols, the less
-  important parts in translucent white
+  important parts in translucent white. So that none looks fuller than the
+  others, a symbol covers 11 to 28 % of the disk and spans 52 to 66 % of its
+  width.
+- the few symbols the icon themes lack (`sterenn-*-symbolic.svg` next to
+  them), drawn like Tela's: lines 2 px wide on a 16 px grid
 - Firefox and Thunderbird (`build_files/icon_theme/layer/apps/`): their
   official logos (`icons/mozilla/`, Mozilla's files unchanged), only scaled
   so that their round body is as wide as the other icons' disks. Mozilla's

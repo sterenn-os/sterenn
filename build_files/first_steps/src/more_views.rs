@@ -509,13 +509,13 @@ impl Page {
         // Large, the scale in Settings
         let display = match state.display {
             Some(large) => self.row(
-                "computer-symbolic",
+                "video-display-symbolic",
                 "Display",
                 "Large: the text, the pointer and the windows get bigger at once.",
                 crate::style::choice([tr("Normal"), tr("Large")], large, Message::Display),
             ),
             None => self.row(
-                "computer-symbolic",
+                "video-display-symbolic",
                 "Screen scale",
                 "Text and windows too small or too big? Change the scale of the screen.",
                 widget::button::standard(tr("Display settings"))
@@ -541,7 +541,7 @@ impl Page {
             // Both choices shown, as in the tour (a switch left the light
             // theme to guess)
             .add(self.row(
-                "weather-clear-night-symbolic",
+                "dark-mode-symbolic",
                 "Theme",
                 "For every app and the desktop.",
                 crate::style::choices_owned(
@@ -557,7 +557,7 @@ impl Page {
         if !state.bottom_bar {
             look = look.add(switch_row(
                 self.row(
-                    "view-app-grid-symbolic",
+                    "view-pin-symbolic",
                     "Panel and dock always visible",
                     "Off: they hide when a window covers them.",
                     widget::toggler(state.bars_visible)
