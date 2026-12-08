@@ -474,12 +474,6 @@ TOUR_BEDTIME = tela_app(
     '<path d="M35.5 17.6a14.8 14.8 0 1 0 11 19.6a11.6 11.6 0 0 1-11-19.6z" fill="#fff"/>'
     '<circle cx="43.5" cy="21.5" r="1.9" fill="#fff" opacity=".45"/>'
 )
-TOUR_WARNING = tela_app(
-    '<path d="M32 17.5a9.5 9.5 0 0 1 9.5 9.5v6.5l3.4 5.3a1.2 1.2 0 0 1-1 1.8H20.1a1.2 1.2 0 0 1-1-1.8'
-    'l3.4-5.3V27a9.5 9.5 0 0 1 9.5-9.5z" fill="#fff"/>'
-    '<path d="M27.8 43.8a4.3 4.3 0 0 0 8.4 0z" fill="#fff" opacity=".45"/>'
-    '<rect x="30.4" y="14" width="3.2" height="5" rx="1.6" fill="#fff"/>'
-)
 TOUR_MORE_TIME = tela_app(
     TOUR_RING.format(' opacity=".45"')
     + '<path d="M32 25.5v13M25.5 32h13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>'
@@ -505,7 +499,6 @@ TOUR_ICONS = {
     "sterenn-tour-time": TOUR_TIME,
     "sterenn-tour-disc": TOUR_DISC,
     "sterenn-tour-bedtime": TOUR_BEDTIME,
-    "sterenn-tour-warning": TOUR_WARNING,
     "sterenn-tour-more-time": TOUR_MORE_TIME,
     "sterenn-tour-web-filter": TOUR_WEB_FILTER,
 }

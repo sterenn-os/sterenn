@@ -19,6 +19,12 @@ msgstr ""
 msgid "Later"
 msgstr ""
 
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr ""
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr ""
+
 msgid "Step {} of {}"
 msgstr ""
 
@@ -43,6 +49,9 @@ msgstr ""
 msgid "Protect your files"
 msgstr ""
 
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr ""
+
 msgid "Tile your windows"
 msgstr ""
 
@@ -53,6 +62,9 @@ msgstr ""
 
 
 msgid "Sterenn OS guide"
+msgstr ""
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
 msgstr ""
 
 msgid "Open"
@@ -256,9 +268,6 @@ msgstr ""
 msgid "Installing your apps: {} of {}"
 msgstr ""
 
-msgid "They show up in the app library as they arrive."
-msgstr ""
-
 msgid "Theme"
 msgstr ""
 
@@ -286,6 +295,9 @@ msgstr ""
 msgid "Bar at the bottom"
 msgstr ""
 
+msgid "{}, current choice"
+msgstr ""
+
 msgid "Development"
 msgstr ""
 
@@ -304,7 +316,7 @@ msgstr ""
 msgid "NVIDIA graphics card"
 msgstr ""
 
-msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
 msgstr ""
 
 msgid "Switch"
@@ -331,6 +343,21 @@ msgstr ""
 msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
 msgstr ""
 
+msgid "{} things to look at on this computer"
+msgstr ""
+
+msgid "Internet connection"
+msgstr ""
+
+msgid "Firmware"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
 msgid "Screen scale"
 msgstr ""
 
@@ -347,21 +374,6 @@ msgid "Turn on"
 msgstr ""
 
 msgid "Turn off"
-msgstr ""
-
-msgid "Your look is set"
-msgstr ""
-
-msgid "Your apps are installed"
-msgstr ""
-
-msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
-msgstr ""
-
-msgid "Set up backups"
-msgstr ""
-
-msgid "This tour and the Keyboard shortcuts app stay in the app library."
 msgstr ""
 
 msgid "“{}” does not install here"
@@ -517,7 +529,7 @@ msgstr ""
 msgid "Search"
 msgstr ""
 
-msgid "The button next to it, or the Super key: type the name of an app, then Enter."
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
 msgstr ""
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
@@ -614,6 +626,42 @@ msgid "Same as on Windows"
 msgstr ""
 
 msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
+msgstr ""
+
+msgid "Your bearings from the phone"
+msgstr ""
+
+msgid "App drawer → All your apps"
+msgstr ""
+
+msgid "The grid of all your apps: Super + A"
+msgstr ""
+
+msgid "Play Store, App Store → COSMIC Store"
+msgstr ""
+
+msgid "Recent apps → Super + W"
+msgstr ""
+
+msgid "Your open windows at a glance, to go from one to another"
+msgstr ""
+
+msgid "Gallery and files → Files"
+msgstr ""
+
+msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgstr ""
+
+msgid "Screenshot → Super + Shift + S"
+msgstr ""
+
+msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgstr ""
+
+msgid "Closing an app → the cross of its window"
+msgstr ""
+
+msgid "At the top right. On a computer, an app stays open until you close it."
 msgstr ""
 
 msgid "Command key → Ctrl, most of the time"
@@ -763,7 +811,22 @@ msgstr ""
 msgid "Everything updates by itself"
 msgstr ""
 
-msgid "In the background, applied at the next restart. The previous version stays one click away."
+msgid "Your look is set."
+msgstr ""
+
+msgid "Your apps are installing: {} of {}."
+msgstr ""
+
+msgid "Your apps are installed."
+msgstr ""
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr ""
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr ""
+
+msgid "Set up"
 msgstr ""
 
 msgid "Files, photos from a phone, bookmarks and email from before"
@@ -1006,12 +1069,6 @@ msgstr ""
 msgid "Who uses this computer?"
 msgstr ""
 
-msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr ""
-
-msgid "Configure"
-msgstr ""
-
 msgid "Every shortcut: Super + F1."
 msgstr ""
 
@@ -1040,19 +1097,25 @@ msgstr ""
 msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
 msgstr ""
 
-msgid "To change your picture or your wallpaper later, open “First steps” again."
-msgstr ""
-
 msgid "Your rules"
 msgstr ""
 
 msgid "Your parents set up this computer for you. Here is what changes."
 msgstr ""
 
-msgid "Only the rules your parents turned on show here."
+msgid "Apps for you"
 msgstr ""
 
-msgid "Apps for you"
+msgid "All of your apps"
+msgstr ""
+
+msgid "The first button at the top of the screen shows them all."
+msgstr ""
+
+msgid "The first button at the bottom of the screen shows them all."
+msgstr ""
+
+msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
 msgstr ""
 
 msgid "Here is what you can use on this computer."
@@ -1070,6 +1133,15 @@ msgstr ""
 msgid "{} a day, {} at the weekend"
 msgstr ""
 
+msgid "{} today"
+msgstr ""
+
+msgid "The other days: between {} and {}."
+msgstr ""
+
+msgid "The other days: {}."
+msgstr ""
+
 msgid "Only the time spent in front of the screen counts."
 msgstr ""
 
@@ -1082,19 +1154,13 @@ msgstr ""
 msgid "Your session closes by itself. Remember to save your work before."
 msgstr ""
 
-msgid "You are warned before the end"
-msgstr ""
-
-msgid "10, 5 and 1 minute before."
-msgstr ""
-
 msgid "Need more time?"
 msgstr ""
 
-msgid "Ask a parent: they confirm with their password."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
 msgstr ""
 
-msgid "Ask a parent: they confirm with the parental code or their password."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
 msgstr ""
 
 msgid "See how"
@@ -1107,12 +1173,6 @@ msgid "Some sites do not open. A useful site is blocked? Tell a parent."
 msgstr ""
 
 msgid "Only the sites your parents chose open. You need another one? Tell a parent."
-msgstr ""
-
-msgid "One is missing? Ask a parent: they allow it in Parental controls."
-msgstr ""
-
-msgid "One is missing? Ask a parent: they can install it."
 msgstr ""
 
 msgid "{h} h {m} min"
@@ -1180,9 +1240,6 @@ msgid "Large"
 msgstr ""
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "Between {} and {} a day"
-msgstr ""
-
 msgid "On Friday and Saturday evenings, from {}."
 msgstr ""
 
@@ -1209,12 +1266,6 @@ msgid "The disc at the bottom of the screen"
 msgstr ""
 
 msgid "It empties during the day. Click it to see how much time you have left."
-msgstr ""
-
-msgid "To see them all, click {} at the top of the screen."
-msgstr ""
-
-msgid "To see them all, click {} at the bottom of the screen."
 msgstr ""
 
 # The child's rules, with only a warning once the screen time is used up (tour_child.rs)

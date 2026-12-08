@@ -112,7 +112,7 @@ Haz clic en el botón de apagado, en el extremo derecho del panel:
 > note: **Conviene saberlo.** Una actualización descargada se instala cuando el ordenador se reinicia. No hace falta nada más: consulta [Actualizaciones](../updates/).
 
 ## El recorrido de primeros pasos {#tour | El recorrido de primeros pasos}
-Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla, el tema y el fondo, tu foto, dónde están tus aplicaciones y el Centro de control, aplicaciones para instalar y algunas cosas para probar. Cada botón funciona de verdad.
+Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla, el tema y el fondo, tu foto, dónde están tus aplicaciones y el Centro de control, aplicaciones para instalar y algunas cosas para probar. Cada botón funciona de verdad. **Más tarde** lo cierra: vuelve una vez, en tu próximo inicio de sesión.
 
 !shot welcome | La primera página del recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla y los atajos de accesibilidad. | La primera página del recorrido.
 

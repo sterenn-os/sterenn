@@ -1299,3 +1299,6 @@ msgstr ""
 
 msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
 msgstr ""
+
+msgid "{}, current choice"
+msgstr ""

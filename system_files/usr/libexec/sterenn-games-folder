@@ -1,46 +1,144 @@
 #!/usr/bin/bash
-# Gives each account a Games folder next to Documents or Music, in the
-# account's language, recorded as XDG_GAMES_DIR in user-dirs.dirs: COSMIC
-# Files finds it there and shows its gamepad icon
-# (build_files/filemanager/patch.py). Runs at login
-# (sterenn-games-folder.service), as the user.
+# Gives each account a Games folder in its language, like Documents, recorded
+# as XDG_GAMES_DIR in user-dirs.dirs (COSMIC Files shows its gamepad icon,
+# build_files/filemanager/patch.py). Runs at login, as the user
+# (sterenn-games-folder.service). xdg-user-dirs has no such folder: the
+# website's languages are here, the others get "Games". Like xdg-user-dirs, it
+# is made once: a folder the user removes or renames is not made again, and a
+# Games folder already in the home is kept. The game launchers (GAME_APPS of
+# sterenn-tools-helper) only see the folders they are given: they get it.
 #
-# xdg-user-dirs, which makes the other folders, has no Games folder and no
-# translation of its name: the website's languages are here, the others get
-# "Games". Like xdg-user-dirs, it is done once: a folder the user removes or
-# renames is not made again, and a Games folder already in the home is kept.
-# The game launchers (Flatpaks, GAME_APPS of sterenn-tools-helper) only see
-# the folders they are given: they get this one, for their games.
+# Heroic, Lutris and Bottles have "~/Games" written in them: when the folder
+# has another name, they are sent there at each login, unless ~/Games already
+# holds files (games stay where their launcher finds them).
 set -euo pipefail
 
-config="${XDG_CONFIG_HOME:-${HOME}/.config}/user-dirs.dirs"
+GAME_APPS=(com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris com.usebottles.bottles)
 
-# The other folders first (xdg-user-dirs.service also does it at login), so
-# that its next run only reads what we add
+config="${XDG_CONFIG_HOME:-${HOME}/.config}/user-dirs.dirs"
+english="${HOME}/Games"
+
+make_folder() {
+    local language name app
+    language="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
+    case "${language}" in
+        fr*) name=Jeux ;;
+        de*) name=Spiele ;;
+        es*) name=Juegos ;;
+        it*) name=Giochi ;;
+        pt*) name=Jogos ;;
+        *) name=Games ;;
+    esac
+    if [[ ! -d "${HOME}/${name}" && -d "${english}" ]]; then
+        name=Games
+    fi
+
+    mkdir -p -- "${HOME}/${name}"
+    xdg-user-dirs-update --set GAMES "${HOME}/${name}"
+
+    # (~ is Flatpak's: the home of whoever runs the app)
+    for app in "${GAME_APPS[@]}"; do
+        flatpak override --user --filesystem="~/${name}" "${app}" \
+            || echo "Could not give ${app} the ${name} folder" >&2
+    done
+}
+
+# Flatpak makes the folders an app asks for each time it starts: Heroic's
+# ~/Games/Heroic and Bottles' ~/Games/umu (which Bottles never uses, its
+# bottles have their own prefix)
+hide() { # app, folder in the home
+    local overrides="${XDG_DATA_HOME:-${HOME}/.local/share}/flatpak/overrides/$1"
+    grep -qF -- "!~/$2;" "${overrides}" 2>/dev/null \
+        || flatpak override --user --nofilesystem="~/$2" "$1" \
+        || echo "Could not hide ~/$2 from $1" >&2
+}
+
+# Rewrites a JSON file with a jq program that sees the old and new folders
+# and `moved` (a path under the old folder, under the new one instead);
+# left alone when jq does not understand it or nothing changes
+MOVED='def moved: if type == "string" and (. == $old or startswith($old + "/"))
+    then $new + ltrimstr($old) else . end;'
+edit_json() { # file, old folder, new folder, program
+    local file="$1" text
+    if [[ -e "${file}" ]]; then
+        text="$(jq --arg old "$2" --arg new "$3" "${MOVED} $4" "${file}" 2>/dev/null)" || return 0
+        [[ "$(jq -cS . "${file}")" != "$(jq -cS . <<<"${text}")" ]] || return 0
+    else
+        text="$(jq -n --arg old "$2" --arg new "$3" "${MOVED} $4")"
+        mkdir -p -- "$(dirname -- "${file}")"
+    fi
+    printf '%s\n' "${text}" > "${file}.new"
+    mv -- "${file}.new" "${file}"
+}
+
+# Heroic: games in <folder>/Heroic and Wine prefixes in <folder>/Heroic/
+# Prefixes, its own layout under ~/Games. config.json is what it uses, with
+# every default written in at the first start: a value still under
+# ~/Games/Heroic is moved, another is the user's. Its settings store holds
+# the folder the install dialog proposes, ~/Games/Heroic when missing.
+point_heroic() { # folder
+    local dir="${HOME}/.var/app/com.heroicgameslauncher.hgl/config/heroic"
+    local old="${english}/Heroic" new="$1/Heroic"
+    edit_json "${dir}/config.json" "${old}" "${new}" '
+        .defaultSettings.defaultInstallPath |= ((. // $old) | moved)
+        | .defaultSettings.defaultWinePrefixDir |= ((. // ($old + "/Prefixes")) | moved)
+        | .defaultSettings.defaultWinePrefix |= ((. // ($old + "/Prefixes")) | moved)
+        | .defaultSettings.winePrefix |= ((. // ($old + "/Prefixes/shared")) | moved)
+        | .version |= (. // "v0")'
+    edit_json "${dir}/store/config.json" "${old}" "${new}" '
+        .settings.defaultInstallPath |= ((. // $old) | moved)'
+}
+
+# Lutris: games in the folder itself, as in ~/Games. system.yml only holds
+# what the user set: a game_path there stays. It is read from config/lutris
+# when that exists, from data/lutris otherwise.
+point_lutris() { # folder
+    local dir="${HOME}/.var/app/net.lutris.Lutris" file
+    file="${dir}/config/lutris/system.yml"
+    [[ -d "${dir}/config/lutris" ]] || file="${dir}/data/lutris/system.yml"
+    local quote="'"
+    local line="  game_path: '${1//"${quote}"/"${quote}${quote}"}'"
+    if [[ ! -s "${file}" ]]; then
+        mkdir -p -- "$(dirname -- "${file}")"
+        printf 'system:\n%s\n' "${line}" > "${file}"
+        return 0
+    fi
+    grep -q '^  game_path:' "${file}" && return 0
+    LINE="${line}" awk '
+        /^system:[ \t]*([{][}])?[ \t]*$/ && !done { print "system:"; print ENVIRON["LINE"]; done = 1; next }
+        { print }
+        END { if (!done) { print "system:"; print ENVIRON["LINE"] } }
+    ' "${file}" > "${file}.new"
+    mv -- "${file}.new" "${file}"
+}
+
+# xdg-user-dirs first (xdg-user-dirs.service also runs at login), so that
+# its next run only reads what is added here
 xdg-user-dirs-update || true
 
-if grep -q '^XDG_GAMES_DIR=' "${config}" 2>/dev/null; then
+grep -q '^XDG_GAMES_DIR=' "${config}" 2>/dev/null || make_folder
+
+games="$(sed -n 's/^XDG_GAMES_DIR="\(.*\)"$/\1/p' "${config}" 2>/dev/null | tail -n 1)" || true
+games="${games/#\$HOME/${HOME}}"
+# The launchers' own folder already, or one outside the home or gone: as is
+[[ "${games}" == "${HOME}/"?* && "${games}" != "${english}" && -d "${games}" ]] || exit 0
+# ~/Games in use: a link, or files in it (games, prefixes)
+if [[ -L "${english}" || ( -e "${english}" && ! -d "${english}" ) ]] \
+    || [[ -n "$(find "${english}" -mindepth 1 ! -type d -print -quit 2>/dev/null)" ]]; then
     exit 0
 fi
 
-language="${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}"
-case "${language}" in
-    fr*) name=Jeux ;;
-    de*) name=Spiele ;;
-    es*) name=Juegos ;;
-    it*) name=Giochi ;;
-    pt*) name=Jogos ;;
-    *) name=Games ;;
-esac
-if [[ ! -d "${HOME}/${name}" && -d "${HOME}/Games" ]]; then
-    name=Games
-fi
+hide com.heroicgameslauncher.hgl Games/Heroic
+hide com.usebottles.bottles Games/umu
+point_heroic "${games}"
+point_lutris "${games}"
 
-mkdir -p -- "${HOME}/${name}"
-xdg-user-dirs-update --set GAMES "${HOME}/${name}"
-
-# (~ is Flatpak's: the home of whoever runs the app)
-for app in com.valvesoftware.Steam com.heroicgameslauncher.hgl net.lutris.Lutris com.usebottles.bottles; do
-    flatpak override --user --filesystem="~/${name}" "${app}" \
-        || echo "Could not give ${app} the ${name} folder" >&2
+# The empty folders the launchers made before; ~/Games itself only when it
+# held them, never one the user made
+emptied=
+for dir in "${english}/Heroic" "${english}/umu"; do
+    [[ -d "${dir}" ]] || continue
+    find "${dir}" -depth -type d -empty -delete 2>/dev/null || true
+    [[ -e "${dir}" ]] || emptied=1
 done
+[[ -z "${emptied}" ]] || rmdir -- "${english}" 2>/dev/null || true

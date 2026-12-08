@@ -47,7 +47,7 @@ parental-code            Parental code; To give 30 min to Tom; A parent types th
 parental-time-left       min left; Your session closes at; Ask for more time
 parental-time-over       Time over by; Your session stays open; Ask for more time
 parental-warning         5 min left; Save your work
-parental-tour-2          Your rules; The disc at the top of the screen; You are warned before the end; Need more time?
+parental-tour-2          Your rules; The disc at the top of the screen; Need more time?; minute before the end
 
 # Files
 files                    Documents; Downloads; Trash; Pictures

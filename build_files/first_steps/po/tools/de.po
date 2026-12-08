@@ -410,6 +410,9 @@ msgstr "Leiste und Dock"
 msgid "Bar at the bottom"
 msgstr "Leiste unten"
 
+msgid "{}, current choice"
+msgstr "{}, aktuelle Auswahl"
+
 msgid "Log out and back in to finish."
 msgstr "Melden Sie sich ab und wieder an, um es abzuschließen."
 

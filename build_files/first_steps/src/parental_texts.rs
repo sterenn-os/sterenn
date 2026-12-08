@@ -289,4 +289,6 @@ pub(super) const TEXTS: &[&str] = &[
     "{} only opens the sites of your list. Online games, video calls and VPNs do not work.",
     "Only these sites open, with what they need to show their pages.",
     "Once the screen time is used up, only these sites open, with what they need to show their pages.",
+    // Shared with the other apps (style.rs): a choice, for screen readers
+    "{}, current choice",
 ];

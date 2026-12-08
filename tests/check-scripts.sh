@@ -346,6 +346,102 @@ ai remove
         && ! -e "${T}/ai-home/.local/share/sterenn-ai" ]]; } \
     && ok || fail "ai remove: ${output} $(tr '\n' ';' < "${LOG}")"
 
+# --- sterenn-games-folder: the Games folder, and the launchers sent there ----
+# xdg-user-dirs-update --set records a folder; flatpak keeps in the app's
+# override the folders it must not see, as Flatpak does
+stub xdg-user-dirs-update '[[ "${1:-}" != --set ]] || printf "XDG_%s_DIR=\"\$HOME/%s\"\n" "$2" "${3#"${HOME}/"}" >> "${HOME}/.config/user-dirs.dirs"'
+stub flatpak 'if [[ "$1 $2" == "override --user" && "$3" == --nofilesystem=* ]]; then
+    mkdir -p "${HOME}/.local/share/flatpak/overrides"
+    printf "[Context]\nfilesystems=!%s;\n" "${3#--nofilesystem=}" > "${HOME}/.local/share/flatpak/overrides/$4"
+fi'
+games() { # home, variables of the locale
+    local home="$1"
+    shift
+    mkdir -p "${home}/.config"
+    run HOME="${home}" XDG_DATA_HOME="${home}/.local/share" "$@" "${LIBEXEC}/sterenn-games-folder"
+}
+files() { # every file of the home, with its content
+    find "$1" -type f -print0 | sort -z | xargs -0 md5sum
+}
+heroic_moved() { # home, folder of Heroic, the store's settings it should have
+    local heroic="$1/.var/app/com.heroicgameslauncher.hgl/config/heroic"
+    jq -e --arg d "$2" '.version == "v0" and .defaultSettings == {defaultInstallPath: $d,
+        defaultWinePrefixDir: ($d + "/Prefixes"), defaultWinePrefix: ($d + "/Prefixes"),
+        winePrefix: ($d + "/Prefixes/shared")}' "${heroic}/config.json" > /dev/null \
+        && jq -e --argjson s "$3" '.settings == $s' "${heroic}/store/config.json" > /dev/null
+}
+# A new account in French: Jeux, given to the launchers; Heroic, Lutris and
+# Bottles sent there before they ever start, no Games folder
+home="${T}/games-fr"
+games "${home}" LANG=fr_FR.UTF-8
+{ [[ "${status}" == 0 && -d "${home}/Jeux" && ! -e "${home}/Games" ]] \
+    && grep -qxF 'XDG_GAMES_DIR="$HOME/Jeux"' "${home}/.config/user-dirs.dirs" \
+    && logged "flatpak override --user --filesystem=~/Jeux com.heroicgameslauncher.hgl" \
+    && logged "flatpak override --user --nofilesystem=~/Games/Heroic com.heroicgameslauncher.hgl" \
+    && logged "flatpak override --user --nofilesystem=~/Games/umu com.usebottles.bottles" \
+    && heroic_moved "${home}" "${home}/Jeux/Heroic" "{\"defaultInstallPath\": \"${home}/Jeux/Heroic\"}" \
+    && [[ "$(cat "${home}/.var/app/net.lutris.Lutris/data/lutris/system.yml")" \
+        == "system:"$'\n'"  game_path: '${home}/Jeux'" ]]; } \
+    && ok || fail "games folder in French: ${output} $(tr '\n' ';' < "${LOG}")"
+# The next login changes nothing
+before="$(files "${home}")"
+games "${home}" LANG=fr_FR.UTF-8
+{ [[ "${status}" == 0 && "$(files "${home}")" == "${before}" ]] && ! grep -q '^flatpak' "${LOG}"; } \
+    && ok || fail "games folder, next login: $(tr '\n' ';' < "${LOG}")"
+# Heroic and Lutris started before: Heroic's defaults move, a folder the user
+# chose stays; Lutris keeps its settings; the empty launcher folders go
+home="${T}/games-started"
+mkdir -p "${home}/.config" "${home}/Jeux" "${home}/Games/Heroic/Prefixes/default" "${home}/Games/umu" \
+    "${home}/.var/app/com.heroicgameslauncher.hgl/config/heroic/store" "${home}/.var/app/net.lutris.Lutris/config/lutris"
+echo 'XDG_GAMES_DIR="$HOME/Jeux"' > "${home}/.config/user-dirs.dirs"
+old="${home}/Games/Heroic"
+jq -n --arg d "${old}" '{defaultSettings: {defaultInstallPath: $d, defaultWinePrefixDir: "/mnt/prefixes",
+    defaultWinePrefix: ($d + "/Prefixes"), winePrefix: ($d + "/Prefixes/shared"), language: "en"}, version: "v0"}' \
+    > "${home}/.var/app/com.heroicgameslauncher.hgl/config/heroic/config.json"
+printf '{\n\t"userHome": "%s",\n\t"theme": "midnightMirage"\n}\n' "${home}" \
+    > "${home}/.var/app/com.heroicgameslauncher.hgl/config/heroic/store/config.json"
+printf 'system:\n  disable_runtime: true\n' > "${home}/.var/app/net.lutris.Lutris/config/lutris/system.yml"
+games "${home}" LANG=fr_FR.UTF-8
+heroic="${home}/.var/app/com.heroicgameslauncher.hgl/config/heroic"
+{ [[ "${status}" == 0 && ! -e "${home}/Games" && ! -e "${home}/.var/app/net.lutris.Lutris/data" ]] \
+    && jq -e --arg d "${home}/Jeux/Heroic" '.defaultSettings == {defaultInstallPath: $d, defaultWinePrefixDir: "/mnt/prefixes",
+        defaultWinePrefix: ($d + "/Prefixes"), winePrefix: ($d + "/Prefixes/shared"), language: "en"}' \
+        "${heroic}/config.json" > /dev/null \
+    && jq -e --arg h "${home}" '. == {userHome: $h, theme: "midnightMirage",
+        settings: {defaultInstallPath: ($h + "/Jeux/Heroic")}}' "${heroic}/store/config.json" > /dev/null \
+    && [[ "$(cat "${home}/.var/app/net.lutris.Lutris/config/lutris/system.yml")" \
+        == "system:"$'\n'"  game_path: '${home}/Jeux'"$'\n'"  disable_runtime: true" ]]; } \
+    && ok || fail "games folder after the launchers started: ${output} $(tr '\n' ';' < "${LOG}")"
+# Games already in ~/Games: nothing moves, nothing is hidden
+home="${T}/games-installed"
+mkdir -p "${home}/.config" "${home}/Jeux" "${home}/Games/Heroic/Celeste"
+touch "${home}/Games/Heroic/Celeste/Celeste.exe"
+echo 'XDG_GAMES_DIR="$HOME/Jeux"' > "${home}/.config/user-dirs.dirs"
+before="$(files "${home}")"
+games "${home}" LANG=fr_FR.UTF-8
+{ [[ "${status}" == 0 && "$(files "${home}")" == "${before}" && ! -e "${home}/.var" ]] \
+    && ! grep -q '^flatpak' "${LOG}"; } \
+    && ok || fail "games folder with games in ~/Games: $(tr '\n' ';' < "${LOG}")"
+# An empty Games folder the user made stays; a game_path Lutris was given too
+home="${T}/games-own"
+mkdir -p "${home}/.config" "${home}/Jeux" "${home}/Games" "${home}/.var/app/net.lutris.Lutris/data/lutris"
+echo 'XDG_GAMES_DIR="$HOME/Jeux"' > "${home}/.config/user-dirs.dirs"
+printf 'system:\n  game_path: /mnt/jeux\n' > "${home}/.var/app/net.lutris.Lutris/data/lutris/system.yml"
+games "${home}" LANG=fr_FR.UTF-8
+{ [[ "${status}" == 0 && -d "${home}/Games" ]] \
+    && [[ "$(cat "${home}/.var/app/net.lutris.Lutris/data/lutris/system.yml")" == $'system:\n  game_path: /mnt/jeux' ]]; } \
+    && ok || fail "games folder: the user's own Games folder or Lutris folder changed"
+# In English, or a language the site does not have, the launchers' own
+# ~/Games is the folder: nothing to point them at
+for lang in en_US nl_NL; do
+    home="${T}/games-${lang}"
+    games "${home}" LANG="${lang}.UTF-8"
+    { [[ "${status}" == 0 && -d "${home}/Games" && ! -e "${home}/.var" ]] \
+        && grep -qxF 'XDG_GAMES_DIR="$HOME/Games"' "${home}/.config/user-dirs.dirs" \
+        && ! grep -q nofilesystem "${LOG}"; } \
+        && ok || fail "games folder in ${lang}: ${output} $(tr '\n' ';' < "${LOG}")"
+done
+
 # --- upload-iso.sh: the R2 total with both ISOs of the run at their new size --
 # The bucket as it was before the promotion of 2026-12-06, the two new ISOs
 # (sparse files of their real sizes); each upload runs before the other's

@@ -112,7 +112,7 @@ Klicken Sie auf die Ein/Aus-Schaltfläche ganz rechts in der Leiste:
 > note: **Gut zu wissen.** Ein heruntergeladenes Update wird beim Neustart des Computers installiert. Mehr ist nicht nötig: siehe [Updates](../updates/).
 
 ## Die Tour „Erste Schritte“ {#tour | Die Tour „Erste Schritte“}
-Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und das Kontrollzentrum sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich.
+Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige, Design und Hintergrundbild, Ihr Bild, wo Ihre Apps und das Kontrollzentrum sind, Apps zum Installieren und ein paar Dinge zum Ausprobieren. Jede Schaltfläche funktioniert wirklich. **Später** schließt sie: Sie kommt einmal wieder, bei Ihrer nächsten Anmeldung.
 
 !shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
 

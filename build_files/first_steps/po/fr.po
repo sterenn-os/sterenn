@@ -17,6 +17,12 @@ msgstr "Fermer"
 msgid "Later"
 msgstr "Plus tard"
 
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr "« Plus tard » ferme la visite : elle revient une fois, à votre prochaine session."
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr "« Plus tard » ferme la visite : elle reste dans vos applications sous le nom « Premiers pas »."
+
 msgid "Step {} of {}"
 msgstr "Étape {} sur {}"
 
@@ -41,6 +47,9 @@ msgstr "Ouvrir COSMIC Store"
 msgid "Protect your files"
 msgstr "Protéger vos fichiers"
 
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr "Une copie automatique de vos fichiers, sur une clé USB, votre réseau ou en ligne."
+
 msgid "Tile your windows"
 msgstr "Disposer vos fenêtres en mosaïque"
 
@@ -52,6 +61,9 @@ msgstr "Activer ou désactiver la mosaïque"
 
 msgid "Sterenn OS guide"
 msgstr "Guide de Sterenn OS"
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
+msgstr "Cette visite reste dans vos applications sous le nom « Premiers pas », à côté de « Raccourcis clavier »."
 
 msgid "Open"
 msgstr "Ouvrir"
@@ -254,9 +266,6 @@ msgstr "Continuer l’essai"
 msgid "Installing your apps: {} of {}"
 msgstr "Installation de vos applications : {} sur {}"
 
-msgid "They show up in the app library as they arrive."
-msgstr "Elles apparaissent dans la bibliothèque d’applications au fur et à mesure."
-
 msgid "Theme"
 msgstr "Thème"
 
@@ -284,6 +293,9 @@ msgstr "Panneau et dock"
 msgid "Bar at the bottom"
 msgstr "Barre en bas"
 
+msgid "{}, current choice"
+msgstr "{}, choix actuel"
+
 msgid "Development"
 msgstr "Développement"
 
@@ -302,8 +314,8 @@ msgstr "Paramètres réseau"
 msgid "NVIDIA graphics card"
 msgstr "Carte graphique NVIDIA"
 
-msgid "The NVIDIA edition of Sterenn OS has its driver: about 4 GB to download, then it starts at the next restart."
-msgstr "L’édition NVIDIA de Sterenn OS contient son pilote : environ 4 Go à télécharger, puis elle démarre au prochain redémarrage."
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+msgstr "L’édition NVIDIA contient son pilote : environ 4 Go à télécharger, active au prochain redémarrage."
 
 msgid "Switch"
 msgstr "Changer"
@@ -329,6 +341,21 @@ msgstr "Ménager la batterie"
 msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
 msgstr "Arrêter la charge à 80 % quand le portable reste branché : la batterie dure plus longtemps."
 
+msgid "{} things to look at on this computer"
+msgstr "{} points à regarder sur cet ordinateur"
+
+msgid "Internet connection"
+msgstr "Connexion à Internet"
+
+msgid "Firmware"
+msgstr "Micrologiciel"
+
+msgid "Battery"
+msgstr "Batterie"
+
+msgid "Show"
+msgstr "Afficher"
+
 msgid "Screen scale"
 msgstr "Échelle de l’écran"
 
@@ -346,21 +373,6 @@ msgstr "Activer"
 
 msgid "Turn off"
 msgstr "Désactiver"
-
-msgid "Your look is set"
-msgstr "Votre apparence est réglée"
-
-msgid "Your apps are installed"
-msgstr "Vos applications sont installées"
-
-msgid "Turn on automatic backups: Déjà Dup keeps a copy of your home folder on a USB drive, your network or online."
-msgstr "Activez les sauvegardes automatiques : Déjà Dup garde une copie de votre dossier personnel sur une clé USB, votre réseau ou en ligne."
-
-msgid "Set up backups"
-msgstr "Configurer les sauvegardes"
-
-msgid "This tour and the Keyboard shortcuts app stay in the app library."
-msgstr "Cette visite et l’application Raccourcis clavier restent dans la bibliothèque d’applications."
 
 msgid "“{}” does not install here"
 msgstr "« {} » ne s’installe pas ici"
@@ -515,8 +527,8 @@ msgstr "Le premier bouton de la barre, en bas à gauche. Super + A l’ouvre aus
 msgid "Search"
 msgstr "Rechercher"
 
-msgid "The button next to it, or the Super key: type the name of an app, then Enter."
-msgstr "Le bouton juste à côté, ou la touche Super : tapez le nom d’une application, puis Entrée."
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
+msgstr "Le bouton juste à côté, ou la touche Super (celle au logo Windows) : tapez le nom d’une application, puis Entrée."
 
 msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
 msgstr "L’icône Sterenn OS, la première du dock : mises à jour, sauvegardes, imprimantes et aide."
@@ -613,6 +625,42 @@ msgstr "Comme sous Windows"
 
 msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
 msgstr "Alt + Tab, Ctrl + C et Ctrl + V, Super + Maj + S pour une capture d’écran, Ctrl + Maj + Échap pour le gestionnaire des tâches"
+
+msgid "Your bearings from the phone"
+msgstr "Vos repères du téléphone"
+
+msgid "App drawer → All your apps"
+msgstr "Tiroir d’applications → Toutes vos applications"
+
+msgid "The grid of all your apps: Super + A"
+msgstr "La grille de toutes vos applications : Super + A"
+
+msgid "Play Store, App Store → COSMIC Store"
+msgstr "Play Store, App Store → COSMIC Store"
+
+msgid "Recent apps → Super + W"
+msgstr "Applications récentes → Super + W"
+
+msgid "Your open windows at a glance, to go from one to another"
+msgstr "Vos fenêtres ouvertes d’un coup d’œil, pour passer de l’une à l’autre"
+
+msgid "Gallery and files → Files"
+msgstr "Galerie et fichiers → Fichiers"
+
+msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgstr "Photos, documents et téléchargements, rangés dans des dossiers : Super + E"
+
+msgid "Screenshot → Super + Shift + S"
+msgstr "Capture d’écran → Super + Maj + S"
+
+msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgstr "Ou la touche Impr. écran : tout l’écran, une fenêtre ou une zone"
+
+msgid "Closing an app → the cross of its window"
+msgstr "Fermer une application → la croix de sa fenêtre"
+
+msgid "At the top right. On a computer, an app stays open until you close it."
+msgstr "En haut à droite. Sur un ordinateur, une application reste ouverte tant que vous ne la fermez pas."
 
 msgid "Command key → Ctrl, most of the time"
 msgstr "Touche Commande → Ctrl, la plupart du temps"
@@ -761,8 +809,23 @@ msgstr "Recommandées : les plus utilisées sous Linux."
 msgid "Everything updates by itself"
 msgstr "Tout se met à jour tout seul"
 
-msgid "In the background, applied at the next restart. The previous version stays one click away."
-msgstr "En arrière-plan, appliqué au prochain redémarrage. La version d’avant reste à un clic."
+msgid "Your look is set."
+msgstr "Votre apparence est réglée."
+
+msgid "Your apps are installing: {} of {}."
+msgstr "Vos applications s’installent : {} sur {}."
+
+msgid "Your apps are installed."
+msgstr "Vos applications sont installées."
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr "Les mises à jour se font en arrière-plan, appliquées au prochain redémarrage."
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr "Un compte pour chacun. Pour les enfants : temps d’écran, sites et applications autorisés."
+
+msgid "Set up"
+msgstr "Mettre en place"
 
 msgid "Files, photos from a phone, bookmarks and email from before"
 msgstr "Fichiers, photos du téléphone, favoris et e-mails d’avant"
@@ -1004,12 +1067,6 @@ msgstr "WhatsApp, Netflix, Gmail…"
 msgid "Who uses this computer?"
 msgstr "Qui utilise cet ordinateur ?"
 
-msgid "An account for each person, and for the children: screen time, bedtime, filtered websites and the apps you allow."
-msgstr "Un compte pour chacun, et pour les enfants : temps d’écran, heure du coucher, sites filtrés et applications que vous autorisez."
-
-msgid "Configure"
-msgstr "Configurer"
-
 msgid "Every shortcut: Super + F1."
 msgstr "Tous les raccourcis : Super + F1."
 
@@ -1038,20 +1095,26 @@ msgstr "Bienvenue, {}"
 msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
 msgstr "Cet ordinateur est prêt pour toi. Commence par choisir ton image et ton fond d’écran."
 
-msgid "To change your picture or your wallpaper later, open “First steps” again."
-msgstr "Pour changer ton image ou ton fond d’écran plus tard, rouvre « Premiers pas »."
-
 msgid "Your rules"
 msgstr "Tes règles"
 
 msgid "Your parents set up this computer for you. Here is what changes."
 msgstr "Tes parents ont réglé cet ordinateur pour toi. Voici ce que ça change."
 
-msgid "Only the rules your parents turned on show here."
-msgstr "Seules les règles que tes parents ont activées s’affichent ici."
-
 msgid "Apps for you"
 msgstr "Tes applis"
+
+msgid "All of your apps"
+msgstr "Toutes tes applis"
+
+msgid "The first button at the top of the screen shows them all."
+msgstr "Le premier bouton en haut de l’écran les montre toutes."
+
+msgid "The first button at the bottom of the screen shows them all."
+msgstr "Le premier bouton en bas de l’écran les montre toutes."
+
+msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
+msgstr "Il en manque une ? Demande à un parent. Pour changer ton image plus tard, rouvre « Premiers pas »."
 
 msgid "Here is what you can use on this computer."
 msgstr "Voici ce que tu peux utiliser sur cet ordinateur."
@@ -1068,6 +1131,15 @@ msgstr "{} par jour"
 msgid "{} a day, {} at the weekend"
 msgstr "{} par jour, {} le week-end"
 
+msgid "{} today"
+msgstr "{} aujourd’hui"
+
+msgid "The other days: between {} and {}."
+msgstr "Les autres jours : entre {} et {}."
+
+msgid "The other days: {}."
+msgstr "Les autres jours : {}."
+
 msgid "Only the time spent in front of the screen counts."
 msgstr "Seul le temps passé devant l’écran compte."
 
@@ -1080,20 +1152,14 @@ msgstr "Pas d’ordinateur de {} à {}"
 msgid "Your session closes by itself. Remember to save your work before."
 msgstr "Ta session se ferme toute seule. Pense à enregistrer ton travail avant."
 
-msgid "You are warned before the end"
-msgstr "Un message te prévient avant la fin"
-
-msgid "10, 5 and 1 minute before."
-msgstr "10, 5 et 1 minute avant."
-
 msgid "Need more time?"
 msgstr "Besoin de plus de temps ?"
 
-msgid "Ask a parent: they confirm with their password."
-msgstr "Demande à un parent : il confirme avec son mot de passe."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
+msgstr "Un message te prévient 10, 5 et 1 minute avant la fin. Demande alors à un parent : il confirme avec son mot de passe."
 
-msgid "Ask a parent: they confirm with the parental code or their password."
-msgstr "Demande à un parent : il confirme avec le code parental ou son mot de passe."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
+msgstr "Un message te prévient 10, 5 et 1 minute avant la fin. Demande alors à un parent : il confirme avec le code parental ou son mot de passe."
 
 msgid "See how"
 msgstr "Voir comment"
@@ -1106,12 +1172,6 @@ msgstr "Certains sites ne s’ouvrent pas. Un site utile est bloqué ? Dis-le �
 
 msgid "Only the sites your parents chose open. You need another one? Tell a parent."
 msgstr "Seuls les sites choisis par tes parents s’ouvrent. Il t’en faut un autre ? Dis-le à un parent."
-
-msgid "One is missing? Ask a parent: they allow it in Parental controls."
-msgstr "Il en manque une ? Demande à un parent : il l’autorise dans le Contrôle parental."
-
-msgid "One is missing? Ask a parent: they can install it."
-msgstr "Il en manque une ? Demande à un parent : il peut l’installer."
 
 msgid "{h} h {m} min"
 msgstr "{h} h {m}"
@@ -1178,9 +1238,6 @@ msgid "Large"
 msgstr "Grand"
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "Between {} and {} a day"
-msgstr "Entre {} et {} par jour"
-
 msgid "On Friday and Saturday evenings, from {}."
 msgstr "Le vendredi et le samedi soir, à partir de {}."
 
@@ -1208,12 +1265,6 @@ msgstr "Le disque en bas de l’écran"
 
 msgid "It empties during the day. Click it to see how much time you have left."
 msgstr "Il se vide pendant la journée. Clique dessus pour voir le temps qu’il te reste."
-
-msgid "To see them all, click {} at the top of the screen."
-msgstr "Pour les voir toutes, clique sur {} en haut de l’écran."
-
-msgid "To see them all, click {} at the bottom of the screen."
-msgstr "Pour les voir toutes, clique sur {} en bas de l’écran."
 
 # The child's rules, with only a warning once the screen time is used up (tour_child.rs)
 msgid "Then, your session stays open until bedtime, and your parents see the extra time."

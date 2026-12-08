@@ -112,7 +112,7 @@ Click the power button, at the far right of the panel:
 > note: **Good to know.** A downloaded update is installed when the computer restarts. Nothing else is needed: see [Updates](../updates/).
 
 ## The first steps tour {#tour | The first steps tour}
-At your first login, a short tour opens: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, the theme and wallpaper, your picture, where your apps and Control Center are, apps to install and a few things to try. Each button does the real thing.
+At your first login, a short tour opens: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, the theme and wallpaper, your picture, where your apps and Control Center are, apps to install and a few things to try. Each button does the real thing. **Later** closes it: it comes back once, at your next login.
 
 !shot welcome | The first page of the tour: where you come from (Windows, macOS, Linux, a tablet or a phone), the display size, and the accessibility shortcuts. | The first page of the tour.
 
