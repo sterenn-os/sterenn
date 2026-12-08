@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dispositivos · Guía de Sterenn OS</title>
-  <meta name="description" content="Impresoras y escáneres, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.">
+  <meta name="description" content="Impresoras y escáneres, móviles, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/es/docs/devices/">
   <meta property="og:title" content="Dispositivos · Guía de Sterenn OS">
-  <meta property="og:description" content="Impresoras y escáneres, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.">
+  <meta property="og:description" content="Impresoras y escáneres, móviles, wifi, sonido, Bluetooth, pantallas, las tabletas gráficas, la batería, el nombre del ordenador y las tarjetas gráficas NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Dispositivos</a>
             <ul>
               <li><a href="#printers">Imprimir y escanear</a></li>
+              <li><a href="#phone">Tu móvil</a></li>
               <li><a href="#wifi">Wifi, sonido, Bluetooth</a></li>
               <li><a href="#displays">Pantallas</a></li>
               <li><a href="#drawing-tablets">Tabletas gráficas</a></li>
@@ -131,6 +132,23 @@
       </figure>
       <!-- /shot -->
       <p>Para escanear, haz clic en <b>Escanear</b> en la misma página, o abre <b>Escáner de documentos</b>: encuentra los escáneres de la red y los conectados por USB.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Tu móvil</h2>
+      <p>Las fotos del móvil en el ordenador, archivos en ambos sentidos y las notificaciones del móvil en la pantalla: abre el <b>Centro de control</b>, luego <b>Tu móvil</b> en <b>Dispositivos</b>, y elige Android o iPhone.</p>
+      <ul>
+        <li><b>Un móvil Android</b> se vincula una vez, por la wifi, con la aplicación gratuita KDE Connect: escanea el código que muestra la página para instalarla y ábrela en el móvil. En el ordenador, haz clic en <b>Vincular…</b> junto al móvil y comprueba que las dos pantallas muestran el mismo código. Una vez vinculado, la página abre las fotos del móvil en <b>Archivos</b>, le envía archivos y muestra sus notificaciones en el ordenador, donde puedes responder a los mensajes.</li>
+        <li><b>Un iPhone</b> envía fotos y archivos con LocalSend, ya instalado: escanea el código para instalar la aplicación gratuita en el iPhone y ábrela en los dos, en la misma wifi. Las fotos llegan a <b>Descargas</b>. Un iPhone se guarda sus notificaciones.</li>
+        <li><b>Con un cable</b>, cualquier móvil: desbloquéalo y permite el acceso a sus archivos, o pulsa Confiar en un iPhone. Aparece en la barra lateral de <b>Archivos</b>: las fotos están en la carpeta <b>DCIM</b>.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../../img/guide/phone.webp" loading="lazy" alt="Tu móvil: un Pixel 8 vinculado y conectado con su batería, luego sus fotos, el envío de archivos y sus notificaciones.">
+        <figcaption>Tu móvil, en el Centro de control. <a class="enlarge" href="../../../img/guide/phone.webp">Ampliar la imagen</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Cada cuenta vincula sus propios móviles. Un padre o una madre puede desactivarlo para un niño: consulta <a href="../parental/#apps">Elegir las aplicaciones</a>.</p>
     </section>
 
     <section class="block">
@@ -200,6 +218,7 @@ ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrar la clave d
 ujust update-firmware             # actualizaciones del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas las cuentas
 ujust install-asus                # portátiles ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # móviles que ve KDE Connect
 hostnamectl hostname NOMBRE       # cambiar el nombre del ordenador</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>

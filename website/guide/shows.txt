@@ -62,6 +62,7 @@ updates                  Update; version is ready; Restart; Check now; !A new ve
 tools-rollback           Go back; Go back to it; How it works
 tools-keep               Go back; You started the version of; Keep
 tools-print              Print and scan; No printer added yet; Add or set up
+tools-phone              Your phone; Photos of the phone; Send files to the phone; Notifications of the phone
 tools-inside             What's inside; Model; Processor and memory; Graphics card; Storage
 tools-rename             What's inside; Name; laptop; no spaces or accents
 tools-look               Make it yours; Theme; Layout; Panel and dock

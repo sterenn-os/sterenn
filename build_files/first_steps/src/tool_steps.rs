@@ -212,7 +212,7 @@ pub fn view<'a, M: Clone + 'static>(steps: Steps) -> Element<'a, M> {
 }
 
 /// A step's number, in a small round shape
-fn number<'a, M: 'static>(n: usize) -> Element<'a, M> {
+pub fn number<'a, M: 'static>(n: usize) -> Element<'a, M> {
     text::body(n.to_string())
         .font(cosmic::font::bold())
         .align_x(Alignment::Center)

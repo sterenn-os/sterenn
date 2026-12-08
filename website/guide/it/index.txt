@@ -49,8 +49,9 @@ updates | Aggiornamenti | Come Sterenn OS resta aggiornato, e come tornare indie
 - [Come funzionano gli aggiornamenti](updates/#how)
 - [Completare un aggiornamento](updates/#restart)
 - [Tornare alla versione precedente](updates/#go-back)
-devices | Dispositivi | Stampanti, Wi-Fi, audio, schermi e batteria.
+devices | Dispositivi | Stampanti, telefoni, Wi-Fi, audio, schermi e batteria.
 - [Stampare e scansionare](devices/#printers)
+- [Il tuo telefono](devices/#phone)
 - [Wi-Fi, audio e Bluetooth](devices/#wifi)
 - [Rinominare il computer](devices/#computer-name)
 look | Aspetto, lingua e tastiera | Scuro o chiaro, più grande, la tua lingua e la tua tastiera.

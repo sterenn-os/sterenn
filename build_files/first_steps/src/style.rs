@@ -649,6 +649,16 @@ pub fn choices<'a, M: Clone + 'static>(
     joined(labels, Some(picked), true, pick)
 }
 
+/// The same with none picked yet (Your phone: which kind it is)
+pub fn choices_maybe<'a, M: Clone + 'static>(
+    labels: &[&'a str],
+    picked: Option<usize>,
+    pick: impl Fn(usize) -> M,
+) -> cosmic::Element<'a, M> {
+    let labels = labels.iter().map(|label| Cow::Borrowed(*label)).collect();
+    joined(labels, picked, true, pick)
+}
+
 /// The same with labels made at run time (the amounts of More time), none
 /// to press while `enabled` is false (Tools' theme, while it changes)
 pub fn choices_owned<'a, M: Clone + 'static>(

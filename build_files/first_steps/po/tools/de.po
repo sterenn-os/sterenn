@@ -2249,3 +2249,181 @@ msgstr "Das Modell ist nicht gestartet: Diesem Computer fehlt vielleicht der nö
 
 msgid "The setup stopped before the end."
 msgstr "Die Einrichtung wurde vor dem Ende unterbrochen."
+
+# Your phone (tools_phone.rs)
+
+msgid "Your phone"
+msgstr "Ihr Handy"
+
+msgid "Photos, files, notifications"
+msgstr "Fotos, Dateien, Benachrichtigungen"
+
+msgid "phone, smartphone, mobile, Android, iPhone, photos, KDE Connect, notifications, SMS, LocalSend, cable"
+msgstr "Handy, Smartphone, Telefon, Mobiltelefon, Android, iPhone, Fotos, KDE Connect, Benachrichtigungen, SMS, LocalSend, Kabel"
+
+msgid "Which phone?"
+msgstr "Welches Handy?"
+
+msgid "Link it once"
+msgstr "Einmal verbinden"
+
+msgid "Install KDE Connect on the phone"
+msgstr "Installieren Sie KDE Connect auf dem Handy"
+
+msgid "Scan this code with its camera: Google Play opens. KDE Connect is free."
+msgstr "Scannen Sie diesen Code mit seiner Kamera: Google Play öffnet sich. KDE Connect ist kostenlos."
+
+msgid "Open it, on the same Wi-Fi"
+msgstr "Öffnen Sie es, im selben WLAN"
+
+msgid "On the phone, this computer is called “{}”."
+msgstr "Auf dem Handy heißt dieser Computer „{}“."
+
+msgid "Link it here"
+msgstr "Hier verbinden"
+
+msgid "Press Link next to your phone, then check the code."
+msgstr "Drücken Sie neben Ihrem Handy auf Verbinden und prüfen Sie dann den Code."
+
+msgid "Phones nearby"
+msgstr "Handys in der Nähe"
+
+msgid "Looking for phones on your Wi-Fi…"
+msgstr "Suche nach Handys in Ihrem WLAN…"
+
+msgid "KDE Connect must be open on the phone."
+msgstr "KDE Connect muss auf dem Handy geöffnet sein."
+
+msgid "Found on your Wi-Fi."
+msgstr "In Ihrem WLAN gefunden."
+
+msgid "Link…"
+msgstr "Verbinden…"
+
+msgid "Photos and files over Wi-Fi"
+msgstr "Fotos und Dateien über WLAN"
+
+msgid "Install LocalSend on the iPhone"
+msgstr "Installieren Sie LocalSend auf dem iPhone"
+
+msgid "Scan this code with its camera. LocalSend is free."
+msgstr "Scannen Sie diesen Code mit seiner Kamera. LocalSend ist kostenlos."
+
+msgid "Open LocalSend here and on the iPhone"
+msgstr "Öffnen Sie LocalSend hier und auf dem iPhone"
+
+msgid "On the same Wi-Fi."
+msgstr "Im selben WLAN."
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "On the iPhone, pick the photos, then this computer: they arrive in Downloads. It works the other way too."
+msgstr "Wählen Sie auf dem iPhone die Fotos und dann diesen Computer: Sie landen in Downloads. Es geht auch andersherum."
+
+msgid "With a cable"
+msgstr "Mit Kabel"
+
+msgid "Unlock the iPhone and press Trust: its photos show in Files."
+msgstr "Entsperren Sie das iPhone und tippen Sie auf Vertrauen: Seine Fotos erscheinen in Dateien."
+
+msgid "Unlock the phone and allow access to its files: its photos show in Files."
+msgstr "Entsperren Sie das Handy und erlauben Sie den Zugriff auf seine Dateien: Seine Fotos erscheinen in Dateien."
+
+msgid "An iPhone keeps its notifications to itself: they cannot show here."
+msgstr "Ein iPhone behält seine Benachrichtigungen für sich: Sie können hier nicht erscheinen."
+
+msgid "Connected. Battery {} %."
+msgstr "Verbunden. Akku bei {} %."
+
+msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
+msgstr "Nicht verbunden: Es ist weg oder sein WLAN ist aus. Es verbindet sich von selbst wieder."
+
+msgid "Ring"
+msgstr "Klingeln lassen"
+
+msgid "Unlink…"
+msgstr "Trennen…"
+
+msgid "Photos of the phone"
+msgstr "Fotos des Handys"
+
+msgid "Its camera folder opens in Files: copy the ones you want."
+msgstr "Sein Kameraordner öffnet sich in Dateien: Kopieren Sie, was Sie möchten."
+
+msgid "Send files to the phone"
+msgstr "Dateien ans Handy senden"
+
+msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
+msgstr "Sie landen in seinen Downloads. Vom Handy aus: Teilen, dann KDE Connect."
+
+msgid "Send…"
+msgstr "Senden…"
+
+msgid "Notifications of the phone"
+msgstr "Benachrichtigungen des Handys"
+
+msgid "Messages and calls show here, and you can answer messages."
+msgstr "Nachrichten und Anrufe erscheinen hier, und Sie können auf Nachrichten antworten."
+
+msgid "Another phone"
+msgstr "Ein anderes Handy"
+
+msgid "Another Android phone, or an iPhone."
+msgstr "Ein anderes Android-Handy oder ein iPhone."
+
+msgid "Add…"
+msgstr "Hinzufügen…"
+
+msgid "More options"
+msgstr "Weitere Optionen"
+
+msgid "The phone as a remote control, commands and the rest: in KDE Connect."
+msgstr "Das Handy als Fernbedienung, Befehle und der Rest: in KDE Connect."
+
+msgid "Open KDE Connect"
+msgstr "KDE Connect öffnen"
+
+msgid "Link “{}”"
+msgstr "„{}“ verbinden"
+
+msgid "Accept on the phone. It shows the same code:"
+msgstr "Bestätigen Sie auf dem Handy. Es zeigt denselben Code:"
+
+msgid "Not the same code? Press Cancel: it is another phone."
+msgstr "Nicht derselbe Code? Drücken Sie Abbrechen: Es ist ein anderes Handy."
+
+msgid "“{}” asks to be linked"
+msgstr "„{}“ möchte verbunden werden"
+
+msgid "Link only if the phone shows the same code:"
+msgstr "Verbinden Sie nur, wenn das Handy denselben Code zeigt:"
+
+msgid "Refuse"
+msgstr "Ablehnen"
+
+msgid "Link"
+msgstr "Verbinden"
+
+msgid "Unlink “{}”?"
+msgstr "„{}“ trennen?"
+
+msgid "It will no longer see this computer. You can link it again later."
+msgstr "Es sieht diesen Computer nicht mehr. Sie können es später wieder verbinden."
+
+msgid "Unlink"
+msgstr "Trennen"
+
+msgid "Its photos, your files and its notifications, over your Wi-Fi."
+msgstr "Seine Fotos, Ihre Dateien und seine Benachrichtigungen, über Ihr WLAN."
+
+# Your phone (tools_phone.rs), more
+
+msgid "Choose the files to send"
+msgstr "Wählen Sie die Dateien zum Senden"
+
+msgid "Linking a phone is off"
+msgstr "Handy verbinden ist ausgeschaltet"
+
+msgid "A parent turned it off for this account. Photos can still come by cable."
+msgstr "Ein Elternteil hat es für dieses Konto ausgeschaltet. Fotos gehen weiterhin per Kabel."

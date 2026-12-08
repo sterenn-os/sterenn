@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dispositivos · Guia do Sterenn OS</title>
-  <meta name="description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
+  <meta name="description" content="Impressoras e scanners, celulares, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/pt-br/docs/devices/">
   <meta property="og:title" content="Dispositivos · Guia do Sterenn OS">
-  <meta property="og:description" content="Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
+  <meta property="og:description" content="Impressoras e scanners, celulares, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Dispositivos</a>
             <ul>
               <li><a href="#printers">Imprimir e digitalizar</a></li>
+              <li><a href="#phone">Seu celular</a></li>
               <li><a href="#wifi">Wi-Fi, som, Bluetooth</a></li>
               <li><a href="#displays">Telas</a></li>
               <li><a href="#drawing-tablets">Mesas digitalizadoras</a></li>
@@ -131,6 +132,23 @@
       </figure>
       <!-- /shot -->
       <p>Para digitalizar, clique em <b>Digitalizar</b> na mesma página, ou abra o <b>Digitalizador de documentos</b>: ele encontra os scanners da rede e os ligados por USB.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Seu celular</h2>
+      <p>As fotos do celular no computador, arquivos nos dois sentidos e as notificações do celular na tela: abra a <b>Central de controle</b>, depois <b>Seu celular</b> em <b>Dispositivos</b>, e escolha Android ou iPhone.</p>
+      <ul>
+        <li><b>Um celular Android</b> se conecta uma vez, pelo Wi-Fi, com o aplicativo gratuito KDE Connect: escaneie o código que a página mostra para instalá-lo e abra-o no celular. No computador, clique em <b>Conectar…</b> ao lado do celular e confira se as duas telas mostram o mesmo código. Depois de conectado, a página abre as fotos do celular no <b>Arquivos</b>, envia arquivos para ele e mostra as notificações dele no computador, onde você pode responder às mensagens.</li>
+        <li><b>Um iPhone</b> envia fotos e arquivos com o LocalSend, já instalado: escaneie o código para instalar o aplicativo gratuito no iPhone e abra-o nos dois, no mesmo Wi-Fi. As fotos chegam em <b>Downloads</b>. Um iPhone guarda as notificações para si.</li>
+        <li><b>Com um cabo</b>, qualquer celular: desbloqueie-o e permita o acesso aos arquivos dele, ou toque em Confiar em um iPhone. Ele aparece na barra lateral do <b>Arquivos</b>: as fotos estão na pasta <b>DCIM</b>.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../../img/guide/phone.webp" loading="lazy" alt="Seu celular: um Pixel 8 conectado e ao alcance, com a bateria, depois as fotos dele, o envio de arquivos e as notificações.">
+        <figcaption>Seu celular, na Central de controle. <a class="enlarge" href="../../../img/guide/phone.webp">Ampliar a imagem</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Cada conta conecta os próprios celulares. Um responsável pode desativar isso para uma criança: veja <a href="../parental/#apps">Escolher os aplicativos</a>.</p>
     </section>
 
     <section class="block">
@@ -200,6 +218,7 @@ ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do
 ujust update-firmware             # atualizações de firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas as contas
 ujust install-asus                # notebooks ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # celulares que o KDE Connect vê
 hostnamectl hostname NOME         # renomear o computador</code></pre>
             <button type="button" class="copy" data-copy>Copiar</button>
           </div>

@@ -111,6 +111,10 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
         "drawing tablet, graphics tablet, pen tablet, pen, stylus, drawing, Wacom, Huion, XP-Pen, Gaomon",
     ),
     (
+        Tool::Phone,
+        "phone, smartphone, mobile, Android, iPhone, photos, KDE Connect, notifications, SMS, LocalSend, cable",
+    ),
+    (
         Tool::Transfer,
         "new computer, old computer, move, migrate, export, import, LocalSend",
     ),

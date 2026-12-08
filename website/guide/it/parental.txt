@@ -68,7 +68,7 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 2. Fai clic su **Scegli…** accanto a **App consentite**.
 3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima.
 
-!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Cartella Famiglia. | La scheda App di un bambino.
+!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Cartella Famiglia e Collegare un telefono. | La scheda App di un bambino.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
 
@@ -79,6 +79,8 @@ Accanto ad alcune app, un'età come 15+ è l'età consigliata dal negozio di app
 > warn: **Importante.** Un terminale può eseguire comandi che le regole non controllano. Quando ne è consentito uno, la pagina te lo dice: fai clic su **Bloccalo** se al bambino non serve.
 
 La stessa scheda regola la **Cartella Famiglia**: se è disattivata, il bambino può solo aprirne i file. Vedi [La cartella Famiglia](../family/#family-folder).
+
+**Collegare un telefono**, subito sotto, permette al bambino di collegare un telefono al proprio account, con [Il tuo telefono](../devices/#phone). Se è disattivato, le foto del telefono possono arrivare solo via cavo. La modifica vale dal prossimo accesso del bambino.
 
 ## Quando il tempo di utilizzo è finito {#homework | Tempo finito}
 Finito il tempo di utilizzo, la sessione si chiude. Nella pagina del bambino, scheda **Tempo d'uso**, **Quando il tempo di utilizzo è finito** offre altre due scelte:

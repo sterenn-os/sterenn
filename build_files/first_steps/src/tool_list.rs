@@ -17,6 +17,8 @@ pub enum Tool {
     /// OpenTabletDriver is installed
     Tablet,
     Transfer,
+    /// An Android phone linked with KDE Connect, an iPhone with LocalSend
+    Phone,
     Inside,
     Battery,
     Disks,
@@ -100,6 +102,7 @@ impl Section {
             Section::Look => &[Tool::Look, Tool::Picture],
             Section::Devices => &[
                 Tool::Print,
+                Tool::Phone,
                 Tool::Tablet,
                 Tool::Disks,
                 Tool::Battery,
@@ -159,7 +162,7 @@ impl Section {
 }
 
 impl Tool {
-    pub const ALL: [Tool; 20] = [
+    pub const ALL: [Tool; 21] = [
         Tool::Update,
         Tool::Apps,
         Tool::WebApps,
@@ -168,6 +171,7 @@ impl Tool {
         Tool::Print,
         Tool::Tablet,
         Tool::Transfer,
+        Tool::Phone,
         Tool::Inside,
         Tool::Battery,
         Tool::Disks,
@@ -193,6 +197,7 @@ impl Tool {
             Tool::Print => "print",
             Tool::Tablet => "tablet",
             Tool::Transfer => "transfer",
+            Tool::Phone => "phone",
             Tool::Inside => "inside",
             Tool::Battery => "battery",
             Tool::Disks => "disks",
@@ -254,6 +259,11 @@ impl Tool {
                 "Change computers",
                 "Take your settings, your apps and your files to another Sterenn OS computer.",
                 "Settings, apps and files",
+            ),
+            Tool::Phone => (
+                "Your phone",
+                "Its photos, your files and its notifications, over your Wi-Fi.",
+                "Photos, files, notifications",
             ),
             Tool::Inside => (
                 "What’s inside",
@@ -336,6 +346,7 @@ impl Tool {
             Tool::Tablet => "input-tablet-symbolic",
             // Drawn for Sterenn OS (branding/icons/build.py)
             Tool::Transfer => "sterenn-tools-transfer-symbolic",
+            Tool::Phone => "smartphone-symbolic",
             Tool::Inside => "computer-symbolic",
             Tool::Battery => "battery-level-80-symbolic",
             Tool::Disks => "drive-multidisk-symbolic",
@@ -363,6 +374,7 @@ impl Tool {
             Tool::Space => "docs/files/#free-up-space",
             Tool::Backup => "docs/files/#backup",
             Tool::Transfer => "docs/files/#change-computers",
+            Tool::Phone => "docs/devices/#phone",
             Tool::Disks => "docs/files/#other-disks",
             Tool::Print => "docs/devices/#printers",
             Tool::Tablet => "docs/devices/#drawing-tablets",

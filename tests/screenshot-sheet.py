@@ -55,6 +55,8 @@ CAPTIONS = {
     "parental-refused-frames": "Login screen: a refused login, checked (the panel in each place it took)",
 }
 WIDTH = 1280
+# The tallest JPEG Pillow writes
+TALLEST = 65500
 MARGIN = 24
 BACKGROUND = (12, 18, 38)
 TEXT = (230, 236, 255)
@@ -154,6 +156,17 @@ def main():
             # Crops are shown at full size when they fit
             img = img.resize((WIDTH, round(img.height * WIDTH / img.width)), Image.LANCZOS)
         shots.append((caption(path.stem), img))
+
+    # Too many screenshots for one JPEG: all of them a little smaller
+    room = TALLEST - title_h - MARGIN - len(shots) * (caption_h + MARGIN)
+    total = sum(img.height for _, img in shots)
+    if total > room:
+        scale = room / total
+        shots = [
+            (text, img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS))
+            for text, img in shots
+        ]
+        print(f"Screenshots shown at {scale:.0%}, to fit in one JPEG")
 
     height = title_h + sum(caption_h + img.height + MARGIN for _, img in shots) + MARGIN
     sheet = Image.new("RGB", (WIDTH + 2 * MARGIN, height), BACKGROUND)

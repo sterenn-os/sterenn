@@ -78,6 +78,14 @@ pub(super) fn watch_apps() {
             .into_iter()
             .map(|(user, ids, rules, in_school)| {
                 let policy = parental_apps::Policy::new(list, &rules.allowed_apps);
+                // (with the applications validated, KDE Connect is stopped
+                // however it starts; otherwise it only does not start,
+                // sterenn-phone-daemon)
+                let policy = if rules.phone {
+                    policy
+                } else {
+                    policy.without_phone()
+                };
                 (ids.uid, (user, policy, in_school))
             })
             .collect();

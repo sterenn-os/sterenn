@@ -1252,3 +1252,11 @@ msgstr "Datum vorgestellt"
 # {when}: Today, Yesterday or "Sat, December 5"; {list}: each child with the time used, "Léa 2 h 10 and Tom 40 min"
 msgid "{when}, the computer’s clock was found set to a later date. Time used under that date: {list}."
 msgstr "{when}: Die Uhr des Computers stand auf einem späteren Datum. Unter diesem Datum genutzte Zeit: {list}"
+
+# Linking a phone (parental_view.rs)
+
+msgid "Link a phone"
+msgstr "Ein Handy verbinden"
+
+msgid "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable."
+msgstr "{name} kann ein Handy verbinden: seine Fotos, Dateien und Benachrichtigungen in diesem Konto. Aus: nur per Kabel."

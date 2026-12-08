@@ -68,7 +68,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Dossier Famille. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis Dossier Famille et Relier un téléphone. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -79,6 +79,8 @@ Une application installée plus tard reste bloquée jusqu'à ce que vous la coch
 > warn: **Important.** Un terminal peut lancer des commandes que les règles ne contrôlent pas. Quand un terminal est autorisé, la page vous le signale : cliquez sur **Le bloquer** si l'enfant n'en a pas besoin.
 
 Le même onglet règle le **Dossier Famille** : désactivé, l'enfant peut seulement ouvrir les fichiers qu'il contient. Voir [Le dossier Famille](../family/#family-folder).
+
+**Relier un téléphone**, juste en dessous, permet à l'enfant de relier un téléphone à son propre compte, avec [Votre téléphone](../devices/#phone). Désactivé, les photos du téléphone ne peuvent venir que par câble. Le changement s'applique à la prochaine connexion de l'enfant.
 
 ## Quand le temps d'écran est écoulé {#homework | Temps écoulé}
 Une fois le temps d'écran écoulé, la session se ferme. Sur la page de l'enfant, onglet **Temps d'écran**, **Quand le temps d'écran est écoulé** propose deux autres choix :

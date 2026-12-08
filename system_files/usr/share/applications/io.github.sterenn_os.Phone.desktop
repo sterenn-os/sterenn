@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Your phone
+Name[fr]=Votre téléphone
+Name[de]=Ihr Handy
+Name[es]=Tu móvil
+Name[it]=Il tuo telefono
+Name[pt_BR]=Seu celular
+Comment=Link your phone: its photos, your files and its notifications, over your Wi-Fi
+Comment[fr]=Reliez votre téléphone : ses photos, vos fichiers et ses notifications, par votre Wi-Fi
+Comment[de]=Verbinden Sie Ihr Handy: seine Fotos, Ihre Dateien und seine Benachrichtigungen, über Ihr WLAN
+Comment[es]=Vincula tu móvil: sus fotos, tus archivos y sus notificaciones, por tu wifi
+Comment[it]=Collega il tuo telefono: le sue foto, i tuoi file e le sue notifiche, tramite il tuo Wi-Fi
+Comment[pt_BR]=Conecte seu celular: as fotos dele, seus arquivos e as notificações dele, pelo seu Wi-Fi
+Keywords=Sterenn OS;Phone;Smartphone;Android;iPhone;Photos;KDE Connect;LocalSend;
+Keywords[fr]=Sterenn OS;Téléphone;Smartphone;Portable;Android;iPhone;Photos;KDE Connect;LocalSend;
+Keywords[de]=Sterenn OS;Handy;Smartphone;Telefon;Android;iPhone;Fotos;KDE Connect;LocalSend;
+Keywords[es]=Sterenn OS;Móvil;Teléfono;Smartphone;Android;iPhone;Fotos;KDE Connect;LocalSend;
+Keywords[it]=Sterenn OS;Telefono;Cellulare;Smartphone;Android;iPhone;Foto;KDE Connect;LocalSend;
+Keywords[pt_BR]=Sterenn OS;Celular;Telefone;Smartphone;Android;iPhone;Fotos;KDE Connect;LocalSend;
+Icon=phone
+Exec=/usr/libexec/sterenn-tools --tool phone
+Terminal=false
+StartupNotify=true
+Categories=Utility;

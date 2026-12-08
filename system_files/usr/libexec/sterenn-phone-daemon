@@ -1,0 +1,31 @@
+#!/usr/bin/bash
+# Starts KDE Connect's daemon, which talks to the phones of the account
+# (Control Center > Your phone), only when it is wanted:
+#   (no argument)  at login (its autostart file): for an account that
+#                  linked a phone. Until then nothing on this computer
+#                  answers on its ports or announces it on the network.
+#   --activated    asked for over D-Bus (Your phone looking for phones,
+#                  KDE Connect's window)
+# Never for a child whose parent turned linking a phone off (Parental
+# controls); the parental service also stops it, when the child's
+# applications are validated.
+# 50-services.sh points KDE Connect's autostart and D-Bus files here.
+set -euo pipefail
+
+# A child's rules (parental_rules.rs), readable by that child
+rules="/var/lib/sterenn/parental-rules/$(id -un).json"
+if [[ -r "${rules}" ]] && python3 -I -c '
+import json, sys
+sys.exit(0 if json.load(open(sys.argv[1])).get("phone") is False else 1)
+' "${rules}" 2>/dev/null; then
+    exit 0
+fi
+
+if [[ "${1:-}" != --activated ]]; then
+    # One group per linked phone, named by its id (KDE Connect's own list)
+    devices="${XDG_CONFIG_HOME:-${HOME}/.config}/kdeconnect/trusted_devices"
+    if ! grep -qs '^\[' "${devices}"; then
+        exit 0
+    fi
+fi
+exec /usr/bin/kdeconnectd

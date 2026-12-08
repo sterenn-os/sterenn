@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Appareils · Guide de Sterenn OS</title>
-  <meta name="description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
+  <meta name="description" content="Imprimantes et scanners, téléphones, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://sterenn-os.org/fr/docs/devices/">
   <meta property="og:title" content="Appareils · Guide de Sterenn OS">
-  <meta property="og:description" content="Imprimantes et scanners, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
+  <meta property="og:description" content="Imprimantes et scanners, téléphones, Wi-Fi, son, Bluetooth, écrans, tablettes graphiques, batterie, nom de l’ordinateur et cartes graphiques NVIDIA.">
   <meta property="og:image" content="https://sterenn-os.org/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -89,6 +89,7 @@
           <li><a href="./" aria-current="page">Appareils</a>
             <ul>
               <li><a href="#printers">Imprimer et numériser</a></li>
+              <li><a href="#phone">Votre téléphone</a></li>
               <li><a href="#wifi">Wi-Fi, son, Bluetooth</a></li>
               <li><a href="#displays">Écrans</a></li>
               <li><a href="#drawing-tablets">Tablettes graphiques</a></li>
@@ -131,6 +132,23 @@
       </figure>
       <!-- /shot -->
       <p>Pour numériser, cliquez sur <b>Numériser</b> sur la même page, ou ouvrez <b>Numériseur de documents</b> : il trouve les scanners du réseau et ceux branchés en USB.</p>
+    </section>
+
+    <section class="block">
+      <h2 id="phone">Votre téléphone</h2>
+      <p>Les photos du téléphone sur l’ordinateur, des fichiers dans les deux sens et les notifications du téléphone à l’écran : ouvrez le <b>Centre de contrôle</b>, puis <b>Votre téléphone</b> dans <b>Appareils</b>, et choisissez Android ou iPhone.</p>
+      <ul>
+        <li><b>Un téléphone Android</b> se relie une fois, par le Wi-Fi, avec l’application gratuite KDE Connect : scannez le code que montre la page pour l’installer, puis ouvrez-la sur le téléphone. Sur l’ordinateur, cliquez sur <b>Relier…</b> à côté du téléphone, puis vérifiez que les deux écrans montrent le même code. Une fois relié, la page ouvre les photos du téléphone dans <b>Fichiers</b>, lui envoie des fichiers et affiche ses notifications sur l’ordinateur, où vous pouvez répondre aux messages.</li>
+        <li><b>Un iPhone</b> envoie photos et fichiers avec LocalSend, déjà installé : scannez le code pour installer l’application gratuite sur l’iPhone, puis ouvrez-la des deux côtés, sur le même Wi-Fi. Les photos arrivent dans <b>Téléchargements</b>. Un iPhone garde ses notifications pour lui.</li>
+        <li><b>Avec un câble</b>, n’importe quel téléphone : déverrouillez-le et autorisez l’accès à ses fichiers, ou appuyez sur Se fier sur un iPhone. Il apparaît dans la barre latérale de <b>Fichiers</b> : les photos sont dans le dossier <b>DCIM</b>.</li>
+      </ul>
+      <!-- shot:phone -->
+      <figure class="shot">
+        <img src="../../../img/guide/phone.webp" loading="lazy" alt="Votre téléphone : un Pixel 8 relié et connecté avec sa batterie, puis ses photos, l’envoi de fichiers et ses notifications.">
+        <figcaption>Votre téléphone, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/phone.webp">Agrandir l’image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p>Chaque compte relie ses propres téléphones. Un parent peut le désactiver pour un enfant : voir <a href="../parental/#apps">Choisir les applications</a>.</p>
     </section>
 
     <section class="block">
@@ -200,6 +218,7 @@ ujust enroll-secure-boot-key      # NVIDIA avec Secure Boot : inscrire la clé d
 ujust update-firmware             # mises à jour du micrologiciel
 ujust install-opentabletdriver    # OpenTabletDriver, pour tous les comptes
 ujust install-asus                # portables ASUS : ROG Control Center
+kdeconnect-cli --list-devices     # téléphones vus par KDE Connect
 hostnamectl hostname NOM          # renommer l'ordinateur</code></pre>
             <button type="button" class="copy" data-copy>Copier</button>
           </div>

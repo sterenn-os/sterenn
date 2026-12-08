@@ -2250,3 +2250,181 @@ msgstr ""
 
 msgid "The setup stopped before the end."
 msgstr ""
+
+# Your phone (tools_phone.rs)
+
+msgid "Your phone"
+msgstr ""
+
+msgid "Photos, files, notifications"
+msgstr ""
+
+msgid "phone, smartphone, mobile, Android, iPhone, photos, KDE Connect, notifications, SMS, LocalSend, cable"
+msgstr ""
+
+msgid "Which phone?"
+msgstr ""
+
+msgid "Link it once"
+msgstr ""
+
+msgid "Install KDE Connect on the phone"
+msgstr ""
+
+msgid "Scan this code with its camera: Google Play opens. KDE Connect is free."
+msgstr ""
+
+msgid "Open it, on the same Wi-Fi"
+msgstr ""
+
+msgid "On the phone, this computer is called “{}”."
+msgstr ""
+
+msgid "Link it here"
+msgstr ""
+
+msgid "Press Link next to your phone, then check the code."
+msgstr ""
+
+msgid "Phones nearby"
+msgstr ""
+
+msgid "Looking for phones on your Wi-Fi…"
+msgstr ""
+
+msgid "KDE Connect must be open on the phone."
+msgstr ""
+
+msgid "Found on your Wi-Fi."
+msgstr ""
+
+msgid "Link…"
+msgstr ""
+
+msgid "Photos and files over Wi-Fi"
+msgstr ""
+
+msgid "Install LocalSend on the iPhone"
+msgstr ""
+
+msgid "Scan this code with its camera. LocalSend is free."
+msgstr ""
+
+msgid "Open LocalSend here and on the iPhone"
+msgstr ""
+
+msgid "On the same Wi-Fi."
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "On the iPhone, pick the photos, then this computer: they arrive in Downloads. It works the other way too."
+msgstr ""
+
+msgid "With a cable"
+msgstr ""
+
+msgid "Unlock the iPhone and press Trust: its photos show in Files."
+msgstr ""
+
+msgid "Unlock the phone and allow access to its files: its photos show in Files."
+msgstr ""
+
+msgid "An iPhone keeps its notifications to itself: they cannot show here."
+msgstr ""
+
+msgid "Connected. Battery {} %."
+msgstr ""
+
+msgid "Not connected: away, or its Wi-Fi is off. It comes back by itself."
+msgstr ""
+
+msgid "Ring"
+msgstr ""
+
+msgid "Unlink…"
+msgstr ""
+
+msgid "Photos of the phone"
+msgstr ""
+
+msgid "Its camera folder opens in Files: copy the ones you want."
+msgstr ""
+
+msgid "Send files to the phone"
+msgstr ""
+
+msgid "They arrive in its Downloads. From the phone: Share, then KDE Connect."
+msgstr ""
+
+msgid "Send…"
+msgstr ""
+
+msgid "Notifications of the phone"
+msgstr ""
+
+msgid "Messages and calls show here, and you can answer messages."
+msgstr ""
+
+msgid "Another phone"
+msgstr ""
+
+msgid "Another Android phone, or an iPhone."
+msgstr ""
+
+msgid "Add…"
+msgstr ""
+
+msgid "More options"
+msgstr ""
+
+msgid "The phone as a remote control, commands and the rest: in KDE Connect."
+msgstr ""
+
+msgid "Open KDE Connect"
+msgstr ""
+
+msgid "Link “{}”"
+msgstr ""
+
+msgid "Accept on the phone. It shows the same code:"
+msgstr ""
+
+msgid "Not the same code? Press Cancel: it is another phone."
+msgstr ""
+
+msgid "“{}” asks to be linked"
+msgstr ""
+
+msgid "Link only if the phone shows the same code:"
+msgstr ""
+
+msgid "Refuse"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Unlink “{}”?"
+msgstr ""
+
+msgid "It will no longer see this computer. You can link it again later."
+msgstr ""
+
+msgid "Unlink"
+msgstr ""
+
+msgid "Its photos, your files and its notifications, over your Wi-Fi."
+msgstr ""
+
+# Your phone (tools_phone.rs), more
+
+msgid "Choose the files to send"
+msgstr ""
+
+msgid "Linking a phone is off"
+msgstr ""
+
+msgid "A parent turned it off for this account. Photos can still come by cable."
+msgstr ""

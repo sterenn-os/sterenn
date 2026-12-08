@@ -272,30 +272,6 @@ msgstr "Hintergrundbild"
 msgid "Your picture"
 msgstr "Ihr Bild"
 
-msgid "Send without a cable"
-msgstr "Ohne Kabel senden"
-
-msgid "With LocalSend, already on this computer. The files go straight through your Wi-Fi, encrypted, not through the internet."
-msgstr "Mit LocalSend, schon auf diesem Computer. Die Dateien gehen verschlüsselt direkt über Ihr WLAN, nicht über das Internet."
-
-msgid "On the phone, scan this code and install LocalSend (Play Store or App Store)."
-msgstr "Scannen Sie diesen Code mit dem Handy und installieren Sie LocalSend (Play Store oder App Store)."
-
-msgid "Open LocalSend here and on the phone, on the same Wi-Fi."
-msgstr "Öffnen Sie LocalSend hier und auf dem Handy, im selben WLAN."
-
-msgid "On the phone, pick the photos, then this computer. They arrive in Downloads. It works the other way too."
-msgstr "Wählen Sie auf dem Handy die Fotos und dann diesen Computer. Sie landen in Downloads. Es geht auch andersherum."
-
-msgid "Open LocalSend"
-msgstr "LocalSend öffnen"
-
-msgid "Without a cable, with LocalSend. Or plug it in and allow file transfer on the phone: it shows up in Files."
-msgstr "Ohne Kabel, mit LocalSend. Oder schließen Sie es an und erlauben Sie die Dateiübertragung auf dem Handy: Es erscheint in Dateien."
-
-msgid "Without a cable"
-msgstr "Ohne Kabel"
-
 msgid "Layout"
 msgstr "Anordnung"
 
@@ -1245,3 +1221,11 @@ msgstr "Danach bleibt deine Sitzung bis zur Schlafenszeit offen, und deine Elter
 
 msgid "Then, your session stays open, and your parents see the extra time."
 msgstr "Danach bleibt deine Sitzung offen, und deine Eltern sehen die zusätzliche Zeit."
+
+# Your phone (tools_phone.rs)
+
+msgid "Android or iPhone, with or without a cable: Control Center shows you how."
+msgstr "Android oder iPhone, mit oder ohne Kabel: das Kontrollzentrum zeigt Ihnen, wie."
+
+msgid "Get the photos"
+msgstr "Fotos holen"

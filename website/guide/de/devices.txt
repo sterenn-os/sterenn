@@ -1,7 +1,7 @@
 title: Geräte
 nav: Geräte
 head: Geräte · Anleitung für Sterenn OS
-description: Drucker und Scanner, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.
+description: Drucker und Scanner, Handys, WLAN, Ton, Bluetooth, Bildschirme, Grafiktabletts, der Akku, der Name des Computers und NVIDIA-Grafikkarten.
 lead: Die meisten Geräte funktionieren, sobald sie angeschlossen sind. Diese Seite zeigt, wo Sie sie einrichten.
 
 ## Drucken und scannen {#printers | Drucken und scannen}
@@ -14,6 +14,17 @@ Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein, und er erscheint vo
 !shot print | Drucken und Scannen: noch kein Drucker hinzugefügt, die Schaltflächen Hinzufügen oder einrichten und Scannen, dann drei Schritte zum Drucken. | Drucken und Scannen, im Kontrollzentrum.
 
 Zum Scannen klicken Sie auf derselben Seite auf **Scannen** oder öffnen den **Dokumentenscanner**: Er findet die Scanner im Netzwerk und die per USB angeschlossenen.
+
+## Ihr Handy {#phone | Ihr Handy}
+Die Fotos des Handys auf dem Computer, Dateien in beide Richtungen und die Benachrichtigungen des Handys auf dem Bildschirm: Öffnen Sie das **Kontrollzentrum** und dann **Ihr Handy** unter **Geräte**, und wählen Sie Android oder iPhone.
+
+- **Ein Android-Handy** wird einmal über das WLAN verbunden, mit der kostenlosen App KDE Connect: Scannen Sie den Code, den die Seite zeigt, um sie zu installieren, und öffnen Sie sie auf dem Handy. Klicken Sie am Computer neben dem Handy auf **Verbinden…** und prüfen Sie, dass beide Bildschirme denselben Code zeigen. Danach öffnet die Seite die Fotos des Handys in **Dateien**, sendet ihm Dateien und zeigt seine Benachrichtigungen am Computer, wo Sie auf Nachrichten antworten können.
+- **Ein iPhone** sendet Fotos und Dateien mit LocalSend, das schon installiert ist: Scannen Sie den Code, um die kostenlose App auf dem iPhone zu installieren, und öffnen Sie sie auf beiden Seiten, im selben WLAN. Die Fotos landen in **Downloads**. Ein iPhone behält seine Benachrichtigungen für sich.
+- **Mit Kabel**, jedes Handy: Entsperren Sie es und erlauben Sie den Zugriff auf seine Dateien, oder tippen Sie auf einem iPhone auf Vertrauen. Es erscheint in der Seitenleiste von **Dateien**: Die Fotos liegen im Ordner **DCIM**.
+
+!shot phone | Ihr Handy: ein Pixel 8, verbunden und erreichbar, mit seinem Akku, dann seine Fotos, Dateien senden und seine Benachrichtigungen. | Ihr Handy, im Kontrollzentrum.
+
+Jedes Konto verbindet seine eigenen Handys. Eltern können das für ein Kind ausschalten: siehe [Die Apps wählen](../parental/#apps).
 
 ## WLAN, Ton und Bluetooth {#wifi | WLAN, Ton, Bluetooth}
 Klicken Sie auf die Symbole rechts in der Leiste: das Netzwerk, um einem WLAN beizutreten, den Lautsprecher für die Lautstärke und die Ausgabe, Bluetooth, um Kopfhörer oder eine Maus zu koppeln. Alles andere steht in den **Einstellungen**, unter **Netzwerk & Kabellos**, **Klang** und **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA mit Secure Boot: den Schlüssel des T
 ujust update-firmware             # Firmware-Updates
 ujust install-opentabletdriver    # OpenTabletDriver, für alle Konten
 ujust install-asus                # ASUS-Laptops: ROG Control Center
+kdeconnect-cli --list-devices     # Handys, die KDE Connect sieht
 hostnamectl hostname NAME         # den Computer umbenennen
 ```
 :::

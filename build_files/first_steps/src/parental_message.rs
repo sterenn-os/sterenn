@@ -78,6 +78,8 @@ pub(super) enum Message {
     AppsEnabled(bool),
     /// May add and change files in the Family folder
     FamilyFolder(bool),
+    /// May link a phone (Control Center > Your phone)
+    Phone(bool),
     /// An application ticked or unticked
     Allow(String, bool),
     /// What happens once the screen time is used up; the page of the

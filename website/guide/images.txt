@@ -57,6 +57,7 @@ update               updates                    page
 go-back              tools-rollback             page
 go-back-keep         tools-keep                 page
 print                tools-print                page
+phone                tools-phone                page
 computer-name        tools-rename               page
 make-it-yours        tools-look                 page
 settings             settings                   window

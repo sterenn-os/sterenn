@@ -1,7 +1,7 @@
 title: Dispositivos
 nav: Dispositivos
 head: Dispositivos · Guia do Sterenn OS
-description: Impressoras e scanners, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.
+description: Impressoras e scanners, celulares, Wi-Fi, som, Bluetooth, telas, as mesas digitalizadoras, a bateria, o nome do computador e as placas de vídeo NVIDIA.
 lead: A maioria dos dispositivos funciona assim que é conectada. Esta página mostra onde configurá-los.
 
 ## Imprimir e digitalizar {#printers | Imprimir e digitalizar}
@@ -14,6 +14,17 @@ A maioria das impressoras não precisa de nada: ligue a sua, e ela aparece sozin
 !shot print | Imprimir e digitalizar: nenhuma impressora adicionada, os botões Adicionar ou configurar e Digitalizar, depois três passos para imprimir. | Imprimir e digitalizar, na Central de controle.
 
 Para digitalizar, clique em **Digitalizar** na mesma página, ou abra o **Digitalizador de documentos**: ele encontra os scanners da rede e os ligados por USB.
+
+## Seu celular {#phone | Seu celular}
+As fotos do celular no computador, arquivos nos dois sentidos e as notificações do celular na tela: abra a **Central de controle**, depois **Seu celular** em **Dispositivos**, e escolha Android ou iPhone.
+
+- **Um celular Android** se conecta uma vez, pelo Wi-Fi, com o aplicativo gratuito KDE Connect: escaneie o código que a página mostra para instalá-lo e abra-o no celular. No computador, clique em **Conectar…** ao lado do celular e confira se as duas telas mostram o mesmo código. Depois de conectado, a página abre as fotos do celular no **Arquivos**, envia arquivos para ele e mostra as notificações dele no computador, onde você pode responder às mensagens.
+- **Um iPhone** envia fotos e arquivos com o LocalSend, já instalado: escaneie o código para instalar o aplicativo gratuito no iPhone e abra-o nos dois, no mesmo Wi-Fi. As fotos chegam em **Downloads**. Um iPhone guarda as notificações para si.
+- **Com um cabo**, qualquer celular: desbloqueie-o e permita o acesso aos arquivos dele, ou toque em Confiar em um iPhone. Ele aparece na barra lateral do **Arquivos**: as fotos estão na pasta **DCIM**.
+
+!shot phone | Seu celular: um Pixel 8 conectado e ao alcance, com a bateria, depois as fotos dele, o envio de arquivos e as notificações. | Seu celular, na Central de controle.
+
+Cada conta conecta os próprios celulares. Um responsável pode desativar isso para uma criança: veja [Escolher os aplicativos](../parental/#apps).
 
 ## Wi-Fi, som e Bluetooth {#wifi | Wi-Fi, som, Bluetooth}
 Clique nos ícones à direita do painel: a rede para entrar num Wi-Fi, o alto-falante para o volume e a saída, o Bluetooth para parear fones ou um mouse. Todo o resto está nas **Configurações**, em **Rede e conexões sem fio**, **Som** e **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA com Secure Boot: registrar a chave do
 ujust update-firmware             # atualizações de firmware
 ujust install-opentabletdriver    # OpenTabletDriver, para todas as contas
 ujust install-asus                # notebooks ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # celulares que o KDE Connect vê
 hostnamectl hostname NOME         # renomear o computador
 ```
 :::

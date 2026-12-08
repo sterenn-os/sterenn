@@ -1,7 +1,7 @@
 title: Dispositivi
 nav: Dispositivi
 head: Dispositivi · Guida di Sterenn OS
-description: Stampanti e scanner, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.
+description: Stampanti e scanner, telefoni, Wi-Fi, audio, Bluetooth, schermi, le tavolette grafiche, la batteria, il nome del computer e le schede grafiche NVIDIA.
 lead: La maggior parte dei dispositivi funziona appena collegata. Questa pagina mostra dove configurarli.
 
 ## Stampare e scansionare {#printers | Stampare e scansionare}
@@ -14,6 +14,17 @@ La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua, e comp
 !shot print | Stampare e scansionare: nessuna stampante aggiunta, i pulsanti Aggiungi o configura e Scansiona, poi tre passi per stampare. | Stampare e scansionare, nel Centro di controllo.
 
 Per scansionare, fai clic su **Scansiona** nella stessa pagina, oppure apri **Scanner di documenti**: trova gli scanner in rete e quelli collegati via USB.
+
+## Il tuo telefono {#phone | Il tuo telefono}
+Le foto del telefono sul computer, file nei due sensi e le notifiche del telefono sullo schermo: apri il **Centro di controllo**, poi **Il tuo telefono** in **Dispositivi**, e scegli Android o iPhone.
+
+- **Un telefono Android** si collega una volta, tramite il Wi-Fi, con l'app gratuita KDE Connect: scansiona il codice che mostra la pagina per installarla, poi aprila sul telefono. Sul computer, fai clic su **Collega…** accanto al telefono, poi controlla che i due schermi mostrino lo stesso codice. Una volta collegato, la pagina apre le foto del telefono in **File**, gli invia file e mostra le sue notifiche sul computer, dove puoi rispondere ai messaggi.
+- **Un iPhone** invia foto e file con LocalSend, già installato: scansiona il codice per installare l'app gratuita sull'iPhone, poi aprila su entrambi, sullo stesso Wi-Fi. Le foto arrivano in **Scaricati**. Un iPhone tiene le sue notifiche per sé.
+- **Con un cavo**, qualsiasi telefono: sbloccalo e consenti l'accesso ai suoi file, oppure tocca Autorizza su un iPhone. Compare nella barra laterale di **File**: le foto sono nella cartella **DCIM**.
+
+!shot phone | Il tuo telefono: un Pixel 8 collegato e connesso con la sua batteria, poi le sue foto, l'invio di file e le sue notifiche. | Il tuo telefono, nel Centro di controllo.
+
+Ogni account collega i propri telefoni. Un genitore può disattivarlo per un bambino: vedi [Scegliere le app](../parental/#apps).
 
 ## Wi-Fi, audio e Bluetooth {#wifi | Wi-Fi, audio, Bluetooth}
 Fai clic sulle icone a destra del pannello: la rete per collegarti a un Wi-Fi, l'altoparlante per il volume e l'uscita, Bluetooth per abbinare cuffie o un mouse. Tutto il resto è in **Impostazioni**, in **Rete e wireless**, **Suono** e **Bluetooth**.
@@ -68,6 +79,7 @@ ujust enroll-secure-boot-key      # NVIDIA con Secure Boot: registrare la chiave
 ujust update-firmware             # aggiornamenti del firmware
 ujust install-opentabletdriver    # OpenTabletDriver, per tutti gli account
 ujust install-asus                # portatili ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # telefoni visti da KDE Connect
 hostnamectl hostname NOME         # rinominare il computer
 ```
 :::

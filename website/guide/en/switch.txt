@@ -13,8 +13,8 @@ lead: Your files, photos, bookmarks and mail come along in a few steps. Do it on
 - **Your files are in OneDrive, iCloud or Google Drive?** Open the service's website in Firefox and download them.
 
 ## Photos from your phone {#phone | Phone photos}
-- **An Android phone**: plug it in with its USB cable, unlock it, and choose file transfer in the notification it shows. The phone opens in Files: the photos are in the **DCIM** folder.
-- **An iPhone, or without a cable**: open **LocalSend**, already installed, and install the free LocalSend app on the phone. On the same Wi-Fi, send the photos from the phone: the computer receives them in **Downloads**.
+- **With its cable**: plug the phone in and unlock it. An Android phone asks what the cable is for: choose file transfer. An iPhone asks whether to trust the computer: press Trust. The phone shows in **Files**: the photos are in the **DCIM** folder.
+- **Over the Wi-Fi**: open **Control Center**, then **Your phone** in **Devices**. It links an Android phone once, then brings its photos and notifications, and sends an iPhone's photos with LocalSend. See [Your phone](../devices/#phone).
 - **Photos already online** (Google Photos, iCloud): open the service's website in Firefox to see or download them.
 
 ## Bookmarks and passwords {#browser | Bookmarks and passwords}

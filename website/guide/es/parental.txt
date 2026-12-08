@@ -68,7 +68,7 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 2. Haz clic en **Elegir…** junto a **Aplicaciones permitidas**.
 3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido.
 
-!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego Carpeta Familia. | La pestaña Aplicaciones de un niño.
+!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego Carpeta Familia y Vincular un móvil. | La pestaña Aplicaciones de un niño.
 
 Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
 
@@ -79,6 +79,8 @@ Junto a algunas aplicaciones, una edad como 15+ es la edad recomendada por la ti
 > warn: **Importante.** Una terminal puede ejecutar comandos que las reglas no comprueban. Cuando hay una permitida, la página te lo dice: haz clic en **Bloquearla** si el niño no la necesita.
 
 La misma pestaña ajusta la **Carpeta Familia**: si está desactivada, el niño solo puede abrir los archivos que contiene. Consulta [La carpeta Familia](../family/#family-folder).
+
+**Vincular un móvil**, justo debajo, permite al niño vincular un móvil a su propia cuenta, con [Tu móvil](../devices/#phone). Si está desactivado, las fotos del móvil solo pueden llegar por cable. El cambio se aplica la próxima vez que el niño inicie sesión.
 
 ## Cuando se acaba el tiempo de pantalla {#homework | Tiempo acabado}
 Cuando se acaba el tiempo de pantalla, la sesión se cierra. En la página del niño, pestaña **Tiempo de uso**, **Cuando se acaba el tiempo de pantalla** ofrece otras dos opciones:

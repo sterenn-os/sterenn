@@ -68,7 +68,7 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
 3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos.
 
-!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Pasta Família. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Pasta Família e Conectar um celular. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -79,6 +79,8 @@ Ao lado de alguns aplicativos, uma idade como 15+ é a idade recomendada pela lo
 > warn: **Importante.** Um terminal pode executar comandos que as regras não verificam. Quando um está permitido, a página avisa: clique em **Bloquear** se a criança não precisar dele.
 
 A mesma aba define a **Pasta Família**: desativada, a criança só pode abrir os arquivos que estão nela. Veja [A pasta Família](../family/#family-folder).
+
+**Conectar um celular**, logo abaixo, permite que a criança conecte um celular à própria conta, com [Seu celular](../devices/#phone). Desativado, as fotos do celular só podem vir por cabo. A mudança vale a partir do próximo login da criança.
 
 ## Quando o tempo de tela acaba {#homework | Tempo acabado}
 Quando o tempo de tela acaba, a sessão se fecha. Na página da criança, aba **Tempo de tela**, **Quando o tempo de tela acaba** oferece duas outras opções:

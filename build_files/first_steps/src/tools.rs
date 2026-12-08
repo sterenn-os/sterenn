@@ -38,6 +38,7 @@ mod housekeeping;
 mod maintenance;
 mod more;
 mod overview;
+mod phone_link;
 mod quick;
 #[cfg(test)]
 mod text_width;
@@ -46,6 +47,7 @@ mod tool_steps;
 mod tools_account;
 mod tools_details;
 mod tools_menu;
+mod tools_phone;
 mod tools_picture;
 mod tools_status;
 mod tools_view;
@@ -132,6 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             overview::STATUS_TEXTS,
             tools_status::TEXTS,
             tools_account::TEXTS,
+            tools_phone::TEXTS,
             tools_details::TEXTS,
             tools_picture::TEXTS,
             transfer::TEXTS,
@@ -213,6 +216,7 @@ pub enum Message {
     Help(help::Message),
     WebApps(webapps::Message),
     Picture(tools_picture::Message),
+    Phone(tools_phone::Message),
     /// A tool, or the page of the menu's entry it is under (None)
     Open(Option<Tool>),
     /// An entry of the menu (tools_menu.rs)
@@ -253,6 +257,7 @@ struct App {
     help: help::Page,
     webapps: webapps::Page,
     picture: tools_picture::Page,
+    phone: tools_phone::Page,
     toasts: Toasts<Message>,
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
@@ -304,6 +309,7 @@ impl App {
                 .picture
                 .opened()
                 .map(|action| action.map(Message::Picture)),
+            Some(Tool::Phone) => self.phone.opened().map(|action| action.map(Message::Phone)),
             Some(_) => Task::none(),
         };
         // From the top
@@ -370,6 +376,8 @@ impl App {
         self.failed(failed, Message::WebApps);
         let failed = self.picture.take_failed();
         self.failed(failed, Message::Picture);
+        let failed = self.phone.take_failed();
+        self.failed(failed, Message::Phone);
         // A picture just picked: in the header bar too
         if let Some(path) = self.picture.take_changed() {
             self.account.set_picture(&path);
@@ -497,6 +505,10 @@ impl App {
                 .picture
                 .update(message)
                 .map(|action| action.map(Message::Picture)),
+            Message::Phone(message) => self
+                .phone
+                .update(message)
+                .map(|action| action.map(Message::Phone)),
             Message::Overview(message) => self
                 .overview
                 .update(message)
@@ -543,6 +555,7 @@ impl App {
             // frame)
             Tool::Apps
             | Tool::Transfer
+            | Tool::Phone
             | Tool::WebApps
             | Tool::Parental
             | Tool::Picture
@@ -614,7 +627,7 @@ impl App {
                 .webapps
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
-            Tool::Help | Tool::Advanced | Tool::Picture => Summary::Unknown,
+            Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
             // For the parents (administrators), when the app is there
             Tool::Parental => {
                 if system::is_admin() && std::path::Path::new(PARENTAL).is_file() {
@@ -730,6 +743,7 @@ impl Application for App {
             help,
             webapps,
             picture,
+            phone: tools_phone::Page::new(),
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             kept: overview::kept(),
@@ -777,6 +791,11 @@ impl Application for App {
             && let Some(dialog) = self.webapps.dialog()
         {
             return Some(dialog.map(Message::WebApps));
+        }
+        if self.tool == Some(Tool::Phone)
+            && let Some(dialog) = self.phone.dialog()
+        {
+            return Some(dialog.map(Message::Phone));
         }
         if self.tool == Some(Tool::Space)
             && let Some(dialog) = self.maintenance.dialog()
@@ -860,6 +879,9 @@ impl Application for App {
                 Some(page_keys::keys().map(Message::Page)),
                 arrows,
                 ai,
+                // (Your phone: the phones nearby, read again)
+                (self.tool == Some(Tool::Phone))
+                    .then(|| self.phone.subscription().map(Message::Phone)),
             ]
             .into_iter()
             .flatten(),

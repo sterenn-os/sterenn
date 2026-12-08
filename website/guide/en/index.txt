@@ -49,8 +49,9 @@ updates | Updates | How Sterenn OS stays up to date, and how to go back.
 - [How updates work](updates/#how)
 - [Finish an update](updates/#restart)
 - [Go back to the previous version](updates/#go-back)
-devices | Devices | Printers, Wi-Fi, sound, screens and the battery.
+devices | Devices | Printers, phones, Wi-Fi, sound, screens and the battery.
 - [Print and scan](devices/#printers)
+- [Your phone](devices/#phone)
 - [Wi-Fi, sound and Bluetooth](devices/#wifi)
 - [Rename the computer](devices/#computer-name)
 look | Look, language and keyboard | Dark or light, bigger, your language and your keyboard.

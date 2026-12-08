@@ -80,7 +80,6 @@ sizes, the way back, the errors, the texts.
 | `sterenn-tour --open FILE` | What a downloaded `.exe`, `.msi`, `.deb` or `.rpm` opens: why it does not install, and a search in COSMIC Store |
 | `sterenn-tour --shortcuts` | The "Keyboard shortcuts" app |
 | `sterenn-tour --belongings` | "Bring your things" from the old computer |
-| `sterenn-tour --phone` | "Send without a cable": how to send photos and files between a phone and the computer with LocalSend (its launcher) |
 | `sterenn-tour --check` | No window: every text of the tours is in their catalog (the image test) |
 | `sterenn-tour --check-shortcuts FILE...` | No window: every shortcut of the sheet is one COSMIC has, in its defaults or the files given (the image test) |
 
@@ -108,6 +107,7 @@ show parts of several.
 | Install apps | Install apps; Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
 | Make it yours | Make it yours; Your picture one level down | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
 | Devices | Print and scan, Spare the battery, NVIDIA driver | `more.rs` |
+| | Your phone: an Android phone linked with KDE Connect (its daemon on the session bus), an iPhone with LocalSend or a cable | `tools_phone.rs`, `phone_link.rs` |
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
@@ -270,6 +270,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-bootc` | uupd, in place of bootc | bootc, but it does not install again a version left with "Go back", and it copies the download's progress for Update |
 | `sterenn-clean` | `ujust clean-system`, Tools' "Clean up" | Frees space nothing uses any more, nobody's files |
 | `sterenn-dock-refresh` | The session | The right dock icon for an app installed after the session started |
+| `sterenn-phone-daemon` | KDE Connect's autostart and D-Bus files | KDE Connect's daemon only for an account that linked a phone, or while Your phone looks for one; never for a child whose parent turned linking a phone off |
 | `sterenn-first-steps-autostart` | The session | Opens the first steps tour once, at a new account's first login |
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
