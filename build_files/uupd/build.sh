@@ -10,8 +10,8 @@ set -euxo pipefail
 # can be moved). Renovate (see .github/renovate.json5) opens a pull request
 # on a new release tag, with both.
 UUPD_REPO="https://github.com/ublue-os/uupd.git"
-UUPD_VERSION="v1.5.9"
-UUPD_COMMIT="85f18951a2a8a8dbabf35d8fb157d7106813302e"
+UUPD_VERSION="v1.5.10"
+UUPD_COMMIT="63f97b0a61b06b39e683993f03c7a096775ede13"
 
 dnf5 -y install git golang make
 
