@@ -158,7 +158,7 @@ impl App {
             [name] => fill(tr("{}’s password unlocks them for a few minutes."), name),
             _ => tr("A parent’s password unlocks them for a few minutes.").to_owned(),
         };
-        let mut unlock = widget::button::standard(tr("Unlock…"));
+        let mut unlock = widget::button::suggested(tr("Unlock…"));
         if !self.busy {
             unlock = unlock.on_press(Message::Access(AccessMessage::Unlock));
         }

@@ -160,7 +160,8 @@ enum Level {
     /// A point to check
     Warn,
     Fine,
-    /// Not checked: for the parent to see to
+    /// Not checked, or the parent's own files: for the parent to see to,
+    /// not counted on the home page
     Info,
 }
 
@@ -189,7 +190,7 @@ impl Point {
 }
 
 /// "Léa", "Léa and Tom", "Léa, Tom and Zoé"
-fn names(names: &[String]) -> String {
+pub(super) fn names(names: &[String]) -> String {
     match names.split_last() {
         None => String::new(),
         Some((last, [])) => last.clone(),
@@ -474,14 +475,15 @@ impl App {
     }
 }
 
-/// The points every family gets: the parent's backup, wrong parental codes,
+/// The points every family gets: the parent's backup (their own files, not
+/// the family's safety: not counted on the home page), wrong parental codes,
 /// the computer's start; the points to check first
 fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
     match facts.backup {
         None => {}
         Some(Backup::Never) => points.push(
             Point::new(
-                Level::Warn,
+                Level::Info,
                 tr("No backup of your files"),
                 tr("A copy on a USB drive, your network or online keeps them if the computer breaks down."),
             )
@@ -497,7 +499,7 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                 ),
             };
             points.push(if days > BACKUP_DAYS {
-                Point::new(Level::Warn, tr("Backup"), caption)
+                Point::new(Level::Info, tr("Backup"), caption)
                     .action("Back up…", Message::Checkup(CheckupMessage::OpenBackup))
             } else {
                 Point::new(Level::Fine, tr("Backup"), caption)

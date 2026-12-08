@@ -15,6 +15,11 @@ use std::sync::Mutex;
 // explains the choice picked changes, and what is under it does not move
 pub use crate::one_of::one_of;
 
+// The account pictures: read as discs, and the buttons to pick them
+#[path = "style_pictures.rs"]
+mod pictures;
+pub use pictures::*;
+
 /// A symbol of the icon theme, looked up once per name and size (0: the
 /// theme's usual size). COSMIC looks a name up again each time a page is
 /// built otherwise, and a name the theme lacks (found under a shorter one,
@@ -274,18 +279,71 @@ pub fn web_button<'a, M: Clone + 'static>(
     button::standard(label).trailing_icon(button::link::icon())
 }
 
+/// Time past a limit that only warns: something to know, not to fix, so
+/// in the theme's yellow rather than its warning orange. Yellow words
+/// cannot be read on the light theme's rows, and its dark yellow looks
+/// khaki: there, its dark amber lit with a third of its orange (4.8:1 on
+/// the rows)
+pub fn over_color(theme: &cosmic::Theme) -> cosmic::cosmic_theme::palette::Srgba {
+    let palette = &theme.cosmic().palette;
+    if theme.cosmic().is_dark {
+        return palette.accent_yellow;
+    }
+    let (dark, light) = (palette.accent_orange, palette.ext_orange);
+    let mix = |dark: f32, light: f32| dark * 0.7 + light * 0.3;
+    let mut amber = dark;
+    amber.red = mix(dark.red, light.red);
+    amber.green = mix(dark.green, light.green);
+    amber.blue = mix(dark.blue, light.blue);
+    amber
+}
+
+/// A card's row that opens a page: COSMIC's menu item (its light under the
+/// pointer, its focus ring), its corners those of the card where it touches
+/// them (`corners`: top left, top right, bottom right, bottom left)
+pub fn card_row(corners: [f32; 4]) -> theme::Button {
+    use cosmic::widget::button::Catalog;
+    let round = move |mut style: button::Style| {
+        style.border_radius = corners.into();
+        style
+    };
+    theme::Button::Custom {
+        active: Box::new(move |focused, theme| {
+            round(theme.active(focused, false, &theme::Button::MenuItem))
+        }),
+        disabled: Box::new(move |theme| round(theme.disabled(&theme::Button::MenuItem))),
+        hovered: Box::new(move |focused, theme| {
+            round(theme.hovered(focused, false, &theme::Button::MenuItem))
+        }),
+        pressed: Box::new(move |focused, theme| {
+            round(theme.pressed(focused, false, &theme::Button::MenuItem))
+        }),
+    }
+}
+
 /// Tabs and views to pick (a child's tabs, History's periods): COSMIC's
 /// joined buttons, the chosen one's words in the text color as the others
 /// (the accent measures 3.5:1 on the translucent window); its check mark
-/// (`Tabs`) and its lighter ground say which one it is
+/// (`Tabs`) and its lighter ground say which one it is. Each tab is
+/// rounded as the whole, so that the keyboard focus around one is rounded
+/// as everywhere else (COSMIC draws it in the words' color)
 pub fn tabs() -> theme::SegmentedButton {
     theme::SegmentedButton::Custom(Box::new(|theme| {
         use cosmic::widget::segmented_button::StyleSheet;
         let mut look = theme.horizontal(&theme::SegmentedButton::Control);
         let on = theme.current_container().component.on.into();
-        look.active.text_color = on;
-        look.hover.text_color = on;
-        look.pressed.text_color = on;
+        let round: cosmic::iced::border::Radius = theme.cosmic().corner_radii.radius_xl.into();
+        for status in [
+            &mut look.active,
+            &mut look.inactive,
+            &mut look.hover,
+            &mut look.pressed,
+        ] {
+            status.text_color = on;
+            for item in [&mut status.first, &mut status.middle, &mut status.last] {
+                item.border.radius = round;
+            }
+        }
         look
     }))
 }
@@ -351,11 +409,52 @@ pub fn above_buttons<'a, M: 'static>(
         .into()
 }
 
+/// The same, the content in the middle of the space above the buttons
+/// while it fits (the window of More time and its steps): it scrolls, from
+/// the top, only once it does not
+pub fn centered_above_buttons<'a, M: 'static>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    buttons: impl Into<cosmic::Element<'a, M>>,
+    width: f32,
+) -> cosmic::Element<'a, M> {
+    use cosmic::iced::Length;
+    let fit = |element: cosmic::Element<'a, M>| {
+        widget::container(element)
+            .max_width(width)
+            .apply(widget::container)
+            .center_x(Length::Fill)
+    };
+    // As high as the content, at most the room there is: the spaces
+    // around it share what is left
+    let middle = widget::column::with_capacity(3)
+        .push(widget::space::vertical().height(Length::Fill))
+        .push(widget::scrollable(fit(content.into())))
+        .push(widget::space::vertical().height(Length::Fill))
+        .height(Length::Fill);
+    widget::column::with_capacity(2)
+        .push(middle)
+        .push(fit(buttons.into()))
+        .into()
+}
+
+/// The ground of a picked tile or day: its own ground with a fifth of the
+/// accent color, so that a pick never looks like the keyboard focus (a
+/// ring). White words keep more than 4.5:1 on it in the dark theme.
+pub fn picked_ground(ground: Color, accent: Color) -> Color {
+    let mix = |own: f32, accent: f32| own * 0.8 + accent * 0.2;
+    let mut picked = ground;
+    picked.r = mix(ground.r, accent.r);
+    picked.g = mix(ground.g, accent.g);
+    picked.b = mix(ground.b, accent.b);
+    picked
+}
+
 /// A tile (the web apps, the tour's origin cards, the kinds of
-/// apps): a settings-row background, an accent border when chosen, a little
-/// lighter under the mouse, and with the keyboard focus the ring of
-/// COSMIC's buttons around it (a custom style is told whether the button
-/// has the keyboard focus, not whether it is selected)
+/// apps): a settings-row background, tinted with an accent border when
+/// chosen (`picked_ground`), a little lighter under the mouse, and with the
+/// keyboard focus the ring of COSMIC's buttons around it (a custom style is
+/// told whether the button has the keyboard focus, not whether it is
+/// selected)
 pub fn tile_style(selected: bool) -> theme::Button {
     fn style(
         selected: bool,
@@ -366,14 +465,17 @@ pub fn tile_style(selected: bool) -> theme::Button {
         let cosmic = theme.cosmic();
         let component = &theme.current_container().component;
         let mut style = cosmic::widget::button::Style::new();
-        style.background = Some(cosmic::iced::Background::Color(
-            if hover {
-                component.hover
-            } else {
-                component.base
-            }
-            .into(),
-        ));
+        let ground: Color = if hover {
+            component.hover
+        } else {
+            component.base
+        }
+        .into();
+        style.background = Some(cosmic::iced::Background::Color(if selected {
+            picked_ground(ground, cosmic.accent.base.into())
+        } else {
+            ground
+        }));
         style.border_radius = cosmic.corner_radii.radius_s.into();
         style.text_color = Some(component.on.into());
         style.icon_color = Some(if selected {
@@ -433,104 +535,6 @@ pub fn list_row_style() -> theme::Button {
     }
 }
 
-/// What a picture of ours may take once decoded: an account picture or a
-/// site's icon is small, a bigger one is refused rather than filling memory
-pub fn picture_limits() -> image::Limits {
-    let mut limits = image::Limits::default();
-    limits.max_image_width = Some(4096);
-    limits.max_image_height = Some(4096);
-    limits.max_alloc = Some(128 * 1024 * 1024);
-    limits
-}
-
-/// A person's picture (a PNG or JPEG file) as a disc with a smooth edge,
-/// `size` pixels wide: the image widget's own rounding has a jagged edge.
-/// COSMIC Settings, the login and lock screens show these pictures round
-/// too (build_files/greeter/user-switch.patch). None when the file cannot
-/// be read.
-pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
-    // The format from the content: AccountsService's copies
-    // (/var/lib/AccountsService/icons/<user>) have no extension
-    let mut reader = image::ImageReader::open(path)
-        .ok()?
-        .with_guessed_format()
-        .ok()?;
-    reader.limits(picture_limits());
-    let picture = reader.decode().ok()?;
-    let mut picture = picture
-        .resize_to_fill(size, size, image::imageops::FilterType::CatmullRom)
-        .into_rgba8();
-    for (x, y, pixel) in picture.enumerate_pixels_mut() {
-        let coverage = disc_coverage(size as f32, x as f32 + 0.5, y as f32 + 0.5);
-        pixel[3] = (f32::from(pixel[3]) * coverage).round() as u8;
-    }
-    Some(widget::image::Handle::from_rgba(
-        size,
-        size,
-        picture.into_raw(),
-    ))
-}
-
-/// The pictures of these files as discs, those that can be read: about
-/// 5 ms each, so in a background task
-pub fn round_pictures(
-    paths: Vec<std::path::PathBuf>,
-    size: u32,
-) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
-    paths
-        .into_iter()
-        .filter_map(|path| {
-            let handle = round_picture(&path, size)?;
-            Some((path, handle))
-        })
-        .collect()
-}
-
-/// An empty picture for each file while round_pictures() reads them: the
-/// places are kept, nothing moves when the pictures come
-pub fn waiting_pictures(
-    paths: &[std::path::PathBuf],
-) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
-    let empty = widget::image::Handle::from_rgba(1, 1, vec![0; 4]);
-    paths
-        .iter()
-        .map(|path| (path.clone(), empty.clone()))
-        .collect()
-}
-
-/// How much of the pixel centred on (x, y) lies inside the disc that fills
-/// a square `size` pixels wide (0 to 1): its distance to the edge, so that
-/// the edge is smooth
-fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
-    let half = size / 2.0;
-    let distance = (x - half).hypot(y - half) - half;
-    (0.5 - distance).clamp(0.0, 1.0)
-}
-
-/// The side of a person's picture to pick, everywhere: the tour's Make it
-/// yours, Tools' Your picture, a new child's picture. Two rows of eleven
-/// fill the width of a page.
-pub const PICTURE: u16 = 48;
-
-/// The space between pictures to pick inside a section: eleven fill its
-/// 592 px between the row's margins
-pub const PICTURE_GAP: u16 = 6;
-
-/// Pictures to pick in two rows, `gap` pixels apart both ways
-pub fn picture_rows<'a, M: 'a>(
-    pictures: Vec<cosmic::Element<'a, M>>,
-    gap: u16,
-) -> cosmic::Element<'a, M> {
-    let per_row = pictures.len().div_ceil(2).max(1);
-    let mut rows = widget::column::with_capacity(2).spacing(gap);
-    let mut pictures = pictures.into_iter().peekable();
-    while pictures.peek().is_some() {
-        let row: Vec<cosmic::Element<'a, M>> = pictures.by_ref().take(per_row).collect();
-        rows = rows.push(widget::row::with_children(row).spacing(gap));
-    }
-    rows.into()
-}
-
 /// The way up (up_link) above a page's title, apart from it: the link
 /// leads out of the page, the title starts it
 pub fn below_up_link<'a, M: 'a>(
@@ -542,48 +546,6 @@ pub fn below_up_link<'a, M: 'a>(
         .push(up)
         .push(title)
         .into()
-}
-
-/// A button for a person's picture, `size` pixels wide: the selected (or
-/// focused) one outlined in the accent color, a fainter outline on hover,
-/// a ring drawn over the picture's edge. `name` is what screen readers say.
-/// On whole pixels, so that the picture keeps its size and its ring stays
-/// centered on it.
-pub fn picture_button<'a, M: Clone + 'a>(
-    handle: widget::image::Handle,
-    size: u16,
-    selected: bool,
-    name: String,
-    on_press: M,
-) -> cosmic::Element<'a, M> {
-    // The chosen picture has a ring on its edge; the keyboard focus adds
-    // another one a little outside, as on the tiles (tile_style)
-    let ring = move |width: f32, alpha: f32, focused: bool, theme: &cosmic::Theme| {
-        let mut style = widget::button::Style::new();
-        style.border_radius = (f32::from(size) / 2.0).into();
-        style.border_width = width;
-        let accent: cosmic::iced::Color = theme.cosmic().accent.base.into();
-        style.border_color = cosmic::iced::Color { a: alpha, ..accent };
-        if focused {
-            style.outline_width = 2.0;
-            style.outline_color = accent;
-        }
-        style
-    };
-    let chosen = if selected { 2.0 } else { 0.0 };
-    widget::button::custom(widget::image(handle).width(size).height(size))
-        .class(theme::Button::Custom {
-            active: Box::new(move |focused, theme| ring(chosen, 1.0, focused, theme)),
-            disabled: Box::new(move |theme| ring(0.0, 1.0, false, theme)),
-            hovered: Box::new(move |focused, theme| {
-                ring(2.0, if selected { 1.0 } else { 0.5 }, focused, theme)
-            }),
-            pressed: Box::new(move |focused, theme| ring(2.0, 1.0, focused, theme)),
-        })
-        .padding(0)
-        .on_press(on_press)
-        .name(name)
-        .apply(crate::whole_pixels::whole_pixels)
 }
 
 /// The height kept for the status at the top of a home page, a card of two
@@ -691,6 +653,12 @@ fn joined<'a, M: Clone + 'static>(
         if focused {
             style.outline_width = 2.0;
             style.outline_color = cosmic.accent.base.into();
+            // On the accent ground, a gap of the row's ground before the
+            // ring, so that the ring shows
+            if picked {
+                style.border_width = 2.0;
+                style.border_color = cosmic.button.base.into();
+            }
         }
         style
     }
@@ -868,65 +836,5 @@ pub fn card_style(chosen: bool) -> theme::Button {
         // (under the mouse: the border, as COSMIC's)
         hovered: Box::new(move |focused, theme| style(true, theme, focused)),
         pressed: Box::new(move |focused, theme| style(true, theme, focused)),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{disc_coverage, round_picture, round_pictures, waiting_pictures};
-
-    #[test]
-    fn picture_without_extension() {
-        // As AccountsService keeps a person's picture: a PNG named after
-        // the user, without extension
-        let path = std::env::temp_dir().join(format!("sterenn-face-{}", std::process::id()));
-        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
-            .save_with_format(&path, image::ImageFormat::Png)
-            .unwrap();
-        let picture = round_picture(&path, 8);
-        std::fs::remove_file(&path).unwrap();
-        assert!(picture.is_some());
-    }
-
-    #[test]
-    fn pictures_in_the_background() {
-        // A place for each file while they are read, then the pictures
-        // that could be read, in the same order
-        let dir = std::env::temp_dir().join(format!("sterenn-faces-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let good = dir.join("a.png");
-        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
-            .save(&good)
-            .unwrap();
-        let broken = dir.join("b.png");
-        std::fs::write(&broken, b"\x89PNG cut").unwrap();
-        let paths = vec![good.clone(), broken];
-        assert_eq!(waiting_pictures(&paths).len(), 2);
-        let pictures = round_pictures(paths, 8);
-        std::fs::remove_dir_all(&dir).unwrap();
-        assert_eq!(pictures.len(), 1);
-        assert_eq!(pictures[0].0, good);
-    }
-
-    #[test]
-    fn disc_edges() {
-        // The middle and the middle of each side are covered, at an odd
-        // size (the tour's 43 px) as at an even one
-        for size in [43.0, 56.0] {
-            let half = size / 2.0;
-            assert_eq!(disc_coverage(size, half, half), 1.0);
-            assert_eq!(disc_coverage(size, 1.5, half), 1.0);
-            assert_eq!(disc_coverage(size, half, size - 1.5), 1.0);
-            // The corner pixel is outside, the disc is symmetric
-            assert_eq!(disc_coverage(size, 0.5, 0.5), 0.0);
-            assert_eq!(
-                disc_coverage(size, 3.5, 9.5),
-                disc_coverage(size, size - 3.5, size - 9.5)
-            );
-            assert_eq!(disc_coverage(size, 3.5, 9.5), disc_coverage(size, 9.5, 3.5));
-        }
-        // The edge is partly covered (smooth)
-        let edge = disc_coverage(43.0, 1.5, 14.5);
-        assert!(edge > 0.0 && edge < 1.0, "{edge}");
     }
 }

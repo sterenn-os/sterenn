@@ -1,5 +1,6 @@
-// Parental controls' tests: the names of a child's tabs and the choices of
-// More time fit their room in every language
+// Parental controls' tests: the names of a child's tabs, the choices of
+// More time and what to type instead of a time fit their room in every
+// language
 
 use super::*;
 use crate::text_width::{catalogs, in_catalog, width};
@@ -64,6 +65,29 @@ fn more_time_choices_fit() {
     assert!(
         too_long.is_empty(),
         "More time cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// What to type instead of a time that could not be read fits on one line
+/// under the time's field and its buttons (parental_view.rs, error_room)
+#[test]
+fn time_errors_fit() {
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs("po/parental") {
+        for text in ["For example 45 or 1:20.", "For example 20:45."] {
+            let shown = in_catalog(catalog, text);
+            let px = width(shown, 12.0);
+            if px > STEPPER_WIDTH {
+                too_long.push(format!(
+                    "{lang}: {shown} ({px:.0} px of {STEPPER_WIDTH:.0})"
+                ));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "time errors cut:\n{}",
         too_long.join("\n")
     );
 }

@@ -1,5 +1,6 @@
-// Parental controls: "No longer a child…" on a child's page. The account
-// becomes a standard one again: sterenn-parental-helper erases its rules and
+// Parental controls: "Remove the rules", at the end of a child's
+// Applications tab, once the child has grown up. The account becomes a
+// standard one again: sterenn-parental-helper erases its rules and
 // what the service kept about it. The account itself stays.
 
 use super::*;
@@ -39,7 +40,7 @@ impl App {
                     }
                     Some(Err(failure)) => {
                         self.card = Some(Card::new(
-                            tr("No longer a child"),
+                            tr("Remove the rules"),
                             failure,
                             Retry::Remove(user),
                         ));
@@ -51,15 +52,30 @@ impl App {
         Task::none()
     }
 
-    /// The button of a child's page header. Not while its rules are being
-    /// saved: they would come back after being erased.
-    pub(super) fn remove_button(&self, account: &Account) -> Option<Element<'_, Message>> {
+    /// Its row, under the child's account: not an everyday action, so not
+    /// in the page's header. Not while its rules are being saved: they
+    /// would come back after being erased.
+    pub(super) fn remove_row<'a>(&self, account: &Account) -> Option<Element<'a, Message>> {
         account.rules.as_ref()?;
         let ready = !self.saving && !self.busy;
         Some(
-            widget::button::standard(tr("No longer a child…"))
-                .on_press_maybe(ready.then(|| Message::Remove(Remove::Ask(account.user.clone()))))
-                .into(),
+            settings::item_row(vec![
+                avatar(account, 32),
+                two_lines(
+                    tr("Remove the rules"),
+                    fill(
+                        tr("When {} has grown up: their account becomes a standard account, with no limit or filter."),
+                        &account.name,
+                    ),
+                ),
+                widget::button::standard(tr("Remove…"))
+                    .on_press_maybe(
+                        ready.then(|| Message::Remove(Remove::Ask(account.user.clone()))),
+                    )
+                    .into(),
+            ])
+            .spacing(theme::spacing().space_s)
+            .into(),
         )
     }
 

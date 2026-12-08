@@ -1,0 +1,207 @@
+// The account pictures of Sterenn OS's apps (style.rs): a person's picture
+// read as a disc with a smooth edge, in the background for a whole folder,
+// and the buttons and rows to pick one.
+
+use cosmic::Apply;
+use cosmic::theme;
+use cosmic::widget;
+
+/// What a picture of ours may take once decoded: an account picture or a
+/// site's icon is small, a bigger one is refused rather than filling memory
+pub fn picture_limits() -> image::Limits {
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    limits.max_alloc = Some(128 * 1024 * 1024);
+    limits
+}
+
+/// A person's picture (a PNG or JPEG file) as a disc with a smooth edge,
+/// `size` pixels wide: the image widget's own rounding has a jagged edge.
+/// COSMIC Settings, the login and lock screens show these pictures round
+/// too (build_files/greeter/user-switch.patch). None when the file cannot
+/// be read.
+pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
+    // The format from the content: AccountsService's copies
+    // (/var/lib/AccountsService/icons/<user>) have no extension
+    let mut reader = image::ImageReader::open(path)
+        .ok()?
+        .with_guessed_format()
+        .ok()?;
+    reader.limits(picture_limits());
+    let picture = reader.decode().ok()?;
+    let mut picture = picture
+        .resize_to_fill(size, size, image::imageops::FilterType::CatmullRom)
+        .into_rgba8();
+    for (x, y, pixel) in picture.enumerate_pixels_mut() {
+        let coverage = disc_coverage(size as f32, x as f32 + 0.5, y as f32 + 0.5);
+        pixel[3] = (f32::from(pixel[3]) * coverage).round() as u8;
+    }
+    Some(widget::image::Handle::from_rgba(
+        size,
+        size,
+        picture.into_raw(),
+    ))
+}
+
+/// The pictures of these files as discs, those that can be read: about
+/// 5 ms each, so in a background task
+pub fn round_pictures(
+    paths: Vec<std::path::PathBuf>,
+    size: u32,
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    paths
+        .into_iter()
+        .filter_map(|path| {
+            let handle = round_picture(&path, size)?;
+            Some((path, handle))
+        })
+        .collect()
+}
+
+/// An empty picture for each file while round_pictures() reads them: the
+/// places are kept, nothing moves when the pictures come
+pub fn waiting_pictures(
+    paths: &[std::path::PathBuf],
+) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+    let empty = widget::image::Handle::from_rgba(1, 1, vec![0; 4]);
+    paths
+        .iter()
+        .map(|path| (path.clone(), empty.clone()))
+        .collect()
+}
+
+/// How much of the pixel centred on (x, y) lies inside the disc that fills
+/// a square `size` pixels wide (0 to 1): its distance to the edge, so that
+/// the edge is smooth
+fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
+    let half = size / 2.0;
+    let distance = (x - half).hypot(y - half) - half;
+    (0.5 - distance).clamp(0.0, 1.0)
+}
+
+/// The side of a person's picture to pick, everywhere: the tour's Make it
+/// yours, Tools' Your picture, a new child's picture. Two rows of eleven
+/// fill the width of a page.
+pub const PICTURE: u16 = 48;
+
+/// The space between pictures to pick inside a section: eleven fill its
+/// 592 px between the row's margins
+pub const PICTURE_GAP: u16 = 6;
+
+/// Pictures to pick in two rows, `gap` pixels apart both ways
+pub fn picture_rows<'a, M: 'a>(
+    pictures: Vec<cosmic::Element<'a, M>>,
+    gap: u16,
+) -> cosmic::Element<'a, M> {
+    let per_row = pictures.len().div_ceil(2).max(1);
+    let mut rows = widget::column::with_capacity(2).spacing(gap);
+    let mut pictures = pictures.into_iter().peekable();
+    while pictures.peek().is_some() {
+        let row: Vec<cosmic::Element<'a, M>> = pictures.by_ref().take(per_row).collect();
+        rows = rows.push(widget::row::with_children(row).spacing(gap));
+    }
+    rows.into()
+}
+
+/// A button for a person's picture, `size` pixels wide: the selected (or
+/// focused) one outlined in the accent color, a fainter outline on hover,
+/// a ring drawn over the picture's edge. `name` is what screen readers say.
+/// On whole pixels, so that the picture keeps its size and its ring stays
+/// centered on it.
+pub fn picture_button<'a, M: Clone + 'a>(
+    handle: widget::image::Handle,
+    size: u16,
+    selected: bool,
+    name: String,
+    on_press: M,
+) -> cosmic::Element<'a, M> {
+    // The chosen picture has a ring on its edge; the keyboard focus adds
+    // another one a little outside, as on the tiles (tile_style)
+    let ring = move |width: f32, alpha: f32, focused: bool, theme: &cosmic::Theme| {
+        let mut style = widget::button::Style::new();
+        style.border_radius = (f32::from(size) / 2.0).into();
+        style.border_width = width;
+        let accent: cosmic::iced::Color = theme.cosmic().accent.base.into();
+        style.border_color = cosmic::iced::Color { a: alpha, ..accent };
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = accent;
+        }
+        style
+    };
+    let chosen = if selected { 2.0 } else { 0.0 };
+    widget::button::custom(widget::image(handle).width(size).height(size))
+        .class(theme::Button::Custom {
+            active: Box::new(move |focused, theme| ring(chosen, 1.0, focused, theme)),
+            disabled: Box::new(move |theme| ring(0.0, 1.0, false, theme)),
+            hovered: Box::new(move |focused, theme| {
+                ring(2.0, if selected { 1.0 } else { 0.5 }, focused, theme)
+            }),
+            pressed: Box::new(move |focused, theme| ring(2.0, 1.0, focused, theme)),
+        })
+        .padding(0)
+        .on_press(on_press)
+        .name(name)
+        .apply(crate::whole_pixels::whole_pixels)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{disc_coverage, round_picture, round_pictures, waiting_pictures};
+
+    #[test]
+    fn picture_without_extension() {
+        // As AccountsService keeps a person's picture: a PNG named after
+        // the user, without extension
+        let path = std::env::temp_dir().join(format!("sterenn-face-{}", std::process::id()));
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
+            .save_with_format(&path, image::ImageFormat::Png)
+            .unwrap();
+        let picture = round_picture(&path, 8);
+        std::fs::remove_file(&path).unwrap();
+        assert!(picture.is_some());
+    }
+
+    #[test]
+    fn pictures_in_the_background() {
+        // A place for each file while they are read, then the pictures
+        // that could be read, in the same order
+        let dir = std::env::temp_dir().join(format!("sterenn-faces-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let good = dir.join("a.png");
+        image::RgbaImage::from_pixel(4, 4, image::Rgba([79, 141, 255, 255]))
+            .save(&good)
+            .unwrap();
+        let broken = dir.join("b.png");
+        std::fs::write(&broken, b"\x89PNG cut").unwrap();
+        let paths = vec![good.clone(), broken];
+        assert_eq!(waiting_pictures(&paths).len(), 2);
+        let pictures = round_pictures(paths, 8);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(pictures.len(), 1);
+        assert_eq!(pictures[0].0, good);
+    }
+
+    #[test]
+    fn disc_edges() {
+        // The middle and the middle of each side are covered, at an odd
+        // size (the tour's 43 px) as at an even one
+        for size in [43.0, 56.0] {
+            let half = size / 2.0;
+            assert_eq!(disc_coverage(size, half, half), 1.0);
+            assert_eq!(disc_coverage(size, 1.5, half), 1.0);
+            assert_eq!(disc_coverage(size, half, size - 1.5), 1.0);
+            // The corner pixel is outside, the disc is symmetric
+            assert_eq!(disc_coverage(size, 0.5, 0.5), 0.0);
+            assert_eq!(
+                disc_coverage(size, 3.5, 9.5),
+                disc_coverage(size, size - 3.5, size - 9.5)
+            );
+            assert_eq!(disc_coverage(size, 3.5, 9.5), disc_coverage(size, 9.5, 3.5));
+        }
+        // The edge is partly covered (smooth)
+        let edge = disc_coverage(43.0, 1.5, 14.5);
+        assert!(edge > 0.0 && edge < 1.0, "{edge}");
+    }
+}

@@ -9,7 +9,7 @@ Para abrir o **Controle parental**, clique na linha dele em **Seu computador**, 
 
 Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
 
-!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
+!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e o código dos responsáveis em Responsável: Alex. | O início do Controle parental.
 
 Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da web, os aplicativos permitidos e a hora de dormir da noite. O que precisa ser verificado aparece no alto da página (veja [Verificar a configuração da família](#checkup)).
 
@@ -53,11 +53,12 @@ A criança é avisada antes de a sessão se fechar, como no tempo de tela. Lembr
 A aba **Internet** define o que a criança pode abrir, em todos os navegadores e todos os aplicativos.
 
 - **Bloquear sites inadequados** fica ativado desde o início: conteúdo adulto, apostas e sites maliciosos são bloqueados, e a busca segura é obrigatória.
-- **Sites bloqueados** adiciona sites de sua escolha. A lista pronta **Redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
+- **Bloquear as redes sociais** bloqueia TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit e outros, sites e aplicativos.
+- **Outros sites bloqueados** adiciona sites de sua escolha. Uma mensagem avisa a criança quando ela tenta abrir um site que você bloqueou.
 - **Exceções ao filtro** deixa passar um site que o filtro bloqueia por engano.
-- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
+- **Só sites permitidos**, para os menores: a criança só abre os sites da sua lista, definida em **Sites permitidos** logo abaixo. Os sites **Bloqueados recentemente** entram na lista com um clique. Jogos online, chamadas de vídeo e VPNs não funcionam. Uma mensagem avisa a criança quando um site não está na sua lista.
 
-!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Exceções ao filtro, Só sites permitidos e Sites bloqueados. | A aba Internet de uma criança.
+!shot parental-internet | A aba Internet de Léa: Bloquear sites inadequados está ativado, depois Bloquear as redes sociais, Outros sites bloqueados, Exceções ao filtro e, para os menores, Só sites permitidos. | A aba Internet de uma criança.
 
 Um site é bloqueado com todos os seus endereços: `youtube.com` também bloqueia `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 
 1. Na página da criança, abra a aba **Aplicativos**.
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
-3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos.
+3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos. Cada aplicativo fica no lugar até a lista ser aberta de novo.
 
-!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois Pasta Família e Conectar um celular. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois em A conta de Léa, Pasta Família, Conectar um celular e Remover as regras. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -104,16 +105,16 @@ A criança pede, e um responsável concede no computador da criança, ou da pró
 Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** escolhe se a sessão ainda se fecha na hora de dormir.
 
 ### Da sua conta
-A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
+A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. As mesmas opções se abrem sobre a página da criança, e você confirma com sua senha.
 
 ### Com um código dos responsáveis
-Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Escolher…** ao lado de **Código dos responsáveis**, abaixo do nome dos responsáveis, e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
 
 !shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha de um responsável, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
 Depois de 3 códigos ou senhas errados, é preciso esperar para tentar de novo, cada vez mais: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
-Esqueceu o código ou quer outro? Clique de novo em **Código dos responsáveis…** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
+Esqueceu o código ou quer outro? Clique em **Alterar…** ao lado de **Código dos responsáveis** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
 
 ## Ver o tempo usado {#history | Tempo usado}
 A aba **Histórico** guarda um ano de tempo de tela.
@@ -133,13 +134,12 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - O serviço que conta o tempo de tela e aplica as regras, funcionando.
 - Nenhum terminal entre os aplicativos que uma criança pode usar.
 - O filtro da web funcionando para cada criança que o tem.
-- Um backup recente dos seus próprios arquivos.
 - Os códigos dos responsáveis errados do dia.
 - Uma data adiantada na última semana, com o tempo usado com essa data.
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
-Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. A inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
+Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. Abaixo, a página também mostra o backup dos seus próprios arquivos e lembra que a inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
 
 ## O que a criança vê {#child-view | O que a criança vê}
 As regras não são surpresa para a criança: o computador as explica com palavras simples.
@@ -157,8 +157,8 @@ Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de 
 ## Quando a criança cresce {#grown-up | A criança cresce}
 Uma criança que cresceu pode manter a conta sem as regras.
 
-1. Clique em **Não é mais uma criança…**, no alto da página da criança.
-2. Leia o que muda e clique em **Remover as regras**.
+1. Na página da criança, abra a aba **Aplicativos**: **Remover as regras** é a última linha dela, abaixo da conta da criança.
+2. Clique em **Remover…**, leia o que muda e clique em **Remover as regras**.
 
 A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativos para aprovar. As regras, o tempo de tela e o histórico dela são apagados. A conta, os arquivos e os aplicativos dela continuam.
 

@@ -552,7 +552,7 @@ pub(super) fn popup<'a, M: Clone + 'static>(time: &TimeLeft, ask: M) -> Element<
             .width(Length::Fill)
             .girth(6);
         if time.over {
-            bar = bar.bar_color(theme::active().cosmic().warning_color());
+            bar = bar.bar_color(style::over_color(&theme::active()));
         }
         head = head.push(bar);
     }
