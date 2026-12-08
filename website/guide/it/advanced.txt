@@ -17,7 +17,7 @@ Nel **Centro di controllo**, **Per utenti esperti**, in fondo al menu, raccoglie
 Con **Mostra i dettagli tecnici** attivo, **Ottenere aiuto** propone un **Assistente IA**: chiedigli cosa non va, con parole tue. Funziona su questo computer, quindi niente di ciò che scrivi ne esce. Legge i registri, i servizi e la rete del computer con strumenti di sola lettura, e non cambia nulla. Le sue risposte possono essere sbagliate: controlla un comando prima di eseguirlo.
 
 1. Apri il **Centro di controllo**, poi **Ottenere aiuto** in **Quando qualcosa non va**, e fai clic su **Configura…** accanto ad **Assistente IA**.
-2. Scegli un modello. Ognuno dice cosa scarica e la memoria che richiede, e una stella indica quello adatto a questo computer.
+2. Scegli un modello. Ognuno dice cosa scarica e la memoria che richiede, e una stella indica quello adatto a questo computer, secondo la sua memoria e la sua scheda grafica. Senza una scheda grafica che acceleri l'IA, lavora il processore: un modello più leggero risponde più in fretta.
 3. Fai clic su **Installa**. Goose, llmman e il modello si scaricano in background, solo nel tuo account, senza password di amministratore. Nel frattempo puoi chiudere il Centro di controllo.
 4. Fai clic su **Apri**.
 

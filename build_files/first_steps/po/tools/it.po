@@ -2223,8 +2223,14 @@ msgstr "{} da scaricare, per {} GB di memoria. Di {}."
 msgid "Needs {} GB of memory: this computer has {} GB."
 msgstr "Richiede {} GB di memoria: questo computer ne ha {} GB."
 
-msgid "Recommended for this computer’s memory ({} GB)."
-msgstr "Consigliato per la memoria di questo computer ({} GB)."
+msgid "Slow here: quick with a {} GB graphics card."
+msgstr "Lento qui: veloce con una scheda grafica da {} GB."
+
+msgid "Recommended for this computer’s memory ({} GB) and graphics card ({} GB)."
+msgstr "Consigliato per la memoria ({} GB) e la scheda grafica ({} GB) di questo computer."
+
+msgid "Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI."
+msgstr "Consigliato per la memoria di questo computer ({} GB). La sua scheda grafica non accelera l’IA."
 
 msgid "To download: {} ({}) and the assistant."
 msgstr "Da scaricare: {} ({}) e l’assistente."

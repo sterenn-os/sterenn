@@ -17,7 +17,7 @@ Na **Central de controle**, **Para usuários experientes**, no fim do menu, reú
 Com **Mostrar os detalhes técnicos** ativado, **Obter ajuda** oferece um **Assistente de IA**: pergunte a ele o que está errado, com suas palavras. Ele funciona neste computador, então nada do que você digita sai dele. Ele lê os registros, os serviços e a rede do computador com ferramentas somente leitura, e não muda nada. As respostas dele podem estar erradas: confira um comando antes de executá-lo.
 
 1. Abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá errado**, e clique em **Configurar…** ao lado de **Assistente de IA**.
-2. Escolha um modelo. Cada um diz o que baixa e a memória de que precisa, e uma estrela marca o que combina com este computador.
+2. Escolha um modelo. Cada um diz o que baixa e a memória de que precisa, e uma estrela marca o que combina com este computador, conforme a memória e a placa de vídeo do computador. Sem uma placa de vídeo que acelere a IA, quem trabalha é o processador: um modelo mais leve responde mais rápido.
 3. Clique em **Instalar**. O Goose, o llmman e o modelo são baixados em segundo plano, só na sua conta, sem senha de administrador. A Central de controle pode ser fechada enquanto isso.
 4. Clique em **Abrir**.
 

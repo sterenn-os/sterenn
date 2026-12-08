@@ -17,7 +17,7 @@ In **Control Center**, **For experienced users**, at the bottom of the menu, gat
 With **Show technical details** on, **Get help** offers an **AI assistant**: ask it what goes wrong, in your own words. It runs on this computer, so nothing you type leaves it. It reads the computer's logs, services and network through read-only tools, and changes nothing. Its answers can be wrong: check a command before you run it.
 
 1. Open **Control Center**, then **Get help** in **When something is wrong**, and click **Set up…** next to **AI assistant**.
-2. Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer.
+2. Pick a model. Each one says what it downloads and the memory it needs, and a star marks the one that suits this computer, by its memory and its graphics card. Without a graphics card that speeds up AI, the processor does the work: a lighter model answers faster.
 3. Click **Install**. Goose, llmman and the model download in the background, in your account only, without an administrator's password. Control Center can be closed meanwhile.
 4. Click **Open**.
 

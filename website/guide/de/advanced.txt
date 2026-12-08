@@ -17,7 +17,7 @@ Im **Kontrollzentrum** bündelt **Für Erfahrene**, unten im Menü, was nützlic
 Mit **Technische Details anzeigen** bietet **Hilfe erhalten** einen **KI-Assistent** an: Fragen Sie ihn in Ihren eigenen Worten, was nicht stimmt. Er läuft auf diesem Computer, nichts, was Sie eingeben, verlässt ihn. Er liest die Protokolle, Dienste und das Netzwerk des Computers mit Werkzeugen, die nur lesen, und ändert nichts. Seine Antworten können falsch sein: Prüfen Sie einen Befehl, bevor Sie ihn ausführen.
 
 1. Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**, und klicken Sie neben **KI-Assistent** auf **Einrichten…**.
-2. Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt.
+2. Wählen Sie ein Modell. Jedes nennt, was es herunterlädt und wie viel Arbeitsspeicher es braucht, und ein Stern zeigt das, das zu diesem Computer passt, nach seinem Arbeitsspeicher und seiner Grafikkarte. Ohne Grafikkarte, die KI beschleunigt, arbeitet der Prozessor: Ein leichteres Modell antwortet schneller.
 3. Klicken Sie auf **Installieren**. Goose, llmman und das Modell werden im Hintergrund heruntergeladen, nur in Ihrem Konto, ohne Administratorpasswort. Das Kontrollzentrum kann währenddessen geschlossen werden.
 4. Klicken Sie auf **Öffnen**.
 
