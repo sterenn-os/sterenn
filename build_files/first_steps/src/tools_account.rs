@@ -17,12 +17,18 @@ const DEFAULT_PICTURE: &str = "pop-robot.png";
 /// (more_views.rs); drawn at twice that for sharp edges on a scaled display
 const SIDE: u16 = 24;
 pub const LOOK_SIDE: u16 = 32;
+/// Under this window width, the role leaves the header bar first, so that
+/// the search keeps its size: with the role, the account takes up to about
+/// 320 px, the window's buttons 120 and the search 340
+const ROLE_ROOM: f32 = 840.0;
 
 pub struct Account {
     name: String,
     role: &'static str,
     picture: Option<widget::image::Handle>,
     look_picture: Option<widget::image::Handle>,
+    /// Whether the window is wide enough for the role
+    wide: bool,
 }
 
 impl Account {
@@ -41,7 +47,13 @@ impl Account {
             role: role(system::is_admin(), housekeeping::is_child()),
             picture: draw(SIDE),
             look_picture: draw(LOOK_SIDE),
+            wide: true,
         }
+    }
+
+    /// The window's new width (tools.rs)
+    pub fn fit(&mut self, window_width: f32) {
+        self.wide = window_width >= ROLE_ROOM;
     }
 
     /// A picture just picked in Your picture (tools_picture.rs): the copy
@@ -72,9 +84,10 @@ impl Account {
                     .height(Length::Fixed(f32::from(SIDE))),
             );
         }
-        let row = row
-            .push(style::row_title(self.name.as_str()))
-            .push(style::dim_text(format!("· {}", tr(self.role))));
+        let row = row.push(style::row_title(self.name.as_str())).push_maybe(
+            self.wide
+                .then(|| style::dim_text(format!("· {}", tr(self.role)))),
+        );
         // The text in its usual colors, a light background under the mouse
         fn style(theme: &cosmic::Theme, focused: bool, hover: bool) -> widget::button::Style {
             let cosmic = theme.cosmic();

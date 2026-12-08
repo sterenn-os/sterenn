@@ -31,12 +31,13 @@ fn app_words_fit() {
 }
 
 /// Every web app's name and caption fit on their one line in every
-/// language: a tile is a third of the 640 px page, 8 px between tiles,
-/// less its padding, its 32 px icon and 12 px after it: 140 px for the
-/// name (14 px, semibold) and the 12 px caption
+/// language: a tile is a third of the 640 px page, 12 px between tiles,
+/// less its padding, its icon with the mark on its corner (38 px) and
+/// 12 px after it: 131 px for the name (14 px, semibold) and the 12 px
+/// caption
 #[test]
 fn web_app_texts_fit() {
-    const ROOM: f32 = (640.0 - 2.0 * 8.0) / 3.0 - 2.0 * 12.0 - 32.0 - 12.0;
+    const ROOM: f32 = (640.0 - 2.0 * 12.0) / 3.0 - 2.0 * 12.0 - 38.0 - 12.0;
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         for (name, _, caption) in crate::webapps::SITES {

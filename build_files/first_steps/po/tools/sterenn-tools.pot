@@ -276,6 +276,9 @@ msgstr ""
 msgid "Accept and install"
 msgstr ""
 
+msgid "Tools"
+msgstr ""
+
 msgid "All desktop settings"
 msgstr ""
 
@@ -345,7 +348,7 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
+msgid "The battery lasts longer when the laptop stays plugged in."
 msgstr ""
 
 msgid "Dark theme"
@@ -1197,7 +1200,7 @@ msgstr ""
 msgid "Another site"
 msgstr ""
 
-msgid "Documents and sheets"
+msgid "Texts and tables"
 msgstr ""
 
 msgid "Email"
@@ -1702,6 +1705,9 @@ msgid "Most printers need nothing: turn yours on and print."
 msgstr ""
 
 msgid "They show in the print window of every app."
+msgstr ""
+
+msgid "It shows in the print window of every app."
 msgstr ""
 
 msgid "Not installed"

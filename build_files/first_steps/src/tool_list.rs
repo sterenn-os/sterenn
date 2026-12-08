@@ -267,7 +267,7 @@ impl Tool {
             ),
             Tool::Battery => (
                 "Spare the battery",
-                "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in.",
+                "The battery lasts longer when the laptop stays plugged in.",
                 "The battery charge limit",
             ),
             Tool::Disks => (

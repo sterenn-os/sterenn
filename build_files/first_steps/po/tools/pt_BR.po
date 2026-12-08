@@ -275,6 +275,9 @@ msgstr "Cor de destaque, painel, dock, fontes…"
 msgid "Accept and install"
 msgstr "Aceitar e instalar"
 
+msgid "Tools"
+msgstr "Ferramentas"
+
 msgid "All desktop settings"
 msgstr "Todas as configurações da área de trabalho"
 
@@ -344,8 +347,8 @@ msgstr "Este computador inicia no modo BIOS legado. Para abrir as configuraçõe
 msgid "Cancel"
 msgstr "Cancelar"
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
-msgstr "A carga para em 80 %: a bateria dura mais quando o notebook fica na tomada."
+msgid "The battery lasts longer when the laptop stays plugged in."
+msgstr "A bateria dura mais quando o notebook fica na tomada."
 
 msgid "Dark theme"
 msgstr "Tema escuro"
@@ -1196,8 +1199,8 @@ msgstr "Adicionar também ao dock"
 msgid "Another site"
 msgstr "Outro site"
 
-msgid "Documents and sheets"
-msgstr "Documentos e planilhas"
+msgid "Texts and tables"
+msgstr "Textos e planilhas"
 
 msgid "Email"
 msgstr "E-mail"
@@ -1702,6 +1705,9 @@ msgstr "A maioria das impressoras não precisa de nada: ligue a sua e imprima."
 
 msgid "They show in the print window of every app."
 msgstr "Elas aparecem na janela de impressão de todos os aplicativos."
+
+msgid "It shows in the print window of every app."
+msgstr "Ela aparece na janela de impressão de todos os aplicativos."
 
 msgid "Not installed"
 msgstr "Não instaladas"

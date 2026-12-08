@@ -4,7 +4,6 @@
 // share.
 
 use super::*;
-use crate::common::dim_caption;
 use crate::tool_list::Tool;
 
 impl Page {
@@ -230,6 +229,7 @@ impl Page {
             )
         };
         settings::section()
+            .title(tr("Tools"))
             .add(firmware)
             .add(self.row(
                 "computer-symbolic",
@@ -556,12 +556,11 @@ impl Page {
                 Some(Message::BarsVisible(!state.bars_visible)),
             ));
         }
-        // The rest of COSMIC's look, a button under the rows: one row more
-        // would make the page scroll in the window's first size
+        // The rest of COSMIC's look, a button under the rows, at the right
+        // as on the other pages: one row more would make the page scroll in
+        // the window's first size (the search finds it by what it holds)
         let more = widget::row::with_capacity(2)
-            .spacing(space_xxs)
-            .align_y(Alignment::Center)
-            .push(dim_caption(tr("Accent color, panel, dock, fonts…")))
+            .push(widget::space::horizontal().width(Length::Fill))
             .push(
                 widget::button::standard(tr("More in Settings"))
                     .on_press(Message::OpenSettings("appearance")),
@@ -615,7 +614,11 @@ pub(super) fn printers_view<'a>(state: &State) -> Element<'a, Message> {
                 })
                 .collect::<Vec<_>>()
                 .join(", "),
-            tr("They show in the print window of every app."),
+            if state.printers.len() == 1 {
+                tr("It shows in the print window of every app.")
+            } else {
+                tr("They show in the print window of every app.")
+            },
         )
     };
     let mut buttons = widget::row::with_capacity(2)

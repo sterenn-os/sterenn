@@ -32,6 +32,8 @@ When a rule does not fit, the rule changes here, for every app at once.
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
   Typing anywhere starts a search, unless a text field has the focus.
+  On a narrow window, the account's role leaves the header bar first, so
+  that the search keeps its size.
   When nothing matches, a line says so, above the row that searches the
   guide.
   Under its title, Your computer gives a verdict in one sentence: all is

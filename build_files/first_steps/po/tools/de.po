@@ -275,6 +275,9 @@ msgstr "Akzentfarbe, Leiste, Dock, Schriften…"
 msgid "Accept and install"
 msgstr "Akzeptieren und installieren"
 
+msgid "Tools"
+msgstr "Werkzeuge"
+
 msgid "All desktop settings"
 msgstr "Alle Desktop-Einstellungen"
 
@@ -344,8 +347,8 @@ msgstr "Dieser Computer startet im alten BIOS-Modus. Um seine Einstellungen zu �
 msgid "Cancel"
 msgstr "Abbrechen"
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
-msgstr "Das Laden stoppt bei 80 %: Der Akku hält länger, wenn der Laptop eingesteckt bleibt."
+msgid "The battery lasts longer when the laptop stays plugged in."
+msgstr "Der Akku hält länger, wenn der Laptop eingesteckt bleibt."
 
 msgid "Dark theme"
 msgstr "Dunkles Design"
@@ -1196,7 +1199,7 @@ msgstr "Auch zum Dock hinzufügen"
 msgid "Another site"
 msgstr "Eine andere Seite"
 
-msgid "Documents and sheets"
+msgid "Texts and tables"
 msgstr "Texte und Tabellen"
 
 msgid "Email"
@@ -1702,6 +1705,9 @@ msgstr "Die meisten Drucker brauchen nichts: Schalten Sie Ihren ein und drucken 
 
 msgid "They show in the print window of every app."
 msgstr "Sie erscheinen im Druckfenster jeder App."
+
+msgid "It shows in the print window of every app."
+msgstr "Er erscheint im Druckfenster jeder App."
 
 msgid "Not installed"
 msgstr "Nicht installiert"

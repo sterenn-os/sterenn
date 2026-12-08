@@ -547,6 +547,7 @@ impl Page {
             .title(tr("Automatically"))
             .add(switch_row(
                 settings::item_row(vec![
+                    state_icon("appointment-soon-symbolic", false),
                     label(
                         tr("Delete files that stayed in the trash for more than 30 days"),
                         tr("Like on Windows and the Mac. Newer ones can still be put back.")
@@ -562,6 +563,7 @@ impl Page {
             ))
             .add(switch_row(
                 settings::item_row(vec![
+                    state_icon("preferences-system-notifications-symbolic", false),
                     label(
                         tr("Warn when the disk is almost full"),
                         tr("A notification when less than 10 % is free (20 GB at most).")

@@ -717,6 +717,12 @@ impl Application for App {
         vec![self.overview.search_field().map(Message::Overview)]
     }
 
+    fn on_window_resize(&mut self, id: cosmic::iced::window::Id, width: f32, _height: f32) {
+        if self.core.main_window_is(id) {
+            self.account.fit(width);
+        }
+    }
+
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
     }

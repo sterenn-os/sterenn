@@ -275,6 +275,9 @@ msgstr "Colore di accento, pannello, dock, caratteri…"
 msgid "Accept and install"
 msgstr "Accetta e installa"
 
+msgid "Tools"
+msgstr "Strumenti"
+
 msgid "All desktop settings"
 msgstr "Tutte le impostazioni del desktop"
 
@@ -344,8 +347,8 @@ msgstr "Questo computer si avvia in modalità BIOS legacy. Per aprire le sue imp
 msgid "Cancel"
 msgstr "Annulla"
 
-msgid "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in."
-msgstr "La carica si ferma all’80 %: la batteria dura di più quando il portatile resta collegato."
+msgid "The battery lasts longer when the laptop stays plugged in."
+msgstr "La batteria dura di più quando il portatile resta collegato."
 
 msgid "Dark theme"
 msgstr "Tema scuro"
@@ -1196,7 +1199,7 @@ msgstr "Aggiungi anche al dock"
 msgid "Another site"
 msgstr "Un altro sito"
 
-msgid "Documents and sheets"
+msgid "Texts and tables"
 msgstr "Documenti e fogli"
 
 msgid "Email"
@@ -1702,6 +1705,9 @@ msgstr "La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua
 
 msgid "They show in the print window of every app."
 msgstr "Compaiono nella finestra di stampa di ogni app."
+
+msgid "It shows in the print window of every app."
+msgstr "Compare nella finestra di stampa di ogni app."
 
 msgid "Not installed"
 msgstr "Non installati"
