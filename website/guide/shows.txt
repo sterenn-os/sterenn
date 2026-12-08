@@ -8,6 +8,7 @@
 # Short phrases from one line of the screen: OCR reads a column at a time.
 # Not white text on the accent color (a picked choice, a suggested button):
 # OCR often misses it.
+# Nor a lone "A" before a word in bold: OCR often joins them ("Anew").
 
 # Getting started
 desktop                  -
@@ -57,7 +58,7 @@ tools-disks              Other disks; My Games; Good for a Steam library
 tools-transfer           Change computers; Save my settings; Restore my settings; My files
 
 # Updates and the computer
-updates                  Update; A new version is ready; Restart; Check now; !A new version is available
+updates                  Update; version is ready; Restart; Check now; !A new version is available
 tools-rollback           Go back; Go back to it; How it works
 tools-keep               Go back; You started the version of; Keep
 tools-print              Print and scan; No printer added yet; Add or set up
