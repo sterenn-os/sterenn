@@ -392,7 +392,7 @@ impl<T: Tour> App<T> {
         if !self.wallpapers.is_empty() {
             column = column
                 .push(heading("Wallpaper"))
-                .push(self.wallpaper_grid(space_s));
+                .push(self.wallpaper_grid(space_s, "Wallpaper"));
         }
         if !self.avatars.is_empty() {
             let faces: Vec<Element<'a, Message>> = self
@@ -423,8 +423,13 @@ impl<T: Tour> App<T> {
     /// first) in the place of four thumbnails, two by two, and the others
     /// four by row beside it. With eight others, a full block as wide as six
     /// thumbnails by row, whatever the number of releases (the earlier
-    /// releases' wallpapers stay in COSMIC Settings).
-    pub(super) fn wallpaper_grid<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
+    /// releases' wallpapers stay in COSMIC Settings). `label`: what screen
+    /// readers say before each one's name.
+    pub(super) fn wallpaper_grid<'a>(
+        &'a self,
+        space_s: u16,
+        label: &'static str,
+    ) -> Element<'a, Message> {
         const W: u16 = 92;
         const H: u16 = 52;
         const PER_ROW: usize = 4;
@@ -440,7 +445,7 @@ impl<T: Tour> App<T> {
                 .padding(0)
                 .class(style::card_style(self.wallpaper.as_deref() == Some(path)))
                 // For screen readers: "Wallpaper: arcs"
-                .name(format!("{}: {}", tr("Wallpaper"), style::image_name(path)))
+                .name(format!("{}: {}", tr(label), style::image_name(path)))
                 .selected(self.wallpaper.as_deref() == Some(path))
                 .on_press(Message::Wallpaper(i))
         };

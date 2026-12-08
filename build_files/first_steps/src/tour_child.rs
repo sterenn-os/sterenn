@@ -16,6 +16,8 @@ pub(super) struct Child {
     pub(super) rules: Rules,
     /// Seconds of screen time left today (None: no limit today)
     pub(super) left_today: Option<u64>,
+    /// Today: 1 = Monday ... 7 = Sunday
+    pub(super) weekday: u32,
     /// The apps of the last page
     pub(super) apps: Vec<ChildApp>,
     /// The names of the apps for school that stay open once the time is up
@@ -64,16 +66,16 @@ const APPS: &[(&str, &str)] = &[
 /// Three lines of two
 const APPS_SHOWN: usize = 6;
 
-/// The picture and wallpaper sizes of the child's first page: bigger than
-/// the adults', which share their page with the theme and the layout.
-/// 9 pictures and 6 wallpapers fill a line (9 x 56 + 8 gaps = 6 x 92 + 5
-/// gaps, the gaps 16 wide).
-pub(super) const CHILD_AVATAR: u16 = 56;
+/// Fedora names it "COSMIC Files"; the tour and the dock say Files
+const FILES: &str = "com.system76.CosmicFiles";
 
 const WELCOME: &str = "Welcome, {}";
 const LIMIT_SAME: &str = "{} a day";
 const LIMIT_WEEKEND: &str = "{} a day, {} at the weekend";
-const LIMIT_RANGE: &str = "Between {} and {} a day";
+// (days that differ otherwise: today's time, the others' under it)
+const LIMIT_TODAY: &str = "{} today";
+const OTHER_DAYS_RANGE: &str = "The other days: between {} and {}.";
+const OTHER_DAYS_SAME: &str = "The other days: {}.";
 const LIMIT_CAPTION: &str = "Only the time spent in front of the screen counts.";
 const LEFT_TODAY: &str = "Today, you have {} left.";
 const DISC_TOP: &str = "The disc at the top of the screen";
@@ -91,22 +93,17 @@ const BEDTIME_CAPTION: &str = "Your session closes by itself. Remember to save y
 const BEDTIME_WEEKEND: &str = "On Friday and Saturday evenings, from {}.";
 const BEDTIME_SCHOOL_ONLY: &str = "Not on Friday and Saturday evenings.";
 const BEDTIME_WEEKEND_ONLY: &str = "Only on Friday and Saturday evenings.";
-const WARNED: &str = "You are warned before the end";
-const WARNED_CAPTION: &str = "10, 5 and 1 minute before.";
 const MORE_TIME: &str = "Need more time?";
-const MORE_TIME_CAPTION: &str = "Ask a parent: they confirm with their password.";
-const MORE_TIME_CODE_CAPTION: &str =
-    "Ask a parent: they confirm with the parental code or their password.";
+const MORE_TIME_CAPTION: &str = "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password.";
+const MORE_TIME_CODE_CAPTION: &str = "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password.";
 const SEE_HOW: &str = "See how";
 const WEB: &str = "Protected internet";
 const WEB_CAPTION: &str = "Some sites do not open. A useful site is blocked? Tell a parent.";
 const WEB_ONLY_CAPTION: &str =
     "Only the sites your parents chose open. You need another one? Tell a parent.";
-const MISSING_ALLOW: &str = "One is missing? Ask a parent: they allow it in Parental controls.";
-const MISSING_INSTALL: &str = "One is missing? Ask a parent: they can install it.";
-// ({}: the app library's button, drawn as the panel shows it)
-const LIBRARY_TOP: &str = "To see them all, click {} at the top of the screen.";
-const LIBRARY_BOTTOM: &str = "To see them all, click {} at the bottom of the screen.";
+const ALL_APPS: &str = "All of your apps";
+const ALL_APPS_TOP: &str = "The first button at the top of the screen shows them all.";
+const ALL_APPS_BOTTOM: &str = "The first button at the bottom of the screen shows them all.";
 
 /// The texts of the child's tour that are not in a page's title,
 /// description or note, for the translation check
@@ -115,7 +112,9 @@ pub(super) const TEXTS: &[&str] = &[
     "Your wallpaper",
     LIMIT_SAME,
     LIMIT_WEEKEND,
-    LIMIT_RANGE,
+    LIMIT_TODAY,
+    OTHER_DAYS_RANGE,
+    OTHER_DAYS_SAME,
     LIMIT_CAPTION,
     LEFT_TODAY,
     DISC_TOP,
@@ -131,8 +130,6 @@ pub(super) const TEXTS: &[&str] = &[
     BEDTIME_WEEKEND,
     BEDTIME_SCHOOL_ONLY,
     BEDTIME_WEEKEND_ONLY,
-    WARNED,
-    WARNED_CAPTION,
     MORE_TIME,
     MORE_TIME_CAPTION,
     MORE_TIME_CODE_CAPTION,
@@ -140,10 +137,10 @@ pub(super) const TEXTS: &[&str] = &[
     WEB,
     WEB_CAPTION,
     WEB_ONLY_CAPTION,
-    MISSING_ALLOW,
-    MISSING_INSTALL,
-    LIBRARY_TOP,
-    LIBRARY_BOTTOM,
+    ALL_APPS,
+    ALL_APPS_TOP,
+    ALL_APPS_BOTTOM,
+    "Show",
     "{h} h {m} min",
     "{h} h",
     "{m} min",
@@ -163,10 +160,11 @@ impl Child {
         }
         let user = std::env::var("USER").ok()?;
         let rules = Rules::load(&user)?;
-        let left_today = Now::read().and_then(|now| {
-            let used = Usage::load(&user).used_today(&now);
+        let now = Now::read();
+        let left_today = now.as_ref().and_then(|now| {
+            let used = Usage::load(&user).used_today(now);
             let extra = parental_rules::load_extra(&user);
-            parental_rules::verdict(&rules, used, &extra, &now)
+            parental_rules::verdict(&rules, used, &extra, now)
                 .allowed_today
                 .map(|allowed| allowed.saturating_sub(used))
         });
@@ -183,6 +181,7 @@ impl Child {
             name: system::own_first_name(),
             rules,
             left_today,
+            weekday: now.map_or(1, |now| now.weekday),
             apps,
             school_apps,
             bottom_bar: layout::bottom_bar(),
@@ -196,6 +195,7 @@ impl Child {
             name: String::new(),
             rules: Rules::default(),
             left_today: None,
+            weekday: 1,
             apps: Vec::new(),
             school_apps: Vec::new(),
             bottom_bar: false,
@@ -216,7 +216,11 @@ fn apps_shown(installed: &[parental_apps::App], rules: &Rules) -> Vec<ChildApp> 
             let app = installed.iter().find(|app| app.id == *id)?;
             (!rules.apps_enabled || rules.allowed_apps.contains(&app.id)).then(|| ChildApp {
                 id: app.id.clone(),
-                name: app.name.clone(),
+                name: if app.id == FILES {
+                    tr("Files").to_owned()
+                } else {
+                    app.name.clone()
+                },
                 icon: app.icon.clone(),
                 caption,
             })
@@ -264,15 +268,13 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
     let bedtime = rules.has_bedtime();
     let mut rows = Vec::new();
     if rules.limit_enabled {
-        // The same every day, Monday to Friday and the weekend, or from the
-        // least to the most
+        // The same every day, Monday to Friday and the weekend, or else
+        // today's time, the other days' after the time left
         let limits = rules.limits;
         let (weekdays, weekend) = (limits[0], limits[5]);
-        let (least, most) = (
-            limits.iter().min().copied().unwrap_or(weekdays),
-            limits.iter().max().copied().unwrap_or(weekdays),
-        );
-        let title = if least == most {
+        let today = (child.weekday.clamp(1, 7) - 1) as usize;
+        let mut other_days = None;
+        let title = if limits.iter().all(|m| *m == weekdays) {
             fill(tr(LIMIT_SAME), &minutes(weekdays))
         } else if limits[..5].iter().all(|m| *m == weekdays) && limits[6] == weekend {
             fill(
@@ -280,12 +282,26 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
                 &minutes(weekend),
             )
         } else {
-            fill(&fill(tr(LIMIT_RANGE), &minutes(least)), &minutes(most))
+            let others = || limits.iter().enumerate().filter(|(day, _)| *day != today);
+            let least = others().map(|(_, m)| *m).min().unwrap_or(weekdays);
+            let most = others().map(|(_, m)| *m).max().unwrap_or(weekdays);
+            let sentence = if least == most {
+                fill(tr(OTHER_DAYS_SAME), &minutes(least))
+            } else {
+                fill(&fill(tr(OTHER_DAYS_RANGE), &minutes(least)), &minutes(most))
+            };
+            // One period after an abbreviation at the end ("3 Std.")
+            other_days = Some(sentence.replace("..", "."));
+            fill(tr(LIMIT_TODAY), &minutes(limits[today]))
         };
         let mut caption = tr(LIMIT_CAPTION).to_owned();
         if let Some(left) = child.left_today.filter(|left| *left > 0) {
             caption.push(' ');
             caption.push_str(&fill(tr(LEFT_TODAY), &duration(left)));
+        }
+        if let Some(other_days) = other_days {
+            caption.push(' ');
+            caption.push_str(&other_days);
         }
         // Then the apps for school, when a parent keeps them
         if let Some((last, first)) = child.school_apps.split_last() {
@@ -361,14 +377,9 @@ pub(super) fn rule_rows(child: &Child) -> Vec<RuleRow> {
         });
     }
     // The session closes at some point: the warnings before it, and the
-    // way to ask for more time
+    // way to ask for more time, in one row (five rows at most: the page
+    // does not scroll, whatever the language)
     if rules.limit_enabled || bedtime {
-        rows.push(RuleRow {
-            icon: "sterenn-tour-warning",
-            title: tr(WARNED).to_owned(),
-            caption: tr(WARNED_CAPTION).to_owned(),
-            more_time: false,
-        });
         rows.push(RuleRow {
             icon: "sterenn-tour-more-time",
             title: tr(MORE_TIME).to_owned(),
@@ -406,16 +417,15 @@ pub(super) fn pages(child: &Child) -> Vec<Page> {
         Some("This computer is ready for you. Start by choosing your picture and your wallpaper."),
         Body::ChildLook,
     );
-    let rules = Page {
-        note: Some("Only the rules your parents turned on show here."),
-        ..Page::new(
-            "Your rules",
-            Some("Your parents set up this computer for you. Here is what changes."),
-            Body::ChildRules,
-        )
-    };
+    let rules = Page::new(
+        "Your rules",
+        Some("Your parents set up this computer for you. Here is what changes."),
+        Body::ChildRules,
+    );
     let apps = Page {
-        note: Some("To change your picture or your wallpaper later, open “First steps” again."),
+        note: Some(
+            "One is missing? Ask a parent. To change your picture later, open “First steps” again.",
+        ),
         ..Page::new(
             "Apps for you",
             Some("Here is what you can use on this computer."),
@@ -430,8 +440,9 @@ pub(super) fn pages(child: &Child) -> Vec<Page> {
 }
 
 impl<T: Tour> App<T> {
-    /// The child's first page: its picture and its wallpaper, bigger than
-    /// on the adults' page (each choice applies at once)
+    /// The child's first page: its picture and its wallpaper, laid out as
+    /// on the adults' page, every line full (two lines of pictures, the
+    /// wallpapers in one block); each choice applies at once
     pub(super) fn child_look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         let faces: Vec<Element<'a, Message>> = self
             .avatars
@@ -440,54 +451,23 @@ impl<T: Tour> App<T> {
             .map(|(i, (path, handle))| {
                 style::picture_button(
                     handle.clone(),
-                    CHILD_AVATAR,
+                    style::PICTURE,
                     self.avatar == Some(i),
                     format!("{}: {}", tr("Your own picture"), style::image_name(path)),
                     Message::Avatar(i),
                 )
             })
             .collect();
-        let thumbs: Vec<Element<'a, Message>> = self
-            .wallpapers
-            .iter()
-            .enumerate()
-            .map(|(i, (path, handle))| {
-                let chosen = self.wallpaper.as_deref() == Some(path.as_path());
-                // As on the adults' page: the keyboard's focus shows on the
-                // chosen one too (style::card_style)
-                let image = widget::image(handle.clone())
-                    .content_fit(cosmic::iced::ContentFit::Cover)
-                    .border_radius([9.0; 4])
-                    .width(92)
-                    .height(52);
-                widget::button::custom_image_button(image, None)
-                    .padding(0)
-                    .class(style::card_style(chosen))
-                    .name(format!(
-                        "{}: {}",
-                        tr("Your wallpaper"),
-                        style::image_name(path)
-                    ))
-                    .selected(chosen)
-                    .on_press(Message::Wallpaper(i))
-                    .into()
-            })
-            .collect();
-        // A last row that is not full stays in the middle (pictures to pick
-        // are centered, docs/interface.md)
-        let grid = |items| {
-            widget::flex_row(items)
-                .row_spacing(space_s)
-                .column_spacing(space_s)
-                .width(Length::Fill)
-                .justify_content(widget::JustifyContent::CENTER)
-        };
         let mut column = widget::column::with_capacity(4).spacing(space_s);
         if !faces.is_empty() {
-            column = column.push(heading("Your own picture")).push(grid(faces));
+            column = column
+                .push(heading("Your own picture"))
+                .push(style::picture_rows(faces, 10));
         }
-        if !thumbs.is_empty() {
-            column = column.push(heading("Your wallpaper")).push(grid(thumbs));
+        if !self.wallpapers.is_empty() {
+            column = column
+                .push(heading("Your wallpaper"))
+                .push(self.wallpaper_grid(space_s, "Your wallpaper"));
         }
         column.into()
     }
@@ -523,8 +503,8 @@ impl<T: Tour> App<T> {
     }
 
     /// The child's apps: a tile each, with what it is for and the button
-    /// that opens it, then whom to ask for another one and where they all
-    /// are
+    /// that opens it, then the row that shows them all (whom to ask for
+    /// another one: the page's note)
     pub(super) fn child_apps_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
         let Some(child) = &self.child else {
             return widget::space::horizontal().into();
@@ -561,22 +541,24 @@ impl<T: Tour> App<T> {
                     .into()
             })
             .collect();
-        let missing = tr(if child.rules.apps_enabled {
-            MISSING_ALLOW
-        } else {
-            MISSING_INSTALL
-        });
-        widget::column::with_capacity(4)
-            .spacing(theme::spacing().space_xs)
-            .align_x(Alignment::Center)
+        // The app library, where the panel or the bar has it
+        let all_apps = settings::item_row(vec![
+            row_disc("view-app-grid-symbolic"),
+            two_lines(
+                text::heading(tr(ALL_APPS)).into(),
+                tr(if child.bottom_bar {
+                    ALL_APPS_BOTTOM
+                } else {
+                    ALL_APPS_TOP
+                }),
+            ),
+            action_button("Show", ALL_APPS, &Action::Try(Try::AppLibrary)),
+        ])
+        .spacing(space_s);
+        widget::column::with_capacity(2)
+            .spacing(space_s)
             .push(apps::grid(tiles))
-            .push(widget::space::vertical().height(theme::spacing().space_xxs))
-            .push(
-                dim_caption(missing)
-                    .align_x(Alignment::Center)
-                    .wrapping(Wrapping::Word),
-            )
-            .push(library_line(child.bottom_bar))
+            .push(settings::section().add(all_apps))
             .into()
     }
 
@@ -599,55 +581,6 @@ impl<T: Tour> App<T> {
     }
 }
 
-/// Where every app is: the sentence, with the app library's button drawn in
-/// it as the panel shows it (white on a disc of the accent color), dimmed as
-/// the other notes of the page
-fn library_line<'a>(bottom_bar: bool) -> Element<'a, Message> {
-    let line = tr(if bottom_bar {
-        LIBRARY_BOTTOM
-    } else {
-        LIBRARY_TOP
-    });
-    let (before, after) = line.split_once("{}").unwrap_or((line, ""));
-    // (as high as the keys drawn in the notes)
-    let button = widget::icon::from_name("view-app-grid-symbolic")
-        .size(14)
-        .apply(widget::container)
-        .padding(3)
-        .class(theme::Container::custom(|theme| {
-            let cosmic = theme.cosmic();
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(cosmic.accent.on.into()),
-                background: Some(cosmic::iced::Color::from(cosmic.accent_color()).into()),
-                border: cosmic::iced::Border {
-                    radius: 10.0.into(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            }
-        }));
-    let after = after.trim_start();
-    // A period right after the button stands against it, as after a word
-    let glued = after.starts_with(['.', ',', ':', ';', '!', '?']);
-    let button: Element<'a, Message> = if glued {
-        widget::row::with_capacity(2)
-            .spacing(1)
-            .align_y(Alignment::Center)
-            .push(button)
-            .push(dim_caption(after))
-            .into()
-    } else {
-        button.into()
-    };
-    widget::row::with_capacity(3)
-        .spacing(theme::spacing().space_xxs)
-        .align_y(Alignment::Center)
-        .push(dim_caption(before.trim_end()))
-        .push(button)
-        .push_maybe((!glued).then(|| dim_caption(after)))
-        .into()
-}
-
 /// An app tile's height: its name and two lines of caption, in every
 /// language (as the live tour's highlight cards)
 const APP_TILE_HEIGHT: f32 = 80.0;
@@ -662,6 +595,8 @@ mod tests {
             name: "Léa".into(),
             rules,
             left_today: Some(2 * 3600),
+            // (a Monday)
+            weekday: 1,
             apps: Vec::new(),
             school_apps: Vec::new(),
             bottom_bar: false,
@@ -683,7 +618,7 @@ mod tests {
     #[test]
     fn says_the_rules_turned_on_only() {
         // Everything on: the limit and where the time left shows, the
-        // bedtime, the warnings, more time, the protected internet
+        // bedtime, the warnings with more time, the protected internet
         let all = rule_rows(&child(Rules::default()));
         let icons: Vec<&str> = all.iter().map(|row| row.icon).collect();
         assert_eq!(
@@ -692,7 +627,6 @@ mod tests {
                 "sterenn-tour-time",
                 "sterenn-tour-disc",
                 "sterenn-tour-bedtime",
-                "sterenn-tour-warning",
                 "sterenn-tour-more-time",
                 "sterenn-tour-web-filter",
             ]
@@ -717,13 +651,23 @@ mod tests {
         let rows = rule_rows(&child(same));
         assert_eq!(rows[0].title, "2 h a day");
         assert_eq!(rows[2].caption, BEDTIME_CAPTION);
-        // A day of its own: from the least to the most
+        // A day of its own: today's time, then the other days'
         let mut wednesday = Rules::default();
         wednesday.limits[2] = 4 * 60;
-        assert_eq!(
-            rule_rows(&child(wednesday))[0].title,
-            "Between 2 h and 4 h a day"
+        let monday = &rule_rows(&child(wednesday.clone()))[0];
+        assert_eq!(monday.title, "2 h today");
+        assert!(
+            monday
+                .caption
+                .ends_with("Today, you have 2 h left. The other days: between 2 h and 4 h.")
         );
+        let mut lea = child(wednesday);
+        lea.weekday = 3;
+        lea.rules.limits[5] = 2 * 60;
+        lea.rules.limits[6] = 2 * 60;
+        let rows = rule_rows(&lea);
+        assert_eq!(rows[0].title, "4 h today");
+        assert!(rows[0].caption.ends_with("The other days: 2 h."));
         // Bedtime only on Friday and Saturday evenings
         let weekend = Rules {
             bedtime_start: 7 * 60,
@@ -862,17 +806,5 @@ mod tests {
         assert_eq!(duration(25 * 60), "25 min");
         // A started minute counts
         assert_eq!(duration(61), "2 min");
-    }
-
-    /// The pictures and the wallpapers end at the same place: 9 pictures
-    /// are as wide as 6 wallpapers, to a pixel (gaps of 16)
-    #[test]
-    fn pictures_line_up_with_wallpapers() {
-        let pictures = 9 * i32::from(CHILD_AVATAR) + 8 * 16;
-        let wallpapers = 6 * 92 + 5 * 16;
-        assert!(
-            (pictures - wallpapers).abs() <= 1,
-            "{pictures} {wallpapers}"
-        );
     }
 }

@@ -1056,20 +1056,26 @@ msgstr "Olá, {}!"
 msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
 msgstr "Este computador está pronto para você. Comece escolhendo sua imagem e seu papel de parede."
 
-msgid "To change your picture or your wallpaper later, open “First steps” again."
-msgstr "Para trocar sua imagem ou seu papel de parede depois, abra “Primeiros passos” de novo."
-
 msgid "Your rules"
 msgstr "Suas regras"
 
 msgid "Your parents set up this computer for you. Here is what changes."
 msgstr "Seus responsáveis prepararam este computador para você. Veja o que muda."
 
-msgid "Only the rules your parents turned on show here."
-msgstr "Só as regras que seus responsáveis ativaram aparecem aqui."
-
 msgid "Apps for you"
 msgstr "Seus aplicativos"
+
+msgid "All of your apps"
+msgstr "Todos os seus aplicativos"
+
+msgid "The first button at the top of the screen shows them all."
+msgstr "O primeiro botão no alto da tela mostra todos."
+
+msgid "The first button at the bottom of the screen shows them all."
+msgstr "O primeiro botão na parte de baixo da tela mostra todos."
+
+msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
+msgstr "Falta algum? Peça a um responsável. Para trocar sua imagem depois, abra “Primeiros passos” de novo."
 
 msgid "Here is what you can use on this computer."
 msgstr "Veja o que você pode usar neste computador."
@@ -1086,6 +1092,15 @@ msgstr "{} por dia"
 msgid "{} a day, {} at the weekend"
 msgstr "{} por dia, {} no fim de semana"
 
+msgid "{} today"
+msgstr "{} hoje"
+
+msgid "The other days: between {} and {}."
+msgstr "Nos outros dias: entre {} e {}."
+
+msgid "The other days: {}."
+msgstr "Nos outros dias: {}."
+
 msgid "Only the time spent in front of the screen counts."
 msgstr "Só conta o tempo passado em frente à tela."
 
@@ -1098,20 +1113,14 @@ msgstr "Sem computador das {} às {}"
 msgid "Your session closes by itself. Remember to save your work before."
 msgstr "Sua sessão fecha sozinha. Lembre-se de salvar seu trabalho antes."
 
-msgid "You are warned before the end"
-msgstr "Você recebe um aviso antes do fim"
-
-msgid "10, 5 and 1 minute before."
-msgstr "10, 5 e 1 minuto antes."
-
 msgid "Need more time?"
 msgstr "Precisa de mais tempo?"
 
-msgid "Ask a parent: they confirm with their password."
-msgstr "Peça a um responsável: ele confirma com a senha dele."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
+msgstr "Uma mensagem avisa você 10, 5 e 1 minuto antes do fim. Então peça a um responsável: ele confirma com a senha dele."
 
-msgid "Ask a parent: they confirm with the parental code or their password."
-msgstr "Peça a um responsável: ele confirma com o código dos responsáveis ou a senha dele."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
+msgstr "Uma mensagem avisa você 10, 5 e 1 minuto antes do fim. Então peça a um responsável: ele confirma com o código dos responsáveis ou a senha dele."
 
 msgid "See how"
 msgstr "Ver como"
@@ -1124,12 +1133,6 @@ msgstr "Alguns sites não abrem. Um site útil está bloqueado? Avise um respons
 
 msgid "Only the sites your parents chose open. You need another one? Tell a parent."
 msgstr "Só abrem os sites que seus responsáveis escolheram. Precisa de outro? Avise um responsável."
-
-msgid "One is missing? Ask a parent: they allow it in Parental controls."
-msgstr "Falta algum? Peça a um responsável: ele permite no Controle parental."
-
-msgid "One is missing? Ask a parent: they can install it."
-msgstr "Falta algum? Peça a um responsável: ele pode instalar."
 
 msgid "{h} h {m} min"
 msgstr "{h} h {m} min"
@@ -1196,9 +1199,6 @@ msgid "Large"
 msgstr "Grande"
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "Between {} and {} a day"
-msgstr "Entre {} e {} por dia"
-
 msgid "On Friday and Saturday evenings, from {}."
 msgstr "Nas noites de sexta e sábado, a partir das {}."
 
@@ -1226,12 +1226,6 @@ msgstr "O disco na parte de baixo da tela"
 
 msgid "It empties during the day. Click it to see how much time you have left."
 msgstr "Ele se esvazia ao longo do dia. Clique nele para ver quanto tempo você ainda tem."
-
-msgid "To see them all, click {} at the top of the screen."
-msgstr "Para ver todos, clique em {} no alto da tela."
-
-msgid "To see them all, click {} at the bottom of the screen."
-msgstr "Para ver todos, clique em {} na parte de baixo da tela."
 
 # The child's rules, with only a warning once the screen time is used up (tour_child.rs)
 msgid "Then, your session stays open until bedtime, and your parents see the extra time."

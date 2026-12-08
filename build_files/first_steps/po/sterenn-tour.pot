@@ -1058,19 +1058,25 @@ msgstr ""
 msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
 msgstr ""
 
-msgid "To change your picture or your wallpaper later, open “First steps” again."
-msgstr ""
-
 msgid "Your rules"
 msgstr ""
 
 msgid "Your parents set up this computer for you. Here is what changes."
 msgstr ""
 
-msgid "Only the rules your parents turned on show here."
+msgid "Apps for you"
 msgstr ""
 
-msgid "Apps for you"
+msgid "All of your apps"
+msgstr ""
+
+msgid "The first button at the top of the screen shows them all."
+msgstr ""
+
+msgid "The first button at the bottom of the screen shows them all."
+msgstr ""
+
+msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
 msgstr ""
 
 msgid "Here is what you can use on this computer."
@@ -1088,6 +1094,15 @@ msgstr ""
 msgid "{} a day, {} at the weekend"
 msgstr ""
 
+msgid "{} today"
+msgstr ""
+
+msgid "The other days: between {} and {}."
+msgstr ""
+
+msgid "The other days: {}."
+msgstr ""
+
 msgid "Only the time spent in front of the screen counts."
 msgstr ""
 
@@ -1100,19 +1115,13 @@ msgstr ""
 msgid "Your session closes by itself. Remember to save your work before."
 msgstr ""
 
-msgid "You are warned before the end"
-msgstr ""
-
-msgid "10, 5 and 1 minute before."
-msgstr ""
-
 msgid "Need more time?"
 msgstr ""
 
-msgid "Ask a parent: they confirm with their password."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
 msgstr ""
 
-msgid "Ask a parent: they confirm with the parental code or their password."
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
 msgstr ""
 
 msgid "See how"
@@ -1125,12 +1134,6 @@ msgid "Some sites do not open. A useful site is blocked? Tell a parent."
 msgstr ""
 
 msgid "Only the sites your parents chose open. You need another one? Tell a parent."
-msgstr ""
-
-msgid "One is missing? Ask a parent: they allow it in Parental controls."
-msgstr ""
-
-msgid "One is missing? Ask a parent: they can install it."
 msgstr ""
 
 msgid "{h} h {m} min"
@@ -1198,9 +1201,6 @@ msgid "Large"
 msgstr ""
 
 # The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
-msgid "Between {} and {} a day"
-msgstr ""
-
 msgid "On Friday and Saturday evenings, from {}."
 msgstr ""
 
@@ -1227,12 +1227,6 @@ msgid "The disc at the bottom of the screen"
 msgstr ""
 
 msgid "It empties during the day. Click it to see how much time you have left."
-msgstr ""
-
-msgid "To see them all, click {} at the top of the screen."
-msgstr ""
-
-msgid "To see them all, click {} at the bottom of the screen."
 msgstr ""
 
 # The child's rules, with only a warning once the screen time is used up (tour_child.rs)

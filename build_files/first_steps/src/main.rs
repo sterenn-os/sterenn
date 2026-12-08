@@ -513,12 +513,8 @@ impl<T: Tour> Application for App<T> {
             .and_then(Origin::from_key);
         let experienced = system::tour_read("tour-level").as_deref() == Some(EXPERIENCED);
         let child = first_steps.then(Child::load).flatten();
-        // Twice the size shown, for sharp HiDPI screens (a child's
-        // pictures are bigger)
-        let avatar_size = match &child {
-            Some(_) => 2 * u32::from(tour_child::CHILD_AVATAR),
-            None => 2 * u32::from(style::PICTURE),
-        };
+        // Twice the size shown, for sharp HiDPI screens
+        let avatar_size = 2 * u32::from(style::PICTURE);
         let (wallpapers, avatars) = if first_steps {
             (
                 system::wallpapers()
