@@ -106,8 +106,6 @@ Few sizes, so that the windows of the product line up:
 - A row of such a page that is not a tool has the same shape: the first
   steps tour, or a page of COSMIC Settings under the heading In Settings,
   its symbol without the accent disc because it is not ours.
-- One symbol stands for one thing: a menu entry and the tools of the
-  menu's pages each have their own (`tool_list.rs` has the test).
 - A state on an icon is a mark on its corner (`style::mark`, placed by
   `style::marked` and `style::warned`), 18 px, one look in every app:
   a quiet grey "+" for what can be added, a spinner on the same grey while
@@ -136,6 +134,11 @@ Few sizes, so that the windows of the product line up:
   when another one is picked.
 - A switch, a tick box or a radio button sits in `style::switch_row`: the
   whole row takes the click, Tab and Enter.
+- A switch that turns a protection off (the automatic updates) says on
+  its caption which position is recommended and what the other one gives
+  up, on two lines ("On (recommended): …" / "Off: …"). Turned off, the
+  page says so in its first row, with the button that turns it back on,
+  and Your computer recalls it a week later (as after Later).
 - In a list of apps to install, nothing is ticked in advance: a ticked box
   is an app installed, or one the person chose. The recommended apps carry
   a star, explained under the list (`apps::checklist`, `apps::notes`).
@@ -172,6 +175,27 @@ Few sizes, so that the windows of the product line up:
 - A command appears only with technical details shown: the window does
   what the command would. The one exception is the note of the
   Development list of Install apps, whose readers are developers.
+
+## Symbols and icons
+
+- What starts a row is a symbol of the icon theme: on an accent disc
+  (`style::icon_disc`, 32 px) in the tours, in Parental controls and on
+  Control Center's pages of tools, alone in a tool's own rows
+  (`common::state_icon`). A symbol the theme does not have is drawn on its
+  grid, 16 px with lines 2 px wide (`branding/icons/build.py`).
+- An app's own icon stands only for that app: in a list of apps, among the
+  apps a tour shows, on its launcher. A folder keeps the icon COSMIC Files
+  gives it, and a person their picture.
+- Our launchers wear icons of their own (`branding/icons/build.py`),
+  drawn like the dock's buttons: a white symbol on a disc of the accent
+  blue, its less important parts in translucent white, no fuller than the
+  others of the group. The image test refuses a launcher of ours with
+  another icon.
+- One symbol stands for one thing: a menu entry and the tools of the
+  menu's pages each have their own (`tool_list.rs` has the test). A thing
+  keeps its symbol wherever it shows: the screen for the display and its
+  scale, a disc half dark for the theme, the moon for bedtime, the grid
+  for the apps.
 
 ## Buttons and links
 
@@ -299,3 +323,5 @@ Few sizes, so that the windows of the product line up:
   fields apart).
 - A window that ends without `sterenn_apps::quit`.
 - An SVG filter in a picture of `system_files`.
+- A launcher's icon (`sterenn-tour-*`) in front of a row, where a symbol
+  goes.

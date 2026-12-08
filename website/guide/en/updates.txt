@@ -38,6 +38,14 @@ Changed your mind before restarting? Click **Cancel**: the computer stays on the
 
 Accounts, passwords and Wi-Fi networks changed since the update go back to how they were. The version you left will not be installed again: updates start again with the next one, which usually fixes the problem. The computer no longer starts? See [Troubleshooting](../troubleshooting/#no-boot).
 
+## Turn off automatic updates {#automatic | Automatic updates}
+Automatic updates bring the security fixes: leave them on unless you have a good reason, such as a limited connection for a while.
+
+1. Open **Control Center**, then **Update**.
+2. Turn off **Automatic updates**, then type the password of a parent or an administrator.
+
+Nothing then downloads by itself, neither the system nor the apps: click **Check now** from time to time, then **Download** when a new version shows, and update the apps in COSMIC Store. The first line of the page says that they are off, and so does the **Update** line of **Your computer** a week later, then again a week after each **Later**. To turn them back on, turn the switch back on or click **Turn them back on**.
+
 ## Use an older version {#older | An older version}
 For the rare case where going back one version is not enough, you can install the stable version of a past week.
 

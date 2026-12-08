@@ -2625,3 +2625,21 @@ msgstr ""
 
 msgid "Answer"
 msgstr ""
+
+msgid "Automatic updates"
+msgstr ""
+
+msgid ""
+"On (recommended): security fixes arrive by themselves.\n"
+"Off: nothing arrives until you check yourself."
+msgstr ""
+
+msgid "They no longer update by themselves either: update them in COSMIC Store."
+msgstr ""
+
+msgid "Download it when you want. It starts at the next restart."
+msgstr ""
+
+msgid "Automatic updates are off"
+msgstr ""
+

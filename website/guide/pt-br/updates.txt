@@ -38,6 +38,14 @@ Mudou de ideia antes de reiniciar? Clique em **Cancelar**: o computador continua
 
 Contas, senhas e redes Wi-Fi alteradas desde a atualização voltam a ser como eram. A versão que você deixou não será instalada de novo: as atualizações recomeçam com a próxima, que geralmente corrige o problema. O computador não inicia mais? Veja [Solução de problemas](../troubleshooting/#no-boot).
 
+## Desligar as atualizações automáticas {#automatic | Atualizações automáticas}
+As atualizações automáticas trazem as correções de segurança: deixe-as ativadas, a não ser por um bom motivo, como uma conexão limitada por um tempo.
+
+1. Abra a **Central de controle** e depois **Atualizar**.
+2. Desative **Atualizações automáticas** e digite a senha de um responsável ou de um administrador.
+
+Nada mais é baixado sozinho, nem o sistema nem os aplicativos: clique de vez em quando em **Verificar agora** e depois em **Baixar** quando aparecer uma nova versão, e atualize os aplicativos na COSMIC Store. A primeira linha da página diz que elas estão desligadas, assim como a linha **Atualizar** de **Seu computador** uma semana depois, e depois uma semana após cada **Mais tarde**. Para ativá-las de novo, ative o interruptor ou clique em **Ativar de novo**.
+
 ## Usar uma versão mais antiga {#older | Uma versão mais antiga}
 Para o caso raro em que voltar uma versão não basta, você pode instalar a versão estável de uma semana passada.
 

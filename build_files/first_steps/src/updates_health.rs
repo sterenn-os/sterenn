@@ -2,7 +2,8 @@
 // go through (updates_checked.rs): up to date, not checked yet or not for a
 // while, failing, turned off, with the button that turns them back on, or a
 // version that no longer gets fixes. Off and failing stay above a version
-// found or waiting. The alerts say it with the same words (tools_status.rs).
+// found or waiting, and above the version running when off (its Check now
+// stays: turned off, checking is up to the family). The alerts say it with the same words (tools_status.rs).
 
 use super::*;
 use crate::updates_checked::{Checked, Ended, Health};
@@ -64,6 +65,11 @@ impl Page {
         if !matches!(status.health, Health::Off | Health::Failing(_)) {
             return None;
         }
+        // Paused on an older version: its own row says nothing comes, and
+        // Resume updates turns them back on too
+        if status.health == Health::Off && status.channel() == Some(Channel::Pinned) {
+            return None;
+        }
         let (standing, title, said) = words(&status.health);
         let mut row = vec![
             standing_icon(standing),
@@ -77,7 +83,7 @@ impl Page {
     }
 
     fn turn_on_button<'a>(&self, main: bool) -> Element<'a, Message> {
-        if self.busy == Some(Busy::TurningOn) {
+        if self.busy == Some(Busy::Automatic(true)) {
             return widget::progress_bar::indeterminate_circular().into();
         }
         let button = if main {
@@ -87,7 +93,7 @@ impl Page {
         };
         crate::common::admin_only(
             button
-                .on_press_maybe(self.busy.is_none().then_some(Message::AutomaticOn))
+                .on_press_maybe(self.busy.is_none().then_some(Message::Automatic(true)))
                 .into(),
         )
     }

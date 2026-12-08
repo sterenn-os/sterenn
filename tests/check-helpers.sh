@@ -218,7 +218,8 @@ refused sterenn-updates-helper pin latest
 refused sterenn-updates-helper pin "stable-20261124 x"
 refused sterenn-updates-helper edition amd
 refused sterenn-updates-helper automatic
-refused sterenn-updates-helper automatic off
+refused sterenn-updates-helper automatic now
+refused sterenn-updates-helper automatic off now
 refused sterenn-parental-helper
 refused sterenn-parental-helper set
 refused sterenn-parental-helper set Bob
@@ -406,6 +407,17 @@ BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn-nvidia:stable)" run stere
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic on
 { [[ "${status}" == 0 ]] && logged "systemctl unmask uupd.timer" && logged "systemctl enable --now uupd.timer"; } \
     && ok || fail "automatic on: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable)" run sterenn-updates-helper automatic off
+{ [[ "${status}" == 0 ]] && logged "systemctl disable --now uupd.timer" && ! grep -q "systemctl enable" "${LOG}"; } \
+    && ok || fail "automatic off: ${output}"
+# Resume updates (back from a past week) turns them back on as well; a
+# channel switch between stable and testing leaves them as they are
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable-20261124)" run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && logged "systemctl enable --now uupd.timer"; } \
+    && ok || fail "resume from a past week: ${output}"
+BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:testing)" run sterenn-updates-helper channel stable
+{ [[ "${status}" == 0 ]] && ! grep -q "systemctl enable" "${LOG}"; } \
+    && ok || fail "channel stable turned the automatic updates on: ${output}"
 BOOTC_STATUS="$(status_json ghcr.io/sterenn-os/sterenn:stable sha256:previous)" run sterenn-updates-helper rollback
 { logged "bootc rollback" && [[ "$(cat "${T}/hold/update-hold")" == "sha256:booted 45.20261127" ]]; } \
     && ok || fail "rollback: ${output}"

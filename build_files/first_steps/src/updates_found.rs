@@ -15,6 +15,7 @@ pub const TEXTS: &[&str] = &[
     "A new version is available",
     "Download it now, or let the automatic update do it. It starts at the next restart.",
     "Download",
+    "Download it when you want. It starts at the next restart.",
     "You are up to date. The version of {} stays set aside.",
     "You are up to date. Version {} stays set aside.",
 ];
@@ -111,9 +112,14 @@ impl Page {
                 format!(
                     "{}. {}",
                     crate::when::version_full(&found.version),
-                    tr(
-                        "Download it now, or let the automatic update do it. It starts at the next restart."
-                    )
+                    // (turned off, nothing downloads it by itself)
+                    if status.health == crate::updates_checked::Health::Off {
+                        tr("Download it when you want. It starts at the next restart.")
+                    } else {
+                        tr(
+                            "Download it now, or let the automatic update do it. It starts at the next restart.",
+                        )
+                    }
                 ),
             ),
         ];

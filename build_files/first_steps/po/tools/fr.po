@@ -2624,3 +2624,23 @@ msgstr "1 demande de vos enfants"
 
 msgid "Answer"
 msgstr "Répondre"
+
+msgid "Automatic updates"
+msgstr "Mises à jour automatiques"
+
+msgid ""
+"On (recommended): security fixes arrive by themselves.\n"
+"Off: nothing arrives until you check yourself."
+msgstr ""
+"Activé (recommandé) : les correctifs de sécurité arrivent tout seuls.\n"
+"Désactivé : rien n’arrive tant que vous ne vérifiez pas vous-même."
+
+msgid "They no longer update by themselves either: update them in COSMIC Store."
+msgstr "Elles ne se mettent plus à jour toutes seules non plus : faites-le dans COSMIC Store."
+
+msgid "Download it when you want. It starts at the next restart."
+msgstr "Téléchargez-la quand vous voulez. Elle démarre au prochain redémarrage."
+
+msgid "Automatic updates are off"
+msgstr "Mises à jour automatiques coupées"
+

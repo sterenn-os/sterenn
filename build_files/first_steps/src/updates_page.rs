@@ -2,7 +2,8 @@
 // page, without jargon. It shows the current version, the one waiting for
 // a restart and the previous one, and lets people check now (and download
 // what the check found), go back,
-// get new features early (the testing channel) or stay on an older week.
+// get new features early (the testing channel), stay on an older week, or
+// turn the automatic updates off.
 //
 // Every change of version goes through /usr/libexec/sterenn-updates-helper
 // (pkexec, an administrator's password). The versions on the disk are read
@@ -12,6 +13,7 @@ use crate::common::{Standing, ToastAsk, fill, row_title, standing_icon, state_ic
 use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outcome};
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
+use crate::updates_checked::Health;
 use crate::updates_status::{
     Channel, Deployment, Status, Summary, read_status, shown_version, stable_tags,
 };
@@ -41,6 +43,9 @@ pub use restart::TEXTS as RESTART_TEXTS;
 #[path = "updates_found.rs"]
 mod found;
 pub use found::TEXTS as FOUND_TEXTS;
+// The automatic updates switch, the channel and an older version
+#[path = "updates_choices.rs"]
+mod choices;
 
 use crate::system::UPDATES_HELPER as HELPER;
 const RELEASES: &str = "https://github.com/sterenn-os/sterenn/releases";
@@ -105,6 +110,9 @@ pub const TEXTS: &[&str] = &[
     "It starts every time from now on. The version of {} is set aside: updates start again with the next one.",
     "It starts every time from now on. Version {} is set aside: updates start again with the next one.",
     "Keep it",
+    "Automatic updates",
+    "On (recommended): security fixes arrive by themselves.\nOff: nothing arrives until you check yourself.",
+    "They no longer update by themselves either: update them in COSMIC Store.",
 ];
 
 /// The status read again when a tool that shows it is opened, once it is
@@ -128,8 +136,9 @@ pub enum Busy {
     Keeping,
     /// Switching to an older stable version
     Pinning,
-    /// Turning the automatic updates back on
-    TurningOn,
+    /// Turning the automatic updates on (true) or off: the position the
+    /// switch shows until the change is made
+    Automatic(bool),
 }
 
 /// A change asked from the page, which "Try again" runs again when it fails
@@ -143,8 +152,8 @@ pub enum Job {
     CancelRollback,
     Keep,
     Pin(String),
-    /// Turn the automatic updates back on
-    Automatic,
+    /// Turn the automatic updates on (true) or off
+    Automatic(bool),
 }
 
 impl Job {
@@ -157,7 +166,7 @@ impl Job {
             Job::CancelRollback => Busy::Cancelling,
             Job::Keep => Busy::Keeping,
             Job::Pin(_) => Busy::Pinning,
-            Job::Automatic => Busy::TurningOn,
+            Job::Automatic(on) => Busy::Automatic(*on),
         }
     }
 
@@ -171,7 +180,7 @@ impl Job {
             Job::CancelRollback => tr("Cancel"),
             Job::Keep => tr("Keep it"),
             Job::Pin(_) => tr("Use this one"),
-            Job::Automatic => tr("Turn them back on"),
+            Job::Automatic(_) => tr("Automatic updates"),
         }
     }
 
@@ -184,7 +193,7 @@ impl Job {
             Job::CancelRollback => Message::CancelRollback,
             Job::Keep => Message::Keep,
             Job::Pin(tag) => Message::Pin(tag.clone()),
-            Job::Automatic => Message::AutomaticOn,
+            Job::Automatic(on) => Message::Automatic(*on),
         }
     }
 }
@@ -207,7 +216,8 @@ pub enum Message {
     Older(Result<Vec<String>, Failure>),
     /// Stay on an older stable version (its tag)
     Pin(String),
-    AutomaticOn,
+    /// Turn the automatic updates on (true) or off
+    Automatic(bool),
     /// End of a background command: what it was, and whether it worked
     /// (None: the password prompt was cancelled)
     Done(Job, Outcome),
@@ -307,7 +317,7 @@ fn background(job: Job) -> Task<Message> {
                 Job::CancelRollback => helper(&["cancel-rollback"]).await,
                 Job::Keep => helper(&["keep"]).await,
                 Job::Pin(tag) => helper(&["pin", tag]).await,
-                Job::Automatic => helper(&["automatic", "on"]).await,
+                Job::Automatic(on) => helper(&["automatic", if *on { "on" } else { "off" }]).await,
             }
         },
         move |result| cosmic::Action::App(Message::Done(job.clone(), result)),
@@ -340,6 +350,14 @@ impl Page {
         self.status = Some(status);
     }
 
+    /// Whether this message says the automatic updates were just turned
+    /// off: the window then puts Update's warning aside for a week, as
+    /// "Later" does (tools.rs), so that a choice is not met by a warning at
+    /// once, and is still recalled
+    pub fn turned_off(message: &Message) -> bool {
+        matches!(message, Message::Done(Job::Automatic(false), Some(Ok(()))))
+    }
+
     /// What did not work, for the window's dialog (tools.rs)
     pub fn take_failed(&mut self) -> Option<Failed<Message>> {
         self.failed.take()
@@ -369,7 +387,7 @@ impl Page {
             Message::CancelRollback => return self.start(Job::CancelRollback),
             Message::Keep => return self.start(Job::Keep),
             Message::Early(early) => return self.start(Job::Early(early)),
-            Message::AutomaticOn => return self.start(Job::Automatic),
+            Message::Automatic(on) => return self.start(Job::Automatic(on)),
             Message::ShowOlder => {
                 if self.older.take().is_none() {
                     let image = self
@@ -572,6 +590,9 @@ impl Page {
                     if let Some(rows) = self.paused_rows(status, false, space_xxs, space_s) {
                         content = content.push(section_of(rows));
                     }
+                    if let Some(row) = self.automatic_row(status, space_s) {
+                        content = content.push(settings::section().add(row));
+                    }
                 }
                 Part::Rollback => content = content.push(self.rollback(status, space_s)),
                 // (under the window's own row: advanced())
@@ -665,6 +686,7 @@ impl Page {
             && status.new_version().is_none()
             && !status.rollback_queued
             && self.progress.is_none()
+            && status.health != Health::Off
             && matches!(
                 status.booted.channel(),
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
@@ -706,13 +728,23 @@ impl Page {
                     .spacing(space_s),
                 );
             }
-            let channel_text = channel_text.trim_end_matches('.');
+            // (turned off, the channel's rhythm no longer holds: the
+            // warning above says so)
+            let caption = if status.health == Health::Off {
+                tr("The one running now.").to_owned()
+            } else {
+                format!(
+                    "{} {}.",
+                    tr("The one running now."),
+                    channel_text.trim_end_matches('.')
+                )
+            };
             section = section.add(
                 settings::item_row(vec![
                     state_icon("computer-symbolic", false),
                     two_lines(
                         row_title(crate::when::version_full(&status.booted.version)).into(),
-                        format!("{} {channel_text}.", tr("The one running now.")),
+                        caption,
                     ),
                     check,
                 ])
@@ -720,7 +752,13 @@ impl Page {
             );
         }
 
-        // What changed, and the apps, which update on their own
+        // What changed, and the apps, which update on their own (uupd
+        // updates them with the system: off, they stop too)
+        let apps = if status.health == Health::Off {
+            tr("They no longer update by themselves either: update them in COSMIC Store.")
+        } else {
+            tr("Apps from COSMIC Store update by themselves too.")
+        };
         section
             .add(
                 settings::item_row(vec![
@@ -738,10 +776,7 @@ impl Page {
             .add(
                 settings::item_row(vec![
                     state_icon("software-store-symbolic", false),
-                    two_lines(
-                        row_title(tr("Your apps")).into(),
-                        tr("Apps from COSMIC Store update by themselves too.").to_owned(),
-                    ),
+                    two_lines(row_title(tr("Your apps")).into(), apps.to_owned()),
                 ])
                 .spacing(space_s),
             )
@@ -818,136 +853,6 @@ impl Page {
         }
         Some(rows)
     }
-
-    /// The "Get new features early" switch (stable or testing), for systems
-    /// that follow a channel
-    fn channel_rows<'a>(
-        &'a self,
-        status: &'a Status,
-        space_xxs: u16,
-        space_s: u16,
-    ) -> Option<Vec<Element<'a, Message>>> {
-        let channel = status.channel()?;
-        if channel == Channel::Pinned {
-            return self.paused_rows(status, true, space_xxs, space_s);
-        }
-        let caption = if self.downloading() {
-            // With the progress bar under it, once the download starts
-            tr("Downloading the new version… This can take a few minutes.")
-        } else if channel == Channel::Dev {
-            tr(
-                "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week.",
-            )
-        } else {
-            tr(
-                "Off (recommended): one tested update a week.\nOn: an update every day, sooner but less tested.",
-            )
-        };
-        // Where it was put, while the change is made
-        let on = match self.busy {
-            Some(Busy::Switching(early)) => early,
-            _ => channel != Channel::Stable,
-        };
-        let can_flip = self.busy.is_none() && !status.rollback_queued;
-        let toggler = widget::toggler(on);
-        let toggler = if can_flip {
-            toggler.on_toggle(Message::Early)
-        } else {
-            toggler
-        };
-        let mut rows = vec![crate::common::switch_row(
-            settings::item_row(vec![
-                state_icon("applications-science-symbolic", false),
-                two_lines(
-                    row_title(tr("Get new features early")).into(),
-                    caption.to_owned(),
-                ),
-                crate::common::admin_only(toggler.into()),
-            ])
-            .spacing(space_s),
-            tr("Get new features early"),
-            can_flip.then_some(Message::Early(!on)),
-        )];
-        if self.downloading() {
-            if let Some(row) = self.progress_row(space_xxs, space_s) {
-                rows.push(row);
-            }
-        } else if let Some(staged) = status.staged.as_ref()
-            && !status.rollback_queued
-            && staged.channel() != status.booted.channel()
-        {
-            // The other channel's version, downloaded: the switch shows
-            // where the next restart goes
-            rows.push(
-                settings::item_row(vec![
-                    state_icon("system-reboot-symbolic", false),
-                    two_lines(
-                        row_title(tr("Takes effect at the next restart")).into(),
-                        format!(
-                            "{}. {}",
-                            crate::when::version_full(&staged.version),
-                            tr("Downloaded and checked. You can restart now or later.")
-                        ),
-                    ),
-                    widget::button::suggested(tr("Restart"))
-                        .on_press(Message::Restart)
-                        .into(),
-                ])
-                .spacing(space_s)
-                .into(),
-            );
-        }
-        Some(rows)
-    }
-}
-
-impl Page {
-    /// "An older version": the stable versions of past weeks, listed once
-    /// "Choose…" is clicked (the previous version above is the one put
-    /// forward)
-    fn older_rows<'a>(
-        &'a self,
-        status: &'a Status,
-        space_s: u16,
-    ) -> Option<Vec<Element<'a, Message>>> {
-        status.channel()?;
-        let available = self.busy.is_none() && !status.rollback_queued;
-        let current = status.staged.as_ref().unwrap_or(&status.booted).tag();
-        let mut rows = vec![
-            settings::item_row(vec![
-                state_icon("document-open-recent-symbolic", false),
-                two_lines(
-                    row_title(tr("An older version")).into(),
-                    tr("Choose the stable version of a past week. The system then stays on it, without updates, until you resume them.").to_owned(),
-                ),
-                widget::button::standard(tr(if self.older.is_some() { "Hide" } else { "Choose…" }))
-                    .on_press_maybe(available.then_some(Message::ShowOlder))
-                    .into(),
-            ])
-            .spacing(space_s)
-            .into(),
-        ];
-        let tags = self.older.as_deref().unwrap_or_default();
-        for tag in tags.iter().filter(|tag| Some(tag.as_str()) != current) {
-            rows.push(
-                settings::item_row(vec![
-                    // In line with the title above, its symbol's place kept
-                    widget::space::horizontal().width(24).into(),
-                    row_title(fill(tr("Stable version of {}"), &date(tag)))
-                        .width(Length::Fill)
-                        .into(),
-                    crate::common::admin_only(
-                        widget::button::standard(tr("Use this one"))
-                            .on_press_maybe(available.then(|| Message::Pin(tag.clone())))
-                            .into(),
-                    ),
-                ])
-                .spacing(space_s)
-                .into(),
-            );
-        }
-        Some(rows)
-    }
 }
 
 /// Rows in one section
@@ -967,30 +872,4 @@ fn checked_text(checked: &crate::updates_checked::Checked) -> Option<String> {
             &crate::when::day(checked.month, checked.day)?,
         ),
     })
-}
-
-/// "stable-20261119" as a date in the session language
-fn date(tag: &str) -> String {
-    let digits = tag.trim_start_matches("stable-");
-    let day = (digits.len() == 8 && digits.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| crate::when::day(digits[4..6].parse().ok()?, digits[6..].parse().ok()?))
-        .flatten();
-    day.unwrap_or_else(|| tag.to_owned())
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// What is not a date stays as it is (never a cut in the middle of it)
-    #[test]
-    fn writes_a_tag_as_a_date() {
-        if crate::i18n::language().is_none() {
-            assert_eq!(date("stable-20261119"), "November 19");
-        }
-        assert_eq!(date("stable"), "stable");
-        assert_eq!(date("stable-2026"), "stable-2026");
-        assert_eq!(date("stable-2026x119"), "stable-2026x119");
-        assert_eq!(date("stable-20261319"), "stable-20261319");
-    }
 }
