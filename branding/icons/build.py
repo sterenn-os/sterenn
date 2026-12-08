@@ -424,98 +424,56 @@ TILING = tela_app(
     '<rect x="33" y="33" width="15" height="14" rx="2.5" fill="#fff" opacity=".45"/>'
 )
 
-# Keyboard shortcuts' launcher: a keyboard, in the same style as the dock
-# buttons
-TOUR_KEYBOARD = tela_app(
+# Our launchers' icons, in the same style as the dock buttons. Their symbol
+# covers 11 to 28 % of the disk and spans 52 to 66 % of its width, so that
+# none of the group looks fuller than the others.
+def scaled(body, k, cx=32, cy=32.5):
+    """A symbol drawn larger, brought down to k of its size around cx, cy"""
+    return f'<g transform="translate({cx} {cy}) scale({k}) translate({-cx} {-cy})">{body}</g>'
+
+
+# Keyboard shortcuts: a keyboard
+TOUR_KEYBOARD = tela_app(scaled(
     '<rect x="12" y="20" width="40" height="25" rx="4" fill="#fff"/>'
     + "".join(f'<rect x="{16 + i * 6.6:.1f}" y="24" width="5" height="5" rx="1.2" fill="#4f8dff" opacity=".55"/>'
               for i in range(5))
     + "".join(f'<rect x="{19.3 + i * 6.6:.1f}" y="30.5" width="5" height="5" rx="1.2" fill="#4f8dff" opacity=".55"/>'
               for i in range(4))
-    + '<rect x="22" y="37.5" width="20" height="4" rx="1.2" fill="#4f8dff"/>'
+    + '<rect x="22" y="37.5" width="20" height="4" rx="1.2" fill="#4f8dff"/>', 0.85))
+# Your phone: a phone, its screen in the accent
+PHONE = tela_app(
+    '<rect x="22" y="14.5" width="20" height="35" rx="4.6" fill="#fff"/>'
+    '<rect x="25" y="18.6" width="14" height="24.4" rx="1.6" fill="#4f8dff"/>'
+    '<rect x="29.2" y="45" width="5.6" height="2.2" rx="1.1" fill="#4f8dff"/>'
 )
-# Your passwords: a password field (four dots on translucent white) and a key
-TOUR_PASSWORDS = tela_app(
-    '<rect x="13" y="16" width="38" height="15" rx="4" fill="#fff" opacity=".45"/>'
-    + "".join(f'<circle cx="{x}" cy="23.5" r="2.3" fill="#fff"/>' for x in (20, 27, 34, 41))
-    + '<path d="M24 33a8 8 0 1 1 0 16a8 8 0 0 1 0-16zm0 5a3 3 0 1 0 0 6a3 3 0 0 0 0-6z'
-    'M31 39.3h17v4.4h-3v4h-4v-4h-2.5v3h-4v-3H31z" fill="#fff" fill-rule="evenodd"/>'
-)
-TOUR_ICONS = {
-    "sterenn-tour-passwords": TOUR_PASSWORDS,
-    "sterenn-tour-keyboard": TOUR_KEYBOARD,
-}
-
-# Control Center's Appearance page: a palette with its paint wells
-PALETTE = ('M32 14C21.5 14 14 21.6 14 31.5S21.8 50 31 50c3.3 0 4.6-1.9 4.6-4.1 0-1.4-.6-2.4-.6-3.6'
-           ' 0-1.9 1.5-3.3 3.4-3.3H44c3.6 0 6-2.6 6-6.6C50 22.4 42.3 14 32 14z')
-PALETTE_WELLS = [(23.5, 33.5), (24.5, 24.5), (32.5, 20.5), (40.5, 24.5)]
-TOOLS_APPEARANCE = tela_app(
-    f'<path d="{PALETTE}" fill="#fff"/>'
-    + "".join(f'<circle cx="{x}" cy="{y}" r="3.2" fill="#4f8dff"{" opacity=\".55\"" if i == 3 else ""}/>'
-              for i, (x, y) in enumerate(PALETTE_WELLS))
+# Parental controls: a grown-up (translucent) and a child
+PARENTAL = tela_app(
+    '<g fill="#fff" opacity=".45"><circle cx="25" cy="19.5" r="6"/>'
+    '<path d="M14.5 44v-6.5a10.5 10.5 0 0 1 21 0V44z"/></g>'
+    '<g fill="#fff"><circle cx="40" cy="28.5" r="4.6"/>'
+    '<path d="M32.2 46v-4.4a7.8 7.8 0 0 1 15.6 0V46z"/></g>'
 )
 
-
-# The symbolic icons of Control Center's sidebar: the glyph of each page's
-# icon, alone, in one color (the app tints them), the translucent parts kept
-# translucent. Drawn in the 64px space of the app icons, shown through a
-# 40px window around the glyph. The accent details become holes (masks).
-def mask(name, holes):
-    return (f'<mask id="{name}"><rect width="64" height="64" fill="#fff"/>{holes}</mask>')
-
-
-def tools_symbolic(body, defs=""):
+# The symbol of Control Center's When something is wrong: the glyph alone, in
+# one color (the app tints it), the translucent parts kept translucent. Drawn
+# in the 64px space of the app icons, shown through a 40px window around the
+# glyph. The accent details become holes (masks).
+def tools_symbolic(body):
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="12 12 40 40">'
-            + (f"<defs>{defs}</defs>" if defs else "")
             # (a mask stays white: gray would make it translucent)
             + "".join(part if part.startswith("<mask") else part.replace("#fff", SYMBOLIC_COLOR)
                       for part in re.split(r"(<mask.*?</mask>)", body))
             + "</svg>\n")
 
 
-TOOLS_SYMBOLIC = {
-    # Four tiles, as on a dashboard, one translucent
-    "overview": tools_symbolic(
-        '<rect x="16" y="16" width="14" height="14" rx="3.5" fill="#fff"/>'
-        '<rect x="34" y="16" width="14" height="14" rx="3.5" fill="#fff" opacity=".45"/>'
-        '<rect x="16" y="34" width="14" height="14" rx="3.5" fill="#fff"/>'
-        '<rect x="34" y="34" width="14" height="14" rx="3.5" fill="#fff"/>'),
-    # Two circling arrows (UPDATE)
-    "updates": tools_symbolic(circle_arrow(13.5, 165, 40, width=4.6, head=6.6)
-                              + circle_arrow(13.5, 345, 220, ".45", width=4.6, head=6.6)),
-    # The wrench and screwdriver
-    "maintenance": tools_symbolic(WRENCH),
-    # A screen on its stand, the screen hollow
-    "computer": tools_symbolic(
-        '<path fill-rule="evenodd" d="M17.5 16h29a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5h-29'
-        'a3.5 3.5 0 0 1-3.5-3.5v-20a3.5 3.5 0 0 1 3.5-3.5zM18.5 20.5v18h27v-18z" fill="#fff"/>'
-        '<path d="M27.5 43h9l1.5 5h-12z" fill="#fff" opacity=".45"/>'
-        '<rect x="21" y="47" width="22" height="3.6" rx="1.8" fill="#fff"/>'),
-    # The store's bag with the logo mark (TOUR_STORE), the handle translucent
-    "software": tools_symbolic(
-        '<path d="M25 24v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#fff" stroke-width="3.6" '
-        'stroke-linecap="round" opacity=".45"/>'
-        '<path mask="url(#bag-mark)" d="M18.5 24h27a1.5 1.5 0 0 1 1.5 1.6l-1.4 19.6a3 3 0 0 1-3 2.8H21.4'
-        'a3 3 0 0 1-3-2.8L17 25.6a1.5 1.5 0 0 1 1.5-1.6z" fill="#fff"/>',
-        mask("bag-mark", emblem(32, 36, 7.5, "#000"))),
-    # The palette (TOOLS_APPEARANCE), its wells hollow
-    "appearance": tools_symbolic(
-        f'<path mask="url(#wells)" d="{PALETTE}" fill="#fff"/>',
-        mask("wells", "".join(f'<circle cx="{x}" cy="{y}" r="3.2" fill="#000"/>' for x, y in PALETTE_WELLS))),
-    # The open book with the logo mark (DOCS), the left page translucent
-    "help": tools_symbolic(
-        '<path d="M32 22c-4.5-3.5-10-4.5-15-4.5v24c5 0 10.5 1 15 4.5z" fill="#fff" opacity=".45"/>'
-        '<path mask="url(#book-mark)" d="M32 22c4.5-3.5 10-4.5 15-4.5v24c-5 0-10.5 1-15 4.5z" fill="#fff"/>',
-        mask("book-mark", emblem(39.5, 31, 6, "#000"))),
-}
-
+# The wrench and screwdriver
+TOOLS_MAINTENANCE = tools_symbolic(WRENCH)
 
 
 # The symbol of Control Center's "Change computers" tool, on its tile and at
 # the top of its page: the old computer's screen (translucent), the new one's,
 # and an arrow from the first to the second. Same 64px space and 40px window
-# as TOOLS_SYMBOLIC, drawn bold: the app shows it at 18 and 22 px.
+# as TOOLS_MAINTENANCE, drawn bold: the app shows it at 18 and 22 px.
 def screen(x, y, w=19, h=14.5, t=4, r=2.8):
     """A screen on its stand, the screen hollow; x, y: its top left corner"""
     def n(v):
@@ -544,11 +502,18 @@ TOOLS_TRANSFER = tools_symbolic(
 # phone transfer) and the first steps tour: a white folder on the accent
 # disk, its back panel with the tab in translucent white
 TOUR_FILES = tela_app(
-    '<path d="M15 20a2.5 2.5 0 0 1 2.5-2.5h9l3.5 3.5h17.5a2.5 2.5 0 0 1 2.5 2.5v20a2.5 2.5 0 0 1'
-    '-2.5 2.5h-30a2.5 2.5 0 0 1-2.5-2.5z" fill="#fff" opacity=".45"/>'
-    '<path d="M15 27.5a2.5 2.5 0 0 1 2.5-2.5h30a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1'
-    '-2.5 2.5h-30a2.5 2.5 0 0 1-2.5-2.5z" fill="#fff"/>'
+    '<path d="M16.5 21.5a2.3 2.3 0 0 1 2.3-2.3h8l3.2 3.2h15.2a2.3 2.3 0 0 1 2.3 2.3v17.6a2.3 2.3 0 0 1'
+    '-2.3 2.3h-26.4a2.3 2.3 0 0 1-2.3-2.3z" fill="#fff" opacity=".45"/>'
+    '<path d="M16.5 30.3a2.3 2.3 0 0 1 2.3-2.3h26.4a2.3 2.3 0 0 1 2.3 2.3v12a2.3 2.3 0 0 1'
+    '-2.3 2.3h-26.4a2.3 2.3 0 0 1-2.3-2.3z" fill="#fff"/>'
 )
+
+LAUNCHERS = {
+    "sterenn-tour-keyboard": TOUR_KEYBOARD,
+    "sterenn-tour-files": TOUR_FILES,
+    "sterenn-phone": PHONE,
+    "sterenn-parental-controls": PARENTAL,
+}
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text
 # editor icons do. From the top: a deeper cap above the folder, with the
@@ -749,14 +714,11 @@ def main():
     UPDATE_ICON.write_text(UPDATE)
     TOOLS_ICON.write_text(TOOLS)
     TOUR_STORE_ICON.write_text(TOUR_STORE)
-    (HICOLOR_APPS / "sterenn-tools-appearance.svg").write_text(TOOLS_APPEARANCE)
-    for name, icon in TOOLS_SYMBOLIC.items():
-        (HICOLOR_APPS / f"sterenn-tools-{name}-symbolic.svg").write_text(icon)
+    (HICOLOR_APPS / "sterenn-tools-maintenance-symbolic.svg").write_text(TOOLS_MAINTENANCE)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
     for name, d in RULES_SYMBOLIC.items():
         (HICOLOR_APPS / f"{name}.svg").write_text(symbolic(d))
-    # Bring your things and the phone transfer: a folder in the accent
-    for name, icon in {**TOUR_ICONS, "sterenn-tour-files": TOUR_FILES}.items():
+    for name, icon in LAUNCHERS.items():
         (HICOLOR_APPS / f"{name}.svg").write_text(icon)
     (APPS / "sterenn-installer.svg").write_text(INSTALLER)
 
