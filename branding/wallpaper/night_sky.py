@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
+# ///
 """A night sky behind the wallpapers, scattered as the real one is: few
 bright stars, many faint ones, more of them towards the Milky Way. Flat dots
 sized by magnitude, faintly tinted. The same on every run.

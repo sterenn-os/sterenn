@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
+# ///
 """Composite the sky and foreground.png, add a fine grain (prevents banding in
 the gradients) and write the final JPEG.
-Usage: compose.py dark OUT.jpg (reads sky.png and foreground.png), or
+Usage: compose.py dark OUT.jpg (reads sky.png and foreground.png),
 compose.py lines OUT.jpg FIELD.png LINES.png (the lines of a line wallpaper,
-concept.py, over their field, with a finer grain)."""
+concept.py, over their field, with a finer grain), or compose.py jpeg OUT.jpg
+IN.png (a shader wallpaper as it is)."""
 import sys
 import numpy as np
 from PIL import Image
@@ -17,6 +22,9 @@ def finish(img):
     Image.fromarray(np.clip(a + grain, 0, 255).astype(np.uint8)).save(out, quality=92, subsampling=0, optimize=True)
 
 
+if mode == "jpeg":
+    Image.open(sys.argv[3]).convert("RGB").save(out, quality=90, optimize=True)
+    sys.exit()
 if mode == "lines":
     field = np.asarray(Image.open(sys.argv[3]).convert("RGB")).astype(np.float32)
     lines = np.asarray(Image.open(sys.argv[4]).convert("RGBA")).astype(np.float32)

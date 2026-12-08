@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
+# ///
 """Render the profile pictures (avatars) of Sterenn OS.
 
 Each picture is a shader (shaders/NAME.frag) drawn at four times its size,

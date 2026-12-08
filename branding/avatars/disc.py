@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
+# ///
 """Textures of the Moon and Sun avatars: the disc cut out of a NASA picture
 from images.nasa.gov, both in the public domain.
 moon: "Waning Gibbous", NASA's Scientific Visualization Studio, drawn from

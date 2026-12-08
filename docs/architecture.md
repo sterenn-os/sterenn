@@ -63,8 +63,8 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | Package | Builds | Role |
 | --- | --- | --- |
 | root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, library `sterenn_apps` (`lib.rs`) | The three apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
-| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder. Built without libcosmic |
-| `pam/` | `pam_sterenn_parental.so` | The login screen's check |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
+| `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
 so they look like it; `check-cosmic-version.yml` moves that pin with each

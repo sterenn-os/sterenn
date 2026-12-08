@@ -195,15 +195,6 @@ fn driver_key() -> Option<DriverKey> {
     })
 }
 
-/// The COSMIC dark theme setting: the person's, else the system default
-fn dark() -> bool {
-    let key = "cosmic/com.system76.CosmicTheme.Mode/v1/is_dark";
-    let config = crate::system::xdg("XDG_CONFIG_HOME", ".config");
-    std::fs::read_to_string(config.join(key))
-        .or_else(|_| std::fs::read_to_string(Path::new("/usr/share").join(key)))
-        .map_or(true, |value| value.trim() == "true")
-}
-
 /// Everything the rows show, read at once (takes a moment: off the
 /// window's thread)
 pub fn read_state() -> State {
@@ -246,7 +237,7 @@ pub fn read_state() -> State {
         flatpark: output("flatpak", &["remotes", "--user", "--columns=name"])
             .lines()
             .any(|line| line.trim() == "flatpark"),
-        dark: dark(),
+        dark: crate::system::is_dark(),
         display: crate::display_size::state(),
         bottom_bar: crate::layout::bottom_bar(),
         bars_visible: crate::layout::bars_always_visible(),

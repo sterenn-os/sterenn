@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1"]
+# ///
 """Generate sterenn-prompt.ttf, the few symbols of the shell prompt.
 
 COSMIC Terminal spaces lines at 1.4 em, and Nerd Fonts' powerline arrows

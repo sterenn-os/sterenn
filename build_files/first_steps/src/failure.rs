@@ -20,7 +20,8 @@ use cosmic::{Apply, Element, theme};
 use std::process::Stdio;
 use std::time::Duration;
 
-const REPORT: &str = "/usr/libexec/sterenn-report-bug";
+/// The bug report (sterenn-report-bug), from this card and from Help
+pub const REPORT: &str = "/usr/libexec/sterenn-report-bug";
 /// Lines of the error output kept for the details and the report
 const DETAIL_LINES: usize = 12;
 

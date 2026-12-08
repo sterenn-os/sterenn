@@ -292,7 +292,7 @@ def main():
     reference, new, report_path, sheet_path = sys.argv[1:5]
     title = sys.argv[5] if len(sys.argv) > 5 else "Screenshot changes"
     results = compare(reference, new)
-    made = sheet(results, sheet_path, title)
+    sheet(results, sheet_path, title)
     Path(report_path).write_text(report(results))
     for name, (status, areas, _, _) in results.items():
         if status != "same":
