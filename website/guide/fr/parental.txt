@@ -9,7 +9,7 @@ Pour ouvrir **Contrôle parental**, cliquez sur sa ligne dans **Votre ordinateur
 
 Sur un autre compte, celui d'un adulte ou d'un enfant, Contrôle parental s'ouvre verrouillé : un parent clique sur **Déverrouiller…** et tape son mot de passe. Il se verrouille de nouveau quelques minutes plus tard.
 
-!shot parental-home | Contrôle parental : Léa sous Comptes enfants, avec le temps d'écran du jour et son filtre web, ses applications et son heure du coucher, puis un bouton pour ajouter un enfant, et Alex sous Autres comptes. | L'accueil de Contrôle parental.
+!shot parental-home | Contrôle parental : Léa sous Comptes enfants, avec le temps d'écran du jour et son filtre web, ses applications et son heure du coucher, puis un bouton pour ajouter un enfant, et le code parental sous Parent : Alex. | L'accueil de Contrôle parental.
 
 Sous le nom de chaque enfant : le temps d'écran du jour, puis le filtre web, les applications autorisées et l'heure du coucher du soir. Ce qu'il faut vérifier s'affiche en haut de la page (voir [Vérifier la configuration de la famille](#checkup)).
 
@@ -107,13 +107,13 @@ Quand le temps donné dépasse l'heure du coucher, **Respecter l'heure du couche
 La session de l'enfant est fermée, ou vous n'êtes pas à côté de lui ? Dans **Contrôle parental**, cliquez sur l'enfant, puis sur **Plus de temps…** en haut. La même fenêtre s'ouvre, et vous confirmez avec votre mot de passe.
 
 ### Avec un code parental
-Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parental : dans **Contrôle parental**, cliquez sur **Code parental…** en haut, puis tapez deux fois 4 à 6 chiffres. Un parent tape ensuite ce code dans la fenêtre de l'enfant, après **Donner 30 min**. Code oublié ? **Utiliser le mot de passe d’un parent**, sous le champ, demande votre mot de passe à la place. Le code donne seulement plus de temps : changer une règle demande toujours votre mot de passe.
+Pour ne pas taper votre mot de passe devant l'enfant, choisissez un code parental : dans **Contrôle parental**, cliquez sur **Choisir…** à côté de **Code parental**, sous le nom des parents, puis tapez deux fois 4 à 6 chiffres. Un parent tape ensuite ce code dans la fenêtre de l'enfant, après **Donner 30 min**. Code oublié ? **Utiliser le mot de passe d’un parent**, sous le champ, demande votre mot de passe à la place. Le code donne seulement plus de temps : changer une règle demande toujours votre mot de passe.
 
 !shot parental-code | Code parental, pour donner 30 min à Tom : un champ pour le code, Utiliser le mot de passe d’un parent, Retour et Confirmer. | Un parent tape le code sur l'écran de l'enfant.
 
 Après 3 codes ou mots de passe erronés, il faut attendre avant de réessayer, plus longtemps à chaque fois : 15 min, puis 30 min, jusqu'à une journée. Le bilan de la famille montre les codes erronés du jour.
 
-Code oublié, ou envie d'en changer ? Cliquez de nouveau sur **Code parental…** et tapez deux fois un nouveau code. **Retirer le code** revient au mot de passe seul.
+Code oublié, ou envie d'en changer ? Cliquez sur **Modifier…** à côté de **Code parental** et tapez deux fois un nouveau code. **Retirer le code** revient au mot de passe seul.
 
 ## Voir le temps passé {#history | Temps passé}
 L'onglet **Historique** garde un an de temps d'écran.
@@ -133,13 +133,12 @@ En haut de l'accueil de **Contrôle parental**, une carte indique combien de poi
 - Le service qui compte le temps d'écran et applique les règles, en marche.
 - Aucun terminal parmi les applications qu'un enfant peut utiliser.
 - Le filtre web qui fonctionne pour chaque enfant qui l'a.
-- Une sauvegarde récente de vos propres fichiers.
 - Les codes parentaux erronés du jour.
 - Une date avancée dans la semaine, avec le temps utilisé sous cette date.
 
 !shot parental-checkup | Le bilan de la famille : les points à vérifier d'abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l'ordinateur. | Le bilan de la famille.
 
-Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un terminal. Le démarrage de l'ordinateur (un mot de passe du BIOS, pas de démarrage sur USB) est à régler par vous : voir [Ce que le contrôle parental ne peut pas empêcher](#limits).
+Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un terminal. En dessous, la page montre aussi la sauvegarde de vos propres fichiers, et rappelle que le démarrage de l'ordinateur (un mot de passe du BIOS, pas de démarrage sur USB) est à régler par vous : voir [Ce que le contrôle parental ne peut pas empêcher](#limits).
 
 ## Ce que voit votre enfant {#child-view | Ce que voit l'enfant}
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.

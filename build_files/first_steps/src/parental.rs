@@ -39,6 +39,7 @@ mod parental_fields;
 mod parental_focus;
 mod parental_grants;
 mod parental_history;
+mod parental_home;
 mod parental_kids;
 mod parental_message;
 mod parental_more_time;
@@ -521,6 +522,7 @@ impl Application for App {
                 self.accounts = accounts;
                 self.accounts_read = true;
                 self.now = Now::read();
+                self.code.exists = parental_code::has_code();
                 // Opened on a tab of a child's page: once its account is
                 // read (the history needs its days)
                 if let Mode::Parent { tab, .. } = &mut self.mode

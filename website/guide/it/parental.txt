@@ -9,7 +9,7 @@ Per aprire **Controllo parentale**, fai clic sulla sua riga in **Il tuo computer
 
 Su qualsiasi altro account, di un adulto o di un bambino, Controllo parentale si apre bloccato: un genitore fa clic su **Sblocca…** e digita la sua password. Si blocca di nuovo qualche minuto dopo.
 
-!shot parental-home | Controllo parentale: Léa in Account per bambini, con il tempo di utilizzo di oggi e il suo filtro web, le sue app e l'ora di andare a letto, poi un pulsante per aggiungere un bambino, e Alex in Altri account. | La pagina iniziale di Controllo parentale.
+!shot parental-home | Controllo parentale: Léa in Account per bambini, con il tempo di utilizzo di oggi e il suo filtro web, le sue app e l'ora di andare a letto, poi un pulsante per aggiungere un bambino, e il codice genitori in Genitore: Alex. | La pagina iniziale di Controllo parentale.
 
 Sotto il nome di ogni bambino: il tempo di utilizzo di oggi, poi il filtro web, le app consentite e l'ora di andare a letto della sera. Ciò che va controllato compare in alto nella pagina (vedi [Controllare la configurazione della famiglia](#checkup)).
 
@@ -107,13 +107,13 @@ Quando il tempo concesso supera l'ora di andare a letto, **Rispetta l'ora di and
 La sessione del bambino è chiusa, o non sei accanto a lui? In **Controllo parentale**, fai clic sul bambino, poi su **Più tempo…** in alto. Si apre la stessa finestra, e confermi con la tua password.
 
 ### Con un codice genitori
-Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Codice genitori…** in alto, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
+Per non digitare la tua password davanti al bambino, scegli un codice genitori: in **Controllo parentale**, fai clic su **Scegli…** accanto a **Codice genitori**, sotto il nome dei genitori, poi digita due volte da 4 a 6 cifre. Un genitore digita poi questo codice nella finestra del bambino, dopo **Dai 30 min**. Codice dimenticato? **Usa la password di un genitore**, sotto il campo, chiede invece la tua password. Il codice dà solo più tempo: per cambiare una regola serve sempre la tua password.
 
 !shot parental-code | Codice genitori, per dare 30 min a Tom: un campo per il codice, Usa la password di un genitore, Indietro e Conferma. | Un genitore digita il codice sullo schermo del bambino.
 
 Dopo 3 codici o password errati bisogna aspettare prima di riprovare, ogni volta più a lungo: 15 min, poi 30 min, fino a un giorno. Il check-up della famiglia mostra i codici errati del giorno.
 
-Hai dimenticato il codice o ne vuoi un altro? Fai di nuovo clic su **Codice genitori…** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
+Hai dimenticato il codice o ne vuoi un altro? Fai clic su **Modifica…** accanto a **Codice genitori** e digitane due volte uno nuovo. Con **Rimuovi il codice** torna a valere solo la password.
 
 ## Vedere il tempo usato {#history | Tempo usato}
 La scheda **Cronologia** conserva un anno di tempo di utilizzo.
@@ -133,13 +133,12 @@ In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti
 - Il servizio che conta il tempo di utilizzo e applica le regole, in funzione.
 - Nessun terminale tra le app che un bambino può usare.
 - Il filtro web attivo per ogni bambino che lo ha.
-- Un backup recente dei tuoi file.
 - I codici genitori errati del giorno.
 - Una data spostata in avanti nell'ultima settimana, con il tempo usato con quella data.
 
 !shot parental-checkup | Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il check-up della famiglia.
 
-Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. L'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
+Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. Sotto, la pagina mostra anche il backup dei tuoi file, e ricorda che l'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
 
 ## Cosa vede tuo figlio {#child-view | Cosa vede il bambino}
 Le regole non sono una sorpresa per il bambino: il computer gliele spiega con parole semplici.

@@ -38,8 +38,12 @@ msgstr "Hoje: {}"
 msgid "Add a child account"
 msgstr "Adicionar uma conta infantil"
 
-msgid "An account without administrator rights, ready in one click"
-msgstr "Uma conta sem direitos de administrador, pronta com um clique"
+# Under "Add a child account" on the first page: before any child, then once there is one
+msgid "Each child has an account, with their own files and limits ready from the start."
+msgstr "Cada criança tem sua conta, com seus arquivos e limites prontos desde o início."
+
+msgid "With their own files, and limits ready from the start"
+msgstr "Com seus próprios arquivos e limites prontos desde o início"
 
 msgid "Add…"
 msgstr "Adicionar…"
@@ -946,11 +950,22 @@ msgid "{days} days over the limit, {time} in all"
 msgstr "{days} dias acima do limite, {time} no total"
 
 # The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
-msgid "Parental code…"
-msgstr "Código dos responsáveis…"
-
 msgid "Parental code"
 msgstr "Código dos responsáveis"
+
+# The first page's section of the parents (the administrators): {} is a name, or names ("Marie and Paul")
+msgid "Parent: {}"
+msgstr "Responsável: {}"
+
+msgid "Parents: {}"
+msgstr "Responsáveis: {}"
+
+# The "Parental code" row of the first page, once a code is chosen, then before
+msgid "Chosen. It gives more time on a child’s account, without your password."
+msgstr "Escolhido. Ele dá mais tempo na conta de uma criança, sem a sua senha."
+
+msgid "To give more time on a child’s account without typing your password there."
+msgstr "Para dar mais tempo na conta de uma criança sem digitar ali a sua senha."
 
 msgid "Choose a parental code"
 msgstr "Escolher um código dos responsáveis"

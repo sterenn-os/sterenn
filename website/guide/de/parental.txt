@@ -9,7 +9,7 @@ Um den **Jugendschutz** zu öffnen, klicken Sie im **Kontrollzentrum** auf seine
 
 Auf jedem anderen Konto, dem eines Erwachsenen oder eines Kindes, öffnet sich der Jugendschutz gesperrt: Ein Elternteil klickt auf **Entsperren…** und gibt sein Passwort ein. Nach einigen Minuten sperrt er sich wieder.
 
-!shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und Alex unter Weitere Konten. | Die Startseite des Jugendschutzes.
+!shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und den Elterncode unter Elternteil: Alex. | Die Startseite des Jugendschutzes.
 
 Unter dem Namen jedes Kindes: die heutige Bildschirmzeit, dann der Webfilter, die erlaubten Apps und die Schlafenszeit des Abends. Was zu prüfen ist, steht oben auf der Seite (siehe [Die Einrichtung der Familie prüfen](#checkup)).
 
@@ -107,13 +107,13 @@ Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszei
 Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.
 
 ### Mit einem Elterncode
-Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** neben **Elterncode**, unter den Namen der Eltern, auf **Auswählen…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
 
 !shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Passwort eines Elternteils verwenden, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
 
 Nach 3 falschen Codes oder Passwörtern folgt eine Wartezeit vor dem nächsten Versuch, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 
-Code vergessen oder lieber einen anderen? Klicken Sie wieder auf **Elterncode…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
+Code vergessen oder lieber einen anderen? Klicken Sie neben **Elterncode** auf **Ändern…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
 
 ## Die genutzte Zeit sehen {#history | Genutzte Zeit}
 Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
@@ -133,13 +133,12 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 - Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft.
 - Kein Terminal unter den Apps, die ein Kind benutzen darf.
 - Der Webfilter läuft für jedes Kind, das ihn hat.
-- Eine aktuelle Sicherung Ihrer eigenen Dateien.
 - Die falschen Elterncodes des Tages.
 - Ein in der letzten Woche vorgestelltes Datum, mit der darunter genutzten Zeit.
 
 !shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
-Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Den Start des Computers (ein BIOS-Passwort, kein Start von USB) stellen Sie selbst ein: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
+Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Darunter zeigt die Seite auch die Sicherung Ihrer eigenen Dateien und erinnert daran, dass Sie den Start des Computers (ein BIOS-Passwort, kein Start von USB) selbst einstellen: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
 
 ## Was Ihr Kind sieht {#child-view | Was das Kind sieht}
 Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.

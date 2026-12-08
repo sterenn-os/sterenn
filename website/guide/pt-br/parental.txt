@@ -9,7 +9,7 @@ Para abrir o **Controle parental**, clique na linha dele em **Seu computador**, 
 
 Em qualquer outra conta, de um adulto ou de uma criança, o Controle parental abre bloqueado: um responsável clica em **Desbloquear…** e digita a senha dele. Ele volta a se bloquear alguns minutos depois.
 
-!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e Alex em Outras contas. | O início do Controle parental.
+!shot parental-home | Controle parental: Léa em Contas infantis, com o tempo de tela de hoje e o filtro da web, os aplicativos e a hora de dormir dela, depois um botão para adicionar uma criança, e o código dos responsáveis em Responsável: Alex. | O início do Controle parental.
 
 Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da web, os aplicativos permitidos e a hora de dormir da noite. O que precisa ser verificado aparece no alto da página (veja [Verificar a configuração da família](#checkup)).
 
@@ -107,13 +107,13 @@ Quando o tempo dado passa da hora de dormir, **Respeitar a hora de dormir** esco
 A sessão da criança está fechada, ou você não está ao lado dela? Em **Controle parental**, clique na criança e depois em **Mais tempo…** no alto. A mesma janela se abre, e você confirma com sua senha.
 
 ### Com um código dos responsáveis
-Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Código dos responsáveis…** no alto e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
+Para não digitar sua senha na frente da criança, escolha um código dos responsáveis: em **Controle parental**, clique em **Escolher…** ao lado de **Código dos responsáveis**, abaixo do nome dos responsáveis, e digite duas vezes de 4 a 6 algarismos. Depois, um responsável digita esse código na janela da criança, após **Dar 30 min**. Esqueceu o código? **Usar a senha de um responsável**, abaixo do campo, pede sua senha no lugar. O código só dá mais tempo: mudar uma regra continua pedindo sua senha.
 
 !shot parental-code | Código dos responsáveis, para dar 30 min a Tom: um campo para o código, Usar a senha de um responsável, Voltar e Confirmar. | Um responsável digita o código na tela da criança.
 
 Depois de 3 códigos ou senhas errados, é preciso esperar para tentar de novo, cada vez mais: 15 min, depois 30 min, até um dia. A verificação da família mostra os códigos errados do dia.
 
-Esqueceu o código ou quer outro? Clique de novo em **Código dos responsáveis…** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
+Esqueceu o código ou quer outro? Clique em **Alterar…** ao lado de **Código dos responsáveis** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
 
 ## Ver o tempo usado {#history | Tempo usado}
 A aba **Histórico** guarda um ano de tempo de tela.
@@ -133,13 +133,12 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 - O serviço que conta o tempo de tela e aplica as regras, funcionando.
 - Nenhum terminal entre os aplicativos que uma criança pode usar.
 - O filtro da web funcionando para cada criança que o tem.
-- Um backup recente dos seus próprios arquivos.
 - Os códigos dos responsáveis errados do dia.
 - Uma data adiantada na última semana, com o tempo usado com essa data.
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
-Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. A inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
+Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. Abaixo, a página também mostra o backup dos seus próprios arquivos e lembra que a inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
 
 ## O que a criança vê {#child-view | O que a criança vê}
 As regras não são surpresa para a criança: o computador as explica com palavras simples.

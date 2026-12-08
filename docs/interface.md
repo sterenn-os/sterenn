@@ -62,6 +62,10 @@ Few sizes, so that the windows of the product line up:
   caption, on the left; a button at its right (help, More time…) is
   lined up with the title. However many lines the caption has, the
   picture, the title and the button stay in the same place.
+- That button is the page's everyday action, and the only one there. A
+  setting done once (the parental code) is a row of the page, and an
+  action that ends something (removing a child's rules) a row at the end
+  of the section it belongs to.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - Rows are COSMIC settings sections: the title in semibold
