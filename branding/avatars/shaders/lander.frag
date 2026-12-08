@@ -107,7 +107,8 @@ void main() {
   // the hard light of a low Sun, from the left
   LDIR = normalize(vec3(-.78, .25, .42));
   KEYC = vec3(1., .97, .92) * 2.3;
-  vec3 col = deepSky(uv, .8) * .6;
+  // the black sky of the Moon; a veil of gas only far from the lander
+  vec3 col = vec3(.004, .004, .012) + starDust(uv) + deepSky(uv, 1.) * .6 * smoothstep(.55, 1.15, length(uv - vec2(C.x, .3)));
   // the Earth: its lands and seas under clouds, a thin blue air, its night
   float er = length(uv - HOME.xy);
   col += hex(0x6fb4ff) * exp(-max(er - HOME.z, 0.) / .016) * .7 * sat(dot(normalize(uv - HOME.xy), LDIR.xy) + .7);
@@ -129,7 +130,7 @@ void main() {
     // each fold of a hill turns to the Sun or away from it
     float fold = fbm(vec3(x * 2.5 + (uv.y - top) * 6., (uv.y - top) * 14., k), 4);
     float lit = smoothstep(.3, .62, fold + .35 * (fbm(vec3(x - .12, 4. + k, 0.), 2) - fbm(vec3(x + .12, 4. + k, 0.), 2)) / .24 * .2);
-    vec3 hill = hex(0xa3a19b) * (.05 + 1.2 * lit) * (.85 + .3 * fbm(vec3(uv * 40., k + 3.), 3));
+    vec3 hill = hex(0xa3a19b) * (.04 + .7 * lit) * (.85 + .3 * fbm(vec3(uv * 40., k + 3.), 3));
     col = mix(col, hill, smoothstep(.003, -.003, uv.y - top));
   }
   vec2 hit = march(ro, rd);
@@ -171,10 +172,13 @@ void main() {
     else if (hit.y == 6.) m = Mat(hex(0xe2e1dc), .45, 0., vec3(0));
     else {
       float stone = step(rocks(p), soil(p));
-      vec3 dust = hex(0x84827d) * (.5 + .7 * fbm(vec3(p.xz * 2.4, 0.), 5)) * (.8 + .4 * fbm(vec3(p.xz * 30., 2.), 3));
+      // dark ground, as the Moon's is: the gold legs stand out from it
+      vec3 dust = hex(0x84827d) * .62 * (.5 + .7 * fbm(vec3(p.xz * 2.4, 0.), 5)) * (.8 + .4 * fbm(vec3(p.xz * 30., 2.), 3));
       // the engine swept the dust away under the lander
       dust *= 1. + .25 * smoothstep(.75, .1, length(q.xz));
       m = Mat(mix(dust, hex(0x5d5c5a) * (.7 + .6 * vnoise(p * 60.)), stone), .95, 0., vec3(0));
+      // the edge light of the sky would pale the ground seen so low
+      RIMC = mix(vec3(.75, .86, 1.), SKY_IN * 2.4 + .2, .55) * .25;
     }
     col = light(p, n, v, m);
   }

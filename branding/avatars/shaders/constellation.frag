@@ -11,18 +11,19 @@ float seg(vec2 p, vec2 a, vec2 b) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .45) * .85;
+  vec3 col = deepSky(uv, .35) * .7;
   // a band of faint stars and dust across the sky
   float band = exp(-pow((uv.y - uv.x * .55 + .15 + .12 * (fbm(vec3(uv * 2., 3.), 4) - .5)) / .42, 2.));
   col += hex(0x9fe0e8) * band * (.05 + .16 * fbm(vec3(uv * 5., 1.), 6));
-  col += (starfield(uv, 15., .22, 7.) * .4 + starfield(uv + 2., 27., .25, 9.) * .25) * (.5 + band);
+  col += (starfield(uv, 15., .22, 7.) * .4 + starfield(uv + 2., 27., .25, 9.) * .25) * (.5 + band) * .55;
   float d = min(min(min(seg(uv, place(0), place(1)), seg(uv, place(1), place(2))), min(seg(uv, place(2), place(3)), seg(uv, place(3), place(0)))),
                 min(min(seg(uv, place(3), place(4)), seg(uv, place(4), place(5))), seg(uv, place(5), place(6))));
-  col += hex(0xbfefff) * smoothstep(.008, .003, d) * .6;
+  // lines thick enough to be seen on a small picture
+  col += hex(0xbfefff) * smoothstep(.0105, .0045, d) * .7;
   for (int i = 0; i < 7; i++) {
     vec2 p = uv - place(i);
     float b = pow(2.512, 2.2 - MAG[i]), r = length(p);
-    float core = exp(-r * r / (.0005 * b)), glow = exp(-r / (.03 * sqrt(b)));
+    float core = exp(-r * r / (.00075 * b)), glow = exp(-r / (.032 * sqrt(b)));
     float spike = exp(-abs(p.x) / .003) * exp(-abs(p.y) / (.035 * b)) + exp(-abs(p.y) / .003) * exp(-abs(p.x) / (.035 * b));
     vec3 tint = i == 0 ? hex(0xffc98a) : hex(0xaee6ff);
     col += vec3(1., .98, .95) * core * 4. + tint * (glow * .55 + spike * .5) * b;

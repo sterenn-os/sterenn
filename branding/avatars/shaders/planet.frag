@@ -21,6 +21,7 @@ vec3 ringColor(float rho) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
+  HOLD = vec3(0., 0., .85); TONE = -.4;
   vec3 col = backdrop(uv);
   vec3 L = normalize(SUN + vec3(.0, .05, .1));
   // the planet's axis, tipped towards the viewer and to the right
