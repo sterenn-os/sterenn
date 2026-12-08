@@ -9,7 +9,7 @@ Um den **Jugendschutz** zu öffnen, klicken Sie im **Kontrollzentrum** auf seine
 
 Auf jedem anderen Konto, dem eines Erwachsenen oder eines Kindes, öffnet sich der Jugendschutz gesperrt: Ein Elternteil klickt auf **Entsperren…** und gibt sein Passwort ein. Nach einigen Minuten sperrt er sich wieder.
 
-!shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und Alex unter Weitere Konten. | Die Startseite des Jugendschutzes.
+!shot parental-home | Jugendschutz: Léa unter Kinderkonten, mit der heutigen Bildschirmzeit und ihrem Webfilter, ihren Apps und ihrer Schlafenszeit, dann eine Schaltfläche, um ein Kind hinzuzufügen, und den Elterncode unter Elternteil: Alex. | Die Startseite des Jugendschutzes.
 
 Unter dem Namen jedes Kindes: die heutige Bildschirmzeit, dann der Webfilter, die erlaubten Apps und die Schlafenszeit des Abends. Was zu prüfen ist, steht oben auf der Seite (siehe [Die Einrichtung der Familie prüfen](#checkup)).
 
@@ -53,11 +53,12 @@ Das Kind wird gewarnt, bevor sich die Sitzung schließt, wie bei der Bildschirmz
 Der Reiter **Internet** legt fest, was das Kind öffnen kann, in jedem Browser und jeder App.
 
 - **Ungeeignete Websites sperren** ist von Anfang an eingeschaltet: Inhalte für Erwachsene, Glücksspiel und schädliche Websites sind gesperrt, und SafeSearch wird erzwungen.
-- **Gesperrte Websites** fügt eigene Websites hinzu. Die fertige Liste **Soziale Netzwerke** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
+- **Soziale Netzwerke sperren** sperrt TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit und weitere, Websites und Apps.
+- **Weitere gesperrte Websites** fügt eigene Websites hinzu. Eine Meldung sagt dem Kind, wenn es eine Website öffnen will, die Sie gesperrt haben.
 - **Ausnahmen vom Filter** lässt eine Website durch, die der Filter irrtümlich sperrt.
-- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
+- **Nur erlaubte Websites**, für die Jüngsten: Das Kind öffnet nur die Websites Ihrer Liste, eingestellt unter **Erlaubte Websites** gleich darunter. Die Websites unter **Kürzlich gesperrt** kommen mit einem Klick dazu. Onlinespiele, Videoanrufe und VPNs funktionieren nicht. Eine Meldung sagt dem Kind, wenn eine Website nicht auf Ihrer Liste steht.
 
-!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Ausnahmen vom Filter, Nur erlaubte Websites und Gesperrte Websites. | Der Reiter Internet eines Kindes.
+!shot parental-internet | Der Reiter Internet von Léa: Ungeeignete Websites sperren ist eingeschaltet, dann Soziale Netzwerke sperren, Weitere gesperrte Websites, Ausnahmen vom Filter und, für die Jüngsten, Nur erlaubte Websites. | Der Reiter Internet eines Kindes.
 
 Eine Website wird mit allen ihren Adressen gesperrt: `youtube.com` sperrt auch `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Mit **Von Eltern freigegebene Apps** nutzt das Kind nur die Apps, die Sie angeha
 
 1. Öffnen Sie auf der Seite des Kindes den Reiter **Apps**.
 2. Klicken Sie neben **Erlaubte Apps** auf **Auswählen…**.
-3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller.
+3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller. Eine App bleibt an ihrem Platz, bis die Liste wieder geöffnet wird.
 
-!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann Ordner „Familie“ und Ein Handy verbinden. | Der Reiter Apps eines Kindes.
+!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann unter Konto von Léa Ordner „Familie“, Ein Handy verbinden und Regeln entfernen. | Der Reiter Apps eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -104,16 +105,16 @@ Das Kind bittet darum, und ein Elternteil gibt die Zeit am Computer des Kindes o
 Reicht die gegebene Zeit über die Schlafenszeit hinaus, bestimmt **Schlafenszeit einhalten**, ob sich die Sitzung trotzdem zur Schlafenszeit schließt.
 
 ### Von Ihrem Konto aus
-Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dasselbe Fenster öffnet sich, und Sie bestätigen mit Ihrem Passwort.
+Die Sitzung des Kindes ist geschlossen, oder Sie sind nicht bei ihm? Klicken Sie in **Jugendschutz** auf das Kind und dann oben auf **Mehr Zeit…**. Dieselbe Auswahl öffnet sich über der Seite des Kindes, und Sie bestätigen mit Ihrem Passwort.
 
 ### Mit einem Elterncode
-Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** oben auf **Elterncode…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
+Damit Sie Ihr Passwort nicht vor dem Kind eintippen, wählen Sie einen Elterncode: Klicken Sie in **Jugendschutz** neben **Elterncode**, unter den Namen der Eltern, auf **Auswählen…** und tippen Sie zweimal 4 bis 6 Ziffern ein. Ein Elternteil tippt diesen Code dann im Fenster des Kindes ein, nach **30 Min. gewähren**. Code vergessen? **Passwort eines Elternteils verwenden** unter dem Feld fragt stattdessen nach Ihrem Passwort. Der Code gibt nur mehr Zeit: Eine Regel zu ändern fragt weiterhin nach Ihrem Passwort.
 
 !shot parental-code | Elterncode, um Tom 30 Min. zu gewähren: ein Feld für den Code, Passwort eines Elternteils verwenden, Zurück und Bestätigen. | Ein Elternteil tippt den Code auf dem Bildschirm des Kindes ein.
 
 Nach 3 falschen Codes oder Passwörtern folgt eine Wartezeit vor dem nächsten Versuch, jedes Mal länger: 15 Min., dann 30 Min., bis zu einem Tag. Der Familien-Check zeigt die falschen Codes des Tages.
 
-Code vergessen oder lieber einen anderen? Klicken Sie wieder auf **Elterncode…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
+Code vergessen oder lieber einen anderen? Klicken Sie neben **Elterncode** auf **Ändern…** und tippen Sie zweimal einen neuen ein. Mit **Code entfernen** gilt wieder nur das Passwort.
 
 ## Die genutzte Zeit sehen {#history | Genutzte Zeit}
 Der Reiter **Verlauf** bewahrt ein Jahr Bildschirmzeit auf.
@@ -133,13 +134,12 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 - Der Dienst, der die Bildschirmzeit zählt und die Regeln anwendet, läuft.
 - Kein Terminal unter den Apps, die ein Kind benutzen darf.
 - Der Webfilter läuft für jedes Kind, das ihn hat.
-- Eine aktuelle Sicherung Ihrer eigenen Dateien.
 - Die falschen Elterncodes des Tages.
 - Ein in der letzten Woche vorgestelltes Datum, mit der darunter genutzten Zeit.
 
 !shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
-Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Den Start des Computers (ein BIOS-Passwort, kein Start von USB) stellen Sie selbst ein: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
+Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Darunter zeigt die Seite auch die Sicherung Ihrer eigenen Dateien und erinnert daran, dass Sie den Start des Computers (ein BIOS-Passwort, kein Start von USB) selbst einstellen: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
 
 ## Was Ihr Kind sieht {#child-view | Was das Kind sieht}
 Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.
@@ -157,8 +157,8 @@ Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der
 ## Wenn ein Kind groß wird {#grown-up | Ein Kind wird groß}
 Ein groß gewordenes Kind kann sein Konto ohne die Regeln behalten.
 
-1. Klicken Sie oben auf der Seite des Kindes auf **Kein Kind mehr…**.
-2. Lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
+1. Öffnen Sie auf der Seite des Kindes den Reiter **Apps**: **Regeln entfernen** ist seine letzte Zeile, unter dem Konto des Kindes.
+2. Klicken Sie auf **Entfernen…**, lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
 
 Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugebende Apps. Seine Regeln, seine Bildschirmzeit und sein Verlauf werden gelöscht. Das Konto, seine Dateien und seine Apps bleiben.
 

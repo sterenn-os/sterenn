@@ -244,7 +244,7 @@ fn bar<'a>(width: f32, height: f32, fill: Fill, corners: [bool; 2]) -> Element<'
             let cosmic = theme.cosmic();
             let color = match fill {
                 Fill::Accent => cosmic.accent_color(),
-                Fill::Over => cosmic.warning_color(),
+                Fill::Over => style::over_color(theme),
                 Fill::Faint => {
                     let mut color = cosmic.on_bg_color();
                     color.alpha = 0.15;
@@ -263,10 +263,10 @@ fn bar<'a>(width: f32, height: f32, fill: Fill, corners: [bool; 2]) -> Element<'
         .into()
 }
 
-/// A caption in the warning color (bold for a bar's value)
+/// A caption for time past the limit (bold for a bar's value)
 fn over_caption<'a>(caption: String, bold: bool) -> Element<'a, Message> {
     let style = |theme: &cosmic::Theme| cosmic::iced::widget::text::Style {
-        color: Some(theme.cosmic().warning_color().into()),
+        color: Some(style::over_color(theme).into()),
         ..Default::default()
     };
     if bold {
@@ -421,7 +421,7 @@ impl App {
                 });
             }
             let height = (slot.seconds as f32 / highest * HEIGHT).max(4.0);
-            // The time past the limit on top, in the warning color
+            // The time past the limit on top, in yellow
             let over_height = (slot.over as f32 / highest * HEIGHT).min(height);
             column = if over_height >= 1.0 {
                 column.push(

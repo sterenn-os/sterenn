@@ -1,5 +1,5 @@
-// Parental controls: "End of screen time", in a child's Screen time tab:
-// what happens once the screen time is used up. The session closes, or it
+// Parental controls: "When screen time is up", in a child's Screen time
+// tab: what happens once the screen time is used up. The session closes, or it
 // stays open with only the applications and the sites picked for school, or
 // it stays open and the child is only told (for teenagers); bedtime closes
 // it all the same. The service applies it (parental_daemon.rs), the child is
@@ -30,7 +30,7 @@ fn limit_end_caption(end: LimitEnd) -> &'static str {
 }
 
 impl App {
-    /// The "End of screen time" section
+    /// The "When screen time is up" section (its row names it: no title)
     pub(super) fn school_section<'a>(
         &'a self,
         account: &Account,
@@ -62,7 +62,7 @@ impl App {
             space_xs,
             ..
         } = theme::spacing();
-        let mut section = settings::section().title(tr("End of screen time")).add(
+        let mut section = settings::section().add(
             widget::column::with_capacity(5)
                 .push(style::row_title(tr("When screen time is up")))
                 .push(widget::space::vertical().height(space_xs))

@@ -9,7 +9,7 @@ Para abrir **Control parental**, haz clic en su línea en **Tu ordenador**, en e
 
 En cualquier otra cuenta, la de un adulto o la de un niño, Control parental se abre bloqueado: un padre o una madre hace clic en **Desbloquear…** y escribe su contraseña. Se vuelve a bloquear unos minutos después.
 
-!shot parental-home | Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy y su filtro web, sus aplicaciones y su hora de dormir, luego un botón para añadir un niño, y Alex en Otras cuentas. | El inicio de Control parental.
+!shot parental-home | Control parental: Léa en Cuentas infantiles, con el tiempo de pantalla de hoy y su filtro web, sus aplicaciones y su hora de dormir, luego un botón para añadir un niño, y el código parental en Padre o madre: Alex. | El inicio de Control parental.
 
 Bajo el nombre de cada niño: el tiempo de pantalla de hoy, luego el filtro web, las aplicaciones permitidas y la hora de dormir de esa noche. Lo que hay que revisar aparece arriba de la página (consulta [Revisar la configuración de la familia](#checkup)).
 
@@ -53,11 +53,12 @@ El niño recibe un aviso antes de que se cierre la sesión, como con el tiempo d
 La pestaña **Internet** fija lo que el niño puede abrir, en todos los navegadores y todas las aplicaciones.
 
 - **Bloquear sitios web inapropiados** está activado desde el principio: el contenido para adultos, las apuestas y los sitios maliciosos quedan bloqueados, y la búsqueda segura es obligatoria.
-- **Sitios bloqueados** añade tus propios sitios. La lista ya preparada **Redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
+- **Bloquear las redes sociales** bloquea TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit y otras, sitios web y aplicaciones.
+- **Otros sitios bloqueados** añade tus propios sitios. Un mensaje avisa al niño cuando intenta abrir un sitio que has bloqueado.
 - **Excepciones al filtro** deja pasar un sitio que el filtro bloquea por error.
-- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
+- **Solo sitios permitidos**, para los más pequeños: el niño solo abre los sitios de tu lista, que se ajusta en **Sitios permitidos** justo debajo. Los sitios **Bloqueados hace poco** se añaden con un clic. Los juegos en línea, las videollamadas y las VPN no funcionan. Un mensaje avisa al niño cuando un sitio no está en tu lista.
 
-!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Excepciones al filtro, Solo sitios permitidos y Sitios bloqueados. | La pestaña Internet de un niño.
+!shot parental-internet | La pestaña Internet de Léa: Bloquear sitios web inapropiados está activado, luego Bloquear las redes sociales, Otros sitios bloqueados, Excepciones al filtro y, para los más pequeños, Solo sitios permitidos. | La pestaña Internet de un niño.
 
 Un sitio se bloquea con todas sus direcciones: `youtube.com` también bloquea `m.youtube.com`.
 
@@ -66,9 +67,9 @@ Con **Aplicaciones validadas por un padre o una madre**, el niño solo usa las a
 
 1. En la página del niño, abre la pestaña **Aplicaciones**.
 2. Haz clic en **Elegir…** junto a **Aplicaciones permitidas**.
-3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido.
+3. Marca las aplicaciones que quieres permitir y desmarca las demás. **Permitir todas** y **Bloquear todas** van más rápido. Cada aplicación se queda en su sitio hasta que vuelves a abrir la lista.
 
-!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego Carpeta Familia y Vincular un móvil. | La pestaña Aplicaciones de un niño.
+!shot parental-apps | La pestaña Aplicaciones de Léa: las aplicaciones validadas por un padre o una madre, con Elegir…, luego, en La cuenta de Léa, Carpeta Familia, Vincular un móvil y Quitar las reglas. | La pestaña Aplicaciones de un niño.
 
 Una aplicación instalada más tarde queda bloqueada hasta que la marques, e instalar una aplicación pide la contraseña de un padre o una madre. Los programas descargados (AppImage, archivos ejecutables) y los scripts no se ejecutan en la cuenta de un niño.
 
@@ -104,16 +105,16 @@ El niño lo pide, y un padre o una madre se lo da en el ordenador del niño, o d
 Cuando el tiempo dado pasa de la hora de dormir, **Respetar la hora de dormir** elige si la sesión se cierra igualmente a la hora de dormir.
 
 ### Desde tu cuenta
-¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Se abre la misma ventana, y confirmas con tu contraseña.
+¿La sesión del niño está cerrada, o no estás a su lado? En **Control parental**, haz clic en el niño y luego en **Más tiempo…** arriba. Las mismas opciones se abren sobre la página del niño, y confirmas con tu contraseña.
 
 ### Con un código parental
-Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Código parental…** arriba y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. ¿Olvidaste el código? **Usar la contraseña de un padre o una madre**, bajo el campo, pide tu contraseña en su lugar. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
+Para no escribir tu contraseña delante del niño, elige un código parental: en **Control parental**, haz clic en **Elegir…** junto a **Código parental**, bajo el nombre de los padres, y escribe dos veces de 4 a 6 cifras. Después, un padre o una madre escribe ese código en la ventana del niño, tras **Dar 30 min**. ¿Olvidaste el código? **Usar la contraseña de un padre o una madre**, bajo el campo, pide tu contraseña en su lugar. El código solo da más tiempo: cambiar una regla sigue pidiendo tu contraseña.
 
 !shot parental-code | Código parental, para dar 30 min a Tom: un campo para el código, Usar la contraseña de un padre o una madre, Atrás y Confirmar. | Un padre o una madre escribe el código en la pantalla del niño.
 
 Tras 3 códigos o contraseñas incorrectos, hay que esperar antes de volver a intentarlo, cada vez más: 15 min, luego 30 min, hasta un día. La revisión familiar muestra los códigos incorrectos del día.
 
-¿Olvidaste el código o prefieres otro? Haz clic otra vez en **Código parental…** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
+¿Olvidaste el código o prefieres otro? Haz clic en **Modificar…** junto a **Código parental** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
 
 ## Ver el tiempo usado {#history | Tiempo usado}
 La pestaña **Historial** guarda un año de tiempo de pantalla.
@@ -133,13 +134,12 @@ Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos ha
 - El servicio que cuenta el tiempo de pantalla y aplica las reglas, en marcha.
 - Ninguna terminal entre las aplicaciones que un niño puede usar.
 - El filtro web funcionando para cada niño que lo tiene.
-- Una copia de seguridad reciente de tus propios archivos.
 - Los códigos parentales incorrectos del día.
 - Una fecha adelantada en la última semana, con el tiempo usado con esa fecha.
 
 !shot parental-checkup | La revisión familiar: primero los puntos que revisar, cada uno con su botón, luego lo que está en orden y el arranque del ordenador. | La revisión familiar.
 
-Cada punto que revisar tiene su botón, por ejemplo **Bloquearla** para una terminal. El arranque del ordenador (una contraseña de la BIOS, sin arranque desde USB) lo ajustas tú: consulta [Lo que el control parental no puede impedir](#limits).
+Cada punto que revisar tiene su botón, por ejemplo **Bloquearla** para una terminal. Debajo, la página muestra también la copia de seguridad de tus propios archivos, y recuerda que el arranque del ordenador (una contraseña de la BIOS, sin arranque desde USB) lo ajustas tú: consulta [Lo que el control parental no puede impedir](#limits).
 
 ## Lo que ve tu hijo {#child-view | Lo que ve el niño}
 Las reglas no son una sorpresa para el niño: el ordenador se las explica con palabras sencillas.
@@ -157,8 +157,8 @@ Cuando se acaba el tiempo o llega la hora de dormir, la sesión se cierra, y la 
 ## Cuando un niño crece {#grown-up | Un niño crece}
 Un niño que ya es mayor puede conservar su cuenta sin las reglas.
 
-1. Haz clic en **Ya no es un niño…**, arriba de la página del niño.
-2. Lee lo que cambia y haz clic en **Quitar las reglas**.
+1. En la página del niño, abre la pestaña **Aplicaciones**: **Quitar las reglas** es su última fila, bajo la cuenta del niño.
+2. Haz clic en **Quitar…**, lee lo que cambia y haz clic en **Quitar las reglas**.
 
 La cuenta pasa a ser una cuenta estándar, sin límite de tiempo, sin filtro y sin aplicaciones que validar. Sus reglas, su tiempo de pantalla y su historial se borran. La cuenta, sus archivos y sus aplicaciones se quedan.
 

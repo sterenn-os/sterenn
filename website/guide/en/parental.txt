@@ -9,7 +9,7 @@ To open **Parental controls**, click its line on **Your computer**, in **Control
 
 On any other account, an adult's or a child's, Parental controls open locked: a parent clicks **Unlock…** and types their password. They lock again a few minutes later.
 
-!shot parental-home | Parental controls: Léa under Child accounts, with today's screen time and her web filter, apps and bedtime, then a button to add a child, and Alex under Other accounts. | The home of Parental controls.
+!shot parental-home | Parental controls: Léa under Child accounts, with today's screen time and her web filter, apps and bedtime, then a button to add a child, and the parental code under Parent: Alex. | The home of Parental controls.
 
 Under each child's name: today's screen time, then the web filter, the apps allowed and tonight's bedtime. What needs checking shows at the top of the page (see [Check the family's setup](#checkup)).
 
@@ -53,11 +53,12 @@ The child is warned before the session closes, as for screen time. Remind them t
 The **Internet** tab sets what the child can open, in every browser and every app.
 
 - **Block unsuitable websites** is on from the start: adult content, gambling and malicious sites are blocked, and safe search is forced.
-- **Blocked sites** adds sites of your own. The ready-made list **Social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps. A message tells the child when they try to open a site you blocked.
+- **Block social networks** blocks TikTok, Instagram, Snapchat, Facebook, X, Discord, Reddit and others, websites and apps.
+- **Other blocked sites** adds sites of your own. A message tells the child when they try to open a site you blocked.
 - **Filter exceptions** lets through a site the filter blocks by mistake.
-- **Only allowed sites**, for the youngest: the child opens only the sites of your list. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. A message tells the child when a site is not on your list.
+- **Only allowed sites**, for the youngest: the child opens only the sites of your list, set in **Allowed sites** just below. The sites **Recently blocked** go on the list in one click. Online games, video calls and VPNs do not work. A message tells the child when a site is not on your list.
 
-!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Filter exceptions, Only allowed sites and Blocked sites. | A child's Internet tab.
+!shot parental-internet | Léa's Internet tab: Block unsuitable websites is on, then Block social networks, Other blocked sites, Filter exceptions and, for the youngest, Only allowed sites. | A child's Internet tab.
 
 A site is blocked with all its addresses: `youtube.com` also blocks `m.youtube.com`.
 
@@ -66,9 +67,9 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 
 1. On the child's page, open the **Applications** tab.
 2. Click **Choose…** next to **Allowed applications**.
-3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster.
+3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster. An app stays in its place until the list opens again.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then Family folder and Link a phone. | A child's Applications tab.
+!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone and Remove the rules. | A child's Applications tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
@@ -104,16 +105,16 @@ The child asks, and a parent gives it on the child's computer, or from their own
 When the time given goes past bedtime, **Keep to bedtime** chooses whether the session still closes at bedtime.
 
 ### From your account
-The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same window opens, and you confirm with your password.
+The child's session is closed, or you are not next to them? In **Parental controls**, click the child, then **More time…** at the top. The same choices open over the child's page, and you confirm with your password.
 
 ### With a parental code
-So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Parental code…** at the top, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**. Forgot it? **Use a parent's password**, under the field, asks for your password instead. The code only gives more time: changing a rule still asks for your password.
+So as not to type your password in front of the child, choose a parental code: in **Parental controls**, click **Choose…** next to **Parental code**, under the parents' names, then type 4 to 6 digits twice. A parent then types this code in the child's window, after **Give 30 min**. Forgot it? **Use a parent's password**, under the field, asks for your password instead. The code only gives more time: changing a rule still asks for your password.
 
 !shot parental-code | Parental code, to give 30 min to Tom: a field for the code, Use a parent's password, Back and Confirm. | A parent types the code on the child's screen.
 
 After 3 wrong codes or passwords, the next try has to wait, longer each time: 15 min, then 30 min, up to a day. The family check-up shows the wrong codes of the day.
 
-Forgot the code, or want another one? Click **Parental code…** again and type a new one twice. **Remove the code** goes back to the password alone.
+Forgot the code, or want another one? Click **Change…** next to **Parental code** and type a new one twice. **Remove the code** goes back to the password alone.
 
 ## See the time spent {#history | Time spent}
 The **History** tab keeps a year of screen time.
@@ -133,13 +134,12 @@ At the top of the home of **Parental controls**, a card shows how many points to
 - The service that counts the screen time and applies the rules: it must be running.
 - No terminal among the apps a child may use.
 - The web filter running for each child who has it.
-- A recent backup of your own files.
 - The wrong parental codes of the day.
 - A date moved forward in the last week, with the time used under it.
 
 !shot parental-checkup | The family check-up: the points to check first, each with its button, then what is in order and the computer's start. | The family check-up.
 
-Each point to check has its button, for example **Block it** for a terminal. The computer's start (a BIOS password, no starting from USB) is for you to set: see [What parental controls cannot stop](#limits).
+Each point to check has its button, for example **Block it** for a terminal. Below them, the page also shows the backup of your own files, and reminds you that the computer's start (a BIOS password, no starting from USB) is for you to set: see [What parental controls cannot stop](#limits).
 
 ## What your child sees {#child-view | What the child sees}
 The rules are no surprise for the child: the computer explains them in simple words.
@@ -157,8 +157,8 @@ When the time is up or it is bedtime, the session closes, and the login screen s
 ## When a child grows up {#grown-up | A child grows up}
 A child who has grown up can keep their account without the rules.
 
-1. Click **No longer a child…** at the top of the child's page.
-2. Read what changes, then click **Remove the rules**.
+1. On the child's page, open the **Applications** tab: **Remove the rules** is its last row, under the child's account.
+2. Click **Remove…**, read what changes, then click **Remove the rules**.
 
 The account becomes a standard account, with no time limit, no filter and no apps to validate. Its rules, screen time and history are deleted. The account, its files and its apps stay.
 

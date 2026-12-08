@@ -45,6 +45,7 @@ impl App {
                     .add(titled(
                         tr("Name"),
                         style::text_field(tr("Name"), &self.name)
+                            .id(field_id())
                             .on_input(Message::Name)
                             .width(Length::Fixed(280.0)),
                     ))
@@ -81,16 +82,14 @@ impl App {
             // an application does not open
             .push(
                 settings::section()
-                    .add(settings::item_row(vec![two_lines(
-                        tr("To start with"),
-                        starting_rules(),
-                    )]))
+                    .add(settings::item_row(vec![starting_rules()]))
                     .add(self.kids_row()),
             )
             .push(
-                widget::row::with_capacity(2)
+                widget::row::with_capacity(3)
                     .spacing(space_s)
-                    .push(widget::space::horizontal().width(Length::Fill))
+                    .align_y(Alignment::Center)
+                    .push(style::dim_caption(self.missing()).width(Length::Fill))
                     .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
                     .push(create),
             );
@@ -109,15 +108,45 @@ impl App {
             content.into(),
         )
     }
+
+    /// What Create still waits for, said beside it (nothing once it can run)
+    fn missing(&self) -> &'static str {
+        match (self.name.trim().is_empty(), self.password.is_empty()) {
+            (true, true) => tr("The name and the password are missing."),
+            (true, false) => tr("The name is missing."),
+            (false, true) => tr("The password is missing."),
+            (false, false) => "",
+        }
+    }
 }
 
-/// The rules a new child account gets, in a sentence
-fn starting_rules() -> String {
+/// The rules a new child account gets, one short line each
+fn starting_rules<'a>() -> Element<'a, Message> {
     let rules = Rules::default();
-    tr("{weekdays} a day ({weekend} at the weekend), no computer from {start} to {end} ({late} on Friday and Saturday), unsuitable websites blocked, only the usual applications. Everything can be changed afterwards.")
+    let day = tr("{weekdays} a day, {weekend} at the weekend.")
         .replace("{weekdays}", &duration(u64::from(rules.limits[0]) * 60))
-        .replace("{weekend}", &duration(u64::from(rules.limits[5]) * 60))
+        .replace("{weekend}", &duration(u64::from(rules.limits[5]) * 60));
+    let night = tr("No computer from {start} to {end} ({late} on Friday and Saturday).")
         .replace("{start}", &parental_rules::clock(rules.bedtime_start))
         .replace("{end}", &parental_rules::clock(rules.bedtime_end))
-        .replace("{late}", &parental_rules::clock(rules.bedtime_start_weekend))
+        .replace(
+            "{late}",
+            &parental_rules::clock(rules.bedtime_start_weekend),
+        );
+    [
+        day,
+        night,
+        tr("Unsuitable websites blocked.").to_owned(),
+        tr("Only the usual applications.").to_owned(),
+        tr("Everything can be changed afterwards, on the child’s page.").to_owned(),
+    ]
+    .into_iter()
+    .fold(
+        widget::column::with_capacity(6)
+            .spacing(2)
+            .width(Length::Fill)
+            .push(style::row_title(tr("To start with"))),
+        |column, line| column.push(style::dim_caption(line)),
+    )
+    .into()
 }
