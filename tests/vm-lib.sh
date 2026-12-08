@@ -2165,7 +2165,7 @@ time_over_checks() {
     # warning goes
     set_used 2700
     wait_for 30 "! pgrep -u ${DEMO_USER} -x notify-send" \
-        || warn "the warning of the time over stays on screen once the time is back under the limit"
+        || problem "the warning of the time over stays on screen once the time is back under the limit"
 }
 
 # The child's tour (tour_child.rs), with the test user as a child on screen:

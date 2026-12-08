@@ -121,8 +121,10 @@ pub(super) fn agent() {
                     tr("Your screen time is over").to_owned(),
                     school_body(&names, verdict.remaining.map(end_at)),
                 );
-            } else if !school {
+            } else if !school && told_school {
+                // More time given: that warning no longer holds
                 told_school = false;
+                close_warning();
             }
             if verdict.over && !told_over {
                 told_over = true;
@@ -131,8 +133,10 @@ pub(super) fn agent() {
                     tr("Your session stays open. The extra time is noted in the history.")
                         .to_owned(),
                 );
-            } else if !verdict.over {
+            } else if !verdict.over && told_over {
+                // Back under the limit (more time given): it goes too
                 told_over = false;
+                close_warning();
             }
             if let Some(remaining) = verdict.remaining.filter(|r| *r > 0) {
                 // More time given: warn again before the new end, and the
