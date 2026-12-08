@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
+# ///
 """Draw the logo mark over a rendered background, with a soft blue glow and
 a sky of small stars (night_sky.py): the arcs wallpaper. Also where the
 release wallpapers (release.py) put their name.

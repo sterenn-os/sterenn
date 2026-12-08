@@ -42,7 +42,7 @@ pub use restart::TEXTS as RESTART_TEXTS;
 mod found;
 pub use found::TEXTS as FOUND_TEXTS;
 
-const HELPER: &str = "/usr/libexec/sterenn-updates-helper";
+use crate::system::UPDATES_HELPER as HELPER;
 const RELEASES: &str = "https://github.com/sterenn-os/sterenn/releases";
 
 /// Every text, for the translation check

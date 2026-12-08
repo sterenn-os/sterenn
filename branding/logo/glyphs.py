@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1"]
+# ///
 """Write glyphs.json: the outlines of the wordmark "sterenn" and of the full
 name "Sterenn OS" (the wallpaper and the boot screen), in Manrope SemiBold
 (weight 600), each word as one SVG path laid out with the font's own spacing

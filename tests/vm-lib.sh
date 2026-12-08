@@ -2282,6 +2282,13 @@ PROBE
         || problem "the service stopped nothing as it started (the kernel's exec events)"
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g 'stopped '" | tail -n 8 || true
     vm "rm -f /home/${PARENTAL_CHILD}/game.sh /home/${PARENTAL_CHILD}/game.py ${PROBES}/nap" || true
+    # It tells the child what it stopped through runuser (parental_watch.rs),
+    # which must still work within the service's limits (its [Service] lines)
+    vm "mapfile -t limits < <(sed -n '/^\\[Service\\]/,/^\\[/p' /usr/lib/systemd/system/sterenn-parental-controls.service \
+            | grep -E '^[A-Z][A-Za-z]*=' | grep -vE '^(ExecStart|Restart|RestartSec)=') \
+        && systemd-run --quiet --wait --pipe --collect \"\${limits[@]/#/--property=}\" \
+            timeout 5 runuser -u ${PARENTAL_CHILD} -- env LANG=C true" \
+        || problem "runuser fails within the service's limits: a child would not be told what it stopped"
 
     # What would go around the filter is refused to the child: DNS to another
     # server, DNS over HTTPS to a public resolver, a VPN port, and

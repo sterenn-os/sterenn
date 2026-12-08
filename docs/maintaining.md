@@ -202,6 +202,7 @@ step. The usual causes:
 | `--check`: "Not in po/…" | An app text missing from its template or from a language | Add it to the `.pot` and every `.po` (see CONTRIBUTING.md) |
 | "texts not translated in …, add them to build_files/app_translations/…" | A new Déjà Dup or Input Remapper whose own translation lacks texts | Translate the listed texts in that `.po` file (`apply.py` explains the merge) |
 | Lint: clippy or rustfmt | A warning or unformatted Rust code | `cargo fmt`, then fix what `cargo clippy --all-targets -- -D warnings` shows |
+| Lint: ruff | A Python mistake: an unused import or variable, a name never defined | Fix what `ruff check .` shows |
 | Image build: `curl` fails on `geforcenow.flatpakrepo` (`50-services.sh`) | NVIDIA moved GeForce NOW's repository descriptor | Put the new address from NVIDIA's GeForce NOW for Linux instructions in `50-services.sh`. The image test checks that it is still signed |
 | "Check app sources" | An app left Flathub or Homebrew, or changed its id | Replace or remove it in the first-boot list or the recipe |
 | "Rust and npm advisories" (weekly, in "Check app sources"), or `cargo deny` in the Lint | A crate of a `Cargo.lock` or an npm package has a published vulnerability | See "A vulnerable crate" below |
@@ -336,7 +337,9 @@ top.
   addons.mozilla.org API key of the Mozilla account that owns the theme.
   The signed file then goes into the branch by hand (the workflow's summary
   gives the two commands). Only that account can sign new versions of the
-  theme's id.
+  theme's id. When Mozilla takes longer than a run waits (40 minutes), run
+  the workflow again on the branch: it fetches the version once approved
+  (`web-ext/signed.mjs`) instead of sending it again.
 
 ### Change the signing key
 

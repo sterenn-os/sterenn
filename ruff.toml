@@ -1,0 +1,4 @@
+# The Python scripts' check (lint.yml, tests/lint.sh): mistakes only, such as
+# an unused import or variable, or a name never defined
+[lint]
+select = ["F"]

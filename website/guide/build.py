@@ -384,7 +384,7 @@ def nav(lang, pages, current):
     """The side nav: every page, and the sections of this one"""
     w = WORDS[lang]
     # Its title is not a heading: it would come before the page's own
-    out = [f'      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">',
+    out = ['      <nav id="doc-nav" class="doc-nav" aria-labelledby="doc-nav-title">',
            f'        <p id="doc-nav-title" class="nav-title">{w["guide"]}</p>',
            "        <ul>"]
     for name, page in pages.items():

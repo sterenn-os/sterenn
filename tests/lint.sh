@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Static checks, run on pull requests (.github/workflows/lint.yml) and by
-# `just lint`; each one below says what it guards. actionlint, zizmor and
-# cargo deny only run when they are installed (the workflow runs them
+# `just lint`; each one below says what it guards. actionlint, zizmor, ruff
+# and cargo deny only run when they are installed (the workflow runs them
 # separately).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -33,6 +33,24 @@ done
 mapfile -t roots < <(printf '%s\n' "${roots[@]}" | sort -u)
 echo "rustfmt: ${#roots[@]} crate roots"
 rustfmt --edition 2024 --check "${roots[@]}"
+# What runs as root (the parental service, the Family folder, the login
+# check) is built from core/ and pam/ alone: a new crate there is code that
+# runs as root, so it is reviewed and added to this list first
+for package in core:serde_json pam:; do
+    manifest="build_files/first_steps/${package%%:*}/Cargo.toml"
+    allowed=" ${package#*:} "
+    for crate in $(awk '/^\[/ {
+            deps = /^\[(target\..*\.)?(build-)?dependencies\]$/
+            if (/^\[(target\..*\.)?(build-)?dependencies\.[^]]+\]$/) { sub(/^.*dependencies\./, ""); sub(/\]$/, ""); print }
+            next
+        }
+        deps && /^[A-Za-z0-9_-]+ *=/ { sub(/ *=.*/, ""); print }' "${manifest}"); do
+        if [[ "${allowed}" != *" ${crate} "* ]]; then
+            echo "${manifest}: ${crate} would run as root: tests/lint.sh lists the crates allowed there"
+            exit 1
+        fi
+    done
+done
 
 # The Fedora release the image is built on has a Sterenn OS release name, and
 # each name is one word without accents (build_files/release-names)
@@ -182,6 +200,10 @@ if command -v actionlint >/dev/null; then
 fi
 if command -v zizmor >/dev/null; then
     zizmor --offline --no-progress --min-severity medium .github
+fi
+# The Python scripts' mistakes (ruff.toml)
+if command -v ruff >/dev/null; then
+    ruff check --no-cache .
 fi
 # Licenses, sources and known vulnerabilities of the Rust dependencies
 # (deny.toml); needs the network

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["fonttools==4.69.1"]
+# ///
 """Write release-glyphs.json: the outlines of every release name of
 build_files/release-names in Manrope Regular, for the release wallpapers'
 corner (release.py), after "Sterenn OS" (logo/glyphs.json, SemiBold).
