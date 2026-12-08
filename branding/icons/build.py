@@ -4,9 +4,9 @@
 - places: folders (in the logo blues, with a white symbol), home, desktop,
   network and trash.
 - mimetypes: common file types (a light page in the color of its type).
-- apps: the COSMIC dock buttons, Files, Store and Settings, our launchers
-  and tours, and the apps Sterenn OS offers that Tela has none for (OFFERED),
-  so that the app lists look alike. Control Center wears the logo mark.
+- apps: the COSMIC dock buttons, our launchers and tours, the apps that
+  Tela has no icon for (OFFERED) and Mozilla's logos at the size of the
+  disks, so that the app lists look alike. Control Center wears the logo mark.
 - actions: the power menu's suspend and restart icons, like Tela's shutdown.
 
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
@@ -668,6 +668,30 @@ OFFERED = {
     "distroshelf": (DISTROSHELF, ["com.ranfdev.DistroShelf"]),
 }
 
+# Firefox and Thunderbird wear their official logos (mozilla/, Mozilla's
+# files unchanged): Mozilla's trademark rules forbid redrawing them, changing
+# their colors or setting them on a disk, as Tela's icons do. Only their size
+# is ours: the round body 52 px wide, so that the fox's tail and the bird's
+# head, which stick out of it, end level with the 54 px disks.
+# Name -> (file, point of the logo put in the middle, radius of its body)
+MOZILLA_LOGOS = {
+    # the globe's center is (256, 256): a little lower, under the tail
+    "firefox": ("firefox.svg", 256, 251, 240),
+    "thunderbird": ("thunderbird.svg", 104.16, 105, 85.23),
+}
+
+
+def mozilla_logo(name):
+    """The logo's whole file, scaled into the icon, with its notice."""
+    file, x, y, radius = MOZILLA_LOGOS[name]
+    text = (HERE / "mozilla" / file).read_text()
+    # (an XML declaration can only open a file; the license comment stays)
+    logo = re.sub(r"<\?xml.*?\?>", "", text).strip()
+    notice = (f"The {name.title()} logo, unchanged, from Mozilla's sources: MPL 2.0 (https://mozilla.org/MPL/2.0/). "
+              f"{name.title()} is a trademark of the Mozilla Foundation.")
+    return svg(f"<!-- {notice} -->"
+               f'<g transform="translate(32 32) scale({26 / radius:.5f}) translate({-x} {-y})">{logo}</g>')
+
 DOCK = {
     "applications": (APPLICATIONS, ["com.system76.CosmicPanelAppButton", "com.system76.CosmicAppLibrary"]),
     "workspaces": (WORKSPACES, ["com.system76.CosmicPanelWorkspacesButton", "com.system76.CosmicWorkspaces",
@@ -744,6 +768,9 @@ def main():
         (apps / f"{names[0]}.svg").write_text(icon)
         for alias in names[1:]:
             os.symlink(f"{names[0]}.svg", apps / f"{alias}.svg")
+    # Tela's names: the icon theme adds its aliases (org.mozilla.firefox...)
+    for name in MOZILLA_LOGOS:
+        (apps / f"{name}.svg").write_text(mozilla_logo(name))
 
     for name, symbol in PLACES.items():
         is_open = symbol == "open"
