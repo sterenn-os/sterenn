@@ -715,7 +715,7 @@ helper_list="$(grep -o '\.school\.apps // \[[^]]*\]' "${LIBEXEC}/sterenn-parenta
 [[ -n "${app_list}" && "${app_list}" == "${helper_list}" ]] \
     && ok || fail "school apps: the helper's ($(echo ${helper_list})) are not the app's ($(echo ${app_list}))"
 tools_list="$(grep '^GAME_APPS=(' "${LIBEXEC}/sterenn-tools-helper" | app_ids)"
-folder_list="$(grep '^for app in ' "${LIBEXEC}/sterenn-games-folder" | app_ids)"
+folder_list="$(grep '^GAME_APPS=(' "${LIBEXEC}/sterenn-games-folder" | app_ids)"
 [[ -n "${tools_list}" && "${tools_list}" == "${folder_list}" ]] \
     && ok || fail "game launchers: sterenn-games-folder ($(echo ${folder_list})) is not GAME_APPS ($(echo ${tools_list}))"
 
