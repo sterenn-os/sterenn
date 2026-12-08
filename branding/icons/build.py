@@ -490,6 +490,13 @@ TOUR_WEB_FILTER = tela_app(
     '<path d="M26 31.5l4.5 4.5 7.8-8.6" fill="none" stroke="#4f8dff" stroke-width="3.6" '
     'stroke-linecap="round" stroke-linejoin="round"/>'
 )
+# Your phone (its launcher): a phone, its screen lit in the accent
+PHONE = tela_app(
+    '<rect x="21" y="13" width="22" height="38" rx="5" fill="#fff"/>'
+    '<rect x="24" y="17.5" width="16" height="26.5" rx="1.8" fill="#4f8dff"/>'
+    '<path d="M24 34L40 18v8.5L24 42.5z" fill="#fff" opacity=".3"/>'
+    '<rect x="29" y="46" width="6" height="2.4" rx="1.2" fill="#4f8dff"/>'
+)
 TOUR_ICONS = {
     "sterenn-tour-accessibility": TOUR_ACCESSIBILITY,
     "sterenn-tour-passwords": TOUR_PASSWORDS,
@@ -795,6 +802,7 @@ def main():
     for name, icon in TOOLS_SYMBOLIC.items():
         (HICOLOR_APPS / f"sterenn-tools-{name}-symbolic.svg").write_text(icon)
     (HICOLOR_APPS / "sterenn-tools-transfer-symbolic.svg").write_text(TOOLS_TRANSFER)
+    (HICOLOR_APPS / "sterenn-phone.svg").write_text(PHONE)
     # Bring your things and the phone transfer: a folder in the accent
     for name, icon in {**TOUR_ICONS, "sterenn-tour-files": TOUR_FILES}.items():
         (HICOLOR_APPS / f"{name}.svg").write_text(icon)

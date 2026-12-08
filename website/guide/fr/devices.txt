@@ -54,14 +54,14 @@ Désactivez-la avant un voyage, pour que la batterie se charge complètement, et
 ## Renommer l'ordinateur {#computer-name | Le nom de l'ordinateur}
 Les autres appareils voient l'ordinateur sous son nom, sur le réseau et en Bluetooth : **sterenn** au départ.
 
-1. Ouvrez le **Centre de contrôle**, puis **Ce qu'il y a dedans**.
-2. Sous **Nom**, cliquez sur **Renommer**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
+1. Ouvrez le **Centre de contrôle** : le nom de l'ordinateur est en haut de **Votre ordinateur**.
+2. Cliquez sur **Renommer…**, tapez le nom voulu, puis cliquez sur **Enregistrer**.
 
-!shot computer-name | Ce qu'il y a dedans : le modèle, le processeur, la mémoire, la carte graphique, le stockage et la version, et le nom de l'ordinateur en train d'être changé. | Renommer l'ordinateur, dans Ce qu'il y a dedans.
+!shot computer-name | Votre ordinateur, avec par-dessus la fenêtre qui renomme l'ordinateur : un nouveau nom tapé, et ce qui sera enregistré en dessous. | Renommer l'ordinateur, depuis le haut de Votre ordinateur.
 
-Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`. La même page montre de quoi l'ordinateur est fait.
+Les espaces et les accents deviennent ce qu'un réseau accepte : *Portable de Léa* devient `Portable-de-Lea`.
 
-Sur un portable ASUS, elle propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
+**Ce qu'il y a dedans**, dans **Votre ordinateur**, montre de quoi l'ordinateur est fait. Sur un portable ASUS, cette page propose aussi **ROG Control Center**, qui règle les ventilateurs, l'éclairage du clavier et les performances : cliquez sur **Installer** à côté du modèle et tapez le mot de passe d'un administrateur, puis cliquez sur **Ouvrir**.
 
 ## Cartes graphiques NVIDIA {#nvidia | NVIDIA}
 Avec une carte NVIDIA, les jeux et les applications graphiques marchent mieux avec le pilote de NVIDIA, fourni avec l'édition NVIDIA de Sterenn OS.

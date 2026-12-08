@@ -1,36 +1,38 @@
-// The computer's name, first row of What's inside (more.rs): the name other
-// devices see on the network and in Bluetooth, in a box drawn as a field,
-// and Rename, which makes the box a field. People type the name they want
-// ("Léa's laptop"); a computer's name on the network only holds letters
-// without accents, digits and dashes, so what will be saved ("Leas-laptop")
-// shows under the field before Save. Save asks for the administrator
-// password once (pkexec, sterenn-tools-helper hostname), which sets the name
-// as COSMIC Settings' "Device name" does (the static hostname, through
+// The computer's name, at the top of Your computer (tools_menu.rs): the
+// name other devices see on the network and in Bluetooth, and Rename…,
+// which opens a dialog over the page, so that nothing on it moves while
+// the name is typed. People type the name they want ("Léa's laptop"); a
+// computer's name on the network only holds letters without accents,
+// digits and dashes, so what will be saved ("Leas-laptop") shows under the
+// field before Save. Save asks for the administrator password once
+// (pkexec, sterenn-tools-helper hostname), which sets the name as COSMIC
+// Settings' "Device name" does (the static hostname, through
 // systemd-hostnamed, which also renames the running system): both always
 // show the same name.
 
 use super::{Message, Page, refresh};
-use crate::common::{fill, state_icon};
+use crate::common::fill;
 use crate::failure::{Failed, Outcome};
 use crate::i18n::tr;
 use cosmic::Apply;
 use cosmic::app::Task;
-use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, LineHeight, Wrapping};
-use cosmic::iced::{Alignment, Background, Border, Color, Length};
-use cosmic::widget::{self, settings, text};
+use cosmic::iced::Length;
+use cosmic::iced::core::text::Wrapping;
+use cosmic::widget;
 use cosmic::{Element, theme};
 
 /// The longest name, well under the 63 characters of a hostname: it shows
-/// whole in its box and in the lists of other devices
+/// whole at the top of Your computer and in the lists of other devices
 const MAX_LENGTH: usize = 30;
 
-/// The width of the name's box and of the field
-const FIELD_WIDTH: f32 = 260.0;
+/// The room under the field for what will be saved: two lines, so that
+/// the dialog keeps its size as the name is typed
+const NOTE_HEIGHT: f32 = 36.0;
 
 pub const TEXTS: &[&str] = &[
-    "Name",
-    "Seen by other devices on the network and in Bluetooth.",
-    "Rename",
+    "This computer’s name on the network and in Bluetooth",
+    "Rename…",
+    "Rename this computer",
     "Type its new name.",
     "It will be called {}.",
     "It will be called {}: no spaces or accents, for the network.",
@@ -40,7 +42,8 @@ pub const TEXTS: &[&str] = &[
 
 #[derive(Clone, Debug)]
 pub enum NameMessage {
-    /// Rename: the field opens, empty, the name as its placeholder
+    /// Rename…: the dialog opens, its field empty, the name as its
+    /// placeholder
     Open,
     Input(String),
     Cancel,
@@ -48,7 +51,7 @@ pub enum NameMessage {
     Done(Outcome),
 }
 
-/// The field, while it is open, and whether Save runs
+/// The dialog's field, while it is open, and whether Save runs
 #[derive(Default)]
 pub struct NameView {
     typed: Option<String>,
@@ -56,7 +59,7 @@ pub struct NameView {
 }
 
 impl NameView {
-    /// The field open with a name typed (the image's screenshot test)
+    /// The dialog open with a name typed (the image's screenshot test)
     pub fn preview(typed: &str) -> Self {
         NameView {
             typed: Some(typed.to_owned()),
@@ -64,7 +67,7 @@ impl NameView {
         }
     }
 
-    /// Whether the field is open (Rename pressed)
+    /// Whether the dialog is open (Rename… pressed)
     pub fn is_open(&self) -> bool {
         self.typed.is_some()
     }
@@ -203,11 +206,10 @@ impl Page {
                     return Task::none();
                 };
                 let name = network_name(typed);
-                let current = self.state.as_ref().map(|state| state.name.as_str());
                 if name.is_empty() || self.name.saving {
                     return Task::none();
                 }
-                if current == Some(name.as_str()) {
+                if self.computer_name() == name {
                     self.name.typed = None;
                     return Task::none();
                 }
@@ -220,16 +222,26 @@ impl Page {
             NameMessage::Done(result) => {
                 self.name.saving = false;
                 match result {
-                    // The password prompt dismissed: the field stays as it was
+                    // The password prompt dismissed: the dialog stays as it
+                    // was
                     None => return Task::none(),
                     Some(Err(failure)) => {
                         self.failed = Some(Failed::new(
-                            tr("Name"),
+                            tr("Rename this computer"),
                             failure,
                             Message::Name(NameMessage::Save),
                         ));
                     }
-                    Some(Ok(())) => self.name.typed = None,
+                    Some(Ok(())) => {
+                        self.name.typed = None;
+                        // (the new name at once: the rest of the state takes
+                        // a moment)
+                        let name = read();
+                        if let Some(state) = &mut self.state {
+                            state.name.clone_from(&name);
+                        }
+                        self.present.name = name;
+                    }
                 }
                 return refresh();
             }
@@ -237,22 +249,25 @@ impl Page {
         Task::none()
     }
 
-    /// The title, the name in a box under it, a line under the box and the
-    /// buttons. Before Rename the box only shows the name; Rename makes it
-    /// the field, what will be saved under it, Cancel and Save. Both have
-    /// the same height: nothing moves when Rename is pressed.
-    pub(super) fn name_row<'a>(&'a self, current: &'a str) -> Element<'a, Message> {
-        let space_xxs = theme::spacing().space_xxs;
-        let Some(typed) = &self.name.typed else {
-            let rename = widget::button::standard(tr("Rename"))
-                .on_press(Message::Name(NameMessage::Open))
-                .into();
-            return name_layout(
-                name_box(current),
-                tr("Seen by other devices on the network and in Bluetooth.").to_owned(),
-                rename,
-            );
-        };
+    /// The computer's name as the system uses it now: read before the
+    /// first frame, then with the rest of the state
+    pub fn computer_name(&self) -> &str {
+        self.state
+            .as_ref()
+            .map_or(self.present.name.as_str(), |state| state.name.as_str())
+    }
+
+    /// Whether Rename's dialog is open (Escape closes it first)
+    pub fn is_renaming(&self) -> bool {
+        self.name.is_open()
+    }
+
+    /// Rename's dialog: the field, empty, the name as its placeholder, and
+    /// what will be saved under it. While the password is asked, the field
+    /// and the buttons wait.
+    pub(super) fn name_dialog(&self) -> Option<Element<'_, Message>> {
+        let typed = self.name.typed.as_ref()?;
+        let saving = self.name.saving;
         let full = full_name(typed);
         let name = shorten(&full);
         let note = if typed.trim().is_empty() {
@@ -272,92 +287,35 @@ impl Page {
                 &name,
             )
         };
-        let mut field = crate::style::text_field(current, typed)
-            .id(field_id())
-            .width(Length::Fixed(FIELD_WIDTH));
-        if !self.name.saving {
+        let mut field = crate::style::text_field(self.computer_name(), typed).id(field_id());
+        if !saving {
             field = field
                 .on_input(|typed| Message::Name(NameMessage::Input(typed)))
                 .on_submit(|_| Message::Name(NameMessage::Save));
         }
-        let buttons: Element<'a, Message> = if self.name.saving {
-            widget::row::with_capacity(2)
-                .spacing(space_xxs)
-                .align_y(Alignment::Center)
-                .push(widget::progress_bar::indeterminate_circular().size(20.0))
-                .push(text::body(tr("Working…")))
-                .into()
-        } else {
-            widget::row::with_capacity(2)
-                .spacing(space_xxs)
-                .push(
-                    widget::button::standard(tr("Cancel"))
-                        .on_press(Message::Name(NameMessage::Cancel)),
+        let note = crate::style::dim_caption(note)
+            .wrapping(Wrapping::Word)
+            .apply(widget::container)
+            .height(Length::Fixed(NOTE_HEIGHT));
+        let save = widget::button::suggested(tr("Save")).on_press_maybe(
+            (!name.is_empty() && !saving).then_some(Message::Name(NameMessage::Save)),
+        );
+        let cancel = widget::button::standard(tr("Cancel"))
+            .on_press_maybe((!saving).then_some(Message::Name(NameMessage::Cancel)));
+        Some(
+            widget::dialog()
+                .title(tr("Rename this computer"))
+                .control(
+                    widget::column::with_capacity(2)
+                        .spacing(theme::spacing().space_xxs)
+                        .push(field)
+                        .push(note),
                 )
-                .push(crate::common::admin_only(
-                    widget::button::suggested(tr("Save"))
-                        .on_press_maybe(
-                            (!name.is_empty()).then_some(Message::Name(NameMessage::Save)),
-                        )
-                        .into(),
-                ))
-                .into()
-        };
-        name_layout(field.into(), note, buttons)
+                .primary_action(crate::common::admin_only(save.into()))
+                .secondary_action(cancel)
+                .into(),
+        )
     }
-}
-
-/// The row: its symbol, then the title, the box and the line under it, then
-/// the buttons
-fn name_layout<'a>(
-    field: Element<'a, Message>,
-    note: String,
-    buttons: Element<'a, Message>,
-) -> Element<'a, Message> {
-    let spacing = theme::spacing();
-    settings::item_row(vec![
-        state_icon("tag-symbolic", false),
-        widget::column::with_capacity(3)
-            .spacing(spacing.space_xxs)
-            .push(crate::style::row_title(tr("Name")))
-            .push(field)
-            .push(crate::style::dim_caption(note).wrapping(Wrapping::Word))
-            .width(Length::Fill)
-            .into(),
-        buttons,
-    ])
-    .spacing(spacing.space_s)
-    .into()
-}
-
-/// The name in a box drawn as the field is (libcosmic's text input: its
-/// padding, text size, background and border), with nothing to type in: a
-/// text input without on_input would be dimmed, with a "not allowed" pointer
-fn name_box(name: &str) -> Element<'_, Message> {
-    widget::text(name)
-        .size(14.0)
-        .line_height(LineHeight::default())
-        .wrapping(Wrapping::None)
-        .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
-        .apply(widget::container)
-        .padding(theme::spacing().space_xxs)
-        .width(Length::Fixed(FIELD_WIDTH))
-        .class(theme::Container::custom(|theme| {
-            let cosmic = theme.cosmic();
-            let container = theme.current_container();
-            let mut background: Color = container.small_widget.into();
-            background.a = 0.25;
-            widget::container::Style {
-                background: Some(Background::Color(background)),
-                border: Border {
-                    radius: cosmic.corner_radii.radius_s.into(),
-                    width: 2.0,
-                    color: container.component.divider.into(),
-                },
-                ..Default::default()
-            }
-        }))
-        .into()
 }
 
 #[cfg(test)]

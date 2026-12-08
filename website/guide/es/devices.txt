@@ -54,14 +54,14 @@ Desactívalo antes de un viaje, para que la batería cargue del todo, y vuelve a
 ## Cambiar el nombre del ordenador {#computer-name | El nombre del ordenador}
 Los demás dispositivos ven el ordenador por su nombre, en la red y en Bluetooth: **sterenn** al principio.
 
-1. Abre el **Centro de control** y luego **Qué hay dentro**.
-2. En **Nombre**, haz clic en **Cambiar nombre**, escribe el nombre que quieras y haz clic en **Guardar**.
+1. Abre el **Centro de control**: el nombre del ordenador está arriba de **Tu ordenador**.
+2. Haz clic en **Cambiar nombre…**, escribe el nombre que quieras y haz clic en **Guardar**.
 
-!shot computer-name | Qué hay dentro: el modelo, el procesador, la memoria, la tarjeta gráfica, el almacenamiento y la versión, y el nombre del ordenador mientras se cambia. | Cambiar el nombre del ordenador, en Qué hay dentro.
+!shot computer-name | Tu ordenador, con encima la ventana que cambia el nombre del ordenador: un nombre nuevo escrito y, debajo, lo que se guardará. | Cambiar el nombre del ordenador, desde arriba de Tu ordenador.
 
-Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de Léa* pasa a ser `Portatil-de-Lea`. La misma página muestra de qué está hecho el ordenador.
+Los espacios y las tildes se convierten en lo que acepta una red: *Portátil de Léa* pasa a ser `Portatil-de-Lea`.
 
-En un portátil ASUS, también ofrece **ROG Control Center**, que ajusta los ventiladores, la iluminación del teclado y el rendimiento: haz clic en **Instalar** junto al modelo, escribe la contraseña de un administrador y luego haz clic en **Abrir**.
+**Qué hay dentro**, en **Tu ordenador**, muestra de qué está hecho el ordenador. En un portátil ASUS, esa página también ofrece **ROG Control Center**, que ajusta los ventiladores, la iluminación del teclado y el rendimiento: haz clic en **Instalar** junto al modelo, escribe la contraseña de un administrador y luego haz clic en **Abrir**.
 
 ## Tarjetas gráficas NVIDIA {#nvidia | NVIDIA}
 Con una tarjeta NVIDIA, los juegos y las aplicaciones gráficas funcionan mejor con el controlador propio de NVIDIA, que viene con la edición NVIDIA de Sterenn OS.

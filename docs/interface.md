@@ -102,6 +102,14 @@ Few sizes, so that the windows of the product line up:
 - A row of such a page that is not a tool has the same shape: the first
   steps tour, or a page of COSMIC Settings under the heading In Settings,
   its symbol without the accent disc because it is not ours.
+- Under its header, Your computer starts with the computer's name, in a
+  block of its own shaped as a row: the name as its title, what it is as
+  its caption, Rename… at its right, no chevron. The card comes under it,
+  so the name never moves.
+- At the top of a page, what is typed opens in a dialog (Rename this
+  computer), so that nothing under it moves while typing. The dialog keeps
+  its size as it is typed in: the line under its field has two lines of
+  room.
 - One symbol stands for one thing: a menu entry and the tools of the
   menu's pages each have their own (`tool_list.rs` has the test).
 - One of two choices is `style::choice`,

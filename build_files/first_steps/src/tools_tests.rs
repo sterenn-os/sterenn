@@ -64,7 +64,11 @@ fn every_screen_hands_what_did_not_work_to_the_window() {
     assert!(matches!(retry, more::Message::ListApply(0)));
     let done = more::NameMessage::Done(Some(Err(failure())));
     let _ = page.update(more::Message::Name(done));
-    let retry = handed(page.take_failed(), page.take_failed(), tr("Name"));
+    let retry = handed(
+        page.take_failed(),
+        page.take_failed(),
+        tr("Rename this computer"),
+    );
     assert!(matches!(
         retry,
         more::Message::Name(more::NameMessage::Save)

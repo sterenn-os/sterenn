@@ -91,7 +91,7 @@ El **Centro de control**, el primero del dock, reúne lo que necesitas para cuid
 - **Para usuarios avanzados**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
 - **Configuración**, al final: todos los ajustes del ordenador, en una ventana aparte.
 
-!shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | El Centro de control, abierto en Tu ordenador.
+!shot toolbox | Tu ordenador: el menú a la izquierda, un campo de búsqueda arriba, el nombre del ordenador con Cambiar nombre… y luego Actualizar con Comprobar ahora, Proteger tus archivos con Configurar, Control parental, Liberar espacio con Limpiar, Cambiar de ordenador y Qué hay dentro, cada uno con su estado. | El Centro de control, abierto en Tu ordenador.
 
 - Cada línea dice cómo están las cosas, con el botón que más se usa, como **Comprobar ahora** o **Limpiar**. Haz clic en la línea misma para abrir toda la herramienta.
 - Una línea con un aviso necesita tu atención. **Más tarde** la deja de lado durante una semana. Lo que te necesita en otra página aparece arriba de **Tu ordenador**.

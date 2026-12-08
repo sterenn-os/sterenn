@@ -769,7 +769,7 @@ desktop_tour() {
         "06-tools-overview|/usr/libexec/sterenn-tools" \
         "06-tools-space|/usr/libexec/sterenn-tools --tool space" \
         "06-tools-inside|${stable}/usr/libexec/sterenn-tools --tool inside" \
-        "06-tools-rename|${stable}STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools --tool inside" \
+        "06-tools-rename|${stable}STERENN_TOOLS_PREVIEW=rename /usr/libexec/sterenn-tools" \
         "06-tools-software|/usr/libexec/sterenn-tools --tool apps" \
         "06-tools-look|/usr/libexec/sterenn-tools --tool look" \
         "06-tools-repair|/usr/libexec/sterenn-tools --tool repair" \
@@ -1848,10 +1848,11 @@ switch_user_steps() {
     resume "second time"
 }
 
-# The computer's name (Tools, What's inside): the helper renames it as Save
-# does (static and running name, no pretty name left, as COSMIC Settings
-# does), refuses a name Tools did not make a hostname of, then gives it back
-# Sterenn OS's own name. Returns 1 when something is wrong.
+# The computer's name (Control Center, top of Your computer): the helper
+# renames it as Save does (static and running name, no pretty name left, as
+# COSMIC Settings does), refuses a name Control Center did not make a
+# hostname of, then gives it back Sterenn OS's own name. Returns 1 when
+# something is wrong.
 name_checks() {
     local failed=0 output name
     problem() { echo "::error::Computer name: $*"; failed=1; }

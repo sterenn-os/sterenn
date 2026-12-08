@@ -262,8 +262,8 @@ impl Tool {
             ),
             Tool::Inside => (
                 "What’s inside",
-                "What it is made of, its name, and how it starts.",
-                "Name, processor, memory",
+                "What it is made of and how it starts.",
+                "Processor, memory, storage",
             ),
             Tool::Battery => (
                 "Spare the battery",
@@ -394,8 +394,8 @@ impl Tool {
             Tool::Battery => Some("ujust toggle-battery-limit"),
             Tool::Tablet => Some("ujust install-opentabletdriver"),
             Tool::Look => Some("ujust toggle-dark-mode"),
-            // Its name and what it is made of; `hostnamectl hostname NAME`
-            // renames it
+            // What it is made of, and its name (`hostnamectl hostname NAME`
+            // renames it, as Rename… at the top of Your computer does)
             Tool::Inside => Some("hostnamectl"),
             Tool::Fonts => Some("ujust install-microsoft-fonts"),
             Tool::Nvidia => Some("ujust enroll-secure-boot-key"),

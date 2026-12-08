@@ -91,7 +91,7 @@ Il **Centro di controllo**, il primo del dock, raccoglie ciò che serve per cura
 - **Per utenti esperti**, in fondo al menu: vedi [Per utenti esperti](../advanced/).
 - **Impostazioni**, in fondo: tutte le impostazioni del computer, in una finestra a parte.
 
-!shot toolbox | Il tuo computer: il menu a sinistra, un campo di ricerca in alto, poi Aggiornare con Controlla ora, Proteggi i tuoi file con Configura, Controllo parentale, Liberare spazio con Pulisci, Cambiare computer e Cosa c'è dentro, ognuno con il suo stato. | Il Centro di controllo, aperto su Il tuo computer.
+!shot toolbox | Il tuo computer: il menu a sinistra, un campo di ricerca in alto, il nome del computer con Rinomina…, poi Aggiornare con Controlla ora, Proteggi i tuoi file con Configura, Controllo parentale, Liberare spazio con Pulisci, Cambiare computer e Cosa c'è dentro, ognuno con il suo stato. | Il Centro di controllo, aperto su Il tuo computer.
 
 - Ogni riga dice come stanno le cose, con il pulsante che serve di più, come **Controlla ora** o **Pulisci**. Fai clic sulla riga stessa per aprire tutto lo strumento.
 - Una riga con un avviso richiede la tua attenzione. **Più tardi** la mette da parte per una settimana. Ciò che ha bisogno di te su un'altra pagina compare in alto su **Il tuo computer**.

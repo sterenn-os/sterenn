@@ -54,14 +54,14 @@ Turn it off before a trip, so that the battery charges fully, and on again once 
 ## Rename the computer {#computer-name | The computer's name}
 Other devices see the computer under its name, on the network and in Bluetooth: **sterenn** at first.
 
-1. Open **Control Center**, then **What's inside**.
-2. Under **Name**, click **Rename**, type the name you want, then click **Save**.
+1. Open **Control Center**: the computer's name is at the top of **Your computer**.
+2. Click **Rename…**, type the name you want, then click **Save**.
 
-!shot computer-name | What's inside: the model, processor, memory, graphics card, storage and version, and the computer's name being changed. | Renaming the computer, in What's inside.
+!shot computer-name | Your computer, with the window that renames the computer over it: a new name typed, and what will be saved under it. | Renaming the computer, from the top of Your computer.
 
-Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`. The same page shows what the computer is made of.
+Spaces and accents become what a network accepts: *Léa's laptop* becomes `Leas-laptop`.
 
-On an ASUS laptop, it also offers **ROG Control Center**, which sets the fans, the keyboard lighting and the performance: click **Install** next to the model and type an administrator's password, then click **Open**.
+**What's inside**, on **Your computer**, shows what the computer is made of. On an ASUS laptop, it also offers **ROG Control Center**, which sets the fans, the keyboard lighting and the performance: click **Install** next to the model and type an administrator's password, then click **Open**.
 
 ## NVIDIA graphics cards {#nvidia | NVIDIA}
 With an NVIDIA card, games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS.

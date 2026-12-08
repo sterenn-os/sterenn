@@ -91,7 +91,7 @@ A **Central de controle**, primeira no dock, reúne o que você precisa para cui
 - **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
 - **Configurações**, por último: todos os ajustes do computador, numa janela à parte.
 
-!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | A Central de controle, aberta em Seu computador.
+!shot toolbox | Seu computador: o menu à esquerda, um campo de busca no alto, o nome do computador com Renomear… e depois Atualizar com Verificar agora, Proteja seus arquivos com Configurar, Controle parental, Liberar espaço com Limpar, Trocar de computador e O que há dentro, cada um com seu estado. | A Central de controle, aberta em Seu computador.
 
 - Cada linha diz como estão as coisas, com o botão mais usado, como **Verificar agora** ou **Limpar**. Clique na própria linha para abrir a ferramenta inteira.
 - Uma linha com um alerta precisa da sua atenção. **Mais tarde** a deixa de lado por uma semana. O que precisa de você em outra página aparece no alto de **Seu computador**.

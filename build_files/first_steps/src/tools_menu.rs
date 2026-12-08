@@ -5,7 +5,8 @@
 // apps, Make it yours and For experienced users are tools of their own:
 // their entry opens the tool. Your computer, the page Tools opens on, also
 // says what needs attention on the other pages, as the menu has no badges,
-// and starts with a verdict: all is well, or how many things to look at.
+// and starts with a verdict: all is well, or how many things to look at,
+// then the computer's name.
 // Devices ends with the pages of COSMIC Settings people look for there.
 
 use super::*;
@@ -207,9 +208,16 @@ impl App {
                 Message::Overview(overview::Message::Tour),
             ));
         }
-        let mut body = widget::column::with_capacity(7)
+        let mut body = widget::column::with_capacity(9)
             .push(header)
             .push(widget::space::vertical().height(space_m));
+        // The computer's name first, in a block of its own that never moves:
+        // the card comes under it
+        if section == Section::Computer {
+            body = body
+                .push(list_box(vec![self.name_block()]))
+                .push(widget::space::vertical().height(space_s));
+        }
         if let Some(card) = card {
             body = body
                 .push(card)
@@ -239,6 +247,35 @@ impl App {
                 .push(list_box(pages));
         }
         frame(body.into(), None, PAGE_WIDTH)
+    }
+
+    /// The computer's name at the top of Your computer, shaped as a row:
+    /// the name as its title, what it is under it, Rename…, which opens a
+    /// dialog (more_name.rs). Not a button itself: nothing else to open.
+    fn name_block(&self) -> Element<'_, Message> {
+        let cosmic_theme::Spacing {
+            space_xs, space_s, ..
+        } = theme::spacing();
+        widget::row::with_capacity(3)
+            .spacing(space_s)
+            .align_y(Alignment::Center)
+            .push(plain_icon("tag-symbolic"))
+            .push(
+                widget::column::with_capacity(2)
+                    .push(common::row_title(self.more.computer_name()).ellipsize(ONE_LINE))
+                    .push(
+                        dim_caption(tr("This computer’s name on the network and in Bluetooth"))
+                            .ellipsize(ONE_LINE),
+                    )
+                    .width(Length::Fill),
+            )
+            .push(
+                widget::button::standard(tr("Rename…"))
+                    .on_press(Message::More(more::Message::Name(more::NameMessage::Open))),
+            )
+            .padding([0, space_xs])
+            .height(Length::Fixed(ROW_HEIGHT))
+            .into()
     }
 
     /// What needs attention on the pages other than Your computer, the

@@ -438,6 +438,14 @@ impl App {
                 let list = self.route(Message::More(more::Message::ListOpen(Some(n))));
                 Task::batch([open, list])
             }
+            // The computer's name the search found: Your computer, its Rename
+            // dialog open
+            Message::Overview(overview::Message::Rename) => {
+                let page = self.route(Message::Section(Section::Computer));
+                let dialog =
+                    self.route(Message::More(more::Message::Name(more::NameMessage::Open)));
+                Task::batch([page, dialog])
+            }
             // Typing anywhere searches, as in the launcher (not behind a
             // dialog)
             Message::Typed(text) => {

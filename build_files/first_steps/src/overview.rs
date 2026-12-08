@@ -113,6 +113,8 @@ pub enum Message {
     /// Opens a kind of apps of Install apps, its list (apps::CATEGORIES;
     /// handled by the window)
     Apps(usize),
+    /// Opens Rename's dialog, over Your computer (handled by the window)
+    Rename,
     Backups,
     /// The first steps tour again
     Tour,
@@ -312,7 +314,7 @@ impl Page {
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::Later(tool) => self.put_aside(tool),
             // (tools.rs opens the tool)
-            Message::Go(_) | Message::Apps(_) => {}
+            Message::Go(_) | Message::Apps(_) | Message::Rename => {}
         }
         Task::none()
     }
