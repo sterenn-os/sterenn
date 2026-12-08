@@ -44,8 +44,6 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // a clear pink behind the dark wings
-  HOLD = vec3(C.xy, .78); TONE = .4;
   vec3 col = backdrop(uv);
   // Mars below, in the thin dust of its air
   col = worldBelow(col, uv, vec3(1.08, -1.92, 1.72), mars, rotY(radians(118.)) * rotX(radians(-52.)), hex(0xe2905a) * .5, 0.);
