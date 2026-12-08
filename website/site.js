@@ -261,7 +261,7 @@ if (searchButton) {
     if (!response.ok) return;
     searchButton.hidden = false;
     searchButton.addEventListener("click", () => start().catch(() => {}));
-    // docs/?search=words: the search opens on them (Sterenn OS Tools'
+    // docs/?search=words: the search opens on them (Control Center's
     // toolbox, when its own search finds nothing better)
     const asked = new URLSearchParams(location.search).get("search");
     if (asked) {

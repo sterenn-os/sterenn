@@ -15,14 +15,14 @@ lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n
 Une copie de vos fichiers sur une clé USB, un autre disque, un dossier partagé sur votre réseau, Google Drive ou OneDrive, refaite toute seule chaque jour : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
 
 1. Choisissez où vont les copies. Une clé USB ou un disque externe : branchez-le et laissez-le branché. Un dossier partagé sur votre réseau (NAS), Google Drive ou OneDrive conviennent aussi.
-2. Ouvrez **Outils Sterenn OS**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**.
+2. Ouvrez le **Centre de contrôle**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**.
 3. L'application **Sauvegardes** s'ouvre et vous guide : choisissez où vont les copies, puis lancez la première copie.
 
-!shot backup | Protéger vos fichiers : pas encore en place, avec un bouton Mettre en place, puis trois étapes : choisissez où vont les copies, choisissez-le dans Sauvegardes, c'est tout. | Protéger vos fichiers, dans Outils Sterenn OS.
+!shot backup | Protéger vos fichiers : pas encore en place, avec un bouton Mettre en place, puis trois étapes : choisissez où vont les copies, choisissez-le dans Sauvegardes, c'est tout. | Protéger vos fichiers, dans le Centre de contrôle.
 
 !shot backups | L'application Sauvegardes la première fois : un bouton pour créer la première sauvegarde, et un autre pour restaurer une sauvegarde précédente. | Sauvegardes, à la première ouverture.
 
-Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la boîte à outils vous le dit.
+Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **Votre ordinateur** vous le dit.
 
 > note: **Bon à savoir.** Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.
 
@@ -37,32 +37,32 @@ Un fichier que vous supprimez va dans la **Corbeille**, dans la barre latérale 
 Les fichiers restés plus de 30 jours dans la corbeille sont supprimés tout seuls. Pour les garder, désactivez **Supprimer les fichiers restés plus de 30 jours dans la corbeille** dans **Libérer de l'espace**, plus bas.
 
 ## Libérer de l'espace {#free-up-space | Libérer de l'espace}
-1. Ouvrez **Outils Sterenn OS**, puis **Libérer de l'espace**.
+1. Ouvrez le **Centre de contrôle**, puis **Libérer de l'espace**.
 2. Cliquez sur **Nettoyer** : cela retire ce qui ne sert plus à rien, comme ce que les applications retirées ont laissé et les anciens téléchargements du système. Vos fichiers restent tels quels.
 3. **Vider** vide la corbeille. **Voir ce qui prend de la place** montre les dossiers les plus gros.
 
-!shot free-up-space | Libérer de l'espace : la place utilisée et libre, le nettoyage du système, la corbeille, et deux options automatiques, toutes deux activées. | Libérer de l'espace, dans Outils Sterenn OS.
+!shot free-up-space | Libérer de l'espace : la place utilisée et libre, le nettoyage du système, la corbeille, et deux options automatiques, toutes deux activées. | Libérer de l'espace, dans le Centre de contrôle.
 
 Quand le disque est presque plein, une notification vous prévient : moins de 10 % de place libre, ou moins de 20 Go sur un grand disque. Elle ne s'affiche pas sur le compte d'un enfant.
 
 ## Autres disques {#other-disks | Autres disques}
 Un deuxième disque dans l'ordinateur, ou le lecteur D: de Windows, peut s'ouvrir à chaque démarrage, toujours au même endroit, pour que Fichiers, Steam et vos applications le retrouvent.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Autres disques**.
+1. Ouvrez le **Centre de contrôle**, puis **Autres disques** dans **Appareils**.
 2. Cochez les disques à ouvrir au démarrage, puis cliquez sur **Appliquer**.
 
-!shot other-disks | Autres disques : un disque dur au format Linux, bien pour une bibliothèque Steam, non coché, et un bouton Appliquer. | Autres disques, dans Outils Sterenn OS.
+!shot other-disks | Autres disques : un disque dur au format Linux, bien pour une bibliothèque Steam, non coché, et un bouton Appliquer. | Autres disques, dans le Centre de contrôle.
 
 Un disque au format Windows (NTFS) ne s'ouvre que si Windows a été complètement arrêté : dans Windows, désactivez le démarrage rapide. Le disque où Windows est installé reste fermé, pour que rien ne puisse l'abîmer. Les clés USB ne sont pas concernées : elles s'ouvrent quand vous les branchez.
 
 ## Changer d'ordinateur {#change-computers | Changer d'ordinateur}
 Emportez vos réglages, vos applications et vos fichiers sur un autre ordinateur sous Sterenn OS.
 
-1. Sur l'ancien ordinateur, ouvrez **Outils Sterenn OS**, puis **Changer d'ordinateur**, et cliquez sur **Enregistrer** à côté de **Enregistrer mes réglages**. Un fichier est enregistré dans **Documents** : copiez-le sur une clé USB.
+1. Sur l'ancien ordinateur, ouvrez le **Centre de contrôle**, puis **Changer d'ordinateur**, et cliquez sur **Enregistrer** à côté de **Enregistrer mes réglages**. Un fichier est enregistré dans **Documents** : copiez-le sur une clé USB.
 2. Copiez aussi vos documents et vos photos sur la clé USB, ou envoyez-les par Wi-Fi avec **LocalSend**, ouvert sur les deux ordinateurs.
 3. Sur le nouvel ordinateur, ouvrez la même page, cliquez sur **Reprendre…**, choisissez le fichier enregistré, cochez ce que vous voulez reprendre, puis cliquez sur **Reprendre**.
 
-!shot change-computers | Changer d'ordinateur : enregistrer vos réglages, les reprendre, et envoyer vos fichiers avec LocalSend. | Changer d'ordinateur, dans Outils Sterenn OS.
+!shot change-computers | Changer d'ordinateur : enregistrer vos réglages, les reprendre, et envoyer vos fichiers avec LocalSend. | Changer d'ordinateur, dans le Centre de contrôle.
 
 Le fichier de réglages contient l'apparence, le clavier et les raccourcis, et la liste de vos applications, qui se réinstallent toutes seules.
 

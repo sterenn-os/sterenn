@@ -1,4 +1,4 @@
-# German translation of Sterenn OS Tools
+# German translation of Control Center
 # (build_files/first_steps/src/tools.rs and its pages).
 msgid ""
 msgstr ""
@@ -125,8 +125,8 @@ msgstr "Dieses System bleibt bei dieser Version. Setzen Sie sie fort, um wieder 
 msgid "Resume updates"
 msgstr "Updates fortsetzen"
 
-msgid "Sterenn OS Tools"
-msgstr "Sterenn OS Werkzeuge"
+msgid "Control Center"
+msgstr "Kontrollzentrum"
 
 msgid "Disk space"
 msgstr "Speicherplatz"
@@ -539,8 +539,8 @@ msgstr "Etwas Unerwartetes ist schiefgegangen. Nichts wurde geändert."
 msgid "Technical details"
 msgstr "Technische Details"
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "Der Speicher ist voll ({} frei). Geben Sie mit Sterenn OS Werkzeuge Speicherplatz frei und versuchen Sie es erneut."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Der Speicher ist voll ({} frei). Geben Sie mit dem Kontrollzentrum Speicherplatz frei und versuchen Sie es erneut."
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
 msgstr "Der Bericht öffnet sich ausgefüllt im Browser: die Sterenn-OS-Version, die Hardware und dieser Fehler. Keine Dateien, keine persönlichen Daten. Sie lesen ihn vor dem Senden; schreiben Sie in Ihrer Sprache. Zum Senden braucht es ein GitHub-Konto."
@@ -991,9 +991,6 @@ msgstr "Speicherplatz und Papierkorb"
 msgid "Disks open at startup"
 msgstr "Laufwerke beim Start"
 
-msgid "Apps and files"
-msgstr "Apps und Dateien"
-
 msgid "First steps again"
 msgstr "Erste Schritte erneut ansehen"
 
@@ -1020,9 +1017,6 @@ msgstr "Apps installieren"
 
 msgid "Make it yours"
 msgstr "Nach Ihrem Geschmack"
-
-msgid "My computer"
-msgstr "Mein Computer"
 
 msgid "NVIDIA driver"
 msgstr "NVIDIA-Treiber"
@@ -1078,9 +1072,6 @@ msgstr "Ihr Bild, Design und Anordnung"
 msgid "To the previous version"
 msgstr "Zur vorherigen Version"
 
-msgid "Toolbox"
-msgstr "Werkzeugkasten"
-
 msgid "Up to date, version {}"
 msgstr "Aktuell, Version {}"
 
@@ -1101,6 +1092,24 @@ msgstr "Was drinsteckt"
 
 msgid "When something is wrong"
 msgstr "Wenn etwas nicht stimmt"
+
+msgid "Your computer"
+msgstr "Ihr Computer"
+
+msgid "Devices"
+msgstr "Geräte"
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr "Seine Updates, Ihre Dateien, die Grenzen der Familie und Platz auf der Festplatte."
+
+msgid "Its updates, your files and room on the disk."
+msgstr "Seine Updates, Ihre Dateien und Platz auf der Festplatte."
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr "Drucker, Scanner und die anderen Geräte dieses Computers."
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
+msgstr "Zur vorherigen Version zurück, Fehlendes reparieren oder um Hilfe bitten."
 
 msgid "Settings, apps and files"
 msgstr "Einstellungen, Apps, Dateien"
@@ -1176,7 +1185,7 @@ msgid "For example wikipedia.org"
 msgstr "Zum Beispiel bahn.de"
 
 msgid "Its name and icon are found by themselves."
-msgstr "Name und Symbol werden von selbst gefunden."
+msgstr "Name und Symbol kommen von selbst."
 
 msgid "Messages"
 msgstr "Nachrichten"
@@ -1200,8 +1209,8 @@ msgstr "{} entfernen"
 msgid "You will have to sign in again if you add it back."
 msgstr "Wenn Sie sie wieder hinzufügen, müssen Sie sich erneut anmelden."
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
-msgstr "Sie öffnen sich mit Firefox: Der Schutz vor Werbung und Tracking und der Jugendschutz gelten auch für sie. Melden Sie sich in jeder einmal an."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
+msgstr "Sie öffnen sich in Firefox, mit seinem Werbeschutz und dem Jugendschutz."
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
 msgstr "Diese Adresse scheint nicht zu stimmen. Geben Sie sie wie in der Adressleiste ein, zum Beispiel bahn.de."
@@ -1267,8 +1276,8 @@ msgstr "Bildschirm sperren"
 msgid "Your windows stay open"
 msgstr "Ihre Fenster bleiben geöffnet"
 
-msgid "The whole toolbox"
-msgstr "Der ganze Werkzeugkasten"
+msgid "Open Control Center"
+msgstr "Kontrollzentrum öffnen"
 
 
 msgid "Shift"
@@ -1397,23 +1406,11 @@ msgstr "{day}. {month}"
 msgid "Version of {}"
 msgstr "Version vom {}"
 
-msgid "All is well."
-msgstr "Alles in Ordnung."
-
-msgid "Sterenn OS looks after itself."
-msgstr "Sterenn OS kümmert sich selbst um alles."
-
 msgid "Later"
 msgstr "Später"
 
 msgid "Also: {}"
 msgstr "Außerdem: {}"
-
-msgid "An update is ready"
-msgstr "Ein Update ist bereit"
-
-msgid "It starts at the next restart. Nothing urgent."
-msgstr "Es startet beim nächsten Neustart. Keine Eile."
 
 msgid "Your files are not protected yet"
 msgstr "Ihre Dateien sind noch nicht geschützt"
@@ -1455,7 +1452,7 @@ msgid "NVIDIA’s driver waits for your OK"
 msgstr "Der NVIDIA-Treiber wartet auf Ihr OK"
 
 msgid "Allow it once, then follow the blue screen at the next restart."
-msgstr "Einmal erlauben, dann beim nächsten Neustart dem blauen Bildschirm folgen."
+msgstr "Einmal erlauben, dann beim Neustart dem blauen Bildschirm folgen."
 
 msgid "A disk did not open at startup"
 msgstr "Ein Laufwerk wurde beim Start nicht geöffnet"

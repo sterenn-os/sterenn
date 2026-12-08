@@ -1,31 +1,16 @@
-// Sterenn OS Tools, the toolbox (overview.rs): where things stand, at the
-// top, in a zone of a fixed height so that nothing under it moves as the
-// window opens. All well: a green tick and a sentence. Something to do: a
-// card that says it in plain words, with the button that does it and
-// "Later"; with more than one, the most urgent, the next one named under
-// it. A new version ready for the next restart: the same card, without the
-// warning color (it is not a problem). Nothing before the tiles are known.
-// The window lists what needs attention (tools_status.rs); "Later" puts one
-// aside for a week, the tool's tile with it: its caption then shows without
-// the warning color (a family that does not want backups is not warned
-// forever).
+// Control Center: what needs attention outside the page shown, at the
+// top of Your computer (tools_menu.rs): a card that says it in plain
+// words, with the button that does it and "Later"; with more than one, the
+// most urgent, the next one named under it. The window lists what needs
+// attention (tools_status.rs); a tool's own row says its warning, with
+// "Later" too. "Later" puts a warning aside for a week, the card's and the
+// row's: the row's caption then shows without the warning color (a family
+// that does not want backups is not warned forever).
 
 use super::*;
-use crate::style::STATUS_HEIGHT;
 use std::collections::BTreeMap;
 
-pub const TEXTS: &[&str] = &[
-    "All is well.",
-    "Sterenn OS looks after itself.",
-    "Later",
-    "Also: {}",
-    "An update is ready",
-    "It starts at the next restart. Nothing urgent.",
-    "Restart",
-];
-
-/// The width of the card
-const CARD_WIDTH: f32 = 720.0;
+pub const TEXTS: &[&str] = &["Later", "Also: {}"];
 
 /// How long "Later" puts a tool's warning aside
 const LATER: u64 = 7 * 86_400;
@@ -159,7 +144,7 @@ impl Page {
         keep_later(&self.later);
     }
 
-    /// Whether a tool's warning is put aside (tools.rs shows its tile
+    /// Whether a tool's warning is put aside (tools_menu.rs shows its row
     /// without the warning color)
     pub fn is_aside(&self, tool: Tool) -> bool {
         self.later
@@ -167,40 +152,19 @@ impl Page {
             .is_some_and(|until| *until > now())
     }
 
-    /// The zone at the top: nothing until every tile says something, then
-    /// the first alert not put aside, else a new version waiting, else all
-    /// well
-    pub(super) fn status_view<'a>(
-        &'a self,
-        alerts: &[Alert],
-        staged: bool,
-        settled: bool,
-    ) -> Element<'a, Message> {
-        let shown: Vec<&Alert> = alerts
-            .iter()
-            .filter(|alert| !self.is_aside(alert.tool))
-            .collect();
-        let content: Element<'a, Message> = if !settled {
-            widget::space::horizontal().width(Length::Shrink).into()
-        } else if let Some(first) = shown.first() {
-            let next = shown.get(1).map(|next| continued(&next.title));
-            alert_card(first, next)
-        } else if staged {
-            staged_card()
-        } else {
-            all_well()
-        };
-        content
-            .apply(widget::container)
-            .center_x(Length::Fill)
-            .center_y(Length::Fixed(STATUS_HEIGHT))
-            .into()
+    /// The card of what needs attention: the first alert not put aside,
+    /// the next one named under it (None: nothing, or all put aside)
+    pub fn alert_view<'a>(&'a self, alerts: &[Alert]) -> Option<Element<'a, Message>> {
+        let mut shown = alerts.iter().filter(|alert| !self.is_aside(alert.tool));
+        let first = shown.next()?;
+        let next = shown.next().map(|next| continued(&next.title));
+        Some(alert_card(first, next))
     }
 }
 
-/// A card's frame, at most CARD_WIDTH wide
+/// A card's frame, as wide as the page
 fn card<'a>(content: Element<'a, Message>, warns: bool) -> Element<'a, Message> {
-    crate::style::status_card(content, warns, CARD_WIDTH)
+    crate::style::status_card(content, warns, f32::INFINITY)
 }
 
 /// The card's symbol, its two lines, its buttons
@@ -232,7 +196,7 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
         None => dim_caption(alert.caption.clone())
             .ellipsize(ONE_LINE)
             .into(),
-        // Named only: its tile shows it too, and "Later" brings it here
+        // Named only: its row shows it too, and "Later" brings it here
         Some(title) => dim_caption(tr("Also: {}").replacen("{}", &title, 1))
             .ellipsize(ONE_LINE)
             .into(),
@@ -254,58 +218,21 @@ fn alert_card<'a>(alert: &Alert, next: Option<String>) -> Element<'a, Message> {
     )
 }
 
-/// A new version waits for the next restart: not a problem, no warning
-/// color
-fn staged_card<'a>() -> Element<'a, Message> {
-    let symbol = crate::common::state_icon("software-update-available-symbolic", true);
-    card(
-        card_row(
-            symbol,
-            tr("An update is ready").to_owned(),
-            dim_caption(tr("It starts at the next restart. Nothing urgent."))
-                .ellipsize(ONE_LINE)
-                .into(),
-            widget::button::standard(tr("Restart"))
-                .on_press(Message::Restart)
-                .into(),
-        ),
-        false,
-    )
-}
-
-/// All well: a green tick and a sentence, its first words stronger
-fn all_well<'a>() -> Element<'a, Message> {
-    let space_xs = theme::spacing().space_xs;
-    let tick = crate::common::symbol("emblem-default-symbolic", 20)
-        .apply(widget::container)
-        .class(theme::Container::custom(|theme| {
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(theme.cosmic().success_color().into()),
-                ..Default::default()
-            }
-        }));
-    widget::row::with_capacity(3)
-        .spacing(space_xs)
+/// A change that runs while the person is elsewhere (apps being
+/// installed): a plain card, its spinner, what it does, and the way to its
+/// page
+pub fn working_card<'a>(tool: Tool, said: String) -> Element<'a, Message> {
+    let row = widget::row::with_capacity(3)
+        .spacing(theme::spacing().space_s)
         .align_y(Alignment::Center)
-        .push(tick)
+        .push(spinner())
         .push(
-            widget::row::with_capacity(2)
-                .spacing(4)
-                .push(text::heading(tr("All is well.")))
-                .push(
-                    text::body(tr("Sterenn OS looks after itself.")).class(theme::Text::Custom(
-                        |theme| {
-                            let mut color = theme.cosmic().on_bg_color();
-                            color.alpha = 0.8;
-                            cosmic::iced::widget::text::Style {
-                                color: Some(color.into()),
-                                ..Default::default()
-                            }
-                        },
-                    )),
-                ),
+            text::body(said.trim_end_matches('.').to_owned())
+                .ellipsize(ONE_LINE)
+                .width(Length::Fill),
         )
-        .into()
+        .push(widget::button::standard(tr("Open")).on_press(Message::Go(tool)));
+    card(row.into(), false)
 }
 
 #[cfg(test)]

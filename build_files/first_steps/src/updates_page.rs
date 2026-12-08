@@ -1,4 +1,4 @@
-// Update, the first tool of Sterenn OS Tools: the system version in one
+// Update, the first tool of Control Center: the system version in one
 // page, without jargon. It shows the current version, the one waiting for
 // a restart and the previous one, and lets people check now (and download
 // what the check found), go back,
@@ -29,7 +29,7 @@ mod rollback;
 #[path = "updates_details.rs"]
 mod details;
 pub use details::TEXTS as DETAILS_TEXTS;
-// Whether updates go through, the first row's words and the toolbox's
+// Whether updates go through, the first row's words and the alert's
 #[path = "updates_health.rs"]
 mod health;
 pub use health::{TEXTS as HEALTH_TEXTS, alert as health_alert};
@@ -536,7 +536,7 @@ impl Page {
         matches!(self.busy, Some(Busy::Switching(_) | Busy::Pinning))
     }
 
-    /// What the toolbox's Update tile says (None: not read yet)
+    /// What Update's row says (None: not read yet)
     pub fn system(&self) -> Option<Result<Summary, String>> {
         Some(match self.status.as_ref()? {
             Ok(status) => Ok(Summary {
@@ -616,7 +616,7 @@ impl Page {
         section.into()
     }
 
-    /// The previous version, for the toolbox's tile (tools.rs)
+    /// The previous version, for Go back's row (tools.rs)
     pub fn previous(&self) -> Option<&str> {
         let status = self.status.as_ref()?.as_ref().ok()?;
         status

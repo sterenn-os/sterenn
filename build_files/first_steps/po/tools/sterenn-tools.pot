@@ -1,4 +1,4 @@
-# Texts of Sterenn OS Tools (build_files/first_steps/src/tools.rs and its
+# Texts of Control Center (build_files/first_steps/src/tools.rs and its
 # pages: updates_page.rs, maintenance.rs, help.rs).
 # To add a language: copy this file to <language>.po in this folder (pt_BR
 # for a regional variant), fill in every msgstr and add the file to the
@@ -126,7 +126,7 @@ msgstr ""
 msgid "Resume updates"
 msgstr ""
 
-msgid "Sterenn OS Tools"
+msgid "Control Center"
 msgstr ""
 
 msgid "Disk space"
@@ -540,7 +540,7 @@ msgstr ""
 msgid "Technical details"
 msgstr ""
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
 msgstr ""
 
 msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
@@ -992,9 +992,6 @@ msgstr ""
 msgid "Disks open at startup"
 msgstr ""
 
-msgid "Apps and files"
-msgstr ""
-
 msgid "First steps again"
 msgstr ""
 
@@ -1020,9 +1017,6 @@ msgid "Install apps"
 msgstr ""
 
 msgid "Make it yours"
-msgstr ""
-
-msgid "My computer"
 msgstr ""
 
 msgid "NVIDIA driver"
@@ -1079,9 +1073,6 @@ msgstr ""
 msgid "To the previous version"
 msgstr ""
 
-msgid "Toolbox"
-msgstr ""
-
 msgid "Up to date, version {}"
 msgstr ""
 
@@ -1101,6 +1092,24 @@ msgid "What’s inside"
 msgstr ""
 
 msgid "When something is wrong"
+msgstr ""
+
+msgid "Your computer"
+msgstr ""
+
+msgid "Devices"
+msgstr ""
+
+msgid "Its updates, your files, the family’s limits and room on the disk."
+msgstr ""
+
+msgid "Its updates, your files and room on the disk."
+msgstr ""
+
+msgid "Printers, scanners and the other devices of this computer."
+msgstr ""
+
+msgid "Go back to the previous version, repair what is missing, or ask for help."
 msgstr ""
 
 msgid "Settings, apps and files"
@@ -1201,7 +1210,7 @@ msgstr ""
 msgid "You will have to sign in again if you add it back."
 msgstr ""
 
-msgid "They open with Firefox: the protection against ads and tracking, and the parental controls, apply to them too. Sign in once in each one."
+msgid "They open in Firefox, with its protection against ads and the parental controls."
 msgstr ""
 
 msgid "This address does not look right. Type it as in the address bar, for example wikipedia.org."
@@ -1268,7 +1277,7 @@ msgstr ""
 msgid "Your windows stay open"
 msgstr ""
 
-msgid "The whole toolbox"
+msgid "Open Control Center"
 msgstr ""
 
 
@@ -1398,22 +1407,10 @@ msgstr ""
 msgid "Version of {}"
 msgstr ""
 
-msgid "All is well."
-msgstr ""
-
-msgid "Sterenn OS looks after itself."
-msgstr ""
-
 msgid "Later"
 msgstr ""
 
 msgid "Also: {}"
-msgstr ""
-
-msgid "An update is ready"
-msgstr ""
-
-msgid "It starts at the next restart. Nothing urgent."
 msgstr ""
 
 msgid "Your files are not protected yet"

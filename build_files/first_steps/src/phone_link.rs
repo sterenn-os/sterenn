@@ -1,4 +1,4 @@
-// The phones of this account (Sterenn OS Tools > Your phone), through KDE
+// The phones of this account (Control Center > Your phone), through KDE
 // Connect's daemon on the session bus. busctl, like the system services
 // elsewhere; the first call starts the daemon (D-Bus activation), which
 // otherwise only runs for an account that linked a phone

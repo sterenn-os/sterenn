@@ -15,7 +15,7 @@ lead: I tuoi file, le foto, i segnalibri e la posta ti seguono in pochi passi. F
 
 ## Le foto del telefono {#phone | Foto del telefono}
 - **Con il suo cavo**: collega il telefono e sbloccalo. Un telefono Android chiede a cosa serve il cavo: scegli il trasferimento di file. Un iPhone chiede se autorizzare il computer: tocca Autorizza. Il telefono compare in **File**: le foto sono nella cartella **DCIM**.
-- **Tramite il Wi-Fi**: apri **Strumenti di Sterenn OS**, poi **Il tuo telefono**. Collega una volta un telefono Android, poi ne porta le foto e le notifiche, e riceve le foto di un iPhone con LocalSend. Vedi [Il tuo telefono](../devices/#phone).
+- **Tramite il Wi-Fi**: apri il **Centro di controllo**, poi **Il tuo telefono** in **Dispositivi**. Collega una volta un telefono Android, poi ne porta le foto e le notifiche, e riceve le foto di un iPhone con LocalSend. Vedi [Il tuo telefono](../devices/#phone).
 - **Foto già online** (Google Foto, iCloud): apri il sito del servizio in Firefox per vederle o scaricarle.
 
 ## Segnalibri e password {#browser | Segnalibri e password}

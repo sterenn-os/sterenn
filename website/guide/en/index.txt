@@ -12,7 +12,7 @@ lead: Step-by-step answers for everyday use, with pictures of the screens. Pick 
 - **Sterenn OS is not installed yet?** Follow the [installation guide](../install/).
 
 ::: topics
-start | Getting started | The desktop, your apps, your windows and the toolbox.
+start | Getting started | The desktop, your apps, your windows and Control Center.
 - [The desktop at a glance](start/#desktop)
 - [Open an app](start/#open-apps)
 - [Arrange your windows](start/#windows)

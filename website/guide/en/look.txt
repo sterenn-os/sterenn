@@ -4,14 +4,14 @@ description: Dark or light, a bigger display, the panel and the dock, the wallpa
 lead: Make the computer yours: its look, its language and its keyboard.
 
 ## Dark or light, size and layout {#look | The look}
-1. Open **Sterenn OS Tools**, then **Make it yours**.
+1. Open **Control Center**, then **Make it yours**.
 2. **Your picture**: **Change…** opens the pictures to choose from, see [Change your picture](#picture).
 3. **Display**: **Large** makes the text, the pointer and the windows bigger at once.
 4. **Theme**: **Dark** or **Light**, for every app and the desktop.
 5. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
 6. **Panel and dock always visible**: off, they hide when a window covers them.
 
-!shot make-it-yours | Make it yours: your picture, the display size, the theme, dark or light, two layouts to choose from, and a link to more in Settings. | Make it yours, in Sterenn OS Tools.
+!shot make-it-yours | Make it yours: your picture, the display size, the theme, dark or light, two layouts to choose from, and a link to more in Settings. | Make it yours, in Control Center.
 
 The wallpaper, the accent color, the fonts and more are in **Settings**: click **More in Settings**, under the list.
 
@@ -22,7 +22,7 @@ To bring the Sterenn OS look back after many changes, see [Repair](../troublesho
 ## Change your picture {#picture | Your picture}
 Your picture shows on the login and lock screens.
 
-1. Open **Sterenn OS Tools**, then **Make it yours**, and click **Change…** next to **Your picture**. Your picture at the top left of Tools opens it too.
+1. Open **Control Center**, then **Make it yours**, and click **Change…** next to **Your picture**. Your picture at the top left of Control Center opens it too.
 2. Click the picture you like: it changes at once.
 3. To use a photo instead, click **Open** next to **A photo of your own**. In **Settings**, click your picture, then pick a file.
 
@@ -41,7 +41,7 @@ Each person on the computer can have their own language.
 ## Microsoft fonts {#fonts | Microsoft fonts}
 Documents made on Windows use fonts such as Arial, Times New Roman or Verdana. Without them, other fonts stand in, and the document can look different.
 
-1. Open **Sterenn OS Tools**, then **Microsoft fonts**.
+1. Open **Control Center**, then **Microsoft fonts** in **Install apps**.
 2. Click **Install**, then restart the apps that were open.
 
 Microsoft's license applies to these fonts.

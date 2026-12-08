@@ -11,7 +11,7 @@ VERSION="${VERSION:-${FEDORA_MAJOR_VERSION}.$(date +%Y%m%d)}"
 # digits: F45.20261130.1. The machine identifiers keep the number alone:
 # IMAGE_VERSION (lower case only, as os-release asks), the image tags and
 # its version label (bootc status, rpm-ostree status, the CI's comparisons).
-# Sterenn OS Tools (updates_status.rs, shown_version) and the release notes
+# Control Center (updates_status.rs, shown_version) and the release notes
 # (release-notes.yml) add the same F.
 SHOWN_VERSION="F${VERSION}"
 # The name of the image's Fedora release (build_files/release-names): Sterenn
@@ -50,7 +50,7 @@ JSON
 sed -i "s|^NAME=.*|NAME=\"${IMAGE_PRETTY_NAME}\"|" /usr/lib/os-release
 # PRETTY_NAME: COSMIC Settings (About), fastfetch, the boot menu's entries;
 # VERSION: the live session's readiness report (tour); VERSION_CODENAME:
-# Sterenn OS Tools (What's inside)
+# Control Center (What's inside)
 sed -i "s|^PRETTY_NAME=.*|PRETTY_NAME=\"${IMAGE_PRETTY_NAME} ${RELEASE_NAME} (${SHOWN_VERSION})\"|" /usr/lib/os-release
 sed -i "/^VERSION=/d; /^VERSION_CODENAME=/d" /usr/lib/os-release
 echo "VERSION=\"${RELEASE_NAME} (${SHOWN_VERSION})\"" >> /usr/lib/os-release

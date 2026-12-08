@@ -1,6 +1,6 @@
 # How the apps look and behave
 
-Every window Sterenn OS adds (the tours, Sterenn OS Tools, Parental
+Every window Sterenn OS adds (the tours, Control Center, Parental
 controls, their dialogs and the panel applet) follows these rules, so that
 a family finds the same gestures and the same sizes everywhere. They follow
 COSMIC Settings wherever it has an answer.
@@ -19,13 +19,20 @@ When a rule does not fit, the rule changes here, for every app at once.
 
 ## The window
 
-- The header bar of Sterenn OS Tools, Parental controls and the shortcuts
+- The header bar of Control Center, Parental controls and the shortcuts
   sheet shows the app's name; Tools also shows, on the left, the account it
   runs in. The tours, their small windows and More time show their title in
   the page instead. The quick menu, a launcher, shows only its search field,
   whose words ask the question.
-- The content is centered, 640 px wide, or 880 px for pages of tiles. The
-  status card at the top of a first page is 720 px wide.
+- The content is centered, 640 px wide.
+- Control Center keeps its tools behind a menu on the left (COSMIC's
+  navigation bar, `tools_menu.rs`), which COSMIC hides when the window is
+  narrow. An entry opens its tools themselves: the rows of a page of
+  tools, or the tool, when it is the only one. Never a home page, nor a
+  page that only repeats the menu as links. Tools opens on Your computer;
+  its search field is in the header bar, and its results take the page.
+  The menu's last entry, Settings, opens COSMIC Settings in a window of its
+  own and leaves the page shown as it is: the dock has no Settings icon.
 - At the window's default size, no page scrolls. A scroll bar is fine only
   in rare cases, such as every optional row shown at once or a child's
   list of applications. A layout is never squeezed to avoid one.
@@ -39,7 +46,7 @@ Few sizes, so that the windows of the product line up:
 
 | Window | Default size |
 | --- | --- |
-| Sterenn OS Tools | 1000 × 760 |
+| Control Center | 1000 × 760 |
 | Parental controls | 760 × 760, as high as Tools |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
@@ -61,11 +68,16 @@ Few sizes, so that the windows of the product line up:
   (`style::row_title`), the caption dimmed under it (`style::dim_caption`),
   the control on the right.
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
-  of tiles. A first page keeps a few tiles: the toolbox shows four big
-  cards, for what a family does most, and every other tool as a row of
-  its group's list (`style::list_row_style`: a 28 px symbol, the name and
-  the chevron of a page that opens, in COSMIC's list box, as high as the
-  longest list), its state on its own page. One of two choices is `style::choice`,
+  of tiles.
+- A tool in a page of tools is a 56 px row in COSMIC's list box
+  (`tools_menu.rs`): a 32 px symbol, its name and its state on one line
+  each, the tool's own action (Check now, Set up, Clean up…), then the
+  chevron of its page. The whole row opens the tool; the action does the
+  one thing people come for without opening it. A state that warns is in
+  the warning color, with Later beside the action to put it aside. Only
+  the first warning's action is suggested, and none when the card at the
+  top of the page has a button: one suggested button per screen.
+- One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
   the keyboard.
@@ -88,8 +100,10 @@ Few sizes, so that the windows of the product line up:
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
-  `style::status_card` (Tools' alerts, the family check-up), always as high
-  so that the rows under it do not move.
+  `style::status_card`: the family check-up, always as high so that the
+  rows under it do not move. In Tools, a tool's warning is on its row;
+  only what needs attention on another page of the menu shows in a card
+  at the top of Your computer.
 - In a list of accounts, "Administrator" goes under the person's name. The
   pictures of the login and lock screens carry no such mark. There, the
   accounts to pick are 64 px and the chosen one, above the password field,
@@ -139,7 +153,7 @@ Few sizes, so that the windows of the product line up:
   back to (`style::up_link`), as in COSMIC Settings: the name in the text
   color, readable on the translucent window, the chevron in the accent
   color, with 16 px under it (`style::below_up_link`). One way back shows
-  at a time.
+  at a time. A page that a menu entry opens has none: the menu is there.
 - Alt + Left and the mouse's back button do the same, in every app.
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later.
@@ -148,9 +162,10 @@ Few sizes, so that the windows of the product line up:
 - A form, such as adding a child account, has Cancel to the left of its
   main button rather than a link.
 - Work that takes a while (apps being installed) never holds the page:
-  the way back stays open, and the toolbox's card or row and the tile of
-  what is at work show a 16 px spinner in place of their chevron, with
-  what it does as their caption ("Installing Krita…").
+  the way back stays open, and the row of the tool and the tile of what
+  is at work show a 16 px spinner in place of their chevron, with what it
+  does as their caption ("Installing Krita…"). Tools' other pages say it
+  in a card at their top (`overview::working_card`).
 
 ## Questions and errors
 
@@ -178,9 +193,9 @@ Few sizes, so that the windows of the product line up:
   dock draws its buttons, and the pictures the apps draw themselves (a web
   app's icon). Symbols come from the icon theme; `style::symbol` keeps
   those shown often.
-- A text shown on one line fits in every language: the toolbox's card
-  captions, tool names and warnings have tests that measure them
-  (`overview.rs`).
+- A text shown on one line fits in every language: Tools' menu entries,
+  rows, their actions and its alerts have tests that measure them
+  (`tools_menu_tests.rs`, `overview_tests.rs`).
 - Screenshots, of the website, the README and the guide, are in dark mode
   and in English.
 - Pictures carry no SVG filter: a window would blur them again each time

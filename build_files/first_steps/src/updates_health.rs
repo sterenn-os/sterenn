@@ -2,7 +2,7 @@
 // go through (updates_checked.rs): up to date, not checked yet or not for a
 // while, failing, turned off, with the button that turns them back on, or a
 // version that no longer gets fixes. Off and failing stay above a version
-// found or waiting. The toolbox warns with the same words (tools_status.rs).
+// found or waiting. The alerts say it with the same words (tools_status.rs).
 
 use super::*;
 use crate::updates_checked::{Checked, Ended, Health};
@@ -154,7 +154,7 @@ fn ended_text(ended: &Ended) -> String {
     }
 }
 
-/// The toolbox's alert when updates do not go through (None: they do),
+/// The alert when updates do not go through (None: they do),
 /// with how urgent it is (tools_status.rs)
 pub fn alert(health: &Health) -> Option<(&'static str, String)> {
     match health {

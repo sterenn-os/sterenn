@@ -1,16 +1,16 @@
 title: Apps
 head: Apps · Anleitung für Sterenn OS
 description: Die bekanntesten Apps mit wenigen Klicks installieren, jede andere App im COSMIC Store finden, Lieblingsseiten als Apps öffnen und Windows-Programme ersetzen.
-lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl in den Sterenn OS Werkzeugen und alle anderen Apps im COSMIC Store.
+lead: Firefox, Thunderbird, Dateien und das Wichtigste sind schon da. Für den Rest gibt es zwei Orte: eine kurze Auswahl im Kontrollzentrum und alle anderen Apps im COSMIC Store.
 
 ## Die bekanntesten Apps installieren {#install-apps | Die bekanntesten Apps}
 **Apps installieren** ist eine Auswahl, kein Store: für jeden Bedarf die bekanntesten Apps, kostenlos, die meistgenutzten mit einem Stern markiert. Nichts ist vorab angehakt.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Apps installieren**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Apps installieren**.
 2. Klicken Sie auf einen Bedarf, zum Beispiel **Büro** oder **Spiele**.
 3. Haken Sie die gewünschten Apps an, entfernen Sie den Haken bei denen, die weg sollen, und klicken Sie auf **Anwenden**.
 
-!shot install-apps | Apps installieren: zehn Bereiche, von Büro bis Entwicklung, jeder mit einigen App-Namen, und eine Schaltfläche, die COSMIC Store öffnet. | Apps installieren, in den Sterenn OS Werkzeugen.
+!shot install-apps | Apps installieren: zehn Bereiche, von Büro bis Entwicklung, jeder mit einigen App-Namen, und eine Schaltfläche, die COSMIC Store öffnet. | Apps installieren, im Kontrollzentrum.
 
 Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek. Eine angehakte, graue App gehört zu Sterenn OS. Die Tour „Erste Schritte“ bietet dieselbe Auswahl.
 
@@ -28,11 +28,11 @@ Die Apps werden im Hintergrund installiert und erscheinen in der App-Bibliothek.
 ## Ihre Lieblingsseiten als Apps {#web-apps | Web-Apps}
 WhatsApp, Netflix, Gmail oder jede andere Website kann sich in einem eigenen Fenster öffnen, mit ihrem Symbol bei Ihren Apps, wie eine App.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Web-Apps**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Web-Apps** unter **Apps installieren**.
 2. Klicken Sie auf **+** neben einer Website. Für eine andere tippen Sie ihre Adresse unter **Eine andere Seite** ein und klicken auf **Hinzufügen**.
 3. Damit sie auch im Dock bleibt, schalten Sie vorher **Auch zum Dock hinzufügen** ein.
 
-!shot web-apps | Web-Apps: fünfzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, in den Sterenn OS Werkzeugen.
+!shot web-apps | Web-Apps: fünfzehn bekannte Websites, jede mit einer Schaltfläche +, dann ein Feld für eine andere Seite. | Web-Apps, im Kontrollzentrum.
 
 Web-Apps öffnen sich mit Firefox: Sein Schutz vor Werbung und Tracking gilt, ebenso der Jugendschutz. Melden Sie sich in jeder einmal an.
 

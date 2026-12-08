@@ -1,6 +1,6 @@
 title: Bien démarrer
 head: Bien démarrer · Guide de Sterenn OS
-description: Le bureau de Sterenn OS : le panneau et le dock, ouvrir une application, les fenêtres, le menu rapide, les raccourcis clavier et Outils Sterenn OS.
+description: Le bureau de Sterenn OS : le panneau et le dock, ouvrir une application, les fenêtres, le menu rapide, les raccourcis clavier et le Centre de contrôle.
 lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, comment ouvrir une application, et où trouver un outil.
 
 ## Le bureau en un coup d'œil {#desktop | Le bureau}
@@ -25,15 +25,16 @@ lead: Le peu qu'il faut savoir pour se sentir chez soi : où sont les choses, co
 
 **Le dock**, en bas : vos applications préférées. Cliquez sur une icône pour ouvrir son application.
 
-!shot dock | Le dock : sept icônes d'applications, chacune avec un numéro au-dessus. | Le dock.
+!shot dock | Le dock : six icônes d'applications, chacune avec un numéro au-dessus. | Le dock.
 
-1. Outils Sterenn OS : mises à jour, applications, sauvegardes et plus.
+1. Centre de contrôle : mises à jour, applications, sauvegardes et plus.
 2. Firefox, le navigateur web.
 3. Fichiers.
 4. Terminal.
 5. Éditeur de texte.
 6. COSMIC Store, pour plus d'applications.
-7. Paramètres.
+
+**Paramètres**, pour tous les réglages de l'ordinateur, est en bas du menu du **Centre de contrôle**, et dans la bibliothèque d'applications.
 
 Beaucoup de raccourcis utilisent la touche [[Super]] : sur la plupart des claviers, c'est la touche avec le logo Windows.
 
@@ -61,7 +62,7 @@ Les **espaces de travail** sont des bureaux séparés, un par activité : votre 
 ## Le menu rapide {#quick-menu}
 Appuyez sur [[Super]] + [[Alt]] + [[Espace]] depuis n'importe où, puis tapez ce que vous voulez faire : « imprimante », « wifi », « sauvegarde »… Le menu rapide trouve le bon outil ou le bon réglage. Appuyez de nouveau sur le raccourci, ou sur [[Échap]], pour le fermer.
 
-!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Toute la boîte à outils. | Le menu rapide.
+!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Ouvrir le Centre de contrôle. | Le menu rapide.
 
 ## Raccourcis clavier {#shortcuts}
 Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les plus utiles :
@@ -80,17 +81,21 @@ Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les p
 
 Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en bas de cette page.
 
-## Outils Sterenn OS {#tools}
-**Outils Sterenn OS**, en premier dans le dock, rassemble ce qu'il faut pour prendre soin de l'ordinateur, sans terminal. Les quatre grandes cartes du haut ouvrent ce que l'on fait le plus : installer des applications, protéger vos fichiers, le contrôle parental et l'apparence, **À votre goût** (**Applications web** sur un compte qui n'est pas celui d'un parent). Les mises à jour n'ont pas de carte : elles se font toutes seules, et le haut de la boîte à outils vous dit quand l'une a besoin de vous. Les autres outils sont rangés dessous, en trois listes :
+## Centre de contrôle {#tools}
+Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pour prendre soin de l'ordinateur, sans terminal. Il s'ouvre sur **Votre ordinateur** : les mises à jour, protéger vos fichiers, le contrôle parental sur le compte d'un parent, libérer de l'espace, changer d'ordinateur et ce qu'il y a dedans. Les mises à jour se font toutes seules, et leur ligne vous dit quand l'une a besoin de vous. Le menu à gauche ouvre le reste :
 
-- **Applications et fichiers** : les applications web, libérer de l'espace, changer d'ordinateur, les autres disques, les polices Microsoft.
-- **Mon ordinateur** : les mises à jour, imprimer et numériser, ce qu'il y a dedans, la batterie, le pilote NVIDIA.
+- **Installer des applications** : les applications, les applications web, les polices Microsoft.
+- **À votre goût** : votre image, le thème, la disposition.
+- **Appareils** : imprimer et numériser, une tablette graphique, les autres disques, la batterie, le pilote NVIDIA.
 - **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide.
+- **Pour les initiés**, en bas du menu : voir [Pour les initiés](../advanced/).
+- **Paramètres**, tout en bas : tous les réglages de l'ordinateur, dans une fenêtre à part.
 
-!shot toolbox | La boîte à outils : un rappel que vos fichiers ne sont pas encore protégés, un champ de recherche, quatre grandes cartes avec leur état, puis les autres outils en trois listes. | La boîte à outils d'Outils Sterenn OS.
+!shot toolbox | Votre ordinateur : le menu à gauche, un champ de recherche en haut, puis Mettre à jour avec Vérifier maintenant, Protéger vos fichiers avec Mettre en place, Contrôle parental, Libérer de l'espace avec Nettoyer, Changer d'ordinateur et Ce qu'il y a dedans, chacun avec son état. | Le Centre de contrôle, ouvert sur Votre ordinateur.
 
-- Une ligne en haut signale ce qui demande votre attention, avec le bouton qui le règle.
-- Tapez dans le champ de recherche pour trouver un outil : « imprimante », « sauvegarde »…
+- Chaque ligne dit où en sont les choses, avec le bouton qui sert le plus, comme **Vérifier maintenant** ou **Nettoyer**. Cliquez sur la ligne elle-même pour ouvrir tout l'outil.
+- Une ligne avec un avertissement demande votre attention. **Plus tard** la met de côté pendant une semaine. Ce qui a besoin de vous sur une autre page s'affiche en haut de **Votre ordinateur**.
+- Tapez dans le champ de recherche, en haut, pour trouver un outil : « imprimante », « sauvegarde »…
 - Dans chaque outil, le bouton **?** ouvre sa partie de ce guide.
 - Un cadenas marque ce qui demande le mot de passe d'un parent ou d'un administrateur.
 
@@ -107,11 +112,11 @@ Cliquez sur le bouton d'alimentation, tout à droite du panneau :
 > note: **Bon à savoir.** Une mise à jour téléchargée s'installe quand l'ordinateur redémarre. Rien d'autre à faire : voir [Mises à jour](../updates/).
 
 ## La visite Premiers pas {#tour | La visite Premiers pas}
-À votre première connexion, une courte visite s'ouvre : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage, le thème et le fond d'écran, votre image, où sont vos applications et les Outils Sterenn OS, des applications à installer et quelques choses à essayer. Chaque bouton fonctionne pour de vrai.
+À votre première connexion, une courte visite s'ouvre : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage, le thème et le fond d'écran, votre image, où sont vos applications et le Centre de contrôle, des applications à installer et quelques choses à essayer. Chaque bouton fonctionne pour de vrai.
 
 !shot welcome | La première page de la visite : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage et les raccourcis d'accessibilité. | La première page de la visite.
 
-Pour la revoir : dans **Outils Sterenn OS**, cliquez sur **Revoir Premiers pas** en bas de la boîte à outils.
+Pour la revoir : dans le **Centre de contrôle**, cliquez sur **Revoir Premiers pas** en bas de **Quand ça ne va pas**.
 
 related:
 - [Installer les applications qu'il vous faut](../apps/)

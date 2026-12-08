@@ -119,7 +119,7 @@ EVERYDAY_PACKAGES=(
     gvfs-mtp
     gvfs-afc
     gvfs-gphoto2
-    # An Android phone over Wi-Fi (Sterenn OS Tools > Your phone): its
+    # An Android phone over Wi-Fi (Control Center > Your phone): its
     # photos, files both ways, its notifications. Its daemon only runs for an
     # account that linked a phone (50-services.sh)
     kde-connect

@@ -1,8 +1,10 @@
-// The tools of Sterenn OS Tools (tools.rs): each one's name on the command
+// The tools of Control Center (tools.rs): each one's name on the command
 // line, its texts, its symbol, its part of the guide and the command that
-// does the same, and the groups of tiles of the toolbox (overview.rs).
+// does the same, and the menu's entries, each with its tools
+// (tools_menu.rs).
 
-/// A tool: a tile on the toolbox, then its own page
+/// A tool: a row on its theme's page, or an entry of the menu, then its
+/// own page
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
     Update,
@@ -34,58 +36,130 @@ pub enum Tool {
     Advanced,
 }
 
-/// The tools a family uses most, in order: the first CARDS of them shown
-/// are the toolbox's big cards (Parental controls shows only to parents:
-/// Web apps takes its place for the others). Not Update: it runs by
-/// itself, and the status card says when it needs someone.
-pub const ESSENTIALS: &[Tool] = &[
-    Tool::Apps,
-    Tool::Backup,
-    Tool::Parental,
-    Tool::Look,
-    Tool::WebApps,
-    Tool::Space,
-];
-pub const CARDS: usize = 4;
+/// The menu's entries, in order (tools_menu.rs). A theme's page lists its
+/// tools, each saying how things are, with its own action on its row;
+/// Install apps, Make it yours and For experienced users are the tool's
+/// page itself. Tools opens on Your computer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Section {
+    Computer,
+    Apps,
+    Look,
+    Devices,
+    Trouble,
+    Advanced,
+}
 
-/// The toolbox's groups, a column each under the cards, in order: every
-/// tool with a tile (one shown as a card is left out of its column;
-/// Advanced: a button under them). No column is longer than five rows
-/// whatever the computer shows, so that the toolbox never scrolls in the
-/// window COSMIC opens on a 1080p screen (693 px high).
-pub const GROUPS: &[(&str, &[Tool])] = &[
-    (
-        "Apps and files",
-        &[
-            Tool::Apps,
-            Tool::WebApps,
-            Tool::Backup,
-            Tool::Phone,
-            Tool::Space,
-            Tool::Transfer,
-            Tool::Disks,
-        ],
-    ),
-    (
-        // Its updates, the people and the look, then the machine. Your
-        // picture is in Make it yours.
-        "My computer",
-        &[
-            Tool::Update,
-            Tool::Parental,
-            Tool::Look,
-            Tool::Print,
-            Tool::Tablet,
-            Tool::Inside,
-            Tool::Battery,
-            Tool::Nvidia,
-        ],
-    ),
-    (
-        "When something is wrong",
-        &[Tool::Rollback, Tool::Repair, Tool::Help],
-    ),
+pub const SECTIONS: [Section; 6] = [
+    Section::Computer,
+    Section::Apps,
+    Section::Look,
+    Section::Devices,
+    Section::Trouble,
+    Section::Advanced,
 ];
+
+/// The menu's texts, and the first line of the themes' pages
+const SECTION_TEXTS: &[&str] = &[
+    "Your computer",
+    "Devices",
+    "When something is wrong",
+    "Its updates, your files, the family’s limits and room on the disk.",
+    "Its updates, your files and room on the disk.",
+    "Printers, scanners and the other devices of this computer.",
+    "Go back to the previous version, repair what is missing, or ask for help.",
+];
+
+impl Section {
+    /// The tool whose page the entry opens; None: the theme's own page,
+    /// its tools listed
+    pub fn page(self) -> Option<Tool> {
+        match self {
+            Section::Apps => Some(Tool::Apps),
+            Section::Look => Some(Tool::Look),
+            Section::Advanced => Some(Tool::Advanced),
+            Section::Computer | Section::Devices | Section::Trouble => None,
+        }
+    }
+
+    /// Its tools: the rows of its page, in order, each shown when it
+    /// applies to this computer (the tile says Hidden otherwise); under a
+    /// tool's page, the tools one level down (Web apps and Microsoft
+    /// fonts under Install apps, Your picture under Make it yours)
+    pub fn tools(self) -> &'static [Tool] {
+        match self {
+            // The ones that keep it running, the family's limits, and the
+            // machine itself
+            Section::Computer => &[
+                Tool::Update,
+                Tool::Backup,
+                Tool::Parental,
+                Tool::Space,
+                Tool::Transfer,
+                Tool::Inside,
+            ],
+            Section::Apps => &[Tool::Apps, Tool::WebApps, Tool::Fonts],
+            Section::Look => &[Tool::Look, Tool::Picture],
+            Section::Devices => &[
+                Tool::Print,
+                Tool::Phone,
+                Tool::Tablet,
+                Tool::Disks,
+                Tool::Battery,
+                Tool::Nvidia,
+            ],
+            Section::Trouble => &[Tool::Rollback, Tool::Repair, Tool::Help],
+            Section::Advanced => &[Tool::Advanced],
+        }
+    }
+
+    /// The entry a tool is under
+    pub fn of(tool: Tool) -> Section {
+        SECTIONS
+            .into_iter()
+            .find(|section| section.tools().contains(&tool))
+            .unwrap_or(Section::Computer)
+    }
+
+    /// Its name in the menu (a text of the catalog): the tool's own when
+    /// the entry opens a tool
+    pub fn title(self) -> &'static str {
+        match (self, self.page()) {
+            (_, Some(tool)) => tool.title(),
+            (Section::Computer, _) => "Your computer",
+            (Section::Devices, _) => "Devices",
+            _ => "When something is wrong",
+        }
+    }
+
+    /// The first line of a theme's page (a parent's Your computer has
+    /// Parental controls)
+    pub fn lead(self, parent: bool) -> &'static str {
+        match self {
+            Section::Computer if parent => {
+                "Its updates, your files, the family’s limits and room on the disk."
+            }
+            Section::Computer => "Its updates, your files and room on the disk.",
+            Section::Devices => "Printers, scanners and the other devices of this computer.",
+            Section::Trouble => {
+                "Go back to the previous version, repair what is missing, or ask for help."
+            }
+            _ => "",
+        }
+    }
+
+    /// Its symbol, in the menu and on its page
+    pub fn icon(self) -> &'static str {
+        match self {
+            Section::Computer => "computer-symbolic",
+            Section::Apps => "software-store-symbolic",
+            Section::Look => "preferences-appearance-symbolic",
+            Section::Devices => "printer-symbolic",
+            Section::Trouble => "sterenn-tools-maintenance-symbolic",
+            Section::Advanced => "utilities-terminal-symbolic",
+        }
+    }
+}
 
 impl Tool {
     pub const ALL: [Tool; 21] = [
@@ -286,7 +360,7 @@ impl Tool {
             // says "settings" everywhere else)
             Tool::Repair => "sterenn-tools-maintenance-symbolic",
             Tool::Help => "help-browser-symbolic",
-            Tool::Advanced => "preferences-other-symbolic",
+            Tool::Advanced => "utilities-terminal-symbolic",
         }
     }
 
@@ -340,9 +414,9 @@ impl Tool {
     }
 }
 
-/// Every text of the tools and of their groups, for the translation check
+/// Every text of the tools and of the menu, for the translation check
 pub fn texts() -> Vec<&'static str> {
-    let mut texts: Vec<&'static str> = GROUPS.iter().map(|(title, _)| *title).collect();
+    let mut texts: Vec<&'static str> = SECTION_TEXTS.to_vec();
     for tool in Tool::ALL {
         let (title, what, caption) = tool.texts();
         texts.extend([title, what, caption]);
@@ -355,57 +429,42 @@ mod tests {
     use super::*;
 
     /// A tool left out of the list would lose its name on the command line
-    /// and the check of its texts
+    /// and the check of its texts; every tool is under one entry of the
+    /// menu, and only one
     #[test]
     fn lists_every_tool_once() {
         for (i, tool) in Tool::ALL.into_iter().enumerate() {
             assert!(!Tool::ALL[..i].contains(&tool), "{tool:?} is listed twice");
             assert!(!tool.name().is_empty());
+            let under: Vec<Section> = SECTIONS
+                .into_iter()
+                .filter(|section| section.tools().contains(&tool))
+                .collect();
+            assert_eq!(under.len(), 1, "{tool:?} is under {under:?}");
         }
-        for (_, tools) in GROUPS {
-            for tool in *tools {
-                assert!(Tool::ALL.contains(tool), "{tool:?} is not in Tool::ALL");
+        for section in SECTIONS {
+            if let Some(tool) = section.page() {
+                assert_eq!(Section::of(tool), section);
             }
-        }
-        for tool in ESSENTIALS {
-            assert!(
-                GROUPS.iter().any(|(_, tools)| tools.contains(tool)),
-                "{tool:?} has no group"
-            );
+            assert!(SECTION_TEXTS.contains(&section.title()) || section.page().is_some());
+            assert!(section.page().is_some() || SECTION_TEXTS.contains(&section.lead(true)));
+            assert!(section.page().is_some() || SECTION_TEXTS.contains(&section.lead(false)));
         }
     }
 
-    /// No column is longer than five rows (the toolbox fits at 693 px),
-    /// whether the backups (no Déjà Dup) or Parental controls (not a parent)
-    /// are there or not: the next essentials take their cards. Only a laptop
-    /// with an NVIDIA card and a drawing tablet plugged in gets a sixth row
-    /// (the toolbox then scrolls a little).
+    /// A theme's page fits at 693 px without scrolling: six rows at most,
+    /// whatever this computer shows (Your computer: a parent's, with
+    /// backups; Devices: a laptop with an NVIDIA card and a drawing
+    /// tablet)
     #[test]
-    fn columns_stay_short() {
-        let maybe = [Tool::Backup, Tool::Parental];
-        let devices = [
-            None,
-            Some(Tool::Battery),
-            Some(Tool::Nvidia),
-            Some(Tool::Tablet),
-        ];
-        for gone in [&[][..], &maybe[..1], &maybe[1..], &maybe[..]] {
-            for device in devices {
-                let shown = |tool: &&Tool| !gone.contains(tool) && Some(**tool) != device;
-                let cards: Vec<&Tool> = ESSENTIALS.iter().filter(shown).take(CARDS).collect();
-                assert_eq!(cards.len(), CARDS);
-                let most = if device.is_none() { 6 } else { 5 };
-                for (group, tools) in GROUPS {
-                    let rows = tools
-                        .iter()
-                        .filter(shown)
-                        .filter(|tool| !cards.contains(tool))
-                        .count();
-                    assert!(
-                        rows <= most,
-                        "{group} without {gone:?} {device:?}: {rows} rows"
-                    );
-                }
+    fn theme_pages_stay_short() {
+        for section in SECTIONS {
+            if section.page().is_none() {
+                assert!(
+                    section.tools().len() <= 6,
+                    "{section:?}: {} rows",
+                    section.tools().len()
+                );
             }
         }
     }

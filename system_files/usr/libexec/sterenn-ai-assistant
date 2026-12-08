@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# The AI assistant of Sterenn OS Tools (Get help, for experienced users),
+# The AI assistant of Control Center (Get help, for experienced users),
 # in the person's own account, without an administrator's password: llmman
 # serves the model on 127.0.0.1 only, without prompt history; Goose asks
 # it, with only linux-mcp-server's read-only tools.
@@ -140,7 +140,7 @@ open_goose() {
     model="$(< "${MODEL_FILE}")"
     mkdir -p "${PROFILE}/config"
     cat > "${PROFILE}/config/config.yaml" <<EOF
-# Written by Sterenn OS Tools each time the AI assistant opens
+# Written by Control Center each time the AI assistant opens
 GOOSE_PROVIDER: ollama
 GOOSE_MODEL: ${model}
 OLLAMA_HOST: ${HOST}

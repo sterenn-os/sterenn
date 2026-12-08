@@ -9,20 +9,20 @@ La maggior parte delle stampanti non ha bisogno di nulla: accendi la tua, e comp
 
 1. Accendi la stampante.
 2. In qualsiasi app, scegli **Stampa**, poi la stampante.
-3. Non c'è? Apri **Strumenti di Sterenn OS**, poi **Stampare e scansionare**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
+3. Non c'è? Apri il **Centro di controllo**, poi **Stampare e scansionare** in **Dispositivi**, e fai clic su **Aggiungi o configura** per aggiungerla a mano o cambiarne le impostazioni.
 
-!shot print | Stampare e scansionare: nessuna stampante aggiunta, i pulsanti Aggiungi o configura e Scansiona, poi tre passi per stampare. | Stampare e scansionare, in Strumenti di Sterenn OS.
+!shot print | Stampare e scansionare: nessuna stampante aggiunta, i pulsanti Aggiungi o configura e Scansiona, poi tre passi per stampare. | Stampare e scansionare, nel Centro di controllo.
 
 Per scansionare, fai clic su **Scansiona** nella stessa pagina, oppure apri **Scanner di documenti**: trova gli scanner in rete e quelli collegati via USB.
 
 ## Il tuo telefono {#phone | Il tuo telefono}
-Le foto del telefono sul computer, file nei due sensi e le notifiche del telefono sullo schermo: apri **Strumenti di Sterenn OS**, poi **Il tuo telefono**, e scegli Android o iPhone.
+Le foto del telefono sul computer, file nei due sensi e le notifiche del telefono sullo schermo: apri il **Centro di controllo**, poi **Il tuo telefono** in **Dispositivi**, e scegli Android o iPhone.
 
 - **Un telefono Android** si collega una volta, tramite il Wi-Fi, con l'app gratuita KDE Connect: scansiona il codice che mostra la pagina per installarla, poi aprila sul telefono. Sul computer, fai clic su **Collega…** accanto al telefono, poi controlla che i due schermi mostrino lo stesso codice. Una volta collegato, la pagina apre le foto del telefono in **File**, gli invia file e mostra le sue notifiche sul computer, dove puoi rispondere ai messaggi.
 - **Un iPhone** invia foto e file con LocalSend, già installato: scansiona il codice per installare l'app gratuita sull'iPhone, poi aprila su entrambi, sullo stesso Wi-Fi. Le foto arrivano in **Scaricati**. Un iPhone tiene le sue notifiche per sé.
 - **Con un cavo**, qualsiasi telefono: sbloccalo e consenti l'accesso ai suoi file, oppure tocca Autorizza su un iPhone. Compare nella barra laterale di **File**: le foto sono nella cartella **DCIM**.
 
-!shot phone | Il tuo telefono: un Pixel 8 collegato e connesso con la sua batteria, poi le sue foto, l'invio di file e le sue notifiche. | Il tuo telefono, in Strumenti di Sterenn OS.
+!shot phone | Il tuo telefono: un Pixel 8 collegato e connesso con la sua batteria, poi le sue foto, l'invio di file e le sue notifiche. | Il tuo telefono, nel Centro di controllo.
 
 Ogni account collega i propri telefoni. Un genitore può disattivarlo per un bambino: vedi [Scegliere le app](../parental/#apps).
 
@@ -37,7 +37,7 @@ La maggior parte delle tavolette grafiche funziona appena collegata: la penna mu
 
 Per impostare i pulsanti della penna e della tavoletta, o per una tavoletta che Linux non conosce, installa OpenTabletDriver:
 
-1. Apri **Strumenti di Sterenn OS**, poi **Tavoletta grafica**: compare appena una tavoletta è collegata.
+1. Apri il **Centro di controllo**, poi **Tavoletta grafica** in **Dispositivi**: compare appena una tavoletta è collegata.
 2. Accanto a OpenTabletDriver, fai clic su **Installa**, poi scrivi la password di un amministratore.
 3. Apri **OpenTabletDriver**, scegli la zona della tavoletta su cui disegni, lo schermo che copre e cosa fa ogni pulsante, poi fai clic su **Save**.
 
@@ -46,7 +46,7 @@ Funziona in ogni account, anche in quelli dei bambini, e ogni account conserva l
 ## Preservare la batteria {#battery | Batteria}
 Un portatile che resta collegato alla corrente tutto il giorno conserva più a lungo la batteria se non si carica al 100 %.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Preservare la batteria**.
+1. Apri il **Centro di controllo**, poi **Preservare la batteria** in **Dispositivi**.
 2. Attiva **Limite di carica della batteria**: la carica si ferma all'80 %.
 
 Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e riattivalo al ritorno. La modifica vale subito e resta dopo un riavvio.
@@ -54,7 +54,7 @@ Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e ria
 ## Rinominare il computer {#computer-name | Il nome del computer}
 Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth: **sterenn** all'inizio.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Cosa c'è dentro**.
+1. Apri il **Centro di controllo**, poi **Cosa c'è dentro**.
 2. In **Nome**, fai clic su **Rinomina**, scrivi il nome che vuoi, poi fai clic su **Salva**.
 
 !shot computer-name | Cosa c'è dentro: il modello, il processore, la memoria, la scheda grafica, l'archiviazione e la versione, e il nome del computer mentre viene cambiato. | Rinominare il computer, in Cosa c'è dentro.
@@ -66,7 +66,7 @@ Su un portatile ASUS, propone anche **ROG Control Center**, che regola le ventol
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
 Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Driver NVIDIA**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
+1. Apri il **Centro di controllo**, poi **Driver NVIDIA** in **Dispositivi**, e fai clic su **Usala**. L'edizione NVIDIA si scarica in background. I tuoi file e le tue app restano come sono.
 2. Riavvia quando è pronta.
 3. Se il computer usa Secure Boot, la pagina chiede poi di consentire il driver una volta: fai clic su **Consenti**, poi riavvia. Nella schermata blu, scegli **Enroll MOK**, poi **Continue** e **Yes**, scrivi `sterennos` e scegli **Reboot**.
 

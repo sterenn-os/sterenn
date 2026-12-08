@@ -190,7 +190,7 @@ impl<T: Tour> App<T> {
                     Some(n) => self.category_list(n),
                     None => {
                         let tiles = (0..CATEGORIES.len()).map(|n| self.tile(n)).collect();
-                        // The web apps open in Sterenn OS Tools
+                        // The web apps open in Control Center
                         let web_apps = in_path(TOOLS).then_some(Message::Run(
                             apps::WEB_APPS_TITLE,
                             Action::Launch(WEB_APPS),
@@ -473,7 +473,7 @@ impl<T: Tour> App<T> {
     }
 
     /// What this computer needs, found by system::computer(): only what
-    /// asks for an action (Sterenn OS Tools has the rest)
+    /// asks for an action (Control Center has the rest)
     pub(super) fn computer_rows<'a>(&'a self, space_s: u16) -> Vec<Element<'a, Message>> {
         let Some(computer) = &self.computer else {
             return Vec::new();

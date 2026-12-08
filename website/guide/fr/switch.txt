@@ -15,7 +15,7 @@ lead: Vos fichiers, vos photos, vos favoris et votre courrier vous suivent en qu
 
 ## Les photos de votre téléphone {#phone | Photos du téléphone}
 - **Avec son câble** : branchez le téléphone et déverrouillez-le. Un téléphone Android demande à quoi sert le câble : choisissez le transfert de fichiers. Un iPhone demande s'il peut se fier à l'ordinateur : appuyez sur Se fier. Le téléphone apparaît dans **Fichiers** : les photos sont dans le dossier **DCIM**.
-- **Par le Wi-Fi** : ouvrez **Outils Sterenn OS**, puis **Votre téléphone**. Il relie une fois un téléphone Android, puis en ramène les photos et les notifications, et reçoit les photos d'un iPhone avec LocalSend. Voir [Votre téléphone](../devices/#phone).
+- **Par le Wi-Fi** : ouvrez le **Centre de contrôle**, puis **Votre téléphone** dans **Appareils**. Il relie une fois un téléphone Android, puis en ramène les photos et les notifications, et reçoit les photos d'un iPhone avec LocalSend. Voir [Votre téléphone](../devices/#phone).
 - **Des photos déjà en ligne** (Google Photos, iCloud) : ouvrez le site du service dans Firefox pour les voir ou les télécharger.
 
 ## Favoris et mots de passe {#browser | Favoris et mots de passe}

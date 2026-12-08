@@ -104,8 +104,8 @@ msgstr "{}: el controlador ya está en el sistema."
 msgid "{}: the NVIDIA driver is ready."
 msgstr "{}: el controlador de NVIDIA está listo."
 
-msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Sterenn OS Tools → NVIDIA driver."
-msgstr "{}. Para juegos, cambia a la edición NVIDIA después de instalar: un clic en Herramientas de Sterenn OS → Controlador NVIDIA."
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
+msgstr "{}. Para juegos, cambia a la edición NVIDIA después de instalar: un clic en el Centro de control → Controlador NVIDIA."
 
 msgid "{}: no driver, the picture may be slow."
 msgstr "{}: sin controlador, la imagen puede ir lenta."
@@ -203,8 +203,8 @@ msgstr "Un recorrido guiado"
 msgid "Theme, everyday apps and your bearings from Windows or Mac."
 msgstr "Tema, aplicaciones del día a día y tus referencias de Windows o Mac."
 
-msgid "Sterenn OS Tools"
-msgstr "Herramientas de Sterenn OS"
+msgid "Control Center"
+msgstr "Centro de control"
 
 msgid "Backups, printers, changing computers… all without a terminal."
 msgstr "Copias de seguridad, impresoras, cambio de ordenador… sin terminal."
@@ -704,8 +704,8 @@ msgstr "«{}» no ha funcionado"
 msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
 msgstr "No hay conexión a Internet. Conéctate a una red y vuelve a intentarlo. No se ha cambiado nada."
 
-msgid "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again."
-msgstr "El disco está lleno ({} libres). Libera espacio con Herramientas de Sterenn OS y vuelve a intentarlo."
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "El disco está lleno ({} libres). Libera espacio con el Centro de control y vuelve a intentarlo."
 
 msgid "The server does not answer. Try again in a few minutes."
 msgstr "El servidor no responde. Vuelve a intentarlo en unos minutos."
@@ -791,8 +791,8 @@ msgstr "Lo que cambia aquí, y tus herramientas."
 msgid "From another Sterenn OS computer"
 msgstr "Desde otro ordenador con Sterenn OS"
 
-msgid "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers."
-msgstr "Tus ajustes y la lista de tus aplicaciones, con el archivo guardado allí en Herramientas de Sterenn OS → Cambiar de ordenador."
+msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
+msgstr "Tus ajustes y la lista de tus aplicaciones, con el archivo guardado allí en el Centro de control → Cambiar de ordenador."
 
 msgid "Restore…"
 msgstr "Recuperar…"
@@ -1224,8 +1224,8 @@ msgstr "Después, tu sesión sigue abierta, y tus padres ven el tiempo de más."
 
 # Your phone (tools_phone.rs)
 
-msgid "Android or iPhone, with or without a cable: Sterenn OS Tools shows you how."
-msgstr "Android o iPhone, con o sin cable: Herramientas de Sterenn OS te enseña cómo."
+msgid "Android or iPhone, with or without a cable: Control Center shows you how."
+msgstr "Android o iPhone, con o sin cable: el Centro de control te enseña cómo."
 
 msgid "Get the photos"
 msgstr "Recuperar las fotos"

@@ -1,8 +1,8 @@
-// Sterenn OS Tools: what the rows of more.rs show, read from the computer in
+// Control Center: what the rows of more.rs show, read from the computer in
 // the background and again after each change (the printers, the disks, the
 // battery limit, the NVIDIA edition and its driver key, what is installed,
-// the look), and what is known before the first frame, for the toolbox to
-// show the right tiles from the start.
+// the look), and what is known before the first frame, for the menu's
+// pages to show the right rows from the start.
 
 use super::*;
 
@@ -53,10 +53,10 @@ pub struct State {
     pub(super) asus: Option<bool>,
 }
 
-/// The tools whose tile depends on the computer, known before the first
-/// frame from quick reads, so that the toolbox shows the right tiles from
-/// the start: a tile that goes (or comes) once the state is read moves the
-/// tiles after it, and the size of them all. The state, once read, has the
+/// The tools whose row depends on the computer, known before the first
+/// frame from quick reads, so that the pages show the right rows from the
+/// start: a row that goes (or comes) once the state is read moves the rows
+/// after it. The state, once read, has the
 /// last word.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Present {
@@ -199,7 +199,7 @@ fn driver_key() -> Option<DriverKey> {
 /// window's thread)
 pub fn read_state() -> State {
     // What the computer is made of, read once (lspci...): here, in the
-    // background, before the toolbox's tile and What's inside need it
+    // background, before What's inside's row and page need it
     crate::hardware::hardware();
     // `ujust toggle-battery-limit status` says whether the limit is on, or
     // why there is none

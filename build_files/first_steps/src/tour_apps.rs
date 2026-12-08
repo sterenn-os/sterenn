@@ -1,7 +1,7 @@
 // The first steps tour's apps: what is chosen in each category, what is
 // already there, and the installs, which run in the background while the
 // tour goes on (flatpak for Flathub apps, Homebrew for developer tools). The
-// lists themselves are the ones Sterenn OS Tools shows (apps.rs).
+// lists themselves are the ones Control Center shows (apps.rs).
 
 use super::*;
 

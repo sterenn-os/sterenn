@@ -56,7 +56,7 @@ def same(text):
 
 
 def quotes(bold, wanted):
-    """A bold text quotes a label as is, or declined (Sterenn OS Werkzeugen)"""
+    """A bold text quotes a label as is, or declined (Kontrollzentrums)"""
     return any(b == w or (b.startswith(w) and re.fullmatch(r"[a-zäöüß]{1,2}", b[len(w):]))
                for b in bold for w in wanted)
 

@@ -5,7 +5,7 @@ lead: Regole semplici per ogni bambino: quanto tempo, fino a che ora, quali siti
 
 > note: **Prima di iniziare.** Ti serve un account da genitore, cioè un account amministratore: quello creato durante l'installazione di Sterenn OS lo è. Dagli una password che i tuoi figli non conoscono, altrimenti potrebbero cambiare le proprie regole.
 
-Per aprire **Controllo parentale**, fai clic sulla sua scheda in **Strumenti di Sterenn OS**, oppure cercalo nella libreria delle app ([[Super]] + [[A]]).
+Per aprire **Controllo parentale**, fai clic sulla sua riga in **Il tuo computer**, nel **Centro di controllo**, oppure cercalo nella libreria delle app ([[Super]] + [[A]]).
 
 Su qualsiasi altro account, di un adulto o di un bambino, Controllo parentale si apre bloccato: un genitore fa clic su **Sblocca…** e digita la sua password. Si blocca di nuovo qualche minuto dopo.
 

@@ -5,7 +5,7 @@ lead: Einfache Regeln für jedes Kind: wie lange, bis wann, welche Websites und 
 
 > note: **Bevor Sie beginnen.** Sie brauchen ein Elternkonto, also ein Administratorkonto: Das bei der Installation von Sterenn OS angelegte Konto ist eines. Geben Sie ihm ein Passwort, das Ihre Kinder nicht kennen, sonst könnten sie ihre eigenen Regeln ändern.
 
-Um den **Jugendschutz** zu öffnen, klicken Sie auf seine Karte in den **Sterenn OS Werkzeugen** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
+Um den **Jugendschutz** zu öffnen, klicken Sie im **Kontrollzentrum** auf seine Zeile unter **Ihr Computer** oder suchen Sie ihn in der App-Bibliothek ([[Super]] + [[A]]).
 
 Auf jedem anderen Konto, dem eines Erwachsenen oder eines Kindes, öffnet sich der Jugendschutz gesperrt: Ein Elternteil klickt auf **Entsperren…** und gibt sein Passwort ein. Nach einigen Minuten sperrt er sich wieder.
 

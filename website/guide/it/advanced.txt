@@ -3,10 +3,10 @@ head: Per utenti esperti · Guida di Sterenn OS
 description: Il terminale, un assistente IA, i comandi ujust, Homebrew, Distrobox, gli strumenti per sviluppatori, i canali, le versioni più vecchie, le macchine virtuali, TPM2 e Secure Boot.
 lead: Niente in questa pagina serve tutti i giorni. Sterenn OS è un'immagine atomica costruita sulla base di Universal Blue: il sistema è in sola lettura e si aggiorna per intero, e le tue app e i tuoi strumenti vivono separati da esso.
 
-## Gli strumenti per utenti esperti {#tools | In Strumenti di Sterenn OS}
-In **Strumenti di Sterenn OS**, il pulsante **Per utenti esperti**, in fondo alla cassetta degli attrezzi, raccoglie ciò che è utile quando sai cosa stai facendo.
+## Gli strumenti per utenti esperti {#tools | Nel Centro di controllo}
+Nel **Centro di controllo**, **Per utenti esperti**, in fondo al menu, raccoglie ciò che è utile quando sai cosa stai facendo.
 
-!shot experienced | Per utenti esperti: dettagli tecnici, novità in anticipo, una versione precedente, firmware, macchine virtuali, strumenti di sviluppo e FlatPark. | Per utenti esperti, in Strumenti di Sterenn OS.
+!shot experienced | Per utenti esperti: dettagli tecnici, novità in anticipo, una versione precedente, firmware, macchine virtuali, strumenti di sviluppo e FlatPark. | Per utenti esperti, nel Centro di controllo.
 
 - **Mostra i dettagli tecnici** aggiunge il comando `ujust` corrispondente in fondo a ogni strumento, e la versione esatta e il registro degli aggiornamenti in **Aggiornare**.
 - **Impostazioni del firmware (BIOS/UEFI)** riavvia nelle impostazioni del computer stesso: ordine di avvio, virtualizzazione, Secure Boot.
@@ -16,9 +16,9 @@ In **Strumenti di Sterenn OS**, il pulsante **Per utenti esperti**, in fondo all
 ## Un assistente IA su questo computer {#ai-assistant | Assistente IA}
 Con **Mostra i dettagli tecnici** attivo, **Ottenere aiuto** propone un **Assistente IA**: chiedigli cosa non va, con parole tue. Funziona su questo computer, quindi niente di ciò che scrivi ne esce. Legge i registri, i servizi e la rete del computer con strumenti di sola lettura, e non cambia nulla. Le sue risposte possono essere sbagliate: controlla un comando prima di eseguirlo.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Ottenere aiuto**, e fai clic su **Configura…** accanto ad **Assistente IA**.
+1. Apri il **Centro di controllo**, poi **Ottenere aiuto** in **Quando qualcosa non va**, e fai clic su **Configura…** accanto ad **Assistente IA**.
 2. Scegli un modello. Ognuno dice cosa scarica e la memoria che richiede, e una stella indica quello adatto a questo computer.
-3. Fai clic su **Installa**. Goose, llmman e il modello si scaricano in background, solo nel tuo account, senza password di amministratore. Nel frattempo puoi chiudere Strumenti.
+3. Fai clic su **Installa**. Goose, llmman e il modello si scaricano in background, solo nel tuo account, senza password di amministratore. Nel frattempo puoi chiudere il Centro di controllo.
 4. Fai clic su **Apri**.
 
 Serve un computer x86_64 con 16 GB di memoria o più, e Homebrew. Non viene mai proposto nell'account di un bambino. **Rimuovi**, nella stessa pagina, toglie il modello e ciò che la configurazione ha installato.
@@ -87,7 +87,7 @@ In **Installare app**, **Sviluppo** installa editor di codice, linguaggi e conta
 
 ## Canali di aggiornamento e versioni {#channels | Canali e versioni}
 - `stable`, quello predefinito: un aggiornamento a settimana, dopo una settimana di test su `testing`.
-- `testing`: un aggiornamento ogni giorno. **Ricevi le novità in anticipo**, in Strumenti di Sterenn OS, passa a questo canale.
+- `testing`: un aggiornamento ogni giorno. **Ricevi le novità in anticipo**, nel Centro di controllo, passa a questo canale.
 - `dev`: ogni modifica, per chi fa test.
 
 ```
@@ -103,7 +103,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
 ```
 
-**Una versione precedente**, in Strumenti di Sterenn OS, fa lo stesso con una finestra: vedi [Usare una versione più vecchia](../updates/#older).
+**Una versione precedente**, nel Centro di controllo, fa lo stesso con una finestra: vedi [Usare una versione più vecchia](../updates/#older).
 
 ## Sbloccare il disco con il chip TPM {#tpm2 | TPM2}
 Su un disco cifrato, il chip TPM2 del computer può sbloccare il disco all'avvio al posto della passphrase:
@@ -113,7 +113,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot e NVIDIA {#secure-boot | Secure Boot}
-Sull'immagine NVIDIA con Secure Boot attivo, il driver si carica solo quando la sua chiave è registrata. **Driver NVIDIA**, in Strumenti di Sterenn OS, ti guida. In un terminale, esegui il comando qui sotto e riavvia: una schermata blu chiede **Enroll MOK**, con la password `sterennos` (digitata con un layout QWERTY).
+Sull'immagine NVIDIA con Secure Boot attivo, il driver si carica solo quando la sua chiave è registrata. **Driver NVIDIA**, nel Centro di controllo, ti guida. In un terminale, esegui il comando qui sotto e riavvia: una schermata blu chiede **Enroll MOK**, con la password `sterennos` (digitata con un layout QWERTY).
 
 ```
 ujust enroll-secure-boot-key

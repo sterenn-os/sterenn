@@ -15,7 +15,7 @@ lead: Seus arquivos, fotos, favoritos e e-mails vêm junto em poucos passos. Fa�
 
 ## As fotos do celular {#phone | Fotos do celular}
 - **Com o cabo**: conecte o celular e desbloqueie-o. Um celular Android pergunta para que serve o cabo: escolha a transferência de arquivos. Um iPhone pergunta se deve confiar no computador: toque em Confiar. O celular aparece no **Arquivos**: as fotos estão na pasta **DCIM**.
-- **Pelo Wi-Fi**: abra as **Ferramentas do Sterenn OS** e depois **Seu celular**. Ele conecta uma vez um celular Android e depois traz as fotos e as notificações dele, e recebe as fotos de um iPhone com o LocalSend. Veja [Seu celular](../devices/#phone).
+- **Pelo Wi-Fi**: abra a **Central de controle** e depois **Seu celular** em **Dispositivos**. Ele conecta uma vez um celular Android e depois traz as fotos e as notificações dele, e recebe as fotos de um iPhone com o LocalSend. Veja [Seu celular](../devices/#phone).
 - **Fotos que já estão on-line** (Google Fotos, iCloud): abra o site do serviço no Firefox para vê-las ou baixá-las.
 
 ## Favoritos e senhas {#browser | Favoritos e senhas}

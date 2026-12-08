@@ -1,5 +1,5 @@
 // Installs and removes the apps of the lists (apps.rs) for everyone, as
-// the tour and Sterenn OS Tools do. They come from Flathub, except an app
+// the tour and Control Center do. They come from Flathub, except an app
 // whose publisher has its own Flatpak repository: that repository is added
 // with the app and removed with it, so that nothing checks it for updates
 // otherwise, and its filter lets only that app come from it.

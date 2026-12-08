@@ -269,8 +269,8 @@ login_frames() {
 #   Opens a window as the test user while QEMU takes screenshots as fast as
 #   it can, from just before and for that long (tests/window-frames.py):
 #   once shown, the window must not change after standing still a moment.
-#   Tools' toolbox said one thing, then another, in its tiles as it read
-#   them. Keeps the window in each state it took, side by side, in
+#   Tools said one thing, then another, in its rows as it read them.
+#   Keeps the window in each state it took, side by side, in
 #   ${SHOTS}/<name>.png. Warnings only.
 window_frames() {
     local capture output late
@@ -754,7 +754,7 @@ desktop_tour() {
 
     # Files (the folder icons: the test user's home, in grid view), Settings
     # (accent, theme), COSMIC Store (our rebuild, which no other step starts:
-    # a crash fails vm_check_crashes), Sterenn OS Tools (its home, tools, the
+    # a crash fails vm_check_crashes), Control Center (its home, tools, the
     # computer's name being changed, a failure card, the developer tools
     # and games lists, Change computers, Web apps
     # without its sites' logos for the screenshot comparison, then with the
@@ -801,9 +801,9 @@ desktop_tour() {
         fi
         # The screenshot once the window is there and filled (still_watch).
         # A fixed wait for the pages that fill late after standing still:
-        # COSMIC Store (it reads the app catalogs), the toolbox opened for the
-        # first time (its tiles wait for rpm-ostree, flatpak and fwupd, which
-        # has to start) and the Web apps logos (from the network).
+        # COSMIC Store (it reads the app catalogs), Tools opened for the first
+        # time (its rows wait for rpm-ostree, flatpak and fwupd, which has to
+        # start) and the Web apps logos (from the network).
         fixed=false
         case "${name}" in
             06-store|06-tools-overview|06-tools-web-apps-logos) fixed=true ;;
@@ -859,9 +859,9 @@ desktop_tour() {
     done
     vm "rm -f /run/sterenn/preview-*" || true
 
-    # Tools' toolbox opened again: from its first frame, its tiles say what
-    # they said when it was last read in full (opened above), so nothing
-    # changes as it reads them again
+    # Tools opened again: from its first frame, its rows say what they said
+    # when it was last read in full (opened above), so nothing changes as it
+    # reads them again
     if vm "test -x /usr/libexec/sterenn-tools"; then
         window_frames 06-tools-overview-frames 8 /usr/libexec/sterenn-tools
         close_app '^/usr/libexec/sterenn-tools'
@@ -917,7 +917,7 @@ desktop_tour() {
             screenshot "${SHOTS}/06-updates"
             close_app '^/usr/libexec/sterenn-updates'
         fi
-        # Go back, in Sterenn OS Tools: the same computer once that update
+        # Go back, in Control Center: the same computer once that update
         # is installed, the version before it still there
         if vm "cat > ${ready}" <<< "$(jq '.deployments |= .[1:]' <<< "${status}")" \
             && demo_start "${none}" "STERENN_UPDATES_STATUS_JSON=${ready}" /usr/libexec/sterenn-tools --tool rollback; then
@@ -1508,8 +1508,8 @@ EOF_COLOR
 # Add stayed off, and the box took no more keys). The box and Add are found
 # from the top left corner of the Tools window (active_window_corner); the
 # menu opens at the pointer, Paste third.
-WEB_APPS_FIELD=(740 544)
-WEB_APPS_ADD=(865 540)
+WEB_APPS_FIELD=(768 544)
+WEB_APPS_ADD=(893 540)
 WEB_APPS_MENU_PASTE=(35 91)
 
 # active_window_corner <screenshot>

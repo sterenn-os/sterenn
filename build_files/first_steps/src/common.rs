@@ -1,4 +1,4 @@
-// What the tools of Sterenn OS Tools share (tools.rs): their toasts, their
+// What the tools of Control Center share (tools.rs): their toasts, their
 // round symbol, the rows' text and symbols, and running a command in the
 // background.
 
@@ -27,12 +27,12 @@ pub fn toast<M: Send + 'static>(
     cosmic::app::Task::done(cosmic::Action::App(wrap(ToastAsk { text, action })))
 }
 
-/// What a tool's tile on the toolbox says (tools.rs): nothing known yet
-/// (its usual caption), not shown (nothing to do on this computer), how
+/// What a tool's row on the menu's pages says (tools.rs): nothing known
+/// yet (its usual caption), not shown (nothing to do on this computer), how
 /// things are, something that needs attention, or a change it is making
 /// (with a spinner). Pending: nothing at all yet (an empty line), while
-/// the toolbox reads it for the first time on this computer (the toolbox
-/// keeps what its tiles say, overview.rs)
+/// it is read for the first time on this computer (what the rows say is
+/// kept, overview_kept.rs)
 #[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
 pub enum Summary {
     Unknown,
@@ -46,7 +46,7 @@ pub enum Summary {
 /// What Escape, Alt + Left or the mouse's back button does on a tool's page
 /// (tools_view.rs): something of the page first (a question taken back, a
 /// field closed, a list of apps closed), nothing while a change runs in a
-/// dialog, else back to the toolbox
+/// dialog, else up to the page it is under
 #[derive(Clone, Debug)]
 pub enum Back<M> {
     Page(M),
@@ -66,7 +66,7 @@ impl<M> Back<M> {
 }
 
 /// A tool's symbol on a disc of the accent color (style::icon_disc): on the
-/// toolbox's tiles and at the top of a tool
+/// menu's pages and at the top of a tool
 pub fn tool_icon<'a, M: 'static>(name: &'static str, size: u16) -> Element<'a, M> {
     crate::style::icon_disc(name, size)
 }

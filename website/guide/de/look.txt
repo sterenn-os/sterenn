@@ -4,14 +4,14 @@ description: Dunkel oder hell, eine größere Anzeige, Leiste und Dock, das Hint
 lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine Tastatur.
 
 ## Dunkel oder hell, Größe und Anordnung {#look | Das Aussehen}
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
 2. **Ihr Bild**: **Ändern…** öffnet die Bilder zur Auswahl, siehe [Ihr Bild ändern](#picture).
 3. **Anzeige**: **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal.
 4. **Design**: **Dunkel** oder **Hell**, für alle Apps und den Desktop.
 5. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
 6. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
 
-!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, in den Sterenn OS Werkzeugen.
+!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, im Kontrollzentrum.
 
 Hintergrundbild, Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie unter der Liste auf **Mehr in den Einstellungen**.
 
@@ -22,7 +22,7 @@ Um das Aussehen von Sterenn OS nach vielen Änderungen zurückzuholen, siehe [Re
 ## Ihr Bild ändern {#picture | Ihr Bild}
 Ihr Bild erscheint auf dem Anmelde- und dem Sperrbildschirm.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge**, dann **Nach Ihrem Geschmack**, und klicken Sie neben **Ihr Bild** auf **Ändern…**. Ihr Bild oben links in den Werkzeugen öffnet es ebenfalls.
+1. Öffnen Sie das **Kontrollzentrum**, dann **Nach Ihrem Geschmack**, und klicken Sie neben **Ihr Bild** auf **Ändern…**. Ihr Bild oben links im Kontrollzentrum öffnet es ebenfalls.
 2. Klicken Sie auf das Bild, das Ihnen gefällt: Es ändert sich sofort.
 3. Für ein Foto klicken Sie neben **Ein eigenes Foto** auf **Öffnen**. Klicken Sie in den **Einstellungen** auf Ihr Bild und wählen Sie dann eine Datei.
 
@@ -41,7 +41,7 @@ Jede Person am Computer kann ihre eigene Sprache haben.
 ## Microsoft-Schriften {#fonts | Microsoft-Schriften}
 Unter Windows erstellte Dokumente nutzen Schriften wie Arial, Times New Roman oder Verdana. Ohne sie springen andere Schriften ein, und das Dokument kann anders aussehen.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Microsoft-Schriften**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Microsoft-Schriften** unter **Apps installieren**.
 2. Klicken Sie auf **Installieren** und starten Sie die Apps neu, die geöffnet waren.
 
 Für diese Schriften gilt die Lizenz von Microsoft.

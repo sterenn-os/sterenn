@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Your phone: an Android phone linked once with KDE
+// Control Center, Your phone: an Android phone linked once with KDE
 // Connect (its photos, files both ways, its notifications here), an iPhone
 // with LocalSend and a cable. Each account links its own phones; a parent
 // can turn it off for a child (Parental controls).

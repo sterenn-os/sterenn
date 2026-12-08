@@ -1,0 +1,198 @@
+// The menu's tests: its entries, and the rows' titles and captions beside
+// their buttons, fit in every language; each tool's way up
+
+use super::*;
+use crate::text_width::{in_catalog, width};
+
+/// English, then the Tools catalogs (po/tools)
+fn catalogs() -> Vec<(String, Vec<(String, String)>)> {
+    crate::text_width::catalogs("po/tools")
+}
+
+/// The room of a row's texts: the page, less the list's padding and the
+/// row's on each side, its 32 px symbol, the chevron and the 12 px between
+/// the four (the buttons' own width comes off it)
+const ROW_TEXT: f32 = PAGE_WIDTH - 2.0 * LIST_PADDING as f32 - 2.0 * 8.0 - 32.0 - 16.0 - 3.0 * 12.0;
+
+/// What a row's buttons take: a button its label (14 px text) and 16 px
+/// on each side, the padlock of common::admin_only, the battery's switch,
+/// and 4 px between them
+fn controls(catalog: &[(String, String)], labels: &[&str]) -> f32 {
+    let each: f32 = labels
+        .iter()
+        .map(|label| match *label {
+            "padlock" => 16.0,
+            "switch" => 48.0,
+            label => width(in_catalog(catalog, label), 14.0) + 32.0,
+        })
+        .sum();
+    each + 4.0 * labels.len().saturating_sub(1) as f32
+}
+
+/// The buttons a tool's row can show at most at once ("Later" on a
+/// warning; the padlock for a standard account)
+fn widest(tool: Tool) -> &'static [&'static [&'static str]] {
+    match tool {
+        Tool::Update => &[&["Check now", "Later"], &["Download"], &["Restart"]],
+        Tool::Backup => &[&["Set up", "Later"], &["Open", "Later"]],
+        Tool::Space => &[&["padlock", "Clean up", "Later"]],
+        Tool::Print => &[&["Add or set up"]],
+        Tool::Tablet => &[&["padlock", "Install", "Later"], &["Open"]],
+        Tool::Battery => &[&["switch"]],
+        Tool::Help => &[&["Open the guide"]],
+        Tool::Disks | Tool::Nvidia | Tool::Repair => &[&["Later"]],
+        _ => &[&[]],
+    }
+}
+
+/// Every tool's name fits on its row's one line beside the most buttons
+/// it can have, in every language (14 px, semibold: a little wider than
+/// the table's regular letters)
+#[test]
+fn row_titles_fit() {
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for tool in rows() {
+            let name = in_catalog(catalog, tool.title());
+            for labels in widest(tool) {
+                let room = ROW_TEXT - controls(catalog, labels);
+                let px = width(name, 14.0) * 1.05;
+                if px > room {
+                    too_long.push(format!("{lang}: {name} ({px:.0} px of {room:.0})"));
+                }
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "tool names cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// Every caption a row can show fits on its one line beside the buttons
+/// shown with it, in every language (12 px text). Captions with a value
+/// get a long example of it. A new caption goes in this list.
+#[test]
+fn row_captions_fit() {
+    let mut captions: Vec<(&str, &str, &[&str])> = vec![
+        ("Up to date", "", &["Check now"]),
+        ("Up to date, version {}", "F45.20261128.1", &["Check now"]),
+        ("Ready at the next restart.", "", &["Restart"]),
+        ("A new version is available", "", &["Download"]),
+        ("Updates are paused", "", &["Later"]),
+        ("Update problem", "", &["Check now", "Later"]),
+        ("One device has an update.", "", &["Check now", "Later"]),
+        ("{} devices have an update.", "12", &["Check now", "Later"]),
+        ("The version could not be read.", "", &["Later"]),
+        ("Checking…", "", &[]),
+        ("Not set up yet.", "", &["Set up", "Later"]),
+        ("Last backup today.", "", &["Open"]),
+        ("Last backup yesterday.", "", &["Open"]),
+        ("Last backup {} days ago.", "99", &["Open", "Later"]),
+        (
+            "Almost full: {} free.",
+            "999.9 MB",
+            &["padlock", "Clean up", "Later"],
+        ),
+        ("{} free", "999.9 GB", &["padlock", "Clean up"]),
+        ("Cleaning up…", "", &[]),
+        ("No printer added yet.", "", &["Add or set up"]),
+        (
+            "Not recognized: a driver may help.",
+            "",
+            &["padlock", "Install", "Later"],
+        ),
+        ("No tablet plugged in", "", &["Open"]),
+        ("Charging stops at 80 %.", "", &["switch"]),
+        ("Off: charges to 100 %.", "", &["switch"]),
+        ("None opens at startup yet.", "", &[]),
+        ("Its driver waits for your OK.", "", &["Later"]),
+        ("Installed and in use.", "", &[]),
+        ("The open driver is in use.", "", &[]),
+        ("Version of {}", "28 de fevereiro", &[]),
+        ("1 app removed. Put it back?", "", &["Later"]),
+        ("{} apps removed. Put them back?", "12", &["Later"]),
+    ];
+    // (every tool's usual caption, with its usual button)
+    for tool in rows() {
+        let labels: &[&str] = match tool {
+            Tool::Update => &["Check now"],
+            Tool::Backup => &["Open"],
+            Tool::Space => &["padlock", "Clean up"],
+            Tool::Print => &["Add or set up"],
+            Tool::Help => &["Open the guide"],
+            _ => &[],
+        };
+        captions.push((tool.texts().2, "", labels));
+    }
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for (text, value, labels) in &captions {
+            let shown = fill(in_catalog(catalog, text), value);
+            let room = ROW_TEXT - controls(catalog, labels);
+            let px = width(&shown, 12.0);
+            if px > room {
+                too_long.push(format!("{lang}: {shown} ({px:.0} px of {room:.0})"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "row captions cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// The menu's entries fit in its width (280 px at most, less its padding,
+/// the symbol and the space after it) in every language, and so do the
+/// themes' titles at the top of their pages
+#[test]
+fn menu_entries_fit() {
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        let titles = SECTIONS.map(Section::title);
+        for title in titles.iter().chain(&["Settings"]) {
+            let name = in_catalog(catalog, title);
+            let px = width(name, 14.0);
+            if px > 230.0 {
+                too_long.push(format!("{lang}: {name} ({px:.0} px)"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "menu entries cut:\n{}",
+        too_long.join("\n")
+    );
+}
+
+/// Up from a tool: to its theme's page, Web apps and Microsoft fonts to
+/// Install apps, Your picture to Make it yours; nowhere from a tool the
+/// menu opens itself
+#[test]
+fn every_tool_has_its_way_up() {
+    for tool in Tool::ALL {
+        let up = up_to(tool);
+        match tool {
+            Tool::Apps | Tool::Look | Tool::Advanced => assert!(up.is_none(), "{tool:?}"),
+            Tool::WebApps | Tool::Fonts => {
+                assert!(
+                    matches!(up, Some(Message::Open(Some(Tool::Apps)))),
+                    "{tool:?}"
+                )
+            }
+            Tool::Picture => {
+                assert!(
+                    matches!(up, Some(Message::Open(Some(Tool::Look)))),
+                    "{tool:?}"
+                )
+            }
+            _ => assert!(
+                matches!(up, Some(Message::Section(section)) if section == Section::of(tool)
+                    && section.page().is_none()),
+                "{tool:?}"
+            ),
+        }
+    }
+}

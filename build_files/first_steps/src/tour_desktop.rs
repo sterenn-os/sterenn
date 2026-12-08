@@ -1,6 +1,6 @@
 // The first steps tour's "Your desktop" page: the screen drawn small, with
 // the layout chosen on the page before (top bar and dock, or one bar at the
-// bottom), then where to find the apps, the search, Sterenn OS Tools and
+// bottom), then where to find the apps, the search, Control Center and
 // the power menu, each with its real icon.
 
 use super::*;
@@ -43,7 +43,7 @@ fn spots() -> [Spot; 4] {
         },
         Spot {
             icon: "sterenn-tools",
-            title: "Sterenn OS Tools",
+            title: "Control Center",
             top: "The Sterenn OS icon, first in the dock: updates, backups, printers and help.",
             bottom: "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help.",
             button: Some(("Open", Action::Launch(&[TOOLS]))),
@@ -76,7 +76,7 @@ pub(super) fn texts() -> Vec<&'static str> {
 
 /// The dock's apps: the person's favorites, else Sterenn OS's
 const FAVORITES: &str = "cosmic/com.system76.CosmicAppList/v1/favorites";
-/// Sterenn OS Tools' launcher, first in the dock
+/// Control Center's launcher, first in the dock
 const TOOLS_ID: &str = "io.github.sterenn_os.Tools";
 /// As many as the drawing holds
 const DOCK_MAX: usize = 9;
@@ -310,7 +310,7 @@ impl<T: Tour> App<T> {
 
 #[cfg(test)]
 mod tests {
-    /// The page says Sterenn OS Tools is first in the dock: so it is in
+    /// The page says Control Center is first in the dock: so it is in
     /// Sterenn OS's dock
     #[test]
     fn tools_first_in_the_dock() {

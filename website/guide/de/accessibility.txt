@@ -10,7 +10,7 @@ Die Einstellungen dieser Seite finden Sie unter **Einstellungen**, **Barrierefre
 ## Alles größer machen {#bigger | Größer}
 **Groß** vergrößert Text, Mauszeiger und Fenster auf einmal. **Normal** macht es rückgängig.
 
-1. Öffnen Sie die **Sterenn OS Werkzeuge** und dann **Nach Ihrem Geschmack**.
+1. Öffnen Sie das **Kontrollzentrum** und dann **Nach Ihrem Geschmack**.
 2. Klicken Sie neben **Anzeige** auf **Groß**.
 
 Dieselbe Wahl gibt es auf der ersten Seite der Tour „Erste Schritte“. Auf einem kleinen Bildschirm heißt die Zeile stattdessen **Bildschirmskalierung**: Klicken Sie auf **Anzeigeeinstellungen**. Für feinere Stufen öffnen Sie die **Einstellungen**, dann **Bildschirme**, und ändern die **Skalierung**.
@@ -27,7 +27,7 @@ Der Bildschirmleser liest vor, was den Tastaturfokus hat: Schaltflächen, Menüs
 - Drücken Sie [[Super]] + [[Alt]] + [[S]], um ihn ein- oder auszuschalten, überall.
 - Oder schalten Sie **Bildschirmleser** unter **Einstellungen**, **Barrierefreiheit** ein.
 
-Die eigenen Apps von Sterenn OS, Sterenn OS Werkzeuge, Jugendschutz und die Tour Erste Schritte, werden noch nicht vorgelesen: Das Toolkit, mit dem sie gebaut sind, gibt ihren Inhalt nicht an den Bildschirmleser weiter. Alle ihre Schaltflächen, Schalter und Kästchen erreichen Sie mit [[Tab]], und [[Eingabe]] betätigt sie.
+Die eigenen Apps von Sterenn OS, Kontrollzentrum, Jugendschutz und die Tour Erste Schritte, werden noch nicht vorgelesen: Das Toolkit, mit dem sie gebaut sind, gibt ihren Inhalt nicht an den Bildschirmleser weiter. Alle ihre Schaltflächen, Schalter und Kästchen erreichen Sie mit [[Tab]], und [[Eingabe]] betätigt sie.
 
 ## Kontrast und Farben {#contrast | Kontrast und Farben}
 Unter **Einstellungen**, **Barrierefreiheit**:

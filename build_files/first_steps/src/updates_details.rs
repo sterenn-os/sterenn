@@ -1,4 +1,4 @@
-// Sterenn OS Tools, Update, with "Show technical details" on
+// Control Center, Update, with "Show technical details" on
 // (tools_details.rs): the exact version, as rpm-ostree gives it with the
 // image it comes from, to copy into a question or a report; and the update
 // log, what the daily update (uupd.service), Check now

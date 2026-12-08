@@ -15,14 +15,14 @@ lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne
 Una copia dei tuoi file su una chiavetta USB, un altro disco, una cartella condivisa sulla tua rete, Google Drive o OneDrive, rifatta da sola ogni giorno: se il computer si guasta o va perso, non si perde nulla.
 
 1. Scegli dove vanno le copie. Una chiavetta USB o un disco esterno: collegalo e lascialo collegato. Vanno bene anche una cartella condivisa sulla tua rete (NAS), Google Drive o OneDrive.
-2. Apri **Strumenti di Sterenn OS**, poi **Proteggi i tuoi file**, e fai clic su **Configura**.
+2. Apri il **Centro di controllo**, poi **Proteggi i tuoi file**, e fai clic su **Configura**.
 3. Si apre l'app **Backup**, che ti guida: scegli dove vanno le copie, poi avvia la prima copia.
 
-!shot backup | Proteggi i tuoi file: non ancora configurato, con un pulsante Configura, poi tre passi: scegli dove vanno le copie, sceglilo in Backup, è tutto. | Proteggi i tuoi file, in Strumenti di Sterenn OS.
+!shot backup | Proteggi i tuoi file: non ancora configurato, con un pulsante Configura, poi tre passi: scegli dove vanno le copie, sceglilo in Backup, è tutto. | Proteggi i tuoi file, nel Centro di controllo.
 
 !shot backups | L'app Backup la prima volta che si apre: un pulsante per creare il primo backup e uno per ripristinare un backup precedente. | Backup, la prima volta che si apre.
 
-Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la cassetta degli attrezzi te lo dice.
+Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** di **Il tuo computer** te lo dice.
 
 > note: **Buono a sapersi.** Le copie possono essere cifrate con una password: Backup te lo chiede durante la configurazione. Senza quella password, nessuno può leggerle, nemmeno tu.
 
@@ -37,32 +37,32 @@ Un file che elimini va nel **Cestino**, nella barra laterale di File. Per rimett
 I file che restano nel cestino per più di 30 giorni vengono eliminati da soli. Per tenerli, disattiva **Eliminare i file rimasti nel cestino per più di 30 giorni** in **Liberare spazio**, qui sotto.
 
 ## Liberare spazio {#free-up-space | Liberare spazio}
-1. Apri **Strumenti di Sterenn OS**, poi **Liberare spazio**.
+1. Apri il **Centro di controllo**, poi **Liberare spazio**.
 2. Fai clic su **Pulisci**: rimuove ciò che nulla usa più, come quello che hanno lasciato le app rimosse e i vecchi download del sistema. I tuoi file restano come sono.
 3. **Svuota** svuota il cestino. **Vedere cosa occupa spazio** mostra quali cartelle sono le più grandi.
 
-!shot free-up-space | Liberare spazio: lo spazio usato e libero, la pulizia del sistema, il cestino e due opzioni automatiche, entrambe attive. | Liberare spazio, in Strumenti di Sterenn OS.
+!shot free-up-space | Liberare spazio: lo spazio usato e libero, la pulizia del sistema, il cestino e due opzioni automatiche, entrambe attive. | Liberare spazio, nel Centro di controllo.
 
 Quando il disco è quasi pieno, una notifica ti avvisa: meno del 10 % libero, o meno di 20 GB su un disco grande. Non compare nell'account di un figlio.
 
 ## Altri dischi {#other-disks | Altri dischi}
 Un secondo disco dentro il computer, o l'unità D: di Windows, può aprirsi a ogni avvio, sempre nello stesso posto, così che File, Steam e le tue app lo trovino.
 
-1. Apri **Strumenti di Sterenn OS**, poi **Altri dischi**.
+1. Apri il **Centro di controllo**, poi **Altri dischi** in **Dispositivi**.
 2. Spunta i dischi da aprire all'avvio, poi fai clic su **Applica**.
 
-!shot other-disks | Altri dischi: un disco rigido in formato Linux, ideale per una libreria di Steam, non spuntato, e un pulsante Applica. | Altri dischi, in Strumenti di Sterenn OS.
+!shot other-disks | Altri dischi: un disco rigido in formato Linux, ideale per una libreria di Steam, non spuntato, e un pulsante Applica. | Altri dischi, nel Centro di controllo.
 
 Un disco in formato Windows (NTFS) si apre solo se Windows è stato spento completamente: in Windows, disattiva l'avvio rapido. Il disco da cui funziona Windows resta chiuso, perché nulla possa danneggiarlo. Le chiavette USB non sono interessate: si aprono quando le colleghi.
 
 ## Cambiare computer {#change-computers | Cambiare computer}
 Porta le tue impostazioni, le tue app e i tuoi file su un altro computer con Sterenn OS.
 
-1. Sul vecchio computer, apri **Strumenti di Sterenn OS**, poi **Cambiare computer**, e fai clic su **Salva** accanto a **Salva le mie impostazioni**. Un file viene salvato in **Documenti**: copialo su una chiavetta USB.
+1. Sul vecchio computer, apri il **Centro di controllo**, poi **Cambiare computer**, e fai clic su **Salva** accanto a **Salva le mie impostazioni**. Un file viene salvato in **Documenti**: copialo su una chiavetta USB.
 2. Copia anche i tuoi documenti e le tue foto sulla chiavetta USB, o inviali via Wi-Fi con **LocalSend**, aperto sui due computer.
 3. Sul nuovo computer, apri la stessa pagina, fai clic su **Riprendi…**, scegli il file salvato, spunta ciò che vuoi recuperare, poi fai clic su **Riprendi**.
 
-!shot change-computers | Cambiare computer: salvare le tue impostazioni, riprenderle e inviare i tuoi file con LocalSend. | Cambiare computer, in Strumenti di Sterenn OS.
+!shot change-computers | Cambiare computer: salvare le tue impostazioni, riprenderle e inviare i tuoi file con LocalSend. | Cambiare computer, nel Centro di controllo.
 
 Il file delle impostazioni contiene l'aspetto, la tastiera e le scorciatoie, e l'elenco delle tue app, che si reinstallano da sole.
 

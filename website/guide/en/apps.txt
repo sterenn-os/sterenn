@@ -1,16 +1,16 @@
 title: Apps
 head: Apps · Sterenn OS guide
 description: Install the best-known apps in a few clicks, find any other app in COSMIC Store, open your favorite sites as apps, and replace your Windows software.
-lead: Firefox, Thunderbird, Files and the essentials are already there. For the rest, two places: a short selection in Sterenn OS Tools, and every other app in COSMIC Store.
+lead: Firefox, Thunderbird, Files and the essentials are already there. For the rest, two places: a short selection in Control Center, and every other app in COSMIC Store.
 
 ## Install the best-known apps {#install-apps | The best-known apps}
 **Install apps** is a selection, not a store: for each need, the best-known apps, free, the most used ones marked with a star. Nothing is ticked in advance.
 
-1. Open **Sterenn OS Tools**, then **Install apps**.
+1. Open **Control Center**, then **Install apps**.
 2. Click a need, for example **Office** or **Games**.
 3. Tick the apps you want, untick those to remove, then click **Apply**.
 
-!shot install-apps | Install apps: ten needs, from Office to Development, each with a few app names, and a button to open COSMIC Store. | Install apps, in Sterenn OS Tools.
+!shot install-apps | Install apps: ten needs, from Office to Development, each with a few app names, and a button to open COSMIC Store. | Install apps, in Control Center.
 
 The apps install in the background and show in the App Library. An app ticked and gray comes with Sterenn OS. The first steps tour offers the same selection.
 
@@ -28,11 +28,11 @@ The apps install in the background and show in the App Library. An app ticked an
 ## Your favorite sites as apps {#web-apps | Web apps}
 WhatsApp, Netflix, Gmail or any other site can open in its own window, with its icon in your apps, like an app.
 
-1. Open **Sterenn OS Tools**, then **Web apps**.
+1. Open **Control Center**, then **Web apps** in **Install apps**.
 2. Click **+** next to a site. For another one, type its address under **Another site**, then click **Add**.
 3. To keep it in the dock too, turn on **Also add to the dock** first.
 
-!shot web-apps | Web apps: fifteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Sterenn OS Tools.
+!shot web-apps | Web apps: fifteen well-known sites, each with a + button, then a field to add another site. | Web apps, in Control Center.
 
 Web apps open with Firefox: its protection against ads and tracking applies, and so do the parental controls. Sign in once in each one.
 

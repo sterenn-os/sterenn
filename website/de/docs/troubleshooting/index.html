@@ -130,7 +130,7 @@
       <ol class="do">
         <li>Schalten Sie den Computer ein und drücken Sie mehrmals <kbd>Esc</kbd> (oder halten Sie <kbd>Umschalt</kbd> gedrückt), bis das Startmenü erscheint.</li>
         <li>Wählen Sie den zweiten Eintrag, markiert mit <code>ostree:1</code>: Das ist die Version, die Sie vor dem Update hatten.</li>
-        <li>Öffnen Sie auf dem Desktop die <b>Sterenn OS Werkzeuge</b> und dann <b>Zurückgehen</b>. Klicken Sie auf <b>Behalten</b> und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.</li>
+        <li>Öffnen Sie auf dem Desktop das <b>Kontrollzentrum</b> und dann <b>Zurückgehen</b> unter <b>Wenn etwas nicht stimmt</b>. Klicken Sie auf <b>Behalten</b> und tippen Sie das Passwort eines Elternteils oder Administrators ein, damit auch die nächsten Starts diese Version nutzen.</li>
       </ol>
       <!-- shot:go-back-keep -->
       <figure class="shot">
@@ -143,7 +143,7 @@
 
     <section class="block">
       <h2 id="bad-update">Seit einem Update stimmt etwas nicht</h2>
-      <p>Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Zurückgehen</b>, klicken Sie auf <b>Zu dieser zurück</b> und dann auf <b>Neu starten</b>. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe <a href="../updates/#go-back">Zur vorherigen Version zurückgehen</a>.</p>
+      <p>Gehen Sie zur Version zurück, die Sie vorher hatten: Öffnen Sie das <b>Kontrollzentrum</b>, dann <b>Zurückgehen</b> unter <b>Wenn etwas nicht stimmt</b>, klicken Sie auf <b>Zu dieser zurück</b> und dann auf <b>Neu starten</b>. Ihre Dateien und Ihre eigenen Einstellungen bleiben, wie sie sind. Siehe <a href="../updates/#go-back">Zur vorherigen Version zurückgehen</a>.</p>
       <p>Dann <a href="#report">sagen Sie uns, was nicht stimmt</a>, damit die nächste Version es behebt.</p>
       <details class="switch expert">
         <summary><strong>Für Erfahrene</strong></summary>
@@ -179,7 +179,7 @@ sudo systemctl reboot</code></pre>
       <h2 id="repair">Aussehen, Einstellungen oder Apps reparieren</h2>
       <p>Eine Leiste, das Dock oder ein Tastenkürzel verhält sich nicht mehr richtig, das Aussehen von Sterenn OS ist weg, oder eine App, die zu Sterenn OS gehört, fehlt?</p>
       <ol class="do">
-        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Reparieren</b>.</li>
+        <li>Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>Reparieren</b> unter <b>Wenn etwas nicht stimmt</b>.</li>
         <li>Klicken Sie auf die Schaltfläche dessen, was zurück soll, und melden Sie sich ab und wieder an, um abzuschließen.</li>
       </ol>
       <ul>
@@ -190,7 +190,7 @@ sudo systemctl reboot</code></pre>
       <!-- shot:repair -->
       <figure class="shot">
         <img src="../../../img/guide/repair.webp" loading="lazy" alt="Reparieren: die Apps, die Sterenn OS mitbringt, das Aussehen von Sterenn OS mit Wiederherstellen und alle Desktop-Einstellungen mit Zurücksetzen.">
-        <figcaption>Reparieren, in den Sterenn OS Werkzeugen. <a class="enlarge" href="../../../img/guide/repair.webp">Bild vergrößern</a></figcaption>
+        <figcaption>Reparieren, im Kontrollzentrum. <a class="enlarge" href="../../../img/guide/repair.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -264,7 +264,7 @@ flatpak kill org.example.App</code></pre>
       <ol class="do">
         <li>Prüfen Sie, ob der Drucker an ist, Papier hat und verbunden ist: über sein USB-Kabel oder mit demselben WLAN wie der Computer.</li>
         <li>Schalten Sie den Drucker aus und wieder ein und drucken Sie dann erneut aus der App.</li>
-        <li>Immer noch nicht im Druckfenster? Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Drucken und Scannen</b>, und klicken Sie auf <b>Hinzufügen oder einrichten</b>. Siehe <a href="../devices/#printers">Drucken und scannen</a>.</li>
+        <li>Immer noch nicht im Druckfenster? Öffnen Sie das <b>Kontrollzentrum</b>, dann <b>Drucken und Scannen</b> unter <b>Geräte</b>, und klicken Sie auf <b>Hinzufügen oder einrichten</b>. Siehe <a href="../devices/#printers">Drucken und scannen</a>.</li>
       </ol>
     </section>
 
@@ -293,7 +293,7 @@ flatpak kill org.example.App</code></pre>
       <h2 id="no-updates">Updates installieren sich nicht</h2>
       <ol class="do">
         <li>Prüfen Sie, ob der Computer mit dem Internet verbunden ist.</li>
-        <li>Öffnen Sie die <b>Sterenn OS Werkzeuge</b>, dann <b>Aktualisieren</b>, und klicken Sie auf <b>Jetzt prüfen</b>, dann auf <b>Herunterladen</b>, wenn eine neue Version erscheint.</li>
+        <li>Öffnen Sie das <b>Kontrollzentrum</b>, dann <b>Aktualisieren</b>, und klicken Sie auf <b>Jetzt prüfen</b>, dann auf <b>Herunterladen</b>, wenn eine neue Version erscheint.</li>
         <li>Die Seite zeigt <b>Updates sind pausiert</b>? Der Computer bleibt auf einer von Ihnen gewählten Version: Klicken Sie auf <b>Updates fortsetzen</b>.</li>
         <li>Die Festplatte ist voll? Siehe <a href="../files/#free-up-space">Speicherplatz freigeben</a>.</li>
       </ol>
@@ -312,13 +312,13 @@ ujust toggle-updates</code></pre>
 
     <section class="block">
       <h2 id="nvidia">Der NVIDIA-Treiber lädt nicht</h2>
-      <p>Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>NVIDIA-Treiber</b>: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe <a href="../devices/#nvidia">NVIDIA-Grafikkarten</a>.</p>
+      <p>Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaubt wurde. Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>NVIDIA-Treiber</b> unter <b>Geräte</b>: Die Seite zeigt Schritt für Schritt, was zu tun ist. Siehe <a href="../devices/#nvidia">NVIDIA-Grafikkarten</a>.</p>
       <p>Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf <b>Verwenden</b>.</p>
     </section>
 
     <section class="block">
       <h2 id="help">Hilfe erhalten</h2>
-      <p>Öffnen Sie die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b>:</p>
+      <p>Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>Hilfe erhalten</b> unter <b>Wenn etwas nicht stimmt</b>:</p>
       <ul>
         <li><b>Anleitung lesen</b>: diese Anleitung.</li>
         <li><b>Eine Frage stellen</b>: Andere Nutzerinnen und Nutzer und die Macher von Sterenn OS antworten, in den <a href="https://github.com/sterenn-os/sterenn/discussions" hreflang="en">Diskussionen</a> (auf Englisch). Dafür brauchen Sie ein kostenloses GitHub-Konto.</li>
@@ -328,7 +328,7 @@ ujust toggle-updates</code></pre>
       <!-- shot:get-help -->
       <figure class="shot">
         <img src="../../../img/guide/get-help.webp" loading="lazy" alt="Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden.">
-        <figcaption>Hilfe erhalten, in den Sterenn OS Werkzeugen. <a class="enlarge" href="../../../img/guide/get-help.webp">Bild vergrößern</a></figcaption>
+        <figcaption>Hilfe erhalten, im Kontrollzentrum. <a class="enlarge" href="../../../img/guide/get-help.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
     </section>
@@ -336,7 +336,7 @@ ujust toggle-updates</code></pre>
     <section class="block">
       <h2 id="report">Ein Problem melden</h2>
       <ol class="do">
-        <li>Öffnen Sie auf dem Computer mit dem Problem die <b>Sterenn OS Werkzeuge</b> und dann <b>Hilfe erhalten</b>.</li>
+        <li>Öffnen Sie auf dem Computer mit dem Problem das <b>Kontrollzentrum</b> und dann <b>Hilfe erhalten</b> unter <b>Wenn etwas nicht stimmt</b>.</li>
         <li>Klicken Sie neben <b>Ein Problem melden</b> auf <b>Melden</b>. <b>Technische Details</b> zeigt vorher, was der Bericht enthalten wird.</li>
         <li>Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.</li>
       </ol>

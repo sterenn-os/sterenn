@@ -64,7 +64,7 @@ and one whose words tell history (`tests/check-comments.py`).
 
 ## Build and test locally
 
-The apps (the tours, Sterenn OS Tools with Updates, Parental controls and
+The apps (the tours, Control Center with Updates, Parental controls and
 its service) are one Rust workspace in `build_files/first_steps`. On Fedora,
 or in a Fedora toolbox on Sterenn OS:
 
@@ -101,7 +101,7 @@ every language. To add a language:
   program's catalog in `src/i18n.rs`:
   - tours, first steps and live ISO welcome: `po/sterenn-tour.pot`, catalog
     `TOUR`;
-  - Sterenn OS Tools (with Updates): `po/tools/sterenn-tools.pot`, catalog
+  - Control Center (with Updates): `po/tools/sterenn-tools.pot`, catalog
     `TOOLS`;
   - Parental controls (the app and the login screen's message):
     `po/parental/sterenn-parental-controls.pot`, catalog `PARENTAL`.

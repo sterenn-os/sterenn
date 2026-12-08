@@ -2,7 +2,7 @@
 // window, until it is answered (a toast goes away before it is read). It
 // says what did not work and why, in plain words, and what to do: retry,
 // open the network settings or report the problem. The same in the tours,
-// Sterenn OS Tools and Parental controls: a failure is never silent, and
+// Control Center and Parental controls: a failure is never silent, and
 // never shown another way.
 //
 // The cause is guessed from what the command wrote on its error output and
@@ -28,7 +28,7 @@ const DETAIL_LINES: usize = 12;
 pub const TEXTS: &[&str] = &[
     "“{}” did not work",
     "No internet connection. Connect to a network, then try again. Nothing was changed.",
-    "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again.",
+    "The disk is full ({} free). Free up space with Control Center, then try again.",
     "The server does not answer. Try again in a few minutes.",
     "Something unexpected went wrong. Nothing was changed.",
     "Try again",
@@ -438,7 +438,7 @@ impl<J: Clone> Card<J> {
             )
             .to_owned(),
             Cause::DiskFull(free) => tr(
-                "The disk is full ({} free). Free up space with Sterenn OS Tools, then try again.",
+                "The disk is full ({} free). Free up space with Control Center, then try again.",
             )
             .replacen("{}", &free.map(size).unwrap_or_default(), 1),
             Cause::Server => tr("The server does not answer. Try again in a few minutes.").to_owned(),

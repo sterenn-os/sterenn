@@ -1,4 +1,4 @@
-// Sterenn OS Tools: what some devices need beyond Linux's own drivers. A
+// Control Center: what some devices need beyond Linux's own drivers. A
 // drawing tablet: the tablets plugged in (udev marks their pen as a tablet,
 // as COSMIC Settings finds them), the USB tablets no driver took, and
 // OpenTabletDriver for their buttons. An ASUS laptop: ROG Control Center
@@ -234,7 +234,51 @@ impl Page {
     }
 }
 
-/// The tile: the tablet plugged in; hidden without one, unless
+impl Page {
+    /// A device's own action, on its row of Devices (tools_menu.rs), as on
+    /// its page: Add or set up a printer, Install OpenTabletDriver for a
+    /// tablet no driver took (Open once installed), the battery's switch
+    pub fn row_control(&self, part: Part, suggested: bool) -> Option<Element<'_, Message>> {
+        let state = self.state.as_ref()?;
+        match part {
+            Part::Print => Some(
+                widget::button::standard(tr("Add or set up"))
+                    .on_press(Message::OpenPrinters)
+                    .into(),
+            ),
+            Part::Tablet if state.tablet_driver => Some(
+                widget::button::standard(tr("Open"))
+                    .on_press(Message::Launch(
+                        "flatpak",
+                        &["run", OTD],
+                        "OpenTabletDriver",
+                    ))
+                    .into(),
+            ),
+            Part::Tablet if offers_driver(state) => {
+                Some(self.button(Job::TabletDriver(true), "Install", suggested))
+            }
+            Part::Battery => state
+                .battery_limit
+                .map(|on| self.toggler(on, Job::BatteryLimit)),
+            _ => None,
+        }
+    }
+
+    /// Whether a device's row shows a button that asks for the password
+    /// of an administrator (its padlock, common::admin_only)
+    pub fn row_asks_admin(&self, part: Part) -> bool {
+        part == Part::Tablet && self.state.as_ref().is_some_and(offers_driver)
+    }
+}
+
+/// A tablet plugged in that no driver took, OpenTabletDriver not installed:
+/// its row offers to install it
+fn offers_driver(state: &State) -> bool {
+    !state.tablet_driver && state.tablets.known.is_empty() && !state.tablets.is_empty()
+}
+
+/// The row: the tablet plugged in; hidden without one, unless
 /// OpenTabletDriver waits for it
 pub(super) fn summary(state: &State) -> Summary {
     match (state.tablets.name(), state.tablet_driver) {

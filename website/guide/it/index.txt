@@ -12,7 +12,7 @@ lead: Risposte passo per passo per l'uso di tutti i giorni, con le immagini dell
 - **Sterenn OS non è ancora installato?** Segui la [guida all'installazione](../install/).
 
 ::: topics
-start | Primi passi | Il desktop, le tue app, le tue finestre e la cassetta degli attrezzi.
+start | Primi passi | Il desktop, le tue app, le tue finestre e il Centro di controllo.
 - [Il desktop in breve](start/#desktop)
 - [Aprire un'app](start/#open-apps)
 - [Sistemare le finestre](start/#windows)

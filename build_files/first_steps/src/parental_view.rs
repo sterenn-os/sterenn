@@ -257,7 +257,7 @@ fn short_duration(minutes: u32) -> String {
 
 /// The Family folder that the accounts share (family_folder.rs): whether
 /// the child may add and change files there, or only open them; and
-/// whether the child may link a phone (Sterenn OS Tools > Your phone). A
+/// whether the child may link a phone (Control Center > Your phone). A
 /// change counts from the child's next login.
 fn family_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
     let switch = |icon: &'static str,

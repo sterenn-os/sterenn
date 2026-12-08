@@ -1,4 +1,4 @@
-// Sterenn OS Tools: whose account the window is open in, at the start of
+// Control Center: whose account the window is open in, at the start of
 // its header bar: picture, first name and role. A parent who opens Tools in
 // a child's session sees it at once.
 

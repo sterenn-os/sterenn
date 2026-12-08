@@ -105,17 +105,19 @@ cut_window() {
 }
 
 # Usage: cut_page <screenshot> <out.webp>
-#   A page of an app such as Sterenn OS Tools: what it shows, from its title
+#   A page of an app such as Control Center: what it shows, from its title
 #   to its last row, without the title bar, the buttons at the bottom of the
-#   window (Toolbox) and the empty sides. Smaller than the whole window, it
-#   stays readable on the page.
+#   window, the menu at its side and the empty sides. Smaller than the whole
+#   window, it stays readable on the page.
 cut_page() {
-  local box w h x y text tw th tx ty m=32
+  local box w h x y text tw th tx ty m=32 menu
   box="$(window_box "$1")"
   [[ "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
   w="${BASH_REMATCH[1]}" h="${BASH_REMATCH[2]}" x=$(( BASH_REMATCH[3] + 8 )) y=$(( BASH_REMATCH[4] + 40 + 44 ))
   w=$(( w - 16 )) h=$(( h - 44 - 80 ))
   (( w >= 300 && h >= 200 )) || return 1
+  menu="$(menu_width "$1" "${w}x${h}+${x}+${y}")"
+  x=$(( x + menu )) w=$(( w - menu ))
   # The box of its text
   text="$(convert "$1" -crop "${w}x${h}+${x}+${y}" +repage -colorspace Gray -threshold 72% -format '%@' info:)"
   [[ "${text}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || return 1
@@ -129,6 +131,22 @@ cut_page() {
   webp "$1" -crop "$(( x1 - x0 ))x$(( y1 - y0 ))+$(( x + x0 ))+$(( y + y0 ))" +repage "$2"
 }
 
+# Usage: menu_width <screenshot> <WxH+X+Y>
+#   How wide the menu at the left of a page is (Control Center), 0
+#   without one: its panel, lighter than the window, runs down the whole
+#   side (its middle half is read), at least 150 px wide and less than half
+#   the page. A page's lists and text never fill a column from top to
+#   bottom.
+menu_width() {
+  [[ "$2" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] || { echo 0; return; }
+  local w="${BASH_REMATCH[1]}" h="${BASH_REMATCH[2]}" x="${BASH_REMATCH[3]}" y="${BASH_REMATCH[4]}"
+  convert "$1" -crop "${w}x$(( h / 2 ))+${x}+$(( y + h / 4 ))" +repage -colorspace Gray \
+    -threshold 13% -scale "${w}x1!" -depth 16 txt:- \
+    | awk -F'[,:() ]+' -v half=$(( w / 2 )) '
+        NR > 1 && $3 + 0 >= 65000 { if (start == "") start = $1; if (!done) end = $1; next }
+        NR > 1 && start != "" { done = 1 }
+        END { print (start != "" && start <= 40 && end - start >= 150 && end < half) ? end + 1 : 0 }'
+}
 # Usage: cut_part <screenshot> <desktop screenshot> <out.webp>
 #   What the screenshot adds to the desktop, with a margin of wallpaper. A
 #   menu that opens from the panel keeps the panel above it.

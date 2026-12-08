@@ -1,6 +1,6 @@
 title: Primi passi
 head: Primi passi · Guida di Sterenn OS
-description: Il desktop di Sterenn OS: il pannello e il dock, aprire un'app, finestre e spazi di lavoro, il menu rapido, le scorciatoie e Strumenti di Sterenn OS.
+description: Il desktop di Sterenn OS: il pannello e il dock, aprire un'app, finestre e spazi di lavoro, il menu rapido, le scorciatoie e il Centro di controllo.
 lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come aprire un'app e dove trovare uno strumento.
 
 ## Il desktop in breve {#desktop | Il desktop}
@@ -25,15 +25,16 @@ lead: Le poche cose da sapere per sentirti a casa: dove si trova cosa, come apri
 
 **Il dock**, in basso: le tue app preferite. Fai clic su un'icona per aprire la sua app.
 
-!shot dock | Il dock: sette icone di app, ognuna con un numero sopra. | Il dock.
+!shot dock | Il dock: sei icone di app, ognuna con un numero sopra. | Il dock.
 
-1. Strumenti di Sterenn OS: aggiornamenti, app, backup e altro.
+1. Centro di controllo: aggiornamenti, app, backup e altro.
 2. Firefox, il browser web.
 3. File.
 4. Terminale.
 5. Editor di testo.
 6. COSMIC Store, per altre app.
-7. Impostazioni.
+
+**Impostazioni**, per tutte le impostazioni del computer, è in fondo al menu del **Centro di controllo**, e nella libreria delle app.
 
 Molte scorciatoie usano il tasto [[Super]]: sulla maggior parte delle tastiere, è il tasto con il logo di Windows.
 
@@ -61,7 +62,7 @@ Gli **spazi di lavoro** sono desktop separati, uno per attività: il lavoro su u
 ## Il menu rapido {#quick-menu}
 Premi [[Super]] + [[Alt]] + [[Spazio]] da qualsiasi punto, poi scrivi cosa vuoi fare: «stampante», «wifi», «backup»… Il menu rapido trova lo strumento o l'impostazione giusta. Premi di nuovo la scorciatoia, o [[Esc]], per chiuderlo.
 
-!shot quick-menu | Il menu rapido: un campo di ricerca, tre azioni rapide con le loro scorciatoie, cinque strumenti come Aggiornare e Installare app, e Tutta la cassetta degli attrezzi. | Il menu rapido.
+!shot quick-menu | Il menu rapido: un campo di ricerca, tre azioni rapide con le loro scorciatoie, cinque strumenti come Aggiornare e Installare app, e Apri il Centro di controllo. | Il menu rapido.
 
 ## Scorciatoie da tastiera {#shortcuts}
 Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le più utili:
@@ -80,17 +81,21 @@ Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le 
 
 Per cambiare una scorciatoia, fai clic su **Modificale nelle Impostazioni**, in fondo a quella pagina.
 
-## Strumenti di Sterenn OS {#tools}
-**Strumenti di Sterenn OS**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Le quattro schede grandi in alto aprono ciò che si fa più spesso: installare app, proteggere i tuoi file, il controllo parentale e l'aspetto, **Su misura per te** (**App web** su un account che non è di un genitore). Gli aggiornamenti non hanno una scheda: si fanno da soli, e la parte alta della cassetta degli attrezzi ti avvisa quando uno ha bisogno di te. Gli altri strumenti sono sotto, in tre elenchi:
+## Centro di controllo {#tools}
+Il **Centro di controllo**, il primo del dock, raccoglie ciò che serve per curare il computer, senza terminale. Si apre su **Il tuo computer**: gli aggiornamenti, proteggere i tuoi file, il controllo parentale sull'account di un genitore, liberare spazio, cambiare computer e cosa c'è dentro. Gli aggiornamenti si fanno da soli, e la loro riga ti avvisa quando uno ha bisogno di te. Il menu a sinistra apre il resto:
 
-- **App e file**: app web, liberare spazio, cambiare computer, altri dischi, i caratteri Microsoft.
-- **Il mio computer**: gli aggiornamenti, stampare e scansionare, cosa c'è dentro, la batteria, il driver NVIDIA.
+- **Installare app**: le app, le app web, i caratteri Microsoft.
+- **Su misura per te**: la tua immagine, il tema, la disposizione.
+- **Dispositivi**: stampare e scansionare, una tavoletta grafica, altri dischi, la batteria, il driver NVIDIA.
 - **Quando qualcosa non va**: tornare alla versione precedente, riparare, ottenere aiuto.
+- **Per utenti esperti**, in fondo al menu: vedi [Per utenti esperti](../advanced/).
+- **Impostazioni**, in fondo: tutte le impostazioni del computer, in una finestra a parte.
 
-!shot toolbox | La cassetta degli attrezzi: un avviso che i tuoi file non sono ancora protetti, un campo di ricerca, quattro schede grandi con il loro stato, poi gli altri strumenti in tre elenchi. | La cassetta degli attrezzi di Strumenti di Sterenn OS.
+!shot toolbox | Il tuo computer: il menu a sinistra, un campo di ricerca in alto, poi Aggiornare con Controlla ora, Proteggi i tuoi file con Configura, Controllo parentale, Liberare spazio con Pulisci, Cambiare computer e Cosa c'è dentro, ognuno con il suo stato. | Il Centro di controllo, aperto su Il tuo computer.
 
-- Una riga in alto avvisa quando qualcosa richiede la tua attenzione, con il pulsante che lo risolve.
-- Scrivi nel campo di ricerca per trovare uno strumento: «stampante», «backup»…
+- Ogni riga dice come stanno le cose, con il pulsante che serve di più, come **Controlla ora** o **Pulisci**. Fai clic sulla riga stessa per aprire tutto lo strumento.
+- Una riga con un avviso richiede la tua attenzione. **Più tardi** la mette da parte per una settimana. Ciò che ha bisogno di te su un'altra pagina compare in alto su **Il tuo computer**.
+- Scrivi nel campo di ricerca, in alto, per trovare uno strumento: «stampante», «backup»…
 - In ogni strumento, il pulsante **?** apre la sua parte di questa guida.
 - Un lucchetto indica ciò che chiede la password di un genitore o di un amministratore.
 
@@ -107,11 +112,11 @@ Fai clic sul pulsante di spegnimento, all'estrema destra del pannello:
 > note: **Buono a sapersi.** Un aggiornamento scaricato si installa al riavvio del computer. Non serve altro: vedi [Aggiornamenti](../updates/).
 
 ## Il tour dei primi passi {#tour | Il tour dei primi passi}
-Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e gli Strumenti di Sterenn OS, le app da installare e qualche cosa da provare. Ogni pulsante funziona davvero.
+Al primo accesso si apre un breve tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la dimensione dello schermo, il tema e lo sfondo, la tua immagine, dove sono le tue app e il Centro di controllo, le app da installare e qualche cosa da provare. Ogni pulsante funziona davvero.
 
 !shot welcome | La prima pagina del tour: da dove vieni (Windows, macOS, Linux, un tablet o un telefono), la grandezza della visualizzazione e le scorciatoie di accessibilità. | La prima pagina del tour.
 
-Per rivederlo: in **Strumenti di Sterenn OS**, fai clic su **Rivedi Primi passi**, in fondo alla cassetta degli attrezzi.
+Per rivederlo: nel **Centro di controllo**, fai clic su **Rivedi Primi passi**, in fondo a **Quando qualcosa non va**.
 
 related:
 - [Installare le app che ti servono](../apps/)

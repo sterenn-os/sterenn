@@ -2,13 +2,13 @@
 # Report a Sterenn OS bug: the system details (sterenn-system-info, no
 # personal data) go into the "System details" field of the bug report form
 # through its URL. Nothing is sent until the report is submitted on GitHub.
-# Run by `ujust report-bug` and by "Report a problem" in Sterenn OS Tools.
+# Run by `ujust report-bug` and by "Report a problem" in Control Center.
 #
 #   sterenn-report-bug open    open the form in the browser
 #   sterenn-report-bug url     print the form's address with the details
 #
 # STERENN_REPORT_ERROR: an error to add to the details (the "Report the
-# problem" button of an error in Sterenn OS Tools or Parental controls).
+# problem" button of an error in Control Center or Parental controls).
 set -euo pipefail
 
 form="https://github.com/sterenn-os/sterenn/issues/new?template=bug_report.yml"

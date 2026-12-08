@@ -1,4 +1,4 @@
-// Housekeeping: what Sterenn OS Tools does on its own in each person's
+// Housekeeping: what Control Center does on its own in each person's
 // session, a few times a day (sterenn-housekeeping.timer runs
 // `sterenn-tools --housekeeping`, with no window). Files in the trash for
 // more than 30 days are deleted, and one notification warns when the disk
@@ -198,7 +198,7 @@ fn notify(free: u64) {
     let output = std::process::Command::new("notify-send")
         .args([
             "--app-name",
-            tr("Sterenn OS Tools"),
+            tr("Control Center"),
             "--icon",
             ICON,
             "--action",

@@ -1,4 +1,4 @@
-// The Help page of Sterenn OS Tools (tools.rs): the guide first, the first
+// The Help page of Control Center (tools.rs): the guide first, the first
 // steps again, then a place to ask questions and the bug report of `ujust
 // report-bug`, as buttons.
 // "Report a problem" runs /usr/libexec/sterenn-report-bug, the same

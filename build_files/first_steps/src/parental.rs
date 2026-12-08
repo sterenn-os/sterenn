@@ -933,7 +933,7 @@ impl Application for App {
 
     /// A change that did not work, or a question before one: a dialog over
     /// the page (a card in the page would push its rows down), as in
-    /// Sterenn OS Tools and the tour
+    /// Control Center and the tour
     fn dialog(&self) -> Option<Element<'_, Message>> {
         if self.kids_open && self.page == Page::Add {
             return Some(self.kids_dialog());

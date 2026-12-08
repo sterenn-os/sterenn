@@ -1,5 +1,5 @@
 // The versions of the system on the disk, for the Update tool
-// (updates_page.rs) and the toolbox's Update tile (overview.rs): what
+// (updates_page.rs) and Update's row on Your computer (overview.rs): what
 // `rpm-ostree status --json` lists (readable without root), the channel each
 // version follows, the note the last rollback left
 // (/var/lib/sterenn/update-hold), the new version the last check found
@@ -194,7 +194,7 @@ impl Status {
     }
 }
 
-/// What the toolbox's Update tile tells about the system (overview.rs),
+/// What Update's row tells about the system (overview.rs),
 /// made by the page (updates_page.rs)
 #[derive(Clone, Debug)]
 pub struct Summary {

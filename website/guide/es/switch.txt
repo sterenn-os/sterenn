@@ -15,7 +15,7 @@ lead: Tus archivos, fotos, marcadores y correo te acompañan en unos pocos pasos
 
 ## Las fotos de tu teléfono {#phone | Fotos del teléfono}
 - **Con su cable**: conecta el teléfono y desbloquéalo. Un teléfono Android pregunta para qué sirve el cable: elige la transferencia de archivos. Un iPhone pregunta si debe confiar en el ordenador: pulsa Confiar. El teléfono aparece en **Archivos**: las fotos están en la carpeta **DCIM**.
-- **Por la wifi**: abre **Herramientas de Sterenn OS** y luego **Tu móvil**. Vincula una vez un móvil Android y luego trae sus fotos y notificaciones, y recibe las fotos de un iPhone con LocalSend. Consulta [Tu móvil](../devices/#phone).
+- **Por la wifi**: abre el **Centro de control** y luego **Tu móvil** en **Dispositivos**. Vincula una vez un móvil Android y luego trae sus fotos y notificaciones, y recibe las fotos de un iPhone con LocalSend. Consulta [Tu móvil](../devices/#phone).
 - **Fotos que ya están en línea** (Google Fotos, iCloud): abre el sitio web del servicio en Firefox para verlas o descargarlas.
 
 ## Marcadores y contraseñas {#browser | Marcadores y contraseñas}

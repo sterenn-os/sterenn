@@ -9,20 +9,20 @@ Most printers need nothing: turn yours on, and it shows up by itself in the prin
 
 1. Turn the printer on.
 2. In any app, choose **Print**, then pick the printer.
-3. Not there? Open **Sterenn OS Tools**, then **Print and scan**, and click **Add or set up** to add it by hand or change its settings.
+3. Not there? Open **Control Center**, then **Print and scan** in **Devices**, and click **Add or set up** to add it by hand or change its settings.
 
-!shot print | Print and scan: no printer added yet, the buttons Add or set up and Scan, then three steps to print. | Print and scan, in Sterenn OS Tools.
+!shot print | Print and scan: no printer added yet, the buttons Add or set up and Scan, then three steps to print. | Print and scan, in Control Center.
 
 To scan, click **Scan** on the same page, or open **Document Scanner**: it finds the scanners on the network and plugged in by USB.
 
 ## Your phone {#phone | Your phone}
-Photos from the phone to the computer, files both ways, and the phone's notifications on the screen: open **Sterenn OS Tools**, then **Your phone**, and pick Android or iPhone.
+Photos from the phone to the computer, files both ways, and the phone's notifications on the screen: open **Control Center**, then **Your phone** in **Devices**, and pick Android or iPhone.
 
 - **An Android phone** links once, over the Wi-Fi, with the free KDE Connect app: scan the code the page shows to install it, and open it on the phone. On the computer, click **Link…** next to the phone, then check that both screens show the same code. Once linked, the page opens the phone's photos in **Files**, sends files to it, and shows its notifications on the computer, where you can answer messages.
 - **An iPhone** sends photos and files with LocalSend, already installed: scan the code to install the free app on the iPhone, then open it on both, on the same Wi-Fi. The photos arrive in **Downloads**. An iPhone keeps its notifications to itself.
 - **With a cable**, any phone: unlock it and allow access to its files, or press Trust on an iPhone. It shows in the sidebar of **Files**: the photos are in the **DCIM** folder.
 
-!shot phone | Your phone: a Pixel 8 linked and connected with its battery, then its photos, sending files to it and its notifications. | Your phone, in Sterenn OS Tools.
+!shot phone | Your phone: a Pixel 8 linked and connected with its battery, then its photos, sending files to it and its notifications. | Your phone, in Control Center.
 
 Each account links its own phones. A parent can turn this off for a child: see [Choose the apps](../parental/#apps).
 
@@ -37,7 +37,7 @@ Most drawing tablets work as soon as they are plugged in: the pen moves the poin
 
 To set the buttons of the pen and the tablet, or for a tablet that Linux does not know, install OpenTabletDriver:
 
-1. Open **Sterenn OS Tools**, then **Drawing tablet**: it shows up once a tablet is plugged in.
+1. Open **Control Center**, then **Drawing tablet** in **Devices**: it shows up once a tablet is plugged in.
 2. Next to OpenTabletDriver, click **Install**, then type an administrator's password.
 3. Open **OpenTabletDriver**, choose the part of the tablet you draw on, the screen it covers and what each button does, then click **Save**.
 
@@ -46,7 +46,7 @@ It works in every account, children's included, and each account keeps its own s
 ## Spare the battery {#battery | Battery}
 A laptop that stays plugged in all day keeps its battery longer if it does not charge to 100 %.
 
-1. Open **Sterenn OS Tools**, then **Spare the battery**.
+1. Open **Control Center**, then **Spare the battery** in **Devices**.
 2. Turn on **Battery charge limit**: charging stops at 80 %.
 
 Turn it off before a trip, so that the battery charges fully, and on again once back. The change takes effect at once and stays after a restart.
@@ -54,7 +54,7 @@ Turn it off before a trip, so that the battery charges fully, and on again once 
 ## Rename the computer {#computer-name | The computer's name}
 Other devices see the computer under its name, on the network and in Bluetooth: **sterenn** at first.
 
-1. Open **Sterenn OS Tools**, then **What's inside**.
+1. Open **Control Center**, then **What's inside**.
 2. Under **Name**, click **Rename**, type the name you want, then click **Save**.
 
 !shot computer-name | What's inside: the model, processor, memory, graphics card, storage and version, and the computer's name being changed. | Renaming the computer, in What's inside.
@@ -66,7 +66,7 @@ On an ASUS laptop, it also offers **ROG Control Center**, which sets the fans, t
 ## NVIDIA graphics cards {#nvidia | NVIDIA}
 With an NVIDIA card, games and graphics apps run better with NVIDIA's own driver, which comes with the NVIDIA edition of Sterenn OS.
 
-1. Open **Sterenn OS Tools**, then **NVIDIA driver**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
+1. Open **Control Center**, then **NVIDIA driver** in **Devices**, and click **Use it**. The NVIDIA edition downloads in the background. Your files and apps stay as they are.
 2. Restart when it is ready.
 3. If the computer uses Secure Boot, the page then asks to allow the driver once: click **Allow**, then restart. On the blue screen, choose **Enroll MOK**, then **Continue** and **Yes**, type `sterennos`, and choose **Reboot**.
 

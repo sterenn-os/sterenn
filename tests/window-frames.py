@@ -2,7 +2,7 @@
 """Screenshots as fast as QEMU takes them while a window opens, and tells when
 the window changed once it showed.
 
-Sterenn OS Tools opened again shows what its tiles said the last time from
+Control Center opened again shows what its tiles said the last time from
 its first frame, so it must not change once shown (unless something changed
 in the meantime). The caller opens the window a moment after this starts.
 Changes are looked for between the top panel (its clock) and the dock (the

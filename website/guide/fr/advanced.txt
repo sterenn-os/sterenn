@@ -4,10 +4,10 @@ head: Pour les initiés · Guide de Sterenn OS
 description: Le terminal, un assistant IA, les commandes ujust, Homebrew, Distrobox, les outils de développement, les canaux de mise à jour, les anciennes versions, TPM2 et Secure Boot.
 lead: Rien sur cette page n'est nécessaire au quotidien. Sterenn OS est une image atomique construite sur la base Universal Blue : le système est en lecture seule et se met à jour d'un bloc, et vos applications et vos outils vivent à part.
 
-## Les outils pour les initiés {#tools | Dans Outils Sterenn OS}
-Dans **Outils Sterenn OS**, le bouton **Pour les initiés**, en bas de la boîte à outils, rassemble ce qui sert quand on sait ce qu'on fait.
+## Les outils pour les initiés {#tools | Dans le Centre de contrôle}
+Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassemble ce qui sert quand on sait ce qu'on fait.
 
-!shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans Outils Sterenn OS.
+!shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans le Centre de contrôle.
 
 - **Afficher les détails techniques** ajoute la commande `ujust` correspondante en bas de chaque outil, et la version exacte et le journal de mise à jour à **Mettre à jour**.
 - **Réglages du micrologiciel (BIOS/UEFI)** redémarre dans les réglages propres de l'ordinateur : ordre de démarrage, virtualisation, Secure Boot.
@@ -17,9 +17,9 @@ Dans **Outils Sterenn OS**, le bouton **Pour les initiés**, en bas de la boîte
 ## Un assistant IA sur cet ordinateur {#ai-assistant | Assistant IA}
 Avec **Afficher les détails techniques** activé, **Obtenir de l'aide** propose un **Assistant IA** : demandez-lui ce qui ne va pas, avec vos mots. Il fonctionne sur cet ordinateur, donc rien de ce que vous tapez n'en sort. Il lit les journaux, les services et le réseau de l'ordinateur avec des outils en lecture seule, et ne change rien. Ses réponses peuvent être fausses : vérifiez une commande avant de la lancer.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Obtenir de l'aide**, et cliquez sur **Configurer…** à côté d'**Assistant IA**.
+1. Ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça ne va pas**, et cliquez sur **Configurer…** à côté d'**Assistant IA**.
 2. Choisissez un modèle. Chacun dit ce qu'il télécharge et la mémoire qu'il demande, et une étoile marque celui qui convient à cet ordinateur.
-3. Cliquez sur **Installer**. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d'administrateur. Outils peut être fermé pendant ce temps.
+3. Cliquez sur **Installer**. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d'administrateur. Le Centre de contrôle peut être fermé pendant ce temps.
 4. Cliquez sur **Ouvrir**.
 
 Il faut un ordinateur x86_64 avec 16 Go de mémoire ou plus, et Homebrew. Il n'est jamais proposé sur le compte d'un enfant. **Supprimer**, sur la même page, retire le modèle et ce que l'installation a ajouté.
@@ -88,7 +88,7 @@ Dans **Installer des applications**, **Développement** installe des éditeurs d
 
 ## Canaux de mise à jour et versions {#channels | Canaux et versions}
 - `stable`, par défaut : une mise à jour par semaine, après une semaine de tests sur `testing`.
-- `testing` : une mise à jour chaque jour. **Recevoir les nouveautés en avance** dans Outils Sterenn OS y fait passer.
+- `testing` : une mise à jour chaque jour. **Recevoir les nouveautés en avance** dans le Centre de contrôle y fait passer.
 - `dev` : chaque changement, pour les testeurs.
 
 ```
@@ -104,7 +104,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
 ```
 
-**Une version plus ancienne**, dans Outils Sterenn OS, fait la même chose avec une fenêtre : voir [Utiliser une version plus ancienne](../updates/#older).
+**Une version plus ancienne**, dans le Centre de contrôle, fait la même chose avec une fenêtre : voir [Utiliser une version plus ancienne](../updates/#older).
 
 ## Déverrouiller le disque avec la puce TPM {#tpm2 | TPM2}
 Sur un disque chiffré, la puce TPM2 de l'ordinateur peut déverrouiller le disque au démarrage à la place de la phrase de passe :
@@ -114,7 +114,7 @@ ujust toggle-tpm2
 ```
 
 ## Secure Boot et NVIDIA {#secure-boot | Secure Boot}
-Sur l'image NVIDIA avec Secure Boot activé, le pilote ne se charge qu'une fois sa clé inscrite. **Pilote NVIDIA**, dans Outils Sterenn OS, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande **Enroll MOK**, avec le mot de passe `sterennos` (tapé sur une disposition QWERTY).
+Sur l'image NVIDIA avec Secure Boot activé, le pilote ne se charge qu'une fois sa clé inscrite. **Pilote NVIDIA**, dans le Centre de contrôle, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande **Enroll MOK**, avec le mot de passe `sterennos` (tapé sur une disposition QWERTY).
 
 ```
 ujust enroll-secure-boot-key

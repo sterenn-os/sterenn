@@ -1,4 +1,4 @@
-// Sterenn OS Tools: days as people say them, in the window's language
+// Control Center: days as people say them, in the window's language
 // ("27 November", "27 novembre", "27. November"), rather than the numbers
 // of a version (45.20261127.1).
 

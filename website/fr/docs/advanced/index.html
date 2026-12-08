@@ -92,7 +92,7 @@
           <li><a href="../privacy/">Confidentialité et sécurité</a></li>
           <li><a href="./" aria-current="page">Pour les initiés</a>
             <ul>
-              <li><a href="#tools">Dans Outils Sterenn OS</a></li>
+              <li><a href="#tools">Dans le Centre de contrôle</a></li>
               <li><a href="#ai-assistant">Assistant IA</a></li>
               <li><a href="#terminal">Le terminal</a></li>
               <li><a href="#ujust">Les commandes ujust</a></li>
@@ -121,11 +121,11 @@
 
     <section class="block">
       <h2 id="tools">Les outils pour les initiés</h2>
-      <p>Dans <b>Outils Sterenn OS</b>, le bouton <b>Pour les initiés</b>, en bas de la boîte à outils, rassemble ce qui sert quand on sait ce qu’on fait.</p>
+      <p>Dans le <b>Centre de contrôle</b>, <b>Pour les initiés</b>, en bas du menu, rassemble ce qui sert quand on sait ce qu’on fait.</p>
       <!-- shot:experienced -->
       <figure class="shot">
         <img src="../../../img/guide/experienced.webp" loading="lazy" alt="Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark.">
-        <figcaption>Pour les initiés, dans Outils Sterenn OS. <a class="enlarge" href="../../../img/guide/experienced.webp">Agrandir l’image</a></figcaption>
+        <figcaption>Pour les initiés, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/experienced.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
       <ul>
@@ -140,9 +140,9 @@
       <h2 id="ai-assistant">Un assistant IA sur cet ordinateur</h2>
       <p>Avec <b>Afficher les détails techniques</b> activé, <b>Obtenir de l’aide</b> propose un <b>Assistant IA</b> : demandez-lui ce qui ne va pas, avec vos mots. Il fonctionne sur cet ordinateur, donc rien de ce que vous tapez n’en sort. Il lit les journaux, les services et le réseau de l’ordinateur avec des outils en lecture seule, et ne change rien. Ses réponses peuvent être fausses : vérifiez une commande avant de la lancer.</p>
       <ol class="do">
-        <li>Ouvrez <b>Outils Sterenn OS</b>, puis <b>Obtenir de l’aide</b>, et cliquez sur <b>Configurer…</b> à côté d'<b>Assistant IA</b>.</li>
+        <li>Ouvrez le <b>Centre de contrôle</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b>, et cliquez sur <b>Configurer…</b> à côté d'<b>Assistant IA</b>.</li>
         <li>Choisissez un modèle. Chacun dit ce qu’il télécharge et la mémoire qu’il demande, et une étoile marque celui qui convient à cet ordinateur.</li>
-        <li>Cliquez sur <b>Installer</b>. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d’administrateur. Outils peut être fermé pendant ce temps.</li>
+        <li>Cliquez sur <b>Installer</b>. Goose, llmman et le modèle se téléchargent en arrière-plan, dans votre compte seulement, sans mot de passe d’administrateur. Le Centre de contrôle peut être fermé pendant ce temps.</li>
         <li>Cliquez sur <b>Ouvrir</b>.</li>
       </ol>
       <p>Il faut un ordinateur x86_64 avec 16 Go de mémoire ou plus, et Homebrew. Il n’est jamais proposé sur le compte d’un enfant. <b>Supprimer</b>, sur la même page, retire le modèle et ce que l’installation a ajouté.</p>
@@ -223,7 +223,7 @@ distrobox enter arch</code></pre>
       <h2 id="channels">Canaux de mise à jour et versions</h2>
       <ul>
         <li><code>stable</code>, par défaut : une mise à jour par semaine, après une semaine de tests sur <code>testing</code>.</li>
-        <li><code>testing</code> : une mise à jour chaque jour. <b>Recevoir les nouveautés en avance</b> dans Outils Sterenn OS y fait passer.</li>
+        <li><code>testing</code> : une mise à jour chaque jour. <b>Recevoir les nouveautés en avance</b> dans le Centre de contrôle y fait passer.</li>
         <li><code>dev</code> : chaque changement, pour les testeurs.</li>
       </ul>
       <div class="code">
@@ -238,7 +238,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20
 sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>
       </div>
-      <p><b>Une version plus ancienne</b>, dans Outils Sterenn OS, fait la même chose avec une fenêtre : voir <a href="../updates/#older">Utiliser une version plus ancienne</a>.</p>
+      <p><b>Une version plus ancienne</b>, dans le Centre de contrôle, fait la même chose avec une fenêtre : voir <a href="../updates/#older">Utiliser une version plus ancienne</a>.</p>
     </section>
 
     <section class="block">
@@ -252,7 +252,7 @@ sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stabl
 
     <section class="block">
       <h2 id="secure-boot">Secure Boot et NVIDIA</h2>
-      <p>Sur l’image NVIDIA avec Secure Boot activé, le pilote ne se charge qu’une fois sa clé inscrite. <b>Pilote NVIDIA</b>, dans Outils Sterenn OS, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande <b>Enroll MOK</b>, avec le mot de passe <code>sterennos</code> (tapé sur une disposition QWERTY).</p>
+      <p>Sur l’image NVIDIA avec Secure Boot activé, le pilote ne se charge qu’une fois sa clé inscrite. <b>Pilote NVIDIA</b>, dans le Centre de contrôle, vous guide. Dans un terminal, lancez la commande ci-dessous et redémarrez : un écran bleu demande <b>Enroll MOK</b>, avec le mot de passe <code>sterennos</code> (tapé sur une disposition QWERTY).</p>
       <div class="code">
         <pre tabindex="0"><code>ujust enroll-secure-boot-key</code></pre>
         <button type="button" class="copy" data-copy>Copier</button>

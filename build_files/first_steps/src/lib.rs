@@ -1,5 +1,5 @@
 // What the windows of Sterenn OS's apps share (crate sterenn_apps): the tours
-// (main.rs), Sterenn OS Tools (tools.rs) and Parental controls (parental.rs).
+// (main.rs), Control Center (tools.rs) and Parental controls (parental.rs).
 // Compiled once for the three programs, each of which uses its part: the
 // error card, the look, what is read from and written to the system, the
 // lists of apps and developer tools.

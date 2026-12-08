@@ -6,7 +6,7 @@
 - mimetypes: common file types (a light page in the color of its type).
 - apps: the COSMIC dock buttons, Files, Store and Settings, our launchers
   and tours, and the apps Sterenn OS offers that Tela has none for (OFFERED),
-  so that the app lists look alike. Sterenn OS Tools wears the logo mark.
+  so that the app lists look alike. Control Center wears the logo mark.
 - actions: the power menu's suspend and restart icons, like Tela's shutdown.
 
 The icon theme (build_files/icon_theme/compose.py) puts them in front of
@@ -394,7 +394,7 @@ def circle_arrow(r, start, end, opacity=None, head=6.2, width=5):
 UPDATE = tela_app(circle_arrow(13.5, 165, 40) + circle_arrow(13.5, 345, 220, ".45"))
 
 # A wrench, with a screwdriver behind it in translucent white: the
-# Maintenance page of Sterenn OS Tools
+# Maintenance page of Control Center
 WRENCH = (
     '<g transform="translate(32 32) rotate(45)">'
     '<rect x="-2.6" y="-17" width="5.2" height="14" rx="1.2" fill="#fff" opacity=".45"/>'
@@ -405,7 +405,7 @@ WRENCH = (
     '<circle cx="0" cy="-12" r="8.6" fill="#fff"/>'
     '<rect x="-3.4" y="-8" width="6.8" height="25" rx="3.4" fill="#fff"/></g></g>'
 )
-# Sterenn OS Tools, the way into everything Sterenn OS adds (first in the
+# Control Center, the way into everything Sterenn OS adds (first in the
 # dock): the logo mark, as big as the disks of the other app icons
 TOOLS = svg(f'<g transform="translate(32 32) scale({27 / mark.R:.4f})">{mark.svg()}</g>')
 
@@ -503,7 +503,7 @@ TOUR_ICONS = {
     "sterenn-tour-web-filter": TOUR_WEB_FILTER,
 }
 
-# Sterenn OS Tools' Appearance page: a palette with its paint wells
+# Control Center's Appearance page: a palette with its paint wells
 PALETTE = ('M32 14C21.5 14 14 21.6 14 31.5S21.8 50 31 50c3.3 0 4.6-1.9 4.6-4.1 0-1.4-.6-2.4-.6-3.6'
            ' 0-1.9 1.5-3.3 3.4-3.3H44c3.6 0 6-2.6 6-6.6C50 22.4 42.3 14 32 14z')
 PALETTE_WELLS = [(23.5, 33.5), (24.5, 24.5), (32.5, 20.5), (40.5, 24.5)]
@@ -514,7 +514,7 @@ TOOLS_APPEARANCE = tela_app(
 )
 
 
-# The symbolic icons of Sterenn OS Tools' sidebar: the glyph of each page's
+# The symbolic icons of Control Center's sidebar: the glyph of each page's
 # icon, alone, in one color (the app tints them), the translucent parts kept
 # translucent. Drawn in the 64px space of the app icons, shown through a
 # 40px window around the glyph. The accent details become holes (masks).
@@ -569,7 +569,7 @@ TOOLS_SYMBOLIC = {
 
 
 
-# The symbol of Sterenn OS Tools' "Change computers" tool, on its tile and at
+# The symbol of Control Center's "Change computers" tool, on its tile and at
 # the top of its page: the old computer's screen (translucent), the new one's,
 # and an arrow from the first to the second. Same 64px space and 40px window
 # as TOOLS_SYMBOLIC, drawn bold: the app shows it at 18 and 22 px.

@@ -1,5 +1,5 @@
 // Developer tools that Sterenn OS offers to install without a terminal:
-// the same list in the first steps tour (main.rs) and in Sterenn OS Tools'
+// the same list in the first steps tour (main.rs) and in Control Center's
 // Install apps page (more.rs), installed the same way.
 
 use std::collections::BTreeSet;

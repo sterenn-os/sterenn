@@ -1,5 +1,5 @@
-// Sterenn OS Tools, Update: whether updates go through, for "Checked today
-// at 14:05" and the warnings of the Updates page and the toolbox. Each time
+// Control Center, Update: whether updates go through, for "Checked today
+// at 14:05" and the warnings of the Update page and of its row. Each time
 // the system is found up to date, or downloads its update, sterenn-bootc
 // touches /var/lib/sterenn/update-checked, which a restart keeps. The daily
 // timer runs uupd.service and Download runs uupd-manual.service: systemd
@@ -61,7 +61,7 @@ pub enum Ended {
 }
 
 impl Health {
-    /// Off, failing or ended: the toolbox warns
+    /// Off, failing or ended: Update's row warns
     pub fn warns(&self) -> bool {
         matches!(self, Health::Failing(_) | Health::Off | Health::Ended(_))
     }

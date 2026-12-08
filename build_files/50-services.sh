@@ -45,7 +45,7 @@ systemctl enable \
     cups.socket
 
 # Firmware: fwupd's list of updates from the LVFS, fetched again once a day
-# (fwupd-refresh.timer, which checks hourly), so that Sterenn OS Tools can
+# (fwupd-refresh.timer, which checks hourly), so that Control Center can
 # say when a device has one. Fedora turns it on for its server editions only:
 # on Workstation, GNOME Software does it.
 systemctl enable fwupd-refresh.timer
@@ -68,14 +68,14 @@ systemctl --global enable speech-dispatcher.socket
 systemctl --global enable sterenn-appimage-update.timer
 
 # Files trashed more than 30 days ago go, and a notification warns when the
-# disk is almost full (Sterenn OS Tools turns both off)
+# disk is almost full (Control Center turns both off)
 systemctl --global enable sterenn-housekeeping.timer
 
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)
 systemctl --global enable sterenn-games-folder.service
 
-# OpenTabletDriver's daemon in every session, once Sterenn OS Tools or `ujust
+# OpenTabletDriver's daemon in every session, once Control Center or `ujust
 # install-opentabletdriver` installed it for everyone (it starts nothing
 # before)
 systemctl --global enable sterenn-opentabletdriver.service
@@ -93,7 +93,7 @@ if [[ ! -e /usr/lib/firewalld/services/localsend.xml ]]; then
     install -m 0644 /usr/share/sterenn/firewalld/localsend.xml /usr/lib/firewalld/services/localsend.xml
 fi
 firewall-offline-cmd --zone=public --add-service=localsend
-# KDE Connect (Sterenn OS Tools > Your phone) finds Android phones and talks
+# KDE Connect (Control Center > Your phone) finds Android phones and talks
 # to them on ports 1714-1764, also closed by the public zone. They only
 # answer while its daemon runs: from login for an account that linked a
 # phone, or while Your phone looks for one. A phone gets linked only once

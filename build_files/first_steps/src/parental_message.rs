@@ -78,7 +78,7 @@ pub(super) enum Message {
     AppsEnabled(bool),
     /// May add and change files in the Family folder
     FamilyFolder(bool),
-    /// May link a phone (Sterenn OS Tools > Your phone)
+    /// May link a phone (Control Center > Your phone)
     Phone(bool),
     /// An application ticked or unticked
     Allow(String, bool),

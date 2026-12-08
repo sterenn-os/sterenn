@@ -12,7 +12,7 @@ lead: Respostas passo a passo para o dia a dia, com imagens das telas. Escolha u
 - **O Sterenn OS ainda não está instalado?** Siga o [guia de instalação](../install/).
 
 ::: topics
-start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a caixa de ferramentas.
+start | Primeiros passos | A área de trabalho, seus aplicativos, suas janelas e a Central de controle.
 - [A área de trabalho num relance](start/#desktop)
 - [Abrir um aplicativo](start/#open-apps)
 - [Organizar suas janelas](start/#windows)

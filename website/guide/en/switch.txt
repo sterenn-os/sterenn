@@ -14,7 +14,7 @@ lead: Your files, photos, bookmarks and mail come along in a few steps. Do it on
 
 ## Photos from your phone {#phone | Phone photos}
 - **With its cable**: plug the phone in and unlock it. An Android phone asks what the cable is for: choose file transfer. An iPhone asks whether to trust the computer: press Trust. The phone shows in **Files**: the photos are in the **DCIM** folder.
-- **Over the Wi-Fi**: open **Sterenn OS Tools**, then **Your phone**. It links an Android phone once, then brings its photos and notifications, and sends an iPhone's photos with LocalSend. See [Your phone](../devices/#phone).
+- **Over the Wi-Fi**: open **Control Center**, then **Your phone** in **Devices**. It links an Android phone once, then brings its photos and notifications, and sends an iPhone's photos with LocalSend. See [Your phone](../devices/#phone).
 - **Photos already online** (Google Photos, iCloud): open the service's website in Firefox to see or download them.
 
 ## Bookmarks and passwords {#browser | Bookmarks and passwords}

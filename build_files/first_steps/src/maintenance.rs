@@ -1,4 +1,4 @@
-// "Free up space" in Sterenn OS Tools and what goes with it: how full the
+// "Free up space" in Control Center and what goes with it: how full the
 // disk is, "Clean up" (/usr/libexec/sterenn-clean, the script of `ujust
 // clean-system`), the trash, the apps that come with Sterenn OS when some
 // were removed, and firmware updates (GNOME Firmware).
@@ -356,7 +356,7 @@ impl Page {
         self.failed.take()
     }
 
-    /// Whether its state was read (the toolbox's line waits for it)
+    /// Whether its state was read (the rows wait for it)
     pub fn is_read(&self) -> bool {
         self.state.is_some()
     }
@@ -369,6 +369,29 @@ impl Page {
     /// How many of the apps that come with Sterenn OS were removed
     pub fn missing(&self) -> usize {
         self.state.as_ref().map_or(0, |state| state.missing.len())
+    }
+
+    /// Free up space's row on Your computer (tools_menu.rs): Clean up (None
+    /// while it runs: the row says it)
+    pub fn clean_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
+        if self.cleaning() {
+            return None;
+        }
+        let button = if suggested {
+            widget::button::suggested(tr("Clean up"))
+        } else {
+            widget::button::standard(tr("Clean up"))
+        };
+        Some(crate::common::admin_only(
+            button
+                .on_press_maybe(self.busy.is_none().then_some(Message::CleanUp))
+                .into(),
+        ))
+    }
+
+    /// Whether Clean up runs (Free up space's row says it)
+    pub fn cleaning(&self) -> bool {
+        self.busy == Some(Busy::Cleaning)
     }
 
     /// Escape, Alt + Left: the question takes itself back first

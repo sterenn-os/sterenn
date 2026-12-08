@@ -8,7 +8,7 @@ No account, no advertising, no tracking. What the system contacts on its own:
 
 - **Updates**, once a day: the Sterenn OS images on GitHub, Flathub and the COSMIC app repository, and Homebrew's list of command-line tools, with Homebrew's usage statistics turned off. Once GeForce NOW is installed, NVIDIA's app repository too. The app list of COSMIC Store is also refreshed 2 minutes after each start.
 - **AppImages and containers**, once you add some: the AppImages added with Gear Lever and the Distrobox containers are updated every day, from where they came from.
-- **Firmware**: once a day, the list of firmware updates from the LVFS, the service where computer makers publish them, so that Sterenn OS Tools can say when a device has one. Nothing about your devices is sent.
+- **Firmware**: once a day, the list of firmware updates from the LVFS, the service where computer makers publish them, so that Control Center can say when a device has one. Nothing about your devices is sent.
 - **Fedora's weekly count**: one anonymous request a week to Fedora's servers, with the Fedora release and a rough age of the system but no identifier, so that Fedora knows how many systems use it.
 - **Internet check**: every 5 minutes, the computer asks fedoraproject.org for a tiny test page, to notice a Wi-Fi network that wants you to sign in first, as in a hotel or a station.
 - **Clock**: the time is set from the public time servers of the NTP pool.

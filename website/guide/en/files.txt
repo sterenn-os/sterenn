@@ -15,14 +15,14 @@ lead: Your documents and photos are only on this computer until you keep a copy 
 A copy of your files on a USB drive, another disk, a shared folder on your network, Google Drive or OneDrive, made again by itself every day: if the computer breaks or is lost, nothing is lost.
 
 1. Choose where the copies go. A USB drive or an external disk: plug it in and leave it plugged in. A shared folder on your network (NAS), Google Drive or OneDrive work too.
-2. Open **Sterenn OS Tools**, then **Protect your files**, and click **Set up**.
+2. Open **Control Center**, then **Protect your files**, and click **Set up**.
 3. The **Backups** app opens and guides you: choose where the copies go, then start the first copy.
 
-!shot backup | Protect your files: not set up yet, with a Set up button, then three steps: choose where the copies go, choose it in Backups, that's all. | Protect your files, in Sterenn OS Tools.
+!shot backup | Protect your files: not set up yet, with a Set up button, then three steps: choose where the copies go, choose it in Backups, that's all. | Protect your files, in Control Center.
 
 !shot backups | The Backups app the first time it opens: a button to create the first backup, and one to restore a previous backup. | Backups, the first time it opens.
 
-New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the toolbox tells you.
+New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the **Protect your files** line of **Your computer** tells you.
 
 > note: **Good to know.** The copies can be encrypted with a password: Backups asks when you set it up. Without that password, nobody can read them, you included.
 
@@ -37,32 +37,32 @@ A file you delete goes to the **Trash**, in the sidebar of Files. To put it back
 Files that stay in the trash for more than 30 days are deleted on their own. To keep them, turn off **Delete files that stayed in the trash for more than 30 days** in **Free up space**, below.
 
 ## Free up space {#free-up-space | Free up space}
-1. Open **Sterenn OS Tools**, then **Free up space**.
+1. Open **Control Center**, then **Free up space**.
 2. Click **Clean up**: this removes what nothing uses any more, such as what removed apps left behind and old downloads of the system. Your files stay as they are.
 3. **Empty** empties the trash. **See what takes space** shows which folders are the biggest.
 
-!shot free-up-space | Free up space: the used and free space, a system clean-up, the trash, and two automatic options, both on. | Free up space, in Sterenn OS Tools.
+!shot free-up-space | Free up space: the used and free space, a system clean-up, the trash, and two automatic options, both on. | Free up space, in Control Center.
 
 When the disk is almost full, a notification warns you: under 10 % free, or under 20 GB on a large disk. It does not show in a child's account.
 
 ## Other disks {#other-disks | Other disks}
 A second disk inside the computer, or Windows' D: drive, can open at every startup, always at the same place, so that Files, Steam and your apps find it.
 
-1. Open **Sterenn OS Tools**, then **Other disks**.
+1. Open **Control Center**, then **Other disks** in **Devices**.
 2. Tick the disks to open at startup, then click **Apply**.
 
-!shot other-disks | Other disks: a hard disk in Linux format, good for a Steam library, not ticked, and an Apply button. | Other disks, in Sterenn OS Tools.
+!shot other-disks | Other disks: a hard disk in Linux format, good for a Steam library, not ticked, and an Apply button. | Other disks, in Control Center.
 
 A disk in Windows format (NTFS) only opens if Windows was fully shut down: in Windows, turn off Fast Startup. The disk Windows runs from stays closed, so that nothing can harm it. USB drives are not concerned: they open when you plug them in.
 
 ## Change computers {#change-computers | Change computers}
 Take your settings, your apps and your files to another Sterenn OS computer.
 
-1. On the old computer, open **Sterenn OS Tools**, then **Change computers**, and click **Save** next to **Save my settings**. A file is saved in **Documents**: copy it to a USB drive.
+1. On the old computer, open **Control Center**, then **Change computers**, and click **Save** next to **Save my settings**. A file is saved in **Documents**: copy it to a USB drive.
 2. Copy your documents and photos to the USB drive too, or send them over Wi-Fi with **LocalSend**, open on both computers.
 3. On the new computer, open the same page, click **Restore…**, choose the saved file, tick what you want back, then click **Take them back**.
 
-!shot change-computers | Change computers: save your settings, restore them, and send your files with LocalSend. | Change computers, in Sterenn OS Tools.
+!shot change-computers | Change computers: save your settings, restore them, and send your files with LocalSend. | Change computers, in Control Center.
 
 The settings file holds the look, the keyboard and shortcuts, and the list of your apps, which install again by themselves.
 

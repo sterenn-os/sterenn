@@ -213,7 +213,7 @@ pub(super) const HIGHLIGHTS: &[Highlight] = &[
     ),
     highlight(
         "sterenn-tools",
-        "Sterenn OS Tools",
+        "Control Center",
         "Backups, printers, changing computers… all without a terminal.",
     ),
     highlight(
@@ -327,7 +327,7 @@ pub(super) fn install_url(step: &str) -> String {
 pub(super) const DISTROSHELF: &[&str] = &["flatpak", "run", "com.ranfdev.DistroShelf"];
 pub(super) const FLATSEAL: &[&str] = &["flatpak", "run", "com.github.tchx84.Flatseal"];
 pub(super) const FIREFOX: &[&str] = &["flatpak", "run", "org.mozilla.firefox"];
-/// The web apps tile of the apps page: Sterenn OS Tools on Web apps
+/// The web apps tile of the apps page: Control Center on Web apps
 pub(super) const WEB_APPS: &[&str] = &[TOOLS, "--tool", "web-apps"];
 /// The parents' row of the last page
 pub(super) const PARENTAL: &str = "/usr/libexec/sterenn-parental-controls";
@@ -509,13 +509,13 @@ pub(super) fn belongings_rows() -> Vec<Row> {
         ),
         row_button(
             "Photos from a phone",
-            "Android or iPhone, with or without a cable: Sterenn OS Tools shows you how.",
+            "Android or iPhone, with or without a cable: Control Center shows you how.",
             "Get the photos",
             Action::Launch(&[TOOLS, "--tool", "phone"]),
         ),
         row_button(
             "From another Sterenn OS computer",
-            "Your settings and the list of your apps, with the file saved there in Sterenn OS Tools → Change computers.",
+            "Your settings and the list of your apps, with the file saved there in Control Center → Change computers.",
             "Restore…",
             Action::Launch(&[TOOLS, "--restore"]),
         ),

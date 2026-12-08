@@ -4,14 +4,14 @@ description: Sombre ou clair, un affichage plus grand, le panneau et le dock, le
 lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier.
 
 ## Sombre ou clair, taille et disposition {#look | L'apparence}
-1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**.
+1. Ouvrez le **Centre de contrôle**, puis **À votre goût**.
 2. **Votre image** : **Modifier…** ouvre les images au choix, voir [Changer votre image](#picture).
 3. **Affichage** : **Grand** agrandit le texte, le pointeur et les fenêtres d'un coup.
 4. **Thème** : **Sombre** ou **Clair**, pour toutes les applications et le bureau.
 5. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
 6. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
 
-!shot make-it-yours | À votre goût : votre image, la taille de l'affichage, le thème, sombre ou clair, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans Outils Sterenn OS.
+!shot make-it-yours | À votre goût : votre image, la taille de l'affichage, le thème, sombre ou clair, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans le Centre de contrôle.
 
 Le fond d'écran, la couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Plus dans les Paramètres**, sous la liste.
 
@@ -22,7 +22,7 @@ Pour retrouver l'apparence de Sterenn OS après beaucoup de changements, voir [R
 ## Changer votre image {#picture | Votre image}
 Votre image s'affiche sur les écrans de connexion et de verrouillage.
 
-1. Ouvrez **Outils Sterenn OS**, puis **À votre goût**, et cliquez sur **Modifier…** à côté de **Votre image**. Votre image, en haut à gauche des Outils, l'ouvre aussi.
+1. Ouvrez le **Centre de contrôle**, puis **À votre goût**, et cliquez sur **Modifier…** à côté de **Votre image**. Votre image, en haut à gauche du Centre de contrôle, l'ouvre aussi.
 2. Cliquez sur l'image qui vous plaît : elle change tout de suite.
 3. Pour mettre une photo à la place, cliquez sur **Ouvrir** à côté de **Une photo à vous**. Dans les **Paramètres**, cliquez sur votre image, puis choisissez un fichier.
 
@@ -41,7 +41,7 @@ Chaque personne de l'ordinateur peut avoir sa propre langue.
 ## Polices Microsoft {#fonts | Polices Microsoft}
 Les documents faits sur Windows utilisent des polices comme Arial, Times New Roman ou Verdana. Sans elles, d'autres polices les remplacent, et le document peut paraître différent.
 
-1. Ouvrez **Outils Sterenn OS**, puis **Polices Microsoft**.
+1. Ouvrez le **Centre de contrôle**, puis **Polices Microsoft** dans **Installer des applications**.
 2. Cliquez sur **Installer**, puis redémarrez les applications qui étaient ouvertes.
 
 La licence de Microsoft s'applique à ces polices.

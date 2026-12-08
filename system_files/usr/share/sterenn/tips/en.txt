@@ -1,4 +1,4 @@
-**Did an update break something?** Open **Sterenn OS Tools**, then **Update**, and click **Go back to it**: the version you leave is not installed again.
+**Did an update break something?** Open **Control Center**, then **Update**, and click **Go back to it**: the version you leave is not installed again.
 Updates install in the background. Run `ujust update` to update right now.
 Install apps from the **COSMIC Store**: Flathub and COSMIC apps.
 Install command line tools with `brew search` and `brew install`.

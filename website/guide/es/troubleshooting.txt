@@ -8,14 +8,14 @@ lead: La mayoría de los problemas en Sterenn OS se pueden deshacer: la versión
 
 1. Enciende el ordenador y pulsa [[Esc]] varias veces (o mantén pulsada [[Mayús]]) hasta que aparezca el menú de arranque.
 2. Elige la segunda entrada, marcada `ostree:1`: es la versión que tenías antes de la actualización.
-3. Ya en el escritorio, abre **Herramientas de Sterenn OS** y luego **Volver atrás**. Haz clic en **Conservarla** y escribe la contraseña de un padre, una madre o un administrador, para que los próximos arranques usen también esta versión.
+3. Ya en el escritorio, abre el **Centro de control** y luego **Volver atrás** en **Cuando algo va mal**. Haz clic en **Conservarla** y escribe la contraseña de un padre, una madre o un administrador, para que los próximos arranques usen también esta versión.
 
 !shot go-back-keep | Volver atrás tras arrancar la versión anterior: la versión que volvería en el próximo reinicio, y un botón Conservarla. | Volver atrás, tras arrancar la versión anterior.
 
 La versión nueva queda entonces apartada: las actualizaciones no la vuelven a instalar y siguen con la próxima, que suele corregir el problema.
 
 ## Algo va mal desde una actualización {#bad-update | Desde una actualización}
-Vuelve a la versión que tenías antes: abre **Herramientas de Sterenn OS**, luego **Volver atrás**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
+Vuelve a la versión que tenías antes: abre el **Centro de control**, luego **Volver atrás** en **Cuando algo va mal**, haz clic en **Volver a esta** y luego en **Reiniciar**. Tus archivos y tus ajustes personales se quedan como están. Consulta [Volver a la versión anterior](../updates/#go-back).
 
 Después, [cuéntanos qué va mal](#report), para que la próxima versión lo corrija.
 
@@ -45,14 +45,14 @@ Si empezó tras una actualización, vuelve mejor a la versión anterior: consult
 ## Reparar el aspecto, los ajustes o las aplicaciones {#repair | Reparar}
 ¿Un panel, el dock o un atajo ya no se comporta bien, el aspecto de Sterenn OS ha desaparecido, o falta una aplicación que viene con Sterenn OS?
 
-1. Abre **Herramientas de Sterenn OS** y luego **Reparar**.
+1. Abre el **Centro de control** y luego **Reparar** en **Cuando algo va mal**.
 2. Haz clic en el botón de lo que quieres recuperar, y cierra sesión y vuelve a entrar para terminar.
 
 - **El aspecto de Sterenn OS**, **Restaurar**: los colores, el tema oscuro, los iconos, las fuentes y el fondo de pantalla. El panel, el dock, el teclado y los atajos se quedan.
 - **Todos los ajustes del escritorio**, **Restablecer**: todos los ajustes del escritorio vuelven a los predeterminados. Se guarda una copia de los actuales.
 - **Aplicaciones incluidas en Sterenn OS**, **Reinstalar**: vuelve a poner las que se quitaron.
 
-!shot repair | Reparar: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS con Restaurar y todos los ajustes del escritorio con Restablecer. | Reparar, en Herramientas de Sterenn OS.
+!shot repair | Reparar: las aplicaciones incluidas en Sterenn OS, el aspecto de Sterenn OS con Restaurar y todos los ajustes del escritorio con Restablecer. | Reparar, en el Centro de control.
 
 ## Una aplicación no funciona {#apps | Una aplicación}
 1. Cierra la aplicación y vuelve a abrirla.
@@ -100,7 +100,7 @@ flatpak kill org.example.App
 ## No se encuentra la impresora {#printer | Impresora}
 1. Comprueba que la impresora está encendida, tiene papel y está conectada: con su cable USB, o a la misma wifi que el ordenador.
 2. Apaga y vuelve a encender la impresora, y luego imprime de nuevo desde la aplicación.
-3. ¿Sigue sin aparecer en la ventana de impresión? Abre **Herramientas de Sterenn OS**, luego **Imprimir y escanear**, y haz clic en **Añadir o configurar**. Consulta [Imprimir y escanear](../devices/#printers).
+3. ¿Sigue sin aparecer en la ventana de impresión? Abre el **Centro de control**, luego **Imprimir y escanear** en **Dispositivos**, y haz clic en **Añadir o configurar**. Consulta [Imprimir y escanear](../devices/#printers).
 
 ## Una memoria USB no aparece {#usb | Memoria USB}
 1. Mira en la barra lateral de **Archivos**: las memorias aparecen ahí, no en el escritorio.
@@ -117,7 +117,7 @@ flatpak kill org.example.App
 
 ## Las actualizaciones no se instalan {#no-updates | Actualizaciones}
 1. Comprueba que el ordenador está conectado a internet.
-2. Abre **Herramientas de Sterenn OS**, luego **Actualizar**, y haz clic en **Comprobar ahora**, y luego en **Descargar** si aparece una nueva versión.
+2. Abre el **Centro de control**, luego **Actualizar**, y haz clic en **Comprobar ahora**, y luego en **Descargar** si aparece una nueva versión.
 3. ¿La página dice **Las actualizaciones están en pausa**? El ordenador se queda en una versión que elegiste: haz clic en **Reanudar las actualizaciones**.
 4. ¿El disco está lleno? Consulta [Liberar espacio](../files/#free-up-space).
 
@@ -130,22 +130,22 @@ ujust toggle-updates
 :::
 
 ## El controlador NVIDIA no se carga {#nvidia | NVIDIA}
-En un ordenador con Secure Boot, el controlador NVIDIA solo se carga una vez permitido. Abre **Herramientas de Sterenn OS** y luego **Controlador NVIDIA**: la página muestra qué hacer, paso a paso. Consulta [Tarjetas gráficas NVIDIA](../devices/#nvidia).
+En un ordenador con Secure Boot, el controlador NVIDIA solo se carga una vez permitido. Abre el **Centro de control** y luego **Controlador NVIDIA** en **Dispositivos**: la página muestra qué hacer, paso a paso. Consulta [Tarjetas gráficas NVIDIA](../devices/#nvidia).
 
 ¿Instalaste la edición estándar en un ordenador con una tarjeta NVIDIA? La misma página ofrece la edición NVIDIA: haz clic en **Usarla**.
 
 ## Obtener ayuda {#help | Obtener ayuda}
-Abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**:
+Abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal**:
 
 - **Leer la guía**: esta guía.
 - **Hacer una pregunta**: otros usuarios y los creadores de Sterenn OS responden, en las [Discusiones](https://github.com/sterenn-os/sterenn/discussions). Necesitas una cuenta gratuita de GitHub.
 - **Asistente de IA**, una vez mostrados los detalles técnicos: una IA que funciona en este ordenador, consulta [Un asistente de IA en este ordenador](../advanced/#ai-assistant).
 - **Informar de un problema**: consulta más abajo.
 
-!shot get-help | Obtener ayuda: la guía y el recorrido Primeros pasos, y luego Hacer una pregunta e Informar de un problema. | Obtener ayuda, en Herramientas de Sterenn OS.
+!shot get-help | Obtener ayuda: la guía y el recorrido Primeros pasos, y luego Hacer una pregunta e Informar de un problema. | Obtener ayuda, en el Centro de control.
 
 ## Informar de un problema {#report | Informar de un problema}
-1. En el ordenador con el problema, abre **Herramientas de Sterenn OS** y luego **Obtener ayuda**.
+1. En el ordenador con el problema, abre el **Centro de control** y luego **Obtener ayuda** en **Cuando algo va mal**.
 2. Junto a **Informar de un problema**, haz clic en **Informar**. **Detalles técnicos** muestra antes lo que contendrá el informe.
 3. El informe se abre en tu navegador, rellenado con los datos del ordenador, sin datos personales. Cuenta lo que hiciste y lo que pasó, y envíalo. Necesitas una cuenta de GitHub.
 

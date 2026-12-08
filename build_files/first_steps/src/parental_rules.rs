@@ -79,7 +79,7 @@ pub struct Rules {
     /// May add and change files in the Family folder (family_folder.rs);
     /// off: only open them
     pub family_folder: bool,
-    /// May link a phone (Sterenn OS Tools > Your phone, KDE Connect); off:
+    /// May link a phone (Control Center > Your phone, KDE Connect); off:
     /// KDE Connect does not run in the account
     pub phone: bool,
     /// Once the screen time is used up, the session stays open with only
