@@ -62,7 +62,7 @@ pub const SITES: &[(&str, &str, &str)] = &[
     (
         "Google Docs",
         "https://docs.google.com/",
-        "Documents and sheets",
+        "Texts and tables",
     ),
     ("Canva", "https://www.canva.com/", "Posters and cards"),
     ("Google Photos", "https://photos.google.com/", "Your photos"),
@@ -75,7 +75,7 @@ pub const TEXTS: &[&str] = &[
     "Videos",
     "Music",
     "Word and Excel online",
-    "Documents and sheets",
+    "Texts and tables",
     "Posters and cards",
     "Your photos",
     "Photos and stories",

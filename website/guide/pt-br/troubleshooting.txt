@@ -146,7 +146,7 @@ Abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá err
 
 ## Relatar um problema {#report | Relatar um problema}
 1. No computador com o problema, abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá errado**.
-2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Detalhes técnicos** mostra antes o que o relatório vai conter.
+2. Ao lado de **Relatar um problema**, clique em **Relatar**. **Detalhes técnicos**, abaixo da lista, mostra antes o que o relatório vai conter.
 3. O relatório abre no seu navegador, preenchido com os dados do computador, sem dados pessoais. Conte o que você fez e o que aconteceu, e envie. É preciso uma conta do GitHub.
 
 ::: expert

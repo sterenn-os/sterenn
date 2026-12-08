@@ -82,12 +82,12 @@ Pressione [[Super]] + [[F1]] para ver todos os atalhos em uma só página. Os ma
 Para mudar um atalho, clique em **Alterá-los nas Configurações**, no fim dessa página.
 
 ## Central de controle {#tools}
-A **Central de controle**, primeira no dock, reúne o que você precisa para cuidar do computador, sem terminal. Elas abrem em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. O menu à esquerda abre o resto:
+A **Central de controle**, primeira no dock, reúne o que você precisa para cuidar do computador, sem terminal. Ela abre em **Seu computador**: as atualizações, proteger seus arquivos, o controle parental na conta de um responsável, liberar espaço, trocar de computador e o que há dentro. As atualizações são feitas sozinhas, e a linha delas avisa quando uma precisa de você. Abaixo do título da página, uma frase diz se está tudo certo ou quantos pontos precisam da sua atenção. O menu à esquerda abre o resto:
 
 - **Instalar aplicativos**: os aplicativos, os aplicativos web, as fontes da Microsoft.
 - **Do seu jeito**: sua imagem, o tema, a disposição.
-- **Dispositivos**: imprimir e digitalizar, uma mesa digitalizadora, outros discos, a bateria, o driver NVIDIA.
-- **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda.
+- **Dispositivos**: imprimir e digitalizar, seu celular, uma mesa digitalizadora, outros discos, a bateria, o driver NVIDIA quando ele precisa de você, e depois as páginas das Configurações para telas, som, Bluetooth, mouse e teclado.
+- **Quando algo dá errado**: voltar para a versão anterior, reparar, obter ajuda, rever os primeiros passos.
 - **Para usuários experientes**, no fim do menu: veja [Para usuários experientes](../advanced/).
 - **Configurações**, por último: todos os ajustes do computador, numa janela à parte.
 
@@ -116,7 +116,7 @@ No seu primeiro login, abre-se um breve tour: de onde você vem (Windows, macOS,
 
 !shot welcome | A primeira página do tour: de onde você vem (Windows, macOS, Linux, um tablet ou um celular), o tamanho da exibição e os atalhos de acessibilidade. | A primeira página do tour.
 
-Para vê-lo de novo: na **Central de controle**, clique em **Rever Primeiros passos**, no fim de **Quando algo dá errado**.
+Para vê-lo de novo: na **Central de controle**, clique em **Rever Primeiros passos**, em **Quando algo dá errado**.
 
 related:
 - [Instalar os aplicativos de que você precisa](../apps/)

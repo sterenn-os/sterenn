@@ -146,7 +146,7 @@ Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? D
 
 ## Ein Problem melden {#report | Ein Problem melden}
 1. Öffnen Sie auf dem Computer mit dem Problem das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**.
-2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Technische Details** zeigt vorher, was der Bericht enthalten wird.
+2. Klicken Sie neben **Ein Problem melden** auf **Melden**. **Technische Details**, unter der Liste, zeigt vorher, was der Bericht enthalten wird.
 3. Der Bericht öffnet sich in Ihrem Browser, mit den Angaben des Computers ausgefüllt, ohne persönliche Daten. Schreiben Sie, was Sie getan haben und was passiert ist, und senden Sie ihn ab. Dafür brauchen Sie ein GitHub-Konto.
 
 ::: expert

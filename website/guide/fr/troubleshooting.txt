@@ -146,7 +146,7 @@ Ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça n
 
 ## Signaler un problème {#report | Signaler un problème}
 1. Sur l'ordinateur qui a le problème, ouvrez le **Centre de contrôle**, puis **Obtenir de l'aide** dans **Quand ça ne va pas**.
-2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Détails techniques** montre d'abord ce que le rapport contiendra.
+2. À côté de **Signaler un problème**, cliquez sur **Signaler**. **Détails techniques**, sous la liste, montre d'abord ce que le rapport contiendra.
 3. Le rapport s'ouvre dans votre navigateur, rempli avec les détails de l'ordinateur, sans données personnelles. Dites ce que vous avez fait et ce qui s'est passé, puis envoyez-le. Il faut un compte GitHub.
 
 ::: expert

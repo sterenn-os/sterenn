@@ -279,6 +279,37 @@ pub fn web_button<'a, M: Clone + 'static>(
     button::standard(label).trailing_icon(button::link::icon())
 }
 
+/// A button that only puts something aside ("Later" beside a warning's
+/// action): as big as a standard button, its words in the text color, and
+/// no ground until the mouse is over it, so that the action beside it stays
+/// the row's one filled button
+pub fn quiet_button<'a, M: Clone + 'static>(
+    label: impl Into<Cow<'a, str>>,
+) -> button::TextButton<'a, M> {
+    fn look(theme: &cosmic::Theme, focused: bool, shade: f32) -> widget::button::Style {
+        let cosmic = theme.cosmic();
+        let mut style = widget::button::Style::new();
+        style.text_color = Some(cosmic.on_bg_color().into());
+        if shade > 0.0 {
+            let mut ground = cosmic.on_bg_color();
+            ground.alpha = shade;
+            style.background = Some(cosmic::iced::Color::from(ground).into());
+        }
+        style.border_radius = cosmic.corner_radii.radius_xl.into();
+        if focused {
+            style.outline_width = 2.0;
+            style.outline_color = cosmic.accent.base.into();
+        }
+        style
+    }
+    button::standard(label).class(theme::Button::Custom {
+        active: Box::new(|focused, theme| look(theme, focused, 0.0)),
+        disabled: Box::new(|theme| look(theme, false, 0.0)),
+        hovered: Box::new(|focused, theme| look(theme, focused, 0.1)),
+        pressed: Box::new(|focused, theme| look(theme, focused, 0.2)),
+    })
+}
+
 /// Time past a limit that only warns: something to know, not to fix, so
 /// in the theme's yellow rather than its warning orange. Yellow words
 /// cannot be read on the light theme's rows, and its dark yellow looks

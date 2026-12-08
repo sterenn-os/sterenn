@@ -3,7 +3,8 @@
 // account. Goose asks a model served on this computer (llmman), and reads
 // how the computer is doing through read-only tools: it changes nothing.
 // No model is imposed: the person picks one, each saying what it downloads
-// and the memory it needs. /usr/libexec/sterenn-ai-assistant sets it all
+// and the memory it needs; a star marks the one that suits the computer's
+// memory and graphics card. /usr/libexec/sterenn-ai-assistant sets it all
 // up in the account, as a user unit that goes on if the window closes;
 // this page reads its progress from the state file it writes.
 
@@ -18,14 +19,18 @@ use std::path::{Path, PathBuf};
 pub const ASSISTANT: &str = "/usr/libexec/sterenn-ai-assistant";
 
 /// A model to pick: its name, its maker, its reference for llmman (Docker
-/// Hub's ai/ models, 4-bit), what it downloads, and the memory a computer
-/// needs to run it beside the desktop and a browser
+/// Hub's ai/ models, 4-bit), what it downloads, the memory a computer
+/// needs to run it beside the desktop and a browser, the billions of
+/// parameters it uses for each word (fewer than its size for a mixture of
+/// experts), and the graphics card memory that holds it whole
 pub struct Model {
     pub name: &'static str,
     pub maker: &'static str,
     pub reference: &'static str,
     pub download: u64,
     pub memory_gb: u64,
+    pub active: u8,
+    pub card_gb: u64,
 }
 
 /// Open models (Apache 2.0), from the smallest computers up
@@ -36,6 +41,8 @@ pub const MODELS: &[Model] = &[
         reference: "qwen3.5:9b-q4_K_M",
         download: 6_600_000_000,
         memory_gb: 16,
+        active: 9,
+        card_gb: 8,
     },
     Model {
         name: "Granite 4.2 8B",
@@ -43,6 +50,8 @@ pub const MODELS: &[Model] = &[
         reference: "granite4.2:8b-q4_K_M",
         download: 5_350_000_000,
         memory_gb: 16,
+        active: 8,
+        card_gb: 8,
     },
     Model {
         name: "Ministral 3 14B",
@@ -50,6 +59,8 @@ pub const MODELS: &[Model] = &[
         reference: "ministral-3:14b-instruct-q4_K_M",
         download: 9_120_000_000,
         memory_gb: 24,
+        active: 14,
+        card_gb: 12,
     },
     Model {
         name: "Qwen3.6 35B-A3B",
@@ -57,6 +68,8 @@ pub const MODELS: &[Model] = &[
         reference: "qwen3.6:35b-a3b-q4_K_M",
         download: 23_030_000_000,
         memory_gb: 32,
+        active: 3,
+        card_gb: 24,
     },
 ];
 
@@ -70,7 +83,9 @@ pub const TEXTS: &[&str] = &[
     "Choose its model",
     "{} to download, for {} GB of memory. By {}.",
     "Needs {} GB of memory: this computer has {} GB.",
-    "Recommended for this computer’s memory ({} GB).",
+    "Slow here: quick with a {} GB graphics card.",
+    "Recommended for this computer’s memory ({} GB) and graphics card ({} GB).",
+    "Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI.",
     "To download: {} ({}) and the assistant.",
     "To download: {} ({}).",
     "In use.",
@@ -223,14 +238,106 @@ fn fits(model: &Model, memory_gb: u64) -> bool {
     memory_gb + 1 >= model.memory_gb
 }
 
-/// The biggest model that fits, the first of its size
-pub fn recommended(memory_gb: u64) -> Option<usize> {
+/// What runs a model here: the computer's memory, and the memory of a
+/// graphics card the model's engine can use (None: the processor works)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Machine {
+    pub memory_gb: u64,
+    pub card_gb: Option<u64>,
+}
+
+impl Machine {
+    pub fn this() -> Self {
+        Machine {
+            memory_gb: crate::hardware::hardware().memory_gb,
+            card_gb: card_memory(),
+        }
+    }
+}
+
+/// Up to this many billion parameters for each word, a recent processor
+/// answers at a reading pace; a bigger model wants a graphics card
+const QUICK_ON_PROCESSOR: u8 = 9;
+
+/// Whether a model answers quickly here: whole on the graphics card, or
+/// light enough for the processor
+fn quick(model: &Model, machine: Machine) -> bool {
+    model.active <= QUICK_ON_PROCESSOR || machine.card_gb.is_some_and(|card| card >= model.card_gb)
+}
+
+/// The biggest model that fits and answers quickly here, the first of its
+/// size
+pub fn recommended(machine: Machine) -> Option<usize> {
+    let good = |model: &Model| fits(model, machine.memory_gb) && quick(model, machine);
     let best = MODELS
         .iter()
-        .filter(|model| fits(model, memory_gb))
+        .filter(|model| good(model))
         .map(|model| model.memory_gb)
         .max()?;
-    MODELS.iter().position(|model| model.memory_gb == best)
+    MODELS
+        .iter()
+        .position(|model| model.memory_gb == best && good(model))
+}
+
+/// The memory of a graphics card the model's engine can use, in GB: an
+/// NVIDIA card with NVIDIA's driver, or an AMD card with 4 GB or more of
+/// its own. Intel's share the computer's memory, as small AMD shares do:
+/// there the processor does as well. Read once.
+fn card_memory() -> Option<u64> {
+    static CARD: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
+    *CARD.get_or_init(|| nvidia_memory().max(amd_memory()))
+}
+
+fn nvidia_memory() -> Option<u64> {
+    if !Path::new("/sys/module/nvidia").exists() {
+        return None;
+    }
+    let output = std::process::Command::new("nvidia-smi")
+        .args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"])
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .ok()?;
+    nvidia_gb(&String::from_utf8_lossy(&output.stdout))
+}
+
+/// nvidia-smi's memory of each card, in MiB, one per line: the biggest,
+/// in GB
+fn nvidia_gb(output: &str) -> Option<u64> {
+    output
+        .lines()
+        .filter_map(|line| line.trim().parse::<u64>().ok())
+        .max()
+        .map(|mib| gb(mib << 20))
+}
+
+fn amd_memory() -> Option<u64> {
+    let cards = std::fs::read_dir("/sys/class/drm").ok()?;
+    let sizes: Vec<u64> = cards
+        .flatten()
+        .map(|entry| entry.path().join("device"))
+        .filter(|device| {
+            std::fs::read_to_string(device.join("vendor")).is_ok_and(|id| id.trim() == "0x1002")
+        })
+        .filter_map(|device| std::fs::read_to_string(device.join("mem_info_vram_total")).ok())
+        .filter_map(|bytes| bytes.trim().parse().ok())
+        .collect();
+    amd_gb(&sizes)
+}
+
+/// The biggest AMD card's own memory, in GB, when it is a graphics card's
+/// (4 GB or more), not a small share of the computer's
+fn amd_gb(sizes: &[u64]) -> Option<u64> {
+    sizes
+        .iter()
+        .map(|&bytes| gb(bytes))
+        .max()
+        .filter(|&card| card >= 4)
+}
+
+/// Bytes in GB (GiB, as cards count), to the nearest
+fn gb(bytes: u64) -> u64 {
+    (bytes + (1 << 29)) >> 30
 }
 
 /// A model's name, from its reference
@@ -244,9 +351,10 @@ fn name(reference: &str) -> &str {
 /// Whether this computer can have it: Goose is made for x86_64 only, the
 /// tools come from Homebrew, and at least one model fits its memory
 pub fn possible() -> bool {
+    let memory = crate::hardware::hardware().memory_gb;
     cfg!(target_arch = "x86_64")
         && Path::new(crate::devtools::BREW).exists()
-        && recommended(crate::hardware::hardware().memory_gb).is_some()
+        && MODELS.iter().any(|model| fits(model, memory))
 }
 
 impl Ai {
@@ -478,14 +586,15 @@ impl Ai {
         let cosmic::cosmic_theme::Spacing {
             space_xxs, space_s, ..
         } = theme::spacing();
-        let memory = crate::hardware::hardware().memory_gb;
-        let best = recommended(memory);
+        let machine = Machine::this();
+        let memory = machine.memory_gb;
+        let best = recommended(machine);
         let busy = self.status.working() || self.status == Status::Removing;
         let mut section = settings::section();
         for (n, model) in MODELS.iter().enumerate() {
             let fits = fits(model, memory);
             let caption = if fits {
-                fill(
+                let caption = fill(
                     &fill(
                         &fill(
                             tr("{} to download, for {} GB of memory. By {}."),
@@ -494,7 +603,16 @@ impl Ai {
                         &model.memory_gb.to_string(),
                     ),
                     model.maker,
-                )
+                );
+                if quick(model, machine) {
+                    caption
+                } else {
+                    let slow = fill(
+                        tr("Slow here: quick with a {} GB graphics card."),
+                        &model.card_gb.to_string(),
+                    );
+                    format!("{caption} {slow}")
+                }
             } else {
                 fill(
                     &fill(
@@ -528,10 +646,23 @@ impl Ai {
             .spacing(space_xxs)
             .align_y(Alignment::Center)
             .push(crate::common::symbol("starred-symbolic", 14))
-            .push(text::caption(fill(
-                tr("Recommended for this computer’s memory ({} GB)."),
-                &memory.to_string(),
-            )));
+            .push(
+                text::caption(match machine.card_gb {
+                    Some(card) => fill(
+                        &fill(
+                            tr("Recommended for this computer’s memory ({} GB) and graphics card ({} GB)."),
+                            &memory.to_string(),
+                        ),
+                        &card.to_string(),
+                    ),
+                    None => fill(
+                        tr("Recommended for this computer’s memory ({} GB). Its graphics card does not speed up AI."),
+                        &memory.to_string(),
+                    ),
+                })
+                .wrapping(cosmic::iced::core::text::Wrapping::Word)
+                .width(Length::Fill),
+            );
         let in_use = self.status.ready();
         let chosen = self.chosen.map(|n| &MODELS[n]);
         let what = match chosen {
@@ -576,13 +707,33 @@ impl Ai {
 mod tests {
     use super::*;
 
+    /// The biggest model that fits and answers quickly: Ministral 3 14B
+    /// only with a graphics card that holds it, Qwen3.6 35B-A3B (3 billion
+    /// parameters a word) on the processor too
     #[test]
-    fn the_biggest_model_that_fits() {
-        assert_eq!(recommended(8), None);
-        assert_eq!(recommended(15), Some(0));
-        assert_eq!(recommended(16), Some(0));
-        assert_eq!(recommended(24), Some(2));
-        assert_eq!(recommended(64), Some(3));
+    fn the_biggest_model_that_fits_and_is_quick() {
+        let on = |memory_gb, card_gb| recommended(Machine { memory_gb, card_gb });
+        assert_eq!(on(8, None), None);
+        assert_eq!(on(15, None), Some(0));
+        assert_eq!(on(16, Some(8)), Some(0));
+        assert_eq!(on(24, None), Some(0));
+        assert_eq!(on(24, Some(8)), Some(0));
+        assert_eq!(on(24, Some(12)), Some(2));
+        assert_eq!(on(32, None), Some(3));
+        assert_eq!(on(64, Some(16)), Some(3));
+    }
+
+    #[test]
+    fn reads_the_graphics_card_memory() {
+        assert_eq!(nvidia_gb("8188\n"), Some(8));
+        assert_eq!(nvidia_gb("4096\n12282\n"), Some(12));
+        assert_eq!(nvidia_gb("[N/A]\n"), None);
+        assert_eq!(nvidia_gb(""), None);
+        // An RX 7600 (8 GB), an APU's 512 MB share
+        assert_eq!(amd_gb(&[8_573_157_376]), Some(8));
+        assert_eq!(amd_gb(&[536_870_912]), None);
+        assert_eq!(amd_gb(&[536_870_912, 17_163_091_968]), Some(16));
+        assert_eq!(amd_gb(&[]), None);
     }
 
     #[test]

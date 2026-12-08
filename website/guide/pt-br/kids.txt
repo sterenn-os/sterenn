@@ -5,7 +5,7 @@ description: Sua conta, seu tempo de tela, pedir mais tempo, os sites e aplicati
 lead: Seus pais escolheram algumas regras para a sua conta. Veja como elas funcionam, e o que seus pais podem ver. Leiam juntos.
 
 ## Sua conta {#account | Sua conta}
-Esta conta é sua: seus arquivos, seu papel de parede e sua foto. As outras crianças da casa têm a delas, e não podem abrir seus arquivos.
+Esta conta é sua: seus arquivos, seu papel de parede e sua foto. As outras crianças da casa têm a delas, e não podem abrir seus arquivos. Para mudar seu papel de parede, sua imagem ou o tema, abra a **Central de controle**: ela abre em **Do seu jeito**.
 
 A pasta **Família**, no Arquivos, é a exceção: toda a família pode abrir o que está nela.
 

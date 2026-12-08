@@ -6,14 +6,15 @@ lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 ## Escuro ou claro, tamanho e disposição {#look | A aparência}
 1. Abra a **Central de controle** e depois **Do seu jeito**.
 2. **Sua imagem**: **Alterar…** abre as imagens para escolher, veja [Mudar a sua imagem](#picture).
-3. **Tela**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
-4. **Tema**: **Escuro** ou **Claro**, para todos os aplicativos e a área de trabalho.
-5. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
-6. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
+3. **Papel de parede**: **Alterar…** abre os papéis de parede das **Configurações**: uma imagem do Sterenn OS ou uma de suas fotos.
+4. **Tela**: **Grande** aumenta de uma vez o texto, o ponteiro e as janelas.
+5. **Tema**: **Escuro** ou **Claro**, para todos os aplicativos e a área de trabalho.
+6. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
+7. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
 
-!shot make-it-yours | Do seu jeito: a sua imagem, o tamanho da exibição, o tema, escuro ou claro, duas disposições para escolher e um link para mais nas Configurações. | Do seu jeito, na Central de controle.
+!shot make-it-yours | Do seu jeito: a sua imagem, o papel de parede, o tamanho da exibição, o tema, escuro ou claro, duas disposições para escolher e um link para mais nas Configurações. | Do seu jeito, na Central de controle.
 
-O papel de parede, a cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Mais nas Configurações**, abaixo da lista.
+A cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Mais nas Configurações**, abaixo da lista.
 
 !shot settings | As Configurações, Aparência: Estilo escuro ou Estilo claro, depois os temas em imagens, com Sterenn Dark escolhido. | A aparência, nas Configurações.
 

@@ -12,6 +12,7 @@ pub const TEXTS: &[&str] = &[
     "What do you want to do?",
     "In {}",
     "In Settings",
+    "Nothing in Control Center.",
     "Search “{}” in the guide",
     "Opens the Sterenn OS guide",
     "Enter",
@@ -71,7 +72,7 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Panel and dock always visible", "", Tool::Look),
     (
         "More in Settings",
-        "Accent color, wallpaper, panel, dock, fonts…",
+        "Accent color, panel, dock, fonts…",
         Tool::Look,
     ),
     ("The Sterenn OS look", "", Tool::Repair),
@@ -149,7 +150,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Rollback,
-        "go back, previous version, undo, broken, problem after an update, restore",
+        "go back, previous version, undo, broken, problem after an update, restore, rollback",
     ),
     (
         Tool::Repair,
@@ -185,7 +186,10 @@ const APPS_WORDS: &[(&str, &str)] = &[
         "Videos and streaming",
         "video, videos, music, editing, recording, streaming, VLC",
     ),
-    ("Games", "games, gaming, play, controller"),
+    (
+        "Games",
+        "games, gaming, play, controller, Minecraft, Fortnite",
+    ),
     (
         "School and science",
         "school, homework, education, learning, math, science",
@@ -308,7 +312,7 @@ impl Found {
     fn message(self) -> Message {
         match self {
             Found::Tool(tool) | Found::Setting(_, tool) => Message::Go(tool),
-            Found::Apps(_) => Message::Go(Tool::Apps),
+            Found::Apps(n) => Message::Apps(n),
             Found::Cosmic(title, page) => Message::Settings(title, page),
         }
     }
@@ -378,12 +382,12 @@ struct Place {
 }
 
 /// Every place, in the order of the results that match as well: the tools,
-/// the settings inside them, the kinds of apps, the pages of COSMIC Settings
-fn places(admin: bool) -> Vec<Place> {
+/// the settings inside them, the kinds of apps, the pages of COSMIC Settings.
+/// Only the tools this account gets (`offered`) and their settings.
+fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
     let tools = Tool::ALL
         .into_iter()
-        // (Parental controls: for the parents, as its row)
-        .filter(|tool| *tool != Tool::Parental || admin)
+        .filter(|tool| offered(*tool))
         .map(|tool| {
             let (title, lead, usual) = tool.texts();
             let mut words = vec![usual];
@@ -401,13 +405,17 @@ fn places(admin: bool) -> Vec<Place> {
                 names: String::new(),
             }
         });
-    let settings = SETTINGS.iter().map(|&(title, caption, tool)| Place {
-        found: Found::Setting(title, tool),
-        title,
-        words: vec![caption],
-        lead: "",
-        names: String::new(),
-    });
+    let settings =
+        SETTINGS
+            .iter()
+            .filter(|(_, _, tool)| offered(*tool))
+            .map(|&(title, caption, tool)| Place {
+                found: Found::Setting(title, tool),
+                title,
+                words: vec![caption],
+                lead: "",
+                names: String::new(),
+            });
     let apps = crate::apps::CATEGORIES
         .iter()
         .enumerate()
@@ -446,14 +454,14 @@ fn places(admin: bool) -> Vec<Place> {
 /// title counts twice as much as another
 fn search_in(
     query: &str,
-    admin: bool,
+    offered: &dyn Fn(Tool) -> bool,
     translate: &dyn Fn(&'static str) -> &'static str,
 ) -> Vec<Found> {
     let asked = words(query);
     if asked.is_empty() {
         return Vec::new();
     }
-    let mut found: Vec<(u32, Found)> = places(admin)
+    let mut found: Vec<(u32, Found)> = places(offered)
         .into_iter()
         .filter_map(|place| {
             let title = words(translate(place.title));
@@ -472,8 +480,8 @@ fn search_in(
                     english.extend(words(text));
                 }
             }
-            // (and what a tool does only as whole words: its sentences hold
-            // many short ones)
+            // (and what a tool does only as whole words of four letters or
+            // more: its sentences hold many short ones, "son nom")
             let lead = words(translate(place.lead));
             let at_least = |least: u32, score: u32| if score >= least { score } else { 0 };
             let mut score = 0;
@@ -483,7 +491,11 @@ fn search_in(
                     2 * at_least(2, matches(word, &english_title)),
                     matches(word, &others),
                     at_least(2, matches(word, &english)),
-                    at_least(3, matches(word, &lead)),
+                    if word.chars().count() >= 4 {
+                        at_least(3, matches(word, &lead))
+                    } else {
+                        0
+                    },
                 ]
                 .into_iter()
                 .max()
@@ -507,7 +519,7 @@ fn search_in(
 
 /// What the search finds, in the window's language
 pub(super) fn search(query: &str) -> Vec<Found> {
-    search_in(query, crate::system::is_admin(), &tr)
+    search_in(query, &crate::tools_account::offered, &tr)
 }
 
 /// A text for an address: letters, digits and -_.~ as they are, the rest
@@ -533,6 +545,11 @@ impl Page {
     /// (the arrows choose among them, tools.rs)
     pub fn is_searching(&self) -> bool {
         !self.query.trim().is_empty()
+    }
+
+    /// What is typed in the search
+    pub fn query(&self) -> &str {
+        &self.query
     }
 
     /// The search emptied: a tool or a menu's entry was opened (tools.rs)
@@ -564,6 +581,14 @@ impl Page {
         let query = self.query.trim();
         let found = search(query);
         let mut list = widget::column::with_capacity(found.len() + 2).spacing(space_xxs);
+        // (nothing found: said, above the guide's row)
+        if found.is_empty() {
+            list = list.push(
+                text::body(tr("Nothing in Control Center."))
+                    .apply(widget::container)
+                    .padding([space_xxs, theme::spacing().space_s]),
+            );
+        }
         for (i, place) in found.iter().enumerate() {
             let (icon, title, caption): (Element<'_, Message>, &str, String) = match *place {
                 Found::Tool(tool) => {
@@ -653,7 +678,7 @@ fn result_row<'a>(
 
 /// A round symbol without the accent color: what is not a tool of the
 /// window (COSMIC Settings, the guide)
-fn plain_icon<'a>(name: &'static str) -> Element<'a, Message> {
+pub(crate) fn plain_icon<'a, M: 'a>(name: &'static str) -> Element<'a, M> {
     crate::common::symbol(name, 16)
         .apply(widget::container)
         .center(Length::Fixed(32.0))
@@ -732,7 +757,7 @@ mod tests {
     fn finds_settings() {
         let english = |text| text;
         let pages = |query| {
-            search_in(query, true, &english)
+            search_in(query, &|_| true, &english)
                 .into_iter()
                 .map(place)
                 .collect::<Vec<_>>()
@@ -747,12 +772,45 @@ mod tests {
         // Every word counts
         let battery = pages("battery limit");
         assert!(!battery.is_empty() && battery.iter().all(|page| page == "battery"));
-        // Parental controls: for the parents only, as its row
+        // Only what the account gets: Parental controls for the parents, For
+        // experienced users and its settings not for a child
+        let parent = |tool| tool != Tool::Parental;
         assert!(
-            !search_in("parental", false, &english)
+            !search_in("parental", &parent, &english)
                 .into_iter()
                 .any(|found| found == Found::Tool(Tool::Parental))
         );
+        let child = |tool| tool != Tool::Parental && tool != Tool::Advanced;
+        for query in ["terminal", "BIOS", "FlatPark", "virtual machines"] {
+            let found = search_in(query, &child, &english);
+            assert!(
+                !found.iter().any(|found| matches!(
+                    found,
+                    Found::Tool(Tool::Advanced) | Found::Setting(_, Tool::Advanced)
+                )),
+                "{query}: {found:?}"
+            );
+        }
+    }
+
+    /// A word of three letters is not looked for in what a tool does: "son"
+    /// is the sound, not What's inside ("son nom")
+    #[test]
+    fn short_words_stay_out_of_the_leads() {
+        let french = translator("fr");
+        let found = search_in("son", &|_| true, &french);
+        assert!(!found.contains(&Found::Tool(Tool::Inside)), "{found:?}");
+        assert_eq!(found.first(), Some(&Found::Cosmic("Sound", "sound")));
+    }
+
+    /// A kind of apps opens its own list, not the tiles of Install apps
+    #[test]
+    fn a_kind_of_apps_opens_its_list() {
+        let english = |text| text;
+        let found = search_in("games", &|_| true, &english);
+        let games = Found::Apps(crate::apps::GAMES);
+        assert_eq!(found.first(), Some(&games));
+        assert!(matches!(games.message(), Message::Apps(crate::apps::GAMES)));
     }
 
     /// What people type in French (the review of the toolbox, 30 Nov 2026)
@@ -762,7 +820,7 @@ mod tests {
     fn everyday_words_lead_to_the_right_place() {
         let french = translator("fr");
         let first = |query: &str| {
-            search_in(query, true, &french)
+            search_in(query, &|_| true, &french)
                 .first()
                 .copied()
                 .map_or_else(|| "nothing".to_owned(), place)
@@ -832,8 +890,11 @@ mod tests {
             ("email", &["apps", "settings:default-apps"]),
             ("avatar", &["picture"]),
             ("image", &["picture"]),
+            ("minecraft", &["apps"]),
+            ("fortnite", &["apps"]),
+            ("rollback", &["rollback"]),
         ];
-        assert_eq!(cases.len(), 64);
+        assert_eq!(cases.len(), 67);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {
@@ -859,7 +920,7 @@ mod tests {
             ("pt_BR", "tela", "settings:displays"),
         ] {
             let translate = translator(code);
-            let found = search_in(query, true, &translate)
+            let found = search_in(query, &|_| true, &translate)
                 .first()
                 .copied()
                 .map_or_else(|| "nothing".to_owned(), place);

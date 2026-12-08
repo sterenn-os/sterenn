@@ -82,12 +82,12 @@ Drücken Sie [[Super]] + [[F1]], um alle Tastenkürzel auf einer Seite zu sehen.
 Um ein Tastenkürzel zu ändern, klicken Sie unten auf dieser Seite auf **In den Einstellungen ändern**.
 
 ## Kontrollzentrum {#tools}
-Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Sie öffnen sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Das Menü links öffnet den Rest:
+Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Computers brauchen, ohne Terminal. Es öffnet sich auf der Seite **Ihr Computer**: die Updates, Dateien schützen, der Jugendschutz auf dem Konto eines Elternteils, Speicherplatz freigeben, Computer wechseln und was drinsteckt. Updates laufen von selbst, und ihre Zeile sagt, wenn eines Sie braucht. Unter dem Seitentitel sagt ein Satz, ob alles in Ordnung ist oder wie viele Punkte Ihre Aufmerksamkeit brauchen. Das Menü links öffnet den Rest:
 
 - **Apps installieren**: die Apps, Web-Apps, Microsoft-Schriften.
 - **Nach Ihrem Geschmack**: Ihr Bild, das Design, die Anordnung.
-- **Geräte**: drucken und scannen, ein Grafiktablett, weitere Laufwerke, der Akku, der NVIDIA-Treiber.
-- **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten.
+- **Geräte**: drucken und scannen, Ihr Handy, ein Grafiktablett, weitere Laufwerke, der Akku, der NVIDIA-Treiber, wenn er Sie braucht, dann die Seiten der Einstellungen für Bildschirme, Ton, Bluetooth, Maus und Tastatur.
+- **Wenn etwas nicht stimmt**: zur vorherigen Version zurückgehen, reparieren, Hilfe erhalten, die ersten Schritte erneut ansehen.
 - **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
 - **Einstellungen**, ganz unten: alle Einstellungen des Computers, in einem eigenen Fenster.
 
@@ -116,7 +116,7 @@ Bei Ihrer ersten Anmeldung öffnet sich eine kurze Tour: woher Sie kommen (Windo
 
 !shot welcome | Die erste Seite der Tour: woher Sie kommen (Windows, macOS, Linux, Tablet oder Handy), die Größe der Anzeige und die Tastenkürzel der Barrierefreiheit. | Die erste Seite der Tour.
 
-Um sie erneut zu sehen: Klicken Sie im **Kontrollzentrum** unten unter **Wenn etwas nicht stimmt** auf **Erste Schritte erneut ansehen**.
+Um sie erneut zu sehen: Klicken Sie im **Kontrollzentrum** unter **Wenn etwas nicht stimmt** auf **Erste Schritte erneut ansehen**.
 
 related:
 - [Die Apps installieren, die Sie brauchen](../apps/)

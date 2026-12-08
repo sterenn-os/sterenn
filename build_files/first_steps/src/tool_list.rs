@@ -59,13 +59,12 @@ pub const SECTIONS: [Section; 6] = [
     Section::Advanced,
 ];
 
-/// The menu's texts, and the first line of the themes' pages
+/// The menu's texts, and the first line of the themes' pages (Your
+/// computer's says whether anything needs attention, tools_menu.rs)
 const SECTION_TEXTS: &[&str] = &[
     "Your computer",
     "Devices",
     "When something is wrong",
-    "Its updates, your files, the family’s limits and room on the disk.",
-    "Its updates, your files and room on the disk.",
     "Printers, scanners and the other devices of this computer.",
     "Go back to the previous version, repair what is missing, or ask for help.",
 ];
@@ -132,14 +131,9 @@ impl Section {
         }
     }
 
-    /// The first line of a theme's page (a parent's Your computer has
-    /// Parental controls)
-    pub fn lead(self, parent: bool) -> &'static str {
+    /// The first line of a theme's page
+    pub fn lead(self) -> &'static str {
         match self {
-            Section::Computer if parent => {
-                "Its updates, your files, the family’s limits and room on the disk."
-            }
-            Section::Computer => "Its updates, your files and room on the disk.",
             Section::Devices => "Printers, scanners and the other devices of this computer.",
             Section::Trouble => {
                 "Go back to the previous version, repair what is missing, or ask for help."
@@ -148,13 +142,14 @@ impl Section {
         }
     }
 
-    /// Its symbol, in the menu and on its page
+    /// Its symbol, in the menu and on its page: its own, not the one of a
+    /// tool on its page (one symbol for one thing)
     pub fn icon(self) -> &'static str {
         match self {
             Section::Computer => "computer-symbolic",
             Section::Apps => "software-store-symbolic",
             Section::Look => "preferences-appearance-symbolic",
-            Section::Devices => "printer-symbolic",
+            Section::Devices => "devices-symbolic",
             Section::Trouble => "sterenn-tools-maintenance-symbolic",
             Section::Advanced => "utilities-terminal-symbolic",
         }
@@ -272,7 +267,7 @@ impl Tool {
             ),
             Tool::Battery => (
                 "Spare the battery",
-                "Charging stops at 80 %: the battery lasts longer when the laptop stays plugged in.",
+                "The battery lasts longer when the laptop stays plugged in.",
                 "The battery charge limit",
             ),
             Tool::Disks => (
@@ -282,7 +277,7 @@ impl Tool {
             ),
             Tool::Look => (
                 "Make it yours",
-                "Your picture, dark or light, the size of the display and the layout of the desktop.",
+                "Your picture, the wallpaper, dark or light, the size of the display and the layout of the desktop.",
                 "Your picture, theme and layout",
             ),
             // The tour's words for the same choice. No tile: its caption
@@ -310,17 +305,17 @@ impl Tool {
             Tool::Rollback => (
                 "Go back",
                 "Something wrong since the last update? Go back to the previous version. Your files and your own settings stay as they are.",
-                "To the previous version",
+                "Something wrong since an update? Back to the previous version",
             ),
             Tool::Repair => (
                 "Repair",
                 "Put back what is missing: the apps that come with Sterenn OS, the Sterenn OS look, your desktop settings.",
-                "Apps, look, settings",
+                "An app that came with Sterenn OS or its look is gone?",
             ),
             Tool::Help => (
                 "Get help",
                 "Find answers, ask a question, or tell us what goes wrong.",
-                "Guide, questions, report a problem",
+                "The guide, a question to ask, a problem to report",
             ),
             Tool::Advanced => (
                 "For experienced users",
@@ -347,7 +342,7 @@ impl Tool {
             // Drawn for Sterenn OS (branding/icons/build.py)
             Tool::Transfer => "sterenn-tools-transfer-symbolic",
             Tool::Phone => "smartphone-symbolic",
-            Tool::Inside => "computer-symbolic",
+            Tool::Inside => "cpu-symbolic",
             Tool::Battery => "battery-level-80-symbolic",
             Tool::Disks => "drive-multidisk-symbolic",
             Tool::Look => "preferences-appearance-symbolic",
@@ -356,9 +351,8 @@ impl Tool {
             Tool::Fonts => "font-symbolic",
             Tool::Parental => "preferences-system-parental-controls-symbolic",
             Tool::Rollback => "edit-undo-symbolic",
-            // The wrench and screwdriver, drawn for Sterenn OS too (a gear
-            // says "settings" everywhere else)
-            Tool::Repair => "sterenn-tools-maintenance-symbolic",
+            // (the wrench and screwdriver are When something is wrong's)
+            Tool::Repair => "view-refresh-symbolic",
             Tool::Help => "help-browser-symbolic",
             Tool::Advanced => "utilities-terminal-symbolic",
         }
@@ -447,15 +441,42 @@ mod tests {
                 assert_eq!(Section::of(tool), section);
             }
             assert!(SECTION_TEXTS.contains(&section.title()) || section.page().is_some());
-            assert!(section.page().is_some() || SECTION_TEXTS.contains(&section.lead(true)));
-            assert!(section.page().is_some() || SECTION_TEXTS.contains(&section.lead(false)));
+            assert!(
+                section.page().is_some()
+                    || section == Section::Computer
+                    || SECTION_TEXTS.contains(&section.lead())
+            );
         }
     }
 
-    /// A theme's page fits at 693 px without scrolling: six rows at most,
-    /// whatever this computer shows (Your computer: a parent's, with
-    /// backups; Devices: a laptop with an NVIDIA card and a drawing
-    /// tablet)
+    /// One symbol for one thing: a theme's page and the tools listed on the
+    /// themes' pages each have their own
+    #[test]
+    fn one_symbol_for_one_thing() {
+        let mut symbols: Vec<(&str, String)> = SECTIONS
+            .into_iter()
+            .filter(|section| section.page().is_none())
+            .map(|section| (section.icon(), format!("{section:?}")))
+            .collect();
+        for section in SECTIONS {
+            for tool in section.tools() {
+                symbols.push((tool.icon(), format!("{tool:?}")));
+            }
+        }
+        for (i, (symbol, of)) in symbols.iter().enumerate() {
+            let twice = symbols[..i].iter().find(|(other, _)| other == symbol);
+            assert!(
+                twice.is_none(),
+                "{symbol}: {of} and {:?}",
+                twice.map(|(_, of)| of)
+            );
+        }
+    }
+
+    /// A theme's page stays short: six rows of tools at most, whatever
+    /// this computer shows (Your computer: a parent's, with backups;
+    /// Devices: a laptop with an NVIDIA card and a drawing tablet, the
+    /// rare case where it scrolls, with its list of Settings pages)
     #[test]
     fn theme_pages_stay_short() {
         for section in SECTIONS {

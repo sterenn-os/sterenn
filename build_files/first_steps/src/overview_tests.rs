@@ -1,17 +1,43 @@
-// overview.rs' tests: the web apps' names and captions, and the warnings
-// of the card on Your computer, fit in every language; what the rows
-// compare
+// overview.rs' tests: the web apps' names and captions, the words under
+// each app of the lists, and the warnings of the card on Your computer, fit
+// in every language; what the rows compare
 
 use super::*;
 use crate::text_width::{in_catalog, width};
 
+/// The few words under each app of Install apps' lists (and the tour's,
+/// the same texts) fit on one line in every language: the 640 px page
+/// leaves 536 px beside the groups' names, for two columns 12 px apart;
+/// in a column, the checkbox and the spaces around it take 25 px before
+/// the words (12 px). Measured on the pages drawn.
+#[test]
+fn app_words_fit() {
+    const ROOM: f32 = (536.0 - crate::apps::HEADING - 12.0) / 2.0 - 25.0;
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        for (name, words) in crate::apps::WHAT {
+            let shown = in_catalog(catalog, words);
+            let px = width(shown, 12.0);
+            if px > ROOM {
+                too_long.push(format!("{lang}: {name}: {shown} ({px:.0} px)"));
+            }
+        }
+    }
+    assert!(
+        too_long.is_empty(),
+        "app words on two lines:\n{}",
+        too_long.join("\n")
+    );
+}
+
 /// Every web app's name and caption fit on their one line in every
-/// language: a tile is a third of the 640 px page, 8 px between tiles,
-/// less its padding, its 32 px icon and 12 px after it: 140 px for the
-/// name (14 px, semibold) and the 12 px caption
+/// language: a tile is a third of the 640 px page, 12 px between tiles,
+/// less its padding, its icon with the mark on its corner (38 px) and
+/// 12 px after it: 131 px for the name (14 px, semibold) and the 12 px
+/// caption
 #[test]
 fn web_app_texts_fit() {
-    const ROOM: f32 = (640.0 - 2.0 * 8.0) / 3.0 - 2.0 * 12.0 - 32.0 - 12.0;
+    const ROOM: f32 = (640.0 - 2.0 * 12.0) / 3.0 - 2.0 * 12.0 - 38.0 - 12.0;
     let mut too_long = Vec::new();
     for (lang, catalog) in &catalogs() {
         for (name, _, caption) in crate::webapps::SITES {
@@ -113,4 +139,65 @@ fn facts_compare_as_the_tiles_show_them() {
     assert_ne!(facts(120_000_000_000, 1), facts(120_000_000_000, 2));
     // Almost full: the row warns
     assert_ne!(facts(51_000_000_000, 1), facts(49_000_000_000, 1));
+}
+
+/// Update's row says what its page says: no "Up to date" when no check
+/// went through lately, and the devices' updates only when the system
+/// itself has nothing more urgent to say (the row's button opens them then)
+#[test]
+fn update_row_says_what_its_page_says() {
+    use crate::updates_checked::Checked;
+    let system = |health: Health, staged: Option<&str>| {
+        Some(Ok(System {
+            version: "45.20261203.2".to_owned(),
+            staged: staged.map(str::to_owned),
+            paused: false,
+            health,
+        }))
+    };
+    let checked = |days_ago| Checked {
+        month: 12,
+        day: 1,
+        time: "04:02".to_owned(),
+        days_ago,
+    };
+    let says = |text: &str| Summary::Says(text.to_owned());
+    let (mut page, _) = Page::new();
+    page.firmware = Some(Some(0));
+    assert_eq!(
+        page.update_summary(system(Health::Checked(checked(0)), None), false),
+        says(tr("Up to date"))
+    );
+    assert_eq!(
+        page.update_summary(system(Health::NotYet, None), false),
+        says(tr("Not checked yet"))
+    );
+    assert_eq!(
+        page.update_summary(system(Health::NotRecently(checked(9)), None), true),
+        says(&fill(tr("Not checked for {} days"), "9"))
+    );
+    // A device has an update: the row warns, whatever the last check
+    page.firmware = Some(Some(1));
+    let devices = Summary::Warns(tr("One device has an update.").to_owned());
+    for health in [Health::Checked(checked(0)), Health::NotYet] {
+        let system = system(health, None);
+        assert_eq!(page.devices_waiting(system.as_ref()), Some(1));
+        assert_eq!(page.update_summary(system, false), devices);
+    }
+    // The system first: a version that waits for its restart, updates off
+    let staged = system(Health::Checked(checked(0)), Some("45.20261208.1"));
+    assert_eq!(page.devices_waiting(staged.as_ref()), None);
+    assert_eq!(
+        page.update_summary(staged, false),
+        says(tr("Ready at the next restart."))
+    );
+    let off = system(Health::Off, None);
+    assert_eq!(page.devices_waiting(off.as_ref()), None);
+    assert!(matches!(page.update_summary(off, false), Summary::Warns(_)));
+    // fwupd did not answer: nothing about the devices
+    page.firmware = Some(None);
+    assert_eq!(
+        page.devices_waiting(system(Health::NotYet, None).as_ref()),
+        None
+    );
 }

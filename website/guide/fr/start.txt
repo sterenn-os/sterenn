@@ -82,12 +82,12 @@ Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les p
 Pour changer un raccourci, cliquez sur **Les modifier dans les Paramètres** en bas de cette page.
 
 ## Centre de contrôle {#tools}
-Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pour prendre soin de l'ordinateur, sans terminal. Il s'ouvre sur **Votre ordinateur** : les mises à jour, protéger vos fichiers, le contrôle parental sur le compte d'un parent, libérer de l'espace, changer d'ordinateur et ce qu'il y a dedans. Les mises à jour se font toutes seules, et leur ligne vous dit quand l'une a besoin de vous. Le menu à gauche ouvre le reste :
+Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pour prendre soin de l'ordinateur, sans terminal. Il s'ouvre sur **Votre ordinateur** : les mises à jour, protéger vos fichiers, le contrôle parental sur le compte d'un parent, libérer de l'espace, changer d'ordinateur et ce qu'il y a dedans. Les mises à jour se font toutes seules, et leur ligne vous dit quand l'une a besoin de vous. Sous le titre de la page, une phrase dit si tout va bien, ou combien de points demandent votre attention. Le menu à gauche ouvre le reste :
 
 - **Installer des applications** : les applications, les applications web, les polices Microsoft.
 - **À votre goût** : votre image, le thème, la disposition.
-- **Appareils** : imprimer et numériser, une tablette graphique, les autres disques, la batterie, le pilote NVIDIA.
-- **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide.
+- **Appareils** : imprimer et numériser, votre téléphone, une tablette graphique, les autres disques, la batterie, le pilote NVIDIA quand il a besoin de vous, puis les pages des Paramètres pour les écrans, le son, le Bluetooth, la souris et le clavier.
+- **Quand ça ne va pas** : revenir à la version précédente, réparer, obtenir de l'aide, revoir les premiers pas.
 - **Pour les initiés**, en bas du menu : voir [Pour les initiés](../advanced/).
 - **Paramètres**, tout en bas : tous les réglages de l'ordinateur, dans une fenêtre à part.
 
@@ -116,7 +116,7 @@ Cliquez sur le bouton d'alimentation, tout à droite du panneau :
 
 !shot welcome | La première page de la visite : d'où vous venez (Windows, macOS, Linux, une tablette ou un téléphone), la taille de l'affichage et les raccourcis d'accessibilité. | La première page de la visite.
 
-Pour la revoir : dans le **Centre de contrôle**, cliquez sur **Revoir Premiers pas** en bas de **Quand ça ne va pas**.
+Pour la revoir : dans le **Centre de contrôle**, cliquez sur **Revoir Premiers pas** dans **Quand ça ne va pas**.
 
 related:
 - [Installer les applications qu'il vous faut](../apps/)

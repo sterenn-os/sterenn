@@ -574,16 +574,16 @@ impl Page {
                     }
                 }
                 Part::Rollback => content = content.push(self.rollback(status, space_s)),
-                // (in one section with the window's own row: advanced())
+                // (under the window's own row: advanced())
                 Part::Advanced => {}
             },
         }
         content.into()
     }
 
-    /// For experienced users' first section: `first` (the window's own
-    /// row, "Show technical details"), then the channel switch, or the
-    /// paused updates, and an older version
+    /// For experienced users' first sections: `first` (the window's own
+    /// row, "Show technical details") alone, then under Updates the
+    /// channel switch, or the paused updates, and an older version
     pub fn advanced<'a, M: Clone + 'static>(
         &'a self,
         first: Element<'a, M>,
@@ -592,28 +592,32 @@ impl Page {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
         } = theme::spacing();
-        let mut section = settings::section().add(first);
+        let column = widget::column::with_capacity(2)
+            .spacing(space_s)
+            .push(settings::section().add(first));
         match &self.status {
             Some(Ok(status)) => {
                 let channel = self.channel_rows(status, space_xxs, space_s);
                 let older = self.older_rows(status, space_s);
-                for row in channel.into_iter().chain(older).flatten() {
-                    section = section.add(row.map(wrap));
-                }
+                let section = channel
+                    .into_iter()
+                    .chain(older)
+                    .flatten()
+                    .fold(settings::section().title(tr("Updates")), |section, row| {
+                        section.add(row.map(wrap))
+                    });
+                column.push(section).into()
             }
-            // The card that says why the version cannot be read, under it
-            Some(Err(_)) => {
-                if let Some(card) = &self.status_card {
-                    return widget::column::with_capacity(2)
-                        .spacing(space_s)
-                        .push(section)
-                        .push(card.view(Message::StatusCard).map(wrap))
-                        .into();
-                }
-            }
-            None => {}
+            // The card that says why the version cannot be read
+            Some(Err(_)) => column
+                .push_maybe(
+                    self.status_card
+                        .as_ref()
+                        .map(|card| card.view(Message::StatusCard).map(wrap)),
+                )
+                .into(),
+            None => column.into(),
         }
-        section.into()
     }
 
     /// The previous version, for Go back's row (tools.rs)

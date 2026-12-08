@@ -8,7 +8,7 @@ lead: Firefox, Thunderbird, Arquivos e o essencial já estão lá. Para o resto,
 
 1. Abra a **Central de controle** e depois **Instalar aplicativos**.
 2. Clique em uma necessidade, por exemplo **Escritório** ou **Jogos**.
-3. Marque os aplicativos que quer, desmarque os que quer remover e clique em **Aplicar**.
+3. Marque os aplicativos que quer, desmarque os que quer remover e clique em **Aplicar**. Algumas palavras sob cada nome dizem para que serve o aplicativo.
 
 !shot install-apps | Instalar aplicativos: dez necessidades, de Escritório a Desenvolvimento, cada uma com alguns nomes de aplicativos, e um botão para abrir a COSMIC Store. | Instalar aplicativos, na Central de controle.
 
