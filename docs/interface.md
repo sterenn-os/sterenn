@@ -119,6 +119,11 @@ Few sizes, so that the windows of the product line up:
   when another one is picked.
 - A switch, a tick box or a radio button sits in `style::switch_row`: the
   whole row takes the click, Tab and Enter.
+- A switch that turns a protection off (the automatic updates) says on
+  its caption which position is recommended and what the other one gives
+  up, on two lines ("On (recommended): …" / "Off: …"). Turned off, the
+  page says so in its first row, with the button that turns it back on,
+  and Your computer recalls it a week later (as after Later).
 - In a list of apps to install, nothing is ticked in advance: a ticked box
   is an app installed, or one the person chose. The recommended apps carry
   a star, explained under the list (`apps::checklist`, `apps::notes`).

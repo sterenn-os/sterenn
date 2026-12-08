@@ -87,6 +87,7 @@ fn row_captions_fit() {
         ("A new version is available", "", &["Download"]),
         ("Updates are paused", "", &["Later"]),
         ("Update problem", "", &["Check now", "Later"]),
+        ("Automatic updates are off", "", &["Check now", "Later"]),
         ("One device has an update.", "", &["Open", "Later"]),
         ("{} devices have an update.", "12", &["Open", "Later"]),
         ("Not checked yet", "", &["Check now"]),
