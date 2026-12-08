@@ -106,12 +106,14 @@ show parts of several.
 | | What's inside; ROG Control Center on an ASUS laptop | `more.rs`, `more_name.rs`, `hardware.rs`, `more_devices.rs` |
 | Install apps | Install apps; Web apps and Microsoft fonts one level down | `more.rs`, `apps.rs`, `devtools.rs`, `flatpaks.rs` (GeForce NOW from NVIDIA's repository), `webapps.rs`, `webapp_*.rs` |
 | Make it yours | Make it yours; Your picture one level down | `more.rs`, `display_size.rs`, `tools_picture.rs`, `tools_account.rs` (the header's account chip opens it) |
-| Devices | Print and scan, Spare the battery, NVIDIA driver | `more.rs` |
+| Devices | Print and scan, Spare the battery, NVIDIA driver (only while its driver waits to be allowed, or the NVIDIA edition is not in use) | `more.rs` |
 | | Your phone: an Android phone linked with KDE Connect (its daemon on the session bus), an iPhone with LocalSend or a cable | `tools_phone.rs`, `phone_link.rs` |
 | | Drawing tablet (only with a tablet plugged in, or OpenTabletDriver installed) | `more_devices.rs` |
 | | Other disks | `more_disks.rs`, `disks.rs` |
+| | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
+| | First steps again | Opens the first steps tour |
 | For experienced users | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs` |
 | Settings | Opens COSMIC Settings (the page shown stays) | `tools_menu.rs` |
 

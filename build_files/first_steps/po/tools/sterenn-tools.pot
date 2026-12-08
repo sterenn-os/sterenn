@@ -974,7 +974,7 @@ msgstr ""
 msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
 msgstr ""
 
-msgid "Apps, look, settings"
+msgid "An app that came with Sterenn OS or its look is gone?"
 msgstr ""
 
 msgid "Arial, Times New Roman, Verdana…"
@@ -1004,7 +1004,7 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-msgid "Guide, questions, report a problem"
+msgid "The guide, a question to ask, a problem to report"
 msgstr ""
 
 msgid "Help on this tool"
@@ -1070,7 +1070,10 @@ msgstr ""
 msgid "Your picture, theme and layout"
 msgstr ""
 
-msgid "To the previous version"
+msgid "Something wrong since an update? Back to the previous version"
+msgstr ""
+
+msgid "Something wrong since an update? Back to the version of {}"
 msgstr ""
 
 msgid "Up to date, version {}"
@@ -1100,13 +1103,31 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
-msgid "Its updates, your files, the family’s limits and room on the disk."
+msgid "All is well: nothing to do for now."
 msgstr ""
 
-msgid "Its updates, your files and room on the disk."
+msgid "One thing needs your attention."
+msgstr ""
+
+msgid "{} things need your attention."
 msgstr ""
 
 msgid "Printers, scanners and the other devices of this computer."
+msgstr ""
+
+msgid "Resolution, scale, several screens"
+msgstr ""
+
+msgid "Speakers, headphones, microphone"
+msgstr ""
+
+msgid "Headphones, speakers, controllers, mice"
+msgstr ""
+
+msgid "Mouse and keyboard"
+msgstr ""
+
+msgid "Speed, touchpad, keyboard layout"
 msgstr ""
 
 msgid "Go back to the previous version, repair what is missing, or ask for help."

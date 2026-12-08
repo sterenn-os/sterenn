@@ -973,8 +973,8 @@ msgstr "Una copia de tus archivos"
 msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
 msgstr "Una copia de tus archivos, hecha sola cada día: en una memoria USB, otro disco, tu red o en línea."
 
-msgid "Apps, look, settings"
-msgstr "Aplicaciones, aspecto, ajustes"
+msgid "An app that came with Sterenn OS or its look is gone?"
+msgstr "¿Falta una aplicación incluida o el aspecto original?"
 
 msgid "Arial, Times New Roman, Verdana…"
 msgstr "Arial, Times New Roman, Verdana…"
@@ -1003,8 +1003,8 @@ msgstr "Obtener ayuda"
 msgid "Go back"
 msgstr "Volver atrás"
 
-msgid "Guide, questions, report a problem"
-msgstr "Guía, preguntas, problemas"
+msgid "The guide, a question to ask, a problem to report"
+msgstr "La guía, hacer una pregunta, informar de un problema"
 
 msgid "Help on this tool"
 msgstr "Ayuda sobre esta herramienta"
@@ -1069,8 +1069,11 @@ msgstr "Sistema, aplicaciones y dispositivos"
 msgid "Your picture, theme and layout"
 msgstr "Tu imagen, tema y disposición"
 
-msgid "To the previous version"
-msgstr "A la versión anterior"
+msgid "Something wrong since an update? Back to the previous version"
+msgstr "¿Algo va mal desde una actualización? Vuelve a la versión anterior"
+
+msgid "Something wrong since an update? Back to the version of {}"
+msgstr "¿Algo va mal desde una actualización? Vuelve a la versión del {}"
 
 msgid "Up to date, version {}"
 msgstr "Al día, versión {}"
@@ -1099,14 +1102,32 @@ msgstr "Tu ordenador"
 msgid "Devices"
 msgstr "Dispositivos"
 
-msgid "Its updates, your files, the family’s limits and room on the disk."
-msgstr "Sus actualizaciones, tus archivos, los límites de la familia y el espacio en el disco."
+msgid "All is well: nothing to do for now."
+msgstr "Todo va bien: no hay nada que hacer por ahora."
 
-msgid "Its updates, your files and room on the disk."
-msgstr "Sus actualizaciones, tus archivos y el espacio en el disco."
+msgid "One thing needs your attention."
+msgstr "Un punto necesita tu atención."
+
+msgid "{} things need your attention."
+msgstr "{} puntos necesitan tu atención."
 
 msgid "Printers, scanners and the other devices of this computer."
 msgstr "Impresoras, escáneres y los demás dispositivos de este ordenador."
+
+msgid "Resolution, scale, several screens"
+msgstr "Resolución, escala, varias pantallas"
+
+msgid "Speakers, headphones, microphone"
+msgstr "Altavoces, auriculares, micrófono"
+
+msgid "Headphones, speakers, controllers, mice"
+msgstr "Auriculares, altavoz, mando, ratón"
+
+msgid "Mouse and keyboard"
+msgstr "Ratón y teclado"
+
+msgid "Speed, touchpad, keyboard layout"
+msgstr "Velocidad, panel táctil, distribución del teclado"
 
 msgid "Go back to the previous version, repair what is missing, or ask for help."
 msgstr "Volver a la versión anterior, reparar lo que falta o pedir ayuda."

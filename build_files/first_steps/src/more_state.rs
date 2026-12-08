@@ -64,9 +64,13 @@ pub(super) struct Present {
     pub(super) battery: bool,
     /// Other disks (lsblk: a few milliseconds)
     pub(super) disks: bool,
+    /// An NVIDIA card with something to do: its driver to allow, or the
+    /// NVIDIA edition to use
     pub(super) nvidia: bool,
     /// A drawing tablet plugged in, or OpenTabletDriver waiting for one
     pub(super) tablet: bool,
+    /// A Bluetooth adapter (Devices lists its page of Settings then)
+    pub(super) bluetooth: bool,
 }
 
 impl Present {
@@ -74,8 +78,14 @@ impl Present {
         Present {
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),
             disks: !crate::disks::read().is_empty(),
-            nvidia: crate::edition::nvidia().is_some(),
+            nvidia: match crate::edition::nvidia() {
+                Some(true) => driver_key() == Some(DriverKey::Missing),
+                Some(false) => true,
+                None => false,
+            },
             tablet: !devices::Tablets::read().is_empty() || devices::driver_installed(),
+            bluetooth: std::fs::read_dir("/sys/class/bluetooth")
+                .is_ok_and(|mut adapters| adapters.next().is_some()),
         }
     }
 }

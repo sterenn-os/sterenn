@@ -653,7 +653,7 @@ fn result_row<'a>(
 
 /// A round symbol without the accent color: what is not a tool of the
 /// window (COSMIC Settings, the guide)
-fn plain_icon<'a>(name: &'static str) -> Element<'a, Message> {
+pub(crate) fn plain_icon<'a, M: 'a>(name: &'static str) -> Element<'a, M> {
     crate::common::symbol(name, 16)
         .apply(widget::container)
         .center(Length::Fixed(32.0))

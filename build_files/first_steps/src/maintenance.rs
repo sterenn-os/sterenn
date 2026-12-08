@@ -366,6 +366,21 @@ impl Page {
         self.state.as_ref().is_some_and(|state| state.firmware_app)
     }
 
+    /// Device updates' button on Update's row, when the row warns about
+    /// them (tools_menu.rs): opens GNOME Firmware, as on Update's page
+    /// (None: not installed)
+    pub fn firmware_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
+        if !self.has_firmware() {
+            return None;
+        }
+        let button = if suggested {
+            widget::button::suggested(tr("Open"))
+        } else {
+            widget::button::standard(tr("Open"))
+        };
+        Some(button.on_press(Message::Open(FIRMWARE)).into())
+    }
+
     /// How many of the apps that come with Sterenn OS were removed
     pub fn missing(&self) -> usize {
         self.state.as_ref().map_or(0, |state| state.missing.len())

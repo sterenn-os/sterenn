@@ -878,7 +878,9 @@ impl Page {
                 (Some(true), Some(DriverKey::Missing)) => {
                     Summary::Warns(tr("Its driver waits for your OK.").to_owned())
                 }
-                (Some(true), _) => Summary::Says(tr("Installed and in use.").to_owned()),
+                // In use: nothing to do, so no row (the search still finds
+                // its page)
+                (Some(true), _) => Summary::Hidden,
                 (Some(false), _) => Summary::Says(tr("The open driver is in use.").to_owned()),
             },
             Part::Fonts => Summary::Says(

@@ -4,11 +4,13 @@
 // action when it has one (the row itself opens the tool's page). Install
 // apps, Make it yours and For experienced users are tools of their own:
 // their entry opens the tool. Your computer, the page Tools opens on, also
-// says what needs attention on the other pages, as the menu has no badges.
+// says what needs attention on the other pages, as the menu has no badges,
+// and starts with a verdict: all is well, or how many things to look at.
+// Devices ends with the pages of COSMIC Settings people look for there.
 
 use super::*;
 use cosmic::widget::nav_bar;
-use overview::{ONE_LINE, said, spinner, symbol_of, warning};
+use overview::{Alert, ONE_LINE, plain_icon, said, spinner, symbol_of, warning};
 
 /// The width of every page, the menu's own pages and the tools'
 pub(super) const PAGE_WIDTH: f32 = 640.0;
@@ -18,6 +20,53 @@ const ROW_HEIGHT: f32 = 56.0;
 
 /// The room around a theme's rows, inside the list box
 const LIST_PADDING: u16 = 6;
+
+/// The pages of COSMIC Settings listed under Devices' own tools: what
+/// people look for among their devices and Sterenn OS adds nothing to.
+/// Each one's symbol, title, caption and name for cosmic-settings.
+pub(super) const SETTINGS_PAGES: [(&str, &str, &str, &str); 4] = [
+    (
+        "video-display-symbolic",
+        "Displays",
+        "Resolution, scale, several screens",
+        "displays",
+    ),
+    (
+        "audio-volume-high-symbolic",
+        "Sound",
+        "Speakers, headphones, microphone",
+        "sound",
+    ),
+    (
+        "bluetooth-symbolic",
+        "Bluetooth",
+        "Headphones, speakers, controllers, mice",
+        "bluetooth",
+    ),
+    (
+        "input-keyboard-symbolic",
+        "Mouse and keyboard",
+        "Speed, touchpad, keyboard layout",
+        "input",
+    ),
+];
+
+/// The menu's pages' own texts
+pub(super) const TEXTS: &[&str] = &[
+    "All is well: nothing to do for now.",
+    "One thing needs your attention.",
+    "{} things need your attention.",
+    "Checking…",
+    "In Settings",
+    "Displays",
+    "Resolution, scale, several screens",
+    "Sound",
+    "Speakers, headphones, microphone",
+    "Bluetooth",
+    "Headphones, speakers, controllers, mice",
+    "Mouse and keyboard",
+    "Speed, touchpad, keyboard layout",
+];
 
 /// The menu's last entry: COSMIC Settings, an app of its own (the page
 /// shown stays)
@@ -93,12 +142,20 @@ impl App {
             .map(|&tool| (tool, self.row_summary(tool)))
             .filter(|(_, summary)| *summary != Summary::Hidden)
             .collect();
-        let parent = self.tile(Tool::Parental) != Summary::Hidden;
-        let mut under = vec![
-            dim_caption(tr(section.lead(parent)))
+        // What needs attention on the other pages: Your computer says it
+        // in a card, unless apps being installed have the card
+        let working = matches!(self.tile(Tool::Apps), Summary::Working(_));
+        let elsewhere = (section == Section::Computer)
+            .then(|| self.elsewhere())
+            .flatten();
+        let mut under = vec![if section == Section::Computer {
+            let shown = elsewhere.as_deref().filter(|_| !working);
+            self.verdict(&tiles, elsewhere.is_some(), shown.map_or(0, <[Alert]>::len))
+        } else {
+            dim_caption(tr(section.lead()))
                 .wrapping(Wrapping::Word)
-                .into(),
-        ];
+                .into()
+        }];
         // The padlock's line, where a row shows one: Clean up, Install
         // OpenTabletDriver (common::admin_only)
         let padlock = tiles.iter().any(|(tool, _)| match tool {
@@ -111,8 +168,8 @@ impl App {
         }
         // One suggested button on the page: the card's, else the first
         // warning's action
-        let card = self.card(section);
-        let card_asks = card.is_some() && !matches!(self.tile(Tool::Apps), Summary::Working(_));
+        let card = self.card(elsewhere.as_deref());
+        let card_asks = card.is_some() && !working;
         let first_warning = tiles
             .iter()
             .find(|(_, summary)| matches!(summary, Summary::Warns(_)))
@@ -124,25 +181,26 @@ impl App {
             under,
             None,
         );
-        let mut list = widget::column::with_capacity(tiles.len() * 2);
-        for (n, (tool, summary)) in tiles.iter().enumerate() {
-            if n > 0 {
-                // (from the title, as far as the chevron's end)
-                list = list.push(
-                    widget::divider::horizontal::default()
-                        .apply(widget::container)
-                        .padding([0, 0, 0, 52]),
-                );
-            }
-            list = list.push(self.row(*tool, summary, first_warning == Some(*tool)));
+        let mut rows: Vec<Element<'_, Message>> = tiles
+            .iter()
+            .map(|(tool, summary)| self.row(*tool, summary, first_warning == Some(*tool)))
+            .collect();
+        // First steps again, where help is: the tour is an app of its own,
+        // as Parental controls on Your computer
+        if section == Section::Trouble {
+            rows.push(page_row(
+                common::tool_icon("starred-symbolic", 32),
+                tr("First steps again"),
+                dim_caption(tr("The guided tour of the first start.").trim_end_matches('.'))
+                    .ellipsize(ONE_LINE)
+                    .into(),
+                tr("The guided tour of the first start."),
+                None,
+                false,
+                Message::Overview(overview::Message::Tour),
+            ));
         }
-        let list = list
-            .width(Length::Fill)
-            .apply(widget::container)
-            .padding(LIST_PADDING)
-            .width(Length::Fill)
-            .class(theme::Container::List);
-        let mut body = widget::column::with_capacity(5)
+        let mut body = widget::column::with_capacity(7)
             .push(header)
             .push(widget::space::vertical().height(space_m));
         if let Some(card) = card {
@@ -150,42 +208,92 @@ impl App {
                 .push(card)
                 .push(widget::space::vertical().height(space_s));
         }
-        let body = body.push(list);
-        // First steps again, where help is
-        let footer = (section == Section::Trouble).then(|| {
-            widget::row::with_capacity(2)
-                .spacing(space_xxs)
-                .push(widget::space::horizontal().width(Length::Fill))
-                .push(
-                    widget::button::standard(tr("First steps again"))
-                        .on_press(Message::Overview(overview::Message::Tour)),
-                )
-                .into()
-        });
-        frame(body.into(), footer, PAGE_WIDTH)
+        let mut body = body.push(list_box(rows));
+        if section == Section::Devices {
+            let pages = SETTINGS_PAGES
+                .into_iter()
+                .filter(|(_, _, _, page)| *page != "bluetooth" || self.more.has_bluetooth())
+                .map(|(icon, title, caption, page)| {
+                    page_row(
+                        plain_icon(icon),
+                        tr(title),
+                        dim_caption(tr(caption)).ellipsize(ONE_LINE).into(),
+                        tr(caption),
+                        None,
+                        false,
+                        Message::Overview(overview::Message::Settings(title, page)),
+                    )
+                })
+                .collect();
+            body = body
+                .push(widget::space::vertical().height(space_m))
+                .push(text::heading(tr("In Settings")))
+                .push(widget::space::vertical().height(space_xxs))
+                .push(list_box(pages));
+        }
+        frame(body.into(), None, PAGE_WIDTH)
     }
 
-    /// The card above the rows: apps being installed, wherever the person
-    /// went meanwhile; on Your computer, else, what needs attention on the
-    /// other pages, once every row says something (so that it does not come
-    /// and go as the window opens)
-    fn card(&self, section: Section) -> Option<Element<'_, Message>> {
-        if let Summary::Working(caption) = self.tile(Tool::Apps) {
-            return Some(overview::working_card(Tool::Apps, caption).map(Message::Overview));
-        }
-        if section != Section::Computer {
-            return None;
-        }
+    /// What needs attention on the pages other than Your computer, the
+    /// most urgent first, without what "Later" put aside; None until every
+    /// row says something (so that nothing comes and goes as the window
+    /// opens)
+    fn elsewhere(&self) -> Option<Vec<Alert>> {
         let all: Vec<(Tool, Summary)> = rows().map(|tool| (tool, self.tile(tool))).collect();
         if all.iter().any(|(_, summary)| *summary == Summary::Pending) {
             return None;
         }
         let elsewhere: Vec<(Tool, Summary)> = all
             .into_iter()
-            .filter(|(tool, _)| !section.tools().contains(tool))
+            .filter(|(tool, _)| !Section::Computer.tools().contains(tool))
             .collect();
+        let mut alerts = self.alerts(&elsewhere);
+        alerts.retain(|alert| !self.overview.is_aside(alert.tool));
+        Some(alerts)
+    }
+
+    /// Your computer's first line: all is well, or how many things need
+    /// attention, its own rows that warn and what the card says of the
+    /// other pages (`elsewhere`). Until every row was `read` once, that it
+    /// is being looked at.
+    fn verdict(
+        &self,
+        tiles: &[(Tool, Summary)],
+        read: bool,
+        elsewhere: usize,
+    ) -> Element<'_, Message> {
+        let pending = tiles
+            .iter()
+            .any(|(_, summary)| *summary == Summary::Pending);
+        if pending || !read {
+            return dim_caption(tr("Checking…")).into();
+        }
+        let here = tiles
+            .iter()
+            .filter(|(_, summary)| matches!(summary, Summary::Warns(_)))
+            .count();
+        match here + elsewhere {
+            0 => dim_caption(tr("All is well: nothing to do for now.")).into(),
+            1 => warning(text::caption(tr("One thing needs your attention.")).into()),
+            count => warning(
+                text::caption(fill(
+                    tr("{} things need your attention."),
+                    &count.to_string(),
+                ))
+                .into(),
+            ),
+        }
+    }
+
+    /// The card above the rows: apps being installed, wherever the person
+    /// went meanwhile; on Your computer, else, the most urgent thing that
+    /// needs attention on the other pages
+    fn card(&self, elsewhere: Option<&[Alert]>) -> Option<Element<'_, Message>> {
+        if let Summary::Working(caption) = self.tile(Tool::Apps) {
+            return Some(overview::working_card(Tool::Apps, caption).map(Message::Overview));
+        }
         self.overview
-            .alert_view(&self.alerts(&elsewhere))
+            .alert_view(elsewhere?)
             .map(|card| card.map(Message::Overview))
     }
 
@@ -194,12 +302,6 @@ impl App {
     /// it without the color), its own action and "Later" on a warning, and
     /// the chevron of its page, or a spinner while it changes something
     fn row(&self, tool: Tool, summary: &Summary, suggested: bool) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs,
-            space_xs,
-            space_s,
-            ..
-        } = theme::spacing();
         let title = tr(tool.title());
         let warns = matches!(summary, Summary::Warns(_));
         let said = said(tool, summary);
@@ -210,50 +312,39 @@ impl App {
             _ => dim_caption(said.clone()).ellipsize(ONE_LINE).into(),
         };
         let mut controls = widget::row::with_capacity(2)
-            .spacing(space_xxs)
+            .spacing(theme::spacing().space_xxs)
             .align_y(Alignment::Center);
         if let Some(control) = self.row_control(tool, suggested) {
             controls = controls.push(control);
         }
+        // (quiet: the row's action stays its one filled button)
         if warns {
             controls = controls.push(
-                widget::button::standard(tr("Later"))
+                crate::style::quiet_button(tr("Later"))
                     .on_press(Message::Overview(overview::Message::Later(tool))),
             );
         }
-        widget::row::with_capacity(4)
-            .spacing(space_s)
-            .align_y(Alignment::Center)
-            .push(symbol_of(tool, 32, warns))
-            .push(
-                widget::column::with_capacity(2)
-                    .push(common::row_title(title).ellipsize(ONE_LINE))
-                    .push(caption)
-                    .width(Length::Fill),
-            )
-            .push(controls)
-            .push(if matches!(summary, Summary::Working(_)) {
-                spinner()
-            } else {
-                common::symbol("go-next-symbolic", 16).into()
-            })
-            .padding([0, space_xs])
-            .height(Length::Fill)
-            .apply(widget::button::custom)
-            .class(crate::style::list_row_style())
-            .padding(0)
-            .width(Length::Fill)
-            .height(Length::Fixed(ROW_HEIGHT))
-            .name(title)
-            .description(said)
-            .on_press(Message::Open(Some(tool)))
-            .into()
+        page_row(
+            symbol_of(tool, 32, warns),
+            title,
+            caption,
+            said,
+            Some(controls.into()),
+            matches!(summary, Summary::Working(_)),
+            Message::Open(Some(tool)),
+        )
     }
 
     /// A tool's own action on its row, as on its page, in the accent color
     /// when suggested (None: the row only opens the page)
     fn row_control(&self, tool: Tool, suggested: bool) -> Option<Element<'_, Message>> {
         match tool {
+            // A warning about the devices: their updates, not Check now
+            // (which looks for a version of the system)
+            Tool::Update if self.devices_warn() => self
+                .maintenance
+                .firmware_control(suggested)
+                .map(|control| control.map(Message::Maintenance)),
             Tool::Update => self
                 .updates
                 .row_control(suggested)
@@ -279,6 +370,17 @@ impl App {
         }
     }
 
+    /// Whether Update's row warns about the devices' own updates
+    /// (tools.rs, summary: nothing runs, no new version of the system)
+    fn devices_warn(&self) -> bool {
+        self.updates.working().is_none()
+            && !self.updates.found()
+            && self
+                .overview
+                .devices_waiting(self.updates.system().as_ref())
+                .is_some()
+    }
+
     /// The search's results, in place of the page
     pub(super) fn results_page(&self) -> Element<'_, Message> {
         let body = widget::column::with_capacity(2)
@@ -286,6 +388,73 @@ impl App {
             .push(self.overview.results().map(Message::Overview));
         frame(body.into(), None, PAGE_WIDTH)
     }
+}
+
+/// A row of a theme's page: a round symbol, a title over one line that
+/// says how things are (`said`: the same for screen readers), the row's
+/// buttons, then the chevron of what it opens, or a spinner while a change
+/// runs. The whole row is a button.
+fn page_row<'a>(
+    symbol: Element<'a, Message>,
+    title: &'a str,
+    caption: Element<'a, Message>,
+    said: impl Into<std::borrow::Cow<'a, str>>,
+    controls: Option<Element<'a, Message>>,
+    working: bool,
+    on_press: Message,
+) -> Element<'a, Message> {
+    let cosmic_theme::Spacing {
+        space_xs, space_s, ..
+    } = theme::spacing();
+    widget::row::with_capacity(4)
+        .spacing(space_s)
+        .align_y(Alignment::Center)
+        .push(symbol)
+        .push(
+            widget::column::with_capacity(2)
+                .push(common::row_title(title).ellipsize(ONE_LINE))
+                .push(caption)
+                .width(Length::Fill),
+        )
+        .push_maybe(controls)
+        .push(if working {
+            spinner()
+        } else {
+            common::symbol("go-next-symbolic", 16).into()
+        })
+        .padding([0, space_xs])
+        .height(Length::Fill)
+        .apply(widget::button::custom)
+        .class(crate::style::list_row_style())
+        .padding(0)
+        .width(Length::Fill)
+        .height(Length::Fixed(ROW_HEIGHT))
+        .name(title)
+        .description(said)
+        .on_press(on_press)
+        .into()
+}
+
+/// Rows in COSMIC's list box, a line between two of them (from the title,
+/// as far as the chevron's end)
+fn list_box<'a>(rows: Vec<Element<'a, Message>>) -> Element<'a, Message> {
+    let mut list = widget::column::with_capacity(rows.len() * 2);
+    for (n, row) in rows.into_iter().enumerate() {
+        if n > 0 {
+            list = list.push(
+                widget::divider::horizontal::default()
+                    .apply(widget::container)
+                    .padding([0, 0, 0, 52]),
+            );
+        }
+        list = list.push(row);
+    }
+    list.width(Length::Fill)
+        .apply(widget::container)
+        .padding(LIST_PADDING)
+        .width(Length::Fill)
+        .class(theme::Container::List)
+        .into()
 }
 
 #[cfg(test)]

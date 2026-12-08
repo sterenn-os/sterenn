@@ -82,12 +82,12 @@ Pulsa [[Super]] + [[F1]] para ver todos los atajos en una sola página. Los más
 Para cambiar un atajo, haz clic en **Cambiarlos en Configuración**, abajo de esa página.
 
 ## Centro de control {#tools}
-El **Centro de control**, el primero del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Tu ordenador**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre, liberar espacio, cambiar de ordenador y qué hay dentro. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. El menú de la izquierda abre el resto:
+El **Centro de control**, el primero del dock, reúne lo que necesitas para cuidar el ordenador, sin terminal. Se abre en **Tu ordenador**: las actualizaciones, proteger tus archivos, el control parental en la cuenta de un padre o una madre, liberar espacio, cambiar de ordenador y qué hay dentro. Las actualizaciones se hacen solas, y su línea te avisa cuando una te necesita. Bajo el título de la página, una frase dice si todo va bien o cuántos puntos necesitan tu atención. El menú de la izquierda abre el resto:
 
 - **Instalar aplicaciones**: las aplicaciones, las aplicaciones web, las fuentes de Microsoft.
 - **A tu gusto**: tu imagen, el tema, la disposición.
-- **Dispositivos**: imprimir y escanear, una tableta gráfica, otros discos, la batería, el controlador NVIDIA.
-- **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda.
+- **Dispositivos**: imprimir y escanear, tu móvil, una tableta gráfica, otros discos, la batería, el controlador NVIDIA cuando te necesita, y después las páginas de Configuración para las pantallas, el sonido, el Bluetooth, el ratón y el teclado.
+- **Cuando algo va mal**: volver a la versión anterior, reparar, obtener ayuda, ver de nuevo los primeros pasos.
 - **Para usuarios avanzados**, abajo del menú: consulta [Para usuarios avanzados](../advanced/).
 - **Configuración**, al final: todos los ajustes del ordenador, en una ventana aparte.
 
@@ -116,7 +116,7 @@ Al iniciar sesión por primera vez, se abre un breve recorrido: de dónde vienes
 
 !shot welcome | La primera página del recorrido: de dónde vienes (Windows, macOS, Linux, una tableta o un móvil), el tamaño de la pantalla y los atajos de accesibilidad. | La primera página del recorrido.
 
-Para verlo de nuevo: en el **Centro de control**, haz clic en **Ver de nuevo Primeros pasos**, abajo de **Cuando algo va mal**.
+Para verlo de nuevo: en el **Centro de control**, haz clic en **Ver de nuevo Primeros pasos**, en **Cuando algo va mal**.
 
 related:
 - [Instalar las aplicaciones que necesitas](../apps/)

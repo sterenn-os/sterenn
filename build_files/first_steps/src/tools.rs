@@ -133,6 +133,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             overview::TEXTS,
             overview::STATUS_TEXTS,
             tools_status::TEXTS,
+            tools_menu::TEXTS,
             tools_account::TEXTS,
             tools_phone::TEXTS,
             tools_details::TEXTS,
@@ -611,10 +612,11 @@ impl App {
                 Summary::Working(tr("Cleaning up…").to_owned())
             }
             Tool::Backup | Tool::Space => self.overview.summary(tool),
-            Tool::Rollback => match self.updates.previous() {
-                Some(version) => Summary::Says(when::version(version)),
-                None => Summary::Unknown,
-            },
+            Tool::Rollback => self
+                .updates
+                .previous()
+                .and_then(when::back_to)
+                .map_or(Summary::Unknown, Summary::Says),
             Tool::Repair => match self.maintenance.missing() {
                 0 => Summary::Unknown,
                 1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),

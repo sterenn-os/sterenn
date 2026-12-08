@@ -114,3 +114,64 @@ fn facts_compare_as_the_tiles_show_them() {
     // Almost full: the row warns
     assert_ne!(facts(51_000_000_000, 1), facts(49_000_000_000, 1));
 }
+
+/// Update's row says what its page says: no "Up to date" when no check
+/// went through lately, and the devices' updates only when the system
+/// itself has nothing more urgent to say (the row's button opens them then)
+#[test]
+fn update_row_says_what_its_page_says() {
+    use crate::updates_checked::Checked;
+    let system = |health: Health, staged: Option<&str>| {
+        Some(Ok(System {
+            version: "45.20261203.2".to_owned(),
+            staged: staged.map(str::to_owned),
+            paused: false,
+            health,
+        }))
+    };
+    let checked = |days_ago| Checked {
+        month: 12,
+        day: 1,
+        time: "04:02".to_owned(),
+        days_ago,
+    };
+    let says = |text: &str| Summary::Says(text.to_owned());
+    let (mut page, _) = Page::new();
+    page.firmware = Some(Some(0));
+    assert_eq!(
+        page.update_summary(system(Health::Checked(checked(0)), None), false),
+        says(tr("Up to date"))
+    );
+    assert_eq!(
+        page.update_summary(system(Health::NotYet, None), false),
+        says(tr("Not checked yet"))
+    );
+    assert_eq!(
+        page.update_summary(system(Health::NotRecently(checked(9)), None), true),
+        says(&fill(tr("Not checked for {} days"), "9"))
+    );
+    // A device has an update: the row warns, whatever the last check
+    page.firmware = Some(Some(1));
+    let devices = Summary::Warns(tr("One device has an update.").to_owned());
+    for health in [Health::Checked(checked(0)), Health::NotYet] {
+        let system = system(health, None);
+        assert_eq!(page.devices_waiting(system.as_ref()), Some(1));
+        assert_eq!(page.update_summary(system, false), devices);
+    }
+    // The system first: a version that waits for its restart, updates off
+    let staged = system(Health::Checked(checked(0)), Some("45.20261208.1"));
+    assert_eq!(page.devices_waiting(staged.as_ref()), None);
+    assert_eq!(
+        page.update_summary(staged, false),
+        says(tr("Ready at the next restart."))
+    );
+    let off = system(Health::Off, None);
+    assert_eq!(page.devices_waiting(off.as_ref()), None);
+    assert!(matches!(page.update_summary(off, false), Summary::Warns(_)));
+    // fwupd did not answer: nothing about the devices
+    page.firmware = Some(None);
+    assert_eq!(
+        page.devices_waiting(system(Health::NotYet, None).as_ref()),
+        None
+    );
+}

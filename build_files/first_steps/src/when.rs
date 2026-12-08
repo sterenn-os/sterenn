@@ -20,6 +20,7 @@ pub const TEXTS: &[&str] = &[
     "{month} {day}",
     "{month} 1",
     "Version of {}",
+    "Something wrong since an update? Back to the version of {}",
 ];
 
 const MONTHS: [&str; 12] = [
@@ -85,6 +86,16 @@ pub fn version(version: &str) -> String {
             &crate::updates_status::shown_version(version),
         ),
     }
+}
+
+/// Go back's row: when to use it, with the day of the version it goes back
+/// to (None: a version without a date)
+pub fn back_to(version: &str) -> Option<String> {
+    let day = version_day(version)?;
+    Some(fill(
+        tr("Something wrong since an update? Back to the version of {}"),
+        &day,
+    ))
 }
 
 /// "Version of November 27 (F45.20261127.1)", or "Version F45.1"

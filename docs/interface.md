@@ -31,6 +31,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
+  Under its title, Your computer gives a verdict in one sentence: all is
+  well, or how many things need attention (its rows that warn, and what
+  the card says of the other pages).
   The menu's last entry, Settings, opens COSMIC Settings in a window of its
   own and leaves the page shown as it is: the dock has no Settings icon.
 - At the window's default size, no page scrolls. A scroll bar is fine only
@@ -74,9 +77,15 @@ Few sizes, so that the windows of the product line up:
   each, the tool's own action (Check now, Set up, Clean up…), then the
   chevron of its page. The whole row opens the tool; the action does the
   one thing people come for without opening it. A state that warns is in
-  the warning color, with Later beside the action to put it aside. Only
-  the first warning's action is suggested, and none when the card at the
-  top of the page has a button: one suggested button per screen.
+  the warning color, with Later beside the action to put it aside: a quiet
+  button (`style::quiet_button`), so that the row keeps one filled button.
+  Only the first warning's action is suggested, and none when the card at
+  the top of the page has a button: one suggested button per screen.
+- A row of such a page that is not a tool has the same shape: the first
+  steps tour, or a page of COSMIC Settings under the heading In Settings,
+  its symbol without the accent disc because it is not ours.
+- One symbol stands for one thing: a menu entry and the tools of the
+  menu's pages each have their own (`tool_list.rs` has the test).
 - One of two choices is `style::choice`,
   one of a few `style::choices` (joined buttons on the ground of a
   standard button), never a list that opens: each choice is reached with
@@ -121,7 +130,10 @@ Few sizes, so that the windows of the product line up:
 - One suggested (accent) button per screen, for its main action. It can
   sit on a row or a card when that row is the screen's main action (Add…,
   Set up, Download); every other action on rows, tiles and cards is a
-  standard (grey) button. Close is a standard button.
+  standard (grey) button. Close is a standard button. Later, which only
+  puts a warning aside, is `style::quiet_button`: as big as a standard
+  button, its words in the text color, no ground until the mouse is over
+  it.
 - Accent-colored words are not readable enough on the translucent
   window (3.5:1), on rows, tiles and cards. So what is pressed is a
   button; a link is only for a page on the web where no button fits
