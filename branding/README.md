@@ -250,6 +250,11 @@ The `Sterenn OS` icon theme is Tela circle, recolored with the accent
   (`system_files/usr/share/icons/hicolor/scalable/apps/sterenn-tour-*.svg`),
   in the style of the dock buttons: an accent disk, white symbols, the less
   important parts in translucent white
+- Firefox and Thunderbird (`build_files/icon_theme/layer/apps/`): their
+  official logos (`icons/mozilla/`, Mozilla's files unchanged), only scaled
+  so that their round body is as wide as the other icons' disks. Mozilla's
+  trademark rules forbid redrawing them, changing their colors or setting
+  them on a disk.
 
 The files are named like Tela's, and the theme also takes every name that
 Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
@@ -326,6 +331,7 @@ its pictures:
 | Galaxy avatar (`avatars/galaxy.jpg`) | ["Barred Spiral Galaxy NGC 1300"](https://images.nasa.gov/details/GSFC_20171208_Archive_e002154), NASA, ESA and The Hubble Heritage Team (STScI/AURA) | Public domain |
 | The Earth in the avatars (`avatars/earth.jpg`) | Blue Marble: Next Generation (May 2004, with topography and bathymetry), NASA Earth Observatory: `images/BMNG_world.topo.bathy.200405.3.2048x1024.jpg` of [NASA WorldWind](https://github.com/NASAWorldWind/WebWorldWind) (branch `develop`) | Public domain |
 | Mars and the giant planets in the avatars (`avatars/mars.jpg`, `avatars/giant.jpg`, `avatars/ringed.jpg`) | `Images and Textures/Mars/Mars.jpg`, `Neptune/Neptune.jpg` and `Saturn/Saturn.jpg` of [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources) (branch `master`); credits on NASA's pages for [Mars](https://science.nasa.gov/3d-resources/mars/), [Neptune](https://science.nasa.gov/3d-resources/neptune/) and [Saturn](https://science.nasa.gov/3d-resources/saturn/) (the last two are painted maps) | Public domain |
+| Firefox and Thunderbird icons (`icons/mozilla/firefox.svg`, `icons/mozilla/thunderbird.svg`) | `browser/branding/official/content/about-logo.svg` of [Firefox](https://github.com/mozilla-firefox/firefox) and `mail/branding/thunderbird/content/about-logo.svg` of [Thunderbird](https://github.com/thunderbird/thunderbird-desktop), unchanged | MPL-2.0; Firefox and Thunderbird are trademarks of the Mozilla Foundation, used under its [trademark guidelines](https://www.mozilla.org/foundation/trademarks/) to show the real apps |
 | Icon theme base | [Tela circle](https://github.com/vinceliuice/Tela-circle-icon-theme), recolored | No license file in the upstream repository (the author's other themes are GPL-3.0) |
 | Cursor theme | [Bibata](https://github.com/ful1e5/Bibata_Cursor), recolored | GPL-3.0 (its LICENSE ships with the theme) |
 | Boot spinner frames | Fedora's Plymouth spinner theme, tinted | GPL-2.0-or-later |
