@@ -754,10 +754,12 @@ impl Page {
         Some(dialog.into())
     }
 
-    /// The dialog over the window, if any: a question before a change, or
-    /// Change computers taking a settings file back
+    /// The dialog over the window, if any: a question before a change,
+    /// Change computers taking a settings file back, or Rename's
     pub fn dialog(&self) -> Option<Element<'_, Message>> {
-        self.question().or_else(|| self.restore_dialog())
+        self.question()
+            .or_else(|| self.restore_dialog())
+            .or_else(|| self.name_dialog())
     }
 
     /// The kind of apps whose list is open in Install apps
@@ -767,7 +769,7 @@ impl Page {
 
     /// What Escape or the back button does first on one of these tools
     /// (tools_view.rs): takes the question back, closes the settings file
-    /// being taken back, the name's field, the list of apps open (its apps
+    /// being taken back, Rename's dialog, the list of apps open (its apps
     /// keep installing); waits while the others are at work; else goes up
     /// to the page the tool is under
     pub fn back(&self, part: Option<Part>) -> Back<Message> {
@@ -779,14 +781,14 @@ impl Page {
             Some(_) => return Back::Page(Message::Transfer(TransferMessage::Close)),
             None => {}
         }
+        if self.name.is_open() {
+            return if self.name.is_saving() {
+                Back::Wait
+            } else {
+                Back::Page(Message::Name(NameMessage::Cancel))
+            };
+        }
         match part {
-            Some(Part::Inside) if self.name.is_open() => {
-                if self.name.is_saving() {
-                    Back::Wait
-                } else {
-                    Back::Page(Message::Name(NameMessage::Cancel))
-                }
-            }
             Some(Part::Apps) if self.open.is_some() => Back::Page(Message::ListOpen(None)),
             _ => Back::Leave,
         }
@@ -913,13 +915,11 @@ impl Page {
         self.state.is_some()
     }
 
-    /// The tool opened (tools.rs): lists show what is installed now, the
-    /// name its Rename button
+    /// The tool opened (tools.rs): lists show what is installed now
     pub fn opened(&mut self, part: Part) -> Task<Message> {
         match part {
             Part::Disks => self.update(Message::Disks(DisksMessage::Open)),
             Part::Apps => self.update(Message::ListOpen(None)),
-            Part::Inside => self.update(Message::Name(NameMessage::Cancel)),
             _ => Task::none(),
         }
     }

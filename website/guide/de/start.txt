@@ -91,7 +91,7 @@ Das **Kontrollzentrum**, zuerst im Dock, bündelt, was Sie zur Pflege des Comput
 - **Für Erfahrene**, unten im Menü: siehe [Für Erfahrene](../advanced/).
 - **Einstellungen**, ganz unten: alle Einstellungen des Computers, in einem eigenen Fenster.
 
-!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Das Kontrollzentrum, geöffnet auf Ihr Computer.
+!shot toolbox | Ihr Computer: das Menü links, ein Suchfeld oben, der Name des Computers mit Umbenennen…, dann Aktualisieren mit Jetzt prüfen, Dateien schützen mit Einrichten, Jugendschutz, Speicherplatz freigeben mit Aufräumen, Computer wechseln und Was drinsteckt, jeweils mit ihrem Zustand. | Das Kontrollzentrum, geöffnet auf Ihr Computer.
 
 - Jede Zeile sagt, wie es steht, mit der Schaltfläche, die Sie am häufigsten brauchen, etwa **Jetzt prüfen** oder **Aufräumen**. Klicken Sie auf die Zeile selbst, um das ganze Werkzeug zu öffnen.
 - Eine Zeile mit einer Warnung braucht Ihre Aufmerksamkeit. **Später** legt sie für eine Woche beiseite. Was Sie auf einer anderen Seite braucht, steht oben auf **Ihr Computer**.

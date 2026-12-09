@@ -7,6 +7,7 @@
 // same words in the guide.
 
 use super::*;
+use crate::Section;
 
 pub const TEXTS: &[&str] = &[
     "What do you want to do?",
@@ -46,7 +47,6 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
     ("Backups", "Déjà Dup", Tool::Backup),
     ("Printers and scanners", "", Tool::Print),
     ("OpenTabletDriver", "", Tool::Tablet),
-    ("Name", "Rename", Tool::Inside),
     ("Battery charge limit", "", Tool::Battery),
     ("NVIDIA graphics card", "", Tool::Nvidia),
     (
@@ -122,7 +122,7 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
     ),
     (
         Tool::Inside,
-        "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate",
+        "processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate",
     ),
     (
         Tool::Battery,
@@ -166,6 +166,9 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
         "terminal, command, ujust, developer, advanced, beta, BIOS, UEFI, virtual machine",
     ),
 ];
+
+/// The words that find the computer's name, at the top of Your computer
+const NAME_WORDS: &str = "name, computer name, rename, hostname, device name";
 
 /// The same for each kind of apps of Install apps (apps.rs), by its title
 const APPS_WORDS: &[(&str, &str)] = &[
@@ -285,6 +288,7 @@ const COSMIC_PAGES: &[(&str, &str, &str)] = &[
 pub fn texts() -> Vec<&'static str> {
     let mut texts = TEXTS.to_vec();
     texts.extend(TOOL_WORDS.iter().map(|(_, words)| *words));
+    texts.push(NAME_WORDS);
     texts.extend(APPS_WORDS.iter().map(|(_, words)| *words));
     for (title, words, _) in COSMIC_PAGES {
         texts.extend([*title, *words]);
@@ -302,6 +306,8 @@ pub(super) enum Found {
     Tool(Tool),
     /// A setting inside a tool: its title
     Setting(&'static str, Tool),
+    /// The computer's name, at the top of Your computer: its Rename dialog
+    Name,
     /// A kind of apps of Install apps: its index in apps::CATEGORIES
     Apps(usize),
     /// A page of COSMIC Settings: its title, its name for cosmic-settings
@@ -313,6 +319,7 @@ impl Found {
     fn message(self) -> Message {
         match self {
             Found::Tool(tool) | Found::Setting(_, tool) => Message::Go(tool),
+            Found::Name => Message::Rename,
             Found::Apps(n) => Message::Apps(n),
             Found::Cosmic(title, page) => Message::Settings(title, page),
         }
@@ -383,7 +390,8 @@ struct Place {
 }
 
 /// Every place, in the order of the results that match as well: the tools,
-/// the settings inside them, the kinds of apps, the pages of COSMIC Settings.
+/// the settings inside them, the computer's name, the kinds of apps, the
+/// pages of COSMIC Settings.
 /// Only the tools this account gets (`offered`) and their settings.
 fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
     let tools = Tool::ALL
@@ -417,6 +425,13 @@ fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
                 lead: "",
                 names: String::new(),
             });
+    let name = Place {
+        found: Found::Name,
+        title: "Rename this computer",
+        words: vec![NAME_WORDS],
+        lead: "",
+        names: String::new(),
+    };
     let apps = crate::apps::CATEGORIES
         .iter()
         .enumerate()
@@ -447,7 +462,12 @@ fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
         lead: "",
         names: String::new(),
     });
-    tools.chain(settings).chain(apps).chain(cosmic).collect()
+    tools
+        .chain(settings)
+        .chain(std::iter::once(name))
+        .chain(apps)
+        .chain(cosmic)
+        .collect()
 }
 
 /// The places whose words hold every word of the query, in the window's
@@ -601,6 +621,11 @@ impl Page {
                     tr(title),
                     fill(tr("In {}"), tr(tool.title())),
                 ),
+                Found::Name => (
+                    plain_icon("tag-symbolic"),
+                    tr("Rename this computer"),
+                    fill(tr("In {}"), tr(Section::Computer.title())),
+                ),
                 Found::Apps(n) => {
                     let category = &crate::apps::CATEGORIES[n];
                     (
@@ -736,6 +761,7 @@ mod tests {
     fn place(found: Found) -> String {
         match found {
             Found::Tool(tool) | Found::Setting(_, tool) => tool.name().to_owned(),
+            Found::Name => "name".to_owned(),
             Found::Apps(_) => Tool::Apps.name().to_owned(),
             Found::Cosmic(_, page) => format!("settings:{page}"),
         }
@@ -767,7 +793,8 @@ mod tests {
         assert!(pages("dark").contains(&"look".to_owned()));
         assert!(pages("BIOS").contains(&"advanced".to_owned()));
         assert!(pages("backup").contains(&"backup".to_owned()));
-        assert_eq!(pages("rename")[0], "inside");
+        assert_eq!(pages("rename")[0], "name");
+        assert_eq!(pages("hostname"), ["name"]);
         assert_eq!(pages("wifi")[0], "settings:wireless");
         assert!(pages("nothing like this").is_empty());
         // Every word counts
@@ -861,7 +888,8 @@ mod tests {
             ("usb", &["backup", "disks"]),
             ("mise à jour", &["update"]),
             ("mettre à jour", &["update"]),
-            ("nom", &["inside"]),
+            ("nom", &["name"]),
+            ("renommer", &["name"]),
             ("thème", &["look"]),
             ("sombre", &["look"]),
             ("trop petit", &["look"]),
@@ -894,7 +922,7 @@ mod tests {
             ("fortnite", &["apps"]),
             ("rollback", &["rollback"]),
         ];
-        assert_eq!(cases.len(), 67);
+        assert_eq!(cases.len(), 68);
         let wrong: Vec<String> = cases
             .iter()
             .filter_map(|(query, places)| {

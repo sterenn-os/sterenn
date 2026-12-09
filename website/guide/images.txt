@@ -58,7 +58,7 @@ go-back              tools-rollback             page
 go-back-keep         tools-keep                 page
 print                tools-print                page
 phone                tools-phone                page
-computer-name        tools-rename               page
+computer-name        tools-rename               window
 make-it-yours        tools-look                 page
 settings             settings                   window
 settings-accessibility settings-accessibility   window

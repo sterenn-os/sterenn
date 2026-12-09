@@ -91,7 +91,7 @@ Le **Centre de contrôle**, en premier dans le dock, rassemble ce qu'il faut pou
 - **Pour les initiés**, en bas du menu : voir [Pour les initiés](../advanced/).
 - **Paramètres**, tout en bas : tous les réglages de l'ordinateur, dans une fenêtre à part.
 
-!shot toolbox | Votre ordinateur : le menu à gauche, un champ de recherche en haut, puis Mettre à jour avec Vérifier maintenant, Protéger vos fichiers avec Mettre en place, Contrôle parental, Libérer de l'espace avec Nettoyer, Changer d'ordinateur et Ce qu'il y a dedans, chacun avec son état. | Le Centre de contrôle, ouvert sur Votre ordinateur.
+!shot toolbox | Votre ordinateur : le menu à gauche, un champ de recherche en haut, le nom de l'ordinateur avec Renommer…, puis Mettre à jour avec Vérifier maintenant, Protéger vos fichiers avec Mettre en place, Contrôle parental, Libérer de l'espace avec Nettoyer, Changer d'ordinateur et Ce qu'il y a dedans, chacun avec son état. | Le Centre de contrôle, ouvert sur Votre ordinateur.
 
 - Chaque ligne dit où en sont les choses, avec le bouton qui sert le plus, comme **Vérifier maintenant** ou **Nettoyer**. Cliquez sur la ligne elle-même pour ouvrir tout l'outil.
 - Une ligne avec un avertissement demande votre attention. **Plus tard** la met de côté pendant une semaine. Ce qui a besoin de vous sur une autre page s'affiche en haut de **Votre ordinateur**.

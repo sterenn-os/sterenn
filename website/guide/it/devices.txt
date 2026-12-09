@@ -54,14 +54,14 @@ Disattivalo prima di un viaggio, perché la batteria si carichi del tutto, e ria
 ## Rinominare il computer {#computer-name | Il nome del computer}
 Gli altri dispositivi vedono il computer con il suo nome, in rete e in Bluetooth: **sterenn** all'inizio.
 
-1. Apri il **Centro di controllo**, poi **Cosa c'è dentro**.
-2. In **Nome**, fai clic su **Rinomina**, scrivi il nome che vuoi, poi fai clic su **Salva**.
+1. Apri il **Centro di controllo**: il nome del computer è in alto in **Il tuo computer**.
+2. Fai clic su **Rinomina…**, scrivi il nome che vuoi, poi fai clic su **Salva**.
 
-!shot computer-name | Cosa c'è dentro: il modello, il processore, la memoria, la scheda grafica, l'archiviazione e la versione, e il nome del computer mentre viene cambiato. | Rinominare il computer, in Cosa c'è dentro.
+!shot computer-name | Il tuo computer, con sopra la finestra che rinomina il computer: un nuovo nome scritto e, sotto, ciò che verrà salvato. | Rinominare il computer, dall'alto di Il tuo computer.
 
-Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa `Portatile-di-Lea`. La stessa pagina mostra di cosa è fatto il computer.
+Spazi e accenti diventano ciò che una rete accetta: *Portatile di Léa* diventa `Portatile-di-Lea`.
 
-Su un portatile ASUS, propone anche **ROG Control Center**, che regola le ventole, l'illuminazione della tastiera e le prestazioni: fai clic su **Installa** accanto al modello, scrivi la password di un amministratore, poi fai clic su **Apri**.
+**Cosa c'è dentro**, in **Il tuo computer**, mostra di cosa è fatto il computer. Su un portatile ASUS, quella pagina propone anche **ROG Control Center**, che regola le ventole, l'illuminazione della tastiera e le prestazioni: fai clic su **Installa** accanto al modello, scrivi la password di un amministratore, poi fai clic su **Apri**.
 
 ## Schede grafiche NVIDIA {#nvidia | NVIDIA}
 Con una scheda NVIDIA, i giochi e le app di grafica funzionano meglio con il driver di NVIDIA, incluso nell'edizione NVIDIA di Sterenn OS.

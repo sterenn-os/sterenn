@@ -128,6 +128,12 @@ fn row_captions_fit() {
         ("The guided tour of the first start.", "", &[]),
         ("1 app removed. Put it back?", "", &["Later"]),
         ("{} apps removed. Put them back?", "12", &["Later"]),
+        // (the computer's name, at the top of Your computer)
+        (
+            "This computer’s name on the network and in Bluetooth",
+            "",
+            &["Rename…"],
+        ),
     ];
     for (_, _, caption, _) in SETTINGS_PAGES {
         captions.push((caption, "", &[]));
@@ -160,6 +166,24 @@ fn row_captions_fit() {
         "row captions cut:\n{}",
         too_long.join("\n")
     );
+}
+
+/// The longest name the computer can be given (30 characters, all wide
+/// capitals) fits on its one line at the top of Your computer, beside
+/// Rename…, in every language (the block has no chevron: 28 px more).
+/// Only 30 W, wider still, lose their last letter to "…" in Spanish.
+#[test]
+fn the_computers_name_fits() {
+    let name = "M".repeat(30);
+    let mut too_long = Vec::new();
+    for (lang, catalog) in &catalogs() {
+        let room = ROW_TEXT + 16.0 + 12.0 - controls(catalog, &["Rename…"]);
+        let px = width(&name, 14.0) * 1.05;
+        if px > room {
+            too_long.push(format!("{lang}: {px:.0} px of {room:.0}"));
+        }
+    }
+    assert!(too_long.is_empty(), "name cut:\n{}", too_long.join("\n"));
 }
 
 /// The menu's entries fit in its width (280 px at most, less its padding,

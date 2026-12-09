@@ -10,13 +10,15 @@ impl App {
     /// Escape (once the dialog of what did not work is closed), Alt + Left
     /// and the mouse's back button: one step back. The question before a
     /// restart first; on a tool, what the tool has open (its question, its
-    /// field, its list), then the page it is under; on a theme's page, the
-    /// search emptied.
+    /// field, its list), then the page it is under; on a theme's page,
+    /// Rename's dialog, else the search emptied.
     pub(super) fn back(&mut self) -> Task<Message> {
         if self.updates.asking_restart() {
             return self.handle(Message::Updates(updates_page::Message::CancelRestart));
         }
         let back = match self.tool {
+            // (Rename's dialog, over Your computer)
+            None if self.more.is_renaming() => self.more.back(None).map(Message::More),
             None => self.overview.back().map(Message::Overview),
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
             Some(Tool::Space) => self.maintenance.back().map(Message::Maintenance),
@@ -24,11 +26,7 @@ impl App {
             Some(Tool::Backup) if self.backup.back() => Back::Wait,
             // (the other tools: only the questions of more.rs)
             Some(tool) => {
-                let part = match tool {
-                    Tool::Inside => Some(more::Part::Inside),
-                    Tool::Apps => Some(more::Part::Apps),
-                    _ => None,
-                };
+                let part = (tool == Tool::Apps).then_some(more::Part::Apps);
                 self.more.back(part).map(Message::More)
             }
         };
