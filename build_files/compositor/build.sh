@@ -97,6 +97,42 @@ if text.count(before) != 1:
 open(path, "w", encoding="utf-8").write(text.replace(before, after))
 PY
 
+# Captures in a virtual machine with 3D (virgl): the buffers that programs
+# allocate on the virtual graphics card for a capture (the workspaces
+# overview's thumbnails, screenshots) cannot be imported back, and the
+# compositor then cuts the program off (zwp_linux_buffer_params_v1 error 7):
+# the overview never shows. On virgl, captures are offered in shared memory
+# only, as without 3D. Goes when upstream's capture buffers work on virgl.
+python3 - "${src}/src/wayland/handlers/image_copy_capture/mod.rs" <<'PY'
+import sys
+path = sys.argv[1]
+before = """    if let Some(node) = EGLDevice::device_for_display(renderer.egl_context().display())
+        .ok()
+        .and_then(|device| device.try_get_render_node().ok().flatten())
+    {"""
+after = """    // Sterenn OS: shared memory only on virgl (virtual machines with 3D),
+    // whose capture buffers cannot be imported back
+    let virgl = std::borrow::BorrowMut::<GlesRenderer>::borrow_mut(renderer)
+        .with_context(|gl| unsafe {
+            std::ffi::CStr::from_ptr(
+                gl.GetString(smithay::backend::renderer::gles::ffi::RENDERER)
+                    as *const std::ffi::c_char,
+            )
+            .to_bytes()
+            .starts_with(b"virgl")
+        })
+        .unwrap_or(false);
+    if let Some(node) = EGLDevice::device_for_display(renderer.egl_context().display())
+        .ok()
+        .and_then(|device| device.try_get_render_node().ok().flatten())
+        .filter(|_| !virgl)
+    {"""
+text = open(path, encoding="utf-8").read()
+if text.count(before) != 1:
+    sys.exit(f"{path}: the capture constraints' lines to replace were found {text.count(before)} times, not once")
+open(path, "w", encoding="utf-8").write(text.replace(before, after))
+PY
+
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR
 # (Containerfile.helpers). The package's own sources are touched, so they
 # always compile again even when the unpacked files carry older dates.

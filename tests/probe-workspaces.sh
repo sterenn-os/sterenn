@@ -178,6 +178,17 @@ if ! probe_vm_start full; then
 fi
 vm_wait_ssh boot-no-ssh || { thumb boot-no-ssh; exit 1; }
 
+if [[ -n "${PATCHED_COMP:-}" ]]; then
+    section "patched cosmic-comp"
+    vm 'bootc usr-overlay' || vm 'rpm-ostree usroverlay'
+    vm 'cat > /usr/bin/cosmic-comp.new' < "${PATCHED_COMP}"
+    vm 'chmod 755 /usr/bin/cosmic-comp.new && mv -f /usr/bin/cosmic-comp.new /usr/bin/cosmic-comp && ls -l /usr/bin/cosmic-comp && sha256sum /usr/bin/cosmic-comp'
+    sha256sum "${PATCHED_COMP}"
+fi
+# Debug logs of the compositor and the overview, for the session
+vm "echo 'RUST_LOG=warn,cosmic_comp::wayland::handlers=debug,smithay::backend::egl::display=trace,smithay::backend::renderer::gles=info,cosmic_workspaces=debug' >> /etc/environment"
+vm 'cat /usr/bin/start-cosmic 2>/dev/null | head -n 40'
+
 section "graphics"
 vm 'dmesg | grep -iE "virgl|virtio_gpu|\[drm\]" | head -n 20; ls -l /dev/dri; lspci -nnk | grep -A3 -i vga'
 vm 'journalctl -b --no-pager -o cat | grep -iE "primary gpu|software render|suitable gpu" | head -n 10'
@@ -188,7 +199,31 @@ sleep 30
 vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o cat | grep -iE 'primary gpu|software render|suitable gpu|Using .* as' | head -n 10"
 thumb screenshots/02-first-login
 
+vm "tr '\\0' '\\n' < /proc/\$(pgrep -u ${DEMO_USER} -x cosmic-comp | head -n 1)/environ | grep -E 'RUST_LOG|WAYLAND'"
+vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o cat | grep -E 'GL Renderer|GL Vendor|GL Version|dmabuf (import|render) formats' | head -n 12 | cut -c1-1500"
+
 try_overview fresh
+
+section "compositor debug since login"
+vm "journalctl -b _UID=\$(id -u ${DEMO_USER}) --no-pager -o short-monotonic | grep -iE 'dmabuf|import|capture|protocol|invalid|gbm' | grep -v 'Supported dmabuf' | tail -n 60 | cut -c1-1200"
+
+section "own instance, WAYLAND_DEBUG"
+for backend in default tiny-skia; do
+    echo "--- backend ${backend}"
+    extra=""
+    [[ "${backend}" == tiny-skia ]] && extra="ICED_BACKEND=tiny-skia"
+    as_user "${extra} WAYLAND_DEBUG=1 RUST_LOG=debug dbus-run-session -- sh -c 'cosmic-workspaces > /tmp/ws-${backend}.log 2>&1 & p=\$!; sleep 5; busctl --user call com.system76.CosmicWorkspaces /com/system76/CosmicWorkspaces com.system76.CosmicWorkspaces Show; sleep 8; kill \$p 2>/dev/null; sleep 1'"
+    screenshot "own-${backend}"
+    vm "wc -l /tmp/ws-${backend}.log; grep -nE 'error|panicked|Protocol|gbm|Opened|Failed' /tmp/ws-${backend}.log | grep -v '^.*wl_callback' | head -n 30 | cut -c1-600"
+    # The params object that failed, and its requests
+    obj="$(vm "grep -oE 'wl_display[@#]1.error\\(zwp_linux_buffer_params_v1[@#][0-9]+' /tmp/ws-${backend}.log | head -n 1 | grep -oE '[0-9]+\$'")"
+    echo "failing params object: ${obj:-none found}"
+    vm "grep -nE 'wl_display[@#]1.error' /tmp/ws-${backend}.log | head -n 5 | cut -c1-600"
+    if [[ -n "${obj}" ]]; then
+        vm "grep -nE 'zwp_linux_buffer_params_v1[@#]${obj}[.(]|zwp_linux_buffer_params_v1[@#]${obj}[,)]' /tmp/ws-${backend}.log | tail -n 12 | cut -c1-600"
+        vm "grep -nE -B3 'create_params\\(.*zwp_linux_buffer_params_v1[@#]${obj}' /tmp/ws-${backend}.log | tail -n 8 | cut -c1-600"
+    fi
+done
 
 if [[ -S "${WORK}/vnc.sock" ]]; then
     section "resize"
