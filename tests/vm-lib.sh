@@ -2658,9 +2658,12 @@ PROBE
     fi
     # "Ask a parent" (parental_ask.rs): the window sends the request as it
     # opens, through pkexec, which polkit allows in the active session only.
-    # So it starts from the session's user manager, not over SSH
+    # So it starts from the session's user manager, not over SSH. The site
+    # was refused two hours ago, before the session's agent started: the
+    # agent tells only new refusals, and its notification would stay on
+    # screen through the next checks and screenshots
     local asked="/var/lib/sterenn/parental-controls/${DEMO_USER}"
-    vm "echo '[{\"kind\":\"site\",\"name\":\"scratch.mit.edu\",\"unix\":'\$(date +%s)'}]' > ${asked}.blocked" \
+    vm "echo '[{\"kind\":\"site\",\"name\":\"scratch.mit.edu\",\"unix\":'\$((\$(date +%s) - 7200))'}]' > ${asked}.blocked" \
         || problem "could not note a refused site"
     if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemd-run --user --quiet --collect \
             -p SyslogIdentifier=sterenn-parental-controls -- env ${DEMO_ENV} \
