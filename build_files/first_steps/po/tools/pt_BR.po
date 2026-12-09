@@ -1934,8 +1934,8 @@ msgstr "Um cadeado indica o que pede a senha de um responsável ou de um adminis
 msgid "Show technical details"
 msgstr "Mostrar os detalhes técnicos"
 
-msgid "The ujust commands, the exact versions and the update log."
-msgstr "Os comandos ujust, as versões exatas e o registro de atualizações."
+msgid "The ujust commands on hover, the exact versions and the update log."
+msgstr "Os comandos ujust ao passar o mouse, as versões exatas e o registro de atualizações."
 
 msgid "Exact version"
 msgstr "Versão exata"

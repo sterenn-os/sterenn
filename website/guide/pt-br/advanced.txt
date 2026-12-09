@@ -8,7 +8,7 @@ Na **Central de controle**, **Para usuários experientes**, no fim do menu, reú
 
 !shot experienced | Para usuários experientes: detalhes técnicos, novidades antes, uma versão mais antiga, firmware, máquinas virtuais, ferramentas de desenvolvimento e FlatPark. | Para usuários experientes, na Central de controle.
 
-- **Mostrar os detalhes técnicos** adiciona o comando `ujust` correspondente no fim de cada ferramenta, e a versão exata e o registro de atualizações em **Atualizar**.
+- **Mostrar os detalhes técnicos** mostra o comando `ujust` correspondente quando o ponteiro para sobre um ajuste que tem um, e adiciona a versão exata e o registro de atualizações em **Atualizar**, sob o seu botão **Detalhes técnicos**.
 - **Configurações do firmware (BIOS/UEFI)** reinicia nas configurações do próprio computador: ordem de inicialização, virtualização, Secure Boot.
 - **Máquinas virtuais** instala o virt-manager, para rodar o Windows ou outro Linux numa janela.
 - **FlatPark** adiciona à COSMIC Store aplicativos de fora do Flathub. Eles são menos verificados: vem desativado.

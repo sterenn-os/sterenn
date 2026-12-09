@@ -78,6 +78,10 @@ impl Page {
         // (the version's own button stays the main one)
         if status.health == Health::Off {
             row.push(self.turn_on_button(false));
+            return Some(crate::tools_details::with_command(
+                settings::item_row(row).spacing(space_s),
+                Job::Automatic(true).terminal(),
+            ));
         }
         Some(settings::item_row(row).spacing(space_s).into())
     }

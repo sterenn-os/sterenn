@@ -9,7 +9,7 @@ Dans le **Centre de contrôle**, **Pour les initiés**, en bas du menu, rassembl
 
 !shot experienced | Pour les initiés : détails techniques, nouveautés en avance, une version plus ancienne, micrologiciel, machines virtuelles, outils de développement et FlatPark. | Pour les initiés, dans le Centre de contrôle.
 
-- **Afficher les détails techniques** ajoute la commande `ujust` correspondante en bas de chaque outil, et la version exacte et le journal de mise à jour à **Mettre à jour**.
+- **Afficher les détails techniques** montre la commande `ujust` correspondante quand le pointeur s’arrête sur un réglage qui en a une, et ajoute la version exacte et le journal de mise à jour à **Mettre à jour**, sous son bouton **Détails techniques**.
 - **Réglages du micrologiciel (BIOS/UEFI)** redémarre dans les réglages propres de l'ordinateur : ordre de démarrage, virtualisation, Secure Boot.
 - **Machines virtuelles** installe virt-manager, pour faire tourner Windows ou un autre Linux dans une fenêtre.
 - **FlatPark** ajoute à COSMIC Store des applications venues d'ailleurs que Flathub. Elles sont moins vérifiées : c'est désactivé par défaut.

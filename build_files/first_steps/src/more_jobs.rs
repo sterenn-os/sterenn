@@ -48,6 +48,32 @@ impl Job {
         }
     }
 
+    /// The same in a terminal, shown on hover with the technical details
+    /// (tools_details::with_command); None when no command does just that
+    pub(super) fn terminal(self) -> Option<&'static str> {
+        Some(match self {
+            // ujust's toggles flip, as the switches and the theme's choice do
+            Job::BatteryLimit(_) => "ujust toggle-battery-limit",
+            Job::FlatPark(_) => "ujust toggle-flatpark",
+            Job::Dark(_) => "ujust toggle-dark-mode",
+            // The same helper, through sudo (60-custom.just)
+            Job::DriverKey => "ujust enroll-secure-boot-key",
+            // Bluefin's recipe asks, then restarts the same way
+            Job::Firmware => "ujust reboot-to-bios",
+            Job::Fonts(true) => "ujust install-microsoft-fonts",
+            Job::Fonts(false) => "ujust remove-microsoft-fonts",
+            Job::Vms(true) => "ujust install-vms",
+            Job::Vms(false) => "ujust remove-vms",
+            Job::ResetTheme => "ujust reset-cosmic-theme",
+            Job::ResetConfig => "ujust reset-cosmic-config",
+            Job::TabletDriver(true) => "ujust install-opentabletdriver",
+            Job::TabletDriver(false) => "ujust remove-opentabletdriver",
+            Job::Asus => "ujust install-asus",
+            // No command moves to the NVIDIA edition
+            Job::Nvidia => return None,
+        })
+    }
+
     /// Whether it asks for an administrator's password: pkexec, or an app
     /// installed for every account (a padlock in front of its button on
     /// another account, common.rs)
@@ -112,6 +138,34 @@ impl Job {
             Job::ResetConfig => Some("Log out and back in to finish."),
             Job::ResetTheme => Some("Log out and back in to finish."),
             _ => None,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_job_run_through_ujust_shows_its_own_recipe() {
+        let jobs = [true, false].into_iter().flat_map(|on| {
+            [
+                Job::BatteryLimit(on),
+                Job::Fonts(on),
+                Job::Vms(on),
+                Job::FlatPark(on),
+                Job::Dark(on),
+                Job::TabletDriver(on),
+            ]
+        });
+        for job in jobs.chain([Job::ResetTheme, Job::ResetConfig, Job::Asus]) {
+            let (program, args) = job.command();
+            assert_eq!(program, "ujust", "{job:?}");
+            assert_eq!(
+                job.terminal(),
+                Some(format!("ujust {}", args[0]).as_str()),
+                "{job:?}"
+            );
         }
     }
 }

@@ -651,11 +651,12 @@ PLACES_SYMBOLIC = {
 }
 
 
-# The rows of a child's rules in the first steps tour, which the icon
-# themes have no symbol for, drawn like Tela's symbols (lines 2 px wide on
-# the 16 px grid): the time left as the panel's disc shows it, in the ring
-# of a clock face; more time, a plus in the same ring; the protected
-# internet, a shield with a tick
+# Rows the icon themes have no symbol for, drawn like Tela's symbols
+# (lines 2 px wide on the 16 px grid). A child's rules in the first steps
+# tour: the time left as the panel's disc shows it, in the ring of a clock
+# face; more time, a plus in the same ring; the protected internet, a
+# shield with a tick. Update's automatic updates: two arrows that follow
+# each other round (Tela's view-refresh is Repair's).
 RING = "M8 0a8 8 0 1 0 0 16a8 8 0 0 0 0-16zm0 2a6 6 0 1 1 0 12a6 6 0 0 1 0-12z"
 SHIELD = ("M8 .4l6.6 2.3v5.5c0 3.6-2.7 6.2-6.6 7.7c-3.9-1.5-6.6-4.1-6.6-7.7V2.7z"
           "M8 2.5L3.4 4.1v4.1c0 2.5 1.8 4.4 4.6 5.6c2.8-1.2 4.6-3.1 4.6-5.6V4.1z")
@@ -663,6 +664,9 @@ RULES_SYMBOLIC = {
     "sterenn-time-left-symbolic": RING + "M8 8V3.8a4.2 4.2 0 1 1-3.64 6.3z",
     "sterenn-more-time-symbolic": RING + "M7 4.5h2V7h2.5v2H9v2.5H7V9H4.5V7H7z",
     "sterenn-web-filter-symbolic": SHIELD + "M10.3 5.3l1.4 1.4-4.45 4.45-2.7-2.7 1.4-1.4 1.3 1.3z",
+    "sterenn-automatic-updates-symbolic":
+    "M1.15 6.54A7 7 0 0 1 11.29 1.82L12.23 0.05L14.35 4.58L9.41 5.35L10.35 3.59A5 5 0 0 0 3.11 6.96z"
+    "M14.85 9.46A7 7 0 0 1 4.71 14.18L3.77 15.95L1.65 11.42L6.59 10.65L5.65 12.41A5 5 0 0 0 12.89 9.04z",
 }
 
 

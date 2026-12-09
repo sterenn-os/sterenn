@@ -124,6 +124,7 @@ impl Page {
             ),
         ];
         // Downloading: the progress row under it says how far
+        let mut command = None;
         if self.progress.is_none() {
             row.push(if self.busy == Some(Busy::Downloading) {
                 widget::progress_bar::indeterminate_circular().into()
@@ -135,12 +136,16 @@ impl Page {
                 } else {
                     widget::button::standard(tr("Download"))
                 };
+                command = Job::Download.terminal();
                 download
                     .on_press_maybe(self.busy.is_none().then_some(Message::Download))
                     .into()
             });
         }
-        Some(settings::item_row(row).spacing(space_s).into())
+        Some(crate::tools_details::with_command(
+            settings::item_row(row).spacing(space_s),
+            command,
+        ))
     }
 }
 

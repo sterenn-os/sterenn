@@ -502,7 +502,7 @@ impl Page {
                     .into(),
             )
         };
-        disk = disk.add(
+        disk = disk.add(crate::tools_details::with_command(
             settings::item_row(vec![
                 state_icon("tool-brush-symbolic", false),
                 label(
@@ -512,7 +512,8 @@ impl Page {
                 clean,
             ])
             .spacing(space_s),
-        );
+            "ujust clean-system",
+        ));
 
         // Trash
         let trash_caption = if state.trash == 0 {
@@ -600,6 +601,7 @@ impl Page {
             }
         };
         // All there: a green tick
+        let mut command = None;
         let mut apps_row = vec![
             standing_icon(if state.missing.is_empty() {
                 Standing::Good
@@ -618,6 +620,8 @@ impl Page {
                     .into(),
             );
         } else if !state.missing.is_empty() {
+            // The default apps the first boot installs (99-tests.sh)
+            command = Some("ujust reset-default-apps");
             apps_row.push(crate::common::admin_only(
                 widget::button::standard(tr("Reinstall"))
                     .on_press_maybe(idle.then_some(Message::Reinstall))
@@ -625,7 +629,10 @@ impl Page {
             ));
         }
         settings::section()
-            .add(settings::item_row(apps_row).spacing(space_s))
+            .add(crate::tools_details::with_command(
+                settings::item_row(apps_row).spacing(space_s),
+                command,
+            ))
             .into()
     }
 
@@ -635,7 +642,8 @@ impl Page {
         let mut system = settings::section();
         // Firmware
         if state.firmware_app {
-            system = system.add(
+            // (the same updates, from fwupd, which GNOME Firmware lists)
+            system = system.add(crate::tools_details::with_command(
                 settings::item_row(vec![
                     state_icon("application-x-firmware-symbolic", false),
                     two_lines(
@@ -647,7 +655,8 @@ impl Page {
                         .into(),
                 ])
                 .spacing(space_s),
-            );
+                "ujust update-firmware",
+            ));
         }
         system.into()
     }

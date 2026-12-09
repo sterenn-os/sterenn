@@ -8,7 +8,7 @@ In **Control Center**, **For experienced users**, at the bottom of the menu, gat
 
 !shot experienced | For experienced users: technical details, early features, an older version, firmware settings, virtual machines, development tools and FlatPark. | For experienced users, in Control Center.
 
-- **Show technical details** adds the matching `ujust` command at the bottom of each tool, and the exact version and the update log to **Update**.
+- **Show technical details** shows the matching `ujust` command when the pointer rests on a setting that has one, and adds the exact version and the update log to **Update**, under its **Technical details** button.
 - **Firmware settings (BIOS/UEFI)** restarts into the computer's own settings: boot order, virtualization, Secure Boot.
 - **Virtual machines** installs virt-manager, to run Windows or another Linux in a window.
 - **FlatPark** adds apps from outside Flathub to COSMIC Store. They are less checked: it is off by default.

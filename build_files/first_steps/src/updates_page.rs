@@ -184,6 +184,22 @@ impl Job {
         }
     }
 
+    /// The same in a terminal, shown on hover with the technical details
+    /// (tools_details::with_command). None when no command does just that:
+    /// Go back also sets aside the version it leaves, so that the updates
+    /// do not bring it back, which `bootc rollback` alone does not.
+    fn terminal(&self) -> Option<&'static str> {
+        match self {
+            // The same update, uupd (build_files/20-cosmic.sh)
+            Job::Download => Some("ujust update"),
+            Job::Early(true) => Some("ujust switch-channel testing"),
+            Job::Early(false) => Some("ujust switch-channel stable"),
+            // (it asks whether to turn them on or off)
+            Job::Automatic(_) => Some("ujust toggle-updates"),
+            Job::Check | Job::Rollback | Job::CancelRollback | Job::Keep | Job::Pin(_) => None,
+        }
+    }
+
     fn message(&self) -> Message {
         match self {
             Job::Check => Message::CheckNow,

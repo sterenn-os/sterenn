@@ -1,17 +1,27 @@
 // Control Center: "Show technical details" (For experienced users), this
-// account's choice: the ujust command under each tool (tools_view.rs), the
-// version's number on Update's tile (overview.rs), the exact version and
-// the update log on Update's page (updates_details.rs). Off by default, as
-// most people never need them; kept as an empty file in the account's
-// settings folder.
+// account's choice: the command that does the same as a row, under it on
+// hover (with_command), the version's number on Update's tile
+// (overview.rs), the exact version and the update log on Update's page
+// (updates_details.rs). Off by default, as most people never need them;
+// kept as an empty file in the account's settings folder.
 
 use super::*;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const TEXTS: &[&str] = &[
     "Show technical details",
-    "The ujust commands, the exact versions and the update log.",
+    "The ujust commands on hover, the exact versions and the update log.",
+    "In a terminal:",
 ];
+
+/// Whether the rows show their command: the pages read it as they read
+/// the theme, rather than each keeping a copy of App::details
+static COMMANDS: AtomicBool = AtomicBool::new(false);
+
+/// After a moment: a row is a large target, the pointer crossing the page
+/// does not light up every row it passes
+const COMMAND_DELAY: std::time::Duration = std::time::Duration::from_millis(400);
 
 fn file() -> PathBuf {
     system::config_dir().join("sterenn-tools/technical-details")
@@ -20,6 +30,39 @@ fn file() -> PathBuf {
 /// Whether this account shows them
 pub fn shown() -> bool {
     file().exists()
+}
+
+/// Whether this window shows them: this account's choice, never on a
+/// child's account (read once, when the window opens)
+pub(super) fn load() -> bool {
+    let on = shown() && !tools_account::child();
+    COMMANDS.store(on, Ordering::Relaxed);
+    on
+}
+
+/// A row and, with the technical details shown, the command that does
+/// the same in a terminal, in a tooltip under the row while the pointer
+/// is on it. Only a command that does what the row's control does: a row
+/// without one shows nothing (docs/interface.md).
+pub fn with_command<'a, M: 'a>(
+    row: impl Into<Element<'a, M>>,
+    command: impl Into<Option<&'static str>>,
+) -> Element<'a, M> {
+    let row = row.into();
+    let Some(command) = command.into() else {
+        return row;
+    };
+    if !COMMANDS.load(Ordering::Relaxed) {
+        return row;
+    }
+    let tip = widget::row::with_capacity(2)
+        .spacing(theme::spacing().space_xxs)
+        .align_y(Alignment::Center)
+        .push(dim_caption(tr("In a terminal:")))
+        .push(text::monotext(command).size(13));
+    widget::tooltip(row, tip, widget::tooltip::Position::Bottom)
+        .delay(COMMAND_DELAY)
+        .into()
 }
 
 /// Shows them, or not, from now on for this account
@@ -46,7 +89,8 @@ impl App {
             common::state_icon("view-reveal-symbolic", false),
             common::label(
                 tr("Show technical details"),
-                tr("The ujust commands, the exact versions and the update log.").to_owned(),
+                tr("The ujust commands on hover, the exact versions and the update log.")
+                    .to_owned(),
             ),
             widget::toggler(self.details)
                 .on_toggle(Message::Details)
@@ -64,7 +108,10 @@ impl App {
     /// saved: said in the dialog of what did not work, as in every tool.
     pub(super) fn set_details(&mut self, on: bool) {
         match set(on) {
-            Ok(()) => self.details = on,
+            Ok(()) => {
+                self.details = on;
+                COMMANDS.store(on, Ordering::Relaxed);
+            }
             Err(error) => self.cards.push(
                 Failed::new(
                     tr("Show technical details"),
