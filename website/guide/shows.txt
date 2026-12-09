@@ -44,6 +44,8 @@ parental-history         History; Most used applications; Average; !No limits
 parental-checkup         Family check-up; No backup of the family; Passwords; Computer start
 parental-more-time       More time for Tom; 15 min; No limit; will close at; A parent confirms
 parental-code            Parental code; To give 30 min to Tom; A parent types their code
+parental-ask             asks for a site; scratch.mit.edu; Request sent; A parent will see it when they log in
+parental-requests        Child accounts; asks for scratch.mit.edu; Refuse
 parental-time-left       min left; Your session closes at; Ask for more time
 parental-time-over       Time over by; Your session stays open; Ask for more time
 parental-warning         5 min left; Save your work

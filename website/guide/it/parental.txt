@@ -119,8 +119,12 @@ Hai dimenticato il codice o ne vuoi un altro? Fai clic su **Modifica…** accant
 ## Quando un bambino chiede un sito o un'app {#ask | Una richiesta}
 Quando il computer rifiuta un sito che non è tra i **Siti consentiti**, o un'app che non hai spuntato, il suo messaggio propone **Chiedi a un genitore**. Il bambino ci fa clic: la richiesta parte, senza password.
 
+!shot parental-ask | Tom chiede un sito: scratch.mit.edu, che non è tra i siti consentiti su questo account, Richiesta inviata, poi Chiudi e Consenti oggi. | La richiesta del bambino, sul suo schermo.
+
 - Sei accanto al bambino? Nella stessa finestra, **Consenti oggi** apre il sito o l'app fino a mezzanotte, con il codice genitori o la tua password.
 - Altrimenti, la richiesta ti aspetta. In alto in **Controllo parentale**, una scheda mostra la più vecchia: fai clic su **Rifiuta**, o su **Consenti…** poi **Oggi** (fino a mezzanotte) o **Sempre** (il sito o l'app si aggiunge agli elenchi del bambino). La richiesta successiva prende allora il suo posto. Anche il **Centro di controllo** le mostra, sulla riga **Controllo parentale**, e una notifica ti avvisa quando accedi.
+
+!shot parental-requests | La pagina iniziale di Controllo parentale: Léa chiede scratch.mit.edu, con Rifiuta e Consenti…, sopra gli account per bambini. | La richiesta di un bambino, in alto in Controllo parentale.
 
 Il bambino viene avvisato della tua risposta. **Annulla**, subito dopo **Rifiuta**, rimette la richiesta in attesa. Aspettano al massimo dieci richieste per bambino, e un sito rifiutato non si può richiedere di nuovo lo stesso giorno. Quello che è stato consentito fino a mezzanotte compare nella scheda **Cronologia**, sotto **Consentito fino a mezzanotte**.
 

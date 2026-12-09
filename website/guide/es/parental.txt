@@ -119,8 +119,12 @@ Tras 3 códigos o contraseñas incorrectos, hay que esperar antes de volver a in
 ## Cuando un niño pide un sitio web o una aplicación {#ask | Una solicitud}
 Cuando el ordenador rechaza un sitio que no está en los **Sitios permitidos**, o una aplicación que no marcaste, su mensaje trae **Pedir permiso**. El niño hace clic: la solicitud se envía, sin contraseña.
 
+!shot parental-ask | Tom pide un sitio web: scratch.mit.edu, que no está entre los sitios permitidos en esta cuenta, Solicitud enviada, luego Cerrar y Permitir hoy. | La solicitud del niño, en su pantalla.
+
 - ¿Estás junto al niño? En la misma ventana, **Permitir hoy** abre el sitio o la aplicación hasta medianoche, con el código parental o tu contraseña.
 - Si no, la solicitud te espera. Arriba en **Control parental**, una tarjeta muestra la más antigua: haz clic en **Rechazar**, o en **Permitir…** y luego **Hoy** (hasta medianoche) o **Siempre** (el sitio o la aplicación se añade a las listas del niño). La siguiente solicitud ocupa entonces su lugar. El **Centro de control** también las muestra, en la línea **Control parental**, y una notificación te avisa al iniciar sesión.
+
+!shot parental-requests | El inicio de Control parental: Léa pide scratch.mit.edu, con Rechazar y Permitir…, encima de las cuentas infantiles. | La solicitud de un niño, arriba en Control parental.
 
 El niño recibe tu respuesta. **Deshacer**, justo después de **Rechazar**, vuelve a poner la solicitud en espera. Esperan como mucho diez solicitudes por niño, y un sitio rechazado no se puede volver a pedir el mismo día. Lo permitido hasta medianoche aparece en la pestaña **Historial**, en **Permitido hasta medianoche**.
 

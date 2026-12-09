@@ -119,8 +119,12 @@ Esqueceu o código ou quer outro? Clique em **Alterar…** ao lado de **Código 
 ## Quando uma criança pede um site ou um aplicativo {#ask | Um pedido}
 Quando o computador recusa um site que não está nos **Sites permitidos**, ou um aplicativo que você não marcou, a mensagem traz **Pedir a um responsável**. A criança clica: o pedido é enviado, sem senha.
 
+!shot parental-ask | Tom pede um site: scratch.mit.edu, que não está entre os sites permitidos nesta conta, Pedido enviado, depois Fechar e Permitir hoje. | O pedido da criança, na tela dela.
+
 - Você está ao lado da criança? Na mesma janela, **Permitir hoje** abre o site ou o aplicativo até a meia-noite, com o código dos responsáveis ou a sua senha.
 - Se não, o pedido espera por você. No alto do **Controle parental**, um cartão mostra o mais antigo: clique em **Recusar**, ou em **Permitir…** e depois **Hoje** (até a meia-noite) ou **Sempre** (o site ou o aplicativo entra nas listas da criança). O pedido seguinte toma então o seu lugar. A **Central de controle** também os mostra, na linha **Controle parental**, e uma notificação avisa você quando entra na conta.
+
+!shot parental-requests | O início do Controle parental: Léa pede scratch.mit.edu, com Recusar e Permitir…, acima das contas infantis. | O pedido de uma criança, no alto do Controle parental.
 
 A criança fica sabendo da sua resposta. **Desfazer**, logo depois de **Recusar**, coloca o pedido de volta. No máximo dez pedidos esperam por criança, e um site recusado não pode ser pedido de novo no mesmo dia. O que foi permitido até a meia-noite aparece na aba **Histórico**, em **Permitido até a meia-noite**.
 
