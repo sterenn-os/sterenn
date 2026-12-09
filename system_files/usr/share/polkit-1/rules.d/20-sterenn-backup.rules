@@ -1,0 +1,13 @@
+// The family backup (Control Center, Protect your files): an administrator
+// measures the accounts' files before choosing who is in the copy, and
+// starts or stops a copy, without typing a password. Nothing is shown of
+// the files themselves, and nothing changes.
+polkit.addRule(function (action, subject) {
+    if ((action.id === "io.github.sterenn_os.backup.sizes"
+            || action.id === "io.github.sterenn_os.backup.now"
+            || action.id === "io.github.sterenn_os.backup.stop")
+            && subject.isInGroup("wheel") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

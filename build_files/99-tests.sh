@@ -530,6 +530,7 @@ command -v fusermount >/dev/null
 command -v fusermount3 >/dev/null
 systemctl --global is-enabled sterenn-appimage-update.timer
 systemctl --global is-enabled sterenn-housekeeping.timer
+systemctl --global is-enabled sterenn-backup-notice.path
 # The Games folder, made at login, and the icons Files shows for it and for
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder
@@ -859,6 +860,33 @@ for mode in clean disks driver-key hostname tablet-driver asus; do
 done
 if /usr/libexec/sterenn-tools-helper clean everything 2>/dev/null; then
     echo "sterenn-tools-helper accepted unknown arguments"; exit 1
+fi
+# The family backup (Protect your files): its service as root, started by
+# its drive's udev rule and a timer, restic and fusermount3 for the copies
+# opened in Files, one polkit action per argument of the service
+test -x /usr/libexec/sterenn-backup
+command -v restic fusermount3 >/dev/null
+systemd-analyze verify sterenn-backup.service sterenn-backup-daily.service sterenn-backup.timer
+systemctl is-enabled sterenn-backup.timer
+grep -q 'TEST=="/var/lib/sterenn/backup/disks/$env{ID_FS_UUID}"' /usr/lib/udev/rules.d/90-sterenn-backup.rules
+grep -q '<annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>' \
+    /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy
+for mode in sizes set-up who password now stop renew dates open close; do
+    grep -qx "    <annotate key=\"org.freedesktop.policykit.exec.argv1\">${mode}</annotate>" \
+        /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy
+done
+# Wrong arguments are refused before anything runs; without a backup set
+# up, a copy does nothing
+for args in "set-up ../sda1 password family" "set-up 1234-ABCD maybe family" \
+    "set-up 1234-ABCD password family -x" "who family ../root" "open lea --help" "open lea 12;34567"; do
+    # shellcheck disable=SC2086 # each case is split into its arguments
+    if /usr/libexec/sterenn-backup ${args} 2>/dev/null; then
+        echo "sterenn-backup accepted: ${args}"; exit 1
+    fi
+done
+/usr/libexec/sterenn-backup run
+if /usr/libexec/sterenn-backup due; then
+    echo "sterenn-backup is due without being set up"; exit 1
 fi
 # Other disks (Tools, Other disks): only "UUID=on|off" changes; the computer's
 # name (What's inside): only a hostname, without dots. NTFS disks are opened

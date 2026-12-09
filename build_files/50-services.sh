@@ -16,6 +16,7 @@ systemctl enable \
     sterenn-user-defaults.service \
     sterenn-root-mount-options.service \
     sterenn-signed-updates.timer \
+    sterenn-backup.timer \
     flatpak-nuke-fedora.service \
     flatpak-preinstall.service \
     input-remapper.service \
@@ -70,6 +71,10 @@ systemctl --global enable sterenn-appimage-update.timer
 # Files trashed more than 30 days ago go, and a notification warns when the
 # disk is almost full (Control Center turns both off)
 systemctl --global enable sterenn-housekeeping.timer
+
+# A parent's session tells at once when a copy of the family backup found
+# its drive full
+systemctl --global enable sterenn-backup-notice.path
 
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)

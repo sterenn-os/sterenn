@@ -1,0 +1,4 @@
+# The family backup's drive plugged in: a copy (sterenn-backup.service).
+# Only the drive a parent chose in Control Center, whose filesystem id names
+# a file in /var/lib/sterenn/backup/disks.
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="?*", TEST=="/var/lib/sterenn/backup/disks/$env{ID_FS_UUID}", TAG+="systemd", ENV{SYSTEMD_WANTS}+="sterenn-backup.service"

@@ -1,0 +1,11 @@
+# The family backup's copy of the day, while its drive stays plugged in:
+# started every hour by sterenn-backup.timer, it copies only when the last
+# copy is a day old (sterenn-backup due).
+[Unit]
+Description=Family backup, once a day
+ConditionPathExists=/var/lib/sterenn/backup/config.json
+
+[Service]
+Type=oneshot
+ExecCondition=/usr/libexec/sterenn-backup due
+ExecStart=/usr/bin/systemctl start --no-block sterenn-backup.service

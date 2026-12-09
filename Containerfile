@@ -40,6 +40,7 @@ COPY --chown=0:0 --from=helpers /tour/sterenn-tools /system_files/sterenn/usr/li
 COPY --chown=0:0 --from=helpers /tour/sterenn-parental-controls /system_files/sterenn/usr/libexec/sterenn-parental-controls
 COPY --chown=0:0 --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
 COPY --chown=0:0 --from=helpers /tour/sterenn-family-folder /system_files/sterenn/usr/libexec/sterenn-family-folder
+COPY --chown=0:0 --from=helpers /tour/sterenn-backup /system_files/sterenn/usr/libexec/sterenn-backup
 COPY --chown=0:0 --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so
 COPY --chown=0:0 --from=helpers /tour/THIRD-PARTY.txt /system_files/sterenn/usr/share/licenses/sterenn-os/THIRD-PARTY.txt
 COPY LICENSE /system_files/sterenn/usr/share/licenses/sterenn-os/LICENSE
