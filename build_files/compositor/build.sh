@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 # Rebuilds Fedora's cosmic-comp package (the COSMIC compositor, also used by
-# the login screen) with the three changes below, from the same source
+# the login screen) with the four changes below, from the same source
 # package and build flags as Fedora. Runs in a Fedora container of the same
 # release as the image; the binary is written to /out and installed by
 # build_files/23-compositor.sh.
@@ -10,7 +10,7 @@
 # "TODO use a theme neutral color" upstream), a gray flash between the black
 # boot screen and the wallpaper at startup and at each login. Black continues
 # the boot screen instead. Goes when upstream's color is black or the theme's.
-# The other two changes are told above their code.
+# The other three changes are told above their code.
 set -euox pipefail
 
 TOPDIR=/rpmbuild
@@ -94,6 +94,43 @@ after = ("                // Sterenn OS: without a graphics card, the software r
 text = open(path, encoding="utf-8").read()
 if text.count(before) != 1:
     sys.exit(f"{path}: the offscreen renderer's line to replace was found {text.count(before)} times, not once")
+open(path, "w", encoding="utf-8").write(text.replace(before, after))
+PY
+
+# Captures in a virtual machine with 3D (virgl, as GNOME Boxes and
+# virt-manager offer): the workspaces overview allocates its capture buffers
+# on the virtual graphics card, which calls them linear, while the
+# compositor only takes buffers there without a stated layout. It refuses
+# them and cuts the overview off (zwp_linux_buffer_params_v1 error 7), which
+# then never shows. On virgl, captures are offered in shared memory only, as
+# without 3D. Goes when upstream takes these buffers.
+python3 - "${src}/src/wayland/handlers/image_copy_capture/mod.rs" <<'PY'
+import sys
+path = sys.argv[1]
+before = """    if let Some(node) = EGLDevice::device_for_display(renderer.egl_context().display())
+        .ok()
+        .and_then(|device| device.try_get_render_node().ok().flatten())
+    {"""
+after = """    // Sterenn OS: shared memory only on virgl (virtual machines with 3D),
+    // whose capture buffers cannot be imported back
+    let virgl = std::borrow::BorrowMut::<GlesRenderer>::borrow_mut(renderer)
+        .with_context(|gl| unsafe {
+            std::ffi::CStr::from_ptr(
+                gl.GetString(smithay::backend::renderer::gles::ffi::RENDERER)
+                    as *const std::ffi::c_char,
+            )
+            .to_bytes()
+            .starts_with(b"virgl")
+        })
+        .unwrap_or(false);
+    if let Some(node) = EGLDevice::device_for_display(renderer.egl_context().display())
+        .ok()
+        .and_then(|device| device.try_get_render_node().ok().flatten())
+        .filter(|_| !virgl)
+    {"""
+text = open(path, encoding="utf-8").read()
+if text.count(before) != 1:
+    sys.exit(f"{path}: the capture constraints' lines to replace were found {text.count(before)} times, not once")
 open(path, "w", encoding="utf-8").write(text.replace(before, after))
 PY
 

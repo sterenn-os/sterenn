@@ -156,12 +156,14 @@ changes to COSMIC no longer fitting the new code:
   `build_files/filemanager/patch.py`). Each replacement must match exactly
   once. The build log names the one that no longer matches: update its
   "before" text to the new code.
-- **Compositor** (`build_files/compositor/build.sh`): three changes, the
-  background color shown before the wallpaper (`CLEAR_COLOR`) and two for
-  screens drawn without a graphics card. If one no longer matches, update
-  its "before" text to the new code; drop it once COSMIC does the same (each
-  change says when). The VM test of the workspaces overview proves the last
-  two.
+- **Compositor** (`build_files/compositor/build.sh`): four changes, the
+  background color shown before the wallpaper (`CLEAR_COLOR`), two for
+  screens drawn without a graphics card and one for virtual machines with 3D
+  (virgl). If one no longer matches, update its "before" text to the new
+  code; drop it once COSMIC does the same (each change says when). The VM
+  test of the workspaces overview proves the two without a graphics card.
+  The test VM has no 3D: check the virgl one in a VM with 3D acceleration
+  (the workspaces overview must open) before dropping it.
 - **Our apps** (`build_files/first_steps`) follow the libcosmic revision of
   the new COSMIC. Fix what `cargo clippy --all-targets -- -D warnings` and
   `cargo test` report.
