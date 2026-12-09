@@ -166,7 +166,7 @@ rm -rf "/tmp/${NERD_FONTS_ASSET}" /tmp/nerd-fonts.sha256 /tmp/nerd-fonts
 # Starship (shell prompt), official binary of a pinned release (updated by
 # Renovate), checked against the SHA-256 published with that release
 STARSHIP_REPO="https://github.com/starship/starship"
-STARSHIP_VERSION="v1.27.0"
+STARSHIP_VERSION="v1.28.0"
 STARSHIP_ASSET="starship-x86_64-unknown-linux-gnu.tar.gz"
 STARSHIP_URL="${STARSHIP_REPO}/releases/download/${STARSHIP_VERSION}/${STARSHIP_ASSET}"
 curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "/tmp/${STARSHIP_ASSET}" "${STARSHIP_URL}"
