@@ -1252,6 +1252,10 @@ msgstr "Video"
 msgid "Web apps"
 msgstr "App web"
 
+#. The web apps' folder in the App Library: its button shows one short line
+msgid "App Library folder|Web apps"
+msgstr "App web"
+
 msgid "WhatsApp, Netflix, Gmail…"
 msgstr "WhatsApp, Netflix, Gmail…"
 
