@@ -106,8 +106,9 @@ RUN /compositor/build.sh
 FROM scratch AS compositor
 COPY --from=compositor-build /out /
 
-# COSMIC Store, rebuilt from Fedora's source package with FlatPark as a
-# recommended source, off by default (see build_files/store/patch.py)
+# COSMIC Store, rebuilt from Fedora's source package with the system-wide
+# Flathub and COSMIC Flatpak shown as included and FlatPark as a recommended
+# source, off by default (see build_files/store/patch.py)
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS store-build
 COPY build_files/store /store
 ENV CARGO_CACHE_DIR=/cargo

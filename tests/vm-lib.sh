@@ -845,6 +845,15 @@ desktop_tour() {
             sleep 3
         fi
         screenshot "${SHOTS}/${name}"
+        # COSMIC Store's software sources, from its gear button (the window
+        # is centered): Flathub and COSMIC Flatpak, system-wide, are shown
+        # as included, FlatPark can be added (build_files/store/patch.py)
+        if [[ "${name}" == 06-store ]]; then
+            pointer 1327 158 click
+            park_pointer
+            sleep 3
+            screenshot "${SHOTS}/06-store-sources"
+        fi
         # The workspaces overview again, with a window in it: on a screen
         # drawn by the processor, as in this VM, window captures need the
         # compositor change in build_files/compositor/build.sh
