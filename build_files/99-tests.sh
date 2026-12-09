@@ -665,6 +665,7 @@ rpm -q cups cups-pk-helper foomatic-db-ppds system-config-printer hplip \
     gnome-disk-utility papers-thumbnailer gnome-epub-thumbnailer cabextract
 systemctl is-enabled cups.socket
 systemctl is-enabled fwupd-refresh.timer
+[[ "$(systemctl is-enabled passim.service || true)" == masked ]]
 systemctl is-enabled avahi-daemon.service
 # Printers are added without the terminal: Print Settings
 # (system-config-printer, through cups-pk-helper) is in the app list

@@ -50,6 +50,10 @@ systemctl enable \
 # say when a device has one. Fedora turns it on for its server editions only:
 # on Workstation, GNOME Software does it.
 systemctl enable fwupd-refresh.timer
+# Passim, fwupd's cache for the computers of the same network, listens on
+# every network the computer joins (port 27500, announced over mDNS) once
+# fwupd has started it. The firmware lists still come from the LVFS.
+systemctl mask passim.service
 
 # podman.socket: rootless Docker-compatible API, used by the docker CLI through
 # the "podman" context (user-setup hook 30-docker-podman.sh)
