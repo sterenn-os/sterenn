@@ -113,6 +113,10 @@ EVERYDAY_PACKAGES=(
     # never ran. Going back to the Flatpak once COSMIC has it means moving the
     # settings too (dconf /org/gnome/deja-dup/ -> the Flatpak's keyfile).
     deja-dup
+    # The family backup (Control Center > Protect your files) copies with
+    # restic (above); fusermount3 opens one of its copies in Files (restic
+    # mount)
+    fuse3
     # Phones and cameras plugged in, in COSMIC Files: Android (MTP), iPhone
     # and iPad (AFC, through usbmuxd and libimobiledevice above) and cameras
     # (PTP, also an iPhone's photos)

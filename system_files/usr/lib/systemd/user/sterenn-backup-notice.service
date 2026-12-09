@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell a parent when the family backup's drive is full
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# Nothing in a session that is not an administrator's; else at most one
+# notification, then waits for its button
+ExecStart=/usr/libexec/sterenn-tools --backup-ended
+TimeoutStartSec=1h

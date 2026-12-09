@@ -15,16 +15,16 @@ pub type Steps = &'static [(&'static str, &'static str)];
 
 pub const BACKUP: Steps = &[
     (
-        "Choose where the copies go",
-        "A USB drive or a disk left plugged in, a shared folder on your network, Google Drive or OneDrive.",
+        "Plug in a USB drive",
+        "An external drive or a large enough key. What it holds stays where it is.",
     ),
     (
-        "Choose it in Backups",
-        "The button above opens the Backups app, which guides you.",
+        "Choose who is backed up",
+        "The whole family at first: each account, and the Family folder.",
     ),
     (
         "That’s all",
-        "New copies are then made on their own. A lost or deleted file comes back from the Backups app.",
+        "The copy is made again by itself each time the drive is plugged in, even with no one logged in.",
     ),
 ];
 

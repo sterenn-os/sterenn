@@ -3,7 +3,8 @@
 // `sterenn-tools --housekeeping`, with no window). Files in the trash for
 // more than 30 days are deleted, and one notification warns when the disk
 // is almost full, never in a child's session: the parent sees it in
-// theirs. It also keeps the web apps and their sites' logos up to date.
+// theirs. It also keeps the web apps and their sites' logos up to date,
+// and tells a parent when the family backup needs them (housekeeping_backup.rs).
 //
 // Both are on by default; the Free up space tool turns them off. Off is a
 // file in ~/.config/sterenn/, so nothing is written while they stay on.
@@ -15,6 +16,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 use sterenn_apps::parental_rules;
+
+#[path = "housekeeping_backup.rs"]
+mod backup;
 
 /// Days a file stays in the trash before it is deleted
 pub const TRASH_DAYS: u64 = 30;
@@ -32,6 +36,8 @@ pub const TEXTS: &[&str] = &[
     "The disk is almost full",
     "{} left. Updates and new apps need room.",
     "Free up space",
+    "The backup on “{}” started again",
+    "Its folder was deleted from the drive: the copies made before are lost.",
 ];
 
 fn config(name: &str) -> PathBuf {
@@ -191,10 +197,10 @@ pub fn is_child() -> bool {
     std::env::var("USER").is_ok_and(|user| parental_rules::config_path(&user).exists())
 }
 
-/// One notification, with a button that opens the Free up space tool. Waits
-/// for it to be clicked or closed.
-fn notify(free: u64) {
-    let action = format!("open={}", tr("Free up space"));
+/// One notification, with a button that opens a tool of Control Center.
+/// Waits for it to be clicked or closed.
+fn notify(title: &str, body: &str, button: &str, tool: &str) {
+    let action = format!("open={button}");
     let output = std::process::Command::new("notify-send")
         .args([
             "--app-name",
@@ -204,21 +210,31 @@ fn notify(free: u64) {
             "--action",
             &action,
             "--wait",
-            tr("The disk is almost full"),
-            &fill(
-                tr("{} left. Updates and new apps need room."),
-                &crate::units::size(free),
-            ),
+            title,
+            body,
         ])
         .stdin(std::process::Stdio::null())
         .output();
     match output {
         Ok(output) if String::from_utf8_lossy(&output.stdout).trim() == "open" => {
-            spawn("/usr/libexec/sterenn-tools", &["--tool", "space"]);
+            spawn("/usr/libexec/sterenn-tools", &["--tool", tool]);
         }
         Ok(_) => {}
         Err(error) => eprintln!("notify-send: {error}"),
     }
+}
+
+/// `--housekeeping`, the timer's run; `--backup-ended`, when a copy of the
+/// family backup just ended (sterenn-backup-notice.path)
+pub fn command_line(options: &[String]) -> Option<i32> {
+    if options.iter().any(|arg| arg == "--housekeeping") {
+        return Some(run());
+    }
+    if options.iter().any(|arg| arg == "--backup-ended") {
+        backup::check();
+        return Some(0);
+    }
+    None
 }
 
 /// `sterenn-tools --housekeeping`: the timer's run
@@ -226,6 +242,7 @@ pub fn run() -> i32 {
     crate::webapps::update_older();
     // The popular sites' logos, ready when the Web apps page opens
     crate::webapp_icons::cache_icons();
+    backup::check();
     if trash_auto() {
         let deleted = purge_trash(TRASH_DAYS);
         if deleted > 0 {
@@ -251,7 +268,15 @@ pub fn run() -> i32 {
     if let Err(error) = fs::write(&path, level.to_string()) {
         eprintln!("{}: {error}", path.display());
     }
-    notify(disk.free);
+    notify(
+        tr("The disk is almost full"),
+        &fill(
+            tr("{} left. Updates and new apps need room."),
+            &crate::units::size(disk.free),
+        ),
+        tr("Free up space"),
+        "space",
+    );
     0
 }
 

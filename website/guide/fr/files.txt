@@ -12,24 +12,28 @@ lead: Vos documents et vos photos ne sont que sur cet ordinateur tant que vous n
 - Pour partager des fichiers avec le reste de la famille, voir [Le dossier Famille](../family/#family-folder).
 
 ## Protéger vos fichiers {#backup | Protéger vos fichiers}
-Une copie de vos fichiers sur une clé USB, un autre disque, un dossier partagé sur votre réseau, Google Drive ou OneDrive, refaite toute seule chaque jour : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
+Une copie des fichiers de toute la famille sur un disque USB, refaite toute seule chaque fois qu'il est branché : si l'ordinateur tombe en panne ou est perdu, rien n'est perdu.
 
-1. Choisissez où vont les copies. Une clé USB ou un disque externe : branchez-le et laissez-le branché. Un dossier partagé sur votre réseau (NAS), Google Drive ou OneDrive conviennent aussi.
-2. Ouvrez le **Centre de contrôle**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**.
-3. L'application **Sauvegardes** s'ouvre et vous guide : choisissez où vont les copies, puis lancez la première copie.
+1. Branchez un disque USB : un disque externe, ou une clé assez grande pour les fichiers de tout le monde. Ce qu'il contient déjà reste en place.
+2. Ouvrez le **Centre de contrôle**, puis **Protéger vos fichiers**, et cliquez sur **Mettre en place**. Le mot de passe d'un parent est demandé.
+3. Tout est choisi pour vous : chaque compte, le dossier Famille, et un mot de passe qui protège les copies. Vérifiez, puis cliquez sur **Lancer la première copie**.
 
-!shot backup | Protéger vos fichiers : pas encore en place, avec un bouton Mettre en place, puis trois étapes : choisissez où vont les copies, choisissez-le dans Sauvegardes, c'est tout. | Protéger vos fichiers, dans le Centre de contrôle.
+!shot backup | Protéger vos fichiers une fois en place : les fichiers de la famille sont protégés, puis les lignes pour retrouver des fichiers, voir ce qui est sauvegardé, où vont les copies et le mot de passe de la sauvegarde. | Protéger vos fichiers, dans le Centre de contrôle.
+
+Ensuite, plus rien à faire. Chaque fois que le disque est branché, même sans ouvrir de session, la copie se refait, et une fois par jour tant qu'il reste branché. Quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **Votre ordinateur** vous le dit. Une fois par mois, une partie des copies est relue : si elles sont abîmées, un parent est prévenu, et **Recommencer une sauvegarde** les refait.
+
+> note: **Bon à savoir.** Notez le mot de passe en lieu sûr. Cet ordinateur le garde, mais un autre ordinateur en a besoin pour lire les copies : **Mot de passe de la sauvegarde** l'affiche de nouveau.
+
+Pour copier aussi vos propres fichiers dans un dossier partagé sur votre réseau (NAS), Google Drive ou OneDrive, cliquez sur **Ouvrir** à côté de **Sur le réseau ou en ligne** : l'application **Sauvegardes** vous guide.
 
 !shot backups | L'application Sauvegardes la première fois : un bouton pour créer la première sauvegarde, et un autre pour restaurer une sauvegarde précédente. | Sauvegardes, à la première ouverture.
 
-Les copies suivantes se font ensuite toutes seules. Sur un disque, laissez-le branché, ou rebranchez-le de temps en temps : quand la dernière copie date un peu, la ligne **Protéger vos fichiers** de **Votre ordinateur** vous le dit.
-
-> note: **Bon à savoir.** Les copies peuvent être chiffrées avec un mot de passe : Sauvegardes le demande à la mise en place. Sans ce mot de passe, personne ne peut les lire, vous compris.
-
 ## Récupérer un fichier {#restore | Récupérer un fichier}
 1. Un fichier supprimé va d'abord dans la **Corbeille** : voir [La corbeille](#trash).
-2. Il n'y est plus ? Ouvrez **Sauvegardes**, puis l'onglet **Restaurer**. Si les copies sont sur un disque, branchez-le d'abord.
-3. Choisissez le dossier ou le fichier, le jour de la copie, puis cliquez sur **Restaurer**.
+2. Il n'y est plus ? Branchez le disque de sauvegarde, ouvrez **Protéger vos fichiers** dans le **Centre de contrôle**, puis cliquez sur **Retrouver…**.
+3. Choisissez de qui sont les fichiers et le jour de la copie, puis cliquez sur **Ouvrir dans Fichiers**. La copie s'ouvre telle qu'elle était, et rien n'y change : copiez ce que vous voulez récupérer, puis cliquez sur **Fermer la copie**.
+
+Un parent ouvre les copies de tout le monde, un autre adulte les siennes et celles du dossier Famille. Sous **Autres**, un parent trouve aussi les copies faites sur un autre ordinateur, ou de quelqu'un qui n'est plus sauvegardé : après un changement d'ordinateur, par exemple. Une copie par jour est gardée pendant une semaine, puis une par semaine pendant un mois, puis une par mois pendant un an. Une copie faite avec l'application **Sauvegardes** se récupère depuis son onglet **Restaurer**.
 
 ## La corbeille {#trash}
 Un fichier que vous supprimez va dans la **Corbeille**, dans la barre latérale de Fichiers. Pour le remettre en place, faites un clic droit dessus dans la corbeille, puis **Restaurer depuis la corbeille**.

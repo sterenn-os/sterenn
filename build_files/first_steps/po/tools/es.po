@@ -982,8 +982,6 @@ msgstr "{}: no se pudo cerrar."
 msgid "A copy of your files"
 msgstr "Una copia de tus archivos"
 
-msgid "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online."
-msgstr "Una copia de tus archivos, hecha sola cada día: en una memoria USB, otro disco, tu red o en línea."
 
 msgid "An app that came with Sterenn OS or its look is gone?"
 msgstr "¿Falta una aplicación incluida o el aspecto original?"
@@ -1451,8 +1449,6 @@ msgstr "También: {}"
 msgid "Your files are not protected yet"
 msgstr "Tus archivos aún no están protegidos"
 
-msgid "A copy every day on a USB drive, a disk, your network or online."
-msgstr "Una copia cada día en una memoria USB, un disco, tu red o en línea."
 
 msgid "Your last backup is {} days old"
 msgstr "Tu última copia es de hace {} días"
@@ -1697,11 +1693,7 @@ msgstr "aplicaciones predeterminadas, navegador, correo, email, abrir con, PDF"
 msgid "How it works"
 msgstr "Cómo funciona"
 
-msgid "Your files are protected"
-msgstr "Tus archivos están protegidos"
 
-msgid "Your documents and photos are only on this computer."
-msgstr "Tus documentos y fotos solo están en este ordenador."
 
 msgid "Add or set up"
 msgstr "Añadir o configurar"
@@ -1739,23 +1731,13 @@ msgstr "El controlador propio de Linux funciona con esta tarjeta."
 msgid "No NVIDIA graphics card in this computer: its open driver is already the right one."
 msgstr "Este ordenador no tiene tarjeta gráfica NVIDIA: su controlador libre ya es el adecuado."
 
-msgid "Choose where the copies go"
-msgstr "Elige dónde van las copias"
 
-msgid "A USB drive or a disk left plugged in, a shared folder on your network, Google Drive or OneDrive."
-msgstr "Una memoria USB o un disco que queda conectado, una carpeta compartida en tu red, Google Drive o OneDrive."
 
-msgid "Choose it in Backups"
-msgstr "Elígelo en Copias de seguridad"
 
-msgid "The button above opens the Backups app, which guides you."
-msgstr "El botón de arriba abre la aplicación Copias de seguridad, que te guía."
 
 msgid "That’s all"
 msgstr "Eso es todo"
 
-msgid "New copies are then made on their own. A lost or deleted file comes back from the Backups app."
-msgstr "Las copias nuevas se hacen luego solas. Un archivo perdido o borrado se recupera en la aplicación Copias de seguridad."
 
 msgid "Turn the printer on"
 msgstr "Enciende la impresora"
@@ -2616,6 +2598,369 @@ msgstr "Tabla periódica"
 
 msgid "Flashcards to memorize"
 msgstr "Tarjetas para memorizar"
+
+msgid "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in."
+msgstr "Una copia de los archivos de toda la familia en un disco USB, que se rehace sola cada vez que se conecta."
+
+msgid "A lost or deleted file, as it was on a past day."
+msgstr "Un archivo perdido o borrado, tal como estaba un día pasado."
+
+msgid "An external drive or a large enough key. What it holds stays where it is."
+msgstr "Un disco externo o una memoria bastante grande. Lo que ya contiene se queda donde está."
+
+msgid "Back up now"
+msgstr "Copiar ahora"
+
+msgid "Back up the whole family"
+msgstr "Copiar a toda la familia"
+
+msgid "Backing up…"
+msgstr "Copiando…"
+
+msgid "Choose a date."
+msgstr "Elige una fecha."
+
+msgid "Choose a drive."
+msgstr "Elige un disco."
+
+msgid "Choose who is backed up"
+msgstr "Elige de quién se hacen copias"
+
+msgid "Close the copy"
+msgstr "Cerrar la copia"
+
+msgid "Copy what you want back from it, then close it."
+msgstr "Copia de ella lo que quieras recuperar y luego ciérrala."
+
+msgid "Done"
+msgstr "Hecho"
+
+msgid "Every account and the Family folder, on a USB drive."
+msgstr "Cada cuenta y la carpeta Familia, en un disco USB."
+
+msgid "Everything is chosen for you: check, then start the first copy."
+msgstr "Todo está ya elegido por ti: revisa y lanza la primera copia."
+
+msgid "Family"
+msgstr "Familia"
+
+msgid "Family folder"
+msgstr "Carpeta Familia"
+
+msgid "First copy under way"
+msgstr "Primera copia en curso"
+
+msgid "Free up room on “{}”, or choose another drive."
+msgstr "Libera espacio en «{}» o elige otro disco."
+
+msgid "Friday"
+msgstr "Viernes"
+
+msgid "From when?"
+msgstr "¿De cuándo?"
+
+msgid "Get back…"
+msgstr "Recuperar…"
+
+msgid "Get files back"
+msgstr "Recuperar archivos"
+
+msgid "Getting ready…"
+msgstr "Preparando…"
+
+msgid "Getting the drive ready…"
+msgstr "Preparando el disco…"
+
+msgid "It starts again by itself the next time the drive is plugged in."
+msgstr "Vuelve a empezar sola la próxima vez que se conecte el disco."
+
+msgid "Keep it somewhere safe: it is needed to get your files back on another computer."
+msgstr "Guárdala en un lugar seguro: sirve para recuperar tus archivos en otro ordenador."
+
+msgid "Last copy today at {}."
+msgstr "Última copia hoy a las {}."
+
+msgid "Last copy yesterday at {}."
+msgstr "Última copia ayer a las {}."
+
+msgid "Last copy {} days ago."
+msgstr "Última copia hace {} días."
+
+msgid "Monday"
+msgstr "Lunes"
+
+msgid "No copy of these files yet."
+msgstr "Aún no hay copia de estos archivos."
+
+msgid "No copy yet."
+msgstr "Aún no hay copia."
+
+msgid "Not enough room on this drive: the first copy needs {}."
+msgstr "No hay espacio suficiente en este disco: la primera copia necesita {}."
+
+msgid "Older copies"
+msgstr "Copias más antiguas"
+
+msgid "On the network or online"
+msgstr "En la red o en línea"
+
+msgid "On this computer, it will not be asked again. Write it down somewhere safe: it is needed to get your files back on another computer."
+msgstr "En este ordenador no se volverá a pedir. Anótala en un lugar seguro: sirve para recuperar tus archivos en otro ordenador."
+
+msgid "Once more"
+msgstr "Otra vez"
+
+msgid "Only your files, with the Backups app."
+msgstr "Solo tus archivos, con la aplicación Copias de seguridad."
+
+msgid "Open in Files"
+msgstr "Abrir en Archivos"
+
+msgid "Opening the copy…"
+msgstr "Abriendo la copia…"
+
+msgid "Other backups"
+msgstr "Otras copias"
+
+msgid "Part of the family"
+msgstr "Parte de la familia"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Password of the backup"
+msgstr "Contraseña de la copia"
+
+msgid "Plug in a USB drive"
+msgstr "Conecta un disco USB"
+
+msgid "Plug in the drive “{}”"
+msgstr "Conecta el disco «{}»"
+
+msgid "Plug in the drive “{}”: the copy is made again by itself."
+msgstr "Conecta el disco «{}»: la copia se rehace sola."
+
+msgid "Plug in the drive “{}”: the copy starts by itself."
+msgstr "Conecta el disco «{}»: la copia empieza sola."
+
+msgid "Plugged in by USB"
+msgstr "Conectado por USB"
+
+msgid "Protect with a password"
+msgstr "Proteger con una contraseña"
+
+msgid "Protection"
+msgstr "Protección"
+
+msgid "Reading the copies…"
+msgstr "Leyendo las copias…"
+
+msgid "Saturday"
+msgstr "Sábado"
+
+msgid "Set up the backup"
+msgstr "Configurar la copia de seguridad"
+
+msgid "Start the first copy"
+msgstr "Lanzar la primera copia"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Sunday"
+msgstr "Domingo"
+
+msgid "The Family folder"
+msgstr "La carpeta Familia"
+
+msgid "The Family folder’s copy from {} is open in Files"
+msgstr "La copia de la carpeta Familia del {} está abierta en Archivos"
+
+msgid "The backup drive is full"
+msgstr "El disco de las copias está lleno"
+
+msgid "The backup drive is almost full"
+msgstr "El disco de las copias está casi lleno"
+
+msgid "{} left on “{}”: free up room on it, or choose a bigger drive."
+msgstr "Solo quedan {} libres en «{}»: libera espacio en él o elige un disco más grande."
+
+msgid "The backup drive is full."
+msgstr "El disco de las copias está lleno."
+
+msgid "The backup drive is almost full."
+msgstr "El disco de las copias está casi lleno."
+
+msgid "The backup keeps its password."
+msgstr "La copia mantiene su contraseña."
+
+msgid "The copies are on it."
+msgstr "Las copias están en él."
+
+msgid "The copies could not be read."
+msgstr "No se pudieron leer las copias."
+
+msgid "One copy a day is kept for a week, one a week for a month, one a month for a year."
+msgstr "Se guarda una copia al día una semana, una por semana un mes y una por mes un año."
+
+msgid "The copy is made again by itself each time the drive is plugged in, even with no one logged in."
+msgstr "La copia se rehace sola cada vez que conectas el disco, aunque nadie haya iniciado sesión."
+
+msgid "The documents, photos, settings and game saves of each account. Not the games themselves, the Games folder or the trash."
+msgstr "Los documentos, las fotos, los ajustes y las partidas guardadas de cada cuenta. No los juegos en sí, la carpeta Juegos ni la papelera."
+
+msgid "The drive is not plugged in."
+msgstr "El disco no está conectado."
+
+msgid "The drive is plugged in."
+msgstr "El disco está conectado."
+
+msgid "The drive was unplugged."
+msgstr "El disco se desconectó."
+
+msgid "The family backup has no copy yet"
+msgstr "La copia de la familia aún está vacía"
+
+msgid "The family’s documents and photos are only on this computer."
+msgstr "Los documentos y fotos de la familia solo están en este ordenador."
+
+msgid "The family’s files are protected"
+msgstr "Los archivos de la familia están protegidos"
+
+msgid "The last copy did not work"
+msgstr "La última copia no funcionó"
+
+msgid "The two passwords are not the same."
+msgstr "Las dos contraseñas no coinciden."
+
+msgid "The whole family"
+msgstr "Toda la familia"
+
+msgid "The whole family at first: each account, and the Family folder."
+msgstr "De entrada, toda la familia: cada cuenta y la carpeta Familia."
+
+msgid "This drive already holds a family backup with another password."
+msgstr "Este disco ya tiene una copia de la familia con otra contraseña."
+
+msgid "Thursday"
+msgstr "Jueves"
+
+msgid "Today at {}"
+msgstr "Hoy a las {}"
+
+msgid "Tuesday"
+msgstr "Martes"
+
+msgid "Type a password."
+msgstr "Escribe una contraseña."
+
+msgid "Waiting for a USB drive."
+msgstr "Esperando un disco USB."
+
+msgid "Wednesday"
+msgstr "Miércoles"
+
+msgid "What is backed up"
+msgstr "Lo que se copia"
+
+msgid "What it holds stays where it is."
+msgstr "Lo que ya contiene se queda donde está."
+
+msgid "Where the copies go"
+msgstr "Adónde van las copias"
+
+msgid "Who is backed up"
+msgstr "De quién se hacen copias"
+
+msgid "Who is backed up?"
+msgstr "¿De quién se hacen copias?"
+
+msgid "Whose?"
+msgstr "¿De quién?"
+
+msgid "Without it, anyone who finds the drive can read your files."
+msgstr "Sin ella, quien encuentre el disco puede leer tus archivos."
+
+msgid "Yesterday at {}"
+msgstr "Ayer a las {}"
+
+msgid "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."
+msgstr "Puedes seguir usando el ordenador. Deja el disco conectado: si se retira, la copia seguirá por donde iba."
+
+msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
+msgstr "Tus archivos tal como estaban un día pasado. No se cambia nada: copias lo que quieras recuperar."
+
+msgid "about {} h left"
+msgstr "faltan unas {} h"
+
+msgid "about {} min left"
+msgstr "faltan unos {} min"
+
+msgid "the Family folder"
+msgstr "la carpeta Familia"
+
+msgid "{first} and {last}"
+msgstr "{first} y {last}"
+
+msgid "{weekday}, {date} at {time}"
+msgstr "{weekday} {date} a las {time}"
+
+msgid "{} free of {}"
+msgstr "{} libres de {}"
+
+msgid "{} more"
+msgstr "{} más"
+
+msgid "{}’s copy from {} is open in Files"
+msgstr "La copia de {} del {} está abierta en Archivos"
+
+msgid "{}’s files"
+msgstr "Archivos de {}"
+
+msgid "Others"
+msgstr "Otros"
+
+msgid "{}’s files, from the computer “{}”"
+msgstr "Archivos de {}, del ordenador «{}»"
+
+msgid "The Family folder, from the computer “{}”"
+msgstr "La carpeta Familia, del ordenador «{}»"
+
+msgid "{}’s files, no longer backed up"
+msgstr "Archivos de {}, que ya no tienen copia"
+
+msgid "The Family folder, no longer backed up"
+msgstr "La carpeta Familia, que ya no tiene copia"
+
+msgid "The backup on “{}” started again"
+msgstr "Las copias en «{}» han empezado de nuevo"
+
+msgid "Its folder was deleted from the drive: the copies made before are lost."
+msgstr "Su carpeta se borró del disco: las copias anteriores se han perdido."
+
+msgid "The copies on “{}” are damaged"
+msgstr "Las copias en «{}» están dañadas"
+
+msgid "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside."
+msgstr "Empieza una copia nueva: se vuelve a hacer una primera copia, y las copias dañadas se quedan apartadas en el disco."
+
+msgid "Start a new backup"
+msgstr "Empezar una copia nueva"
+
+msgid "The backup copies are damaged."
+msgstr "Las copias de seguridad están dañadas."
+
+msgid "Checking the copies"
+msgstr "Comprobando las copias"
+
+msgid "Once a month, part of the copies is read again to make sure they are sound."
+msgstr "Una vez al mes, se vuelve a leer una parte de las copias para asegurarse de que están intactas."
+
+msgid "Its format cannot hold the copies. To use it, format it in Disks: this erases what it holds."
+msgstr "Su formato no puede guardar las copias. Para usarlo, formatéalo en Discos: se borra lo que contiene."
+
+msgid "Opened at every startup by Other disks: choose another drive."
+msgstr "Se abre en cada arranque desde Otros discos: elige otro disco."
 
 # The children's requests, on the Parental controls row (tools.rs)
 

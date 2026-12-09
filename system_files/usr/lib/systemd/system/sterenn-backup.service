@@ -1,0 +1,21 @@
+# The family backup (Control Center, Protect your files): every account's
+# files and the Family folder copied to the USB drive a parent chose, with
+# restic. Started when that drive is plugged in (90-sterenn-backup.rules),
+# once a day while it stays (sterenn-backup.timer) and by "Back up now".
+# The drive is mounted in this service's own namespace: no one else sees
+# it. See build_files/first_steps/src/backup.rs.
+[Unit]
+Description=Family backup to a USB drive
+ConditionPathExists=/var/lib/sterenn/backup/config.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-backup run
+# (a copy stopped or cut short says so in the window)
+ExecStopPost=/usr/libexec/sterenn-backup ended
+PrivateMounts=yes
+PrivateTmp=yes
+# The computer stays usable while it copies
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -149,7 +149,7 @@ No alto do início do **Controle parental**, um cartão mostra quantos pontos h�
 
 !shot parental-checkup | A verificação da família: primeiro os pontos a verificar, cada um com seu botão, depois o que está em ordem e a inicialização do computador. | A verificação da família.
 
-Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. Abaixo, a página também mostra o backup dos seus próprios arquivos e lembra que a inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
+Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal. Abaixo, a página também mostra o backup da família e lembra que a inicialização do computador (uma senha do BIOS, sem inicialização por USB) cabe a você configurar: veja [O que o controle parental não consegue impedir](#limits).
 
 ## O que a criança vê {#child-view | O que a criança vê}
 As regras não são surpresa para a criança: o computador as explica com palavras simples.

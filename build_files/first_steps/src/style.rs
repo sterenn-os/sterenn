@@ -54,6 +54,11 @@ pub fn row_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, co
     text::heading(title)
 }
 
+/// The title of a row that cannot be picked, dimmed like its caption
+pub fn dim_title<'a>(title: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
+    text::heading(title).class(theme::Text::Custom(dimmed))
+}
+
 /// A row's caption, dimmed under its title
 pub fn dim_caption<'a>(caption: impl Into<Cow<'a, str>> + 'a) -> widget::Text<'a, cosmic::Theme> {
     text::caption(caption).class(theme::Text::Custom(dimmed))

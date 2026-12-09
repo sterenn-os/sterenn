@@ -63,7 +63,7 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | Package | Builds | Role |
 | --- | --- | --- |
 | root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, library `sterenn_apps` (`lib.rs`) | The three apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
-| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
+| `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
@@ -99,7 +99,7 @@ show parts of several.
 | Menu | Tools | Page |
 | --- | --- | --- |
 | Your computer | Update | `updates_page.rs`, `updates_status.rs`, `update_progress.rs` |
-| | Protect your files | `overview.rs` |
+| | Protect your files (the family backup; Déjà Dup under Other backups) | `tools_backup.rs`, `tools_backup_form.rs` (the set-up and who is backed up), `tools_backup_restore.rs` (Get files back), `tools_backup_view.rs` |
 | | Parental controls | Opens the Parental controls app |
 | | Free up space | `maintenance.rs`, `housekeeping.rs` |
 | | Change computers | `more_transfer.rs`, `transfer.rs` |
@@ -124,7 +124,8 @@ show parts of several.
 | `sterenn-tools --updates` | The window, on Update (the Updates launcher) |
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
-| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) |
+| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session) |
+| `sterenn-tools --backup-ended` | No window: the family backup's warning, at once when a copy ends (a user path unit) |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
 | `sterenn-tools --older` | No window: the older stable versions Update would offer |
@@ -204,6 +205,58 @@ sets all the watches of the unit again at each file made there: with
 `/etc/passwd` in the same unit, the files `useradd` makes in `/etc` would
 hide its change to `/etc/passwd`.
 
+### The family backup (`backup.rs`)
+
+Protect your files, in Control Center, copies the files of every account
+and the Family folder to a USB drive a parent chose, each time it is
+plugged in and once a day while it stays, with or without a session open.
+The copies are restic's, in a folder of their own on the drive
+(`Sterenn backup`): what was on the drive stays. Each account and the
+Family folder are a snapshot of their own, tagged with their name and
+made under this computer's name (restic's host, fixed at set-up: its
+host name and the start of its machine id), so that a copy is found by
+whose it is, then by its date, and two computers can share a drive. Each
+computer's copies of each person are kept one a day for a week, then one
+a week for a month and one a month for a year. Caches, the trash, games
+and the tools that run them (Steam's saves and settings stay), the AI
+assistant's models, containers, virtual machines' disks, and disks'
+images and installers in Downloads are left out (`backup_copy.rs`). When
+the drive has little room left (less than a tenth of the family's files,
+never less than 5 GB), the copies too old go before the copy; under 1 GB,
+no copy starts and the drive is said to be full. When the copies' folder
+was deleted from the drive, a new one is made and the copies start
+again. Once a month, after a copy, a twelfth of the copies is read again
+(`restic check --read-data-subset`): all of them in a year. Damage found
+twice in a row is kept until a parent starts a new backup (`renew`: the
+old folder set aside on the drive, nothing deleted). A parent's session
+tells all three (`housekeeping_backup.rs`). A note in six languages sits
+next to the copies' folder, for whoever opens the drive.
+
+A copy that did not end is tried again by the timer a day after Stop or a
+full drive, three hours after another failure; plugging the drive in and
+Back up now start one at once. `/run/sterenn-backup/copying` is there
+while a copy runs: a copy cut short by a power cut is not shown as under
+way after the restart.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-backup run` | root (`sterenn-backup.service`) | One copy, the drive mounted in the service's own namespace. Started by the drive's udev rule (`90-sterenn-backup.rules`, which knows the drive by the file named after its filesystem id in `/var/lib/sterenn/backup/disks`), by `sterenn-backup.timer` every hour when the last copy is a day old and the next try came (`sterenn-backup due`), and by Back up now |
+| `sterenn-backup` through `pkexec` | root | What Control Center asks: the accounts' sizes, the set-up, who is in the copy, the password, a copy now or stopped, a new backup when the copies are damaged, the dates of someone's copies, one opened in Files and closed |
+
+`/var/lib/sterenn/backup/` holds what was chosen (`config.json`) and where
+the copy stands (`state.json`), which everyone may read: the window, the
+row of Your computer and the parental check-up show them
+(`backup_status.rs`). The password, root's alone (`password`), is never
+asked again on this computer: it opens the copies on another one.
+
+A copy opened in Files is `restic mount`, as root, in a service of its own
+(`sterenn-backup-open-<uid>.service`) bound to the person's session and to
+the drive, in `/run/sterenn-backup/open/<uid>/`, which only that person
+can open. An administrator opens everyone's copies, another adult their
+own and the Family folder's, a child none. An administrator also reaches
+the drive's other copies (Others): another computer's, after a change of
+computer, or of someone this one no longer backs up.
+
 ### Licenses
 
 The apps are under the Apache-2.0 license, like the rest of the repository.
@@ -239,6 +292,7 @@ administrator's password. Each script accepts only the changes it lists
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
 | `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight |
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
+| `sterenn-backup` (in `/usr/libexec`, from `core/`) | Protect your files | The family backup's set-up and who is in it, its password, a copy now or stopped, a new backup (an administrator); someone's copies, listed, opened and closed (each person their own) |
 
 `tests/check-helpers.sh` runs them against stubs and checks that they
 refuse everything else.
@@ -251,11 +305,13 @@ refuse everything else.
 | `sterenn-migrate-defaults.service` | At boot | Brings accounts to the image's new defaults, never over a choice of the user |
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
-| `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning |
+| `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
+| `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
 | `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder (above) |
+| `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |

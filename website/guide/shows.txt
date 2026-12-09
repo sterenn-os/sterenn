@@ -41,7 +41,7 @@ parental-apps            Applications validated by a parent; Family folder; Remo
 parental-apps-list       Applications of Léa; Age suggested by the app store; Firefox; 13+; !0 allowed out of
 parental-internet        Block unsuitable websites; Block social networks; Other blocked sites; Filter exceptions; !No limits
 parental-history         History; Most used applications; Average; !No limits
-parental-checkup         Family check-up; No backup of your files; Passwords; Computer start
+parental-checkup         Family check-up; No backup of the family; Passwords; Computer start
 parental-more-time       More time for Tom; 15 min; No limit; will close at; A parent confirms
 parental-code            Parental code; To give 30 min to Tom; A parent types their code
 parental-time-left       min left; Your session closes at; Ask for more time
@@ -51,7 +51,7 @@ parental-tour-2          Your rules; The disc at the top of the screen; Need mor
 
 # Files
 files                    Documents; Downloads; Trash; Pictures
-tools-backup             Protect your files; Not set up yet; How it works
+tools-backup             Protect your files; The family; are protected; Get files back; What is backed up
 backups                  Create Your First Backup; Restore From a Previous Backup
 tools-space              Free up space; Disk space; Clean up the system; Trash
 tools-disks              Other disks; My Games; Good for a Steam library

@@ -1156,17 +1156,11 @@ msgid "Restart the computer. If it lasts, report the problem."
 msgstr "Reinicie o computador. Se continuar, relate o problema."
 
 # The parent's own backup (Déjà Dup)
-msgid "No backup of your files"
-msgstr "Nenhum backup dos seus arquivos"
 
-msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
-msgstr "Uma cópia num pendrive, na sua rede ou on-line os guarda se o computador quebrar."
 
 msgid "Backup"
 msgstr "Backup"
 
-msgid "Back up…"
-msgstr "Fazer backup…"
 
 msgid "Last copy of your files: today."
 msgstr "Última cópia dos seus arquivos: hoje."
@@ -1299,6 +1293,39 @@ msgstr "{name} pode conectar um celular: fotos, arquivos e notificações dele n
 
 msgid "{}, current choice"
 msgstr "{}, opção atual"
+
+msgid "No backup of the family’s files"
+msgstr "Nenhum backup dos arquivos da família"
+
+msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
+msgstr "Uma cópia em um disco USB os guarda se o computador quebrar. A Central de controle a configura."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "A copy of the family’s files is under way."
+msgstr "Uma cópia dos arquivos da família está em andamento."
+
+msgid "The backup drive is full."
+msgstr "O disco de backup está cheio."
+
+msgid "The backup drive is almost full."
+msgstr "O disco de backup está quase cheio."
+
+msgid "No copy of the family’s files yet."
+msgstr "Ainda não há cópia dos arquivos da família."
+
+msgid "Last copy of the family’s files: today."
+msgstr "Última cópia dos arquivos da família: hoje."
+
+msgid "Last copy of the family’s files: yesterday."
+msgstr "Última cópia dos arquivos da família: ontem."
+
+msgid "Last copy of the family’s files: {} days ago."
+msgstr "Última cópia dos arquivos da família: há {} dias."
+
+msgid "The backup copies are damaged."
+msgstr "As cópias do backup estão danificadas."
 
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
 

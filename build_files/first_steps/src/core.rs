@@ -7,6 +7,7 @@
 // The apps' shared look and code are in sterenn_apps (lib.rs), which hands
 // these modules on.
 
+pub mod backup_files;
 pub mod i18n;
 pub mod network;
 pub mod parental_apps;

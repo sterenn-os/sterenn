@@ -128,6 +128,7 @@ fn alert_captions_fit() {
 fn facts_compare_as_the_tiles_show_them() {
     let facts = |free: u64, backup: u64| Facts {
         backup: Some(Backup::Last(backup)),
+        family: None,
         disk: Some(Disk {
             total: 500_000_000_000,
             used: 500_000_000_000 - free,

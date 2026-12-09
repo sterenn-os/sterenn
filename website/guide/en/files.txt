@@ -12,24 +12,28 @@ lead: Your documents and photos are only on this computer until you keep a copy 
 - To share files with the rest of the family, see [The Family folder](../family/#family-folder).
 
 ## Protect your files {#backup | Protect your files}
-A copy of your files on a USB drive, another disk, a shared folder on your network, Google Drive or OneDrive, made again by itself every day: if the computer breaks or is lost, nothing is lost.
+A copy of the whole family's files on a USB drive, made again by itself each time the drive is plugged in: if the computer breaks or is lost, nothing is lost.
 
-1. Choose where the copies go. A USB drive or an external disk: plug it in and leave it plugged in. A shared folder on your network (NAS), Google Drive or OneDrive work too.
-2. Open **Control Center**, then **Protect your files**, and click **Set up**.
-3. The **Backups** app opens and guides you: choose where the copies go, then start the first copy.
+1. Plug in a USB drive: an external disk, or a key large enough for everyone's files. What it holds stays where it is.
+2. Open **Control Center**, then **Protect your files**, and click **Set up**. It asks for a parent's password.
+3. Everything is chosen for you: every account, the Family folder, and a password that protects the copies. Check, then click **Start the first copy**.
 
-!shot backup | Protect your files: not set up yet, with a Set up button, then three steps: choose where the copies go, choose it in Backups, that's all. | Protect your files, in Control Center.
+!shot backup | Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup. | Protect your files, in Control Center.
+
+Then there is nothing more to do. Each time the drive is plugged in, even with no one logged in, the copy is made again, and once a day while it stays plugged in. When the last copy gets old, the **Protect your files** line of **Your computer** tells you. Once a month, part of the copies is read again: if they are damaged, a parent is told, and **Start a new backup** makes them again.
+
+> note: **Good to know.** Write the password down somewhere safe. This computer keeps it, but another computer needs it to read the copies: **Password of the backup** shows it again.
+
+To copy your own files to a shared folder on your network (NAS), Google Drive or OneDrive as well, click **Open** next to **On the network or online**: the **Backups** app guides you.
 
 !shot backups | The Backups app the first time it opens: a button to create the first backup, and one to restore a previous backup. | Backups, the first time it opens.
 
-New copies are then made on their own. On a drive, leave it plugged in, or plug it in again from time to time: when the last copy gets old, the **Protect your files** line of **Your computer** tells you.
-
-> note: **Good to know.** The copies can be encrypted with a password: Backups asks when you set it up. Without that password, nobody can read them, you included.
-
 ## Get a file back {#restore | Get a file back}
 1. A deleted file goes to the **Trash** first: see [The trash](#trash).
-2. Not there any more? Open **Backups**, then the **Restore** tab. If the copies are on a drive, plug it in first.
-3. Pick the folder or the file, choose the day of the copy, then click **Restore**.
+2. Not there any more? Plug in the backup drive, open **Protect your files** in **Control Center**, then click **Get back…**.
+3. Choose whose files and the day of the copy, then click **Open in Files**. The copy opens as it was, and nothing in it changes: copy what you want back, then click **Close the copy**.
+
+A parent opens everyone's copies, another adult their own and the Family folder's. Under **Others**, a parent also finds the copies made on another computer, or of someone no longer backed up: after changing computers, for example. One copy a day is kept for a week, then one a week for a month, then one a month for a year. A copy made with the **Backups** app comes back from its **Restore** tab.
 
 ## The trash {#trash}
 A file you delete goes to the **Trash**, in the sidebar of Files. To put it back, right-click it in the trash, then **Restore from trash**.

@@ -12,24 +12,28 @@ lead: I tuoi documenti e le tue foto sono solo su questo computer finché non ne
 - Per condividere file con il resto della famiglia, vedi [La cartella Famiglia](../family/#family-folder).
 
 ## Proteggere i tuoi file {#backup | Proteggere i tuoi file}
-Una copia dei tuoi file su una chiavetta USB, un altro disco, una cartella condivisa sulla tua rete, Google Drive o OneDrive, rifatta da sola ogni giorno: se il computer si guasta o va perso, non si perde nulla.
+Una copia dei file di tutta la famiglia su un disco USB, rifatta da sola ogni volta che viene collegato: se il computer si guasta o va perso, non si perde nulla.
 
-1. Scegli dove vanno le copie. Una chiavetta USB o un disco esterno: collegalo e lascialo collegato. Vanno bene anche una cartella condivisa sulla tua rete (NAS), Google Drive o OneDrive.
-2. Apri il **Centro di controllo**, poi **Proteggi i tuoi file**, e fai clic su **Configura**.
-3. Si apre l'app **Backup**, che ti guida: scegli dove vanno le copie, poi avvia la prima copia.
+1. Collega un disco USB: un disco esterno, o una chiavetta abbastanza grande per i file di tutti. Ciò che contiene già resta dov'è.
+2. Apri il **Centro di controllo**, poi **Proteggi i tuoi file**, e fai clic su **Configura**. Viene chiesta la password di un genitore.
+3. È già tutto scelto per te: ogni account, la cartella Famiglia e una password che protegge le copie. Controlla, poi fai clic su **Avvia la prima copia**.
 
-!shot backup | Proteggi i tuoi file: non ancora configurato, con un pulsante Configura, poi tre passi: scegli dove vanno le copie, sceglilo in Backup, è tutto. | Proteggi i tuoi file, nel Centro di controllo.
+!shot backup | Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup. | Proteggi i tuoi file, nel Centro di controllo.
+
+Poi non c'è più niente da fare. Ogni volta che il disco viene collegato, anche senza aprire una sessione, la copia si rifà, e una volta al giorno finché resta collegato. Quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** di **Il tuo computer** te lo dice. Una volta al mese, una parte delle copie viene riletta: se sono danneggiate, un genitore viene avvisato, e **Inizia un nuovo backup** le rifà.
+
+> note: **Buono a sapersi.** Annota la password in un posto sicuro. Questo computer la conserva, ma un altro computer ne ha bisogno per leggere le copie: **Password del backup** la mostra di nuovo.
+
+Per copiare anche i tuoi file in una cartella condivisa sulla tua rete (NAS), su Google Drive o OneDrive, fai clic su **Apri** accanto a **In rete o online**: l'app **Backup** ti guida.
 
 !shot backups | L'app Backup la prima volta che si apre: un pulsante per creare il primo backup e uno per ripristinare un backup precedente. | Backup, la prima volta che si apre.
 
-Le nuove copie si fanno poi da sole. Con una chiavetta o un disco, lascialo collegato, o ricollegalo ogni tanto: quando l'ultima copia diventa vecchia, la riga **Proteggi i tuoi file** di **Il tuo computer** te lo dice.
-
-> note: **Buono a sapersi.** Le copie possono essere cifrate con una password: Backup te lo chiede durante la configurazione. Senza quella password, nessuno può leggerle, nemmeno tu.
-
 ## Recuperare un file {#restore | Recuperare un file}
 1. Un file eliminato va prima nel **Cestino**: vedi [Il cestino](#trash).
-2. Non c'è più? Apri **Backup**, poi la scheda **Ripristina**. Se le copie sono su una chiavetta o un disco, collegalo prima.
-3. Scegli la cartella o il file, il giorno della copia, poi fai clic su **Ripristina**.
+2. Non c'è più? Collega il disco del backup, apri **Proteggi i tuoi file** nel **Centro di controllo**, poi fai clic su **Recupera…**.
+3. Scegli di chi sono i file e il giorno della copia, poi fai clic su **Apri in File**. La copia si apre com'era, e niente cambia: copia ciò che vuoi recuperare, poi fai clic su **Chiudi la copia**.
+
+Un genitore apre le copie di tutti, un altro adulto le sue e quelle della cartella Famiglia. In **Altri**, un genitore trova anche le copie fatte su un altro computer, o di qualcuno non più nel backup: dopo un cambio di computer, per esempio. Si conserva una copia al giorno per una settimana, poi una a settimana per un mese, poi una al mese per un anno. Una copia fatta con l'app **Backup** si recupera dalla sua scheda **Ripristina**.
 
 ## Il cestino {#trash}
 Un file che elimini va nel **Cestino**, nella barra laterale di File. Per rimetterlo al suo posto, fai clic con il tasto destro su di esso nel cestino, poi su **Ripristina dal cestino**.

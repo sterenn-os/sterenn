@@ -79,6 +79,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
+    && install -D -m 0755 /cargo/target/release/sterenn-backup /out/sterenn-backup \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so
 FROM scratch AS tour
 COPY --from=tour-build /out /

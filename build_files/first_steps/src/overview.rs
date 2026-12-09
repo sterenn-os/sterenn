@@ -1,8 +1,8 @@
 // Control Center: what the rows of the menu's pages say for the tools
 // whose facts no page of their own reads (the backups, the disk space, the
-// devices with a firmware update), the search in the header bar, and the
-// "Protect your files" tool. It only reads: nothing changes from here. The
-// pages themselves are in tools_menu.rs.
+// devices with a firmware update), and the search in the header bar. It
+// only reads: nothing changes from here. The pages themselves are in
+// tools_menu.rs, Protect your files in tools_backup.rs.
 //
 // What the rows say is kept in the cache folder: the next window shows it
 // from its first frame while it reads what they say now (rpm-ostree,
@@ -10,9 +10,7 @@
 // it tells changed.
 
 use crate::Tool;
-use crate::common::{
-    Back, Standing, Summary, dim_caption, fill, row_title, standing_icon, tool_icon, two_lines,
-};
+use crate::common::{Back, Summary, dim_caption, fill, row_title, tool_icon};
 use crate::failure::{self, Failed};
 use crate::i18n::tr;
 use crate::maintenance::{self, Disk};
@@ -21,12 +19,12 @@ use crate::updates_status::{Summary as System, shown_version};
 use cosmic::app::Task;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget::{self, settings, text};
+use cosmic::widget::{self, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup as backup};
+use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem, last_backup as backup};
 
 // What the rows said last time, kept for the next window
 #[path = "overview_kept.rs"]
@@ -57,11 +55,13 @@ pub const TEXTS: &[&str] = &[
     "Last backup today.",
     "Last backup yesterday.",
     "Last backup {} days ago.",
+    "Backing up…",
+    "No copy yet.",
+    "The backup drive is full.",
+    "The backup copies are damaged.",
+    "The backup drive is almost full.",
     "{} free",
     "Almost full: {} free.",
-    "Backups",
-    "Your files are protected",
-    "Your documents and photos are only on this computer.",
     "Set up",
     "Open",
     "Version {}",
@@ -80,8 +80,11 @@ const FIRMWARE_STALE: Duration = Duration::from_secs(10 * 60);
 /// with a firmware update on their own, as fwupd takes a moment)
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
-    /// None: Déjà Dup is not installed
+    /// The Backups app's copy of this account (None: the app is not
+    /// installed)
     backup: Option<Backup>,
+    /// The family backup (None: not set up)
+    family: Option<Family>,
     disk: Option<Disk>,
     /// The children's requests waiting for a parent (Parental controls'
     /// files, which only parents read)
@@ -98,7 +101,10 @@ impl PartialEq for Facts {
                 .as_ref()
                 .map(|disk| (crate::units::size(disk.free), almost_full(disk)))
         };
-        self.backup == other.backup && disk(self) == disk(other) && self.requests == other.requests
+        self.backup == other.backup
+            && self.family == other.family
+            && disk(self) == disk(other)
+            && self.requests == other.requests
     }
 }
 
@@ -122,6 +128,8 @@ pub enum Message {
     Apps(usize),
     /// Opens Rename's dialog, over Your computer (handled by the window)
     Rename,
+    /// The family backup's set-up (handled by the window, which opens
+    /// Protect your files on it)
     Backups,
     /// The first steps tour again
     Tour,
@@ -144,10 +152,6 @@ pub struct Page {
     /// Devices with a firmware update (None inside: fwupd did not answer);
     /// None: fwupd's answer is not there yet
     firmware: Option<Option<usize>>,
-    /// Whether Déjà Dup is installed (a file in PATH), known before the
-    /// first frame: without it, Protect your files has no row, from the
-    /// start (a row that goes once the facts are read moves the others)
-    deja_dup: bool,
     /// When fwupd was last asked
     firmware_at: Instant,
     query: String,
@@ -202,6 +206,7 @@ fn read_facts() -> Facts {
         .map_or(0, |now| now.as_secs());
     Facts {
         backup: backup(),
+        family: Family::read(),
         disk: maintenance::disk(),
         requests: sterenn_apps::parental_requests::all_waiting(now).len(),
     }
@@ -213,7 +218,6 @@ impl Page {
             Page {
                 facts: None,
                 firmware: None,
-                deja_dup: crate::system::in_path(DEJA_DUP),
                 firmware_at: Instant::now(),
                 query: String::new(),
                 selected: 0,
@@ -300,15 +304,6 @@ impl Page {
                     Message::Failed,
                 );
             }
-            Message::Backups => {
-                return failure::launch(
-                    DEJA_DUP,
-                    &[],
-                    crate::common::open_title(tr("Backups")),
-                    Message::Backups,
-                    Message::Failed,
-                );
-            }
             Message::Tour => {
                 return failure::launch(
                     crate::TOUR,
@@ -330,7 +325,7 @@ impl Page {
             Message::Failed(failed) => self.failed = Some(*failed),
             Message::Later(tool) => self.put_aside(tool),
             // (tools.rs opens the tool)
-            Message::Go(_) | Message::Apps(_) | Message::Rename => {}
+            Message::Go(_) | Message::Apps(_) | Message::Rename | Message::Backups => {}
         }
         Task::none()
     }
@@ -433,27 +428,10 @@ impl Page {
     /// What the rows of Protect your files and Free up space say
     pub fn summary(&self, tool: Tool) -> Summary {
         let Some(facts) = &self.facts else {
-            return if tool == Tool::Backup && !self.deja_dup {
-                Summary::Hidden
-            } else {
-                Summary::Unknown
-            };
+            return Summary::Unknown;
         };
         match tool {
-            Tool::Backup => match facts.backup {
-                None => Summary::Hidden,
-                Some(Backup::Never) => Summary::Warns(tr("Not set up yet.").to_owned()),
-                Some(Backup::Last(0)) => Summary::Says(tr("Last backup today.").to_owned()),
-                Some(Backup::Last(1)) => Summary::Says(tr("Last backup yesterday.").to_owned()),
-                Some(Backup::Last(days)) => {
-                    let text = fill(tr("Last backup {} days ago."), &days.to_string());
-                    if days > BACKUP_DAYS {
-                        Summary::Warns(text)
-                    } else {
-                        Summary::Says(text)
-                    }
-                }
-            },
+            Tool::Backup => backup_summary(facts),
             Tool::Space => match &facts.disk {
                 Some(disk) if almost_full(disk) => Summary::Warns(fill(
                     tr("Almost full: {} free."),
@@ -464,60 +442,6 @@ impl Page {
             },
             _ => Summary::Unknown,
         }
-    }
-
-    /// Protect your files: where things stand (the Backups app, Déjà Dup,
-    /// and how recent the last backup is), then how it works
-    pub fn backup_view(&self) -> Element<'_, Message> {
-        let space_s = theme::spacing().space_s;
-        let backup = self.facts.as_ref().and_then(|facts| facts.backup.clone());
-        let protected = tr("Your files are protected").to_owned();
-        let (standing, title, caption, button) = match backup {
-            None | Some(Backup::Never) => (
-                Standing::Warns,
-                tr("Not set up yet.").trim_end_matches('.').to_owned(),
-                tr("Your documents and photos are only on this computer.").to_owned(),
-                widget::button::suggested(tr("Set up")),
-            ),
-            Some(Backup::Last(days)) if days > BACKUP_DAYS => (
-                Standing::Warns,
-                fill(tr("Your last backup is {} days old"), &days.to_string()),
-                tr("Plug in the drive your copies go to.").to_owned(),
-                widget::button::suggested(tr("Open")),
-            ),
-            Some(Backup::Last(0)) => (
-                Standing::Good,
-                protected,
-                tr("Last backup today.").to_owned(),
-                widget::button::standard(tr("Open")),
-            ),
-            Some(Backup::Last(1)) => (
-                Standing::Good,
-                protected,
-                tr("Last backup yesterday.").to_owned(),
-                widget::button::standard(tr("Open")),
-            ),
-            Some(Backup::Last(days)) => (
-                Standing::Good,
-                protected,
-                fill(tr("Last backup {} days ago."), &days.to_string()),
-                widget::button::standard(tr("Open")),
-            ),
-        };
-        widget::column::with_capacity(2)
-            .spacing(space_s)
-            .push(
-                settings::section().add(
-                    settings::item_row(vec![
-                        standing_icon(standing),
-                        two_lines(row_title(title).into(), caption),
-                        button.on_press(Message::Backups).into(),
-                    ])
-                    .spacing(space_s),
-                ),
-            )
-            .push(crate::tool_steps::view(crate::tool_steps::BACKUP))
-            .into()
     }
 
     /// The search, in the middle of the header bar (tools.rs): its
@@ -532,20 +456,60 @@ impl Page {
             .into()
     }
 
-    /// Protect your files' button on its row: Set up, or Open the Backups
-    /// app (None: not read yet)
+    /// Protect your files' button on its row: Set up, while nothing backs
+    /// up this account's files (None: the row opens the page)
     pub fn backup_control(&self, suggested: bool) -> Option<Element<'_, Message>> {
-        let backup = self.facts.as_ref()?.backup.as_ref()?;
-        let label = match backup {
-            Backup::Never => tr("Set up"),
-            Backup::Last(_) => tr("Open"),
-        };
+        let facts = self.facts.as_ref()?;
+        if facts.family.is_some() || matches!(facts.backup, Some(Backup::Last(_))) {
+            return None;
+        }
         let button = if suggested {
-            widget::button::suggested(label)
+            widget::button::suggested(tr("Set up"))
         } else {
-            widget::button::standard(label)
+            widget::button::standard(tr("Set up"))
         };
-        Some(button.on_press(Message::Backups).into())
+        Some(crate::common::admin_only(
+            button.on_press(Message::Backups).into(),
+        ))
+    }
+}
+
+/// What Protect your files' row says: the family backup once it is set up,
+/// else the Backups app's copy of this account
+fn backup_summary(facts: &Facts) -> Summary {
+    let days = match (&facts.family, &facts.backup) {
+        (Some(family), _) if family.state.copying => {
+            return Summary::Working(tr("Backing up…").to_owned());
+        }
+        (Some(family), _) if family.damaged() => {
+            return Summary::Warns(tr("The backup copies are damaged.").to_owned());
+        }
+        (Some(family), _) if family.state.problem == Some(Problem::Full) => {
+            return Summary::Warns(tr("The backup drive is full.").to_owned());
+        }
+        (Some(family), _)
+            if family.almost_full() && family.days().is_some_and(|days| days <= BACKUP_DAYS) =>
+        {
+            return Summary::Warns(tr("The backup drive is almost full.").to_owned());
+        }
+        (Some(family), _) => match family.days() {
+            Some(days) => days,
+            None => return Summary::Warns(tr("No copy yet.").to_owned()),
+        },
+        (None, Some(Backup::Last(days))) => *days,
+        (None, _) => return Summary::Warns(tr("Not set up yet.").to_owned()),
+    };
+    match days {
+        0 => Summary::Says(tr("Last backup today.").to_owned()),
+        1 => Summary::Says(tr("Last backup yesterday.").to_owned()),
+        days => {
+            let text = fill(tr("Last backup {} days ago."), &days.to_string());
+            if days > BACKUP_DAYS {
+                Summary::Warns(text)
+            } else {
+                Summary::Says(text)
+            }
+        }
     }
 }
 

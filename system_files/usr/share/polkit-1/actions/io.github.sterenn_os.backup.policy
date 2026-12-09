@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- The family backup (Control Center, Protect your files) runs
+     /usr/libexec/sterenn-backup as root with pkexec: one action per
+     argument (exec.argv1), so that the password prompt says what it is for.
+     Setting it up, changing who is in it, showing its password, starting
+     it again when its copies are damaged: an administrator's password,
+     remembered for a few minutes for the same change (20-sterenn-backup.rules lets an administrator measure the
+     accounts and start or stop a copy without it). Listing, opening and
+     closing copies: anyone at the screen, as the helper lets each person
+     open only their own (an administrator everyone's, a child none). -->
+<policyconfig>
+  <vendor>Sterenn OS</vendor>
+  <vendor_url>https://sterenn-os.org/</vendor_url>
+  <action id="io.github.sterenn_os.backup.sizes">
+    <description>Measure the files of every account</description>
+    <description xml:lang="fr">Mesurer les fichiers de chaque compte</description>
+    <description xml:lang="de">Die Dateien aller Konten messen</description>
+    <description xml:lang="es">Medir los archivos de cada cuenta</description>
+    <description xml:lang="it">Misurare i file di ogni account</description>
+    <description xml:lang="pt_BR">Medir os arquivos de cada conta</description>
+    <message>An administrator's password is required to measure the files of every account</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mesurer les fichiers de chaque compte</message>
+    <message xml:lang="de">Zum Messen der Dateien aller Konten ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para medir los archivos de cada cuenta</message>
+    <message xml:lang="it">Serve la password di un amministratore per misurare i file di ogni account</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para medir os arquivos de cada conta</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">sizes</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.set-up">
+    <description>Set up the family backup</description>
+    <description xml:lang="fr">Mettre en place la sauvegarde de la famille</description>
+    <description xml:lang="de">Die Familiensicherung einrichten</description>
+    <description xml:lang="es">Configurar la copia de seguridad de la familia</description>
+    <description xml:lang="it">Configurare il backup della famiglia</description>
+    <description xml:lang="pt_BR">Configurar o backup da família</description>
+    <message>An administrator's password is required to set up the family backup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mettre en place la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Einrichten der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para configurar la copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per configurare il backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para configurar o backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">set-up</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.who">
+    <description>Change who is in the family backup</description>
+    <description xml:lang="fr">Changer qui est dans la sauvegarde de la famille</description>
+    <description xml:lang="de">Ändern, wer in der Familiensicherung ist</description>
+    <description xml:lang="es">Cambiar quién entra en la copia de seguridad de la familia</description>
+    <description xml:lang="it">Cambiare chi è nel backup della famiglia</description>
+    <description xml:lang="pt_BR">Mudar quem entra no backup da família</description>
+    <message>An administrator's password is required to change who is in the family backup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer qui est dans la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Ändern, wer in der Familiensicherung ist, ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar quién entra en la copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per cambiare chi è nel backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para mudar quem entra no backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">who</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.password">
+    <description>Show the password of the family backup</description>
+    <description xml:lang="fr">Afficher le mot de passe de la sauvegarde de la famille</description>
+    <description xml:lang="de">Das Passwort der Familiensicherung anzeigen</description>
+    <description xml:lang="es">Mostrar la contraseña de la copia de seguridad de la familia</description>
+    <description xml:lang="it">Mostrare la password del backup della famiglia</description>
+    <description xml:lang="pt_BR">Mostrar a senha do backup da família</description>
+    <message>An administrator's password is required to show the password of the family backup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour afficher le mot de passe de la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Anzeigen des Passworts der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para mostrar la contraseña de la copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per mostrare la password del backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para mostrar a senha do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">password</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.now">
+    <description>Start the family backup</description>
+    <description xml:lang="fr">Lancer la sauvegarde de la famille</description>
+    <description xml:lang="de">Die Familiensicherung starten</description>
+    <description xml:lang="es">Iniciar la copia de seguridad de la familia</description>
+    <description xml:lang="it">Avviare il backup della famiglia</description>
+    <description xml:lang="pt_BR">Iniciar o backup da família</description>
+    <message>An administrator's password is required to start a copy of the family backup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour lancer une copie de la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Starten einer Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para iniciar una copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per avviare una copia del backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para iniciar uma cópia do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">now</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.stop">
+    <description>Stop the family backup</description>
+    <description xml:lang="fr">Arrêter la sauvegarde de la famille</description>
+    <description xml:lang="de">Die Familiensicherung anhalten</description>
+    <description xml:lang="es">Detener la copia de seguridad de la familia</description>
+    <description xml:lang="it">Fermare il backup della famiglia</description>
+    <description xml:lang="pt_BR">Parar o backup da família</description>
+    <message>An administrator's password is required to stop the copy of the family backup</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour arrêter la copie de la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Anhalten der Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para detener la copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per fermare la copia del backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para parar a cópia do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">stop</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.renew">
+    <description>Start the family backup again</description>
+    <description xml:lang="fr">Recommencer la sauvegarde de la famille</description>
+    <description xml:lang="de">Die Familiensicherung neu beginnen</description>
+    <description xml:lang="es">Empezar de nuevo la copia de seguridad de la familia</description>
+    <description xml:lang="it">Ricominciare il backup della famiglia</description>
+    <description xml:lang="pt_BR">Recomeçar o backup da família</description>
+    <message>An administrator's password is required to start the family backup again</message>
+    <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour recommencer la sauvegarde de la famille</message>
+    <message xml:lang="de">Zum Neubeginn der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita la contraseña de un administrador para empezar de nuevo la copia de seguridad de la familia</message>
+    <message xml:lang="it">Serve la password di un amministratore per ricominciare il backup della famiglia</message>
+    <message xml:lang="pt_BR">É necessária a senha de um administrador para recomeçar o backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">renew</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.dates">
+    <description>List the copies of the family backup</description>
+    <description xml:lang="fr">Lister les copies de la sauvegarde de la famille</description>
+    <description xml:lang="de">Die Kopien der Familiensicherung auflisten</description>
+    <description xml:lang="es">Listar las copias de seguridad de la familia</description>
+    <description xml:lang="it">Elencare le copie del backup della famiglia</description>
+    <description xml:lang="pt_BR">Listar as cópias do backup da família</description>
+    <message>List the copies of the family backup</message>
+    <message xml:lang="fr">Lister les copies de la sauvegarde de la famille</message>
+    <message xml:lang="de">Die Kopien der Familiensicherung auflisten</message>
+    <message xml:lang="es">Listar las copias de seguridad de la familia</message>
+    <message xml:lang="it">Elencare le copie del backup della famiglia</message>
+    <message xml:lang="pt_BR">Listar as cópias do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">dates</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.open">
+    <description>Open a copy of the family backup</description>
+    <description xml:lang="fr">Ouvrir une copie de la sauvegarde de la famille</description>
+    <description xml:lang="de">Eine Kopie der Familiensicherung öffnen</description>
+    <description xml:lang="es">Abrir una copia de seguridad de la familia</description>
+    <description xml:lang="it">Aprire una copia del backup della famiglia</description>
+    <description xml:lang="pt_BR">Abrir uma cópia do backup da família</description>
+    <message>Open a copy of the family backup</message>
+    <message xml:lang="fr">Ouvrir une copie de la sauvegarde de la famille</message>
+    <message xml:lang="de">Eine Kopie der Familiensicherung öffnen</message>
+    <message xml:lang="es">Abrir una copia de seguridad de la familia</message>
+    <message xml:lang="it">Aprire una copia del backup della famiglia</message>
+    <message xml:lang="pt_BR">Abrir uma cópia do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">open</annotate>
+  </action>
+  <action id="io.github.sterenn_os.backup.close">
+    <description>Close a copy of the family backup</description>
+    <description xml:lang="fr">Fermer une copie de la sauvegarde de la famille</description>
+    <description xml:lang="de">Eine Kopie der Familiensicherung schließen</description>
+    <description xml:lang="es">Cerrar una copia de seguridad de la familia</description>
+    <description xml:lang="it">Chiudere una copia del backup della famiglia</description>
+    <description xml:lang="pt_BR">Fechar uma cópia do backup da família</description>
+    <message>Close a copy of the family backup</message>
+    <message xml:lang="fr">Fermer une copie de la sauvegarde de la famille</message>
+    <message xml:lang="de">Eine Kopie der Familiensicherung schließen</message>
+    <message xml:lang="es">Cerrar una copia de seguridad de la familia</message>
+    <message xml:lang="it">Chiudere una copia del backup della famiglia</message>
+    <message xml:lang="pt_BR">Fechar uma cópia do backup da família</message>
+    <icon_name>sterenn-tools</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/sterenn-backup</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">close</annotate>
+  </action>
+</policyconfig>

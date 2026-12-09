@@ -56,7 +56,7 @@ Sobald der Computer zwei Konten hat, zeigt **Dateien** in seiner Seitenleiste ei
 !shot family-folder | Dateien, im Ordner Familie: die Ordner Urlaub und Rezepte und eine Einkaufsliste. | Der Ordner Familie, in Dateien.
 
 - Ein Kind, bei dem ein Elternteil **Ordner „Familie“** im Jugendschutz ausgeschaltet hat, kann seine Dateien nur öffnen.
-- Die App **Datensicherung** sichert nur Ihren persönlichen Ordner: Um auch vom Ordner Familie eine Kopie zu behalten, fügen Sie ihn zu den gesicherten Ordnern hinzu.
+- **Dateien schützen** im **Kontrollzentrum** behält eine Kopie jedes Kontos und des Ordners Familie auf einem USB-Laufwerk.
 
 > note: **Gut zu wissen.** Der Ordner Familie erscheint ab der nächsten Anmeldung, nachdem das zweite Konto hinzugefügt wurde.
 

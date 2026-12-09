@@ -163,7 +163,9 @@ Few sizes, so that the windows of the product line up:
   ring on its edge and the keyboard focus with a second ring outside.
   Account pictures to pick are `style::PICTURE` (48 px) in two rows
   (`style::picture_rows`) wherever they are: the tour, Tools' Your picture,
-  a new child's account, the child's tour.
+  a new child's account, the child's tour. A person to pick among the
+  family (whose files to get back) is the same round button
+  (`style::round_button`), with the name below it.
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in

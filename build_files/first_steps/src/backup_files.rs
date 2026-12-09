@@ -1,0 +1,420 @@
+// The family backup's files, shared by its service (backup.rs, as root)
+// and the windows that show it (Control Center, the parental check-up):
+// what a parent chose, where the copy stands, and how the copies are
+// named on the disk.
+
+use serde_json::{Value, json};
+use std::path::{Path, PathBuf};
+
+/// The backup's folder: what was chosen and where the copy stands, that
+/// everyone may read; the password, root's alone
+pub const DIR: &str = "/var/lib/sterenn/backup";
+pub const CONFIG: &str = "/var/lib/sterenn/backup/config.json";
+pub const STATE: &str = "/var/lib/sterenn/backup/state.json";
+pub const PASSWORD: &str = "/var/lib/sterenn/backup/password";
+/// An empty file named after the chosen disk's filesystem id: what the
+/// udev rule looks for when a disk is plugged in (90-sterenn-backup.rules)
+pub const DISKS: &str = "/var/lib/sterenn/backup/disks";
+/// Written when a copy ends: what each parent's session watches, to tell
+/// at once when the drive is full (sterenn-backup-notice.path)
+pub const ENDED: &str = "/var/lib/sterenn/backup/ended";
+/// There while a copy runs: gone when it ends, and after a restart (a copy
+/// cut short by a power cut is not under way)
+pub const COPYING: &str = "/run/sterenn-backup/copying";
+/// Under this much room on the drive, no copy starts: restic itself needs
+/// some to write
+pub const ROOM_FLOOR: u64 = 1_000_000_000;
+/// The folder of the copies on the disk, next to what was there already
+pub const FOLDER: &str = "Sterenn backup";
+/// A copy opened in Files: one folder per person, gone at restart
+pub const OPEN: &str = "/run/sterenn-backup/open";
+/// The Family folder, and the name of its copies
+pub const FAMILY_FOLDER: &str = "/var/home/Family";
+pub const FAMILY: &str = "family-folder";
+/// What an administrator asks for to see the copies of the drive that are
+/// not this computer's own: another computer's, or of an account no longer
+/// in the copy (no account can be named so)
+pub const OTHERS: &str = ":others";
+
+/// The drive is almost full: less room than a tenth of the family's files,
+/// and never less than 5 GB (photos come in by the hundred)
+pub fn almost_full(free: u64, size: u64) -> bool {
+    free < (size / 10).max(5_000_000_000)
+}
+
+/// The name of an account's copies (restic's tag)
+pub fn account_tag(user: &str) -> String {
+    format!("account-{user}")
+}
+
+/// Whose copies a tag names: an account, or FAMILY
+pub fn tag_owner(tag: &str) -> Option<String> {
+    if tag == FAMILY {
+        return Some(FAMILY.to_owned());
+    }
+    tag.strip_prefix("account-")
+        .filter(|user| valid_user(user))
+        .map(str::to_owned)
+}
+
+/// The computer's name in its copies' name (restic's host, "marie-pc_3f9a1c"):
+/// what it was called when the backup was set up
+pub fn computer_name(host: &str) -> &str {
+    host.rsplit_once('_').map_or(host, |(name, _)| name)
+}
+
+/// A disk's filesystem id as udev names it (hex digits and dashes)
+pub fn valid_disk(id: &str) -> bool {
+    (4..=36).contains(&id.len()) && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
+}
+
+/// The chosen disk, while it is plugged in
+pub fn disk_path(id: &str) -> PathBuf {
+    Path::new("/dev/disk/by-uuid").join(id)
+}
+
+/// What a parent chose
+#[derive(Clone, Debug, PartialEq)]
+pub struct Config {
+    /// The disk's filesystem id, its name as shown, its size in bytes
+    pub disk: String,
+    pub name: String,
+    pub capacity: u64,
+    /// The accounts left out: an account made later is in
+    pub left_out: Vec<String>,
+    pub family: bool,
+    /// With a password: the disk cannot be read without it
+    pub protected: bool,
+    /// This computer in the copies (restic's host): its name and a few
+    /// letters of its own, fixed at set-up, so that renaming it changes
+    /// nothing and two computers can share a drive
+    pub computer: String,
+}
+
+impl Config {
+    pub fn load() -> Option<Config> {
+        Config::parse(&std::fs::read_to_string(CONFIG).ok()?)
+    }
+
+    pub fn parse(text: &str) -> Option<Config> {
+        let value: Value = serde_json::from_str(text).ok()?;
+        let disk = value["disk"].as_str().filter(|id| valid_disk(id))?;
+        Some(Config {
+            disk: disk.to_owned(),
+            name: value["name"].as_str().unwrap_or_default().to_owned(),
+            capacity: value["capacity"].as_u64().unwrap_or_default(),
+            left_out: value["left_out"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|user| user.as_str().map(str::to_owned))
+                .collect(),
+            family: value["family"].as_bool().unwrap_or(true),
+            protected: value["protected"].as_bool().unwrap_or(true),
+            computer: value["computer"]
+                .as_str()
+                .filter(|host| valid_host(host))
+                .unwrap_or_default()
+                .to_owned(),
+        })
+    }
+
+    pub fn to_json(&self) -> String {
+        json!({
+            "disk": self.disk,
+            "name": self.name,
+            "capacity": self.capacity,
+            "left_out": self.left_out,
+            "family": self.family,
+            "protected": self.protected,
+            "computer": self.computer,
+        })
+        .to_string()
+    }
+
+    pub fn includes(&self, user: &str) -> bool {
+        !self.left_out.iter().any(|out| out == user)
+    }
+}
+
+/// Why the last copy did not end
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Problem {
+    /// The disk has no room left
+    Full,
+    /// The disk went away in the middle
+    Gone,
+    /// Someone pressed Stop, or the computer went off in the middle
+    Stopped,
+    Failed,
+}
+
+impl Problem {
+    fn name(self) -> &'static str {
+        match self {
+            Problem::Full => "full",
+            Problem::Gone => "gone",
+            Problem::Stopped => "stopped",
+            Problem::Failed => "failed",
+        }
+    }
+
+    fn named(name: &str) -> Option<Problem> {
+        [
+            Problem::Full,
+            Problem::Gone,
+            Problem::Stopped,
+            Problem::Failed,
+        ]
+        .into_iter()
+        .find(|problem| problem.name() == name)
+    }
+}
+
+/// Where the copy stands
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct State {
+    pub copying: bool,
+    /// The copy made, a part of the copies is being read again
+    pub checking: bool,
+    /// Whose files are copied now (FAMILY: the Family folder), the
+    /// how-manieth of how many
+    pub who: String,
+    pub index: u32,
+    pub count: u32,
+    /// Bytes looked at and to look at, for the whole copy, and the
+    /// seconds left as restic guesses them
+    pub done: u64,
+    pub total: u64,
+    pub left: Option<u64>,
+    /// When the last whole copy ended (seconds since 1970)
+    pub last: Option<u64>,
+    /// When the last try ended, whole or not
+    pub tried: Option<u64>,
+    /// When the copies' folder, deleted from the drive, was made again
+    pub restarted: Option<u64>,
+    /// When a part of the copies was last read again, and which twelfth
+    pub checked: Option<u64>,
+    pub check_part: u32,
+    /// When reading them again found damage, until a new backup starts
+    pub damaged: Option<u64>,
+    /// How big the family's files were then
+    pub size: u64,
+    /// The room left on the drive after the last copy, whole or not
+    pub free: Option<u64>,
+    /// Why the last copy did not end, until one ends
+    pub problem: Option<Problem>,
+}
+
+impl State {
+    /// Where the copy stands (nothing copied yet when unreadable)
+    pub fn load() -> State {
+        std::fs::read_to_string(STATE)
+            .ok()
+            .and_then(|text| State::parse(&text))
+            .unwrap_or_default()
+            .settled(Path::new(COPYING).exists())
+    }
+
+    /// A copy said to be under way when none runs (the computer went off
+    /// in the middle) is one that stopped
+    pub fn settled(mut self, running: bool) -> State {
+        if self.copying && !running {
+            self.copying = false;
+            self.checking = false;
+            self.left = None;
+            self.problem = self.problem.or(Some(Problem::Stopped));
+        }
+        self
+    }
+
+    pub fn parse(text: &str) -> Option<State> {
+        let value: Value = serde_json::from_str(text).ok()?;
+        let number = |key: &str| value[key].as_u64().unwrap_or_default();
+        Some(State {
+            copying: value["copying"].as_bool().unwrap_or_default(),
+            checking: value["checking"].as_bool().unwrap_or_default(),
+            who: value["who"].as_str().unwrap_or_default().to_owned(),
+            index: u32::try_from(number("index")).unwrap_or_default(),
+            count: u32::try_from(number("count")).unwrap_or_default(),
+            done: number("done"),
+            total: number("total"),
+            left: value["left"].as_u64(),
+            last: value["last"].as_u64(),
+            tried: value["tried"].as_u64(),
+            restarted: value["restarted"].as_u64(),
+            checked: value["checked"].as_u64(),
+            check_part: u32::try_from(number("check_part")).unwrap_or_default(),
+            damaged: value["damaged"].as_u64(),
+            size: number("size"),
+            free: value["free"].as_u64(),
+            problem: value["problem"].as_str().and_then(Problem::named),
+        })
+    }
+
+    pub fn to_json(&self) -> String {
+        json!({
+            "copying": self.copying,
+            "checking": self.checking,
+            "who": self.who,
+            "index": self.index,
+            "count": self.count,
+            "done": self.done,
+            "total": self.total,
+            "left": self.left,
+            "last": self.last,
+            "tried": self.tried,
+            "restarted": self.restarted,
+            "checked": self.checked,
+            "check_part": self.check_part,
+            "damaged": self.damaged,
+            "size": self.size,
+            "free": self.free,
+            "problem": self.problem.map(Problem::name),
+        })
+        .to_string()
+    }
+}
+
+/// The accounts of people (not the system's) in passwd's lines: regular
+/// ids, a home under /home, a shell to log in with; with their uid and home
+pub fn people(passwd: &str) -> Vec<(String, u32, PathBuf)> {
+    passwd
+        .lines()
+        .filter_map(|line| {
+            let fields: Vec<&str> = line.split(':').collect();
+            let [user, _, uid, _, _, home, shell] = fields[..] else {
+                return None;
+            };
+            let uid: u32 = uid.parse().ok()?;
+            ((1000..60000).contains(&uid)
+                && (home.starts_with("/home/") || home.starts_with("/var/home/"))
+                && !shell.ends_with("/nologin")
+                && !shell.ends_with("/false"))
+            .then(|| (user.to_owned(), uid, PathBuf::from(home)))
+        })
+        .collect()
+}
+
+/// A computer's name in its copies, as set-up makes it (letters, digits,
+/// "-", "_" and ".")
+pub fn valid_host(host: &str) -> bool {
+    (1..=80).contains(&host.len())
+        && !host.starts_with('-')
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
+/// A user name as useradd makes them: nothing that could be read as an
+/// option or a path
+pub fn valid_user(user: &str) -> bool {
+    !user.is_empty()
+        && user.len() <= 32
+        && !user.starts_with('-')
+        && user
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.'))
+        && user != "."
+        && user != ".."
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_choice_is_read_back() {
+        let config = Config {
+            disk: "1b2c-3D4E".to_owned(),
+            name: "SanDisk Extreme".to_owned(),
+            capacity: 1_000_000_000_000,
+            left_out: vec!["tom".to_owned()],
+            family: true,
+            protected: false,
+            computer: "marie-pc_3f9a1c".to_owned(),
+        };
+        assert_eq!(Config::parse(&config.to_json()), Some(config.clone()));
+        assert!(config.includes("lea") && !config.includes("tom"));
+        // (a disk id that is not one: nothing chosen)
+        assert_eq!(Config::parse(r#"{"disk": "../sda"}"#), None);
+    }
+
+    #[test]
+    fn where_the_copy_stands_is_read_back() {
+        let state = State {
+            copying: true,
+            who: "lea".to_owned(),
+            index: 3,
+            count: 5,
+            done: 98,
+            total: 212,
+            left: Some(1500),
+            last: Some(1_765_000_000),
+            tried: Some(1_765_000_100),
+            restarted: None,
+            checked: Some(1_764_000_000),
+            check_part: 4,
+            damaged: None,
+            checking: false,
+            size: 212,
+            free: Some(40),
+            problem: Some(Problem::Gone),
+        };
+        assert_eq!(State::parse(&state.to_json()), Some(state));
+        assert_eq!(State::parse("{}"), Some(State::default()));
+    }
+
+    #[test]
+    fn a_copy_cut_short_by_a_power_cut_is_not_under_way() {
+        let state = State {
+            copying: true,
+            left: Some(300),
+            ..State::default()
+        };
+        assert_eq!(state.clone().settled(true), state);
+        let after = state.settled(false);
+        assert!(!after.copying && after.left.is_none());
+        assert_eq!(after.problem, Some(Problem::Stopped));
+    }
+
+    #[test]
+    fn copies_say_whose_and_from_which_computer() {
+        assert_eq!(tag_owner("account-lea").as_deref(), Some("lea"));
+        assert_eq!(tag_owner(FAMILY).as_deref(), Some(FAMILY));
+        assert_eq!(tag_owner("account-../x"), None);
+        assert_eq!(computer_name("marie-pc_3f9a1c"), "marie-pc");
+        assert_eq!(computer_name("pc"), "pc");
+        assert!(valid_host("marie-pc_3f9a1c") && !valid_host("-x") && !valid_host("a b"));
+        assert!(!valid_user(OTHERS));
+    }
+
+    #[test]
+    fn a_drive_is_almost_full_before_it_is_full() {
+        const GB: u64 = 1_000_000_000;
+        // 212 GB of files: almost full under 21 GB left
+        assert!(!almost_full(30 * GB, 212 * GB));
+        assert!(almost_full(20 * GB, 212 * GB));
+        // Few files: 5 GB left at least
+        assert!(almost_full(4 * GB, 12 * GB) && !almost_full(6 * GB, 12 * GB));
+    }
+
+    #[test]
+    fn only_people_are_backed_up() {
+        let passwd = "root:x:0:0:root:/root:/bin/bash\n\
+            marie:x:1000:1000:Marie:/var/home/marie:/bin/bash\n\
+            nobody:x:65534:65534:Kernel Overflow User:/:/usr/sbin/nologin\n\
+            lea:x:1001:1001:Léa:/var/home/lea:/bin/bash\n\
+            gone:x:1002:1002::/var/home/gone:/usr/sbin/nologin\n";
+        let users: Vec<String> = people(passwd).into_iter().map(|(user, ..)| user).collect();
+        assert_eq!(users, ["marie", "lea"]);
+    }
+
+    #[test]
+    fn names_that_are_not_accounts_are_refused() {
+        assert!(valid_user("lea") && valid_user("lea-martin2"));
+        assert!(!valid_user("-x") && !valid_user("../etc") && !valid_user(""));
+        assert!(valid_disk("1b2c-3D4E") && valid_disk("0f1e2d3c-4b5a-6978-8a9b-0c1d2e3f4a5b"));
+        assert!(!valid_disk("../../sda") && !valid_disk("ab"));
+    }
+}

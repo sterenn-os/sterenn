@@ -149,7 +149,7 @@ At the top of the home of **Parental controls**, a card shows how many points to
 
 !shot parental-checkup | The family check-up: the points to check first, each with its button, then what is in order and the computer's start. | The family check-up.
 
-Each point to check has its button, for example **Block it** for a terminal. Below them, the page also shows the backup of your own files, and reminds you that the computer's start (a BIOS password, no starting from USB) is for you to set: see [What parental controls cannot stop](#limits).
+Each point to check has its button, for example **Block it** for a terminal. Below them, the page also shows the family's backup, and reminds you that the computer's start (a BIOS password, no starting from USB) is for you to set: see [What parental controls cannot stop](#limits).
 
 ## What your child sees {#child-view | What the child sees}
 The rules are no surprise for the child: the computer explains them in simple words.

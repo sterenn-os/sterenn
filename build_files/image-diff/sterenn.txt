@@ -552,6 +552,7 @@
 + polkit /usr/share/polkit-1/actions/com.redhat.tuned.policy
 + polkit /usr/share/polkit-1/actions/com.system76.CosmicSettings.Users.policy
 + polkit /usr/share/polkit-1/actions/input-remapper.policy
++ polkit /usr/share/polkit-1/actions/io.github.sterenn_os.backup.policy
 + polkit /usr/share/polkit-1/actions/io.github.sterenn_os.parental.policy
 + polkit /usr/share/polkit-1/actions/io.github.sterenn_os.tools.policy
 + polkit /usr/share/polkit-1/actions/io.github.sterenn_os.updates.policy
@@ -565,6 +566,7 @@
 + polkit /usr/share/polkit-1/rules.d/11-sterenn-parental-ask-again.rules
 + polkit /usr/share/polkit-1/rules.d/20-cosmic-initial-setup.rules
 + polkit /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules
++ polkit /usr/share/polkit-1/rules.d/20-sterenn-backup.rules
 + polkit /usr/share/polkit-1/rules.d/20-sterenn-switch-user.rules
 + polkit /usr/share/polkit-1/rules.d/20-sterenn-update-check.rules
 + polkit /usr/share/polkit-1/rules.d/cosmic-settings-daemon.rules
@@ -581,6 +583,7 @@
 + unit fwupd-refresh.timer # firmware update lists (fwupd)
 + unit input-remapper.service # Input Remapper (keys, mice and game controllers)
 + unit lm_sensors.service # loads the temperature and fan sensor modules
++ unit sterenn-backup.timer # ours (docs/architecture.md)
 + unit sterenn-family-folder-rules.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.path # ours (docs/architecture.md)
 + unit sterenn-family-folder.service # ours (docs/architecture.md)
@@ -604,6 +607,7 @@
 + user-unit podman.socket # Podman's API, started on demand
 + user-unit speech-dispatcher.socket # speech for the screen reader, on demand
 + user-unit sterenn-appimage-update.timer # ours (docs/architecture.md)
++ user-unit sterenn-backup-notice.path # ours (docs/architecture.md)
 + user-unit sterenn-family-folder-session.service # ours (docs/architecture.md)
 + user-unit sterenn-games-folder.service # ours (docs/architecture.md)
 + user-unit sterenn-housekeeping.timer # ours (docs/architecture.md)

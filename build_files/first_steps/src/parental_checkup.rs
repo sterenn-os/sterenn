@@ -1,7 +1,7 @@
 // Parental controls: the family check-up. What Sterenn OS can check on this
 // computer for the family: two administrators, a password on each adult's
 // account, the service that applies the limits running, no terminal a child
-// can open, the web filters running, the parent's own backup, wrong
+// can open, the web filters running, the family's backup, wrong
 // parental codes; then what it cannot check (the BIOS). The points to check
 // come first, each with its button. The home page shows them at its top, as
 // Tools shows its alerts.
@@ -9,7 +9,11 @@
 use super::*;
 use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
-use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, DEJA_DUP, last_backup};
+use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem, last_backup};
+
+/// Control Center, opened on Protect your files
+const BACKUP_PAGE: [&str; 2] = ["--tool", "backup"];
+const TOOLS: &str = "/usr/libexec/sterenn-tools";
 use sterenn_apps::parental_code;
 
 const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
@@ -17,7 +21,7 @@ const ONE_LINE: Ellipsize = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
 #[derive(Clone, Debug)]
 pub(super) enum CheckupMessage {
     Open,
-    Facts(Facts),
+    Facts(Box<Facts>),
     /// "Block": the terminals a child may open
     BlockTerminals(String),
     OpenBackup,
@@ -36,6 +40,8 @@ pub(super) struct Facts {
     service_down: bool,
     /// The parent's own backup (None: Déjà Dup is not installed)
     backup: Option<Backup>,
+    /// The family backup, once set up in Control Center
+    family: Option<Family>,
     /// Wrong parental codes today, when a parent should know: how many,
     /// when the last one was typed ("17:48"), in whose session
     wrong_codes: Option<(usize, String, String)>,
@@ -70,13 +76,14 @@ pub(super) fn read_facts(adults: Vec<String>, filtered: Vec<String>) -> Task<Mes
                         )
                         .is_none(),
                     backup: last_backup(),
+                    family: Family::read(),
                     wrong_codes: wrong_codes(),
                 }
             })
             .await
             .unwrap_or_default()
         },
-        |facts| cosmic::Action::App(Message::Checkup(CheckupMessage::Facts(facts))),
+        |facts| cosmic::Action::App(Message::Checkup(CheckupMessage::Facts(Box::new(facts)))),
     )
 }
 
@@ -189,6 +196,45 @@ impl Point {
     }
 }
 
+/// The family backup: its last copy, or what it needs (Control Center's
+/// Protect your files says more)
+fn family_point(family: &Family) -> Point {
+    let open = Message::Checkup(CheckupMessage::OpenBackup);
+    let days = family.days();
+    let caption = match days {
+        _ if family.state.copying => {
+            return Point::new(
+                Level::Fine,
+                tr("Backup"),
+                tr("A copy of the family’s files is under way."),
+            );
+        }
+        _ if family.damaged() => tr("The backup copies are damaged.").to_owned(),
+        _ if family.state.problem == Some(Problem::Full) => {
+            tr("The backup drive is full.").to_owned()
+        }
+        Some(days) if days <= BACKUP_DAYS && family.almost_full() => {
+            tr("The backup drive is almost full.").to_owned()
+        }
+        None => tr("No copy of the family’s files yet.").to_owned(),
+        Some(0) => tr("Last copy of the family’s files: today.").to_owned(),
+        Some(1) => tr("Last copy of the family’s files: yesterday.").to_owned(),
+        Some(days) => fill(
+            tr("Last copy of the family’s files: {} days ago."),
+            &days.to_string(),
+        ),
+    };
+    let fine = days.is_some_and(|days| days <= BACKUP_DAYS)
+        && !family.damaged()
+        && family.state.problem != Some(Problem::Full)
+        && !family.almost_full();
+    if fine {
+        Point::new(Level::Fine, tr("Backup"), caption)
+    } else {
+        Point::new(Level::Info, tr("Backup"), caption).action("Open", open)
+    }
+}
+
 /// "Léa", "Léa and Tom", "Léa, Tom and Zoé"
 pub(super) fn names(names: &[String]) -> String {
     match names.split_last() {
@@ -221,7 +267,7 @@ impl App {
                 };
                 return Task::batch([self.read_checkup(), apps]);
             }
-            CheckupMessage::Facts(facts) => self.facts = Some(facts),
+            CheckupMessage::Facts(facts) => self.facts = Some(*facts),
             CheckupMessage::BlockTerminals(user) => {
                 let Some(mut rules) = self.account(&user).and_then(|a| a.rules.clone()) else {
                     return Task::none();
@@ -240,7 +286,7 @@ impl App {
                 self.saving = true;
                 return save(user, rules);
             }
-            CheckupMessage::OpenBackup => process::spawn(DEJA_DUP, &[]),
+            CheckupMessage::OpenBackup => process::spawn(TOOLS, &BACKUP_PAGE),
             CheckupMessage::OpenGuide => process::spawn("xdg-open", &[&guide_url()]),
         }
         Task::none()
@@ -475,21 +521,15 @@ impl App {
     }
 }
 
-/// The points every family gets: the parent's backup (their own files, not
-/// the family's safety: not counted on the home page), wrong parental codes,
-/// the computer's start; the points to check first
+/// The points every family gets: the backup (the family's files, not its
+/// safety: not counted on the home page), wrong parental codes, the
+/// computer's start; the points to check first
 fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
-    match facts.backup {
-        None => {}
-        Some(Backup::Never) => points.push(
-            Point::new(
-                Level::Info,
-                tr("No backup of your files"),
-                tr("A copy on a USB drive, your network or online keeps them if the computer breaks down."),
-            )
-            .action("Set up", Message::Checkup(CheckupMessage::OpenBackup)),
-        ),
-        Some(Backup::Last(days)) => {
+    let open = Message::Checkup(CheckupMessage::OpenBackup);
+    match (&facts.family, &facts.backup) {
+        (Some(family), _) => points.push(family_point(family)),
+        // The parent's own copy, made with the Backups app
+        (None, Some(Backup::Last(days))) => {
             let caption = match days {
                 0 => tr("Last copy of your files: today.").to_owned(),
                 1 => tr("Last copy of your files: yesterday.").to_owned(),
@@ -498,13 +538,20 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                     &days.to_string(),
                 ),
             };
-            points.push(if days > BACKUP_DAYS {
-                Point::new(Level::Info, tr("Backup"), caption)
-                    .action("Back up…", Message::Checkup(CheckupMessage::OpenBackup))
+            points.push(if *days > BACKUP_DAYS {
+                Point::new(Level::Info, tr("Backup"), caption).action("Open", open)
             } else {
                 Point::new(Level::Fine, tr("Backup"), caption)
             });
         }
+        (None, _) => points.push(
+            Point::new(
+                Level::Info,
+                tr("No backup of the family’s files"),
+                tr("A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."),
+            )
+            .action("Set up", open),
+        ),
     }
     if let Some(today) = app
         .now
@@ -626,11 +673,19 @@ pub(super) const TEXTS: &[&str] = &[
     "On for {}.",
     "The web filter does not run for {}",
     "Restart the computer. If it lasts, report the problem.",
-    "No backup of your files",
-    "A copy on a USB drive, your network or online keeps them if the computer breaks down.",
+    "No backup of the family’s files",
+    "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up.",
     "Set up",
+    "Open",
     "Backup",
-    "Back up…",
+    "A copy of the family’s files is under way.",
+    "The backup drive is full.",
+    "The backup copies are damaged.",
+    "The backup drive is almost full.",
+    "No copy of the family’s files yet.",
+    "Last copy of the family’s files: today.",
+    "Last copy of the family’s files: yesterday.",
+    "Last copy of the family’s files: {} days ago.",
     "Last copy of your files: today.",
     "Last copy of your files: yesterday.",
     "Last copy of your files: {} days ago.",

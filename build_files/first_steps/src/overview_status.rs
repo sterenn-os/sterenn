@@ -10,7 +10,24 @@
 use super::*;
 use std::collections::BTreeMap;
 
-pub const TEXTS: &[&str] = &["Later", "Also: {}"];
+pub const TEXTS: &[&str] = &[
+    "Later",
+    "Also: {}",
+    // (the backups')
+    "Your files are not protected yet",
+    "The family’s documents and photos are only on this computer.",
+    "Your last backup is {} days old",
+    "Plug in the drive your copies go to.",
+    "Plug in the drive “{}”: the copy is made again by itself.",
+    "The family backup has no copy yet",
+    "Plug in the drive “{}”: the copy starts by itself.",
+    "The backup drive is full",
+    "The copies on “{}” are damaged",
+    "Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.",
+    "The backup drive is almost full",
+    "{} left on “{}”: free up room on it, or choose a bigger drive.",
+    "Free up room on “{}”, or choose another drive.",
+];
 
 /// How long "Later" puts a tool's warning aside
 const LATER: u64 = 7 * 86_400;
@@ -96,29 +113,76 @@ fn continued(sentence: &str) -> String {
     }
 }
 
+/// What the family backup needs, once set up: its drive back after two
+/// weeks, room on it, or a first copy that did not end
+fn family_alert(family: &Family) -> Option<Alert> {
+    let name = &family.config.name;
+    let (title, caption) = match family.days() {
+        _ if family.state.copying => return None,
+        _ if family.damaged() => (
+            fill(tr("The copies on “{}” are damaged"), name),
+            tr("Start a new backup: a first copy is made again, and the damaged copies stay on the drive, set aside.").to_owned(),
+        ),
+        _ if family.state.problem == Some(Problem::Full) => (
+            tr("The backup drive is full").to_owned(),
+            fill(tr("Free up room on “{}”, or choose another drive."), name),
+        ),
+        // (right after the set-up, the first copy runs: no alert)
+        None if family.state.problem.is_some() => (
+            tr("The family backup has no copy yet").to_owned(),
+            fill(
+                tr("Plug in the drive “{}”: the copy starts by itself."),
+                name,
+            ),
+        ),
+        Some(days) if days > BACKUP_DAYS => (
+            fill(tr("Your last backup is {} days old"), &days.to_string()),
+            fill(
+                tr("Plug in the drive “{}”: the copy is made again by itself."),
+                name,
+            ),
+        ),
+        _ if family.almost_full() => (
+            tr("The backup drive is almost full").to_owned(),
+            crate::tools_backup::room_left(family),
+        ),
+        _ => return None,
+    };
+    Some(Alert {
+        tool: Tool::Backup,
+        title,
+        caption,
+        button: "Open",
+        action: Message::Go(Tool::Backup),
+    })
+}
+
 impl Page {
     /// The alerts of the tools whose facts are read here (tools_status.rs):
     /// the backups, the disk space
     pub fn own_alert(&self, tool: Tool) -> Option<Alert> {
         let facts = self.facts.as_ref()?;
         match tool {
-            Tool::Backup => match facts.backup.as_ref()? {
-                Backup::Never => Some(Alert {
-                    tool,
-                    title: tr("Your files are not protected yet").to_owned(),
-                    caption: tr("A copy every day on a USB drive, a disk, your network or online.")
-                        .to_owned(),
-                    button: "Set up",
-                    action: Message::Backups,
-                }),
-                Backup::Last(days) if *days > BACKUP_DAYS => Some(Alert {
+            Tool::Backup => match (&facts.family, &facts.backup) {
+                (Some(family), _) => family_alert(family),
+                // The Backups app's copy of this account (its row on
+                // Protect your files opens the app)
+                (None, Some(Backup::Last(days))) if *days > BACKUP_DAYS => Some(Alert {
                     tool,
                     title: fill(tr("Your last backup is {} days old"), &days.to_string()),
                     caption: tr("Plug in the drive your copies go to.").to_owned(),
                     button: "Open",
+                    action: Message::Go(tool),
+                }),
+                (None, Some(Backup::Last(_))) => None,
+                (None, _) => Some(Alert {
+                    tool,
+                    title: tr("Your files are not protected yet").to_owned(),
+                    caption: tr("The family’s documents and photos are only on this computer.")
+                        .to_owned(),
+                    button: "Set up",
                     action: Message::Backups,
                 }),
-                Backup::Last(_) => None,
             },
             Tool::Space => {
                 let disk = facts.disk.as_ref().filter(|disk| almost_full(disk))?;
@@ -258,6 +322,7 @@ mod tests {
         page.later.clear();
         page.facts = Some(Facts {
             backup: Some(Backup::Never),
+            family: None,
             disk: Some(Disk {
                 total: 100,
                 used: 95,
@@ -272,6 +337,7 @@ mod tests {
         assert!(BUTTONS.contains(&backup.button) && BUTTONS.contains(&space.button));
         page.facts = Some(Facts {
             backup: Some(Backup::Last(BACKUP_DAYS)),
+            family: None,
             disk: Some(Disk {
                 total: 100,
                 used: 50,
@@ -289,5 +355,39 @@ mod tests {
         assert!(page.is_aside(Tool::Backup));
         assert!(!page.is_aside(Tool::Space));
         assert!(!page.is_aside(Tool::Repair));
+    }
+
+    /// The family backup warns only when something is to be done: its
+    /// drive after two weeks, room on it, a first copy that did not end
+    #[test]
+    fn family_backup_warns_when_something_is_to_be_done() {
+        use sterenn_apps::backup_status::{Config, State};
+        let family = |last: Option<u64>, problem: Option<Problem>, copying: bool| Family {
+            config: Config {
+                disk: "1b2c-3d4e".to_owned(),
+                name: "SanDisk Extreme".to_owned(),
+                capacity: 1_000_000_000_000,
+                left_out: Vec::new(),
+                family: true,
+                protected: true,
+                computer: "marie-pc_3f9a1c".to_owned(),
+            },
+            state: State {
+                copying,
+                problem,
+                ..State::default()
+            },
+            plugged: false,
+            last: last.map(|days| (days, "18:02".to_owned())),
+        };
+        assert!(family_alert(&family(Some(1), None, false)).is_none());
+        assert!(family_alert(&family(None, None, true)).is_none());
+        // (set up a moment ago: the first copy is on its way)
+        assert!(family_alert(&family(None, None, false)).is_none());
+        assert!(family_alert(&family(None, Some(Problem::Gone), false)).is_some());
+        assert!(family_alert(&family(Some(BACKUP_DAYS + 2), None, false)).is_some());
+        let full = family_alert(&family(Some(1), Some(Problem::Full), false)).expect("no alert");
+        assert!(matches!(full.action, Message::Go(Tool::Backup)));
+        assert!(BUTTONS.contains(&full.button));
     }
 }

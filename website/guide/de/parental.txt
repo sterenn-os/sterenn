@@ -149,7 +149,7 @@ Oben auf der Startseite von **Jugendschutz** zeigt eine Karte, wie viele Punkte 
 
 !shot parental-checkup | Der Familien-Check: zuerst die zu prüfenden Punkte, jeder mit seiner Schaltfläche, dann was in Ordnung ist und der Start des Computers. | Der Familien-Check.
 
-Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Darunter zeigt die Seite auch die Sicherung Ihrer eigenen Dateien und erinnert daran, dass Sie den Start des Computers (ein BIOS-Passwort, kein Start von USB) selbst einstellen: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
+Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für ein Terminal. Darunter zeigt die Seite auch die Sicherung der Familie und erinnert daran, dass Sie den Start des Computers (ein BIOS-Passwort, kein Start von USB) selbst einstellen: siehe [Was der Jugendschutz nicht verhindern kann](#limits).
 
 ## Was Ihr Kind sieht {#child-view | Was das Kind sieht}
 Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.

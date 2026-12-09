@@ -116,6 +116,19 @@ pub fn picture_button<'a, M: Clone + 'a>(
     name: String,
     on_press: M,
 ) -> cosmic::Element<'a, M> {
+    let picture = widget::image(handle).width(size).height(size);
+    round_button(picture, size, selected, name, on_press)
+}
+
+/// The same button around something round that is not a picture (the
+/// Family folder's symbol among the accounts, tools_backup_restore.rs)
+pub fn round_button<'a, M: Clone + 'a>(
+    content: impl Into<cosmic::Element<'a, M>>,
+    size: u16,
+    selected: bool,
+    name: String,
+    on_press: M,
+) -> cosmic::Element<'a, M> {
     // The chosen picture has a ring on its edge; the keyboard focus adds
     // another one a little outside, as on the tiles (tile_style)
     let ring = move |width: f32, alpha: f32, focused: bool, theme: &cosmic::Theme| {
@@ -131,7 +144,7 @@ pub fn picture_button<'a, M: Clone + 'a>(
         style
     };
     let chosen = if selected { 2.0 } else { 0.0 };
-    widget::button::custom(widget::image(handle).width(size).height(size))
+    widget::button::custom(content)
         .class(theme::Button::Custom {
             active: Box::new(move |focused, theme| ring(chosen, 1.0, focused, theme)),
             disabled: Box::new(move |theme| ring(0.0, 1.0, false, theme)),

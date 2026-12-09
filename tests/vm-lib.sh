@@ -780,7 +780,7 @@ desktop_tour() {
         "06-tools-games|STERENN_TOOLS_PREVIEW=games /usr/libexec/sterenn-tools --tool apps" \
         "06-tools-disks|/usr/libexec/sterenn-tools --tool disks" \
         "06-tools-transfer|/usr/libexec/sterenn-tools --tool transfer" \
-        "06-tools-backup|/usr/libexec/sterenn-tools --tool backup" \
+        "06-tools-backup|STERENN_TOOLS_PREVIEW=backup /usr/libexec/sterenn-tools --tool backup" \
         "06-tools-print|/usr/libexec/sterenn-tools --tool print" \
         "06-tools-phone|STERENN_TOOLS_PREVIEW=phone /usr/libexec/sterenn-tools --tool phone" \
         "06-backups|deja-dup" \

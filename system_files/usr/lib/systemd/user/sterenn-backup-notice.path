@@ -1,0 +1,10 @@
+[Unit]
+Description=Tell a parent when the family backup's drive is full, as a copy ends
+
+[Path]
+# Written by sterenn-backup at the end of each copy
+PathChanged=/var/lib/sterenn/backup/ended
+Unit=sterenn-backup-notice.service
+
+[Install]
+WantedBy=paths.target

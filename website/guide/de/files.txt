@@ -12,24 +12,28 @@ lead: Ihre Dokumente und Fotos liegen nur auf diesem Computer, bis Sie eine Kopi
 - Um Dateien mit dem Rest der Familie zu teilen, siehe [Der Ordner Familie](../family/#family-folder).
 
 ## Dateien schützen {#backup | Dateien schützen}
-Eine Kopie Ihrer Dateien auf einem USB-Stick, einem anderen Laufwerk, in einem freigegebenen Ordner im Netzwerk, auf Google Drive oder OneDrive, jeden Tag von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
+Eine Kopie der Dateien der ganzen Familie auf einem USB-Laufwerk, die sich bei jedem Anschließen von selbst erneuert: Geht der Computer kaputt oder verloren, ist nichts verloren.
 
-1. Wählen Sie, wohin die Kopien kommen. Ein USB-Stick oder eine externe Festplatte: Schließen Sie sie an und lassen Sie sie angeschlossen. Ein freigegebener Ordner im Netzwerk (NAS), Google Drive oder OneDrive gehen auch.
-2. Öffnen Sie das **Kontrollzentrum**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**.
-3. Die App **Datensicherung** öffnet sich und führt Sie: Wählen Sie, wohin die Kopien kommen, und starten Sie die erste Kopie.
+1. Schließen Sie ein USB-Laufwerk an: eine externe Festplatte oder einen Stick, der groß genug für die Dateien aller ist. Was schon darauf ist, bleibt erhalten.
+2. Öffnen Sie das **Kontrollzentrum**, dann **Dateien schützen**, und klicken Sie auf **Einrichten**. Das Passwort eines Elternteils wird abgefragt.
+3. Alles ist für Sie ausgewählt: jedes Konto, der Ordner Familie und ein Passwort, das die Kopien schützt. Prüfen Sie es, dann klicken Sie auf **Erste Kopie starten**.
 
-!shot backup | Dateien schützen: noch nicht eingerichtet, mit einer Schaltfläche Einrichten, dann drei Schritte: Wählen Sie, wohin die Kopien kommen, wählen Sie es in Datensicherung aus, das ist alles. | Dateien schützen, im Kontrollzentrum.
+!shot backup | Dateien schützen nach dem Einrichten: Die Dateien der Familie sind geschützt, darunter die Zeilen, um Dateien zurückzuholen und um zu sehen, was gesichert wird, wohin die Kopien gehen und das Passwort der Sicherung. | Dateien schützen, im Kontrollzentrum.
+
+Danach ist nichts mehr zu tun. Bei jedem Anschließen des Laufwerks, auch wenn niemand angemeldet ist, erneuert sich die Kopie, und einmal am Tag, solange es angeschlossen bleibt. Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Ihr Computer**. Einmal im Monat wird ein Teil der Kopien erneut gelesen: Sind sie beschädigt, erfährt es ein Elternteil, und **Neue Sicherung beginnen** macht sie neu.
+
+> note: **Gut zu wissen.** Notieren Sie das Passwort an einem sicheren Ort. Dieser Computer behält es, aber ein anderer Computer braucht es, um die Kopien zu lesen: **Passwort der Sicherung** zeigt es wieder an.
+
+Um Ihre eigenen Dateien zusätzlich in einen freigegebenen Ordner im Netzwerk (NAS), auf Google Drive oder OneDrive zu kopieren, klicken Sie neben **Im Netzwerk oder online** auf **Öffnen**: Die App **Datensicherung** führt Sie.
 
 !shot backups | Die App Datensicherung beim ersten Öffnen: eine Schaltfläche für die erste Sicherung und eine, um eine frühere Sicherung wiederherzustellen. | Die Datensicherung, beim ersten Öffnen.
 
-Die weiteren Kopien entstehen dann von selbst. Auf einem Laufwerk: Lassen Sie es angeschlossen oder schließen Sie es ab und zu wieder an: Wenn die letzte Kopie alt wird, sagt es Ihnen die Zeile **Dateien schützen** auf **Ihr Computer**.
-
-> note: **Gut zu wissen.** Die Kopien lassen sich mit einem Passwort verschlüsseln: Die Datensicherung fragt beim Einrichten danach. Ohne dieses Passwort kann niemand sie lesen, auch Sie nicht.
-
 ## Eine Datei zurückholen {#restore | Eine Datei zurückholen}
 1. Eine gelöschte Datei landet zuerst im **Papierkorb**: siehe [Der Papierkorb](#trash).
-2. Nicht mehr dort? Öffnen Sie **Datensicherung** und dann den Reiter **Wiederherstellen**. Liegen die Kopien auf einem Laufwerk, schließen Sie es vorher an.
-3. Wählen Sie den Ordner oder die Datei und den Tag der Kopie, und klicken Sie auf **Wiederherstellen**.
+2. Nicht mehr dort? Schließen Sie das Sicherungslaufwerk an, öffnen Sie **Dateien schützen** im **Kontrollzentrum** und klicken Sie auf **Zurückholen…**.
+3. Wählen Sie, wessen Dateien und den Tag der Kopie, dann klicken Sie auf **In Dateien öffnen**. Die Kopie öffnet sich, wie sie war, und nichts darin ändert sich: Kopieren Sie, was Sie zurückhaben möchten, dann klicken Sie auf **Kopie schließen**.
+
+Ein Elternteil öffnet die Kopien aller, ein anderer Erwachsener seine eigenen und die des Ordners Familie. Unter **Andere** findet ein Elternteil auch die Kopien, die auf einem anderen Computer gemacht wurden oder von jemandem, der nicht mehr gesichert wird: zum Beispiel nach einem Computerwechsel. Eine Kopie pro Tag bleibt eine Woche lang erhalten, danach eine pro Woche für einen Monat, danach eine pro Monat für ein Jahr. Eine mit der App **Datensicherung** gemachte Kopie holen Sie über ihren Reiter **Wiederherstellen** zurück.
 
 ## Der Papierkorb {#trash}
 Eine gelöschte Datei kommt in den **Papierkorb**, in der Seitenleiste von Dateien. Um sie zurückzulegen, klicken Sie sie im Papierkorb mit der rechten Maustaste an und wählen **Aus dem Papierkorb wiederherstellen**.

@@ -12,24 +12,28 @@ O **Arquivos**, no dock ([[Super]] + [[E]]), abre sua pasta pessoal: **Documento
 - Para compartilhar arquivos com o resto da família, veja [A pasta Família](../family/#family-folder).
 
 ## Proteger seus arquivos {#backup | Proteger seus arquivos}
-Uma cópia dos seus arquivos num pendrive, em outro disco, numa pasta compartilhada na sua rede, no Google Drive ou no OneDrive, refeita sozinha todos os dias: se o computador quebrar ou for perdido, nada se perde.
+Uma cópia dos arquivos de toda a família em um disco USB, refeita sozinha sempre que ele é conectado: se o computador quebrar ou for perdido, nada se perde.
 
-1. Escolha onde ficam as cópias. Um pendrive ou um disco externo: conecte-o e deixe-o conectado. Uma pasta compartilhada na sua rede (NAS), o Google Drive ou o OneDrive também servem.
-2. Abra a **Central de controle**, depois **Proteja seus arquivos**, e clique em **Configurar**.
-3. O aplicativo **Backups** abre e guia você: escolha onde ficam as cópias e comece a primeira cópia.
+1. Conecte um disco USB: um disco externo, ou um pendrive grande o bastante para os arquivos de todos. O que já está nele continua lá.
+2. Abra a **Central de controle**, depois **Proteja seus arquivos**, e clique em **Configurar**. A senha de um dos pais é pedida.
+3. Tudo já está escolhido para você: cada conta, a pasta Família e uma senha que protege as cópias. Confira e clique em **Iniciar a primeira cópia**.
 
-!shot backup | Proteja seus arquivos: ainda não configurado, com um botão Configurar, depois três passos: escolha onde ficam as cópias, escolha-o em Backups, é só isso. | Proteja seus arquivos, na Central de controle.
+!shot backup | Proteja seus arquivos depois de configurado: os arquivos da família estão protegidos, depois as linhas para recuperar arquivos, ver o que é copiado, para onde vão as cópias e a senha do backup. | Proteja seus arquivos, na Central de controle.
+
+Depois, não há mais nada a fazer. Sempre que o disco é conectado, mesmo sem ninguém ter entrado, a cópia é refeita, e uma vez por dia enquanto ele continua conectado. Quando a última cópia fica antiga, a linha **Proteja seus arquivos** de **Seu computador** avisa. Uma vez por mês, uma parte das cópias é lida de novo: se estiverem danificadas, um dos pais é avisado, e **Começar um novo backup** as refaz.
+
+> note: **Bom saber.** Anote a senha em lugar seguro. Este computador a guarda, mas outro computador precisa dela para ler as cópias: **Senha do backup** mostra a senha de novo.
+
+Para copiar também os seus próprios arquivos para uma pasta compartilhada na sua rede (NAS), o Google Drive ou o OneDrive, clique em **Abrir** ao lado de **Na rede ou on-line**: o aplicativo **Backups** guia você.
 
 !shot backups | O aplicativo Backups na primeira vez: um botão para criar o primeiro backup e outro para restaurar um backup anterior. | Backups, na primeira vez que abre.
 
-Depois, as novas cópias são feitas sozinhas. Num pendrive ou disco, deixe-o conectado, ou conecte-o de novo de vez em quando: quando a última cópia fica antiga, a linha **Proteja seus arquivos** de **Seu computador** avisa.
-
-> note: **Bom saber.** As cópias podem ser criptografadas com uma senha: o Backups pergunta na configuração. Sem essa senha, ninguém consegue lê-las, nem você.
-
 ## Recuperar um arquivo {#restore | Recuperar um arquivo}
 1. Um arquivo excluído vai primeiro para a **Lixeira**: veja [A lixeira](#trash).
-2. Não está mais lá? Abra o **Backups** e depois a aba **Restaurar**. Se as cópias estão num pendrive ou disco, conecte-o antes.
-3. Escolha a pasta ou o arquivo, o dia da cópia, e clique em **Restaurar**.
+2. Não está mais lá? Conecte o disco do backup, abra **Proteja seus arquivos** na **Central de controle** e clique em **Recuperar…**.
+3. Escolha de quem são os arquivos e o dia da cópia, e clique em **Abrir em Arquivos**. A cópia abre como estava, e nada nela muda: copie o que quiser recuperar e clique em **Fechar a cópia**.
+
+Um dos pais abre as cópias de todos, outro adulto as suas e as da pasta Família. Em **Outros**, um dos pais também encontra as cópias feitas em outro computador ou de alguém que não está mais no backup: depois de trocar de computador, por exemplo. Uma cópia por dia é mantida por uma semana, depois uma por semana por um mês, depois uma por mês por um ano. Uma cópia feita com o aplicativo **Backups** volta pela aba **Restaurar** dele.
 
 ## A lixeira {#trash}
 Um arquivo que você exclui vai para a **Lixeira**, na barra lateral do Arquivos. Para colocá-lo de volta, clique nele com o botão direito na lixeira e depois em **Restaurar da lixeira**.

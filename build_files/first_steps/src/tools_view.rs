@@ -23,6 +23,7 @@ impl App {
             Some(Tool::WebApps) => self.webapps.back().map(Message::WebApps),
             Some(Tool::Space) => self.maintenance.back().map(Message::Maintenance),
             Some(Tool::Phone) if self.phone.back() => Back::Wait,
+            Some(Tool::Backup) if self.backup.back() => Back::Wait,
             // (the other tools: only the questions of more.rs)
             Some(tool) => {
                 let part = (tool == Tool::Apps).then_some(more::Part::Apps);
@@ -75,7 +76,7 @@ impl App {
                     .view(maintenance::Part::Space)
                     .map(Message::Maintenance),
             ],
-            Tool::Backup => vec![self.overview.backup_view().map(Message::Overview)],
+            Tool::Backup => vec![self.backup.view().map(Message::Backup)],
             Tool::Rollback => vec![
                 self.updates
                     .view(updates_page::Part::Rollback)
@@ -153,6 +154,12 @@ impl App {
                     Some(Message::Help(help::Message::Ai(crate::ai::Message::Close))),
                 ))
             }
+            // The backup's set-up and Get files back: forms, Cancel at
+            // their foot
+            None if tool == Tool::Backup && self.backup.heading().is_some() => {
+                (title, lead) = self.backup.heading().unwrap_or((title, lead));
+                None
+            }
             None => up_to(tool).map(|up| {
                 let parent = match &up {
                     Message::Open(Some(parent)) => parent.title(),
@@ -171,6 +178,7 @@ impl App {
             _ => matches!(
                 tool,
                 Tool::Update
+                    | Tool::Backup
                     | Tool::Space
                     | Tool::Tablet
                     | Tool::Inside
@@ -223,6 +231,15 @@ impl App {
             .push(rows);
         // The matching command, with technical details shown
         // (the AI assistant has no command: Get help's is not its own)
+        if tool == Tool::Backup
+            && let Some(foot) = self.backup.foot()
+        {
+            return frame(
+                body.into(),
+                Some(foot.map(Message::Backup)),
+                tools_menu::PAGE_WIDTH,
+            );
+        }
         let footer = tool
             .command()
             .filter(|_| self.details && !(tool == Tool::Help && self.help.ai.is_open()))

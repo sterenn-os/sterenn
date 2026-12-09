@@ -1,0 +1,12 @@
+# The family backup: every hour, a look at whether a day passed since the
+# last copy (sterenn-backup-daily.service).
+[Unit]
+Description=Family backup, once a day while its drive is plugged in
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=10min
+Unit=sterenn-backup-daily.service
+
+[Install]
+WantedBy=timers.target

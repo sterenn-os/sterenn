@@ -35,18 +35,11 @@ impl Account {
     /// The account this window runs in
     pub fn current() -> Self {
         let login = std::env::var("USER").unwrap_or_default();
-        let draw = |side: u16| {
-            let pixels = u32::from(side) * 2;
-            style::round_picture(&picture_file(&login), pixels).or_else(|| {
-                let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
-                style::round_picture(&default, pixels)
-            })
-        };
         Account {
             name: system::first_name_of(&login),
             role: role(system::is_admin(), housekeeping::is_child()),
-            picture: draw(SIDE),
-            look_picture: draw(LOOK_SIDE),
+            picture: picture(&login, SIDE),
+            look_picture: picture(&login, LOOK_SIDE),
             wide: true,
         }
     }
@@ -121,6 +114,16 @@ impl Account {
         )
         .into()
     }
+}
+
+/// An account's picture, `side` pixels wide (drawn at twice that), as the
+/// login screen shows it: the one chosen, else the robot
+pub fn picture(login: &str, side: u16) -> Option<widget::image::Handle> {
+    let pixels = u32::from(side) * 2;
+    style::round_picture(&picture_file(login), pixels).or_else(|| {
+        let default = Path::new(system::AVATARS).join(DEFAULT_PICTURE);
+        style::round_picture(&default, pixels)
+    })
 }
 
 /// The copy of a login's picture that AccountsService keeps (and the login
