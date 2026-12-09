@@ -391,7 +391,7 @@ done
 recipes="$(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n')"
 for recipe in toggle-dark-mode reset-cosmic-theme reset-cosmic-config export-cosmic-config \
               install-microsoft-fonts install-cli-tools install-dev-tools report-bug \
-              enroll-secure-boot-key switch-channel install-gaming clean-system \
+              enroll-secure-boot-key switch-channel check-update install-gaming clean-system \
               toggle-battery-limit toggle-flatpark toggle-tpm2 toggle-updates update update-firmware; do
     grep -qx -- "${recipe}" <<<"${recipes}" || { echo "ujust has no recipe ${recipe}"; exit 1; }
 done

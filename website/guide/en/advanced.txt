@@ -30,6 +30,8 @@ It needs an x86_64 computer with 16 GB of memory or more, and Homebrew. It is ne
 `ujust` runs the shortcuts that come with the system. Type `ujust` to list them all, or `ujust --choose` to pick one from a menu. Each `install-…` command has a matching `remove-…`. The most useful:
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Look for a new version of the system, without downloading it.</dd>
 <dt><code>ujust update</code></dt>
 <dd>Update the system, the apps and Homebrew now.</dd>
 <dt><code>ujust toggle-updates</code></dt>

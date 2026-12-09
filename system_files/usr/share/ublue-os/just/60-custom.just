@@ -890,6 +890,48 @@ toggle-flatpark mode="toggle":
             ;;
     esac
 
+# Look for a new version of the system, without downloading it
+[group('System')]
+check-update:
+    #!/usr/bin/bash
+    set -euo pipefail
+    # The check of Check now in Control Center: sterenn-update-check.service,
+    # which any account may start without a password, downloads nothing and
+    # notes what it found in /run/sterenn (sterenn-bootc), readable by every
+    # account, unlike the journal
+    echo "Looking for a new version of the system..."
+    if ! systemctl start sterenn-update-check.service; then
+        # The last line of bootc's error
+        cat /run/sterenn/update-error >&2 2>/dev/null || true
+        exit 1
+    fi
+    # As Sterenn OS shows versions: F45.20261209.1
+    shown() { if [[ "$1" == [0-9]* ]]; then echo "F$1"; else echo "$1"; fi; }
+    # (an image without a version label: its digest, shortened)
+    found="$(jq -r 'if (.version // "") != "" then .version else (.digest // "")[:19] end' \
+        /run/sterenn/update-found.json 2>/dev/null || true)"
+    if [[ -n "${found}" ]]; then
+        echo "A new version is available: $(shown "${found}")."
+        echo "Download it with: ujust update. It starts at the next restart."
+        exit 0
+    fi
+    status="$(rpm-ostree status --json)"
+    staged="$(jq -r '.deployments[] | select(.staged) | .version // empty' <<<"${status}")"
+    if [[ -n "${staged}" ]]; then
+        echo "A new version is ready: $(shown "${staged}"). It starts at the next restart."
+        exit 0
+    fi
+    booted="$(jq -r '.deployments[] | select(.booted) | .version // empty' <<<"${status}")"
+    echo "You are up to date: $(shown "${booted}")."
+    # The version left with Go back: "<digest> <version>" (sterenn-updates-helper)
+    hold=/var/lib/sterenn/update-hold held=""
+    if [[ -r "${hold}" ]]; then
+        read -r _ held _ < "${hold}" || true
+    fi
+    if [[ -n "${held}" && "${held}" != "${booted}" ]]; then
+        echo "Version $(shown "${held}") stays set aside."
+    fi
+
 # Switch between the stable (weekly), testing (daily) and dev images
 [group('System')]
 switch-channel channel="status":

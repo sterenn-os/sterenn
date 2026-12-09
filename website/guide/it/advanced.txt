@@ -30,6 +30,8 @@ Serve un computer x86_64 con 16 GB di memoria o più, e Homebrew. Non viene mai 
 `ujust` esegue le scorciatoie che arrivano con il sistema. Scrivi `ujust` per elencarle tutte, o `ujust --choose` per sceglierne una da un menu. Ogni comando `install-…` ha il suo `remove-…`. I più utili:
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Cercare una nuova versione del sistema, senza scaricarla.</dd>
 <dt><code>ujust update</code></dt>
 <dd>Aggiornare subito il sistema, le app e Homebrew.</dd>
 <dt><code>ujust toggle-updates</code></dt>

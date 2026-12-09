@@ -30,6 +30,8 @@ Necesita un ordenador x86_64 con 16 GB de memoria o más, y Homebrew. Nunca se o
 `ujust` ejecuta los atajos que vienen con el sistema. Escribe `ujust` para verlos todos, o `ujust --choose` para elegir uno en un menú. Cada comando `install-…` tiene su `remove-…`. Los más útiles:
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Buscar una nueva versión del sistema, sin descargarla.</dd>
 <dt><code>ujust update</code></dt>
 <dd>Actualizar ya el sistema, las aplicaciones y Homebrew.</dd>
 <dt><code>ujust toggle-updates</code></dt>

@@ -201,16 +201,20 @@ if [[ -n "${available}" ]]; then
         || { echo "::error::sterenn-bootc does not offer a newer version after one was set aside"; errors=1; }
     vm "rm -f ${hold}"
     # "Check now" runs the same check in its own unit, sandboxed, and notes
-    # the version found for the Updates app
+    # the version found for the Updates app; `ujust check-update` starts
+    # that unit and says what it found
     found=/run/sterenn/update-found.json
     vm "rm -f ${found}"
-    if ! vm "timeout 300 systemctl start sterenn-update-check.service"; then
+    if ! check_update="$(vm "timeout 300 ujust check-update" 2>&1)"; then
+        echo "${check_update}"
         vm "journalctl -b --no-pager -o cat -u sterenn-update-check.service | tail -n 30" || true
-        echo "::error::Check now (sterenn-update-check.service) failed"
+        echo "::error::Check now (ujust check-update, sterenn-update-check.service) failed"
         errors=1
     fi
     [[ "$(vm "jq -r .digest ${found}" 2>/dev/null)" == "${available}" ]] \
         || { echo "::error::Check now did not note ${available} for the Updates app"; errors=1; }
+    grep -q '^A new version is available: ' <<<"${check_update}" \
+        || { echo "::error::ujust check-update does not say that a new version is available"; errors=1; }
 else
     echo "::warning::No update offered for ${TARGET_IMGREF} (${upgrade_check}): the update hold was not tested"
 fi

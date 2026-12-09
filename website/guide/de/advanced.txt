@@ -30,6 +30,8 @@ Er braucht einen x86_64-Computer mit 16 GB Arbeitsspeicher oder mehr, und Homebr
 `ujust` führt die Kurzbefehle aus, die mit dem System kommen. Tippen Sie `ujust`, um alle aufzulisten, oder `ujust --choose`, um einen aus einem Menü zu wählen. Zu jedem Befehl `install-…` gibt es einen passenden `remove-…`. Die nützlichsten:
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Nach einer neuen Systemversion suchen, ohne sie herunterzuladen.</dd>
 <dt><code>ujust update</code></dt>
 <dd>System, Apps und Homebrew jetzt aktualisieren.</dd>
 <dt><code>ujust toggle-updates</code></dt>
