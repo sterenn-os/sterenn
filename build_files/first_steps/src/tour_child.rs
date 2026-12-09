@@ -445,18 +445,23 @@ impl<T: Tour> App<T> {
     /// on the adults' page, every line full (two lines of pictures, the
     /// wallpapers in one block); each choice applies at once
     pub(super) fn child_look_view<'a>(&'a self, space_s: u16) -> Element<'a, Message> {
-        let faces: Vec<Element<'a, Message>> = self
+        let faces: Vec<(Element<'a, Message>, _)> = self
             .avatars
             .iter()
             .enumerate()
-            .map(|(i, (path, handle))| {
-                style::picture_button(
-                    handle.clone(),
+            .map(|(i, avatar)| {
+                let button = style::picture_button(
+                    avatar.small.clone(),
                     style::PICTURE,
                     self.avatar == Some(i),
-                    format!("{}: {}", tr("Your own picture"), style::image_name(path)),
+                    format!(
+                        "{}: {}",
+                        tr("Your own picture"),
+                        style::image_name(&avatar.path)
+                    ),
                     Message::Avatar(i),
-                )
+                );
+                (button, avatar.big.clone())
             })
             .collect();
         let mut column = widget::column::with_capacity(4).spacing(space_s);

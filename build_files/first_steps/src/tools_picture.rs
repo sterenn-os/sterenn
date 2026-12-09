@@ -33,7 +33,7 @@ pub enum Message {
 
 #[derive(Clone, Debug)]
 pub struct Read {
-    pictures: Vec<(PathBuf, widget::image::Handle)>,
+    pictures: Vec<style::Picture>,
     header: Option<widget::image::Handle>,
     chosen: Option<PathBuf>,
 }
@@ -41,7 +41,7 @@ pub struct Read {
 pub struct Page {
     /// Empty places until the pictures are read: nothing moves when they
     /// come
-    pictures: Vec<(PathBuf, widget::image::Handle)>,
+    pictures: Vec<style::Picture>,
     read: bool,
     header: Option<widget::image::Handle>,
     chosen: Option<PathBuf>,
@@ -50,7 +50,7 @@ pub struct Page {
     failed: Option<Failed<Message>>,
 }
 
-/// The pictures, the header's and the one in use: about 5 ms a picture
+/// The pictures, the header's and the one in use: about 10 ms a picture
 fn read() -> Read {
     let chosen = system::current_avatar();
     let login = std::env::var("USER").unwrap_or_default();
@@ -59,7 +59,7 @@ fn read() -> Read {
         .or_else(|| Some(tools_account::picture_file(&login)))
         .and_then(|path| style::round_picture(&path, HEADER));
     Read {
-        pictures: style::round_pictures(system::avatars(), 2 * u32::from(style::PICTURE)),
+        pictures: style::round_pictures(system::avatars()),
         header,
         chosen,
     }
@@ -105,14 +105,14 @@ impl Page {
                 self.chosen = read.chosen;
             }
             Message::Pick(i) => {
-                let Some((path, handle)) = self.pictures.get(i) else {
+                let Some(picture) = self.pictures.get(i) else {
                     return Task::none();
                 };
-                let path = path.clone();
+                let path = picture.path.clone();
                 // Shown as chosen at once: the accounts service takes a
                 // moment
                 let before = self.chosen.replace(path.clone());
-                self.header = style::round_picture(&path, HEADER).or(Some(handle.clone()));
+                self.header = style::round_picture(&path, HEADER).or(Some(picture.small.clone()));
                 return Task::perform(
                     async move {
                         tokio::task::spawn_blocking(move || system::set_avatar(&path))
@@ -123,12 +123,12 @@ impl Page {
                 );
             }
             Message::Done(_, i, Ok(())) => {
-                if let Some((path, _)) = self.pictures.get(i) {
-                    self.changed = Some(path.clone());
+                if let Some(picture) = self.pictures.get(i) {
+                    self.changed = Some(picture.path.clone());
                 }
             }
             Message::Done(before, i, Err(error)) => {
-                let tried = self.pictures.get(i).map(|(path, _)| path.clone());
+                let tried = self.pictures.get(i).map(|picture| picture.path.clone());
                 if self.chosen == tried {
                     self.header = before
                         .as_deref()
@@ -179,15 +179,20 @@ impl Page {
             .pictures
             .iter()
             .enumerate()
-            .map(|(i, (path, handle))| {
-                style::picture_button(
-                    handle.clone(),
+            .map(|(i, picture)| {
+                let button = style::picture_button(
+                    picture.small.clone(),
                     style::PICTURE,
-                    self.read && self.chosen.as_ref() == Some(path),
+                    self.read && self.chosen.as_ref() == Some(&picture.path),
                     // For screen readers: "Your picture: rocket"
-                    format!("{}: {}", tr("Your picture"), style::image_name(path)),
+                    format!(
+                        "{}: {}",
+                        tr("Your picture"),
+                        style::image_name(&picture.path)
+                    ),
                     Message::Pick(i),
-                )
+                );
+                (button, picture.big.clone())
             })
             .collect();
         let grid = widget::container(style::picture_rows(pictures, style::PICTURE_GAP))

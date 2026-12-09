@@ -265,7 +265,7 @@ struct App {
     password: String,
     password_hidden: bool,
     /// The pictures to pick from, and the one picked, for a new child
-    faces: Vec<(PathBuf, widget::image::Handle)>,
+    faces: Vec<style::Picture>,
     face: Option<PathBuf>,
     /// The apps for children picked for the new account (none at first),
     /// and whether their list is open
@@ -631,7 +631,7 @@ impl Application for App {
                 self.face = self
                     .faces
                     .get(self.accounts.len() * 7 % self.faces.len().max(1))
-                    .map(|(face, _)| face.clone());
+                    .map(|face| face.path.clone());
                 self.kids.clear();
                 self.kids_open = false;
                 self.page = Page::Add;

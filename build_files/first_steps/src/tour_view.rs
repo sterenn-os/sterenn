@@ -381,18 +381,23 @@ impl<T: Tour> App<T> {
                 .push(self.wallpaper_grid(space_s, "Wallpaper"));
         }
         if !self.avatars.is_empty() {
-            let faces: Vec<Element<'a, Message>> = self
+            let faces: Vec<(Element<'a, Message>, _)> = self
                 .avatars
                 .iter()
                 .enumerate()
-                .map(|(i, (path, handle))| {
-                    style::picture_button(
-                        handle.clone(),
+                .map(|(i, avatar)| {
+                    let button = style::picture_button(
+                        avatar.small.clone(),
                         style::PICTURE,
                         self.avatar == Some(i),
-                        format!("{}: {}", tr("Your picture"), style::image_name(path)),
+                        format!(
+                            "{}: {}",
+                            tr("Your picture"),
+                            style::image_name(&avatar.path)
+                        ),
                         Message::Avatar(i),
-                    )
+                    );
+                    (button, avatar.big.clone())
                 })
                 .collect();
             // Two rows of 11, as wide as the 6 wallpapers above, within
