@@ -119,8 +119,12 @@ Code oublié, ou envie d'en changer ? Cliquez sur **Modifier…** à côté de *
 ## Quand un enfant demande un site ou une application {#ask | Une demande}
 Quand l'ordinateur refuse un site qui n'est pas dans les **Sites autorisés**, ou une application que vous n'avez pas cochée, son message propose **Demander à un parent**. L'enfant clique dessus : la demande part, sans mot de passe.
 
+!shot parental-ask | Tom demande un site : scratch.mit.edu, qui n’est pas dans les sites autorisés sur ce compte, Demande envoyée, puis Fermer et Autoriser aujourd’hui. | La demande de l'enfant, sur son écran.
+
 - Vous êtes à côté de l'enfant ? Dans la même fenêtre, **Autoriser aujourd’hui** ouvre le site ou l'application jusqu'à minuit, avec le code parental ou votre mot de passe.
 - Sinon, la demande vous attend. En haut de **Contrôle parental**, une carte montre la plus ancienne : cliquez sur **Refuser**, ou sur **Autoriser…** puis **Aujourd’hui** (jusqu'à minuit) ou **Toujours** (le site ou l'application rejoint les listes de l'enfant). La demande suivante prend alors sa place. Le **Centre de contrôle** les signale aussi, sur la ligne **Contrôle parental**, et une notification vous prévient à l'ouverture de votre session.
+
+!shot parental-requests | L'accueil de Contrôle parental : Léa demande scratch.mit.edu, avec Refuser et Autoriser…, au-dessus des comptes enfants. | La demande d'un enfant, en haut de Contrôle parental.
 
 L'enfant est prévenu de votre réponse. **Annuler**, juste après **Refuser**, remet la demande en attente. Dix demandes au plus attendent pour chaque enfant, et un site refusé ne peut pas être redemandé le même jour. Ce qui a été autorisé jusqu'à minuit apparaît dans l'onglet **Historique**, sous **Autorisé jusqu’à minuit**.
 

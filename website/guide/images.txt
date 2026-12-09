@@ -42,6 +42,8 @@ parental-history     parental-history           window
 parental-checkup     parental-checkup           window
 parental-more-time   parental-more-time         window
 parental-code        parental-code              window
+parental-ask         parental-ask               window
+parental-requests    parental-requests          window
 parental-time-over   parental-time-over         part
 parental-warning     parental-warning           part
 child-tour-rules     parental-tour-2            window

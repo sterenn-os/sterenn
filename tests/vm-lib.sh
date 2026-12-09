@@ -2477,6 +2477,23 @@ PROBE
             warn "could not open Parental controls"
         fi
     done
+    # A child's request on the parents' home (parental_answer.rs). The
+    # service takes it only for what it refused lately: a site, here
+    local refused="/var/lib/sterenn/parental-controls/${PARENTAL_CHILD}"
+    if vm "echo '[{\"kind\":\"site\",\"name\":\"scratch.mit.edu\",\"unix\":'\$(date +%s)'}]' > ${refused}.blocked \
+            && /usr/libexec/sterenn-parental-daemon ask ${PARENTAL_CHILD} site scratch.mit.edu >/dev/null"; then
+        if demo_start /usr/libexec/sterenn-parental-controls; then
+            sleep 12
+            screenshot "${SHOTS}/09-parental-requests"
+            vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls$'" || true
+            sleep 3
+        else
+            warn "could not open Parental controls"
+        fi
+    else
+        problem "the service did not take a child's request for a site it refused"
+    fi
+    vm "rm -f ${refused}.blocked ${refused}.requests" || true
     vm "gpasswd -d ${DEMO_USER} wheel >/dev/null" || problem "the test user is still an administrator"
 
     # What polkit answers the test user's session for installing an app from
@@ -2639,6 +2656,24 @@ PROBE
         screenshot "${SHOTS}/09-parental-code"
         vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --more-time'" || true
     fi
+    # "Ask a parent" (parental_ask.rs): the window sends the request as it
+    # opens, through pkexec, which polkit allows in the active session only.
+    # So it starts from the session's user manager, not over SSH
+    local asked="/var/lib/sterenn/parental-controls/${DEMO_USER}"
+    vm "echo '[{\"kind\":\"site\",\"name\":\"scratch.mit.edu\",\"unix\":'\$(date +%s)'}]' > ${asked}.blocked" \
+        || problem "could not note a refused site"
+    if vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} systemd-run --user --quiet --collect \
+            -p SyslogIdentifier=sterenn-parental-controls -- env ${DEMO_ENV} \
+            /usr/libexec/sterenn-parental-controls --ask site scratch.mit.edu"; then
+        sleep 10
+        screenshot "${SHOTS}/09-parental-ask"
+        vm "grep -q scratch.mit.edu ${asked}.requests" \
+            || problem "a child's request did not reach the service (sterenn-parental-ask)"
+        vm "pkill -u ${DEMO_USER} -f -- 'sterenn-parental-controls --ask'" || true
+    else
+        problem "could not open the child's Ask a parent window"
+    fi
+    vm "rm -f ${asked}.blocked ${asked}.requests" || true
     vm "/usr/libexec/sterenn-parental-helper remove-code" || problem "sterenn-parental-helper remove-code failed"
     time_over_checks
     # Its tour shows a usual limit, 2 h a day with 45 min used (the website

@@ -119,8 +119,12 @@ Code vergessen oder lieber einen anderen? Klicken Sie neben **Elterncode** auf *
 ## Wenn ein Kind um eine Website oder eine App bittet {#ask | Eine Anfrage}
 Wenn der Computer eine Website ablehnt, die nicht unter den **Erlaubte Websites** steht, oder eine App, die Sie nicht angehakt haben, kommt seine Meldung mit **Einen Elternteil fragen**. Das Kind klickt darauf: Die Anfrage geht ab, ohne Passwort.
 
+!shot parental-ask | Tom bittet um eine Website: scratch.mit.edu, die nicht zu den erlaubten Websites dieses Kontos gehört, Anfrage gesendet, dann Schließen und Heute erlauben. | Die Anfrage des Kindes, auf seinem Bildschirm.
+
 - Sie sind beim Kind? Im selben Fenster öffnet **Heute erlauben** die Website oder die App bis Mitternacht, mit dem Elterncode oder Ihrem Passwort.
 - Sonst wartet die Anfrage auf Sie. Oben in **Jugendschutz** zeigt eine Karte die älteste: Klicken Sie auf **Ablehnen** oder auf **Erlauben…** und dann **Heute** (bis Mitternacht) oder **Immer** (die Website oder die App kommt in die Listen des Kindes). Die nächste Anfrage nimmt dann ihren Platz ein. Das **Kontrollzentrum** zeigt sie auch, in der Zeile **Jugendschutz**, und eine Benachrichtigung sagt es Ihnen bei der Anmeldung.
+
+!shot parental-requests | Die Startseite des Jugendschutzes: Léa bittet um scratch.mit.edu, mit Ablehnen und Erlauben…, über den Kinderkonten. | Die Anfrage eines Kindes, oben im Jugendschutz.
 
 Das Kind erfährt Ihre Antwort. **Rückgängig**, gleich nach **Ablehnen**, stellt die Anfrage wieder zurück. Höchstens zehn Anfragen warten pro Kind, und eine abgelehnte Website kann am selben Tag nicht noch einmal erbeten werden. Was bis Mitternacht erlaubt wurde, steht im Reiter **Verlauf** unter **Bis Mitternacht erlaubt**.
 

@@ -119,8 +119,12 @@ Forgot the code, or want another one? Click **Change…** next to **Parental cod
 ## When a child asks for a site or an app {#ask | A child asks}
 When the computer refuses a site that is not among the **Allowed sites**, or an app you did not tick, its message comes with **Ask a parent**. The child clicks it: the request is sent, without a password.
 
+!shot parental-ask | Tom asks for a site: scratch.mit.edu, not among the sites allowed on this account, Request sent, then Close and Allow today. | The child's request, on their screen.
+
 - You are next to the child? In the same window, **Allow today** opens the site or the app until midnight, with the parental code or your password.
 - Otherwise, the request waits for you. At the top of **Parental controls**, a card shows the oldest one: click **Refuse**, or **Allow…** then **Today** (until midnight) or **Always** (the site or the app joins the child's lists). The next request then takes its place. **Control Center** shows them too, on the **Parental controls** line, and a notification tells you when you log in.
+
+!shot parental-requests | The home of Parental controls: Léa asks for scratch.mit.edu, with Refuse and Allow…, above the child accounts. | A child's request, at the top of Parental controls.
 
 The child is told your answer. **Undo**, just after **Refuse**, puts the request back. Ten requests at most wait for each child, and a refused site cannot be asked for again the same day. What was allowed until midnight shows in the **History** tab, under **Allowed until midnight**.
 
