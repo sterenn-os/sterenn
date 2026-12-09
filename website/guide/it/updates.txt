@@ -63,6 +63,7 @@ I produttori dei computer e dei loro componenti (BIOS, SSD, dock…) pubblicano 
 
 ::: expert
 ```
+ujust check-update     # cercare una nuova versione, senza scaricarla
 ujust update           # aggiornare subito il sistema, le app e Homebrew
 ujust toggle-updates   # attivare o disattivare gli aggiornamenti automatici
 sudo bootc status      # le versioni attuale, successiva e precedente

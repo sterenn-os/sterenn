@@ -31,6 +31,8 @@ Il faut un ordinateur x86_64 avec 16 Go de mémoire ou plus, et Homebrew. Il n'e
 `ujust` lance les raccourcis fournis avec le système. Tapez `ujust` pour tous les lister, ou `ujust --choose` pour en choisir un dans un menu. Chaque commande `install-…` a sa commande `remove-…`. Les plus utiles :
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Chercher une nouvelle version du système, sans la télécharger.</dd>
 <dt><code>ujust update</code></dt>
 <dd>Mettre à jour le système, les applications et Homebrew maintenant.</dd>
 <dt><code>ujust toggle-updates</code></dt>
