@@ -1934,8 +1934,8 @@ msgstr "Un lucchetto indica ciò che chiede la password di un genitore o di un a
 msgid "Show technical details"
 msgstr "Mostra i dettagli tecnici"
 
-msgid "The ujust commands, the exact versions and the update log."
-msgstr "I comandi ujust, le versioni esatte e il registro degli aggiornamenti."
+msgid "The ujust commands on hover, the exact versions and the update log."
+msgstr "I comandi ujust al passaggio del mouse, le versioni esatte e il registro degli aggiornamenti."
 
 msgid "Exact version"
 msgstr "Versione esatta"

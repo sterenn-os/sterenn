@@ -395,6 +395,13 @@ for recipe in toggle-dark-mode reset-cosmic-theme reset-cosmic-config export-cos
               toggle-battery-limit toggle-flatpark toggle-tpm2 toggle-updates update update-firmware; do
     grep -qx -- "${recipe}" <<<"${recipes}" || { echo "ujust has no recipe ${recipe}"; exit 1; }
 done
+# and so is every command Control Center shows on hover (tools_details.rs)
+shown="$(grep -ohE '"ujust [a-z0-9-]+( [a-z]+)?"' /ctx/build_files/first_steps/src/*.rs \
+    | sed -E 's/^"ujust ([a-z0-9-]+).*/\1/' | sort -u)"
+[[ -n "${shown}" ]]
+for recipe in ${shown}; do
+    grep -qx -- "${recipe}" <<<"${recipes}" || { echo "Control Center shows ujust ${recipe}, which ujust does not list"; exit 1; }
+done
 
 # `ujust report-bug`: the system details script runs anywhere (here without
 # deployments) and prints the image name

@@ -1,8 +1,7 @@
 // Control Center: a tool's page in the window (tools.rs). The way up to
 // its theme's page (none for a tool the menu opens itself), its header
-// (its symbol, its name, what it does, the "?" of its guide), its rows,
-// which come from the pages that hold their state, and with technical
-// details shown (tools_details.rs), the matching command.
+// (its symbol, its name, what it does, the "?" of its guide), and its
+// rows, which come from the pages that hold their state.
 
 use super::*;
 
@@ -64,7 +63,10 @@ impl App {
                             .map(Message::Maintenance),
                     );
                 }
+                // (the update log is an administrator's to read: Get
+                // help's details give everyone the version)
                 if self.details
+                    && system::is_admin()
                     && let Some(details) = self.updates.details_view()
                 {
                     parts.push(details.map(Message::Updates));
@@ -121,11 +123,9 @@ impl App {
             .into()
     }
 
-    /// A tool's page: the way back, its header, its rows, then its command
+    /// A tool's page: the way back, its header, then its rows
     pub(super) fn tool_page(&self, tool: Tool) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs, space_m, ..
-        } = theme::spacing();
+        let space_m = theme::spacing().space_m;
         let (mut title, mut lead, _) = tool.texts();
         let mut icon = tool.icon();
         // A kind of apps open in Install apps: its own title, one level
@@ -229,8 +229,6 @@ impl App {
             })
             .push(widget::space::vertical().height(space_m))
             .push(rows);
-        // The matching command, with technical details shown
-        // (the AI assistant has no command: Get help's is not its own)
         if tool == Tool::Backup
             && let Some(foot) = self.backup.foot()
         {
@@ -240,25 +238,7 @@ impl App {
                 tools_menu::PAGE_WIDTH,
             );
         }
-        let footer = tool
-            .command()
-            .filter(|_| self.details && !(tool == Tool::Help && self.help.ai.is_open()))
-            .map(|command| {
-                widget::row::with_capacity(4)
-                    .spacing(space_xxs)
-                    .align_y(Alignment::Center)
-                    .push(widget::space::horizontal().width(Length::Fill))
-                    .push(dim_caption(tr("In a terminal:")))
-                    .push(text::monotext(command).size(13))
-                    .push(
-                        widget::button::icon(common::symbol_handle("edit-copy-symbolic", 0))
-                            .name(tr("Copy"))
-                            .tooltip(tr("Copy"))
-                            .on_press(Message::CopyCommand(command)),
-                    )
-                    .into()
-            });
-        frame(body.into(), footer, tools_menu::PAGE_WIDTH)
+        frame(body.into(), None, tools_menu::PAGE_WIDTH)
     }
 
     /// Whose password the padlock asks for, by name when one person is the

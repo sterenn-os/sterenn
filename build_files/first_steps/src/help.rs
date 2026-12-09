@@ -251,13 +251,17 @@ impl Page {
                 "Other users and the makers of Sterenn OS answer.",
                 open_web(Message::Questions),
             ))
-            .add(row(
-                "mail-message-new-symbolic",
-                tr("Report a problem"),
-                "Prepares a report with the details of this computer, without personal data.",
-                crate::style::web_button(tr("Report"))
-                    .on_press(Message::Report)
-                    .into(),
+            // (the same report, sterenn-report-bug)
+            .add(crate::tools_details::with_command(
+                row(
+                    "mail-message-new-symbolic",
+                    tr("Report a problem"),
+                    "Prepares a report with the details of this computer, without personal data.",
+                    crate::style::web_button(tr("Report"))
+                        .on_press(Message::Report)
+                        .into(),
+                ),
+                "ujust report-bug",
             ));
         // What the report holds, under the list: the details as in a
         // failure's card, then a button to copy them

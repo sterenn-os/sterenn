@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::tool_list::Tool;
+use crate::tools_details::with_command;
 
 impl Page {
     /// What the computer is made of, its version of Sterenn OS and how it
@@ -99,20 +100,23 @@ impl Page {
     pub(super) fn battery<'a>(&self, state: &State) -> Element<'a, Message> {
         match state.battery_limit {
             Some(on) => with_steps(
-                switch_row(
-                    state_row(
-                        Standing::Plain("battery-level-80-symbolic"),
-                        tr("Battery charge limit").to_owned(),
-                        tr(if on {
-                            "Charging stops at 80 %."
-                        } else {
-                            "Off: charges to 100 %."
-                        })
-                        .to_owned(),
-                        self.toggler(on, Job::BatteryLimit),
+                with_command(
+                    switch_row(
+                        state_row(
+                            Standing::Plain("battery-level-80-symbolic"),
+                            tr("Battery charge limit").to_owned(),
+                            tr(if on {
+                                "Charging stops at 80 %."
+                            } else {
+                                "Off: charges to 100 %."
+                            })
+                            .to_owned(),
+                            self.toggler(on, Job::BatteryLimit),
+                        ),
+                        tr("Battery charge limit"),
+                        self.flip(on, Job::BatteryLimit),
                     ),
-                    tr("Battery charge limit"),
-                    self.flip(on, Job::BatteryLimit),
+                    Job::BatteryLimit(!on).terminal(),
                 ),
                 crate::tool_steps::BATTERY,
             ),
@@ -141,11 +145,14 @@ impl Page {
             )
         };
         with_steps(
-            state_row(
-                Standing::Plain("font-x-generic-symbolic"),
-                title.to_owned(),
-                tr(caption).to_owned(),
-                self.install(state.fonts, Job::Fonts),
+            with_command(
+                state_row(
+                    Standing::Plain("font-x-generic-symbolic"),
+                    title.to_owned(),
+                    tr(caption).to_owned(),
+                    self.install(state.fonts, Job::Fonts),
+                ),
+                Job::Fonts(!state.fonts).terminal(),
             ),
             crate::tool_steps::FONTS,
         )
@@ -168,11 +175,14 @@ impl Page {
                 NVIDIA_IN_USE,
             ),
             (Some(true), Some(DriverKey::Missing)) => (
-                state_row(
-                    Standing::Warns,
-                    tr("NVIDIA’s driver waits for your OK").to_owned(),
-                    tr("Secure Boot does not let it load yet.").to_owned(),
-                    self.button(Job::DriverKey, "Allow", true),
+                with_command(
+                    state_row(
+                        Standing::Warns,
+                        tr("NVIDIA’s driver waits for your OK").to_owned(),
+                        tr("Secure Boot does not let it load yet.").to_owned(),
+                        self.button(Job::DriverKey, "Allow", true),
+                    ),
+                    Job::DriverKey.terminal(),
                 ),
                 NVIDIA_KEY,
             ),
@@ -212,11 +222,14 @@ impl Page {
     /// FlatPark
     pub(super) fn advanced<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
         let firmware = if state.efi {
-            self.row(
-                "preferences-system-symbolic",
-                "Firmware settings (BIOS/UEFI)",
-                "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
-                self.button(Job::Firmware, "Restart", false),
+            with_command(
+                self.row(
+                    "preferences-system-symbolic",
+                    "Firmware settings (BIOS/UEFI)",
+                    "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…",
+                    self.button(Job::Firmware, "Restart", false),
+                ),
+                Job::Firmware.terminal(),
             )
         } else {
             self.row(
@@ -229,13 +242,18 @@ impl Page {
         settings::section()
             .title(tr("Tools"))
             .add(firmware)
-            .add(self.row(
-                "computer-symbolic",
-                "Virtual machines",
-                "virt-manager, to run Windows or another Linux in a window.",
-                self.install(state.vms, Job::Vms),
+            .add(with_command(
+                self.row(
+                    "computer-symbolic",
+                    "Virtual machines",
+                    "virt-manager, to run Windows or another Linux in a window.",
+                    self.install(state.vms, Job::Vms),
+                ),
+                Job::Vms(!state.vms).terminal(),
             ))
-            .add(
+            // (the same tools, and Lima, in a terminal menu:
+            // tests/check-dev-tools.py)
+            .add(with_command(
                 self.row(
                     "utilities-terminal-symbolic",
                     "Development tools",
@@ -244,13 +262,17 @@ impl Page {
                         .on_press(Message::DevTools)
                         .into(),
                 ),
-            )
-            .add(self.switch(
-                "software-store-symbolic",
-                "FlatPark",
-                "More apps in COSMIC Store, from outside Flathub. Less checked.",
-                state.flatpark,
-                Job::FlatPark,
+                "ujust install-dev-tools",
+            ))
+            .add(with_command(
+                self.switch(
+                    "software-store-symbolic",
+                    "FlatPark",
+                    "More apps in COSMIC Store, from outside Flathub. Less checked.",
+                    state.flatpark,
+                    Job::FlatPark,
+                ),
+                Job::FlatPark(!state.flatpark).terminal(),
             ))
             .into()
     }
@@ -302,7 +324,7 @@ impl Page {
             )
             // Fonts for documents made on Windows: installed like an app (its
             // own page, one level down, says more)
-            .add(
+            .add(with_command(
                 settings::item_row(vec![
                     widget::container(crate::common::symbol("font-x-generic-symbolic", 24))
                         .center(Length::Fixed(32.0))
@@ -314,7 +336,8 @@ impl Page {
                     self.install(state.fonts, Job::Fonts),
                 ])
                 .spacing(space_s),
-            );
+                Job::Fonts(!state.fonts).terminal(),
+            ));
         widget::column::with_capacity(2)
             .spacing(space_m)
             // The web apps among them, as in the first steps tour
@@ -540,16 +563,19 @@ impl Page {
             .add(display)
             // Both choices shown, as in the tour (a switch left the light
             // theme to guess)
-            .add(self.row(
-                "dark-mode-symbolic",
-                "Theme",
-                "For every app and the desktop.",
-                crate::style::choices_owned(
-                    vec![tr("Dark").to_owned(), tr("Light").to_owned()],
-                    usize::from(!state.dark),
-                    self.busy.is_none(),
-                    |index| Message::Run(Job::Dark(index == 0)),
+            .add(with_command(
+                self.row(
+                    "dark-mode-symbolic",
+                    "Theme",
+                    "For every app and the desktop.",
+                    crate::style::choices_owned(
+                        vec![tr("Dark").to_owned(), tr("Light").to_owned()],
+                        usize::from(!state.dark),
+                        self.busy.is_none(),
+                        |index| Message::Run(Job::Dark(index == 0)),
+                    ),
                 ),
+                Job::Dark(!state.dark).terminal(),
             ))
             .add(layout);
         // The dock only exists with the panel at the top (the bar at the
@@ -587,17 +613,23 @@ impl Page {
     /// The Sterenn OS look back, or every COSMIC setting
     pub(super) fn repair(&self) -> Element<'_, Message> {
         settings::section()
-            .add(self.row(
-                "edit-undo-symbolic",
-                "The Sterenn OS look",
-                "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
-                self.button(Job::ResetTheme, "Restore", false),
+            .add(with_command(
+                self.row(
+                    "edit-undo-symbolic",
+                    "The Sterenn OS look",
+                    "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
+                    self.button(Job::ResetTheme, "Restore", false),
+                ),
+                Job::ResetTheme.terminal(),
             ))
-            .add(self.row(
-                "document-revert-symbolic",
-                "All desktop settings",
-                "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
-                self.button(Job::ResetConfig, "Reset", false),
+            .add(with_command(
+                self.row(
+                    "document-revert-symbolic",
+                    "All desktop settings",
+                    "Back to the Sterenn OS defaults, for every setting. A copy of the current ones is kept.",
+                    self.button(Job::ResetConfig, "Reset", false),
+                ),
+                Job::ResetConfig.terminal(),
             ))
             .into()
     }

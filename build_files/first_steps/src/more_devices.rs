@@ -187,12 +187,17 @@ impl Page {
         };
         widget::column::with_capacity(2)
             .spacing(theme::spacing().space_s)
-            .push(settings::section().add(first).add(self.row(
-                "preferences-desktop-keyboard-shortcuts-symbolic",
-                "OpenTabletDriver",
-                "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
-                driver,
-            )))
+            .push(settings::section().add(first).add(
+                crate::tools_details::with_command(
+                    self.row(
+                        "preferences-desktop-keyboard-shortcuts-symbolic",
+                        "OpenTabletDriver",
+                        "Sets the pen’s and the tablet’s buttons, and drives tablets Linux does not know.",
+                        driver,
+                    ),
+                    Job::TabletDriver(!state.tablet_driver).terminal(),
+                ),
+            ))
             .push(crate::tool_steps::view(if state.tablet_driver {
                 crate::tool_steps::TABLET_DRIVER
             } else {
@@ -218,7 +223,7 @@ impl Page {
         } else {
             self.button(Job::Asus, "Install", false)
         };
-        settings::item_row(vec![
+        let row = settings::item_row(vec![
             state_icon("computer-symbolic", false),
             label(
                 tr("Model"),
@@ -229,8 +234,14 @@ impl Page {
             ),
             control,
         ])
-        .spacing(theme::spacing().space_s)
-        .into()
+        .spacing(theme::spacing().space_s);
+        // (once installed, its Open has no command)
+        let command = if installed {
+            None
+        } else {
+            Job::Asus.terminal()
+        };
+        crate::tools_details::with_command(row, command)
     }
 }
 

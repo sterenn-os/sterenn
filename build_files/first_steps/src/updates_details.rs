@@ -1,11 +1,11 @@
 // Control Center, Update, with "Show technical details" on
-// (tools_details.rs): the exact version, as rpm-ostree gives it with the
-// image it comes from, to copy into a question or a report; and the update
-// log, what the daily update (uupd.service), Check now
-// (sterenn-update-check.service) and Download (uupd-manual.service) did,
-// line by line. The system log is readable by administrators (journald
-// gives the wheel group access): on another account, the log says that it
-// is empty or not theirs to read.
+// (tools_details.rs), behind a "Technical details" button as in Get help:
+// the exact version, as rpm-ostree gives it with the image it comes from,
+// to copy into a question or a report; and the update log, what the daily
+// update (uupd.service), Check now (sterenn-update-check.service) and
+// Download (uupd-manual.service) did, line by line. The system log is
+// readable by administrators (journald gives the wheel group access): the
+// button is theirs (tools_view.rs).
 
 use super::*;
 use cosmic::iced::core::text::Wrapping;
@@ -15,8 +15,6 @@ pub const TEXTS: &[&str] = &[
     "Exact version",
     "Update log",
     "What the last checks for updates did, line by line.",
-    "Show",
-    "Hide",
     "Copy",
     "Copied.",
     "Nothing in the log yet, or only an administrator can read it.",
@@ -60,7 +58,8 @@ fn has_entries(log: &str) -> bool {
 }
 
 impl Page {
-    /// Show or hide the log, the log read, the version copied
+    /// Show or hide the details (the log is read each time), the log
+    /// read, the version copied
     pub(super) fn details_update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Log => {
@@ -83,8 +82,8 @@ impl Page {
         Task::none()
     }
 
-    /// The technical details, under Update's rows (None: the version is
-    /// not read)
+    /// The technical details, under Update's rows: the button, then once
+    /// pressed the version and the log (None: the version is not read)
     pub fn details_view(&self) -> Option<Element<'_, Message>> {
         let Some(Ok(status)) = &self.status else {
             return None;
@@ -96,8 +95,36 @@ impl Page {
             .name(tr("Copy"))
             .tooltip(tr("Copy"))
             .on_press(Message::CopyVersion);
-        let mut section = settings::section()
-            .title(tr("Technical details"))
+        // Folded: open, they would make the page scroll in the window's
+        // first size
+        let button = widget::row::with_capacity(1)
+            .push(
+                widget::button::standard(tr("Technical details"))
+                    .trailing_icon(crate::style::symbol_handle(
+                        if self.log.is_some() {
+                            "go-up-symbolic"
+                        } else {
+                            "go-down-symbolic"
+                        },
+                        0,
+                    ))
+                    .on_press(Message::Log),
+            )
+            .width(Length::Fill);
+        let Some(log) = &self.log else {
+            return Some(button.into());
+        };
+        let log = if has_entries(log) {
+            text::monotext(log.trim())
+                .size(12)
+                .wrapping(Wrapping::WordOrGlyph)
+        } else {
+            text::body(tr(
+                "Nothing in the log yet, or only an administrator can read it.",
+            ))
+            .wrapping(Wrapping::Word)
+        };
+        let section = settings::section()
             .add(
                 settings::item_row(vec![
                     state_icon("dialog-information-symbolic", false),
@@ -113,27 +140,17 @@ impl Page {
                         row_title(tr("Update log")).into(),
                         tr("What the last checks for updates did, line by line.").to_owned(),
                     ),
-                    widget::button::standard(tr(if self.log.is_some() { "Hide" } else { "Show" }))
-                        .on_press(Message::Log)
-                        .into(),
                 ])
                 .spacing(space_s),
-            );
-        if let Some(log) = &self.log {
-            let log = if has_entries(log) {
-                text::monotext(log.trim())
-                    .size(12)
-                    .wrapping(Wrapping::WordOrGlyph)
-            } else {
-                text::body(tr(
-                    "Nothing in the log yet, or only an administrator can read it.",
-                ))
-                .wrapping(Wrapping::Word)
-            };
-            section = section
-                .add(widget::container(log.width(Length::Fill)).padding([space_xxs, space_s]));
-        }
-        Some(section.into())
+            )
+            .add(widget::container(log.width(Length::Fill)).padding([space_xxs, space_s]));
+        Some(
+            widget::column::with_capacity(2)
+                .spacing(space_s)
+                .push(button)
+                .push(section)
+                .into(),
+        )
     }
 }
 
