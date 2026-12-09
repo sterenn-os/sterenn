@@ -12,7 +12,7 @@ pub(super) enum Message {
     /// A picture picked for the new child account
     Face(PathBuf),
     /// The pictures to pick from, cut round
-    Faces(Vec<(PathBuf, widget::image::Handle)>),
+    Faces(Vec<style::Picture>),
     Back,
     /// A window that is not a parent's: unlocking it (parental_access.rs)
     Access(AccessMessage),

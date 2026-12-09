@@ -246,7 +246,7 @@ enum Message {
     Wallpaper(usize),
     Avatar(usize),
     /// The pictures cut round, and the one the account has
-    Avatars(Vec<(PathBuf, widget::image::Handle)>, Option<PathBuf>),
+    Avatars(Vec<style::Picture>, Option<PathBuf>),
     /// The picture is set, or not: the one before it, in that case
     AvatarDone(Option<usize>, usize, Result<(), String>),
     /// One bar at the bottom (true), or the top bar and the dock
@@ -338,7 +338,7 @@ struct App<T: Tour> {
     /// (wallpaper, its small copy)
     wallpapers: Vec<(PathBuf, widget::image::Handle)>,
     wallpaper: Option<PathBuf>,
-    avatars: Vec<(PathBuf, widget::image::Handle)>,
+    avatars: Vec<style::Picture>,
     avatar: Option<usize>,
     bottom_bar: bool,
     look_changed: bool,
@@ -516,8 +516,6 @@ impl<T: Tour> Application for App<T> {
             .and_then(Origin::from_key);
         let experienced = system::tour_read("tour-level").as_deref() == Some(EXPERIENCED);
         let child = first_steps.then(Child::load).flatten();
-        // Twice the size shown, for sharp HiDPI screens
-        let avatar_size = 2 * u32::from(style::PICTURE);
         let (wallpapers, avatars) = if first_steps {
             (
                 system::wallpapers()
@@ -592,14 +590,13 @@ impl<T: Tour> Application for App<T> {
         // The pictures, cut round after the window is up, and the one in
         // use, outlined as chosen (Message::Avatars)
         if !app.avatars.is_empty() {
-            let paths = app.avatars.iter().map(|(path, _)| path.clone()).collect();
+            let paths = app
+                .avatars
+                .iter()
+                .map(|avatar| avatar.path.clone())
+                .collect();
             tasks.push(blocking(
-                move || {
-                    (
-                        style::round_pictures(paths, avatar_size),
-                        system::current_avatar(),
-                    )
-                },
+                move || (style::round_pictures(paths), system::current_avatar()),
                 |(avatars, current)| Message::Avatars(avatars, current),
             ));
         }
@@ -730,15 +727,15 @@ impl<T: Tour> Application for App<T> {
                 let chosen = self
                     .avatar
                     .and_then(|i| self.avatars.get(i))
-                    .map(|(path, _)| path.clone())
+                    .map(|avatar| avatar.path.clone())
                     .or(current);
-                self.avatar =
-                    chosen.and_then(|chosen| avatars.iter().position(|(path, _)| *path == chosen));
+                self.avatar = chosen
+                    .and_then(|chosen| avatars.iter().position(|avatar| avatar.path == chosen));
                 self.avatars = avatars;
             }
             Message::Avatar(i) => {
-                if let Some((path, _)) = self.avatars.get(i) {
-                    let path = path.clone();
+                if let Some(avatar) = self.avatars.get(i) {
+                    let path = avatar.path.clone();
                     // Shown as chosen at once: the accounts service takes
                     // a moment
                     let before = self.avatar.replace(i);

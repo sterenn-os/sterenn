@@ -167,6 +167,13 @@ Few sizes, so that the windows of the product line up:
   a new child's account, the child's tour. A person to pick among the
   family (whose files to get back) is the same round button
   (`style::round_button`), with the name below it.
+- In those rows, the picture the pointer rests on (150 ms) or the
+  keyboard is on shows three times bigger (`style::PICTURE_SHOWN`, 144 px)
+  over the page, just above the rows and in line with it (below them when
+  the window has no room above). It follows the pointer at once until the
+  pointer leaves the rows. The page does not move or scroll for it; it
+  takes no click and screen readers do not read it (`picture_preview.rs`).
+  A person to pick has none: the name says who it is.
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in

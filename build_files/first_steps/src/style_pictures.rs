@@ -1,10 +1,12 @@
 // The account pictures of Sterenn OS's apps (style.rs): a person's picture
 // read as a disc with a smooth edge, in the background for a whole folder,
-// and the buttons and rows to pick one.
+// and the buttons and rows to pick one (the one pointed at shows bigger:
+// picture_preview.rs).
 
 use cosmic::Apply;
 use cosmic::theme;
 use cosmic::widget;
+use std::path::{Path, PathBuf};
 
 /// What a picture of ours may take once decoded: an account picture or a
 /// site's icon is small, a bigger one is refused rather than filling memory
@@ -21,7 +23,12 @@ pub fn picture_limits() -> image::Limits {
 /// COSMIC Settings, the login and lock screens show these pictures round
 /// too (build_files/greeter/user-switch.patch). None when the file cannot
 /// be read.
-pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image::Handle> {
+pub fn round_picture(path: &Path, size: u32) -> Option<widget::image::Handle> {
+    Some(disc(&read_picture(path)?, size))
+}
+
+/// A picture file, None when it cannot be read
+fn read_picture(path: &Path) -> Option<image::DynamicImage> {
     // The format from the content: AccountsService's copies
     // (/var/lib/AccountsService/icons/<user>) have no extension
     let mut reader = image::ImageReader::open(path)
@@ -29,7 +36,11 @@ pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image:
         .with_guessed_format()
         .ok()?;
     reader.limits(picture_limits());
-    let picture = reader.decode().ok()?;
+    reader.decode().ok()
+}
+
+/// A picture as a disc with a smooth edge, `size` pixels wide
+fn disc(picture: &image::DynamicImage, size: u32) -> widget::image::Handle {
     let mut picture = picture
         .resize_to_fill(size, size, image::imageops::FilterType::CatmullRom)
         .into_rgba8();
@@ -37,37 +48,47 @@ pub fn round_picture(path: &std::path::Path, size: u32) -> Option<widget::image:
         let coverage = disc_coverage(size as f32, x as f32 + 0.5, y as f32 + 0.5);
         pixel[3] = (f32::from(pixel[3]) * coverage).round() as u8;
     }
-    Some(widget::image::Handle::from_rgba(
-        size,
-        size,
-        picture.into_raw(),
-    ))
+    widget::image::Handle::from_rgba(size, size, picture.into_raw())
 }
 
-/// The pictures of these files as discs, those that can be read: about
-/// 5 ms each, so in a background task
-pub fn round_pictures(
-    paths: Vec<std::path::PathBuf>,
-    size: u32,
-) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+/// A picture to pick: its file, its disc in the grid and the same disc
+/// bigger, shown over the page while it is pointed at (picture_rows). No
+/// big one while the pictures are being read.
+#[derive(Clone, Debug)]
+pub struct Picture {
+    pub path: PathBuf,
+    pub small: widget::image::Handle,
+    pub big: Option<widget::image::Handle>,
+}
+
+/// The pictures to pick of these files, those that can be read, at twice
+/// their sizes for sharp HiDPI screens: about 10 ms each, so in a
+/// background task
+pub fn round_pictures(paths: Vec<PathBuf>) -> Vec<Picture> {
     paths
         .into_iter()
         .filter_map(|path| {
-            let handle = round_picture(&path, size)?;
-            Some((path, handle))
+            let picture = read_picture(&path)?;
+            Some(Picture {
+                small: disc(&picture, 2 * u32::from(PICTURE)),
+                big: Some(disc(&picture, 2 * u32::from(PICTURE_SHOWN))),
+                path,
+            })
         })
         .collect()
 }
 
 /// An empty picture for each file while round_pictures() reads them: the
 /// places are kept, nothing moves when the pictures come
-pub fn waiting_pictures(
-    paths: &[std::path::PathBuf],
-) -> Vec<(std::path::PathBuf, widget::image::Handle)> {
+pub fn waiting_pictures(paths: &[PathBuf]) -> Vec<Picture> {
     let empty = widget::image::Handle::from_rgba(1, 1, vec![0; 4]);
     paths
         .iter()
-        .map(|path| (path.clone(), empty.clone()))
+        .map(|path| Picture {
+            path: path.clone(),
+            small: empty.clone(),
+            big: None,
+        })
         .collect()
 }
 
@@ -89,19 +110,26 @@ pub const PICTURE: u16 = 48;
 /// 592 px between the row's margins
 pub const PICTURE_GAP: u16 = 6;
 
-/// Pictures to pick in two rows, `gap` pixels apart both ways
+/// The side of a picture to pick shown bigger, above the grid, while the
+/// pointer rests on it or the keyboard is on it: three times as wide
+pub const PICTURE_SHOWN: u16 = 3 * PICTURE;
+
+/// Pictures to pick in two rows, `gap` pixels apart both ways: each one's
+/// button with its big picture (Picture::big), shown above the rows while
+/// the pointer rests on the button or the keyboard is on it
 pub fn picture_rows<'a, M: 'a>(
-    pictures: Vec<cosmic::Element<'a, M>>,
+    pictures: Vec<(cosmic::Element<'a, M>, Option<widget::image::Handle>)>,
     gap: u16,
 ) -> cosmic::Element<'a, M> {
     let per_row = pictures.len().div_ceil(2).max(1);
+    let (buttons, big): (Vec<_>, Vec<_>) = pictures.into_iter().unzip();
     let mut rows = widget::column::with_capacity(2).spacing(gap);
-    let mut pictures = pictures.into_iter().peekable();
-    while pictures.peek().is_some() {
-        let row: Vec<cosmic::Element<'a, M>> = pictures.by_ref().take(per_row).collect();
+    let mut buttons = buttons.into_iter().peekable();
+    while buttons.peek().is_some() {
+        let row: Vec<cosmic::Element<'a, M>> = buttons.by_ref().take(per_row).collect();
         rows = rows.push(widget::row::with_children(row).spacing(gap));
     }
-    rows.into()
+    crate::picture_preview::picture_preview(rows, big, f32::from(PICTURE_SHOWN))
 }
 
 /// A button for a person's picture, `size` pixels wide: the selected (or
@@ -189,11 +217,15 @@ mod tests {
         let broken = dir.join("b.png");
         std::fs::write(&broken, b"\x89PNG cut").unwrap();
         let paths = vec![good.clone(), broken];
-        assert_eq!(waiting_pictures(&paths).len(), 2);
-        let pictures = round_pictures(paths, 8);
+        let waiting = waiting_pictures(&paths);
+        assert_eq!(waiting.len(), 2);
+        // Nothing to show bigger until they are read
+        assert!(waiting.iter().all(|picture| picture.big.is_none()));
+        let pictures = round_pictures(paths);
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(pictures.len(), 1);
-        assert_eq!(pictures[0].0, good);
+        assert_eq!(pictures[0].path, good);
+        assert!(pictures[0].big.is_some());
     }
 
     #[test]
