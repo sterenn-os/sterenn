@@ -45,6 +45,7 @@ mod text_width;
 mod tool_list;
 mod tool_steps;
 mod tools_account;
+mod tools_backup;
 mod tools_details;
 mod tools_menu;
 mod tools_phone;
@@ -150,6 +151,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sorted.extend(tool_list::texts());
         sorted.extend(overview::search_texts());
         sorted.extend(tool_steps::texts());
+        sorted.extend(tools_backup::texts());
         sorted.sort_unstable();
         sorted.dedup();
         let checked = i18n::check(&i18n::TOOLS, &sorted);
@@ -158,8 +160,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if options.iter().any(|arg| arg == "--quick") {
         return quick::run();
     }
-    if options.iter().any(|arg| arg == "--housekeeping") {
-        std::process::exit(housekeeping::run());
+    if let Some(code) = housekeeping::command_line(options) {
+        std::process::exit(code);
     }
     if options.iter().any(|arg| arg == "--switch-user-failed") {
         std::process::exit(switch_user_failed());
@@ -218,6 +220,7 @@ pub enum Message {
     WebApps(webapps::Message),
     Picture(tools_picture::Message),
     Phone(tools_phone::Message),
+    Backup(tools_backup::Message),
     /// A tool, or the page of the menu's entry it is under (None)
     Open(Option<Tool>),
     /// An entry of the menu (tools_menu.rs)
@@ -261,6 +264,7 @@ struct App {
     webapps: webapps::Page,
     picture: tools_picture::Page,
     phone: tools_phone::Page,
+    backup: tools_backup::Page,
     toasts: Toasts<Message>,
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
@@ -313,6 +317,10 @@ impl App {
                 .opened()
                 .map(|action| action.map(Message::Picture)),
             Some(Tool::Phone) => self.phone.opened().map(|action| action.map(Message::Phone)),
+            Some(Tool::Backup) => self
+                .backup
+                .opened()
+                .map(|action| action.map(Message::Backup)),
             Some(_) => Task::none(),
         };
         // From the top
@@ -381,6 +389,8 @@ impl App {
         self.failed(failed, Message::Picture);
         let failed = self.phone.take_failed();
         self.failed(failed, Message::Phone);
+        let failed = self.backup.take_failed();
+        self.failed(failed, Message::Backup);
         // A picture just picked: in the header bar too
         if let Some(path) = self.picture.take_changed() {
             self.account.set_picture(&path);
@@ -432,6 +442,12 @@ impl App {
                     .map(|action| action.map(Message::Overview))
             }
             Message::Overview(overview::Message::Go(tool)) => self.route(Message::Open(Some(tool))),
+            // Set up on Your computer: Protect your files, on its set-up
+            Message::Overview(overview::Message::Backups) => {
+                let open = self.route(Message::Open(Some(Tool::Backup)));
+                let set_up = self.route(Message::Backup(tools_backup::Message::SetUp));
+                Task::batch([open, set_up])
+            }
             // A kind of apps the search found: Install apps, its list open
             Message::Overview(overview::Message::Apps(n)) => {
                 let open = self.route(Message::Open(Some(Tool::Apps)));
@@ -528,6 +544,11 @@ impl App {
                 .phone
                 .update(message)
                 .map(|action| action.map(Message::Phone)),
+            Message::Backup(tools_backup::Message::Toast(ask)) => self.toast(ask, Message::Backup),
+            Message::Backup(message) => self
+                .backup
+                .update(message)
+                .map(|action| action.map(Message::Backup)),
             Message::Overview(message) => self
                 .overview
                 .update(message)
@@ -621,60 +642,6 @@ impl App {
         if kept != self.kept {
             overview::keep(&kept);
             self.kept = kept;
-        }
-    }
-
-    /// What a tool's row says: the parts of the pages that know
-    fn summary(&self, tool: Tool) -> Summary {
-        match tool {
-            // (what Check now and Download do, said where they were pressed)
-            Tool::Update => match self.updates.working() {
-                Some(caption) => Summary::Working(caption),
-                None if self.updates.found() => {
-                    Summary::Says(tr("A new version is available").to_owned())
-                }
-                None => self
-                    .overview
-                    .update_summary(self.updates.system(), self.details),
-            },
-            Tool::Space if self.maintenance.cleaning() => {
-                Summary::Working(tr("Cleaning up…").to_owned())
-            }
-            Tool::Backup | Tool::Space => self.overview.summary(tool),
-            Tool::Rollback => self
-                .updates
-                .previous()
-                .and_then(when::back_to)
-                .map_or(Summary::Unknown, Summary::Says),
-            Tool::Repair => match self.maintenance.missing() {
-                0 => Summary::Unknown,
-                1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),
-                count => Summary::Warns(fill(
-                    tr("{} apps removed. Put them back?"),
-                    &count.to_string(),
-                )),
-            },
-            Tool::WebApps => self
-                .webapps
-                .summary()
-                .map_or(Summary::Unknown, Summary::Says),
-            Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
-            // For every adult, when the app is there (tools_account::offered);
-            // a parent sees the children's requests waiting
-            Tool::Parental => {
-                if !tools_account::offered(tool) || !std::path::Path::new(PARENTAL).is_file() {
-                    return Summary::Hidden;
-                }
-                match self.overview.requests() {
-                    0 => Summary::Unknown,
-                    1 => Summary::Warns(tr("1 request from your children").to_owned()),
-                    count => Summary::Warns(fill(
-                        tr("{} requests from your children"),
-                        &count.to_string(),
-                    )),
-                }
-            }
-            _ => self.more.summary(more_part(tool)),
         }
     }
 
@@ -782,6 +749,7 @@ impl Application for App {
         } else {
             Task::none()
         };
+        let (backup, backup_task) = tools_backup::Page::first(first == Some(Tool::Backup));
         let mut app = App {
             core,
             tool: first,
@@ -795,6 +763,7 @@ impl Application for App {
             webapps,
             picture,
             phone: tools_phone::Page::new(),
+            backup,
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
             kept: overview::kept(),
@@ -821,6 +790,7 @@ impl Application for App {
                 help_task.map(|action| action.map(Message::Help)),
                 webapps_task.map(|action| action.map(Message::WebApps)),
                 picture_task.map(|action| action.map(Message::Picture)),
+                backup_task.map(|action| action.map(Message::Backup)),
             ]),
         )
     }
@@ -849,6 +819,11 @@ impl Application for App {
             && let Some(dialog) = self.phone.dialog()
         {
             return Some(dialog.map(Message::Phone));
+        }
+        if self.tool == Some(Tool::Backup)
+            && let Some(dialog) = self.backup.dialog()
+        {
+            return Some(dialog.map(Message::Backup));
         }
         if self.tool == Some(Tool::Space)
             && let Some(dialog) = self.maintenance.dialog()
@@ -954,6 +929,9 @@ impl Application for App {
                 // (Your phone: the phones nearby, read again)
                 (self.tool == Some(Tool::Phone))
                     .then(|| self.phone.subscription().map(Message::Phone)),
+                // (Protect your files: where the copy stands)
+                (self.tool == Some(Tool::Backup))
+                    .then(|| self.backup.subscription().map(Message::Backup)),
             ]
             .into_iter()
             .flatten(),

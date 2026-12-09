@@ -41,7 +41,7 @@ struct KeptAlert {
     title: String,
     caption: String,
     button: String,
-    /// Its button opens the Backups app, not the tool's page
+    /// Its button opens the family backup's set-up, not only the tool's page
     backups: bool,
 }
 

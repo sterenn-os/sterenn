@@ -237,7 +237,7 @@ impl Tool {
             ),
             Tool::Backup => (
                 "Protect your files",
-                "A copy of your files, made by itself every day: on a USB drive, another disk, your network or online.",
+                "A copy of the whole family’s files on a USB drive, made again by itself each time it is plugged in.",
                 "A copy of your files",
             ),
             Tool::Print => (

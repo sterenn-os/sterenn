@@ -1,4 +1,5 @@
-// Control Center: what needs attention, in plain words, for the card at
+// Control Center: what each row of Your computer says, and what needs
+// attention, in plain words, for the card at
 // the top of Your computer (overview_status.rs, tools_menu.rs): one alert
 // for each row that warns, the most urgent first, each with the button
 // that deals with it. The pages that know say it: overview.rs for the
@@ -11,10 +12,6 @@ use super::*;
 use overview::Alert;
 
 pub const TEXTS: &[&str] = &[
-    "Your files are not protected yet",
-    "A copy every day on a USB drive, a disk, your network or online.",
-    "Your last backup is {} days old",
-    "Plug in the drive your copies go to.",
     "The disk is almost full: {} free",
     "Free up space removes what is unused. Your files stay.",
     "This computer stays on the version you chose, without updates.",
@@ -32,6 +29,60 @@ pub const TEXTS: &[&str] = &[
 ];
 
 impl App {
+    /// What a tool's row says: the parts of the pages that know
+    pub(super) fn summary(&self, tool: Tool) -> Summary {
+        match tool {
+            // (what Check now and Download do, said where they were pressed)
+            Tool::Update => match self.updates.working() {
+                Some(caption) => Summary::Working(caption),
+                None if self.updates.found() => {
+                    Summary::Says(tr("A new version is available").to_owned())
+                }
+                None => self
+                    .overview
+                    .update_summary(self.updates.system(), self.details),
+            },
+            Tool::Space if self.maintenance.cleaning() => {
+                Summary::Working(tr("Cleaning up…").to_owned())
+            }
+            Tool::Backup | Tool::Space => self.overview.summary(tool),
+            Tool::Rollback => self
+                .updates
+                .previous()
+                .and_then(when::back_to)
+                .map_or(Summary::Unknown, Summary::Says),
+            Tool::Repair => match self.maintenance.missing() {
+                0 => Summary::Unknown,
+                1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),
+                count => Summary::Warns(fill(
+                    tr("{} apps removed. Put them back?"),
+                    &count.to_string(),
+                )),
+            },
+            Tool::WebApps => self
+                .webapps
+                .summary()
+                .map_or(Summary::Unknown, Summary::Says),
+            Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
+            // For every adult, when the app is there (tools_account::offered);
+            // a parent sees the children's requests waiting
+            Tool::Parental => {
+                if !tools_account::offered(tool) || !std::path::Path::new(PARENTAL).is_file() {
+                    return Summary::Hidden;
+                }
+                match self.overview.requests() {
+                    0 => Summary::Unknown,
+                    1 => Summary::Warns(tr("1 request from your children").to_owned()),
+                    count => Summary::Warns(fill(
+                        tr("{} requests from your children"),
+                        &count.to_string(),
+                    )),
+                }
+            }
+            _ => self.more.summary(more_part(tool)),
+        }
+    }
+
     /// What needs attention, from the rows shown (tools_menu.rs): the most
     /// urgent first
     pub(super) fn alerts(&self, tiles: &[(Tool, Summary)]) -> Vec<Alert> {

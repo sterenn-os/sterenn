@@ -1,0 +1,312 @@
+// Control Center, Protect your files: Get files back. Whose files (an
+// administrator picks anyone in the copy, another adult their own, and the
+// Family folder; an administrator also the drive's other copies, made on
+// another computer or of someone no longer backed up), from when (the
+// copies on the drive, newest first); the copy then opens in Files, as it
+// was, read only. Nothing is changed: the person copies what they want
+// back, then closes it.
+
+use super::*;
+use cosmic::widget::settings;
+
+pub const TEXTS: &[&str] = &[
+    "Get files back",
+    "Your files as they were on a past day. Nothing is changed: you copy what you want back.",
+    "Whose?",
+    "From when?",
+    "Reading the copies…",
+    "Plug in the drive “{}”",
+    "The copies are on it.",
+    "No copy of these files yet.",
+    "The copies could not be read.",
+    "Older copies",
+    "{} more",
+    "Show",
+    "One copy a day is kept for a week, one a week for a month, one a month for a year.",
+    "Open in Files",
+    "Opening the copy…",
+    "Choose a date.",
+    "Family",
+    "Others",
+    "{}’s files, from the computer “{}”",
+    "The Family folder, from the computer “{}”",
+    "{}’s files, no longer backed up",
+    "The Family folder, no longer backed up",
+];
+
+/// The copies listed at first; the others behind Older copies
+const SHOWN: usize = 5;
+
+/// Why there is no list of copies
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Missing {
+    Drive,
+    Unread,
+}
+
+pub struct Restore {
+    pub who: String,
+    /// None: being read
+    pub copies: Option<Result<Vec<Snapshot>, Missing>>,
+    picked: Option<usize>,
+    all: bool,
+    pub opening: bool,
+}
+
+impl Restore {
+    pub fn new(who: String) -> Self {
+        Restore {
+            who,
+            copies: None,
+            picked: None,
+            all: false,
+            opening: false,
+        }
+    }
+
+    /// The drive is not plugged in: its copies are read once it is
+    pub fn waits_for_drive(&self) -> bool {
+        matches!(self.copies, Some(Err(Missing::Drive)))
+    }
+
+    fn chosen(&self) -> Option<&Snapshot> {
+        let copies = self.copies.as_ref()?.as_ref().ok()?;
+        copies.get(self.picked?)
+    }
+}
+
+#[derive(Clone, Debug)]
+pub enum Message {
+    Who(String),
+    Pick(usize),
+    All,
+    Open,
+}
+
+impl Page {
+    pub(super) fn restore_update(&mut self, message: Message) -> Task<super::Message> {
+        let View::Restore(restore) = &mut self.view else {
+            return Task::none();
+        };
+        match message {
+            Message::Who(who) => {
+                *restore = Restore::new(who.clone());
+                return self.ask(
+                    Asked::Dates(who.clone()),
+                    super::Message::Restore(Message::Who(who.clone())),
+                    words(&["dates", &who]),
+                    None,
+                );
+            }
+            Message::Pick(n) => restore.picked = Some(n),
+            Message::All => restore.all = true,
+            Message::Open => {
+                let Some(copy) = restore.chosen().cloned() else {
+                    return Task::none();
+                };
+                restore.opening = true;
+                let who = restore.who.clone();
+                return self.ask(
+                    Asked::Open(who.clone(), copy.at),
+                    super::Message::Restore(Message::Open),
+                    words(&["open", &who, &copy.id]),
+                    None,
+                );
+            }
+        }
+        Task::none()
+    }
+
+    pub(super) fn restore_view<'a>(&'a self, restore: &'a Restore) -> Element<'a, super::Message> {
+        let cosmic_theme::Spacing {
+            space_xxs,
+            space_s,
+            space_m,
+            ..
+        } = theme::spacing();
+        // Whose: the accounts' pictures, then the Family folder's symbol,
+        // then the drive's other copies
+        let mut whose = self.whose();
+        if self.others == Some(true) {
+            whose.push(OTHERS.to_owned());
+        }
+        let person = |who: &String| -> Element<'a, Message> {
+            let picked = *who == restore.who;
+            let name = match who.as_str() {
+                FAMILY => tr("Family").to_owned(),
+                OTHERS => tr("Others").to_owned(),
+                _ => self.name_of(who),
+            };
+            let pick = Message::Who(who.clone());
+            let size = style::PICTURE;
+            let picture = self
+                .people
+                .iter()
+                .find(|person| person.login == *who)
+                .and_then(|person| person.picture.clone());
+            let symbol = if who == OTHERS {
+                "drive-removable-media-symbolic"
+            } else {
+                "folder-publicshare-symbolic"
+            };
+            let button = match picture {
+                Some(handle) => style::picture_button(handle, size, picked, name.clone(), pick),
+                None => style::round_button(
+                    common::tool_icon(symbol, size),
+                    size,
+                    picked,
+                    name.clone(),
+                    pick,
+                ),
+            };
+            widget::column::with_capacity(2)
+                .spacing(space_xxs)
+                .align_x(Alignment::Center)
+                .push(button)
+                .push(if picked {
+                    text::caption(name).font(cosmic::font::semibold())
+                } else {
+                    text::caption(name)
+                })
+                .width(Length::Fixed(72.0))
+                .into()
+        };
+        let people = whose
+            .iter()
+            .fold(
+                widget::row::with_capacity(whose.len()).spacing(space_s),
+                |row, who| row.push(person(who)),
+            )
+            .apply(widget::container)
+            .center_x(Length::Fill)
+            .padding([space_s, space_m]);
+        let name = self
+            .family
+            .as_ref()
+            .map_or(String::new(), |family| family.config.name.clone());
+        let plain = |title: String, caption: Option<&str>, busy: bool| {
+            let mut items = vec![common::two_lines(
+                common::row_title(title).into(),
+                caption.unwrap_or_default().to_owned(),
+            )];
+            if busy {
+                items.push(crate::overview::spinner());
+            }
+            settings::section().add(settings::item_row(items).spacing(space_s))
+        };
+        let dates: Element<'a, Message> = match &restore.copies {
+            None => plain(tr("Reading the copies…").to_owned(), None, true).into(),
+            Some(Err(Missing::Drive)) => plain(
+                fill(tr("Plug in the drive “{}”"), &name),
+                Some(tr("The copies are on it.")),
+                false,
+            )
+            .into(),
+            Some(Err(Missing::Unread)) => {
+                plain(tr("The copies could not be read.").to_owned(), None, false).into()
+            }
+            Some(Ok(copies)) if copies.is_empty() => {
+                plain(tr("No copy of these files yet.").to_owned(), None, false).into()
+            }
+            Some(Ok(copies)) => {
+                let shown = if restore.all { copies.len() } else { SHOWN };
+                let mut list = settings::section();
+                for (n, copy) in copies.iter().take(shown).enumerate() {
+                    // (another computer's copy, or of someone gone: whose)
+                    let label: Element<'a, Message> = match &copy.from {
+                        Some((host, tag)) => common::two_lines(
+                            text::body(copy.said.clone()).into(),
+                            self.other_whose(host, tag),
+                        ),
+                        None => text::body(copy.said.clone()).width(Length::Fill).into(),
+                    };
+                    list = list.add(common::switch_row(
+                        settings::item_row(vec![
+                            label,
+                            widget::radio("", n, restore.picked, Message::Pick).into(),
+                        ])
+                        .spacing(space_s),
+                        copy.said.clone(),
+                        Some(Message::Pick(n)),
+                    ));
+                }
+                if copies.len() > shown {
+                    list = list.add(
+                        settings::item_row(vec![
+                            common::two_lines(
+                                common::row_title(tr("Older copies")).into(),
+                                fill(tr("{} more"), &(copies.len() - shown).to_string()),
+                            ),
+                            widget::button::standard(tr("Show"))
+                                .on_press(Message::All)
+                                .into(),
+                        ])
+                        .spacing(space_s),
+                    );
+                }
+                list.into()
+            }
+        };
+        let when = widget::column::with_capacity(2)
+            .spacing(space_xxs)
+            .push(dates)
+            .push(
+                dim_caption(tr(
+                    "One copy a day is kept for a week, one a week for a month, one a month for a year.",
+                ))
+                .wrapping(Wrapping::Word),
+            );
+        let body: Element<'a, Message> = widget::column::with_capacity(2)
+            .spacing(space_s)
+            .push(view::heading(tr("Whose?"), settings::section().add(people)))
+            .push(view::heading(tr("From when?"), when))
+            .into();
+        body.map(super::Message::Restore)
+    }
+
+    /// Whose one of the drive's other copies is: another computer's, or
+    /// of someone this computer no longer backs up
+    fn other_whose(&self, host: &str, tag: &str) -> String {
+        let who = status::backup_files::tag_owner(tag).unwrap_or_default();
+        let here = self
+            .family
+            .as_ref()
+            .is_some_and(|family| family.config.computer == host);
+        let computer = status::backup_files::computer_name(host);
+        match (who == FAMILY, here) {
+            (true, true) => tr("The Family folder, no longer backed up").to_owned(),
+            (true, false) => fill(tr("The Family folder, from the computer “{}”"), computer),
+            (false, true) => fill(tr("{}’s files, no longer backed up"), &self.name_of(&who)),
+            (false, false) => fill(
+                &fill(
+                    tr("{}’s files, from the computer “{}”"),
+                    &self.name_of(&who),
+                ),
+                computer,
+            ),
+        }
+    }
+
+    /// Cancel, and Open in Files once a date is picked
+    pub(super) fn restore_foot<'a>(&'a self, restore: &'a Restore) -> Element<'a, super::Message> {
+        let ready = restore.chosen().is_some() && !restore.opening;
+        let waiting = if restore.opening {
+            tr("Opening the copy…")
+        } else if ready || !matches!(restore.copies, Some(Ok(_))) {
+            ""
+        } else {
+            tr("Choose a date.")
+        };
+        widget::row::with_capacity(4)
+            .spacing(theme::spacing().space_s)
+            .align_y(Alignment::Center)
+            .push_maybe(restore.opening.then(crate::overview::spinner))
+            .push(dim_caption(waiting).width(Length::Fill))
+            .push(widget::button::standard(tr("Cancel")).on_press(super::Message::Cancel))
+            .push(
+                widget::button::suggested(tr("Open in Files"))
+                    .on_press_maybe(ready.then_some(super::Message::Restore(Message::Open))),
+            )
+            .into()
+    }
+}
