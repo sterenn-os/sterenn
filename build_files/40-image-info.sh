@@ -11,8 +11,9 @@ VERSION="${VERSION:-${FEDORA_MAJOR_VERSION}.$(date +%Y%m%d)}"
 # digits: F45.20261130.1. The machine identifiers keep the number alone:
 # IMAGE_VERSION (lower case only, as os-release asks), the image tags and
 # its version label (bootc status, rpm-ostree status, the CI's comparisons).
-# Control Center (updates_status.rs, shown_version) and the release notes
-# (release-notes.yml) add the same F.
+# Control Center (updates_status.rs, shown_version), the bug report's details
+# (sterenn-system-info) and the release notes (release-notes.yml) add the
+# same F.
 SHOWN_VERSION="F${VERSION}"
 # The name of the image's Fedora release (build_files/release-names): Sterenn
 # OS Polaris, then the version: Polaris (F45.20261130.1)

@@ -151,10 +151,13 @@ pub(crate) fn catalogs(folder: &str) -> Vec<(String, Vec<(String, String)>)> {
     catalogs
 }
 
-/// A text as a catalog translates it (English: as it is)
+/// A text as a catalog translates it (English: as it is, without its
+/// context, see i18n::tr)
 pub(crate) fn in_catalog<'a>(catalog: &'a [(String, String)], text: &'a str) -> &'a str {
     catalog
         .iter()
         .find(|(id, _)| id == text)
-        .map_or(text, |(_, translation)| translation.as_str())
+        .map_or(crate::i18n::without_context(text), |(_, translation)| {
+            translation.as_str()
+        })
 }

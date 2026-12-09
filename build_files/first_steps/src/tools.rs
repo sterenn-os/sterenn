@@ -140,6 +140,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             transfer::TEXTS,
             disks::TEXTS,
             webapps::TEXTS,
+            webapp_folder::TEXTS,
             quick::TEXTS,
             when::TEXTS,
         ]

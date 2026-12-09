@@ -2,7 +2,9 @@
 // reads its folders from ~/.config/cosmic/com.system76.CosmicAppLibrary/
 // v1/groups, else from the system's copy in /usr/share/cosmic (Sterenn OS
 // ships one); a "Web apps" folder shows the launchers of the category
-// X-Sterenn-WebApp while there are web apps.
+// X-Sterenn-WebApp while there are web apps. Its name has its own
+// translations, short enough for the folder's button: the App Library
+// shows one line of 96 px there ("Applications web" read "Applications").
 //
 // The file is read and written with the App Library's own types
 // (cosmic-applibrary's app_group.rs, AppGroup and FilterType), so that a
@@ -16,6 +18,11 @@ use std::path::Path;
 
 /// The app list's folders: this account's, or the system's
 pub const GROUPS: &str = "cosmic/com.system76.CosmicAppLibrary/v1/groups";
+
+/// The folder's name (i18n::tr leaves the context out)
+const NAME: &str = "App Library folder|Web apps";
+
+pub const TEXTS: &[&str] = &[NAME];
 
 /// A folder of the app list (cosmic-applibrary's AppGroup)
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -58,7 +65,7 @@ pub fn update_folder() -> bool {
     else {
         return false;
     };
-    let Some(updated) = with_folder(&current, !installed().is_empty(), tr("Web apps")) else {
+    let Some(updated) = with_folder(&current, !installed().is_empty(), tr(NAME)) else {
         return false;
     };
     if updated == current {
@@ -100,14 +107,36 @@ fn is_web_apps(group: &AppGroup) -> bool {
         if categories.iter().any(|category| category == CATEGORY))
 }
 
+/// The names Sterenn OS gives the folder, in every language: its own, and
+/// before, the web apps tool's ("Applications web")
+fn given_name(name: &str) -> bool {
+    crate::i18n::without_context(NAME) == name
+        || name == "Web apps"
+        || crate::i18n::TOOLS.languages.iter().any(|(_, po)| {
+            crate::i18n::parse_po(po)
+                .iter()
+                .any(|(id, text)| (id == NAME || id == "Web apps") && text == name)
+        })
+}
+
 /// The folders (a groups file) with the web apps' folder or without it,
-/// unchanged when it already is as wanted; None when they cannot be read
+/// unchanged when it already is as wanted; None when they cannot be read.
+/// A name Sterenn OS gave the folder (another language, an older version)
+/// becomes this one; a name the person chose stays.
 pub fn with_folder(text: &str, wanted: bool, name: &str) -> Option<String> {
     let mut folders = groups(text)?;
-    if wanted == folders.iter().any(is_web_apps) {
+    let present = folders.iter().any(is_web_apps);
+    let mut renamed = false;
+    for folder in folders.iter_mut().filter(|folder| is_web_apps(folder)) {
+        if wanted && folder.name != name && given_name(&folder.name) {
+            folder.name = name.to_owned();
+            renamed = true;
+        }
+    }
+    if wanted == present && !renamed {
         return Some(text.to_owned());
     }
-    if wanted {
+    if wanted && !present {
         folders.push(AppGroup {
             name: name.to_owned(),
             icon: "folder-symbolic".to_owned(),
@@ -117,7 +146,7 @@ pub fn with_folder(text: &str, wanted: bool, name: &str) -> Option<String> {
                 include: Vec::new(),
             },
         });
-    } else {
+    } else if !wanted {
         folders.retain(|group| !is_web_apps(group));
     }
     ron::ser::to_string_pretty(&folders, ron::ser::PrettyConfig::new())
@@ -154,7 +183,7 @@ mod tests {
         let (before, after) = (groups(&system).unwrap(), groups(&with).unwrap());
         assert_eq!(after.len(), before.len() + 1);
         assert_eq!(after[..before.len()], before[..]);
-        assert_eq!(with_folder(&with, true, "Web apps").unwrap(), with);
+        assert_eq!(with_folder(&with, true, "Applis web").unwrap(), with);
         let without = with_folder(&with, false, "Web apps").unwrap();
         assert_eq!(groups(&without).unwrap(), before);
         assert_eq!(with_folder(&system, false, "Web apps").unwrap(), system);
@@ -165,5 +194,39 @@ mod tests {
         // Names with quotes stay one name
         let quoted = with_folder("[]", true, "Web \"apps\"").unwrap();
         assert_eq!(groups(&quoted).unwrap()[0].name, "Web \"apps\"");
+    }
+
+    /// A name Sterenn OS gave the folder takes the new one (the French
+    /// "Applications web" of the older versions, another language); the
+    /// person's own name stays
+    #[test]
+    fn renames_the_folder_it_named() {
+        let system = system_groups();
+        let older = with_folder(&system, true, "Applications web").unwrap();
+        let renamed = with_folder(&older, true, "Applis web").unwrap();
+        let folders = groups(&renamed).unwrap();
+        assert_eq!(
+            folders.iter().filter(|folder| is_web_apps(folder)).count(),
+            1
+        );
+        assert_eq!(folders.last().unwrap().name, "Applis web");
+        assert_eq!(with_folder(&renamed, true, "Applis web").unwrap(), renamed);
+        let english = with_folder(&renamed, true, "Web apps").unwrap();
+        assert_eq!(groups(&english).unwrap().last().unwrap().name, "Web apps");
+        let own = with_folder(&system, true, "Mes sites").unwrap();
+        assert_eq!(with_folder(&own, true, "Applis web").unwrap(), own);
+    }
+
+    /// The folder's name fits on the one line of its button in every
+    /// language: 128 px, less 16 px on each side (cosmic-applibrary)
+    #[test]
+    fn the_name_fits_its_button() {
+        for (lang, catalog) in crate::text_width::catalogs("po/tools") {
+            let name = crate::text_width::in_catalog(&catalog, NAME);
+            assert!(
+                crate::text_width::width(name, 14.0) <= 96.0,
+                "{lang}: {name} is cut in the App Library"
+            );
+        }
     }
 }

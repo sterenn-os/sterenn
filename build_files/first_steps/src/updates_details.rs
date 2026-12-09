@@ -1,11 +1,11 @@
 // Control Center, Update, with "Show technical details" on
 // (tools_details.rs), behind a "Technical details" button as in Get help:
-// the exact version, as rpm-ostree gives it with the image it comes from,
-// to copy into a question or a report; and the update log, what the daily
-// update (uupd.service), Check now (sterenn-update-check.service) and
-// Download (uupd-manual.service) did, line by line. The system log is
-// readable by administrators (journald gives the wheel group access): the
-// button is theirs (tools_view.rs).
+// the exact version, with the image it comes from, to copy into a question
+// or a report; and the update log, what the daily update (uupd.service),
+// Check now (sterenn-update-check.service) and Download
+// (uupd-manual.service) did, line by line. The system log is readable by
+// administrators (journald gives the wheel group access): the button is
+// theirs (tools_view.rs).
 
 use super::*;
 use cosmic::iced::core::text::Wrapping;
@@ -20,10 +20,14 @@ pub const TEXTS: &[&str] = &[
     "Nothing in the log yet, or only an administrator can read it.",
 ];
 
-/// The version and its image, as `rpm-ostree status` gives them:
-/// "45.20261128.1, ghcr.io/sterenn-os/sterenn:stable"
+/// The version, with the F that Sterenn OS shows everywhere, and its image:
+/// "F45.20261128.1, ghcr.io/sterenn-os/sterenn:stable"
 fn exact(status: &Status) -> String {
-    format!("{}, {}", status.booted.version, status.booted.image())
+    format!(
+        "{}, {}",
+        status.booted.shown_version(),
+        status.booted.image()
+    )
 }
 
 /// The last lines of uupd's log, in the background
@@ -157,6 +161,13 @@ impl Page {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_exact_version_has_the_f() {
+        let mut status = Status::default();
+        status.booted.version = "45.20261209-dev.ddd7b1a".to_owned();
+        assert!(exact(&status).starts_with("F45.20261209-dev.ddd7b1a, "));
+    }
 
     #[test]
     fn tells_a_log_from_journalctl_remarks() {

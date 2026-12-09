@@ -210,17 +210,26 @@ fn site_folder_of(language: Option<&str>) -> &'static str {
 }
 
 /// Translates an English text to the session language (English when the
-/// text has no translation)
+/// text has no translation). A text may start with where it shows, for
+/// words that read differently there, as glib's Q_() does: "App Library
+/// folder|Web apps" is "Web apps" in English, "Applis web" in French.
 pub fn tr(text: &'static str) -> &'static str {
     static TRANSLATIONS: OnceLock<Vec<(String, String)>> = OnceLock::new();
+    let english = without_context(text);
     let (Some(catalog), Some(index)) = (CATALOG.get(), language_index()) else {
-        return text;
+        return english;
     };
     TRANSLATIONS
         .get_or_init(|| parse_po(catalog.languages[index].1))
         .iter()
-        .find(|(english, translated)| english == text && !translated.is_empty())
-        .map_or(text, |(_, translated)| translated.as_str())
+        .find(|(id, translated)| id == text && !translated.is_empty())
+        .map_or(english, |(_, translated)| translated.as_str())
+}
+
+/// A text without the place it shows ("App Library folder|Web apps": "Web
+/// apps")
+pub fn without_context(text: &str) -> &str {
+    text.split_once('|').map_or(text, |(_, english)| english)
 }
 
 /// Image build test: every text of the program is in the template of its
@@ -404,6 +413,12 @@ msgstr ""
     }
 
     const CATALOGS: [&Catalog; 3] = [&TOUR, &TOOLS, &PARENTAL];
+
+    #[test]
+    fn leaves_the_context_out() {
+        assert_eq!(without_context("App Library folder|Web apps"), "Web apps");
+        assert_eq!(without_context("Web apps"), "Web apps");
+    }
 
     /// Every catalog of every program is read whole: as many texts as its
     /// template, so a line the reader does not understand shows here
