@@ -56,7 +56,7 @@ Dès que l'ordinateur a deux comptes, **Fichiers** montre un dossier **Famille**
 !shot family-folder | Fichiers, dans le dossier Famille : les dossiers Vacances et Recettes, et une liste de courses. | Le dossier Famille, dans Fichiers.
 
 - Un enfant dont le parent a désactivé **Dossier Famille** dans Contrôle parental peut seulement ouvrir ses fichiers.
-- L'application **Sauvegardes** enregistre seulement votre dossier personnel : pour garder aussi une copie du dossier Famille, ajoutez-le aux dossiers qu'elle sauvegarde.
+- **Protéger vos fichiers**, dans **Centre de contrôle**, garde une copie de chaque compte et du dossier Famille sur un disque USB.
 
 > note: **Bon à savoir.** Le dossier Famille apparaît à la connexion suivante, une fois le deuxième compte ajouté.
 

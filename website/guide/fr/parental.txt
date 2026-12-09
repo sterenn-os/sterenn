@@ -149,7 +149,7 @@ En haut de l'accueil de **Contrôle parental**, une carte indique combien de poi
 
 !shot parental-checkup | Le bilan de la famille : les points à vérifier d'abord, chacun avec son bouton, puis ce qui est en ordre et le démarrage de l'ordinateur. | Le bilan de la famille.
 
-Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un terminal. En dessous, la page montre aussi la sauvegarde de vos propres fichiers, et rappelle que le démarrage de l'ordinateur (un mot de passe du BIOS, pas de démarrage sur USB) est à régler par vous : voir [Ce que le contrôle parental ne peut pas empêcher](#limits).
+Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un terminal. En dessous, la page montre aussi la sauvegarde de la famille, et rappelle que le démarrage de l'ordinateur (un mot de passe du BIOS, pas de démarrage sur USB) est à régler par vous : voir [Ce que le contrôle parental ne peut pas empêcher](#limits).
 
 ## Ce que voit votre enfant {#child-view | Ce que voit l'enfant}
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.

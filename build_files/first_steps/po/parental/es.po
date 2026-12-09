@@ -1156,17 +1156,11 @@ msgid "Restart the computer. If it lasts, report the problem."
 msgstr "Reinicia el ordenador. Si sigue así, informa del problema."
 
 # The parent's own backup (Déjà Dup)
-msgid "No backup of your files"
-msgstr "Ninguna copia de seguridad de tus archivos"
 
-msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
-msgstr "Una copia en una memoria USB, tu red o en línea los conserva si el ordenador se estropea."
 
 msgid "Backup"
 msgstr "Copia de seguridad"
 
-msgid "Back up…"
-msgstr "Hacer copia…"
 
 msgid "Last copy of your files: today."
 msgstr "Última copia de tus archivos: hoy."
@@ -1299,6 +1293,39 @@ msgstr "{name} puede vincular un móvil: sus fotos, archivos y notificaciones en
 
 msgid "{}, current choice"
 msgstr "{}, opción actual"
+
+msgid "No backup of the family’s files"
+msgstr "Ninguna copia de los archivos de la familia"
+
+msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
+msgstr "Una copia en un disco USB los conserva si el ordenador se estropea. El Centro de control la configura."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "A copy of the family’s files is under way."
+msgstr "Hay una copia de los archivos de la familia en curso."
+
+msgid "The backup drive is full."
+msgstr "El disco de las copias está lleno."
+
+msgid "The backup drive is almost full."
+msgstr "El disco de las copias está casi lleno."
+
+msgid "No copy of the family’s files yet."
+msgstr "Aún no hay copia de los archivos de la familia."
+
+msgid "Last copy of the family’s files: today."
+msgstr "Última copia de los archivos de la familia: hoy."
+
+msgid "Last copy of the family’s files: yesterday."
+msgstr "Última copia de los archivos de la familia: ayer."
+
+msgid "Last copy of the family’s files: {} days ago."
+msgstr "Última copia de los archivos de la familia: hace {} días."
+
+msgid "The backup copies are damaged."
+msgstr "Las copias de seguridad están dañadas."
 
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
 

@@ -56,7 +56,7 @@ En cuanto el ordenador tiene dos cuentas, **Archivos** muestra una carpeta **Fam
 !shot family-folder | Archivos, en la carpeta Familia: las carpetas Vacaciones y Recetas, y una lista de la compra. | La carpeta Familia, en Archivos.
 
 - Un niño cuyo padre o madre desactivó **Carpeta Familia** en Control parental solo puede abrir sus archivos.
-- La aplicación **Copias de seguridad** guarda solo tu carpeta personal: para guardar también una copia de la carpeta Familia, añádela a las carpetas que guarda.
+- **Proteger tus archivos**, en **Centro de control**, guarda una copia de cada cuenta y de la carpeta Familia en un disco USB.
 
 > note: **Conviene saberlo.** La carpeta Familia aparece a partir del siguiente inicio de sesión después de añadir la segunda cuenta.
 

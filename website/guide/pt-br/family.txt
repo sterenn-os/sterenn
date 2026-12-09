@@ -56,7 +56,7 @@ Assim que o computador tem duas contas, o **Arquivos** mostra uma pasta **Famíl
 !shot family-folder | O Arquivos, na pasta Família: as pastas Férias e Receitas, e uma lista de compras. | A pasta Família, no Arquivos.
 
 - Uma criança cujo responsável desativou a **Pasta Família** no Controle parental só pode abrir os arquivos dela.
-- O aplicativo **Backups** salva só a sua pasta pessoal: para guardar também uma cópia da pasta Família, adicione-a às pastas que ele salva.
+- **Proteja seus arquivos**, na **Central de controle**, guarda uma cópia de cada conta e da pasta Família em um disco USB.
 
 > note: **Bom saber.** A pasta Família aparece a partir do login seguinte à criação da segunda conta.
 

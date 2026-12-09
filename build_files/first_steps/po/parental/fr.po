@@ -1156,17 +1156,11 @@ msgid "Restart the computer. If it lasts, report the problem."
 msgstr "Redémarrez l’ordinateur. Si cela dure, signalez le problème."
 
 # The parent's own backup (Déjà Dup)
-msgid "No backup of your files"
-msgstr "Aucune sauvegarde de vos fichiers"
 
-msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
-msgstr "Une copie sur une clé USB, votre réseau ou en ligne les garde si l’ordinateur tombe en panne."
 
 msgid "Backup"
 msgstr "Sauvegarde"
 
-msgid "Back up…"
-msgstr "Sauvegarder…"
 
 msgid "Last copy of your files: today."
 msgstr "Dernière copie de vos fichiers : aujourd’hui."
@@ -1299,6 +1293,39 @@ msgstr "{name} peut relier un téléphone : ses photos, fichiers et notificatio
 
 msgid "{}, current choice"
 msgstr "{}, choix actuel"
+
+msgid "No backup of the family’s files"
+msgstr "Aucune sauvegarde des fichiers de la famille"
+
+msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
+msgstr "Une copie sur un disque USB les garde si l’ordinateur tombe en panne. Le Centre de contrôle la met en place."
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "A copy of the family’s files is under way."
+msgstr "Une copie des fichiers de la famille est en cours."
+
+msgid "The backup drive is full."
+msgstr "Le disque de sauvegarde est plein."
+
+msgid "The backup drive is almost full."
+msgstr "Le disque de sauvegarde est presque plein."
+
+msgid "No copy of the family’s files yet."
+msgstr "Pas encore de copie des fichiers de la famille."
+
+msgid "Last copy of the family’s files: today."
+msgstr "Dernière copie des fichiers de la famille : aujourd’hui."
+
+msgid "Last copy of the family’s files: yesterday."
+msgstr "Dernière copie des fichiers de la famille : hier."
+
+msgid "Last copy of the family’s files: {} days ago."
+msgstr "Dernière copie des fichiers de la famille : il y a {} jours."
+
+msgid "The backup copies are damaged."
+msgstr "Les copies de la sauvegarde sont abîmées."
 
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
 

@@ -56,7 +56,7 @@ Once the computer has two accounts, **Files** shows a **Family** folder in its s
 !shot family-folder | Files, in the Family folder: the folders Holidays and Recipes, and a shopping list. | The Family folder, in Files.
 
 - A child whose parent turned off **Family folder** in Parental controls can only open its files.
-- The **Backups** app saves your home folder only: to keep a copy of the Family folder too, add it to the folders it saves.
+- **Protect your files**, in **Control Center**, keeps a copy of every account and of the Family folder on a USB drive.
 
 > note: **Good to know.** The Family folder shows from the next login after the second account is added.
 

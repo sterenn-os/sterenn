@@ -149,7 +149,7 @@ In alto nella pagina iniziale di **Controllo parentale**, una scheda dice quanti
 
 !shot parental-checkup | Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l'avvio del computer. | Il check-up della famiglia.
 
-Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. Sotto, la pagina mostra anche il backup dei tuoi file, e ricorda che l'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
+Ogni punto da controllare ha il suo pulsante, per esempio **Bloccalo** per un terminale. Sotto, la pagina mostra anche il backup della famiglia, e ricorda che l'avvio del computer (una password del BIOS, niente avvio da USB) lo imposti tu: vedi [Cosa il controllo parentale non può impedire](#limits).
 
 ## Cosa vede tuo figlio {#child-view | Cosa vede il bambino}
 Le regole non sono una sorpresa per il bambino: il computer gliele spiega con parole semplici.

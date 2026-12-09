@@ -149,7 +149,7 @@ Arriba en el inicio de **Control parental**, una tarjeta dice cuántos puntos ha
 
 !shot parental-checkup | La revisión familiar: primero los puntos que revisar, cada uno con su botón, luego lo que está en orden y el arranque del ordenador. | La revisión familiar.
 
-Cada punto que revisar tiene su botón, por ejemplo **Bloquearla** para una terminal. Debajo, la página muestra también la copia de seguridad de tus propios archivos, y recuerda que el arranque del ordenador (una contraseña de la BIOS, sin arranque desde USB) lo ajustas tú: consulta [Lo que el control parental no puede impedir](#limits).
+Cada punto que revisar tiene su botón, por ejemplo **Bloquearla** para una terminal. Debajo, la página muestra también la copia de seguridad de la familia, y recuerda que el arranque del ordenador (una contraseña de la BIOS, sin arranque desde USB) lo ajustas tú: consulta [Lo que el control parental no puede impedir](#limits).
 
 ## Lo que ve tu hijo {#child-view | Lo que ve el niño}
 Las reglas no son una sorpresa para el niño: el ordenador se las explica con palabras sencillas.

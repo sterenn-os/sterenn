@@ -1159,17 +1159,11 @@ msgid "Restart the computer. If it lasts, report the problem."
 msgstr ""
 
 # The parent's own backup (Déjà Dup)
-msgid "No backup of your files"
-msgstr ""
 
-msgid "A copy on a USB drive, your network or online keeps them if the computer breaks down."
-msgstr ""
 
 msgid "Backup"
 msgstr ""
 
-msgid "Back up…"
-msgstr ""
 
 msgid "Last copy of your files: today."
 msgstr ""
@@ -1301,6 +1295,39 @@ msgid "{name} can link a phone: its photos, files and notifications on this acco
 msgstr ""
 
 msgid "{}, current choice"
+msgstr ""
+
+msgid "No backup of the family’s files"
+msgstr ""
+
+msgid "A copy on a USB drive keeps them if the computer breaks down. Control Center sets it up."
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "A copy of the family’s files is under way."
+msgstr ""
+
+msgid "The backup drive is full."
+msgstr ""
+
+msgid "The backup drive is almost full."
+msgstr ""
+
+msgid "No copy of the family’s files yet."
+msgstr ""
+
+msgid "Last copy of the family’s files: today."
+msgstr ""
+
+msgid "Last copy of the family’s files: yesterday."
+msgstr ""
+
+msgid "Last copy of the family’s files: {} days ago."
+msgstr ""
+
+msgid "The backup copies are damaged."
 msgstr ""
 
 # A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)

@@ -56,7 +56,7 @@ Appena il computer ha due account, **File** mostra una cartella **Famiglia** nel
 !shot family-folder | File, nella cartella Famiglia: le cartelle Vacanze e Ricette, e una lista della spesa. | La cartella Famiglia, in File.
 
 - Un figlio il cui genitore ha disattivato **Cartella Famiglia** in Controllo parentale può solo aprirne i file.
-- L'app **Backup** salva solo la tua cartella home: per tenere una copia anche della cartella Famiglia, aggiungila alle cartelle che salva.
+- **Proteggi i tuoi file**, nel **Centro di controllo**, tiene una copia di ogni account e della cartella Famiglia su un disco USB.
 
 > note: **Buono a sapersi.** La cartella Famiglia compare dall'accesso successivo all'aggiunta del secondo account.
 
