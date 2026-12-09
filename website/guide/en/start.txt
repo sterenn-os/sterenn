@@ -91,7 +91,7 @@ To change a shortcut, click **Change them in Settings** at the bottom of that pa
 - **For experienced users**, at the bottom of the menu: see [For experienced users](../advanced/).
 - **Settings**, last: every setting of the computer, in a window of its own.
 
-!shot toolbox | Your computer: the menu on the left, a search field at the top, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Control Center, open on Your computer.
+!shot toolbox | Your computer: the menu on the left, a search field at the top, the computer's name with Rename…, then Update with Check now, Protect your files with Set up, Parental controls, Free up space with Clean up, Change computers and What's inside, each with its state. | Control Center, open on Your computer.
 
 - Each line says how things stand, with the button you need most, such as **Check now** or **Clean up**. Click the line itself to open the whole tool.
 - A line with a warning needs your attention. **Later** puts it aside for a week. What needs you on another page shows at the top of **Your computer**.

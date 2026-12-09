@@ -54,14 +54,14 @@ Schalten Sie sie vor einer Reise aus, damit der Akku voll lädt, und danach wied
 ## Den Computer umbenennen {#computer-name | Der Name des Computers}
 Andere Geräte sehen den Computer unter seinem Namen, im Netzwerk und per Bluetooth: anfangs **sterenn**.
 
-1. Öffnen Sie das **Kontrollzentrum** und dann **Was drinsteckt**.
-2. Klicken Sie unter **Name** auf **Umbenennen**, tippen Sie den gewünschten Namen ein und klicken Sie auf **Speichern**.
+1. Öffnen Sie das **Kontrollzentrum**: Der Name des Computers steht oben auf **Ihr Computer**.
+2. Klicken Sie auf **Umbenennen…**, tippen Sie den gewünschten Namen ein und klicken Sie auf **Speichern**.
 
-!shot computer-name | Was drinsteckt: Modell, Prozessor, Arbeitsspeicher, Grafikkarte, Speicher und Version, und der Name des Computers, der gerade geändert wird. | Den Computer umbenennen, in Was drinsteckt.
+!shot computer-name | Ihr Computer, darüber das Fenster, das den Computer umbenennt: ein neuer Name eingetippt, darunter, was gespeichert wird. | Den Computer umbenennen, oben auf Ihr Computer.
 
-Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Laptop* wird `Leas-Laptop`. Dieselbe Seite zeigt, woraus der Computer besteht.
+Leerzeichen und Akzente werden zu dem, was ein Netzwerk annimmt: Aus *Léas Laptop* wird `Leas-Laptop`.
 
-Auf einem ASUS-Laptop bietet sie außerdem **ROG Control Center** an, das Lüfter, Tastaturbeleuchtung und Leistung steuert: Klicken Sie neben dem Modell auf **Installieren**, geben Sie das Passwort eines Administrators ein und klicken Sie dann auf **Öffnen**.
+**Was drinsteckt**, auf **Ihr Computer**, zeigt, woraus der Computer besteht. Auf einem ASUS-Laptop bietet diese Seite außerdem **ROG Control Center** an, das Lüfter, Tastaturbeleuchtung und Leistung steuert: Klicken Sie neben dem Modell auf **Installieren**, geben Sie das Passwort eines Administrators ein und klicken Sie dann auf **Öffnen**.
 
 ## NVIDIA-Grafikkarten {#nvidia | NVIDIA}
 Mit einer NVIDIA-Karte laufen Spiele und Grafik-Apps mit dem eigenen Treiber von NVIDIA besser, der mit der NVIDIA-Ausgabe von Sterenn OS kommt.

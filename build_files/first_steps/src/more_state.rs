@@ -53,13 +53,15 @@ pub struct State {
     pub(super) asus: Option<bool>,
 }
 
-/// The tools whose row depends on the computer, known before the first
-/// frame from quick reads, so that the pages show the right rows from the
-/// start: a row that goes (or comes) once the state is read moves the rows
-/// after it. The state, once read, has the
+/// The computer's name and the tools whose row depends on the computer,
+/// known before the first frame from quick reads, so that the pages show
+/// the right rows from the start: a row that goes (or comes) once the
+/// state is read moves the rows after it. The state, once read, has the
 /// last word.
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub(super) struct Present {
+    /// The computer's name, at the top of Your computer
+    pub(super) name: String,
     /// A laptop battery whose charge can be limited
     pub(super) battery: bool,
     /// Other disks (lsblk: a few milliseconds)
@@ -76,6 +78,7 @@ pub(super) struct Present {
 impl Present {
     pub(super) fn read() -> Self {
         Present {
+            name: name_view::read(),
             battery: battery_limit_possible(Path::new("/sys/class/power_supply")),
             disks: !crate::disks::read().is_empty(),
             nvidia: match crate::edition::nvidia() {

@@ -1045,8 +1045,8 @@ msgstr "Imprimir y escanear"
 msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
 msgstr "Las impresoras de la red o conectadas por USB aparecen solas. Añade una o configúrala aquí."
 
-msgid "Name, processor, memory"
-msgstr "Nombre, procesador, memoria"
+msgid "Processor, memory, storage"
+msgstr "Procesador, memoria, almacenamiento"
 
 msgid "Protect your files"
 msgstr "Proteger tus archivos"
@@ -1099,8 +1099,8 @@ msgstr "Nada de esto hace falta en el día a día. Útil cuando sabes lo que hac
 msgid "Version {}"
 msgstr "Versión {}"
 
-msgid "What it is made of, its name, and how it starts."
-msgstr "De qué está hecho, su nombre y cómo arranca."
+msgid "What it is made of and how it starts."
+msgstr "De qué está hecho y cómo arranca."
 
 msgid "What’s inside"
 msgstr "Qué hay dentro"
@@ -1364,14 +1364,14 @@ msgstr "Para quitar: {}."
 msgid "Your browsers are ready."
 msgstr "Tus navegadores están listos."
 
-msgid "Name"
-msgstr "Nombre"
+msgid "This computer’s name on the network and in Bluetooth"
+msgstr "El nombre de este ordenador en la red y por Bluetooth"
 
-msgid "Seen by other devices on the network and in Bluetooth."
-msgstr "Visible para otros dispositivos en la red y por Bluetooth."
+msgid "Rename…"
+msgstr "Cambiar nombre…"
 
-msgid "Rename"
-msgstr "Cambiar nombre"
+msgid "Rename this computer"
+msgstr "Cambiar el nombre de este ordenador"
 
 msgid "Type its new name."
 msgstr "Escribe su nuevo nombre."
@@ -1535,8 +1535,11 @@ msgstr "impresora, imprimir, escáner, escanear, tinta"
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr "ordenador nuevo, ordenador antiguo, mudarse, migrar, exportar, importar, LocalSend"
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
-msgstr "nombre, nombre del equipo, renombrar, procesador, CPU, memoria, RAM, modelo, acerca de, información del sistema, ASUS, ROG, ventiladores, iluminación del teclado, Armoury Crate"
+msgid "processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgstr "procesador, CPU, memoria, RAM, modelo, acerca de, información del sistema, ASUS, ROG, ventiladores, iluminación del teclado, Armoury Crate"
+
+msgid "name, computer name, rename, hostname, device name"
+msgstr "nombre, nombre del equipo, nombre del ordenador, renombrar, cambiar nombre, hostname, nombre del dispositivo"
 
 msgid "battery, charge, charging, laptop, plugged in"
 msgstr "batería, carga, cargar, portátil, enchufado"

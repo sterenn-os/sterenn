@@ -1046,7 +1046,7 @@ msgstr ""
 msgid "Printers on the network or plugged in by USB show up by themselves. Add one or set it up here."
 msgstr ""
 
-msgid "Name, processor, memory"
+msgid "Processor, memory, storage"
 msgstr ""
 
 msgid "Protect your files"
@@ -1100,7 +1100,7 @@ msgstr ""
 msgid "Version {}"
 msgstr ""
 
-msgid "What it is made of, its name, and how it starts."
+msgid "What it is made of and how it starts."
 msgstr ""
 
 msgid "What’s inside"
@@ -1365,13 +1365,13 @@ msgstr ""
 msgid "Your browsers are ready."
 msgstr ""
 
-msgid "Name"
+msgid "This computer’s name on the network and in Bluetooth"
 msgstr ""
 
-msgid "Seen by other devices on the network and in Bluetooth."
+msgid "Rename…"
 msgstr ""
 
-msgid "Rename"
+msgid "Rename this computer"
 msgstr ""
 
 msgid "Type its new name."
@@ -1536,7 +1536,10 @@ msgstr ""
 msgid "new computer, old computer, move, migrate, export, import, LocalSend"
 msgstr ""
 
-msgid "name, computer name, rename, processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgid "processor, CPU, memory, RAM, model, about, system information, ASUS, ROG, fans, keyboard lighting, Armoury Crate"
+msgstr ""
+
+msgid "name, computer name, rename, hostname, device name"
 msgstr ""
 
 msgid "battery, charge, charging, laptop, plugged in"

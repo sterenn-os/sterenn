@@ -54,14 +54,14 @@ Desative antes de uma viagem, para que a bateria carregue por completo, e ative 
 ## Renomear o computador {#computer-name | O nome do computador}
 Os outros dispositivos veem o computador pelo nome dele, na rede e no Bluetooth: **sterenn** no início.
 
-1. Abra a **Central de controle** e depois **O que há dentro**.
-2. Em **Nome**, clique em **Renomear**, digite o nome que quiser e clique em **Salvar**.
+1. Abra a **Central de controle**: o nome do computador fica no topo de **Seu computador**.
+2. Clique em **Renomear…**, digite o nome que quiser e clique em **Salvar**.
 
-!shot computer-name | O que há dentro: o modelo, o processador, a memória, a placa de vídeo, o armazenamento e a versão, e o nome do computador sendo mudado. | Renomeando o computador, em O que há dentro.
+!shot computer-name | Seu computador, com a janela que renomeia o computador por cima: um nome novo digitado e, embaixo, o que será salvo. | Renomeando o computador, no topo de Seu computador.
 
-Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Notebook-da-Lea`. A mesma página mostra do que o computador é feito.
+Espaços e acentos viram o que uma rede aceita: *Notebook da Léa* vira `Notebook-da-Lea`.
 
-Em um notebook ASUS, ela também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
+**O que há dentro**, em **Seu computador**, mostra do que o computador é feito. Em um notebook ASUS, essa página também oferece o **ROG Control Center**, que ajusta as ventoinhas, a iluminação do teclado e o desempenho: clique em **Instalar** ao lado do modelo, digite a senha de um administrador e depois clique em **Abrir**.
 
 ## Placas de vídeo NVIDIA {#nvidia | NVIDIA}
 Com uma placa NVIDIA, jogos e aplicativos gráficos rodam melhor com o driver da própria NVIDIA, que vem com a edição NVIDIA do Sterenn OS.

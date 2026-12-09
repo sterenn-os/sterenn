@@ -7,8 +7,8 @@ use super::*;
 use crate::tool_list::Tool;
 
 impl Page {
-    /// What the computer is made of, its version of Sterenn OS, how it
-    /// starts, and its name
+    /// What the computer is made of, its version of Sterenn OS and how it
+    /// starts (its name is at the top of Your computer)
     pub(super) fn inside<'a>(&'a self, state: &'a State) -> Element<'a, Message> {
         let hw = crate::hardware::hardware();
         // What it is made of: always there, so the page is never empty
@@ -66,7 +66,6 @@ impl Page {
             .version
             .as_deref()
             .map_or_else(|| tr("Unknown").to_owned(), crate::when::version_full);
-        // What it is made of first, then its name
         settings::section()
             .add(self.model_row(state, model))
             .add(info_row(
@@ -92,7 +91,6 @@ impl Page {
                 "Startup",
                 tr(startup).to_owned(),
             ))
-            .add(self.name_row(&state.name))
             .into()
     }
 
