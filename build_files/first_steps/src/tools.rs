@@ -77,8 +77,6 @@ const TEXTS: &[&str] = &[
     "Open the guide",
     "First steps again",
     "Help on this tool",
-    "In a terminal:",
-    "Copy",
     "Installed.",
     // The repair tile's caption: one short line
     "1 app removed. Put it back?",
@@ -237,8 +235,6 @@ pub enum Message {
     Typed(String),
     /// The documentation of a tool, or the guide (None)
     Docs(Option<Tool>),
-    /// A tool's command, to the clipboard
-    CopyCommand(&'static str),
     /// "Show technical details" turned on or off (tools_details.rs)
     Details(bool),
     CloseToast(widget::ToastId),
@@ -354,13 +350,6 @@ impl App {
                 .duration(widget::toaster::Duration::Long);
         }
         self.toasts.push(toast).map(cosmic::Action::App)
-    }
-
-    /// A short message of the window itself
-    fn say(&mut self, text: &str) -> Task<Message> {
-        self.toasts
-            .push(widget::toaster::Toast::new(text.to_owned()))
-            .map(cosmic::Action::App)
     }
 
     /// What a page says did not work, if anything, goes to the dialog
@@ -489,10 +478,6 @@ impl App {
                     Message::Failed,
                 )
             }
-            Message::CopyCommand(command) => Task::batch([
-                cosmic::iced::clipboard::write(command.to_owned()),
-                self.say(tr("Copied.")),
-            ]),
             Message::Details(on) => {
                 self.set_details(on);
                 Task::none()
@@ -778,7 +763,7 @@ impl Application for App {
             kept: overview::kept(),
             // (never on a child's account: the commands are For experienced
             // users')
-            details: tools_details::shown() && !tools_account::child(),
+            details: tools_details::load(),
             account: tools_account::Account::current(),
         };
         app.select_entry();

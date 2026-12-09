@@ -1938,8 +1938,8 @@ msgstr "Un candado indica lo que pide la contraseña de un padre o una madre, o 
 msgid "Show technical details"
 msgstr "Mostrar los detalles técnicos"
 
-msgid "The ujust commands, the exact versions and the update log."
-msgstr "Los comandos ujust, las versiones exactas y el registro de actualizaciones."
+msgid "The ujust commands on hover, the exact versions and the update log."
+msgstr "Los comandos ujust al pasar el ratón, las versiones exactas y el registro de actualizaciones."
 
 msgid "Exact version"
 msgstr "Versión exacta"

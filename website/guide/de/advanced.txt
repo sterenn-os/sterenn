@@ -8,7 +8,7 @@ Im **Kontrollzentrum** bündelt **Für Erfahrene**, unten im Menü, was nützlic
 
 !shot experienced | Für Erfahrene: technische Details, Neuerungen früher, eine ältere Version, Firmware, virtuelle Maschinen, Entwicklungswerkzeuge und FlatPark. | Für Erfahrene, im Kontrollzentrum.
 
-- **Technische Details anzeigen** fügt unten in jedem Werkzeug den passenden `ujust`-Befehl hinzu, und unter **Aktualisieren** die genaue Version und das Update-Protokoll.
+- **Technische Details anzeigen** zeigt den passenden `ujust`-Befehl, wenn der Mauszeiger auf einer Einstellung ruht, die einen hat, und fügt unter **Aktualisieren** hinter der Schaltfläche **Technische Details** die genaue Version und das Update-Protokoll hinzu.
 - **Firmware-Einstellungen (BIOS/UEFI)** startet in die eigenen Einstellungen des Computers neu: Startreihenfolge, Virtualisierung, Secure Boot.
 - **Virtuelle Maschinen** installiert virt-manager, um Windows oder ein anderes Linux in einem Fenster laufen zu lassen.
 - **FlatPark** fügt COSMIC Store Apps von außerhalb von Flathub hinzu. Sie sind weniger geprüft: Es ist standardmäßig ausgeschaltet.

@@ -1938,8 +1938,8 @@ msgstr "Un cadenas signale ce qui demande le mot de passe d’un parent ou d’u
 msgid "Show technical details"
 msgstr "Afficher les détails techniques"
 
-msgid "The ujust commands, the exact versions and the update log."
-msgstr "Les commandes ujust, les versions exactes et le journal des mises à jour."
+msgid "The ujust commands on hover, the exact versions and the update log."
+msgstr "Les commandes ujust au survol, les versions exactes et le journal des mises à jour."
 
 msgid "Exact version"
 msgstr "Version exacte"

@@ -385,28 +385,6 @@ impl Tool {
             Tool::Advanced => "docs/advanced/",
         }
     }
-
-    /// The command that does the same, for experienced users
-    pub fn command(self) -> Option<&'static str> {
-        match self {
-            // The same update as Download (see the guide's updates)
-            Tool::Update => Some("ujust update"),
-            Tool::Space => Some("ujust clean-system"),
-            Tool::Battery => Some("ujust toggle-battery-limit"),
-            Tool::Tablet => Some("ujust install-opentabletdriver"),
-            Tool::Look => Some("ujust toggle-dark-mode"),
-            // What it is made of, and its name (`hostnamectl hostname NAME`
-            // renames it, as Rename… at the top of Your computer does)
-            Tool::Inside => Some("hostnamectl"),
-            Tool::Fonts => Some("ujust install-microsoft-fonts"),
-            Tool::Nvidia => Some("ujust enroll-secure-boot-key"),
-            Tool::Rollback => Some("sudo bootc rollback"),
-            Tool::Repair => Some("ujust reset-cosmic-theme"),
-            Tool::Help => Some("ujust report-bug"),
-            Tool::Advanced => Some("ujust"),
-            _ => None,
-        }
-    }
 }
 
 /// Every text of the tools and of the menu, for the translation check

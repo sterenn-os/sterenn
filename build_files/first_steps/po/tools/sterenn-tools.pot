@@ -1939,7 +1939,7 @@ msgstr ""
 msgid "Show technical details"
 msgstr ""
 
-msgid "The ujust commands, the exact versions and the update log."
+msgid "The ujust commands on hover, the exact versions and the update log."
 msgstr ""
 
 msgid "Exact version"

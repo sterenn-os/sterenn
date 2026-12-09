@@ -50,7 +50,7 @@ test -n "${bin}"
 # The patch is in the binary (FlatPark, translations)
 grep -q /usr/share/sterenn/flatpak/flatpark.flatpakrepo "${bin}"
 for text in "Mise à jour du système" "Auf Version" "Actualización del sistema" \
-    "Aggiornamento del sistema" "Atualização do sistema"; do
+    "Aggiornamento del sistema" "Atualização do sistema" "source-included = Inclus"; do
     grep -q "${text}" "${bin}"
 done
 mkdir -p /out

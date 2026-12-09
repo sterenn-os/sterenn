@@ -1938,8 +1938,8 @@ msgstr "Ein Schloss zeigt, was nach dem Passwort eines Elternteils oder Administ
 msgid "Show technical details"
 msgstr "Technische Details anzeigen"
 
-msgid "The ujust commands, the exact versions and the update log."
-msgstr "Die ujust-Befehle, die genauen Versionen und das Update-Protokoll."
+msgid "The ujust commands on hover, the exact versions and the update log."
+msgstr "Die ujust-Befehle unter dem Mauszeiger, die genauen Versionen und das Update-Protokoll."
 
 msgid "Exact version"
 msgstr "Genaue Version"

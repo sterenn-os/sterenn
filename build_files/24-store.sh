@@ -1,6 +1,7 @@
 #!/usr/bin/bash
 # Replaces Fedora's cosmic-store binary with the one rebuilt from the same
-# source package with the Sterenn OS patch (build_files/store): FlatPark is
+# source package with the Sterenn OS patch (build_files/store): the
+# system-wide Flathub and COSMIC Flatpak are shown as included, FlatPark is
 # listed as a recommended Flatpak source, off until the user adds it.
 set -euox pipefail
 

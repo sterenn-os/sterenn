@@ -25,15 +25,16 @@ impl App {
         let pictures = style::picture_rows(
             self.faces
                 .iter()
-                .map(|(face, handle)| {
-                    style::picture_button(
-                        handle.clone(),
+                .map(|face| {
+                    let button = style::picture_button(
+                        face.small.clone(),
                         style::PICTURE,
-                        self.face.as_ref() == Some(face),
+                        self.face.as_ref() == Some(&face.path),
                         // For screen readers: "Picture: rocket"
-                        format!("{}: {}", tr("Picture"), style::image_name(face)),
-                        Message::Face(face.clone()),
-                    )
+                        format!("{}: {}", tr("Picture"), style::image_name(&face.path)),
+                        Message::Face(face.path.clone()),
+                    );
+                    (button, face.big.clone())
                 })
                 .collect(),
             style::PICTURE_GAP,
@@ -96,9 +97,12 @@ impl App {
         let picked = self
             .faces
             .iter()
-            .find(|(face, _)| self.face.as_ref() == Some(face));
+            .find(|face| self.face.as_ref() == Some(&face.path));
         let picture: Element<'_, Message> = match picked {
-            Some((_, handle)) => widget::image(handle.clone()).width(44).height(44).into(),
+            Some(face) => widget::image(face.small.clone())
+                .width(44)
+                .height(44)
+                .into(),
             None => app_icon(),
         };
         self.frame(

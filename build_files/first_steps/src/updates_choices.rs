@@ -30,9 +30,9 @@ impl Page {
         } else {
             toggler
         };
-        Some(crate::common::switch_row(
+        let row = crate::common::switch_row(
             settings::item_row(vec![
-                state_icon("emblem-synchronizing-symbolic", false),
+                state_icon("sterenn-automatic-updates-symbolic", false),
                 two_lines(
                     row_title(tr("Automatic updates")).into(),
                     tr("On (recommended): security fixes arrive by themselves.\nOff: nothing arrives until you check yourself.").to_owned(),
@@ -42,6 +42,10 @@ impl Page {
             .spacing(space_s),
             tr("Automatic updates"),
             can_flip.then_some(Message::Automatic(!on)),
+        );
+        Some(crate::tools_details::with_command(
+            row,
+            Job::Automatic(!on).terminal(),
         ))
     }
 
@@ -81,7 +85,7 @@ impl Page {
         } else {
             toggler
         };
-        let mut rows = vec![crate::common::switch_row(
+        let switch = crate::common::switch_row(
             settings::item_row(vec![
                 state_icon("applications-science-symbolic", false),
                 two_lines(
@@ -93,6 +97,10 @@ impl Page {
             .spacing(space_s),
             tr("Get new features early"),
             can_flip.then_some(Message::Early(!on)),
+        );
+        let mut rows = vec![crate::tools_details::with_command(
+            switch,
+            Job::Early(!on).terminal(),
         )];
         if self.downloading() {
             if let Some(row) = self.progress_row(space_xxs, space_s) {

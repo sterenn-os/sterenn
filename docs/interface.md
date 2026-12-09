@@ -42,8 +42,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   The menu's last entry, Settings, opens COSMIC Settings in a window of its
   own and leaves the page shown as it is: the dock has no Settings icon.
 - At the window's default size, no page scrolls. A scroll bar is fine only
-  in rare cases, such as every optional row shown at once or a child's
-  list of applications. A layout is never squeezed to avoid one.
+  in rare cases, such as details the user opened on the page (Update's
+  Technical details), every optional row shown at once or a child's list
+  of applications. A layout is never squeezed to avoid one.
 - A window does not get narrower than its pages need in every language:
   Parental controls stops at 640 px, a third of a 1920 px screen, where a
   child's five tabs still fit. Buttons side by side in a row (the days at
@@ -166,6 +167,13 @@ Few sizes, so that the windows of the product line up:
   a new child's account, the child's tour. A person to pick among the
   family (whose files to get back) is the same round button
   (`style::round_button`), with the name below it.
+- In those rows, the picture the pointer rests on (150 ms) or the
+  keyboard is on shows three times bigger (`style::PICTURE_SHOWN`, 144 px)
+  over the page, just above the rows and in line with it (below them when
+  the window has no room above). It follows the pointer at once until the
+  pointer leaves the rows. The page does not move or scroll for it; it
+  takes no click and screen readers do not read it (`picture_preview.rs`).
+  A person to pick has none: the name says who it is.
 - Pictures or cards to pick under a row's text (the layouts, a new
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
@@ -182,9 +190,12 @@ Few sizes, so that the windows of the product line up:
   96 px; under the field, the room for a message of three lines is kept,
   so that the panel keeps its size (`build_files/greeter/user-switch.patch`).
 - Keyboard shortcuts are keycaps (`style::keycap`).
-- A command appears only with technical details shown: the window does
-  what the command would. The one exception is the note of the
-  Development list of Install apps, whose readers are developers.
+- A command appears only with technical details shown, and only on the
+  row whose control does what it does: in a tooltip under the row, a
+  moment after the pointer stops on it (`tools_details::with_command`). A
+  row without such a command shows none, and a page has no command of its
+  own. The one exception is the note of the Development list of Install
+  apps, whose readers are developers.
 
 ## Symbols and icons
 
@@ -240,7 +251,7 @@ Few sizes, so that the windows of the product line up:
   (`style::chosen_name`, in `style::choices`, `style::picture_button` and
   `style::layout_cards`): COSMIC's buttons say nothing of it.
 - "Technical details" is a standard button with a chevron, the same in
-  failure cards, failure dialogs and Help.
+  failure cards, failure dialogs, Help and Update.
 - A label ends with "…" only when what it opens asks something before the
   action is done (Add…, Change…, More time…). A button that only opens a
   page or another app has none, and neither has a password prompt.
