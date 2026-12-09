@@ -1,7 +1,8 @@
 #!/usr/bin/python3
-"""Patches COSMIC Store for Sterenn OS: FlatPark as a recommended source,
-off by default; its English texts translated; no system update while a
-version left with "Go back" is set aside. Each change is described where
+"""Patches COSMIC Store for Sterenn OS: Flathub and COSMIC Flatpak shown as
+included (they are system-wide), Flathub first; FlatPark as a recommended
+source, off by default; its English texts translated; no system update while
+a version left with "Go back" is set aside. Each change is described where
 it is made.
 Each replacement must match exactly once, so the build fails loudly when a
 new upstream version changes this code.
@@ -52,6 +53,101 @@ replace(
                     },
                     requires: vec!["flathub".to_string()],
                 });
+            }
+""",
+)
+
+# Flathub and COSMIC Flatpak are system-wide remotes (build_files/50-services.sh),
+# but the Store only looks for its recommended sources in the user's own
+# installation: it offered to add them again. A recommended source that the
+# system installation has is shown as included, with no button (removing it
+# would need an administrator and break the Store for everyone). FlatPark,
+# which requires Flathub, is then added alone, like `ujust toggle-flatpark`.
+replace(
+    "src/main.rs",
+    """                //TODO: allow other backends to show sources?
+                if !found_source && *backend_name == BackendName::FlatpakUser {
+                    sources.push(Source {
+                        backend_name: *backend_name,
+                        id: cache.source_id.clone(),
+                        name: cache.source_name.clone(),
+                        kind: SourceKind::Custom,
+                        requires: Vec::new(),
+                    })
+                }
+            }
+        }
+
+        sources
+""",
+    """                //TODO: allow other backends to show sources?
+                if !found_source && *backend_name == BackendName::FlatpakUser {
+                    sources.push(Source {
+                        backend_name: *backend_name,
+                        id: cache.source_id.clone(),
+                        name: cache.source_name.clone(),
+                        kind: SourceKind::Custom,
+                        requires: Vec::new(),
+                    })
+                }
+            }
+        }
+
+        // Sterenn OS: recommended sources that the system installation has
+        if let Some(system) = self.backends.get(&BackendName::FlatpakSystem) {
+            for source in sources.iter_mut() {
+                // The system backend names its sources "<remote> (system)"
+                let system_id = format!("{} (system)", source.id);
+                if let SourceKind::Recommended { enabled, .. } = &mut source.kind
+                    && !*enabled
+                    && system.info_caches().iter().any(|cache| cache.source_id == system_id)
+                {
+                    *enabled = true;
+                    source.backend_name = BackendName::FlatpakSystem;
+                }
+            }
+        }
+
+        sources
+""",
+)
+
+replace(
+    "src/main.rs",
+    """                None => {
+                    if !adds.is_empty() {
+                        item.control(widget::button::text(fl!("add")).on_press_maybe(""",
+    """                // Sterenn OS: a system-wide source comes with the system
+                // (the label lined up with the "Add" buttons' text)
+                None if source.backend_name == BackendName::FlatpakSystem => item.control(
+                    widget::container(widget::text(fl!("source-included")))
+                        .padding([0, theme::spacing().space_s]),
+                ),
+                None => {
+                    if !adds.is_empty() {
+                        item.control(widget::button::text(fl!("add")).on_press_maybe(""",
+)
+
+# For an app that several sources offer, the Store picks Flathub only when it
+# is in the user's installation: with Flathub system-wide, the COSMIC remote
+# came first (alphabetical order). Flathub now comes first, whichever
+# installation has it.
+replace(
+    "src/priority.rs",
+    """                // Among flatpak-user sources, the flathub source is preferred
+                if source_id == "flathub" {
+                    priority += 1;
+                }
+            }
+""",
+    """                // Among flatpak-user sources, the flathub source is preferred
+                if source_id == "flathub" {
+                    priority += 1;
+                }
+            }
+            // Sterenn OS: Flathub before any other source
+            if source_id == "flathub" || source_id == "flathub (system)" {
+                priority += 3;
             }
 """,
 )
@@ -330,6 +426,7 @@ replace("src/operation.rs", OLD_OPERATION, NEW_OPERATION)
 
 append("i18n/en/cosmic_store.ftl", """## Sterenn OS
 source-system = System
+source-included = Included
 system-upgrade = System update
 system-upgrade-summary = Update to version { $version }
 system-upgrade-description = A new version of the system is available. It is installed in the background and starts at the next restart.
@@ -361,6 +458,7 @@ operation-failed = { $kind ->
 
 append("i18n/fr/cosmic_store.ftl", """## Sterenn OS
 source-system = Système
+source-included = Inclus
 system-upgrade = Mise à jour du système
 system-upgrade-summary = Passer à la version { $version }
 system-upgrade-description = Une nouvelle version du système est disponible. Elle s'installe en arrière-plan et démarre au prochain redémarrage.
@@ -392,6 +490,7 @@ operation-failed = { $kind ->
 
 append("i18n/de/cosmic_store.ftl", """## Sterenn OS
 source-system = System
+source-included = Enthalten
 system-upgrade = Systemupdate
 system-upgrade-summary = Auf Version { $version } aktualisieren
 system-upgrade-description = Eine neue Version des Systems ist verfügbar. Sie wird im Hintergrund installiert und beim nächsten Neustart aktiv.
@@ -423,6 +522,7 @@ operation-failed = { $kind ->
 
 append("i18n/es/cosmic_store.ftl", """## Sterenn OS
 source-system = Sistema
+source-included = Incluido
 system-upgrade = Actualización del sistema
 system-upgrade-summary = Actualizar a la versión { $version }
 system-upgrade-description = Hay una nueva versión del sistema. Se instala en segundo plano y se inicia en el próximo reinicio.
@@ -454,6 +554,7 @@ operation-failed = { $kind ->
 
 append("i18n/it/cosmic_store.ftl", """## Sterenn OS
 source-system = Sistema
+source-included = Incluso
 system-upgrade = Aggiornamento del sistema
 system-upgrade-summary = Aggiorna alla versione { $version }
 system-upgrade-description = È disponibile una nuova versione del sistema. Si installa in background e si avvia al prossimo riavvio.
@@ -485,6 +586,7 @@ operation-failed = { $kind ->
 
 append("i18n/pt-BR/cosmic_store.ftl", """## Sterenn OS
 source-system = Sistema
+source-included = Incluído
 system-upgrade = Atualização do sistema
 system-upgrade-summary = Atualizar para a versão { $version }
 system-upgrade-description = Uma nova versão do sistema está disponível. Ela é instalada em segundo plano e começa a valer na próxima reinicialização.
