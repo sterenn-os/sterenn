@@ -20,11 +20,22 @@ os_release() { # key
     (. /usr/lib/os-release && printf '%s' "${!1:-}") 2>/dev/null
 }
 
+# A version as Sterenn OS shows it, F (Fedora) before the number:
+# F45.20261130.1, as in Control Center and os-release's VERSION
+shown() { # version
+    if [[ "$1" =~ ^[0-9] ]]; then
+        printf 'F%s' "$1"
+    else
+        printf '%s' "$1"
+    fi
+}
+
 # Image and deployments: rpm-ostree reads them without root
 status="$(timeout 30 rpm-ostree status --json 2>/dev/null || true)"
 deployment() { # jq filter selecting one deployment
     jq -r "[.deployments[] | select($1)][0] // empty
-        | (.version // \"?\") + \"  \" + (.\"container-image-reference\" // .origin // \"?\")
+        | ((.version // \"?\") | if test(\"^[0-9]\") then \"F\" + . else . end)
+          + \"  \" + (.\"container-image-reference\" // .origin // \"?\")
           + (if .\"container-image-reference-digest\" then \"  \" + .\"container-image-reference-digest\" else \"\" end)" \
         <<<"${status}" 2>/dev/null
 }
@@ -36,7 +47,7 @@ layered() {
         | if length == 0 then "none" else join(" ") end' <<<"${status}" 2>/dev/null
 }
 
-line "Image" "$(os_release IMAGE_ID) $(os_release IMAGE_VERSION)"
+line "Image" "$(os_release IMAGE_ID) $(shown "$(os_release IMAGE_VERSION)")"
 if [[ -n "${status}" ]]; then
     line "Booted" "$(deployment '.booted')"
     staged="$(deployment '.staged')"
