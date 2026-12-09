@@ -5,6 +5,7 @@
 // applications for school (SCHOOL), only those.
 
 use super::*;
+use sterenn_core::parental_requests::Item;
 
 /// The thread of the check above; it never returns
 pub(super) fn watch_apps() {
@@ -46,20 +47,22 @@ pub(super) fn watch_apps() {
             admins = super::admins();
         }
         let children: Vec<(String, Ids, Rules, bool)> =
-            watched(parental_rules::children(), &admins, &school, Rules::load)
-                .into_iter()
-                .filter_map(|(user, rules, in_school)| {
-                    let known = match ids.1.get(&user) {
-                        Some(known) => known.clone(),
-                        None => {
-                            let known = Ids::of(&user, uid(&user)?);
-                            ids.1.insert(user.clone(), known.clone());
-                            known
-                        }
-                    };
-                    Some((user, known, rules, in_school))
-                })
-                .collect();
+            watched(parental_rules::children(), &admins, &school, |user| {
+                Rules::load(user).map(|rules| parental_requests::with_grants_now(user, rules))
+            })
+            .into_iter()
+            .filter_map(|(user, rules, in_school)| {
+                let known = match ids.1.get(&user) {
+                    Some(known) => known.clone(),
+                    None => {
+                        let known = Ids::of(&user, uid(&user)?);
+                        ids.1.insert(user.clone(), known.clone());
+                        known
+                    }
+                };
+                Some((user, known, rules, in_school))
+            })
+            .collect();
         if children.is_empty() {
             watcher.children.clear();
             continue;
@@ -224,6 +227,18 @@ impl Watcher {
                 .unwrap_or_default(),
             if at_start { ", at its start" } else { "" }
         );
+        // An application not allowed can be asked for (not those closed
+        // once the time is up): the agent tells the child, with a button
+        if let (parental_apps::Stop::App(_), false) = (&stop, school)
+            && let Some(id) = self
+                .children
+                .get(&uid)
+                .and_then(|(_, policy, _)| policy.launcher(process))
+            && let Some(item) = Item::new("app", &id)
+            && parental_asks::note(&user, uid, item, unix_now())
+        {
+            return;
+        }
         tell_child(&user, uid, &stop, school);
     }
 
@@ -273,6 +288,12 @@ fn signal(pid: u32, signal: i32) {
         // SAFETY: kill() takes plain integers
         unsafe { kill(pid, signal) };
     }
+}
+
+fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs())
 }
 
 /// A notification in the child's session saying what was stopped and why

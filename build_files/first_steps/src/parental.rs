@@ -5,10 +5,10 @@
 //   sterenn-parental-controls --user NAME   a child's page (--tab bedtime|apps|internet|history) or apps (--apps)
 //   sterenn-parental-controls --family      "Who uses this computer?"
 //   sterenn-parental-controls --more-time   the child's "More time" window
-//   sterenn-parental-controls --agent       the warnings in a child's session
+//   sterenn-parental-controls --ask site|app NAME   the child's "Ask a parent" window
+//   sterenn-parental-controls --agent       the warnings in a session
 //   sterenn-parental-controls --panel       the time left, in a child's panel
 //   sterenn-parental-controls --check       every text has its translations
-//
 // The service applies the rules (parental_daemon.rs).
 
 use cosmic::app::{Core, Settings, Task};
@@ -22,16 +22,19 @@ use std::path::{Path, PathBuf};
 // What the apps share (lib.rs), reached from this program's own modules as
 // crate::failure, crate::i18n...
 use sterenn_apps::{
-    failure, i18n, parental_apps, parental_code, parental_rules, parental_sites, process, style,
-    units,
+    failure, i18n, parental_apps, parental_code, parental_requests, parental_rules, parental_sites,
+    process, style, units,
 };
 
 mod parental_access;
 mod parental_accounts;
 mod parental_add_view;
 mod parental_agent;
+mod parental_agent_asks;
 mod parental_ages;
+mod parental_answer;
 mod parental_apps_page;
+mod parental_ask;
 mod parental_checkup;
 mod parental_code_view;
 mod parental_family;
@@ -57,11 +60,13 @@ use i18n::{fill, tr};
 use parental_access::{AccessMessage, load, save};
 use parental_accounts::{Account, accounts, user_from_name};
 use parental_agent::*;
+use parental_answer::AnswerMessage;
+use parental_apps_page::load_apps;
 use parental_checkup::CheckupMessage;
 use parental_code_view::{Code, CodeMessage};
 use parental_fields::*;
 use parental_kids::*;
-use parental_message::Message;
+use parental_message::{Message, Retry};
 use parental_more_time::*;
 use parental_rules::{LimitEnd, Now, Rules, Usage};
 use parental_site_lists::refused_sites;
@@ -98,6 +103,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             parental_code_view::TEXTS,
             parental_password_view::TEXTS,
             parental_checkup::TEXTS,
+            parental_ask::TEXTS,
+            parental_answer::TEXTS,
             failure::TEXTS,
             units::TEXTS,
         ]
@@ -115,6 +122,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let mode = if args.iter().any(|arg| arg == "--more-time") {
         Mode::MoreTime
+    } else if let Some(item) = parental_ask::asked(&args) {
+        let Some(item) = item else {
+            eprintln!("Usage: sterenn-parental-controls --ask site|app NAME");
+            std::process::exit(2);
+        };
+        Mode::Ask(item)
     } else {
         Mode::Parent {
             user: args
@@ -136,7 +149,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // The child's picture, the title, the amounts, bedtime, when the
         // session closes and the buttons (wide enough for the amounts in
         // German, "15 Min." to "Kein Limit")
-        Mode::MoreTime => (cosmic::iced::Size::new(480.0, 620.0), 440.0),
+        Mode::MoreTime | Mode::Ask(_) => (cosmic::iced::Size::new(480.0, 620.0), 440.0),
         // As high as Tools; the child's page is in tabs so that it fits
         // (the Screen time tab and the history set the height). As narrow
         // as a third of a 1920-pixel screen: the five tabs still fit, the
@@ -173,6 +186,8 @@ enum Mode {
     },
     /// The "more time" window, in a child's session
     MoreTime,
+    /// The child's "Ask a parent" window, for a site or an application
+    Ask(parental_requests::Item),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -303,36 +318,10 @@ struct App {
     code: Code,
     /// What the family check-up read in the background
     facts: Option<parental_checkup::Facts>,
-}
-
-/// What a card's "Try again" does again
-#[derive(Clone, Debug)]
-enum Retry {
-    Save(String, Rules),
-    Create,
-    Give,
-    Remove(String),
-    /// Installing the apps for children
-    Kids(Vec<String>),
-    /// Choosing the parental code (typed again)
-    Code,
-    Unlock,
-}
-
-fn load_apps() -> Task<Message> {
-    Task::perform(
-        async {
-            tokio::task::spawn_blocking(|| {
-                let lang = i18n::locale();
-                let apps = parental_apps::installed(&lang);
-                let ages = parental_ages::ages(&apps);
-                (apps, parental_apps::launchers(&lang), ages)
-            })
-            .await
-            .unwrap_or_default()
-        },
-        |(apps, launchers, ages)| cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages)),
-    )
+    /// The child's request, sent as its window opens
+    sent: parental_ask::Delivery,
+    /// The parent answering a child's request
+    answering: parental_answer::Answering,
 }
 
 impl App {
@@ -346,6 +335,7 @@ impl App {
             .map(|card| card.dialog(Message::Card))
             .or_else(|| self.remove_dialog())
             .or_else(|| self.code_dialog())
+            .or_else(|| self.answer_dialog())
     }
 
     fn toast(&mut self, message: &'static str) -> Task<Message> {
@@ -401,10 +391,11 @@ impl App {
     /// child's lists (and More time) to the child's page, from the others to
     /// the first page
     fn back(&mut self) -> Task<Message> {
-        if self.question().is_some() || matches!(self.mode, Mode::MoreTime) {
+        if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
             self.card = None;
             self.removing = None;
             self.kids_open = false;
+            let _ = self.answer_update(AnswerMessage::Close);
             return self.code_update(CodeMessage::Close);
         }
         self.editing = None;
@@ -499,8 +490,15 @@ impl Application for App {
             history: parental_history::History::new(),
             code: Code::default(),
             facts: None,
+            sent: parental_ask::Delivery::default(),
+            answering: parental_answer::Answering::default(),
         };
-        if matches!(app.mode, Mode::MoreTime) {
+        let mut sent = Task::none();
+        if let Mode::Ask(item) = &app.mode {
+            // Its name and picture, for an application
+            sent = Task::batch([parental_ask::send(item), load_apps()]);
+        }
+        if matches!(app.mode, Mode::MoreTime | Mode::Ask(_)) {
             app.child = ChildTime::read(&user_name());
             app.code.exists = parental_code::has_code();
             // The code or password step at once: the VM test's screenshots
@@ -532,7 +530,7 @@ impl Application for App {
             _ => Task::none(),
         };
         let accounts = app.refresh();
-        (app, Task::batch([title, accounts, apps]))
+        (app, Task::batch([title, accounts, apps, sent]))
     }
 
     fn update(&mut self, message: Message) -> Task<Message> {
@@ -778,7 +776,7 @@ impl Application for App {
                 // In the child's session: the parental code, or a parent's
                 // password, in a step of this window (the parent's own
                 // account asks for their password as usual)
-                if matches!(self.mode, Mode::MoreTime) {
+                if matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
                     if parental_code::has_code() {
                         self.open_code_step();
                         return Task::none();
@@ -797,7 +795,7 @@ impl Application for App {
                 match result {
                     Some(Ok(())) => return self.more_time_given(),
                     Some(Err(failure)) => {
-                        self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
+                        self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
                     }
                     None => {}
                 }
@@ -826,6 +824,9 @@ impl Application for App {
                             Retry::Kids(ids) => {
                                 let toast = self.toast("Installing the apps for children…");
                                 return Task::batch([toast, install_kids_apps(ids)]);
+                            }
+                            Retry::Answer(user, item, word) => {
+                                return self.answer_again(user, item, word);
                             }
                         }
                     }
@@ -913,6 +914,8 @@ impl Application for App {
             Message::AllowAll(on) => return self.allow_all(on),
             Message::Undo(id, allowed) => return self.undo(id, allowed),
             Message::Close => return self.more_time_close(),
+            Message::Sent(sent) => self.sent = sent,
+            Message::Answer(message) => return self.answer_update(message),
             Message::Enter => return self.enter(),
             Message::CloseToast(id) => self.toasts.remove(id),
         }
@@ -922,6 +925,7 @@ impl Application for App {
     fn view(&self) -> Element<'_, Message> {
         let page = match (&self.mode, &self.page) {
             (Mode::MoreTime, _) => self.more_time(),
+            (Mode::Ask(item), _) => self.ask_window(item),
             (Mode::Parent { .. }, _) if self.locked() => self.locked_page(),
             (Mode::Parent { .. }, Page::Home) => self.home(),
             (Mode::Parent { .. }, Page::Family) => self.family(),

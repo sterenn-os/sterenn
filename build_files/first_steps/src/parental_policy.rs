@@ -19,6 +19,8 @@ pub struct Policy {
     /// Application names, by Flatpak app id and by program (for the child's
     /// message)
     names: BTreeMap<String, String>,
+    /// Launcher ids, the same way (what the child can ask a parent for)
+    launchers: BTreeMap<String, String>,
 }
 
 /// Why a process of a child is stopped
@@ -43,13 +45,20 @@ impl Policy {
             let ok = allowed.contains(&app.id);
             if let Some(id) = &app.flatpak {
                 policy.names.insert(id.clone(), app.name.clone());
+                // A Flatpak's main launcher has its id
+                if app.id == *id || !policy.launchers.contains_key(id) {
+                    policy.launchers.insert(id.clone(), app.id.clone());
+                }
                 if ok {
                     policy.flatpaks.insert(id.clone());
                 }
             } else if let Some(program) = &app.program {
+                let key = program.to_string_lossy().into_owned();
+                policy.names.insert(key.clone(), app.name.clone());
                 policy
-                    .names
-                    .insert(program.to_string_lossy().into_owned(), app.name.clone());
+                    .launchers
+                    .entry(key)
+                    .or_insert_with(|| app.id.clone());
                 if ok {
                     kept.insert(program.clone());
                 } else {
@@ -76,6 +85,15 @@ impl Policy {
                 .insert((*program).to_owned(), "KDE Connect".to_owned());
         }
         self
+    }
+
+    /// The launcher of the application a process is of, when it has one
+    pub fn launcher(&self, process: &Process) -> Option<String> {
+        let key = match flatpak_of(&process.cgroup) {
+            Some(id) => id,
+            None => process.exe.as_deref()?.to_string_lossy().into_owned(),
+        };
+        self.launchers.get(&key).cloned()
     }
 
     /// Whether a process must stop. `place` tells where a file one of its
@@ -596,6 +614,18 @@ mod tests {
             ),
             Some(Stop::App("DISCORD".to_owned()))
         );
+        // What the child can ask a parent for: the launcher
+        let discord = process(
+            Some("/app/discord/Discord"),
+            0,
+            &scope("com.discordapp.Discord"),
+            &[],
+        );
+        assert_eq!(policy.launcher(&discord).as_deref(), Some("discord"));
+        let term = process(Some("/usr/bin/cosmic-term"), 0, session, &[]);
+        assert_eq!(policy.launcher(&term).as_deref(), Some("term"));
+        let tor = process(None, 0, &scope("org.torproject.torbrowser-launcher"), &[]);
+        assert_eq!(policy.launcher(&tor), None);
         // Not in the list (installed later, or for the child alone)
         assert_eq!(
             check(None, 0, &scope("org.torproject.torbrowser-launcher"), &[]),

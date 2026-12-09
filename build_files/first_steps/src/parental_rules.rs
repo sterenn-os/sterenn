@@ -484,7 +484,8 @@ pub fn extra_path(user: &str) -> PathBuf {
 }
 
 /// Erases everything kept about an account: its rules, the time it used
-/// and its history, the more time it was given and the sites refused to it.
+/// and its history, the more time it was given, the sites refused to it
+/// and its requests.
 /// The account itself is not touched. As root.
 pub fn forget(user: &str) -> std::io::Result<()> {
     let gone = |result: std::io::Result<()>| match result {
@@ -496,6 +497,8 @@ pub fn forget(user: &str) -> std::io::Result<()> {
         usage_path(user),
         extra_path(user),
         crate::parental_sites::attempts_path(user),
+        crate::parental_requests::path(user),
+        crate::parental_requests::blocked_path(user),
     ] {
         gone(std::fs::remove_file(&path))?;
     }

@@ -659,12 +659,19 @@ impl App {
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
-            // For every adult, when the app is there (tools_account::offered)
+            // For every adult, when the app is there (tools_account::offered);
+            // a parent sees the children's requests waiting
             Tool::Parental => {
-                if tools_account::offered(tool) && std::path::Path::new(PARENTAL).is_file() {
-                    Summary::Unknown
-                } else {
-                    Summary::Hidden
+                if !tools_account::offered(tool) || !std::path::Path::new(PARENTAL).is_file() {
+                    return Summary::Hidden;
+                }
+                match self.overview.requests() {
+                    0 => Summary::Unknown,
+                    1 => Summary::Warns(tr("1 request from your children").to_owned()),
+                    count => Summary::Warns(fill(
+                        tr("{} requests from your children"),
+                        &count.to_string(),
+                    )),
                 }
             }
             _ => self.more.summary(more_part(tool)),

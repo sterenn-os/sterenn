@@ -13,6 +13,12 @@ impl App {
     /// the amount, or no limit today
     pub(super) fn extend_args(&self) -> Vec<String> {
         let mut args = vec![self.more_time_user()];
+        // Or what a child asked for, allowed until midnight
+        if let Mode::Ask(item) = &self.mode {
+            args.push("allow".to_owned());
+            args.extend(item.args());
+            return args;
+        }
         if self.no_limit {
             args.push("day".to_owned());
         } else {
@@ -70,6 +76,14 @@ impl App {
             .map(cosmic::Action::App)
     }
 
+    /// The title of a card saying the child's window could not give it
+    pub(super) fn give_title(&self) -> &'static str {
+        tr(match self.mode {
+            Mode::Ask(_) => "Ask a parent",
+            _ => "Ask for more time",
+        })
+    }
+
     /// Cancel: the child's window closes, the parent's page goes back
     pub(super) fn more_time_close(&mut self) -> Task<Message> {
         match &self.page {
@@ -120,7 +134,7 @@ impl App {
     /// of the amounts (not under a question, nor on the code's steps)
     pub(super) fn enter(&mut self) -> Task<Message> {
         let choosing = match &self.mode {
-            Mode::MoreTime => !self.code.step && self.code.password.is_none(),
+            Mode::MoreTime | Mode::Ask(_) => !self.code.step && self.code.password.is_none(),
             Mode::Parent { .. } => matches!(self.page, Page::MoreTime(_)),
         };
         if choosing && !self.busy && self.question().is_none() {

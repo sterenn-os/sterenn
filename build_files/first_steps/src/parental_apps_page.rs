@@ -4,6 +4,24 @@
 
 use super::*;
 
+/// The applications installed, every launcher and their suggested ages,
+/// read in the background
+pub(super) fn load_apps() -> Task<Message> {
+    Task::perform(
+        async {
+            tokio::task::spawn_blocking(|| {
+                let lang = i18n::locale();
+                let apps = parental_apps::installed(&lang);
+                let ages = parental_ages::ages(&apps);
+                (apps, parental_apps::launchers(&lang), ages)
+            })
+            .await
+            .unwrap_or_default()
+        },
+        |(apps, launchers, ages)| cosmic::Action::App(Message::AppsLoaded(apps, launchers, ages)),
+    )
+}
+
 impl App {
     /// The applications the search finds (all of them without a search)
     pub(super) fn found_apps(&self) -> Vec<&parental_apps::App> {

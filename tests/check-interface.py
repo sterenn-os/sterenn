@@ -31,8 +31,9 @@ COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\
 # The white symbol on the accent discs, as the dock draws its buttons
 COLOR_OK = {"style.rs"}
 # Windows whose title is centered in the page, not in style::page_header
-CENTERED = {"overview.rs", "parental_code_view.rs", "parental_family.rs", "parental_more_time.rs",
-            "parental_panel.rs", "parental_password_view.rs", "tour_windows.rs"}
+CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental_family.rs",
+            "parental_more_time.rs", "parental_panel.rs", "parental_password_view.rs",
+            "tour_windows.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window) and the service
 EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs"}

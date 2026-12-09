@@ -15,14 +15,16 @@ KIDS_APPS=(edu.mit.Scratch org.kde.gcompris org.tuxpaint.Tuxpaint com.tux4kids.t
 
 usage() {
     echo "Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]" \
-        "| remove <user> | install-apps <app id>... | set-code | remove-code | read" >&2
+        "| remove <user> | install-apps <app id>... | set-code | remove-code" \
+        "| answer <user> site|app <name> today|always|no|undo | read" >&2
     exit 2
 }
 
 if [[ "${1:-}" == --help ]]; then
     cat <<EOF
 Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
-       | remove <user> | install-apps <app id>... | set-code | remove-code | read
+       | remove <user> | install-apps <app id>... | set-code | remove-code
+       | answer <user> site|app <name> today|always|no|undo | read
   set <user>    the rules of a child account, as JSON on the standard input
                 (build_files/first_steps/src/parental_rules.rs)
   add-child <user> <full name> [<picture>]
@@ -44,6 +46,11 @@ Usage: ${0##*/} set <user> | add-child <user> <full name> [<picture>]
                 (sterenn-parental-extend-code)
   remove-code   no parental code any more: more time needs a parent's
                 password again
+  answer <user> site|app <name> today|always|no|undo
+                a parent's answer to a child's request: allowed until
+                midnight, allowed for good (added to the child's rules), or
+                refused for the day; undo takes a refusal back
+                (build_files/first_steps/src/parental_asks.rs)
   read          the files the parent's window shows, for the window of an
                 adult who is not an administrator, once a parent typed their
                 password: for each, "<path> <size in bytes>" on a line, then
@@ -250,12 +257,37 @@ case "${1:-} $#" in
         rm -f "${CONFIG_DIR}/code.hash"
         echo "Parental code removed."
         ;;
+    "answer 5")
+        valid_user "$2" || usage
+        [[ "$5" =~ ^(today|always|no|undo)$ ]] || usage
+        case "$3" in
+            site) [[ "$4" =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$ ]] || usage ;;
+            app) [[ "$4" =~ ^[A-Za-z0-9._-]{1,128}$ ]] || usage ;;
+            *) usage ;;
+        esac
+        if [[ ! -f "${CONFIG_DIR}/$2.json" ]]; then
+            echo "$2 has no rules." >&2
+            exit 1
+        fi
+        if [[ "$5" == always ]]; then
+            check_child "$2"
+            list=sites
+            [[ "$3" == app ]] && list=apps
+            rules="$(jq -c --arg list "${list}" --arg name "$4" \
+                '.[$list].allowed = ((.[$list].allowed // []) + [$name])' "${CONFIG_DIR}/$2.json")" \
+                || { echo "The rules of $2 could not be read." >&2; exit 1; }
+            rules="$(read_rules "${rules}")" || exit 1
+            write_rules "$2" "${rules}"
+        fi
+        exec /usr/libexec/sterenn-parental-daemon answer "$2" "$3" "$4" "$5"
+        ;;
     "read 1")
         shopt -s nullglob
         copy="$(mktemp)"
         trap 'rm -f "${copy}"' EXIT
         for file in "${CONFIG_DIR}"/*.json "${STATE_DIR}"/*.json "${STATE_DIR}"/*.extra \
-                "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.history/*.json "${STATE_DIR}"/code-attempts; do
+                "${STATE_DIR}"/*.refused "${STATE_DIR}"/*.requests "${STATE_DIR}"/*.history/*.json \
+                "${STATE_DIR}"/code-attempts; do
             # A copy: the service replaces the time used every few seconds,
             # and the size printed must be that of the bytes that follow
             [[ -f "${file}" && ! -L "${file}" ]] && cp -- "${file}" "${copy}" 2>/dev/null || continue

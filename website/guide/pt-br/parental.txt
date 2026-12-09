@@ -116,6 +116,16 @@ Depois de 3 códigos ou senhas errados, é preciso esperar para tentar de novo, 
 
 Esqueceu o código ou quer outro? Clique em **Alterar…** ao lado de **Código dos responsáveis** e digite duas vezes um novo. Com **Remover o código**, volta a valer só a senha.
 
+## Quando uma criança pede um site ou um aplicativo {#ask | Um pedido}
+Quando o computador recusa um site que não está nos **Sites permitidos**, ou um aplicativo que você não marcou, a mensagem traz **Pedir a um responsável**. A criança clica: o pedido é enviado, sem senha.
+
+- Você está ao lado da criança? Na mesma janela, **Permitir hoje** abre o site ou o aplicativo até a meia-noite, com o código dos responsáveis ou a sua senha.
+- Se não, o pedido espera por você. No alto do **Controle parental**, um cartão mostra o mais antigo: clique em **Recusar**, ou em **Permitir…** e depois **Hoje** (até a meia-noite) ou **Sempre** (o site ou o aplicativo entra nas listas da criança). O pedido seguinte toma então o seu lugar. A **Central de controle** também os mostra, na linha **Controle parental**, e uma notificação avisa você quando entra na conta.
+
+A criança fica sabendo da sua resposta. **Desfazer**, logo depois de **Recusar**, coloca o pedido de volta. No máximo dez pedidos esperam por criança, e um site recusado não pode ser pedido de novo no mesmo dia. O que foi permitido até a meia-noite aparece na aba **Histórico**, em **Permitido até a meia-noite**.
+
+> note: **Bom saber.** Só dá para pedir o que o computador acabou de recusar: não um site bloqueado pelo filtro da web ou por **Outros sites bloqueados**, nem um aplicativo a instalar.
+
 ## Ver o tempo usado {#history | Tempo usado}
 A aba **Histórico** guarda um ano de tempo de tela.
 
@@ -147,6 +157,7 @@ As regras não são surpresa para a criança: o computador as explica com palavr
 - **Um tour só dela** no primeiro login: ela escolhe a foto e o papel de parede, descobre **Suas regras** (o tempo dela, a hora de dormir, como pedir mais) e os aplicativos dela.
 - **Um disco no painel**, no alto da tela, que se esvazia conforme o tempo passa. Clicar nele mostra o tempo restante, quando a sessão se fecha e o botão **Pedir mais tempo**. Nos últimos 10 minutos, ele muda de cor e mostra os minutos que faltam.
 - **Avisos** 10, 5 e 1 minuto antes do fim, para salvar o trabalho.
+- Uma mensagem para cada site ou aplicativo recusado, com **Pedir a um responsável** quando um responsável pode permitir (veja [Um pedido](#ask)).
 
 !shot child-tour-rules | Suas regras, no tour da criança: o tempo de cada dia, o disco no alto da tela, os avisos e como pedir mais tempo. | A página Suas regras do tour da criança.
 

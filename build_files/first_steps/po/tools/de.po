@@ -2614,6 +2614,17 @@ msgstr "Periodensystem"
 msgid "Flashcards to memorize"
 msgstr "Karteikarten zum Lernen"
 
+# The children's requests, on the Parental controls row (tools.rs)
+
+msgid "{} requests from your children"
+msgstr "{} Anfragen Ihrer Kinder"
+
+msgid "1 request from your children"
+msgstr "1 Anfrage Ihrer Kinder"
+
+msgid "Answer"
+msgstr "Antworten"
+
 msgid "Automatic updates"
 msgstr "Automatische Updates"
 

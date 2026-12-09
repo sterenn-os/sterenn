@@ -263,6 +263,7 @@ mod tests {
                 used: 95,
                 free: 5,
             }),
+            requests: 0,
         });
         let backup = page.own_alert(Tool::Backup).expect("no backup alert");
         assert!(matches!(backup.action, Message::Backups));
@@ -276,6 +277,7 @@ mod tests {
                 used: 50,
                 free: 50,
             }),
+            requests: 0,
         });
         assert!(page.own_alert(Tool::Backup).is_none());
         assert!(page.own_alert(Tool::Space).is_none());

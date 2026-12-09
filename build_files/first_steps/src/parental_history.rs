@@ -597,7 +597,8 @@ impl App {
                 &self.history.attempts,
                 now,
                 (first, last, today),
-            ));
+            ))
+            .push_maybe(self.day_grants_section(account, now, (first, last, today)));
         if let Some(apps) = self.apps_used(&days, (first, last), total) {
             column = column.push(apps);
         }

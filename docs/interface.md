@@ -62,7 +62,7 @@ Few sizes, so that the windows of the product line up:
 | Parental controls | 760 × 760, as high as Tools |
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
-| More time, on a child's screen | 480 × 620 |
+| More time and Ask a parent, on a child's screen | 480 × 620 |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
 
@@ -160,7 +160,10 @@ Few sizes, so that the windows of the product line up:
   child's picture) are centered in the row, not lined up with its text.
 - What needs the user's attention on a first page goes at its top, in
   `style::status_card`: the family check-up, always as high so that the
-  rows under it do not move. In Tools, a tool's warning is on its row;
+  rows under it do not move. Under it, the children's requests show one
+  card, the oldest request with its two answers: the next one takes its
+  place once it is answered, so that the page never grows a list of them
+  (it would scroll at the window's default size). In Tools, a tool's warning is on its row;
   only what needs attention on another page of the menu shows in a card
   at the top of Your computer.
 - In a list of accounts, "Administrator" goes under the person's name. The

@@ -32,7 +32,9 @@ impl App {
         // comes first; the check-up after it
         let first_run = children.is_empty();
         if !first_run {
-            content = content.push(self.checkup_status());
+            content = content
+                .push(self.checkup_status())
+                .push_maybe(self.request_card());
         }
         // The children's rows are buttons as wide as the card, their light
         // following its corners: they bring their own padding

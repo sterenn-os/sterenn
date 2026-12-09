@@ -240,7 +240,7 @@ impl App {
                     // Removed meanwhile: a parent's password
                     Check::NoCode => self.open_password_step(),
                     Check::Failed(failure) => {
-                        self.card = Some(Card::new(tr("Ask for more time"), failure, Retry::Give));
+                        self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
                     }
                     answer => {
                         if let Check::Wait(until) = answer {

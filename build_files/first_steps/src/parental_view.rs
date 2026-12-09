@@ -161,7 +161,7 @@ fn allowed_caption(rules: &Rules, name: &str) -> String {
 }
 
 /// "Monday" ... "Sunday" (1 to 7), translated
-fn weekday_name(weekday: u32) -> &'static str {
+pub(super) fn weekday_name(weekday: u32) -> &'static str {
     const DAYS: [&str; 7] = [
         "Monday",
         "Tuesday",

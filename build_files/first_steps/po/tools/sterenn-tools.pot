@@ -2615,6 +2615,17 @@ msgstr ""
 msgid "Flashcards to memorize"
 msgstr ""
 
+# The children's requests, on the Parental controls row (tools.rs)
+
+msgid "{} requests from your children"
+msgstr ""
+
+msgid "1 request from your children"
+msgstr ""
+
+msgid "Answer"
+msgstr ""
+
 msgid "Automatic updates"
 msgstr ""
 

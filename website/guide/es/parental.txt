@@ -116,6 +116,16 @@ Tras 3 códigos o contraseñas incorrectos, hay que esperar antes de volver a in
 
 ¿Olvidaste el código o prefieres otro? Haz clic en **Modificar…** junto a **Código parental** y escribe dos veces uno nuevo. Con **Quitar el código**, vuelve a valer solo la contraseña.
 
+## Cuando un niño pide un sitio web o una aplicación {#ask | Una solicitud}
+Cuando el ordenador rechaza un sitio que no está en los **Sitios permitidos**, o una aplicación que no marcaste, su mensaje trae **Pedir permiso**. El niño hace clic: la solicitud se envía, sin contraseña.
+
+- ¿Estás junto al niño? En la misma ventana, **Permitir hoy** abre el sitio o la aplicación hasta medianoche, con el código parental o tu contraseña.
+- Si no, la solicitud te espera. Arriba en **Control parental**, una tarjeta muestra la más antigua: haz clic en **Rechazar**, o en **Permitir…** y luego **Hoy** (hasta medianoche) o **Siempre** (el sitio o la aplicación se añade a las listas del niño). La siguiente solicitud ocupa entonces su lugar. El **Centro de control** también las muestra, en la línea **Control parental**, y una notificación te avisa al iniciar sesión.
+
+El niño recibe tu respuesta. **Deshacer**, justo después de **Rechazar**, vuelve a poner la solicitud en espera. Esperan como mucho diez solicitudes por niño, y un sitio rechazado no se puede volver a pedir el mismo día. Lo permitido hasta medianoche aparece en la pestaña **Historial**, en **Permitido hasta medianoche**.
+
+> note: **Conviene saberlo.** Solo se puede pedir lo que el ordenador acaba de rechazar: no un sitio bloqueado por el filtro web o por **Otros sitios bloqueados**, ni una aplicación por instalar.
+
 ## Ver el tiempo usado {#history | Tiempo usado}
 La pestaña **Historial** guarda un año de tiempo de pantalla.
 
@@ -147,6 +157,7 @@ Las reglas no son una sorpresa para el niño: el ordenador se las explica con pa
 - **Un recorrido propio** al iniciar sesión por primera vez: elige su imagen y su fondo, descubre **Tus reglas** (su tiempo, su hora de dormir, cómo pedir más) y sus aplicaciones.
 - **Un disco en el panel**, arriba de la pantalla, que se vacía a medida que pasa el tiempo. Al hacer clic en él se ven el tiempo restante, cuándo se cierra la sesión y el botón **Pedir más tiempo**. En los últimos 10 minutos, cambia de color y muestra los minutos que quedan.
 - **Avisos** 10, 5 y 1 minuto antes del final, para guardar su trabajo.
+- Un mensaje por cada sitio o aplicación rechazado, con **Pedir permiso** cuando un padre o una madre puede permitirlo (ver [Una solicitud](#ask)).
 
 !shot child-tour-rules | Tus reglas, en el recorrido del niño: el tiempo de cada día, el disco de arriba de la pantalla, los avisos y cómo pedir más tiempo. | La página Tus reglas del recorrido del niño.
 

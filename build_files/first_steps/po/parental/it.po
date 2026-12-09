@@ -1299,3 +1299,150 @@ msgstr "{name} può collegare un telefono: le sue foto, i file e le notifiche su
 
 msgid "{}, current choice"
 msgstr "{}, scelta attuale"
+
+# A child asks a parent (parental_ask.rs, parental_answer.rs, parental_agent_asks.rs)
+
+# {what}: a site or an application's name; {name}: the child
+msgid "To allow {what} for {name} today."
+msgstr "Per consentire {what} a {name} oggi."
+
+msgid "Ask a parent"
+msgstr "Chiedi a un genitore"
+
+msgid "{} asks for a site"
+msgstr "{} chiede un sito"
+
+msgid "{} asks for an application"
+msgstr "{} chiede un’app"
+
+msgid "Not among the sites allowed on this account."
+msgstr "Non è tra i siti consentiti su questo account."
+
+msgid "Not allowed on this account yet."
+msgstr "Non ancora consentita su questo account."
+
+msgid "Request sent"
+msgstr "Richiesta inviata"
+
+msgid "A parent will see it when they log in."
+msgstr "Un genitore la vedrà al prossimo accesso."
+
+msgid "Too many requests are waiting"
+msgstr "Troppe richieste in attesa"
+
+msgid "A parent must answer them first."
+msgstr "Un genitore deve prima rispondere."
+
+msgid "A parent said no today"
+msgstr "Un genitore ha detto di no oggi"
+
+msgid "You can ask again tomorrow."
+msgstr "Puoi chiederlo di nuovo domani."
+
+msgid "The request could not be sent"
+msgstr "Non è stato possibile inviare la richiesta"
+
+msgid "Try again later."
+msgstr "Riprova più tardi."
+
+msgid "Is a parent here? They can allow it for today with the parental code or their password."
+msgstr "C’è un genitore? Può consentirlo per oggi con il codice genitori o la sua password."
+
+msgid "Is a parent here? They can allow it for today with their password."
+msgstr "C’è un genitore? Può consentirlo per oggi con la sua password."
+
+msgid "Allow today"
+msgstr "Consenti oggi"
+
+# {name}: a child; {what}: a site or an application's name
+msgid "{name} asks for {what}"
+msgstr "{name} chiede {what}"
+
+msgid "Site"
+msgstr "Sito"
+
+msgid "Application"
+msgstr "App"
+
+msgid "then 1 more request"
+msgstr "poi 1 altra richiesta"
+
+# After a request: how many more wait after it
+msgid "then {} more requests"
+msgstr "poi altre {} richieste"
+
+msgid "Refuse"
+msgstr "Rifiuta"
+
+msgid "Allow…"
+msgstr "Consenti…"
+
+# {what}: a site or an application's name; {name}: the child
+msgid "Allow {what} for {name}?"
+msgstr "Consentire {what} a {name}?"
+
+msgid "Until midnight. Tomorrow, the site is blocked again."
+msgstr "Fino a mezzanotte. Domani il sito sarà di nuovo bloccato."
+
+msgid "The site joins {name}’s allowed sites. You can remove it on their page, Internet tab."
+msgstr "Il sito si aggiunge ai siti consentiti di {name}. Potrai toglierlo dalla sua pagina, scheda Internet."
+
+msgid "Until midnight. Tomorrow, the application is closed to {} again."
+msgstr "Fino a mezzanotte. Domani l’app sarà di nuovo chiusa per {}."
+
+msgid "The application joins {name}’s allowed applications. You can remove it on their page, Applications tab."
+msgstr "L’app si aggiunge alle app consentite di {name}. Potrai toglierla dalla sua pagina, scheda App."
+
+msgid "Always"
+msgstr "Sempre"
+
+msgid "Age suggested by the app store (Flathub): {}."
+msgstr "Età consigliata dal negozio di app (Flathub): {} anni."
+
+# {what}: a site or an application's name; {name}: the child
+msgid "Request refused: {what} for {name}."
+msgstr "Richiesta rifiutata: {what} per {name}."
+
+# {what}: a site or an application's name; {name}: the child
+msgid "{what} allowed for {name} until midnight."
+msgstr "{name} può aprire {what} fino a mezzanotte."
+
+# {what}: a site or an application's name; {name}: the child
+msgid "{what} allowed for {name}."
+msgstr "Ora {name} può aprire {what}."
+
+msgid "A child’s request"
+msgstr "La richiesta di un bambino"
+
+msgid "This account only opens the sites a parent allowed."
+msgstr "Su questo account si aprono solo i siti consentiti da un genitore."
+
+msgid "A parent must allow it first."
+msgstr "Un genitore deve prima consentirla."
+
+msgid "You can open {} today"
+msgstr "Oggi puoi aprire {}"
+
+msgid "A parent allowed it until midnight."
+msgstr "Un genitore l’ha consentito fino a mezzanotte."
+
+msgid "You can open {}"
+msgstr "Ora puoi aprire {}"
+
+msgid "A parent allowed it."
+msgstr "Un genitore l’ha consentito."
+
+msgid "A parent said no to {}"
+msgstr "Un genitore ha detto di no a {}"
+
+msgid "{} requests from your children"
+msgstr "{} richieste dai tuoi figli"
+
+msgid "They wait for your answer in Parental controls."
+msgstr "Aspettano la tua risposta nel Controllo parentale."
+
+msgid "Answer"
+msgstr "Rispondi"
+
+msgid "Allowed until midnight"
+msgstr "Consentito fino a mezzanotte"

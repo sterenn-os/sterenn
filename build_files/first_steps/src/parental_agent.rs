@@ -1,7 +1,8 @@
 // Parental controls, in a child's session: the agent that warns before the
 // session closes (or before only the apps for school stay open, or before
 // the screen time is up with only a warning) and tells the service which
-// app is in front
+// app is in front. In a parent's session, it tells the children's requests
+// (parental_agent_asks.rs).
 
 use super::*;
 
@@ -39,6 +40,7 @@ pub(super) fn agent() {
         .unwrap_or_default();
     if groups.split_whitespace().any(|group| group == "wheel") {
         more_time_launcher(false);
+        parental_agent_asks::parent();
         return;
     }
     let mut warned: BTreeSet<u64> = BTreeSet::new();
@@ -57,13 +59,18 @@ pub(super) fn agent() {
     let mut focus: Option<parental_focus::Focus> = None;
     let focus_file = home.join(parental_rules::FOCUS);
     loop {
-        // Rules can be added or removed while the session runs
-        let rules = Rules::load(&user);
+        // Rules can be added or removed while the session runs; with what a
+        // parent allowed today
+        let rules =
+            Rules::load(&user).map(|rules| parental_requests::with_grants_now(&user, rules));
         if rules.is_some() && focus.is_none() {
             let watched = parental_focus::Focus::default();
             let shared = watched.clone();
             std::thread::spawn(move || parental_focus::watch(shared));
             focus = Some(watched);
+            // What the service refuses, with "Ask a parent"
+            let child = user.clone();
+            std::thread::spawn(move || parental_agent_asks::child(&child));
         }
         let active = focus
             .as_ref()
@@ -237,12 +244,48 @@ pub(super) fn school_body(names: &[String], until: Option<String>) -> String {
 /// A notification with an "Ask for more time" button, which opens the
 /// window where a parent gives it
 pub(super) fn notify(title: String, body: String) {
-    let action = format!("more={}", tr("Ask for more time"));
-    // The notification shown, if any: the next warning replaces it in place
-    // (no pile of warnings), and its notify-send, which waits for a click on
-    // the old one, is stopped
+    show(
+        &SHOWN,
+        Shown {
+            title,
+            body,
+            urgent: true,
+            stays: true,
+        },
+        Some(Button {
+            label: tr("Ask for more time").to_owned(),
+            args: vec!["--more-time".to_owned()],
+        }),
+    );
+}
+
+/// A notification's words, and how it shows: critical, and until the
+/// person closes it (without a time, the COSMIC notifications take 3
+/// seconds, even a critical one)
+pub(super) struct Shown {
+    pub(super) title: String,
+    pub(super) body: String,
+    pub(super) urgent: bool,
+    pub(super) stays: bool,
+}
+
+/// A notification's button: its words, and this program's arguments for
+/// the window it opens
+pub(super) struct Button {
+    pub(super) label: String,
+    pub(super) args: Vec<String>,
+}
+
+/// The notification shown in one place: its id, and the notify-send
+/// waiting on it
+pub(super) type Slot = std::sync::Mutex<(Option<u32>, Option<u32>)>;
+
+/// Shows a notification in its slot: it replaces the one shown there in
+/// place (no pile of them), and the notify-send waiting for a click on the
+/// old one is stopped
+pub(super) fn show(slot: &'static Slot, shown: Shown, button: Option<Button>) {
     let (id, waiting) = {
-        let shown = SHOWN.lock().unwrap_or_else(|e| e.into_inner());
+        let shown = slot.lock().unwrap_or_else(|e| e.into_inner());
         *shown
     };
     if let Some(pid) = waiting {
@@ -253,26 +296,29 @@ pub(super) fn notify(title: String, body: String) {
     let replace = id.map(|id| id.to_string());
     std::thread::spawn(move || {
         use std::io::BufRead;
+        let action = button
+            .as_ref()
+            .map(|button| format!("open={}", button.label));
         let mut args = vec![
             "--app-name",
             tr("Parental controls"),
             "--icon",
             ICON,
             "--urgency",
-            "critical",
-            // Until the child closes it: without a time, the COSMIC
-            // notifications take 3 seconds, even for a critical one
-            "--expire-time",
-            "0",
-            "--action",
-            &action,
+            if shown.urgent { "critical" } else { "normal" },
             "--print-id",
             "--wait",
         ];
+        if shown.stays {
+            args.extend(["--expire-time", "0"]);
+        }
+        if let Some(action) = &action {
+            args.extend(["--action", action]);
+        }
         if let Some(replace) = &replace {
             args.extend(["--replace-id", replace]);
         }
-        args.extend([title.as_str(), body.as_str()]);
+        args.extend([shown.title.as_str(), shown.body.as_str()]);
         let child = std::process::Command::new("notify-send")
             .args(&args)
             .stdout(std::process::Stdio::piped())
@@ -291,26 +337,26 @@ pub(super) fn notify(title: String, body: String) {
             .next()
             .and_then(Result::ok)
             .and_then(|line| line.trim().parse().ok());
-        *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = (id, Some(pid));
+        *slot.lock().unwrap_or_else(|e| e.into_inner()) = (id, Some(pid));
         let clicked = lines.next().and_then(Result::ok).unwrap_or_default();
         let _ = child.wait();
         {
-            let mut shown = SHOWN.lock().unwrap_or_else(|e| e.into_inner());
+            let mut shown = slot.lock().unwrap_or_else(|e| e.into_inner());
             if shown.1 == Some(pid) {
                 shown.1 = None;
             }
         }
-        if clicked.trim() == "more"
+        if let Some(button) = button.filter(|_| clicked.trim() == "open")
             && let Err(error) = std::process::Command::new("/proc/self/exe")
-                .arg("--more-time")
+                .args(&button.args)
                 .spawn()
                 .or_else(|_| {
                     std::process::Command::new("/usr/libexec/sterenn-parental-controls")
-                        .arg("--more-time")
+                        .args(&button.args)
                         .spawn()
                 })
         {
-            eprintln!("Could not open the more time window: {error}");
+            eprintln!("Could not open the window: {error}");
         }
     });
 }
@@ -347,9 +393,8 @@ fn close_warning() {
     }
 }
 
-/// The warning notification shown: its id, and the notify-send waiting on it
-pub(super) static SHOWN: std::sync::Mutex<(Option<u32>, Option<u32>)> =
-    std::sync::Mutex::new((None, None));
+/// The warning notification shown
+pub(super) static SHOWN: Slot = Slot::new((None, None));
 
 #[cfg(test)]
 mod tests {
