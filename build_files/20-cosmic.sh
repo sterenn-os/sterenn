@@ -189,7 +189,7 @@ fi
 # /usr/share/icons. Sterenn's own bundles and defaults stay as they are.
 # Updated by Renovate (latest commit of the master branch, see .github/renovate.json5)
 THEME_BUNDLES_REPO="https://github.com/pop-os/cosmic-theme-bundles.git"
-THEME_BUNDLES_COMMIT="792870f4adbe13eb5c178f530f7e5b7aedfc6bb6"
+THEME_BUNDLES_COMMIT="c5eb213bb254737c3136c68a6dc32c64269e8c29"
 bundles_src=/tmp/cosmic-theme-bundles
 bundles_base="${THEME_BUNDLES_REPO%.git}"
 mkdir -p "${bundles_src}"
