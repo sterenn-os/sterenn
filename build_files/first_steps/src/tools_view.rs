@@ -293,17 +293,20 @@ pub(super) fn frame<'a>(
             .apply(widget::container)
             .center_x(Length::Fill)
     };
+    // Room above the page, or the header bar's search field would touch
+    // its title. The room is taken from under the page: its last row may
+    // come down to the foot of the menu, while a footer's buttons keep
+    // their margin.
+    let bottom = if footer.is_some() { space_s } else { 0 };
     widget::column::with_capacity(2)
         .push(
-            // Nothing above the way up: the header lands where Parental
-            // controls has it
             center(body)
-                .padding([0, 0, space_xxs, 0])
+                .padding([space_s, 0, space_xxs, 0])
                 .apply(widget::scrollable)
                 .id(cosmic::iced::widget::Id::new(page_keys::PAGE))
                 .height(Length::Fill),
         )
         .push_maybe(footer.map(|footer| center(footer).padding([space_s, 0, 0, 0])))
-        .padding([0, 0, space_s, 0])
+        .padding([0, 0, bottom, 0])
         .into()
 }
