@@ -3,7 +3,7 @@
 const float FOOT = -.6;
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .3) * .55;
+  vec3 col = nightSky(uv, FOOT);
   // what is left of the day along the horizon
   col = mix(col, mix(SKY_IN * 1.6, hex(0xffb070), smoothstep(-.25, -.72, uv.y)), smoothstep(.1, -.7, uv.y) * .85);
   vec2 head = vec2(-.38, -.2);
@@ -35,8 +35,8 @@ void main() {
     float rib = fbm(vec3(lean * 34., below * 10., k + 2.), 5) - .5;
     float lit = smoothstep(-.05, .05, peaks(lean + .012, 2. + k) - peaks(lean - .012, 2. + k) + rib * .07);
     float snow = smoothstep(.36, .64, fbm(vec3(x * 8. + below * 6., below * 22., k), 6) + .35 * smoothstep(.2, .0, below) + rib * .18);
-    vec3 rock = hex(0x04211c) * (.5 + fbm(vec3(x * 26., below * 40., k), 5)) * (1.25 - .45 * k);
-    rock = mix(rock, mix(hex(0x1d5a5c) * .45, hex(0xc9d9cf) * .38, lit) * (.82 + .36 * fbm(vec3(x * 60., below * 70., k), 4)), snow * .85);
+    vec3 rock = hex(0x0a1420) * (.5 + fbm(vec3(x * 26., below * 40., k), 5)) * (1.25 - .45 * k);
+    rock = mix(rock, mix(hex(0x2a4466) * .45, hex(0xd0d6de) * .38, lit) * (.82 + .36 * fbm(vec3(x * 60., below * 70., k), 4)), snow * .85);
     rock = mix(rock, SKY_IN * .9 + hex(0xffb070) * .12, (.5 - .21 * k) * exp(-below / .22));
     col = mix(col, rock, smoothstep(.003, -.003, -below));
   }

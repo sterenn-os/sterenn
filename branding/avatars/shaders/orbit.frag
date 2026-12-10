@@ -27,8 +27,7 @@ void moon(inout vec3 col, vec2 uv, float zs, vec3 L, float orb, float ang, float
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  HOLD = vec3(0., 0., .78); TONE = -.45;
-  vec3 col = deepSky(uv, .6) * .85;
+  vec3 col = space(uv);
   vec3 L = normalize(vec3(-.78, .5, .37));
   N = rotZ(radians(16.)) * rotX(radians(-64.)) * vec3(0, 0, 1);
   float r = length(uv);

@@ -11,10 +11,10 @@ float seg(vec2 p, vec2 a, vec2 b) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .35) * .7;
+  vec3 col = nightSky(uv, -1.5);
   // a band of faint stars and dust across the sky
   float band = exp(-pow((uv.y - uv.x * .55 + .15 + .12 * (fbm(vec3(uv * 2., 3.), 4) - .5)) / .42, 2.));
-  col += hex(0x9fe0e8) * band * (.05 + .16 * fbm(vec3(uv * 5., 1.), 6));
+  col += hex(0xc4d4ff) * band * (.05 + .16 * fbm(vec3(uv * 5., 1.), 6));
   col += (starfield(uv, 15., .22, 7.) * .4 + starfield(uv + 2., 27., .25, 9.) * .25) * (.5 + band) * .55;
   float d = min(min(min(seg(uv, place(0), place(1)), seg(uv, place(1), place(2))), min(seg(uv, place(2), place(3)), seg(uv, place(3), place(0)))),
                 min(min(seg(uv, place(3), place(4)), seg(uv, place(4), place(5))), seg(uv, place(5), place(6))));

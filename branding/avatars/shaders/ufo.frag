@@ -30,19 +30,18 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  HOLD = vec3(C.xy, .78); TONE = -.6;
-  vec3 col = backdrop(uv);
+  vec3 col = nightSky(uv, -.5);
   // ridges of firs one behind the other, mist between them, the nearest
   // ones in the light of the beam
   vec2 pool = vec2(-.17, -.86);
-  vec3 mist = mix(SKY_IN, hex(0xbfffe0), .35) * .55;
+  vec3 mist = mix(SKY_IN, hex(0xcfe0ff), .35) * .55;
   for (int i = 0; i < 3; i++) {
     float k = float(i);
-    float top = -.46 - .12 * k + .08 * fbm(vec3(uv.x * (1.4 + k) + k * 4., 3., 0.), 4) + firs(uv.x + k * .37, 15. - 4. * k);
+    float hill = -.55 - .13 * k + .32 * fbm(vec3(uv.x * (.8 + .3 * k) + k * 4., 3., 0.), 4), top = hill + firs(uv.x + k * .37, 36. - 9. * k);
     vec3 wood = mix(hex(0x0c3222), hex(0x03130c), k * .5);
     wood += hex(0x9dffd0) * exp(-length((uv - pool) * vec2(1., 1.8)) / .3) * .55 * k;
     col = mix(col, wood, smoothstep(.002, -.002, uv.y - top));
-    col = mix(col, mist + hex(0x9dffd0) * exp(-length((uv - pool) * vec2(1., 2.)) / .35) * .5, smoothstep(top - .01, top - .16, uv.y) * (.62 - .12 * k));
+    col = mix(col, mist + hex(0x9dffd0) * exp(-length((uv - pool) * vec2(1., 2.)) / .35) * .4, smoothstep(hill + .01, hill - .17, uv.y) * (.55 - .1 * k));
   }
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);

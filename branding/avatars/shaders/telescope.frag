@@ -77,7 +77,7 @@ vec2 map(vec3 p) {
 // The sky and what stands on the far shore: stars, the aurora, snowy peaks,
 // a ridge of firs dark against the light.
 vec3 far(vec2 uv) {
-  vec3 col = deepSky(uv, .25) * .45;
+  vec3 col = nightSky(uv, SHORE);
   col += (starfield(uv, 17., .3, SEED + 2.) * .5 + starfield(uv + 1.3, 33., .35, SEED + 4.) * .3) * vec3(.85, .95, 1.);
   // the aurora dances on the right: the tube points at the dark of the night
   col += aurora(uv, -.08) * .78 * mix(.1, 1., smoothstep(-.35, .6, uv.x - .25 * uv.y));
@@ -97,7 +97,6 @@ void main() {
   // the far shore of a lake mirrors all of it
   float under = SHORE - uv.y;
   vec2 at = under > 0. ? vec2(uv.x + .01 * sin(under * 170. + uv.x * 9.) * smoothstep(0., .05, under), SHORE + under) : uv;
-  HOLD = vec3(-.22, .36, .5); TONE = -.5;
   vec3 col = far(at);
   if (under > 0.) col = col * .6 + hex(0x0d2a2a) * .2;
   mat3 cam = rotX(-PITCH);

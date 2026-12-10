@@ -5,7 +5,7 @@ const vec2 GEM = vec2(-.669, .743);   // where on the limb, from the middle
 const float R = .42;
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .35) * .7;
+  vec3 col = mix(SKY_IN * .3, SKY_OUT * .12, smoothstep(.3, 1.3, length(uv))) + starDust(uv) * .7;
   float r = length(uv), a = atan(uv.y, uv.x);
   float out_ = max(r - R, 0.);
   // streamers: longer along a tilted axis, fine rays everywhere

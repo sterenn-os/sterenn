@@ -275,11 +275,11 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
-small scene on a disc: a nebula of its own color for a sky, calmer behind
-the subject, the black of space with that color as a glow where a nebula
-would fight the subject (the Earth, the satellite, the station), or the
-place where the subject is (Mars at the end of the day, the Moon under the
-Earth, a lake under an aurora), lit as in a film. A thin light edge sets the disc
+small scene on a disc, in the place where the subject really is: the black of
+space for the worlds and what flies around them, a night sky seen from the
+ground (the Moon, a meteor over hills, a comet over mountains, a visitor at dusk),
+Mars at the end of the day, the Moon under the Earth, a lake under an aurora,
+lit as in a film. No sky takes a color that nature would not give it. A thin light edge sets the disc
 off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
 the two giant planets and the galaxy are the real ones, from NASA's pictures
 and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
@@ -291,11 +291,12 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
   sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
   the rover, the lander, the radio dish and the telescope on a ground of
   their own, each with its own light; `lib.glsl` holds the noise, the
-  shapes, the nebula sky, what lies far away (hills, peaks, firs, an aurora,
-  the Milky Way, a world or a sea of clouds below) and the finish
-- `avatars/avatars.json`: for each picture, the two colors of its sky, the
-  seed of its stars, its textures, the color of the ground it stands on and
-  the axes along which its subject is centered
+  shapes, the skies (the black of space, a night seen from the ground, the
+  nebula behind the Earth), what lies far away (hills, peaks, firs, an
+  aurora, the Milky Way, a world or a sea of clouds below) and the finish
+- `avatars/avatars.json`: for each picture, the two colors of its sky (which
+  also light the subject), the seed of its stars, its textures, the color of
+  the ground below it and the axes along which its subject is centered
 - `avatars/render.js NAME OUT.png [SIZE]`: renders one shader with WebGL 2
   in Playwright's headless Chromium
 - `avatars/build.py`: renders each picture at four times its size, lets its
@@ -308,9 +309,8 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 - `avatars/disc.py moon|sun SOURCE.jpg OUT.jpg`: cuts `moon.jpg` and
   `sun.jpg`, the disc alone, out of NASA's picture
 
-`build.py` also checks that the 22 skies stay far apart from one another and
-that each subject listed as centered sits in the middle of its picture, to
-half a pixel (`--check` runs the checks alone).
+`build.py` also checks that each subject listed as centered sits in the
+middle of its picture, to half a pixel (`--check` runs the check alone).
 
 Regenerate them from `branding/` (every picture, or only those named); the
 output is deterministic:

@@ -12,8 +12,9 @@ vec3 fire(float heat) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .5) * .5;
   float r = length(uv), out_ = max(r - R, 0.);
+  // its light hides the stars around it
+  vec3 col = vec3(.004, .004, .012) + starDust(uv) * smoothstep(.8, 1.15, r) * .6;
   // the corona: a glow around the disc, drawn out in long streamers
   vec3 pol = vec3(uv / max(r, 1e-4), 0.);
   float rays = pow(fbm(pol * 1.7 + vec3(0, 0, out_ * .5 + 2.), 4), 2.) * (.75 + .5 * fbm(pol * 9. + vec3(0, 0, out_), 3));

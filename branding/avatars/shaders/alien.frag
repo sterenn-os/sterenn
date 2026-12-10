@@ -1,5 +1,7 @@
-// A visitor from elsewhere, head and shoulders: large dark eyes, no mouth.
+// A visitor from elsewhere, head and shoulders: large dark eyes, no mouth,
+// out on low hills at dusk.
 const float S = .54;
+const float FAR = -.5;   // height in the picture of the horizon
 const vec3 C = vec3(-.0181, .12, 0.);
 mat3 pose() { return rotX(radians(3.)) * rotY(radians(-16.)) * rotZ(radians(-2.)); }
 vec3 eyeSpace(vec3 a) { return rotZ(radians(-30.)) * rotY(radians(24.)) * (a - vec3(.39, -.06, .585)); }
@@ -29,12 +31,16 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // the key light more from the side, the nebula's own light on the other
+  // out at night: the key light more from the side, moonlight on the other
   LDIR = normalize(vec3(-.74, .45, .5));
   KEYC = vec3(1., .95, .88) * 1.8;
-  RIMC = hex(0xff6fd0) * 1.8;
-  HOLD = vec3(0., .2, .62); TONE = -.35;
-  vec3 col = backdrop(uv);
+  RIMC = hex(0x8fb8ff) * 1.5;
+  // the end of dusk over far hills: a last band of light low down
+  float up = uv.y - FAR;
+  vec3 col = nightSky(uv, FAR);
+  col = mix(col, mix(hex(0x5f86c4), hex(0xffc08a), exp(-max(up, 0.) / .05)), exp(-max(up, 0.) / .2) * .6);
+  float top = FAR + .2 * ridge(uv.x + 2., 1.1, 4., .35);
+  col = mix(col, hex(0x080d1a), smoothstep(.003, -.003, uv.y - top));
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y == 2. || (hit.y == 1. && (transpose(pose()) * (ro + rd * hit.x - C) / S).y > -.8))
@@ -74,7 +80,7 @@ void main() {
       vec3 r = reflect(rd, n);
       float fr = pow(1. - sat(dot(n, v)), 3.);
       vec3 L = LDIR;
-      col = vec3(.004, .005, .012) + hex(0x5a3a9a) * .5 * fr + hex(0x7fc0ff) * .16 * smoothstep(-.1, -.7, r.y);
+      col = vec3(.004, .005, .012) + hex(0x3a5a9a) * .5 * fr + hex(0x7fc0ff) * .16 * smoothstep(-.1, -.7, r.y);
       col += vec3(1., .98, .95) * (smoothstep(.95, .985, dot(r, L)) * 2.4 + pow(sat(dot(r, normalize(vec3(.6, .5, .6)))), 60.) * .6);
       // the sky and its stars, mirrored
       col += SKY_IN * .22 * smoothstep(-.2, .8, r.y) + starfield(r.xy * 1.6, 9., .3, 4.) * .5;

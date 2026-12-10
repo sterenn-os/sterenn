@@ -1,5 +1,5 @@
 // Shared helpers of the avatar shaders: noise, shapes, far landscapes, the
-// colored sky, the finish. render.js defines SKY_IN, SKY_OUT and SEED for each picture.
+// skies, the finish. render.js defines SKY_IN, SKY_OUT and SEED for each picture.
 #define PI 3.14159265359
 #define sat(x) clamp(x, 0., 1.)
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
@@ -152,14 +152,22 @@ vec3 worldBelow(vec3 col, vec2 uv, vec3 globe, sampler2D ground, mat3 turn, vec3
 vec3 starDust(vec2 uv) {
   return (starfield(uv, 7., .16, SEED) + starfield(uv + 3.7, 14., .2, SEED + 5.) * .6 + starfield(uv - 1.9, 29., .28, SEED + 9.) * .22) * vec3(.95, .96, 1.);
 }
-// Where the subject stands in the picture (its middle, its radius) and how
-// the sky answers it there: a TONE below 0 sinks the sky behind a light
-// subject, above 0 lights it behind a dark one. There the gas keeps its
-// colors but calms down, and no bright star comes near: on a small picture
-// the subject is what the eye finds first. A picture sets both before it
-// draws its sky; without them the sky is the same everywhere.
+// Fewer and fainter stars, as a camera set for a bright subject sees them.
+vec3 fewStars(vec2 uv) {
+  return (starfield(uv, 7., .09, SEED) * .8 + starfield(uv + 3.7, 14., .13, SEED + 5.) * .5 + starfield(uv - 1.9, 29., .22, SEED + 9.) * .2) * vec3(.95, .96, 1.);
+}
+// The black of space.
+vec3 space(vec2 uv) { return vec3(.004, .004, .012) + fewStars(uv); }
+// A clear night seen from the ground: black overhead, a little blue left
+// above the horizon at y = foot.
+vec3 nightSky(vec2 uv, float foot) {
+  float up = uv.y - foot;
+  return mix(hex(0x1a2c52), hex(0x04070f), smoothstep(-.1, 1.25, up)) + starDust(uv) * smoothstep(0., .4, up);
+}
+// Where the subject stands in the picture (its middle, its radius): a sky
+// that knows it keeps calm there, so that on a small picture the subject is
+// what the eye finds first. Without it the sky is the same everywhere.
 vec3 HOLD = vec3(0., 0., -1.);
-float TONE = 0.;
 float held(vec2 uv) { vec2 d = uv - HOLD.xy; return HOLD.z > 0. ? exp(-dot(d, d) / (HOLD.z * HOLD.z)) : 0.; }
 // A sea of clouds under the line y = horizon, seen from above: tops in the
 // light, blue shade, gaps down to what lies `below`, `haze` far away. The
@@ -205,7 +213,6 @@ vec3 deepSky(vec2 uv, float amount) {
   col *= 1. - .6 * smoothstep(.47, .72, fbm(w * 2.1 + 17., 6)) * smoothstep(.75, .35, gas) * amount;
   // stars: dust of faint ones, thicker where the gas is, a few bright ones
   float st = starfield(uv, 6., .16, SEED) + starfield(uv + 3.7, 13., .2, SEED + 5.) * .6 + starfield(uv - 1.9, 29., .3, SEED + 9.) * .3 * (.4 + gas);
-  col *= 1. + TONE * near;
   col += st * mix(vec3(1.), pale * 1.6, .35) * .9 * (1. - .6 * near);
   for (int i = 0; i < 5; i++) {
     vec3 h = hash33(vec3(float(i) * 7.3 + 1., SEED, 3.1));
@@ -214,7 +221,6 @@ vec3 deepSky(vec2 uv, float amount) {
   }
   return col;
 }
-vec3 backdrop(vec2 uv) { return deepSky(uv, 1.); }
 
 vec3 aces(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
 vec4 finish(vec3 col, vec2 frag) {

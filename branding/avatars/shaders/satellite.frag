@@ -45,10 +45,9 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // the black of space, the better to see the gold and the wings; the color
-  // of the sky is a glow over the edge of Mars
+  // the black of space, no star close to the bright edge of Mars
   float high = length(uv - MARS.xy) - MARS.z;
-  vec3 col = vec3(.004, .004, .012) + SKY_IN * exp(-max(high, 0.) / .17) + starDust(uv) * smoothstep(0., .35, high);
+  vec3 col = vec3(.004, .004, .012) + starDust(uv) * smoothstep(0., .35, high);
   // Mars below, in the thin dust of its air
   col = worldBelow(col, uv, MARS, mars, rotY(radians(118.)) * rotX(radians(-52.)), hex(0xe2905a) * .5, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
