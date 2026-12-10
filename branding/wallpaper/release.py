@@ -6,11 +6,11 @@
 """The release wallpapers: one per Sterenn OS release, after its star
 (build_files/release-names), each its release's default wallpaper. They
 make a series:
-- the star sits where the logo sits on the arcs wallpaper, with four rays;
+- the star sits left of centre, with four rays;
 - its constellation (stars.py) is drawn as on a sky chart around it, turned
   to unfold towards the lower right, the same size every time, inside BOX
   (clear of the panel, the dock and the name, whole on 4:3 screens);
-- circles around the star echo the arcs' orbits on its night-blue field
+- circles around the star, as orbits, on its night-blue field
   (shaders/release.frag), small stars around them (night_sky.py);
 - "Sterenn OS" and the release's name in the bottom right corner, the name in
   Manrope Regular, pale blue (release-glyphs.json, from release_glyphs.py).
@@ -107,8 +107,7 @@ def chart(name):
 
 def corner(name):
     """The SVG of "Sterenn OS <name>" (right-aligned at logo_mark.NAME_BOX,
-    where the arcs wallpaper had its name, same letters) and its box in
-    pixels."""
+    in the letters of the logo) and its box in pixels."""
     k = logo_mark.NAME_K                    # pixels per logo unit
     s = 54 / WORD["ascender"]               # logo units per font unit (logo/build.py)
     own = GLYPHS["names"][name]
@@ -167,7 +166,7 @@ def render(fedora, name, out):
     stars, lines = figure(name)
     night_sky.draw(bg, chart(name), keep_off=[(x, y, .032) for x, y, _ in stars],
                    lines=[stars[a][:2] + stars[b][:2] for a, b in lines], box=clear(name))
-    # the same soft glow behind the letters as on the arcs wallpaper
+    # a soft blue glow behind the letters
     a = fg[..., 3:4]
     glow = gaussian_filter(a[..., 0], 70)[..., None]
     img = bg + glow * np.array([79, 141, 255], np.float32) / 255 * .45

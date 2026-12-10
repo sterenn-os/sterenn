@@ -36,9 +36,12 @@ REPLACED_WALLPAPERS=(
     "/usr/share/backgrounds/sterenn/sterenn-eclipse.jpg /usr/share/backgrounds/sterenn/sterenn-crescent.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-deep-spiral.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-gas-veils.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
-    "/usr/share/backgrounds/sterenn/sterenn-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-arcs.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-supernova.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-line-orbits.jpg /usr/share/backgrounds/sterenn/sterenn-star-trails.jpg"
     "/usr/share/backgrounds/sterenn/sterenn-galaxy.jpg /usr/share/backgrounds/sterenn/sterenn-shooting-stars.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-arcs.jpg /usr/share/backgrounds/sterenn/sterenn-supernova.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-waves.jpg /usr/share/backgrounds/sterenn/sterenn-aurora.jpg"
+    "/usr/share/backgrounds/sterenn/sterenn-milky-way.jpg /usr/share/backgrounds/sterenn/sterenn-solar-eclipse.jpg"
 )
 
 # Apps the image moved in the dock, each with its place there (counted from

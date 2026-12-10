@@ -435,7 +435,7 @@ impl<T: Tour> App<T> {
             widget::button::custom_image_button(image, None)
                 .padding(0)
                 .class(style::card_style(self.wallpaper.as_deref() == Some(path)))
-                // For screen readers: "Wallpaper: arcs", and whether it is
+                // For screen readers: "Wallpaper: comet", and whether it is
                 // the current one
                 .name(style::chosen_name(
                     format!("{}: {}", tr(label), style::image_name(path)),
