@@ -104,10 +104,9 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // the black of space, the better to see the station; the color of the sky
-  // is a glow over the edge of the Earth
+  // the black of space, no star close to the bright edge of the Earth
   float high = length(uv - EARTH.xy) - EARTH.z;
-  vec3 col = vec3(.004, .004, .012) + SKY_IN * 1.15 * exp(-max(high, 0.) / .3) + starDust(uv) * smoothstep(0., .35, high);
+  vec3 col = vec3(.004, .004, .012) + starDust(uv) * smoothstep(0., .35, high);
   col = worldBelow(col, uv, EARTH, earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
   vec3 ro = vec3(0, 0, EYE), rd = normalize(vec3(uv, -EYE));
   vec2 hit = march(ro, rd);

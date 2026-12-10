@@ -63,6 +63,7 @@ Die Hersteller von Computern und ihren Teilen (BIOS, SSD, Dock…) veröffentlic
 
 ::: expert
 ```
+ujust check-update     # nach einer neuen Version suchen, ohne sie herunterzuladen
 ujust update           # System, Apps und Homebrew jetzt aktualisieren
 ujust toggle-updates   # automatische Updates ein- oder ausschalten
 sudo bootc status      # die aktuelle, die nächste und die vorherige Version

@@ -7,7 +7,7 @@ const float SHAPE = 1169. / 2048.;
 const vec2 CORE = vec2(-.0254, .0642);
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = deepSky(uv, .3) * .8;
+  vec3 col = space(uv);
   vec2 g = rot(radians(-16.)) * uv / 1.16;
   vec2 t = vec2(g.x, g.y / SHAPE) + CORE;
   // the picture fades out before its edges

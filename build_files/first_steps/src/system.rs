@@ -779,9 +779,9 @@ mod tests {
             )
         };
         let found = [
-            "sterenn-waves.jpg",
+            "sterenn-supernova.jpg",
             "sterenn-46-arcturus.jpg",
-            "sterenn-arcs.jpg",
+            "sterenn-aurora.jpg",
             "sterenn-45-polaris.jpg",
         ]
         .map(pair)
@@ -794,8 +794,8 @@ mod tests {
             names,
             [
                 "/bg/sterenn-46-arcturus.jpg",
-                "/bg/sterenn-arcs.jpg",
-                "/bg/sterenn-waves.jpg"
+                "/bg/sterenn-aurora.jpg",
+                "/bg/sterenn-supernova.jpg"
             ]
             .map(PathBuf::from)
         );

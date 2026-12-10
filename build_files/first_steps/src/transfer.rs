@@ -852,7 +852,7 @@ mod tests {
             (
                 "com.system76.CosmicBackground.Dark",
                 "all",
-                "(source: Path(\"/usr/share/backgrounds/sterenn/sterenn-arcs.jpg\"))",
+                "(source: Path(\"/usr/share/backgrounds/sterenn/sterenn-comet.jpg\"))",
             ),
         ] {
             assert!(write(&from, id, key, value));
@@ -895,7 +895,7 @@ mod tests {
         assert_eq!(read(&to, "com.system76.CosmicBackground", "all"), None);
         assert!(
             read(&to, "com.system76.CosmicBackground.Dark", "all")
-                .is_some_and(|all| all.contains("sterenn-arcs.jpg"))
+                .is_some_and(|all| all.contains("sterenn-comet.jpg"))
         );
         assert!(
             to.join("com.system76.CosmicTheme.Dark.Builder/v2/accent")

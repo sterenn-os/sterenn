@@ -26,11 +26,12 @@ pub const TEXTS: &[&str] = &[
 ];
 
 impl Page {
+    /// `check`: Check now, and its command in a terminal
     pub(super) fn health_row<'a>(
         &'a self,
         status: &'a Status,
         channel_text: &str,
-        check: Element<'a, Message>,
+        check: (Element<'a, Message>, Option<&'static str>),
         space_s: u16,
     ) -> Element<'a, Message> {
         let mut caption = format!("{}.", crate::when::version_full(&status.booted.version));
@@ -41,18 +42,20 @@ impl Page {
         if let Some(said) = said {
             caption = format!("{caption} {said}");
         }
-        let button = if status.health == Health::Off {
-            self.turn_on_button(true)
+        let (button, command) = if status.health == Health::Off {
+            (self.turn_on_button(true), Job::Automatic(true).terminal())
         } else {
             check
         };
-        settings::item_row(vec![
-            standing_icon(standing),
-            two_lines(row_title(title).into(), caption),
-            button,
-        ])
-        .spacing(space_s)
-        .into()
+        crate::tools_details::with_command(
+            settings::item_row(vec![
+                standing_icon(standing),
+                two_lines(row_title(title).into(), caption),
+                button,
+            ])
+            .spacing(space_s),
+            command,
+        )
     }
 
     /// Above a version found or waiting: updates turned off or failing,

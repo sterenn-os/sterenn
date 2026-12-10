@@ -63,6 +63,7 @@ Les fabricants d'ordinateurs et de leurs composants (BIOS, SSD, station d'accuei
 
 ::: expert
 ```
+ujust check-update     # chercher une nouvelle version, sans la télécharger
 ujust update           # mettre à jour le système, les applications et Homebrew maintenant
 ujust toggle-updates   # activer ou désactiver les mises à jour automatiques
 sudo bootc status      # les versions actuelle, suivante et précédente

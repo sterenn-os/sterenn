@@ -9,7 +9,7 @@ name: Lint
 # change to the prompt font: the committed font must be the one its script
 # builds. So is a change to the Firefox theme: the committed file must be
 # signed by Mozilla and hold what its script builds. So is a change to the
-# avatars: each keeps a sky of its own and its subject in the middle.
+# avatars: each keeps its subject in the middle.
 on:
   pull_request:
     branches:
@@ -280,9 +280,9 @@ jobs:
         with:
           node-version: 26
 
-      # Skies at least .055 apart and subjects centred to half a pixel
-      # (branding/avatars/build.py); the shaders are drawn by Chromium
-      - name: Skies and centring
+      # Subjects centred to half a pixel (branding/avatars/build.py); the
+      # shaders are drawn by Chromium
+      - name: Centring
         if: steps.changed.outputs.changed == 'true'
         run: |
           sudo apt-get update -q && sudo apt-get install -y -q python3-pil

@@ -190,13 +190,15 @@ impl Job {
     /// do not bring it back, which `bootc rollback` alone does not.
     fn terminal(&self) -> Option<&'static str> {
         match self {
+            // The same check, sterenn-update-check.service
+            Job::Check => Some("ujust check-update"),
             // The same update, uupd (build_files/20-cosmic.sh)
             Job::Download => Some("ujust update"),
             Job::Early(true) => Some("ujust switch-channel testing"),
             Job::Early(false) => Some("ujust switch-channel stable"),
             // (it asks whether to turn them on or off)
             Job::Automatic(_) => Some("ujust toggle-updates"),
-            Job::Check | Job::Rollback | Job::CancelRollback | Job::Keep | Job::Pin(_) => None,
+            Job::Rollback | Job::CancelRollback | Job::Keep | Job::Pin(_) => None,
         }
     }
 
@@ -696,6 +698,10 @@ impl Page {
                 .on_press_maybe((idle && self.progress.is_none()).then_some(Message::CheckNow))
                 .into()
         };
+        // (none while it runs: the row says so)
+        let check_command = Job::Check
+            .terminal()
+            .filter(|_| self.busy != Some(Busy::Checking));
         // Nothing to wait for: said in words, with the version's day and
         // the last check, rather than with the version's number
         let up_to_date = status.staged.is_none()
@@ -708,7 +714,8 @@ impl Page {
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
             );
         if up_to_date {
-            section = section.add(self.health_row(status, channel_text, check, space_s));
+            section =
+                section.add(self.health_row(status, channel_text, (check, check_command), space_s));
         } else {
             // Updates off or failing first, then what waits, then the
             // version running
@@ -755,7 +762,7 @@ impl Page {
                     channel_text.trim_end_matches('.')
                 )
             };
-            section = section.add(
+            section = section.add(crate::tools_details::with_command(
                 settings::item_row(vec![
                     state_icon("computer-symbolic", false),
                     two_lines(
@@ -765,7 +772,8 @@ impl Page {
                     check,
                 ])
                 .spacing(space_s),
-            );
+                check_command,
+            ));
         }
 
         // What changed, and the apps, which update on their own (uupd

@@ -470,18 +470,15 @@ impl Page {
     }
 
     /// The account's picture, the wallpaper, the size of the display, dark
-    /// or light, the layout, the panel and dock, then more in Settings under
-    /// them
+    /// or light, the layout, the panel and dock (the rest of the look is in
+    /// Settings, the menu's last entry)
     pub(super) fn look(
         &self,
         state: &State,
         picture: Option<widget::image::Handle>,
     ) -> Element<'_, Message> {
         let cosmic_theme::Spacing {
-            space_xxs,
-            space_xs,
-            space_s,
-            ..
+            space_xxs, space_s, ..
         } = theme::spacing();
         // Its own page, one level down (tools_picture.rs). The text in line
         // with the other rows': the picture is 8 px wider than their symbols.
@@ -594,20 +591,7 @@ impl Page {
                 Some(Message::BarsVisible(!state.bars_visible)),
             ));
         }
-        // The rest of COSMIC's look, a button under the rows, at the right
-        // as on the other pages: one row more would make the page scroll in
-        // the window's first size (the search finds it by what it holds)
-        let more = widget::row::with_capacity(2)
-            .push(widget::space::horizontal().width(Length::Fill))
-            .push(
-                widget::button::standard(tr("More in Settings"))
-                    .on_press(Message::OpenSettings("appearance")),
-            );
-        widget::column::with_capacity(2)
-            .spacing(space_xs)
-            .push(look)
-            .push(more)
-            .into()
+        look.into()
     }
 
     /// The Sterenn OS look back, or every COSMIC setting

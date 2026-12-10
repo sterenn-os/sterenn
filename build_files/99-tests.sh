@@ -25,7 +25,7 @@ done
 bg=/usr/share/backgrounds/sterenn
 default="${bg}/sterenn-$(. /usr/lib/os-release && echo "${VERSION_ID}-${VERSION_CODENAME}").jpg"
 test -s "${default}"
-for name in arcs comet crescent milky-way ringed-planet shooting-stars star-trails waves; do
+for name in aurora comet crescent ringed-planet shooting-stars solar-eclipse star-trails supernova; do
     test -s "${bg}/sterenn-${name}.jpg"
 done
 # Wallpapers taken out of the image are gone, and the ones that replace them
@@ -391,7 +391,7 @@ done
 recipes="$(just --justfile /usr/share/ublue-os/just/00-entry.just --summary | tr ' ' '\n')"
 for recipe in toggle-dark-mode reset-cosmic-theme reset-cosmic-config export-cosmic-config \
               install-microsoft-fonts install-cli-tools install-dev-tools report-bug \
-              enroll-secure-boot-key switch-channel install-gaming clean-system \
+              enroll-secure-boot-key switch-channel check-update install-gaming clean-system \
               toggle-battery-limit toggle-flatpark toggle-tpm2 toggle-updates update update-firmware; do
     grep -qx -- "${recipe}" <<<"${recipes}" || { echo "ujust has no recipe ${recipe}"; exit 1; }
 done

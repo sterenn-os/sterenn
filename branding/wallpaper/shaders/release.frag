@@ -1,7 +1,7 @@
 // A release wallpaper: the release's star on a sky chart, its constellation
-// drawn with hair-thin lines, circles around the star echoing the orbits of
-// the arcs wallpaper, over the same night-blue field. release.py lays the
-// other stars of that sky over it (night_sky.py).
+// drawn with hair-thin lines, circles around the star as orbits, over a
+// night-blue field. release.py lays the other stars of that sky over it
+// (night_sky.py).
 // Stars, their colours and lines: SHADER_DEFINES="$(python3 release.py --defines NAME)"; the
 // first star is the release's.
 // How bright a star of the figure is drawn, 0 to 1, and its radius

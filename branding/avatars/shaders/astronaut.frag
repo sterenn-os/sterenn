@@ -1,5 +1,8 @@
 // An astronaut, head and shoulders: white helmet with its lamps, gold visor
-// mirroring the Earth and the Sun, the suit's controls on the chest.
+// mirroring the Sun, the suit's controls on the chest, out in space above
+// the Earth (earth.jpg).
+uniform sampler2D earth;
+const vec3 EARTH = vec3(-.6, -2.3, 2.6);   // its middle and its radius in the picture
 const float S = .46;
 const vec3 C = vec3(.0137, .17, 0.);
 mat3 pose() { return rotX(radians(5.)) * rotY(radians(-22.)) * rotZ(radians(-3.)); }
@@ -42,23 +45,18 @@ vec2 map(vec3 p) {
 }
 // What the visor mirrors: the Earth's blue limb, the black of space, the Sun.
 vec3 visorEnv(vec3 rd) {
+  // what lies before him: the black of space and the Sun, only a faint
+  // blue light from the Earth below at the bottom
   vec3 L = normalize(SUN);
-  vec3 c = vec3(.014, .012, .02);
-  float hgt = rd.y + .30 - .14 * rd.x + .14 * rd.x * rd.x;
-  vec3 w = rd + .25 * warp(rd, 2.);
-  float cl = smoothstep(.38, .75, fbm(w * vec3(3., 7., 3.) + 2., 6));
-  vec3 earth = mix(hex(0x0b3f96), hex(0xf3f6fa), cl * .9) * (1.15 - .6 * sat(-hgt * 1.1));
-  c = mix(c, earth, smoothstep(.0, -.02, hgt));
-  c += hex(0x8fd0ff) * exp(-abs(hgt) / .022) * 1.4;
-  c += hex(0x2f6fe0) * exp(-max(hgt, 0.) / .12) * .3;
+  vec3 c = vec3(.014, .012, .02) + hex(0x2f6fe0) * .1 * smoothstep(-.2, -.75, rd.y);
   float sd = dot(rd, L);
   c += vec3(1., .95, .85) * (smoothstep(.993, .9988, sd) * 60. + pow(sat(sd), 220.) * 6. + pow(sat(sd), 10.) * .35);
   return c;
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  HOLD = vec3(0., .25, .72); TONE = -.3;
-  vec3 col = backdrop(uv);
+  // out on a spacewalk: the black of space, the Earth turning below
+  vec3 col = worldBelow(space(uv), uv, EARTH, earth, rotY(radians(-6.)) * rotX(radians(-118.)), hex(0x5aa8ff), 1.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y >= 1. && hit.y <= 3.)

@@ -12,9 +12,9 @@ lead: Make the computer yours: its look, its language and its keyboard.
 6. **Layout**: **Panel and dock**, like the Mac, or **Bar at the bottom**, like Windows.
 7. **Panel and dock always visible**: off, they hide when a window covers them.
 
-!shot make-it-yours | Make it yours: your picture, the wallpaper, the display size, the theme, dark or light, two layouts to choose from, and a link to more in Settings. | Make it yours, in Control Center.
+!shot make-it-yours | Make it yours: your picture, the wallpaper, the display size, the theme, dark or light, and two layouts to choose from. | Make it yours, in Control Center.
 
-The accent color, the fonts and more are in **Settings**: click **More in Settings**, under the list.
+The accent color, the fonts and more are in **Settings**, the last entry of the menu.
 
 !shot settings | Settings, Appearance: Dark or Light, then the themes as pictures, with Sterenn Dark chosen. | The look, in Settings.
 

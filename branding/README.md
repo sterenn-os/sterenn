@@ -65,31 +65,31 @@ All 5120x2880, in `system_files/usr/share/backgrounds/sterenn/`:
   (`sterenn-<Fedora release>-<name>.jpg`): the release's wallpaper, the
   default COSMIC wallpaper and the greeter background of its release (see
   below)
-- `sterenn-arcs.jpg`: the logo mark, left of centre, with fainter orbits
-  around it, on a slate-blue field with no stars (`wallpaper/shaders/echoes.frag`,
-  `wallpaper/logo_mark.py`), the default before Sterenn OS Polaris, offered
-  in Settings
-- `sterenn-comet.jpg`: a comet high on the right, its straight ion tail
-  and its wider, curved dust tail streaming towards the lower left, in a
-  glacier-blue sky, offered in Settings
-- `sterenn-crescent.jpg`: a large violet planet lit from behind, only a
-  thin crescent showing on its left, opening to the right, with a small
-  moon in the opening, in a violet sky, offered in Settings
-- `sterenn-milky-way.jpg`: the Milky Way, its heart rosy, rising above the
-  curve of a planet along the bottom, its thin atmosphere glowing where its
-  star is about to rise, in a dark indigo sky, offered in Settings
-- `sterenn-ringed-planet.jpg`: a giant amber planet towards the lower
-  right, its finely grooved pale gold rings sweeping across the frame and
+- `sterenn-aurora.jpg`: the northern lights, three curtains of light
+  folding across a teal night, offered in Settings
+- `sterenn-comet.jpg`: a comet high on the right, its dust tail as wide
+  veils of light fanning out towards the lower left, each with one sharp lit
+  edge, beside a straight and bluer gas tail, in a royal-blue night,
+  offered in Settings
+- `sterenn-crescent.jpg`: a crescent and the wide rings behind it, cut out
+  of indigo paper, each layer casting a soft shadow, offered in Settings
+- `sterenn-ringed-planet.jpg`: a matte steel-blue planet towards the lower
+  right, lit from the upper left, its rings sweeping across the frame and
   casting their shadow on its cloud bands, offered in Settings
 - `sterenn-shooting-stars.jpg`: a meteor shower in fine lines, every trail
-  from the same point of the sky, in a dusk sky (azure horizon, indigo
-  above) whose fine small stars fade towards the horizon, offered in Settings
+  from the same point of the sky, in a night blue, deep overhead and lighter
+  low down, whose fine small stars fade towards the horizon, offered in
+  Settings
+- `sterenn-solar-eclipse.jpg`: a total eclipse, the night disc of the Moon
+  in the soft corona of the Sun, the last bead of sunlight on its edge, in
+  an ink-blue sky, offered in Settings
 - `sterenn-star-trails.jpg`: a long exposure in fine lines, the stars
   turning around the pole, set at the place of the release wallpapers' star
   (the Little Bear's stars draw their true arcs, Polaris the small one by
-  the pole), in a deep night with a teal glow low down, offered in Settings
-- `sterenn-waves.jpg`: waves of fine lines, sky blue to turquoise, on the
-  petrol blue of the open sea, with no stars, offered in Settings
+  the pole), in a slate-grey night, offered in Settings
+- `sterenn-supernova.jpg`: a star bursting left of centre, wave fronts of
+  light spreading out around it and thin spikes of light, in slate blue,
+  offered in Settings
 
 COSMIC Settings lists the wallpapers in the order of the folders on disk
 (alphabetical in the deployed image), so the file names put the release
@@ -106,16 +106,16 @@ Each release is named after a star (`build_files/release-names`) and has its
 own wallpaper, drawn by `wallpaper/release.py` with the same rules so that
 they make a series:
 
-- the release's star sits where the logo sits on the arcs wallpaper, left of
-  centre, the only star with four thin rays
+- the release's star sits left of centre, the only star with four thin
+  rays
 - its constellation is drawn from its stars' real positions, magnitudes and
   colours (`wallpaper/stars.py`, J2000), as on a sky chart: hair-thin lines
   that stop short of the stars, each star sized by its magnitude with a faint
   glow of its own colour, turned so that the figure unfolds from the star
   towards the lower right, the same size on every release, clear of the
   panel, the dock and the name, and whole on 4:3 screens
-- circles around the star, as far apart on every release, echo the orbits
-  of the arcs wallpaper, over its night-blue field and in the logo's blues
+- circles around the star, as far apart on every release, as orbits, over
+  a night-blue field and in the logo's blues
   (`wallpaper/shaders/release.frag`); the small stars behind are as many as
   the real sky has around that constellation (below)
 - "Sterenn OS" and the release's name, in Manrope Regular and pale blue
@@ -156,38 +156,40 @@ There are no light versions: the same wallpaper serves both themes. Later
 COSMIC releases read a wallpaper per theme (`com.system76.CosmicBackground.Dark`
 / `.Light`); both point to the default.
 
-The shader wallpapers are GLSL fragment shaders in `wallpaper/shaders/`
-(`common.glsl` holds the palette, noise, stars and the film-like finish),
-rendered tile by tile with WebGL 2 in Playwright's headless Chromium by
-`wallpaper/shaders/render.js NAME OUT.png [WIDTH HEIGHT]`. They keep the
-top panel and the dock readable: no black edges, nothing dazzling behind
-them. Nothing bright sits in the middle either: the windows' frosted glass
-lets it through, behind their text. The sky behind them (`skyBase` in
-`common.glsl`) is lighter at the top, in each wallpaper's own colours.
+The sky of the release wallpapers is a GLSL fragment shader,
+`wallpaper/shaders/release.frag` (`common.glsl` holds its palette, its
+night-blue field `nightField` and the film-like finish), rendered tile by
+tile with WebGL 2 in Playwright's headless Chromium by
+`wallpaper/shaders/render.js NAME OUT.png [WIDTH HEIGHT]`.
 
-Each wallpaper has a background of its own, so that no two look alike: only
-the release wallpapers share theirs, as a series. A shader wallpaper's
-colours are in `wallpaper/shaders/NAME.palette.glsl`, read before
-`common.glsl`, whose palette and night-blue field they replace. Stars only
-where the subject is a sky: none on the arcs and the waves.
+Every wallpaper keeps the top panel and the dock readable: no black edges,
+nothing dazzling behind them. Nothing bright sits in the middle either: the
+windows' frosted glass lets it through, behind their text.
 
-The line wallpapers (waves, shooting stars, star trails) are drawn as SVG by
+Each wallpaper is its own kind of picture, on a background of its own in a
+single hue close to the theme's blues, so that no two look alike: only the
+release wallpapers share theirs, as a series. Stars only where the subject
+is a sky: none on the supernova.
+
+The painted wallpapers (aurora, comet, crescent, ringed planet, solar
+eclipse, supernova) are drawn with numpy by `wallpaper/painted.py`, with the
+tools of `wallpaper/paint.py`: big simple shapes modelled by light, light
+added as a screen, shadows of a deep blue, never grey. Each is drawn in the
+brand's blues; most are then turned to their own hue in OKLCH (`one_hue`).
+
+The line wallpapers (shooting stars, star trails) are drawn as SVG by
 `wallpaper/concept.py`, rendered by `wallpaper/render.js` and laid over their
-own field (`wallpaper/field.py`: a few colours mixed in OKLab, with soft
-lights) by `wallpaper/compose.py lines`, with a fine grain against banding.
-The night-blue field of the release wallpapers is `nightField` in
-`common.glsl`.
+own field (`wallpaper/field.py`: a few colours mixed in OKLab, with a soft
+light) by `wallpaper/compose.py lines`, with a fine grain against banding.
 
-The small stars of the release wallpapers and the shooting stars come from
-`wallpaper/night_sky.py`: a sky scattered with a fixed seed as the real one
-is, few bright stars and many faint ones, more of them towards the Milky Way,
-drawn as flat dots sized by magnitude (finer on the shooting stars, and
+The small stars of the release, painted and shooting-stars wallpapers come
+from `wallpaper/night_sky.py`: a sky scattered with a fixed seed as the real
+one is, few bright stars and many faint ones, more of them towards the Milky
+Way, drawn as flat dots sized by magnitude (finer on the shooting stars, and
 thinning out towards their horizon). Each wallpaper shows the part of that
 sky its chart names (the release wallpapers, the part around their
 constellation), so no two have the same stars. It uses no star catalogue:
-only the constellations of `wallpaper/stars.py` are real. The shader
-wallpapers scatter their stars the same way, behind their planets
-(`nightSky` in `common.glsl`).
+only the constellations of `wallpaper/stars.py` are real.
 
 `wallpaper/sterenn-logo-scene.jpg`, the logo as a scene, is the website's
 header image. It was offered in Settings until 2026-11 and is kept out of the
@@ -275,27 +277,29 @@ Tela links to them (`build_files/icon_theme/compose.py`). Regenerate them with
 The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
-small scene on a disc: a nebula of its own color for a sky, calmer behind
-the subject, the black of space with that color as a glow where a nebula
-would fight the subject (the Earth, the satellite, the station), or the
-place where the subject is (Mars at the end of the day, the Moon under the
-Earth, a lake under an aurora), lit as in a film. A thin light edge sets the disc
+small scene on a disc, in the place where the subject really is: the black of
+space for the worlds and what flies around them, a clear night or the last of
+the day seen from the ground, the dome of an observatory open on the night,
+Mars at the end of the day, the Moon under the Earth, lit as in a film. No sky
+takes a color that nature would not give it, but for the visitor's: he is at
+home, under the amber sky of his own world. A thin light edge sets the disc
 off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
 the two giant planets and the galaxy are the real ones, from NASA's pictures
-and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
-without one, is a link to `planet.png`.
+and maps. Outside the disc the picture is transparent. `pop-robot.png`, the
+picture COSMIC Settings gives accounts without one, is a link to `planet.png`.
 
 Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 
 - `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
   sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
-  the rover, the lander, the radio dish and the telescope on a ground of
-  their own, each with its own light; `lib.glsl` holds the noise, the
-  shapes, the nebula sky, what lies far away (hills, peaks, firs, an aurora,
-  the Milky Way, a world or a sea of clouds below) and the finish
-- `avatars/avatars.json`: for each picture, the two colors of its sky, the
-  seed of its stars, its textures, the color of the ground it stands on and
-  the axes along which its subject is centered
+  the rover, the lander, the radio dish and the telescope on a ground of their
+  own, each with its own light; `lib.glsl` holds the noise, the shapes, the
+  skies (the black of space, a night seen from the ground, the nebula behind
+  the Earth), what lies far away (hills, peaks, firs, the Milky Way, a world
+  or a sea of clouds below) and the finish
+- `avatars/avatars.json`: for each picture, the two colors of its sky (which
+  also light the subject), the seed of its stars, its textures, the color of
+  the ground below it and the axes along which its subject is centered
 - `avatars/render.js NAME OUT.png [SIZE]`: renders one shader with WebGL 2
   in Playwright's headless Chromium
 - `avatars/build.py`: renders each picture at four times its size, lets its
@@ -308,9 +312,8 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 - `avatars/disc.py moon|sun SOURCE.jpg OUT.jpg`: cuts `moon.jpg` and
   `sun.jpg`, the disc alone, out of NASA's picture
 
-`build.py` also checks that the 22 skies stay far apart from one another and
-that each subject listed as centered sits in the middle of its picture, to
-half a pixel (`--check` runs the checks alone).
+`build.py` also checks that each subject listed as centered sits in the
+middle of its picture, to half a pixel (`--check` runs the check alone).
 
 Regenerate them from `branding/` (every picture, or only those named); the
 output is deterministic:

@@ -63,6 +63,7 @@ The makers of computers and of their parts (BIOS, SSD, dock…) publish new vers
 
 ::: expert
 ```
+ujust check-update     # look for a new version, without downloading it
 ujust update           # update the system, apps and Homebrew now
 ujust toggle-updates   # turn automatic updates on or off
 sudo bootc status      # the current, next and previous versions

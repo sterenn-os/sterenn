@@ -4,13 +4,12 @@
 # dependencies = ["numpy==2.5.5", "pillow==13.0.0", "scipy==1.18.1"]
 # ///
 """The fine lines of the line wallpapers, as a transparent SVG (5120x2880),
-drawn as thin as the orbits of the arcs and release wallpapers:
-- waves: waves of lines rising to the right, sky blue to turquoise
+drawn as thin as the orbits of the release wallpapers:
 - shooting-stars: a meteor shower, every trail from the same point
 - star-trails: a long exposure, the stars turning around the pole, set at
   the place of the release wallpapers' star (release.py HERO); the Little
   Bear's stars draw their true arcs, Polaris the small one by the pole
-Usage: concept.py waves|shooting-stars|star-trails OUT.svg. Render with
+Usage: concept.py shooting-stars|star-trails OUT.svg. Render with
 render.js, then lay over its field (field.py) with compose.py lines (build.sh).
 """
 import math
@@ -23,7 +22,6 @@ from stars import STARS
 
 W, H = 5120, 2880
 BRAND, CYAN = (0x4f, 0x8d, 0xff), (0x5f, 0xe3, 0xff)
-SEA_BLUE, TURQUOISE = (0x41, 0xa6, 0xf5), (0x8f, 0xf7, 0xee)
 HAZE = (0xee, 0xf3, 0xff)
 GOLD = (0xff, 0xe2, 0xc4)
 
@@ -31,26 +29,6 @@ GOLD = (0xff, 0xe2, 0xc4)
 def mix(a, b, t):
     t = min(max(t, 0), 1)
     return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
-
-
-def waves():
-    # the open sea's colours, a little stronger than the other line wallpapers'
-    # lines: no stars, the waves are the whole picture
-    o = []
-    for j in range(46):
-        t = j / 45
-        y0 = 2300 - t * 900
-        amp = 380 + t * 260
-        ph = t * 2.2
-        pts = []
-        # a point every 8 px: no visible corners, even on a 5K screen
-        for x in range(0, W + 9, 8):
-            y = y0 + amp * math.sin(x / W * 2.4 * math.pi + ph) * (.6 + .4 * math.sin(x / W * math.pi)) - t * 0.12 * x
-            pts.append(f"{x} {y:.1f}")
-        s = math.sin(t * math.pi)
-        o.append(f'<path d="M{" L".join(pts)}" fill="none" stroke="{mix(SEA_BLUE, TURQUOISE, t)}" '
-                 f'stroke-width="{2.2 + 2.4 * s:.2f}" opacity="{min((.22 + .5 * s) * 1.22, 1):.2f}"/>')
-    return o
 
 
 def shooting_stars():
@@ -109,7 +87,7 @@ def star_trails():
     return o
 
 
-LINES = {"waves": waves, "shooting-stars": shooting_stars, "star-trails": star_trails}
+LINES = {"shooting-stars": shooting_stars, "star-trails": star_trails}
 
 if __name__ == "__main__":
     body = LINES[sys.argv[1]]()

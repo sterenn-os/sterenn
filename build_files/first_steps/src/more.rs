@@ -177,8 +177,6 @@ pub const TEXTS: &[&str] = &[
     "Change…",
     "Wallpaper",
     "A picture of Sterenn OS, or one of your photos.",
-    "More in Settings",
-    "Accent color, panel, dock, fonts…",
     "Open",
     "The Sterenn OS look",
     "Back to the Sterenn OS colors, dark theme, icons, fonts and wallpaper. Panel, dock, keyboard and shortcuts stay.",
@@ -224,7 +222,7 @@ pub enum Message {
     Cancel,
     Run(Job),
     Done(Job, Outcome),
-    /// A page of COSMIC Settings ("appearance", "displays")
+    /// A page of COSMIC Settings ("wallpaper", "displays")
     OpenSettings(&'static str),
     /// Display: Large (true) or Normal; then how it went
     Display(bool),

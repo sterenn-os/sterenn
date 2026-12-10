@@ -1,23 +1,9 @@
-// A meteor burning up above the Earth at night: the blue line of the air
-// along the horizon, the trail fading behind the head.
+// A meteor crossing a clear night sky above dark hills, the trail fading
+// behind the head.
+const float FOOT = -.74;   // height in the picture of the hills' foot
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // the Earth below: a wide curve, dark sea and clouds lit by the Moon
-  vec2 c = vec2(.1, -2.62); float RE = 2.2;
-  float h = length(uv - c) - RE;
-  // a clear night: the color of the sky low over the Earth, black high up
-  vec3 col = mix(SKY_IN * 1.15, SKY_OUT * .12, smoothstep(-.05, .9, h)) + starDust(uv) * smoothstep(-.05, .45, h);
-  if (h < 0.) {
-    vec3 q = vec3((uv - c) * 2.3, 1.);
-    float cl = smoothstep(.42, .7, fbm(q * 1.7 + .3 * warp(q, 1.5), 6));
-    vec3 e = mix(hex(0x0c1f4a), hex(0x52608f), cl * .8) * (.5 + .7 * smoothstep(-.5, 0., h));
-    // lights of towns on the dark land
-    e += hex(0xffc36a) * starfield(q.xy, 30., .5, 4.) * smoothstep(.45, .7, fbm(q * 3. + 2., 4)) * (1. - cl) * .9;
-    col = e;
-  }
-  col += hex(0x5fb4ff) * (exp(-abs(h) / .012) * 1.3 + exp(-max(h, 0.) / .07) * .5 * step(0., h) + exp(h / .05) * .25 * step(h, 0.));
-  // the thin green line of the air glowing high above it
-  col += hex(0x7dff9a) * exp(-pow((h - .055) / .009, 2.)) * .42;
+  vec3 col = nightSky(uv, FOOT);
   // the meteor, from the upper right down to the left
   vec2 head = vec2(-.2, .0);
   vec2 d = rot(radians(-30.)) * (uv - head);
@@ -36,5 +22,11 @@ void main() {
   float hr = length(uv - head);
   // the head: a point of light with short rays
   col += vec3(1., .96, .88) * (exp(-hr * hr / .0006) * 3.2 + glint(uv - head, .06) * .45) + hex(0xffc76a) * exp(-hr * hr / .005) * .7 + hex(0x7fe0ff) * exp(-hr / .04) * .2;
+  // two rows of hills, the far one paler in the haze, the near one black
+  for (int i = 0; i < 2; i++) {
+    float k = float(i);
+    float top = FOOT + .1 - .12 * k + (.26 - .04 * k) * ridge(uv.x * (1. - .3 * k) + 1.3 + 4. * k, 1.9 - .5 * k, 3. + k, 0.);
+    col = mix(col, mix(hex(0x14213d), hex(0x03050b), k), smoothstep(.003, -.003, uv.y - top));
+  }
   fragColor = finish(col, gl_FragCoord.xy);
 }

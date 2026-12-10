@@ -49,8 +49,7 @@ void main() {
   // the sky from up here: dark above, pale at the horizon, the Sun on the left
   float up = uv.y - HORIZON, sd = length(uv - SOL);
   vec3 haze = mix(SKY_IN, vec3(1.), .6);
-  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .3, up)), SKY_OUT * .4, smoothstep(.25, 1.25, up));
-  col += starfield(uv, 9., .14, SEED) * smoothstep(.55, 1.1, up) * .6;
+  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .3, up)), SKY_OUT * .8, smoothstep(.25, 1.25, up));
   col += vec3(1., .97, .9) * (glint(uv - SOL, .2) * .7 + exp(-sd / .3) * .4);
   // the clouds part under the capsule: its white hull stands against the sea
   HOLD = vec3(.12, -.6, .42);

@@ -107,8 +107,8 @@ void main() {
   // the hard light of a low Sun, from the left
   LDIR = normalize(vec3(-.78, .25, .42));
   KEYC = vec3(1., .97, .92) * 2.3;
-  // the black sky of the Moon; a veil of gas only far from the lander
-  vec3 col = vec3(.004, .004, .012) + starDust(uv) + deepSky(uv, 1.) * .6 * smoothstep(.55, 1.15, length(uv - vec2(C.x, .3)));
+  // the black sky of the Moon
+  vec3 col = vec3(.004, .004, .012) + starDust(uv) * .35;
   // the Earth: its lands and seas under clouds, a thin blue air, its night
   float er = length(uv - HOME.xy);
   col += hex(0x6fb4ff) * exp(-max(er - HOME.z, 0.) / .016) * .7 * sat(dot(normalize(uv - HOME.xy), LDIR.xy) + .7);

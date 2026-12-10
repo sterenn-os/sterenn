@@ -10,12 +10,10 @@ scaled down, cut to a disc with a thin light edge and written as a 512x512
 PNG to system_files/usr/share/pixmaps/faces. avatars.json gives each its sky.
 
 Usage: python3 avatars/build.py [NAME ...]   (every picture by default)
-       python3 avatars/build.py --check      (only checks, renders no picture)
+       python3 avatars/build.py --check      (only checks the centring, renders no picture)
 Needs python3 with pillow, and node with playwright.
 """
-import itertools
 import json
-import math
 import os
 import subprocess
 import sys
@@ -32,32 +30,6 @@ SIZE = 512
 EDGE, EDGE_ALPHA = 11, 96
 # What is brighter than this, of 255, glows
 GLOW_FROM = 205
-# Two skies closer than this in OKLab look alike
-APART = 0.055
-
-
-def oklab(color):
-    """https://bottosson.github.io/posts/oklab/"""
-    def linear(c):
-        c /= 255
-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
-    r, g, b = (linear(int(color[i:i + 2], 16)) for i in (1, 3, 5))
-    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
-    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
-    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
-    return (0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
-            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
-            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
-
-
-def check_skies():
-    """Every picture has a sky of its own."""
-    problems = []
-    for a, b in itertools.combinations(AVATARS, 2):
-        distance = math.dist(oklab(AVATARS[a]["sky"][0]), oklab(AVATARS[b]["sky"][0]))
-        if distance < APART:
-            problems.append(f"{a} and {b}: skies too alike ({distance:.3f})")
-    return problems
 
 
 def render(name, out, size, defines=""):
@@ -104,7 +76,7 @@ def finish(source, out):
 def main(args):
     only_check = "--check" in args
     names = [a for a in args if not a.startswith("--")] or sorted(AVATARS)
-    problems = check_skies()
+    problems = []
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         for name in names:

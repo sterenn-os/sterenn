@@ -436,10 +436,11 @@ impl App {
 
     /// The search's results, in place of the page
     pub(super) fn results_page(&self) -> Element<'_, Message> {
-        let body = widget::column::with_capacity(2)
-            .push(widget::space::vertical().height(theme::spacing().space_s))
-            .push(self.overview.results().map(Message::Overview));
-        frame(body.into(), None, PAGE_WIDTH)
+        frame(
+            self.overview.results().map(Message::Overview),
+            None,
+            PAGE_WIDTH,
+        )
     }
 }
 

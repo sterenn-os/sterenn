@@ -12,9 +12,9 @@ lead: Machen Sie den Computer zu Ihrem: sein Aussehen, seine Sprache und seine T
 6. **Anordnung**: **Leiste und Dock**, wie beim Mac, oder **Leiste unten**, wie bei Windows.
 7. **Leiste und Dock immer sichtbar**: Aus, verstecken sie sich, wenn ein Fenster sie verdeckt.
 
-!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, das Hintergrundbild, die Größe der Anzeige, das Design, dunkel oder hell, zwei Anordnungen zur Wahl und ein Link für mehr in den Einstellungen. | Nach Ihrem Geschmack, im Kontrollzentrum.
+!shot make-it-yours | Nach Ihrem Geschmack: Ihr Bild, das Hintergrundbild, die Größe der Anzeige, das Design, dunkel oder hell, und zwei Anordnungen zur Wahl. | Nach Ihrem Geschmack, im Kontrollzentrum.
 
-Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**: Klicken Sie unter der Liste auf **Mehr in den Einstellungen**.
+Akzentfarbe, Schriften und mehr stehen in den **Einstellungen**, dem letzten Eintrag des Menüs.
 
 !shot settings | Die Einstellungen, Aussehen: Dunkel oder Hell, dann die Designs als Bilder, Sterenn Dark gewählt. | Das Aussehen, in den Einstellungen.
 

@@ -31,6 +31,9 @@ When a rule does not fit, the rule changes here, for every app at once.
   tools, or the tool, when it is the only one. Never a home page, nor a
   page that only repeats the menu as links. Tools opens on Your computer;
   its search field is in the header bar, and its results take the page.
+  Its pages start 16 px under the header bar (`space_s`), so that the
+  search field never touches a page's title or its way up. The room comes
+  from under the page: its last row may come down to the foot of the menu.
   Typing anywhere starts a search, unless a text field has the focus.
   On a narrow window, the account's role leaves the header bar first, so
   that the search keeps its size.

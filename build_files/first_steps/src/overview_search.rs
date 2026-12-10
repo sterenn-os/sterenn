@@ -71,11 +71,6 @@ const SETTINGS: &[(&str, &str, Tool)] = &[
         Tool::Look,
     ),
     ("Panel and dock always visible", "", Tool::Look),
-    (
-        "More in Settings",
-        "Accent color, panel, dock, fonts…",
-        Tool::Look,
-    ),
     ("The Sterenn OS look", "", Tool::Repair),
     ("All desktop settings", "COSMIC", Tool::Repair),
     ("Apps that come with Sterenn OS", "", Tool::Repair),
@@ -255,6 +250,11 @@ const COSMIC_PAGES: &[(&str, &str, &str)] = &[
         "Wallpaper",
         "wallpaper, background, picture, desktop",
         "wallpaper",
+    ),
+    (
+        "Appearance",
+        "appearance, accent color, colors, fonts, icons, window corners",
+        "appearance",
     ),
     (
         "Date and time",

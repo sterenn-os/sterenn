@@ -30,6 +30,8 @@ O **Terminal** está no dock, ou [[Ctrl]] + [[Alt]] + [[T]]. Cada novo terminal 
 O `ujust` roda os atalhos que vêm com o sistema. Digite `ujust` para listar todos, ou `ujust --choose` para escolher um num menu. Cada comando `install-…` tem o seu `remove-…`. Os mais úteis:
 
 <dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Procurar uma nova versão do sistema, sem baixá-la.</dd>
 <dt><code>ujust update</code></dt>
 <dd>Atualizar agora o sistema, os aplicativos e o Homebrew.</dd>
 <dt><code>ujust toggle-updates</code></dt>
