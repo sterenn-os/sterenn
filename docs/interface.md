@@ -279,10 +279,14 @@ Few sizes, so that the windows of the product line up:
 - Alt + Left and the mouse's back button do the same, in every app.
 - Escape closes a dialog first, then goes back. On a tour's page, where
   there is nothing to go back to, Escape is Later.
-- A wizard (the tour's steps, the parental code's steps) keeps Back to the
-  left of Next at the bottom.
-- A form, such as adding a child account, has Cancel to the left of its
-  main button rather than a link.
+- A wizard (the tour's steps, the parental code's steps, adding a child
+  account) keeps Back to the left of Next at the bottom. Adding a child
+  account has Cancel there on its first step, and its last step's main
+  button names what it does (Create).
+- A wizard inside an app's window keeps one title for every step, and the
+  page header's caption says which step shows ("Step 1 of 2: the
+  account").
+- A form has Cancel to the left of its main button rather than a link.
 - Work that takes a while (apps being installed) never holds the page:
   the way back stays open, and the row of the tool and the tile of what
   is at work show a 16 px spinner in place of their chevron, with what it

@@ -290,26 +290,49 @@ msgstr ""
 msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr ""
 
-msgid "To start with"
+# The caption under the title of Add a child account: where the parent is
+msgid "Step 1 of 2: the account"
 msgstr ""
 
-# The rules a new child account gets, one line each; {weekdays} and {weekend}: "2 h"
-msgid "{weekdays} a day, {weekend} at the weekend."
+msgid "Next"
 msgstr ""
 
-msgid "No computer from {start} to {end} ({late} on Friday and Saturday)."
+# {}: the child's first name, as typed
+msgid "Step 2 of 2: {}’s rules, to start with"
 msgstr ""
 
-msgid "Unsuitable websites blocked."
+msgid "Screen time, school days"
 msgstr ""
 
-msgid "Only the usual applications."
+msgid "A day, Monday to Friday"
+msgstr ""
+
+msgid "Screen time, weekend"
+msgstr ""
+
+msgid "A day, Saturday and Sunday"
+msgstr ""
+
+msgid "Bedtime, school nights"
+msgstr ""
+
+# {}: the end of bedtime, "07:00"
+msgid "Sunday to Thursday, until {} the next morning"
+msgstr ""
+
+msgid "Bedtime, Friday and Saturday"
+msgstr ""
+
+msgid "Adult content, gambling and malicious sites, in every browser."
+msgstr ""
+
+msgid "Only the usual applications to start with. You tick the others afterwards."
 msgstr ""
 
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr ""
 
-# Beside Create while it is greyed: what it still waits for
+# Beside Next while it is greyed: what it still waits for
 msgid "The name and the password are missing."
 msgstr ""
 

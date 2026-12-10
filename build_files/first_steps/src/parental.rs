@@ -28,6 +28,8 @@ use sterenn_apps::{
 
 mod parental_access;
 mod parental_accounts;
+mod parental_add;
+mod parental_add_rules;
 mod parental_add_view;
 mod parental_agent;
 mod parental_agent_asks;
@@ -87,6 +89,8 @@ const AVATARS: &str = "/var/lib/AccountsService/icons";
 /// Sterenn OS's profile pictures (branding/avatars), one to pick for a new
 /// child account
 const FACES: &str = "/usr/share/pixmaps/faces";
+/// In place of a user: the account being added, which has none yet
+const NEW_CHILD: &str = "";
 /// COSMIC's picture for accounts without one (a link to our planet)
 const DEFAULT_FACE: &str = "pop-robot.png";
 /// Warnings before the session closes, in seconds
@@ -271,6 +275,10 @@ struct App {
     /// and whether their list is open
     kids: BTreeSet<String>,
     kids_open: bool,
+    /// The rules the new account starts with, and whether they show (the
+    /// second step of "Add a child account")
+    draft: Rules,
+    add_rules: bool,
     /// The tabs of a child's page
     tabs: segmented_button::SingleSelectModel,
     busy: bool,
@@ -355,8 +363,12 @@ impl App {
         }
     }
 
-    /// The rules of the child account shown
+    /// The rules of the child account shown, or those the new account
+    /// starts with
     fn shown_rules(&self) -> Option<Rules> {
+        if self.page == Page::Add {
+            return Some(self.draft.clone());
+        }
         let user = self.shown_user()?;
         Some(
             self.account(user)?
@@ -364,6 +376,14 @@ impl App {
                 .clone()
                 .unwrap_or_else(Rules::none),
         )
+    }
+
+    /// Whose time settings show: the child account shown, or NEW_CHILD
+    fn rules_owner(&self) -> Option<&str> {
+        match self.page {
+            Page::Add => Some(NEW_CHILD),
+            _ => self.shown_user(),
+        }
     }
 
     fn account(&self, user: &str) -> Option<&Account> {
@@ -399,6 +419,13 @@ impl App {
             return self.code_update(CodeMessage::Close);
         }
         self.editing = None;
+        if self.page == Page::Add && self.add_rules {
+            if !self.busy {
+                self.add_rules = false;
+                self.wrong = None;
+            }
+            return Task::none();
+        }
         if let Page::Apps(user)
         | Page::SchoolApps(user)
         | Page::Sites(user, _)
@@ -459,6 +486,8 @@ impl Application for App {
             face: None,
             kids: BTreeSet::new(),
             kids_open: false,
+            draft: Rules::to_start_with(),
+            add_rules: false,
             tabs: segmented_button::Model::builder()
                 .insert(|b| b.text(tr("Screen time")).data(Tab::Time).activate())
                 .insert(|b| b.text(tr("Bedtime")).data(Tab::Bedtime))
@@ -622,26 +651,9 @@ impl Application for App {
             }
             Message::Face(face) => self.face = Some(face),
             Message::Faces(faces) => self.faces = faces,
-            Message::ShowAdd => {
-                self.name.clear();
-                self.password.clear();
-                let (waiting, faces) = faces();
-                self.faces = waiting;
-                // A different picture for each new child, to change at will
-                self.face = self
-                    .faces
-                    .get(self.accounts.len() * 7 % self.faces.len().max(1))
-                    .map(|face| face.path.clone());
-                self.kids.clear();
-                self.kids_open = false;
-                self.page = Page::Add;
-                let typing = widget::text_input::focus(field_id());
-                // The usual applications are ticked for the new account
-                if self.apps.is_none() {
-                    return Task::batch([faces, typing, load_apps()]);
-                }
-                return Task::batch([faces, typing]);
-            }
+            Message::ShowAdd => return self.show_add(),
+            // The new account's: kept until Create
+            Message::Rules(rules) if self.page == Page::Add => self.draft = rules,
             Message::Rules(rules) => {
                 let Some(user) = self.shown_user().map(str::to_owned) else {
                     return Task::none();
@@ -686,56 +698,13 @@ impl Application for App {
             Message::Name(name) => self.name = name,
             Message::Password(password) => self.password = password,
             Message::TogglePassword => self.password_hidden = !self.password_hidden,
-            Message::Create => {
-                let name = self.name.trim().to_owned();
-                // Once the applications are read (the usual ones are ticked)
-                if name.is_empty() || self.password.is_empty() || self.busy || self.apps.is_none() {
-                    return Task::none();
-                }
-                let taken: Vec<String> = self.accounts.iter().map(|a| a.user.clone()).collect();
-                let user = user_from_name(&name, &taken);
-                self.busy = true;
-                let mut args = vec![
-                    HELPER.to_owned(),
-                    "add-child".to_owned(),
-                    user.clone(),
-                    name,
-                ];
-                if let Some(face) = &self.face {
-                    args.push(face.to_string_lossy().into_owned());
-                }
-                // The usual applications and the apps for children (allowed
-                // before they are installed)
-                let mut allowed = self.usual_apps();
-                allowed.extend(self.kids.iter().cloned());
-                let rules = Rules::new_child(allowed);
-                let input = format!("{}\n{}", self.password, rules.to_json());
-                self.card = None;
-                return Task::perform(failure::run("pkexec", args, Some(input)), move |result| {
-                    cosmic::Action::App(Message::Created(user.clone(), result))
-                });
-            }
-            Message::Created(user, result) => {
-                self.busy = false;
-                match result {
-                    Some(Ok(())) => {
-                        self.password.clear();
-                        self.page = Page::Child(user);
-                        self.tabs.choose_first();
-                        let kids = self.kids_to_install();
-                        if kids.is_empty() {
-                            return self.reload();
-                        }
-                        let toast = self.toast("Installing the apps for children…");
-                        return Task::batch([self.reload(), toast, install_kids_apps(kids)]);
-                    }
-                    Some(Err(failure)) => {
-                        self.card =
-                            Some(Card::new(tr("Add a child account"), failure, Retry::Create));
-                    }
-                    None => {}
+            Message::Next => {
+                if self.account_ready() {
+                    self.add_rules = true;
                 }
             }
+            Message::Create => return self.create(),
+            Message::Created(user, result) => return self.created(user, result),
             Message::KidsChoose(open) => self.kids_open = open,
             Message::Kid(id, on) => {
                 if on {
@@ -964,9 +933,12 @@ impl Application for App {
             }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             Event::Window(window::Event::Focused) => Some(Message::Focused),
-            // Not when a button or a field has it: they take Enter
+            // Not when a button or a field has it: they take Enter. Nor
+            // when a key held down repeats it: Enter kept pressed in a
+            // field would go on to the next step's button
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Named(keyboard::key::Named::Enter),
+                repeat: false,
                 ..
             }) if status == event::Status::Ignored => Some(Message::Enter),
             _ => None,

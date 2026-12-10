@@ -17,12 +17,15 @@ Embaixo do nome de cada criança: o tempo de tela de hoje, depois o filtro da we
 Cada criança tem a própria conta: seus arquivos, seu papel de parede e suas regras.
 
 1. No **Controle parental**, clique em **Adicionar…** ao lado de **Adicionar uma conta infantil**.
-2. Digite o nome da criança e uma senha que ela consiga lembrar, e escolha uma imagem.
-3. Clique em **Criar** e confirme com a sua senha se o computador pedir.
+2. Digite o nome da criança e uma senha que ela consiga lembrar, escolha uma imagem e clique em **Próximo**.
+3. Veja as regras com que a conta começa e mude o que quiser: o tempo de tela, a hora de dormir, o filtro web e os aplicativos.
+4. Clique em **Criar** e confirme com a sua senha se o computador pedir.
 
-!shot parental-add-child | Adicionar uma conta infantil: o nome, a senha, uma imagem, as regras com que ela começa e os aplicativos para crianças. | Adicionando uma conta infantil.
+!shot parental-add-child | Adicionar uma conta infantil, passo 1 de 2: o nome, a senha e uma imagem. | Adicionando uma conta infantil: o nome, a senha e uma imagem.
 
-A conta aparece na tela de login. Ela começa com regras prontas, que você muda depois: 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
+!shot parental-add-child-rules | Adicionar uma conta infantil, passo 2 de 2: o tempo de tela nos dias de aula e no fim de semana, a hora de dormir, o filtro web, os aplicativos aprovados por um responsável e os aplicativos para crianças. | As regras com que a conta começa.
+
+A conta aparece na tela de login e a página dela abre: lá, todas as regras podem ser mudadas depois. Sem mexer, são 2 h por dia (3 h no sábado e no domingo), sem computador das 20:30 às 07:00 (21:30 na sexta e no sábado), sites inadequados bloqueados e só os aplicativos de sempre. **Aplicativos para crianças** oferece aplicativos livres para instalar e permitir com a conta: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math e SuperTuxKart. Marque os que quiser: nenhum vem marcado de antemão.
 
 > note: **Uma conta que já existe?** Em **Outras contas**, clique em **Definir limites** ao lado dela. A página dela começa com todas as regras desativadas: ative as que quiser, inclusive o filtro da web e **Aplicativos aprovados por um responsável**. Para adicionar também os adultos da casa, veja [Uma conta para cada pessoa](../family/#accounts).
 

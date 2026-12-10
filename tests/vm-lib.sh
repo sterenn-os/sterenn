@@ -2480,7 +2480,23 @@ PROBE
         # shellcheck disable=SC2086 # the arguments, one word each
         if demo_start /usr/libexec/sterenn-parental-controls ${entry#*|}; then
             sleep 12
-            screenshot "${SHOTS}/${entry%%|*}"
+            if [[ "${entry%%|*}" == 09-parental-add-child ]]; then
+                # With the keyboard: the name field has it at first, Tab
+                # goes to the password, Enter to the rules the account
+                # starts with (Next). The guide's pictures of both steps
+                # say what each must show (website/guide/shows.txt)
+                monitor "sendkey shift-t"
+                type_text om
+                monitor "sendkey tab"
+                type_text "${DEMO_PASSWORD}"
+                sleep 1
+                screenshot "${SHOTS}/09-parental-add-child"
+                monitor "sendkey ret"
+                sleep 3
+                screenshot "${SHOTS}/09-parental-add-child-rules"
+            else
+                screenshot "${SHOTS}/${entry%%|*}"
+            fi
             vm "pkill -u ${DEMO_USER} -f '^/usr/libexec/sterenn-parental-controls( --user| --add| --family| --checkup|$)'" || true
             sleep 3
         else

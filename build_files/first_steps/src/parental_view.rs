@@ -488,6 +488,54 @@ pub(super) fn over_word<'a>(caption: String) -> Element<'a, Message> {
 }
 
 impl App {
+    /// A time setting of `owner`'s rules: - and + by 15 minutes, and the
+    /// value itself can be typed in (days picked with different times: an
+    /// empty field that says so). Under it, the room for what to type
+    /// instead of a time that could not be read: the row does not grow
+    /// when it shows.
+    pub(super) fn time_field<'a>(
+        &'a self,
+        owner: &str,
+        rules: &Rules,
+        field: Field,
+    ) -> Element<'a, Message> {
+        let (varies, shown) = match (&self.editing, field.shown(rules)) {
+            (Some((editing, typed)), _) if *editing == field => ("", typed.clone()),
+            (_, Some(value)) => ("", field.show(value)),
+            (_, None) => (tr("Varies"), String::new()),
+        };
+        let wrong = self
+            .wrong
+            .as_ref()
+            .filter(|(child, wrong, _)| child == owner && *wrong == field)
+            .map(|(_, _, instead)| instead.clone());
+        // A visible field, so that it shows it can be typed in
+        let mut typed = style::text_field(varies, shown)
+            .select_on_focus(true)
+            .on_input(move |typed| Message::Edit(field, typed))
+            .on_submit(|_| Message::Commit)
+            .on_unfocus(Message::Commit)
+            .width(Length::Fixed(128.0));
+        if wrong.is_some() {
+            typed = typed.error("");
+        }
+        widget::column::with_capacity(2)
+            .spacing(2)
+            .push(stepper(
+                widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
+                    .name(tr("Less time"))
+                    .tooltip(tr("Less time"))
+                    .on_press(Message::Step(field, false)),
+                typed,
+                widget::button::icon(widget::icon::from_name("list-add-symbolic"))
+                    .name(tr("More time"))
+                    .tooltip(tr("More time"))
+                    .on_press(Message::Step(field, true)),
+            ))
+            .push(error_room(wrong))
+            .into()
+    }
+
     pub(super) fn child(&self, user: &str) -> Element<'_, Message> {
         let space_s = theme::spacing().space_s;
         let space_m = theme::spacing().space_m;
@@ -514,47 +562,7 @@ impl App {
             change(&mut rules, !on);
             Some(Message::Rules(rules))
         };
-        // - and + by 15 minutes, and the value itself can be typed in
-        // (days picked with different times: an empty field that says so).
-        // Under it, the room for what to type instead of a time that could
-        // not be read: the row does not grow when it shows.
-        let minutes_button = |field: Field| -> Element<'_, Message> {
-            let (varies, shown) = match (&self.editing, field.shown(&rules)) {
-                (Some((editing, typed)), _) if *editing == field => ("", typed.clone()),
-                (_, Some(value)) => ("", field.show(value)),
-                (_, None) => (tr("Varies"), String::new()),
-            };
-            let wrong = self
-                .wrong
-                .as_ref()
-                .filter(|(child, wrong, _)| *child == user && *wrong == field)
-                .map(|(_, _, instead)| instead.clone());
-            // A visible field, so that it shows it can be typed in
-            let mut typed = style::text_field(varies, shown)
-                .select_on_focus(true)
-                .on_input(move |typed| Message::Edit(field, typed))
-                .on_submit(|_| Message::Commit)
-                .on_unfocus(Message::Commit)
-                .width(Length::Fixed(128.0));
-            if wrong.is_some() {
-                typed = typed.error("");
-            }
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(stepper(
-                    widget::button::icon(widget::icon::from_name("list-remove-symbolic"))
-                        .name(tr("Less time"))
-                        .tooltip(tr("Less time"))
-                        .on_press(Message::Step(field, false)),
-                    typed,
-                    widget::button::icon(widget::icon::from_name("list-add-symbolic"))
-                        .name(tr("More time"))
-                        .tooltip(tr("More time"))
-                        .on_press(Message::Step(field, true)),
-                ))
-                .push(error_room(wrong))
-                .into()
-        };
+        let minutes_button = |field: Field| self.time_field(user, &rules, field);
 
         let mut screen = settings::section().add(style::switch_row(
             settings::item_row(vec![

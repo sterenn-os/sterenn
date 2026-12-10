@@ -17,12 +17,15 @@ Under each child's name: today's screen time, then the web filter, the apps allo
 Each child has their own account: their files, their wallpaper and their rules.
 
 1. In **Parental controls**, click **Add…** next to **Add a child account**.
-2. Type the child's first name and a password they can remember, then pick a picture.
-3. Click **Create**, then confirm with your password if the computer asks for it.
+2. Type the child's first name and a password they can remember, pick a picture, then click **Next**.
+3. Look at the rules the account starts with, and change what you want: the screen time, the bedtime, the web filter and the apps.
+4. Click **Create**, then confirm with your password if the computer asks for it.
 
-!shot parental-add-child | Add a child account: the name, the password, a picture, the rules it starts with and the apps for children. | Adding a child account.
+!shot parental-add-child | Add a child account, step 1 of 2: the name, the password and a picture. | Adding a child account: the name, the password and a picture.
 
-The account shows on the login screen. It starts with ready-made rules, which you change afterwards: 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
+!shot parental-add-child-rules | Add a child account, step 2 of 2: the screen time on school days and at the weekend, the bedtime, the web filter, the apps validated by a parent and the apps for children. | The rules the account starts with.
+
+The account shows on the login screen, and its page opens: every rule can be changed there afterwards. Left as they are, the rules are 2 h a day (3 h on Saturday and Sunday), no computer from 20:30 to 07:00 (21:30 on Friday and Saturday), unsuitable websites blocked, and only the usual apps. **Apps for children** offers free apps to install and allow with the account: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math and SuperTuxKart. Tick those you want: none is ticked in advance.
 
 > note: **An account that already exists?** Under **Other accounts**, click **Set limits** next to it. Its page starts with every rule off: turn on those you want, the web filter and **Applications validated by a parent** included. To add the adults of the house too, see [An account for each person](../family/#accounts).
 

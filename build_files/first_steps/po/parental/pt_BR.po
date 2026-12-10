@@ -287,26 +287,49 @@ msgstr "“{}” não pode abrir nesta conta: programas baixados não são permi
 msgid "“{}” cannot run on this account: scripts are not allowed."
 msgstr "“{}” não pode abrir nesta conta: scripts não são permitidos."
 
-msgid "To start with"
-msgstr "No início"
+# The caption under the title of Add a child account: where the parent is
+msgid "Step 1 of 2: the account"
+msgstr "Passo 1 de 2: a conta"
 
-# The rules a new child account gets, one line each; {weekdays} and {weekend}: "2 h"
-msgid "{weekdays} a day, {weekend} at the weekend."
-msgstr "{weekdays} por dia, {weekend} no fim de semana."
+msgid "Next"
+msgstr "Próximo"
 
-msgid "No computer from {start} to {end} ({late} on Friday and Saturday)."
-msgstr "Sem computador das {start} às {end} ({late} às sextas e sábados)."
+# {}: the child's first name, as typed
+msgid "Step 2 of 2: {}’s rules, to start with"
+msgstr "Passo 2 de 2: as regras de {}, para começar"
 
-msgid "Unsuitable websites blocked."
-msgstr "Sites inadequados bloqueados."
+msgid "Screen time, school days"
+msgstr "Tempo de tela, dias de aula"
 
-msgid "Only the usual applications."
-msgstr "Só os aplicativos de costume."
+msgid "A day, Monday to Friday"
+msgstr "Por dia, de segunda a sexta"
+
+msgid "Screen time, weekend"
+msgstr "Tempo de tela, fim de semana"
+
+msgid "A day, Saturday and Sunday"
+msgstr "Por dia, sábado e domingo"
+
+msgid "Bedtime, school nights"
+msgstr "Hora de dormir, antes de dia de aula"
+
+# {}: the end of bedtime, "07:00"
+msgid "Sunday to Thursday, until {} the next morning"
+msgstr "De domingo a quinta, até as {} da manhã seguinte"
+
+msgid "Bedtime, Friday and Saturday"
+msgstr "Hora de dormir, sexta e sábado"
+
+msgid "Adult content, gambling and malicious sites, in every browser."
+msgstr "Conteúdo adulto, apostas e sites maliciosos, em todos os navegadores."
+
+msgid "Only the usual applications to start with. You tick the others afterwards."
+msgstr "No início, só os aplicativos de costume. Os outros são marcados depois."
 
 msgid "Everything can be changed afterwards, on the child’s page."
 msgstr "Tudo pode ser mudado depois, na página da criança."
 
-# Beside Create while it is greyed: what it still waits for
+# Beside Next while it is greyed: what it still waits for
 msgid "The name and the password are missing."
 msgstr "Faltam o nome e a senha."
 

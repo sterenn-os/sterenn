@@ -35,7 +35,8 @@ switch-user-3-login      -
 family-folder            Family; Holidays; Recipes; Shopping list
 parental-family          Who uses this computer?; Between 2 h and 3; Add a child; !no limits
 parental-controls        Child accounts; Web filter on; Add a child account; Parental code
-parental-add-child       Add a child account; Apps for children; Everything can be changed afterwards
+parental-add-child       Add a child account; Step 1 of 2; Picture
+parental-add-child-rules Step 2 of 2; Screen time, school days; Apps for children; Everything can be changed afterwards
 parental-controls-child  Limit screen time; Bedtime; When screen time is up; !No limits
 parental-apps            Applications validated by a parent; Family folder; Remove the rules; !No limits
 parental-apps-list       Applications of Léa; Age suggested by the app store; Firefox; 13+; !0 allowed out of
