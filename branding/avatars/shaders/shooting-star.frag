@@ -1,9 +1,12 @@
-// A meteor crossing a clear night sky above dark hills, the trail fading
-// behind the head.
+// A meteor crossing a clear night sky above dark hills, the glow of far
+// towns behind them, the trail fading behind the head.
 const float FOOT = -.74;   // height in the picture of the hills' foot
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = nightSky(uv, FOOT);
+  // a night in the country: the warm glow of far towns low behind the hills
+  float up = uv.y - FOOT;
+  vec3 col = mix(hex(0x0b1430), hex(0x020408), smoothstep(.2, 1.6, up)) + starDust(uv) * smoothstep(.15, .5, up);
+  col += hex(0xe0954a) * .5 * exp(-max(up, 0.) / .14);
   // the meteor, from the upper right down to the left
   vec2 head = vec2(-.2, .0);
   vec2 d = rot(radians(-30.)) * (uv - head);

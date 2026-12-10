@@ -1,5 +1,5 @@
 // A visitor from elsewhere, head and shoulders: large dark eyes, no mouth,
-// out on low hills at dusk.
+// at home under the amber sky of his world, a ringed giant behind him.
 const float S = .54;
 const float FAR = -.5;   // height in the picture of the horizon
 const vec3 C = vec3(-.0181, .12, 0.);
@@ -29,18 +29,50 @@ vec2 map(vec3 p) {
   vec2 r = obj(transpose(pose()) * (p - C) / S);
   return vec2(r.x * S * .8, r.y);
 }
+// The ringed giant of his sky, in pale teal bands, lit from the left.
+const vec3 GIANT = vec3(.6, .56, .25);   // its middle and its radius
+vec3 giant(vec3 col, vec2 uv) {
+  vec2 g = uv - GIANT.xy, p = rot(radians(-24.)) * g;
+  float r = length(g), ring = length(p * vec2(1., 1. / .2)) / GIANT.z;
+  float rings = smoothstep(1.3, 1.34, ring) * smoothstep(2.1, 2.04, ring) * (.6 + .4 * vnoise(vec3(ring * 30., 1., 2.))) * (1. - .8 * smoothstep(1.66, 1.69, ring) * smoothstep(1.76, 1.73, ring));
+  vec3 rc = hex(0xe6d6b8) * .9;
+  // the rings behind the planet, the planet, then the rings in front
+  if (p.y > 0.) col = mix(col, rc, rings * .8);
+  if (r < GIANT.z) {
+    vec3 n = vec3(g, sqrt(GIANT.z * GIANT.z - r * r)) / GIANT.z;
+    vec3 t = rotZ(radians(-24.)) * n;
+    float bands = .5 + .5 * sin(t.y * 11. + 3.5 * fbm(vec3(t.x * 2.5, t.y * 7., 1.), 6));
+    vec3 c = mix(hex(0x86b4bc), hex(0xd2e2da), bands * .45 + .2 * fbm(vec3(t.x * 6., t.y * 20., 3.), 4));
+    float day = smoothstep(-.25, .7, dot(n, normalize(vec3(-.72, .3, .62))));
+    vec3 lit = c * (day * 1.15 + .04) + hex(0xf2a35a) * .12 * (1. - day);
+    // seen through the amber air, a little veiled
+    col = mix(col, mix(lit, col, .18), smoothstep(GIANT.z, GIANT.z - 2.5 / iResolution.y, r));
+  }
+  if (p.y <= 0.) col = mix(col, rc, rings * .9);
+  return col;
+}
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // out at night: the key light more from the side, moonlight on the other
+  // the key light more from the side, the amber of his sky on the other
   LDIR = normalize(vec3(-.74, .45, .5));
   KEYC = vec3(1., .95, .88) * 1.8;
-  RIMC = hex(0x8fb8ff) * 1.5;
-  // the end of dusk over far hills: a last band of light low down
+  RIMC = hex(0xffb877) * 1.3;
+  // at home on a world of his own: an amber sky turning violet overhead, a
+  // ringed giant rising behind him, a small moon, table lands far away
   float up = uv.y - FAR;
-  vec3 col = nightSky(uv, FAR);
-  col = mix(col, mix(hex(0x5f86c4), hex(0xffc08a), exp(-max(up, 0.) / .05)), exp(-max(up, 0.) / .2) * .6);
-  float top = FAR + .2 * ridge(uv.x + 2., 1.1, 4., .35);
-  col = mix(col, hex(0x080d1a), smoothstep(.003, -.003, uv.y - top));
+  vec3 col = mix(hex(0xf0a862), hex(0x8e5a7e), smoothstep(.02, .8, up));
+  col = mix(col, hex(0x231a46), smoothstep(.7, 1.55, up));
+  col += starDust(uv) * smoothstep(1., 1.5, up) * .5;
+  col = giant(col, uv);
+  vec2 m = uv - vec2(-.66, .6);
+  float mr = .055, md = length(m);
+  if (md < mr) {
+    vec3 n = vec3(m, sqrt(mr * mr - md * md)) / mr;
+    vec3 lit = hex(0xe8dcc8) * (.55 + .5 * fbm(n * 4. + 2., 4)) * smoothstep(-.1, .4, dot(n, normalize(vec3(-.6, .2, .7))));
+    col = mix(col, lit * 1.3, smoothstep(mr, mr - 2.5 / iResolution.y, md));
+  }
+  float top = FAR + .03 + .17 * ridge(uv.x * .9 + 2., 1.4, 4., 1.);
+  col = mix(col, mix(hex(0x6a3448), hex(0x2a1830), smoothstep(.0, .12, top - uv.y)), smoothstep(.003, -.003, uv.y - top));
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
   MEASURE(hit.y == 2. || (hit.y == 1. && (transpose(pose()) * (ro + rd * hit.x - C) / S).y > -.8))
@@ -80,7 +112,7 @@ void main() {
       vec3 r = reflect(rd, n);
       float fr = pow(1. - sat(dot(n, v)), 3.);
       vec3 L = LDIR;
-      col = vec3(.004, .005, .012) + hex(0x3a5a9a) * .5 * fr + hex(0x7fc0ff) * .16 * smoothstep(-.1, -.7, r.y);
+      col = vec3(.004, .005, .012) + hex(0x7a4a8a) * .5 * fr + hex(0x7fc0ff) * .16 * smoothstep(-.1, -.7, r.y);
       col += vec3(1., .98, .95) * (smoothstep(.95, .985, dot(r, L)) * 2.4 + pow(sat(dot(r, normalize(vec3(.6, .5, .6)))), 60.) * .6);
       // the sky and its stars, mirrored
       col += SKY_IN * .22 * smoothstep(-.2, .8, r.y) + starfield(r.xy * 1.6, 9., .3, 4.) * .5;

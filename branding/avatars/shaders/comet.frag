@@ -3,9 +3,13 @@
 const float FOOT = -.6;
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = nightSky(uv, FOOT);
-  // what is left of the day along the horizon
-  col = mix(col, mix(SKY_IN * 1.6, hex(0xffb070), smoothstep(-.25, -.72, uv.y)), smoothstep(.1, -.7, uv.y) * .85);
+  // what is left of the day: orange along the mountains, a teal band, the
+  // night coming from above
+  float up = uv.y - FOOT;
+  vec3 col = mix(hex(0xf0904a), hex(0x2f7f8f), smoothstep(.02, .42, up));
+  col = mix(col, hex(0x0c2238), smoothstep(.35, 1.1, up));
+  col = mix(col, hex(0x03070f), smoothstep(1., 1.8, up));
+  col += starDust(uv) * smoothstep(.45, 1.1, up);
   vec2 head = vec2(-.38, -.2);
   vec2 d = rot(radians(-43.)) * (uv - head);     // x along the tails, away from the Sun
   float s = d.x, w = d.y;

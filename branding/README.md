@@ -276,10 +276,12 @@ The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
 small scene on a disc, in the place where the subject really is: the black of
-space for the worlds and what flies around them, a night sky seen from the
-ground (the Moon, a meteor over hills, a comet over mountains, a visitor at dusk),
-Mars at the end of the day, the Moon under the Earth, a lake under an aurora,
-lit as in a film. No sky takes a color that nature would not give it. A thin light edge sets the disc
+space for the worlds and what flies around them, a sky seen from the ground
+with a light of its own (moonlight, the last of the day over mountains, the
+glow of far towns behind hills, a misty night, an aurora over a lake), Mars
+at the end of the day, the Moon under the Earth, lit as in a film. No sky
+takes a color that nature would not give it, but for the visitor's: he is at
+home, under the amber sky of his own world. A thin light edge sets the disc
 off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
 the two giant planets and the galaxy are the real ones, from NASA's pictures
 and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts

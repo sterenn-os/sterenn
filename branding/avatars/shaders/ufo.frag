@@ -30,11 +30,12 @@ vec2 map(vec3 p) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  vec3 col = nightSky(uv, -.5);
+  // a misty night: the haze pales the sky and veils the stars
+  vec3 col = mix(hex(0x4a5c66), hex(0x0e1820), smoothstep(-.6, 1.1, uv.y)) + fewStars(uv) * .45 * smoothstep(-.1, .8, uv.y);
   // ridges of firs one behind the other, mist between them, the nearest
   // ones in the light of the beam
   vec2 pool = vec2(-.17, -.86);
-  vec3 mist = mix(SKY_IN, hex(0xcfe0ff), .35) * .55;
+  vec3 mist = hex(0x7f9aa0) * .55;
   for (int i = 0; i < 3; i++) {
     float k = float(i);
     float hill = -.55 - .13 * k + .32 * fbm(vec3(uv.x * (.8 + .3 * k) + k * 4., 3., 0.), 4), top = hill + firs(uv.x + k * .37, 36. - 9. * k);

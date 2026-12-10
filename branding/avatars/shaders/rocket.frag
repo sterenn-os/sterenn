@@ -1,5 +1,6 @@
-// A launcher climbing out of the clouds to the upper right at dawn: a white
-// core under its fairing, two boosters, three flames that light the clouds.
+// A launcher climbing out of the clouds to the upper right on a clear day: a
+// white core under its fairing, two boosters, three flames that light the
+// clouds.
 const float S = .58;
 const vec3 C = vec3(-.0245, -.0416, 0.);
 mat3 pose() { return rotZ(radians(-38.)) * rotX(radians(12.)) * rotY(radians(-24.)); }
@@ -52,12 +53,11 @@ vec4 flame(vec3 q) {
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // first light: pale gold along the horizon, the sky still dark overhead,
-  // over clouds that the flames light from above
+  // high up on a clear day: a thin pale line on the horizon, the blue
+  // deepening towards space overhead, the clouds far below lit by the flames
   float up = uv.y - HORIZON;
-  vec3 haze = hex(0xffd2a6);
-  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .4, up)), SKY_OUT * .3, smoothstep(.3, 1.35, up));
-  col += starDust(uv) * smoothstep(.7, 1.3, up) * .7;
+  vec3 haze = hex(0xcfe6ff);
+  vec3 col = mix(mix(haze, SKY_IN, smoothstep(.0, .12, up)), SKY_OUT, smoothstep(.1, 1.4, up));
   vec3 fire = hex(0xff9a3c) * exp(-length((uv - vec2(-.62, -.74)) * vec2(1., 1.6)) / .3);
   col = cloudSea(col, uv, HORIZON, hex(0x0c2848), haze, 0.) * (1. + 2.2 * fire * step(up, 0.)) + fire * .25 * step(up, 0.);
   vec3 ro = vec3(0, 0, 6.), rd = normalize(vec3(uv, -6.));
