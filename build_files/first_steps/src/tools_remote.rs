@@ -254,7 +254,7 @@ impl Page {
                         self.found.installed = true;
                         return self.launch(role);
                     }
-                    // (the password prompt dismissed: as before)
+                    // (the password prompt dismissed: nothing changes)
                     None => {}
                     Some(Err(failure)) => {
                         self.failed = Some(Failed::new(
@@ -295,7 +295,7 @@ impl Page {
                     }
                 }
             }
-            // RustDesk did not start: the page as it was before
+            // RustDesk did not start: the page shows it closed
             Message::Failed(failed) => {
                 if matches!(failed.retry, Message::Start(_)) {
                     self.started = None;
@@ -493,7 +493,7 @@ mod tests {
     }
 
     /// Started a moment ago, it shows open before RustDesk is seen; once
-    /// seen gone, the page is as before
+    /// seen gone, the page shows it closed
     #[test]
     fn shows_open_while_it_starts() {
         let mut page = Page::new();
@@ -516,7 +516,7 @@ mod tests {
         assert!(!page.open());
     }
 
-    /// A password prompt dismissed: as before, no card
+    /// A password prompt dismissed: nothing changes, no card
     #[test]
     fn a_dismissed_prompt_changes_nothing() {
         let mut page = Page::new();
