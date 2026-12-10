@@ -3086,3 +3086,9 @@ msgstr "« Arrêter l’aide » ferme RustDesk et coupe tout de suite. Le mot 
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "aide à distance, dépannage à distance, prise en main à distance, contrôle à distance, bureau à distance, partage d’écran, partager mon écran, proche, famille, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Large display"
+msgstr "Affichage agrandi"
+
+msgid "Normal display"
+msgstr "Affichage normal"

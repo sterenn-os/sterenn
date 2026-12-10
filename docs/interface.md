@@ -308,6 +308,10 @@ Few sizes, so that the windows of the product line up:
 - A toast only says that something went well, with Undo or Open when
   there is one. An error never goes in a toast: it is gone before it is
   read.
+- Every setting of the desktop's look (Make it yours) says its change in a
+  toast with Undo. A new change of the same setting takes the place of
+  its toast (`common::SettingToasts`), and a press on the choice already
+  picked changes nothing and says nothing.
 
 ## Texts and colors
 

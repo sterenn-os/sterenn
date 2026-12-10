@@ -15,6 +15,8 @@ use cosmic::{Apply, Element, theme};
 pub struct ToastAsk<M> {
     pub text: String,
     pub action: Option<(String, Box<M>)>,
+    /// The setting it is about, if any (SettingToasts)
+    pub about: Option<&'static str>,
 }
 
 /// Asks the window for a toast; `wrap` is the page's message that carries it
@@ -23,8 +25,49 @@ pub fn toast<M: Send + 'static>(
     action: Option<(String, M)>,
     wrap: fn(ToastAsk<M>) -> M,
 ) -> cosmic::app::Task<M> {
+    toast_about(None, text, action, wrap)
+}
+
+/// The same about a setting just changed (SettingToasts)
+pub fn toast_about<M: Send + 'static>(
+    about: Option<&'static str>,
+    text: String,
+    action: Option<(String, M)>,
+    wrap: fn(ToastAsk<M>) -> M,
+) -> cosmic::app::Task<M> {
     let action = action.map(|(label, message)| (label, Box::new(message)));
-    cosmic::app::Task::done(cosmic::Action::App(wrap(ToastAsk { text, action })))
+    cosmic::app::Task::done(cosmic::Action::App(wrap(ToastAsk {
+        text,
+        action,
+        about,
+    })))
+}
+
+/// The toast shown for each setting just changed, with its Undo: a newer
+/// change of the same setting takes its place, since the earlier Undo
+/// would only bring back what the page already shows
+pub struct SettingToasts<Id>(Vec<(&'static str, Id)>);
+
+impl<Id: Copy + PartialEq> SettingToasts<Id> {
+    pub const fn new() -> Self {
+        SettingToasts(Vec::new())
+    }
+
+    /// The toast about `about` is up: the earlier one about it, to close
+    pub fn shown(&mut self, about: &'static str, id: Id) -> Option<Id> {
+        let earlier = self
+            .0
+            .iter()
+            .position(|(shown, _)| *shown == about)
+            .map(|at| self.0.swap_remove(at).1);
+        self.0.push((about, id));
+        earlier
+    }
+
+    /// A toast went (its time was up, or it was closed or answered)
+    pub fn closed(&mut self, id: Id) {
+        self.0.retain(|(_, shown)| *shown != id);
+    }
 }
 
 /// What a tool's row on the menu's pages says (tools.rs): nothing known
@@ -194,4 +237,22 @@ where
         (now != known).then(|| cosmic::Action::App(message(now)))
     })
     .and_then(cosmic::iced::Task::done)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SettingToasts;
+
+    #[test]
+    fn a_setting_keeps_one_toast() {
+        let mut toasts = SettingToasts::new();
+        assert_eq!(toasts.shown("display", 1), None);
+        assert_eq!(toasts.shown("theme", 2), None);
+        // Display changed again: its first toast goes, the theme's stays
+        assert_eq!(toasts.shown("display", 3), Some(1));
+        assert_eq!(toasts.shown("theme", 4), Some(2));
+        // Gone by itself: nothing left to close for it
+        toasts.closed(3);
+        assert_eq!(toasts.shown("display", 5), None);
+    }
 }

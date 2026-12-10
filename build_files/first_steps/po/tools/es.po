@@ -3086,3 +3086,9 @@ msgstr "«Detener la ayuda» cierra RustDesk y corta al instante. La contraseña
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "ayuda a distancia, asistencia remota, control remoto, escritorio remoto, compartir pantalla, compartir mi pantalla, familiar, familia, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Large display"
+msgstr "Pantalla grande"
+
+msgid "Normal display"
+msgstr "Pantalla normal"

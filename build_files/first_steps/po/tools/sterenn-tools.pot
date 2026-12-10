@@ -3085,3 +3085,9 @@ msgstr ""
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr ""
+
+msgid "Large display"
+msgstr ""
+
+msgid "Normal display"
+msgstr ""
