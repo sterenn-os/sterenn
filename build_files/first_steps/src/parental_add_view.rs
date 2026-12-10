@@ -1,25 +1,27 @@
-// Parental controls: the "Add a child account" page. The apps for children
-// it offers are parental_kids.rs; Create runs the helper's add-child (parental.rs).
+// Parental controls: "Add a child account", in two steps. First the
+// account (here), then the rules it starts with (parental_add_rules.rs),
+// where Create runs the helper's add-child (parental.rs).
 
 use super::*;
 
 impl App {
-    pub(super) fn add(&self) -> Element<'_, Message> {
-        let space_s = theme::spacing().space_s;
-        let space_m = theme::spacing().space_m;
-        // Once the applications are read: the usual ones are ticked for the
-        // new account
-        let ready = !self.name.trim().is_empty()
+    /// The name and password typed, and the applications read (the usual
+    /// ones are allowed to the new account): Next, then Create, can go
+    pub(super) fn account_ready(&self) -> bool {
+        !self.name.trim().is_empty()
             && !self.password.is_empty()
             && !self.busy
-            && self.apps.is_some();
-        let create: Element<'_, Message> = if self.busy {
-            widget::progress_bar::indeterminate_circular().into()
-        } else {
-            widget::button::suggested(tr("Create"))
-                .on_press_maybe(ready.then_some(Message::Create))
-                .into()
-        };
+            && self.apps.is_some()
+    }
+
+    pub(super) fn add(&self) -> Element<'_, Message> {
+        if self.add_rules {
+            return self.add_rules_page();
+        }
+        let space_s = theme::spacing().space_s;
+        let space_m = theme::spacing().space_m;
+        let next = widget::button::suggested(tr("Next"))
+            .on_press_maybe(self.account_ready().then_some(Message::Next));
         // The pictures, in two rows centered in their row, the one picked
         // outlined
         let pictures = style::picture_rows(
@@ -65,7 +67,7 @@ impl App {
                                 self.password_hidden,
                             )
                             .on_input(Message::Password)
-                            .on_submit(|_| Message::Create)
+                            .on_submit(|_| Message::Next)
                             .width(Length::Fixed(280.0))
                             .into(),
                         ])
@@ -79,41 +81,39 @@ impl App {
                             .padding([space_s, 0])
                     })),
             )
-            // What the account gets, so that a parent is not surprised that
-            // an application does not open
-            .push(
-                settings::section()
-                    .add(settings::item_row(vec![starting_rules()]))
-                    .add(self.kids_row()),
-            )
             .push(
                 widget::row::with_capacity(3)
                     .spacing(space_s)
                     .align_y(Alignment::Center)
                     .push(style::dim_caption(self.missing()).width(Length::Fill))
                     .push(widget::button::standard(tr("Cancel")).on_press(Message::Back))
-                    .push(create),
+                    .push(next),
             );
+        self.frame(
+            self.picked_picture(),
+            tr("Add a child account").to_owned(),
+            Some(tr("Step 1 of 2: the account").to_owned()),
+            content.into(),
+        )
+    }
+
+    /// The picture picked for the new account, at the size of a page
+    /// header's picture (the app's icon until there is one)
+    pub(super) fn picked_picture(&self) -> Element<'_, Message> {
         let picked = self
             .faces
             .iter()
             .find(|face| self.face.as_ref() == Some(&face.path));
-        let picture: Element<'_, Message> = match picked {
+        match picked {
             Some(face) => widget::image(face.small.clone())
                 .width(44)
                 .height(44)
                 .into(),
             None => app_icon(),
-        };
-        self.frame(
-            picture,
-            tr("Add a child account").to_owned(),
-            None,
-            content.into(),
-        )
+        }
     }
 
-    /// What Create still waits for, said beside it (nothing once it can run)
+    /// What Next still waits for, said beside it (nothing once it can go)
     fn missing(&self) -> &'static str {
         match (self.name.trim().is_empty(), self.password.is_empty()) {
             (true, true) => tr("The name and the password are missing."),
@@ -122,35 +122,4 @@ impl App {
             (false, false) => "",
         }
     }
-}
-
-/// The rules a new child account gets, one short line each
-fn starting_rules<'a>() -> Element<'a, Message> {
-    let rules = Rules::default();
-    let day = tr("{weekdays} a day, {weekend} at the weekend.")
-        .replace("{weekdays}", &duration(u64::from(rules.limits[0]) * 60))
-        .replace("{weekend}", &duration(u64::from(rules.limits[5]) * 60));
-    let night = tr("No computer from {start} to {end} ({late} on Friday and Saturday).")
-        .replace("{start}", &parental_rules::clock(rules.bedtime_start))
-        .replace("{end}", &parental_rules::clock(rules.bedtime_end))
-        .replace(
-            "{late}",
-            &parental_rules::clock(rules.bedtime_start_weekend),
-        );
-    [
-        day,
-        night,
-        tr("Unsuitable websites blocked.").to_owned(),
-        tr("Only the usual applications.").to_owned(),
-        tr("Everything can be changed afterwards, on the child’s page.").to_owned(),
-    ]
-    .into_iter()
-    .fold(
-        widget::column::with_capacity(6)
-            .spacing(2)
-            .width(Length::Fill)
-            .push(style::row_title(tr("To start with"))),
-        |column, line| column.push(style::dim_caption(line)),
-    )
-    .into()
 }

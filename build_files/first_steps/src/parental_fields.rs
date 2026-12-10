@@ -249,7 +249,7 @@ impl App {
                     tr("For example 45 or 1:20.")
                 };
                 self.wrong = self
-                    .shown_user()
+                    .rules_owner()
                     .map(|user| (user.to_owned(), field, instead.to_owned()));
             }
         }

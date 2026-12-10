@@ -21,7 +21,8 @@ TEST_MODULE = re.compile(r"#\[cfg\(test\)\]\s*mod\s+\w+\s*\{")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "build_files/first_steps/src"
 # The wizards, whose steps keep Back next to Next at the bottom
-WIZARDS = {"tour_frame.rs", "parental_code_view.rs", "parental_password_view.rs"}
+WIZARDS = {"tour_frame.rs", "parental_add_rules.rs", "parental_code_view.rs",
+           "parental_password_view.rs"}
 # The chevron: the link above a title (style.rs); the history's arrows,
 # which change the period shown, not the page
 CHEVRON = {"style.rs", "parental_history.rs"}

@@ -36,6 +36,8 @@ pub(super) enum Message {
     Name(String),
     Password(String),
     TogglePassword,
+    /// From the new account to the rules it starts with (Back returns)
+    Next,
     Create,
     Created(String, Outcome),
     /// "More time…" on a child's page: the parent gives some from there

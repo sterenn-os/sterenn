@@ -34,6 +34,7 @@ switch-user-login    switch-user-3-login        934x504+493+124
 family-folder        family-folder              window
 parental-home        parental-controls          window
 parental-add-child   parental-add-child         window
+parental-add-child-rules parental-add-child-rules window
 parental-child       parental-controls-child    window
 parental-apps        parental-apps              window
 parental-apps-list   parental-apps-list         window

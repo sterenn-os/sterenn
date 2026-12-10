@@ -17,12 +17,15 @@ Sous le nom de chaque enfant : le temps d'écran du jour, puis le filtre web, le
 Chaque enfant a son propre compte : ses fichiers, son fond d'écran et ses règles.
 
 1. Dans **Contrôle parental**, cliquez sur **Ajouter…** à côté de **Ajouter un compte enfant**.
-2. Tapez le prénom de l'enfant et un mot de passe qu'il pourra retenir, puis choisissez une image.
-3. Cliquez sur **Créer**, puis confirmez avec votre mot de passe si l'ordinateur le demande.
+2. Tapez le prénom de l'enfant et un mot de passe qu'il pourra retenir, choisissez une image, puis cliquez sur **Suivant**.
+3. Regardez les règles de départ du compte, et changez ce que vous voulez : le temps d'écran, l'heure du coucher, le filtre web et les applications.
+4. Cliquez sur **Créer**, puis confirmez avec votre mot de passe si l'ordinateur le demande.
 
-!shot parental-add-child | Ajouter un compte enfant : le nom, le mot de passe, une image, les règles de départ et les applications pour enfants. | Ajouter un compte enfant.
+!shot parental-add-child | Ajouter un compte enfant, étape 1 sur 2 : le nom, le mot de passe et une image. | Ajouter un compte enfant : le nom, le mot de passe et une image.
 
-Le compte apparaît sur l'écran de connexion. Il commence avec des règles toutes prêtes, que vous changez ensuite : 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. **Applications pour enfants** propose des applications libres à installer et autoriser avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Cochez celles que vous voulez : aucune n'est cochée d'avance.
+!shot parental-add-child-rules | Ajouter un compte enfant, étape 2 sur 2 : le temps d'écran les jours d'école et le week-end, l'heure du coucher, le filtre web, les applications validées par un parent et les applications pour enfants. | Les règles de départ du compte.
+
+Le compte apparaît sur l'écran de connexion, et sa page s'ouvre : toutes les règles s'y changent ensuite. Laissées telles quelles, les règles sont 2 h par jour (3 h le samedi et le dimanche), pas d'ordinateur de 20:30 à 07:00 (21:30 le vendredi et le samedi), sites inadaptés bloqués, et seulement les applications courantes. **Applications pour enfants** propose des applications libres à installer et autoriser avec le compte : Scratch, GCompris, Tux Paint, Tux Typing, Tux Math et SuperTuxKart. Cochez celles que vous voulez : aucune n'est cochée d'avance.
 
 > note: **Un compte qui existe déjà ?** Sous **Autres comptes**, cliquez sur **Fixer des limites** à côté de lui. Sa page commence avec toutes les règles désactivées : activez celles que vous voulez, y compris le filtre web et **Applications validées par un parent**. Pour ajouter aussi les adultes de la maison, voir [Un compte pour chaque personne](../family/#accounts).
 

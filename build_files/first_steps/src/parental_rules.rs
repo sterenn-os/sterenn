@@ -146,10 +146,26 @@ impl Rules {
     /// of applications could not be read), every application, as before a
     /// parent turns the option on.
     pub fn new_child(usual_apps: BTreeSet<String>) -> Self {
+        Rules::new_child_from(&Rules::to_start_with(), usual_apps)
+    }
+
+    /// The rules "Add a child account" offers before the account is made:
+    /// the default limits, and the applications validated by a parent
+    pub fn to_start_with() -> Self {
         Rules {
-            apps_enabled: !usual_apps.is_empty(),
-            allowed_apps: usual_apps,
+            apps_enabled: true,
             ..Rules::default()
+        }
+    }
+
+    /// What a new child account gets from the rules a parent set before
+    /// making it: those applications allowed, still every application when
+    /// there are none
+    pub fn new_child_from(start: &Rules, allowed_apps: BTreeSet<String>) -> Self {
+        Rules {
+            apps_enabled: start.apps_enabled && !allowed_apps.is_empty(),
+            allowed_apps,
+            ..start.clone()
         }
     }
 
@@ -762,6 +778,39 @@ mod tests {
         assert!(rules.apps_enabled && rules.allowed_apps == usual);
         assert!(rules.limit_enabled && rules.bedtime_enabled && rules.web_filter);
         assert!(!Rules::new_child(BTreeSet::new()).apps_enabled);
+    }
+
+    #[test]
+    fn new_child_from_the_rules_set() {
+        let usual: BTreeSet<String> = ["org.mozilla.firefox".to_owned()].into();
+        // Left as offered: what the account got before they could be set
+        assert_eq!(
+            Rules::new_child_from(&Rules::to_start_with(), usual.clone()),
+            Rules::new_child(usual.clone())
+        );
+        let mut start = Rules::to_start_with();
+        start.limits = [60, 60, 60, 60, 60, 90, 90];
+        start.bedtime_start = 20 * 60;
+        start.bedtime_start_weekend = 21 * 60;
+        start.web_filter = false;
+        start.apps_enabled = false;
+        let rules = Rules::new_child_from(&start, usual.clone());
+        assert_eq!(rules.limits, start.limits);
+        assert_eq!(
+            (
+                rules.bedtime_start,
+                rules.bedtime_start_weekend,
+                rules.bedtime_end
+            ),
+            (20 * 60, 21 * 60, 7 * 60)
+        );
+        assert!(rules.limit_enabled && rules.bedtime_enabled);
+        assert!(!rules.web_filter);
+        // Not validated: every application, the ticks kept for later
+        assert!(!rules.apps_enabled && rules.allowed_apps == usual);
+        // Validated, but no application found: every application
+        let none = Rules::new_child_from(&Rules::to_start_with(), BTreeSet::new());
+        assert!(!none.apps_enabled);
     }
 
     #[test]

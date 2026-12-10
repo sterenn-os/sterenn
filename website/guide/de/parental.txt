@@ -17,12 +17,15 @@ Unter dem Namen jedes Kindes: die heutige Bildschirmzeit, dann der Webfilter, di
 Jedes Kind hat ein eigenes Konto: seine Dateien, sein Hintergrundbild und seine Regeln.
 
 1. Klicken Sie im **Jugendschutz** neben **Kinderkonto hinzufügen** auf **Hinzufügen…**.
-2. Tippen Sie den Vornamen des Kindes und ein Passwort ein, das es sich merken kann, und wählen Sie ein Bild.
-3. Klicken Sie auf **Erstellen** und bestätigen Sie mit Ihrem Passwort, wenn der Computer danach fragt.
+2. Tippen Sie den Vornamen des Kindes und ein Passwort ein, das es sich merken kann, wählen Sie ein Bild und klicken Sie auf **Weiter**.
+3. Sehen Sie sich die Regeln an, mit denen das Konto beginnt, und ändern Sie, was Sie möchten: die Bildschirmzeit, die Schlafenszeit, den Webfilter und die Apps.
+4. Klicken Sie auf **Erstellen** und bestätigen Sie mit Ihrem Passwort, wenn der Computer danach fragt.
 
-!shot parental-add-child | Kinderkonto hinzufügen: der Name, das Passwort, ein Bild, die Regeln zum Start und die Apps für Kinder. | Ein Kinderkonto hinzufügen.
+!shot parental-add-child | Kinderkonto hinzufügen, Schritt 1 von 2: der Name, das Passwort und ein Bild. | Ein Kinderkonto hinzufügen: der Name, das Passwort und ein Bild.
 
-Das Konto erscheint auf dem Anmeldebildschirm. Es beginnt mit fertigen Regeln, die Sie danach ändern: 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** bietet freie Apps, die mit dem Konto installiert und erlaubt werden: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Haken Sie die gewünschten an: Keine ist vorab angehakt.
+!shot parental-add-child-rules | Kinderkonto hinzufügen, Schritt 2 von 2: die Bildschirmzeit an Schultagen und am Wochenende, die Schlafenszeit, der Webfilter, die von Eltern freigegebenen Apps und die Apps für Kinder. | Die Regeln, mit denen das Konto beginnt.
+
+Das Konto erscheint auf dem Anmeldebildschirm, und seine Seite öffnet sich: Dort lassen sich alle Regeln danach ändern. Unverändert gelten 2 Stunden am Tag (3 Stunden am Samstag und Sonntag), kein Computer von 20:30 bis 07:00 (21:30 am Freitag und Samstag), ungeeignete Websites gesperrt und nur die üblichen Apps. **Apps für Kinder** bietet freie Apps, die mit dem Konto installiert und erlaubt werden: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math und SuperTuxKart. Haken Sie die gewünschten an: Keine ist vorab angehakt.
 
 > note: **Ein Konto, das es schon gibt?** Klicken Sie unter **Weitere Konten** daneben auf **Limits setzen**. Seine Seite beginnt ohne eingeschaltete Regel: Schalten Sie die gewünschten ein, auch den Webfilter und **Von Eltern freigegebene Apps**. Um auch die Erwachsenen im Haus hinzuzufügen, siehe [Ein Konto für jede Person](../family/#accounts).
 

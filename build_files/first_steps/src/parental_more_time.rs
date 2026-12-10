@@ -131,8 +131,12 @@ impl App {
     }
 
     /// Enter, when no button or field takes it: Give, the suggested button
-    /// of the amounts (not under a question, nor on the code's steps)
+    /// of the amounts (not under a question, nor on the code's steps), and
+    /// Create on the rules of a new child account
     pub(super) fn enter(&mut self) -> Task<Message> {
+        if self.page == Page::Add && self.add_rules && self.question().is_none() {
+            return self.update(Message::Create);
+        }
         let choosing = match &self.mode {
             Mode::MoreTime | Mode::Ask(_) => !self.code.step && self.code.password.is_none(),
             Mode::Parent { .. } => matches!(self.page, Page::MoreTime(_)),
