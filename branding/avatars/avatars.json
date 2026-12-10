@@ -89,8 +89,8 @@
   },
   "moon": {
     "sky": [
-      "#0f2452",
-      "#050a1a"
+      "#132553",
+      "#04070f"
     ],
     "seed": 5,
     "textures": {
@@ -185,12 +185,12 @@
   },
   "telescope": {
     "sky": [
-      "#2f5a3a",
-      "#0a1626"
+      "#1d3466",
+      "#050a1c"
     ],
     "seed": 181,
-    "centered": "xy",
-    "ground": "#566b2c"
+    "centered": "x",
+    "ground": "#8a8478"
   },
   "ufo": {
     "sky": [

@@ -278,26 +278,25 @@ The profile pictures offered in COSMIC Settings, 512x512 PNGs in
 `system_files/usr/share/pixmaps/faces/`: 22 subjects from space in a
 semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
 small scene on a disc, in the place where the subject really is: the black of
-space for the worlds and what flies around them, a sky seen from the ground
-with a light of its own (moonlight, the last of the day over mountains, the
-glow of far towns behind hills, a misty night, the Milky Way over a hill), Mars
-at the end of the day, the Moon under the Earth, lit as in a film. No sky
+space for the worlds and what flies around them, a clear night or the last of
+the day seen from the ground, the dome of an observatory open on the night,
+Mars at the end of the day, the Moon under the Earth, lit as in a film. No sky
 takes a color that nature would not give it, but for the visitor's: he is at
 home, under the amber sky of his own world. A thin light edge sets the disc
 off from a wallpaper of the same color. The Moon, the Earth, the Sun, Mars,
 the two giant planets and the galaxy are the real ones, from NASA's pictures
-and maps. Outside the disc the picture is transparent. `pop-robot.png`, the picture COSMIC Settings gives accounts
-without one, is a link to `planet.png`.
+and maps. Outside the disc the picture is transparent. `pop-robot.png`, the
+picture COSMIC Settings gives accounts without one, is a link to `planet.png`.
 
 Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
 
 - `avatars/shaders/NAME.frag`: one picture. The worlds are spheres under one
   sun, the objects are scenes of simple shapes, ray marched (`march.glsl`),
-  the rover, the lander, the radio dish and the telescope on a ground of
-  their own, each with its own light; `lib.glsl` holds the noise, the
-  shapes, the skies (the black of space, a night seen from the ground, the
-  nebula behind the Earth), what lies far away (hills, peaks, firs, the
-  Milky Way, a world or a sea of clouds below) and the finish
+  the rover, the lander, the radio dish and the telescope on a ground of their
+  own, each with its own light; `lib.glsl` holds the noise, the shapes, the
+  skies (the black of space, a night seen from the ground, the nebula behind
+  the Earth), what lies far away (hills, peaks, firs, the Milky Way, a world
+  or a sea of clouds below) and the finish
 - `avatars/avatars.json`: for each picture, the two colors of its sky (which
   also light the subject), the seed of its stars, its textures, the color of
   the ground below it and the axes along which its subject is centered
