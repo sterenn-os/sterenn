@@ -1,5 +1,5 @@
 // A telescope on its mount and wooden tripod, its lens turned to the sky,
-// set up above a lake on a night of aurora, firs and peaks on the far shore.
+// set up on a hill on a clear night, the Milky Way rising beside it.
 const float S = .80;
 const vec3 C = vec3(.0655, .0634, 0.);
 mat3 pose() { return rotY(radians(38.)); }
@@ -7,8 +7,8 @@ mat3 pose() { return rotY(radians(38.)); }
 const float PITCH = radians(12.);
 const float RISE = 11.;
 const float SOIL = C.y - S * .935;
-// Height in the picture of the lake's far shore.
-const float SHORE = -.1;
+// Height in the picture of the horizon.
+const float HORIZON = -.27;
 const vec3 HEAD = vec3(0, .16, 0);
 // The mount's cross axis: the counterweight hangs along it, the tube rides
 // on its other end.
@@ -74,31 +74,23 @@ vec2 map(vec3 p) {
   float g = soil(p);
   return opU(vec2(r.x * S * .85, r.y), vec2(min(g, g < .4 ? rocks(p) : g) * .75, 9.));
 }
-// The sky and what stands on the far shore: stars, the aurora, snowy peaks,
-// a ridge of firs dark against the light.
+// The sky and the low hills far away.
 vec3 far(vec2 uv) {
-  vec3 col = nightSky(uv, SHORE);
-  col += (starfield(uv, 17., .3, SEED + 2.) * .5 + starfield(uv + 1.3, 33., .35, SEED + 4.) * .3) * vec3(.85, .95, 1.);
-  // the aurora dances on the right: the tube points at the dark of the night
-  col += aurora(uv, -.08) * .78 * mix(.1, 1., smoothstep(-.35, .6, uv.x - .25 * uv.y));
-  float peak = SHORE + .03 + .24 * fbm(vec3(uv.x * 1.6 + 7., 2., 0.), 5);
-  float snow = smoothstep(.1, .02, peak - uv.y) * smoothstep(.45, .6, fbm(vec3(uv.x * 9., uv.y * 16., 4.), 4) + (uv.y - SHORE) * .6);
-  vec3 rockc = mix(hex(0x0c1c1c), hex(0x8fd8c0) * .7, snow);
-  col = mix(col, rockc, smoothstep(.003, -.003, uv.y - peak));
-  float wood = SHORE + .012 + .03 * fbm(vec3(uv.x * 2.2 + 3., 5., 0.), 4) + firs(uv.x + .13, 30.);
-  return mix(col, hex(0x06140d), smoothstep(.002, -.002, uv.y - wood));
+  float up = uv.y - HORIZON;
+  vec3 col = mix(hex(0x1c2c52), hex(0x03050c), smoothstep(-.05, 1.2, up)) + starDust(uv) * smoothstep(0., .3, up);
+  // the Milky Way rising on the right
+  col += milkyWay(uv, vec2(.5, .3), radians(-62.)) * .4 * smoothstep(0., .35, up);
+  // low hills on the horizon
+  float hill = HORIZON + .01 + .07 * ridge(uv.x * 1.3 + 5., 1.6, 7., .2);
+  return mix(col, hex(0x0b1120), smoothstep(.002, -.002, uv.y - hill));
 }
 void main() {
   vec2 uv = (gl_FragCoord.xy * 2. - iResolution) / iResolution.y;
-  // moonlight from the upper left on the telescope more than on the hill,
-  // the aurora's green from behind
-  KEYC = vec3(.8, .88, 1.) * 1.9;
-  RIMC = hex(0x9dff6a) * 1.5;
-  // the far shore of a lake mirrors all of it
-  float under = SHORE - uv.y;
-  vec2 at = under > 0. ? vec2(uv.x + .01 * sin(under * 170. + uv.x * 9.) * smoothstep(0., .05, under), SHORE + under) : uv;
-  vec3 col = far(at);
-  if (under > 0.) col = col * .6 + hex(0x0d2a2a) * .2;
+  // moonlight from the upper left, on the telescope more than on the hill,
+  // the blue of the night on its edges
+  KEYC = vec3(.8, .88, 1.) * 1.6;
+  RIMC = hex(0x8fb0ff) * 1.1;
+  vec3 col = far(uv);
   mat3 cam = rotX(-PITCH);
   vec3 ro = cam * vec3(0, 0, 6.), rd = cam * normalize(vec3(uv, -6.));
   vec2 hit = march(ro, rd);
@@ -122,10 +114,10 @@ void main() {
       float stone = step(rocks(p), soil(p));
       vec3 grit = mix(hex(0x6a5a47), hex(0x3d3329), fbm(vec3(p.xz * 2.4, 0.), 5)) * (.75 + .5 * fbm(vec3(p.xz * 30., 2.), 3));
       float grass = smoothstep(.4, .54, fbm(vec3(p.xz * 1.5, 9.), 4) + .12 * fbm(vec3(p.xz * 12., 4.), 3));
-      grit = mix(grit, mix(hex(0x2f4a16), hex(0x5d7a26), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
+      grit = mix(grit, mix(hex(0x1f3018), hex(0x3a4c2a), fbm(vec3(p.xz * vec2(70., 45.), 7.), 3)), grass * .92);
       m = Mat(mix(grit, hex(0x6a665e) * (.7 + .6 * vnoise(p * 60.)), stone) * .42, .95, 0., vec3(0));
     }
-    if (hit.y == 9.) { RIMC *= .12; KEYC *= .75; }
+    if (hit.y == 9.) { RIMC *= .12; KEYC *= .45; }
     col = light(p, n, v, m);
     if (hit.y == 3.) {
       // the lens: coated glass, mirroring the sky in blue and violet

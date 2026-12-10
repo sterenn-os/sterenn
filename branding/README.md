@@ -278,7 +278,7 @@ semi-realistic style (worlds, spacecraft, an astronaut, a visitor), each a
 small scene on a disc, in the place where the subject really is: the black of
 space for the worlds and what flies around them, a sky seen from the ground
 with a light of its own (moonlight, the last of the day over mountains, the
-glow of far towns behind hills, a misty night, an aurora over a lake), Mars
+glow of far towns behind hills, a misty night, the Milky Way over a hill), Mars
 at the end of the day, the Moon under the Earth, lit as in a film. No sky
 takes a color that nature would not give it, but for the visitor's: he is at
 home, under the amber sky of his own world. A thin light edge sets the disc
@@ -294,8 +294,8 @@ Each picture is a GLSL fragment shader, rendered like the shader wallpapers:
   the rover, the lander, the radio dish and the telescope on a ground of
   their own, each with its own light; `lib.glsl` holds the noise, the
   shapes, the skies (the black of space, a night seen from the ground, the
-  nebula behind the Earth), what lies far away (hills, peaks, firs, an
-  aurora, the Milky Way, a world or a sea of clouds below) and the finish
+  nebula behind the Earth), what lies far away (hills, peaks, firs, the
+  Milky Way, a world or a sea of clouds below) and the finish
 - `avatars/avatars.json`: for each picture, the two colors of its sky (which
   also light the subject), the seed of its stars, its textures, the color of
   the ground below it and the axes along which its subject is centered

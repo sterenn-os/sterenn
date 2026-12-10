@@ -93,19 +93,6 @@ float firs(float x, float n) {
   }
   return best / n;
 }
-// Curtains of an aurora above y = foot: green rays turning violet as they rise.
-vec3 aurora(vec2 uv, float foot) {
-  vec3 col = vec3(0);
-  for (int i = 0; i < 3; i++) {
-    float k = float(i);
-    float edge = foot + .2 * k + .13 * sin(uv.x * (2.3 + k) + k * 2.1 + SEED) + .12 * (fbm(vec3(uv.x * 2.5, k, SEED), 4) - .5);
-    float h = uv.y - edge;
-    float rays = .35 + .9 * fbm(vec3(uv.x * 24. + k * 9. + 2. * fbm(vec3(uv.x * 3., h, k), 2), h * 1.1, k), 3);
-    float band = smoothstep(-.015, .03, h) * exp(-max(h, 0.) / (.22 + .1 * k));
-    col += mix(hex(0x6dff5a), hex(0xb44cff), smoothstep(.1, .5, h)) * band * rays * (.85 - .22 * k);
-  }
-  return col;
-}
 // Small stars of the backdrop: p in picture heights, returns light.
 float starfield(vec2 p, float scale, float density, float seed) {
   vec2 g = floor(p * scale), f = fract(p * scale);
