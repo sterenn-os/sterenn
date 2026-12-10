@@ -269,9 +269,6 @@ msgstr "TB"
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr "Más aplicaciones en COSMIC Store, fuera de Flathub. Menos revisadas."
 
-msgid "Accent color, panel, dock, fonts…"
-msgstr "Color de acento, panel, dock, fuentes…"
-
 msgid "Accept and install"
 msgstr "Aceptar e instalar"
 
@@ -427,9 +424,6 @@ msgstr "Modificar…"
 
 msgid "A picture of Sterenn OS, or one of your photos."
 msgstr "Una imagen de Sterenn OS o una de tus fotos."
-
-msgid "More in Settings"
-msgstr "Más en Configuración"
 
 msgid "NVIDIA graphics card"
 msgstr "Tarjeta gráfica NVIDIA"
@@ -1664,6 +1658,12 @@ msgstr "Fondo de pantalla"
 msgid "wallpaper, background, picture, desktop"
 msgstr "fondo de pantalla, fondo, imagen, escritorio"
 
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "appearance, accent color, colors, fonts, icons, window corners"
+msgstr "apariencia, color de énfasis, color de acento, colores, fuentes, iconos, esquinas de las ventanas"
+
 msgid "Date and time"
 msgstr "Fecha y hora"
 
@@ -1939,7 +1939,7 @@ msgid "Show technical details"
 msgstr "Mostrar los detalles técnicos"
 
 msgid "The ujust commands on hover, the exact versions and the update log."
-msgstr "Los comandos ujust al pasar el ratón, las versiones exactas y el registro de actualizaciones."
+msgstr "Comandos ujust al pasar el ratón, versiones exactas y registro de actualizaciones."
 
 msgid "Exact version"
 msgstr "Versión exacta"

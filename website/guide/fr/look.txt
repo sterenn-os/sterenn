@@ -12,9 +12,9 @@ lead: Faites de l'ordinateur le vôtre : son apparence, sa langue et son clavier
 6. **Disposition** : **Panneau et dock**, comme sur Mac, ou **Barre en bas**, comme sur Windows.
 7. **Panneau et dock toujours visibles** : désactivé, ils se cachent quand une fenêtre les recouvre.
 
-!shot make-it-yours | À votre goût : votre image, le fond d'écran, la taille de l'affichage, le thème, sombre ou clair, deux dispositions au choix et un lien pour aller plus loin dans les Paramètres. | À votre goût, dans le Centre de contrôle.
+!shot make-it-yours | À votre goût : votre image, le fond d'écran, la taille de l'affichage, le thème, sombre ou clair, et deux dispositions au choix. | À votre goût, dans le Centre de contrôle.
 
-La couleur d'accentuation, les polices et le reste sont dans **Paramètres** : cliquez sur **Plus dans les Paramètres**, sous la liste.
+La couleur d'accentuation, les polices et le reste sont dans **Paramètres**, la dernière entrée du menu.
 
 !shot settings | Paramètres, Apparence : Sombre ou Clair, puis les thèmes en images, Sterenn Dark choisi. | L'apparence, dans Paramètres.
 

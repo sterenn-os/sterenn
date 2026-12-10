@@ -269,9 +269,6 @@ msgstr "To"
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr "Plus d’applications dans COSMIC Store, hors de Flathub. Moins vérifiées."
 
-msgid "Accent color, panel, dock, fonts…"
-msgstr "Couleur d’accentuation, panneau, dock, polices…"
-
 msgid "Accept and install"
 msgstr "Accepter et installer"
 
@@ -427,9 +424,6 @@ msgstr "Modifier…"
 
 msgid "A picture of Sterenn OS, or one of your photos."
 msgstr "Une image de Sterenn OS, ou une de vos photos."
-
-msgid "More in Settings"
-msgstr "Plus dans les Paramètres"
 
 msgid "NVIDIA graphics card"
 msgstr "Carte graphique NVIDIA"
@@ -1663,6 +1657,12 @@ msgstr "Fond d’écran"
 
 msgid "wallpaper, background, picture, desktop"
 msgstr "fond d’écran, arrière-plan, image, bureau"
+
+msgid "Appearance"
+msgstr "Apparence"
+
+msgid "appearance, accent color, colors, fonts, icons, window corners"
+msgstr "apparence, couleur d’accentuation, couleurs, polices, icônes, coins des fenêtres"
 
 msgid "Date and time"
 msgstr "Date et heure"

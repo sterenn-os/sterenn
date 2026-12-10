@@ -269,9 +269,6 @@ msgstr "TB"
 msgid "More apps in COSMIC Store, from outside Flathub. Less checked."
 msgstr "Mehr Apps im COSMIC Store, außerhalb von Flathub. Weniger geprüft."
 
-msgid "Accent color, panel, dock, fonts…"
-msgstr "Akzentfarbe, Leiste, Dock, Schriften…"
-
 msgid "Accept and install"
 msgstr "Akzeptieren und installieren"
 
@@ -428,9 +425,6 @@ msgstr "Ändern…"
 msgid "A picture of Sterenn OS, or one of your photos."
 msgstr "Ein Bild von Sterenn OS oder eines Ihrer Fotos."
 
-msgid "More in Settings"
-msgstr "Mehr in den Einstellungen"
-
 msgid "NVIDIA graphics card"
 msgstr "NVIDIA-Grafikkarte"
 
@@ -486,7 +480,7 @@ msgid "You use the NVIDIA edition, with NVIDIA’s own driver."
 msgstr "Sie verwenden die NVIDIA-Ausgabe mit NVIDIAs eigenem Treiber."
 
 msgid "virt-manager, to run Windows or another Linux in a window."
-msgstr "virt-manager, um Windows oder ein anderes Linux in einem Fenster laufen zu lassen."
+msgstr "virt-manager, für Windows oder ein anderes Linux in einem Fenster."
 
 msgid "Apply"
 msgstr "Anwenden"
@@ -1664,6 +1658,12 @@ msgstr "Hintergrundbild"
 msgid "wallpaper, background, picture, desktop"
 msgstr "Hintergrundbild, Hintergrund, Bild, Schreibtisch"
 
+msgid "Appearance"
+msgstr "Aussehen"
+
+msgid "appearance, accent color, colors, fonts, icons, window corners"
+msgstr "Aussehen, Darstellung, Akzentfarbe, Farben, Schriften, Schriftarten, Symbole, Fensterecken"
+
 msgid "Date and time"
 msgstr "Datum und Uhrzeit"
 
@@ -1939,7 +1939,7 @@ msgid "Show technical details"
 msgstr "Technische Details anzeigen"
 
 msgid "The ujust commands on hover, the exact versions and the update log."
-msgstr "Die ujust-Befehle unter dem Mauszeiger, die genauen Versionen und das Update-Protokoll."
+msgstr "ujust-Befehle unter dem Mauszeiger, genaue Versionen und das Update-Protokoll."
 
 msgid "Exact version"
 msgstr "Genaue Version"
