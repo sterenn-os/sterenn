@@ -111,11 +111,14 @@ impl App {
         }
         let free = !self.answering.busy;
         let message = |message: AnswerMessage| free.then_some(Message::Answer(message));
+        // Under the check-up's card: the picture centered on its symbol, the
+        // text in line with its text
+        let (picture, out) = style::on_symbols(avatar(account, 32), 32);
         Some(style::status_card(
             widget::row::with_capacity(3)
-                .spacing(space_s)
+                .spacing(space_s - out)
                 .align_y(Alignment::Center)
-                .push(avatar(account, 32))
+                .push(picture)
                 .push(
                     widget::column::with_capacity(2)
                         .push(title)
