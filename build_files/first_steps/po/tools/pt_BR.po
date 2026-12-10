@@ -2996,3 +2996,93 @@ msgstr "Baixe quando quiser. Ela começa na próxima reinicialização."
 msgid "Automatic updates are off"
 msgstr "Atualizações automáticas desligadas"
 
+
+msgid "Get help from someone close"
+msgstr "Receber ajuda de alguém próximo"
+
+msgid "Someone you trust sees your screen from afar and guides you, for the time of a call."
+msgstr "Alguém de confiança vê a sua tela à distância e orienta você, durante uma ligação."
+
+msgid "Someone you trust sees your screen and guides you"
+msgstr "Alguém de confiança vê a sua tela e orienta você"
+
+msgid "Receive help"
+msgstr "Receber ajuda"
+
+msgid "Your helper sees your screen only while the help lasts."
+msgstr "Quem ajuda só vê a sua tela durante a ajuda."
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Only with someone you know"
+msgstr "Só com alguém que você conhece"
+
+msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
+msgstr "Nenhuma empresa liga para consertar o seu computador. Se um desconhecido pedir o ID ou a senha, desligue."
+
+msgid "Call your helper"
+msgstr "Ligue para quem vai ajudar"
+
+msgid "On the phone: you talk to each other during the help."
+msgstr "Por telefone: assim vocês conversam durante a ajuda."
+
+msgid "Your helper installs RustDesk"
+msgstr "Quem ajuda instala o RustDesk"
+
+msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
+msgstr "Grátis, para Windows, Mac, Linux, Android e iPhone: rustdesk.com."
+
+msgid "Read out the ID and the password"
+msgstr "Dite o ID e a senha"
+
+msgid "RustDesk shows them after “Start”. The password works only once."
+msgstr "O RustDesk mostra os dois depois de “Iniciar”. A senha só vale uma vez."
+
+msgid "Help someone close"
+msgstr "Ajudar alguém próximo"
+
+msgid "Are you the one helping? RustDesk shows you their screen."
+msgstr "É você quem ajuda? O RustDesk mostra a tela da pessoa."
+
+msgid "Open RustDesk"
+msgstr "Abrir o RustDesk"
+
+msgid "RustDesk is open"
+msgstr "O RustDesk está aberto"
+
+msgid "Its window shows this computer’s ID and one-time password: read them out to your helper."
+msgstr "A janela dele mostra o ID e a senha de uso único deste computador: dite os dois a quem ajuda."
+
+msgid "Stop the help"
+msgstr "Parar a ajuda"
+
+msgid "Next steps"
+msgstr "Em seguida"
+
+msgid "Your helper types the ID, then the password"
+msgstr "Quem ajuda digita o ID e depois a senha"
+
+msgid "In RustDesk, on their computer or phone."
+msgstr "No RustDesk, no computador ou no celular da pessoa."
+
+msgid "Accept sharing the screen"
+msgstr "Aceite compartilhar a tela"
+
+msgid "The computer asks you when your helper connects."
+msgstr "O computador pergunta quando a pessoa se conecta."
+
+msgid "Keep your passwords to yourself"
+msgstr "Guarde as suas senhas para você"
+
+msgid "Your helper sees what is on the screen. Bank, mail: log in to them after the help."
+msgstr "Quem ajuda vê o que aparece. Banco, e-mail: entre neles depois da ajuda."
+
+msgid "Stop whenever you want"
+msgstr "Pare quando quiser"
+
+msgid "“Stop the help” closes RustDesk and cuts it at once. The password no longer works."
+msgstr "“Parar a ajuda” fecha o RustDesk e corta na hora. A senha deixa de valer."
+
+msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
+msgstr "ajuda à distância, suporte remoto, controle remoto, área de trabalho remota, compartilhamento de tela, compartilhar minha tela, parente, família, TeamViewer, AnyDesk, RustDesk"

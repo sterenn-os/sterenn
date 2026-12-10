@@ -157,6 +157,10 @@ const TOOL_WORDS: &[(Tool, &str)] = &[
         "help, question, problem, bug, crash, slow, support, guide, documentation, manual",
     ),
     (
+        Tool::RemoteHelp,
+        "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk",
+    ),
+    (
         Tool::Advanced,
         "terminal, command, ujust, developer, advanced, beta, BIOS, UEFI, virtual machine",
     ),

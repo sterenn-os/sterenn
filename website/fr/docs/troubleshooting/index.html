@@ -106,6 +106,7 @@
               <li><a href="#slow">Ordinateur lent</a></li>
               <li><a href="#no-updates">Mises à jour</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
+              <li><a href="#remote-help">Aide d’un proche</a></li>
               <li><a href="#help">Obtenir de l’aide</a></li>
               <li><a href="#report">Signaler un problème</a></li>
             </ul>
@@ -317,6 +318,38 @@ ujust toggle-updates</code></pre>
     </section>
 
     <section class="block">
+      <h2 id="remote-help">Se faire aider par un proche</h2>
+      <p>Une personne de confiance peut voir votre écran à distance et vous guider, le temps d’un appel, avec RustDesk, une application libre et gratuite. Rien ne tourne en dehors de l’aide : la page démarre RustDesk, et l’arrête.</p>
+      <ol class="do">
+        <li>Appelez la personne qui va vous aider, et demandez-lui d’installer RustDesk : c’est gratuit pour Windows, Mac, Linux, Android et iPhone, sur rustdesk.com.</li>
+        <li>Ouvrez le <b>Centre de contrôle</b>, puis <b>Se faire aider par un proche</b> dans <b>Quand ça ne va pas</b>, et cliquez sur <b>Démarrer</b>. La première fois, RustDesk s’installe : cela prend quelques minutes. Sur un compte qui n’est pas administrateur, le mot de passe d’un parent ou d’un administrateur est demandé cette fois-là.</li>
+        <li>La fenêtre de RustDesk affiche l'<b>ID</b> de cet ordinateur et un <b>Mot de passe à usage unique</b> : dictez-les. Votre proche les tape dans RustDesk.</li>
+        <li>L’ordinateur demande quel écran partager : acceptez. Votre proche voit maintenant votre écran, et peut utiliser la souris et le clavier.</li>
+        <li>C’est fini ? Cliquez sur <b>Arrêter l’aide</b> : RustDesk se ferme et la connexion est coupée tout de suite. Le mot de passe ne sert plus.</li>
+      </ol>
+      <!-- shot:remote-help -->
+      <figure class="shot">
+        <img src="../../../img/guide/remote-help.webp" loading="lazy" alt="Se faire aider par un proche : Recevoir de l’aide avec son bouton Démarrer, Seulement avec une personne que vous connaissez, les trois étapes de Comment ça marche, et Aider un proche avec Ouvrir RustDesk.">
+        <figcaption>Se faire aider par un proche, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/remote-help.webp">Agrandir l’image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note warn"><strong>Seulement avec une personne que vous connaissez</strong>. Aucune entreprise ne vous appelle pour dépanner votre ordinateur. Si un inconnu vous demande d’ouvrir cette page, l’ID ou le mot de passe, raccrochez. Pendant l’aide, votre proche voit tout ce qui s’affiche : connectez-vous à votre banque ou à votre messagerie après l’aide.</p>
+      <p>Les serveurs publics de RustDesk mettent les deux ordinateurs en relation, et la connexion est chiffrée de bout en bout.</p>
+      <p>C’est vous qui dépannez ? <b>Aider un proche</b>, en bas de la même page, ouvre RustDesk : tapez l’ID de l’autre personne, puis le mot de passe qu’elle vous dicte.</p>
+      <p>Cette page n’est pas sur un compte enfant. Là, RustDesk ne s’ouvre que si un parent l’a coché parmi les applications de l’enfant. Avec <b>Applications validées par un parent</b> désactivé, un enfant l’ouvre comme n’importe quelle application installée. RustDesk reste installé pour la prochaine fois : pour le retirer, voir <a href="../apps/#remove">Retirer une application</a>.</p>
+      <details class="switch expert">
+        <summary><strong>Pour les initiés</strong></summary>
+        <div>
+          <div class="code">
+            <pre tabindex="0"><code>flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk</code></pre>
+            <button type="button" class="copy" data-copy>Copier</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
       <h2 id="help">Obtenir de l’aide</h2>
       <p>Ouvrez le <b>Centre de contrôle</b>, puis <b>Obtenir de l’aide</b> dans <b>Quand ça ne va pas</b> :</p>
       <ul>
@@ -331,6 +364,7 @@ ujust toggle-updates</code></pre>
         <figcaption>Obtenir de l’aide, dans le Centre de contrôle. <a class="enlarge" href="../../../img/guide/get-help.webp">Agrandir l’image</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Un proche peut aussi voir votre écran et vous guider : voir <a href="#remote-help">Se faire aider par un proche</a>.</p>
     </section>
 
     <section class="block">

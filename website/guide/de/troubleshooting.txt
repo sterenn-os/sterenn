@@ -134,6 +134,32 @@ Auf einem Computer mit Secure Boot lädt der NVIDIA-Treiber erst, wenn er erlaub
 
 Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? Dieselbe Seite bietet die NVIDIA-Ausgabe an: Klicken Sie auf **Verwenden**.
 
+## Hilfe von Vertrauten holen {#remote-help | Hilfe von Vertrauten}
+Eine Vertrauensperson kann Ihren Bildschirm aus der Ferne sehen und Sie anleiten, solange Sie telefonieren, mit RustDesk, einer freien und kostenlosen App. Außerhalb der Hilfe läuft nichts: Die Seite startet RustDesk und beendet es.
+
+1. Rufen Sie die Person an, die Ihnen hilft, und bitten Sie sie, RustDesk zu installieren: Es ist kostenlos für Windows, Mac, Linux, Android und iPhone, auf rustdesk.com.
+2. Öffnen Sie das **Kontrollzentrum** und dann **Hilfe von Vertrauten holen** unter **Wenn etwas nicht stimmt**, und klicken Sie auf **Starten**. Beim ersten Mal wird RustDesk installiert: Das dauert ein paar Minuten. Bei einem Konto ohne Administratorrechte wird dafür einmal das Passwort eines Elternteils oder Administrators abgefragt.
+3. Das Fenster von RustDesk zeigt die **ID** dieses Computers und ein **Einmalpasswort**: Geben Sie beides durch. Ihre Vertrauensperson gibt sie in RustDesk ein.
+4. Der Computer fragt, welcher Bildschirm geteilt werden soll: Stimmen Sie zu. Ihre Vertrauensperson sieht jetzt Ihren Bildschirm und kann Maus und Tastatur benutzen.
+5. Fertig? Klicken Sie auf **Hilfe beenden**: RustDesk schließt sich, und die Verbindung wird sofort getrennt. Das Passwort gilt dann nicht mehr.
+
+!shot remote-help | Hilfe von Vertrauten holen: Hilfe bekommen mit der Schaltfläche Starten, Nur mit jemandem, den Sie kennen, die drei Schritte von So funktioniert es, und Vertrauten helfen mit RustDesk öffnen. | Hilfe von Vertrauten holen, im Kontrollzentrum.
+
+> warn: **Nur mit jemandem, den Sie kennen**. Kein Unternehmen ruft Sie an, um Ihren Computer zu reparieren. Bittet ein Fremder Sie, diese Seite zu öffnen, oder fragt er nach der ID oder dem Passwort, legen Sie auf. Während der Hilfe sieht Ihre Vertrauensperson alles, was auf dem Bildschirm angezeigt wird: Melden Sie sich erst nach der Hilfe bei Ihrer Bank oder Ihrem E-Mail-Konto an.
+
+Die öffentlichen Server von RustDesk bringen die beiden Computer zusammen, und die Verbindung ist Ende-zu-Ende-verschlüsselt.
+
+Sie helfen jemandem? **Vertrauten helfen**, unten auf derselben Seite, öffnet RustDesk: Geben Sie die ID der anderen Person ein, dann das Passwort, das sie Ihnen durchgibt.
+
+Diese Seite gibt es auf dem Konto eines Kindes nicht. Dort öffnet sich RustDesk nur, wenn ein Elternteil es unter den Apps des Kindes angehakt hat. Ist **Von Eltern freigegebene Apps** ausgeschaltet, öffnet ein Kind es wie jede andere installierte App. RustDesk bleibt für das nächste Mal installiert: Zum Entfernen siehe [Eine App entfernen](../apps/#remove).
+
+::: expert
+```
+flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk
+```
+:::
+
 ## Hilfe erhalten {#help | Hilfe erhalten}
 Öffnen Sie das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**:
 
@@ -143,6 +169,8 @@ Sie haben die Standardausgabe auf einem Computer mit NVIDIA-Karte installiert? D
 - **Ein Problem melden**: siehe unten.
 
 !shot get-help | Hilfe erhalten: die Anleitung und die Tour Erste Schritte, dann Eine Frage stellen und Ein Problem melden. | Hilfe erhalten, im Kontrollzentrum.
+
+Eine Vertrauensperson kann auch Ihren Bildschirm sehen und Sie anleiten: siehe [Hilfe von Vertrauten holen](#remote-help).
 
 ## Ein Problem melden {#report | Ein Problem melden}
 1. Öffnen Sie auf dem Computer mit dem Problem das **Kontrollzentrum** und dann **Hilfe erhalten** unter **Wenn etwas nicht stimmt**.

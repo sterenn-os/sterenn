@@ -50,6 +50,7 @@ mod tools_details;
 mod tools_menu;
 mod tools_phone;
 mod tools_picture;
+mod tools_remote;
 mod tools_status;
 mod tools_view;
 mod transfer;
@@ -151,6 +152,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sorted.extend(overview::search_texts());
         sorted.extend(tool_steps::texts());
         sorted.extend(tools_backup::texts());
+        sorted.extend(tools_remote::texts());
         sorted.sort_unstable();
         sorted.dedup();
         let checked = i18n::check(&i18n::TOOLS, &sorted);
@@ -219,6 +221,7 @@ pub enum Message {
     WebApps(webapps::Message),
     Picture(tools_picture::Message),
     Phone(tools_phone::Message),
+    Remote(tools_remote::Message),
     Backup(tools_backup::Message),
     /// A tool, or the page of the menu's entry it is under (None)
     Open(Option<Tool>),
@@ -261,6 +264,7 @@ struct App {
     webapps: webapps::Page,
     picture: tools_picture::Page,
     phone: tools_phone::Page,
+    remote: tools_remote::Page,
     backup: tools_backup::Page,
     toasts: Toasts<Message>,
     /// What did not work, of every tool: the first one shows in a dialog
@@ -314,6 +318,7 @@ impl App {
                 .opened()
                 .map(|action| action.map(Message::Picture)),
             Some(Tool::Phone) => self.phone.opened().map(|action| action.map(Message::Phone)),
+            Some(Tool::RemoteHelp) => self.remote.opened().map(|a| a.map(Message::Remote)),
             Some(Tool::Backup) => self
                 .backup
                 .opened()
@@ -379,6 +384,8 @@ impl App {
         self.failed(failed, Message::Picture);
         let failed = self.phone.take_failed();
         self.failed(failed, Message::Phone);
+        let failed = self.remote.take_failed();
+        self.failed(failed, Message::Remote);
         let failed = self.backup.take_failed();
         self.failed(failed, Message::Backup);
         // A picture just picked: in the header bar too
@@ -538,6 +545,7 @@ impl App {
                 .phone
                 .update(message)
                 .map(|action| action.map(Message::Phone)),
+            Message::Remote(message) => self.remote.update(message).map(|a| a.map(Message::Remote)),
             Message::Backup(tools_backup::Message::Toast(ask)) => self.toast(ask, Message::Backup),
             Message::Backup(message) => self
                 .backup
@@ -605,6 +613,7 @@ impl App {
             | Tool::Parental
             | Tool::Picture
             | Tool::Help
+            | Tool::RemoteHelp
             | Tool::Advanced => true,
             _ => self.more.is_read(),
         }
@@ -649,6 +658,7 @@ impl App {
             Tool::Update | Tool::Rollback => self.updates.system().is_some(),
             Tool::Advanced => self.updates.system().is_some() && self.more.is_read(),
             Tool::Repair => self.maintenance.is_read() && self.more.is_read(),
+            Tool::RemoteHelp => self.remote.is_read(),
             _ => true,
         }
     }
@@ -744,6 +754,7 @@ impl Application for App {
             Task::none()
         };
         let (backup, backup_task) = tools_backup::Page::first(first == Some(Tool::Backup));
+        let (remote, remote_task) = tools_remote::Page::first(first == Some(Tool::RemoteHelp));
         let mut app = App {
             core,
             tool: first,
@@ -757,6 +768,7 @@ impl Application for App {
             webapps,
             picture,
             phone: tools_phone::Page::new(),
+            remote,
             backup,
             toasts: Toasts::new(Message::CloseToast),
             cards: Vec::new(),
@@ -785,6 +797,7 @@ impl Application for App {
                 webapps_task.map(|action| action.map(Message::WebApps)),
                 picture_task.map(|action| action.map(Message::Picture)),
                 backup_task.map(|action| action.map(Message::Backup)),
+                remote_task.map(|action| action.map(Message::Remote)),
             ]),
         )
     }
@@ -923,6 +936,9 @@ impl Application for App {
                 // (Your phone: the phones nearby, read again)
                 (self.tool == Some(Tool::Phone))
                     .then(|| self.phone.subscription().map(Message::Phone)),
+                // (Get help from someone close: RustDesk closed from its window)
+                (self.tool == Some(Tool::RemoteHelp))
+                    .then(|| self.remote.subscription().map(Message::Remote)),
                 // (Protect your files: where the copy stands)
                 (self.tool == Some(Tool::Backup))
                     .then(|| self.backup.subscription().map(Message::Backup)),

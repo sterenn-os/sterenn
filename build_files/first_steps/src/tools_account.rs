@@ -149,7 +149,7 @@ pub fn offered(tool: Tool) -> bool {
 
 fn offered_to(tool: Tool, child: bool) -> bool {
     match tool {
-        Tool::Parental | Tool::Advanced => !child,
+        Tool::Parental | Tool::Advanced | Tool::RemoteHelp => !child,
         _ => true,
     }
 }
@@ -181,6 +181,8 @@ mod tests {
         assert!(!offered_to(Tool::Parental, true));
         assert!(offered_to(Tool::Advanced, false));
         assert!(!offered_to(Tool::Advanced, true));
+        assert!(offered_to(Tool::RemoteHelp, false));
+        assert!(!offered_to(Tool::RemoteHelp, true));
         assert!(offered_to(Tool::Look, true));
     }
 }

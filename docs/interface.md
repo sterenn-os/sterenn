@@ -93,6 +93,12 @@ Few sizes, so that the windows of the product line up:
   has no button: a button opens or tries what the row is about.
 - A row that opens a page is a button as wide as its card, lit within
   the card's corners (`style::card_row`).
+- A tool that keeps another app open for a while (Get help from someone
+  close: RustDesk) has one page with two states. Its first row says where
+  things stand and carries the page's one suggested button (Start, then
+  Stop the help). "How it works" becomes "Next steps" while the app is
+  open. The page never says what it cannot know, such as who is
+  connected: the other app's own window says it.
 - Tiles use `style::tile_style`, 12 px apart (`space_xs`) in every grid
   of tiles.
 - What is picked never looks like the keyboard focus: a picked tile or

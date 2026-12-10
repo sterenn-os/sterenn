@@ -106,6 +106,7 @@
               <li><a href="#slow">Slow computer</a></li>
               <li><a href="#no-updates">Updates</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
+              <li><a href="#remote-help">Help from someone close</a></li>
               <li><a href="#help">Get help</a></li>
               <li><a href="#report">Report a problem</a></li>
             </ul>
@@ -316,6 +317,38 @@ ujust toggle-updates</code></pre>
     </section>
 
     <section class="block">
+      <h2 id="remote-help">Get help from someone close</h2>
+      <p>Someone you trust can see your screen from afar and guide you, for the time of a phone call, with RustDesk, a free and open source app. Nothing runs outside of the help: the page starts RustDesk, and stops it.</p>
+      <ol class="do">
+        <li>Call the person who will help you, and ask them to install RustDesk: it is free for Windows, Mac, Linux, Android and iPhone, at rustdesk.com.</li>
+        <li>Open <b>Control Center</b>, then <b>Get help from someone close</b> in <b>When something is wrong</b>, and click <b>Start</b>. The first time, RustDesk is installed: it takes a few minutes. On an account that is not an administrator's, the password of a parent or an administrator is asked that once.</li>
+        <li>RustDesk's window shows this computer's <b>ID</b> and a <b>One-time Password</b>: read them out. Your helper types them in RustDesk.</li>
+        <li>The computer asks which screen to share: accept. Your helper now sees your screen, and can use the mouse and the keyboard.</li>
+        <li>Done? Click <b>Stop the help</b>: RustDesk closes and the connection is cut at once. The password no longer works.</li>
+      </ol>
+      <!-- shot:remote-help -->
+      <figure class="shot">
+        <img src="../../img/guide/remote-help.webp" loading="lazy" alt="Get help from someone close: Receive help with its Start button, Only with someone you know, the three steps of How it works, and Help someone close with Open RustDesk.">
+        <figcaption>Get help from someone close, in Control Center. <a class="enlarge" href="../../img/guide/remote-help.webp">Enlarge the image</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note warn"><strong>Only with someone you know</strong>. No company calls you to fix your computer. If a stranger asks you to open this page, or for the ID or the password, hang up. While the help lasts, your helper sees everything on the screen: log in to your bank or your mail after the help.</p>
+      <p>RustDesk's public servers put the two computers in touch, and the connection is encrypted from end to end.</p>
+      <p>Are you the one helping? <b>Help someone close</b>, at the foot of the same page, opens RustDesk: type the other person's ID, then the password they read out to you.</p>
+      <p>This page is not on a child's account. There, RustDesk opens only if a parent ticked it among the child's apps. With <b>Applications validated by a parent</b> turned off, a child opens it like any other installed app. RustDesk stays installed for the next time: to remove it, see <a href="../apps/#remove">Remove an app</a>.</p>
+      <details class="switch expert">
+        <summary><strong>For experienced users</strong></summary>
+        <div>
+          <div class="code">
+            <pre tabindex="0"><code>flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk</code></pre>
+            <button type="button" class="copy" data-copy>Copy</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
       <h2 id="help">Get help</h2>
       <p>Open <b>Control Center</b>, then <b>Get help</b> in <b>When something is wrong</b>:</p>
       <ul>
@@ -330,6 +363,7 @@ ujust toggle-updates</code></pre>
         <figcaption>Get help, in Control Center. <a class="enlarge" href="../../img/guide/get-help.webp">Enlarge the image</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Someone close can also see your screen and guide you: see <a href="#remote-help">Get help from someone close</a>.</p>
     </section>
 
     <section class="block">

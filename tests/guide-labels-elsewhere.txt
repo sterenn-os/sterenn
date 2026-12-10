@@ -64,6 +64,9 @@ Kdenlive, OBS Studio
 Spotify, VLC, Media Player
 Steam, Heroic
 The same apps
+# RustDesk's window
+ID
+One-time Password
 
 # The installer, the key enrolment screen, printing
 Encrypt my data

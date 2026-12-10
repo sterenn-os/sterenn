@@ -103,6 +103,7 @@ impl App {
             ],
             Tool::Picture => vec![self.picture.view().map(Message::Picture)],
             Tool::Phone => vec![self.phone.view().map(Message::Phone)],
+            Tool::RemoteHelp => vec![self.remote.view().map(Message::Remote)],
             Tool::Look => vec![
                 self.more
                     .look_page(self.account.look_picture())
@@ -175,6 +176,8 @@ impl App {
         // tiles)
         let asks_root = match tool {
             Tool::Apps => list.is_some(),
+            // (only to install RustDesk)
+            Tool::RemoteHelp => self.remote.asks_root(),
             _ => matches!(
                 tool,
                 Tool::Update

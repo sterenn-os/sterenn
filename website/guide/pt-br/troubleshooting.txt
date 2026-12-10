@@ -134,6 +134,32 @@ Num computador com Secure Boot, o driver NVIDIA só carrega depois de permitido.
 
 Instalou a edição padrão num computador com placa NVIDIA? A mesma página oferece a edição NVIDIA: clique em **Usar**.
 
+## Receber ajuda de alguém próximo {#remote-help | Ajuda de alguém próximo}
+Uma pessoa de confiança pode ver a sua tela à distância e orientar você, durante uma ligação, com o RustDesk, um aplicativo livre e gratuito. Nada fica rodando fora da ajuda: a página inicia o RustDesk e o fecha.
+
+1. Ligue para a pessoa que vai ajudar e peça que ela instale o RustDesk: é grátis para Windows, Mac, Linux, Android e iPhone, em rustdesk.com.
+2. Abra a **Central de controle** e depois **Receber ajuda de alguém próximo** em **Quando algo dá errado**, e clique em **Iniciar**. Na primeira vez, o RustDesk é instalado: leva alguns minutos. Em uma conta que não é de administrador, a senha de um responsável ou de um administrador é pedida nessa vez.
+3. A janela do RustDesk mostra o **ID** deste computador e uma **Senha de uso único**: dite os dois. Quem ajuda digita os dois no RustDesk.
+4. O computador pergunta qual tela compartilhar: aceite. Quem ajuda agora vê a sua tela e pode usar o mouse e o teclado.
+5. Terminou? Clique em **Parar a ajuda**: o RustDesk fecha e a conexão é cortada na hora. A senha deixa de valer.
+
+!shot remote-help | Receber ajuda de alguém próximo: Receber ajuda com o botão Iniciar, Só com alguém que você conhece, as três etapas de Como funciona, e Ajudar alguém próximo com Abrir o RustDesk. | Receber ajuda de alguém próximo, na Central de controle.
+
+> warn: **Só com alguém que você conhece**. Nenhuma empresa liga para consertar o seu computador. Se um desconhecido pedir para você abrir esta página, o ID ou a senha, desligue. Durante a ajuda, quem ajuda vê tudo o que aparece na tela: entre no seu banco ou no seu e-mail depois da ajuda.
+
+Os servidores públicos do RustDesk colocam os dois computadores em contato, e a conexão é criptografada de ponta a ponta.
+
+É você quem ajuda? **Ajudar alguém próximo**, no pé da mesma página, abre o RustDesk: digite o ID da outra pessoa e depois a senha que ela dita para você.
+
+Esta página não aparece na conta de uma criança. Nela, o RustDesk só abre se um responsável o marcou entre os aplicativos da criança. Com **Aplicativos aprovados por um responsável** desativado, uma criança o abre como qualquer outro aplicativo instalado. O RustDesk fica instalado para a próxima vez: para removê-lo, veja [Remover um aplicativo](../apps/#remove).
+
+::: expert
+```
+flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk
+```
+:::
+
 ## Obter ajuda {#help | Obter ajuda}
 Abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá errado**:
 
@@ -143,6 +169,8 @@ Abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá err
 - **Relatar um problema**: veja abaixo.
 
 !shot get-help | Obter ajuda: o guia e o tour Primeiros passos, depois Fazer uma pergunta e Relatar um problema. | Obter ajuda, na Central de controle.
+
+Alguém próximo também pode ver a sua tela e orientar você: veja [Receber ajuda de alguém próximo](#remote-help).
 
 ## Relatar um problema {#report | Relatar um problema}
 1. No computador com o problema, abra a **Central de controle** e depois **Obter ajuda** em **Quando algo dá errado**.

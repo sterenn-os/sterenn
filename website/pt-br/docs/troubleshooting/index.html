@@ -106,6 +106,7 @@
               <li><a href="#slow">Computador lento</a></li>
               <li><a href="#no-updates">Atualizações</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
+              <li><a href="#remote-help">Ajuda de alguém próximo</a></li>
               <li><a href="#help">Obter ajuda</a></li>
               <li><a href="#report">Relatar um problema</a></li>
             </ul>
@@ -317,6 +318,38 @@ ujust toggle-updates</code></pre>
     </section>
 
     <section class="block">
+      <h2 id="remote-help">Receber ajuda de alguém próximo</h2>
+      <p>Uma pessoa de confiança pode ver a sua tela à distância e orientar você, durante uma ligação, com o RustDesk, um aplicativo livre e gratuito. Nada fica rodando fora da ajuda: a página inicia o RustDesk e o fecha.</p>
+      <ol class="do">
+        <li>Ligue para a pessoa que vai ajudar e peça que ela instale o RustDesk: é grátis para Windows, Mac, Linux, Android e iPhone, em rustdesk.com.</li>
+        <li>Abra a <b>Central de controle</b> e depois <b>Receber ajuda de alguém próximo</b> em <b>Quando algo dá errado</b>, e clique em <b>Iniciar</b>. Na primeira vez, o RustDesk é instalado: leva alguns minutos. Em uma conta que não é de administrador, a senha de um responsável ou de um administrador é pedida nessa vez.</li>
+        <li>A janela do RustDesk mostra o <b>ID</b> deste computador e uma <b>Senha de uso único</b>: dite os dois. Quem ajuda digita os dois no RustDesk.</li>
+        <li>O computador pergunta qual tela compartilhar: aceite. Quem ajuda agora vê a sua tela e pode usar o mouse e o teclado.</li>
+        <li>Terminou? Clique em <b>Parar a ajuda</b>: o RustDesk fecha e a conexão é cortada na hora. A senha deixa de valer.</li>
+      </ol>
+      <!-- shot:remote-help -->
+      <figure class="shot">
+        <img src="../../../img/guide/remote-help.webp" loading="lazy" alt="Receber ajuda de alguém próximo: Receber ajuda com o botão Iniciar, Só com alguém que você conhece, as três etapas de Como funciona, e Ajudar alguém próximo com Abrir o RustDesk.">
+        <figcaption>Receber ajuda de alguém próximo, na Central de controle. <a class="enlarge" href="../../../img/guide/remote-help.webp">Ampliar a imagem</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note warn"><strong>Só com alguém que você conhece</strong>. Nenhuma empresa liga para consertar o seu computador. Se um desconhecido pedir para você abrir esta página, o ID ou a senha, desligue. Durante a ajuda, quem ajuda vê tudo o que aparece na tela: entre no seu banco ou no seu e-mail depois da ajuda.</p>
+      <p>Os servidores públicos do RustDesk colocam os dois computadores em contato, e a conexão é criptografada de ponta a ponta.</p>
+      <p>É você quem ajuda? <b>Ajudar alguém próximo</b>, no pé da mesma página, abre o RustDesk: digite o ID da outra pessoa e depois a senha que ela dita para você.</p>
+      <p>Esta página não aparece na conta de uma criança. Nela, o RustDesk só abre se um responsável o marcou entre os aplicativos da criança. Com <b>Aplicativos aprovados por um responsável</b> desativado, uma criança o abre como qualquer outro aplicativo instalado. O RustDesk fica instalado para a próxima vez: para removê-lo, veja <a href="../apps/#remove">Remover um aplicativo</a>.</p>
+      <details class="switch expert">
+        <summary><strong>Para usuários experientes</strong></summary>
+        <div>
+          <div class="code">
+            <pre tabindex="0"><code>flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk</code></pre>
+            <button type="button" class="copy" data-copy>Copiar</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
       <h2 id="help">Obter ajuda</h2>
       <p>Abra a <b>Central de controle</b> e depois <b>Obter ajuda</b> em <b>Quando algo dá errado</b>:</p>
       <ul>
@@ -331,6 +364,7 @@ ujust toggle-updates</code></pre>
         <figcaption>Obter ajuda, na Central de controle. <a class="enlarge" href="../../../img/guide/get-help.webp">Ampliar a imagem</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Alguém próximo também pode ver a sua tela e orientar você: veja <a href="#remote-help">Receber ajuda de alguém próximo</a>.</p>
     </section>
 
     <section class="block">

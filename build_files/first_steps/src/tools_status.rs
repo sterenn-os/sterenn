@@ -64,6 +64,9 @@ impl App {
                 .summary()
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Help | Tool::Advanced | Tool::Picture | Tool::Phone => Summary::Unknown,
+            // (never on a child's account)
+            Tool::RemoteHelp if !tools_account::offered(tool) => Summary::Hidden,
+            Tool::RemoteHelp => self.remote.summary(),
             // For every adult, when the app is there (tools_account::offered);
             // a parent sees the children's requests waiting
             Tool::Parental => {

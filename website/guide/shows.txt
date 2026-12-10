@@ -72,5 +72,6 @@ settings                 Appearance; Dark theme; Sterenn Dark
 settings-accessibility   Accessibility; Magnifier; High contrast; Invert colors
 tools-repair             Repair; Apps that come with Sterenn OS; The Sterenn OS look; All desktop settings
 tools-help               Get help; Read the guide; Ask a question; Report a problem
+tools-remote-help        Get help from someone close; Receive help; Only with someone you know; How it works; Help someone close
 tools-advanced           For experienced users; Show technical details; Get new features early
 tools-overview           Your computer; Rename; Update; Install apps; Protect your files; What's inside
