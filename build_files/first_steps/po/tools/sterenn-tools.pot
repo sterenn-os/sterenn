@@ -2995,3 +2995,93 @@ msgstr ""
 msgid "Automatic updates are off"
 msgstr ""
 
+
+msgid "Get help from someone close"
+msgstr ""
+
+msgid "Someone you trust sees your screen from afar and guides you, for the time of a call."
+msgstr ""
+
+msgid "Someone you trust sees your screen and guides you"
+msgstr ""
+
+msgid "Receive help"
+msgstr ""
+
+msgid "Your helper sees your screen only while the help lasts."
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Only with someone you know"
+msgstr ""
+
+msgid "No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up."
+msgstr ""
+
+msgid "Call your helper"
+msgstr ""
+
+msgid "On the phone: you talk to each other during the help."
+msgstr ""
+
+msgid "Your helper installs RustDesk"
+msgstr ""
+
+msgid "Free, for Windows, Mac, Linux, Android and iPhone: rustdesk.com."
+msgstr ""
+
+msgid "Read out the ID and the password"
+msgstr ""
+
+msgid "RustDesk shows them after “Start”. The password works only once."
+msgstr ""
+
+msgid "Help someone close"
+msgstr ""
+
+msgid "Are you the one helping? RustDesk shows you their screen."
+msgstr ""
+
+msgid "Open RustDesk"
+msgstr ""
+
+msgid "RustDesk is open"
+msgstr ""
+
+msgid "Its window shows this computer’s ID and one-time password: read them out to your helper."
+msgstr ""
+
+msgid "Stop the help"
+msgstr ""
+
+msgid "Next steps"
+msgstr ""
+
+msgid "Your helper types the ID, then the password"
+msgstr ""
+
+msgid "In RustDesk, on their computer or phone."
+msgstr ""
+
+msgid "Accept sharing the screen"
+msgstr ""
+
+msgid "The computer asks you when your helper connects."
+msgstr ""
+
+msgid "Keep your passwords to yourself"
+msgstr ""
+
+msgid "Your helper sees what is on the screen. Bank, mail: log in to them after the help."
+msgstr ""
+
+msgid "Stop whenever you want"
+msgstr ""
+
+msgid "“Stop the help” closes RustDesk and cuts it at once. The password no longer works."
+msgstr ""
+
+msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
+msgstr ""

@@ -33,6 +33,9 @@ pub enum Tool {
     Rollback,
     Repair,
     Help,
+    /// Someone close sees the screen, with RustDesk (tools_remote.rs); not
+    /// on a child's account
+    RemoteHelp,
     Advanced,
 }
 
@@ -107,7 +110,7 @@ impl Section {
                 Tool::Battery,
                 Tool::Nvidia,
             ],
-            Section::Trouble => &[Tool::Rollback, Tool::Repair, Tool::Help],
+            Section::Trouble => &[Tool::Rollback, Tool::Repair, Tool::Help, Tool::RemoteHelp],
             Section::Advanced => &[Tool::Advanced],
         }
     }
@@ -157,7 +160,7 @@ impl Section {
 }
 
 impl Tool {
-    pub const ALL: [Tool; 21] = [
+    pub const ALL: [Tool; 22] = [
         Tool::Update,
         Tool::Apps,
         Tool::WebApps,
@@ -178,6 +181,7 @@ impl Tool {
         Tool::Rollback,
         Tool::Repair,
         Tool::Help,
+        Tool::RemoteHelp,
         Tool::Advanced,
     ];
 
@@ -204,6 +208,7 @@ impl Tool {
             Tool::Rollback => "rollback",
             Tool::Repair => "repair",
             Tool::Help => "help",
+            Tool::RemoteHelp => "remote-help",
             Tool::Advanced => "advanced",
         }
     }
@@ -317,6 +322,11 @@ impl Tool {
                 "Find answers, ask a question, or tell us what goes wrong.",
                 "The guide, a question to ask, a problem to report",
             ),
+            Tool::RemoteHelp => (
+                "Get help from someone close",
+                "Someone you trust sees your screen from afar and guides you, for the time of a call.",
+                "Someone you trust sees your screen and guides you",
+            ),
             Tool::Advanced => (
                 "For experienced users",
                 "Nothing here is needed day to day. Useful when you know what you are doing.",
@@ -355,6 +365,7 @@ impl Tool {
             // (the wrench and screwdriver are When something is wrong's)
             Tool::Repair => "view-refresh-symbolic",
             Tool::Help => "help-browser-symbolic",
+            Tool::RemoteHelp => "preferences-desktop-remote-desktop-symbolic",
             Tool::Advanced => "utilities-terminal-symbolic",
         }
     }
@@ -382,6 +393,7 @@ impl Tool {
             Tool::Parental => "docs/parental/",
             Tool::Repair => "docs/troubleshooting/#repair",
             Tool::Help => "docs/troubleshooting/#help",
+            Tool::RemoteHelp => "docs/troubleshooting/#remote-help",
             Tool::Advanced => "docs/advanced/",
         }
     }

@@ -186,6 +186,12 @@ pub fn texts() -> Vec<&'static str> {
 
 /// "How it works": a heading, then the steps, numbered
 pub fn view<'a, M: Clone + 'static>(steps: Steps) -> Element<'a, M> {
+    view_under("How it works", steps)
+}
+
+/// The same under another heading (what comes next, once a tool is at
+/// work)
+pub fn view_under<'a, M: Clone + 'static>(heading: &'static str, steps: Steps) -> Element<'a, M> {
     let cosmic_theme::Spacing {
         space_xxs, space_s, ..
     } = theme::spacing();
@@ -202,7 +208,7 @@ pub fn view<'a, M: Clone + 'static>(steps: Steps) -> Element<'a, M> {
     widget::column::with_capacity(2)
         .spacing(space_xxs)
         .push(
-            text::heading(tr("How it works"))
+            text::heading(tr(heading))
                 .apply(widget::container)
                 .padding([space_xxs, 0, 0, 0]),
         )

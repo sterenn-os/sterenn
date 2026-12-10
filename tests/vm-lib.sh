@@ -775,6 +775,7 @@ desktop_tour() {
         "06-tools-repair|/usr/libexec/sterenn-tools --tool repair" \
         "06-tools-advanced|${stable}/usr/libexec/sterenn-tools --tool advanced" \
         "06-tools-help|/usr/libexec/sterenn-tools --tool help" \
+        "06-tools-remote-help|/usr/libexec/sterenn-tools --tool remote-help" \
         "06-tools-failure|STERENN_TOOLS_PREVIEW=failure /usr/libexec/sterenn-tools --tool space" \
         "06-tools-developer|STERENN_TOOLS_PREVIEW=developer-tools /usr/libexec/sterenn-tools --tool apps" \
         "06-tools-games|STERENN_TOOLS_PREVIEW=games /usr/libexec/sterenn-tools --tool apps" \

@@ -134,6 +134,32 @@ On a computer with Secure Boot, the NVIDIA driver loads only once allowed. Open 
 
 Installed the standard edition on a computer with an NVIDIA card? The same page offers the NVIDIA edition: click **Use it**.
 
+## Get help from someone close {#remote-help | Help from someone close}
+Someone you trust can see your screen from afar and guide you, for the time of a phone call, with RustDesk, a free and open source app. Nothing runs outside of the help: the page starts RustDesk, and stops it.
+
+1. Call the person who will help you, and ask them to install RustDesk: it is free for Windows, Mac, Linux, Android and iPhone, at rustdesk.com.
+2. Open **Control Center**, then **Get help from someone close** in **When something is wrong**, and click **Start**. The first time, RustDesk is installed: it takes a few minutes. On an account that is not an administrator's, the password of a parent or an administrator is asked that once.
+3. RustDesk's window shows this computer's **ID** and a **One-time Password**: read them out. Your helper types them in RustDesk.
+4. The computer asks which screen to share: accept. Your helper now sees your screen, and can use the mouse and the keyboard.
+5. Done? Click **Stop the help**: RustDesk closes and the connection is cut at once. The password no longer works.
+
+!shot remote-help | Get help from someone close: Receive help with its Start button, Only with someone you know, the three steps of How it works, and Help someone close with Open RustDesk. | Get help from someone close, in Control Center.
+
+> warn: **Only with someone you know**. No company calls you to fix your computer. If a stranger asks you to open this page, or for the ID or the password, hang up. While the help lasts, your helper sees everything on the screen: log in to your bank or your mail after the help.
+
+RustDesk's public servers put the two computers in touch, and the connection is encrypted from end to end.
+
+Are you the one helping? **Help someone close**, at the foot of the same page, opens RustDesk: type the other person's ID, then the password they read out to you.
+
+This page is not on a child's account. There, RustDesk opens only if a parent ticked it among the child's apps. With **Applications validated by a parent** turned off, a child opens it like any other installed app. RustDesk stays installed for the next time: to remove it, see [Remove an app](../apps/#remove).
+
+::: expert
+```
+flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk
+```
+:::
+
 ## Get help {#help | Get help}
 Open **Control Center**, then **Get help** in **When something is wrong**:
 
@@ -143,6 +169,8 @@ Open **Control Center**, then **Get help** in **When something is wrong**:
 - **Report a problem**: see below.
 
 !shot get-help | Get help: the guide and the first steps tour, then Ask a question and Report a problem. | Get help, in Control Center.
+
+Someone close can also see your screen and guide you: see [Get help from someone close](#remote-help).
 
 ## Report a problem {#report | Report a problem}
 1. On the computer with the problem, open **Control Center**, then **Get help** in **When something is wrong**.

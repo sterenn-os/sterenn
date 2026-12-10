@@ -113,6 +113,7 @@ show parts of several.
 | | In Settings: Displays, Sound, Bluetooth (with an adapter), Mouse and keyboard | Open COSMIC Settings' pages (`tools_menu.rs`) |
 | When something is wrong | Go back, Repair | `updates_rollback.rs`, `more.rs` |
 | | Get help; its AI assistant (technical details shown, not on a child's account, x86_64 with Homebrew) | `help.rs`, `ai.rs` |
+| | Get help from someone close: RustDesk (Flathub, installed for everyone at its first use), started for the time of a call and stopped from the page; its own window shows the ID and the one-time password (not on a child's account) | `tools_remote.rs` |
 | | First steps again | Opens the first steps tour |
 | For experienced users (not on a child's account: neither in the menu nor in the search) | Technical details, update channel, an older version, firmware settings | `tools_details.rs`, `updates_page.rs`, `more.rs`, `tools_account.rs` |
 | Settings | Opens COSMIC Settings (the page shown stays) | `tools_menu.rs` |

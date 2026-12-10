@@ -68,6 +68,7 @@ settings-accessibility settings-accessibility   window
 # When something is wrong, experienced users
 repair               tools-repair               page
 get-help             tools-help                 page
+remote-help          tools-remote-help          page
 experienced          tools-advanced             page
 
 # Why and Screenshots pages: the windows the guide does not show
@@ -79,6 +80,7 @@ update-window        updates                    window
 go-back-window       tools-rollback             window
 free-up-space-window tools-space                window
 whats-inside         tools-inside               window
+remote-help-window   tools-remote-help          window
 install-apps-window  tools-software             window
 repair-window        tools-repair               window
 change-computers-window tools-transfer          window

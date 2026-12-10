@@ -106,6 +106,7 @@
               <li><a href="#slow">Langsamer Computer</a></li>
               <li><a href="#no-updates">Updates</a></li>
               <li><a href="#nvidia">NVIDIA</a></li>
+              <li><a href="#remote-help">Hilfe von Vertrauten</a></li>
               <li><a href="#help">Hilfe erhalten</a></li>
               <li><a href="#report">Ein Problem melden</a></li>
             </ul>
@@ -317,6 +318,38 @@ ujust toggle-updates</code></pre>
     </section>
 
     <section class="block">
+      <h2 id="remote-help">Hilfe von Vertrauten holen</h2>
+      <p>Eine Vertrauensperson kann Ihren Bildschirm aus der Ferne sehen und Sie anleiten, solange Sie telefonieren, mit RustDesk, einer freien und kostenlosen App. Außerhalb der Hilfe läuft nichts: Die Seite startet RustDesk und beendet es.</p>
+      <ol class="do">
+        <li>Rufen Sie die Person an, die Ihnen hilft, und bitten Sie sie, RustDesk zu installieren: Es ist kostenlos für Windows, Mac, Linux, Android und iPhone, auf rustdesk.com.</li>
+        <li>Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>Hilfe von Vertrauten holen</b> unter <b>Wenn etwas nicht stimmt</b>, und klicken Sie auf <b>Starten</b>. Beim ersten Mal wird RustDesk installiert: Das dauert ein paar Minuten. Bei einem Konto ohne Administratorrechte wird dafür einmal das Passwort eines Elternteils oder Administrators abgefragt.</li>
+        <li>Das Fenster von RustDesk zeigt die <b>ID</b> dieses Computers und ein <b>Einmalpasswort</b>: Geben Sie beides durch. Ihre Vertrauensperson gibt sie in RustDesk ein.</li>
+        <li>Der Computer fragt, welcher Bildschirm geteilt werden soll: Stimmen Sie zu. Ihre Vertrauensperson sieht jetzt Ihren Bildschirm und kann Maus und Tastatur benutzen.</li>
+        <li>Fertig? Klicken Sie auf <b>Hilfe beenden</b>: RustDesk schließt sich, und die Verbindung wird sofort getrennt. Das Passwort gilt dann nicht mehr.</li>
+      </ol>
+      <!-- shot:remote-help -->
+      <figure class="shot">
+        <img src="../../../img/guide/remote-help.webp" loading="lazy" alt="Hilfe von Vertrauten holen: Hilfe bekommen mit der Schaltfläche Starten, Nur mit jemandem, den Sie kennen, die drei Schritte von So funktioniert es, und Vertrauten helfen mit RustDesk öffnen.">
+        <figcaption>Hilfe von Vertrauten holen, im Kontrollzentrum. <a class="enlarge" href="../../../img/guide/remote-help.webp">Bild vergrößern</a></figcaption>
+      </figure>
+      <!-- /shot -->
+      <p class="note warn"><strong>Nur mit jemandem, den Sie kennen</strong>. Kein Unternehmen ruft Sie an, um Ihren Computer zu reparieren. Bittet ein Fremder Sie, diese Seite zu öffnen, oder fragt er nach der ID oder dem Passwort, legen Sie auf. Während der Hilfe sieht Ihre Vertrauensperson alles, was auf dem Bildschirm angezeigt wird: Melden Sie sich erst nach der Hilfe bei Ihrer Bank oder Ihrem E-Mail-Konto an.</p>
+      <p>Die öffentlichen Server von RustDesk bringen die beiden Computer zusammen, und die Verbindung ist Ende-zu-Ende-verschlüsselt.</p>
+      <p>Sie helfen jemandem? <b>Vertrauten helfen</b>, unten auf derselben Seite, öffnet RustDesk: Geben Sie die ID der anderen Person ein, dann das Passwort, das sie Ihnen durchgibt.</p>
+      <p>Diese Seite gibt es auf dem Konto eines Kindes nicht. Dort öffnet sich RustDesk nur, wenn ein Elternteil es unter den Apps des Kindes angehakt hat. Ist <b>Von Eltern freigegebene Apps</b> ausgeschaltet, öffnet ein Kind es wie jede andere installierte App. RustDesk bleibt für das nächste Mal installiert: Zum Entfernen siehe <a href="../apps/#remove">Eine App entfernen</a>.</p>
+      <details class="switch expert">
+        <summary><strong>Für Erfahrene</strong></summary>
+        <div>
+          <div class="code">
+            <pre tabindex="0"><code>flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk</code></pre>
+            <button type="button" class="copy" data-copy>Kopieren</button>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="block">
       <h2 id="help">Hilfe erhalten</h2>
       <p>Öffnen Sie das <b>Kontrollzentrum</b> und dann <b>Hilfe erhalten</b> unter <b>Wenn etwas nicht stimmt</b>:</p>
       <ul>
@@ -331,6 +364,7 @@ ujust toggle-updates</code></pre>
         <figcaption>Hilfe erhalten, im Kontrollzentrum. <a class="enlarge" href="../../../img/guide/get-help.webp">Bild vergrößern</a></figcaption>
       </figure>
       <!-- /shot -->
+      <p>Eine Vertrauensperson kann auch Ihren Bildschirm sehen und Sie anleiten: siehe <a href="#remote-help">Hilfe von Vertrauten holen</a>.</p>
     </section>
 
     <section class="block">
