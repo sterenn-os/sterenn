@@ -25,7 +25,7 @@ vm_install "${IMAGE}" "${TARGET_IMGREF}"
 # A second, empty disk for Other disks (disks_prepare in vm-lib.sh). The
 # SPICE channel of spice-vdagent, as GNOME Boxes and virt-manager give their
 # virtual machines, and a VNC server to resize the "window" through
-# (window_size_checks in vm-lib.sh). A tablet to click on the panel (pointer
+# (login_screen_size_checks and window_size_checks in vm-lib.sh). A tablet to click on the panel (pointer
 # in vm-lib.sh). A sound card that plays to nothing (sound_checks).
 truncate -s 1G "${WORK}/data.raw"
 # shellcheck disable=SC2054 # QEMU options are comma-separated
@@ -256,6 +256,9 @@ if (( errors == 0 )) && [[ "${BOOT_TEST:-full}" == short ]]; then
     vm_check_crashes boot || errors=1
     demo_journal
 elif (( errors == 0 )); then
+    # The login screen follows the virtual machine's window, as the desktop
+    # does (window_size_checks, later)
+    login_screen_size_checks || errors=1
     disks_prepare || errors=1
     desktop_tour || { echo "::error::The test user could not log in to a COSMIC session"; errors=1; }
     # A new account: its first login and Firefox must be right (vm-lib.sh)

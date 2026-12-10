@@ -1452,19 +1452,29 @@ display_checks() {
     return "${failed}"
 }
 
-window_size_checks() {
-    local failed=0 agent port now
-    problem() { echo "::error::Window size: $*"; failed=1; }
-    # The SPICE agent of the session, connected through its system daemon
-    wait_for 30 "pgrep -u ${DEMO_USER} -x spice-vdagent" \
-        || problem "spice-vdagent does not run in the test user's session"
+# The SPICE agent of a session runs, connected through its system daemon,
+# which then opens the SPICE channel: SPICE clients only send the window size
+# to a virtual machine whose agent is connected.
+# Usage: spice_agent_check <user> <whose session, for the errors>
+#   Returns 1 (with an error) when not
+spice_agent_check() {
+    local user="$1" whose="$2" agent port
+    wait_for 30 "pgrep -u ${user} -x spice-vdagent" \
+        || { echo "::error::Window size: spice-vdagent does not run in ${whose}"; return 1; }
     port="$(vm 'readlink -f /dev/virtio-ports/com.redhat.spice.0')" || port=""
     agent="$(vm 'pgrep -o -x spice-vdagentd')" || agent=""
     if [[ -z "${port}" || -z "${agent}" ]] \
         || ! wait_for 30 "ls -l /proc/${agent}/fd | grep -q ' ${port}\$'"; then
-        problem "spice-vdagentd did not open the SPICE channel (${port:-no port}), so SPICE clients would not send the window size"
+        echo "::error::Window size: spice-vdagentd did not open the SPICE channel (${port:-no port}) for ${whose}, so SPICE clients would not send the window size"
         vm 'journalctl -b --no-pager -o cat -u spice-vdagentd; journalctl -b --no-pager -o cat -t spice-vdagent' || true
+        return 1
     fi
+}
+
+window_size_checks() {
+    local failed=0 now
+    problem() { echo "::error::Window size: $*"; failed=1; }
+    spice_agent_check "${DEMO_USER}" "the test user's session" || failed=1
     vm "pgrep -u ${DEMO_USER} -f '/usr/libexec/sterenn-vm-display\$'" >/dev/null \
         || problem "sterenn-vm-display does not run in the test user's session"
     now="$(screen_size)"
@@ -1492,6 +1502,47 @@ window_size_checks() {
     if (( failed )); then
         vm 'cat /tmp/sterenn-vm-display.log; ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} wlr-randr" || true
+    fi
+    return "${failed}"
+}
+
+# The login screen follows the window too: its session runs the SPICE agent
+# and sterenn-vm-display (sterenn-greeter-session). The window is resized,
+# then the screen is given another size, as the login screen does with the
+# size the picked account last had: it must come back to the window's size.
+# Returns 1 when something is wrong; ends at the starting size.
+login_screen_size_checks() {
+    local failed=0 agent env screen restored now
+    problem() { echo "::error::Login screen size: $*"; failed=1; }
+    spice_agent_check cosmic-greeter "the login screen's session" || failed=1
+    agent="$(vm "pgrep -o -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'")" \
+        || { problem "sterenn-vm-display does not run in the login screen's session"; return 1; }
+    now="$(resize_window 1600x900 20)" \
+        || problem "the login screen stays at ${now} when the window is 1600x900"
+    screenshot login-screen-resized
+    now="$(resize_window "${WINDOW_SIZE}" 20)" \
+        || problem "the login screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
+
+    # Another size, as the login screen sets it, in its session
+    env="$(vm "tr '\\0' '\\n' < /proc/${agent}/environ | grep -E '^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR)=' | tr '\\n' ' '")" || env=""
+    screen="$(vm "ls /sys/class/drm | sed -n 's/^card[0-9]*-\\(Virtual-[0-9]*\\)\$/\\1/p' | head -n 1")" || screen=""
+    restore_count() {
+        vm "journalctl -b --no-pager -o cat -t sterenn-vm-display | grep -c ': ${WINDOW_SIZE}\$'" || true
+    }
+    sleep 2
+    restored="$(restore_count)"
+    if [[ "${env}" != *WAYLAND_DISPLAY=* || -z "${screen}" ]] \
+        || ! vm "runuser -u cosmic-greeter -- env ${env} wlr-randr --output ${screen} --custom-mode 1280x720"; then
+        problem "could not give the login screen another size (${screen:-no screen}, ${env:-no session})"
+    else
+        sleep 5
+        now="$(screen_size)"
+        [[ "${now}" == "${WINDOW_SIZE}" && "$(restore_count)" -gt "${restored}" ]] \
+            || problem "the login screen stays at ${now:-an unknown size} when given 1280x720 in a ${WINDOW_SIZE} window"
+    fi
+    if (( failed )); then
+        vm 'journalctl -b --no-pager -o cat -t sterenn-vm-display; ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
+        [[ -z "${env}" ]] || vm "runuser -u cosmic-greeter -- env ${env} wlr-randr" || true
     fi
     return "${failed}"
 }

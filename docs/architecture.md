@@ -338,7 +338,8 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
-| `sterenn-vm-display` | The session, in a virtual machine | The screen follows the size of the window |
+| `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
+| `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |
 | `luks-tpm2-autounlock` | `ujust toggle-tpm2` | Checks before unlocking the disk with the TPM |
 | `sterenn-reset-password` (`iso_files/welcome/`) | The live session | A new password for an account of the installed system |

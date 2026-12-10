@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# The login screen, as its compositor starts it (cosmic-greeter-start, changed
+# in build_files/23-greeter.sh). In a virtual machine, its screen follows the
+# size of the window as a session's does: the SPICE agent brings that size
+# from GNOME Boxes and virt-manager (without an agent connected, they do not
+# send it), and sterenn-vm-display sets it. Both end with the login screen.
+set -uo pipefail
+
+if systemd-detect-virt --vm --quiet && compgen -G '/sys/class/drm/card*-Virtual-*' >/dev/null; then
+    if [[ -e /dev/virtio-ports/com.redhat.spice.0 ]]; then
+        setpriv --pdeathsig TERM -- spice-vdagent -x </dev/null &
+    fi
+    setpriv --pdeathsig TERM -- systemd-cat --identifier=sterenn-vm-display \
+        /usr/libexec/sterenn-vm-display --login-screen </dev/null &
+fi
+
+# The same process, so they still end with it
+exec cosmic-greeter "$@"

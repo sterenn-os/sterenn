@@ -38,3 +38,16 @@ sed -e 's|^command = "cosmic-greeter-start"$|command = "/usr/libexec/sterenn-oth
 cat /usr/share/sterenn/greetd/switch-user.toml
 grep -qx 'switch = false' /usr/share/sterenn/greetd/switch-user.toml
 grep -qx 'command = "/usr/libexec/sterenn-other-login-screen"' /usr/share/sterenn/greetd/switch-user.toml
+
+# The login screen's compositor runs /usr/libexec/sterenn-greeter-session in
+# place of cosmic-greeter: the login screen, plus in a virtual machine what
+# makes its screen follow the window. Both greetd configurations above go
+# through this script.
+start="$(command -v cosmic-greeter-start)"
+cat "${start}"
+if [ "$(grep -cE 'cosmic-comp cosmic-greeter([[:space:]]|$)' "${start}")" != 1 ]; then
+    echo "${start} no longer starts cosmic-comp with cosmic-greeter on one line: adapt sterenn-greeter-session" >&2
+    exit 1
+fi
+sed -i -E 's#cosmic-comp cosmic-greeter([[:space:]]|$)#cosmic-comp /usr/libexec/sterenn-greeter-session\1#' "${start}"
+grep -q 'cosmic-comp /usr/libexec/sterenn-greeter-session' "${start}"

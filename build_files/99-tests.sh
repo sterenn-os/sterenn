@@ -750,6 +750,10 @@ rpm -q spice-vdagent qemu-guest-agent wlr-randr
 test -x /usr/libexec/sterenn-vm-display
 grep -qx 'Exec=/usr/libexec/sterenn-vm-display' \
     /etc/xdg/autostart/io.github.sterenn_os.VmDisplay.desktop
+# and the login screen's (build_files/23-greeter.sh)
+test -x /usr/libexec/sterenn-greeter-session
+grep -q 'cosmic-comp /usr/libexec/sterenn-greeter-session' "$(command -v cosmic-greeter-start)"
+command -v setpriv systemd-cat spice-vdagent
 
 # Backups (Déjà Dup, build_files/30-packages.sh): the package starts its
 # monitor at login in every desktop, which runs the automatic backups
