@@ -12,9 +12,9 @@ lead: Deixe o computador com a sua cara: o visual, o idioma e o teclado.
 6. **Disposição**: **Painel e dock**, como no Mac, ou **Barra embaixo**, como no Windows.
 7. **Painel e dock sempre visíveis**: desativado, eles se escondem quando uma janela os cobre.
 
-!shot make-it-yours | Do seu jeito: a sua imagem, o papel de parede, o tamanho da exibição, o tema, escuro ou claro, duas disposições para escolher e um link para mais nas Configurações. | Do seu jeito, na Central de controle.
+!shot make-it-yours | Do seu jeito: a sua imagem, o papel de parede, o tamanho da exibição, o tema, escuro ou claro, e duas disposições para escolher. | Do seu jeito, na Central de controle.
 
-A cor de destaque, as fontes e mais estão nas **Configurações**: clique em **Mais nas Configurações**, abaixo da lista.
+A cor de destaque, as fontes e mais estão nas **Configurações**, a última entrada do menu.
 
 !shot settings | As Configurações, Aparência: Estilo escuro ou Estilo claro, depois os temas em imagens, com Sterenn Dark escolhido. | A aparência, nas Configurações.
 
