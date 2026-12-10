@@ -274,8 +274,8 @@ const MARK: &str = "X-Sterenn-Parental=true";
 
 /// Hides from a child's launcher the applications not allowed (None: all
 /// shown), with launchers of the same id in its own applications
-/// (~/.local/share/applications), which take precedence
-pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) {
+/// (~/.local/share/applications), which take precedence; their ids
+pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) -> BTreeSet<String> {
     let hidden: BTreeSet<&str> = match allowed {
         Some(allowed) => apps
             .iter()
@@ -301,7 +301,7 @@ pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) {
         }
     }
     if hidden.is_empty() {
-        return;
+        return BTreeSet::new();
     }
     let _ = std::fs::create_dir_all(dir);
     for app in apps.iter().filter(|app| hidden.contains(app.id.as_str())) {
@@ -319,6 +319,7 @@ pub fn hide(dir: &Path, apps: &[App], allowed: Option<&BTreeSet<String>>) {
             eprintln!("{}: {error}", path.display());
         }
     }
+    hidden.into_iter().map(str::to_owned).collect()
 }
 
 fn is_ours(path: &Path) -> bool {
@@ -394,11 +395,15 @@ mod tests {
             app("mine", None, None),
         ];
         let allowed: BTreeSet<String> = ["a".to_owned()].into();
-        hide(&dir, &apps, Some(&allowed));
+        // (the child's own launcher too: its app is not allowed either)
+        assert_eq!(
+            hide(&dir, &apps, Some(&allowed)),
+            ["b".to_owned(), "mine".to_owned()].into()
+        );
         assert!(!dir.join("a.desktop").exists());
         assert!(is_ours(&dir.join("b.desktop")));
         assert!(!is_ours(&dir.join("mine.desktop")));
-        hide(&dir, &apps, None);
+        assert!(hide(&dir, &apps, None).is_empty());
         assert!(!dir.join("b.desktop").exists());
         assert!(dir.join("mine.desktop").exists());
         let _ = std::fs::remove_dir_all(&dir);

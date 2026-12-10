@@ -99,11 +99,13 @@ pub(super) fn agent() {
                 0,
                 home.join(".local/share/flatpak/exports/share/applications"),
             );
-            parental_apps::hide(
+            let hidden_apps = parental_apps::hide(
                 &applications,
                 &parental_apps::installed_in(&dirs, &lang),
                 allowed.as_ref(),
             );
+            // ... and out of its dock (pinned, a blank icon)
+            parental_dock::follow(&hidden_apps);
             hidden = Some(allowed);
         }
         rounds = rounds.wrapping_add(1);
