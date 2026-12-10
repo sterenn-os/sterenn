@@ -2709,9 +2709,10 @@ parental_time_up_checks() {
     declare -F set_used demo_rules >/dev/null || return 1
 
     # The applications for school (parental_school.rs): once the time is up,
-    # the session stays open with them only; the others are asked to quit.
-    # (After the window size checks: not a picture for the website.)
-    local app
+    # the session stays open with them only; the others are asked to quit,
+    # hidden and taken out of the dock (parental_dock.rs: pinned, a blank
+    # icon). (After the window size checks: not a picture for the website.)
+    local app dock="/home/${DEMO_USER}/.config/cosmic/com.system76.CosmicAppList/v1/favorites"
     for app in cosmic-edit cosmic-term; do
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${app} >/dev/null 2>&1 </dev/null" \
             || problem "could not open ${app} in the test user's session"
@@ -2732,8 +2733,20 @@ parental_time_up_checks() {
             vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g '${DEMO_USER}: stopped '" \
                 | tail -n 6 || true
         fi
+        if ! wait_for 30 "grep -qF '\"com.system76.CosmicEdit\"' ${dock} \
+                && ! grep -qE '\"(org.mozilla.firefox|io.github.sterenn_os.Tools)\"' ${dock}"; then
+            problem "the applications hidden once the time is up stay in the dock"
+            vm "cat ${dock}" || true
+        fi
         sleep 3
         screenshot "${SHOTS}/09-parental-school"
+        # More time: they are back, at their places (Control Center first)
+        set_used 320
+        if ! wait_for 30 "sed -n 2p ${dock} | grep -qF '\"io.github.sterenn_os.Tools\"' \
+                && grep -qF '\"org.mozilla.firefox\"' ${dock}"; then
+            problem "the applications allowed again did not come back to the dock"
+            vm "cat ${dock}" || true
+        fi
     else
         problem "the service did not leave only the applications for school when the time was up"
         vm '/usr/libexec/sterenn-parental-daemon status' || true
