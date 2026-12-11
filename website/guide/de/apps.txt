@@ -81,7 +81,7 @@ In **Apps installieren** bietet **Spiele** Steam und Heroic (für Epic Games, GO
 Ein Gamepad, per USB angeschlossen oder per Bluetooth gekoppelt, funktioniert in den meisten Spielen sofort.
 
 ::: expert
-Kommandozeilenwerkzeuge installieren Sie mit Homebrew, und Pakete für eine andere Linux-Distribution laufen mit Distrobox in einem Container: siehe [Für Erfahrene](../advanced/#homebrew).
+Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine andere Linux-Distribution laufen mit Distrobox in einem Container: siehe [Für Erfahrene](../advanced/#homebrew).
 :::
 
 related:
