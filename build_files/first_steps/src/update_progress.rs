@@ -4,9 +4,10 @@
 // copies bootc's progress, JSON lines written to its --progress-fd, to
 // PROGRESS. Each line is an event: "ProgressBytes" while the image is
 // downloaded (task "pulling": bytes and bytesTotal of what is left to
-// download), then "ProgressSteps" while it is imported and staged (and when
-// a pull is tried again, which is no step forward). Only the last complete
-// line matters. The file is removed when bootc ends.
+// download), then "ProgressSteps" while it is imported (task "importing",
+// one step) and staged (task "staging", three steps), and when a pull is
+// tried again, which is no step forward. Only the last complete line
+// matters. The file is removed when bootc ends.
 
 use crate::i18n::tr;
 use crate::units::size;
@@ -22,21 +23,34 @@ const FRESH: Duration = Duration::from_secs(60);
 pub const TEXTS: &[&str] = &[
     "Downloading the new version: {done} of {total} ({percent}%)",
     "Preparing the new version…",
+    "Downloading the new version",
+    "Preparing the new version",
+    "Step {} of {}",
+    "You can keep using the computer.",
+    "Starting the download…",
 ];
+
+/// Staging's steps, as bootc counts them (merging, bound images and
+/// deploying, cleaning up): the import's one comes before them
+const STAGING_STEPS: u64 = 3;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Progress {
     /// Bytes downloaded and to download
     Download { done: u64, total: u64 },
     /// Import and staging of the downloaded image, for the next restart:
-    /// steps done and total
-    Prepare { done: u64, total: u64 },
+    /// the step under way, from 1, and how many there are
+    Prepare { step: u64, steps: u64 },
 }
 
 impl Progress {
-    /// Share done, from 0 to 1 (None when unknown)
+    /// Share done, from 0 to 1 (None when unknown). A step under way counts
+    /// as not done, so that the bar never goes back.
     pub fn fraction(&self) -> Option<f32> {
-        let (Self::Download { done, total } | Self::Prepare { done, total }) = *self;
+        let (done, total) = match *self {
+            Self::Download { done, total } => (done, total),
+            Self::Prepare { step, steps } => (step.saturating_sub(1), steps),
+        };
         (total > 0).then(|| (done.min(total) as f64 / total as f64) as f32)
     }
 
@@ -117,10 +131,20 @@ fn parse(line: &str) -> Option<Progress> {
             done: number("bytes"),
             total: number("bytesTotal"),
         }),
-        "ProgressSteps" if event["task"] != "pulling" => Some(Progress::Prepare {
-            done: number("steps"),
-            total: number("stepsTotal"),
+        "ProgressSteps" if event["task"] == "importing" => Some(Progress::Prepare {
+            step: 1 + number("steps").min(1),
+            steps: 1 + STAGING_STEPS,
         }),
+        "ProgressSteps" if event["task"] != "pulling" => {
+            let total = match number("stepsTotal") {
+                0 => STAGING_STEPS,
+                total => total,
+            };
+            Some(Progress::Prepare {
+                step: (2 + number("steps")).min(1 + total),
+                steps: 1 + total,
+            })
+        }
         _ => None,
     }
 }
@@ -149,10 +173,26 @@ mod tests {
             }
         );
         assert_eq!(progress.fraction(), Some(0.75));
-        let steps = r#"{"type":"ProgressSteps","task":"staging","steps":1,"stepsTotal":2}"#;
+        // The import, then staging's three steps: four steps that only go
+        // forward
+        let prepare = |line: &str| match parse_last(line) {
+            Some(Progress::Prepare { step, steps }) => (step, steps),
+            other => panic!("{other:?}"),
+        };
+        let steps = |task: &str, steps: u64, total: u64| {
+            format!(
+                r#"{{"type":"ProgressSteps","task":"{task}","steps":{steps},"stepsTotal":{total}}}"#
+            )
+        };
+        assert_eq!(prepare(&steps("importing", 0, 1)), (1, 4));
+        assert_eq!(prepare(&steps("importing", 1, 1)), (2, 4));
+        assert_eq!(prepare(&steps("staging", 0, 3)), (2, 4));
+        assert_eq!(prepare(&steps("staging", 1, 3)), (3, 4));
+        assert_eq!(prepare(&steps("staging", 2, 3)), (4, 4));
+        assert_eq!(prepare(&steps("staging", 3, 3)), (4, 4));
         assert_eq!(
-            parse_last(steps),
-            Some(Progress::Prepare { done: 1, total: 2 })
+            Progress::Prepare { step: 3, steps: 4 }.fraction(),
+            Some(0.5)
         );
         // A pull tried again: still the download
         let retry = r#"{"type":"ProgressSteps","task":"pulling","id":"pull-retry","steps":1,"stepsTotal":3}"#;

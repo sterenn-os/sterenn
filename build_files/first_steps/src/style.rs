@@ -13,7 +13,7 @@ use std::sync::Mutex;
 
 // One of several texts in the same place, as high as the tallest: what
 // explains the choice picked changes, and what is under it does not move
-pub use crate::one_of::one_of;
+pub use crate::one_of::{at_least, one_of};
 
 // The account pictures: read as discs, and the buttons to pick them
 #[path = "style_pictures.rs"]

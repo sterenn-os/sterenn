@@ -13,7 +13,7 @@ const ERROR: &str = "/run/sterenn/update-error";
 pub const TEXTS: &[&str] = &[
     GENUINE,
     "A new version is available",
-    "Download it now, or let the automatic update do it. It starts at the next restart.",
+    "Download it now, or let the automatic update do it.",
     "Download",
     "Download it when you want. It starts at the next restart.",
     "You are up to date. The version of {} stays set aside.",
@@ -107,8 +107,9 @@ impl Page {
         let found = status.new_version()?;
         let mut row = vec![
             state_icon("software-update-available-symbolic", true),
-            two_lines(
-                row_title(tr("A new version is available")).into(),
+            // (when it starts is said once it is downloaded)
+            status_text(
+                tr("A new version is available").to_owned(),
                 format!(
                     "{}. {}",
                     crate::when::version_full(&found.version),
@@ -116,14 +117,13 @@ impl Page {
                     if status.health == crate::updates_checked::Health::Off {
                         tr("Download it when you want. It starts at the next restart.")
                     } else {
-                        tr(
-                            "Download it now, or let the automatic update do it. It starts at the next restart.",
-                        )
+                        tr("Download it now, or let the automatic update do it.")
                     }
                 ),
             ),
         ];
-        // Downloading: the progress row under it says how far
+        // Downloading: the progress row takes its place once bootc says how
+        // far
         let mut command = None;
         if self.progress.is_none() {
             row.push(if self.busy == Some(Busy::Downloading) {

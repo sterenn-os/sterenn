@@ -2065,8 +2065,8 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "Non è stato possibile verificare l’autenticità dell’aggiornamento. Non è stato installato nulla."
 
 
-msgid "Download it now, or let the automatic update do it. It starts at the next restart."
-msgstr "Scaricala ora o lascia che se ne occupi l’aggiornamento automatico. Si avvia al prossimo riavvio."
+msgid "Download it now, or let the automatic update do it."
+msgstr "Scaricala ora o lascia che se ne occupi l’aggiornamento automatico."
 
 msgid "A new version is available"
 msgstr "È disponibile una nuova versione"
@@ -2888,9 +2888,6 @@ msgstr "Senza, chiunque trovi il disco può leggere i tuoi file."
 msgid "Yesterday at {}"
 msgstr "Ieri alle {}"
 
-msgid "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."
-msgstr "Puoi continuare a usare il computer. Lascia il disco collegato: se viene tolto, la copia riprenderà da dov’era."
-
 msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
 msgstr "I tuoi file com’erano in un giorno passato. Non viene modificato nulla: copi ciò che vuoi recuperare."
 
@@ -3086,6 +3083,27 @@ msgstr "«Interrompi l’aiuto» chiude RustDesk e stacca subito. La password no
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "aiuto a distanza, assistenza remota, controllo remoto, desktop remoto, condivisione dello schermo, condividere lo schermo, parente, famiglia, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Downloading the new version"
+msgstr "Download della nuova versione"
+
+msgid "Preparing the new version"
+msgstr "Preparazione della nuova versione"
+
+msgid "Step {} of {}"
+msgstr "Passo {} di {}"
+
+msgid "You can keep using the computer."
+msgstr "Puoi continuare a usare il computer."
+
+msgid "{}%"
+msgstr "{}%"
+
+msgid "Leave it plugged in during the copy."
+msgstr "Lascialo collegato durante la copia."
+
+msgid "Starting the download…"
+msgstr "Avvio del download…"
 
 msgid "Large display"
 msgstr "Schermo grande"

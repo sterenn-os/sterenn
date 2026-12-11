@@ -239,9 +239,137 @@ where
     .and_then(cosmic::iced::Task::done)
 }
 
+/// The words of work under way, for the translation check
+pub const PROGRESS_TEXTS: &[&str] = &["{}%", "about {} min left", "about {} h left"];
+
+/// The text of the row that says where things stand, at the top of a page
+/// (Update, Protect your files, Get help from someone close): as high as a
+/// title and two lines of caption in every state, so that nothing under it
+/// moves when the state changes. An empty caption leaves the title alone.
+pub fn status_text<'a, M: 'static>(title: String, caption: String) -> Element<'a, M> {
+    let text = if caption.is_empty() {
+        row_title(title).width(Length::Fill).into()
+    } else {
+        two_lines(row_title(title).into(), caption)
+    };
+    crate::style::at_least(text, status_room())
+}
+
+/// Work under way in that row: its title, the bar, and its figures under
+/// it, the percentage first ("45% · 1.2 GB of 2.7 GB · about 3 min left")
+pub fn progress_text<'a, M: Clone + 'static>(
+    title: String,
+    share: f32,
+    figures: Vec<String>,
+) -> Element<'a, M> {
+    let lines = widget::column::with_capacity(3)
+        .spacing(theme::spacing().space_xxxs)
+        .push(row_title(title))
+        .push(
+            widget::progress_bar::determinate_linear(share.clamp(0.0, 1.0))
+                .width(Length::Fill)
+                .girth(6),
+        )
+        .push(dim_caption(figures.join(" · ")).wrapping(Wrapping::Word))
+        .width(Length::Fill);
+    crate::style::at_least(lines.into(), status_room())
+}
+
+/// A title and two lines of caption, never shown
+fn status_room<'a, M: 'static>() -> Element<'a, M> {
+    two_lines(row_title(" ").into(), " \n ".to_owned())
+}
+
+/// "45%", in the session language (rounded down: never 100% before the end)
+pub fn percent(share: f32) -> String {
+    let percent = (share.clamp(0.0, 1.0) * 100.0).floor() as u32;
+    fill(crate::i18n::tr("{}%"), &percent.to_string())
+}
+
+/// "about 3 min left", "about 2 h left"
+pub fn time_left(seconds: u64) -> String {
+    let minutes = seconds.div_ceil(60).max(1);
+    if minutes < 60 {
+        fill(crate::i18n::tr("about {} min left"), &minutes.to_string())
+    } else {
+        fill(
+            crate::i18n::tr("about {} h left"),
+            &minutes.div_ceil(60).to_string(),
+        )
+    }
+}
+
+/// How fast a download goes, from the first figures seen: the time left
+/// at that pace
+#[derive(Clone, Copy, Debug)]
+pub struct Pace {
+    since: std::time::Instant,
+    from: u64,
+}
+
+impl Pace {
+    /// The pace kept while the same download goes on (`done` grows), a new
+    /// one when it starts again (None: no download)
+    pub fn follow(pace: Option<Pace>, done: Option<u64>) -> Option<Pace> {
+        let done = done?;
+        match pace {
+            Some(pace) if pace.from <= done => Some(pace),
+            _ => Some(Pace {
+                since: std::time::Instant::now(),
+                from: done,
+            }),
+        }
+    }
+
+    /// Seconds left (None: too soon to say, or nothing came yet)
+    pub fn left(&self, done: u64, total: u64) -> Option<u64> {
+        seconds_left(
+            self.since.elapsed(),
+            done.saturating_sub(self.from),
+            total.saturating_sub(done),
+        )
+    }
+}
+
+/// Seconds left at the pace of `came` bytes in `elapsed`, said once the
+/// pace is known (ten seconds of figures)
+fn seconds_left(elapsed: std::time::Duration, came: u64, left: u64) -> Option<u64> {
+    if elapsed.as_secs() < 10 || came == 0 {
+        return None;
+    }
+    Some((left as f64 * elapsed.as_secs_f64() / came as f64).ceil() as u64)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::SettingToasts;
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn says_the_time_left_once_known() {
+        assert_eq!(seconds_left(Duration::from_secs(5), 100, 100), None);
+        assert_eq!(seconds_left(Duration::from_secs(20), 0, 100), None);
+        // 1 GB in 20 s, 3 GB left: a minute
+        assert_eq!(
+            seconds_left(Duration::from_secs(20), 1_000_000_000, 3_000_000_000),
+            Some(60)
+        );
+        if crate::i18n::language().is_none() {
+            assert_eq!(time_left(1), "about 1 min left");
+            assert_eq!(time_left(181), "about 4 min left");
+            assert_eq!(time_left(3540), "about 59 min left");
+            assert_eq!(time_left(3600), "about 1 h left");
+            assert_eq!(percent(0.999), "99%");
+        }
+    }
+
+    #[test]
+    fn a_new_download_starts_a_new_pace() {
+        let pace = Pace::follow(None, Some(500)).unwrap();
+        assert_eq!(Pace::follow(Some(pace), Some(800)).unwrap().from, 500);
+        assert_eq!(Pace::follow(Some(pace), Some(100)).unwrap().from, 100);
+        assert!(Pace::follow(Some(pace), None).is_none());
+    }
 
     #[test]
     fn a_setting_keeps_one_toast() {

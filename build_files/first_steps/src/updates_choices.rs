@@ -54,17 +54,14 @@ impl Page {
     pub(super) fn channel_rows<'a>(
         &'a self,
         status: &'a Status,
-        space_xxs: u16,
         space_s: u16,
     ) -> Option<Vec<Element<'a, Message>>> {
         let channel = status.channel()?;
         if channel == Channel::Pinned {
-            return self.paused_rows(status, true, space_xxs, space_s);
+            return self.paused_rows(status, true, space_s);
         }
-        let caption = if self.downloading() {
-            // With the progress bar under it, once the download starts
-            tr("Downloading the new version… This can take a few minutes.")
-        } else if channel == Channel::Dev {
+        // (while it switches, the download's row comes under it)
+        let caption = if channel == Channel::Dev {
             tr(
                 "You follow the dev channel, chosen in a terminal. Turn this off to go back to one tested update a week.",
             )
@@ -103,7 +100,7 @@ impl Page {
             Job::Early(!on).terminal(),
         )];
         if self.downloading() {
-            if let Some(row) = self.progress_row(space_xxs, space_s) {
+            if let Some(row) = self.progress_row(space_s) {
                 rows.push(row);
             }
         } else if let Some(staged) = status.staged.as_ref()

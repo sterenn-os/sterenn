@@ -30,10 +30,8 @@ pub const TEXTS: &[&str] = &[
     "The Family folder",
     "{} of {}",
     "Getting ready…",
-    "about {} min left",
-    "about {} h left",
     "Stop",
-    "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was.",
+    "Leave it plugged in during the copy.",
     "The family’s files are protected",
     "The backup drive is almost full",
     "{} left on “{}”: free up room on it, or choose a bigger drive.",
@@ -350,7 +348,7 @@ impl Page {
         };
         let mut items = vec![
             common::standing_icon(standing),
-            common::two_lines(common::row_title(title).into(), caption),
+            common::status_text(title, caption),
         ];
         items.extend(control);
         settings::section()
@@ -383,63 +381,36 @@ impl Page {
         } else {
             whose
         };
-        let progress = if state.total == 0 {
-            tr("Getting ready…").to_owned()
+        // (what to know meanwhile is on the drive's row)
+        let (share, figures) = if state.total == 0 {
+            (0.0, vec![tr("Getting ready…").to_owned()])
         } else {
-            let mut said = of(
-                crate::units::size(state.done),
-                crate::units::size(state.total),
-            );
-            if let Some(left) = state.left {
-                let minutes = left.div_ceil(60);
-                let left = if minutes < 60 {
-                    fill(tr("about {} min left"), &minutes.to_string())
-                } else {
-                    fill(tr("about {} h left"), &minutes.div_ceil(60).to_string())
-                };
-                said = format!("{said} · {left}");
-            }
-            said
+            let share = state.done as f32 / state.total as f32;
+            let mut figures = vec![
+                common::percent(share),
+                of(
+                    crate::units::size(state.done),
+                    crate::units::size(state.total),
+                ),
+            ];
+            figures.extend(state.left.map(common::time_left));
+            (share, figures)
         };
-        let share = if state.total == 0 {
-            0.0
-        } else {
-            (state.done as f32 / state.total as f32).min(1.0)
-        };
-        let lines = widget::column::with_capacity(5)
-            .spacing(2)
-            .push(common::row_title(title))
-            .push(dim_caption(part))
-            .push(widget::space::vertical().height(4))
-            .push(
-                widget::progress_bar::determinate_linear(share)
-                    .width(Length::Fill)
-                    .girth(6),
-            )
-            .push(widget::space::vertical().height(2))
-            .push(dim_caption(progress))
-            .width(Length::Fill);
         let stop = common::admin_only(
             widget::button::standard(tr("Stop"))
                 .on_press_maybe((!self.busy).then_some(Message::Stop))
                 .into(),
         );
-        let card = settings::section().add(
-            settings::item_row(vec![
-                widget::progress_bar::indeterminate_circular()
-                    .size(24.0)
-                    .into(),
-                lines.into(),
-                stop,
-            ])
-            .spacing(theme::spacing().space_s),
-        );
-        widget::column::with_capacity(2)
-            .spacing(theme::spacing().space_xxs)
-            .push(card)
-            .push(
-                dim_caption(tr("You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."))
-                    .wrapping(Wrapping::Word),
+        settings::section()
+            .add(
+                settings::item_row(vec![
+                    widget::progress_bar::indeterminate_circular()
+                        .size(24.0)
+                        .into(),
+                    common::progress_text(format!("{title} · {part}"), share, figures),
+                    stop,
+                ])
+                .spacing(theme::spacing().space_s),
             )
             .into()
     }
@@ -457,8 +428,8 @@ impl Page {
                     widget::progress_bar::indeterminate_circular()
                         .size(24.0)
                         .into(),
-                    common::two_lines(
-                        common::row_title(tr("Checking the copies")).into(),
+                    common::status_text(
+                        tr("Checking the copies").to_owned(),
                         tr("Once a month, part of the copies is read again to make sure they are sound.")
                             .to_owned(),
                     ),
@@ -490,11 +461,15 @@ impl Page {
                 )
             );
         }
-        let drive = if config.capacity > 0 {
+        let mut drive = if config.capacity > 0 {
             format!("{} · {}", config.name, crate::units::size(config.capacity))
         } else {
             config.name.clone()
         };
+        // (pulled out, the copy picks up where it was the next time)
+        if family.state.copying && !family.state.checking {
+            drive = format!("{drive} · {}", tr("Leave it plugged in during the copy."));
+        }
         settings::section()
             .add(row(
                 "document-open-recent-symbolic",

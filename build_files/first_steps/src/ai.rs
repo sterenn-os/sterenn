@@ -8,7 +8,7 @@
 // up in the account, as a user unit that goes on if the window closes;
 // this page reads its progress from the state file it writes.
 
-use crate::common::{Standing, dim_caption, fill, label, row_title, standing_icon, state_icon};
+use crate::common::{Standing, fill, label, row_title, standing_icon, state_icon};
 use crate::i18n::tr;
 use crate::units::size;
 use cosmic::iced::{Alignment, Length};
@@ -177,6 +177,8 @@ pub struct Ai {
     open: bool,
     chosen: Option<usize>,
     status: Status,
+    /// How fast the model downloads, for the time left
+    pace: Option<crate::common::Pace>,
 }
 
 fn state_file() -> PathBuf {
@@ -396,6 +398,11 @@ impl Ai {
                 if !(self.status.working() && status == Status::None) {
                     self.status = status;
                 }
+                let done = match self.status {
+                    Status::Downloading { done, .. } => Some(done),
+                    _ => None,
+                };
+                self.pace = crate::common::Pace::follow(self.pace, done);
             }
         }
         None
@@ -487,10 +494,7 @@ impl Ai {
     /// or failed
     fn state_row<'a>(&self) -> Option<Element<'a, Message>> {
         let cosmic::cosmic_theme::Spacing {
-            space_xxs,
-            space_xs,
-            space_s,
-            ..
+            space_xs, space_s, ..
         } = theme::spacing();
         let spinner = || -> Element<'a, Message> {
             widget::progress_bar::indeterminate_circular()
@@ -500,44 +504,35 @@ impl Ai {
         let row: Vec<Element<'a, Message>> = match &self.status {
             Status::None => return None,
             Status::Downloading { done, total, .. } => {
-                let (title, caption) = self.progress()?;
+                let (title, size) = self.progress()?;
                 let share = if *total > 0 {
                     *done as f32 / *total as f32
                 } else {
                     0.0
                 };
+                let mut figures = vec![crate::common::percent(share), size];
+                figures.extend(
+                    self.pace
+                        .and_then(|pace| pace.left(*done, *total))
+                        .map(crate::common::time_left),
+                );
                 vec![
                     state_icon("folder-download-symbolic", false),
-                    widget::column::with_capacity(3)
-                        .spacing(space_xxs)
-                        .push(row_title(title))
-                        .push(
-                            widget::progress_bar::determinate_linear(share)
-                                .width(Length::Fill)
-                                .girth(6),
-                        )
-                        .push(dim_caption(caption))
-                        .width(Length::Fill)
-                        .into(),
+                    crate::common::progress_text(title, share, figures),
                 ]
             }
             Status::Installing(_) | Status::Starting(_) => {
                 let (title, caption) = self.progress()?;
-                vec![
-                    spinner(),
-                    crate::common::two_lines(row_title(title).into(), caption),
-                ]
+                vec![spinner(), crate::common::status_text(title, caption)]
             }
             Status::Removing => vec![
                 spinner(),
-                row_title(tr("Removing the assistant"))
-                    .width(Length::Fill)
-                    .into(),
+                crate::common::status_text(tr("Removing the assistant").to_owned(), String::new()),
             ],
             Status::Ready(model) => vec![
                 standing_icon(Standing::Good),
-                crate::common::two_lines(
-                    row_title(fill(tr("Ready, with {}"), name(model))).into(),
+                crate::common::status_text(
+                    fill(tr("Ready, with {}"), name(model)),
                     tr("Goose asks it, on this computer only.").to_owned(),
                 ),
                 widget::row::with_capacity(2)
@@ -548,8 +543,8 @@ impl Ai {
             ],
             Status::Failed { error, .. } => vec![
                 standing_icon(Standing::Warns),
-                crate::common::two_lines(
-                    row_title(tr("The setup did not finish")).into(),
+                crate::common::status_text(
+                    tr("The setup did not finish").to_owned(),
                     tr(match error.as_str() {
                         "homebrew" => "Homebrew is not set up yet.",
                         "arch" => "Goose runs on x86_64 computers only.",
