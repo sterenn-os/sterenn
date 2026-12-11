@@ -1596,7 +1596,7 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 }
 
 .reason p { margin: 0 0 16px; color: var(--muted); }
-.reason .after { grid-column: 1; margin: 16px 0 0; }
+.reason .after { grid-column: 1; margin: 20px 0 0; }
 .reason .after a { font-weight: 500; text-decoration: none; }
 .reason .after a:hover { text-decoration: underline; }
 
@@ -1606,28 +1606,49 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
   pointer-events: none;
 }
 
+/* The points are one framed list, like the questions of the home page, and
+   each one has an arrow that points to its picture: they read as choices */
 .point {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   grid-column: 1;
-  padding: 11px 14px;
-  border-left: 2px solid var(--border-soft);
+  padding: 12px 12px 12px 16px;
+  border: 1px solid var(--border-soft);
+  border-top-width: 0;
   color: var(--muted);
   line-height: 1.45;
   cursor: pointer;
-  transition: color .15s, background-color .15s, border-color .15s;
+  transition: color .15s, background-color .15s;
 }
 
-.point:hover { color: var(--text); background: rgb(255 255 255 / .03); }
+.reason > .text + input + .point { border-top-width: 1px; border-radius: 12px 12px 0 0; }
+.reason > label.point:last-of-type { border-radius: 0 0 12px 12px; }
+
+.point::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border-right: 2px solid var(--accent-light);
+  border-bottom: 2px solid var(--accent-light);
+  transform: rotate(-45deg);
+  transition: transform .2s;
+}
+
+.point:hover { color: var(--text); background: rgb(255 255 255 / .04); }
 
 input:checked + .point {
-  border-left-color: var(--accent);
-  background: rgb(79 141 255 / .09);
+  background: rgb(79 141 255 / .1);
+  box-shadow: inset 2px 0 0 var(--accent);
   color: var(--text);
 }
 
 input:focus-visible + .point {
   outline: 2px solid var(--accent-light);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .reason figure {
@@ -1668,6 +1689,38 @@ input:focus-visible + .point {
   text-align: center;
 }
 
+/* With the script: the previous and next points on each side of the
+   caption, and where this one stands among them */
+.reason figcaption.has-turns {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.reason .count {
+  display: block;
+  margin-top: 2px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reason .turn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: rgb(13 22 48 / .8);
+  color: var(--text);
+  font: 500 1rem var(--font);
+  cursor: pointer;
+  transition: border-color .15s;
+}
+
+.reason .turn:hover { border-color: var(--accent-light); }
+
 /* A reason without points: its text beside its list or its one picture */
 .reason.plain { align-items: center; }
 .reason.plain > .text { grid-row: 1 / -1; }
@@ -1676,18 +1729,29 @@ input:focus-visible + .point {
 .reason.plain li { margin: 8px 0; }
 .reason.list { align-items: start; }
 
-/* A long list of points: its picture stays in view */
+/* A long list of points: its picture stays in view, with its caption and
+   buttons, on a laptop's short screen too */
 @media (min-width: 900px) {
   .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
   .reason.plain figure { position: static; align-self: center; }
+  .reason .picture { max-height: calc(100vh - var(--header) - 100px); }
 }
 
-/* Phones and tablets: the picture opens under the chosen point, at the
-   full width and as high as the window, so no empty band comes between
-   them; its size is known before it loads */
+/* Phones and tablets: each point a box of its own, its picture opening
+   under it (the arrow turns down, then up), at the full width and as high
+   as the window, so no empty band comes between them; its size is known
+   before it loads. The next point is right under: no buttons. */
 @media (max-width: 899px) {
   .reason { display: block; padding: 56px 0; }
-  .reason figure { margin: 4px 0 20px; }
+  .point,
+  .reason > .text + input + .point,
+  .reason > label.point:last-of-type { margin-top: 8px; border-width: 1px; border-radius: 12px; }
+  .point::after { transform: rotate(45deg) translateY(-3px); }
+  input:checked + .point::after { transform: rotate(-135deg) translateY(-3px); }
+  .reason figure { margin: 8px 0 16px; }
+  .reason figcaption.has-turns { display: block; }
+  .reason .turn,
+  .reason .count { display: none; }
   .picture { aspect-ratio: auto; }
   .picture img { position: static; display: block; width: 100%; height: auto; margin: 0; }
   .reason figure.still { margin-top: 24px; }
@@ -1867,6 +1931,7 @@ input:focus-visible + .point {
    what only a background showed gets an outline */
 @media (forced-colors: active) {
   .edition:has(input:checked),
+  .reason input:checked + .point,
   .doc-nav a[aria-current],
   .top details li a:focus-visible,
   .search li a:focus-visible,
@@ -1906,6 +1971,8 @@ input:focus-visible + .point {
   .search-open,
   .lightbox,
   .copy,
+  .reason .turn,
+  .reason .count,
   .button { display: none !important; }
 
   .doc-layout { display: block; }

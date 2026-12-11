@@ -279,6 +279,48 @@ if (searchButton) {
   }).catch(() => {});
 }
 
+// Why: under the picture of a point, buttons to the previous and next
+// points, and where this one stands among them. Only the points that have
+// a picture count (one new to the next stable image is not there yet). The
+// points themselves need no script.
+for (const reason of document.querySelectorAll(".reason")) {
+  const points = [...reason.querySelectorAll(":scope > input")]
+    .map((input) => ({ input, figure: input.nextElementSibling?.nextElementSibling }))
+    .filter(({ figure }) => figure?.matches("figure"));
+  if (points.length < 2) continue;
+  points.forEach(({ input, figure }, i) => {
+    const caption = figure.querySelector("figcaption");
+    if (!caption) return;
+    // The caption and the count, read out with each button
+    const words = document.createElement("span");
+    words.id = `${input.id}-caption`;
+    words.append(...caption.childNodes);
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = `${i + 1} / ${points.length}`;
+    words.append(" ", count);
+    const turn = (step, label, arrow) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "turn";
+      button.dataset.turn = step;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-describedby", words.id);
+      button.textContent = arrow;
+      // The point is chosen as with a click on it; the focus goes to the
+      // same button under the new picture, this one being hidden now
+      button.addEventListener("click", () => {
+        const next = points[(i + step + points.length) % points.length];
+        next.input.checked = true;
+        next.figure.querySelector(`.turn[data-turn="${step}"]`)?.focus();
+      });
+      return button;
+    };
+    caption.classList.add("has-turns");
+    caption.replaceChildren(turn(-1, labels.previous, "←"), words, turn(1, labels.next, "→"));
+  });
+}
+
 // Screenshots, and the pictures of the guide and of the Why page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
@@ -330,7 +372,10 @@ if (shotLinks.length && window.HTMLDialogElement) {
     image.src = alone(picture) ? picture.currentSrc || link.href : link.href;
     image.alt = picture.alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
-    figcaption?.querySelector(".enlarge")?.remove();
+    // Without what only the page needs: the guide's Enlarge link, the Why
+    // page's buttons and count, and their ids
+    figcaption?.querySelectorAll(".enlarge, .turn, .count").forEach((el) => el.remove());
+    figcaption?.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     // ... and the chapter's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
     if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
