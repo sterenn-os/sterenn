@@ -113,6 +113,14 @@ for (const menu of menus) {
   menu.addEventListener("toggle", () => {
     if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
   });
+  // Choosing a link closes the menu, as in an app: it does not stay open
+  // until the next page shows, nor when the visitor comes back to this one
+  menu.addEventListener("click", (event) => {
+    if (!event.target.closest("ul a")) return;
+    const focused = menu.contains(document.activeElement);
+    menu.open = false;
+    if (focused) menu.querySelector("summary").focus();
+  });
 }
 
 // Page not found: the text in the language of the folder asked for (/fr/...).
