@@ -1508,11 +1508,11 @@ window_size_checks() {
 
 # The login screen follows the window too: its session runs the SPICE agent
 # and sterenn-vm-display (sterenn-greeter-session). The window is resized,
-# then the screen is given another size, as the login screen does with the
+# then the screen is given another mode, as the login screen does with the
 # size the picked account last had: it must come back to the window's size.
 # Returns 1 when something is wrong; ends at the starting size.
 login_screen_size_checks() {
-    local failed=0 greeter env screen now
+    local failed=0 greeter env screen other now
     problem() { echo "::error::Login screen size: $*"; failed=1; }
     spice_agent_check cosmic-greeter "the login screen's session" || failed=1
     # The login screen's environment, to run programs in its session
@@ -1533,17 +1533,21 @@ login_screen_size_checks() {
     now="$(resize_window "${WINDOW_SIZE}" 20)" \
         || problem "the login screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
 
-    # Another size, set in the login screen's session; read back at once
-    now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --custom-mode 1280x720 \
+    # Another mode of the screen's list, smaller than the window, set in the
+    # login screen's session (COSMIC refuses a size not in the list); read
+    # back at once
+    other="$(vm "cat /sys/class/drm/card*-${screen:-none}/modes" | grep -xE '[0-9]+x[0-9]+' \
+        | awk -F x -v w="${WINDOW_SIZE%x*}" -v h="${WINDOW_SIZE#*x}" '$1 < w && $2 < h { print; exit }')" || other=""
+    now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
         && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
         | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
-    if [[ "${now}" != 1280x720 ]]; then
-        problem "could not give the login screen another size (${screen:-no screen}: ${now:-no answer})"
+    if [[ -z "${other}" || "${now}" != "${other}" ]]; then
+        problem "could not give the login screen another size (${screen:-no screen} at ${other:-no smaller mode}: ${now:-no answer})"
     else
         sleep 5
         now="$(screen_size)"
         [[ "${now}" == "${WINDOW_SIZE}" ]] \
-            || problem "the login screen stays at ${now:-an unknown size} when given 1280x720 in a ${WINDOW_SIZE} window"
+            || problem "the login screen stays at ${now:-an unknown size} when given ${other} in a ${WINDOW_SIZE} window"
     fi
     if (( failed )); then
         vm 'ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
