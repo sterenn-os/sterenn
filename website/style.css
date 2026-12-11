@@ -70,8 +70,9 @@ a:hover { color: var(--text); }
   outline-offset: 2px;
 }
 
-/* A long word (German compounds) breaks rather than widen a narrow page */
-h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; hyphens: auto; }
+/* Titles are not hyphenated: a word only breaks, as a last resort, when it
+   is wider than the line */
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
 
 code { font-family: var(--mono); font-size: .9em; }
 kbd {
@@ -1200,6 +1201,12 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 .pager a:hover, .pager a:focus-visible { border-color: var(--accent); }
 .pager small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
 .pager .next { grid-column: 2; text-align: right; }
+
+/* The smallest phones: one page per line, so a long title fits */
+@media (max-width: 374px) {
+  .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager .next { grid-column: 1; }
+}
 .doc-meta { margin-top: 24px; color: var(--muted); font-size: .9rem; }
 
 /* The guide's home: a card per topic, with its most asked tasks */
@@ -1775,7 +1782,8 @@ input:focus-visible + .point {
 
 @media (max-width: 700px) {
   .phone-note { display: block; margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--border-soft); color: var(--muted); font-size: .92rem; }
-  .phone-note .button { display: none; margin-top: 12px; }
+  /* Its long label goes on two lines rather than out of the button */
+  .phone-note .button { display: none; height: auto; min-height: 44px; margin-top: 12px; padding-block: 11px; line-height: 1.3; white-space: normal; text-align: center; }
   .js .phone-note .button { display: inline-flex; }
 }
 
