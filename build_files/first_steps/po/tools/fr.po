@@ -3104,3 +3104,9 @@ msgstr "Laissez-le branché pendant la copie."
 
 msgid "Starting the download…"
 msgstr "Démarrage du téléchargement…"
+
+msgid "Large display"
+msgstr "Affichage agrandi"
+
+msgid "Normal display"
+msgstr "Affichage normal"

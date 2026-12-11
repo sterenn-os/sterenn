@@ -101,6 +101,27 @@ fn disc_coverage(size: f32, x: f32, y: f32) -> f32 {
     (0.5 - distance).clamp(0.0, 1.0)
 }
 
+/// The side of the symbol that starts a row (common::state_icon)
+pub const ROW_SYMBOL: u16 = 24;
+
+/// A person's picture `side` pixels wide in front of a row, among rows that
+/// start with a symbol: centered on the symbols, it sticks out as much on
+/// each side of them. Also says by how much: the row's spacing, less that,
+/// keeps its text in line with theirs.
+pub fn on_symbols<'a, M: 'a>(
+    picture: impl Into<cosmic::Element<'a, M>>,
+    side: u16,
+) -> (cosmic::Element<'a, M>, u16) {
+    let out = side.saturating_sub(ROW_SYMBOL) / 2;
+    // (laid out from -out, so its box is ROW_SYMBOL + out wide)
+    let picture = cosmic::iced::widget::pin(picture)
+        .x(-f32::from(out))
+        .width(cosmic::iced::Length::Fixed(f32::from(ROW_SYMBOL + out)))
+        .height(cosmic::iced::Length::Fixed(f32::from(side)))
+        .into();
+    (picture, out)
+}
+
 /// The side of a person's picture to pick, everywhere: the tour's Make it
 /// yours, Tools' Your picture, a new child's picture. Two rows of eleven
 /// fill the width of a page.

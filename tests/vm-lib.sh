@@ -1452,19 +1452,29 @@ display_checks() {
     return "${failed}"
 }
 
-window_size_checks() {
-    local failed=0 agent port now
-    problem() { echo "::error::Window size: $*"; failed=1; }
-    # The SPICE agent of the session, connected through its system daemon
-    wait_for 30 "pgrep -u ${DEMO_USER} -x spice-vdagent" \
-        || problem "spice-vdagent does not run in the test user's session"
+# The SPICE agent of a session runs, connected through its system daemon,
+# which then opens the SPICE channel: SPICE clients only send the window size
+# to a virtual machine whose agent is connected.
+# Usage: spice_agent_check <user> <whose session, for the errors>
+#   Returns 1 (with an error) when not
+spice_agent_check() {
+    local user="$1" whose="$2" agent port
+    wait_for 30 "pgrep -u ${user} -x spice-vdagent" \
+        || { echo "::error::Window size: spice-vdagent does not run in ${whose}"; return 1; }
     port="$(vm 'readlink -f /dev/virtio-ports/com.redhat.spice.0')" || port=""
     agent="$(vm 'pgrep -o -x spice-vdagentd')" || agent=""
     if [[ -z "${port}" || -z "${agent}" ]] \
         || ! wait_for 30 "ls -l /proc/${agent}/fd | grep -q ' ${port}\$'"; then
-        problem "spice-vdagentd did not open the SPICE channel (${port:-no port}), so SPICE clients would not send the window size"
+        echo "::error::Window size: spice-vdagentd did not open the SPICE channel (${port:-no port}) for ${whose}, so SPICE clients would not send the window size"
         vm 'journalctl -b --no-pager -o cat -u spice-vdagentd; journalctl -b --no-pager -o cat -t spice-vdagent' || true
+        return 1
     fi
+}
+
+window_size_checks() {
+    local failed=0 now
+    problem() { echo "::error::Window size: $*"; failed=1; }
+    spice_agent_check "${DEMO_USER}" "the test user's session" || failed=1
     vm "pgrep -u ${DEMO_USER} -f '/usr/libexec/sterenn-vm-display\$'" >/dev/null \
         || problem "sterenn-vm-display does not run in the test user's session"
     now="$(screen_size)"
@@ -1492,6 +1502,56 @@ window_size_checks() {
     if (( failed )); then
         vm 'cat /tmp/sterenn-vm-display.log; ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} wlr-randr" || true
+    fi
+    return "${failed}"
+}
+
+# The login screen follows the window too: its session runs the SPICE agent
+# and sterenn-vm-display (sterenn-greeter-session). The window is resized,
+# then the screen is given another mode, as the login screen does with the
+# size the picked account last had: it must come back to the window's size.
+# Returns 1 when something is wrong; ends at the starting size.
+login_screen_size_checks() {
+    local failed=0 greeter env screen other now
+    problem() { echo "::error::Login screen size: $*"; failed=1; }
+    spice_agent_check cosmic-greeter "the login screen's session" || failed=1
+    # The login screen's environment, to run programs in its session
+    greeter="$(vm 'pgrep -o -u cosmic-greeter -x cosmic-greeter')" || greeter=""
+    env="$(vm "tr '\\0' '\\n' < /proc/${greeter:-0}/environ \
+        | grep -E '^(HOME|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_SESSION_ID|XDG_VTNR)=' | tr '\\n' ' '")" || env=""
+    screen="$(vm "ls /sys/class/drm | sed -n 's/^card[0-9]*-\\(Virtual-[0-9]*\\)\$/\\1/p' | head -n 1")" || screen=""
+    if ! vm "pgrep -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'" >/dev/null; then
+        problem "sterenn-vm-display does not run in the login screen's session (${env:-no environment})"
+        # Why: the login screen's programs, and the agent run there for a moment
+        vm "ps -o pid,ppid,etime,args -u cosmic-greeter" || true
+        vm "runuser -u cosmic-greeter -- env ${env} timeout 6 bash -x /usr/libexec/sterenn-vm-display --login-screen 2>&1 | tail -n 40" || true
+        return 1
+    fi
+    now="$(resize_window 1600x900 20)" \
+        || problem "the login screen stays at ${now} when the window is 1600x900"
+    screenshot login-screen-resized
+    now="$(resize_window "${WINDOW_SIZE}" 20)" \
+        || problem "the login screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
+
+    # Another mode of the screen's list, smaller than the window, set in the
+    # login screen's session (COSMIC refuses a size not in the list); read
+    # back at once
+    other="$(vm "cat /sys/class/drm/card*-${screen:-none}/modes" | grep -xE '[0-9]+x[0-9]+' \
+        | awk -F x -v w="${WINDOW_SIZE%x*}" -v h="${WINDOW_SIZE#*x}" '$1 < w && $2 < h { print; exit }')" || other=""
+    now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --mode ${other:-none} \
+        && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
+        | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
+    if [[ -z "${other}" || "${now}" != "${other}" ]]; then
+        problem "could not give the login screen another size (${screen:-no screen} at ${other:-no smaller mode}: ${now:-no answer})"
+    else
+        sleep 5
+        now="$(screen_size)"
+        [[ "${now}" == "${WINDOW_SIZE}" ]] \
+            || problem "the login screen stays at ${now:-an unknown size} when given ${other} in a ${WINDOW_SIZE} window"
+    fi
+    if (( failed )); then
+        vm 'ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
+        vm "runuser -u cosmic-greeter -- env ${env} wlr-randr" || true
     fi
     return "${failed}"
 }
@@ -2725,9 +2785,10 @@ parental_time_up_checks() {
     declare -F set_used demo_rules >/dev/null || return 1
 
     # The applications for school (parental_school.rs): once the time is up,
-    # the session stays open with them only; the others are asked to quit.
-    # (After the window size checks: not a picture for the website.)
-    local app
+    # the session stays open with them only; the others are asked to quit,
+    # hidden and taken out of the dock (parental_dock.rs: pinned, a blank
+    # icon). (After the window size checks: not a picture for the website.)
+    local app dock="/home/${DEMO_USER}/.config/cosmic/com.system76.CosmicAppList/v1/favorites"
     for app in cosmic-edit cosmic-term; do
         vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} setsid -f ${app} >/dev/null 2>&1 </dev/null" \
             || problem "could not open ${app} in the test user's session"
@@ -2748,8 +2809,20 @@ parental_time_up_checks() {
             vm "journalctl -b --no-pager -u sterenn-parental-controls.service -g '${DEMO_USER}: stopped '" \
                 | tail -n 6 || true
         fi
+        if ! wait_for 30 "grep -qF '\"com.system76.CosmicEdit\"' ${dock} \
+                && ! grep -qE '\"(org.mozilla.firefox|io.github.sterenn_os.Tools)\"' ${dock}"; then
+            problem "the applications hidden once the time is up stay in the dock"
+            vm "cat ${dock}" || true
+        fi
         sleep 3
         screenshot "${SHOTS}/09-parental-school"
+        # More time: they are back, at their places (Control Center first)
+        set_used 320
+        if ! wait_for 30 "sed -n 2p ${dock} | grep -qF '\"io.github.sterenn_os.Tools\"' \
+                && grep -qF '\"org.mozilla.firefox\"' ${dock}"; then
+            problem "the applications allowed again did not come back to the dock"
+            vm "cat ${dock}" || true
+        fi
     else
         problem "the service did not leave only the applications for school when the time was up"
         vm '/usr/libexec/sterenn-parental-daemon status' || true

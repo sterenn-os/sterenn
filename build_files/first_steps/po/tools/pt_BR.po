@@ -3104,3 +3104,9 @@ msgstr "Deixe-o conectado durante a cópia."
 
 msgid "Starting the download…"
 msgstr "Iniciando o download…"
+
+msgid "Large display"
+msgstr "Tela grande"
+
+msgid "Normal display"
+msgstr "Tela normal"

@@ -228,6 +228,10 @@ Few sizes, so that the windows of the product line up:
   Control Center's pages of tools, alone in a tool's own rows
   (`common::state_icon`). A symbol the theme does not have is drawn on its
   grid, 16 px with lines 2 px wide (`branding/icons/build.py`).
+- A person's picture among rows or cards that start with a symbol (the
+  first row of Make it yours, a child's request under the check-up of
+  Parental controls) is centered on the symbols, even when wider than
+  them, and its text stays in line with theirs (`style::on_symbols`).
 - An app's own icon stands only for that app: in a list of apps, among the
   apps a tour shows, on its launcher. A folder keeps the icon COSMIC Files
   gives it, and a person their picture.
@@ -323,6 +327,10 @@ Few sizes, so that the windows of the product line up:
 - A toast only says that something went well, with Undo or Open when
   there is one. An error never goes in a toast: it is gone before it is
   read.
+- Every setting of the desktop's look (Make it yours) says its change in a
+  toast with Undo. A new change of the same setting takes the place of
+  its toast (`common::SettingToasts`), and a press on the choice already
+  picked changes nothing and says nothing.
 
 ## Texts and colors
 

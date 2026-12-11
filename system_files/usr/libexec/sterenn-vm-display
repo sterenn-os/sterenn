@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 # Makes the screen of a virtual machine follow the size of its window (GNOME
-# Boxes, virt-manager...). Started with every session
-# (/etc/xdg/autostart/io.github.sterenn_os.VmDisplay.desktop).
+# Boxes, virt-manager...). Started with every session (its autostart entry
+# io.github.sterenn_os.VmDisplay), and by the login screen's session.
 #
 # When the window is resized, the virtual graphics card (virtio-gpu, QXL)
 # offers the new size as its preferred mode. COSMIC 1.12 does not switch to
@@ -16,13 +16,16 @@ set -euo pipefail
 systemd-detect-virt --vm --quiet || exit 0
 compgen -G '/sys/class/drm/card*-Virtual-*' >/dev/null || exit 0
 
+login_screen=0
+[[ "${1:-}" != --login-screen ]] || login_screen=1
+
 # The size this agent last set for each screen: at the next login, a screen
 # still at that size (not changed in COSMIC Settings since) follows a window
 # resized in the meantime
 state_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/sterenn"
 state="${state_dir}/vm-display"
 declare -A offered=() applied=()
-if [[ -r "${state}" ]]; then
+if (( ! login_screen )) && [[ -r "${state}" ]]; then
     while read -r name size; do
         [[ -n "${name}" ]] && applied[${name}]="${size}"
     done < "${state}"
@@ -52,6 +55,7 @@ set_size() {
     [[ "$(current_size "${screen}" || true)" == "${size}" ]] && return 0
     wlr-randr --output "${screen}" --custom-mode "${size}" || return 1
     echo "${screen}: ${size}"
+    (( ! login_screen )) || return 0
     applied[${screen}]="${size}"
     mkdir -p "${state_dir}"
     for key in "${!applied[@]}"; do
@@ -84,6 +88,26 @@ session_alive() {
     fi
     wlr-randr >/dev/null 2>&1
 }
+
+# The login screen (--login-screen, from sterenn-greeter-session) has no
+# Settings, but it gives the screen the size the picked account last had (at
+# start, then for each other account picked): there every screen is kept at
+# the size offered, looked at every 2 seconds, until the login screen's
+# compositor is gone. Only while its console is on screen, not for a "Switch
+# user" login screen left behind another one.
+if (( login_screen )); then
+    socket="${WAYLAND_DISPLAY:-wayland-0}"
+    [[ "${socket}" == /* ]] || socket="${XDG_RUNTIME_DIR:-/run/user/${UID}}/${socket}"
+    while [[ -S "${socket}" ]]; do
+        if [[ -z "${XDG_VTNR:-}" || "$(</sys/class/tty/tty0/active)" == "tty${XDG_VTNR}" ]]; then
+            while read -r name size; do
+                set_size "${name}" "${size}" || true
+            done < <(offered_sizes)
+        fi
+        sleep 2
+    done
+    exit 0
+fi
 
 # Display changes (the graphics card's hotplug events)
 exec {events}< <(exec udevadm monitor --udev --subsystem-match=drm)

@@ -3103,3 +3103,9 @@ msgstr ""
 
 msgid "Starting the download…"
 msgstr ""
+
+msgid "Large display"
+msgstr ""
+
+msgid "Normal display"
+msgstr ""

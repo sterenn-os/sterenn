@@ -242,6 +242,8 @@ pub enum Message {
     /// "Show technical details" turned on or off (tools_details.rs)
     Details(bool),
     CloseToast(widget::ToastId),
+    /// A setting's toast is up, its id known (toast)
+    SettingToast(&'static str, widget::ToastId),
     /// A toast's button: closes it, then sends its message
     ToastAction(widget::ToastId, Box<Message>),
     /// A program the window starts did not start
@@ -268,6 +270,7 @@ struct App {
     remote: tools_remote::Page,
     backup: tools_backup::Page,
     toasts: Toasts<Message>,
+    setting_toasts: common::SettingToasts<widget::ToastId>,
     /// What did not work, of every tool: the first one shows in a dialog
     /// over the window until it is answered, then the next
     cards: Vec<Card<Message>>,
@@ -355,7 +358,18 @@ impl App {
                 })
                 .duration(widget::toaster::Duration::Long);
         }
-        self.toasts.push(toast).map(cosmic::Action::App)
+        let Some(about) = ask.about else {
+            return self.toasts.push(toast).map(cosmic::Action::App);
+        };
+        // The toaster gives a toast's id only in the message of its time
+        // up: with no time, it comes at once, and our own timer closes it
+        let toast = toast.duration(std::time::Duration::ZERO);
+        self.toasts.push(toast).map(move |message| {
+            cosmic::Action::App(match message {
+                Message::CloseToast(id) => Message::SettingToast(about, id),
+                message => message,
+            })
+        })
     }
 
     /// What a page says did not work, if anything, goes to the dialog
@@ -492,10 +506,22 @@ impl App {
             }
             Message::CloseToast(id) => {
                 self.toasts.remove(id);
+                self.setting_toasts.closed(id);
                 Task::none()
+            }
+            Message::SettingToast(about, id) => {
+                if let Some(earlier) = self.setting_toasts.shown(about, id) {
+                    self.toasts.remove(earlier);
+                }
+                // (as long as a toast with a button, Duration::Long)
+                Task::perform(
+                    tokio::time::sleep(std::time::Duration::from_secs(15)),
+                    move |()| cosmic::Action::App(Message::CloseToast(id)),
+                )
             }
             Message::ToastAction(id, message) => {
                 self.toasts.remove(id);
+                self.setting_toasts.closed(id);
                 self.route(*message)
             }
             Message::Failed(failed) => {
@@ -772,6 +798,7 @@ impl Application for App {
             remote,
             backup,
             toasts: Toasts::new(Message::CloseToast),
+            setting_toasts: common::SettingToasts::new(),
             cards: Vec::new(),
             kept: overview::kept(),
             // (never on a child's account: the commands are For experienced

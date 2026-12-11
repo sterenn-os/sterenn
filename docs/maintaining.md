@@ -175,7 +175,12 @@ COSMIC 1.12 does not follow the size of a virtual machine's window (GNOME
 Boxes, virt-manager), so `sterenn-vm-display` sets it with `wlr-randr`. The
 boot test resizes the test virtual machine without it first, and adds a
 notice to the run when COSMIC follows on its own: `sterenn-vm-display`, its
-autostart entry and `wlr-randr` can go then.
+autostart entry and `wlr-randr` can go then. The login screen runs it too,
+through `sterenn-greeter-session`, which also starts the SPICE agent there
+(no session starts it): keep that agent, the login screen would not get the
+window's size without it. The login screen also gives the screen the size
+the picked account last had, so check that it follows there before dropping
+the login screen's `sterenn-vm-display`.
 
 ## New Fedora release
 

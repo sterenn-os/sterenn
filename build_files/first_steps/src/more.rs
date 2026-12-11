@@ -163,6 +163,8 @@ pub const TEXTS: &[&str] = &[
     "Light",
     "Dark theme",
     "Light theme",
+    "Large display",
+    "Normal display",
     "Undo",
     "Layout",
     "Panel and dock: like the Mac. One bar at the bottom: like Windows.",
@@ -379,10 +381,12 @@ impl Page {
         (page, Task::batch([refresh(), restore]))
     }
 
-    /// A change of the desktop's look, said with a button to take it back
-    fn undo_toast(&mut self, message: &'static str, undo: Message) -> Task<Message> {
-        crate::common::toast(
-            tr(message).to_owned(),
+    /// A change of the desktop's look, said with a button to take it back;
+    /// `about`: the setting (one toast for each, tools.rs)
+    fn undo_toast(&self, about: &'static str, said: &'static str, undo: Message) -> Task<Message> {
+        crate::common::toast_about(
+            Some(about),
+            tr(said).to_owned(),
             Some((tr("Undo").to_owned(), undo)),
             Message::Toast,
         )
@@ -436,6 +440,8 @@ impl Page {
                 }
             }
             Message::Cancel => self.asking = None,
+            // (a press on the theme already picked changes nothing)
+            Message::Run(Job::Dark(on)) if self.state.as_ref().is_some_and(|s| s.dark == on) => {}
             Message::Run(job) => {
                 self.asking = None;
                 self.busy = Some(job);
@@ -460,6 +466,7 @@ impl Page {
                     }
                     Some(Ok(())) => match (job, job.done()) {
                         (Job::Dark(on), _) => self.undo_toast(
+                            "theme",
                             if on { "Dark theme" } else { "Light theme" },
                             Message::Run(Job::Dark(!on)),
                         ),
@@ -487,9 +494,19 @@ impl Page {
                 );
             }
             Message::DisplayDone(large, Ok(())) => {
-                if let Some(state) = &mut self.state {
-                    state.display = Some(large);
+                let Some(state) = &mut self.state else {
+                    return Task::none();
+                };
+                // (a press on the size already picked changes nothing)
+                if state.display.replace(large) == Some(large) {
+                    return Task::none();
                 }
+                let said = if large {
+                    "Large display"
+                } else {
+                    "Normal display"
+                };
+                return self.undo_toast("display", said, Message::Display(!large));
             }
             Message::DisplayDone(large, Err(error)) => {
                 self.failed = Some(Failed::new(
@@ -521,6 +538,8 @@ impl Page {
                 let retry = Message::Launch(command, args, name);
                 return self.launch(command, args, open_title(name), retry);
             }
+            Message::Layout(bottom)
+                if self.state.as_ref().is_some_and(|s| s.bottom_bar == bottom) => {}
             Message::Layout(bottom) => {
                 let name = if bottom {
                     "Bar at the bottom"
@@ -538,7 +557,7 @@ impl Page {
                 if let Some(state) = &mut self.state {
                     state.bottom_bar = bottom;
                 }
-                return self.undo_toast(name, Message::Layout(!bottom));
+                return self.undo_toast("layout", name, Message::Layout(!bottom));
             }
             Message::BarsVisible(visible) => {
                 if let Err(error) = crate::layout::set_bars_always_visible(visible) {
@@ -553,6 +572,7 @@ impl Page {
                     state.bars_visible = visible;
                 }
                 return self.undo_toast(
+                    "bars",
                     if visible {
                         "Panel and dock always visible"
                     } else {
