@@ -3086,3 +3086,9 @@ msgstr "„Hilfe beenden“ schließt RustDesk und trennt sofort. Das Passwort g
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "Fernhilfe, Fernwartung, Fernsteuerung, Remote-Desktop, Bildschirmfreigabe, Bildschirm teilen, Angehörige, Familie, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Large display"
+msgstr "Große Anzeige"
+
+msgid "Normal display"
+msgstr "Normale Anzeige"

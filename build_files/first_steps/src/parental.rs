@@ -39,6 +39,7 @@ mod parental_apps_page;
 mod parental_ask;
 mod parental_checkup;
 mod parental_code_view;
+mod parental_dock;
 mod parental_family;
 mod parental_fields;
 mod parental_focus;

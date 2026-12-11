@@ -480,18 +480,21 @@ impl Page {
         let cosmic_theme::Spacing {
             space_xxs, space_s, ..
         } = theme::spacing();
-        // Its own page, one level down (tools_picture.rs). The text in line
-        // with the other rows': the picture is 8 px wider than their symbols.
+        // Its own page, one level down (tools_picture.rs). The picture is
+        // wider than the other rows' symbols: centered on them, its text in
+        // line with theirs.
         let (title, _, caption) = Tool::Picture.texts();
         let side = crate::tools_account::LOOK_SIDE;
         let (picture, spacing) = match picture {
-            Some(handle) => (
-                widget::image(handle)
-                    .width(Length::Fixed(f32::from(side)))
-                    .height(Length::Fixed(f32::from(side)))
-                    .into(),
-                space_s - (side - 24),
-            ),
+            Some(handle) => {
+                let (picture, out) = crate::style::on_symbols(
+                    widget::image(handle)
+                        .width(Length::Fixed(f32::from(side)))
+                        .height(Length::Fixed(f32::from(side))),
+                    side,
+                );
+                (picture, space_s - out)
+            }
             None => (state_icon("avatar-default-symbolic", false), space_s),
         };
         let picture = settings::item_row(vec![
