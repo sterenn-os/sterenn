@@ -10,8 +10,7 @@ if systemd-detect-virt --vm --quiet && compgen -G '/sys/class/drm/card*-Virtual-
     if [[ -e /dev/virtio-ports/com.redhat.spice.0 ]]; then
         setpriv --pdeathsig TERM -- spice-vdagent -x </dev/null &
     fi
-    setpriv --pdeathsig TERM -- systemd-cat --identifier=sterenn-vm-display \
-        /usr/libexec/sterenn-vm-display --login-screen </dev/null &
+    setpriv --pdeathsig TERM -- /usr/libexec/sterenn-vm-display --login-screen </dev/null &
 fi
 
 # The same process, so they still end with it

@@ -78,19 +78,6 @@ follow() {
     return "${result}"
 }
 
-# The login screen (--login-screen, from sterenn-greeter-session) has no
-# Settings, but it gives the screen the size the picked account last had (at
-# start, then for each other account picked): there every screen is brought
-# back to the size offered, checked every 2 seconds. Only while its console
-# is on screen, not for a "Switch user" login screen left behind another one.
-keep() {
-    local name size
-    [[ -z "${XDG_VTNR:-}" || "$(</sys/class/tty/tty0/active)" == "tty${XDG_VTNR}" ]] || return 0
-    while read -r name size; do
-        set_size "${name}" "${size}" || true
-    done < <(offered_sizes)
-}
-
 # Still logged in (the agent stops with the session)
 session_alive() {
     if [[ -n "${XDG_SESSION_ID:-}" ]]; then
@@ -101,6 +88,26 @@ session_alive() {
     fi
     wlr-randr >/dev/null 2>&1
 }
+
+# The login screen (--login-screen, from sterenn-greeter-session) has no
+# Settings, but it gives the screen the size the picked account last had (at
+# start, then for each other account picked): there every screen is kept at
+# the size offered, looked at every 2 seconds, until the login screen's
+# compositor is gone. Only while its console is on screen, not for a "Switch
+# user" login screen left behind another one.
+if (( login_screen )); then
+    socket="${WAYLAND_DISPLAY:-wayland-0}"
+    [[ "${socket}" == /* ]] || socket="${XDG_RUNTIME_DIR:-/run/user/${UID}}/${socket}"
+    while [[ -S "${socket}" ]]; do
+        if [[ -z "${XDG_VTNR:-}" || "$(</sys/class/tty/tty0/active)" == "tty${XDG_VTNR}" ]]; then
+            while read -r name size; do
+                set_size "${name}" "${size}" || true
+            done < <(offered_sizes)
+        fi
+        sleep 2
+    done
+    exit 0
+fi
 
 # Display changes (the graphics card's hotplug events)
 exec {events}< <(exec udevadm monitor --udev --subsystem-match=drm)
@@ -115,30 +122,17 @@ while read -r name size; do
         set_size "${name}" "${size}" || unset "offered[${name}]"
     fi
 done < <(offered_sizes)
-(( ! login_screen )) || keep
 
-timeout=60
-(( ! login_screen )) || timeout=2
-idle=0
 while true; do
     status=0
-    read -r -t "${timeout}" -u "${events}" line || status=$?
+    read -r -t 60 -u "${events}" line || status=$?
     if (( status > 128 )); then
-        (( ! login_screen )) || keep
-        idle=$((idle + timeout))
-        if (( idle >= 60 )); then
-            idle=0
-            session_alive || exit 0
-        fi
+        session_alive || exit 0
         continue
     fi
     (( status == 0 )) || exit 1
     [[ "${line}" =~ ^UDEV\ +\[ ]] || continue
     # Resizing a window sends a burst of changes: wait until they stop
     while read -r -t 1 -u "${events}" line; do :; done
-    if (( login_screen )); then
-        keep
-    else
-        follow || { sleep 1; follow || true; }
-    fi
+    follow || { sleep 1; follow || true; }
 done

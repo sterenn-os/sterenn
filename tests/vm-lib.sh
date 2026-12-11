@@ -1512,37 +1512,42 @@ window_size_checks() {
 # size the picked account last had: it must come back to the window's size.
 # Returns 1 when something is wrong; ends at the starting size.
 login_screen_size_checks() {
-    local failed=0 agent env screen restored now
+    local failed=0 greeter env screen now
     problem() { echo "::error::Login screen size: $*"; failed=1; }
     spice_agent_check cosmic-greeter "the login screen's session" || failed=1
-    agent="$(vm "pgrep -o -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'")" \
-        || { problem "sterenn-vm-display does not run in the login screen's session"; return 1; }
+    # The login screen's environment, to run programs in its session
+    greeter="$(vm 'pgrep -o -u cosmic-greeter -x cosmic-greeter')" || greeter=""
+    env="$(vm "tr '\\0' '\\n' < /proc/${greeter:-0}/environ \
+        | grep -E '^(HOME|WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_SESSION_ID|XDG_VTNR)=' | tr '\\n' ' '")" || env=""
+    screen="$(vm "ls /sys/class/drm | sed -n 's/^card[0-9]*-\\(Virtual-[0-9]*\\)\$/\\1/p' | head -n 1")" || screen=""
+    if ! vm "pgrep -u cosmic-greeter -f '/usr/libexec/sterenn-vm-display --login-screen\$'" >/dev/null; then
+        problem "sterenn-vm-display does not run in the login screen's session (${env:-no environment})"
+        # Why: the login screen's programs, and the agent run there for a moment
+        vm "ps -o pid,ppid,etime,args -u cosmic-greeter" || true
+        vm "runuser -u cosmic-greeter -- env ${env} timeout 6 bash -x /usr/libexec/sterenn-vm-display --login-screen 2>&1 | tail -n 40" || true
+        return 1
+    fi
     now="$(resize_window 1600x900 20)" \
         || problem "the login screen stays at ${now} when the window is 1600x900"
     screenshot login-screen-resized
     now="$(resize_window "${WINDOW_SIZE}" 20)" \
         || problem "the login screen stays at ${now} when the window is back to ${WINDOW_SIZE}"
 
-    # Another size, as the login screen sets it, in its session
-    env="$(vm "tr '\\0' '\\n' < /proc/${agent}/environ | grep -E '^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR)=' | tr '\\n' ' '")" || env=""
-    screen="$(vm "ls /sys/class/drm | sed -n 's/^card[0-9]*-\\(Virtual-[0-9]*\\)\$/\\1/p' | head -n 1")" || screen=""
-    restore_count() {
-        vm "journalctl -b --no-pager -o cat -t sterenn-vm-display | grep -c ': ${WINDOW_SIZE}\$'" || true
-    }
-    sleep 2
-    restored="$(restore_count)"
-    if [[ "${env}" != *WAYLAND_DISPLAY=* || -z "${screen}" ]] \
-        || ! vm "runuser -u cosmic-greeter -- env ${env} wlr-randr --output ${screen} --custom-mode 1280x720"; then
-        problem "could not give the login screen another size (${screen:-no screen}, ${env:-no session})"
+    # Another size, set in the login screen's session; read back at once
+    now="$(vm "runuser -u cosmic-greeter -- env ${env} sh -c 'wlr-randr --output ${screen:-none} --custom-mode 1280x720 \
+        && wlr-randr --json' | jq -r --arg screen ${screen:-none} '.[] | select(.name == \$screen) \
+        | .modes[] | select(.current) | \"\\(.width)x\\(.height)\"'")" || now=""
+    if [[ "${now}" != 1280x720 ]]; then
+        problem "could not give the login screen another size (${screen:-no screen}: ${now:-no answer})"
     else
         sleep 5
         now="$(screen_size)"
-        [[ "${now}" == "${WINDOW_SIZE}" && "$(restore_count)" -gt "${restored}" ]] \
+        [[ "${now}" == "${WINDOW_SIZE}" ]] \
             || problem "the login screen stays at ${now:-an unknown size} when given 1280x720 in a ${WINDOW_SIZE} window"
     fi
     if (( failed )); then
-        vm 'journalctl -b --no-pager -o cat -t sterenn-vm-display; ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
-        [[ -z "${env}" ]] || vm "runuser -u cosmic-greeter -- env ${env} wlr-randr" || true
+        vm 'ls -l /sys/class/drm; head -n 3 /sys/class/drm/card*-Virtual-*/modes' || true
+        vm "runuser -u cosmic-greeter -- env ${env} wlr-randr" || true
     fi
     return "${failed}"
 }
