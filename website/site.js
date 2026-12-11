@@ -425,3 +425,66 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
       .catch(() => {});
   });
 }
+
+// Language menu: the page in the other language opens at the same place,
+// with the same points chosen on the Why page. Every language has the same
+// ids (build.sh checks it), so the place is the last one above the top of
+// the screen, and how far the screen has gone towards the next one.
+const placeKey = "sterenn-place";
+const contentTop = () => (document.querySelector(".site-header")?.offsetHeight ?? 0) + 1;
+// The ids that scroll with the page (not those of the guide's side menu)
+const marks = () => [...document.querySelectorAll("main [id]:not(input)")].filter((el) => {
+  if (!el.getClientRects().length) return false;
+  for (let box = el; box && box.tagName !== "MAIN"; box = box.parentElement) {
+    if (["sticky", "fixed"].includes(getComputedStyle(box).position)) return false;
+  }
+  return true;
+});
+const pageTops = () => marks().map((el) => ({ id: el.id, top: el.getBoundingClientRect().top + scrollY }));
+const placeNow = () => {
+  const line = scrollY + contentTop();
+  const tops = pageTops();
+  const above = tops.filter((mark) => mark.top <= line);
+  if (!above.length) return null;
+  const mark = above.reduce((a, b) => (b.top >= a.top ? b : a));
+  const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
+  return { id: mark.id, ratio: (line - mark.top) / Math.max(next - mark.top, 1) };
+};
+const goToPlace = ({ id, ratio }) => {
+  const tops = pageTops();
+  const mark = tops.find((m) => m.id === id);
+  if (!mark) return;
+  const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
+  window.scrollTo({ top: mark.top + ratio * (next - mark.top) - contentTop(), behavior: "instant" });
+};
+for (const link of document.querySelectorAll(".lang a[hreflang]")) {
+  link.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem(placeKey, JSON.stringify({
+        to: new URL(link.href).pathname,
+        at: Date.now(),
+        place: placeNow(),
+        chosen: [...document.querySelectorAll(".reason > input:checked")].map((input) => input.id),
+      }));
+    } catch {}
+  });
+}
+try {
+  const saved = JSON.parse(sessionStorage.getItem(placeKey));
+  sessionStorage.removeItem(placeKey);
+  if (saved?.to === location.pathname && Date.now() - saved.at < 15000 && !location.hash) {
+    for (const id of saved.chosen ?? []) {
+      const input = document.getElementById(id);
+      if (input?.type === "radio") input.checked = true;
+    }
+    if (saved.place) {
+      goToPlace(saved.place);
+      // Once the fonts are there the lines take their own height: again,
+      // unless the visitor has scrolled since
+      const set = scrollY;
+      document.fonts.ready.then(() => {
+        if (Math.abs(scrollY - set) < 2) goToPlace(saved.place);
+      });
+    }
+  }
+} catch {}
