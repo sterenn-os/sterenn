@@ -2065,8 +2065,8 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "L’authenticité de la mise à jour n’a pas pu être vérifiée. Rien n’a été installé."
 
 
-msgid "Download it now, or let the automatic update do it. It starts at the next restart."
-msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger. Elle démarre au prochain redémarrage."
+msgid "Download it now, or let the automatic update do it."
+msgstr "Téléchargez-la maintenant, ou laissez la mise à jour automatique s’en charger."
 
 msgid "A new version is available"
 msgstr "Une nouvelle version est disponible"
@@ -2888,9 +2888,6 @@ msgstr "Sans lui, quiconque trouve le disque peut lire vos fichiers."
 msgid "Yesterday at {}"
 msgstr "Hier à {}"
 
-msgid "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."
-msgstr "Vous pouvez continuer à utiliser l’ordinateur. Laissez le disque branché : s’il est retiré, la copie reprendra où elle en était."
-
 msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
 msgstr "Vos fichiers tels qu’ils étaient un jour passé. Rien n’est modifié : vous copiez ce que vous voulez récupérer."
 
@@ -3086,3 +3083,24 @@ msgstr "« Arrêter l’aide » ferme RustDesk et coupe tout de suite. Le mot 
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "aide à distance, dépannage à distance, prise en main à distance, contrôle à distance, bureau à distance, partage d’écran, partager mon écran, proche, famille, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Downloading the new version"
+msgstr "Téléchargement de la nouvelle version"
+
+msgid "Preparing the new version"
+msgstr "Préparation de la nouvelle version"
+
+msgid "Step {} of {}"
+msgstr "Étape {} sur {}"
+
+msgid "You can keep using the computer."
+msgstr "Vous pouvez continuer à utiliser l’ordinateur."
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "Leave it plugged in during the copy."
+msgstr "Laissez-le branché pendant la copie."
+
+msgid "Starting the download…"
+msgstr "Démarrage du téléchargement…"

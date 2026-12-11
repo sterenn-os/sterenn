@@ -9,7 +9,9 @@
 // (pkexec, an administrator's password). The versions on the disk are read
 // by updates_status.rs. No notifications: the system updates by itself.
 
-use crate::common::{Standing, ToastAsk, fill, row_title, standing_icon, state_icon, two_lines};
+use crate::common::{
+    Pace, Standing, ToastAsk, fill, row_title, standing_icon, state_icon, status_text, two_lines,
+};
 use crate::failure::{self, Card, CardAction, CardMessage, Failed, Failure, Outcome};
 use crate::i18n::tr;
 use crate::update_progress::{self, Progress};
@@ -275,6 +277,8 @@ pub struct Page {
     /// Download of a new version under way, by this page or by the
     /// automatic updates
     progress: Option<Progress>,
+    /// How fast it downloads, for the time left
+    pace: Option<Pace>,
     /// What did not work, until the window takes it for its dialog
     /// (tools.rs)
     failed: Option<Failed<Message>>,
@@ -382,12 +386,14 @@ impl Page {
     }
 
     pub fn new() -> (Self, Task<Message>) {
+        let progress = update_progress::read();
         let page = Page {
             status: None,
             read_at: Instant::now(),
             busy: None,
             older: None,
-            progress: update_progress::read(),
+            pace: Pace::follow(None, downloaded(progress.as_ref())),
+            progress,
             failed: None,
             status_card: None,
             log: None,
@@ -520,6 +526,7 @@ impl Page {
             Message::Toast(_) => {}
             Message::Progress(progress) => {
                 let was_downloading = self.progress.is_some();
+                self.pace = Pace::follow(self.pace, downloaded(progress.as_ref()));
                 self.progress = progress;
                 // A download just ended: show the version it staged
                 if was_downloading && self.progress.is_none() {
@@ -587,9 +594,7 @@ impl Page {
 
     /// One part of the page (tools.rs gives it its title and frame)
     pub fn view(&self, part: Part) -> Element<'_, Message> {
-        let cosmic_theme::Spacing {
-            space_xxs, space_s, ..
-        } = theme::spacing();
+        let space_s = theme::spacing().space_s;
 
         let mut content = widget::column::with_capacity(8)
             .spacing(space_s)
@@ -604,8 +609,8 @@ impl Page {
             }
             Some(Ok(status)) => match part {
                 Part::Main => {
-                    content = content.push(self.versions(status, space_xxs, space_s));
-                    if let Some(rows) = self.paused_rows(status, false, space_xxs, space_s) {
+                    content = content.push(self.versions(status, space_s));
+                    if let Some(rows) = self.paused_rows(status, false, space_s) {
                         content = content.push(section_of(rows));
                     }
                     if let Some(row) = self.automatic_row(status, space_s) {
@@ -628,15 +633,13 @@ impl Page {
         first: Element<'a, M>,
         wrap: fn(Message) -> M,
     ) -> Element<'a, M> {
-        let cosmic_theme::Spacing {
-            space_xxs, space_s, ..
-        } = theme::spacing();
+        let space_s = theme::spacing().space_s;
         let column = widget::column::with_capacity(2)
             .spacing(space_s)
             .push(settings::section().add(first));
         match &self.status {
             Some(Ok(status)) => {
-                let channel = self.channel_rows(status, space_xxs, space_s);
+                let channel = self.channel_rows(status, space_s);
                 let older = self.older_rows(status, space_s);
                 let section = channel
                     .into_iter()
@@ -671,12 +674,7 @@ impl Page {
 
 impl Page {
     /// Current version, update waiting for a restart, previous version
-    fn versions<'a>(
-        &'a self,
-        status: &'a Status,
-        space_xxs: u16,
-        space_s: u16,
-    ) -> Element<'a, Message> {
+    fn versions<'a>(&'a self, status: &'a Status, space_s: u16) -> Element<'a, Message> {
         let idle = self.busy.is_none();
         let mut section = settings::section();
 
@@ -702,8 +700,7 @@ impl Page {
         let check_command = Job::Check
             .terminal()
             .filter(|_| self.busy != Some(Busy::Checking));
-        // Nothing to wait for: said in words, with the version's day and
-        // the last check, rather than with the version's number
+        // Nothing to wait for: said in words, with the last check
         let up_to_date = status.staged.is_none()
             && status.new_version().is_none()
             && !status.rollback_queued
@@ -714,11 +711,9 @@ impl Page {
                 Some(Channel::Stable | Channel::Testing | Channel::Dev)
             );
         if up_to_date {
-            section =
-                section.add(self.health_row(status, channel_text, (check, check_command), space_s));
+            section = section.add(self.health_row(status, space_s));
         } else {
-            // Updates off or failing first, then what waits, then the
-            // version running
+            // Updates off or failing first, then what waits
             if let Some(row) = self.warning_row(status, space_s) {
                 section = section.add(row);
             }
@@ -727,7 +722,7 @@ impl Page {
             {
                 section = section.add(row);
             }
-            if let Some(row) = self.progress_row(space_xxs, space_s) {
+            if let Some(row) = self.progress_row(space_s) {
                 section = section.add(row);
             }
             if status.rollback_queued {
@@ -736,8 +731,8 @@ impl Page {
                 section = section.add(
                     settings::item_row(vec![
                         state_icon("software-update-available-symbolic", true),
-                        two_lines(
-                            row_title(tr("A new version is ready")).into(),
+                        status_text(
+                            tr("A new version is ready").to_owned(),
                             format!(
                                 "{}. {}",
                                 crate::when::version_full(&staged.version),
@@ -751,30 +746,32 @@ impl Page {
                     .spacing(space_s),
                 );
             }
-            // (turned off, the channel's rhythm no longer holds: the
-            // warning above says so)
-            let caption = if status.health == Health::Off {
-                tr("The one running now.").to_owned()
-            } else {
-                format!(
-                    "{} {}.",
-                    tr("The one running now."),
-                    channel_text.trim_end_matches('.')
-                )
-            };
-            section = section.add(crate::tools_details::with_command(
-                settings::item_row(vec![
-                    state_icon("computer-symbolic", false),
-                    two_lines(
-                        row_title(crate::when::version_full(&status.booted.version)).into(),
-                        caption,
-                    ),
-                    check,
-                ])
-                .spacing(space_s),
-                check_command,
-            ));
         }
+        // The version running, with Check now, in every state: the rows
+        // under it stay where they are while an update goes along
+        // (turned off, the channel's rhythm no longer holds: the warning
+        // above says so)
+        let caption = if status.health == Health::Off {
+            tr("The one running now.").to_owned()
+        } else {
+            format!(
+                "{} {}.",
+                tr("The one running now."),
+                channel_text.trim_end_matches('.')
+            )
+        };
+        section = section.add(crate::tools_details::with_command(
+            settings::item_row(vec![
+                state_icon("computer-symbolic", false),
+                two_lines(
+                    row_title(crate::when::version_full(&status.booted.version)).into(),
+                    caption,
+                ),
+                check,
+            ])
+            .spacing(space_s),
+            check_command,
+        ));
 
         // What changed, and the apps, which update on their own (uupd
         // updates them with the system: off, they stop too)
@@ -807,28 +804,53 @@ impl Page {
             .into()
     }
 
-    /// The download under way, with its progress bar (None: no download)
-    fn progress_row<'a>(&'a self, space_xxs: u16, space_s: u16) -> Option<Element<'a, Message>> {
-        let progress = self.progress.as_ref()?;
+    /// The download under way, with its progress bar and its figures
+    /// (None: no download). A change of channel or version started here
+    /// shows it from the start, getting ready until bootc's first figures.
+    fn progress_row<'a>(&'a self, space_s: u16) -> Option<Element<'a, Message>> {
+        let text = match self.progress {
+            Some(Progress::Download { done, total }) => {
+                let share = self.progress.as_ref()?.fraction().unwrap_or(0.0);
+                let mut figures = vec![
+                    crate::common::percent(share),
+                    fill(
+                        &fill(tr("{} of {}"), &crate::units::size(done)),
+                        &crate::units::size(total),
+                    ),
+                ];
+                figures.extend(
+                    self.pace
+                        .and_then(|pace| pace.left(done, total))
+                        .map(crate::common::time_left),
+                );
+                crate::common::progress_text(
+                    tr("Downloading the new version").to_owned(),
+                    share,
+                    figures,
+                )
+            }
+            Some(Progress::Prepare { step, steps }) => crate::common::progress_text(
+                tr("Preparing the new version").to_owned(),
+                self.progress.as_ref()?.fraction().unwrap_or(0.0),
+                vec![
+                    fill(
+                        &fill(tr("Step {} of {}"), &step.to_string()),
+                        &steps.to_string(),
+                    ),
+                    tr("You can keep using the computer.").to_owned(),
+                ],
+            ),
+            None if self.downloading() => crate::common::progress_text(
+                tr("Downloading the new version").to_owned(),
+                0.0,
+                vec![tr("Starting the download…").to_owned()],
+            ),
+            None => return None,
+        };
         Some(
-            settings::item_row(vec![
-                state_icon("folder-download-symbolic", false),
-                widget::column::with_capacity(2)
-                    .spacing(space_xxs)
-                    .width(Length::Fill)
-                    .push(row_title(progress.text()))
-                    .push(match progress.fraction() {
-                        Some(fraction) => widget::progress_bar::determinate_linear(fraction)
-                            .width(Length::Fill)
-                            .into(),
-                        None => Element::from(
-                            widget::progress_bar::indeterminate_linear().width(Length::Fill),
-                        ),
-                    })
-                    .into(),
-            ])
-            .spacing(space_s)
-            .into(),
+            settings::item_row(vec![state_icon("folder-download-symbolic", false), text])
+                .spacing(space_s)
+                .into(),
         )
     }
 
@@ -839,7 +861,6 @@ impl Page {
         &'a self,
         status: &'a Status,
         with_progress: bool,
-        space_xxs: u16,
         space_s: u16,
     ) -> Option<Vec<Element<'a, Message>>> {
         if status.channel()? != Channel::Pinned {
@@ -871,11 +892,19 @@ impl Page {
         ];
         if with_progress
             && self.downloading()
-            && let Some(row) = self.progress_row(space_xxs, space_s)
+            && let Some(row) = self.progress_row(space_s)
         {
             rows.push(row);
         }
         Some(rows)
+    }
+}
+
+/// The bytes downloaded so far (None: not downloading)
+fn downloaded(progress: Option<&Progress>) -> Option<u64> {
+    match progress? {
+        Progress::Download { done, .. } => Some(*done),
+        Progress::Prepare { .. } => None,
     }
 }
 

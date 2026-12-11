@@ -121,6 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             updates_page::HEALTH_TEXTS,
             updates_page::FOUND_TEXTS,
             update_progress::TEXTS,
+            common::PROGRESS_TEXTS,
             units::TEXTS,
             maintenance::TEXTS,
             more::TEXTS,

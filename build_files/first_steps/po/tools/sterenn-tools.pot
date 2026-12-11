@@ -2066,7 +2066,7 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr ""
 
 
-msgid "Download it now, or let the automatic update do it. It starts at the next restart."
+msgid "Download it now, or let the automatic update do it."
 msgstr ""
 
 msgid "A new version is available"
@@ -2889,9 +2889,6 @@ msgstr ""
 msgid "Yesterday at {}"
 msgstr ""
 
-msgid "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."
-msgstr ""
-
 msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
 msgstr ""
 
@@ -3084,4 +3081,25 @@ msgid "“Stop the help” closes RustDesk and cuts it at once. The password no 
 msgstr ""
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
+msgstr ""
+
+msgid "Downloading the new version"
+msgstr ""
+
+msgid "Preparing the new version"
+msgstr ""
+
+msgid "Step {} of {}"
+msgstr ""
+
+msgid "You can keep using the computer."
+msgstr ""
+
+msgid "{}%"
+msgstr ""
+
+msgid "Leave it plugged in during the copy."
+msgstr ""
+
+msgid "Starting the download…"
 msgstr ""

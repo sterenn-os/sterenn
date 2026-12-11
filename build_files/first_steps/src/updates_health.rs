@@ -1,9 +1,10 @@
-// Update: the first row when no new version waits. It says whether updates
-// go through (updates_checked.rs): up to date, not checked yet or not for a
-// while, failing, turned off, with the button that turns them back on, or a
+// Update: the first row when no new version waits, above the version
+// running and its Check now. It says whether updates go through
+// (updates_checked.rs): up to date, not checked yet or not for a while,
+// failing, turned off, with the button that turns them back on, or a
 // version that no longer gets fixes. Off and failing stay above a version
-// found or waiting, and above the version running when off (its Check now
-// stays: turned off, checking is up to the family). The alerts say it with the same words (tools_status.rs).
+// found or waiting (turned off, checking is up to the family). The alerts
+// say it with the same words (tools_status.rs).
 
 use super::*;
 use crate::updates_checked::{Checked, Ended, Health};
@@ -26,36 +27,20 @@ pub const TEXTS: &[&str] = &[
 ];
 
 impl Page {
-    /// `check`: Check now, and its command in a terminal
+    /// Where updates stand when nothing waits (Check now is on the version's
+    /// row under it)
     pub(super) fn health_row<'a>(
         &'a self,
         status: &'a Status,
-        channel_text: &str,
-        check: (Element<'a, Message>, Option<&'static str>),
         space_s: u16,
     ) -> Element<'a, Message> {
-        let mut caption = format!("{}.", crate::when::version_full(&status.booted.version));
-        if status.booted.channel() != Some(Channel::Stable) {
-            caption = format!("{caption} {channel_text}.");
-        }
         let (standing, title, said) = words(&status.health);
-        if let Some(said) = said {
-            caption = format!("{caption} {said}");
-        }
-        let (button, command) = if status.health == Health::Off {
-            (self.turn_on_button(true), Job::Automatic(true).terminal())
-        } else {
-            check
-        };
-        crate::tools_details::with_command(
-            settings::item_row(vec![
-                standing_icon(standing),
-                two_lines(row_title(title).into(), caption),
-                button,
-            ])
-            .spacing(space_s),
-            command,
-        )
+        settings::item_row(vec![
+            standing_icon(standing),
+            status_text(title, said.unwrap_or_default()),
+        ])
+        .spacing(space_s)
+        .into()
     }
 
     /// Above a version found or waiting: updates turned off or failing,
@@ -76,11 +61,11 @@ impl Page {
         let (standing, title, said) = words(&status.health);
         let mut row = vec![
             standing_icon(standing),
-            two_lines(row_title(title).into(), said.unwrap_or_default()),
+            status_text(title, said.unwrap_or_default()),
         ];
         // (the version's own button stays the main one)
         if status.health == Health::Off {
-            row.push(self.turn_on_button(false));
+            row.push(self.turn_on_button());
             return Some(crate::tools_details::with_command(
                 settings::item_row(row).spacing(space_s),
                 Job::Automatic(true).terminal(),
@@ -89,17 +74,12 @@ impl Page {
         Some(settings::item_row(row).spacing(space_s).into())
     }
 
-    fn turn_on_button<'a>(&self, main: bool) -> Element<'a, Message> {
+    fn turn_on_button<'a>(&self) -> Element<'a, Message> {
         if self.busy == Some(Busy::Automatic(true)) {
             return widget::progress_bar::indeterminate_circular().into();
         }
-        let button = if main {
-            widget::button::suggested(tr("Turn them back on"))
-        } else {
-            widget::button::standard(tr("Turn them back on"))
-        };
         crate::common::admin_only(
-            button
+            widget::button::standard(tr("Turn them back on"))
                 .on_press_maybe(self.busy.is_none().then_some(Message::Automatic(true)))
                 .into(),
         )

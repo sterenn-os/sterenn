@@ -2065,8 +2065,8 @@ msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr "Die Echtheit des Updates konnte nicht geprüft werden. Nichts wurde installiert."
 
 
-msgid "Download it now, or let the automatic update do it. It starts at the next restart."
-msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update. Sie startet beim nächsten Neustart."
+msgid "Download it now, or let the automatic update do it."
+msgstr "Laden Sie sie jetzt herunter oder überlassen Sie es dem automatischen Update."
 
 msgid "A new version is available"
 msgstr "Eine neue Version ist verfügbar"
@@ -2888,9 +2888,6 @@ msgstr "Ohne Passwort kann jeder, der das Laufwerk findet, Ihre Dateien lesen."
 msgid "Yesterday at {}"
 msgstr "Gestern um {}"
 
-msgid "You can keep using the computer. Leave the drive plugged in: if it is removed, the copy picks up where it was."
-msgstr "Sie können den Computer weiter benutzen. Lassen Sie das Laufwerk angeschlossen: Wird es entfernt, macht die Kopie später dort weiter."
-
 msgid "Your files as they were on a past day. Nothing is changed: you copy what you want back."
 msgstr "Ihre Dateien, wie sie an einem früheren Tag waren. Nichts wird verändert: Sie kopieren, was Sie zurückhaben möchten."
 
@@ -3086,3 +3083,24 @@ msgstr "„Hilfe beenden“ schließt RustDesk und trennt sofort. Das Passwort g
 
 msgid "remote help, remote control, remote desktop, remote support, screen sharing, share my screen, relative, family, TeamViewer, AnyDesk, RustDesk"
 msgstr "Fernhilfe, Fernwartung, Fernsteuerung, Remote-Desktop, Bildschirmfreigabe, Bildschirm teilen, Angehörige, Familie, TeamViewer, AnyDesk, RustDesk"
+
+msgid "Downloading the new version"
+msgstr "Neue Version wird heruntergeladen"
+
+msgid "Preparing the new version"
+msgstr "Neue Version wird vorbereitet"
+
+msgid "Step {} of {}"
+msgstr "Schritt {} von {}"
+
+msgid "You can keep using the computer."
+msgstr "Sie können den Computer weiter benutzen."
+
+msgid "{}%"
+msgstr "{} %"
+
+msgid "Leave it plugged in during the copy."
+msgstr "Lassen Sie es während der Kopie angeschlossen."
+
+msgid "Starting the download…"
+msgstr "Download wird gestartet…"

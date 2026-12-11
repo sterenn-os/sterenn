@@ -193,6 +193,21 @@ Few sizes, so that the windows of the product line up:
   (it would scroll at the window's default size). In Tools, a tool's warning is on its row;
   only what needs attention on another page of the menu shows in a card
   at the top of Your computer.
+- The row that says where things stand at the top of a page (Update,
+  Protect your files, Get help from someone close, the AI assistant) is
+  as high in every state: a title and two lines of caption
+  (`common::status_text`), its caption written to fit in two lines in
+  every language. Nothing under it moves when the state changes: Update's
+  version row, with Check now, shows in every state. Only a step that asks
+  for a decision with lasting consequences (going back to the previous
+  version) may say more.
+- Work under way shows in that row as a bar with its figures under it
+  (`common::progress_text`): the percentage first, then what is counted
+  ("1.2 GB of 2.7 GB"), then the time left once the pace is known
+  ("about 3 min left", `common::Pace`). Work counted in steps says its step
+  ("Step 3 of 4"), and the bar never goes back under the same title. What
+  to know meanwhile goes on the row it is about (leave the drive plugged
+  in: the drive's row), never in a note that comes and goes under it.
 - In a list of accounts, "Administrator" goes under the person's name. The
   pictures of the login and lock screens carry no such mark. There, the
   accounts to pick are 64 px and the chosen one, above the password field,

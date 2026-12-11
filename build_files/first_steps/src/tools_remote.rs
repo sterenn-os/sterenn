@@ -311,8 +311,10 @@ impl Page {
         let space_s = theme::spacing().space_s;
         let warning = row(
             common::state_icon("dialog-warning-symbolic", false),
-            "Only with someone you know",
-            tr("No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up.").to_owned(),
+            common::label(
+                tr("Only with someone you know"),
+                tr("No company calls you to fix your computer. If a stranger asks for the ID or the password, hang up.").to_owned(),
+            ),
             None,
         );
         if self.open() {
@@ -321,8 +323,10 @@ impl Page {
                 .into();
             let first = row(
                 common::state_icon("screen-shared-symbolic", true),
-                "RustDesk is open",
-                tr("Its window shows this computer’s ID and one-time password: read them out to your helper.").to_owned(),
+                common::status_text(
+                    tr("RustDesk is open").to_owned(),
+                    tr("Its window shows this computer’s ID and one-time password: read them out to your helper.").to_owned(),
+                ),
                 Some(stop),
             );
             return widget::column::with_capacity(2)
@@ -335,21 +339,26 @@ impl Page {
                 .push(crate::tool_steps::view_under("Next steps", OPEN))
                 .into();
         }
+        // (the first row, as high as once RustDesk is open)
         let receive = row(
             common::state_icon("screen-shared-symbolic", false),
-            "Receive help",
-            self.caption(
-                Role::Receive,
-                "Your helper sees your screen only while the help lasts.",
+            common::status_text(
+                tr("Receive help").to_owned(),
+                self.caption(
+                    Role::Receive,
+                    "Your helper sees your screen only while the help lasts.",
+                ),
             ),
             Some(self.button(Role::Receive)),
         );
         let help = row(
             common::state_icon("system-users-symbolic", false),
-            "Help someone close",
-            self.caption(
-                Role::Help,
-                "Are you the one helping? RustDesk shows you their screen.",
+            common::label(
+                tr("Help someone close"),
+                self.caption(
+                    Role::Help,
+                    "Are you the one helping? RustDesk shows you their screen.",
+                ),
             ),
             Some(self.button(Role::Help)),
         );
@@ -402,11 +411,10 @@ impl Page {
 /// A row: its symbol, its title and caption, its button
 fn row<'a>(
     symbol: Element<'a, Message>,
-    title: &'static str,
-    caption: String,
+    text: Element<'a, Message>,
     control: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
-    let mut items = vec![symbol, common::label(tr(title), caption)];
+    let mut items = vec![symbol, text];
     items.extend(control);
     widget::settings::item_row(items)
         .spacing(theme::spacing().space_s)
