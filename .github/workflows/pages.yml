@@ -7,12 +7,21 @@
 # install gets and every screenshot comes from that image
 # (website/fetch-screenshots.sh; the site build fails if one is missing or
 # comes from another image). A merge to main only shows on the website once
-# stable has it. Run by hand, it deploys stable's commit again.
+# stable has it. Run by hand, it deploys stable's commit again, or a branch
+# made of stable's commit plus website fixes only (input ref), so a fix to
+# the site need not wait for the next promotion.
 # Pull requests build their own version, as a check, and deploy nothing.
 name: Website
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: >-
+          Branch to deploy instead of stable's commit: it must contain that
+          commit and change nothing outside website/. Empty: stable's commit.
+        required: false
+        default: ''
   pull_request:
     branches:
       - main
@@ -66,6 +75,9 @@ jobs:
       - name: Pick the stable commit
         id: source
         if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ inputs.ref }}
         run: |
           set -euo pipefail
           image="docker://ghcr.io/${GITHUB_REPOSITORY,,}:stable"
@@ -76,6 +88,19 @@ jobs:
             exit 1
           fi
           echo "Website of stable: ${revision}"
+          if [[ -n "${REF:-}" ]]; then
+            # Stable's text and screenshots stay true: only website/ may differ
+            # (the comparison lists 300 files at most)
+            sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${REF}" --jq .sha)"
+            read -r behind others < <(gh api "repos/${GITHUB_REPOSITORY}/compare/${revision}...${sha}" \
+              --jq '"\(.behind_by) \(if (.files | length) >= 300 then "300+" else [.files[].filename | select(startswith("website/") | not)] | length end)"')
+            if [[ "${behind}" != 0 || "${others}" != 0 ]]; then
+              echo "::error::${REF} must contain stable's commit ${revision:0:7} and change only website/ (missing commits: ${behind}, other files: ${others})"
+              exit 1
+            fi
+            echo "With the website changes of ${REF}: ${sha}"
+            revision="${sha}"
+          fi
           echo "ref=${revision}" >> "${GITHUB_OUTPUT}"
 
       - name: Checkout
