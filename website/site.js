@@ -113,6 +113,14 @@ for (const menu of menus) {
   menu.addEventListener("toggle", () => {
     if (menu.open) for (const other of menus) if (other !== menu) other.open = false;
   });
+  // Choosing a link closes the menu, as in an app: it does not stay open
+  // until the next page shows, nor when the visitor comes back to this one
+  menu.addEventListener("click", (event) => {
+    if (!event.target.closest("ul a")) return;
+    const focused = menu.contains(document.activeElement);
+    menu.open = false;
+    if (focused) menu.querySelector("summary").focus();
+  });
 }
 
 // Page not found: the text in the language of the folder asked for (/fr/...).
@@ -279,6 +287,48 @@ if (searchButton) {
   }).catch(() => {});
 }
 
+// Why: under the picture of a point, buttons to the previous and next
+// points, and where this one stands among them. Only the points that have
+// a picture count (one new to the next stable image is not there yet). The
+// points themselves need no script.
+for (const reason of document.querySelectorAll(".reason")) {
+  const points = [...reason.querySelectorAll(":scope > input")]
+    .map((input) => ({ input, figure: input.nextElementSibling?.nextElementSibling }))
+    .filter(({ figure }) => figure?.matches("figure"));
+  if (points.length < 2) continue;
+  points.forEach(({ input, figure }, i) => {
+    const caption = figure.querySelector("figcaption");
+    if (!caption) return;
+    // The caption and the count, read out with each button
+    const words = document.createElement("span");
+    words.id = `${input.id}-caption`;
+    words.append(...caption.childNodes);
+    const count = document.createElement("span");
+    count.className = "count";
+    count.textContent = `${i + 1} / ${points.length}`;
+    words.append(" ", count);
+    const turn = (step, label, arrow) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "turn";
+      button.dataset.turn = step;
+      button.setAttribute("aria-label", label);
+      button.setAttribute("aria-describedby", words.id);
+      button.textContent = arrow;
+      // The point is chosen as with a click on it; the focus goes to the
+      // same button under the new picture, this one being hidden now
+      button.addEventListener("click", () => {
+        const next = points[(i + step + points.length) % points.length];
+        next.input.checked = true;
+        next.figure.querySelector(`.turn[data-turn="${step}"]`)?.focus();
+      });
+      return button;
+    };
+    caption.classList.add("has-turns");
+    caption.replaceChildren(turn(-1, labels.previous, "←"), words, turn(1, labels.next, "→"));
+  });
+}
+
 // Screenshots, and the pictures of the guide and of the Why page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
@@ -330,7 +380,10 @@ if (shotLinks.length && window.HTMLDialogElement) {
     image.src = alone(picture) ? picture.currentSrc || link.href : link.href;
     image.alt = picture.alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
-    figcaption?.querySelector(".enlarge")?.remove();
+    // Without what only the page needs: the guide's Enlarge link, the Why
+    // page's buttons and count, and their ids
+    figcaption?.querySelectorAll(".enlarge, .turn, .count").forEach((el) => el.remove());
+    figcaption?.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     // ... and the chapter's title is its caption
     caption.innerHTML = figcaption ? figcaption.innerHTML.trim() : "";
     if (!figcaption) caption.textContent = link.closest("section")?.querySelector("h2")?.textContent ?? "";
@@ -380,3 +433,66 @@ if (guideNav && "serviceWorker" in navigator && window.isSecureContext) {
       .catch(() => {});
   });
 }
+
+// Language menu: the page in the other language opens at the same place,
+// with the same points chosen on the Why page. Every language has the same
+// ids (build.sh checks it), so the place is the last one above the top of
+// the screen, and how far the screen has gone towards the next one.
+const placeKey = "sterenn-place";
+const contentTop = () => (document.querySelector(".site-header")?.offsetHeight ?? 0) + 1;
+// The ids that scroll with the page (not those of the guide's side menu)
+const marks = () => [...document.querySelectorAll("main [id]:not(input)")].filter((el) => {
+  if (!el.getClientRects().length) return false;
+  for (let box = el; box && box.tagName !== "MAIN"; box = box.parentElement) {
+    if (["sticky", "fixed"].includes(getComputedStyle(box).position)) return false;
+  }
+  return true;
+});
+const pageTops = () => marks().map((el) => ({ id: el.id, top: el.getBoundingClientRect().top + scrollY }));
+const placeNow = () => {
+  const line = scrollY + contentTop();
+  const tops = pageTops();
+  const above = tops.filter((mark) => mark.top <= line);
+  if (!above.length) return null;
+  const mark = above.reduce((a, b) => (b.top >= a.top ? b : a));
+  const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
+  return { id: mark.id, ratio: (line - mark.top) / Math.max(next - mark.top, 1) };
+};
+const goToPlace = ({ id, ratio }) => {
+  const tops = pageTops();
+  const mark = tops.find((m) => m.id === id);
+  if (!mark) return;
+  const next = Math.min(...tops.map((m) => m.top).filter((top) => top > mark.top), document.documentElement.scrollHeight);
+  window.scrollTo({ top: mark.top + ratio * (next - mark.top) - contentTop(), behavior: "instant" });
+};
+for (const link of document.querySelectorAll(".lang a[hreflang]")) {
+  link.addEventListener("click", () => {
+    try {
+      sessionStorage.setItem(placeKey, JSON.stringify({
+        to: new URL(link.href).pathname,
+        at: Date.now(),
+        place: placeNow(),
+        chosen: [...document.querySelectorAll(".reason > input:checked")].map((input) => input.id),
+      }));
+    } catch {}
+  });
+}
+try {
+  const saved = JSON.parse(sessionStorage.getItem(placeKey));
+  sessionStorage.removeItem(placeKey);
+  if (saved?.to === location.pathname && Date.now() - saved.at < 15000 && !location.hash) {
+    for (const id of saved.chosen ?? []) {
+      const input = document.getElementById(id);
+      if (input?.type === "radio") input.checked = true;
+    }
+    if (saved.place) {
+      goToPlace(saved.place);
+      // Once the fonts are there the lines take their own height: again,
+      // unless the visitor has scrolled since
+      const set = scrollY;
+      document.fonts.ready.then(() => {
+        if (Math.abs(scrollY - set) < 2) goToPlace(saved.place);
+      });
+    }
+  }
+} catch {}
