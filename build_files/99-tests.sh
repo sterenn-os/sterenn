@@ -1405,8 +1405,12 @@ expected="/ctx/build_files/image-diff/${IMAGE_NAME}.txt"
     LC_ALL=C comm -23 /tmp/image-state/base /tmp/image-state/now | sed 's/^/- /'
     cat /tmp/image-state/bluefin
 } > /tmp/image-state/changes
-# (" # " and what follows on a line is the reason it is there)
-if ! diff -u <(grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | grep .) /tmp/image-state/changes; then
+# (" # " and what follows on a line is the reason it is there; "? " before a
+# line: it may be missing, so the comparison leaves it out on both sides)
+grep -v '^#' "${expected}" | sed -E 's/[[:space:]]+# .*$//' | grep . > /tmp/image-state/expected
+sed -n 's/^? //p' /tmp/image-state/expected > /tmp/image-state/optional
+if ! diff -u <(grep -v '^? ' /tmp/image-state/expected) \
+        <(grep -vxF -f /tmp/image-state/optional /tmp/image-state/changes); then
     set +x
     echo "::error::The image changes its base or Bluefin's files otherwise than ${expected#/ctx/} says (diff above)."
     echo "Once checked, this is the list to write there:"
