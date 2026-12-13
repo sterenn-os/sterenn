@@ -6,8 +6,9 @@
 # signing keys, units started by themselves (system, user), setuid and setgid
 # files with their mode, file capabilities, polkit actions and rules, D-Bus
 # system services and policies, kernel arguments, Flatpak repository keys.
-# After " # ", the reason a line is there. A change fails the build until it
-# has had a look and is written here (the build log prints the new list).
+# After " # ", the reason a line is there; "? " before a line: it may be
+# missing. A change fails the build until it has had a look and is written
+# here (the build log prints the new list).
 + capability /usr/libexec/gvfsd-nfs cap_net_bind_service=ep # NFS shares in COSMIC Files (gvfs-nfs)
 + dbus-system /etc/dbus-1/system.d/oddjob-mkhomedir.conf
 + dbus-system /etc/dbus-1/system.d/oddjob.conf
@@ -149,7 +150,7 @@
 + package greetd-selinux
 + package gsl
 + package gstreamer1-plugins-good-qt
-+ package gstreamer1-plugins-good-qt6
+? + package gstreamer1-plugins-good-qt6 # weak dependency, built for one Qt version: missing while base-main lags behind a Qt update
 + package gtk2
 + package gtksourceview4
 + package gtksourceview5
@@ -176,6 +177,7 @@
 + package jetbrains-mono-fonts-all
 + package jetbrains-mono-nl-fonts
 + package jsoncpp
++ package jxrlib
 + package kde-cli-tools
 + package kde-connect
 + package kde-connect-libs
