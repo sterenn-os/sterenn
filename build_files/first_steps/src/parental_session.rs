@@ -64,6 +64,41 @@ pub(super) fn focused_app(user: &str) -> Option<String> {
     parental_rules::clean_app_id(&text)
 }
 
+/// The explorer's missions a child completed, kept where the parents read
+/// them (missions_progress.rs), when they changed. The child's file is read
+/// as the application in front is, and only the missions known are kept.
+pub(super) fn missions_seen(user: &str) {
+    use std::io::Read;
+    use std::os::unix::fs::OpenOptionsExt;
+    use sterenn_core::missions_progress::{self, Progress};
+    let mut text = String::new();
+    let read = home(user).and_then(|home| {
+        let file = std::fs::OpenOptions::new()
+            .read(true)
+            .custom_flags(libc_flags())
+            .open(home.join(missions_progress::STATE))
+            .ok()?;
+        file.metadata().ok()?.is_file().then_some(())?;
+        file.take(missions_progress::MOST)
+            .read_to_string(&mut text)
+            .ok()
+    });
+    let seen = match read {
+        Some(_) => missions_progress::progress(&text),
+        None => Progress::default(),
+    };
+    let path = missions_progress::summary_path(user);
+    let kept = std::fs::read_to_string(&path).ok();
+    if kept.as_deref().map(missions_progress::progress) == Some(seen.clone())
+        || (kept.is_none() && seen.done.is_empty())
+    {
+        return;
+    }
+    if let Err(error) = write_private(&path, &seen.to_json()) {
+        eprintln!("{user}: could not keep the missions done: {error}");
+    }
+}
+
 /// O_NOFOLLOW | O_NONBLOCK (Linux's values; no libc crate here)
 fn libc_flags() -> i32 {
     const O_NOFOLLOW: i32 = if cfg!(any(target_arch = "aarch64", target_arch = "arm")) {

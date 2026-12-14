@@ -23,8 +23,9 @@ pub const CONFIG_DIR: &str = "/var/lib/sterenn/parental-rules";
 /// children), `<user>.history/<YYYY-MM>.json` (the days of a month,
 /// parental_days.rs), `<user>.extra` (more time granted by a parent, one
 /// "<unix time> <minutes> [bedtime|late] <date>" line per grant, as the
-/// time used) and `<user>.refused` (the sites refused lately with "Only
-/// allowed sites", readable by the parents only)
+/// time used), `<user>.refused` (the sites refused lately with "Only
+/// allowed sites") and `<user>.missions` (the explorer's missions done,
+/// missions_progress.rs), the last two readable by the parents only
 pub const STATE_DIR: &str = "/var/lib/sterenn/parental-controls";
 /// Days kept in the time used file, today included (the days before are
 /// in the history, parental_days.rs)
@@ -521,6 +522,7 @@ pub fn forget(user: &str) -> std::io::Result<()> {
         crate::parental_sites::attempts_path(user),
         crate::parental_requests::path(user),
         crate::parental_requests::blocked_path(user),
+        crate::missions_progress::summary_path(user),
     ] {
         gone(std::fs::remove_file(&path))?;
     }

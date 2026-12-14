@@ -101,7 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     i18n::init(&i18n::PARENTAL);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--check") {
-        let texts: Vec<&str> = [
+        let mut texts: Vec<&str> = [
             TEXTS,
             parental_history::TEXTS,
             parental_panel::TEXTS,
@@ -114,6 +114,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             units::TEXTS,
         ]
         .concat();
+        // The titles of a child's explorer's missions and its stars lit
+        // (its page)
+        for figure in sterenn_apps::missions_progress::CONSTELLATIONS {
+            texts.extend(figure.missions.iter().map(|(_, title)| *title));
+            texts.extend(figure.lit);
+        }
         let checked = i18n::check(&i18n::PARENTAL, &texts);
         std::process::exit(if checked { 0 } else { 1 });
     }
