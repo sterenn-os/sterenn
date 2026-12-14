@@ -127,6 +127,9 @@ show parts of several.
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
 | `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session) |
 | `sterenn-tools --backup-ended` | No window: the family backup's warning, at once when a copy ends (a user path unit) |
+| `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
+| `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
+| `sterenn-tools --board-notice` | No window: one notification for the new notes on the family board (a user path unit) |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
 | `sterenn-tools --older` | No window: the older stable versions Update would offer |
@@ -187,7 +190,7 @@ and can only open them.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
-| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members, at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
+| `sterenn-family-folder sync` | root (`sterenn-family-folder.service`) | Makes the folder and sets the group's members (and makes the family board's boxes), at startup and when an account or a child's rules change (`sterenn-family-folder.path`, `sterenn-family-folder-rules.path`) |
 | `sterenn-family-folder session` | Each person (`sterenn-family-folder-session.service`, at login) | Adds the folder to the file manager's places once the computer has two accounts, and keeps the person's files there writable by the group |
 
 A file moved into the folder keeps the rights it had, so each session gives
@@ -205,6 +208,35 @@ rules folder before the first child, systemd watches its parent folder and
 sets all the watches of the unit again at each file made there: with
 `/etc/passwd` in the same unit, the files `useradd` makes in `/etc` would
 hide its change to `/etc/passwd`.
+
+### The family board (`family_board.rs`, `board.rs`)
+
+Notes left between the accounts of the computer, for one person or the
+whole family, shown at the next sign-in. Nothing leaves the computer and
+no service of its own runs: each account has a drop box, as mail spools
+did, `/var/lib/sterenn/board/<user>/`, owned by that account, mode 1733
+(the others drop a file there and cannot list it). `sterenn-family-folder
+sync` makes and removes the boxes, with the Family folder: every person's,
+but a child's whose parent turned "Family board" off (`Rules.board`), whose
+box goes with what it holds.
+
+A note is `<id>.note`, JSON with its text (140 characters, 4 lines) and
+whether it went to the whole family (one copy per box); its author is the
+file's owner, never a field. The box's owner reads it with `O_NOFOLLOW`
+and deletes, without a word, what is not a plain note of someone who has
+a box, and what is older than a week (its change time, which the author
+cannot set). Read deletes the note and drops `<id>.read` in its author's
+box. An author keeps at most 10 notes waiting for one person.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-tools --board` | Each person | The window: the notes received and sent, Write a note |
+| `sterenn-tools --board-login` | Each person (autostart `io.github.sterenn_os.BoardLogin.desktop`) | At sign-in, when notes wait: the window, or one notification when the person turned "Open the board when I sign in" off (`~/.config/sterenn/board-quiet`), or while the first steps tour opens |
+| `sterenn-tools --board-notice` | Each person (`sterenn-board-notice.path`, user) | When a note arrives in the box: one notification for the notes not yet told, whose button opens the window; nothing while the window is open |
+
+The account keeps what it sent and who read it
+(`~/.local/state/sterenn/board-sent.json`) and the notes already told
+(`board-announced` next to it, `board_state.rs`).
 
 ### The family backup (`backup.rs`)
 
@@ -307,11 +339,12 @@ refuse everything else.
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
+| `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |
 | `sterenn-family-dns@.service` | Started by the parental service, one per child with the web filter | The child's DNS filter (dnsmasq): CleanBrowsing's family filter and the sites a parent blocked or allowed |
 | `sterenn-parental-rules-move.service` | At boot, while the old folder has rules | Moves the parental rules of older images from `/etc` to `/var/lib/sterenn` |
-| `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder (above) |
+| `sterenn-family-folder.service`, `.path`, `-rules.path`; `sterenn-family-folder-session.service` (user) | At boot, when an account or a child's rules change; at login | The Family folder and the family board's boxes (above) |
 | `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
