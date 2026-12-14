@@ -412,6 +412,19 @@ is in none of the tables above.
 
 `build.yml` publishes each merge to `dev` and each day's build to
 `testing`; `promote-stable.yml` moves `stable` once a week. The website
-(`website/`, six languages kept in step by `website/build.sh`), the live
-ISOs and the README screenshots all follow `stable`. The schedule and what
-to do when a run fails are in [maintaining.md](maintaining.md).
+(`website/`), the live ISOs and the README screenshots all follow
+`stable`. The schedule and what to do when a run fails are in
+[maintaining.md](maintaining.md).
+
+The website's sources hold no page per language: the build writes them
+all, at the same addresses in every language (English at the root, the
+others in their folder).
+
+| Where | What |
+| --- | --- |
+| `website/templates/` | One page each, in English, the frame of every page (`layout.html`) and the page for an address that has none (`404.html`) |
+| `website/i18n/` | One translation file per language: the texts of the templates and the words around the guide |
+| `website/render.py` | Every page in every language, from the templates and the translations; `--check` (lint) wants every text translated |
+| `website/guide/` | The guide: its pages' texts, one folder per language, and `build.py`, which turns them into pages; the pictures the pages show (`images.txt`) |
+| `website/build.sh` | The site: the pages, the screenshots cut for them (`crop.sh`, `fetch-screenshots.sh`), the logo, the sitemap |
+| `website/` (the rest) | Files copied as they are: the style, the scripts, the font |

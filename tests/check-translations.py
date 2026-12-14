@@ -214,10 +214,11 @@ for tips in sorted((ROOT / "system_files/usr/share/sterenn/tips").glob("*.txt"))
         if tips.stem == "fr" and FRENCH_SPACE.search(line):
             print(f"{tips.relative_to(ROOT)}:{number}: breakable space, use a no-break space")
             errors += 1
-# The website in each language, its hand-written pages and the guide's
-# sources: one thing has one name, the apps' own, and a list item has no ";"
+# The website in each language, its pages (website/render.py) and the
+# guide's sources: one thing has one name, the apps' own, and a list item
+# has no ";"
 SITE = CRATE.parent.parent / "website"
-SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why/index.html"]
+SITE_PAGES = ["index.html", "install/index.html", "screenshots/index.html", "why/index.html", "apps/index.html"]
 TWINS = {
     "fr": r"\b(?:[Ll]e|[Cc]e|[Dd]u|[Aa]u|[Uu]n|[Tt]on|[Ss]on) tour\b",  # la visite
     "de": r"\bLayout\b",  # Anordnung
@@ -225,24 +226,28 @@ TWINS = {
     "it": r"\b(?:[Ll]a|[Uu]na) visita\b",  # il tour
     "pt-br": r"(?i)\bpen drive\b",  # pendrive
 }
-for lang in ["en", *TWINS]:
-    folder = SITE if lang == "en" else SITE / lang
-    files = [folder / page for page in SITE_PAGES] + sorted((SITE / "guide" / lang).glob("*.txt"))
-    for file in files:
-        text = file.read_text()
-        if file.suffix == ".html":
+sys.path.insert(0, str(SITE))
+import render  # noqa: E402
+
+site_langs = render.languages()
+rendered = render.render(site_langs)
+for lang in site_langs.values():
+    files = [(f"{lang.prefix}{page}", rendered[f"{lang.prefix}{page}"]) for page in SITE_PAGES]
+    files += [(file.relative_to(SITE.parent).as_posix(), file.read_text())
+              for file in sorted((SITE / "guide" / lang.folder).glob("*.txt"))]
+    for where, text in files:
+        if where.endswith(".html"):
             items = re.findall(r"<li\b[^>]*>(.*?)</li>", text, re.S)
             items = [re.sub(r"<(pre|code)>.*?</\1>|<[^>]+>|&#?\w+;", "", item, flags=re.S) for item in items]
             text = re.sub(r"<[^>]+>", " ", text)
         else:
             items = [re.sub(r"`[^`]*`|\]\([^)]*\)", "", line) for line in text.split("\n") if line.startswith("- ")]
-        where = file.relative_to(SITE.parent)
         for item in items:
             if ";" in item:
                 print(f"{where}: \";\" in a list item: {item.strip()[:80]!r}")
                 errors += 1
-        if lang in TWINS:
-            for word in sorted(set(re.findall(TWINS[lang], text))):
+        if lang.folder in TWINS:
+            for word in sorted(set(re.findall(TWINS[lang.folder], text))):
                 print(f"{where}: {word!r}, not the word the apps use")
                 errors += 1
 print(f"translations: {errors} problem(s) found")

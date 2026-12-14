@@ -10,6 +10,13 @@ out="${1:-${root}/_site}"
 rm -rf "${out}"
 mkdir -p "${out}/img"
 
+# Every page in every language, from the templates and the translations
+# (website/render.py), before the checks and the changes below
+src="$(mktemp -d)"
+trap 'rm -rf "${src}"' EXIT
+python3 -I "${root}/website/render.py" "${src}"
+mapfile -t all_pages < <(cd "${src}" && find . -name index.html -printf '%P\n' | sort)
+
 # Live ISO download: ISO_BASE_URL is the public URL of the R2 bucket. Until
 # it is set, link to the live ISO workflow runs (needs a GitHub login).
 # One ISO per image: sterenn, and sterenn-nvidia for NVIDIA cards.
@@ -112,7 +119,7 @@ while read -r image shot cut; do
     echo "::notice file=website/guide/images.txt::${image}: screenshot ${shot} is new, the pages show it from the next stable image"
   fi
 done < "${guide_list}"
-for name in $(find "${root}/website" -name '*.html' -exec grep -ohE 'img/guide/[a-z0-9-]+\.webp' {} + \
+for name in $(find "${src}" -name '*.html' -exec grep -ohE 'img/guide/[a-z0-9-]+\.webp' {} + \
     | sed -E 's#img/guide/(.*)\.webp#\1#' | sort -u); do
   if [[ "${guide_names}" != *" ${name} "* ]]; then
     echo "::error file=website/guide/images.txt::image ${name} is shown on a page but not listed here"
@@ -128,7 +135,7 @@ done
 # The Web apps without their sites' logos are for the screenshot comparison
 # only (tools-web-apps): the pages show them with their logos
 if grep -qE '^[a-z0-9-]+ +tools-web-apps( |$)' "${guide_list}" \
-    || grep -rqF --include='*.html' '<!-- shot:tools-web-apps -->' "${root}/website"; then
+    || grep -rqF --include='*.html' '<!-- shot:tools-web-apps -->' "${src}"; then
   echo "::error file=website/guide/images.txt::tools-web-apps has no logos: show tools-web-apps-logos"
   guide_errors=1
 fi
@@ -139,7 +146,7 @@ fi
 # boot test: a page never keeps an old one, nor silently drops one
 if [[ -n "${shots}" ]]; then
   missing=0
-  for name in $(find "${root}/website" -name '*.html' -exec grep -ohE '<!-- shot:[a-z0-9-]+ -->' {} + \
+  for name in $(find "${src}" -name '*.html' -exec grep -ohE '<!-- shot:[a-z0-9-]+ -->' {} + \
       | sed -E 's/<!-- shot:([a-z0-9-]+) -->/\1/' | sort -u); do
     [[ "${guide_names}" == *" ${name} "* ]] && continue
     if [[ " ${shots} " != *" ${name} "* ]]; then
@@ -150,37 +157,6 @@ if [[ -n "${shots}" ]]; then
   (( missing == 0 )) || exit 1
 fi
 [[ -n "${shots}" ]] && shots+=" shots-info" || shots="no-shots"
-
-# The same pages in every language: English at the root (the default), the
-# others in their own folder (fr/, de/...).
-languages=(en de es fr it pt-br)
-pages=(index.html install/index.html docs/index.html screenshots/index.html why/index.html apps/index.html)
-# The guide: its home, then one page per topic
-while read -r topic; do
-  pages+=("docs/${topic}/index.html")
-done < <(python3 -I "${root}/website/guide/build.py" --pages)
-all_pages=()
-for lang in "${languages[@]}"; do
-  for page in "${pages[@]}"; do
-    [[ "${lang}" == en ]] && all_pages+=("${page}") || all_pages+=("${lang}/${page}")
-  done
-done
-
-# Keep the translations in step with the English pages: same sections, same
-# commands, same screenshots, and a link to every language in the menu.
-sync_errors=0
-outline() {
-  grep -oE 'id="[^"]+"|<pre>|<!-- /?(shot(:[a-z0-9-]+)?|shots-info|no-shots|checksum|/checksum) -->|data-(nvidia|main)-only|data-iso-size="[a-z]+"|hreflang="[A-Za-z-]+" (lang|href)=' "$1"
-}
-for page in "${pages[@]}"; do
-  for lang in "${languages[@]:1}"; do
-    if ! diff <(outline "${root}/website/${page}") <(outline "${root}/website/${lang}/${page}") > /dev/null; then
-      echo "::error file=website/${lang}/${page}::not in step with website/${page} (sections, commands, screenshots or language links differ)"
-      sync_errors=1
-    fi
-  done
-done
-(( sync_errors == 0 )) || exit 1
 
 # A command in a code block starts at the left edge: indenting the HTML
 # inside <pre> shows as spaces before the command (only the continuation of
@@ -198,8 +174,8 @@ for page in "${all_pages[@]}"; do
           $bad = 1;
         }
       }
-      exit $bad;' "${root}/website/${page}"; then
-    echo "::error file=website/${page}::a line of a code block starts with spaces (HTML indentation inside <pre>)"
+      exit $bad;' "${src}/${page}"; then
+    echo "::error::${page}: a line of a code block starts with spaces (HTML indentation inside <pre>)"
     indent_errors=1
   fi
 done
@@ -214,8 +190,8 @@ for page in "${all_pages[@]}"; do
       s/<(pre|code|script)\b.*?<\/\1>//gs;
       my $bad = 0;
       while (/(.{0,30}\p{L}\x27[\p{L}\d].{0,30})/g) { print STDERR "  $1\n"; $bad = 1 }
-      exit $bad;' "${root}/website/${page}"; then
-    echo "::error file=website/${page}::straight apostrophe in the text (use ’)"
+      exit $bad;' "${src}/${page}"; then
+    echo "::error::${page}: straight apostrophe in the text (use ’ in website/i18n/ or website/guide/)"
     apostrophe_errors=1
   fi
 done
@@ -226,20 +202,20 @@ for page in "${all_pages[@]}"; do
   if [[ -n "${ISO_BASE_URL:-}" ]]; then
     sed -e "s|@ISO_NVIDIA_URL@|${ISO_BASE_URL%/}/${iso_nvidia_name}|g" \
         -e "s|@ISO_URL@|${ISO_BASE_URL%/}/${iso_name}|g" \
-      "${root}/website/${page}" > "${out}/${page}"
+      "${src}/${page}" > "${out}/${page}"
     # The size of the ISOs online, in GB with one decimal (a decimal comma
     # in every language but English); the size written in the page stays if
     # it cannot be read
     for kind in main nvidia; do
       size="${iso_sizes[${kind}]:-}"
       [[ -n "${size}" ]] || continue
-      [[ "${page}" =~ ^(de|es|fr|it|pt-br)/ ]] && size="${size/./,}"
+      [[ -f "${root}/website/i18n/${page%%/*}.po" ]] && size="${size/./,}"
       sed -i "s|<span data-iso-size=\"${kind}\">[^<]*</span>|<span data-iso-size=\"${kind}\">${size}</span>|" "${out}/${page}"
     done
   else
     sed -e 's|<!-- checksum -->.*<!-- /checksum -->||' \
         -e "s|@ISO_NVIDIA_URL@|${runs}|g" -e "s|@ISO_URL@|${runs}|g" \
-      "${root}/website/${page}" > "${out}/${page}"
+      "${src}/${page}" > "${out}/${page}"
   fi
   SHOTS="${shots}" perl -0pi -e '
     my %have = map { $_ => 1 } split " ", $ENV{SHOTS};
@@ -265,7 +241,7 @@ done
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
 # The page for an address that has none: one for the whole site, kept out of
 # the sitemap
-cp "${root}/website/404.html" "${out}/404.html"
+cp "${src}/404.html" "${out}/404.html"
 cp "${root}/branding/logo/sterenn-logo.svg" "${out}/img/sterenn-logo.svg"
 cp "${root}/branding/logo/sterenn-favicon.svg" "${out}/img/sterenn-favicon.svg"
 cp "${root}/branding/logo/sterenn-os-name-dark.svg" "${out}/img/sterenn-os-name.svg"
@@ -308,7 +284,7 @@ for page in "${all_pages[@]}"; do
   while read -r ref; do
     ref="${ref%%\?*}"
     if [[ ! -f "${dir}/${ref}" ]]; then
-      echo "::error file=website/${page}::image ${ref} is not in the site"
+      echo "::error::${page}: image ${ref} is not in the site"
       broken=1
     fi
   done < <(grep -oE '(src|srcset|href|content)="[^"]+"' "${out}/${page}" \
@@ -318,7 +294,7 @@ for page in "${all_pages[@]}"; do
   while read -r ref; do
     ref="${ref%%\?*}"
     [[ -f "${out}/${ref#https://sterenn-os.org/}" ]] && continue
-    echo "::error file=website/${page}::image ${ref} is not in the site"
+    echo "::error::${page}: image ${ref} is not in the site"
     broken=1
   done < <(grep -oE 'https://sterenn-os\.org/[^" ]+\.(webp|png|jpe?g|svg|gif)' "${out}/${page}" || true)
 done
@@ -331,7 +307,7 @@ done
   for page in "${all_pages[@]}"; do
     url="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/${page}" | cut -d '"' -f 4 || true)"
     if [[ -z "${url}" ]]; then
-      echo "::error file=website/${page}::no canonical address for the sitemap" >&2
+      echo "::error::${page}: no canonical address for the sitemap" >&2
       exit 1
     fi
     echo "  <url><loc>${url}</loc></url>"

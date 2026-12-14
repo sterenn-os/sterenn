@@ -1,0 +1,1104 @@
+# The Sterenn OS website in Italiano (website/templates/ and the words
+# of website/guide/build.py). Each msgid is the English text.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Language-Name: Italiano\n"
+"X-Locale: it_IT\n"
+
+msgid "Skip to content"
+msgstr "Vai al contenuto"
+
+msgid "Sterenn OS"
+msgstr "Sterenn OS"
+
+msgctxt "menu"
+msgid "Why"
+msgstr "Perché"
+
+msgctxt "menu"
+msgid "Apps"
+msgstr "App"
+
+msgctxt "menu"
+msgid "Screenshots"
+msgstr "Screenshot"
+
+msgctxt "menu"
+msgid "Install"
+msgstr "Installare"
+
+msgctxt "menu"
+msgid "Guide"
+msgstr "Guida"
+
+msgid "Language"
+msgstr "Lingua"
+
+msgid "Language: {{ language }}"
+msgstr "Lingua: {{ language }}"
+
+msgid "GitHub"
+msgstr "GitHub"
+
+msgid "Download"
+msgstr "Scarica"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Simple, safe Linux for the whole family."
+msgstr "Linux semplice e sicuro, per tutta la famiglia."
+
+msgid "Discover"
+msgstr "Scopri"
+
+msgid "Why Sterenn OS?"
+msgstr "Perché Sterenn OS?"
+
+msgid "The apps"
+msgstr "Le app"
+
+msgid "Screenshots"
+msgstr "Screenshot"
+
+msgid "Help"
+msgstr "Aiuto"
+
+msgid "Installation guide"
+msgstr "Guida all’installazione"
+
+msgid "Sterenn OS guide"
+msgstr "Guida di Sterenn OS"
+
+msgid "Troubleshooting"
+msgstr "Risoluzione dei problemi"
+
+msgid "Privacy"
+msgstr "Privacy"
+
+msgid "Common questions"
+msgstr "Domande frequenti"
+
+msgid "Project"
+msgstr "Progetto"
+
+msgid "Source code"
+msgstr "Codice sorgente"
+
+msgid "Report a problem"
+msgstr "Segnala un problema"
+
+msgid "Discussions"
+msgstr "Discussioni"
+
+msgid "Built on <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic and the <a href=\"https://universal-blue.org/\">Universal Blue</a> base images, and inspired by <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS is an independent project, not affiliated with or endorsed by Fedora, Universal Blue, Bluefin or <a href=\"https://system76.com/cosmic\">COSMIC</a>™. Other names and logos are trademarks of their owners."
+msgstr "Costruito su <a href=\"https://fedoraproject.org/\">Fedora</a> Atomic e sulle immagini di base di <a href=\"https://universal-blue.org/\">Universal Blue</a>, e ispirato a <a href=\"https://projectbluefin.io/\">Bluefin</a>. Sterenn OS è un progetto indipendente, non affiliato a Fedora, Universal Blue, Bluefin o <a href=\"https://system76.com/cosmic\">COSMIC</a>™ né approvato da essi. Gli altri nomi e loghi sono marchi dei rispettivi proprietari."
+
+msgctxt "script"
+msgid "Copy"
+msgstr "Copia"
+
+msgctxt "script"
+msgid "Copied"
+msgstr "Copiato"
+
+msgctxt "script"
+msgid "Select and copy"
+msgstr "Seleziona e copia"
+
+msgctxt "script"
+msgid "Search the guide"
+msgstr "Cerca nella guida"
+
+msgctxt "script"
+msgid "No results"
+msgstr "Nessun risultato"
+
+msgctxt "script"
+msgid "Close"
+msgstr "Chiudi"
+
+msgctxt "script"
+msgid "Previous"
+msgstr "Precedente"
+
+msgctxt "script"
+msgid "Next"
+msgstr "Successiva"
+
+msgctxt "script"
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "Sterenn OS · Simple, safe Linux for the whole family"
+msgstr "Sterenn OS · Linux semplice e sicuro, per tutta la famiglia"
+
+msgid "Sterenn OS: simple, safe Linux for the whole family. An independent image with the COSMIC desktop, built on the Universal Blue base and inspired by Bluefin."
+msgstr "Sterenn OS: Linux semplice e sicuro per tutta la famiglia. Immagine indipendente con il desktop COSMIC, sulla base di Universal Blue e ispirata a Bluefin."
+
+msgid "Simple, safe Linux <span class=\"soft\">for the whole family</span>"
+msgstr "Linux semplice e sicuro, <span class=\"soft\">per tutta la famiglia</span>"
+
+msgid "Safe updates in the background, built-in parental controls and system tools that need no terminal. With the COSMIC desktop, on the Universal&nbsp;Blue base."
+msgstr "Aggiornamenti sicuri in background, controllo parentale integrato e strumenti di sistema senza terminale. Con il desktop COSMIC, sulla base di Universal&nbsp;Blue."
+
+msgid "Free · AMD, Intel and NVIDIA · Try it without installing"
+msgstr "Gratuito · AMD, Intel e NVIDIA · Provalo senza installare"
+
+msgid "The Sterenn OS desktop: a dark blue sky with a constellation, the panel at the top and the dock at the bottom"
+msgstr "Il desktop di Sterenn OS: un cielo blu scuro con una costellazione, il pannello in alto e il dock in basso"
+
+msgid "Signed images"
+msgstr "Immagini firmate"
+
+msgid "One-click rollback"
+msgstr "Ritorno indietro con un clic"
+
+msgid "Every release tested before it ships"
+msgstr "Ogni versione testata prima del rilascio"
+
+msgid "Free and open source"
+msgstr "Libero e gratuito"
+
+msgid "Made for everyone"
+msgstr "Pensato per tutti"
+
+msgid "Everything you need, without a terminal"
+msgstr "Tutto quello che serve, senza terminale"
+
+msgid "Fedora, the COSMIC desktop from the official packages and an atomic system, plus tools made for families and for people new to Linux."
+msgstr "Fedora, il desktop COSMIC dai pacchetti ufficiali e un sistema atomico, con in più strumenti pensati per la famiglia e per chi scopre Linux."
+
+msgid "Parental controls"
+msgstr "Controllo parentale"
+
+msgid "Built-in parental controls"
+msgstr "Un controllo parentale integrato"
+
+msgid "Screen time, bedtime, a family web filter, and more time or a blocked site when a parent agrees."
+msgstr "Tempo davanti allo schermo, ora di andare a letto, filtro web per la famiglia e più tempo o un sito bloccato quando un genitore è d’accordo."
+
+msgid "See how it works →"
+msgstr "Scopri come funziona →"
+
+msgid "Screenshot: Parental controls"
+msgstr "Screenshot: Controllo parentale"
+
+msgid "Screenshot: Time left"
+msgstr "Screenshot: Tempo rimasto"
+
+msgid "Welcome tour"
+msgstr "Tour guidato"
+
+msgid "A guided tour at first login"
+msgstr "Un tour guidato al primo accesso"
+
+msgid "Coming from Windows or a Mac? The tour adapts to you: layout, wallpaper and software for what you do."
+msgstr "Arrivi da Windows o da un Mac? Il tour si adatta a te: disposizione, sfondo e programmi in base all’uso."
+
+msgid "Screenshot: Tour, welcome"
+msgstr "Screenshot: Tour, benvenuto"
+
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgid "Safe updates"
+msgstr "Aggiornamenti sicuri"
+
+msgid "Downloaded in the background, applied at the next start. The previous version stays there if something goes wrong."
+msgstr "Scaricati in background, applicati all’avvio successivo. Se qualcosa va storto, la versione precedente resta lì."
+
+msgid "Screenshot: Updates"
+msgstr "Screenshot: Aggiornamenti"
+
+msgid "Control Center"
+msgstr "Centro di controllo"
+
+msgid "System tools for everyone"
+msgstr "Strumenti di sistema per tutti"
+
+msgid "Updates, disk space, backups, repairs and help, in one place."
+msgstr "Aggiornamenti, spazio su disco, backup, riparazioni e aiuto, in un unico posto."
+
+msgid "Screenshot: Control Center"
+msgstr "Screenshot: Centro di controllo"
+
+msgid "COSMIC, ready to use"
+msgstr "COSMIC, pronto all’uso"
+
+msgid "Blue theme, frosted glass panels, matching icons and boot screen, out of the box."
+msgstr "Tema blu, pannelli in vetro smerigliato, icone e schermata di avvio coordinate, subito dopo l’installazione."
+
+msgid "Flathub apps"
+msgstr "Le app di Flathub"
+
+msgid "Firefox, Thunderbird and everyday apps installed, thousands more in the COSMIC Store."
+msgstr "Firefox, Thunderbird e le app di tutti i giorni già installate, e migliaia di altre nel COSMIC Store."
+
+msgid "The Universal Blue base"
+msgstr "La base Universal Blue"
+
+msgid "<code>ujust</code> commands and Homebrew, for those who want to go further."
+msgstr "I comandi <code>ujust</code> e Homebrew, per chi vuole andare oltre."
+
+msgid "<a href=\"why/\">Why Sterenn OS? →</a> <a href=\"apps/\">The apps →</a> <a href=\"screenshots/\">All screenshots →</a>"
+msgstr "<a href=\"why/\">Perché Sterenn OS? →</a> <a href=\"apps/\">Le app →</a> <a href=\"screenshots/\">Tutti gli screenshot →</a>"
+
+msgid "Install"
+msgstr "Installazione"
+
+msgid "Ready in about half an hour"
+msgstr "Pronto in circa mezz’ora"
+
+msgid "Try it from the USB stick first: nothing changes on the computer until you start the installation."
+msgstr "Provalo prima dalla chiavetta USB: sul computer non cambia nulla finché non avvii l’installazione."
+
+msgid "Download Sterenn OS"
+msgstr "Scarica Sterenn OS"
+
+msgid "Live ISO: try it before installing."
+msgstr "ISO live: provalo prima di installarlo."
+
+msgid "Graphics card"
+msgstr "Scheda video"
+
+msgid "AMD or Intel"
+msgstr "AMD o Intel"
+
+msgid "Most computers"
+msgstr "La maggior parte dei computer"
+
+msgid "about <span data-iso-size=\"main\">3.9</span> GB"
+msgstr "circa <span data-iso-size=\"main\">3,9</span>&nbsp;GB"
+
+msgid "NVIDIA"
+msgstr "NVIDIA"
+
+msgid "GTX 16xx, RTX 20xx and newer"
+msgstr "GTX 16xx, RTX 20xx e successive"
+
+msgid "about <span data-iso-size=\"nvidia\">4.8</span> GB"
+msgstr "circa <span data-iso-size=\"nvidia\">4,8</span>&nbsp;GB"
+
+msgid "Download the live ISO"
+msgstr "Scarica la ISO live"
+
+msgid "Older NVIDIA card? Take the AMD or Intel version, which uses the open source driver."
+msgstr "Scheda NVIDIA più vecchia? Scegli la versione AMD o Intel, che usa il driver open source."
+
+msgid "x86-64"
+msgstr "x86-64"
+
+msgid "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
+msgstr "· <a href=\"@ISO_URL@.sha256\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_URL@.sha256.sigstore.json\" data-nvidia-href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">firma</a>"
+
+msgid "On a phone? Download the ISO on the computer you want to install it on."
+msgstr "Sei su un telefono? Scarica la ISO sul computer dove vuoi installarla."
+
+msgid "Send this page to your computer"
+msgstr "Invia questa pagina al tuo computer"
+
+msgid "NVIDIA version: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
+msgstr "Versione NVIDIA: <a href=\"@ISO_NVIDIA_URL@\">sterenn-nvidia-live-amd64.iso</a>"
+
+msgid "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">signature</a>"
+msgstr "· <a href=\"@ISO_NVIDIA_URL@.sha256\">SHA-256</a> · <a href=\"@ISO_NVIDIA_URL@.sha256.sigstore.json\">firma</a>"
+
+msgid "Make the USB stick"
+msgstr "Crea la chiavetta USB"
+
+msgid "With <a href=\"https://fedoraproject.org/workstation/download\">Fedora Media Writer</a>, on Windows, Mac or Linux."
+msgstr "Con <a href=\"https://fedoraproject.org/workstation/download\">Fedora Media Writer</a>, su Windows, Mac o Linux."
+
+msgid "Start from the stick"
+msgstr "Avvia dalla chiavetta"
+
+msgid "Restart with the stick plugged in and press your brand’s key to choose it: the <a href=\"install/#boot\">installation guide</a> lists them."
+msgstr "Riavvia con la chiavetta inserita e premi il tasto della tua marca per sceglierla: la <a href=\"install/#boot\">guida all’installazione</a> li elenca."
+
+msgid "Try, then install"
+msgstr "Prova, poi installa"
+
+msgid "The desktop starts from the stick. When everything works, start the installer."
+msgstr "Il desktop si avvia dalla chiavetta. Quando tutto funziona, avvia il programma di installazione."
+
+msgid "<strong>Already on Bluefin, Aurora, Bazzite or Fedora Atomic?</strong> Switch in place."
+msgstr "<strong>Usi già Bluefin, Aurora, Bazzite o Fedora Atomic?</strong> Passa a Sterenn OS senza reinstallare."
+
+msgid "# only if Secure Boot is on"
+msgstr "# solo se Secure Boot è attivo"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "After the reboot, Sterenn OS turns on the signature check of its updates by itself. <code>stable</code> moves once a week; switch to <code>testing</code> to get every daily build, or <code>dev</code> for every change as soon as it is merged."
+msgstr "Dopo il riavvio, Sterenn OS attiva da solo il controllo della firma dei suoi aggiornamenti. <code>stable</code> avanza una volta a settimana; passa a <code>testing</code> per avere ogni build giornaliera, o a <code>dev</code> per ogni modifica appena viene integrata."
+
+msgid "Step-by-step guide →"
+msgstr "La guida passo passo →"
+
+msgid "Questions"
+msgstr "Domande"
+
+msgid "Before you switch"
+msgstr "Prima di cambiare"
+
+msgid "Is it free?"
+msgstr "È gratis?"
+
+msgid "Yes. Sterenn OS is free and open source, with no account, no subscription and no ads. The apps it suggests are free to install and most are open source too. Some, such as Steam or Discord, need an account of their own, and streaming services their own subscription."
+msgstr "Sì. Sterenn OS è gratuito e open source, senza account, senza abbonamento e senza pubblicità. Le applicazioni che propone si installano gratis e la maggior parte è anche open source. Alcune, come Steam o Discord, chiedono un proprio account, e i servizi di streaming un proprio abbonamento."
+
+msgid "Do I need to know Linux or use a terminal?"
+msgstr "Bisogna conoscere Linux o usare un terminale?"
+
+msgid "No. A guided tour sets everything up at first login, and Control Center, Updates and the parental controls do the rest without a single command."
+msgstr "No. Un tour guidato configura tutto al primo accesso, poi il Centro di controllo, Aggiornamenti e il controllo parentale fanno il resto senza un solo comando."
+
+msgid "Will my computer work with it?"
+msgstr "Il mio computer funzionerà?"
+
+msgid "Start Sterenn OS from the USB stick: the welcome checks Wi-Fi, sound, graphics card, memory and disk before you install. It needs 40 GB of free disk space, and it is comfortable with 64 GB and 8 GB of memory."
+msgstr "Avvia Sterenn OS dalla chiavetta USB: l’accoglienza controlla Wi-Fi, audio, scheda grafica, memoria e disco prima dell’installazione. Servono 40 GB liberi sul disco, e con 64 GB e 8 GB di memoria si lavora comodi."
+
+msgid "Can I go back to Windows?"
+msgstr "Posso tornare a Windows?"
+
+msgid "Trying it from the USB stick changes nothing on the computer. You can also <a href=\"install/#disk\">install it next to Windows</a> and choose at startup. If you replace Windows, going back means reinstalling Windows from its own USB stick."
+msgstr "Provarlo dalla chiavetta USB non cambia nulla sul computer. Puoi anche <a href=\"install/#disk\">installarlo accanto a Windows</a> e scegliere all’avvio. Se sostituisci Windows, tornare indietro vuol dire reinstallare Windows con la sua chiavetta USB."
+
+msgid "Are my files safe?"
+msgstr "I miei file sono al sicuro?"
+
+msgid "Installing next to Windows does not touch its files, but <a href=\"install/#backup\">back them up</a> first anyway. Once installed, Control Center copies the whole family's files to a USB drive by itself, and Déjà Dup Backups can save them to a cloud account."
+msgstr "L’installazione accanto a Windows non tocca i tuoi file, ma <a href=\"install/#backup\">fanne un backup</a> prima comunque. Una volta installato, il Centro di controllo copia da solo i file di tutta la famiglia su un disco USB, e Backup Déjà Dup può salvarli su un account online."
+
+msgid "Do my Windows programs work?"
+msgstr "I miei programmi Windows funzionano?"
+
+msgid "Windows programs (.exe) do not install here, but almost every one has a free equivalent, often already installed. See <a href=\"docs/apps/#alternatives\">your Windows and Mac software, here</a>."
+msgstr "I programmi Windows (.exe) non si installano qui, ma quasi tutti hanno un equivalente gratuito, spesso già installato. Vedi <a href=\"docs/apps/#alternatives\">i tuoi programmi Windows e Mac, qui</a>."
+
+msgid "Do my games work?"
+msgstr "I miei giochi funzionano?"
+
+msgid "Steam and Heroic install from the tour, and most Windows games run through Steam's Proton. Some online games with anti-cheat do not: check yours on <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, also offered in the tour, runs some of them in the cloud, Fortnite included. With an NVIDIA card, take the NVIDIA version."
+msgstr "Steam e Heroic si installano dal tour, e la maggior parte dei giochi Windows funziona con Proton, in Steam. Alcuni giochi online con anti-cheat no: controlla il tuo su <a href=\"https://www.protondb.com/\">ProtonDB</a>. GeForce NOW, proposto anche nel tour, ne fa girare alcuni in cloud, Fortnite compreso. Con una scheda NVIDIA, prendi la versione NVIDIA."
+
+msgid "What if an update breaks something?"
+msgstr "E se un aggiornamento rompe qualcosa?"
+
+msgid "Each update is tested before it reaches you and only applies at the next restart. If something goes wrong, the Updates app goes back to the previous version in one click."
+msgstr "Ogni aggiornamento viene testato prima di arrivarvi e si applica solo al riavvio successivo. Se qualcosa va storto, l’app Aggiornamenti torna alla versione precedente con un clic."
+
+msgid "Where can I get help?"
+msgstr "Dove trovo aiuto?"
+
+msgid "The <a href=\"docs/troubleshooting/\">troubleshooting page</a> covers the common problems. For anything else, ask in <a href=\"https://github.com/sterenn-os/sterenn/discussions\">Discussions</a>. Sterenn OS is a young, independent project."
+msgstr "La pagina di <a href=\"docs/troubleshooting/\">risoluzione dei problemi</a> copre i problemi più comuni. Per tutto il resto, chiedi nelle <a href=\"https://github.com/sterenn-os/sterenn/discussions\">Discussions</a>. Sterenn OS è un progetto giovane e indipendente."
+
+msgid "Install · Sterenn OS"
+msgstr "Installare · Sterenn OS"
+
+msgid "Install Sterenn OS step by step: USB stick, boot menu, next to Windows or instead of it, NVIDIA."
+msgstr "Installare Sterenn OS passo passo: chiavetta USB, menu di avvio, accanto a Windows o al suo posto, NVIDIA."
+
+msgid "Install Sterenn OS, step by step"
+msgstr "Installare Sterenn OS passo passo"
+
+msgid "Allow half an hour. You can try Sterenn OS from the USB stick first: nothing changes on the computer until you start the installer."
+msgstr "Calcola mezz’ora. Puoi provare Sterenn OS prima dalla chiavetta USB: sul computer non cambia nulla finché non avvii l’installazione."
+
+msgid "<strong>8 GB USB stick</strong>it will be erased"
+msgstr "<strong>Chiavetta USB da 8 GB</strong>verrà cancellata"
+
+msgid "<strong>40 GB of disk</strong>64 GB recommended"
+msgstr "<strong>40 GB di disco</strong>64 GB consigliati"
+
+msgid "<strong>4 GB of memory</strong>8 GB recommended"
+msgstr "<strong>4 GB di memoria</strong>8 GB consigliati"
+
+msgid "<strong>64-bit PC</strong>Intel or AMD"
+msgstr "<strong>PC a 64 bit</strong>Intel o AMD"
+
+msgid "Back up your files"
+msgstr "Fai un backup dei file"
+
+msgid "Copy your documents and photos to an external drive or online. Do it even if you keep Windows: a disk mistake happens quickly."
+msgstr "Copia documenti e foto su un disco esterno o online. Fallo anche se tieni Windows: un errore sul disco capita in fretta."
+
+msgid "Download the right version"
+msgstr "Scarica la versione giusta"
+
+msgid "An NVIDIA graphics card (GeForce GTX 16xx, RTX)? Take the NVIDIA version, otherwise the standard one. To find out, in Windows: <em>Device Manager → Display adapters</em>."
+msgstr "Una scheda grafica NVIDIA (GeForce GTX&nbsp;16xx, RTX)? Prendi la versione NVIDIA, altrimenti quella standard. Per saperlo, in Windows: <em>Gestione dispositivi → Schede video</em>."
+
+msgctxt "install"
+msgid "Make the USB stick"
+msgstr "Prepara la chiavetta"
+
+msgid "Install <a href=\"https://fedoraproject.org/workstation/download\">Fedora Media Writer</a> (Windows or Mac), choose <em>Select .iso file</em>, then your stick, then <em>Write</em>."
+msgstr "Installa <a href=\"https://fedoraproject.org/workstation/download\">Fedora Media Writer</a> (Windows o Mac), scegli <em>Seleziona file .iso</em>, poi la chiavetta, poi <em>Scrivi</em>."
+
+msgctxt "install"
+msgid "Start from the stick"
+msgstr "Avvia dalla chiavetta"
+
+msgid "With the stick plugged in, turn the computer on while pressing your brand's key a few times, then pick the USB stick."
+msgstr "Con la chiavetta inserita, accendi il computer premendo più volte il tasto della sua marca, poi scegli la chiavetta USB."
+
+msgid "Brand"
+msgstr "Marca"
+
+msgid "Key"
+msgstr "Tasto"
+
+msgid "Acer, Dell, Lenovo"
+msgstr "Acer, Dell, Lenovo"
+
+msgid "F12"
+msgstr "F12"
+
+msgid "HP"
+msgstr "HP"
+
+msgid "<kbd>F9</kbd> / <kbd>Esc</kbd>"
+msgstr "<kbd>F9</kbd> / <kbd>Esc</kbd>"
+
+msgid "ASUS"
+msgstr "ASUS"
+
+msgid "<kbd>F8</kbd> / <kbd>Esc</kbd>"
+msgstr "<kbd>F8</kbd> / <kbd>Esc</kbd>"
+
+msgid "MSI"
+msgstr "MSI"
+
+msgid "F11"
+msgstr "F11"
+
+msgid "Other"
+msgstr "Altra"
+
+msgid "<kbd>F12</kbd>, <kbd>F11</kbd> / <kbd>Esc</kbd>"
+msgstr "<kbd>F12</kbd>, <kbd>F11</kbd> / <kbd>Esc</kbd>"
+
+msgid "Does not work? From Windows: <em>Settings → System → Recovery → Advanced startup → Restart now</em>, then <em>Use a device</em>."
+msgstr "Non funziona? Da Windows: <em>Impostazioni → Sistema → Ripristino → Avvio avanzato → Riavvia ora</em>, poi <em>Usa un dispositivo</em>."
+
+msgid "Try it, then install"
+msgstr "Prova, poi installa"
+
+msgid "The Sterenn OS desktop starts from the stick. Check the Wi-Fi, the sound and the screen. When all is well, open <strong>Install Sterenn OS</strong> on the desktop."
+msgstr "Il desktop di Sterenn OS parte dalla chiavetta. Controlla Wi-Fi, audio e schermo. Se va tutto bene, apri <strong>Install Sterenn OS</strong> sul desktop."
+
+msgid "Choose where to install"
+msgstr "Scegli dove installare"
+
+msgid "Replace Windows <span class=\"tag\">the simplest</span>"
+msgstr "Sostituire Windows <span class=\"tag\">il più semplice</span>"
+
+msgid "In the installer, pick the disk and choose to free up space by deleting everything. The whole disk is erased."
+msgstr "Nel programma di installazione scegli il disco e libera spazio eliminando tutto. L’intero disco viene cancellato."
+
+msgid "Next to Windows"
+msgstr "Accanto a Windows"
+
+msgid "First, in Windows, open <em>Disk Management</em>, right-click the Windows partition and <em>Shrink Volume</em> to free 64 GB, or at least 40 GB. The installer then uses that free space by itself."
+msgstr "Prima, in Windows, apri <em>Gestione disco</em>, clicca col tasto destro sulla partizione di Windows e scegli <em>Riduci volume</em> per liberare 64 GB, o almeno 40 GB. Il programma di installazione userà poi da solo quello spazio libero."
+
+msgid "Before shrinking, turn off the encryption in Windows: <em>Settings → Privacy &amp; security → Device encryption</em> (or BitLocker). A second disk only for Sterenn OS is even simpler."
+msgstr "Prima di ridurre, disattiva la crittografia in Windows: <em>Impostazioni → Privacy e sicurezza → Crittografia dispositivo</em> (o BitLocker). Un secondo disco solo per Sterenn OS è ancora più semplice."
+
+msgid "The installer also asks for your name and a password: they make your account. Remember the password: you will need it to log in."
+msgstr "Il programma di installazione chiede anche il tuo nome e una password: formano il tuo account. Ricorda la password, ti servirà per accedere."
+
+msgid "Sterenn OS then starts by default. To start Windows, use the key of step 4 and pick <em>Windows Boot Manager</em>."
+msgstr "Poi Sterenn OS parte per impostazione predefinita. Per avviare Windows, usa il tasto del passo 4 e scegli <em>Windows Boot Manager</em>."
+
+msgid "NVIDIA version: a blue screen at the first restart"
+msgstr "Versione NVIDIA: una schermata blu al primo riavvio"
+
+msgid "This is normal and happens only once, when Secure Boot is on: it lets the NVIDIA driver load. Use the arrow keys and <kbd>Enter</kbd>. The password is <code>sterennos</code> (the keyboard may be in QWERTY)."
+msgstr "È normale e succede una sola volta, con Secure Boot attivo: permette di caricare il driver NVIDIA. Usa le frecce e <kbd>Invio</kbd>. La password è <code>sterennos</code> (la tastiera può essere in QWERTY inglese)."
+
+msgid "Enroll key from disk"
+msgstr "Enroll key from disk"
+
+msgid "1. <em>Enroll MOK</em>"
+msgstr "1. <em>Enroll MOK</em>"
+
+msgid "Continue"
+msgstr "Continue"
+
+msgid "2. <em>Continue</em>"
+msgstr "2. <em>Continue</em>"
+
+msgid "Yes"
+msgstr "Yes"
+
+msgid "3. <em>Yes</em>"
+msgstr "3. <em>Yes</em>"
+
+msgid "Reboot"
+msgstr "Reboot"
+
+msgid "4. <code>sterennos</code>, then <em>Reboot</em>"
+msgstr "4. <code>sterennos</code>, poi <em>Reboot</em>"
+
+msgid "Missed it? The desktop still starts, without the NVIDIA driver. Open <strong>Control Center → NVIDIA driver</strong>, click <em>Allow</em>, then restart."
+msgstr "Saltata? Il desktop parte comunque, senza il driver NVIDIA. Apri il <strong>Centro di controllo → Driver NVIDIA</strong>, clicca su <em>Consenti</em> e riavvia."
+
+msgid "Welcome"
+msgstr "Benvenuti"
+
+msgid "After the restart, log in with the account you just made. The tour then opens and helps you set everything up."
+msgstr "Dopo il riavvio, accedi con l’account appena creato. Si apre poi il tour, che ti aiuta a sistemare tutto."
+
+msgid "Screenshots · Sterenn OS"
+msgstr "Screenshot · Sterenn OS"
+
+msgid "Sterenn OS in pictures: parental controls, the first steps, updates and the desktop."
+msgstr "Sterenn OS in immagini: il controllo parentale, i primi passi, gli aggiornamenti e il desktop."
+
+msgid "A fresh Sterenn OS install, its look untouched, with a family set up: parental controls, as parents and children see them, the welcome tour, Control Center, the themes and the terminal."
+msgstr "Un’installazione nuova di Sterenn OS, con il suo aspetto originale e una famiglia già configurata: il controllo parentale, come lo vedono genitori e bambini, il tour di benvenuto, il Centro di controllo, i temi e il terminale."
+
+msgid "Click a screenshot to see the whole screen (1920×1080). On a phone or a tablet, tap it to see its window alone, then Zoom for its real size."
+msgstr "Fai clic su uno screenshot per vedere lo schermo intero (1920×1080). Su un telefono o un tablet, toccalo per vedere solo la sua finestra, poi Zoom per le dimensioni reali. Gli screenshot sono in inglese. Sterenn OS parla anche italiano."
+
+msgid "For the family"
+msgstr "Per la famiglia"
+
+msgid "Getting started"
+msgstr "Per iniziare"
+
+msgid "Every day"
+msgstr "Ogni giorno"
+
+msgid "For the curious"
+msgstr "Per i curiosi"
+
+msgid "No screenshots right now: they come from the latest build, and will be back after the next one."
+msgstr "Al momento non ci sono screenshot: arrivano dall’ultima build e torneranno dopo la prossima."
+
+msgid "Screenshot: Login screen"
+msgstr "Screenshot: Schermata di accesso"
+
+msgid "Login screen"
+msgstr "Schermata di accesso"
+
+msgid "Each person in the family has their own account and picture."
+msgstr "Ogni membro della famiglia ha il suo account e la sua immagine."
+
+msgid "Choose how long and when your children can use this computer."
+msgstr "Scegli per quanto tempo e quando i tuoi figli possono usare questo computer."
+
+msgid "Screenshot: A child’s settings"
+msgstr "Screenshot: Le impostazioni di un bambino"
+
+msgid "A child’s settings"
+msgstr "Le impostazioni di un bambino"
+
+msgid "Screen time and bedtime, set by a parent."
+msgstr "Tempo davanti allo schermo e ora di andare a letto, scelti da un genitore."
+
+msgid "Screenshot: History"
+msgstr "Screenshot: Cronologia"
+
+msgid "History"
+msgstr "Cronologia"
+
+msgid "A year of screen time, by day, week or month, and the most used apps."
+msgstr "Un anno di tempo davanti allo schermo, per giorno, settimana o mese, e le app più usate."
+
+msgid "Time left"
+msgstr "Tempo rimasto"
+
+msgid "The child sees how much time is left, at the top of the screen."
+msgstr "Il bambino vede quanto tempo gli resta, in alto sullo schermo."
+
+msgid "Screenshot: More time"
+msgstr "Screenshot: Più tempo"
+
+msgid "More time"
+msgstr "Più tempo"
+
+msgid "The child asks, a parent agrees with their password or a parental code."
+msgstr "Il bambino chiede, un genitore accetta con la propria password o un codice genitori."
+
+msgid "Screenshot: Your rules"
+msgstr "Screenshot: Le tue regole"
+
+msgid "Your rules"
+msgstr "Le tue regole"
+
+msgid "The child’s own tour explains their rules in plain words."
+msgstr "Il tour tutto suo del bambino gli spiega le sue regole in parole semplici."
+
+msgid "Screenshot: Family folder"
+msgstr "Screenshot: Cartella Famiglia"
+
+msgid "Family folder"
+msgstr "Cartella Famiglia"
+
+msgid "A folder every account sees, for the family’s photos and papers."
+msgstr "Una cartella che tutti gli account vedono, per le foto e i documenti della famiglia."
+
+msgid "Screenshot: First login"
+msgstr "Screenshot: Primo accesso"
+
+msgid "First login"
+msgstr "Primo accesso"
+
+msgid "The Sterenn OS tour, at the first login of a new account."
+msgstr "Il tour di Sterenn OS, al primo accesso di un nuovo account."
+
+msgid "Screenshot: Make it yours"
+msgstr "Screenshot: Su misura per te"
+
+msgid "Make it yours"
+msgstr "Su misura per te"
+
+msgid "Theme, layout, wallpaper and account picture, right from the tour."
+msgstr "Tema, disposizione, sfondo e immagine dell’account, già dal tour."
+
+msgid "Screenshot: Install apps"
+msgstr "Screenshot: Installare app"
+
+msgid "Install apps"
+msgstr "Installare app"
+
+msgid "For each need, the best-known apps, ready in one click."
+msgstr "Per ogni esigenza, le app più conosciute, pronte in un clic."
+
+msgid "Screenshot: Appearance"
+msgstr "Screenshot: Aspetto"
+
+msgid "Appearance"
+msgstr "Aspetto"
+
+msgid "The Sterenn theme, or another one in a click: wallpaper, colours and style together."
+msgstr "Il tema Sterenn, o un altro con un clic: sfondo, colori e stile insieme."
+
+msgid "The Updates page, with a new version ready for the next restart."
+msgstr "La pagina Aggiornamenti, con una nuova versione pronta per il prossimo riavvio."
+
+msgid "Screenshot: Change computers"
+msgstr "Screenshot: Cambiare computer"
+
+msgid "Change computers"
+msgstr "Cambiare computer"
+
+msgid "Take your settings, your apps and your files to another Sterenn OS computer."
+msgstr "Porta le tue impostazioni, le tue app e i tuoi file su un altro computer Sterenn OS."
+
+msgid "Screenshot: Web apps"
+msgstr "Screenshot: App web"
+
+msgid "Web apps"
+msgstr "App web"
+
+msgid "Your favourite sites in their own window, with their icon in your apps and the dock."
+msgstr "I tuoi siti preferiti in una finestra tutta loro, con la loro icona tra le app e nel dock."
+
+msgid "Screenshot: Terminal"
+msgstr "Screenshot: Terminale"
+
+msgid "Terminal"
+msgstr "Terminale"
+
+msgid "The Sterenn OS command line, and the system at a glance with fastfetch."
+msgstr "La riga di comando di Sterenn OS e il sistema a colpo d’occhio con fastfetch."
+
+msgid "Screenshot: For experienced users"
+msgstr "Screenshot: Per utenti esperti"
+
+msgid "For experienced users"
+msgstr "Per utenti esperti"
+
+msgid "Advanced settings have their own page, with no command to remember."
+msgstr "Le impostazioni avanzate hanno la loro pagina, senza comandi da ricordare."
+
+msgid "Try it from a USB stick: nothing changes on the computer until you start the installation."
+msgstr "Provalo da una chiavetta USB: sul computer non cambia nulla finché non avvii l’installazione."
+
+msgid "Why Sterenn OS? · Sterenn OS"
+msgstr "Perché Sterenn OS? · Sterenn OS"
+
+msgid "What Sterenn OS adds to Fedora COSMIC Atomic: a guided tour, parental controls, system tools without a terminal, ready-to-use software and safe updates."
+msgstr "Cosa aggiunge Sterenn OS a Fedora COSMIC Atomic: tour guidato, controllo parentale, strumenti senza terminale, app pronte all’uso e aggiornamenti sicuri."
+
+msgid "Sterenn OS starts from the same foundations as Fedora COSMIC Atomic: Fedora, the COSMIC desktop from Fedora's official packages, and an atomic system. It adds tools made for families and for people new to Linux, all usable without a terminal."
+msgstr "Sterenn OS parte dalle stesse basi di Fedora COSMIC Atomic: Fedora, il desktop COSMIC dai pacchetti ufficiali di Fedora e un sistema atomico. Aggiunge strumenti pensati per le famiglie e per chi scopre Linux, tutti utilizzabili senza terminale."
+
+msgid "The reasons"
+msgstr "I motivi"
+
+msgid "Easy from the first login"
+msgstr "Facile dal primo accesso"
+
+msgid "A tour adapts to where you come from, Windows, a Mac or another Linux, and sets up the look and the apps you need."
+msgstr "Un tour si adatta a ciò che usavi prima, Windows, un Mac o un altro Linux, e prepara l’aspetto e le app che ti servono."
+
+msgid "The welcome tour →"
+msgstr "Il tour guidato →"
+
+msgid "Made for families"
+msgstr "Pensato per le famiglie"
+
+msgid "Each child has their own account, with screen time, a bedtime, approved apps and a web filter. They ask for more time, a parent agrees."
+msgstr "Ogni bambino ha il proprio account, con tempo davanti allo schermo, ora di andare a letto, app approvate e un filtro web. Chiede più tempo, un genitore accetta."
+
+msgid "Parental controls →"
+msgstr "Controllo parentale →"
+
+msgid "No terminal needed"
+msgstr "Niente terminale"
+
+msgid "Updates, backups, disk space, repairs and help from someone close: Control Center does it in a click."
+msgstr "Aggiornamenti, backup, spazio su disco, riparazioni e l’aiuto di una persona cara: il Centro di controllo lo fa con un clic."
+
+msgid "Control Center →"
+msgstr "Centro di controllo →"
+
+msgid "Updates you can forget"
+msgstr "Aggiornamenti senza pensieri"
+
+msgid "They download in the background and apply at the next restart. Each version is tested and signed, and the previous one stays a click away."
+msgstr "Si scaricano in background e si applicano al riavvio successivo. Ogni versione è provata e firmata, e la precedente resta a un clic."
+
+msgid "Updates →"
+msgstr "Aggiornamenti →"
+
+msgid "Ready to use"
+msgstr "Pronto all’uso"
+
+msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
+msgstr "Firefox, Thunderbird e le app di tutti i giorni, i codec, la stampa e la scansione, e un’edizione NVIDIA con il suo driver."
+
+msgid "Apps in the guide →"
+msgstr "Le app nella guida →"
+
+msgid "A real Linux, for the curious"
+msgstr "Un vero Linux, per i curiosi"
+
+msgid "The terminal is there all the same, with <code>ujust</code> commands, Homebrew and containers."
+msgstr "Il terminale c’è comunque, con i comandi <code>ujust</code>, Homebrew e i container."
+
+msgid "For experienced users →"
+msgstr "Per utenti esperti →"
+
+msgid "Good to know"
+msgstr "Da sapere"
+
+msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
+msgstr "Sterenn OS è un progetto giovane: ha meno utenti e tester di Fedora. Se vuoi COSMIC così come lo distribuisce Fedora, Fedora COSMIC Atomic è un’ottima scelta."
+
+msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a> <a class=\"button\" href=\"../apps/\">See the apps</a>"
+msgstr "<a class=\"button primary\" href=\"../#download\">Scarica Sterenn OS</a> <a class=\"button\" href=\"../apps/\">Vedi le app</a>"
+
+msgid "The Sterenn OS apps · Sterenn OS"
+msgstr "Le app di Sterenn OS · Sterenn OS"
+
+msgid "The apps made for Sterenn OS: a welcome tour, parental controls, Control Center, updates you can forget and a few handy extras."
+msgstr "Le app fatte per Sterenn OS: un tour guidato, il controllo parentale, il Centro di controllo, aggiornamenti senza pensieri e qualche extra utile."
+
+msgid "The Sterenn OS apps"
+msgstr "Le app di Sterenn OS"
+
+msgid "Sterenn OS comes with apps of its own, made for it. They look after the family, the computer and your first steps, in plain words and without a terminal."
+msgstr "Sterenn OS ha app tutte sue, fatte apposta. Si occupano della famiglia, del computer e dei tuoi primi passi, con parole semplici e senza terminale."
+
+msgid "The little extras"
+msgstr "I piccoli extra"
+
+msgid "At an account's first login, a few pages help you find your way around:"
+msgstr "Al primo accesso di un account, poche pagine aiutano a orientarsi:"
+
+msgid "Coming from Windows, a Mac or another Linux? The tour adapts to you."
+msgstr "Arrivi da Windows, da un Mac o da un altro Linux? Il tour si adatta."
+
+msgid "The first page: where do you come from?"
+msgstr "La prima pagina: da dove arrivi?"
+
+msgid "The desktop layout, the wallpaper and the account picture."
+msgstr "La disposizione del desktop, lo sfondo e l’immagine dell’account."
+
+msgid "Screenshot: Tour, make it yours"
+msgstr "Screenshot: Tour, su misura per te"
+
+msgid "Theme, layout, wallpaper and account picture."
+msgstr "Tema, disposizione, sfondo e immagine dell’account."
+
+msgid "Software for what you do: office, games, graphics, video, development."
+msgstr "I programmi in base all’uso: ufficio, giochi, grafica, video, sviluppo."
+
+msgid "Screenshot: Tour, your apps"
+msgstr "Screenshot: Tour, le tue app"
+
+msgid "The apps, sorted by what you need."
+msgstr "Le app, ordinate per esigenza."
+
+msgid "Workspaces, windows side by side and screenshots, to try for real."
+msgstr "Gli spazi di lavoro, le finestre affiancate e gli screenshot, da provare davvero."
+
+msgid "Screenshot: Tour, try it"
+msgstr "Screenshot: Tour, prova"
+
+msgid "The moves worth knowing, to try right away."
+msgstr "I gesti da conoscere, da provare subito."
+
+msgid "At the end, what is done and what is left: backups, and your things from before."
+msgstr "Alla fine, cosa è fatto e cosa resta: i backup e le tue cose di prima."
+
+msgid "Screenshot: Tour, you are ready"
+msgstr "Screenshot: Tour, tutto pronto"
+
+msgid "What is done, and what is left for later."
+msgstr "Ciò che è fatto e ciò che resta per dopo."
+
+msgid "Open it again at any time with the First steps app."
+msgstr "Si riapre in qualsiasi momento con l’app Primi passi."
+
+msgid "Each child has their own account, set up by a parent in a single app."
+msgstr "Ogni bambino ha il proprio account, impostato da un genitore in una sola app."
+
+msgid "Screen time for each day, and a bedtime: no computer at night."
+msgstr "Un tempo davanti allo schermo per ogni giorno e un’ora di andare a letto: niente computer di notte."
+
+msgid "A child account's settings."
+msgstr "Le impostazioni dell’account di un bambino."
+
+msgid "Apps approved by a parent, with the age the app store suggests: the others do not open."
+msgstr "App approvate da un genitore, con l’età consigliata dal negozio di applicazioni: le altre non si aprono."
+
+msgid "Léa's applications: Firefox, OpenTTD with 13+ and Thunderbird allowed, then the blocked ones."
+msgstr "Le app di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate."
+
+msgid "A child's applications, with the age the app store suggests."
+msgstr "Le app di un bambino, con l’età consigliata dal negozio di app."
+
+msgid "A family web filter that blocks adult websites."
+msgstr "Un filtro web per la famiglia che blocca i siti per adulti."
+
+msgid "Léa's Internet tab: Block unsuitable websites is on, then Filter exceptions, Only allowed sites and Blocked sites."
+msgstr "La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati."
+
+msgid "A child's Internet tab."
+msgstr "La scheda Internet di un bambino."
+
+msgid "“More time”: the child asks, a parent agrees with their password or a parental code."
+msgstr "«Più tempo»: il bambino chiede, un genitore accetta con la propria password o un codice genitori."
+
+msgid "Asking for more time."
+msgstr "La richiesta di più tempo."
+
+msgid "“Ask a parent”: the child asks for a blocked site or app, a parent allows it for the day or for good."
+msgstr "«Chiedi a un genitore»: il bambino chiede un sito o un’app bloccati, un genitore lo consente per oggi o per sempre."
+
+msgid "Tom asks for a site: scratch.mit.edu, not among the sites allowed on this account, Request sent, then Close and Allow today."
+msgstr "Tom chiede un sito: scratch.mit.edu, che non è tra i siti consentiti su questo account, Richiesta inviata, poi Chiudi e Consenti oggi."
+
+msgid "A child asks for a site."
+msgstr "Un bambino chiede un sito."
+
+msgid "When the time is up, the session closes, keeps only the apps for school, or only warns a teenager."
+msgstr "Quando il tempo è finito, la sessione si chiude, tiene solo le app per la scuola o avvisa soltanto un adolescente."
+
+msgid "Léa's Applications tab: applications validated by a parent, with Choose…, then When screen time is up and Family folder."
+msgstr "La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Quando il tempo di utilizzo è finito e Cartella Famiglia."
+
+msgid "A child's Applications tab."
+msgstr "La scheda App di un bambino."
+
+msgid "The week at a glance, and the most used apps."
+msgstr "La settimana a colpo d’occhio e le app più usate."
+
+msgid "A family check-up: what to check so that the rules hold."
+msgstr "Un controllo della famiglia: cosa verificare perché le regole tengano."
+
+msgid "The family check-up: the points to check first, each with its button, then what is in order and the computer's start."
+msgstr "Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l’avvio del computer."
+
+msgid "The family check-up."
+msgstr "Il check-up della famiglia."
+
+msgid "Children discover their rules in plain words, in a tour of their own."
+msgstr "Il bambino scopre le sue regole in parole semplici, in un tour tutto suo."
+
+msgid "The child's own tour: their rules, in plain words."
+msgstr "Il tour tutto suo del bambino: le sue regole, in parole semplici."
+
+msgid "What it cannot stop →"
+msgstr "Cosa non può impedire →"
+
+msgid "The Control Center app brings together what would take a command elsewhere:"
+msgstr "L’app Centro di controllo riunisce ciò che altrove richiederebbe un comando:"
+
+msgid "A single app, with a place for each task."
+msgstr "Un’unica app, dove ogni compito ha il suo posto."
+
+msgid "The Control Center app."
+msgstr "L’app Centro di controllo."
+
+msgid "Updates, and going back to the previous version."
+msgstr "Gli aggiornamenti, e il ritorno alla versione precedente."
+
+msgid "Go back: the version before the last update, with a Go back to it button, and how it works in three steps."
+msgstr "Tornare indietro: la versione prima dell’ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi."
+
+msgid "Go back, in Control Center."
+msgstr "Tornare indietro, nel Centro di controllo."
+
+msgid "A copy of the whole family's files on a USB drive, made again each time it is plugged in."
+msgstr "Una copia dei file di tutta la famiglia su un disco USB, rifatta a ogni collegamento."
+
+msgid "Protect your files once set up: the family's files are protected, then the rows to get files back, to see what is backed up, where the copies go and the password of the backup."
+msgstr "Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup."
+
+msgid "Protect your files, in Control Center."
+msgstr "Proteggi i tuoi file, nel Centro di controllo."
+
+msgid "Disk space: see what takes room, and free it up in one click."
+msgstr "Lo spazio su disco: vedere cosa occupa spazio e liberarlo con un clic."
+
+msgid "Free up space: the used and free space, a system clean-up, the trash, and two automatic options, both on."
+msgstr "Liberare spazio: lo spazio usato e libero, la pulizia del sistema, il cestino e due opzioni automatiche, entrambe attive."
+
+msgid "Free up space, in Control Center."
+msgstr "Liberare spazio, nel Centro di controllo."
+
+msgid "Information about the computer, useful when asking for help."
+msgstr "Le informazioni sul computer, utili per chiedere aiuto."
+
+msgid "Screenshot: What's inside"
+msgstr "Screenshot: Cosa c’è dentro"
+
+msgid "What's inside, in Control Center."
+msgstr "Cosa c’è dentro, nel Centro di controllo."
+
+msgid "Help from someone close: a relative you call sees your screen and guides you, for the time of the call."
+msgstr "L’aiuto di una persona cara: qualcuno di fiducia che chiami vede il tuo schermo e ti guida, per il tempo della chiamata."
+
+msgid "Get help from someone close: Receive help with its Start button, Only with someone you know, how it works in three steps, and Help someone close."
+msgstr "Farsi aiutare da una persona cara: Ricevere aiuto con il suo pulsante Avvia, Solo con qualcuno che conosci, come funziona in tre passaggi, e Aiutare una persona cara."
+
+msgid "Get help from someone close, in Control Center."
+msgstr "Farsi aiutare da una persona cara, nel Centro di controllo."
+
+msgid "Extra apps, installed in one click."
+msgstr "App aggiuntive, da installare con un clic."
+
+msgid "Screenshot: extra apps"
+msgstr "Screenshot: app aggiuntive"
+
+msgid "Put back what is missing: the apps, the look, the desktop settings."
+msgstr "Rimettere ciò che manca: le app, l’aspetto, le impostazioni del desktop."
+
+msgid "Screenshot: Repair"
+msgstr "Screenshot: Riparare"
+
+msgid "Repair, in Control Center."
+msgstr "Riparare, nel Centro di controllo."
+
+msgid "Updates download in the background and apply at the next restart: the system is never half updated."
+msgstr "Gli aggiornamenti si scaricano in background e si applicano al riavvio successivo: il sistema non è mai aggiornato a metà."
+
+msgid "Each version is tested before release (startup, update from the previous version, rollback), then signed. If something goes wrong, just start the previous version."
+msgstr "Ogni versione viene provata prima dell’uscita (avvio, aggiornamento dalla versione precedente, ritorno indietro) e poi firmata. Se qualcosa non va, basta avviare la versione precedente."
+
+msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
+msgstr "Il tuo telefono: un Pixel 8 collegato, poi le foto del telefono, l’invio di file e le sue notifiche."
+
+msgid "Your phone"
+msgstr "Il tuo telefono"
+
+msgid "Its photos, your files and its notifications, over your Wi-Fi."
+msgstr "Le sue foto, i tuoi file e le sue notifiche, tramite il tuo Wi-Fi."
+
+msgid "The quick menu: What do you want to do?, then a screenshot, the keyboard shortcuts, locking the screen and the Control Center tasks."
+msgstr "Il menu rapido: Cosa vuoi fare?, poi lo screenshot, le scorciatoie da tastiera, il blocco dello schermo e le attività del Centro di controllo."
+
+msgid "Quick menu"
+msgstr "Menu rapido"
+
+msgid "What you do most, one shortcut away: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Space</kbd></span>."
+msgstr "Quello che fai più spesso, a una scorciatoia di distanza: <span class=\"combo\"><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Spazio</kbd></span>."
+
+msgid "Keyboard shortcuts: the desktop, windows, workspaces, apps and accessibility, each with its keys."
+msgstr "Scorciatoie da tastiera: il desktop, le finestre, gli spazi di lavoro, le app e l’accessibilità, ognuno con i suoi tasti."
+
+msgid "Keyboard shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+msgid "Every shortcut of the desktop on one page: <span class=\"combo\"><kbd>Super</kbd> + <kbd>F1</kbd></span>."
+msgstr "Tutte le scorciatoie del desktop in una pagina: <span class=\"combo\"><kbd>Super</kbd> + <kbd>F1</kbd></span>."
+
+msgid "Right when you need them"
+msgstr "Proprio quando servono"
+
+msgid "Three more show up at the moment they help."
+msgstr "Altre tre compaiono al momento giusto."
+
+msgid "<strong>Welcome</strong>, on the USB stick: it checks Wi-Fi, sound, the graphics card, memory and disk before you install."
+msgstr "<strong>Benvenuto</strong>, sulla chiavetta USB: controlla Wi-Fi, audio, scheda grafica, memoria e disco prima dell’installazione."
+
+msgid "<strong>Bring your things</strong>, at the end of the tour: files, photos, bookmarks and email from your old computer."
+msgstr "<strong>Porta le tue cose</strong>, alla fine del tour: file, foto, segnalibri ed e-mail dal vecchio computer."
+
+msgid "<strong>Install a program</strong>, when you open a Windows installer: it tells you how to get that program here."
+msgstr "<strong>Installare un programma</strong>, quando apri un installer Windows: spiega come ottenere quel programma qui."
+
+msgid "<a class=\"button primary\" href=\"../#download\">Download Sterenn OS</a> <a class=\"button\" href=\"../why/\">Why Sterenn OS?</a>"
+msgstr "<a class=\"button primary\" href=\"../#download\">Scarica Sterenn OS</a> <a class=\"button\" href=\"../why/\">Perché Sterenn OS?</a>"
+
+msgid "Page not found"
+msgstr "Pagina non trovata"
+
+msgid "This page does not exist, or it has moved."
+msgstr "Questa pagina non esiste, o ha cambiato indirizzo."
+
+msgid "Back to the home page"
+msgstr "Torna alla pagina iniziale"
+
+msgid "Guide"
+msgstr "Guida"
+
+msgid "Guide home"
+msgstr "Inizio della guida"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Breadcrumb"
+msgstr "Percorso"
+
+msgid "See also"
+msgstr "Vedi anche"
+
+msgid "Enlarge the image"
+msgstr "Ingrandisci l’immagine"
+
+msgid "Previous"
+msgstr "Precedente"
+
+msgid "Next"
+msgstr "Successiva"
+
+msgid "Previous and next pages"
+msgstr "Pagine precedente e successiva"
+
+msgid "This guide describes Sterenn OS {}."
+msgstr "Questa guida descrive Sterenn OS {}."
+
+msgid "Report a problem with this page"
+msgstr "Segnala un problema in questa pagina"
+
+msgid "in English"
+msgstr "in inglese"
+
+msgid "The pictures show Sterenn OS in English. The text gives the names of the buttons as you see them in your language."
+msgstr "Le immagini mostrano Sterenn OS in inglese. Il testo riporta i nomi dei pulsanti come li vedi in italiano."
