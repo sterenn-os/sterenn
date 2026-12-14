@@ -1502,3 +1502,36 @@ msgstr "Mural da família"
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} pode deixar e ler recados no mural da família. Desativado: sem recados de ou para {name}."
+
+msgid "Explorer’s missions"
+msgstr "Missões do explorador"
+
+msgid "Not started yet."
+msgstr "Ainda não começou."
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "1 estrela de {total} da Ursa Menor. Última missão concluída: {}."
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "{done} estrelas de {total} da Ursa Menor. Última missão concluída: {}."
+
+msgid "Choose your profile picture"
+msgstr "Escolha sua imagem de perfil"
+
+msgid "Change your wallpaper"
+msgstr "Troque seu papel de parede"
+
+msgid "mission|Take a screenshot"
+msgstr "Faça uma captura de tela"
+
+msgid "Rename a file"
+msgstr "Renomeie um arquivo"
+
+msgid "Put a file in a folder"
+msgstr "Guarde um arquivo numa pasta"
+
+msgid "Rescue a file from the trash"
+msgstr "Resgate um arquivo da lixeira"
+
+msgid "Lock your session"
+msgstr "Bloqueie sua sessão"

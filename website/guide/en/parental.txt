@@ -162,6 +162,7 @@ Each point to check has its button, for example **Block it** for a terminal. Bel
 The rules are no surprise for the child: the computer explains them in simple words.
 
 - **A tour of their own** at their first login: they pick their picture and wallpaper, discover **Your rules** (their time, their bedtime, how to ask for more) and their apps.
+- **Explorer's missions**, in their App Library: short missions that teach the real desktop, such as changing the wallpaper, taking a screenshot or rescuing a file from the trash. Each one lights a star of a constellation, a new one with each edition of Sterenn OS. On the child's page, the **Applications** tab shows how many stars are lit.
 - **A disc in the panel**, at the top of the screen, that empties as the time goes. Clicking it shows the time left, when the session closes, and the button **Ask for more time**. In the last 10 minutes, it changes color and shows the minutes left.
 - **Warnings** 10, 5 and 1 minute before the end, to save their work.
 - A message for each site or app refused, with **Ask a parent** when a parent can allow it (see [When a child asks](#ask)).

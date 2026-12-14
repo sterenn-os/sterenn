@@ -323,8 +323,35 @@ fn account_section<'a>(
             rules.board,
             Message::Board,
         ))
+        .add(missions_row(account))
         .add_maybe(remove)
         .into()
+}
+
+/// How far the child got in the explorer's missions of this edition
+/// (missions.rs): what the parental service kept of it, nothing to change
+fn missions_row<'a>(account: &Account) -> Element<'a, Message> {
+    use sterenn_apps::missions_progress;
+    let edition = sterenn_apps::edition::release_name();
+    let figure = missions_progress::figure_of(edition.as_deref());
+    let (done, total) = account.missions.of(figure.star);
+    let last = account.missions.last().and_then(missions_progress::title);
+    let caption = match (done, last) {
+        (0, _) | (_, None) => tr("Not started yet.").to_owned(),
+        (1, Some(last)) => tr(figure.lit[0])
+            .replace("{total}", &total.to_string())
+            .replace("{}", tr(last)),
+        (_, Some(last)) => tr(figure.lit[1])
+            .replace("{done}", &done.to_string())
+            .replace("{total}", &total.to_string())
+            .replace("{}", tr(last)),
+    };
+    settings::item_row(vec![
+        style::icon_disc("starred-symbolic", 32),
+        two_lines(tr("Explorer’s missions"), caption),
+    ])
+    .spacing(theme::spacing().space_s)
+    .into()
 }
 
 /// A warning in a row: the caption in the theme's warning color

@@ -269,6 +269,32 @@ sight is in the sky.
 | `sterenn-sky --notice` | Each person (autostart `io.github.sterenn_os.SkyNotice.desktop`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window; once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
 | `sterenn-sky --check` | The image test | No window: every text of the app is in its catalog, every star of the figures is found |
 
+### Explorer's missions (`missions.rs`, `missions_*.rs`)
+
+Short missions that teach a child the real desktop, one constellation per
+edition of Sterenn OS (the Little Bear for Polaris), each mission lighting
+one of its stars. They are the first steps tour's program, with a window
+of their own, and only a child sees them: the launcher
+`io.github.sterenn_os.Missions` ships hidden (`NoDisplay`), and the sign-in
+step writes a visible copy in a child's own applications folder (marked
+`X-Sterenn-Missions=true`, removed if the account stops being a child's).
+
+Each mission checks itself from the child's own files and settings
+(`missions_checks.rs`): the picture of the account, COSMIC's wallpaper
+settings, a new screenshot, a file renamed, moved into a folder or brought
+back from the trash (the window puts the file in `Documents/Missions`), the
+session locked (logind's `LockedHint`). What a check needs to remember and
+the missions completed are the child's
+(`~/.local/state/sterenn/missions.json`). The parental controls' service
+copies what parents see of it, the missions completed and when, to
+`/var/lib/sterenn/parental-controls/<user>.missions`
+(`missions_progress.rs`), which the child's page reads.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-tour --missions` | A child | The window: the sky map, the missions, a mission's steps and its hint |
+| `sterenn-tour --missions-login` | Each person (autostart `io.github.sterenn_os.MissionsLogin.desktop`) | Writes or removes the visible launcher; once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
+
 ### The family backup (`backup.rs`)
 
 Protect your files, in Control Center, copies the files of every account

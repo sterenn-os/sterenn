@@ -1421,3 +1421,261 @@ msgstr ""
 msgid "Flashcards to memorize"
 msgstr ""
 
+msgid "Your missions"
+msgstr ""
+
+msgid "missions|Start"
+msgstr ""
+
+msgid "Explorer’s missions"
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "See it tonight"
+msgstr ""
+
+msgid "{done} stars out of {total}"
+msgstr ""
+
+msgid "1 star out of {total}"
+msgstr ""
+
+msgid "0 stars out of {total}"
+msgstr ""
+
+msgid "Completed"
+msgstr ""
+
+msgid "Next mission"
+msgstr ""
+
+msgid "Ask a parent to allow {} for this mission."
+msgstr ""
+
+msgid "Your turn"
+msgstr ""
+
+msgid "The star is waiting"
+msgstr ""
+
+msgid "Completed. Its star shines on your sky map."
+msgstr ""
+
+msgid "Need a hint?"
+msgstr ""
+
+msgid "One more sentence to help you."
+msgstr ""
+
+msgid "Show me"
+msgstr ""
+
+msgid "The hint is under step {}."
+msgstr ""
+
+msgid "A star lights up"
+msgstr ""
+
+msgid "Mission completed. {} now shines on your sky map."
+msgstr ""
+
+msgid "Enter"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "file name|mystery-planet"
+msgstr ""
+
+msgid "file name|comet"
+msgstr ""
+
+msgid "folder name|Missions"
+msgstr ""
+
+msgid "Saturn"
+msgstr ""
+
+msgid "The Little Bear"
+msgstr ""
+
+msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
+msgstr ""
+
+msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
+msgstr ""
+
+msgid "7 missions to feel at home on this computer. Each one lights a star."
+msgstr ""
+
+msgid "7 missions are waiting for you"
+msgstr ""
+
+msgid "Learn to feel at home on this computer. The first one takes two minutes."
+msgstr ""
+
+msgid "Mission {} of 7 of the Little Bear."
+msgstr ""
+
+msgid "Choose your profile picture"
+msgstr ""
+
+msgid "Change your wallpaper"
+msgstr ""
+
+msgid "mission|Take a screenshot"
+msgstr ""
+
+msgid "Rename a file"
+msgstr ""
+
+msgid "Put a file in a folder"
+msgstr ""
+
+msgid "Rescue a file from the trash"
+msgstr ""
+
+msgid "Lock your session"
+msgstr ""
+
+msgid "1 more to reach Polaris."
+msgstr ""
+
+msgid "{} more to reach Polaris."
+msgstr ""
+
+msgid "1 more to complete the Little Bear."
+msgstr ""
+
+msgid "{} more to complete the Little Bear."
+msgstr ""
+
+msgid "The Little Bear is complete."
+msgstr ""
+
+msgid "The 3rd star of the Little Bear"
+msgstr ""
+
+msgid "The 4th star of the Little Bear"
+msgstr ""
+
+msgid "The 5th star of the Little Bear"
+msgstr ""
+
+msgid "So that everyone knows it is you."
+msgstr ""
+
+msgid "It lights up by itself as soon as your picture changes."
+msgstr ""
+
+msgid "It is the first row of the page, at the top."
+msgstr ""
+
+msgid "Open Control Center."
+msgstr ""
+
+msgid "Open Control Center"
+msgstr ""
+
+msgid "In “Your picture”, press “Change…”."
+msgstr ""
+
+msgid "Click the picture you like."
+msgstr ""
+
+msgid "A desktop to your taste."
+msgstr ""
+
+msgid "It lights up by itself as soon as your wallpaper changes."
+msgstr ""
+
+msgid "A Settings window opens: the wallpapers are the small pictures in it."
+msgstr ""
+
+msgid "In “Wallpaper”, press “Change…”."
+msgstr ""
+
+msgid "Click the wallpaper you like."
+msgstr ""
+
+msgid "To show what you see."
+msgstr ""
+
+msgid "It lights up by itself as soon as the picture is in your Pictures."
+msgstr ""
+
+msgid "Press Super, Shift and S together."
+msgstr ""
+
+msgid "In the bar that shows, press “Capture”."
+msgstr ""
+
+msgid "A clear name helps to find a file again."
+msgstr ""
+
+msgid "It lights up by itself as soon as the file is called Saturn."
+msgstr ""
+
+msgid "You can also right-click the file and choose “Rename…”."
+msgstr ""
+
+msgid "Open the Missions folder, in your Documents."
+msgstr ""
+
+msgid "Open the folder"
+msgstr ""
+
+msgid "Click once on the file “{}”."
+msgstr ""
+
+msgid "Press F2, type Saturn, then press Enter."
+msgstr ""
+
+msgid "So that everything has its place."
+msgstr ""
+
+msgid "It lights up by itself as soon as the planet is in a folder."
+msgstr ""
+
+msgid "Keep the mouse button pressed on the picture, move it onto the folder, then let go."
+msgstr ""
+
+msgid "Right-click an empty spot, choose “New folder…” and call it Planets."
+msgstr ""
+
+msgid "Drag the planet’s picture onto the Planets folder."
+msgstr ""
+
+msgid "Nothing is lost right away."
+msgstr ""
+
+msgid "It lights up by itself as soon as the comet is back in its folder."
+msgstr ""
+
+msgid "The Trash keeps what you delete until someone empties it."
+msgstr ""
+
+msgid "Click once on “{}” and press Delete."
+msgstr ""
+
+msgid "Open the Trash in the list on the left, right-click the comet and choose “Restore from trash”."
+msgstr ""
+
+msgid "So that nobody touches it."
+msgstr ""
+
+msgid "It lights up by itself when you come back."
+msgstr ""
+
+msgid "Nothing closes: your windows wait for you behind the lock."
+msgstr ""
+
+msgid "Press Super and Escape together."
+msgstr ""
+
+msgid "Type your password, then press Enter, to come back."
+msgstr ""
+

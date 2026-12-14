@@ -3,12 +3,12 @@
 //
 //   sterenn-tour               "First steps", opened once at the first login
 //                              of a new account (a child has its own pages)
-//   sterenn-tour --live        the live ISO's welcome, with the button that
-//                              starts the installer
+//   sterenn-tour --live        the live ISO's welcome, with its installer button
 //   sterenn-tour --open FILE   what a downloaded .exe, .msi, .deb or .rpm
 //                              opens: why it does not install, and a search
 //   sterenn-tour --shortcuts   the "Keyboard shortcuts" app
 //   sterenn-tour --belongings  "Bring your things" from the old computer
+//   sterenn-tour --missions    a child's explorer's missions (missions.rs)
 //   sterenn-tour --check       every text has its translations (no window)
 
 use cosmic::app::{Core, Settings, Task};
@@ -28,6 +28,7 @@ use sterenn_apps::{
     system, toggle, units, web_apps,
 };
 
+mod missions;
 mod readiness;
 mod shortcuts;
 mod tour_apps;
@@ -91,6 +92,7 @@ fn all_texts() -> Vec<&'static str> {
     texts.extend(readiness::TEXTS);
     texts.extend(tour_child::TEXTS);
     texts.extend(tour_child::app_captions());
+    texts.extend(missions::texts());
     texts.extend(tour_desktop::texts());
     for origin in Origin::ALL {
         let (_, name, caption) = origin.card();
@@ -173,6 +175,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // (its defaults and our custom shortcuts, the files given)
     if args.first().map(String::as_str) == Some("--check-shortcuts") {
         std::process::exit(if shortcuts::check(&args[1..]) { 0 } else { 1 });
+    }
+    if let Some(code) = missions::command_line(&args) {
+        std::process::exit(code);
     }
     // The tour's small windows are as wide as one another, as high as
     // their content
@@ -447,6 +452,11 @@ impl<T: Tour> App<T> {
                 None => Task::none(),
             },
             Action::Try(thing) => self.update(Message::Try(*thing)),
+            // (a child's tour: it ends there, as with its last button)
+            Action::Missions => {
+                system::tour_forget(PENDING);
+                self.leave(title, TOUR, vec!["--missions".to_owned()], retry)
+            }
         }
     }
 

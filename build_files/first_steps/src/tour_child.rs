@@ -104,6 +104,7 @@ const WEB_ONLY_CAPTION: &str =
 const ALL_APPS: &str = "All of your apps";
 const ALL_APPS_TOP: &str = "The first button at the top of the screen shows them all.";
 const ALL_APPS_BOTTOM: &str = "The first button at the bottom of the screen shows them all.";
+const MISSIONS: &str = "Your missions";
 
 /// The texts of the child's tour that are not in a page's title,
 /// description or note, for the translation check
@@ -140,6 +141,8 @@ pub(super) const TEXTS: &[&str] = &[
     ALL_APPS,
     ALL_APPS_TOP,
     ALL_APPS_BOTTOM,
+    MISSIONS,
+    "missions|Start",
     "Show",
     "{h} h {m} min",
     "{h} h",
@@ -561,10 +564,21 @@ impl<T: Tour> App<T> {
             action_button("Show", ALL_APPS, &Action::Try(Try::AppLibrary)),
         ])
         .spacing(space_s);
+        // The explorer's missions, which the tour gives way to (missions.rs;
+        // the page's suggested button stays the tour's own)
+        let missions = settings::item_row(vec![
+            row_disc("starred-symbolic"),
+            two_lines(
+                text::heading(tr(MISSIONS)).into(),
+                tr(crate::missions::current().tour),
+            ),
+            action_button("missions|Start", MISSIONS, &Action::Missions),
+        ])
+        .spacing(space_s);
         widget::column::with_capacity(2)
             .spacing(space_s)
             .push(apps::grid(tiles))
-            .push(settings::section().add(all_apps))
+            .push(settings::section().add(all_apps).add(missions))
             .into()
     }
 
