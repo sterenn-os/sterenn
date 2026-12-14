@@ -37,6 +37,7 @@
       <a class="brand" href="../"><img src="../../img/sterenn-logo.svg" alt="Sterenn OS" width="28" height="28"><img class="name" src="../../img/sterenn-os-name.svg" alt="" width="97" height="15"></a>
       <span class="links">
         <a class="text" href="../why/" aria-current="page">Perché</a>
+        <a class="text" href="../apps/">App</a>
         <a class="text" href="../screenshots/">Screenshot</a>
         <a class="text" href="../install/">Installare</a>
         <a class="text" href="../docs/">Guida</a>
@@ -59,6 +60,7 @@
           <summary class="icon" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
           <ul>
             <li><a class="item" href="../why/" aria-current="page">Perché</a></li>
+            <li><a class="item" href="../apps/">App</a></li>
             <li><a class="item" href="../screenshots/">Screenshot</a></li>
             <li><a class="item" href="../install/">Installare</a></li>
             <li><a class="item" href="../docs/">Guida</a></li>
@@ -72,243 +74,51 @@
     <section class="page-head">
       <h1>Perché Sterenn OS?</h1>
       <p class="lead">Sterenn OS parte dalle stesse basi di Fedora COSMIC Atomic: Fedora, il desktop COSMIC dai pacchetti ufficiali di Fedora e un sistema atomico. Aggiunge strumenti pensati per le famiglie e per chi scopre Linux, tutti utilizzabili senza terminale.</p>
-      <ul class="jump">
-        <li><a href="#tour">Tour guidato</a></li>
-        <li><a href="#parental">Controllo parentale</a></li>
-        <li><a href="#tools">Strumenti senza terminale</a></li>
-        <li><a href="#ready">Pronto all’uso</a></li>
-        <li><a href="#updates">Aggiornamenti sicuri</a></li>
-        <li><a href="#curious">Per i curiosi</a></li>
-      </ul>
     </section>
 
-    <section id="tour" class="reason" style="--rows: 7">
-      <div class="text">
-        <h2>Un tour guidato al primo accesso</h2>
-        <p>Al primo accesso di un account, poche pagine aiutano a orientarsi:</p>
-      </div>
-      <input type="radio" name="tour" id="tour-1" checked><label class="point" for="tour-1">Arrivi da Windows, da un Mac o da un altro Linux? Il tour si adatta.</label>
-      <!-- shot:welcome -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/first-steps-1.webp"><img src="../../img/guide/welcome.webp" alt="Screenshot: Tour, benvenuto"></a>
-        <figcaption>La prima pagina: da dove arrivi?</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tour" id="tour-2"><label class="point" for="tour-2">La disposizione del desktop, lo sfondo e l’immagine dell’account.</label>
-      <!-- shot:tour-look -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/first-steps-2.webp"><img src="../../img/guide/tour-look.webp" loading="lazy" alt="Screenshot: Tour, su misura per te"></a>
-        <figcaption>Tema, disposizione, sfondo e immagine dell’account.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tour" id="tour-3"><label class="point" for="tour-3">I programmi in base all’uso: ufficio, giochi, grafica, video, sviluppo.</label>
-      <!-- shot:tour-apps -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/first-steps-4.webp"><img src="../../img/guide/tour-apps.webp" loading="lazy" alt="Screenshot: Tour, le tue app"></a>
-        <figcaption>Le app, ordinate per esigenza.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tour" id="tour-4"><label class="point" for="tour-4">Gli spazi di lavoro, le finestre affiancate e gli screenshot, da provare davvero.</label>
-      <!-- shot:tour-try -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/first-steps-5.webp"><img src="../../img/guide/tour-try.webp" loading="lazy" alt="Screenshot: Tour, prova"></a>
-        <figcaption>I gesti da conoscere, da provare subito.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tour" id="tour-5"><label class="point" for="tour-5">Alla fine, cosa è fatto e cosa resta: i backup e le tue cose di prima.</label>
-      <!-- shot:tour-ready -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/first-steps-6.webp"><img src="../../img/guide/tour-ready.webp" loading="lazy" alt="Screenshot: Tour, tutto pronto"></a>
-        <figcaption>Ciò che è fatto e ciò che resta per dopo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <p class="after">Si riapre in qualsiasi momento con l’app Primi passi.</p>
-    </section>
-
-    <section id="parental" class="reason" style="--rows: 11">
-      <div class="text">
-        <h2>Un controllo parentale integrato</h2>
-        <p>Ogni bambino ha il proprio account, impostato da un genitore in una sola app.</p>
-      </div>
-      <input type="radio" name="parental" id="parental-1" checked><label class="point" for="parental-1">Un tempo davanti allo schermo per ogni giorno e un’ora di andare a letto: niente computer di notte.</label>
-      <!-- shot:parental-child -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-controls-child.webp"><img src="../../img/guide/parental-child.webp" loading="lazy" alt="Screenshot: Controllo parentale"></a>
-        <figcaption>Le impostazioni dell’account di un bambino.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-2"><label class="point" for="parental-2">App approvate da un genitore, con l’età consigliata dal negozio di applicazioni: le altre non si aprono.</label>
-      <!-- shot:parental-apps-list -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-apps-list.webp"><img src="../../img/guide/parental-apps-list.webp" loading="lazy" alt="Le app di Léa: Firefox, OpenTTD con 13+ e Thunderbird consentite, poi quelle bloccate."></a>
-        <figcaption>Le app di un bambino, con l’età consigliata dal negozio di app.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-3"><label class="point" for="parental-3">Un filtro web per la famiglia che blocca i siti per adulti.</label>
-      <!-- shot:parental-internet -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-internet.webp"><img src="../../img/guide/parental-internet.webp" loading="lazy" alt="La scheda Internet di Léa: Blocca i siti non adatti è attivo, poi Eccezioni al filtro, Solo siti consentiti e Siti bloccati."></a>
-        <figcaption>La scheda Internet di un bambino.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-4"><label class="point" for="parental-4">«Più tempo»: il bambino chiede, un genitore accetta con la propria password o un codice genitori.</label>
-      <!-- shot:parental-more-time -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-more-time.webp"><img src="../../img/guide/parental-more-time.webp" loading="lazy" alt="Screenshot: Più tempo"></a>
-        <figcaption>La richiesta di più tempo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-5"><label class="point" for="parental-5">«Chiedi a un genitore»: il bambino chiede un sito o un’app bloccati, un genitore lo consente per oggi o per sempre.</label>
-      <!-- shot:parental-ask -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-ask.webp"><img src="../../img/guide/parental-ask.webp" loading="lazy" alt="Tom chiede un sito: scratch.mit.edu, che non è tra i siti consentiti su questo account, Richiesta inviata, poi Chiudi e Consenti oggi."></a>
-        <figcaption>Un bambino chiede un sito.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-6"><label class="point" for="parental-6">Quando il tempo è finito, la sessione si chiude, tiene solo le app per la scuola o avvisa soltanto un adolescente.</label>
-      <!-- shot:parental-apps -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-apps.webp"><img src="../../img/guide/parental-apps.webp" loading="lazy" alt="La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi Quando il tempo di utilizzo è finito e Cartella Famiglia."></a>
-        <figcaption>La scheda App di un bambino.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-7"><label class="point" for="parental-7">Un anno di tempo davanti allo schermo, per giorno, settimana o mese, e le app più usate.</label>
-      <!-- shot:parental-history -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-history.webp"><img src="../../img/guide/parental-history.webp" loading="lazy" alt="Screenshot: Cronologia"></a>
-        <figcaption>La settimana a colpo d’occhio e le app più usate.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-8"><label class="point" for="parental-8">Un controllo della famiglia: cosa verificare perché le regole tengano.</label>
-      <!-- shot:parental-checkup -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-checkup.webp"><img src="../../img/guide/parental-checkup.webp" loading="lazy" alt="Il check-up della famiglia: prima i punti da controllare, ognuno con il suo pulsante, poi ciò che è in ordine e l’avvio del computer."></a>
-        <figcaption>Il check-up della famiglia.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="parental" id="parental-9"><label class="point" for="parental-9">Il bambino scopre le sue regole in parole semplici, in un tour tutto suo.</label>
-      <!-- shot:child-tour-rules -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/parental-tour-2.webp"><img src="../../img/guide/child-tour-rules.webp" loading="lazy" alt="Screenshot: Le tue regole"></a>
-        <figcaption>Il tour tutto suo del bambino: le sue regole, in parole semplici.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <p class="after"><a href="../docs/parental/">Cosa non può impedire →</a></p>
-    </section>
-
-    <section id="tools" class="reason" style="--rows: 9">
-      <div class="text">
-        <h2>Gli strumenti di sistema, senza terminale</h2>
-        <p>L’app Centro di controllo riunisce ciò che altrove richiederebbe un comando:</p>
-      </div>
-      <input type="radio" name="tools" id="tools-1" checked><label class="point" for="tools-1">Un’unica app, dove ogni compito ha il suo posto.</label>
-      <!-- shot:toolbox -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-overview.webp"><img src="../../img/guide/toolbox.webp" loading="lazy" alt="Screenshot: Centro di controllo"></a>
-        <figcaption>L’app Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-2"><label class="point" for="tools-2">Gli aggiornamenti, e il ritorno alla versione precedente.</label>
-      <!-- shot:go-back-window -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-rollback.webp"><img src="../../img/guide/go-back-window.webp" loading="lazy" alt="Tornare indietro: la versione prima dell’ultimo aggiornamento, con un pulsante Torna a questa, e come funziona in tre passi."></a>
-        <figcaption>Tornare indietro, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-3"><label class="point" for="tools-3">Una copia dei file di tutta la famiglia su un disco USB, rifatta a ogni collegamento.</label>
-      <!-- shot:backup -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-backup.webp"><img src="../../img/guide/backup.webp" loading="lazy" alt="Proteggi i tuoi file una volta configurato: i file della famiglia sono protetti, poi le righe per recuperare dei file, vedere cosa viene salvato, dove vanno le copie e la password del backup."></a>
-        <figcaption>Proteggi i tuoi file, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-4"><label class="point" for="tools-4">Lo spazio su disco: vedere cosa occupa spazio e liberarlo con un clic.</label>
-      <!-- shot:free-up-space-window -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-space.webp"><img src="../../img/guide/free-up-space-window.webp" loading="lazy" alt="Liberare spazio: lo spazio usato e libero, la pulizia del sistema, il cestino e due opzioni automatiche, entrambe attive."></a>
-        <figcaption>Liberare spazio, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-5"><label class="point" for="tools-5">Le informazioni sul computer, utili per chiedere aiuto.</label>
-      <!-- shot:whats-inside -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-inside.webp"><img src="../../img/guide/whats-inside.webp" loading="lazy" alt="Screenshot: Cosa c’è dentro"></a>
-        <figcaption>Cosa c’è dentro, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-6"><label class="point" for="tools-6">L’aiuto di una persona cara: qualcuno di fiducia che chiami vede il tuo schermo e ti guida, per il tempo della chiamata.</label>
-      <!-- shot:remote-help-window -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-remote-help.webp"><img src="../../img/guide/remote-help-window.webp" loading="lazy" alt="Farsi aiutare da una persona cara: Ricevere aiuto con il suo pulsante Avvia, Solo con qualcuno che conosci, come funziona in tre passaggi, e Aiutare una persona cara."></a>
-        <figcaption>Farsi aiutare da una persona cara, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-7"><label class="point" for="tools-7">App aggiuntive, da installare con un clic.</label>
-      <!-- shot:install-apps-window -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-software.webp"><img src="../../img/guide/install-apps-window.webp" loading="lazy" alt="Screenshot: app aggiuntive"></a>
-        <figcaption>App aggiuntive, da installare con un clic.</figcaption>
-      </figure>
-      <!-- /shot -->
-      <input type="radio" name="tools" id="tools-8"><label class="point" for="tools-8">Rimettere ciò che manca: le app, l’aspetto, le impostazioni del desktop.</label>
-      <!-- shot:repair -->
-      <figure>
-        <a class="picture" href="../../img/screenshots/tools-repair.webp"><img src="../../img/guide/repair-window.webp" loading="lazy" alt="Screenshot: Riparare"></a>
-        <figcaption>Riparare, nel Centro di controllo.</figcaption>
-      </figure>
-      <!-- /shot -->
-    </section>
-
-    <section id="ready" class="reason plain list">
-      <div class="text">
+    <section class="reasons" aria-label="I motivi">
+      <article id="tour">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></div>
+        <h2>Facile dal primo accesso</h2>
+        <p>Un tour si adatta a ciò che usavi prima, Windows, un Mac o un altro Linux, e prepara l’aspetto e le app che ti servono.</p>
+        <a class="go" href="../apps/#tour">Il tour guidato →</a>
+      </article>
+      <article id="parental">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.3"/><path d="M16 14.1a4.5 4.5 0 0 1 5 4.4"/></svg></div>
+        <h2>Pensato per le famiglie</h2>
+        <p>Ogni bambino ha il proprio account, con tempo davanti allo schermo, ora di andare a letto, app approvate e un filtro web. Chiede più tempo, un genitore accetta.</p>
+        <a class="go" href="../apps/#parental">Controllo parentale →</a>
+      </article>
+      <article id="tools">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></div>
+        <h2>Niente terminale</h2>
+        <p>Aggiornamenti, backup, spazio su disco, riparazioni e l’aiuto di una persona cara: il Centro di controllo lo fa con un clic.</p>
+        <a class="go" href="../apps/#control-center">Centro di controllo →</a>
+      </article>
+      <article id="updates">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5"/><path d="M4 4v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8"/><path d="M20 20v-4.5h-4.5"/></svg></div>
+        <h2>Aggiornamenti senza pensieri</h2>
+        <p>Si scaricano in background e si applicano al riavvio successivo. Ogni versione è provata e firmata, e la precedente resta a un clic.</p>
+        <a class="go" href="../apps/#updates">Aggiornamenti →</a>
+      </article>
+      <article id="ready">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></div>
         <h2>Pronto all’uso</h2>
-        <p>Quello che di solito bisogna aggiungere da soli c’è già.</p>
-      </div>
-      <ul>
-        <li>Flathub nel COSMIC Store, con Firefox, Thunderbird e le app di tutti i giorni già installate.</li>
-        <li>I codec audio e video, la stampa e la scansione.</li>
-        <li>Una copia dei file di tutta la famiglia su un disco USB, rifatta da sola.</li>
-        <li>LocalSend per scambiare file con il telefono.</li>
-        <li>Un’edizione NVIDIA con il driver già installato e Secure Boot attivo.</li>
-      </ul>
-    </section>
-
-    <section id="updates" class="reason plain">
-      <div class="text">
-        <h2>Aggiornamenti sicuri</h2>
-        <p>Gli aggiornamenti si scaricano in background e si applicano al riavvio successivo: il sistema non è mai aggiornato a metà.</p>
-        <p>Ogni versione viene provata prima dell’uscita (avvio, aggiornamento dalla versione precedente, ritorno indietro) e poi firmata. Se qualcosa non va, basta avviare la versione precedente.</p>
-      </div>
-      <!-- shot:update-window -->
-      <figure class="still">
-        <a class="picture" href="../../img/screenshots/updates.webp"><img src="../../img/guide/update-window.webp" loading="lazy" alt="Screenshot: Aggiornamenti"></a>
-        <figcaption>La pagina Aggiornamenti, con una nuova versione pronta per il prossimo riavvio.</figcaption>
-      </figure>
-      <!-- /shot -->
-    </section>
-
-    <section id="curious" class="reason plain">
-      <div class="text">
+        <p>Firefox, Thunderbird e le app di tutti i giorni, i codec, la stampa e la scansione, e un’edizione NVIDIA con il suo driver.</p>
+        <a class="go" href="../docs/apps/">Le app nella guida →</a>
+      </article>
+      <article id="curious">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M12 15h5"/></svg></div>
         <h2>Un vero Linux, per i curiosi</h2>
-        <p>Niente obbliga ad aprire un terminale. Eppure c’è, curato anche lui:</p>
-        <ul>
-          <li>I comandi <code>ujust</code> per le impostazioni avanzate.</li>
-          <li>Homebrew e i container per gli strumenti da riga di comando.</li>
-          <li><code>fastfetch</code> per vedere il sistema a colpo d’occhio.</li>
-        </ul>
-      </div>
-      <!-- shot:terminal-window -->
-      <figure class="still">
-        <a class="picture" href="../../img/screenshots/terminal.webp"><img src="../../img/guide/terminal-window.webp" loading="lazy" alt="Screenshot: Terminale"></a>
-        <figcaption>Il terminale di Sterenn OS, con fastfetch.</figcaption>
-      </figure>
-      <!-- /shot -->
+        <p>Il terminale c’è comunque, con i comandi <code>ujust</code>, Homebrew e i container.</p>
+        <a class="go" href="../docs/advanced/">Per utenti esperti →</a>
+      </article>
     </section>
 
     <section id="limits" class="know">
       <h2>Da sapere</h2>
       <p>Sterenn OS è un progetto giovane: ha meno utenti e tester di Fedora. Se vuoi COSMIC così come lo distribuisce Fedora, Fedora COSMIC Atomic è un’ottima scelta.</p>
-      <p class="actions-inline"><a class="button primary" href="../#download">Scarica Sterenn OS</a> <a class="button" href="../screenshots/">Guarda gli screenshot</a></p>
+      <p class="actions-inline"><a class="button primary" href="../#download">Scarica Sterenn OS</a> <a class="button" href="../apps/">Vedi le app</a></p>
     </section>
   </main>
 
@@ -322,6 +132,7 @@
         <h2 id="footer-discover">Scopri</h2>
         <ul>
           <li><a href="../why/">Perché Sterenn OS?</a></li>
+          <li><a href="../apps/">Le app</a></li>
           <li><a href="../screenshots/">Screenshot</a></li>
           <li><a href="../#download">Scarica</a></li>
         </ul>

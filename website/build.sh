@@ -154,7 +154,7 @@ fi
 # The same pages in every language: English at the root (the default), the
 # others in their own folder (fr/, de/...).
 languages=(en de es fr it pt-br)
-pages=(index.html install/index.html docs/index.html screenshots/index.html why/index.html)
+pages=(index.html install/index.html docs/index.html screenshots/index.html why/index.html apps/index.html)
 # The guide: its home, then one page per topic
 while read -r topic; do
   pages+=("docs/${topic}/index.html")
@@ -271,6 +271,11 @@ cp "${root}/branding/logo/sterenn-favicon.svg" "${out}/img/sterenn-favicon.svg"
 cp "${root}/branding/logo/sterenn-os-name-dark.svg" "${out}/img/sterenn-os-name.svg"
 cp "${root}/branding/logo/sterenn-logo-horizontal-dark.svg" \
    "${out}/img/sterenn-logo-horizontal-dark.svg"
+# The Apps page shows each app with its own icon, as in the list of apps
+mkdir -p "${out}/img/apps"
+for icon in sterenn-welcome sterenn-parental-controls sterenn-tools sterenn-update; do
+  cp "${root}/system_files/usr/share/icons/hicolor/scalable/apps/${icon}.svg" "${out}/img/apps/"
+done
 
 # The site's icon on a phone's home screen: the logo on the site's background
 convert "${root}/branding/logo/sterenn-logo.png" -resize 124x124 -background '#050a1a' \
