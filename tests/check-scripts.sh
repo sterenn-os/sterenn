@@ -19,6 +19,8 @@ SITE="https://sterenn-os.org/"
 
 T="$(mktemp -d)"
 trap 'rm -rf "${T}"' EXIT
+# The website's pages, as website/render.py writes them
+SITE_PAGES="$(python3 -I website/render.py --pages)"
 STUBS="${T}/stubs"
 LOG="${T}/log"
 mkdir -p "${STUBS}"
@@ -71,7 +73,7 @@ docs() { # folder of the language, then the variables of the locale
     if [[ "${status}" == 0 && "${output##*$'\n'}" == "${want}" ]]; then ok
     else fail "sterenn-tips with $*: links to ${output}, not ${want}"; fi
     # The page is in the website
-    if [[ -f "website/${want#"${SITE}"}index.html" ]]; then ok
+    if grep -qxF "${want#"${SITE}"}index.html" <<< "${SITE_PAGES}"; then ok
     else fail "${want} is not a page of the website"; fi
 }
 docs "" LANG=en_US.UTF-8

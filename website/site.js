@@ -29,16 +29,12 @@ for (const input of document.querySelectorAll('input[name="gpu"]')) {
   });
 }
 
-// Copy buttons: labels follow the page language.
-const allLabels = {
-  en: { copy: "Copy", copied: "Copied", failed: "Select and copy", search: "Search the guide", none: "No results", close: "Close", previous: "Previous", next: "Next", zoom: "Zoom" },
-  de: { copy: "Kopieren", copied: "Kopiert", failed: "Markieren und kopieren", search: "Anleitung durchsuchen", none: "Keine Ergebnisse", close: "Schließen", previous: "Zurück", next: "Weiter", zoom: "Zoom" },
-  es: { copy: "Copiar", copied: "Copiado", failed: "Selecciona y copia", search: "Buscar en la guía", none: "Sin resultados", close: "Cerrar", previous: "Anterior", next: "Siguiente", zoom: "Zoom" },
-  fr: { copy: "Copier", copied: "Copié", failed: "Sélectionnez et copiez", search: "Rechercher dans le guide", none: "Aucun résultat", close: "Fermer", previous: "Précédente", next: "Suivante", zoom: "Zoom" },
-  it: { copy: "Copia", copied: "Copiato", failed: "Seleziona e copia", search: "Cerca nella guida", none: "Nessun risultato", close: "Chiudi", previous: "Precedente", next: "Successiva", zoom: "Zoom" },
-  "pt-BR": { copy: "Copiar", copied: "Copiado", failed: "Selecione e copie", search: "Buscar no guia", none: "Nenhum resultado", close: "Fechar", previous: "Anterior", next: "Próxima", zoom: "Zoom" },
-};
-const labels = allLabels[document.documentElement.lang] ?? allLabels.en;
+// The words the scripts show, in the page's language (#labels, from
+// website/templates/layout.html)
+const labels = Object.fromEntries(
+  [...(document.getElementById("labels")?.content.querySelectorAll("[data-label]") ?? [])]
+    .map((label) => [label.dataset.label, label.textContent]),
+);
 
 // On a phone, the download panel sends the page to the computer: the share
 // sheet, or its address copied

@@ -233,10 +233,10 @@ kbd {
 
 .top details li a[aria-current] { color: var(--accent-light); }
 
-/* The site menu only shows when the links do not fit */
+/* The site menu only shows when the links do not fit (German needs 930 px) */
 .menu { display: none; }
 
-@media (max-width: 880px) {
+@media (max-width: 960px) {
   .top { gap: 12px; }
   .top .links { display: none; }
   .menu { display: block; }
@@ -1763,6 +1763,46 @@ input:focus-visible + .point {
   .picture img { position: static; display: block; width: 100%; height: auto; margin: 0; }
   .reason figure.still { margin-top: 24px; }
   .reason.plain > ul { margin-top: 8px; }
+}
+
+/* The apps page: each app's name after its icon, as in the list of apps */
+.reason h2.app { display: flex; align-items: center; gap: 14px; }
+.app-icon { flex: none; width: 44px; height: 44px; }
+.reason.plain li strong { color: var(--text); font-weight: 600; }
+/* Keys pressed together stay on one line */
+.combo { white-space: nowrap; }
+
+/* Why Sterenn OS: the reasons side by side, each a title, a sentence and
+   the link to its app */
+.reasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 56px 48px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 64px 0 72px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.reasons h2 {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+
+.reasons p { margin: 0 0 14px; color: var(--muted); }
+.reasons code { color: var(--text); }
+.reasons .go { font-weight: 500; text-decoration: none; }
+.reasons .go:hover { text-decoration: underline; }
+
+@media (max-width: 880px) {
+  .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
+}
+
+@media (max-width: 600px) {
+  .reasons { grid-template-columns: 1fr; gap: 40px; padding: 48px 0 56px; }
 }
 
 .know {

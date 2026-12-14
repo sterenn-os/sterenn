@@ -35,13 +35,20 @@ Where things are:
   step; `build_files/99-tests.sh` checks the result.
 - `system_files/`: files copied as they are into the image.
 - `tests/`: the virtual machine tests run by CI.
-- `website/`: the website. Every text change goes in the English page and
-  in each translation (`website/de/`, `es/`, `fr/`, `it/`, `pt-br/`). The
-  website follows `stable`: a change goes online with the next `stable`
-  that contains it (see [docs/maintaining.md](docs/maintaining.md)). The
-  guide's pages (`docs/`) are built from their texts in `website/guide/`:
-  change the text, then run `python3 website/guide/build.py`. A word in
-  bold there is a label the apps show, or is listed in
+- `website/`: the website. Each page is a template in English
+  (`website/templates/`, the frame of every page in `layout.html`), and
+  each language has one translation file (`website/i18n/<language>.po`,
+  each msgid the English text); `website/render.py` writes every page in
+  every language, at the same addresses. After changing a text of a
+  template, run `python3 website/render.py --update`: it adds the new text
+  to every `.po` and drops the old one. Translate it there; when the
+  English changed only a little, the former translation is already there,
+  marked `#, fuzzy`: check it, then remove that line. The lint fails until
+  every text has its translation. The website follows `stable`: a change
+  goes online with the next `stable` that contains it (see
+  [docs/maintaining.md](docs/maintaining.md)). The guide's pages (`docs/`)
+  come from their texts in `website/guide/<language>/`. A word in bold
+  there is a label the apps show, or is listed in
   `tests/guide-labels-elsewhere.txt` (another program's, or a heading).
   To look at the whole site, `bash website/build.sh /tmp/site` (needs
   ImageMagick) and `python3 -m http.server -d /tmp/site`. The screenshots
@@ -119,14 +126,12 @@ every language. To add a language:
   Remapper): add the language to `LANGUAGES` in
   `build_files/app_translations/apply.py`; the image build then lists the
   texts to translate in `build_files/app_translations/<app>/<language>.po`.
-- Website: copy the English pages into `website/<language>/` (fixing the
-  relative paths, as in `website/fr/`), translate them, add the language to
-  `languages` in `website/build.sh`, and add it to the language menu and the
-  `hreflang` links of every page. Add its copy button labels to
-  `website/site.js`. For the guide, translate `website/guide/en/` into
-  `website/guide/<language>/` and add the language to `LANGS` and `WORDS`
-  in `website/guide/build.py`, and to `LANGS` in
-  `tests/check-guide-labels.py`.
+- Website: copy `website/i18n/fr.po` to `website/i18n/<language>.po`, set
+  its header (`Language`, the language's own name in `X-Language-Name`, its
+  `X-Locale` for link previews) and translate each msgstr: the language
+  menu, the `hreflang` links and the sitemap follow. For the guide,
+  translate `website/guide/en/` into `website/guide/<language>/`, and add
+  the language to `LANGS` in `tests/check-guide-labels.py`.
 - The documentation in the session language: add the language's website
   folder to `site_folder_of` in `build_files/first_steps/src/i18n.rs` (the
   apps' "?" buttons) and to the `case` of `system_files/usr/bin/sterenn-docs`

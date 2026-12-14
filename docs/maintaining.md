@@ -408,9 +408,8 @@ the new images until `cosign.pub` is copied to their
   - A Web apps site: its line in `SITES` (`webapps.rs`); the screenshot test
     draws each one (`tests/vm-lib.sh`).
   - The guide says where each app is (`website/guide/*/apps.txt`, six
-    languages): change it with the list, then run
-    `python3 website/guide/build.py`. A text shown in the apps goes in the
-    templates and every `.po` (CONTRIBUTING.md).
+    languages): change it with the list. A text shown in the apps goes in
+    the templates and every `.po` (CONTRIBUTING.md).
 
 ## Old images
 
