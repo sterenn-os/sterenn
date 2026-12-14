@@ -23,6 +23,7 @@ pub mod flatpaks;
 pub mod hardware;
 pub mod layout;
 mod one_of;
+pub mod own_apps;
 pub mod page_keys;
 mod picture_preview;
 pub mod style;

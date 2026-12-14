@@ -27,6 +27,7 @@ PROGRAMS = {
     "src/parental.rs": "po/parental/sterenn-parental-controls.pot",
     "src/parental_daemon.rs": "po/parental/sterenn-parental-controls.pot",
     "src/sky.rs": "po/sky/sterenn-sky.pot",
+    "src/capsule.rs": "po/capsule/sterenn-capsule.pot",
 }
 TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
 # A module declaration, with the file named by #[path = "..."] when it has one
@@ -50,6 +51,7 @@ CATALOGS = {
     "tools": "po/tools/{}.po",
     "parental": "po/parental/{}.po",
     "sky": "po/sky/{}.po",
+    "capsule": "po/capsule/{}.po",
 }
 # Shared texts that may read differently in one program, on purpose:
 # (text, language): the program whose translation differs
