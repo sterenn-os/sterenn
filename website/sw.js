@@ -31,7 +31,11 @@ self.addEventListener("fetch", (event) => {
       if (response.ok) event.waitUntil(keep(cache, event.request, response.clone()));
       return response;
     } catch {
-      return (await cache.match(event.request, { ignoreSearch: true })) || Response.error();
+      // A picture the browser wants in AVIF, kept only in WebP (keepGuide
+      // keeps the img's): the WebP, which it reads as well
+      return (await cache.match(event.request, { ignoreSearch: true }))
+        || (await cache.match(url.href.replace(/\.avif(?=\?|$)/, ".webp"), { ignoreSearch: true }))
+        || Response.error();
     }
   })());
 });

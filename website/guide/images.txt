@@ -7,12 +7,15 @@
 #            window around it
 #   part     what a menu or a notification adds to the desktop, with the
 #            panel above it when it opens from the panel
-#   WxH+X+Y  that part of the 1920 x 1080 screen
+#   WxH+X+Y  that part of the 1920 x 1080 screen; WxH+X+Y@W2: made W2
+#            wide (a smaller copy for smaller screens)
 #   panel:N  the panel, its N parts numbered under it for the list that
 #            names them on the page (dock:N: the dock, numbered over it)
 
 # Getting started
 desktop              desktop                    1920x1080+0+0
+desktop-960          desktop                    1920x1080+0+0@960
+desktop-1280         desktop                    1920x1080+0+0@1280
 panel                desktop                    panel:12
 dock                 desktop                    dock:6
 app-library          app-library                part
