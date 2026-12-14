@@ -1,11 +1,7 @@
-#!/usr/bin/env python3
-"""Builds the guide (website/[<lang>/]docs/) from its sources: one text file
-per page and language, website/guide/<lang>/<page>.txt.
-
-  python3 website/guide/build.py [lang...]   write the pages
-  python3 website/guide/build.py --check     fail when a page is not what
-                                              its source gives (lint)
-  python3 website/guide/build.py --pages     the pages, in their order
+"""The guide (website/[<lang>/]docs/), from its sources: one text file per
+page and language, website/guide/<lang>/<page>.txt. website/render.py puts
+its pages in the site's frame; the words around the text (Previous, See
+also...) are translated in website/i18n/ like the rest of the site.
 
 Markup, blocks separated by blank lines (long comment: a file format):
   title: / nav: / head: / description: / lead:   at the top of the file
@@ -22,9 +18,6 @@ Markup, blocks separated by blank lines (long comment: a file format):
   <…>                           raw HTML, only its text gets the typography
   related:                      the "See also" links, as a list
 Inline: **bold**, *em*, `code`, [text](link), [[Key]], {{label}}.
-
-The header and the footer of a language's pages come from its guide home
-(docs/index.html): change them there, then run this script.
 """
 import html
 import re
@@ -40,56 +33,24 @@ SITE_URL = "https://sterenn-os.org/"
 REPORT_URL = "https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&page="
 PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
          "devices", "look", "accessibility", "privacy", "advanced", "troubleshooting"]
-# Folder of each language on the site; French and Italian get typographic
-# apostrophes
-LANGS = {
-    "en": dict(folder="", typo=False),
-    "fr": dict(folder="fr/", typo=True),
-    "de": dict(folder="de/", typo=False),
-    "es": dict(folder="es/", typo=False),
-    "it": dict(folder="it/", typo=True),
-    "pt-br": dict(folder="pt-br/", typo=False),
-}
-# The words of the page frame
-WORDS = {
-    "en": dict(guide="Guide", home="Guide home", crumbs="Breadcrumb", expert="For experienced users",
-               related="See also", copy="Copy", enlarge="Enlarge the image", previous="Previous", next="Next",
-               pager="Previous and next pages", describes="This guide describes Sterenn OS {}.",
-               report="Report a problem with this page", english="in English"),
-    "fr": dict(guide="Guide", home="Accueil du guide", crumbs="Fil d’Ariane",
-               expert="Pour les initiés", related="Voir aussi", copy="Copier", enlarge="Agrandir l’image", previous="Précédent", next="Suivant",
-               pager="Pages précédente et suivante", describes="Ce guide décrit Sterenn OS {}.",
-               report="Signaler un problème sur cette page", english="en anglais",
-               shots="Les images montrent Sterenn OS en anglais. Le texte donne les noms des boutons "
-                     "tels que vous les voyez en français."),
-    "de": dict(guide="Anleitung", home="Start der Anleitung", crumbs="Brotkrümelnavigation",
-               expert="Für Erfahrene", related="Siehe auch", copy="Kopieren", enlarge="Bild vergrößern", previous="Zurück", next="Weiter",
-               pager="Vorherige und nächste Seite", describes="Diese Anleitung beschreibt Sterenn OS {}.",
-               report="Ein Problem auf dieser Seite melden", english="auf Englisch",
-               shots="Die Bilder zeigen Sterenn OS auf Englisch. Der Text nennt die Schaltflächen so, "
-                     "wie Sie sie auf Deutsch sehen."),
-    "es": dict(guide="Guía", home="Inicio de la guía", crumbs="Ruta de navegación",
-               expert="Para usuarios avanzados", related="Ver también", copy="Copiar",
-               enlarge="Ampliar la imagen", previous="Anterior", next="Siguiente",
-               pager="Páginas anterior y siguiente", describes="Esta guía describe Sterenn OS {}.",
-               report="Informar de un problema en esta página", english="en inglés",
-               shots="Las imágenes muestran Sterenn OS en inglés. El texto da los nombres de los botones "
-                     "tal como los ves en español."),
-    "it": dict(guide="Guida", home="Inizio della guida", crumbs="Percorso", expert="Per utenti esperti",
-               related="Vedi anche", copy="Copia", enlarge="Ingrandisci l’immagine", previous="Precedente", next="Successiva",
-               pager="Pagine precedente e successiva", describes="Questa guida descrive Sterenn OS {}.",
-               report="Segnala un problema in questa pagina", english="in inglese",
-               shots="Le immagini mostrano Sterenn OS in inglese. Il testo riporta i nomi dei pulsanti "
-                     "come li vedi in italiano."),
-    "pt-br": dict(guide="Guia", home="Início do guia", crumbs="Trilha de navegação",
-                  expert="Para usuários experientes", related="Veja também", copy="Copiar",
-                  enlarge="Ampliar a imagem", previous="Anterior", next="Próxima",
-                  pager="Páginas anterior e próxima", describes="Este guia descreve o Sterenn OS {}.",
-                  report="Informar um problema nesta página", english="em inglês",
-                  shots="As imagens mostram o Sterenn OS em inglês. O texto dá os nomes dos botões "
-                        "como você os vê em português."),
-}
+# French and Italian get typographic apostrophes
+TYPOGRAPHIC = {"fr", "it"}
+# The words of the page frame, in English (website/i18n/ translates them)
+TEXTS = dict(
+    guide="Guide", home="Guide home", search="Search", crumbs="Breadcrumb",
+    expert="For experienced users", related="See also", copy="Copy",
+    enlarge="Enlarge the image", previous="Previous", next="Next",
+    pager="Previous and next pages", describes="This guide describes Sterenn OS {}.",
+    report="Report a problem with this page", english="in English",
+    # Only in the other languages: the pictures stay in English
+    shots="The pictures show Sterenn OS in English. The text gives the names "
+          "of the buttons as you see them in your language.")
 IND = "      "
+SEARCH_ICON = ('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" '
+               'stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/>'
+               '<path d="m20 20-4-4"/></svg>')
+# The words of the frame in each language, filled by build()
+WORDS = {}
 
 
 def release():
@@ -103,7 +64,7 @@ def release():
 def typographic(text, lang):
     """The typographic apostrophe between letters, and in French the spaces
     that keep : ; ! ? % » on the line of the word before (and « on the next)"""
-    if LANGS[lang]["typo"]:
+    if lang in TYPOGRAPHIC:
         text = re.sub(r"(?<=\w)'(?=\w)", "’", text)
     if lang == "fr":
         # A plain no-break space: the site's font has no narrow one
@@ -197,7 +158,7 @@ class Page:
         if "lead" in self.meta:
             out.append(f'{IND}<p class="lead">{inline(self.meta["lead"], lang)}</p>')
         # The pictures are in English in every language (one boot test)
-        if "shots" in w and any(line.startswith("!shot ") for line in self.lines):
+        if lang != "en" and any(line.startswith("!shot ") for line in self.lines):
             out.append(f'{IND}<p class="shots-lang">{w["shots"]}</p>')
         out += self.blocks(self.lines)
         out.append("    </section>")
@@ -358,28 +319,6 @@ class Page:
         return out
 
 
-def frame(home, page_path, depth):
-    """The header and the footer of the guide home `home`, for a page
-    `depth` folders below it, at docs/`page_path`"""
-    head, rest = home.split('  <main id="main"', 1)
-    foot = "  </main>" + rest.split("  </main>", 1)[1]
-    if depth:
-        up = "../" * depth
-
-        def relink(text):
-            text = re.sub(r'(href|src)="(?!https?:|#|mailto:)([^"]+)"',
-                          lambda m: f'{m.group(1)}="{up}{m.group(2)}"', text)
-            return text
-
-        head, foot = relink(head), relink(foot)
-    # The language menu and the page's addresses lead to this page
-    if page_path:
-        head = re.sub(r'(<a href="[^"]*docs/)(" hreflang=)', rf"\g<1>{page_path}\2", head)
-        head = re.sub(r'((?:href|content)="https://sterenn-os\.org/(?:[a-z-]+/)?docs/)(")',
-                      rf"\g<1>{page_path}\2", head)
-    return head, foot
-
-
 def nav(lang, pages, current):
     """The side nav: every page, and the sections of this one"""
     w = WORDS[lang]
@@ -426,7 +365,8 @@ def pager(lang, pages, current):
             word = w["previous"] if rel == "prev" else w["next"]
             out.append(f'      <a class="{rel}" rel="{rel}" href="{href(name)}"><small>{word}</small>{label}</a>')
     out.append("    </nav>")
-    address = f'{SITE_URL}{LANGS[lang]["folder"]}docs/{"" if current == "index" else current + "/"}'
+    folder = "" if lang == "en" else f"{lang}/"
+    address = f'{SITE_URL}{folder}docs/{"" if current == "index" else current + "/"}'
     report = REPORT_URL + quote(address, safe="")
     english = "" if lang == "en" else f' ({w["english"]})'
     out += [f'    <p class="block doc-meta">{w["describes"].format(release())} '
@@ -435,75 +375,39 @@ def pager(lang, pages, current):
 
 
 def build(lang):
-    """Every page of a language: {path: HTML}"""
-    folder = LANGS[lang]["folder"]
+    """Every page of a language, for website/render.py: (address of the
+    English page, title, description, <main>). `lang` translates a text
+    (website/render.py's Language)."""
+    folder = lang.folder
+    WORDS[folder] = {key: lang(text) for key, text in TEXTS.items()}
+    w = WORDS[folder]
     pages = {}
     for name in ["index"] + PAGES:
-        path = HERE / lang / f"{name}.txt"
+        path = HERE / folder / f"{name}.txt"
         if not path.exists():
-            sys.exit(f"website/guide/{lang}/{name}.txt is missing: every page exists in every language")
-        pages[name] = Page(lang, name, path.read_text(encoding="utf-8"))
-    home_path = SITE / folder / "docs" / "index.html"
-    home = home_path.read_text(encoding="utf-8")
-    # The search button and the menu button of the side, before the nav
-    side = re.search(r'    <aside class="doc-side">\n(.*?)      <nav id="doc-nav"', home, re.S).group(1)
-    bodies = {name: page.body(depth=(0 if name == "index" else 1) + 1 + bool(folder))
-              for name, page in pages.items()}
-    built = {}
+            sys.exit(f"website/guide/{folder}/{name}.txt is missing: every page exists in every language")
+        pages[name] = Page(folder, name, path.read_text(encoding="utf-8"))
+    bodies = {name: page.body(depth=(0 if name == "index" else 1) + 1) for name, page in pages.items()}
+    built = []
     for name, page in pages.items():
-        depth = 0 if name == "index" else 1
-        head, foot = frame(home, "" if name == "index" else f"{name}/", depth)
-        title = attr(page.meta.get("head", page.title), lang)
-        desc = attr(page.meta["description"], lang)
-        head = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", head)
-        head = re.sub(r'(<meta property="og:title" content=")[^"]*', rf"\g<1>{title}", head)
-        for key in ('name="description"', 'property="og:description"'):
-            head = re.sub(rf'(<meta {key} content=")[^"]*', lambda m: m.group(1) + desc, head)
-        label = inline(WORDS[lang]["guide"] if name == "index" else page.nav, lang)
-        page_side = re.sub(r'(class="doc-toggle".*?<span>)[^<]*(</span>)',
-                           lambda m: m.group(1) + label + m.group(2), side, flags=re.S)
-        # It opens every page of the guide, not only this one's parts
-        page_side = re.sub(r'(class="doc-toggle"[^>]*><small>)[^<]*(</small>)',
-                           lambda m: m.group(1) + WORDS[lang]["guide"] + m.group(2), page_side)
-        main = ['  <main id="main" class="docs doc-layout">',
+        title = attr(page.meta.get("head", page.title), folder)
+        desc = attr(page.meta["description"], folder)
+        # The menu button opens every page of the guide, not only this one's parts
+        label = inline(w["guide"] if name == "index" else page.nav, folder)
+        main = ['<main id="main" class="docs doc-layout">',
                 '    <aside class="doc-side">',
-                page_side.rstrip("\n"),
-                nav(lang, pages, name),
+                '      <button type="button" class="search-open" data-search hidden>',
+                f'        {SEARCH_ICON}{w["search"]}<kbd>/</kbd>',
+                "      </button>",
+                '      <button type="button" class="doc-toggle" aria-expanded="false" aria-controls="doc-nav">'
+                f'<small>{w["guide"]}</small><span>{label}</span></button>',
+                nav(folder, pages, name),
                 "    </aside>",
                 '    <div class="doc-body" data-pagefind-body>',
                 bodies[name],
-                pager(lang, pages, name),
-                "    </div>"]
-        target = SITE / folder / "docs" / ("" if name == "index" else name) / "index.html"
-        built[target] = head + "\n".join(main) + "\n" + foot
+                pager(folder, pages, name),
+                "    </div>",
+                "  </main>"]
+        at = "/docs/" + ("" if name == "index" else f"{name}/")
+        built.append((at, title, desc, "\n".join(main)))
     return built
-
-
-def main(args):
-    if args == ["--pages"]:
-        print(*PAGES, sep="\n")
-        return 0
-    check = "--check" in args
-    langs = [a for a in args if a != "--check"] or list(LANGS)
-    stale = []
-    for lang in langs:
-        for target, text in build(lang).items():
-            current = target.read_text(encoding="utf-8") if target.exists() else None
-            if current == text:
-                continue
-            if check:
-                stale.append(target.relative_to(SITE.parent))
-            else:
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(text, encoding="utf-8")
-                print(f"wrote {target.relative_to(SITE.parent)}")
-    if stale:
-        for path in stale:
-            print(f"::error file={path}::not what its source in website/guide/ gives: "
-                  "edit the source, then run python3 website/guide/build.py")
-        return 1
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

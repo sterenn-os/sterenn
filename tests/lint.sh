@@ -171,9 +171,10 @@ python3 -I tests/check-site-links.py
 # reads them: tests/check-site-pictures.py)
 python3 -I tests/check-site-pictures.py --list
 
-# The guide's pages are the ones their sources give (website/guide/)
-python3 -I website/guide/build.py --check
-# and quote our apps' buttons as they read in each language
+# Every text of the website's pages is translated in every language, and no
+# translation is left that no page uses (website/i18n/)
+python3 -I website/render.py --check
+# The guide quotes our apps' buttons as they read in each language
 python3 -I tests/check-guide-labels.py
 # The guide's dock picture numbers each app pinned to the dock, and each
 # language lists them under it: as many as the dock has. The picture is cut
