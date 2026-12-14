@@ -381,6 +381,10 @@ kbd {
 
 .desktop img { display: block; width: 100%; height: auto; }
 
+/* A picture offered in AVIF and WebP (build.sh): its img lays out as if
+   the wrapper were not there */
+picture { display: contents; }
+
 .hero-shot {
   max-width: 1200px;
   margin: 64px auto 0;

@@ -457,5 +457,5 @@ others in their folder).
 | `website/i18n/` | One translation file per language: the texts of the templates and the words around the guide |
 | `website/render.py` | Every page in every language, from the templates and the translations; `--check` (lint) wants every text translated |
 | `website/guide/` | The guide: its pages' texts, one folder per language, and `build.py`, which turns them into pages; the pictures the pages show (`images.txt`) |
-| `website/build.sh` | The site: the pages, the screenshots cut for them (`crop.sh`, `fetch-screenshots.sh`), the logo, the sitemap |
+| `website/build.sh` | The site: the pages, the screenshots cut for them in WebP and AVIF (`crop.sh`, `fetch-screenshots.sh`), the logo, the sitemap |
 | `website/` (the rest) | Files copied as they are: the style, the scripts, the font |

@@ -51,10 +51,10 @@ Where things are:
   there is a label the apps show, or is listed in
   `tests/guide-labels-elsewhere.txt` (another program's, or a heading).
   To look at the whole site, `bash website/build.sh /tmp/site` (needs
-  ImageMagick) and `python3 -m http.server -d /tmp/site`. The screenshots
-  are stable's: `website/fetch-screenshots.sh DIR` (needs `gh`), then
-  build with `SCREENSHOTS_DIR=DIR`; a build without them leaves their
-  places out.
+  ImageMagick and avifenc, from `libavif-tools`) and
+  `python3 -m http.server -d /tmp/site`. The screenshots are stable's:
+  `website/fetch-screenshots.sh DIR` (needs `gh`), then build with
+  `SCREENSHOTS_DIR=DIR`; a build without them leaves their places out.
 - `branding/`: the logo, wallpapers and icons, and how to regenerate them.
 
 [docs/architecture.md](docs/architecture.md) is the full map: the apps, the
