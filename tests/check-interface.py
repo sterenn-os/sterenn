@@ -4,13 +4,13 @@
 readers; the way back to the page before is the link above the title, and
 "Back" is only a wizard's button; no drop-down and no mouse-only control;
 a switch, a tick box or a radio button sits in style::switch_row; every
-app window closes its dialogs with Escape and goes back with Alt + Left and
-the mouse's back button; colors come from the theme; no accent-colored
-words but a link to the web and a dialog's third action; one scale of titles;
-text fields are 32 px; windows end through sterenn_apps::quit; pictures
-carry no SVG filter; a state on an icon and the tick of "all right" have
-one look (style_marks.rs); a row starts with a symbol, not with a
-launcher's picture. Run by tests/lint.sh."""
+app window closes its dialogs with Escape, goes back with Alt + Left and the
+mouse's back button, and lets Space press buttons (space_key.rs); colors
+come from the theme; no accent-colored words but a link to the web and a
+dialog's third action; one scale of titles; text fields are 32 px; windows
+end through sterenn_apps::quit; pictures carry no SVG filter; a state on an
+icon and the tick of "all right" have one look (style_marks.rs); a row
+starts with a symbol, not with a launcher's picture. Run by tests/lint.sh."""
 
 import pathlib
 import re
@@ -131,6 +131,18 @@ for path in sorted(SRC.glob("*.rs")):
             "Button::Back" in source and "ArrowLeft" in source
         ):
             fail(path, source, window.start(), "Alt + Left and the mouse's back button go back")
+    # Space presses the focused button, in the page, its dialog and a menu
+    # at the side (the panel's own button opens its popup on a press)
+    if window:
+        views = {"view_window", "dialog"} | ({"view"} if "applet::" not in source else set())
+        for match in FN.finditer(source):
+            if match.group(1) not in views:
+                continue
+            end = min(at for at in starts if at > match.start())
+            if "space_key::" not in source[match.start() : end]:
+                fail(path, source, match.start(), "Space presses buttons too: space_key::like_enter")
+        if "fn nav_model(" in source and "fn nav_bar(" not in source:
+            fail(path, source, window.start(), "the side menu takes Space too: Application::nav_bar")
 
 # A filter is computed again each time a window shows the picture
 for path in sorted((ROOT / "system_files").rglob("*.svg")):

@@ -23,7 +23,10 @@ When a rule does not fit, the rule changes here, for every app at once.
   sheet shows the app's name; Tools also shows, on the left, the account it
   runs in. The tours, their small windows and More time show their title in
   the page instead. The quick menu, a launcher, shows only its search field,
-  whose words ask the question.
+  whose words ask the question. It opens with the keyboard in that field:
+  the arrows pick an entry, Enter runs it, and so does Space while
+  nothing is typed. Typed while the field does not have the keyboard,
+  words still go to the search.
 - The content is centered, 640 px wide.
 - Control Center keeps its tools behind a menu on the left (COSMIC's
   navigation bar, `tools_menu.rs`), which COSMIC hides when the window is
@@ -152,7 +155,7 @@ Few sizes, so that the windows of the product line up:
   as its longest version (`style::one_of`), so that the choices never move
   when another one is picked.
 - A switch, a tick box or a radio button sits in `style::switch_row`: the
-  whole row takes the click, Tab and Enter.
+  whole row takes the click, Tab, Enter and Space.
 - A switch that turns a protection off (the automatic updates) says on
   its caption which position is recommended and what the other one gives
   up, on two lines ("On (recommended): …" / "Off: …"). Turned off, the
@@ -274,6 +277,11 @@ Few sizes, so that the windows of the product line up:
   which one it is. Each tab is rounded, so that the keyboard's ring
   around one is too. They change what is shown; a setting to pick is
   `style::choices`, filled with the accent color.
+- Enter and Space press the button, the tab or the row that has the
+  keyboard focus, in every window. COSMIC's widgets only know Enter, so
+  each window puts its page and its dialog in `space_key::like_enter`
+  (Control Center its menu and its account button too). A text field
+  being typed in keeps Space for its text.
 - A button that shows only a symbol has a name for screen readers and a
   tooltip.
 - A choice tells screen readers it is the current one
@@ -368,6 +376,8 @@ Few sizes, so that the windows of the product line up:
 - A way back other than `style::up_link`, and "Back" outside a wizard.
 - An app window without Escape, Alt + Left and the mouse's back button
   (a window of a single page needs only Escape).
+- A window whose page, dialog or side menu Space does not reach
+  (`space_key::like_enter`).
 - A color written in the code rather than taken from the theme.
 - A title size other than the tour's and the page header's, and a page
   title outside `style::page_header_with` (centered windows apart).

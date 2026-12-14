@@ -25,6 +25,7 @@ pub mod layout;
 mod one_of;
 pub mod page_keys;
 mod picture_preview;
+pub mod space_key;
 pub mod style;
 pub mod system;
 pub mod toggle;

@@ -915,14 +915,15 @@ impl Application for App {
             // Its dialog over the child's page (App::dialog)
             (Mode::Parent { .. }, Page::MoreTime(user)) => self.child(user),
         };
-        widget::toaster(&self.toasts, page)
+        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
     }
 
     /// A dialog over the page (a card in the page would push its rows
     /// down), as in Control Center and the tour: a question, else the
     /// parent's More time
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        self.question().or_else(|| self.more_time_dialog())
+        let dialog = self.question().or_else(|| self.more_time_dialog());
+        dialog.map(sterenn_apps::space_key::like_enter)
     }
 
     /// Shift, for a click on a day of the week that adds it; the window
