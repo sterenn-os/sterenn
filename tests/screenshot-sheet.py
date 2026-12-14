@@ -53,7 +53,8 @@ CAPTIONS = {
     "family-folder": "Files: the Family folder, in the sidebar for every account",
     "login-family": "Login screen: a family of four, one row of avatars",
     "parental-refused": "Parental controls: login refused after the time is up",
-    "login-users": "Login screen: eight accounts, two rows of avatars",
+    "login-users": "Login screen: eight accounts, a row of 4 with arrows",
+    "login-users-turn-frames": "Login screen: the row of accounts turned back (the panel in each place)",
     "parental-refused-frames": "Login screen: a refused login, checked (the panel in each place it took)",
 }
 WIDTH = 1280

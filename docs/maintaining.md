@@ -105,10 +105,13 @@ changes to COSMIC no longer fitting the new code:
 - **Login screen** (`build_files/greeter/user-switch.patch`, applied with no
   fuzz). What it changes on the login and lock screens, to check again after
   regenerating it:
-  - With 2 to 8 accounts, a row of account pictures under the password field
-    (the users menu stays). Every picture is a disc, as in the tour and
-    Parental controls, its selection ring centered on it, and an account
-    without one gets COSMIC's default picture.
+  - With 2 accounts or more, a row of account pictures under the password
+    field (the users menu stays): 4 at most, with arrows on both sides from
+    5 accounts (dimmed at an end, where they keep their place). The row
+    opens on the chosen account and follows it; the mouse wheel turns it
+    too. Every picture is a disc, as in the tour and Parental controls, its
+    selection ring centered on it, and an account without one gets COSMIC's
+    default picture.
   - The chosen account's picture is 96 px (78 in COSMIC), as high as the
     date with either clock.
   - A login message (wrong password, login refused by parental controls)
@@ -135,7 +138,7 @@ changes to COSMIC no longer fitting the new code:
      user-switch.patch`), fix the rejected parts by hand, and check that it
      builds (`cargo check`).
   3. Write the new patch with `git diff > user-switch.patch`. It must still
-     contain the marker comments `Sterenn OS: with 2 to 8 accounts` and
+     contain the marker comments `Sterenn OS: with 2 accounts or more` and
      `Sterenn OS: "Switch user"` (`src/switch_user.rs`).
 - **Panel applets** (`build_files/applets/power-switch-user.patch`, "Switch
   user" in the power menu, applied with no fuzz). Regenerate it the same way
