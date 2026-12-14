@@ -3110,3 +3110,102 @@ msgstr "Schermo grande"
 
 msgid "Normal display"
 msgstr "Schermo normale"
+
+msgid "Family board"
+msgstr "Bacheca di famiglia"
+
+msgid "Notes left between the accounts of this computer."
+msgstr "I messaggi lasciati tra gli account di questo computer."
+
+msgid "Notes received"
+msgstr "Messaggi ricevuti"
+
+msgid "Notes sent"
+msgstr "Messaggi inviati"
+
+msgid "No notes for now."
+msgstr "Nessun messaggio per ora."
+
+msgid "Reply…"
+msgstr "Rispondi…"
+
+msgid "Family board|Read"
+msgstr "Letto"
+
+msgid "To the whole family."
+msgstr "A tutta la famiglia."
+
+msgid "For {}"
+msgstr "Per {}"
+
+msgid "For the whole family"
+msgstr "Per tutta la famiglia"
+
+msgid "Not read yet."
+msgstr "Non ancora letto."
+
+msgid "Read by {}."
+msgstr "Letto da {}."
+
+msgid "Read by {name} at {time}."
+msgstr "Letto da {name} alle {time}."
+
+msgid "Write a note…"
+msgstr "Scrivi un messaggio…"
+
+msgid "Write a note"
+msgstr "Scrivi un messaggio"
+
+msgid "It shows when the person signs in."
+msgstr "Appare quando la persona accede."
+
+msgid "Who is it for?"
+msgstr "Per chi?"
+
+msgid "The note"
+msgstr "Il messaggio"
+
+msgid "{} characters left."
+msgstr "{} caratteri rimasti."
+
+msgid "1 character left."
+msgstr "1 carattere rimasto."
+
+msgid "The note stays on the board for a week."
+msgstr "Il messaggio resta una settimana in bacheca."
+
+msgid "Leave the note"
+msgstr "Lascia il messaggio"
+
+msgid "Choose who it is for."
+msgstr "Scegli per chi è."
+
+msgid "Write a few words first."
+msgstr "Scrivi prima qualche parola."
+
+msgid "{} already has 10 notes from you waiting. Wait until some are read."
+msgstr "{} ha già 10 tuoi messaggi in attesa. Aspetta che ne legga qualcuno."
+
+msgid "The note could not be left. Try again."
+msgstr "Non è stato possibile lasciare il messaggio. Riprova."
+
+msgid "Open the board when I sign in"
+msgstr "Apri la bacheca all’accesso"
+
+msgid "Off: a notification tells you about new notes."
+msgstr "Disattivato: una notifica segnala i nuovi messaggi."
+
+msgid "The family board is for computers with several accounts."
+msgstr "La bacheca di famiglia è per i computer con più account."
+
+msgid "A parent turned the family board off."
+msgstr "Un genitore ha disattivato la bacheca di famiglia."
+
+msgid "The family board is not ready yet. It will be after the computer restarts."
+msgstr "La bacheca di famiglia non è ancora pronta. Lo sarà dopo il riavvio del computer."
+
+msgid "A new note from {}."
+msgstr "Un nuovo messaggio da {}."
+
+msgid "{} new notes, from {}."
+msgstr "{} nuovi messaggi, da {}."

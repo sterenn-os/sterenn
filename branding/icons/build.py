@@ -446,6 +446,13 @@ PHONE = tela_app(
     '<rect x="25" y="18.6" width="14" height="24.4" rx="1.6" fill="#4f8dff"/>'
     '<rect x="29.2" y="45" width="5.6" height="2.2" rx="1.1" fill="#4f8dff"/>'
 )
+# Family board: a speech bubble with two lines of a note
+BOARD = tela_app(
+    '<path d="M21 18.5h22a4.6 4.6 0 0 1 4.6 4.6v14.8a4.6 4.6 0 0 1-4.6 4.6H31.5l-7 6v-6H21'
+    'a4.6 4.6 0 0 1-4.6-4.6V23.1a4.6 4.6 0 0 1 4.6-4.6z" fill="#fff"/>'
+    '<rect x="22.4" y="25.6" width="19.2" height="2.6" rx="1.3" fill="#4f8dff"/>'
+    '<rect x="22.4" y="32" width="12.8" height="2.6" rx="1.3" fill="#4f8dff"/>'
+)
 # Parental controls: a grown-up (translucent) and a child
 PARENTAL = tela_app(
     '<g fill="#fff" opacity=".45"><circle cx="25" cy="19.5" r="6"/>'
@@ -513,6 +520,7 @@ LAUNCHERS = {
     "sterenn-tour-files": TOUR_FILES,
     "sterenn-phone": PHONE,
     "sterenn-parental-controls": PARENTAL,
+    "sterenn-board": BOARD,
 }
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text

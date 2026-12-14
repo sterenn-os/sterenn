@@ -682,7 +682,7 @@ fn now() -> u64 {
 }
 
 /// "Today at 18:02", "Yesterday at 18:02", "Sunday, December 6 at 17:40"
-fn said(today: &status::Local, then: &status::Local) -> String {
+pub(crate) fn said(today: &status::Local, then: &status::Local) -> String {
     match today.day - then.day {
         0 => fill(tr("Today at {}"), &then.clock),
         1 => fill(tr("Yesterday at {}"), &then.clock),
@@ -705,7 +705,7 @@ fn said(today: &status::Local, then: &status::Local) -> String {
 }
 
 /// "Léa", "Léa and Tom", "Léa, Tom and Zoé"
-fn joined(names: &[String]) -> String {
+pub(crate) fn joined(names: &[String]) -> String {
     match names.split_last() {
         None => String::new(),
         Some((last, [])) => last.clone(),

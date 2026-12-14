@@ -3110,3 +3110,102 @@ msgstr "Affichage agrandi"
 
 msgid "Normal display"
 msgstr "Affichage normal"
+
+msgid "Family board"
+msgstr "Tableau de la famille"
+
+msgid "Notes left between the accounts of this computer."
+msgstr "Les mots laissés entre les comptes de cet ordinateur."
+
+msgid "Notes received"
+msgstr "Mots reçus"
+
+msgid "Notes sent"
+msgstr "Mots envoyés"
+
+msgid "No notes for now."
+msgstr "Aucun mot pour l’instant."
+
+msgid "Reply…"
+msgstr "Répondre…"
+
+msgid "Family board|Read"
+msgstr "Lu"
+
+msgid "To the whole family."
+msgstr "À toute la famille."
+
+msgid "For {}"
+msgstr "Pour {}"
+
+msgid "For the whole family"
+msgstr "Pour toute la famille"
+
+msgid "Not read yet."
+msgstr "Pas encore lu."
+
+msgid "Read by {}."
+msgstr "Lu par {}."
+
+msgid "Read by {name} at {time}."
+msgstr "Lu par {name} à {time}."
+
+msgid "Write a note…"
+msgstr "Écrire un mot…"
+
+msgid "Write a note"
+msgstr "Écrire un mot"
+
+msgid "It shows when the person signs in."
+msgstr "Il s’affiche quand la personne ouvre sa session."
+
+msgid "Who is it for?"
+msgstr "Pour qui ?"
+
+msgid "The note"
+msgstr "Le mot"
+
+msgid "{} characters left."
+msgstr "{} caractères restants."
+
+msgid "1 character left."
+msgstr "1 caractère restant."
+
+msgid "The note stays on the board for a week."
+msgstr "Le mot reste une semaine sur le tableau."
+
+msgid "Leave the note"
+msgstr "Déposer le mot"
+
+msgid "Choose who it is for."
+msgstr "Choisissez pour qui il est."
+
+msgid "Write a few words first."
+msgstr "Écrivez d’abord quelques mots."
+
+msgid "{} already has 10 notes from you waiting. Wait until some are read."
+msgstr "{} a déjà 10 mots de vous en attente. Attendez que certains soient lus."
+
+msgid "The note could not be left. Try again."
+msgstr "Le mot n’a pas pu être déposé. Réessayez."
+
+msgid "Open the board when I sign in"
+msgstr "Ouvrir le tableau à la connexion"
+
+msgid "Off: a notification tells you about new notes."
+msgstr "Désactivé : une notification signale les mots."
+
+msgid "The family board is for computers with several accounts."
+msgstr "Le tableau de la famille sert aux ordinateurs à plusieurs comptes."
+
+msgid "A parent turned the family board off."
+msgstr "Un parent a désactivé le tableau de la famille."
+
+msgid "The family board is not ready yet. It will be after the computer restarts."
+msgstr "Le tableau de la famille n’est pas encore prêt. Il le sera après le redémarrage de l’ordinateur."
+
+msgid "A new note from {}."
+msgstr "Un nouveau mot de {}."
+
+msgid "{} new notes, from {}."
+msgstr "{} nouveaux mots, de {}."

@@ -1,0 +1,701 @@
+// Control Center: the family board, notes left between the accounts of
+// this computer and shown when the person signs in. The boxes and what a
+// note may be: family_board.rs; what the account keeps: board_state.rs;
+// the window's look: board_view.rs.
+//
+// sterenn-tools --board          the window
+// sterenn-tools --board-login    at sign-in (autostart): the window, or a
+//                                notification, when notes wait
+// sterenn-tools --board-notice   a note arrived (sterenn-board-notice.path):
+//                                a notification, unless the window is open
+
+use crate::i18n::{fill, tr};
+use crate::page_keys::{self, PageKey};
+use cosmic::app::{Core, Settings, Task};
+use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::widget::text_editor::{self, Edit};
+use cosmic::{Application, ApplicationExt, Element, executor};
+use state::{Copy, Sent};
+use std::collections::{BTreeMap, BTreeSet};
+use std::os::unix::fs::MetadataExt;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+use sterenn_apps::backup_status::{self as status, Local};
+use sterenn_apps::family_board::{self, MAX_CHARS, MAX_LINES, Note, PENDING};
+
+#[path = "board_state.rs"]
+mod state;
+#[path = "board_view.rs"]
+mod view;
+
+const TOOLS: &str = "/usr/libexec/sterenn-tools";
+/// The board's own symbol, its launcher's
+pub const ICON: &str = "sterenn-board";
+/// The box is read again this often while the window is open
+const EVERY: Duration = Duration::from_secs(3);
+
+pub const TEXTS: &[&str] = &[
+    "Family board",
+    "Notes left between the accounts of this computer.",
+    "Notes received",
+    "Notes sent",
+    "No notes for now.",
+    "Reply…",
+    "Family board|Read",
+    "Remove",
+    "To the whole family.",
+    "For {}",
+    "For the whole family",
+    "Not read yet.",
+    "Read by {}.",
+    "Read by {name} at {time}.",
+    "Write a note…",
+    "Write a note",
+    "It shows when the person signs in.",
+    "Who is it for?",
+    "The whole family",
+    "The note",
+    "{} characters left.",
+    "1 character left.",
+    "The note stays on the board for a week.",
+    "Cancel",
+    "Leave the note",
+    "Choose who it is for.",
+    "Write a few words first.",
+    "{} already has 10 notes from you waiting. Wait until some are read.",
+    "The note could not be left. Try again.",
+    "Open the board when I sign in",
+    "Off: a notification tells you about new notes.",
+    "The family board is for computers with several accounts.",
+    "A parent turned the family board off.",
+    "The family board is not ready yet. It will be after the computer restarts.",
+    "A new note from {}.",
+    "{} new notes, from {}.",
+    "Read",
+];
+
+/// The board's command-line modes (None: not one of them)
+pub fn command_line(options: &[String]) -> Option<i32> {
+    if options.iter().any(|arg| arg == "--board") {
+        return Some(run());
+    }
+    if options.iter().any(|arg| arg == "--board-login") {
+        return Some(login());
+    }
+    if options.iter().any(|arg| arg == "--board-notice") {
+        notice();
+        return Some(0);
+    }
+    None
+}
+
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs() as i64)
+}
+
+/// This account: its login, its user id
+fn me() -> (String, u32) {
+    let uid = std::fs::metadata("/proc/self").map_or(u32::MAX, |metadata| metadata.uid());
+    (std::env::var("USER").unwrap_or_default(), uid)
+}
+
+/// The boxes there are: this account's (None: it takes no part) and the
+/// others', by login and user id
+fn boxes(login: &str, uid: u32) -> (Option<PathBuf>, Vec<(String, u32)>) {
+    let mut mine = None;
+    let mut others = Vec::new();
+    for entry in std::fs::read_dir(family_board::BOXES)
+        .into_iter()
+        .flatten()
+        .flatten()
+    {
+        let Ok(metadata) = std::fs::symlink_metadata(entry.path()) else {
+            continue;
+        };
+        let Some(user) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if !metadata.is_dir() || family_board::box_of(&user).is_none() {
+            continue;
+        }
+        if user == login && metadata.uid() == uid {
+            mine = Some(entry.path());
+        } else if metadata.uid() != uid {
+            others.push((user, metadata.uid()));
+        }
+    }
+    others.sort();
+    (mine, others)
+}
+
+/// The notes waiting in this account's box (none without a box)
+fn waiting() -> Vec<Note> {
+    let (login, uid) = me();
+    let (mine, others) = boxes(&login, uid);
+    let authors: BTreeSet<u32> = others.iter().map(|(_, uid)| *uid).collect();
+    mine.and_then(|dir| family_board::read(&dir, uid, &authors, now()).ok())
+        .map(|contents| contents.notes)
+        .unwrap_or_default()
+}
+
+/// At sign-in: nothing without a note waiting; else the window, or the
+/// notification when the person chose it or when the first steps tour
+/// opens (the board never covers it)
+fn login() -> i32 {
+    // (after the tour's own start, which leaves its mark first)
+    std::thread::sleep(Duration::from_secs(3));
+    if waiting().is_empty() || state::window_open() {
+        return 0;
+    }
+    if state::quiet() || tour_first() {
+        notice();
+        return 0;
+    }
+    run()
+}
+
+/// Whether the first steps tour is still to open, or open, in this session
+fn tour_first() -> bool {
+    if crate::system::config_dir()
+        .join("sterenn/first-steps-pending")
+        .exists()
+    {
+        return true;
+    }
+    let (_, uid) = me();
+    std::fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| entry.metadata().is_ok_and(|metadata| metadata.uid() == uid))
+        .filter_map(|entry| std::fs::read(entry.path().join("cmdline")).ok())
+        .any(|cmdline| {
+            let program = cmdline.split(|byte| *byte == 0).next().unwrap_or_default();
+            program.ends_with(b"sterenn-tour")
+        })
+}
+
+/// One notification for the notes not announced yet, unless the window
+/// shows them. Its button opens the window. Once it closes, the box is
+/// read again: a note that came meanwhile gets its own (the path unit does
+/// not watch while this runs).
+fn notice() {
+    loop {
+        if state::window_open() {
+            return;
+        }
+        let notes = waiting();
+        let mut announced = state::announced();
+        let present: BTreeSet<String> = notes.iter().map(|note| note.id.clone()).collect();
+        announced.retain(|id| present.contains(id));
+        let fresh = notes.iter().any(|note| !announced.contains(&note.id));
+        state::save_announced(&present);
+        if !fresh {
+            return;
+        }
+        if notify(&notice_text(&notes)) {
+            open_window();
+            return;
+        }
+    }
+}
+
+/// "A new note from Paul.", "2 new notes, from Paul and Marie."
+fn notice_text(notes: &[Note]) -> String {
+    let (login, uid) = me();
+    let (_, others) = boxes(&login, uid);
+    let mut names: Vec<String> = Vec::new();
+    for note in notes {
+        let name = others
+            .iter()
+            .find(|(_, author)| *author == note.from)
+            .map(|(user, _)| crate::system::first_name_of(user))
+            .unwrap_or_default();
+        if !name.is_empty() && !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    let names = crate::tools_backup::joined(&names);
+    match notes.len() {
+        1 => fill(tr("A new note from {}."), &names),
+        count => tr("{} new notes, from {}.")
+            .replacen("{}", &count.to_string(), 1)
+            .replacen("{}", &names, 1),
+    }
+}
+
+/// The notification, waiting for it to close: whether its button was
+/// pressed
+fn notify(body: &str) -> bool {
+    let action = format!("open={}", tr("Read"));
+    let output = std::process::Command::new("notify-send")
+        .args([
+            "--app-name",
+            tr("Family board"),
+            "--icon",
+            ICON,
+            "--action",
+            &action,
+            "--wait",
+            tr("Family board"),
+            body,
+        ])
+        .stdin(std::process::Stdio::null())
+        .output();
+    match output {
+        Ok(output) => String::from_utf8_lossy(&output.stdout).trim() == "open",
+        Err(error) => {
+            eprintln!("notify-send: {error}");
+            false
+        }
+    }
+}
+
+/// Opens the window from a user service: as a unit of its own, so that it
+/// stays open once the service ends
+fn open_window() {
+    let started = std::process::Command::new("systemd-run")
+        .args(["--user", "--quiet", "--collect", "--", TOOLS, "--board"])
+        .stdin(std::process::Stdio::null())
+        .status();
+    if !started.is_ok_and(|status| status.success()) {
+        crate::common::spawn(TOOLS, &["--board"]);
+    }
+}
+
+/// The window, 480 x 620 like More time
+fn run() -> i32 {
+    let settings = Settings::default()
+        .size(cosmic::iced::Size::new(480.0, 620.0))
+        .size_limits(Limits::NONE.min_width(440.0).min_height(340.0));
+    match cosmic::app::run::<Board>(settings, ()) {
+        Ok(()) => 0,
+        Err(error) => {
+            eprintln!("Family board: {error}");
+            1
+        }
+    }
+}
+
+/// Someone else who takes part, as the board shows them
+#[derive(Clone, Debug)]
+pub struct Person {
+    pub user: String,
+    pub uid: u32,
+    pub name: String,
+    pub picture: Option<cosmic::widget::image::Handle>,
+}
+
+/// Who a note goes to
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum To {
+    All,
+    One(u32),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Home,
+    Write,
+}
+
+/// Why this account has no board
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Without {
+    /// Alone on the computer, or the only one taking part
+    Alone,
+    /// A child whose parent turned it off
+    TurnedOff,
+    /// No box yet: made at the next start
+    NotReady,
+}
+
+#[derive(Clone, Debug)]
+pub enum Message {
+    Refresh,
+    Write(Option<u32>),
+    To(To),
+    Edit(text_editor::Action),
+    Leave,
+    Back,
+    Read(String),
+    Remove(usize),
+    Quiet(bool),
+    Page(PageKey),
+}
+
+pub struct Board {
+    core: Core,
+    login: String,
+    uid: u32,
+    my_box: Option<PathBuf>,
+    pub(crate) people: Vec<Person>,
+    pub(crate) notes: Vec<Note>,
+    pub(crate) sent: Vec<Sent>,
+    /// The notes shown, as last written to board-announced
+    shown: BTreeSet<String>,
+    pub(crate) page: Page,
+    pub(crate) to: Option<To>,
+    pub(crate) editor: text_editor::Content<cosmic::Renderer>,
+    pub(crate) problem: Option<String>,
+    pub(crate) quiet: bool,
+    /// Now and the moments shown (notes written, read), in local time
+    today: Option<Local>,
+    times: BTreeMap<i64, Local>,
+    /// The minute they were read at
+    minute: i64,
+}
+
+impl Board {
+    /// Why there is no board here (None: there is one)
+    pub(crate) fn without(&self) -> Option<Without> {
+        if self.my_box.is_some() && !self.people.is_empty() {
+            return None;
+        }
+        let rules = sterenn_apps::parental_rules::Rules::load(&self.login);
+        Some(if rules.is_some_and(|rules| !rules.board) {
+            Without::TurnedOff
+        } else if self.my_box.is_some() || people_count() < 2 {
+            Without::Alone
+        } else {
+            Without::NotReady
+        })
+    }
+
+    pub(crate) fn person(&self, uid: u32) -> Option<&Person> {
+        self.people.iter().find(|person| person.uid == uid)
+    }
+
+    /// Reads the boxes again: who takes part, the notes waiting, the
+    /// receipts of the notes left
+    fn refresh(&mut self) {
+        let now = now();
+        let (mine, others) = boxes(&self.login, self.uid);
+        // The names and pictures of the people already known stay
+        let known = std::mem::take(&mut self.people);
+        self.people = others
+            .into_iter()
+            .map(|(user, uid)| {
+                known
+                    .iter()
+                    .find(|person| person.user == user && person.uid == uid)
+                    .cloned()
+                    .unwrap_or_else(|| Person {
+                        name: crate::system::first_name_of(&user),
+                        picture: crate::tools_account::picture(&user, crate::style::PICTURE),
+                        user,
+                        uid,
+                    })
+            })
+            .collect();
+        self.my_box = mine;
+        let authors: BTreeSet<u32> = self.people.iter().map(|person| person.uid).collect();
+        let contents = self
+            .my_box
+            .as_ref()
+            .and_then(|dir| family_board::read(dir, self.uid, &authors, now).ok());
+        let mut changed = state::expire(&mut self.sent, now);
+        if let (Some(dir), Some(contents)) = (&self.my_box, &contents) {
+            changed |= state::apply_receipts(&mut self.sent, &contents.receipts, dir);
+        }
+        if changed && let Err(error) = state::save_sent(&self.sent) {
+            eprintln!("Family board: {error}");
+        }
+        self.notes = contents.map(|contents| contents.notes).unwrap_or_default();
+        let shown: BTreeSet<String> = self.notes.iter().map(|note| note.id.clone()).collect();
+        if shown != self.shown {
+            state::save_announced(&shown);
+            self.shown = shown;
+        }
+        self.read_times(now);
+    }
+
+    /// The local times of the moments shown, read again when they change,
+    /// and once a minute ("Today" turns into "Yesterday" at midnight)
+    fn read_times(&mut self, now: i64) {
+        let mut moments: BTreeSet<i64> = self.notes.iter().map(|note| note.written).collect();
+        for entry in &self.sent {
+            moments.insert(entry.at);
+            moments.extend(entry.copies.iter().filter_map(|copy| copy.read));
+        }
+        let known: BTreeSet<i64> = self.times.keys().copied().collect();
+        if known == moments && self.minute == now / 60 && self.today.is_some() {
+            return;
+        }
+        let asked: Vec<u64> = std::iter::once(now)
+            .chain(moments.iter().copied())
+            .map(|moment| u64::try_from(moment).unwrap_or_default())
+            .collect();
+        let mut local = status::local(&asked).into_iter();
+        self.today = local.next();
+        self.times = moments.into_iter().zip(local).collect();
+        self.minute = now / 60;
+    }
+
+    /// "Today at 7:42" (empty when the time could not be read)
+    pub(crate) fn said(&self, moment: i64) -> String {
+        match (&self.today, self.times.get(&moment)) {
+            (Some(today), Some(then)) => crate::tools_backup::said(today, then),
+            _ => String::new(),
+        }
+    }
+
+    /// "7:58" when it was today, else None
+    pub(crate) fn clock_today(&self, moment: i64) -> Option<String> {
+        let (today, then) = (self.today.as_ref()?, self.times.get(&moment)?);
+        (today.day == then.day).then(|| then.clock.clone())
+    }
+
+    /// Leaves the note written, in the box of each person it is for
+    fn leave(&mut self) {
+        let Some(to) = self.to else {
+            self.problem = Some(tr("Choose who it is for.").to_owned());
+            return;
+        };
+        let Some(text) = family_board::valid_text(&self.editor.text()) else {
+            self.problem = Some(tr("Write a few words first.").to_owned());
+            return;
+        };
+        let people: Vec<Person> = match to {
+            To::All => self.people.clone(),
+            To::One(uid) => self.person(uid).cloned().into_iter().collect(),
+        };
+        if let Some(full) = people
+            .iter()
+            .find(|person| state::waiting_for(&self.sent, person.uid) >= PENDING)
+        {
+            self.problem = Some(fill(
+                tr("{} already has 10 notes from you waiting. Wait until some are read."),
+                &full.name,
+            ));
+            return;
+        }
+        let all = to == To::All;
+        let copies: Vec<Copy> = people
+            .iter()
+            .filter_map(|person| {
+                let dir = family_board::box_of(&person.user)?;
+                match family_board::drop_note(&dir, person.uid, all, &text) {
+                    Ok(id) => Some(Copy {
+                        user: person.user.clone(),
+                        uid: person.uid,
+                        id,
+                        read: None,
+                    }),
+                    Err(error) => {
+                        eprintln!("Family board: a note could not be left: {error}");
+                        None
+                    }
+                }
+            })
+            .collect();
+        if copies.is_empty() {
+            self.problem = Some(tr("The note could not be left. Try again.").to_owned());
+            return;
+        }
+        self.sent.insert(
+            0,
+            Sent {
+                all,
+                text,
+                at: now(),
+                copies,
+            },
+        );
+        if let Err(error) = state::save_sent(&self.sent) {
+            eprintln!("Family board: {error}");
+        }
+        self.back();
+    }
+
+    /// The note read: out of the box, and its author told
+    fn read(&mut self, id: &str) {
+        let Some(note) = self.notes.iter().find(|note| note.id == id).cloned() else {
+            return;
+        };
+        if let Some(dir) = &self.my_box
+            && let Err(error) = family_board::remove(dir, id, family_board::Kind::Note)
+        {
+            eprintln!("Family board: {error}");
+            return;
+        }
+        if let Some(author) = self.person(note.from)
+            && let Some(dir) = family_board::box_of(&author.user)
+            && let Err(error) = family_board::drop_receipt(&dir, author.uid, id)
+        {
+            eprintln!("Family board: the author could not be told: {error}");
+        }
+        self.notes.retain(|note| note.id != id);
+    }
+
+    /// The page with the notes, the note written left out
+    fn back(&mut self) {
+        self.page = Page::Home;
+        self.to = None;
+        self.editor = text_editor::Content::new();
+        self.problem = None;
+    }
+
+    /// An edit of the note, kept within MAX_CHARS characters and
+    /// MAX_LINES lines: what is pasted is cut to fit
+    fn edit(&mut self, action: text_editor::Action) {
+        let mut action = action;
+        if let text_editor::Action::Edit(edit) = &action {
+            let text = self.editor.text();
+            let selected = self.editor.selection().unwrap_or_default();
+            let room = (MAX_CHARS + selected.chars().count()).saturating_sub(text.chars().count());
+            let lines_left = MAX_LINES
+                .saturating_sub(self.editor.line_count())
+                .saturating_add(selected.matches('\n').count());
+            match edit {
+                Edit::Insert(_) if room == 0 => return,
+                Edit::Enter if room == 0 || lines_left == 0 => return,
+                Edit::Indent | Edit::Unindent => return,
+                Edit::Paste(pasted) => {
+                    let mut breaks = 0;
+                    let fitted: String = pasted
+                        .chars()
+                        .map(|c| {
+                            let keep = c == '\n' && breaks < lines_left;
+                            breaks += usize::from(keep);
+                            if c.is_control() && !keep { ' ' } else { c }
+                        })
+                        .take(room)
+                        .collect();
+                    action = text_editor::Action::Edit(Edit::Paste(Arc::new(fitted)));
+                }
+                _ => {}
+            }
+        }
+        self.editor.perform(action);
+        self.problem = None;
+    }
+}
+
+/// The people's accounts of the computer
+fn people_count() -> usize {
+    let passwd = std::process::Command::new("getent")
+        .arg("passwd")
+        .output()
+        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+        .unwrap_or_default();
+    family_board::people(&passwd).len()
+}
+
+impl Application for Board {
+    type Executor = executor::Default;
+    type Flags = ();
+    type Message = Message;
+    const APP_ID: &'static str = "io.github.sterenn_os.Board";
+
+    fn core(&self) -> &Core {
+        &self.core
+    }
+
+    fn core_mut(&mut self) -> &mut Core {
+        &mut self.core
+    }
+
+    fn init(core: Core, _: ()) -> (Self, Task<Message>) {
+        let (login, uid) = me();
+        let mut app = Board {
+            core,
+            login,
+            uid,
+            my_box: None,
+            people: Vec::new(),
+            notes: Vec::new(),
+            sent: state::load_sent(),
+            shown: state::announced(),
+            page: Page::Home,
+            to: None,
+            editor: text_editor::Content::new(),
+            problem: None,
+            quiet: state::quiet(),
+            today: None,
+            times: BTreeMap::new(),
+            minute: 0,
+        };
+        app.refresh();
+        state::mark_window(Some(std::process::id()));
+        let title = match app.core.main_window_id() {
+            Some(id) => app.set_window_title(tr("Family board").to_owned(), id),
+            None => Task::none(),
+        };
+        (app, title)
+    }
+
+    /// Escape and Back: from the note being written to the notes
+    fn on_escape(&mut self) -> Task<Message> {
+        self.update(Message::Back)
+    }
+
+    fn on_close_requested(&self, id: window::Id) -> Option<Message> {
+        if self.core.main_window_id() == Some(id) {
+            state::mark_window(None);
+        }
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::Refresh => self.refresh(),
+            Message::Write(to) => {
+                self.page = Page::Write;
+                self.to = to.map(To::One);
+                self.problem = None;
+                return cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(view::NOTE));
+            }
+            Message::To(to) => {
+                self.to = Some(to);
+                self.problem = None;
+            }
+            Message::Edit(action) => self.edit(action),
+            Message::Leave => self.leave(),
+            Message::Back => self.back(),
+            Message::Read(id) => self.read(&id),
+            Message::Remove(at) => {
+                if at < self.sent.len() {
+                    let entry = self.sent.remove(at);
+                    state::take_out(&entry);
+                    if let Err(error) = state::save_sent(&self.sent) {
+                        eprintln!("Family board: {error}");
+                    }
+                }
+            }
+            Message::Quiet(quiet) => match state::set_quiet(quiet) {
+                Ok(()) => self.quiet = quiet,
+                Err(error) => eprintln!("Family board: {error}"),
+            },
+            Message::Page(key) => return page_keys::scroll(key),
+        }
+        Task::none()
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        // Back as in a web browser: Alt + Left (not when the note has it),
+        // the mouse's back button
+        let back = event::listen_with(|event, status, _| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
+                modifiers,
+                ..
+            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ => None,
+        });
+        Subscription::batch([
+            back,
+            page_keys::keys().map(Message::Page),
+            cosmic::iced::time::every(EVERY).map(|_| Message::Refresh),
+        ])
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        view::view(self)
+    }
+}

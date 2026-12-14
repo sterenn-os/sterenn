@@ -3110,3 +3110,102 @@ msgstr "Tela grande"
 
 msgid "Normal display"
 msgstr "Tela normal"
+
+msgid "Family board"
+msgstr "Mural da família"
+
+msgid "Notes left between the accounts of this computer."
+msgstr "Recados deixados entre as contas deste computador."
+
+msgid "Notes received"
+msgstr "Recados recebidos"
+
+msgid "Notes sent"
+msgstr "Recados enviados"
+
+msgid "No notes for now."
+msgstr "Nenhum recado por enquanto."
+
+msgid "Reply…"
+msgstr "Responder…"
+
+msgid "Family board|Read"
+msgstr "Lido"
+
+msgid "To the whole family."
+msgstr "Para toda a família."
+
+msgid "For {}"
+msgstr "Para {}"
+
+msgid "For the whole family"
+msgstr "Para toda a família"
+
+msgid "Not read yet."
+msgstr "Ainda não lido."
+
+msgid "Read by {}."
+msgstr "Lido por {}."
+
+msgid "Read by {name} at {time}."
+msgstr "Lido por {name} às {time}."
+
+msgid "Write a note…"
+msgstr "Escrever um recado…"
+
+msgid "Write a note"
+msgstr "Escrever um recado"
+
+msgid "It shows when the person signs in."
+msgstr "Aparece quando a pessoa inicia a sessão."
+
+msgid "Who is it for?"
+msgstr "Para quem?"
+
+msgid "The note"
+msgstr "O recado"
+
+msgid "{} characters left."
+msgstr "Restam {} caracteres."
+
+msgid "1 character left."
+msgstr "Resta 1 caractere."
+
+msgid "The note stays on the board for a week."
+msgstr "O recado fica uma semana no mural."
+
+msgid "Leave the note"
+msgstr "Deixar o recado"
+
+msgid "Choose who it is for."
+msgstr "Escolha para quem é."
+
+msgid "Write a few words first."
+msgstr "Escreva algumas palavras primeiro."
+
+msgid "{} already has 10 notes from you waiting. Wait until some are read."
+msgstr "{} já tem 10 recados seus esperando. Espere até que alguns sejam lidos."
+
+msgid "The note could not be left. Try again."
+msgstr "Não foi possível deixar o recado. Tente de novo."
+
+msgid "Open the board when I sign in"
+msgstr "Abrir o mural ao iniciar a sessão"
+
+msgid "Off: a notification tells you about new notes."
+msgstr "Desligado: uma notificação avisa dos novos recados."
+
+msgid "The family board is for computers with several accounts."
+msgstr "O mural da família é para computadores com várias contas."
+
+msgid "A parent turned the family board off."
+msgstr "Um responsável desativou o mural da família."
+
+msgid "The family board is not ready yet. It will be after the computer restarts."
+msgstr "O mural da família ainda não está pronto. Estará depois que o computador reiniciar."
+
+msgid "A new note from {}."
+msgstr "Um novo recado de {}."
+
+msgid "{} new notes, from {}."
+msgstr "{} novos recados, de {}."

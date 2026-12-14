@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell about the notes left on the family board
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+# One notification for the notes not announced yet, unless the board's
+# window shows them; then waits for its button
+ExecStart=/usr/libexec/sterenn-tools --board-notice
+TimeoutStartSec=1h

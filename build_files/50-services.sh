@@ -80,6 +80,10 @@ systemctl --global enable sterenn-housekeeping.timer
 # its drive full
 systemctl --global enable sterenn-backup-notice.path
 
+# A notification when someone leaves a note on the family board, unless its
+# window is open
+systemctl --global enable sterenn-board-notice.path
+
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)
 systemctl --global enable sterenn-games-folder.service
