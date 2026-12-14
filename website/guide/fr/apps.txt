@@ -84,6 +84,13 @@ Une manette branchée en USB ou appairée en Bluetooth marche tout de suite dans
 Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits pour une autre distribution Linux tournent dans un conteneur avec Distrobox : voir [Pour les initiés](../advanced/#homebrew).
 :::
 
+## Le ciel de ce soir {#tonights-sky | Le ciel de ce soir}
+**Le ciel de ce soir**, dans la bibliothèque d'applications, montre ce qui se voit ce soir depuis votre ville : la Lune, les planètes, les étoiles brillantes et les constellations, vers chaque point cardinal, heure par heure. Sous la carte, trois choses à chercher ce soir : **Afficher** tourne la carte vers l'une d'elles.
+
+- De retour de dehors, **Je l'ai vu** range l'observation dans votre carnet : **Carnet** montre ce que vous avez vu, pour chaque personne de la famille.
+- La ville vient du fuseau horaire de l'ordinateur : changez-la dans **Paramètres…**. Le ciel est calculé sur l'ordinateur, et rien n'est envoyé.
+- Un soir spécial, avec des étoiles filantes ou la Lune près d'une planète, une notification vous prévient. Désactivez **Me prévenir les soirs spéciaux** dans **Paramètres…** pour l'arrêter.
+
 related:
 - [Installer des applications sur le compte d'un enfant](../parental/#apps)
 - [Les polices Microsoft pour les documents faits sur Windows](../look/#fonts)

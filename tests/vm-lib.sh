@@ -482,6 +482,8 @@ brew_checks() {
 DEMO_USER=demo
 DEMO_PASSWORD=sterennos  # letters only: typed as US QWERTY key codes below
 SHOTS=screenshots
+# The parental warnings' notifications carry Parental controls' icon
+PARENTAL_ICON=sterenn-parental-controls
 
 type_text() {
     local i key
@@ -2235,7 +2237,7 @@ time_over_checks() {
     # Back under the limit (a rule that closes the session comes next): the
     # warning goes
     set_used 2700
-    wait_for 30 "! pgrep -u ${DEMO_USER} -x notify-send" \
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the time over stays on screen once the time is back under the limit"
 }
 
@@ -2710,8 +2712,9 @@ PROBE
     state="$(vm '/usr/libexec/sterenn-parental-daemon status' 2>&1)" || true
     grep -q "^${DEMO_USER}: .*allowed 1500s" <<<"${state}" || problem "more time was not added: ${state}"
     # The warning on screen said the old end: it goes (its notify-send,
-    # which waits on it, ends)
-    wait_for 30 "! pgrep -u ${DEMO_USER} -x notify-send" \
+    # which waits on it, ends; other apps' notices, Tonight's sky on a
+    # special evening, may still wait on theirs)
+    wait_for 30 "! pgrep -u ${DEMO_USER} -f -- '^notify-send .*--icon ${PARENTAL_ICON}'" \
         || problem "the warning of the last minutes stays on screen once more time is given"
     vm "/usr/libexec/sterenn-parental-extend ${DEMO_USER} 600" 2>/dev/null \
         && problem "sterenn-parental-extend accepted 600 minutes"

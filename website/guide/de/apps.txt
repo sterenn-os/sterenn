@@ -84,6 +84,13 @@ Ein Gamepad, per USB angeschlossen oder per Bluetooth gekoppelt, funktioniert in
 Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine andere Linux-Distribution laufen mit Distrobox in einem Container: siehe [Für Erfahrene](../advanced/#homebrew).
 :::
 
+## Der Himmel heute Abend {#tonights-sky | Der Himmel heute Abend}
+**Der Himmel heute Abend**, in der App-Bibliothek, zeigt, was heute Abend von Ihrer Stadt aus zu sehen ist: den Mond, die Planeten, die hellen Sterne und die Sternbilder, in jede Himmelsrichtung, Stunde für Stunde. Unter der Karte stehen drei Dinge, die Sie heute Abend suchen können: **Anzeigen** dreht die Karte dorthin.
+
+- Zurück von draußen trägt **Hab ich gesehen** die Beobachtung in Ihr Heft ein: **Heft** zeigt, was Sie gesehen haben, für jede Person der Familie.
+- Die Stadt ergibt sich aus der Zeitzone des Computers: Ändern Sie sie unter **Einstellungen…**. Der Himmel wird auf dem Computer berechnet, und nichts wird gesendet.
+- An einem besonderen Abend, mit Sternschnuppen oder dem Mond neben einem Planeten, kommt eine Benachrichtigung. Schalten Sie **An besonderen Abenden Bescheid geben** unter **Einstellungen…** aus, um sie abzustellen.
+
 related:
 - [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
 - [Microsoft-Schriften für Dokumente aus Windows](../look/#fonts)

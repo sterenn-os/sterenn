@@ -1,0 +1,3082 @@
+# The towns of Tonight's sky, made by make.py from Wikidata (CC0). First the
+# countries: code, then the name in en fr de es it pt. Then the towns, most
+# people first: latitude, longitude, country, then the names (empty: as in English)
+AD	Andorra	Andorre	Andorra	Andorra	Andorra	Andorra
+AE	United Arab Emirates	Émirats arabes unis	Vereinigte Arabische Emirate	Emiratos Árabes Unidos	Emirati Arabi Uniti	Emirados Árabes Unidos
+AF	Afghanistan	Afghanistan	Afghanistan	Afganistán	Afghanistan	Afeganistão
+AG	Antigua and Barbuda	Antigua-et-Barbuda	Antigua und Barbuda	Antigua y Barbuda	Antigua e Barbuda	Antígua e Barbuda
+AL	Albania	Albanie	Albanien	Albania	Albania	Albânia
+AM	Armenia	Arménie	Armenien	Armenia	Armenia	Arménia
+AO	Angola	Angola	Angola	Angola	Angola	Angola
+AR	Argentina	Argentine	Argentinien	Argentina	Argentina	Argentina
+AT	Austria	Autriche	Österreich	Austria	Austria	Áustria
+AU	Australia	Australie	Australien	Australia	Australia	Austrália
+AZ	Azerbaijan	Azerbaïdjan	Aserbaidschan	Azerbaiyán	Azerbaigian	Azerbaijão
+BA	Bosnia and Herzegovina	Bosnie-Herzégovine	Bosnien und Herzegowina	Bosnia y Herzegovina	Bosnia ed Erzegovina	Bósnia e Herzegovina
+BB	Barbados	Barbade	Barbados	Barbados	Barbados	Barbados
+BD	Bangladesh	Bangladesh	Bangladesch	Bangladés	Bangladesh	Bangladesh
+BE	Belgium	Belgique	Belgien	Bélgica	Belgio	Bélgica
+BF	Burkina Faso	Burkina Faso	Burkina Faso	Burkina Faso	Burkina Faso	Burquina Fasso
+BG	Bulgaria	Bulgarie	Bulgarien	Bulgaria	Bulgaria	Bulgária
+BH	Bahrain	Bahreïn	Bahrain	Baréin	Bahrein	Bahrein
+BI	Burundi	Burundi	Burundi	Burundi	Burundi	Burundi
+BJ	Benin	Bénin	Benin	Benín	Benin	Benim
+BN	Brunei	Brunei	Brunei	Brunéi	Brunei	Brunei
+BO	Bolivia	Bolivie	Bolivien	Bolivia	Bolivia	Bolívia
+BR	Brazil	Brésil	Brasilien	Brasil	Brasile	Brasil
+BS	The Bahamas	Bahamas	Bahamas	Bahamas	Bahamas	Bahamas
+BT	Bhutan	Bhoutan	Bhutan	Bután	Bhutan	Butão
+BW	Botswana	Botswana	Botswana	Botsuana	Botswana	Botsuana
+BY	Belarus	Biélorussie	Belarus	Bielorrusia	Bielorussia	Bielorrússia
+BZ	Belize	Belize	Belize	Belice	Belize	Belize
+CA	Canada	Canada	Kanada	Canadá	Canada	Canadá
+CD	Democratic Republic of the Congo	République démocratique du Congo	Demokratische Republik Kongo	República Democrática del Congo	Repubblica Democratica del Congo	República Democrática do Congo
+CF	Central African Republic	République centrafricaine	Zentralafrikanische Republik	República Centroafricana	Repubblica Centrafricana	República Centro-Africana
+CG	Republic of the Congo	République du Congo	Republik Kongo	Congo	Repubblica del Congo	República do Congo
+CH	Switzerland	Suisse	Schweiz	Suiza	Svizzera	Suíça
+CI	Ivory Coast	Côte d'Ivoire	Elfenbeinküste	Costa de Marfil	Costa d'Avorio	Costa do Marfim
+CL	Chile	Chili	Chile	Chile	Cile	Chile
+CM	Cameroon	Cameroun	Kamerun	Camerún	Camerun	Camarões
+CN	People's Republic of China	République populaire de Chine	Volksrepublik China	República Popular China	Cina	China
+CO	Colombia	Colombie	Kolumbien	Colombia	Colombia	Colômbia
+CR	Costa Rica	Costa Rica	Costa Rica	Costa Rica	Costa Rica	Costa Rica
+CU	Cuba	Cuba	Kuba	Cuba	Cuba	Cuba
+CV	Cape Verde	Cap-Vert	Kap Verde	Cabo Verde	Capo Verde	Cabo Verde
+CY	Cyprus	Chypre	Zypern	Chipre	Cipro	Chipre
+CZ	Czech Republic	Tchéquie	Tschechien	República Checa	Repubblica Ceca	Chéquia
+DE	Germany	Allemagne	Deutschland	Alemania	Germania	Alemanha
+DJ	Djibouti	Djibouti	Dschibuti	Yibuti	Gibuti	Djibouti
+DM	Dominica	Dominique	Dominica	Dominica	Dominica	Dominica
+DO	Dominican Republic	République dominicaine	Dominikanische Republik	República Dominicana	Repubblica Dominicana	República Dominicana
+DZ	Algeria	Algérie	Algerien	Argelia	Algeria	Argélia
+EC	Ecuador	Équateur	Ecuador	Ecuador	Ecuador	Equador
+EE	Estonia	Estonie	Estland	Estonia	Estonia	Estónia
+EG	Egypt	Égypte	Ägypten	Egipto	Egitto	Egito
+ER	Eritrea	Érythrée	Eritrea	Eritrea	Eritrea	Eritreia
+ES	Spain	Espagne	Spanien	España	Spagna	Espanha
+ET	Ethiopia	Éthiopie	Äthiopien	Etiopía	Etiopia	Etiópia
+FI	Finland	Finlande	Finnland	Finlandia	Finlandia	Finlândia
+FJ	Fiji	Fidji	Fidschi	Fiyi	Figi	Fiji
+FM	Federated States of Micronesia	États fédérés de Micronésie	Föderierte Staaten von Mikronesien	Estados Federados de Micronesia	Stati Federati di Micronesia	Micronésia
+FR	France	France	Frankreich	Francia	Francia	França
+GA	Gabon	Gabon	Gabun	Gabón	Gabon	Gabão
+GB	United Kingdom	Royaume-Uni	Vereinigtes Königreich	Reino Unido	Regno Unito	Reino Unido
+GD	Grenada	Grenade	Grenada	Granada	Grenada	Granada
+GE	Georgia	Géorgie	Georgien	Georgia	Georgia	Geórgia
+GH	Ghana	Ghana	Ghana	Ghana	Ghana	Gana
+GM	The Gambia	Gambie	Gambia	Gambia	Gambia	Gâmbia
+GN	Guinea	Guinée	Guinea	Guinea	Guinea	Guiné
+GQ	Equatorial Guinea	Guinée équatoriale	Äquatorialguinea	Guinea Ecuatorial	Guinea Equatoriale	Guiné Equatorial
+GR	Greece	Grèce	Griechenland	Grecia	Grecia	Grécia
+GT	Guatemala	Guatemala	Guatemala	Guatemala	Guatemala	Guatemala
+GW	Guinea-Bissau	Guinée-Bissau	Guinea-Bissau	Guinea-Bisáu	Guinea-Bissau	Guiné-Bissau
+GY	Guyana	Guyana	Guyana	Guyana	Guyana	Guiana
+HN	Honduras	Honduras	Honduras	Honduras	Honduras	Honduras
+HR	Croatia	Croatie	Kroatien	Croacia	Croazia	Croácia
+HT	Haiti	Haïti	Haiti	Haití	Haiti	Haiti
+HU	Hungary	Hongrie	Ungarn	Hungría	Ungheria	Hungria
+ID	Indonesia	Indonésie	Indonesien	Indonesia	Indonesia	Indonésia
+IE	Ireland	Irlande	Irland	Irlanda	Irlanda	Irlanda
+IL	Israel	Israël	Israel	Israel	Israele	Israel
+IN	India	Inde	Indien	India	India	Índia
+IQ	Iraq	Irak	Irak	Irak	Iraq	Iraque
+IR	Iran	Iran	Iran	Irán	Iran	Irão
+IS	Iceland	Islande	Island	Islandia	Islanda	Islândia
+IT	Italy	Italie	Italien	Italia	Italia	Itália
+JM	Jamaica	Jamaïque	Jamaika	Jamaica	Giamaica	Jamaica
+JO	Jordan	Jordanie	Jordanien	Jordania	Giordania	Jordânia
+JP	Japan	Japon	Japan	Japón	Giappone	Japão
+KE	Kenya	Kenya	Kenia	Kenia	Kenya	Quénia
+KG	Kyrgyzstan	Kirghizistan	Kirgisistan	Kirguistán	Kirghizistan	Quirguistão
+KH	Cambodia	Cambodge	Kambodscha	Camboya	Cambogia	Camboja
+KI	Kiribati	Kiribati	Kiribati	Kiribati	Kiribati	Quiribáti
+KM	Comoros	Comores	Komoren	Comoras	Comore	Comores
+KN	Saint Kitts and Nevis	Saint-Christophe-et-Niévès	St. Kitts und Nevis	San Cristóbal y Nieves	Saint Kitts e Nevis	São Cristóvão e Neves
+KP	North Korea	Corée du Nord	Nordkorea	Corea del Norte	Corea del Nord	Coreia do Norte
+KR	South Korea	Corée du Sud	Südkorea	Corea del Sur	Corea del Sud	Coreia do Sul
+KW	Kuwait	Koweït	Kuwait	Kuwait	Kuwait	Kuwait
+KZ	Kazakhstan	Kazakhstan	Kasachstan	Kazajistán	Kazakistan	Cazaquistão
+LA	Laos	Laos	Laos	Laos	Laos	Laos
+LB	Lebanon	Liban	Libanon	Líbano	Libano	Líbano
+LC	Saint Lucia	Sainte-Lucie	St. Lucia	Santa Lucía	Saint Lucia	Santa Lúcia
+LI	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein	Liechtenstein
+LK	Sri Lanka	Sri Lanka	Sri Lanka	Sri Lanka	Sri Lanka	Sri Lanka
+LR	Liberia	Liberia	Liberia	Liberia	Liberia	Libéria
+LS	Lesotho	Lesotho	Lesotho	Lesoto	Lesotho	Lesoto
+LT	Lithuania	Lituanie	Litauen	Lituania	Lituania	Lituânia
+LU	Luxembourg	Luxembourg	Luxemburg	Luxemburgo	Lussemburgo	Luxemburgo
+LV	Latvia	Lettonie	Lettland	Letonia	Lettonia	Letónia
+LY	Libya	Libye	Libyen	Libia	Libia	Líbia
+MA	Morocco	Maroc	Marokko	Marruecos	Marocco	Marrocos
+MC	Monaco	Monaco	Monaco	Mónaco	Principato di Monaco	Mónaco
+MD	Moldova	Moldavie	Moldau	Moldavia	Moldavia	Moldávia
+ME	Montenegro	Monténégro	Montenegro	Montenegro	Montenegro	Montenegro
+MG	Madagascar	Madagascar	Madagaskar	Madagascar	Madagascar	Madagáscar
+MH	Marshall Islands	Îles Marshall	Marshallinseln	Islas Marshall	Isole Marshall	Ilhas Marshall
+MK	North Macedonia	Macédoine du Nord	Nordmazedonien	Macedonia del Norte	Macedonia del Nord	Macedónia do Norte
+ML	Mali	Mali	Mali	Mali	Mali	Mali
+MM	Myanmar	Birmanie	Myanmar	Birmania	Myanmar	Myanmar
+MN	Mongolia	Mongolie	Mongolei	Mongolia	Mongolia	Mongólia
+MR	Mauritania	Mauritanie	Mauretanien	Mauritania	Mauritania	Mauritânia
+MT	Malta	Malte	Malta	Malta	Malta	Malta
+MU	Mauritius	Maurice	Mauritius	Mauricio	Mauritius	Maurícia
+MV	Maldives	Maldives	Malediven	Maldivas	Maldive	Maldivas
+MW	Malawi	Malawi	Malawi	Malaui	Malawi	Malawi
+MX	Mexico	Mexique	Mexiko	México	Messico	México
+MY	Malaysia	Malaisie	Malaysia	Malasia	Malaysia	Malásia
+MZ	Mozambique	Mozambique	Mosambik	Mozambique	Mozambico	Moçambique
+NA	Namibia	Namibie	Namibia	Namibia	Namibia	Namíbia
+NE	Niger	Niger	Niger	Níger	Niger	Níger
+NG	Nigeria	Nigeria	Nigeria	Nigeria	Nigeria	Nigéria
+NI	Nicaragua	Nicaragua	Nicaragua	Nicaragua	Nicaragua	Nicarágua
+NL	Kingdom of the Netherlands	Royaume des Pays-Bas	Königreich der Niederlande	Reino de los Países Bajos	Regno dei Paesi Bassi	Reino dos Países Baixos
+NO	Norway	Norvège	Norwegen	Noruega	Norvegia	Noruega
+NP	Nepal	Népal	Nepal	Nepal	Nepal	Nepal
+NR	Nauru	Nauru	Naoero	Nauru	Nauru	Naoero
+NZ	New Zealand	Nouvelle-Zélande	Neuseeland	Nueva Zelanda	Nuova Zelanda	Nova Zelândia
+OM	Oman	Oman	Oman	Omán	Oman	Omã
+PA	Panama	Panama	Panama	Panamá	Panama	Panamá
+PE	Peru	Pérou	Peru	Perú	Perù	Peru
+PG	Papua New Guinea	Papouasie-Nouvelle-Guinée	Papua-Neuguinea	Papúa Nueva Guinea	Papua Nuova Guinea	Papua-Nova Guiné
+PH	Philippines	Philippines	Philippinen	Filipinas	Filippine	Filipinas
+PK	Pakistan	Pakistan	Pakistan	Pakistán	Pakistan	Paquistão
+PL	Poland	Pologne	Polen	Polonia	Polonia	Polónia
+PS	Palestine	État de Palestine	Palästina	Palestina	Stato di Palestina	Estado da Palestina
+PT	Portugal	Portugal	Portugal	Portugal	Portogallo	Portugal
+PW	Palau	Palaos	Palau	Palaos	Palau	Palau
+PY	Paraguay	Paraguay	Paraguay	Paraguay	Paraguay	Paraguai
+QA	Qatar	Qatar	Katar	Catar	Qatar	Catar
+RO	Romania	Roumanie	Rumänien	Rumania	Romania	Roménia
+RS	Serbia	Serbie	Serbien	Serbia	Serbia	Sérvia
+RU	Russia	Russie	Russland	Rusia	Russia	Rússia
+RW	Rwanda	Rwanda	Ruanda	Ruanda	Ruanda	Ruanda
+SA	Saudi Arabia	Arabie saoudite	Saudi-Arabien	Arabia Saudí	Arabia Saudita	Arábia Saudita
+SB	Solomon Islands	Îles Salomon	Salomonen	Islas Salomón	Isole Salomone	Ilhas Salomão
+SC	Seychelles	Seychelles	Seychellen	Seychelles	Seychelles	Seychelles
+SD	Sudan	Soudan	Sudan	Sudán	Sudan	Sudão
+SE	Sweden	Suède	Schweden	Suecia	Svezia	Suécia
+SG	Singapore	Singapour	Singapur	Singapur	Singapore	Singapura
+SI	Slovenia	Slovénie	Slowenien	Eslovenia	Slovenia	Eslovénia
+SK	Slovakia	Slovaquie	Slowakei	Eslovaquia	Slovacchia	Eslováquia
+SL	Sierra Leone	Sierra Leone	Sierra Leone	Sierra Leona	Sierra Leone	Serra Leoa
+SM	San Marino	Saint-Marin	San Marino	San Marino	San Marino	San Marino
+SN	Senegal	Sénégal	Senegal	Senegal	Senegal	Senegal
+SO	Somalia	Somalie	Somalia	Somalia	Somalia	Somália
+SR	Suriname	Suriname	Suriname	Surinam	Suriname	Suriname
+SS	South Sudan	Soudan du Sud	Südsudan	Sudán del Sur	Sudan del Sud	Sudão do Sul
+ST	São Tomé and Príncipe	Sao Tomé-et-Principe	São Tomé und Príncipe	Santo Tomé y Príncipe	São Tomé e Príncipe	São Tomé e Príncipe
+SV	El Salvador	Salvador	El Salvador	El Salvador	El Salvador	El Salvador
+SY	Syria	Syrie	Syrien	Siria	Siria	Síria
+SZ	Eswatini	Eswatini	Eswatini	Suazilandia	Eswatini	Essuatíni
+TD	Chad	Tchad	Tschad	Chad	Ciad	Chade
+TG	Togo	Togo	Togo	Togo	Togo	Togo
+TH	Thailand	Thaïlande	Thailand	Tailandia	Tailandia	Tailândia
+TJ	Tajikistan	Tadjikistan	Tadschikistan	Tayikistán	Tagikistan	Tajiquistão
+TL	Timor-Leste	Timor oriental	Osttimor	Timor Oriental	Timor Est	Timor-Leste
+TM	Turkmenistan	Turkménistan	Turkmenistan	Turkmenistán	Turkmenistan	Turquemenistão
+TN	Tunisia	Tunisie	Tunesien	Túnez	Tunisia	Tunísia
+TO	Tonga	Tonga	Tonga	Tonga	Tonga	Tonga
+TR	Turkey	Turquie	Türkei	Turquía	Turchia	Turquia
+TT	Trinidad and Tobago	Trinité-et-Tobago	Trinidad und Tobago	Trinidad y Tobago	Trinidad e Tobago	Trindade e Tobago
+TV	Tuvalu	Tuvalu	Tuvalu	Tuvalu	Tuvalu	Tuvalu
+TW	Taiwan	Taïwan	Taiwan	República de China	Taiwan	Taiwan
+TZ	Tanzania	Tanzanie	Tansania	Tanzania	Tanzania	Tanzânia
+UA	Ukraine	Ukraine	Ukraine	Ucrania	Ucraina	Ucrânia
+UG	Uganda	Ouganda	Uganda	Uganda	Uganda	Uganda
+US	United States	États-Unis	Vereinigte Staaten	Estados Unidos	Stati Uniti d'America	Estados Unidos
+UY	Uruguay	Uruguay	Uruguay	Uruguay	Uruguay	Uruguai
+UZ	Uzbekistan	Ouzbékistan	Usbekistan	Uzbekistán	Uzbekistan	Usbequistão
+VA	Vatican City	Vatican	Vatikanstadt	Ciudad del Vaticano	Città del Vaticano	Vaticano
+VC	Saint Vincent and the Grenadines	Saint-Vincent-et-les-Grenadines	St. Vincent und die Grenadinen	San Vicente y las Granadinas	Saint Vincent e Grenadine	São Vicente e Granadinas
+VE	Venezuela	Venezuela	Venezuela	Venezuela	Venezuela	Venezuela
+VN	Vietnam	Vietnam	Vietnam	Vietnam	Vietnam	Vietname
+VU	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu	Vanuatu
+WS	Samoa	Samoa	Samoa	Samoa	Samoa	Samoa
+XK	Kosovo	Kosovo	Kosovo	Kosovo	Kosovo	Kosovo
+YE	Yemen	Yémen	Jemen	Yemen	Yemen	Iémen
+ZA	South Africa	Afrique du Sud	Südafrika	Sudáfrica	Sudafrica	África do Sul
+ZM	Zambia	Zambie	Sambia	Zambia	Zambia	Zâmbia
+ZW	Zimbabwe	Zimbabwe	Simbabwe	Zimbabue	Zimbabwe	Zimbábue
+
+29.55	106.51	CN	Chongqing
+31.23	121.47	CN	Shanghai	Shanghaï		Shanghái		Xangai
+39.90	116.41	CN	Beijing	Pékin	Peking	Pekín	Pechino	Pequim
+30.66	104.06	CN	Chengdu
+23.13	113.26	CN	Guangzhou	Canton		Cantón	Canton	Cantão
+23.73	90.39	BD	Dhaka	Dacca		Daca	Dacca	Daca
+41.01	28.96	TR	Istanbul			Estambul		Istambul
+19.08	72.88	IN	Mumbai	Bombay		Bombay		Bombaim
+6.46	3.39	NG	Lagos
+24.86	67.01	PK	Karachi		Karatschi			Carachi
+-4.32	15.31	CD	Kinshasa			Kinsasa		Quinxassa
+35.69	139.69	JP	Tokyo		Tokio	Tokio		Tóquio
+10.78	106.70	VN	Ho Chi Minh City	Hô Chi Minh-Ville	Ho-Chi-Minh-Stadt	Ciudad Ho Chi Minh	Ho Chi Minh	Cidade de Ho Chi Minh
+39.15	117.21	CN	Tianjin				Tientsin
+55.75	37.62	RU	Moscow	Moscou	Moskau	Moscú	Mosca	Moscovo
+34.26	108.94	CN	Xi'an		Xi’an			Xian
+31.30	120.62	CN	Suzhou
+34.75	113.66	CN	Zhengzhou
+12.98	77.59	IN	Bengaluru			Bangalore	Bangalore	Bangalore
+30.59	114.30	CN	Wuhan
+30.25	120.17	CN	Hangzhou
+38.87	115.48	CN	Baoding
+-23.55	-46.63	BR	São Paulo				San Paolo
+-6.18	106.83	ID	Jakarta			Yakarta	Giacarta	Jacarta
+31.55	74.34	PK	Lahore					Laore
+35.10	118.35	CN	Linyi
+38.04	114.51	CN	Shijiazhuang
+23.05	113.75	CN	Dongguan
+36.12	120.40	CN	Qingdao
+28.20	112.97	CN	Changsha
+45.75	126.63	CN	Harbin
+-12.06	-77.04	PE	Lima
+30.04	31.24	EG	Cairo	Le Caire	Kairo	El Cairo	Il Cairo
+33.00	112.53	CN	Nanyang
+37.56	126.99	KR	Seoul	Séoul		Seúl	Seul	Seul
+28.00	120.66	CN	Wenzhou
+36.61	114.49	CN	Handan
+29.88	121.55	CN	Ningbo
+36.72	119.10	CN	Weifang
+31.86	117.28	CN	Hefei
+32.06	118.78	CN	Nanjing	Nankin		Nankín	Nanchino	Nanquim
+19.35	-99.14	MX	Mexico City	Mexico	Mexiko-Stadt	Ciudad de México	Città del Messico	Cidade do México
+36.67	116.98	CN	Jinan
+17.36	78.47	IN	Hyderabad			Haidrābād	Haidrābād
+34.26	117.19	CN	Xuzhou
+41.80	123.43	CN	Shenyang					Cheniangue
+43.88	125.32	CN	Changchun
+33.63	114.64	CN	Zhoukou
+3.15	101.70	MY	Kuala Lumpur
+25.83	114.93	CN	Ganzhou
+40.71	-74.01	US	New York City	New York		Nueva York	New York	Nova Iorque
+51.51	-0.13	GB	London	Londres		Londres	Londra	Londres
+35.23	115.43	CN	Heze
+24.91	118.59	CN	Quanzhou
+22.82	108.32	CN	Nanning
+21.02	105.84	VN	Hanoi	Hanoï		Hanói		Hanói
+35.69	51.39	IR	Tehran	Téhéran	Teheran	Teherán	Teheran	Teerão
+25.04	102.71	CN	Kunming
+35.40	116.57	CN	Jining
+26.08	119.29	CN	Fuzhou
+32.90	115.80	CN	Fuyang
+33.32	44.37	IQ	Baghdad	Bagdad	Bagdad	Bagdad		Bagdá
+19.19	-96.15	MX	Veracruz
+4.61	-74.08	CO	Bogotá	Bogota			Bogotà
+34.43	115.65	CN	Shangqiu
+31.98	120.89	CN	Nantong
+39.63	118.17	CN	Tangshan
+23.02	72.58	IN	Ahmedabad
+31.57	120.28	CN	Wuxi
+38.90	121.60	CN	Dalian
+22.28	114.16	CN	Hong Kong		Hongkong
+38.30	116.85	CN	Cangzhou
+37.07	114.48	CN	Xingtai
+37.46	121.45	CN	Yantai
+34.66	112.42	CN	Luoyang
+29.10	119.65	CN	Jinhua
+24.64	46.72	SA	Riyadh	Riyad	Riad	Riad	Riad	Riade
+32.98	114.03	CN	Zhumadian
+21.20	110.40	CN	Zhanjiang
+27.30	105.29	CN	Bijie	préfecture de Bijie
+16.81	96.16	MM	Yangon	Rangoun	Rangun	Rangún		Rangum
+33.35	120.16	CN	Yancheng
+26.90	112.59	CN	Hengyang
+28.66	121.42	CN	Taizhou
+27.70	106.93	CN	Zunyi
+13.08	80.28	IN	Chennai	Madras
+27.24	111.47	CN	Shaoyang
+28.44	117.96	CN	Shangrao
+-33.44	-70.65	CL	Santiago		Santiago de Chile	Santiago de Chile	Santiago del Cile
+28.68	115.89	CN	Nanchang
+35.30	113.89	CN	Xinxiang
+32.13	114.07	CN	Xinyang
+-22.91	-43.21	BR	Rio de Janeiro			Río de Janeiro
+18.52	73.86	IN	Pune
+21.66	110.92	CN	Maoming					Chaozhou
+23.11	114.42	CN	Huizhou
+26.58	106.71	CN	Guiyang
+25.45	81.85	IN	Prayagraj			Allahabad
+36.45	115.98	CN	Liaocheng
+21.20	72.84	IN	Surat	Surate				Surate
+1.30	103.80	SG	Singapore	Singapour	Singapur	Singapur		Singapura
+22.63	110.15	CN	Yulin
+29.04	111.68	CN	Changde
+39.94	32.84	TR	Ankara					Ancara
+29.36	113.12	CN	Yueyang
+25.51	103.80	CN	Qujing
+9.04	38.75	ET	Addis Ababa	Addis-Abeba	Addis Abeba	Adís Abeba	Addis Abeba	Adis Abeba
+32.07	112.15	CN	Xiangyang	Xiangfan
+13.75	100.52	TH	Bangkok					Banguecoque
+59.95	30.32	RU	Saint Petersburg	Saint-Pétersbourg	Sankt Petersburg	San Petersburgo	San Pietroburgo	São Petersburgo
+5.34	-4.03	CI	Abidjan			Abiyán
+37.45	116.31	CN	Dezhou
+30.80	106.08	CN	Nanchong
+30.32	112.24	CN	Jingzhou
+-1.29	36.82	KE	Nairobi					Nairóbi
+23.35	116.68	CN	Shantou
+36.10	114.35	CN	Anyang
+36.20	117.08	CN	Tai'an
+31.22	107.49	CN	Dazhou
+39.52	116.70	CN	Langfang
+-33.87	151.21	AU	Sydney			Sídney
+46.64	126.98	CN	Suihua
+30.75	120.75	CN	Jiaxing
+47.34	123.95	CN	Qiqihar
+31.20	29.89	EG	Alexandria	Alexandrie		Alejandría	Alessandria d'Egitto
+-37.81	144.96	AU	Melbourne
+15.60	32.53	SD	Khartoum		Chartum	Jartum	Khartum	Cartum
+34.53	69.17	AF	Kabul	Kaboul				Cabul
+37.87	112.54	CN	Taiyuan
+26.45	111.60	CN	Yongzhou
+31.81	119.97	CN	Changzhou
+30.00	120.58	CN	Shaoxing
+24.48	118.08	CN	Xiamen
+27.33	103.71	CN	Zhaotong
+25.27	110.28	CN	Guilin
+24.51	117.66	CN	Zhangzhou
+33.86	115.77	CN	Bozhou
+33.73	113.30	CN	Pingdingshan
+33.93	118.28	CN	Suqian
+27.55	109.96	CN	Huaihua
+30.93	113.91	CN	Xiaogan
+28.76	104.64	CN	Yibin
+31.47	104.74	CN	Mianyang
+34.80	114.34	CN	Kaifeng
+-26.20	28.04	ZA	Johannesburg	Johannesbourg		Johannesburgo		Joanesburgo
+25.80	113.03	CN	Chenzhou
+-6.82	39.28	TZ	Dar es Salaam	Dar es Salam	Daressalam	Dar es-Salaam
+36.78	118.05	CN	Zibo
+21.53	39.16	SA	Jeddah	Djeddah	Dschidda	Yeda	Gedda	Jidá
+34.50	109.47	CN	Weinan
+29.70	116.00	CN	Jiujiang
+34.59	119.18	CN	Lianyungang
+26.47	80.33	IN	Kanpur
+32.39	119.44	CN	Yangzhou
+33.51	119.14	CN	Huai'an		Huai’an			Huai’an
+22.57	88.37	IN	Kolkata	Calcutta		Calcuta	Colcata	Calcutá
+38.41	27.14	TR	İzmir	Izmir	Izmir	Esmirna	Smirne	Esmirna
+37.73	115.69	CN	Hengshui
+27.12	114.98	CN	Ji'an		Ji’an
+11.11	107.18	VN	Đồng Nai
+22.53	113.35	CN	Zhongshan
+28.58	112.33	CN	Yiyang
+43.85	126.56	CN	Jilin City	Jilin	Jilin	Ciudad de Jilin	Jilin	Jilin
+23.11	109.59	CN	Guigang
+31.75	116.51	CN	Lu'an		Lu’an
+34.02	113.82	CN	Xuchang
+36.06	103.83	CN	Lanzhou
+12.00	8.59	NG	Kano
+40.81	114.88	CN	Zhangjiakou
+42.26	118.88	CN	Chifeng			Ulanhad
+28.89	105.44	CN	Luzhou
+12.65	-7.99	ML	Bamako
+30.50	117.03	CN	Anqing
+24.33	109.43	CN	Liuzhou
+30.47	106.63	CN	Guang'an		Guang’an
+23.05	112.47	CN	Zhaoqing
+43.82	87.61	CN	Ürümqi			Urumqi
+30.71	111.28	CN	Yichang
+31.95	35.93	JO	Amman			Amán		Amã
+32.31	118.31	CN	Chuzhou
+36.08	111.51	CN	Linfen
+23.68	113.05	CN	Qingyuan
+25.27	55.31	AE	Dubai	Dubaï		Dubái
+27.73	111.99	CN	Loudi
+37.38	118.01	CN	Binzhou
+6.70	-1.62	GH	Kumasi
+31.13	104.39	CN	Deyang
+24.30	116.12	CN	Meizhou
+34.87	117.55	CN	Zaozhuang					Zaoshuang
+-33.93	18.42	ZA	Cape Town	Le Cap	Kapstadt	Ciudad del Cabo	Città del Capo	Cidade do Cabo
+35.76	115.03	CN	Puyang
+37.52	111.14	CN	Lüliang
+52.52	13.38	DE	Berlin			Berlín	Berlino	Berlim
+23.90	106.62	CN	Baise		Bose
+31.33	118.36	CN	Wuhu
+35.23	113.23	CN	Jiaozuo
+24.69	108.08	CN	Hechi
+40.42	-3.70	ES	Madrid
+4.77	7.02	NG	Port Harcourt
+40.97	117.93	CN	Chengde
+35.18	129.07	KR	Busan	Pusan
+40.82	111.66	CN	Hohhot
+32.64	110.78	CN	Shiyan
+43.17	124.36	CN	Siping
+26.85	80.95	IN	Lucknow
+30.89	120.09	CN	Huzhou
+36.20	113.11	CN	Changzhi
+41.11	122.99	CN	Anshan
+34.36	107.18	CN	Baoji
+40.09	113.29	CN	Datong
+21.95	108.62	CN	Qinzhou
+27.72	109.19	CN	Tongren	préfecture de Tongren		Tong'ren
+32.94	117.35	CN	Bengbu
+31.86	106.76	CN	Bazhong
+30.51	105.57	CN	Suining
+29.59	103.76	CN	Leshan
+33.60	-7.62	MA	Casablanca
+33.08	107.03	CN	Hanzhong
+25.44	119.01	CN	Putian
+10.15	105.50	VN	Cần Thơ					Can Tho
+31.42	73.08	PK	Faisalabad
+26.66	119.52	CN	Ningde
+43.62	122.26	CN	Tongliao
+39.94	119.59	CN	Qinhuangdao
+41.11	121.13	CN	Jinzhou
+-17.79	-63.20	BO	Santa Cruz de la Sierra
+-34.60	-58.38	AR	Buenos Aires
+22.30	73.20	IN	Vadodara
+26.91	75.82	IN	Jaipur
+38.42	112.72	CN	Xinzhou
+23.48	111.32	CN	Wuzhou
+37.46	126.65	KR	Incheon
+24.14	120.68	TW	Taichung
+32.48	117.02	CN	Huainan
+26.59	104.83	CN	Liupanshui
+-7.25	112.74	ID	Surabaya					Surabaia
+-15.79	-47.88	BR	Brasília	Brasilia		Brasilia	Brasilia
+29.38	47.98	KW	Kuwait City	Koweït	Kuweit-Stadt	Ciudad de Kuwait	Al Kuwait	Kuwait
+34.58	105.73	CN	Tianshui
+35.40	119.53	CN	Rizhao
+15.35	44.20	YE	Sanaa			Saná	Sana'a	Sana
+41.31	69.28	UZ	Tashkent	Tachkent	Taschkent	Taskent		Tasquente
+30.06	103.84	CN	Meishan
+50.45	30.52	UA	Kyiv	Kiev	Kiew	Kiev	Kiev	Kiev
+37.50	122.10	CN	Weihai
+46.60	125.01	CN	Daqing
+40.19	29.08	TR	Bursa
+31.04	112.21	CN	Jingmen
+-6.13	23.60	CD	Mbuji-Mayi	Mbujimayi				Buchimaie
+-6.92	107.61	ID	Bandung
+20.02	110.32	CN	Haikou
+41.58	120.45	CN	Chaoyang
+27.84	112.92	CN	Xiangtan
+39.02	125.75	KP	Pyongyang		Pjöngjang	Pionyang
+38.48	106.22	CN	Yinchuan
+24.80	113.59	CN	Shaoguan
+23.75	114.69	CN	Heyuan
+22.15	-100.97	MX	San Luis Potosí
+16.07	108.21	VN	Da Nang	Đà Nẵng	Đà Nẵng	Đà Nẵng	Đà Nẵng	Đà Nẵng
+44.59	129.60	CN	Mudanjiang
+43.67	-79.39	CA	Toronto
+4.05	9.70	CM	Douala			Duala		Duala
+34.69	135.50	JP	Osaka
+45.14	124.81	CN	Songyuan
+41.88	-87.63	US	Chicago
+41.89	12.48	IT	Rome		Rom	Roma	Roma	Roma
+22.77	115.33	CN	Shanwei
+25.09	117.02	CN	Longyan
+42.28	123.84	CN	Tieling
+40.66	109.83	CN	Baotou
+-27.47	153.03	AU	Brisbane
+35.58	104.63	CN	Dingxi
+33.51	36.29	SY	Damascus	Damas	Damaskus	Damasco	Damasco	Damasco
+26.64	118.17	CN	Nanping
+29.35	104.76	CN	Zigong
+29.83	114.33	CN	Xianning
+-2.19	-79.89	EC	Guayaquil					Guaiaquil
+40.71	120.84	CN	Huludao					Huludão
+21.86	111.96	CN	Yangjiang
+30.13	104.64	CN	Ziyang
+23.67	116.63	CN	Chaozhou
+7.38	3.91	NG	Ibadan			Ibadán		Ibadã
+46.81	130.37	CN	Jiamusi
+49.22	119.75	CN	Hulunbuir		Hulun Buir	Hulun Buir
+6.25	-75.57	CO	Medellín
+28.45	119.92	CN	Lishui
+30.95	118.75	CN	Xuancheng
+9.13	48.42	SO	North East State of Somalia	Waqooyi Bari	Waqooyi Bari	Khatumo	Waqooyi Bari	Waqooyi Bari
+32.69	109.02	CN	Ankang
+23.14	-82.36	CU	Havana	La Havane	Havanna	La Habana	L'Avana
+-8.81	13.23	AO	Luanda
+26.27	117.63	CN	Sanming
+32.44	105.84	CN	Guangyuan
+30.20	115.03	CN	Huangshi
+3.44	-76.52	CO	Cali					Cáli
+26.25	105.93	CN	Anshun
+36.62	101.78	CN	Xining
+-15.42	28.28	ZM	Lusaka					Lusaca
+12.37	-1.53	BF	Ouagadougou			Uagadugú		Uagadugu
+40.12	124.38	CN	Dandong
+35.87	128.60	KR	Daegu
+25.04	121.56	TW	Taipei		Taipeh	Taipéi		Taipé
+3.86	11.52	CM	Yaoundé			Yaundé		Iaundé
+25.12	99.17	CN	Baoshan
+40.67	122.23	CN	Yingkou
+36.91	30.70	TR	Antalya				Adalia	Antália
+33.89	35.51	LB	Beirut	Beyrouth				Beirute
+-12.98	-38.49	BR	Salvador
+33.53	105.35	CN	Longnan
+21.15	79.08	IN	Nagpur
+22.78	100.97	CN	Pu'er City	Pu'er	Pu’er	Pu'er	Pu'er	Pu'er
+22.92	112.04	CN	Yunfu
+33.58	114.01	CN	Luohe
+36.78	3.06	DZ	Algiers	Alger	Algier	Argel	Algeri	Argel
+2.04	45.34	SO	Mogadishu	Mogadiscio	Mogadischu	Mogadiscio	Mogadiscio	Mogadixo
+35.18	136.91	JP	Nagoya					Nagoia
+-19.93	-43.94	BR	Belo Horizonte
+29.76	-95.38	US	Houston
+-3.12	-60.02	BR	Manaus			Manaos
+40.37	49.84	AZ	Baku	Bakou		Bakú
+36.60	109.49	CN	Yan'an		Yan’an
+28.95	118.88	CN	Quzhou
+23.89	100.09	CN	Lincang
+24.35	102.54	CN	Yuxi
+10.51	-66.91	VE	Caracas
+23.73	109.23	CN	Laibin
+37.87	32.49	TR	Konya					Cônia
+43.24	76.92	KZ	Almaty
+31.72	113.37	CN	Suizhou
+35.73	107.64	CN	Qingyang
+18.46	-69.94	DO	Santo Domingo	Saint-Domingue				São Domingos
+35.49	112.85	CN	Jincheng
+37.45	118.47	CN	Dongying
+6.13	1.22	TG	Lomé
+31.69	118.51	CN	Ma'anshan		Ma’anshan	Maanshan		Maanshan
+39.81	110.00	CN	Ordos City	Ordos	Ordos	Ciudad de Ordos	Ordos	Ordos
+-17.83	31.05	ZW	Harare
+-4.27	15.27	CG	Brazzaville					Brazavile
+-31.96	115.86	AU	Perth
+11.57	104.92	KH	Phnom Penh			Nom Pen
+20.80	106.67	VN	Haiphong	Haïphong	Hải Phòng	Hải Phòng
+3.59	98.67	ID	Medan
+48.86	2.35	FR	Paris			París	Parigi
+22.42	107.37	CN	Chongzuo
+24.42	111.55	CN	Hezhou
+35.54	106.68	CN	Pingliang
+22.30	70.80	IN	Rajkot
+33.87	109.92	CN	Shangluo
+17.69	83.29	IN	Visakhapatnam					Vishakhapatnam
+34.77	111.19	CN	Sanmenxia
+45.61	122.83	CN	Baicheng
+48.21	16.37	AT	Vienna	Vienne	Wien	Viena		Viena
+32.15	74.18	PK	Gujranwala
+36.20	37.16	SY	Aleppo	Alep		Alepo		Alepo
+23.30	116.16	CN	Puning
+53.90	27.56	BY	Minsk
+22.72	75.86	IN	Indore
+37.16	38.79	TR	Şanlıurfa			Sanliurfa		Xanleurfa
+39.00	117.71	CN	Binhai New Area	Nouveau district de Binhai	Binhai	Binhai
+-5.90	22.42	CD	Kananga
+33.96	116.79	CN	Huaibei
+34.01	71.57	PK	Peshawar		Peschawar
+32.54	-117.04	MX	Tijuana
+32.65	51.67	IR	Isfahan	Ispahan		Isfahán	Esfahan
+43.06	141.35	JP	Sapporo
+32.56	35.85	JO	Irbid
+14.60	120.98	PH	Manila	Manille
+45.50	-73.59	CA	Montreal	Montréal			Montréal
+22.99	120.19	TW	Tainan
+30.20	71.47	PK	Multan
+53.55	10.00	DE	Hamburg	Hambourg		Hamburgo	Amburgo	Hamburgo
+52.23	21.01	PL	Warsaw	Varsovie	Warschau	Varsovia	Varsavia	Varsóvia
+45.29	130.96	CN	Jixi
+41.87	123.89	CN	Fushun
+21.47	109.10	CN	Beihai
+7.07	125.61	PH	Davao City	Davao		Dávao	Davao	Dábau
+42.01	121.65	CN	Fuxin
+37.93	102.63	CN	Wuwei
+27.63	113.85	CN	Pingxiang
+23.26	77.41	IN	Bhopal
+36.34	43.13	IQ	Mosul	Mossoul	Mossul			Mossul
+-11.66	27.48	CD	Lubumbashi
+5.56	-0.20	GH	Accra			Acra		Acra
+6.32	5.61	NG	Benin City		Benin Stadt	Ciudad de Benín		Cidade do Benim
+-25.43	-49.27	BR	Curitiba
+36.99	35.33	TR	Adana
+-0.22	-78.51	EC	Quito
+6.31	-10.80	LR	Monrovia					Monróvia
+9.30	13.40	CM	Garoua			Garua
+-1.95	30.11	RW	Kigali					Quigali
+25.38	68.37	PK	Hyderabad	Hyderâbâd
+37.91	40.24	TR	Diyarbakır
+41.38	2.18	ES	Barcelona	Barcelone			Barcellona
+44.41	26.10	RO	Bucharest	Bucarest	Bukarest	Bucarest	Bucarest	Bucareste
+39.34	112.43	CN	Shuozhou
+41.29	123.76	CN	Benxi
+36.54	104.18	CN	Baiyin
+40.99	113.12	CN	Ulanqab	Ulaan Chab			Ulaan Chab
+9.06	7.49	NG	Abuja			Abuya
+25.61	85.14	IN	Patna
+37.06	37.38	TR	Gaziantep					Gaziantepe
+0.31	32.58	UG	Kampala					Campala
+47.50	19.04	HU	Budapest					Budapeste
+50.25	127.49	CN	Heihe
+40.76	107.41	CN	Bayannur	Baynnur	Bayan Nur		Baynnur	Bayan Nur
+9.51	-13.71	GN	Conakry			Conakri		Conacri
+-20.07	30.83	ZW	Masvingo
+55.03	82.92	RU	Novosibirsk	Novossibirsk	Nowosibirsk
+-6.99	110.42	ID	Semarang
+29.29	117.20	CN	Jingdezhen
+30.91	75.85	IN	Ludhiana			Ludhiāna
+33.45	-112.07	US	Phoenix
+33.59	130.40	JP	Fukuoka
+27.18	78.02	IN	Agra
+21.12	-101.68	MX	León			León de Los Aldama		León de Los Aldama
+28.98	77.71	IN	Meerut
+24.45	54.40	AE	Abu Dhabi	Abou Dabi
+35.75	114.29	CN	Hebi
+9.92	78.12	IN	Madurai
+22.80	86.18	IN	Jamshedpur
+10.63	-71.63	VE	Maracaibo
+8.97	-79.53	PA	Panama City	Panama	Panama-Stadt	Ciudad de Panamá	Panama	Cidade do Panamá
+29.13	110.48	CN	Zhangjiajie
+-2.98	104.76	ID	Palembang					Palimbão
+34.69	135.20	JP	Kobe		Kōbe	Kōbe	Kōbe	Kōbe
+23.40	110.08	CN	Guiping
+29.99	103.00	CN	Ya'an		Ya’an			Yan
+-31.42	-64.18	AR	Córdoba					Córdova
+48.14	11.57	DE	Munich		München	Múnich	Monaco di Baviera	Munique
+31.67	-106.42	MX	Ciudad Juárez	Juárezville
+13.52	2.12	NE	Niamey
+35.17	126.92	KR	Gwangju
+-8.05	-34.88	BR	Recife
+20.00	73.78	IN	Nashik	Nasik
+10.17	-68.00	VE	Valencia
+6.13	6.79	NG	Onitsha
+36.35	127.39	KR	Daejeon
+-36.85	174.77	NZ	Auckland
+56.84	60.61	RU	Yekaterinburg	Iekaterinbourg	Jekaterinburg	Ekaterimburgo	Ekaterinburg	Ecaterimburgo
+35.01	135.77	JP	Kyoto		Kyōto	Kioto		Quioto
+46.64	131.15	CN	Shuangyashan
+28.12	120.96	CN	Yueqing
+18.09	-15.98	MR	Nouakchott			Nuakchot
+14.67	-17.43	SN	Dakar					Dacar
+-16.68	-49.26	BR	Goiânia
+29.43	-98.49	US	San Antonio
+36.01	106.28	CN	Guyuan
+23.61	58.59	OM	Muscat	Mascate	Maskat	Mascate	Mascate	Mascate
+49.99	36.23	UA	Kharkiv		Charkiw	Járkov		Carcóvia
+-4.80	11.85	CG	Pointe-Noire
+24.47	39.61	SA	Medina	Médine
+50.09	14.42	CZ	Prague		Prag	Praga	Praga	Praga
+36.50	102.10	CN	Haidong	préfecture de Haidong			prefettura di Haidong
+21.25	107.33	VN	Quảng Ninh				provincia di Quảng Ninh	Quang Ninh
+47.92	106.91	MN	Ulaanbaatar	Oulan-Bator		Ulán Bator	Ulan Bator	Ulã Bator
+41.12	122.06	CN	Panjin
+38.72	35.49	TR	Kayseri					Caiseri
+-30.03	-51.23	BR	Porto Alegre
+-34.93	138.60	AU	Adelaide	Adélaïde		Adelaida
+32.72	-117.16	US	San Diego
+20.68	-103.34	MX	Guadalajara
+37.99	106.19	CN	Wuzhong
+41.29	36.33	TR	Samsun					Samessum
+0.52	25.19	CD	Kisangani					Quissangane
+45.47	9.19	IT	Milan		Mailand	Milán	Milano	Milão
+30.66	117.48	CN	Chizhou
+-5.13	119.41	ID	Makassar			Macasar		Macáçar
+41.72	44.79	GE	Tbilisi	Tbilissi	Tiflis	Tiflis		Tiblíssi
+29.71	118.32	CN	Huangshan
+55.79	49.11	RU	Kazan		Kasan	Kazán	Kazan’	Cazã
+10.98	-74.80	CO	Barranquilla
+30.52	47.81	IQ	Basra	Bassorah		Basora	Bassora	Baçorá
+37.86	113.58	CN	Yangquan
+30.95	117.81	CN	Tongling
+51.05	-114.06	CA	Calgary
+32.78	-96.81	US	Dallas
+-1.46	-48.50	BR	Belém
+-34.91	-56.19	UY	Montevideo					Montevidéu
+41.73	125.95	CN	Tonghua
+41.94	126.42	CN	Baishan
+32.89	13.19	LY	Tripoli		Tripolis	Trípoli		Trípoli
+35.77	-5.80	MA	Tangier	Tanger	Tanger	Tánger	Tangeri	Tânger
+-18.91	47.52	MG	Antananarivo
+23.17	79.93	IN	Jabalpur
+33.93	116.45	CN	Yongcheng
+30.04	121.15	CN	Yuyao City	Yuyao	Yuyao	Yuyao	Yuyao
+26.88	100.22	CN	Lijiang					Cidade Antiga de Lijiang
+39.65	27.88	TR	Balıkesir					Baliquesir
+16.46	107.59	VN	Huế					Hue
+22.95	115.64	CN	Lufeng
+21.97	96.08	MM	Mandalay
+19.47	72.80	IN	Vasai-Virar
+26.58	101.71	CN	Panzhihua
+-22.90	-47.06	BR	Campinas
+42.70	23.32	BG	Sofia			Sofía		Sófia
+-4.05	39.67	KE	Mombasa					Mombaça
+27.80	114.92	CN	Xinyu
+38.94	100.46	CN	Zhangye
+25.32	83.01	IN	Varanasi	Bénarès		Benarés
+56.33	44.01	RU	Nizhny Novgorod	Nijni Novgorod	Nischni Nowgorod	Nizhni Nóvgorod	Nižnij Novgorod	Níjni Novgorod
+34.39	132.45	JP	Hiroshima
+18.79	98.98	TH	Chiang Mai
+44.82	20.46	RS	Belgrade		Belgrad	Belgrado	Belgrado	Belgrado
+11.83	13.15	NG	Maiduguri
+1.13	104.05	ID	Batam			Bátam
+-32.96	-60.64	AR	Rosario					Rosário
+42.30	69.60	KZ	Shymkent	Chimkent	Schymkent		Şımkent
+42.87	74.57	KG	Bishkek	Bichkek	Bischkek	Biskek	Biškek	Bisqueque
+25.29	51.53	QA	Doha
+31.32	48.68	IR	Ahvaz
+34.09	74.81	IN	Srinagar
+42.90	125.14	CN	Liaoyuan
+-7.97	112.63	ID	Malang
+19.88	75.32	IN	Aurangabad	Aurangābād
+34.04	-5.00	MA	Fez	Fès	Fès		Fès
+-5.43	105.26	ID	Bandar Lampung
+19.75	96.11	MM	Naypyidaw			Naipyidó
+5.12	7.37	NG	Aba
+31.63	74.88	IN	Amritsar
+29.99	122.20	CN	Zhoushan
+45.03	38.98	RU	Krasnodar					Crasnodar
+12.80	45.03	YE	Aden			Adén		Áden
+53.18	50.12	RU	Samara
+28.23	117.00	CN	Yingtan
+26.42	112.85	CN	Leiyang
+47.72	128.89	CN	Yichun
+47.22	39.71	RU	Rostov-on-Don	Rostov-sur-le-Don	Rostow am Don	Rostov del Don	Rostov sul Don	Rostov do Don
+25.68	-100.32	MX	Monterrey					Monterrei
+52.48	-1.90	GB	Birmingham
+-25.97	32.57	MZ	Maputo
+38.50	43.42	TR	Van					Vã
+35.55	129.32	KR	Ulsan
+26.18	91.75	IN	Guwahati
+40.18	44.51	AM	Yerevan	Erevan	Jerewan	Ereván	Erevan	Erevã
+10.25	-67.60	VE	Maracay
+54.97	73.38	RU	Omsk
+39.74	98.50	CN	Jiuquan
+56.01	92.87	RU	Krasnoyarsk	Krasnoïarsk	Krasnojarsk		Krasnojarsk
+43.50	124.81	CN	Gongzhuling
+12.11	15.05	TD	N'Djamena	N'Djaména	N’Djamena	Yamena	N’Djamena	Jamena
+37.24	127.20	KR	Yongin
+32.64	-115.48	MX	Mexicali
+51.13	71.43	KZ	Astana			Astaná
+23.36	85.33	IN	Ranchi
+26.21	78.18	IN	Gwalior	Gwâlior
+37.51	105.19	CN	Zhongwei
+11.28	49.18	SO	Bosaso	Bosasso	Boosaaso
+38.27	140.87	JP	Sendai
+10.07	-69.35	VE	Barquisimeto
+47.31	130.28	CN	Hegang
+14.11	-87.20	HN	Tegucigalpa
+30.73	76.78	IN	Chandigarh
+31.78	35.23	IL	Jerusalem	Jérusalem		Jerusalén	Gerusalemme	Jerusalém
+16.52	80.62	IN	Vijayawada
+21.60	108.30	CN	Fangchenggang
+51.67	39.21	RU	Voronezh	Voronej	Woronesch	Vorónezh	Voronež	Voronej
+36.80	34.62	TR	Mersin				Mersina	Mersim
+-2.53	-44.30	BR	São Luís
+26.29	73.03	IN	Jodhpur
+8.13	4.25	NG	Ogbomosho	Ogbomoso
+18.25	109.50	CN	Sanya
+37.95	58.38	TM	Ashgabat	Achgabat	Aşgabat	Asjabad	Aşgabat	Asgabate
+6.44	7.49	NG	Enugu
+-33.63	-71.65	CL	Santo Domingo
+37.78	29.10	TR	Denizli
+58.01	56.25	RU	Perm				Perm'
+50.94	6.96	DE	Cologne		Köln	Colonia	Colonia	Colónia
+6.90	122.08	PH	Zamboanga
+45.42	-75.69	CA	Ottawa
+33.70	73.04	PK	Islamabad					Islamabade
+37.30	-121.87	US	San Jose	San José	San José	San José		São José
+48.71	44.51	RU	Volgograd		Wolgograd	Volgogrado		Volgogrado
+53.53	-113.50	CA	Edmonton
+46.48	30.73	UA	Odesa		Odessa		Odessa	Odessa
+21.24	81.63	IN	Raipur
+35.23	128.68	KR	Changwon
+-16.40	-71.54	PE	Arequipa
+-6.42	20.80	CD	Tshikapa					Chicapa
+31.63	-7.98	MA	Marrakech		Marrakesch			Marraquexe
+25.18	75.83	IN	Kota			Kotah
+30.20	67.02	PK	Quetta
+28.36	79.42	IN	Bareilly	Bareli				Bareli
+14.64	-90.51	GT	Guatemala City	Guatemala	Guatemala-Stadt	Ciudad de Guatemala	Città del Guatemala	Cidade da Guatemala
+-13.99	33.77	MW	Lilongwe			Lilongüe		Lilongué
+18.55	-72.34	HT	Port-au-Prince			Puerto Príncipe		Porto Príncipe
+59.33	18.07	SE	Stockholm			Estocolmo	Stoccolma	Estocolmo
+0.53	101.45	ID	Pekanbaru
+-6.60	106.80	ID	Bogor			Bógor
+35.61	140.11	JP	Chiba
+35.47	44.40	IQ	Kirkuk	Kirkouk
+34.17	112.84	CN	Ruzhou
+48.47	35.04	UA	Dnipro			Dnipró
+10.29	123.90	PH	Cebu City	Cebu		Cebú	Cebu	Cidade de Cebu
+35.23	-80.84	US	Charlotte
+15.33	38.92	ER	Asmara
+-20.47	-54.62	BR	Campo Grande
+30.30	-97.73	US	Austin
+11.00	76.96	IN	Coimbatore
+19.50	109.58	CN	Danzhou
+17.67	75.90	IN	Solapur					Sholapur
+8.49	-13.24	SL	Freetown
+17.98	102.63	LA	Vientiane			Vientián		Vienciana
+38.57	68.79	TJ	Dushanbe	Douchanbé	Duschanbe	Dusambé	Dušanbe	Duchambe
+34.32	47.07	IR	Kermanshah	Kermanchah	Kermanschah
+24.19	113.40	CN	Yingde
+17.97	-76.79	JM	Kingston
+22.76	111.57	CN	Luoding
+33.88	130.88	JP	Kitakyūshū					Kitakyushu
+21.88	-102.30	MX	Aguascalientes
+22.82	89.55	BD	Khulna	Khulnâ				Culna
+28.64	-106.08	MX	Chihuahua City	Chihuahua	Chihuahua	Chihuahua	Chihuahua	Chihuahua
+52.37	4.88	NL	Amsterdam			Ámsterdam		Amesterdão
+12.31	76.65	IN	Mysore		Mysuru
+45.77	131.01	CN	Qitaihe
+-8.11	-79.03	PE	Trujillo
+32.76	-97.33	US	Fort Worth
+10.83	78.69	IN	Tiruchirappalli
+10.42	-75.53	CO	Cartagena	Carthagène des Indes		Cartagena de Indias	Cartagena de Indias	Cartagena das Índias
+-0.96	100.36	ID	Padang
+5.48	7.03	NG	Owerri
+39.96	-83.00	US	Columbus
+11.18	-4.28	BF	Bobo-Dioulasso					Bobo Dioulasso
+-14.92	13.50	AO	Lubango
+26.43	50.10	SA	Dammam
+40.84	14.25	IT	Naples		Neapel	Nápoles	Napoli	Nápoles
+48.02	37.80	UA	Donetsk		Donezk		Donec’k
+0.41	9.44	GA	Libreville
+20.97	-89.62	MX	Mérida
+4.37	18.56	CF	Bangui
+7.15	3.35	NG	Abeokuta
+21.16	-86.82	MX	Cancún
+28.84	78.78	IN	Moradabad
+39.77	-86.16	US	Indianapolis			Indianápolis		Indianápolis
+43.30	5.38	FR	Marseille			Marsella	Marsiglia	Marselha
+28.40	36.58	SA	Tabuk
+35.55	45.43	IQ	Sulaymaniyah	Souleimaniye	Sulaimaniyya	Solimania	Sulaymaniyya	As-Sulaymaniyah
+22.47	70.07	IN	Jamnagar
+22.17	111.78	CN	Yangchun
+33.43	43.30	IQ	Ramadi
+27.88	78.08	IN	Aligarh
+37.77	-122.42	US	San Francisco					São Francisco
+8.63	-70.22	VE	Barinas
+31.33	75.58	IN	Jalandhar
+39.78	30.52	TR	Eskişehir					Esquixequir
+-5.09	-42.82	BR	Teresina
+29.65	91.14	CN	Lhasa	Lhassa				Lassa
+4.60	101.07	MY	Ipoh
+25.42	-100.99	MX	Saltillo
+45.08	7.68	IT	Turin			Turín	Torino	Turim
+29.07	-110.96	MX	Hermosillo
+7.25	5.20	NG	Akure
+8.50	4.55	NG	Ilorin
+36.19	44.01	IQ	Erbil					Arbil
+27.71	85.32	NP	Kathmandu	Katmandou		Katmandú	Katmandu	Catmandu
+-12.77	15.74	AO	Huambo
+51.53	46.03	RU	Saratov		Saratow	Sarátov
+20.30	85.83	IN	Bhubaneswar			Bhubaneshwar
+34.91	108.94	CN	Tongchuan
+-7.12	-34.88	BR	João Pessoa
+-0.50	117.15	ID	Samarinda
+41.01	39.72	TR	Trabzon			Trebisonda	Trebisonda	Trebizonda
+9.93	8.88	NG	Jos
+24.79	-107.39	MX	Culiacán
+50.06	19.94	PL	Kraków	Cracovie	Krakau	Cracovia	Cracovia	Cracóvia
+35.70	-0.63	DZ	Oran			Orán	Orano	Orã
+-15.79	35.01	MW	Blantyre			Blantire
+29.25	88.88	CN	Shigatse	Ville-préfecture de Shigatsé	Schigatse		Prefettura di Shigatse
+1.46	103.76	MY	Johor Bahru
+36.98	120.71	CN	Laiyang
+20.59	-100.39	MX	Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro	Santiago de Querétaro
+5.41	100.34	MY	George Town
+31.26	32.31	EG	Port Said	Port-Saïd		Puerto Saíd	Porto Said	Porto Said
+37.92	139.04	JP	Niigata
+34.71	137.73	JP	Hamamatsu
+34.75	112.99	CN	Gongyi
+39.45	75.98	CN	Kashgar	Kachgar	Kaxgar	Kasgar
+-1.66	29.22	CD	Goma
+24.17	115.67	CN	Xingning
+34.73	36.72	SY	Homs					Hómece
+39.46	-0.35	ES	Valencia	Valence				Valência
+39.92	127.53	KP	Hamhung	Hamhŭng	Hamhŭng		Hamhŭng
+39.91	41.28	TR	Erzurum
+45.81	15.98	HR	Zagreb				Zagabria
+24.21	55.74	AE	Al Ain	Al-Aïn	Al-Ain		Al-'Ayn
+11.07	7.70	NG	Zaria
+29.40	71.67	PK	Bahawalpur	Bahawâlpur
+-18.92	-48.28	BR	Uberlândia
+31.14	97.18	CN	Chamdo		Qamdo		Prefettura di Qamdo
+50.11	8.68	DE	Frankfurt	Francfort-sur-le-Main	Frankfurt am Main	Fráncfort del Meno	Francoforte sul Meno	Frankfurt am Main
+10.51	7.42	NG	Kaduna
+-16.50	-68.13	BO	La Paz
+9.74	-63.19	VE	Maturín
+39.01	106.37	CN	Shizuishan
+8.32	-62.69	VE	Ciudad Guayana
+-5.79	-35.21	BR	Natal
+49.90	-97.14	CA	Winnipeg
+8.49	76.95	IN	Thiruvananthapuram	Trivandrum
+-15.12	39.27	MZ	Nampula
+-25.75	28.19	ZA	Pretoria					Pretória
+8.48	124.65	PH	Cagayan de Oro	Cagayán de Oro		Cagayán de Oro		Cagayan de Ouro
+4.95	8.32	NG	Calabar
+7.68	-5.03	CI	Bouaké
+-5.57	12.20	AO	Cabinda
+32.80	130.71	JP	Kumamoto
+-23.18	-45.89	BR	São José dos Campos
+47.60	-122.33	US	Seattle
+37.55	45.07	IR	Urmia	Ourmia		Urmía
+-21.18	-47.81	BR	Ribeirão Preto
+7.76	4.58	NG	Osogbo		Oshogbo
+9.41	-0.85	GH	Tamale
+35.08	112.58	CN	Jiyuan
+32.03	44.34	IQ	Najaf	Nadjaf	Nadschaf	Náyaf		An-Najaf
+-23.50	-47.46	BR	Sorocaba
+6.12	125.17	PH	General Santos
+34.66	133.92	JP	Okayama
+15.51	-88.03	HN	San Pedro Sula
+59.91	10.74	NO	Oslo
+49.84	24.03	UA	Lviv		Lwiw	Leópolis	Leopoli
+44.30	86.03	CN	Shihezi
+29.97	32.53	EG	Suez		Sues
+39.74	-104.98	US	Denver
+47.85	35.12	UA	Zaporizhzhia	Zaporijjia	Saporischschja	Zaporiyia	Zaporižžja	Zaporíjia
+-6.17	39.20	TZ	Zanzibar City	Zanzibar	Sansibar Stadt	Zanzíbar	Zanzibar	Zanzibar
+35.52	35.78	SY	Latakia	Lattaquié			Laodicea	Lataquia
+-2.49	28.84	CD	Bukavu					Bucavu
+-2.52	32.90	TZ	Mwanza
+29.96	77.55	IN	Saharanpur
+17.98	79.60	IN	Warangal	Varangal	Varangal
+33.90	70.10	PK	Parachinar
+33.51	126.52	KR	Jeju	Jeju-si	Jeju-si
+35.13	36.75	SY	Hama
+60.17	24.94	FI	Helsinki					Helsínquia
+42.95	89.18	CN	Turpan	Tourfan		Turfán	Turfan
+10.32	9.84	NG	Bauchi
+11.65	78.17	IN	Salem
+7.80	6.74	NG	Lokoja
+-15.60	-56.10	BR	Cuiabá
+26.09	-98.28	MX	Reynosa
+25.54	-103.42	MX	Torreón
+32.62	44.03	IQ	Karbala	Kerbala	Kerbela	Kerbala	Kerbela
+38.90	-77.04	US	Washington			Washington D. C.	Washington D.C.
+36.16	-86.77	US	Nashville
+34.98	138.38	JP	Shizuoka
+37.39	-5.99	ES	Seville	Sevilla	Sevilla	Sevilla	Sevilla	Sevilla
+22.19	113.54	CN	Macau	Macao		Macao	Macao
+35.48	-97.54	US	Oklahoma City
+-0.08	109.37	ID	Pontianak
+37.28	49.59	IR	Rasht	Racht				Resht
+31.76	-106.49	US	El Paso
+-7.33	108.22	ID	Tasikmalaya
+9.97	76.28	IN	Kochi	Cochin		Cochín		Cochim
+42.36	-71.06	US	Boston
+57.71	11.97	SE	Gothenburg	Göteborg	Göteborg	Gotemburgo	Göteborg	Gotemburgo
+51.11	17.03	PL	Wrocław		Breslau	Breslavia	Breslavia	Breslávia
+16.86	-99.89	MX	Acapulco			Acapulco de Juárez
+26.76	83.37	IN	Gorakhpur
+42.83	93.52	CN	Hami		Kumul	Kumul	prefettura di Hami	Kumul
+-8.67	115.23	ID	Denpasar					Dempassar
+41.78	129.78	KP	Chongjin	Ch'ŏngjin	Ch’ŏngjin	Ch'ŏngjin
+41.66	-0.88	ES	Zaragoza	Saragosse			Saragozza	Saragoça
+-20.17	28.57	ZW	Bulawayo					Bulavaio
+4.14	-73.63	CO	Villavicencio
+53.52	49.42	RU	Tolyatti	Togliatti	Toljatti	Toliatti	Togliatti	Togliatti
+42.98	47.51	RU	Makhachkala	Makhatchkala	Machatschkala	Majachkalá	Machačkala	Mahackala
+49.26	-123.11	CA	Vancouver
+-3.31	114.59	ID	Banjarmasin
+8.92	11.33	NG	Jalingo
+32.08	72.67	PK	Sargodha
+-3.38	29.36	BI	Bujumbura	Bujumbura-Mairie		Buyumbura
+36.81	127.15	KR	Cheonan
+43.68	-79.77	CA	Brampton
+24.02	-104.65	MX	Durango		Victoria de Durango	Victoria de Durango	Victoria de Durango	Victoria de Durango
+35.82	127.15	KR	Jeonju
+45.52	-122.68	US	Portland
+51.75	19.47	PL	Łódź			Lodz
+6.93	79.86	LK	Colombo
+37.98	23.73	GR	Athens	Athènes	Athen	Atenas	Atene	Atenas
+36.17	-115.15	US	Las Vegas
+42.33	-83.05	US	Detroit	Détroit
+35.15	-90.05	US	Memphis
+-10.92	-37.05	BR	Aracaju
+-17.39	-66.16	BO	Cochabamba
+32.12	20.07	LY	Benghazi		Bengasi	Bengasi	Bengasi	Bengasi
+55.86	-4.25	GB	Glasgow
+41.00	71.67	UZ	Namangan			Namangán
+-12.82	28.21	ZM	Kitwe
+38.12	13.36	IT	Palermo	Palerme
+12.87	74.84	IN	Mangaluru	Mangalore		Mangalore	Mangalore	Mangalor
+31.05	31.38	EG	Mansoura	Mansourah	al-Mansura	El Mansurá	Mansura	Almançora
+53.36	83.79	RU	Barnaul	Barnaoul		Barnaúl
+54.69	25.28	LT	Vilnius			Vilna
+42.53	125.68	CN	Meihekou
+14.80	42.95	YE	Al Hudaydah		Al-Hudaida	Al Hudayda	Al-Hudayda
+-26.30	-48.85	BR	Joinville
+56.85	53.22	RU	Izhevsk	Ijevsk	Ischewsk		Iževsk	Ijevsk
+51.34	12.37	DE	Leipzig				Lipsia
+37.94	115.21	CN	Xinji
+48.48	135.07	RU	Khabarovsk		Chabarowsk	Jabárovsk	Chabarovsk
+13.58	44.02	YE	Ta'izz		Taizz	Taiz
+7.12	-73.12	CO	Bucaramanga
+31.62	65.72	AF	Kandahar	Kandahâr
+-6.12	106.15	ID	Serang
+54.32	48.37	RU	Ulyanovsk	Oulianovsk	Uljanowsk	Uliánovsk	Ul'janovsk	Ulianovsk
+-1.63	103.61	ID	Jambi
+48.78	9.18	DE	Stuttgart				Stoccarda	Estugarda
+11.25	75.78	IN	Kozhikode	Calicut				Calecute
+3.82	103.33	MY	Kuantan
+-28.02	153.40	AU	Gold Coast
+52.29	104.28	RU	Irkutsk	Irkoutsk
+-9.54	16.34	AO	Malanje
+47.91	33.39	UA	Kryvyi Rih	Kryvyï Rih	Krywyj Rih	Krivói Rog	Kryvyj Rih
+11.60	43.15	DJ	Djibouti		Dschibuti	Yibuti	Gibuti
+32.69	119.00	CN	Tianchang
+36.80	10.18	TN	Tunis			Túnez	Tunisi	Tunes
+-26.82	-65.22	AR	San Miguel de Tucumán					São Miguel de Tucumã
+51.51	7.47	DE	Dortmund
+36.72	-4.42	ES	Málaga	Malaga			Malaga
+-1.24	116.86	ID	Balikpapan
+-29.86	31.02	ZA	Durban
+-24.79	-65.41	AR	Salta
+31.60	130.56	JP	Kagoshima
+-38.00	-57.55	AR	Mar del Plata
+20.67	-101.35	MX	Irapuato
+53.35	-6.26	IE	Dublin			Dublín	Dublino
+32.50	74.53	PK	Sialkot
+43.12	131.89	RU	Vladivostok		Wladiwostok
+4.81	-75.69	CO	Pereira
+31.51	34.46	PS	Gaza City	Gaza	Gaza	Gaza	Gaza	Gaza
+56.95	24.11	LV	Riga
+53.08	8.81	DE	Bremen	Brême			Brema
+29.49	60.85	IR	Zahedan	Zâhedân		Zahedán
+-27.59	-48.55	BR	Florianópolis
+1.07	34.17	UG	Mbale City	Mbale	Mbale	Mbale	Mbale	Mbale
+39.29	-76.61	US	Baltimore				Baltimora
+-23.31	-51.16	BR	Londrina
+21.27	40.42	SA	Ta'if	Taëf		Taif		Ta’if
+19.62	37.22	SD	Port Sudan	Port-Soudan	Bur Sudan	Puerto Sudán	Porto Sudan	Porto Sudão
+16.75	-93.12	MX	Tuxtla Gutiérrez
+30.32	78.03	IN	Dehradun
+43.05	-87.95	US	Milwaukee
+20.55	74.53	IN	Malegaon
+35.67	139.32	JP	Hachiōji-shi	Hachiōji	Hachiōji	Hachiōji	Hachiōji	Hachioji
+46.82	-71.22	CA	Quebec City	Québec	Québec	Quebec	Québec	Quebec
+51.45	7.01	DE	Essen
+-6.13	24.48	CD	Kabinda
+43.26	-79.87	CA	Hamilton
+8.10	-63.55	VE	Ciudad Bolívar
+44.41	8.93	IT	Genoa	Gênes	Genua	Génova	Genova	Génova
+47.02	28.84	MD	Chișinău		Kischinau	Chisináu
+23.55	87.32	IN	Durgapur
+35.08	-106.65	US	Albuquerque
+23.68	86.97	IN	Asansol
+57.63	39.89	RU	Yaroslavl	Iaroslavl	Jaroslawl		Jaroslavl'	Iaroslavl
+51.08	13.77	DE	Dresden	Dresde		Dresde	Dresda
+27.19	31.17	EG	Asyut	Assiout		Asiut	Asyūṭ	Assiut
+-12.55	13.42	AO	Benguela
+13.18	30.22	SD	El-Obeid	El Obeid	Al-Ubayyid	El Obeid	Al-Ubayyid	Al-Ubayyid
+31.86	-116.61	MX	Ensenada
+39.68	106.82	CN	Wuhai
+34.34	62.20	AF	Herat	Hérat
+34.80	48.52	IR	Hamadan			Hamadán		Hamadã
+22.25	84.88	IN	Rourkela				Raurkela
+-6.77	-79.84	PE	Chiclayo
+-7.57	110.82	ID	Surakarta
+33.88	-5.55	MA	Meknes	Meknès	Meknès	Mequinez		Meknès
+20.93	77.75	IN	Amravati
+52.08	4.31	NL	The Hague	La Haye	Den Haag	La Haya	L'Aia	Haia
+55.71	52.37	RU	Naberezhnye Chelny	Naberejnye Tchelny	Nabereschnyje Tschelny	Náberezhnye Chelny	Naberežnye Čelny	Naberejnye Chelny
+40.78	72.35	UZ	Andijan		Andijon	Andijon		Andijon
+14.43	79.97	IN	Nellore
+52.41	16.93	PL	Poznań		Posen
+39.65	66.98	UZ	Samarkand	Samarcande	Samarqand	Samarcanda	Samarcanda	Samarcanda
+4.44	-75.20	CO	Ibagué
+38.71	-9.14	PT	Lisbon	Lisbonne	Lissabon	Lisboa	Lisbona	Lisboa
+56.49	84.95	RU	Tomsk
+10.46	-73.26	CO	Valledupar
+55.33	86.07	RU	Kemerovo		Kemerowo	Kémerovo
+32.22	-110.93	US	Tucson
+26.47	74.64	IN	Ajmer
+36.78	-119.79	US	Fresno
+25.85	-97.50	MX	Matamoros		Heroica Matamoros	Heroica Matamoros		Heroica Matamoros
+-8.90	33.45	TZ	Mbeya					Beia
+31.04	46.26	IQ	Nasiriyah	Nassiriya	Nasiriya	Nasiriya	Nasiriyya	Nassíria
+-21.75	-43.35	BR	Juiz de Fora
+4.92	-1.77	GH	Sekondi-Takoradi	Sékondi
+30.67	73.11	PK	Sahiwal
+30.42	-9.58	MA	Agadir
+30.29	57.07	IR	Kerman			Kermán
+51.77	55.10	RU	Orenburg	Orenbourg		Oremburgo		Oremburgo
+53.80	-1.54	GB	Leeds
+15.45	36.40	SD	Kassala			Kasala	Cassala
+49.45	11.08	DE	Nuremberg		Nürnberg	Núremberg	Norimberga	Nuremberga
+-19.83	34.85	MZ	Beira
+31.90	54.37	IR	Yazd
+51.22	4.40	BE	Antwerp	Anvers	Antwerpen	Amberes	Anversa	Antuérpia
+14.87	-15.90	SN	Touba
+28.02	73.32	IN	Bikaner	Bîkâner
+13.17	32.67	SD	Kosti		Kusti
+-12.97	28.63	ZM	Ndola
+34.82	134.69	JP	Himeji
+27.19	56.28	IR	Bandar Abbas
+38.58	-121.49	US	Sacramento
+-29.17	-51.18	BR	Caxias do Sul
+52.37	9.74	DE	Hanover	Hanovre	Hannover	Hannover	Hannover	Hanôver
+23.83	91.27	IN	Agartala
+34.09	49.70	IR	Arak
+54.63	39.74	RU	Ryazan	Riazan	Rjasan	Riazán	Rjazan'	Riazan
+-21.75	-41.32	BR	Campos dos Goytacazes
+45.77	4.83	FR	Lyon				Lione
+29.30	30.83	EG	Faiyum	Médinet el-Fayoum	al-Fayyūm	Fayún	Fayyum	Faium
+36.56	139.88	JP	Utsunomiya
+53.38	-1.47	GB	Sheffield
+-8.76	-63.90	BR	Porto Velho
+7.73	8.54	NG	Makurdi
+49.80	73.12	KZ	Karaganda		Qaraghandy	Karagandá		Qaraghandy
+34.02	-6.84	MA	Rabat
+23.18	75.78	IN	Ujjain
+43.60	1.44	FR	Toulouse				Tolosa
+53.41	-2.99	GB	Liverpool
+6.86	37.76	ET	Wolaita Sodo	Sodo	Soddo	Sodo	Soddo	Sodo
+31.83	47.15	IQ	Amarah	Al-Amara	Amara	Amara	Al-'Amara	Amara
+39.05	-94.58	US	Kansas City
+25.45	78.57	IN	Jhansi
+33.84	132.77	JP	Matsuyama
+35.78	-78.64	US	Raleigh
+34.69	-1.91	MA	Oujda			Uchda
+20.02	-75.83	CU	Santiago de Cuba				Santiago di Cuba
+11.24	-74.20	CO	Santa Marta
+31.48	92.06	CN	Nagqu	préfecture de Nagchu			Prefettura di Nagqu
+-20.82	-49.38	BR	São José do Rio Preto
+32.73	74.85	IN	Jammu
+23.22	-106.41	MX	Mazatlán
+2.82	-60.67	BR	Boa Vista
+4.85	31.58	SS	Juba	Djouba		Yuba	Giuba
+27.70	68.87	PK	Sukkur
+52.44	30.98	BY	Gomel	Homiel	Homel	Gómel	Homel'
+24.80	120.97	TW	Hsinchu City	Hsinchu	Hsinchu	Hsinchu	Hsinchu	Hsinchu
+33.75	-84.39	US	Atlanta
+56.13	47.25	RU	Cheboksary	Tcheboksary	Tscheboksary	Cheboksari	Čeboksary
+12.05	24.88	SD	Nyala					Niala
+11.86	-15.58	GW	Bissau			Bisáu
+6.13	102.25	MY	Kota Bharu
+27.56	68.23	PK	Larkana
+45.59	84.87	CN	Karamay
+54.72	20.50	RU	Kaliningrad			Kaliningrado		Kaliningrado
+15.86	74.50	IN	Belgaum
+55.95	-3.19	GB	Edinburgh	Édimbourg		Edimburgo	Edimburgo	Edimburgo
+53.20	45.00	RU	Penza		Pensa
+54.35	18.65	PL	Gdańsk		Danzig	Gdansk	Danzica	Gdansk
+-22.57	17.08	NA	Windhoek
+41.26	-95.94	US	Omaha
+44.60	33.52	UA	Sevastopol	Sébastopol	Sewastopol	Sebastopol	Sebastopoli	Sebastopol
+12.93	79.13	IN	Vellore
+48.15	17.11	SK	Bratislava
+5.47	10.42	CM	Bafoussam
+24.90	91.87	BD	Sylhet					Silete
+38.86	-104.79	US	Colorado Springs
+-33.02	27.90	ZA	East London
+33.24	131.61	JP	Ōita-shi	Ōita	Ōita	Ōita	Ōita	Oita
+58.60	49.65	RU	Kirov		Kirow	Kírov
+24.75	85.02	IN	Gaya
+10.70	122.57	PH	Iloilo City	Iloïlo		Iloílo	Iloilo	Cidade de Iloilo
+31.71	74.00	PK	Sheikhupura	Shekhupura				Shekhupura
+-5.20	-80.63	PE	Piura					Piúra
+51.45	-2.60	GB	Bristol
+-6.82	37.66	TZ	Morogoro
+-31.54	-68.54	AR	San Juan
+23.67	58.16	OM	Seeb	Sib	Sib	Sib		Al-Seeb
+0.05	18.26	CD	Mbandaka					Mebandaca
+46.98	32.00	UA	Mykolaiv	Mykolaïv	Mykolajiw	Nicolaiev	Mykolaïv	Micolaíve
+36.70	67.12	AF	Mazar-i-Sharif	Mazâr-e Charîf	Masar-e Scharif	Mazari Sharif	Mazar-i Sharif	Mazar-e Sharif
+33.74	44.64	IQ	Baqubah	Bakouba	Baquba	Baquba	Ba'quba	Baquba
+32.08	34.78	IL	Tel Aviv		Tel Aviv-Jaffa
+26.33	43.97	SA	Burayda	Buraydah	Buraida	Buraidá		Buraydah
+33.77	-118.20	US	Long Beach
+-10.16	123.58	ID	Kupang					Cupão
+46.35	48.03	RU	Astrakhan		Astrachan	Astracán	Astrachan'	Astracã
+36.37	6.61	DZ	Constantine			Constantina	Costantina	Constantina
+21.52	70.47	IN	Junagadh	Junâgadh
+38.52	102.19	CN	Jinchang
+25.29	32.56	EG	Esna
+36.56	136.66	JP	Kanazawa
+-25.28	-57.63	PY	Asunción	Asuncion				Assunção
+1.49	124.84	ID	Manado
+21.02	75.57	IN	Jalgaon
+34.49	133.36	JP	Fukuyama
+36.85	-75.98	US	Virginia Beach
+15.82	78.03	IN	Kurnool
+59.44	24.75	EE	Tallinn			Tallin
+54.20	37.62	RU	Tula	Toula
+-10.72	25.47	CD	Kolwezi
+2.19	102.25	MY	Malacca		Malakka	Malaca		Malaca
+5.97	116.07	MY	Kota Kinabalu
+24.58	73.68	IN	Udaipur
+-23.52	-46.19	BR	Mogi das Cruzes
+45.05	41.98	RU	Stavropol		Stawropol	Stávropol	Stavropol'
+24.37	88.60	BD	Rajshahi	Râjshâhî				Rajexai
+7.62	5.22	NG	Ado Ekiti				Ado-Ekiti
+37.88	41.13	TR	Batman					Batmane
+37.59	36.95	TR	Kahramanmaraş					Cacramanemaraxe
+19.53	-96.92	MX	Xalapa		Xalapa-Enríquez	Xalapa-Enríquez
+0.03	-51.07	BR	Macapá
+47.37	8.54	CH	Zurich		Zürich	Zúrich	Zurigo	Zurique
+9.46	-5.63	CI	Korhogo
+-16.73	-43.86	BR	Montes Claros
+18.14	100.14	TH	Phrae			Provincia de Phrae	provincia di Phrae
+11.42	-9.16	GN	Siguiri
+51.83	107.61	RU	Ulan-Ude	Oulan-Oudé		Ulán-Udé	Ulan-Udė
+39.57	2.65	ES	Palma de Mallorca	Palma	Palma		Palma di Maiorca	Palma de Maiorca
+51.74	36.19	RU	Kursk	Koursk
+61.25	73.43	RU	Surgut	Sourgout
+11.70	9.33	NG	Dutse
+36.67	48.48	IR	Zanjan	Zandjan	Zandschan
+44.98	-93.27	US	Minneapolis
+5.05	7.93	NG	Uyo
+30.78	31.00	EG	Tanta
+30.58	32.27	EG	Ismailia	Ismaïlia		Ismailía		Ismaília
+-13.52	-71.98	PE	Cusco	Cuzco
+13.06	5.23	NG	Sokoto
+38.35	38.31	TR	Malatya					Malátia
+26.65	84.92	IN	Motihari
+40.82	140.75	JP	Aomori
+21.50	-104.90	MX	Tepic
+20.73	77.00	IN	Akola
+-22.73	-47.65	BR	Piracicaba
+35.57	-5.38	MA	Tétouan			Tetuán		Tetuão
+-7.80	110.39	ID	Yogyakarta					Joguejacarta
+42.00	21.43	MK	Skopje			Skopie
+-10.98	26.73	CD	Likasi
+42.98	-81.25	CA	London
+38.67	39.22	TR	Elazığ				Elâzığ	Elaze
+16.89	97.63	MM	Hpa-An	Pa-An	Hpa-an	Pa-An	Pa-An
+36.21	128.35	KR	Gumi
+28.42	70.30	PK	Rahim Yar Khan		Rahimyar Khan
+2.73	101.94	MY	Seremban
+-7.23	-35.88	BR	Campina Grande
+-23.93	-46.33	BR	Santos
+42.88	71.37	KZ	Taraz		Taras
+48.57	39.30	RU	Luhansk	Louhansk		Lugansk	Luhans'k	Lugansk
+34.34	134.05	JP	Takamatsu
+-3.37	36.68	TZ	Arusha
+27.48	-99.53	MX	Nuevo Laredo					Novo Laredo
+31.27	72.32	PK	Jhang
+-2.54	140.70	ID	Jayapura
+36.13	-95.94	US	Tulsa
+36.70	137.21	JP	Toyama
+56.86	35.92	RU	Tver		Twer		Tver'
+35.31	47.00	IR	Sanandaj		Sanandadsch
+8.73	77.71	IN	Tirunelveli
+1.21	-77.27	CO	Pasto	San Juan de Pasto
+15.15	76.93	IN	Ballari	Bellary	Bellary	Bellary	Bellary	Bellary
+-23.43	-51.94	BR	Maringá
+24.47	32.95	EG	Kom Ombo	Kôm Ombo
+-8.58	116.12	ID	Mataram
+-31.63	-60.70	AR	Santa Fe					Santa Fé
+53.38	59.03	RU	Magnitogorsk
+11.94	108.44	VN	Đà Lạt				Da Lat	Da Lat
+35.37	-119.02	US	Bakersfield
+36.29	50.00	IR	Qazvin
+49.20	16.61	CZ	Brno		Brünn
+-8.28	-35.98	BR	Caruaru
+15.49	120.59	PH	Tarlac City	Tarlac		Tarlac	Tarlac	Tarlac
+24.09	32.90	EG	Aswan	Assouan	Assuan	Asuán	Assuan	Assuão
+6.49	3.72	NG	Lekki
+24.85	89.37	BD	Bogura	Bogra	Bogra	Bogra	Bogra	Bogra
+33.79	72.73	PK	Wah Cantonment
+25.25	87.02	IN	Bhagalpur
+8.76	-75.89	CO	Montería
+30.05	70.63	PK	Dera Ghazi Khan
+-16.33	-48.95	BR	Anápolis
+-0.10	34.75	KE	Kisumu
+-5.03	18.82	CD	Kikwit					Quicuíte
+37.69	-97.34	US	Wichita
+31.91	131.42	JP	Miyazaki
+8.89	76.59	IN	Kollam	Quilon				Coulão
+-14.87	-40.84	BR	Vitória da Conquista
+5.84	118.12	MY	Sandakan
+-9.07	-78.59	PE	Chimbote
+35.33	40.15	SY	Deir ez-Zor				Deir el-Zor
+-22.31	-49.06	BR	Bauru
+9.20	12.48	NG	Yola
+29.47	77.70	IN	Muzaffarnagar
+12.24	109.19	VN	Nha Trang
+31.99	44.92	IQ	Al Diwaniyah	Diwaniya	Diwaniyya	Diwaniya	Al-Diwaniyya	Diwaniya
+14.79	-16.92	SN	Thiès
+4.73	-6.63	CI	San-Pédro				San Pédro
+32.57	74.08	PK	Gujrat
+46.98	128.04	CN	Tieli
+28.43	45.96	SA	Hafar Al-Batin				Kafr al-Bāṭin
+41.33	19.82	AL	Tirana
+50.28	57.23	KZ	Aktobe	Aktioubé	Aqtöbe		Aqtöbe	Aqtöbe
+53.42	14.56	PL	Szczecin		Stettin		Stettino	Estetino
+7.83	3.93	NG	Oyo
+8.95	125.54	PH	Butuan			Butuán
+27.95	-82.46	US	Tampa
+3.03	30.91	UG	Arua
+30.39	111.45	CN	Yidu
+16.93	82.22	IN	Kakinada
+29.98	-90.08	US	New Orleans	La Nouvelle-Orléans		Nueva Orleans		Nova Orleães
+51.48	-3.18	GB	Cardiff
+7.22	124.25	PH	Cotabato City	Ville de Cotabato		Ciudad de Cotabato	Città di Cotabato	Cidade do Cotabato
+-43.53	172.64	NZ	Christchurch
+12.16	6.67	NG	Gusau
+35.48	110.44	CN	Hancheng
+-35.29	149.13	AU	Canberra					Camberra
+2.93	-75.29	CO	Neiva
+27.00	49.67	SA	Jubail	al-Jubayl	al-Dschubail		al-Jubayl
+-12.07	-75.22	PE	Huancayo
+36.20	36.16	TR	Antakya			Antioquía	Antiochia	Antáquia
+-3.73	-73.25	PE	Iquitos
+32.51	45.82	IQ	Kut				Al-Kut
+24.79	112.37	CN	Lianzhou
+29.94	30.93	EG	6th of October City	Ville du 6 Octobre	Madinat as-Sadis min Uktubar	Seis de Octubre	Città del 6 ottobre
+40.77	29.95	TR	İzmit	Izmit
+-25.09	-50.16	BR	Ponta Grossa
+20.90	74.78	IN	Dhule
+40.53	72.78	KG	Osh	Och	Osch		Oš
+10.45	-64.17	VE	Cumaná
+28.90	76.57	IN	Rohtak
+31.57	72.65	PK	Bhawana
+33.47	48.35	IR	Khorramabad		Chorramabad	Jorramabad		Corramabade
+41.50	-81.69	US	Cleveland
+-3.70	128.18	ID	Ambon					Kota Ambon
+53.24	34.37	RU	Bryansk	Briansk	Brjansk	Briansk	Brjansk	Briansk
+34.77	137.39	JP	Toyohashi
+49.24	28.47	UA	Vinnytsia		Winnyzja	Vínnitsa	Vinnycja
+27.68	84.43	NP	Bharatpur	Bhâratpur
+52.64	-1.13	GB	Leicester
+36.65	138.19	JP	Nagano
+38.73	125.40	KP	Nampo		Namp’o	Namp'o	Namp'o
+38.35	-0.48	ES	Alicante
+22.08	82.16	IN	Bilaspur
+-20.54	-47.40	BR	Franca
+7.97	3.60	NG	Iseyin
+39.75	37.02	TR	Sivas
+14.28	121.12	PH	Cabuyao			Cabúyao
+53.67	23.82	BY	Hrodna			Grodno
+-9.98	-67.81	BR	Rio Branco
+34.20	72.04	PK	Mardan
+39.17	127.43	KP	Wonsan		Wŏnsan	Wŏnsan	Wŏnsan
+52.42	-1.52	GB	Coventry
+-2.87	32.23	TZ	Geita
+-2.90	-79.00	EC	Cuenca
+-26.92	-49.07	BR	Blumenau
+-2.44	-54.71	BR	Santarém
+43.77	11.25	IT	Florence		Florenz	Florencia	Firenze	Florença
+-19.05	-65.26	BO	Sucre
+-3.80	102.26	ID	Bengkulu
+25.35	74.63	IN	Bhilwara
+-0.90	119.86	ID	Palu
+40.10	124.40	KP	Sinuiju		Sinŭiju		Sinŭiju	Sinŭiju
+5.53	7.48	NG	Umuahia
+7.08	4.83	NG	Ondo			Ciudad Ondo
+13.75	121.05	PH	Batangas City	Batangas		Batangas	Batangas	Cidade de Batangas
+55.18	30.17	BY	Vitebsk		Witebsk	Vítebsk	Vicebsk
+43.70	7.27	FR	Nice		Nizza	Niza	Nizza
+-11.78	19.91	AO	Luena
+2.05	102.56	MY	Muar
+10.40	107.14	VN	Vũng Tàu	Cap Saint Jacques
+-19.75	-47.93	BR	Uberaba
+36.73	68.86	AF	Kunduz	Kondôz	Kundus		Konduz	Konduz
+19.45	-72.69	HT	Gonaïves	Les Gonaïves		Les Gonaïves	Les Gonaïves
+46.07	122.07	CN	Ulanhot	Ulan Hot			Ulan Hot
+-3.73	-38.66	BR	Caucaia
+14.03	35.38	SD	Al Qadarif	Al-Qadarif	Al-Qadarif	Gadarif	Gadaref
+28.56	92.56	CN	Lhoka	préfecture de Shannan	Shannan	Shannan	Prefettura di Shannan	Shannan
+28.21	83.99	NP	Pokhara
+34.23	135.17	JP	Wakayama
+53.91	30.34	BY	Mahilyow	Mahiliow	Mahiljou	Mahilióu	Mahilëŭ	Mahilou
+34.69	135.80	JP	Nara
+4.92	6.26	NG	Yenegoa	Yenagoa	Yenagoa	Yenagoa	Yenagoa	Yenagoa
+20.42	106.17	VN	Nam Định				Nam Dinh
+21.30	-157.86	US	Honolulu
+13.97	44.17	YE	Ibb
+19.08	74.73	IN	Ahilyanagar	Ahmadnagar	Ahmednagar	Ahmednagar	Ahmednagar	Ahmadnagar
+36.85	54.43	IR	Gorgan			Gorgán
+50.41	80.23	KZ	Semey	Semeï	Semei		Semej
+20.89	-76.26	CU	Holguin	Holguín	Holguín	Holguín	Holguín	Holguín
+-25.52	-54.62	PY	Ciudad del Este
+-17.88	36.89	MZ	Quelimane
+5.96	10.15	CM	Bamenda
+-23.65	-70.40	CL	Antofagasta
+-24.96	-53.45	BR	Cascavel
+52.08	23.66	BY	Brest				Brėst
+33.84	-117.89	US	Anaheim
+40.46	128.91	KP	Tanchon	Tanch'ŏn	Tanch'ŏn	Tanch'ŏn	Tanch'ŏn	Tanch'on
+-31.77	-52.34	BR	Pelotas
+54.60	-5.93	GB	Belfast
+14.47	78.82	IN	Kadapa
+15.49	120.97	PH	Cabanatuan			Cabanatúan
+-29.32	27.48	LS	Maseru
+-20.31	-40.30	BR	Vitória
+18.47	-66.12	US	San Juan
+16.98	81.78	IN	Rajahmundry
+56.13	40.41	RU	Vladimir		Wladimir	Vladímir
+35.19	128.08	KR	Jinju
+27.57	76.62	IN	Alwar
+7.20	5.59	NG	Owo
+-6.74	108.55	ID	Cirebon
+6.82	-5.27	CI	Yamoussoukro			Yamusukro
+17.99	-92.92	MX	Villahermosa
+12.67	108.05	VN	Buôn Ma Thuột					Buon Ma Thuot
+30.14	31.63	EG	Shorouk	El Shorouk	asch-Schuruq	Ash-Shurūq
+55.58	13.00	SE	Malmö
+25.40	49.65	SA	Al Jubayl
+52.03	113.50	RU	Chita	Tchita	Tschita	Chitá	Čita
+37.05	140.89	JP	Iwaki
+44.95	34.10	UA	Simferopol			Simferópol	Sinferopoli
+9.93	-84.08	CR	San José
+28.53	-81.39	US	Orlando
+-0.25	-79.17	EC	Santo Domingo		Santo Domingo de los Colorados		Santo Domingo de los Colorados
+51.25	22.57	PL	Lublin				Lublino
+42.14	24.74	BG	Plovdiv		Plowdiw
+26.12	85.38	IN	Muzaffarpur
+52.32	76.96	KZ	Pavlodar		Pawlodar
+49.95	82.62	KZ	Oskemen	Öskemen	Öskemen	Öskemen	Öskemen	Öskemen
+17.02	54.09	OM	Salalah		Salala
+36.39	139.06	JP	Maebashi
+52.02	8.53	DE	Bielefeld
+43.77	142.37	JP	Asahikawa
+-3.97	122.59	ID	Kendari
+37.34	127.92	KR	Wonju
+8.50	8.52	NG	Lafia
+36.85	42.98	IQ	Duhok	Dahuk	Dohuk	Nohadra	Dihok	Dohuk
+13.70	-89.19	SV	San Salvador
+27.49	-109.94	MX	Ciudad Obregón
+40.68	46.36	AZ	Ganja	Gandja	Gəncə	Ganyá	Gäncä
+22.70	90.37	BD	Barishal	Barisal		Barisal	Barisal	Barisal
+40.52	81.26	CN	Aral
+57.92	59.97	RU	Nizhny Tagil	Nijni Taguil	Nischni Tagil	Nizhni Tagil	Nižnij Tagil
+1.57	30.25	CD	Bunia
+16.82	75.72	IN	Vijayapura	Bijapur	Bijapur	Bijapur	Bijapur	Bijapur
+37.40	140.36	JP	Kōriyama					Koriyama
+-8.38	-74.55	PE	Pucallpa
+33.56	133.53	JP	Kōchi-shi	Kōchi	Kōchi	Kōchi	Kōchi	Kochi
+1.55	110.33	MY	Kuching
+54.53	36.27	RU	Kaluga	Kalouga
+53.12	18.00	PL	Bydgoszcz
+8.55	39.27	ET	Adama					Nazret
+12.60	37.47	ET	Gondar		Gonder
+13.50	39.48	ET	Mekele				Macallè	Mek'ele
+47.12	51.88	KZ	Atyrau	Atyraou
+43.21	27.91	BG	Varna		Warna
+38.05	-84.46	US	Lexington
+9.61	6.56	NG	Minna
+21.38	-77.92	CU	Camagüey
+50.60	36.60	RU	Belgorod			Bélgorod
+-6.93	106.92	ID	Sukabumi
+37.96	-121.29	US	Stockton
+7.70	27.98	SS	Wau
+7.55	6.24	NG	Okene
+36.35	126.92	KR	Asan
+42.46	59.60	UZ	Nukus	Noukous
+39.70	125.91	KP	Kaechon	Kaech'ŏn	Kaech'ŏn	Kaech'ŏn	Kaech'ŏn
+-2.08	29.75	RW	Muhanga		Gitarama	Gitarama	Gitarama	Gitarama
+32.07	73.68	PK	Hafizabad
+12.99	7.60	NG	Katsina
+-23.03	-45.55	BR	Taubaté
+27.74	-97.40	US	Corpus Christi
+-9.48	147.15	PG	Port Moresby			Puerto Moresby
+9.74	118.74	PH	Puerto Princesa
+26.21	127.68	JP	Naha
+10.52	76.21	IN	Thrissur
+6.22	31.55	SS	Bor
+9.18	105.15	VN	Cà Mau				Ca Mau
+33.98	-117.37	US	Riverside
+31.12	74.45	PK	Kasur
+23.25	87.85	IN	Bardhaman				Burdwan	Barddhaman
+-24.19	-65.30	AR	San Salvador de Jujuy
+32.93	73.73	PK	Jhelum		Jhelam
+-33.96	25.60	ZA	Gqeberha	Port Elizabeth		Puerto Elizabeth	Port Elizabeth	Porto Elizabeth
+5.52	5.75	NG	Warri
+-27.78	-64.27	AR	Santiago del Estero
+18.67	78.09	IN	Nizamabad
+27.52	41.68	SA	Ha'il	Haïl		Hail
+25.78	87.47	IN	Purnia
+54.78	32.05	RU	Smolensk
+43.61	3.88	FR	Montpellier
+36.57	53.06	IR	Sari		Sāri	Sarí
+40.64	22.94	GR	Thessaloniki	Thessalonique		Salónica	Salonicco	Salonica
+54.18	45.18	RU	Saransk
+39.10	-84.51	US	Cincinnati
+49.02	8.40	DE	Karlsruhe
+-5.02	32.80	TZ	Tabora
+36.07	-79.79	US	Greensboro
+38.53	125.74	KP	Sariwon	Sariwŏn	Sariwŏn	Sariwŏn
+29.15	75.74	IN	Hisar
+47.07	15.44	AT	Graz
+51.96	7.63	DE	Münster
+10.22	-64.62	VE	Puerto La Cruz	Puerto la Cruz				Puerto la Cruz
+-5.82	13.48	CD	Matadi
+-6.07	-49.90	BR	Parauapebas
+54.90	23.93	LT	Kaunas
+33.99	51.44	IR	Kashan	Kachan	Kaschan
+39.72	140.10	JP	Akita
+40.44	-80.00	US	Pittsburgh
+30.57	31.50	EG	Zagazig			Zaqaziq
+-10.18	-48.33	BR	Palmas
+48.37	10.90	DE	Augsburg	Augsbourg		Augsburgo	Augusta	Augsburgo
+38.63	-90.20	US	St. Louis	Saint-Louis		San Luis	Saint Louis
+2.45	-76.61	CO	Popayán
+55.44	65.34	RU	Kurgan	Kourgan		Kurgán
+-27.45	-58.99	AR	Resistencia					Resistência
+54.98	-1.61	GB	Newcastle upon Tyne
+7.05	38.47	ET	Hawaasa	Hawassa	Awasa	Awasa	Auasa	Awassa
+7.45	125.81	PH	Tagum			Tágum
+35.95	39.01	SY	Raqqa			Al Raqa	Al-Raqqa
+32.93	72.86	PK	Chakwal
+38.76	30.54	TR	Afyonkarahisar					Afioncaraquissar
+-14.43	28.45	ZM	Kabwe
+-38.72	-62.27	AR	Bahía Blanca
+24.09	38.06	SA	Yanbu		Yanbu’ al-Bahr		Yanbuʿ	Iambo
+-6.89	109.68	ID	Pekalongan
+17.49	44.13	SA	Najran		Nadschran	Naŷrán		Najrã
+28.10	-15.41	ES	Las Palmas de Gran Canaria
+26.22	50.58	BH	Manama
+-17.97	-67.12	BO	Oruro
+3.75	8.77	GQ	Malabo
+-33.05	-71.62	CL	Valparaíso
+37.50	15.09	IT	Catania	Catane				Catânia
+23.45	91.20	BD	Cumilla	Comilla	Kumilla
+-0.88	131.26	ID	Sorong
+24.15	47.31	SA	Al-Kharj	al-Sih	Al-Chardsch
+5.84	-5.36	CI	Divo
+26.72	88.42	IN	Siliguri		Shiliguri			Shiliguri
+-12.20	15.86	AO	Bailundo
+25.75	89.24	BD	Rangpur
+-0.33	31.73	UG	Masaka
+48.57	7.75	FR	Strasbourg		Straßburg	Estrasburgo	Strasburgo	Estrasburgo
+23.73	92.72	IN	Aizawl
+60.94	76.59	RU	Nizhnevartovsk	Nijnevartovsk	Nischnewartowsk	Nizhnevártovsk	Nižnevartovsk
+41.65	-4.73	ES	Valladolid
+43.31	45.70	RU	Grozny		Grosny	Grozni	Groznyj	Grózni
+27.39	79.58	IN	Farrukhabad
+61.22	-149.89	US	Anchorage
+60.39	5.32	NO	Bergen
+40.81	-96.68	US	Lincoln
+-5.37	-49.12	BR	Marabá
+35.55	6.17	DZ	Batna
+39.75	141.27	JP	Morioka
+53.13	23.17	PL	Białystok
+37.88	-4.78	ES	Córdoba
+1.86	9.77	GQ	Bata
+18.44	79.13	IN	Karimnagar
+16.48	97.63	MM	Mawlamyine	Moulmein	Mawlamyaing	Mawlamyaing	Moulmein	Moulmein
+0.52	35.28	KE	Eldoret
+52.95	-1.15	GB	Nottingham
+-38.95	-68.06	AR	Neuquén
+40.39	71.79	UZ	Fergana	Ferghana	Fargʻona	Ferganá
+50.08	8.24	DE	Wiesbaden
+36.19	5.41	DZ	Sétif					Setif
+-3.27	-79.97	EC	Machala
+16.70	74.47	IN	Ichalkaranji
+11.72	-70.18	VE	Punto Fijo
+13.65	79.42	IN	Tirupati		Tirumala Tirupati
+16.77	94.73	MM	Pathein
+51.49	31.29	UA	Chernihiv	Tchernihiv	Tschernihiw	Cherníhiv	Černihiv	Chernigov
+9.30	-75.40	CO	Sincelejo
+46.77	23.59	RO	Cluj-Napoca
+-10.68	35.65	TZ	Songea
+13.63	25.35	SD	Al-Fashir	El Fasher	Al-Faschir	El Fasher
+-18.06	-70.25	PE	Tacna
+-7.21	-39.31	BR	Juazeiro do Norte
+7.77	-72.23	VE	San Cristóbal
+30.21	74.95	IN	Bathinda
+19.83	75.88	IN	Jalna
+-25.54	-54.59	BR	Foz do Iguaçu
+56.63	47.90	RU	Yoshkar-Ola	Iochkar-Ola	Joschkar-Ola	Yoshkar-Olá	Joškar-Ola	Iochkar-Ola
+-29.68	-53.81	BR	Santa Maria
+46.05	14.51	SI	Ljubljana			Liubliana	Lubiana	Liubliana
+37.76	140.47	JP	Fukushima
+14.41	-16.96	SN	M'Bour	M'bour	M'bour
+17.34	96.50	MM	Bago	Pégou		Pegu	Pegu	Pegu
+49.59	34.55	UA	Poltava		Poltawa
+49.84	18.29	CZ	Ostrava
+24.60	80.83	IN	Satna
+32.82	35.00	IL	Haifa	Haïfa
+-38.74	-72.59	CL	Temuco
+-14.07	-75.73	PE	Ica
+19.22	-70.53	DO	La Vega	Concepción de La Vega	Concepción de la Vega		Concepción de la Vega	Concepción de la Vega
+30.30	71.93	PK	Khanewal
+37.87	127.73	KR	Chuncheon
+40.78	30.40	TR	Adapazarı
+40.08	29.51	TR	İnegöl
+39.77	64.43	UZ	Bukhara	Boukhara	Buchara	Bujará		Bucara
+-22.52	-44.10	BR	Volta Redonda
+-11.21	13.84	AO	Sumbe
+34.77	72.36	PK	Mingora
+0.44	33.21	UG	Jinja
+46.64	32.62	UA	Kherson		Cherson	Jersón	Cherson
+-22.50	-43.18	BR	Petrópolis
+-2.68	118.89	ID	Mamuju
+42.89	-78.88	US	Buffalo			Búfalo
+50.25	19.00	PL	Katowice
+2.96	99.06	ID	Pematangsiantar	Pematang Siantar	Pematang Siantar
+53.62	55.96	RU	Sterlitamak
+50.83	-0.15	GB	Brighton and Hove	Brighton et Hove		Brighton & Hove	Brighton & Hove
+6.13	-5.93	CI	Gagnoa
+9.58	41.87	ET	Dire Dawa				Dire Daua
+-15.49	-70.13	PE	Juliaca
+-27.37	-55.90	AR	Posadas
+-6.87	109.14	ID	Tegal
+43.86	18.41	BA	Sarajevo
+35.98	126.71	KR	Gunsan
+38.87	65.80	UZ	Qarshi	Karchi			Karshi
+49.42	27.00	UA	Khmelnytskyi	Khmelnytskyï	Chmelnyzkyj	Jmelnitski	Chmel'nyc'kyj
+23.32	75.07	IN	Ratlam
+34.76	127.66	KR	Yeosu
+41.15	-8.61	PT	Porto			Oporto
+38.03	125.72	KP	Haeju
+34.72	136.51	JP	Tsu
+-5.53	-47.48	BR	Imperatriz
+5.78	-6.59	CI	Soubré
+51.05	3.73	BE	Ghent	Gand	Gent	Gante	Gand	Gante
+47.16	27.59	RO	Iași
+44.85	65.50	KZ	Kyzylorda		Qysylorda		Qyzylorda	Qyzylorda
+50.91	-1.40	GB	Southampton
+41.65	-83.54	US	Toledo
+36.37	140.47	JP	Mito
+4.42	-7.35	CI	Tabou
+43.07	-89.38	US	Madison
+49.44	32.06	UA	Cherkasy	Tcherkassy	Tscherkassy		Čerkasy	Tcherkássi
+40.55	34.95	TR	Çorum					Chorum
+21.19	81.28	IN	Durg
+26.00	63.05	PK	Turbat
+23.97	91.11	BD	Brahmanbaria
+24.82	93.95	IN	Imphal	Imphāl		Imfal
+44.84	-0.58	FR	Bordeaux			Burdeos		Bordéus
+50.37	-4.14	GB	Plymouth
+24.01	97.86	CN	Ruili
+13.50	7.10	NE	Maradi
+51.20	6.43	DE	Mönchengladbach
+14.68	77.60	IN	Ananthapuram	Anantapur	Anantapur	Anantapur	Anantapur	Anantapur
+37.76	38.28	TR	Adıyaman					Adeiamane
+18.40	76.57	IN	Latur
+39.42	29.98	TR	Kütahya					Cutáquia
+19.12	-72.70	HT	Saint-Marc			San Marcos
+-18.85	-41.95	BR	Governador Valadares
+52.14	-106.66	CA	Saskatoon
+37.45	138.86	JP	Nagaoka
+34.67	3.25	DZ	Djelfa		El Djelfa
+50.91	34.80	UA	Sumy	Soumy
+11.39	-69.68	VE	Coro
+48.29	25.93	UA	Chernivtsi	Tchernivtsi	Czernowitz	Chernivetsi	Černivci
+-19.87	47.03	MG	Antsirabe
+20.78	97.04	MM	Taunggyi
+32.38	48.41	IR	Dezful	Dezfoul
+-5.19	-37.34	BR	Mossoró
+-26.18	-58.18	AR	Formosa
+-0.61	30.66	UG	Mbarara City	Mbarara	Mbarara	Mbarara	Mbarara	Mbarara
+36.21	58.80	IR	Nishapur		Nischapur
+52.03	-0.77	GB	Milton Keynes
+39.53	-119.81	US	Reno
+1.67	101.45	ID	Dumai
+-22.22	-54.81	BR	Dourados
+41.08	-85.14	US	Fort Wayne
+-16.47	-54.64	BR	Rondonópolis
+44.17	28.64	RO	Constanța			Constanza	Costanza	Constança
+50.78	6.08	DE	Aachen	Aix-la-Chapelle		Aquisgrán	Aquisgrana
+34.43	70.45	AF	Jalalabad		Dschalalabad	Yalalabad
+39.87	79.07	CN	Tumxuk	Tumushuke		Tumshuke		Tumshuke
+26.24	68.41	PK	Nawabshah
+27.15	-13.20	MA	Laayoune	Laâyoune	El Aaiún	El Aaiún	El Ayun	El Aaiún
+44.72	37.77	RU	Novorossiysk	Novorossiïsk	Noworossijsk	Novorosíisk	Novorossijsk	Novorossisk
+-34.43	150.88	AU	Wollongong
+23.48	120.45	TW	Chiayi City	Chiayi	Chiayi	Chiayi	Chiayi	Chiayi
+50.25	28.66	UA	Zhytomyr	Jytomyr	Schytomyr	Zhitómir	Žytomyr	Jitomir
+36.06	136.22	JP	Fukui
+35.92	74.31	PK	Gilgit
+25.56	84.67	IN	Arrah
+31.33	-110.95	MX	Heroica Nogales	Nogales	Nogales		Nogales	Nogales
+-2.80	33.98	TZ	Bariadi
+45.26	19.83	RS	Novi Sad
+53.74	-0.33	GB	Kingston upon Hull	Kingston-upon-Hull
+8.00	124.28	PH	Marawi			Marahui
+11.24	125.00	PH	Tacloban
+32.38	15.09	LY	Misrata			Misurata	Misurata	Misratah
+37.85	27.85	TR	Aydın			Aydin		Aidim
+53.21	63.62	KZ	Kostanay	Kostanaï	Qostanai	Kostanái	Qostanay	Qostanay
+24.20	90.47	BD	Sreepur
+36.74	69.53	AF	Taloqan	Tâloqân
+16.03	-16.50	SN	Saint-Louis			Saint Louis
+53.00	-2.18	GB	Stoke-on-Trent
+37.75	39.32	TR	Siverek
+24.75	90.42	BD	Mymensingh		Maimansingh			Maimanxim
+36.90	7.77	DZ	Annaba
+36.10	-80.26	US	Winston-Salem
+33.59	-101.84	US	Lubbock
+43.45	-80.48	CA	Kitchener
+48.33	38.09	UA	Horlivka		Horliwka	Jórlivka
+-29.10	26.22	ZA	Bloemfontein
+-9.41	-40.50	BR	Juazeiro
+52.92	-1.48	GB	Derby
+45.44	10.99	IT	Verona	Vérone
+61.50	23.76	FI	Tampere
+27.51	-99.51	US	Laredo
+5.33	103.14	MY	Kuala Terengganu					Kuala Terenggan
+-12.54	27.87	ZM	Chingola
+-15.20	12.15	AO	Moçâmedes				Namibe
+52.72	41.45	RU	Tambov		Tambow
+34.07	134.55	JP	Tokushima
+-22.02	-47.89	BR	São Carlos
+38.37	34.03	TR	Aksaray					Acsarai
+26.17	32.72	EG	Qena		Qina	Quena		Qina
+52.27	10.52	DE	Brunswick		Braunschweig		Braunschweig	Brunsvique
+28.04	76.11	IN	Narnaul
+15.50	80.05	IN	Ongole
+40.53	70.94	UZ	Qoʻqon	Kokand		Kokand	Kokand	Kokand
+27.22	77.49	IN	Bharatpur	Bhâratpur
+37.08	36.25	TR	Osmaniye					Osmanie
+25.42	86.13	IN	Begusarai
+40.97	126.60	KP	Kanggye
+41.77	140.73	JP	Hakodate
+54.32	10.14	DE	Kiel
+36.59	36.17	TR	İskenderun	Alexandrette		Alejandreta	Alessandretta
+33.35	43.78	IQ	Fallujah	Falloujah	Falludscha	Faluya	Falluja	Falluja
+45.76	21.23	RO	Timișoara
+13.99	-89.56	SV	Santa Ana
+36.55	52.68	IR	Babol
+24.15	-110.31	MX	La Paz
+32.76	21.75	LY	Al Bayda	El Beïda	al-Baida	Al Baida	Beida	Al Bayda'
+10.56	34.28	SD	Kurmuk
+47.13	37.56	UA	Mariupol	Marioupol		Mariúpol	Mariupol'
+9.32	-70.60	VE	Valera
+28.61	77.21	IN	New Delhi		Neu-Delhi	Nueva Delhi	Nuova Delhi	Nova Deli
+29.92	73.88	IN	Sri Ganganagar				Ganganagar
+45.44	12.33	IT	Venice	Venise	Venedig	Venecia	Venezia	Veneza
+19.84	-90.54	MX	Campeche			San Francisco de Campeche	San Francisco de Campeche
+49.59	117.45	CN	Manzhouli		Manjur
+-2.21	113.92	ID	Palangka Raya	Palangkaraya		Palangkaraya	Palangkaraya
+34.85	128.59	KR	Geoje
+50.81	-1.09	GB	Portsmouth
+8.57	-71.18	VE	Mérida
+2.30	111.82	MY	Sibu
+37.77	30.55	TR	Isparta					Esparta
+22.41	-79.95	CU	Santa Clara
+50.83	12.92	DE	Chemnitz
+38.26	140.34	JP	Yamagata
+51.62	-3.95	GB	Swansea
+36.08	140.08	JP	Tsukuba
+-22.37	-41.79	BR	Macaé
+38.26	-85.75	US	Louisville
+35.85	129.22	KR	Gyeongju
+-15.76	-48.28	BR	Águas Lindas de Goiás
+50.62	26.25	UA	Rivne		Riwne
+52.13	11.64	DE	Magdeburg	Magdebourg		Magdeburgo	Magdeburgo	Magdeburgo
+-34.67	-58.73	AR	Merlo
+-1.05	-80.45	EC	Portoviejo
+51.43	5.48	NL	Eindhoven
+36.21	57.68	IR	Sabzevar		Sabsevar
+11.59	37.39	ET	Bahir Dar	Baher Dar			Bahar Dar
+25.39	97.39	MM	Myitkyina
+13.09	109.31	VN	Tuy Hòa				Tuy Hoa	Tuy Hoa
+33.18	129.72	JP	Sasebo
+26.48	87.28	NP	Biratnagar
+-3.84	32.60	TZ	Kahama
+7.41	-7.55	CI	Man
+-19.47	-44.25	BR	Sete Lagoas
+9.36	-79.90	PA	Colón City	Colón	Colón	Ciudad de Colón	Colón	Colón
+55.63	51.82	RU	Nizhnekamsk	Nijnekamsk	Nischnekamsk		Nižnekamsk
+40.84	31.16	TR	Düzce
+-22.21	-49.95	BR	Marília
+-6.48	-76.37	PE	Tarapoto
+47.23	38.90	RU	Taganrog
+42.87	130.36	CN	Hunchun
+36.24	137.97	JP	Matsumoto
+-19.12	33.45	MZ	Chimoio
+29.66	94.36	CN	Nyingchi	préfecture de Nyingchi			Prefettura di Nyingchi
+11.01	124.61	PH	Ormoc
+-22.88	-42.02	BR	Cabo Frio			Cabo Frío
+47.99	7.85	DE	Freiburg im Breisgau	Fribourg-en-Brisgau		Friburgo de Brisgovia	Friburgo in Brisgovia
+50.63	3.06	FR	Lille				Lilla
+48.92	24.71	UA	Ivano-Frankivsk		Iwano-Frankiwsk		Ivano-Frankivs'k
+53.22	6.57	NL	Groningen	Groningue		Groninga	Groninga	Groninga
+36.85	-76.29	US	Norfolk
+45.65	25.61	RO	Brașov
+36.47	52.35	IR	Amol
+23.60	89.84	BD	Faridpur
+39.76	126.31	KP	Tokchon	Tŏkch'ŏn	Tŏkch’ŏn
+25.53	69.01	PK	Mirpur Khas
+18.22	42.50	SA	Abha
+28.08	30.75	EG	Minya	Al-Minya	Al-Minya	Menia
+-24.66	25.91	BW	Gaborone
+-29.68	-51.13	BR	Novo Hamburgo
+51.22	51.37	KZ	Oral	Oural
+43.61	-116.24	US	Boise
+33.23	-8.52	MA	El Jadida			El-Yadida
+41.65	41.64	GE	Batumi	Batoumi
+13.80	8.99	NE	Zinder
+5.55	95.32	ID	Banda Aceh					Banda Achém
+32.63	51.37	IR	Najafabad	Nadjafabad
+-3.40	29.14	CD	Uvira
+20.38	-76.64	CU	Bayamo
+6.81	-58.15	GY	Georgetown
+33.90	48.75	IR	Borujerd	Boroudjerd	Borudscherd	Boruyerd	Borūjerd
+-9.75	-36.65	BR	Arapiraca
+61.78	34.35	RU	Petrozavodsk		Petrosawodsk			Petrozavódseque
+4.41	114.01	MY	Miri
+-4.58	30.10	TZ	Kasulu
+23.02	91.40	BD	Feni
+6.48	2.62	BJ	Porto-Novo			Porto Novo		Porto Novo
+44.33	23.82	RO	Craiova
+-7.43	109.24	ID	Purwokerto
+7.96	-11.74	SL	Bo
+13.48	-88.18	SV	San Miguel					San Miguel de la Frontera
+-4.88	29.63	TZ	Kigoma
+30.81	73.46	PK	Okara
+32.59	73.49	PK	Mandi Bahauddin
+33.26	130.30	JP	Saga
+-35.43	-71.67	CL	Talca
+0.49	29.47	CD	Beni
+30.34	48.30	IR	Abadan			Abadán
+-34.17	-70.74	CL	Rancagua
+-20.14	-44.88	BR	Divinópolis
+39.10	63.57	TM	Türkmenabat
+0.90	108.98	ID	Singkawang		Kota Singkawang
+1.72	44.77	SO	Merca	Merka	Merka
+25.77	73.32	IN	Pali
+42.32	-83.04	CA	Windsor
+40.98	37.88	TR	Ordu
+47.66	-117.42	US	Spokane
+37.47	57.33	IR	Bojnord	Bojnourd	Bodschnurd		Bojnurd
+38.68	29.40	TR	Uşak					Uxaque
+18.12	83.42	IN	Vizianagaram
+34.39	-118.54	US	Santa Clarita
+10.94	108.16	VN	Phan Thiết			Phan Thiet		Phan Thiet
+20.14	-75.21	CU	Guantánamo
+25.08	-77.34	BS	Nassau			Nasáu
+34.44	35.83	LB	Tripoli			Trípoli		Trípoli
+51.56	5.09	NL	Tilburg	Tilbourg				Tilburgo
+30.45	-91.18	US	Baton Rouge
+42.67	21.17	XK	Pristina				Priština
+43.30	68.27	KZ	Turkistan	Turkestan	Türkistan	Turkestan		Turquestão
+48.52	34.61	UA	Kamyanske	Kamianske	Kamjanske	Kamianské	Kam"jans'ke	Kamianske
+37.54	-77.44	US	Richmond
+50.45	-104.62	CA	Regina
+51.48	11.97	DE	Halle	Halle-sur-Saale
+17.55	-99.50	MX	Chilpancingo			Chilpancingo de los Bravo	Chilpancingo de los Bravo	Chilpancingo de los Bravo
+-17.80	-50.93	BR	Rio Verde
+-22.13	-51.39	BR	Presidente Prudente
+1.37	99.27	ID	Padangsidimpuan	Padang Sidempuan	Padang Sidempuan	Padang Sidempuan	Padang Sidempuan
+49.57	25.60	UA	Ternopil			Ternópil	Ternopil'
+22.70	72.87	IN	Nadiad
+-18.16	49.41	MG	Toamasina	Tamatave
+13.04	8.32	NG	Daura
+-18.97	32.67	ZW	Mutare
+21.58	-78.28	CU	Carlos Manuel de Céspedes				Carlos Manuel de Cespedes
+37.97	34.68	TR	Niğde					Nide
+-22.75	-42.86	BR	Itaboraí
+20.64	-105.22	MX	Puerto Vallarta
+-27.10	-52.62	BR	Chapecó
+19.29	-99.65	MX	Toluca			Toluca de Lerdo
+-11.86	-55.50	BR	Sinop
+5.87	-55.17	SR	Paramaribo
+-14.79	-39.05	BR	Ilhéus
+28.97	50.84	IR	Bushehr	Bouchehr	Buschehr
+-23.55	-46.93	BR	Itapevi
+-7.75	113.22	ID	Probolinggo
+25.86	-80.29	US	Hialeah
+10.79	79.14	IN	Thanjavur	Tanjavûr
+36.29	139.38	JP	Ōta-shi	Ōta	Ōta	Ōta	Ōta	Ōta
+40.51	141.49	JP	Hachinohe
+58.52	31.28	RU	Veliky Novgorod	Novgorod	Weliki Nowgorod	Nóvgorod	Velikij Novgorod
+54.86	69.14	KZ	Petropavl		Petropawl
+11.54	-72.91	CO	Riohacha
+51.90	-8.47	IE	Cork
+-8.55	125.58	TL	Dili					Díli
+48.72	21.25	SK	Košice
+12.44	98.60	MM	Myeik	Mergui	Mergui		Mergui
+23.84	80.39	IN	Katni				Murwara	Murwara
+36.40	94.90	CN	Golmud
+8.57	-10.13	GN	Guéckédougou	Guéckédou	Guéckédou	Gueckedou	Guéckédou	Gueckedou
+30.35	73.40	PK	Pakpattan
+-16.25	-47.95	BR	Luziânia
+-5.07	39.10	TZ	Tanga
+6.73	-7.34	CI	Duékoué
+10.34	-68.75	VE	San Felipe
+-34.93	-57.95	AR	La Plata
+24.75	67.92	PK	Thatta
+48.51	32.27	UA	Kropyvnytskyi	Kropyvnytskyï	Kropywnyzkyj	Kropyvnytsky	Kropyvnyc'kyj	Kropivnitskiy
+47.25	-122.45	US	Tacoma
+28.28	68.45	PK	Jacobabad			Yacobabad
+24.34	56.73	OM	Sohar		Suhar			Soar
+61.67	50.82	RU	Syktyvkar		Syktywkar	Siktivkar
+37.14	42.68	IQ	Zakho		Zaxo
+-2.10	106.10	ID	Pangkal Pinang
+1.45	125.20	ID	Bitung
+40.69	-73.33	US	Babylon
+45.43	28.06	RO	Galați
+0.13	29.30	CD	Butembo
+14.91	-92.26	MX	Tapachula de Córdova y Ordóñez	Tapachula	Tapachula		Tapachula	Tapachula
+-36.83	-73.05	CL	Concepción
+65.01	25.47	FI	Oulu
+50.98	11.03	DE	Erfurt			Érfurt
+18.46	-69.31	DO	San Pedro de Macorís
+53.87	10.69	DE	Lübeck				Lubecca
+6.12	100.37	MY	Alor Setar
+-13.16	-74.22	PE	Ayacucho					Aiacucho
+-41.29	174.78	NZ	Wellington
+38.19	15.55	IT	Messina	Messine		Mesina
+50.75	25.32	UA	Lutsk	Loutsk	Luzk		Luc'k
+51.30	37.84	RU	Stary Oskol			Stari Oskol	Staryj Oskol	Stari Oskol
+31.54	35.10	PS	Hebron	Hébron		Hebrón		Hebrom
+49.06	33.40	UA	Kremenchuk	Krementchouk	Krementschuk		Kremenčuk
+-34.62	-68.34	AR	San Rafael
+34.71	-86.59	US	Huntsville
+31.33	45.29	IQ	Samawah	Samawa	Samawa		Samawa	Samawa
+12.59	-16.27	SN	Ziguinchor
+10.17	-66.88	VE	Cúa
+-28.26	-52.41	BR	Passo Fundo
+52.38	5.23	NL	Almere
+34.79	126.39	KR	Mokpo
+27.26	33.81	EG	Hurghada			Hurgada
+41.59	-93.62	US	Des Moines
+11.32	-5.67	ML	Sikasso
+6.99	-5.74	CI	Bouaflé
+-6.18	35.75	TZ	Dodoma
+8.89	-64.26	VE	El Tigre
+25.38	86.47	IN	Munger
+41.29	28.00	TR	Çerkezköy
+35.20	-0.63	DZ	Sidi Bel Abbès		Sidi bel Abbès	Sidi Bel Abbes	Sidi Bel Abbes
+24.40	90.00	BD	Tangail
+27.73	30.84	EG	Mallawi		Mallawī
+25.63	88.65	BD	Dinajpur
+48.31	14.29	AT	Linz
+-29.41	-66.86	AR	La Rioja					Rioja
+-28.68	-49.37	BR	Criciúma
+43.17	-77.61	US	Rochester
+46.20	6.15	CH	Geneva	Genève	Genf	Ginebra	Ginevra	Genebra
+37.02	127.88	KR	Chungju
+9.98	122.82	PH	Kabankalan			Cabancalán
+13.13	123.73	PH	Legazpi
+60.45	22.27	FI	Turku
+23.17	89.22	BD	Jashore	Jessore	Jessore		Jessore	Jessore
+-1.30	-47.92	BR	Castanhal
+35.07	-78.92	US	Fayetteville
+10.47	-68.02	VE	Puerto Cabello
+45.41	11.87	IT	Padua	Padoue			Padova	Pádua
+31.25	34.79	IL	Beersheba	Beer-Sheva	Be’er Scheva	Beerseba	Be'er Sheva	Bersebá
+49.80	30.12	UA	Bila Tserkva		Bila Zerkwa	Belaya Tserkov	Bila Cerkva
+10.47	-66.54	VE	Guarenas
+-21.21	-50.43	BR	Araçatuba
+53.95	-1.08	GB	York					Iorque
+-3.30	102.86	ID	Lubuk Linggau	Lubuklinggau		Lubuklinggau	Lubuklinggau
+19.98	-102.28	MX	Zamora de Hidalgo	Zamora	Zamora
+14.83	-91.52	GT	Quetzaltenango
+22.33	87.32	IN	Kharagpur
+22.11	95.14	MM	Monywa
+10.36	77.97	IN	Dindigul
+-33.30	-66.34	AR	San Luis					São Luiz
+37.76	128.90	KR	Gangneung
+31.42	31.82	EG	Damietta	Damiette	Damiette	Damieta		Damieta
+31.10	77.17	IN	Shimla
+42.27	-71.80	US	Worcester
+7.83	123.44	PH	Pagadian			Pagadían
+-14.55	40.68	MZ	Nacala					Nacala Porto
+25.00	88.15	IN	Malda	English Bazar	English Bazar	English Bazar	English Bazar
+54.08	12.13	DE	Rostock
+27.28	-80.36	US	Port St. Lucie	Port Sainte-Lucie
+50.81	19.12	PL	Częstochowa
+18.89	-96.93	MX	Córdoba
+34.85	5.73	DZ	Biskra
+31.13	33.80	EG	Arish	El-Arich	Al-Arisch	El Arish	Al-Arish	Alarixe
+-6.34	31.07	TZ	Mpanda
+0.78	127.37	ID	Ternate	Kota Ternate
+53.15	29.23	BY	Babruysk	Babrouïsk	Babrujsk	Babruisk	Babrujsk
+40.98	27.52	TR	Tekirdağ					Tequirda
+16.71	81.10	IN	Eluru
+32.87	59.22	IR	Birjand		Birdschand	Biryand
+-3.99	-79.20	EC	Loja
+30.15	72.68	PK	Burewala			Burevala
+-7.37	108.53	ID	Banjar
+-22.28	-42.53	BR	Nova Friburgo
+24.48	86.70	IN	Deoghar
+-3.69	-40.34	BR	Sobral
+0.92	104.46	ID	Tanjungpinang		Tanjung Pinang	Tanjung Pinang	Tanjung Pinang
+12.79	8.79	NG	Baure
+22.89	-109.92	MX	Cabo San Lucas
+34.74	-92.29	US	Little Rock
+-7.77	35.69	TZ	Iringa
+47.53	21.64	HU	Debrecen
+25.70	32.64	EG	Luxor	Louxor
+-18.48	-70.32	CL	Arica
+20.97	-76.95	CU	Las Tunas				Victoria de Las Tunas
+34.19	-119.18	US	Oxnard
+-45.87	-67.50	AR	Comodoro Rivadavia
+6.50	124.85	PH	Koronadal
+35.47	133.05	JP	Matsue
+3.30	117.63	ID	Tarakan
+51.42	21.15	PL	Radom
+31.59	64.37	AF	Lashkar Gah		Laschkar Gah
+10.59	14.32	CM	Maroua
+-7.16	-78.52	PE	Cajamarca
+41.82	59.98	TM	Daşoguz
+19.80	85.82	IN	Puri	Purî
+22.03	88.06	IN	Haldia
+10.65	-14.62	GN	Kamsar
+33.52	-86.81	US	Birmingham
+57.15	-2.10	GB	Aberdeen
+32.37	-86.30	US	Montgomery
+-11.11	-77.61	PE	Huacho
+35.20	-101.85	US	Amarillo
+-33.12	-64.35	AR	Río Cuarto
+44.80	10.33	IT	Parma	Parme
+5.03	118.34	MY	Lahad Datu
+29.45	55.68	IR	Sirjan	Sirdjan	Sirdschan
+40.48	-3.36	ES	Alcalá de Henares
+42.96	-85.67	US	Grand Rapids
+38.55	44.96	IR	Khoy		Choy			Choi
+63.44	10.40	NO	Trondheim
+40.28	69.63	TJ	Khujand	Khodjent	Chudschand	Juyand	Huçand
+45.65	13.77	IT	Trieste		Triest
+0.54	123.06	ID	Gorontalo		Kota Gorontalo
+28.90	78.47	IN	Amroha
+-4.55	39.12	KE	Lunga Lunga
+53.01	18.60	PL	Toruń			Torún
+22.70	85.63	IN	Chakradharpur
+28.78	76.13	IN	Bhiwani
+-42.88	147.32	AU	Hobart
+42.34	130.38	KP	Rason	Rasŏn	Rasŏn	Rasŏn	Rasŏn
+51.32	9.50	DE	Kassel	Cassel
+-9.93	-76.24	PE	Huánuco
+29.15	71.26	PK	Ahmedpur East	Ahmedpur Sharqia	Ahmadpur East			Ahmadpur East
+21.58	92.02	BD	Cox's Bazar		Cox’s Bazar
+30.44	-84.28	US	Tallahassee
+52.63	1.29	GB	Norwich
+37.23	39.77	TR	Viranşehir			Viransehir
+50.04	22.00	PL	Rzeszów			Resovia	Resovia
+9.56	-69.20	VE	Acarigua
+16.69	98.51	MM	Myawaddy
+50.85	4.35	BE	Brussels	Bruxelles	Brüssel	Bruselas	Bruxelles	Bruxelas
+-29.90	-71.25	CL	La Serena
+33.20	-96.63	US	McKinney
+50.64	5.57	BE	Liège		Lüttich	Lieja	Liegi
+24.10	88.25	IN	Berhampore	Baharampur	Baharampur	Baharampur	Baharampur
+-7.63	111.53	ID	Kota Madiun
+30.38	76.77	IN	Ambala
+8.16	125.13	PH	Malaybalay
+21.02	-101.26	MX	Guanajuato
+35.40	8.12	DZ	Tébessa		Tebessa
+7.89	-67.47	VE	San Fernando de Apure
+33.64	46.42	IR	Ilam
+26.63	-81.98	US	Cape Coral			Cabo Coral
+52.57	-0.24	GB	Peterborough
+26.56	31.69	EG	Sohag			Suhag
+34.18	131.47	JP	Yamaguchi
+36.52	46.21	IR	Bukan
+41.40	128.18	KP	Hyesan
+14.64	-89.99	GT	Jalapa
+9.04	-69.75	VE	Guanare
+43.55	-96.73	US	Sioux Falls
+29.80	72.86	PK	Chishtian
+1.61	-75.61	CO	Florencia
+22.68	120.49	TW	Pingtung City	Pingtung	Pingtung	Pingtung	Pingtung
+-20.21	-70.15	PE	Iquique
+18.64	-91.84	MX	Ciudad del Carmen
+36.47	2.83	DZ	Blida
+41.82	-71.41	US	Providence
+35.96	-83.92	US	Knoxville
+8.92	-67.43	VE	Calabozo
+41.07	-81.52	US	Akron
+32.33	50.86	IR	Shahr-e Kord	Shahre kord	Schahr-e Kord		Shahrekord	Shahrekord
+16.73	77.98	IN	Mahabubnagar	Mahbubnagar	Mahbubnagar	Mahbubnagar	Mahbubnagar	Mahbubnagar
+19.75	-72.20	HT	Cap-Haïtien			Cabo Haitiano		Cabo Haitiano
+5.10	-1.25	GH	Cape Coast					Cabo Corso
+7.32	13.58	CM	Ngaoundéré			Ngaoundere
+39.69	125.21	KP	Chongju		Chŏngju
+-19.59	-65.75	BO	Potosí
+42.50	27.47	BG	Burgas	Bourgas
+35.26	139.15	JP	Odawara
+22.41	-83.67	CU	Pinar del Río
+7.88	-11.18	SL	Kenema
+23.25	69.67	IN	Bhuj
+36.51	40.74	SY	Hasakah	Hassaké	Al-Hasaka	Hasaka	Al-Hasaka	Hasaca
+-3.43	104.24	ID	Prabumulih
+51.59	4.78	NL	Breda	Bréda
+-20.21	-70.15	CL	Iquique
+49.74	13.38	CZ	Plzeň	Pilsen	Pilsen	Pilsen
+11.13	39.63	ET	Dessie		Dese	Dese	Dessiè
+12.07	124.59	PH	Calbayog			Calbáyog
+32.51	-93.76	US	Shreveport
+35.49	134.22	JP	Tottori
+37.15	138.24	JP	Jōetsu-shi	Jōetsu	Jōetsu	Jōetsu	Jōetsu	Joetsu
+35.66	138.57	JP	Kofu	Kōfu	Kōfu	Kōfu	Kōfu	Kōfu
+30.73	-88.05	US	Mobile
+42.23	20.74	XK	Prizren
+39.84	33.51	TR	Kırıkkale					Querecale
+-28.47	-65.78	AR	San Fernando del Valle de Catamarca
+50.87	20.63	PL	Kielce
+25.93	-97.48	US	Brownsville
+43.36	-5.84	ES	Oviedo City	Oviedo	Oviedo	Oviedo	Oviedo	Oviedo
+-7.64	112.91	ID	Pasuruan
+27.57	81.60	IN	Bahraich
+-22.92	-46.54	BR	Bragança Paulista
+57.82	28.33	RU	Pskov		Pskow
+51.23	58.47	RU	Orsk
+45.00	41.12	RU	Armavir		Armawir
+11.59	122.75	PH	Roxas City	Roxas	Roxas	Cuidad de Roxas	Roxas	Roxas
+52.40	13.07	DE	Potsdam
+35.58	53.38	IR	Semnan			Semnán
+23.90	90.72	BD	Narsingdi
+44.77	17.19	BA	Banja Luka
+40.73	31.60	TR	Bolu
+44.65	10.93	IT	Modena	Modène		Módena		Módena
+40.47	17.24	IT	Taranto	Tarente	Tarent	Tarento		Tarento
+53.72	91.42	RU	Abakan			Abakán
+37.05	41.22	SY	Qamishli	Qamichli	Qamischli		al-Qamishli	Al-Qamishli
+-19.40	-40.07	BR	Linhares
+39.99	-0.04	ES	Castellón de la Plana	Castelló de la Plana	Castelló de la Plana			Castelló de la Plana
+25.62	88.12	IN	Raiganj
+16.74	-92.64	MX	San Cristóbal de Las Casas		San Cristóbal de las Casas			San Cristóbal de las Casas
+43.65	51.16	KZ	Aktau	Aktaou	Aqtau
+31.82	75.20	IN	Batala
+43.32	21.90	RS	Niš
+47.07	21.92	RO	Oradea
+49.23	7.00	DE	Saarbrücken	Sarrebruck		Sarrebruck
+-16.45	-39.06	BR	Porto Seguro
+51.56	-1.78	GB	Swindon
+-25.39	-51.46	BR	Guarapuava
+46.95	142.73	RU	Yuzhno-Sakhalinsk	Ioujno-Sakhalinsk	Juschno-Sachalinsk	Yuzhno-Sajalinsk	Južno-Sachalinsk	Iujno-Sakhalinsk
+7.15	2.92	NG	Yewa North	Yewa Nord			Egbado North	Yewa-Norte
+41.55	-8.42	PT	Braga
+38.92	27.84	TR	Akhisar
+45.40	-71.90	CA	Sherbrooke
+35.05	-85.27	US	Chattanooga
+52.04	47.78	RU	Balakovo		Balakowo
+28.41	-106.87	MX	Cuauhtémoc				Ciudad Cuauhtémoc	Ciudad Cuauhtémoc
+5.54	-73.36	CO	Tunja
+41.76	-88.30	US	Aurora
+44.94	26.02	RO	Ploiești
+6.20	-1.67	GH	Obuasi
+25.75	82.69	IN	Jaunpur	Jawnpur
+41.67	26.57	TR	Edirne
+-31.39	-58.02	AR	Concordia
+-38.15	144.35	AU	Geelong
+5.18	97.15	ID	Lhokseumawe			Kota Lhokseumawe
+-3.00	120.20	ID	Palopo
+22.91	88.40	IN	Hugli-Chuchura		Hugli-Chunchura		Hooghly-Chinsurah
+-21.53	-64.73	BO	Tarija
+-6.54	107.44	ID	Purwakarta
+52.52	85.17	RU	Biysk	Biïsk	Bijsk	Bisk	Bijsk	Bisk
+35.37	1.32	DZ	Tiaret
+24.90	88.75	BD	Naogaon
+4.47	97.95	ID	Langsa			Kota Langsa
+38.45	-122.70	US	Santa Rosa
+7.67	36.83	ET	Jimma			Jima	Gimma	Jima
+-1.03	-79.45	EC	Quevedo
+49.27	4.03	FR	Reims
+32.22	35.26	PS	Nablus	Naplouse
+-7.38	20.84	AO	Dundo
+2.77	32.31	UG	Gulu City	Gulu	Gulu	Gulu	Gulu	Gulu
+-17.85	25.87	ZM	Livingstone
+9.79	125.50	PH	Surigao City			Surigao	Surigao	Cidade de Surigao
+-1.24	-78.63	EC	Ambato
+-1.67	-78.65	EC	Riobamba
+53.14	8.21	DE	Oldenburg	Oldenbourg		Oldemburgo		Oldemburgo
+32.44	-114.77	MX	San Luis Río Colorado
+33.77	72.37	PK	Attock
+-37.78	175.28	NZ	Hamilton
+47.56	7.59	CH	Basel	Bâle		Basilea	Basilea	Basileia
+36.75	5.06	DZ	Béjaïa		Bejaia	Bugía		Bugia
+24.02	89.30	BD	Pabna
+41.28	31.42	TR	Karadeniz Ereğli	Ereğli
+36.66	65.75	AF	Sheberghan	Chéberghân	Scheberghan	Šibarġan
+44.94	-123.04	US	Salem
+43.90	-78.85	CA	Oshawa
+59.85	17.64	SE	Uppsala			Upsala
+14.95	120.90	PH	Baliwag
+33.21	-117.33	US	Oceanside
+50.29	18.67	PL	Gliwice		Gleiwitz
+28.71	-100.53	MX	Piedras Negras
+41.81	126.91	CN	Linjiang
+10.67	-63.24	VE	Carúpano
+-19.26	146.82	AU	Townsville
+11.75	79.75	IN	Cuddalore	Gondelour
+38.25	21.73	GR	Patras				Patrasso	Pátras
+34.88	-1.32	DZ	Tlemcen			Tremecén
+20.91	-17.05	MR	Nouadhibou			Nuadibú
+24.66	84.44	IN	Deo Town
+45.43	4.39	FR	Saint-Étienne
+4.58	13.68	CM	Bertoua
+35.32	139.55	JP	Kamakura
+-2.95	25.92	CD	Kindu					Quindu
+14.14	-16.08	SN	Kaolack
+17.90	77.55	IN	Bidar	Bîdâr
+-12.15	-44.99	BR	Barreiras
+-34.99	-71.24	CL	Curicó
+33.00	-7.62	MA	Settat
+-5.85	13.05	CD	Boma
+-7.19	-48.21	BR	Araguaína
+22.34	91.83	BD	Chittagong			Chitagón		Chatigão
+33.59	71.44	PK	Kohat
+-7.00	23.45	CD	Mwene-Ditu
+14.30	-90.79	GT	Escuintla
+37.99	-1.13	ES	Murcia
+34.29	48.82	IR	Malayer
+53.78	20.49	PL	Olsztyn
+42.63	141.61	JP	Tomakomai
+53.13	26.02	BY	Baranavichy	Baranavitchy	Baranawitschy	Baránavichi	Baranavičy	Baranavičy
+30.88	29.58	EG	New Borg El Arab	Borg El Arab	Burj al-Arab al-jadida		Nuova Borg El Arab
+16.17	81.13	IN	Machilipatnam					Masulipatão
+0.83	-77.64	CO	Ipiales
+40.57	-105.08	US	Fort Collins
+3.33	99.16	ID	Tebing Tinggi					Tebing Tingi
+-41.47	-72.94	CL	Puerto Montt
+58.05	38.83	RU	Rybinsk			Rýbinsk
+34.58	-118.12	US	Palmdale
+36.78	126.45	KR	Seosan
+-13.86	-40.08	BR	Jequié
+18.49	-88.30	MX	Chetumal
+34.86	137.06	JP	Nishio
+42.34	-3.70	ES	Burgos
+11.87	3.38	BJ	Malanville
+36.07	4.77	DZ	Bordj Bou Arréridj	Bordj Bou Arreridj	Bordj Bou Arreridj		Bordj Bou Arreridj	Bordj Bou Arreridj
+37.18	33.22	TR	Karaman					Caramânia
+40.17	126.27	KP	Huichon	Hŭich'ŏn	Hŭich’ŏn	Hŭich'ŏn
+36.84	-2.46	ES	Almería	Almérie
+-6.29	106.49	ID	Tigaraksa
+17.61	121.73	PH	Tuguegarao
+30.98	41.02	SA	Arar				'Ar'ar
+37.60	61.83	TM	Mary
+36.53	-87.36	US	Clarksville
+49.49	0.11	FR	Le Havre			El Havre
+-0.36	42.55	SO	Kismayo	Kismaayo	Kismaayo	Kismaayo	Chisimaio
+8.15	4.72	NG	Offa
+37.84	41.95	TR	Siirt					Sirte
+52.28	8.04	DE	Osnabrück
+-4.86	-43.36	BR	Caxias
+46.49	-81.01	CA	Greater Sudbury	Grand Sudbury	Sudbury	Gran Sudbury		Sudbury
+39.00	-1.86	ES	Albacete
+2.97	99.80	ID	Tanjungbalai	Kota Tanjung Balai	Tanjung Balai	Kota Tanjung Balai	Tanjung Balai	Kota Tanjung Balai
+42.98	144.38	JP	Kushiro		Kushiro-shi
+42.92	143.20	JP	Obihiro
+31.62	-2.22	DZ	Béchar		Bechar
+-4.82	34.75	TZ	Singida
+23.72	-15.95	MA	Dakhla		Ad-Dakhla	Villa Cisneros
+53.39	-2.60	GB	Warrington
+13.33	74.75	IN	Udupi
+26.78	82.13	IN	Faizabad					Faizabade
+49.82	19.04	PL	Bielsko-Biała		Bielitz-Biala
+35.93	36.63	SY	Idlib	Idleb
+-27.82	-50.33	BR	Lages
+22.15	-80.44	CU	Cienfuegos
+6.73	-3.50	CI	Abengourou
+12.83	79.71	IN	Kanchipuram
+54.90	52.30	RU	Almetyevsk	Almetievsk	Almetjewsk	Almétievsk	Al'met'evsk
+-17.54	-39.74	BR	Teixeira de Freitas
+-36.61	-72.10	CL	Chillán
+-1.51	33.80	TZ	Musoma
+51.98	5.92	NL	Arnhem		Arnheim
+-21.79	-46.56	BR	Poços de Caldas
+36.68	-121.66	US	Salinas
+40.31	36.55	TR	Tokat					Tocate
+30.82	75.17	IN	Moga
+37.89	127.20	KR	Pocheon
+36.87	6.90	DZ	Skikda
+38.50	27.71	TR	Turgutlu
+40.12	67.85	UZ	Jizzakh	Djizak	Jizzax	Yizaj	Jizzax	Jizaque
+37.67	-122.08	US	Hayward
+9.43	-64.47	VE	Anaco
+52.22	6.89	NL	Enschede
+43.11	12.39	IT	Perugia	Pérouse				Perúgia
+45.02	78.37	KZ	Taldyqorğan	Taldykourgan	Taldyqorghan	Taldykorgan	Taldıqorğan	Taldykorgan
+1.02	35.00	KE	Kitale
+-2.90	-41.78	BR	Parnaíba
+37.91	28.32	TR	Nazilli
+6.37	2.08	BJ	Ouidah					Uidá
+22.78	73.62	IN	Godhra
+47.32	5.04	FR	Dijon				Digione
+-5.12	105.30	ID	Metro
+-9.30	14.92	AO	N'dalatando	N'Dalantando	N’dalatando	N'Dalatando
+38.48	28.14	TR	Salihli
+10.95	123.30	PH	Cadiz			Cádiz
+-1.87	-79.98	EC	Daule
+0.13	117.50	ID	Bontang
+-12.14	-38.42	BR	Alagoinhas
+28.49	-16.32	ES	San Cristóbal de La Laguna
+46.75	82.98	CN	Tacheng
+42.27	42.71	GE	Kutaisi	Koutaïssi	Kutaissi
+7.01	125.09	PH	Kidapawan
+43.51	16.44	HR	Split				Spalato
+47.42	40.09	RU	Novocherkassk	Novotcherkassk	Nowotscherkassk	Novocherkask	Novočerkassk
+31.72	131.06	JP	Miyakonojō					Miyakonojo
+17.48	106.60	VN	Đồng Hới					Dong Hoi
+-22.37	-46.94	BR	Mogi Guaçu
+56.40	61.93	RU	Kamensk-Uralsky	Kamensk-Ouralski	Kamensk-Uralski	Kámensk-Uralsky	Kamensk-Ural'skij
+9.59	-5.19	CI	Ferkessédougou					Ferquessedugu
+29.32	-100.95	MX	Ciudad Acuña
+33.33	69.92	AF	Khost		Chost	Jost	Khowst
+12.25	-2.37	BF	Koudougou
+38.89	40.50	TR	Bingöl					Bingol
+14.55	44.40	YE	Dhamar
+33.27	35.20	LB	Tyre	Tyr	Tyros	Tiro	Tiro	Tiro
+-33.33	-60.22	AR	San Nicolás de los Arroyos
+-2.13	-79.59	EC	Milagro
+37.03	35.81	TR	Ceyhan
+19.05	-104.32	MX	Manzanillo
+51.73	75.33	KZ	Ekibastuz	Ekibastouz	Ekibastus		Ekibastūz
+41.47	69.58	UZ	Chirchiq	Tchirtchik
+-18.59	-46.51	BR	Patos de Minas
+7.02	100.47	TH	Hat Yai
+14.92	-23.51	CV	Praia
+47.47	-0.55	FR	Angers
+24.90	89.94	BD	Jamalpur					Jemalpur
+55.71	21.14	LT	Klaipėda
+35.36	136.60	JP	Ōgaki-shi	Ōgaki	Ōgaki	Ōgaki	Ōgaki	Ogaki
+21.69	72.98	IN	Bharuch
+35.17	-2.93	MA	Nador
+-1.72	-48.88	BR	Abaetetuba
+-10.21	31.18	ZM	Kasama
+0.36	-78.13	EC	Ibarra
+31.15	72.68	PK	Gojra			Gorja
+30.46	31.18	EG	Benha	Banha	Banha	Banha	Banha	Banha
+46.25	20.17	HU	Szeged				Seghedino
+-22.46	-68.93	CL	Calama
+39.75	39.49	TR	Erzincan					Erzincã
+-33.97	22.45	ZA	George
+-25.52	-48.51	BR	Paranaguá
+32.84	-83.63	US	Macon
+10.68	105.09	VN	Châu Đốc	Châu Dôc		Chau Doc	Chau Doc
+55.17	59.67	RU	Zlatoust	Zlatooust	Slatoust	Zlatoúst
+11.34	77.73	IN	Erode
+-23.59	-48.05	BR	Itapetininga
+15.79	120.99	PH	San Jose	San José		San José
+44.42	12.20	IT	Ravenna	Ravenne		Ravena		Ravena
+25.88	86.60	IN	Saharsa
+6.10	-3.86	CI	Adzopé
+28.04	82.49	NP	Ghorahi
+45.19	5.73	FR	Grenoble
+49.41	8.69	DE	Heidelberg
+23.52	77.81	IN	Vidisha
+32.27	75.65	IN	Pathankot
+-20.88	55.45	FR	Saint-Denis
+-23.86	35.35	MZ	Maxixe
+0.95	-79.67	EC	Esmeraldas
+43.25	46.58	RU	Khasavyurt	Khassaviourt	Chassawjurt	Jasaviurt	Chasavjurt
+36.16	1.33	DZ	Chlef		Ech Cheliff
+47.80	13.04	AT	Salzburg	Salzbourg		Salzburgo	Salisburgo	Salzburgo
+32.91	70.73	PK	Ghoriwala
+-0.72	8.78	GA	Port-Gentil					Porto Gentil
+39.60	27.02	TR	Edremit
+28.97	79.40	IN	Rudrapur
+40.35	27.97	TR	Bandırma
+27.48	94.90	IN	Dibrugarh
+-8.12	115.08	ID	Singaraja
+32.30	-90.18	US	Jackson
+20.90	70.37	IN	Veraval
+23.98	85.35	IN	Hazaribagh				Hazaribag
+42.43	129.75	KP	Hoeryong	Hoeryŏng	Hoeryŏng	Hoeryŏng
+49.05	-122.33	CA	Abbotsford
+5.40	-6.55	CI	Méagui
+-1.49	29.64	RW	Ruhengeri
+36.57	128.72	KR	Andong
+38.62	34.71	TR	Nevşehir					Nevexequir
+31.11	-97.73	US	Killeen
+-32.92	151.75	AU	Newcastle
+-16.16	33.59	MZ	Tete
+35.85	-86.39	US	Murfreesboro
+40.08	128.25	KP	Sinpo					Sinp'o
+-22.23	-45.93	BR	Pouso Alegre
+41.38	33.78	TR	Kastamonu					Castamonu
+43.43	39.92	RU	Adlersky City District	raïon d'Adler		Distrito de Ádler	Distretto di Adler
+43.55	10.32	IT	Livorno	Livourne
+-5.46	122.61	ID	Bau Bau	Bau-Bau	Bau-Bau	Bau-Bau	Bau-Bau	Baubau
+37.25	55.17	IR	Gonbad-e Kavus	Gonbad-e Qabus			Gonbad-e-Kavus	Gonbad-e Qabus
+43.84	4.36	FR	Nîmes			Nimes
+18.20	-73.75	HT	Les Cayes			Los Cayos
+23.05	-81.57	CU	Matanzas
+49.02	12.08	DE	Regensburg	Ratisbonne		Ratisbona	Ratisbona	Ratisbona
+26.10	74.32	IN	Beawar
+-37.69	176.17	NZ	Tauranga
+45.34	36.47	RU	Kerch	Kertch	Kertsch		Kerč
+-22.89	-48.45	BR	Botucatu
+44.06	12.57	IT	Rimini			Rímini
+20.34	-77.11	CU	Manzanillo
+0.48	117.47	ID	Sangatta
+42.44	19.26	ME	Podgorica
+-27.37	-70.33	CL	Copiapó
+39.15	34.16	TR	Kırşehir					Querxequir
+44.01	20.92	RS	Kragujevac
+6.62	2.81	NG	Ipokia
+31.33	73.42	PK	Jaranwala
+16.68	121.55	PH	Santiago
+29.97	40.20	SA	Sakakah	Sakaka	Sakaka	Sakaka	Skaka	Sacaca
+32.78	-79.93	US	Charleston
+38.88	-6.97	ES	Badajoz
+-37.32	-59.13	AR	Tandil
+-11.45	34.03	MW	Mzuzu
+-39.81	-73.25	CL	Valdivia
+40.51	43.57	TR	Ani
+32.52	44.42	IQ	Babylon	Babylone		Babilonia	Babilonia	Babilónia
+4.60	8.57	NG	Bakassi
+37.89	21.38	GR	Elis	Élis		Ilida	Elide	Élida
+62.24	25.74	FI	Jyväskylä
+22.77	-102.58	MX	Zacatecas
+22.94	97.75	MM	Lashio
+-20.16	57.50	MU	Port Louis	Port-Louis
+39.72	43.05	TR	Ağrı					Are
+-15.42	23.28	ZM	Mongu
+-33.69	-71.21	CL	Melipilla
+48.42	-71.07	CA	Saguenay
+46.85	35.37	UA	Melitopol			Melitópol	Melitopol'	Melitópol
+-26.71	27.10	ZA	Potchefstroom
+6.95	126.22	PH	Mati
+49.28	-122.79	CA	Coquitlam
+34.15	73.22	PK	Abbottabad
+13.41	121.18	PH	Calapan			Calapán
+34.21	-4.01	MA	Taza
+42.47	-2.45	ES	Logroño
+56.46	-2.97	GB	Dundee
+41.41	27.36	TR	Lüleburgaz	Luleburgaz
+-6.27	14.25	AO	M'banza-Kongo	Mbanza-Kongo	M’banza Kongo	M'Banza Kongo	Mbanza Congo	M'banza Congo
+41.02	40.52	TR	Rize
+13.36	103.86	KH	Siem Reap			Siem Riep
+44.39	-79.69	CA	Barrie
+32.05	-81.10	US	Savannah
+2.78	27.62	CD	Isiro
+51.75	-1.26	GB	Oxford
+-7.97	31.62	TZ	Sumbawanga
+-40.57	-73.15	CL	Osorno
+9.53	31.65	SS	Malakal
+48.74	37.58	UA	Kramatorsk			Kramatórsk	Kramators'k
+-5.95	29.19	CD	Kalemie
+19.24	-103.73	MX	Colima
+14.04	98.19	MM	Dawei	Tavoy			Tavoy
+12.43	10.05	NG	Hadejia
+-16.93	145.78	AU	Cairns
+18.99	75.76	IN	Beed
+15.78	38.45	ER	Keren				Cheren
+39.64	22.41	GR	Larissa	Lárissa	Larisa	Lárisa		Lárissa
+45.78	3.09	FR	Clermont-Ferrand
+48.00	0.20	FR	Le Mans
+26.73	67.78	PK	Dadu
+15.98	120.57	PH	Urdaneta
+35.93	0.09	DZ	Mostaganem
+27.63	78.67	IN	Etah
+51.87	-2.25	GB	Gloucester
+35.34	25.13	GR	Heraklion	Héraklion		Heraclión	Candia	Heraclião
+37.51	34.05	TR	Ereğli
+12.25	79.08	IN	Tiruvannamalai	Thiruvanamalaï		Thiruvannamalai		Tiruvannaamalai
+46.17	21.32	RO	Arad
+-1.33	31.82	TZ	Bukoba
+46.53	6.63	CH	Lausanne			Lausana	Losanna	Lausana
+41.46	15.55	IT	Foggia
+14.45	-87.64	HN	Comayagua
+-3.33	37.34	TZ	Moshi
+36.37	37.52	SY	al-Bab	Al-Bab	Al-Bab	Al-Bab		Al-Bab
+49.88	-119.44	CA	Kelowna
+25.36	69.74	PK	Umerkot	Umarkot			Amarkot
+46.35	-72.55	CA	Trois-Rivières
+4.63	9.45	CM	Kumba
+-8.13	-35.31	BR	Vitória de Santo Antão
+14.53	49.13	YE	Mukalla	Al Mukalla	Al-Mukalla	Al Mukalla	Al-Mukalla	Al Mukalla
+40.97	-5.67	ES	Salamanca	Salamanque
+3.94	41.22	KE	Rhamu
+55.10	61.62	RU	Kopeysk	Kopeïsk	Kopeisk		Kopejsk
+-21.55	-45.43	BR	Varginha
+8.15	123.85	PH	Ozamiz		Ozamis	Ozámiz
+31.13	30.65	EG	Desouk	Dessouk	Disuq		Disuq
+33.55	68.42	AF	Ghazni			Gazni		Gázni
+1.43	31.35	UG	Hoima
+33.10	6.07	DZ	Touggourt			Tuggurt
+25.57	91.88	IN	Shillong
+37.33	42.18	TR	Cizre
+-37.47	-72.35	CL	Los Ángeles
+52.68	-2.45	GB	Telford
+39.05	66.83	UZ	Shahrisabz	Chakhrisabz
+-8.89	-36.49	BR	Garanhuns
+8.57	16.08	TD	Moundou
+37.01	37.80	TR	Nizip
+48.39	-4.49	FR	Brest
+-13.30	35.25	MZ	Lichinga
+-23.62	-45.41	BR	Caraguatatuba
+26.22	-98.24	US	McAllen
+29.99	73.25	PK	Bahawalnagar
+11.78	11.98	NG	Damaturu
+40.85	69.60	UZ	Olmaliq	Almalyk
+53.76	-2.70	GB	Preston
+-13.64	32.65	ZM	Chipata
+24.03	75.08	IN	Mandsaur
+28.50	53.57	IR	Jahrom		Dschahrom	Yahrom
+8.04	-2.80	CI	Bondoukou
+27.80	66.62	PK	Khuzdar
+36.33	-119.29	US	Visalia
+-12.97	40.52	MZ	Pemba
+44.87	24.88	RO	Pitești
+-19.45	29.82	ZW	Gweru
+29.67	-82.34	US	Gainesville
+44.17	87.54	CN	Wujiaqu
+48.76	11.43	DE	Ingolstadt
+-10.27	40.18	TZ	Mtwara
+54.57	-1.23	GB	Middlesbrough
+34.20	43.89	IQ	Samarra
+23.50	89.18	BD	Jhenaidah
+-10.89	-61.95	BR	Ji-Paraná
+38.18	-77.65	US	Spotsylvania County	comté de Spotsylvania		condado de Spotsylvania	contea di Spotsylvania	condado de Spotsylvania
+35.27	59.22	IR	Torbat-e Heydarieh		Torbat-e Heidarije	Torbat-e Heidarije	Torbat-e-Heydarieh
+51.94	15.51	PL	Zielona Góra
+29.53	35.01	JO	Aqaba			Áqaba
+-12.44	130.84	AU	Darwin
+33.22	-97.13	US	Denton
+17.72	33.98	SD	Atbarah	Atbara	Atbara	Atbara	Atbara	Atbara
+-3.67	33.43	TZ	Shinyanga
+47.39	0.69	FR	Tours
+48.10	20.78	HU	Miskolc
+18.43	-68.97	DO	La Romana
+-26.99	-48.63	BR	Balneário Camboriú			Balneario Camboriú
+53.28	69.40	KZ	Kokshetau	Kökşetaw	Kökschetau		Kökšetau
+8.82	125.10	PH	Gingoog			Gingóog
+38.43	141.30	JP	Ishinomaki
+64.15	-21.93	IS	Reykjavík	Reykjavik		Reikiavik
+34.15	-118.14	US	Pasadena
+21.93	-79.44	CU	Sancti Spíritus
+31.55	-97.15	US	Waco
+13.13	78.13	IN	Kolar
+22.72	89.10	BD	Satkhira
+36.18	139.76	JP	Koga
+5.33	-4.38	CI	Dabou
+46.07	18.23	HU	Pécs
+18.30	83.90	IN	Srikakulam
+-22.87	-42.34	BR	Araruama
+44.60	40.08	RU	Maykop	Maïkop	Maikop	Maikop	Majkop	Maicope
+34.06	131.81	JP	Shūnan-shi	Shūnan	Shūnan	Shūnan	Shūnan	Shunan
+41.98	-91.67	US	Cedar Rapids
+49.61	6.13	LU	Luxembourg		Luxemburg	Luxemburgo	Lussemburgo	Luxemburgo
+39.77	-84.20	US	Dayton
+39.92	44.05	TR	Iğdır					Eder
+0.66	30.28	UG	Fort Portal
+40.69	-111.99	US	West Valley City
+-17.86	-41.51	BR	Teófilo Otoni
+6.62	-5.91	CI	Sinfra				Dipartimento di Sinfra
+1.12	97.57	ID	Gunungsitoli
+-10.73	13.76	AO	Porto Amboim
+46.95	7.45	CH	Bern	Berne		Berna	Berna	Berna
+37.27	9.87	TN	Bizerte		Bizerta	Bizerta	Biserta	Bizerta
+43.18	-79.23	CA	St. Catharines	Saint Catharines
+10.80	122.97	PH	Silay
+35.53	46.18	IR	Marivan
+15.31	-91.48	GT	Huehuetenango
+8.59	123.34	PH	Dipolog			Dipólog
+-8.46	118.73	ID	Bima
+-41.15	-71.30	AR	Bariloche	San Carlos de Bariloche		San Carlos de Bariloche	San Carlos de Bariloche
+-20.66	-40.51	BR	Guarapari
+-0.87	134.08	ID	Manokwari
+-4.02	103.25	ID	Pagar Alam
+37.22	67.28	UZ	Termez		Termiz
+53.05	-3.01	GB	Wrexham County Borough	Wrexham			Wrexham
+38.27	39.76	TR	Ergani
+46.58	26.92	RO	Bacău
+-39.03	-67.58	AR	General Roca
+27.00	84.87	NP	Birgunj	Birganj	Birganj		Birganj	Birganj
+32.08	23.95	LY	Tobruk	Tobrouk			Tobruch
+41.10	-73.55	US	Stamford
+-3.43	29.93	BI	Gitega			Guitega		Guitega
+4.95	9.92	CM	Nkongsamba
+-4.28	-55.98	BR	Itaituba
+5.93	-4.22	CI	Agboville
+32.01	51.86	IR	Shahreza	Chahreza	Schahreza
+34.54	-117.29	US	Victorville
+33.37	6.87	DZ	El Oued
+30.67	51.58	IR	Yasuj	Yasouj	Yasudsch
+49.64	100.16	MN	Mörön				Môrôn
+40.15	26.40	TR	Çanakkale					Chanacale
+31.67	34.57	IL	Ashkelon		Aschkelon	Ascalón	Ashqelon	Ascalão
+14.97	102.08	TH	Nakhon Ratchasima
+-18.72	-39.86	BR	São Mateus
+48.89	8.72	DE	Pforzheim
+45.80	24.15	RO	Sibiu		Hermannstadt
+1.73	33.63	UG	Soroti City
+-2.24	-49.50	BR	Cametá
+40.08	65.38	UZ	Navoiy	Navoï		Navoi
+41.31	-72.92	US	New Haven
+56.08	54.25	RU	Neftekamsk
+46.85	29.63	MD	Tiraspol			Tiráspol
+24.98	32.88	EG	Edfu	Edfou
+49.79	9.93	DE	Würzburg	Wurtzbourg		Wurzburgo		Wurtzburgo
+35.20	-6.15	MA	Larache
+54.22	28.51	BY	Barysaw	Borissov	Baryssau	Borisov	Barysaŭ	Barysaŭ
+32.84	130.05	JP	Isahaya
+13.45	-6.27	ML	Ségou			Segú
+-22.30	-48.56	BR	Jaú
+13.01	76.10	IN	Hassan
+-29.72	-52.43	BR	Santa Cruz do Sul
+10.49	123.41	PH	San Carlos
+40.66	29.27	TR	Yalova					Ialova
+31.95	5.32	DZ	Ouargla			Uargla
+4.17	73.51	MV	Malé				Male
+55.10	36.62	RU	Obninsk			Óbninsk
+59.42	56.78	RU	Berezniki		Beresniki	Bereznikí		Perm
+21.45	80.20	IN	Gondia
+-4.12	104.17	ID	Baturaja
+25.30	96.94	MM	Mogaung
+7.38	-6.48	CI	Vavoua
+32.01	-102.10	US	Midland
+49.14	9.22	DE	Heilbronn
+47.27	11.39	AT	Innsbruck
+44.23	-76.48	CA	Kingston
+-33.67	-65.47	AR	Villa Mercedes	villa Mercedes
+-20.75	-51.68	BR	Três Lagoas
+45.90	6.13	FR	Annecy
+-8.10	112.17	ID	Blitar
+41.20	32.63	TR	Karabük					Carabuque
+59.62	16.54	SE	Västerås
+-20.66	-43.79	BR	Conselheiro Lafaiete
+7.27	-8.17	CI	Danané
+4.17	9.23	CM	Buea	Buéa			Buéa	Buéa
+-3.49	-39.58	BR	Itapipoca
+10.78	76.65	IN	Palakkad
+-22.36	-47.38	BR	Araras
+37.86	27.27	TR	Kuşadası
+5.69	-76.66	CO	Quibdó
+9.14	99.33	TH	Surat Thani
+22.42	104.00	VN	Lào Cai			Lao Cai
+51.53	9.94	DE	Göttingen			Gotinga	Gottinga
+37.45	35.81	TR	Kozan
+48.40	9.99	DE	Ulm
+17.43	102.79	TH	Udon Thani			Udǭn Thānī
+-7.47	112.43	ID	Mojokerto
+13.10	103.20	KH	Battambang
+45.83	1.26	FR	Limoges
+37.31	40.73	TR	Mardin					Mardim
+52.52	6.10	NL	Zwolle
+29.58	74.32	IN	Hanumangarh
+-4.02	119.62	ID	Parepare	Pare-Pare	Pare-Pare	Pare-Pare	Pare-Pare
+32.59	71.54	PK	Mianwali
+-19.54	-40.63	BR	Colatina
+58.97	5.73	NO	Stavanger
+44.84	11.62	IT	Ferrara	Ferrare
+59.27	15.20	SE	Örebro
+-15.84	-70.02	PE	Puno
+52.97	63.12	KZ	Rudny	Roudny		Roudny		Roudny
+47.68	17.63	HU	Győr
+30.04	72.35	PK	Vehari
+7.25	-70.73	VE	Guasdualito
+42.85	129.93	KP	Onsong County	Onsong
+16.89	42.56	SA	Jizan		Dschāzān
+36.17	27.92	GR	Rhodes		Rhodos	Rodas	Rodi	Rodes
+-22.57	-55.72	PY	Pedro Juan Caballero
+29.11	58.36	IR	Bam
+50.67	17.92	PL	Opole
+6.08	-0.25	GH	Koforidua
+33.96	-83.38	US	Athens
+41.47	12.90	IT	Latina
+-32.89	-68.84	AR	Mendoza
+6.38	-5.42	CI	Oumé
+38.58	140.96	JP	Osaki	Ōsaki	Ōsaki	Ōsaki	Ōsaki
+42.06	48.29	RU	Derbent
+34.19	-118.88	US	Thousand Oaks
+41.01	70.07	UZ	Angren
+-20.56	-48.57	BR	Barretos
+-17.34	-63.26	BO	Montero
+9.37	122.80	PH	Bayawan
+28.98	-10.07	MA	Guelmim
+41.13	37.29	TR	Ünye				Distretto di Ünye
+37.84	68.78	TJ	Bokhtar		Bochtar		Bohtar
+61.10	72.60	RU	Nefteyugansk	Nefteïougansk	Neftejugansk		Neftejugansk
+39.05	-95.68	US	Topeka
+62.89	27.68	FI	Kuopio
+43.46	-3.80	ES	Santander City		Santander	Santander
+-3.20	-52.21	BR	Altamira
+38.95	-92.33	US	Columbia
+6.49	-6.59	CI	Issia
+38.10	-122.26	US	Vallejo
+46.88	-96.79	US	Fargo
+8.88	-12.04	SL	Makeni
+6.61	0.47	GH	Ho
+9.35	42.80	ET	Jijiga	Djidjiga			Giggiga	Djidjiga
+33.81	-6.06	MA	Khemisset	Khémisset	Khémisset	Jemisset
+40.90	38.42	TR	Giresun					Guiressum
+12.43	4.20	NG	Birnin Kebbi
+23.41	88.37	IN	Nabadwip				Navadvip
+23.85	72.12	IN	Patan
+19.07	82.03	IN	Jagdalpur
+-21.23	-43.77	BR	Barbacena
+22.66	88.87	IN	Basirhat
+-22.47	-44.45	BR	Resende
+32.45	-99.75	US	Abilene
+39.58	32.15	TR	Polatlı
+40.68	14.76	IT	Salerno	Salerne
+-7.47	110.22	ID	Magelang
+16.62	120.32	PH	San Fernando
+-7.68	109.66	ID	Kebumen
+13.58	-2.42	BF	Ouahigouya
+-30.60	-71.20	CL	Ovalle
+-14.83	-64.90	BO	Trinidad
+50.73	-3.53	GB	Exeter
+16.55	104.75	LA	Kaysone Phomvihane	Kaison Phômvihan-Ville		Ciudad Kaisǭn Phomvihān	Città Kaisǭn Phomvihān	Cidade Kaisǭn Phomvihān
+18.47	-77.92	JM	Montego Bay			Bahía Montego
+52.21	0.12	GB	Cambridge
+42.28	-83.75	US	Ann Arbor
+32.93	-5.66	MA	Khenifra	Khénifra	Khénifra	Jenifra
+32.17	13.02	LY	Gharyan		Garian	Garian	Garian
+-53.16	-70.91	CL	Punta Arenas
+-4.46	-43.89	BR	Codó
+52.12	26.10	BY	Pinsk
+39.51	54.37	TM	Balkanabat
+-29.17	-51.52	BR	Bento Gonçalves
+6.57	-8.00	CI	Bloléquin
+-21.14	-48.97	BR	Catanduva
+44.22	42.06	RU	Cherkessk	Tcherkessk	Tscherkessk	Cherkesk	Čerkessk	Cherquésseque
+-1.06	-46.77	BR	Bragança
+13.08	-1.08	BF	Kaya
+-3.63	39.85	KE	Kilifi
+39.23	42.86	TR	Patnos				Distretto di Patnos
+10.06	-72.55	VE	Machiques
+30.60	50.24	IR	Behbahan
+49.12	6.18	FR	Metz
+32.49	130.75	JP	Yatsushiro
+10.20	-71.30	VE	Ciudad Ojeda	Ciudad Urdaneta	Ciudad Urdaneta		Ciudad Urdaneta	Ciudad Urdaneta
+40.78	43.83	AM	Gyumri		Gjumri			Guiumri
+51.89	0.90	GB	Colchester
+60.98	25.65	FI	Lahti
+51.52	81.20	RU	Rubtsovsk	Roubtsovsk	Rubzowsk		Rubcovsk
+33.49	49.08	IR	Dorud
+42.70	2.89	FR	Perpignan			Perpiñán	Perpignano	Perpinhã
+-17.07	15.73	AO	Ondjiva
+30.73	72.64	PK	Kamalia
+30.24	-92.01	US	Lafayette
+38.73	139.83	JP	Tsuruoka
+20.82	105.34	VN	Hòa Bình
+39.55	44.08	TR	Doğubayazıt	Doğubeyazıt	Doğubeyazıt		Doğubeyazıt	Doubaiazete
+19.95	-72.83	HT	Port-de-Paix			Puerto Paz		Porto-da-Paz
+-28.46	21.24	ZA	Upington
+45.70	9.67	IT	Bergamo	Bergame		Bérgamo		Bérgamo
+-16.38	-39.58	BR	Eunápolis
+41.76	-72.69	US	Hartford
+40.73	8.56	IT	Sassari
+25.58	83.57	IN	Ghazipur
+42.43	25.63	BG	Stara Zagora		Stara Sagora
+27.08	-109.45	MX	Navojoa
+10.96	-63.85	VE	Porlamar
+38.73	41.49	TR	Muş					Muxe
+0.73	124.32	ID	Kotamobagu
+30.60	-96.31	US	College Station
+30.47	70.96	PK	Kot Addu	Kot Adu		Kot Adu
+43.84	25.95	BG	Ruse	Roussé	Russe
+50.87	5.68	NL	Maastricht
+7.29	80.64	LK	Kandy
+17.68	73.98	IN	Satara
+32.48	3.67	DZ	Ghardaia	Ghardaïa		Gardaya	Ghardaïa	Ghardaïa
+22.57	59.53	OM	Sur	Sour
+52.73	15.25	PL	Gorzów Wielkopolski
+28.01	69.31	PK	Ghotki
+15.12	105.78	LA	Pāksē	Pakxé	Pakse			Pakxe
+28.00	-80.67	US	Palm Bay
+37.57	44.28	TR	Yüksekova district	Yüksekova	Yüksekova		Yüksekova
+47.65	26.26	RO	Suceava
+12.95	100.89	TH	Pattaya
+35.95	50.61	IR	Nazarabad
+31.83	49.87	IR	Izeh
+-22.82	-45.23	BR	Guaratinguetá
+51.51	-0.59	GB	Slough
+-9.53	-77.53	PE	Huaraz
+27.04	88.26	IN	Darjeeling
+-17.92	19.77	NA	Rundu
+34.29	74.46	IN	Sopore
+42.46	14.21	IT	Pescara
+51.21	3.22	BE	Bruges		Brügge	Brujas
+53.55	8.58	DE	Bremerhaven
+47.24	6.02	FR	Besançon			Besanzón
+27.70	83.45	NP	Butwal
+5.27	-3.60	CI	Bonoua
+11.99	105.46	KH	Kampong Cham			Kompung Cham
+22.75	77.72	IN	Narmadapuram		Hoshangabad		Hoshangabad
+-31.33	-54.11	BR	Bagé
+37.49	139.93	JP	Aizuwakamatsu		Aizu-Wakamatsu
+-4.20	12.68	CG	Dolisie
+14.89	5.26	NE	Tahoua
+32.58	131.66	JP	Nobeoka
+49.44	1.10	FR	Rouen			Ruan		Ruão
+24.66	68.84	PK	Badin
+37.97	-87.56	US	Evansville
+27.97	-82.80	US	Clearwater
+-29.75	-57.09	BR	Uruguaiana			Uruguayana
+-36.62	-64.29	AR	Santa Rosa		Santa Rosa de Toay
+10.63	-4.76	BF	Banfora
+-3.32	17.38	CD	Bandundu
+45.79	-108.54	US	Billings
+-23.77	-53.33	BR	Umuarama			Umarama
+-10.85	14.37	AO	Gabela
+6.93	-6.05	CI	Bonon
+58.41	15.63	SE	Linköping
+-22.85	-43.77	BR	Itaguaí
+41.16	126.29	KP	Manpo	Manpho	Manp'o
+20.40	78.13	IN	Yavatmal
+54.48	53.48	RU	Oktyabrsky	Oktiabrski	Oktjabrski	Oktiabrski	Oktjabr'skij	Oktiabrski
+2.25	32.90	UG	Lira
+24.89	74.62	IN	Chittorgarh
+47.90	1.90	FR	Orléans			Orleans		Orleães
+-25.05	33.65	MZ	Xai-Xai
+-18.35	29.92	ZW	Kadoma
+-37.56	143.85	AU	Ballarat
+26.82	87.27	NP	Dharan
+31.33	37.34	SA	Qurayyat	Al Qurayyat	Al-Qurayyat
+35.80	7.39	DZ	Aïn Beïda		Ain Beida	Ain Beida
+46.55	24.56	RO	Târgu Mureș
+56.04	12.72	SE	Helsingborg
+25.79	55.95	AE	Ras al-Khaimah	Ras el Khaïmah	Ra’s al-Chaima		Ras Al Khayma
+54.03	38.27	RU	Novomoskovsk		Nowomoskowsk
+16.43	102.83	TH	Khon Kaen	Khonkèn		Khǭnkǣn
+9.20	-66.01	VE	Valle de la Pascua			Valle de La Pascua		Valle De La Pascua
+-15.54	-47.33	BR	Formosa
+42.99	-71.46	US	Manchester			Mánchester
+-8.74	25.00	CD	Kamina					Camina
+36.96	140.05	JP	Nasushiobara
+-51.62	-69.22	AR	Río Gallegos
+48.62	22.30	UA	Uzhhorod	Oujhorod	Uschhorod	Úzhgorod	Užhorod
+8.98	1.13	TG	Sokodé
+43.80	143.89	JP	Kitami
+51.74	0.48	GB	Chelmsford
+37.07	15.29	IT	Syracuse		Syrakus	Siracusa	Siracusa	Siracusa
+50.47	4.87	BE	Namur
+14.02	121.58	PH	Tayabas
+13.42	123.41	PH	Iriga
+38.01	-121.81	US	Antioch
+30.08	-94.13	US	Beaumont
+54.15	19.41	PL	Elbląg
+42.60	-5.57	ES	León
+34.12	72.47	PK	Swabi
+33.96	133.28	JP	Niihama
+40.65	35.83	TR	Amasya					Amásia
+32.23	-7.95	MA	Ben Guerir
+10.68	124.80	PH	Baybay
+52.55	19.70	PL	Płock
+-26.45	31.21	SZ	Lobamba
+23.12	83.20	IN	Ambikapur
+44.39	131.16	CN	Suifenhe
+27.47	89.63	BT	Thimphu	Thimphou		Timbu		Thimbu
+40.23	-111.66	US	Provo
+-18.17	-47.94	BR	Catalão
+39.80	-89.64	US	Springfield
+46.55	15.63	SI	Maribor
+-1.52	37.27	KE	Machakos
+47.95	21.72	HU	Nyíregyháza
+-33.88	-60.57	AR	Pergamino
+3.25	19.77	CD	Gemena
+4.24	117.89	MY	Tawau
+31.02	73.85	PK	Pattoki
+35.95	68.70	AF	Pul-e Khomri	Pol-e Khomri	Pol-e Chomri	Puli Khumri	Pol-e Khomri	Pol-e Khomri
+16.25	-92.13	MX	Comitán de Domínguez				Comitán
+37.42	41.34	TR	Midyat	Midyad
+-19.62	-43.23	BR	Itabira
+25.92	68.62	PK	Shahdadpur
+-0.31	100.38	ID	Bukittinggi
+36.71	38.95	TR	Akçakale
+35.27	136.26	JP	Hikone
+44.63	41.93	RU	Nevinnomyssk		Newinnomyssk
+50.36	7.60	DE	Koblenz	Coblence		Coblenza	Coblenza	Coblença
+35.30	75.62	PK	Skardu	Eskerdou
+-9.41	-38.22	BR	Paulo Afonso
+35.81	36.32	SY	Jisr ash-Shughur	Jisr al-Shughur	Dschisr asch-Schughur	Jisr al-Shugur	Jisr al-Shughur
+42.73	-84.55	US	Lansing
+28.04	-81.96	US	Lakeland
+-31.39	-57.96	UY	Salto
+-0.67	34.77	KE	Kisii					Quisi
+36.72	37.12	TR	Kilis					Quilisse
+-2.23	-80.90	EC	La Libertad
+18.20	120.59	PH	Laoag
+18.17	76.05	IN	Dharashiv	Osmanabad	Osmanabad	Osmanabad	Osmanabad	Osmanabad
+6.12	-6.54	CI	Grand-Zattry
+26.23	-80.13	US	Pompano Beach
+-33.72	18.96	ZA	Paarl
+-20.72	-46.61	BR	Passos
+38.27	-104.62	US	Pueblo
+38.93	141.13	JP	Ichinoseki
+36.53	-6.29	ES	Cádiz	Cadix
+-19.59	-46.94	BR	Araxá
+37.77	-3.79	ES	Jaén
+32.31	-106.78	US	Las Cruces
+-9.92	-63.04	BR	Ariquemes
+45.55	11.55	IT	Vicenza	Vicence
+56.92	59.95	RU	Pervouralsk	Pervoouralsk	Perwouralsk		Pervoural'sk	Perwouralsk
+44.54	18.68	BA	Tuzla
+33.57	-117.20	US	Murrieta
+32.29	72.35	PK	Khushab
+15.73	-88.60	GT	Puerto Barrios
+28.94	53.65	IR	Fasa
+35.01	37.05	SY	Salamiyah	Salamyeh	Salamiyya	Salamíe	Salamiyya	Salamiyeh
+47.96	-122.20	US	Everett
+-1.63	13.58	GA	Franceville
+47.56	-52.71	CA	St. John's	Saint-Jean de Terre-Neuve		San Juan de Terranova	Saint John's	São João da Terra Nova
+8.23	-70.82	VE	Socopó					Socopo
+7.95	39.12	ET	Assela	Assella		Asella	Aselle	Asella
+-28.47	-49.01	BR	Tubarão
+18.87	79.45	IN	Mancherial
+-13.71	-76.20	PE	Pisco
+14.53	-91.68	GT	Retalhuleu
+14.68	120.53	PH	Balanga
+53.52	-1.13	GB	Doncaster
+31.82	70.92	PK	Dera Ismail Khan			Déra Ismaíl Ján
+8.11	-80.97	PA	Santiago de Veraguas					Santiago de Veráguas
+-33.01	-58.51	AR	Gualeguaychú
+-34.08	-59.03	AR	Zárate
+49.18	-0.36	FR	Caen
+50.93	11.59	DE	Jena	Iéna
+23.04	88.83	IN	Bangaon
+48.38	-89.25	CA	Thunder Bay
+31.33	27.23	EG	Marsa Matruh
+47.66	23.57	RO	Baia Mare
+-8.22	114.37	ID	Banyuwangi
+35.40	0.13	DZ	Mascara		Muaskar	Muaskar
+35.42	7.13	DZ	Khenchela			Jenchela
+21.53	107.97	VN	Móng Cái
+-27.55	151.95	AU	Toowoomba
+40.02	-105.29	US	Boulder
+46.91	19.69	HU	Kecskemét
+50.77	15.05	CZ	Liberec		Reichenberg
+54.23	49.58	RU	Dimitrovgrad		Dimitrowgrad
+9.15	18.38	TD	Sarh
+-18.42	-49.22	BR	Itumbiara
+34.67	33.04	CY	Limassol			Limasol
+45.33	14.43	HR	Rijeka				Fiume
+11.32	-12.28	GN	Labé
+28.50	77.54	IN	Greater Noida
+30.92	66.46	PK	Chaman
+30.03	47.93	IQ	Umm Qasr			Um Kasar
+39.12	27.18	TR	Bergama
+32.63	36.11	SY	Daraa	Deraa			Dar'a
+51.26	-1.09	GB	Basingstoke
+26.52	88.73	IN	Jalpaiguri
+10.07	-2.50	GH	Wa
+46.50	11.35	IT	Bolzano		Bozen
+-1.68	-50.48	BR	Breves
+66.08	76.68	RU	Novy Urengoy	Novy Ourengoï	Nowy Urengoi	Novi Urengói	Novyj Urengoj
+-27.33	-55.87	PY	Encarnación
+49.03	104.04	MN	Erdenet
+-43.25	-65.31	AR	Trelew
+10.07	78.78	IN	Karaikudi		Karaikkudi		Karaikkudi
+7.15	-6.85	CI	Dania
+10.12	123.27	PH	Guihulngan
+-4.95	-47.51	BR	Açailândia
+-6.33	108.32	ID	Indramayu
+8.44	99.96	TH	Nakhon Si Thammarat
+46.76	36.79	UA	Berdiansk		Berdjansk		Berdjans'k	Berdyansk
+29.41	31.25	EG	Atfih	Atfieh
+37.91	69.78	TJ	Kulob				Külob
+42.56	12.65	IT	Terni
+-25.46	-56.02	PY	Caaguazú District	Caaguazú	Caaguazú	Caaguazú	Caaguazú	Caaguazú
+-45.87	170.50	NZ	Dunedin
+-7.53	-46.04	BR	Balsas
+48.47	38.80	UA	Alchevsk	Altchevsk	Altschewsk		Alčevs'k
+54.19	16.18	PL	Koszalin
+31.31	30.30	EG	Idku			Idkū
+37.08	41.22	TR	Nusaybin			Nísibis
+-27.63	-52.27	BR	Erechim
+34.60	43.68	IQ	Tikrit
+46.10	19.67	RS	Subotica
+16.05	49.00	YE	Tarim
+45.20	33.36	RU	Yevpatoriya	Eupatoria	Jewpatorija	Eupatoria	Jevpatorija	Yevpatoria
+35.48	51.08	IR	Robat Karim
+41.38	60.36	UZ	Khiva		Xiva	Jiva
+39.82	34.81	TR	Yozgat					Iozgate
+47.57	34.40	UA	Nikopol			Níkopol	Nikopol'
+38.35	28.52	TR	Alaşehir
+29.98	48.47	IQ	Al-Faw	Fao	Faw	Al-Fao
+49.76	6.64	DE	Trier	Trèves		Tréveris	Treviri	Tréveris
+28.40	69.30	PK	Kandhkot
+47.75	7.34	FR	Mulhouse		Mülhausen
+-22.66	-50.41	BR	Assis
+-21.25	-45.00	BR	Lavras
+-19.52	-42.63	BR	Coronel Fabriciano
+52.65	19.05	PL	Włocławek
+43.14	-80.26	CA	Brantford
+28.92	80.33	NP	Bhimdatta		Bhim Datta		Mahendranagar	Mahendranagar
+35.78	10.83	TN	Monastir
+50.77	16.28	PL	Wałbrzych
+52.05	29.23	BY	Mazyr		Masyr	Mázyr
+55.93	23.32	LT	Šiauliai
+50.08	45.40	RU	Kamyshin	Kamychine	Kamyschin		Kamyšin	Kamyschin
+41.98	2.82	ES	Girona	Gérone		Gerona
+-21.13	-42.37	BR	Muriaé
+45.05	9.70	IT	Piacenza	Plaisance				Placência
+-4.18	13.29	CG	Nkayi
+46.32	44.27	RU	Elista			Elistá	Ėlista
+55.58	42.05	RU	Murom	Mourom		Múrom
+12.37	123.62	PH	Masbate City			Masbate		Cidade de Masbate
+42.40	-82.18	CA	Chatham-Kent
+7.96	-6.67	CI	Séguéla
+-22.98	-49.87	BR	Ourinhos
+45.45	8.62	IT	Novara	Novare
+53.48	-2.29	GB	Salford
+24.43	90.78	BD	Kishoreganj	Kishorganj
+-4.22	-44.78	BR	Bacabal
+48.69	6.18	FR	Nancy
+45.15	26.82	RO	Buzău		Buzau
+41.68	-86.25	US	South Bend
+-21.12	-42.94	BR	Ubá
+-19.82	-40.27	BR	Aracruz
+2.19	22.46	CD	Bumba
+33.25	73.30	PK	Gujar Khan
+-7.02	-37.28	BR	Patos
+49.59	17.25	CZ	Olomouc		Olmütz
+-12.97	-39.26	BR	Santo Antônio de Jesus
+-36.75	144.27	AU	Bendigo
+43.30	-2.99	ES	Barakaldo			Baracaldo		Baracaldo
+63.20	75.45	RU	Noyabrsk	Noïabrsk	Nojabrsk		Nojabr'sk
+22.76	121.14	TW	Taitung City	Taitung	Taitung	Taitung	Taitung
+-22.95	14.51	NA	Walvis Bay
+43.19	140.99	JP	Otaru
+-42.77	-65.04	AR	Puerto Madryn
+50.88	8.02	DE	Siegen
+20.66	-75.68	CU	Mayarí
+33.90	-98.52	US	Wichita Falls
+35.24	58.47	IR	Kashmar	Kachmar	Kaschmar
+-18.97	-49.47	BR	Ituiutaba
+32.81	12.49	LY	Sabratha		Sabrata		Sabrata
+-26.78	-60.45	AR	Presidencia Roque Sáenz Peña
+52.19	-2.22	GB	Worcester
+32.05	48.85	IR	Shushtar	Chouchtar	Schuschtar			Xustar
+6.80	1.78	BJ	Dogbo-Tota	Dogbo		Dogbo	Dogbo
+41.45	31.78	TR	Zonguldak					Zonguldaque
+41.31	19.45	AL	Durrës				Durazzo
+41.54	-90.59	US	Davenport
+50.77	0.29	GB	Eastbourne
+50.01	20.99	PL	Tarnów
+-10.92	-37.65	BR	Lagarto
+48.52	35.87	UA	Pavlohrad		Pawlohrad	Pavlogrado
+46.62	14.30	AT	Klagenfurt am Wörthersee	Klagenfurt		Klagenfurt		Klagenfurt
+-2.06	101.40	ID	Sungai Penuh
+12.08	15.03	CM	Kousséri			Kousseri
+-15.39	35.32	MW	Zomba
+7.06	-3.97	CI	Daoukro
+-21.20	-41.89	BR	Itaperuna
+50.88	4.70	BE	Leuven	Louvain	Löwen	Lovaina	Lovanio	Lovaina
+5.47	-3.20	CI	Aboisso
+52.27	-113.81	CA	Red Deer
+20.14	92.90	MM	Sittwe
+47.77	39.92	RU	Novoshakhtinsk	Novochakhtinsk	Nowoschachtinsk	Novoshajtinsk	Novošachtinsk	Novoshajtinsk
+10.17	-70.08	VE	Carora
+-6.73	147.00	PG	Lae
+43.62	13.52	IT	Ancona	Ancône
+38.48	47.07	IR	Ahar
+11.67	92.75	IN	Srivijayapuram	Sri Vijaya Puram	Sri Vijaya Puram	Port Blair	Port Blair	Port Blair
+31.96	49.29	IR	Masjed Soleyman	Masjed Soleiman	Masdsched Soleyman	Masjed Soleiman	Masjed-e Soleyman
+35.24	60.62	IR	Torbat-e Jam				Torbat-e-Jam
+14.65	-16.23	SN	Diourbel
+26.62	92.79	IN	Tezpur
+16.16	119.98	PH	Alaminos
+34.41	-2.89	MA	Taourirt			Taurirt
+27.33	88.62	IN	Gangtok
+30.40	-9.21	MA	Oulad Teima	Oulad Teïma				Oulad Teïma
+49.44	7.77	DE	Kaiserslautern
+9.25	-70.25	VE	Boconó
+37.27	-79.94	US	Roanoke
+9.69	-63.61	VE	Punta de Mata
+28.36	33.08	EG	Ras Gharib
+33.84	35.91	LB	Zahlé				Zahle
+13.10	-59.62	BB	Bridgetown
+-18.13	178.44	FJ	Suva
+-11.70	43.25	KM	Moroni
+-9.43	159.95	SB	Honiara
+0.34	6.73	ST	São Tomé			Santo Tomé
+1.33	172.97	KI	South Tarawa	Tarawa-Sud		Tarawa Sur	Tarawa Sud	Tarawa do Sul
+35.17	33.37	CY	Nicosia	Nicosie	Nikosia			Nicósia
+4.92	114.92	BN	Bandar Seri Begawan
+-17.73	168.32	VU	Port Vila	Port-Vila				Porto Vila
+10.67	-61.52	TT	Port of Spain	Port-d'Espagne		Puerto España
+31.90	35.20	PS	Ramallah			Ramala
+43.73	7.42	MC	Monaco			Mónaco	Principato di Monaco	Mónaco
+-13.83	-171.83	WS	Apia
+12.05	-61.75	GD	St. George's	Saint-Georges	St. George’s	Saint George	Saint George's	São Jorge
+13.45	-16.58	GM	Banjul
+7.09	171.38	MH	Majuro
+-4.62	55.45	SC	Victoria
+13.16	-61.23	VC	Kingstown
+42.51	1.52	AD	Andorra la Vella	Andorre-la-Vieille		Andorra la Vieja		Andorra-a-Velha
+-21.13	-175.20	TO	Nukuʻalofa			Nukualofa		Nuku'alofa
+17.12	-61.84	AG	St. John's	Saint John's		Saint John	Saint John's	São João
+17.25	-88.77	BZ	Belmopan			Belmopán
+14.01	-60.99	LC	Castries
+15.30	-61.38	DM	Roseau
+17.30	-62.73	KN	Basseterre
+6.92	158.19	FM	Palikir					Paliquir
+-8.50	179.12	TV	Funafuti
+47.14	9.52	LI	Vaduz
+35.90	14.51	MT	Valletta	La Valette		La Valeta	La Valletta	Valeta
+43.93	12.45	SM	San Marino	Saint-Marin
+1.59	10.82	GQ	Ciudad de la Paz	la Paz	la Paz	la Paz	la Paz	la Paz
+41.90	12.45	VA	Vatican City	Vatican	Vatikanstadt	Ciudad del Vaticano	Città del Vaticano	Vaticano
+-0.55	166.92	NR	Yaren District	Yaren	Yaren	Yaren	Yaren	Yaren
+12.15	-86.27	NI	Managua
+7.50	134.62	PW	Ngerulmud

@@ -84,6 +84,13 @@ Un controller collegato via USB o abbinato via Bluetooth funziona subito nella m
 Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti per un'altra distribuzione Linux funzionano in un container con Distrobox: vedi [Per utenti esperti](../advanced/#homebrew).
 :::
 
+## Il cielo di stasera {#tonights-sky | Il cielo di stasera}
+**Il cielo di stasera**, nella libreria delle app, mostra cosa si vede stasera dalla tua città: la Luna, i pianeti, le stelle luminose e le costellazioni, verso ogni punto cardinale, ora per ora. Sotto la mappa, tre cose da cercare stasera: **Mostra** gira la mappa verso una di esse.
+
+- Di ritorno da fuori, **L'ho visto** mette l'osservazione nel tuo quaderno: **Quaderno** mostra cosa hai visto, per ogni persona della famiglia.
+- La città viene dal fuso orario del computer: cambiala in **Impostazioni…**. Il cielo è calcolato sul computer, e non viene inviato nulla.
+- In una sera speciale, con stelle cadenti o la Luna vicino a un pianeta, una notifica ti avvisa. Disattiva **Avvisami nelle sere speciali** in **Impostazioni…** per toglierla.
+
 related:
 - [Installare app sull'account di un figlio](../parental/#apps)
 - [I caratteri Microsoft per i documenti fatti su Windows](../look/#fonts)

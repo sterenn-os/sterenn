@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Tonight’s sky
+Name[fr]=Le ciel de ce soir
+Name[de]=Der Himmel heute Abend
+Name[es]=El cielo de esta noche
+Name[it]=Il cielo di stasera
+Name[pt_BR]=O céu desta noite
+Comment=On a special evening, one notification: shooting stars, or the Moon next to a planet
+Comment[fr]=Un soir spécial, une notification : des étoiles filantes, ou la Lune près d’une planète
+Comment[de]=An einem besonderen Abend eine Benachrichtigung: Sternschnuppen oder der Mond neben einem Planeten
+Comment[es]=Una noche especial, una notificación: estrellas fugaces o la Luna junto a un planeta
+Comment[it]=In una sera speciale, una notifica: stelle cadenti o la Luna vicino a un pianeta
+Comment[pt_BR]=Numa noite especial, uma notificação: estrelas cadentes ou a Lua perto de um planeta
+Icon=sterenn-sky
+Exec=/usr/libexec/sterenn-sky --notice
+Terminal=false
+NoDisplay=true

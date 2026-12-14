@@ -40,8 +40,8 @@ COPY --from=theme-build /out /
 # Sterenn OS's tours: "First steps" on installed systems and the live ISO's
 # welcome tour, built with libcosmic like COSMIC's first-run assistant
 # (see build_files/first_steps/src/main.rs), and the Control Center (with
-# its Updates page) and Parental controls apps, which look the same
-# (src/tools.rs, src/parental.rs; with
+# its Updates page), Parental controls and Tonight's sky apps, which look
+# the same (src/tools.rs, src/parental.rs, src/sky.rs; with
 # the parental controls service, src/parental_daemon.rs, the Family
 # folder's, src/family_folder.rs, and the login screen's check,
 # src/pam_parental.rs: three packages built together, see
@@ -71,6 +71,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && /cargo/target/release/sterenn-tour --check \
     && /cargo/target/release/sterenn-tools --check \
     && /cargo/target/release/sterenn-parental-controls --check \
+    && /cargo/target/release/sterenn-sky --check \
     && cargo test --release --locked \
     && cargo clippy --release --locked --all-targets -- -D warnings \
     && python3 /tour/licenses.py /out/THIRD-PARTY.txt \
@@ -78,6 +79,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-controls /out/sterenn-parental-controls \
     && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
+    && install -D -m 0755 /cargo/target/release/sterenn-sky /out/sterenn-sky \
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
     && install -D -m 0755 /cargo/target/release/sterenn-backup /out/sterenn-backup \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so
