@@ -1417,6 +1417,10 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 
 .page-head .lead { max-width: 36em; margin: 0; font-size: 1.12rem; }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
+/* Apps: where to find the other apps */
+.page-head .also { margin: 18px 0 0; color: var(--muted); font-size: .95rem; }
+.page-head .also a { font-weight: 500; text-decoration: none; }
+.page-head .also a:hover { text-decoration: underline; }
 
 /* Links to the parts of the page, under its title */
 .jump {
@@ -1438,6 +1442,7 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 @media (max-width: 899px), (pointer: coarse) {
   .jump { gap: 0 24px; margin-top: 16px; }
   .jump a,
+  .page-head .also a,
   .reason .after a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
@@ -1631,6 +1636,8 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 .reason .after { grid-column: 1; margin: 20px 0 0; }
 .reason .after a { font-weight: 500; text-decoration: none; }
 .reason .after a:hover { text-decoration: underline; }
+.reason .after + .after { margin-top: 8px; }
+.reason .after.links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 
 .reason > input {
   position: absolute;
@@ -1867,6 +1874,9 @@ input:focus-visible + .point {
 }
 
 .know p { max-width: 44em; margin: 0; color: var(--muted); }
+.know p + p { margin-top: 16px; }
+/* The page's last words and its buttons, apart from what comes before */
+.know:has(+ .know.closing) { padding-bottom: 64px; }
 .know .actions-inline { margin-top: 28px; }
 
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }

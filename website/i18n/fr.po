@@ -731,8 +731,8 @@ msgstr "Pourquoi Sterenn OS ? · Sterenn OS"
 msgid "What Sterenn OS adds to Fedora COSMIC Atomic: a guided tour, parental controls, system tools without a terminal, ready-to-use software and safe updates."
 msgstr "Ce que Sterenn OS ajoute à Fedora COSMIC Atomic : visite guidée, contrôle parental, outils sans terminal, logiciels prêts à l’emploi et mises à jour sûres."
 
-msgid "Sterenn OS starts from the same foundations as Fedora COSMIC Atomic: Fedora, the COSMIC desktop from Fedora's official packages, and an atomic system. It adds tools made for families and for people new to Linux, all usable without a terminal."
-msgstr "Sterenn OS part des mêmes fondations que Fedora COSMIC Atomic&nbsp;: Fedora, le bureau COSMIC des paquets officiels de Fedora, et un système atomique. Il y ajoute des outils pensés pour la famille et pour qui découvre Linux, tous utilisables sans terminal."
+msgid "A Linux made for families and for people new to Linux: what you need every day works without a terminal."
+msgstr "Un Linux pensé pour les familles et pour qui découvre Linux&nbsp;: tout ce qui sert au quotidien fonctionne sans terminal."
 
 msgid "The reasons"
 msgstr "Les raisons"
@@ -779,8 +779,8 @@ msgstr "Prêt à l’emploi"
 msgid "Firefox, Thunderbird and everyday apps, codecs, printing and scanning, and an NVIDIA edition with its driver."
 msgstr "Firefox, Thunderbird et les applications du quotidien, les codecs, l’impression et la numérisation, et une version NVIDIA avec son pilote."
 
-msgid "Apps in the guide →"
-msgstr "Les applications dans le guide →"
+msgid "The apps that come with it →"
+msgstr "Les applications fournies →"
 
 msgid "A real Linux, for the curious"
 msgstr "Un vrai Linux, pour les curieux"
@@ -793,6 +793,9 @@ msgstr "Pour les initiés →"
 
 msgid "Good to know"
 msgstr "À savoir"
+
+msgid "Under the hood: Fedora, the COSMIC desktop from Fedora's official packages, and an atomic system, the same foundations as Fedora COSMIC Atomic."
+msgstr "Sous le capot&nbsp;: Fedora, le bureau COSMIC des paquets officiels de Fedora, et un système atomique, les mêmes fondations que Fedora COSMIC Atomic."
 
 msgid "Sterenn OS is a young project: it has fewer users and testers than Fedora. If you want COSMIC as Fedora ships it, Fedora COSMIC Atomic is a very good choice."
 msgstr "Sterenn OS est un projet jeune&nbsp;: il a moins d’utilisateurs et de testeurs que Fedora. Si vous voulez COSMIC tel que Fedora le livre, Fedora COSMIC Atomic est un très bon choix."
@@ -814,6 +817,9 @@ msgstr "Sterenn OS a ses propres applications, faites pour lui. Elles s’occupe
 
 msgid "The little extras"
 msgstr "Les petits plus"
+
+msgid "Looking for Firefox, office apps or games? <a href=\"../docs/apps/\">The apps that come with Sterenn OS →</a>"
+msgstr "Vous cherchez Firefox, la bureautique ou les jeux&nbsp;? <a href=\"../docs/apps/\">Les applications fournies avec Sterenn OS →</a>"
 
 msgid "At an account's first login, a few pages help you find your way around:"
 msgstr "À la première connexion d’un compte, quelques pages aident à prendre ses marques&nbsp;:"
@@ -862,6 +868,9 @@ msgstr "Ce qui est fait, et ce qui reste pour plus tard."
 
 msgid "Open it again at any time with the First steps app."
 msgstr "Elle se relance à tout moment avec l’application Premiers pas."
+
+msgid "The tour in the guide →"
+msgstr "La visite dans le guide →"
 
 msgid "Each child has their own account, set up by a parent in a single app."
 msgstr "Chaque enfant a son propre compte, réglé par un parent dans une seule application."
@@ -932,8 +941,8 @@ msgstr "L’enfant découvre ses règles en mots simples, dans sa propre visite.
 msgid "The child's own tour: their rules, in plain words."
 msgstr "La visite de l’enfant&nbsp;: ses règles, en mots simples."
 
-msgid "What it cannot stop →"
-msgstr "Ce qu’il ne peut pas empêcher →"
+msgid "<a href=\"../docs/parental/\">Parental controls in the guide →</a> <a href=\"../docs/parental/#limits\">What it cannot stop →</a>"
+msgstr "<a href=\"../docs/parental/\">Le contrôle parental dans le guide →</a> <a href=\"../docs/parental/#limits\">Ce qu’il ne peut pas empêcher →</a>"
 
 msgid "The Control Center app brings together what would take a command elsewhere:"
 msgstr "L’application Centre de contrôle réunit ce qui demanderait ailleurs une commande&nbsp;:"
@@ -1004,11 +1013,17 @@ msgstr "Capture d’écran&nbsp;: Réparer"
 msgid "Repair, in Control Center."
 msgstr "Réparer, dans le Centre de contrôle."
 
+msgid "Control Center in the guide →"
+msgstr "Le Centre de contrôle dans le guide →"
+
 msgid "Updates download in the background and apply at the next restart: the system is never half updated."
 msgstr "Les mises à jour se téléchargent en arrière-plan et s’appliquent au redémarrage suivant&nbsp;: le système n’est jamais à moitié mis à jour."
 
 msgid "Each version is tested before release (startup, update from the previous version, rollback), then signed. If something goes wrong, just start the previous version."
 msgstr "Chaque version est testée avant sa sortie (démarrage, mise à jour depuis la version précédente, retour en arrière), puis signée. En cas de souci, il suffit de redémarrer sur la version précédente."
+
+msgid "Updates in the guide →"
+msgstr "Les mises à jour dans le guide →"
 
 msgid "Your phone: a Pixel 8 connected, then the photos of the phone, sending files to it and its notifications."
 msgstr "Votre téléphone&nbsp;: un Pixel 8 connecté, puis les photos du téléphone, l’envoi de fichiers et ses notifications."
