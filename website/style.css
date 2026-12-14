@@ -1737,17 +1737,34 @@ input:focus-visible + .point {
 .reason.list { align-items: start; }
 
 /* A long list of points: its picture stays in view, with its caption and
-   buttons, on a laptop's short screen too */
+   buttons, on a laptop's short screen too. Each hidden radio button lies on
+   its own point, so the browser keeps the chosen point in view instead of
+   scrolling up to the top of the list (both grid lines: with one only, an
+   absolute box spans to the end of the grid). Up to 12 points. */
 @media (min-width: 900px) {
+  .reason { position: relative; }
+  .reason > input { grid-column: 1 / 2; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .reason > input:nth-of-type(1) { grid-row: 2 / 3; }
+  .reason > input:nth-of-type(2) { grid-row: 3 / 4; }
+  .reason > input:nth-of-type(3) { grid-row: 4 / 5; }
+  .reason > input:nth-of-type(4) { grid-row: 5 / 6; }
+  .reason > input:nth-of-type(5) { grid-row: 6 / 7; }
+  .reason > input:nth-of-type(6) { grid-row: 7 / 8; }
+  .reason > input:nth-of-type(7) { grid-row: 8 / 9; }
+  .reason > input:nth-of-type(8) { grid-row: 9 / 10; }
+  .reason > input:nth-of-type(9) { grid-row: 10 / 11; }
+  .reason > input:nth-of-type(10) { grid-row: 11 / 12; }
+  .reason > input:nth-of-type(11) { grid-row: 12 / 13; }
+  .reason > input:nth-of-type(12) { grid-row: 13 / 14; }
   .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
   .reason.plain figure { position: static; align-self: center; }
   .reason .picture { max-height: calc(100vh - var(--header) - 100px); }
 }
 
 /* Phones and tablets: each point a box of its own, its picture opening
-   under it (the arrow turns down, then up), at the full width and as high
-   as the window, so no empty band comes between them; its size is known
-   before it loads. The next point is right under: no buttons. */
+   under it (the arrow turns down, then up), as wide as the window but never
+   larger than itself, so no empty band comes between them; its size is
+   known before it loads. The next point is right under: no buttons. */
 @media (max-width: 899px) {
   .reason { display: block; padding: 56px 0; }
   .point,
@@ -1760,7 +1777,7 @@ input:focus-visible + .point {
   .reason .turn,
   .reason .count { display: none; }
   .picture { aspect-ratio: auto; }
-  .picture img { position: static; display: block; width: 100%; height: auto; margin: 0; }
+  .picture img { position: static; display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
   .reason figure.still { margin-top: 24px; }
   .reason.plain > ul { margin-top: 8px; }
 }
