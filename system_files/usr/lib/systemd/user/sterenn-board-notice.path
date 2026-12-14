@@ -1,0 +1,11 @@
+[Unit]
+Description=Tell about the notes left on the family board
+
+[Path]
+# This account's box, where the others drop their notes (made by
+# sterenn-family-folder). The only path of this unit.
+PathChanged=/var/lib/sterenn/board/%u
+Unit=sterenn-board-notice.service
+
+[Install]
+WantedBy=paths.target

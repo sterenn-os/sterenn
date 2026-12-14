@@ -67,6 +67,7 @@ Few sizes, so that the windows of the product line up:
 | The tours | 900 × 720, as wide as cosmic-initial-setup |
 | The tour's small windows (an installer that does not run here, sending from a phone, bringing your things) | 680 wide, as high as their content |
 | More time and Ask a parent, on a child's screen | 480 × 620 |
+| The family board | 480 × 620, as More time |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
 

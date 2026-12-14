@@ -1499,3 +1499,9 @@ msgstr ""
 
 msgid "Allowed until midnight"
 msgstr ""
+
+msgid "Family board"
+msgstr ""
+
+msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
+msgstr ""

@@ -31,6 +31,7 @@ use sterenn_apps::{
 };
 
 mod ai;
+mod board;
 mod common;
 mod disks;
 mod help;
@@ -145,6 +146,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             webapp_folder::TEXTS,
             quick::TEXTS,
             when::TEXTS,
+            board::TEXTS,
         ]
         .concat();
         let mut sorted = texts.clone();
@@ -163,6 +165,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return quick::run();
     }
     if let Some(code) = housekeeping::command_line(options) {
+        std::process::exit(code);
+    }
+    if let Some(code) = board::command_line(options) {
         std::process::exit(code);
     }
     if options.iter().any(|arg| arg == "--switch-user-failed") {

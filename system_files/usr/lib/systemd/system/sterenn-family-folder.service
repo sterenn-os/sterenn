@@ -1,5 +1,5 @@
 [Unit]
-Description=Make the Family folder shared by the accounts, and who may write in it
+Description=Make the Family folder shared by the accounts, who may write in it, and the family board's boxes
 After=local-fs.target systemd-sysusers.service
 # Before the first logins of a startup: a session gets its groups at login
 Before=systemd-user-sessions.service
@@ -12,7 +12,8 @@ StartLimitIntervalSec=0
 Type=oneshot
 ExecStart=/usr/libexec/sterenn-family-folder sync
 # Root, for the folder next to the homes and its group (/etc/group stays
-# writable), but nothing more. No RestrictSUIDSGID: the folder is setgid
+# writable) and the board's boxes in /var/lib/sterenn/board, but nothing
+# more. No RestrictSUIDSGID: the folder is setgid
 NoNewPrivileges=yes
 ProtectSystem=true
 PrivateTmp=yes

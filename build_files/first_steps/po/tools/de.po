@@ -3110,3 +3110,102 @@ msgstr "Große Anzeige"
 
 msgid "Normal display"
 msgstr "Normale Anzeige"
+
+msgid "Family board"
+msgstr "Familien-Pinnwand"
+
+msgid "Notes left between the accounts of this computer."
+msgstr "Nachrichten zwischen den Konten dieses Computers."
+
+msgid "Notes received"
+msgstr "Erhaltene Nachrichten"
+
+msgid "Notes sent"
+msgstr "Gesendete Nachrichten"
+
+msgid "No notes for now."
+msgstr "Im Moment keine Nachrichten."
+
+msgid "Reply…"
+msgstr "Antworten…"
+
+msgid "Family board|Read"
+msgstr "Gelesen"
+
+msgid "To the whole family."
+msgstr "An die ganze Familie."
+
+msgid "For {}"
+msgstr "Für {}"
+
+msgid "For the whole family"
+msgstr "Für die ganze Familie"
+
+msgid "Not read yet."
+msgstr "Noch nicht gelesen."
+
+msgid "Read by {}."
+msgstr "Von {} gelesen."
+
+msgid "Read by {name} at {time}."
+msgstr "Von {name} um {time} gelesen."
+
+msgid "Write a note…"
+msgstr "Nachricht schreiben…"
+
+msgid "Write a note"
+msgstr "Nachricht schreiben"
+
+msgid "It shows when the person signs in."
+msgstr "Sie erscheint, wenn die Person sich anmeldet."
+
+msgid "Who is it for?"
+msgstr "Für wen?"
+
+msgid "The note"
+msgstr "Die Nachricht"
+
+msgid "{} characters left."
+msgstr "Noch {} Zeichen."
+
+msgid "1 character left."
+msgstr "Noch 1 Zeichen."
+
+msgid "The note stays on the board for a week."
+msgstr "Die Nachricht bleibt eine Woche an der Pinnwand."
+
+msgid "Leave the note"
+msgstr "Nachricht hinterlassen"
+
+msgid "Choose who it is for."
+msgstr "Wählen Sie, für wen sie ist."
+
+msgid "Write a few words first."
+msgstr "Schreiben Sie zuerst ein paar Worte."
+
+msgid "{} already has 10 notes from you waiting. Wait until some are read."
+msgstr "{} hat schon 10 ungelesene Nachrichten von Ihnen. Warten Sie, bis einige gelesen sind."
+
+msgid "The note could not be left. Try again."
+msgstr "Die Nachricht konnte nicht hinterlassen werden. Versuchen Sie es noch einmal."
+
+msgid "Open the board when I sign in"
+msgstr "Pinnwand bei der Anmeldung öffnen"
+
+msgid "Off: a notification tells you about new notes."
+msgstr "Aus: Eine Benachrichtigung meldet neue Nachrichten."
+
+msgid "The family board is for computers with several accounts."
+msgstr "Die Familien-Pinnwand ist für Computer mit mehreren Konten."
+
+msgid "A parent turned the family board off."
+msgstr "Ein Elternteil hat die Familien-Pinnwand ausgeschaltet."
+
+msgid "The family board is not ready yet. It will be after the computer restarts."
+msgstr "Die Familien-Pinnwand ist noch nicht bereit. Nach dem Neustart des Computers ist sie es."
+
+msgid "A new note from {}."
+msgstr "Eine neue Nachricht von {}."
+
+msgid "{} new notes, from {}."
+msgstr "{} neue Nachrichten, von {}."

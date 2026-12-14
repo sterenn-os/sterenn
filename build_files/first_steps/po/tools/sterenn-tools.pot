@@ -3109,3 +3109,102 @@ msgstr ""
 
 msgid "Normal display"
 msgstr ""
+
+msgid "Family board"
+msgstr ""
+
+msgid "Notes left between the accounts of this computer."
+msgstr ""
+
+msgid "Notes received"
+msgstr ""
+
+msgid "Notes sent"
+msgstr ""
+
+msgid "No notes for now."
+msgstr ""
+
+msgid "Reply…"
+msgstr ""
+
+msgid "Family board|Read"
+msgstr ""
+
+msgid "To the whole family."
+msgstr ""
+
+msgid "For {}"
+msgstr ""
+
+msgid "For the whole family"
+msgstr ""
+
+msgid "Not read yet."
+msgstr ""
+
+msgid "Read by {}."
+msgstr ""
+
+msgid "Read by {name} at {time}."
+msgstr ""
+
+msgid "Write a note…"
+msgstr ""
+
+msgid "Write a note"
+msgstr ""
+
+msgid "It shows when the person signs in."
+msgstr ""
+
+msgid "Who is it for?"
+msgstr ""
+
+msgid "The note"
+msgstr ""
+
+msgid "{} characters left."
+msgstr ""
+
+msgid "1 character left."
+msgstr ""
+
+msgid "The note stays on the board for a week."
+msgstr ""
+
+msgid "Leave the note"
+msgstr ""
+
+msgid "Choose who it is for."
+msgstr ""
+
+msgid "Write a few words first."
+msgstr ""
+
+msgid "{} already has 10 notes from you waiting. Wait until some are read."
+msgstr ""
+
+msgid "The note could not be left. Try again."
+msgstr ""
+
+msgid "Open the board when I sign in"
+msgstr ""
+
+msgid "Off: a notification tells you about new notes."
+msgstr ""
+
+msgid "The family board is for computers with several accounts."
+msgstr ""
+
+msgid "A parent turned the family board off."
+msgstr ""
+
+msgid "The family board is not ready yet. It will be after the computer restarts."
+msgstr ""
+
+msgid "A new note from {}."
+msgstr ""
+
+msgid "{} new notes, from {}."
+msgstr ""

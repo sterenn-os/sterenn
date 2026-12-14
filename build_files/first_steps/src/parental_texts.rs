@@ -105,6 +105,8 @@ pub(super) const TEXTS: &[&str] = &[
     "{name} can add and change files there. Off: {name} can only open them.",
     "Link a phone",
     "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
+    "Family board",
+    "{name} can leave and read notes on the family board. Off: no notes to or from {name}.",
     "Applications of {}",
     "Search for an application",
     "Today",

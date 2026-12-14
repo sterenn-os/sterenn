@@ -1496,3 +1496,9 @@ msgstr "Répondre"
 
 msgid "Allowed until midnight"
 msgstr "Autorisé jusqu’à minuit"
+
+msgid "Family board"
+msgstr "Tableau de la famille"
+
+msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
+msgstr "{name} peut laisser et lire des mots sur le tableau de la famille. Désactivé : aucun mot pour {name} ni de sa part."

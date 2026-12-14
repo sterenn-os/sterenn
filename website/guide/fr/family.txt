@@ -60,6 +60,13 @@ Dès que l'ordinateur a deux comptes, **Fichiers** montre un dossier **Famille**
 
 > note: **Bon à savoir.** Le dossier Famille apparaît à la connexion suivante, une fois le deuxième compte ajouté.
 
+## Laisser un mot sur le tableau de la famille {#family-board | Le tableau de la famille}
+**Tableau de la famille**, dans la bibliothèque d'applications, laisse quelques mots à une personne ou à toute la famille. Le mot s'affiche quand cette personne ouvre sa session, reste une semaine sur le tableau et disparaît une fois lu : son auteur voit alors qui l'a lu.
+
+- Les mots ne quittent jamais l'ordinateur, et les parents ne lisent pas les mots échangés entre les autres comptes.
+- Désactivez **Ouvrir le tableau à la connexion** pour recevoir une notification à la place.
+- Un enfant dont le parent a désactivé **Tableau de la famille** dans Contrôle parental ne reçoit ni ne laisse de mots.
+
 related:
 - [Contrôle parental](../parental/)
 - [Protéger vos fichiers](../files/#backup)

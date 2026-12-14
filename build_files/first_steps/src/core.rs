@@ -8,6 +8,7 @@
 // these modules on.
 
 pub mod backup_files;
+pub mod family_board;
 pub mod i18n;
 pub mod network;
 pub mod parental_apps;

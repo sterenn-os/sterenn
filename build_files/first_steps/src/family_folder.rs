@@ -3,7 +3,8 @@
 // there: everyone but a child whose parent turned "Family folder" off in
 // Parental controls, who can only open them.
 //
-// sterenn-family-folder sync     as root: the folder, the group's members
+// sterenn-family-folder sync     as root: the folder, the group's members,
+//                                the family board's boxes (family_board.rs)
 // sterenn-family-folder session  as each person, at login: the folder among
 //                                the file manager's places, the person's
 //                                files there kept writable by the group
@@ -20,6 +21,7 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+use sterenn_core::family_board;
 use sterenn_core::parental_rules::Rules;
 
 /// The folder, and the group of the accounts that may write in it
@@ -95,7 +97,13 @@ fn sync() -> io::Result<()> {
         }
         println!("Accounts that may write in {FOLDER}: {list}");
     }
-    Ok(())
+    // The family board's boxes: every person's, but a child's whose parent
+    // turned "Family board" off
+    let people: Vec<_> = family_board::people(&getent(&["passwd"])?)
+        .into_iter()
+        .filter(|person| Rules::load(&person.user).is_none_or(|rules| rules.board))
+        .collect();
+    family_board::sync(Path::new(family_board::BOXES), &people)
 }
 
 /// The group's id and members, and the accounts that may write in the

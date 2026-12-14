@@ -60,6 +60,13 @@ Appena il computer ha due account, **File** mostra una cartella **Famiglia** nel
 
 > note: **Buono a sapersi.** La cartella Famiglia compare dall'accesso successivo all'aggiunta del secondo account.
 
+## Lasciare un messaggio sulla bacheca di famiglia {#family-board | La bacheca di famiglia}
+**Bacheca di famiglia**, nella libreria delle app, lascia qualche parola a una persona o a tutta la famiglia. Il messaggio appare quando quella persona accede, resta una settimana in bacheca e sparisce una volta letto: chi l'ha scritto vede allora chi l'ha letto.
+
+- I messaggi non lasciano mai il computer, e i genitori non leggono i messaggi tra gli altri account.
+- Disattiva **Apri la bacheca all'accesso** per ricevere invece una notifica.
+- Un bambino il cui genitore ha disattivato **Bacheca di famiglia** in Controllo parentale non riceve né lascia messaggi.
+
 related:
 - [Controllo parentale](../parental/)
 - [Proteggere i tuoi file](../files/#backup)

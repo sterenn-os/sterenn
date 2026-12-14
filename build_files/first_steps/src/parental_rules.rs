@@ -82,6 +82,9 @@ pub struct Rules {
     /// May link a phone (Control Center > Your phone, KDE Connect); off:
     /// KDE Connect does not run in the account
     pub phone: bool,
+    /// Takes part in the family board (family_board.rs); off: no box, so
+    /// no note to or from the child
+    pub board: bool,
     /// Once the screen time is used up, the session stays open with only
     /// the applications and the sites for school, to finish homework
     /// (bedtime closes it all the same); off: it closes
@@ -133,6 +136,7 @@ impl Default for Rules {
             only_allowed: false,
             family_folder: true,
             phone: true,
+            board: true,
             school_enabled: false,
             school_apps: SCHOOL_APPS.iter().map(|id| (*id).to_owned()).collect(),
             school_sites: BTreeSet::new(),
@@ -223,6 +227,7 @@ impl Rules {
             only_allowed: value["sites"]["only_allowed"].as_bool().unwrap_or(false),
             family_folder: value["family_folder"].as_bool().unwrap_or(true),
             phone: value["phone"].as_bool().unwrap_or(true),
+            board: value["board"].as_bool().unwrap_or(true),
             school_enabled: value["school"]["enabled"].as_bool().unwrap_or(false),
             school_apps: app_ids(&value["school"]["apps"]).unwrap_or(default.school_apps),
             school_sites: sites(&value["school"]["sites"]),
@@ -257,6 +262,7 @@ impl Rules {
             },
             "family_folder": self.family_folder,
             "phone": self.phone,
+            "board": self.board,
             "school": {
                 "enabled": self.school_enabled,
                 "apps": self.school_apps,
@@ -851,6 +857,11 @@ mod tests {
         phone.phone = false;
         assert_eq!(Rules::from_json(&phone.to_json()), Some(phone.clone()));
         assert!(Rules::from_json("{}").is_some_and(|rules| rules.phone));
+        // The family board: off, and on in rules made before it
+        let mut board = phone.clone();
+        board.board = false;
+        assert_eq!(Rules::from_json(&board.to_json()), Some(board.clone()));
+        assert!(Rules::from_json("{}").is_some_and(|rules| rules.board));
         // A file that is not JSON, or JSON of another shape: the default
         // rules, never none
         for damaged in [

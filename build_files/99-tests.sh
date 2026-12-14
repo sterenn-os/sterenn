@@ -538,6 +538,12 @@ command -v fusermount3 >/dev/null
 systemctl --global is-enabled sterenn-appimage-update.timer
 systemctl --global is-enabled sterenn-housekeeping.timer
 systemctl --global is-enabled sterenn-backup-notice.path
+# The family board: its notification, its window at sign-in, its launcher
+systemctl --global is-enabled sterenn-board-notice.path
+grep -qx 'Exec=/usr/libexec/sterenn-tools --board-login' \
+    /etc/xdg/autostart/io.github.sterenn_os.BoardLogin.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-tools --board' \
+    /usr/share/applications/io.github.sterenn_os.Board.desktop
 # The Games folder, made at login, and the icons Files shows for it and for
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder

@@ -216,6 +216,42 @@ pub fn text_field<'a, M: Clone + 'static>(
         ))
 }
 
+/// A field of a few lines (a note on the family board), with the look of
+/// the text fields: COSMIC's own draws a square box on the window's color
+pub fn text_area<'a, M: Clone + 'static>(
+    content: &'a widget::text_editor::Content<cosmic::Renderer>,
+) -> widget::text_editor::TextEditor<'a, M> {
+    use widget::text_editor::{Status, Style};
+    widget::text_editor::text_editor(content)
+        // (without COSMIC's right-click menu: with it, the editor panicked
+        // once the page around it changed)
+        .context_menu(false)
+        .padding([theme::spacing().space_xs, theme::spacing().space_s])
+        .wrapping(Wrapping::Word)
+        .style(|theme, status| {
+            let cosmic = theme.cosmic();
+            let container = theme.current_container();
+            let mut background: Color = container.small_widget.into();
+            background.a = 0.25;
+            let value: Color = container.on.into();
+            let border = match status {
+                Status::Active | Status::Disabled => container.component.divider.into(),
+                Status::Hovered | Status::Focused { .. } => cosmic.accent.base.into(),
+            };
+            Style {
+                background: background.into(),
+                border: cosmic::iced::Border {
+                    color: border,
+                    width: 2.0,
+                    radius: cosmic.corner_radii.radius_s.into(),
+                },
+                placeholder: Color { a: 0.7, ..value },
+                value,
+                selection: cosmic.accent.base.into(),
+            }
+        })
+}
+
 /// The look of a link: its words in the text color, readable on the
 /// translucent window too (the accent there measures 3.5:1), its symbol
 /// (chevron, mark of an outside link) and the mouse's hover in the accent

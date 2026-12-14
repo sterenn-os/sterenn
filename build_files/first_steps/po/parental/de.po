@@ -1496,3 +1496,9 @@ msgstr "Antworten"
 
 msgid "Allowed until midnight"
 msgstr "Bis Mitternacht erlaubt"
+
+msgid "Family board"
+msgstr "Familien-Pinnwand"
+
+msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
+msgstr "{name} kann Nachrichten an der Familien-Pinnwand hinterlassen und lesen. Aus: keine Nachrichten von oder an {name}."

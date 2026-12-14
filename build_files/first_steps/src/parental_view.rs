@@ -273,8 +273,9 @@ fn short_duration(minutes: u32) -> String {
 /// The child's account: the Family folder that the accounts share
 /// (family_folder.rs), whether the child may add and change files there, or
 /// only open them; whether the child may link a phone (Control Center >
-/// Your phone), a change counting from the child's next login; and the
-/// rules removed once the child has grown up (parental_remove.rs)
+/// Your phone), a change counting from the child's next login; whether the
+/// child takes part in the family board (board.rs); and the rules removed
+/// once the child has grown up (parental_remove.rs)
 fn account_section<'a>(
     account: &Account,
     rules: &Rules,
@@ -313,6 +314,14 @@ fn account_section<'a>(
             "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
             rules.phone,
             Message::Phone,
+        ))
+        .add(switch(
+            // (the family board's own symbol, in its header)
+            style::icon_disc("chat-symbolic", 32),
+            "Family board",
+            "{name} can leave and read notes on the family board. Off: no notes to or from {name}.",
+            rules.board,
+            Message::Board,
         ))
         .add_maybe(remove)
         .into()
