@@ -82,6 +82,8 @@ pub(super) enum Message {
     FamilyFolder(bool),
     /// May link a phone (Control Center > Your phone)
     Phone(bool),
+    /// Takes part in the family board
+    Board(bool),
     /// An application ticked or unticked
     Allow(String, bool),
     /// What happens once the screen time is used up; the page of the

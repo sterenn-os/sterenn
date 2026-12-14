@@ -1,5 +1,5 @@
 [Unit]
-Description=Update who may write in the Family folder when the accounts change
+Description=Update the Family folder and the family board when the accounts change
 
 [Path]
 # An account added or removed (useradd writes a new file renamed over it).

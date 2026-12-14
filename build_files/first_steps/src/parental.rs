@@ -878,6 +878,13 @@ impl Application for App {
                 rules.phone = on;
                 return self.update(Message::Rules(rules));
             }
+            Message::Board(on) => {
+                let Some(mut rules) = self.shown_rules() else {
+                    return Task::none();
+                };
+                rules.board = on;
+                return self.update(Message::Rules(rules));
+            }
             Message::Remove(message) => return self.remove(message),
             Message::Allow(id, on) => return self.allow(id, on),
             Message::BlockTerminals => return self.block_terminals(),
