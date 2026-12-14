@@ -1415,7 +1415,7 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
   margin: 0 auto 56px;
 }
 
-.page-head .lead { max-width: 40em; margin: 0; font-size: 1.12rem; }
+.page-head .lead { max-width: 36em; margin: 0; font-size: 1.12rem; }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
 
 /* Links to the parts of the page, under its title */
@@ -1432,6 +1432,14 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 
 .jump a { text-decoration: none; }
 .jump a:hover { text-decoration: underline; }
+
+/* Links on a line of their own: a target the size of a finger on touch
+   screens */
+@media (max-width: 899px), (pointer: coarse) {
+  .jump { gap: 0 24px; margin-top: 16px; }
+  .jump a,
+  .reason .after a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* Screenshots page: each window alone, in a frame of one size */
 
@@ -1603,6 +1611,23 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 }
 
 .reason p { margin: 0 0 16px; color: var(--muted); }
+
+/* No short word alone on the last line, where the browser can */
+.reason p,
+.reason li,
+.point,
+.reasons p,
+.know p,
+.gallery figcaption p { text-wrap: pretty; }
+
+/* A link to a reason shows its title 32 px under the header rather than
+   after the whole top padding (a title beside its picture stays as is) */
+.reason[id] { scroll-margin-top: -40px; }
+
+@media (min-width: 900px) {
+  .reason[id] { scroll-margin-top: -56px; }
+  .reason.plain[id] { scroll-margin-top: 0; }
+}
 .reason .after { grid-column: 1; margin: 20px 0 0; }
 .reason .after a { font-weight: 500; text-decoration: none; }
 .reason .after a:hover { text-decoration: underline; }
@@ -1811,8 +1836,20 @@ input:focus-visible + .point {
 
 .reasons p { margin: 0 0 14px; color: var(--muted); }
 .reasons code { color: var(--text); }
-.reasons .go { font-weight: 500; text-decoration: none; }
+.reasons .go { align-self: start; font-weight: 500; text-decoration: none; }
 .reasons .go:hover { text-decoration: underline; }
+
+/* The whole card is its link, and the links of a row line up at its foot */
+.reasons article { position: relative; display: flex; flex-direction: column; }
+.reasons article > p { flex: 1; }
+.reasons .go::after { content: ""; position: absolute; inset: -16px -16px -14px; border-radius: var(--radius-large); }
+.reasons .go:focus-visible { outline: none; }
+.reasons .go:focus-visible::after { outline: 2px solid var(--accent-light); }
+
+@media (hover: hover) {
+  .reasons article:hover .go { text-decoration: underline; }
+  .reasons article:hover .go::after { background: rgb(255 255 255 / .04); box-shadow: 0 0 0 1px var(--border-soft); }
+}
 
 @media (max-width: 880px) {
   .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
