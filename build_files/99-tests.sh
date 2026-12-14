@@ -554,6 +554,13 @@ if ldd /usr/libexec/sterenn-sky | grep 'not found'; then
     echo "sterenn-sky: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-sky --check
+# Explorer's missions: their launcher, hidden but for a child (the visible
+# copy is written in the child's session), and their sign-in step
+grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
+    /usr/share/applications/io.github.sterenn_os.Missions.desktop
+grep -qx 'NoDisplay=true' /usr/share/applications/io.github.sterenn_os.Missions.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-tour --missions-login' \
+    /etc/xdg/autostart/io.github.sterenn_os.MissionsLogin.desktop
 # The Games folder, made at login, and the icons Files shows for it and for
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder

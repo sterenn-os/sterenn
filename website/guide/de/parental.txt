@@ -162,6 +162,7 @@ Jeder zu prüfende Punkt hat seine Schaltfläche, zum Beispiel **Sperren** für 
 Die Regeln überraschen das Kind nicht: Der Computer erklärt sie in einfachen Worten.
 
 - **Eine eigene Tour** bei der ersten Anmeldung: Das Kind wählt sein Bild und sein Hintergrundbild, entdeckt **Deine Regeln** (seine Zeit, seine Schlafenszeit, wie es um mehr bittet) und seine Apps.
+- **Entdecker-Missionen** in seiner App-Bibliothek: kurze Missionen, die den echten Desktop zeigen, etwa das Hintergrundbild ändern, ein Bildschirmfoto machen oder eine Datei aus dem Papierkorb retten. Jede lässt einen Stern eines Sternbilds leuchten, eines neuen mit jeder Ausgabe von Sterenn OS. Auf der Seite des Kindes zeigt der Reiter **Apps**, wie viele Sterne leuchten.
 - **Eine Scheibe in der Leiste**, oben am Bildschirm, die sich mit der Zeit leert. Ein Klick darauf zeigt die Restzeit, wann sich die Sitzung schließt, und die Schaltfläche **Um mehr Zeit bitten**. In den letzten 10 Minuten ändert sie ihre Farbe und zeigt die restlichen Minuten.
 - **Warnungen** 10, 5 und 1 Minute vor dem Ende, um die Arbeit zu speichern.
 - Eine Meldung für jede abgelehnte Website oder App, mit **Einen Elternteil fragen**, wenn ein Elternteil sie erlauben kann (siehe [Eine Anfrage](#ask)).
