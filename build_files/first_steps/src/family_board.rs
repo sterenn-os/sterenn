@@ -5,13 +5,10 @@
 // by `sterenn-family-folder sync` as root. A note's author is the owner of
 // its file, never something written in it.
 //
-// What a box holds:
-//   <32 hex>.note   a note, JSON {"v": 1, "all": bool, "text": "..."}, 0644
-//   <32 hex>.read   a receipt: the note of that id, which the box's owner
-//                   left, was read by the receipt's owner
-//
-// Whoever reads a box checks every file before trusting it, and deletes
-// what does not belong there (the box is theirs).
+// A box holds notes, <32 hex>.note (JSON {"v": 1, "all": bool, "text"},
+// 0644), and receipts, <32 hex>.read (the note of that id, left by the
+// box's owner, was read by the receipt's owner). Whoever reads a box
+// checks every file before trusting it, and deletes what does not belong.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File, OpenOptions, Permissions};
