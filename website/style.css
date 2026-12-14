@@ -773,9 +773,6 @@ main {
   margin: 0 auto 56px;
 }
 
-/* Install: its title on the header's edge, like Why and Screenshots */
-main.docs:not(.doc-layout) > .block { margin-left: 0; }
-
 .block h2 {
   margin: 0 0 16px;
   font-size: 1.6rem;
@@ -1409,7 +1406,7 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
   line-height: 1.35;
 }
 
-/* Why and Screenshots: the title on the same grid as the header */
+/* Why, Apps and Screenshots: the title on the same grid as the header */
 .page-head {
   max-width: 1152px;
   margin: 0 auto 56px;
@@ -1875,9 +1872,23 @@ input:focus-visible + .point {
 
 .know p { max-width: 44em; margin: 0; color: var(--muted); }
 .know p + p { margin-top: 16px; }
+.know .actions-inline { margin-top: 28px; }
 /* The page's last words and its buttons, apart from what comes before */
 .know:has(+ .know.closing) { padding-bottom: 64px; }
-.know .actions-inline { margin-top: 28px; }
+
+/* From tablets up, a page's title, its group titles and its last words
+   are in the middle, like the home page's (phones: on the left edge) */
+@media (min-width: 768px) {
+  .page-head,
+  .gallery-title,
+  .know { text-align: center; }
+  .page-head .lead,
+  .page-head .fine-print,
+  .page-head .also,
+  .know p { margin-right: auto; margin-left: auto; }
+  .jump,
+  .know .actions-inline { justify-content: center; }
+}
 
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 
