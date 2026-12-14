@@ -63,6 +63,21 @@ pub static PARENTAL: Catalog = Catalog {
     template_name: "sterenn-parental-controls.pot",
 };
 
+/// Tonight's sky (sterenn-sky): a catalog of its own, so that the app can
+/// leave the image one day
+pub static SKY: Catalog = Catalog {
+    languages: &[
+        ("de", include_str!("../po/sky/de.po")),
+        ("es", include_str!("../po/sky/es.po")),
+        ("fr", include_str!("../po/sky/fr.po")),
+        ("it", include_str!("../po/sky/it.po")),
+        ("pt_BR", include_str!("../po/sky/pt_BR.po")),
+    ],
+    template: include_str!("../po/sky/sterenn-sky.pot"),
+    po_dir: "po/sky",
+    template_name: "sterenn-sky.pot",
+};
+
 /// The catalog of the program that runs
 static CATALOG: OnceLock<&'static Catalog> = OnceLock::new();
 
@@ -321,7 +336,12 @@ fn spanish(before: &str, value: &str) -> String {
     if !(value.starts_with("1:") || value.starts_with("01:")) {
         return before.to_owned();
     }
-    for (plural, singular) in [("a las ", "a la "), ("A las ", "A la ")] {
+    for (plural, singular) in [
+        ("a las ", "a la "),
+        ("A las ", "A la "),
+        ("desde las ", "desde la "),
+        ("hasta las ", "hasta la "),
+    ] {
         if let Some(rest) = before.strip_suffix(plural) {
             return format!("{rest}{singular}");
         }
@@ -365,6 +385,10 @@ mod tests {
         );
         assert_eq!(spanish("A las ", "01:05"), "A la ");
         assert_eq!(spanish("A las ", "10:05"), "A las ");
+        assert_eq!(
+            spanish("Al este, hasta las ", "01:00"),
+            "Al este, hasta la "
+        );
         assert_eq!(spanish("Se cierra a las ", "13:30"), "Se cierra a las ");
         assert_eq!(spanish("Se cierra a las ", "21:00"), "Se cierra a las ");
     }

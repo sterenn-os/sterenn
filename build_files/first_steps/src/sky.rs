@@ -1,0 +1,767 @@
+// Tonight's sky: the real sky of this evening over the family's town, three
+// things to look for, and a notebook of what each person has seen. All of
+// it is computed on the computer: nothing is ever asked of the network.
+//
+//   sterenn-sky              the window
+//   sterenn-sky --show ID    the window, turned to a sight (a notification's button)
+//   sterenn-sky --notice     at sign-in (autostart): a notification on special evenings
+//   sterenn-sky --check      every text has its translations
+//
+// Astronomy: sky_astro.rs; stars, figures, towns: sky_data.rs; sights:
+// sky_sights.rs; when they show: sky_tonight.rs; chart: sky_chart.rs; the
+// window's look: sky_view.rs; what a person keeps: sky_store.rs.
+
+use cosmic::app::{Core, Settings, Task};
+use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
+use cosmic::widget::segmented_button;
+use cosmic::{Application, ApplicationExt, Element, executor};
+use sky_chart::{Scene, VIEWS, View};
+use sky_sights::{Kind, Sight, Tab};
+use sky_tonight::{Here, Snapshot};
+use std::collections::BTreeMap;
+use std::time::Duration;
+use sterenn_apps::page_keys::{self, PageKey};
+use sterenn_apps::style::Tabs;
+use sterenn_apps::{i18n, style};
+
+mod sky_astro;
+mod sky_chart;
+mod sky_data;
+mod sky_sights;
+mod sky_store;
+mod sky_tonight;
+mod sky_view;
+
+use i18n::{fill, tr};
+
+const SKY: &str = "/usr/libexec/sterenn-sky";
+/// The app's own symbol, its launcher's
+const ICON: &str = "sterenn-sky";
+const APP_ID: &str = "io.github.sterenn_os.Sky";
+
+/// The constellation of each Sterenn OS release, its star's
+/// (build_files/release-names)
+const EDITIONS: [(&str, &str); 15] = [
+    ("Polaris", "UMi"),
+    ("Arcturus", "Boo"),
+    ("Sirius", "CMa"),
+    ("Vega", "Lyr"),
+    ("Betelgeuse", "Ori"),
+    ("Altair", "Aql"),
+    ("Aldebaran", "Tau"),
+    ("Antares", "Sco"),
+    ("Capella", "Aur"),
+    ("Deneb", "Cyg"),
+    ("Rigel", "Ori"),
+    ("Spica", "Vir"),
+    ("Pollux", "Gem"),
+    ("Regulus", "Leo"),
+    ("Procyon", "CMi"),
+];
+
+const WEEKDAYS: [&str; 7] = [
+    "weekday|Monday",
+    "weekday|Tuesday",
+    "weekday|Wednesday",
+    "weekday|Thursday",
+    "weekday|Friday",
+    "weekday|Saturday",
+    "weekday|Sunday",
+];
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+pub const TEXTS: &[&str] = &[
+    "Tonight’s sky",
+    "From {place}, {date}.",
+    "{weekday}, {month} {day}",
+    "{weekday}, {month} 1",
+    "{month} {day}",
+    "{month} 1",
+    "{month} {year}",
+    "{}: shooting stars at their best tonight.",
+    "The Moon next to {} tonight.",
+    "Show",
+];
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    i18n::init(&i18n::SKY);
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|arg| arg == "--check") {
+        let mut texts: Vec<&str> =
+            [TEXTS, &WEEKDAYS, &MONTHS, sky_view::TEXTS, sky_chart::TEXTS].concat();
+        for text in sky_sights::texts() {
+            if !texts.contains(&text) {
+                texts.push(text);
+            }
+        }
+        let checked = i18n::check(&i18n::SKY, &texts) && checked_data();
+        std::process::exit(if checked { 0 } else { 1 });
+    }
+    if args.iter().any(|arg| arg == "--notice") {
+        notice();
+        return Ok(());
+    }
+    let shown = args
+        .iter()
+        .position(|arg| arg == "--show")
+        .and_then(|at| args.get(at + 1))
+        .cloned();
+    let settings = Settings::default()
+        .size(cosmic::iced::Size::new(760.0, 760.0))
+        .size_limits(Limits::NONE.min_width(700.0).min_height(480.0));
+    cosmic::app::run::<App>(settings, shown)?;
+    Ok(())
+}
+
+/// The data the app was built with is whole: every figure's star found
+fn checked_data() -> bool {
+    let sky = sky_data::sky();
+    let empty: Vec<&str> = sky
+        .figures
+        .iter()
+        .filter(|figure| figure.chains.iter().any(|chain| chain.len() < 2))
+        .map(|figure| figure.name)
+        .collect();
+    for name in &empty {
+        eprintln!("A figure with a missing star: {name}");
+    }
+    empty.is_empty() && sky.stars.len() > 1000 && !sky_data::towns().towns.is_empty()
+}
+
+/// The clock's offset from UTC now, in seconds ("+0100")
+fn utc_offset() -> i64 {
+    let output = std::process::Command::new("date")
+        .arg("+%z")
+        .stdin(std::process::Stdio::null())
+        .output();
+    let text = output
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .unwrap_or_default();
+    let sign = if text.starts_with('-') { -1 } else { 1 };
+    let digits = text.trim_start_matches(['+', '-']);
+    match (
+        digits.get(..2).map(str::parse::<i64>),
+        digits.get(2..4).map(str::parse::<i64>),
+    ) {
+        (Some(Ok(hours)), Some(Ok(minutes))) => sign * (hours * 3600 + minutes * 60),
+        _ => 0,
+    }
+}
+
+fn now() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |now| now.as_secs() as i64)
+}
+
+/// The place of the sky: the town chosen, else the time zone's, with its
+/// name in the session's language
+fn place(settings: &sky_store::Settings) -> (Here, String) {
+    let towns = sky_data::towns();
+    let offset = utc_offset();
+    if let Some(town) = &settings.town {
+        let name = towns
+            .at(town.lat, town.lon)
+            .map_or_else(|| town.name.clone(), |found| found.name().to_owned());
+        return (
+            Here {
+                lat: town.lat,
+                lon: town.lon,
+                offset,
+            },
+            name,
+        );
+    }
+    let town = towns.of_time_zone();
+    (
+        Here {
+            lat: town.lat,
+            lon: town.lon,
+            offset,
+        },
+        town.name().to_owned(),
+    )
+}
+
+/// The constellation of the release that runs
+fn edition() -> Option<&'static str> {
+    let name = sterenn_apps::edition::release_name()?;
+    EDITIONS
+        .iter()
+        .find(|(star, _)| *star == name)
+        .map(|(_, constellation)| *constellation)
+}
+
+/// The evening to show: tonight's, or the one going on (until dawn)
+fn evening_day(here: &Here, now: i64) -> i64 {
+    let day = here.evening_of(now);
+    let hours = here.hours(day);
+    if hours.last().is_some_and(|last| now > last + 3600) {
+        day + 1
+    } else {
+        day
+    }
+}
+
+/// "2026-12-14": how the notebook keeps an evening
+fn date_key(day: i64) -> String {
+    let (year, month, day) = sky_tonight::civil(day);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+/// "December 14" (the first of a month has its own: "1er décembre")
+fn day_name(month: u32, day: u32) -> String {
+    let month = MONTHS[(month as usize).clamp(1, 12) - 1];
+    let text = if day == 1 {
+        tr("{month} 1")
+    } else {
+        tr("{month} {day}")
+    };
+    text.replace("{month}", tr(month))
+        .replace("{day}", &day.to_string())
+}
+
+/// The notification of a special evening: its words, from the event
+fn event_words(sight: &Sight, evening: &[Snapshot]) -> String {
+    match sight.kind {
+        Kind::MoonNearPlanet => {
+            let planet = evening.iter().find_map(sky_tonight::near_planet);
+            fill(
+                tr("The Moon next to {} tonight."),
+                planet.map_or("", sky_chart::planet_name),
+            )
+        }
+        _ => fill(
+            tr("{}: shooting stars at their best tonight."),
+            tr(sight.name),
+        ),
+    }
+}
+
+/// At sign-in: one notification when tonight has an event (a meteor
+/// shower at its peak, the Moon next to a planet), unless the person
+/// turned it off, a parent did not allow the app, or this evening was
+/// told already
+fn notice() {
+    // (after the tour and the board, which open first)
+    std::thread::sleep(Duration::from_secs(8));
+    let settings = sky_store::settings();
+    if !settings.special {
+        return;
+    }
+    let user = std::env::var("USER").unwrap_or_default();
+    let rules = sterenn_apps::parental_rules::Rules::load(&user);
+    if rules.is_some_and(|rules| rules.apps_enabled && !rules.allowed_apps.contains(APP_ID)) {
+        return;
+    }
+    let (here, _) = place(&settings);
+    let day = evening_day(&here, now());
+    let date = date_key(day);
+    if sky_store::told() == date {
+        return;
+    }
+    let evening = here.evening(day);
+    let Some(event) = sky_tonight::event(&evening) else {
+        return;
+    };
+    sky_store::save_told(&date);
+    let action = format!("show={}", tr("Show"));
+    let output = std::process::Command::new("notify-send")
+        .args([
+            "--app-name",
+            tr("Tonight’s sky"),
+            "--icon",
+            ICON,
+            "--action",
+            &action,
+            "--wait",
+            tr("Tonight’s sky"),
+            &event_words(event, &evening),
+        ])
+        .stdin(std::process::Stdio::null())
+        .output();
+    let shown = output.is_ok_and(|output| String::from_utf8_lossy(&output.stdout).trim() == "show");
+    if shown {
+        // As a unit of its own, so that the window stays once this ends
+        let started = std::process::Command::new("systemd-run")
+            .args([
+                "--user",
+                "--quiet",
+                "--collect",
+                "--",
+                SKY,
+                "--show",
+                event.id,
+            ])
+            .stdin(std::process::Stdio::null())
+            .status();
+        if !started.is_ok_and(|status| status.success()) {
+            let _ = std::process::Command::new(SKY)
+                .args(["--show", event.id])
+                .stdin(std::process::Stdio::null())
+                .spawn();
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    Home,
+    Notebook,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dialog {
+    Sight(&'static str),
+    Settings,
+}
+
+#[derive(Clone, Debug)]
+pub enum Message {
+    View(segmented_button::Entity),
+    Hour(i64),
+    Show(&'static str),
+    Saw(&'static str),
+    Remove(&'static str),
+    Page(Page),
+    Tab(segmented_button::Entity),
+    Open(&'static str),
+    Settings,
+    Search(String),
+    Town(usize),
+    Special(bool),
+    Close,
+    Back,
+    Tick,
+    Keys(PageKey),
+}
+
+pub struct App {
+    core: Core,
+    pub(crate) here: Here,
+    pub(crate) town: String,
+    pub(crate) edition: Option<&'static str>,
+    /// Tonight: its day number, its moments, the chart's hours and the one
+    /// shown
+    pub(crate) day: i64,
+    pub(crate) evening: Vec<Snapshot>,
+    pub(crate) hours: Vec<i64>,
+    pub(crate) hour: usize,
+    pub(crate) views: segmented_button::SingleSelectModel,
+    pub(crate) view: View,
+    pub(crate) scene: Scene,
+    pub(crate) rows: Vec<&'static Sight>,
+    pub(crate) shown: Option<&'static Sight>,
+    pub(crate) notebook: BTreeMap<String, String>,
+    pub(crate) reachable: Vec<&'static Sight>,
+    pub(crate) page: Page,
+    pub(crate) tabs: segmented_button::SingleSelectModel,
+    pub(crate) tab: Tab,
+    pub(crate) dialog: Option<Dialog>,
+    /// When the sight of the dialog is next in the evening sky (days)
+    pub(crate) next: Option<i64>,
+    pub(crate) settings: sky_store::Settings,
+    pub(crate) search: String,
+}
+
+impl App {
+    /// Tonight, from the place and the clock
+    fn tonight(&mut self) {
+        let now = now();
+        self.day = evening_day(&self.here, now);
+        self.evening = self.here.evening(self.day);
+        self.hours = self.here.hours(self.day);
+        // By day, the first hour after dusk; at night, the hour it is
+        self.hour = self
+            .hours
+            .iter()
+            .rposition(|hour| *hour <= now)
+            .unwrap_or_default();
+        let tonight = date_key(self.day);
+        let before = |id: &str| self.notebook.get(id).is_some_and(|date| *date != tonight);
+        self.rows = sky_tonight::proposal(&self.evening, &before, self.edition);
+        self.reachable = sky_tonight::reachable(&self.here, self.day);
+        self.redraw();
+    }
+
+    pub(crate) fn tonight_key(&self) -> String {
+        date_key(self.day)
+    }
+
+    pub(crate) fn noted_tonight(&self, id: &str) -> bool {
+        self.notebook
+            .get(id)
+            .is_some_and(|date| *date == self.tonight_key())
+    }
+
+    /// The sky at the hour shown
+    pub(crate) fn snapshot(&self) -> Snapshot {
+        let unix = self.hours.get(self.hour).copied().unwrap_or_else(now);
+        Snapshot::new(unix, self.here.lat, self.here.lon)
+    }
+
+    fn redraw(&mut self) {
+        self.scene = sky_chart::scene(&self.snapshot(), self.view, self.shown);
+    }
+
+    fn set_view(&mut self, view: View) {
+        self.view = view;
+        let entity = self
+            .views
+            .iter()
+            .find(|entity| self.views.data::<View>(*entity) == Some(&view));
+        if let Some(entity) = entity {
+            self.views.choose(entity);
+        }
+    }
+
+    /// Turns the chart to a sight: the hour it is highest in the evening
+    /// (else later in the night, else the hour shown), the side it is on,
+    /// and marks it
+    fn show(&mut self, id: &str) {
+        let Some(sight) = sky_sights::by_id(id) else {
+            return;
+        };
+        self.shown = Some(sight);
+        let end = self.evening.last().map_or(0, |last| last.moment.unix);
+        let seen: Vec<(usize, f64, bool)> = self
+            .hours
+            .iter()
+            .enumerate()
+            .filter_map(|(at, unix)| {
+                let snapshot = Snapshot::new(*unix, self.here.lat, self.here.lon);
+                let place = sky_tonight::seen_at(sight.kind, &snapshot)?;
+                Some((at, place.alt, *unix <= end))
+            })
+            .collect();
+        let highest = |evening: bool| {
+            seen.iter()
+                .filter(|(_, _, in_evening)| *in_evening || !evening)
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .map(|(at, ..)| *at)
+        };
+        if let Some(at) = highest(true).or_else(|| highest(false)) {
+            self.hour = at;
+        }
+        if let Some(place) = sky_chart::place_of_sight(sight, &self.snapshot()) {
+            self.set_view(View::of(place));
+        }
+        self.page = Page::Home;
+        self.dialog = None;
+        self.redraw();
+    }
+
+    fn saw(&mut self, id: &str) {
+        self.notebook.insert(id.to_owned(), self.tonight_key());
+        self.save_notebook();
+    }
+
+    fn save_notebook(&mut self) {
+        if let Err(error) = sky_store::save_notebook(&self.notebook) {
+            eprintln!("Tonight's sky: {error}");
+        }
+    }
+
+    fn save_settings(&self) {
+        if let Err(error) = sky_store::save_settings(&self.settings) {
+            eprintln!("Tonight's sky: {error}");
+        }
+    }
+
+    fn back(&mut self) {
+        if self.dialog.is_some() {
+            self.dialog = None;
+        } else if self.page == Page::Notebook {
+            self.page = Page::Home;
+        }
+    }
+
+    /// "From Luxembourg, Monday, December 14."
+    pub(crate) fn caption(&self) -> String {
+        let (_, month, day) = sky_tonight::civil(self.day);
+        let weekday = WEEKDAYS[(self.day + 3).rem_euclid(7) as usize];
+        let date = if day == 1 {
+            tr("{weekday}, {month} 1")
+        } else {
+            tr("{weekday}, {month} {day}")
+        };
+        let date = date
+            .replace("{weekday}", tr(weekday))
+            .replace("{month}", tr(MONTHS[month as usize - 1]))
+            .replace("{day}", &day.to_string());
+        tr("From {place}, {date}.")
+            .replace("{place}", &self.town)
+            .replace("{date}", &date)
+    }
+
+    /// "December 9", the evening a sight was noted
+    pub(crate) fn noted_on(&self, date: &str) -> String {
+        let mut parts = date
+            .split('-')
+            .skip(1)
+            .filter_map(|part| part.parse::<u32>().ok());
+        match (parts.next(), parts.next()) {
+            (Some(month), Some(day)) => day_name(month, day),
+            _ => date.to_owned(),
+        }
+    }
+
+    /// When a sight is back, in so many days: "Back in the evening sky
+    /// around March." ("March 2028" in another year)
+    pub(crate) fn back_in(&self, ahead: i64) -> String {
+        let (year, month, _) = sky_tonight::civil(self.day);
+        let (then_year, then_month, _) = sky_tonight::civil(self.day + ahead);
+        let name = tr(MONTHS[then_month as usize - 1]);
+        if ahead <= 10 {
+            tr("Back in the evening sky in a few days.").to_owned()
+        } else if (then_year, then_month) == (year, month) {
+            tr("Back in the evening sky later this month.").to_owned()
+        } else if then_year == year {
+            fill(tr("Back in the evening sky around {}."), name)
+        } else {
+            let when = tr("{month} {year}")
+                .replace("{month}", name)
+                .replace("{year}", &then_year.to_string());
+            fill(tr("Back in the evening sky around {}."), &when)
+        }
+    }
+
+    fn choose_town(&mut self, at: usize) {
+        let towns = sky_data::towns();
+        let Some(town) = towns.search(&self.search).get(at).copied() else {
+            return;
+        };
+        self.settings.town = Some(sky_store::Chosen {
+            name: town.english().to_owned(),
+            country: town.country.to_owned(),
+            lat: town.lat,
+            lon: town.lon,
+        });
+        self.save_settings();
+        let (here, name) = place(&self.settings);
+        self.here = here;
+        self.town = name;
+        self.search.clear();
+        self.tonight();
+    }
+}
+
+impl Application for App {
+    type Executor = executor::Default;
+    type Flags = Option<String>;
+    type Message = Message;
+    const APP_ID: &'static str = APP_ID;
+
+    fn core(&self) -> &Core {
+        &self.core
+    }
+
+    fn core_mut(&mut self) -> &mut Core {
+        &mut self.core
+    }
+
+    fn init(core: Core, shown: Option<String>) -> (Self, Task<Message>) {
+        let settings = sky_store::settings();
+        let (here, town) = place(&settings);
+        let mut views = segmented_button::Model::builder();
+        for view in VIEWS {
+            views = views.insert(move |tab| tab.text(view.name()).data(view));
+        }
+        let mut tabs = segmented_button::Model::builder();
+        for tab in sky_sights::TABS {
+            tabs = tabs.insert(move |entry| {
+                let entry = entry.text(sky_view::tab_name(tab)).data(tab);
+                if tab == Tab::MoonAndPlanets {
+                    entry.activate()
+                } else {
+                    entry
+                }
+            });
+        }
+        let mut app = App {
+            core,
+            here,
+            town,
+            edition: edition(),
+            day: 0,
+            evening: Vec::new(),
+            hours: Vec::new(),
+            hour: 0,
+            views: views.build(),
+            view: View::South,
+            scene: Scene::default(),
+            rows: Vec::new(),
+            shown: None,
+            notebook: sky_store::notebook(),
+            reachable: Vec::new(),
+            page: Page::Home,
+            tabs: tabs.build().marked(),
+            tab: Tab::MoonAndPlanets,
+            dialog: None,
+            next: None,
+            settings,
+            search: String::new(),
+        };
+        app.set_view(View::South);
+        app.tonight();
+        if let Some(id) = shown {
+            app.show(&id);
+        }
+        app.set_header_title(tr("Tonight’s sky").to_owned());
+        let title = match app.core.main_window_id() {
+            Some(id) => app.set_window_title(tr("Tonight’s sky").to_owned(), id),
+            None => Task::none(),
+        };
+        (app, title)
+    }
+
+    /// Escape: closes a dialog, then goes back to tonight's page
+    fn on_escape(&mut self) -> Task<Message> {
+        self.update(Message::Back)
+    }
+
+    fn on_close_requested(&self, id: window::Id) -> Option<Message> {
+        sterenn_apps::quit_if_main(&self.core, id);
+        None
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::View(entity) => {
+                if let Some(view) = self.views.data::<View>(entity).copied() {
+                    self.set_view(view);
+                    self.redraw();
+                }
+            }
+            Message::Hour(step) => {
+                let last = self.hours.len().saturating_sub(1) as i64;
+                self.hour = (self.hour as i64 + step).clamp(0, last) as usize;
+                self.redraw();
+            }
+            Message::Show(id) => self.show(id),
+            Message::Saw(id) => {
+                self.saw(id);
+                self.dialog = None;
+            }
+            Message::Remove(id) => {
+                self.notebook.remove(id);
+                self.save_notebook();
+            }
+            Message::Page(page) => {
+                self.page = page;
+                return cosmic::iced::widget::scrollable::snap_to(
+                    cosmic::iced::widget::Id::new(page_keys::PAGE),
+                    cosmic::iced::widget::scrollable::RelativeOffset {
+                        x: Some(0.0),
+                        y: Some(0.0),
+                    },
+                );
+            }
+            Message::Tab(entity) => {
+                if let Some(tab) = self.tabs.data::<Tab>(entity).copied() {
+                    self.tabs.choose(entity);
+                    self.tab = tab;
+                }
+            }
+            Message::Open(id) => {
+                self.dialog = Some(Dialog::Sight(id));
+                let seen =
+                    sky_sights::by_id(id).and_then(|sight| sky_tonight::seen(sight, &self.evening));
+                self.next = match (seen, sky_sights::by_id(id)) {
+                    (None, Some(sight)) => sky_tonight::next_evening(sight, &self.here, self.day),
+                    _ => None,
+                };
+            }
+            Message::Settings => {
+                self.search.clear();
+                self.dialog = Some(Dialog::Settings);
+                return cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(
+                    sky_view::TOWN,
+                ));
+            }
+            Message::Search(words) => self.search = words,
+            Message::Town(at) => self.choose_town(at),
+            Message::Special(on) => {
+                self.settings.special = on;
+                self.save_settings();
+            }
+            Message::Close => self.dialog = None,
+            Message::Back => self.back(),
+            Message::Tick => {
+                if evening_day(&self.here, now()) != self.day {
+                    self.tonight();
+                }
+            }
+            Message::Keys(key) => return page_keys::scroll(key),
+        }
+        Task::none()
+    }
+
+    fn subscription(&self) -> Subscription<Message> {
+        // Back as in a web browser: Alt + Left (not when a field has it),
+        // the mouse's back button
+        let back = event::listen_with(|event, status, _| match event {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
+                modifiers,
+                ..
+            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
+            _ => None,
+        });
+        Subscription::batch([
+            back,
+            page_keys::keys().map(Message::Keys),
+            // A new evening at noon, for a window left open
+            cosmic::iced::time::every(Duration::from_secs(60)).map(|_| Message::Tick),
+        ])
+    }
+
+    fn view(&self) -> Element<'_, Message> {
+        match self.page {
+            Page::Home => sky_view::home(self),
+            Page::Notebook => sky_view::notebook(self),
+        }
+    }
+
+    fn dialog(&self) -> Option<Element<'_, Message>> {
+        match self.dialog? {
+            Dialog::Sight(id) => sky_view::sight_dialog(self, sky_sights::by_id(id)?),
+            Dialog::Settings => Some(sky_view::settings_dialog(self)),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn editions_are_drawn() {
+        for (_, constellation) in EDITIONS {
+            assert!(
+                sky_data::sky().figure(constellation).is_some(),
+                "{constellation}"
+            );
+        }
+        assert_eq!(date_key(20_801), "2026-12-14");
+        // 2026-12-14 was a Monday
+        assert_eq!(
+            WEEKDAYS[(20_801i64 + 3).rem_euclid(7) as usize],
+            "weekday|Monday"
+        );
+    }
+}
