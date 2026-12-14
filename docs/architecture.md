@@ -62,7 +62,7 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 
 | Package | Builds | Role |
 | --- | --- | --- |
-| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, library `sterenn_apps` (`lib.rs`) | The three apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
+| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, library `sterenn_apps` (`lib.rs`) | The four apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
 
@@ -238,6 +238,37 @@ The account keeps what it sent and who read it
 (`~/.local/state/sterenn/board-sent.json`) and the notes already told
 (`board-announced` next to it, `board_state.rs`).
 
+### Tonight's sky (`sky.rs`, `sky_*.rs`)
+
+What can be seen this evening from the family's town, toward each point
+of the compass and hour by hour, with three sights suggested, and a
+notebook of what each person has seen. Everything is computed on the
+computer: the Sun, the Moon and the planets (`sky_astro.rs`, from JPL's
+approximate elements, within a tenth of a degree from 1800 to 2050), what
+is in the evening sky and what to suggest (`sky_tonight.rs`: the evening
+runs from civil dusk for four hours), the chart (`sky_chart.rs`), the 74
+sights and their texts (`sky_sights.rs`).
+
+Its data is built into the program (`sky/`, `sky_data.rs`): `stars.txt`,
+the 1,606 stars down to magnitude 5, and `towns.txt`, about 2,900 towns
+and the countries' names in the six languages, both from Wikidata (CC0,
+made by `make.py`); `figures.txt`, the lines of 41 constellations, drawn
+for Sterenn OS. No star catalogue with a licence of its own is used.
+
+The town is the one chosen in Settings (`~/.config/sterenn/sky.json`, with
+"Tell me on special evenings"), else the town nearest to the place of the
+computer's time zone in tzdata's `zone.tab`. Nothing is sent. The notebook
+is each person's (`~/.local/share/sterenn/sky/notebook.json`, a sight and
+the day it was seen), and "I saw it" shows only on an evening when the
+sight is in the sky.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-sky` | Each person | The window: the chart, To see tonight, the notebook, Settings |
+| `sterenn-sky --show ID` | Each person, from the notification | The window with the chart turned to a sight (`geminids`, `saturn`) |
+| `sterenn-sky --notice` | Each person (autostart `io.github.sterenn_os.SkyNotice.desktop`) | On a special evening, a shower at its best with its radiant up or the Moon next to a planet, one notification whose button opens the window; once an evening (`~/.local/state/sterenn/sky-told`), not when the person turned it off, nor for a child whose parent did not allow the app |
+| `sterenn-sky --check` | The image test | No window: every text of the app is in its catalog, every star of the figures is found |
+
 ### The family backup (`backup.rs`)
 
 Protect your files, in Control Center, copies the files of every account
@@ -303,8 +334,8 @@ stays under Apache-2.0.
 ### Every app's texts
 
 Texts are written in English in the code, through `tr("…")`, and
-translated from the PO files of `po/` (the tours), `po/tools/` and
-`po/parental/`. Each module lists its texts in a `TEXTS` constant; every
+translated from the PO files of `po/` (the tours), `po/tools/`,
+`po/parental/` and `po/sky/`. Each module lists its texts in a `TEXTS` constant; every
 app run with `--check` (in the image build) fails when one has no
 translation, and `tests/check-translations.py` (in the lint) when one is
 missing from a template.
