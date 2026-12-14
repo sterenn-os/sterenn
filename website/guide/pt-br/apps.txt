@@ -84,6 +84,13 @@ Um controle ligado por USB ou pareado por Bluetooth funciona na hora na maioria 
 As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feitos para outra distribuição Linux rodam em um contêiner com o Distrobox: veja [Para usuários experientes](../advanced/#homebrew).
 :::
 
+## O céu desta noite {#tonights-sky | O céu desta noite}
+**O céu desta noite**, na biblioteca de aplicativos, mostra o que dá para ver esta noite da sua cidade: a Lua, os planetas, as estrelas brilhantes e as constelações, para cada ponto cardeal, hora a hora. Abaixo do mapa, três coisas para procurar esta noite: **Mostrar** gira o mapa para uma delas.
+
+- De volta lá de fora, **Eu vi** guarda a observação no seu caderno: **Caderno** mostra o que você viu, para cada pessoa da família.
+- A cidade vem do fuso horário do computador: mude-a em **Configurações…**. O céu é calculado no computador, e nada é enviado.
+- Numa noite especial, com estrelas cadentes ou a Lua perto de um planeta, uma notificação avisa você. Desligue **Avisar nas noites especiais** em **Configurações…** para pará-la.
+
 related:
 - [Instalar aplicativos na conta de uma criança](../parental/#apps)
 - [Fontes da Microsoft para documentos feitos no Windows](../look/#fonts)

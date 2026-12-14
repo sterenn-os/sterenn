@@ -52,6 +52,12 @@ path = "src/tools.rs"
 name = "sterenn-parental-controls"
 path = "src/parental.rs"
 
+# Tonight's sky: the stars over the family's town, and a notebook of what
+# each person has seen (sky/ holds its data)
+[[bin]]
+name = "sterenn-sky"
+path = "src/sky.rs"
+
 [dependencies]
 sterenn-core = { path = "core" }
 # Account pictures cut as rounded squares (style.rs), and the icons of web

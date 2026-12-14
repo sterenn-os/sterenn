@@ -23,21 +23,23 @@ SRC = ROOT / "build_files/first_steps/src"
 # The wizards, whose steps keep Back next to Next at the bottom
 WIZARDS = {"tour_frame.rs", "parental_add_rules.rs", "parental_code_view.rs",
            "parental_password_view.rs"}
-# The chevron: the link above a title (style.rs); the history's arrows,
-# which change the period shown, not the page
-CHEVRON = {"style.rs", "parental_history.rs"}
+# The chevron: the link above a title (style.rs); the history's and the
+# sky's arrows, which change the period or the hour shown, not the page
+CHEVRON = {"style.rs", "parental_history.rs", "sky_view.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
 ONE_PAGE = {"quick.rs": "the quick menu"}
 COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b|\bColor \{\s*r:")
 # The white symbol on the accent discs, as the dock draws its buttons
 COLOR_OK = {"style.rs"}
+# The night sky's chart: a picture, the same in the dark and the light theme
+PICTURES = {"sky_chart.rs"}
 # Windows whose title is centered in the page, not in style::page_header
 CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental_family.rs",
             "parental_more_time.rs", "parental_panel.rs", "parental_password_view.rs",
             "tour_windows.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window) and the service
-EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs"}
+EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)
 MARKS = {"style_marks.rs"}
 # The tick: the marks, the chosen tab (style.rs), and Updates' row to keep
@@ -70,7 +72,7 @@ for path in sorted(SRC.glob("*.rs")):
     if name not in WIZARDS:
         for match in re.finditer(r'\btr\(\s*"Back(?: to the list)?"', source):
             fail(path, source, match.start(), "only a wizard's step has Back: use style::up_link")
-    for match in COLOR.finditer(source):
+    for match in COLOR.finditer(source) if name not in PICTURES else []:
         if name not in COLOR_OK or "WHITE" not in match.group(0):
             fail(path, source, match.start(), "colors come from the theme (dark and light)")
     if name not in MARKS:

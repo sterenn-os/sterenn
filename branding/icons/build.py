@@ -453,6 +453,18 @@ BOARD = tela_app(
     '<rect x="22.4" y="25.6" width="19.2" height="2.6" rx="1.3" fill="#4f8dff"/>'
     '<rect x="22.4" y="32" width="12.8" height="2.6" rx="1.3" fill="#4f8dff"/>'
 )
+# Tonight's sky: a crescent Moon and two stars
+def sparkle(x, y, r):
+    return (f'<path d="M{x} {y - r}Q{x} {y} {x + r} {y}Q{x} {y} {x} {y + r}Q{x} {y} {x - r} {y}'
+            f'Q{x} {y} {x} {y - r}z" fill="#fff"/>')
+
+
+SKY = tela_app(
+    '<mask id="crescent"><circle cx="28" cy="34" r="13" fill="#fff"/>'
+    '<circle cx="34.5" cy="29" r="11" fill="#000"/></mask>'
+    '<circle cx="28" cy="34" r="13" fill="#fff" mask="url(#crescent)"/>'
+    + sparkle(41.5, 21, 6.5) + sparkle(46, 34.5, 3.6)
+)
 # Parental controls: a grown-up (translucent) and a child
 PARENTAL = tela_app(
     '<g fill="#fff" opacity=".45"><circle cx="25" cy="19.5" r="6"/>'
@@ -521,6 +533,7 @@ LAUNCHERS = {
     "sterenn-phone": PHONE,
     "sterenn-parental-controls": PARENTAL,
     "sterenn-board": BOARD,
+    "sterenn-sky": SKY,
 }
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text

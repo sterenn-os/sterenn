@@ -84,6 +84,13 @@ A game controller plugged in by USB or paired in Bluetooth works right away in m
 Command line tools install with Homebrew, and packages made for another Linux distribution run in a container with Distrobox: see [For experienced users](../advanced/#homebrew).
 :::
 
+## Tonight's sky {#tonights-sky | Tonight's sky}
+**Tonight's sky**, in the App Library, shows what can be seen this evening from your town: the Moon, the planets, the bright stars and the constellations, toward each point of the compass, hour by hour. Under the chart, three sights to look for tonight: **Show** turns the chart toward one.
+
+- Back from outside, **I saw it** puts the sight in your notebook: **Notebook** shows what you have seen, for each person of the family.
+- The town comes from the computer's time zone: change it in **Settings…**. The sky is computed on the computer, and nothing is sent.
+- On a special evening, with shooting stars or the Moon next to a planet, a notification tells you. Turn off **Tell me on special evenings** in **Settings…** to stop it.
+
 related:
 - [Install apps on a child's account](../parental/#apps)
 - [Microsoft fonts for documents made on Windows](../look/#fonts)

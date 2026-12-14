@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Tonight’s sky
+Name[fr]=Le ciel de ce soir
+Name[de]=Der Himmel heute Abend
+Name[es]=El cielo de esta noche
+Name[it]=Il cielo di stasera
+Name[pt_BR]=O céu desta noite
+Comment=The stars, planets and Moon to see this evening, and an observation notebook
+Comment[fr]=Les étoiles, les planètes et la Lune à voir ce soir, et un carnet d’observation
+Comment[de]=Sterne, Planeten und Mond, die heute Abend zu sehen sind, und ein Beobachtungsheft
+Comment[es]=Las estrellas, los planetas y la Luna que se ven esta noche, y un cuaderno de observación
+Comment[it]=Le stelle, i pianeti e la Luna da vedere stasera, e un quaderno di osservazione
+Comment[pt_BR]=As estrelas, os planetas e a Lua para ver esta noite, e um caderno de observação
+Keywords=Sterenn OS;Sky;Stars;Planets;Moon;Constellations;Astronomy;Night;
+Keywords[fr]=Sterenn OS;Ciel;Étoiles;Planètes;Lune;Constellations;Astronomie;Nuit;
+Keywords[de]=Sterenn OS;Himmel;Sterne;Planeten;Mond;Sternbilder;Astronomie;Nacht;
+Keywords[es]=Sterenn OS;Cielo;Estrellas;Planetas;Luna;Constelaciones;Astronomía;Noche;
+Keywords[it]=Sterenn OS;Cielo;Stelle;Pianeti;Luna;Costellazioni;Astronomia;Notte;
+Keywords[pt_BR]=Sterenn OS;Céu;Estrelas;Planetas;Lua;Constelações;Astronomia;Noite;
+Icon=sterenn-sky
+Exec=/usr/libexec/sterenn-sky
+Terminal=false
+StartupNotify=true
+Categories=Education;Science;Astronomy;

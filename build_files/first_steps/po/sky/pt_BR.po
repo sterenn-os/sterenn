@@ -1,0 +1,849 @@
+# Brazilian Portuguese translation of Sterenn OS Tonight's sky
+# (build_files/first_steps/src/sky.rs).
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Tonight’s sky"
+msgstr "O céu desta noite"
+
+msgid "From {place}, {date}."
+msgstr "De {place}, {date}."
+
+msgid "{weekday}, {month} {day}"
+msgstr "{weekday}, {day} de {month}"
+
+msgid "{weekday}, {month} 1"
+msgstr "{weekday}, 1º de {month}"
+
+msgid "{month} {day}"
+msgstr "{day} de {month}"
+
+msgid "{month} 1"
+msgstr "1º de {month}"
+
+msgid "{month} {year}"
+msgstr "{month} de {year}"
+
+msgid "{}: shooting stars at their best tonight."
+msgstr "{}: estrelas cadentes, no auge esta noite."
+
+msgid "The Moon next to {} tonight."
+msgstr "A Lua perto de {} esta noite."
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "weekday|Monday"
+msgstr "segunda-feira"
+
+msgid "weekday|Tuesday"
+msgstr "terça-feira"
+
+msgid "weekday|Wednesday"
+msgstr "quarta-feira"
+
+msgid "weekday|Thursday"
+msgstr "quinta-feira"
+
+msgid "weekday|Friday"
+msgstr "sexta-feira"
+
+msgid "weekday|Saturday"
+msgstr "sábado"
+
+msgid "weekday|Sunday"
+msgstr "domingo"
+
+msgid "January"
+msgstr "janeiro"
+
+msgid "February"
+msgstr "fevereiro"
+
+msgid "March"
+msgstr "março"
+
+msgid "April"
+msgstr "abril"
+
+msgid "May"
+msgstr "maio"
+
+msgid "June"
+msgstr "junho"
+
+msgid "July"
+msgstr "julho"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "September"
+msgstr "setembro"
+
+msgid "October"
+msgstr "outubro"
+
+msgid "November"
+msgstr "novembro"
+
+msgid "December"
+msgstr "dezembro"
+
+msgid "{}, current choice"
+msgstr "{}, opção atual"
+
+msgid "Notebook"
+msgstr "Caderno"
+
+msgid "Settings…"
+msgstr "Configurações…"
+
+msgid "Earlier"
+msgstr "Mais cedo"
+
+msgid "Later"
+msgstr "Mais tarde"
+
+msgid "To see tonight"
+msgstr "Para ver esta noite"
+
+msgid "I saw it"
+msgstr "Eu vi"
+
+msgid "Seen tonight. It is in your notebook."
+msgstr "Visto esta noite. Está no seu caderno."
+
+msgid "The constellation of your wallpaper."
+msgstr "A constelação do seu papel de parede."
+
+msgid "In the north"
+msgstr "Ao norte"
+
+msgid "In the north-east"
+msgstr "A nordeste"
+
+msgid "In the east"
+msgstr "A leste"
+
+msgid "In the south-east"
+msgstr "A sudeste"
+
+msgid "In the south"
+msgstr "Ao sul"
+
+msgid "In the south-west"
+msgstr "A sudoeste"
+
+msgid "In the west"
+msgstr "A oeste"
+
+msgid "In the north-west"
+msgstr "A noroeste"
+
+msgid "High overhead"
+msgstr "Bem alto no céu"
+
+msgid "{place}, all evening."
+msgstr "{place}, a noite toda."
+
+msgid "{place}, until {}."
+msgstr "{place}, até {}."
+
+msgid "{place}, from {}."
+msgstr "{place}, a partir de {}."
+
+msgid "The sky stays too light tonight to see the stars."
+msgstr "O céu fica claro demais esta noite para ver as estrelas."
+
+msgid "Observation notebook"
+msgstr "Caderno de observação"
+
+msgid "{seen} of {total} seen from {place}."
+msgstr "{seen} de {total} vistos de {place}."
+
+msgid "Note a sight on an evening when it is in the sky."
+msgstr "Anote uma observação numa noite em que ela está no céu."
+
+msgid "Moon and planets"
+msgstr "Lua e planetas"
+
+msgid "Stars"
+msgstr "Estrelas"
+
+msgid "Constellations"
+msgstr "Constelações"
+
+msgid "Special sights"
+msgstr "Espetáculos"
+
+msgid "The constellation of this edition"
+msgstr "A constelação desta edição"
+
+msgid "Seen"
+msgstr "Visto"
+
+msgid "Not seen yet"
+msgstr "Ainda não visto"
+
+msgid "Tonight"
+msgstr "Esta noite"
+
+msgid "In your notebook"
+msgstr "No seu caderno"
+
+msgid "Not seen yet."
+msgstr "Ainda não visto."
+
+msgid "Seen tonight."
+msgstr "Visto esta noite."
+
+msgid "Seen on {}."
+msgstr "Visto em {}."
+
+msgid "Remove"
+msgstr "Remover"
+
+msgid "Close"
+msgstr "Fechar"
+
+msgid "Back in the evening sky around {}."
+msgstr "De volta ao céu da noite por volta de {}."
+
+msgid "Back in the evening sky in a few days."
+msgstr "De volta ao céu da noite em alguns dias."
+
+msgid "Back in the evening sky later this month."
+msgstr "De volta ao céu da noite ainda este mês."
+
+msgid "Not in the evening sky from {}."
+msgstr "Não aparece no céu da noite em {}."
+
+msgid "Settings"
+msgstr "Configurações"
+
+msgid "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent."
+msgstr "O céu é calculado para uma cidade, encontrada pelo fuso horário do computador. O lugar fica neste computador: nada é enviado."
+
+msgid "A town"
+msgstr "Uma cidade"
+
+msgid "No town of that name in the list."
+msgstr "Nenhuma cidade com esse nome na lista."
+
+msgid "Tell me on special evenings"
+msgstr "Avisar nas noites especiais"
+
+msgid "A notification for shooting stars or the Moon next to a planet."
+msgstr "Uma notificação para estrelas cadentes ou para a Lua perto de um planeta."
+
+msgid "North"
+msgstr "Norte"
+
+msgid "East"
+msgstr "Leste"
+
+msgid "South"
+msgstr "Sul"
+
+msgid "West"
+msgstr "Oeste"
+
+msgid "Up"
+msgstr "No alto"
+
+msgid "compass|N"
+msgstr "N"
+
+msgid "compass|NE"
+msgstr "NE"
+
+msgid "compass|E"
+msgstr "L"
+
+msgid "compass|SE"
+msgstr "SE"
+
+msgid "compass|S"
+msgstr "S"
+
+msgid "compass|SW"
+msgstr "SO"
+
+msgid "compass|W"
+msgstr "O"
+
+msgid "compass|NW"
+msgstr "NO"
+
+msgid "Moon"
+msgstr "Lua"
+
+msgid "The crescent Moon"
+msgstr "A Lua crescente"
+
+msgid "A thin curve of light."
+msgstr "Uma curva fina de luz."
+
+msgid "In the days after the new Moon, the Sun lights only the edge of the side we see. Each evening the crescent is a little thicker."
+msgstr "Nos dias depois da Lua nova, o Sol ilumina só a borda do lado que vemos. A cada noite, o crescente fica um pouco mais grosso."
+
+msgid "The half Moon"
+msgstr "A meia-lua"
+
+msgid "Half of the disc, cut by a straight line."
+msgstr "Metade do disco, cortada por uma linha reta."
+
+msgid "About a week after the new Moon, half of the disc we see is lit. Along the straight edge, the craters cast long shadows."
+msgstr "Cerca de uma semana depois da Lua nova, metade do disco que vemos está iluminada. Ao longo da borda reta, as crateras fazem sombras compridas."
+
+msgid "The gibbous Moon"
+msgstr "A Lua gibosa"
+
+msgid "Almost round, one edge still in shadow."
+msgstr "Quase redonda, com uma borda ainda na sombra."
+
+msgid "Between the half Moon and the full Moon, the lit part grows every evening. Gibbous means bulging."
+msgstr "Entre a meia-lua e a Lua cheia, a parte iluminada cresce a cada noite. Gibosa quer dizer abaulada."
+
+msgid "The full Moon"
+msgstr "A Lua cheia"
+
+msgid "A whole bright disc."
+msgstr "Um disco brilhante inteiro."
+
+msgid "The Moon is opposite the Sun, so we see all of its lit side. It rises when the Sun sets and stays up all night."
+msgstr "A Lua está do lado oposto ao Sol, então vemos todo o seu lado iluminado. Ela nasce quando o Sol se põe e fica no céu a noite toda."
+
+msgid "Earthshine"
+msgstr "A luz cinérea"
+
+msgid "The dark part of the crescent glows faintly."
+msgstr "A parte escura do crescente brilha de leve."
+
+msgid "The dark part of a thin crescent is not black: it is lit by sunlight that bounced off the Earth."
+msgstr "A parte escura de um crescente fino não é preta: ela é iluminada pela luz do Sol refletida pela Terra."
+
+msgid "Mercury"
+msgstr "Mercúrio"
+
+msgid "A small point, low where the Sun has set."
+msgstr "Um pontinho, baixo onde o Sol se pôs."
+
+msgid "The planet closest to the Sun never strays far from it. It shows only a few weeks a year, low in the twilight."
+msgstr "O planeta mais próximo do Sol nunca se afasta muito dele. Ele só aparece algumas semanas por ano, baixo no crepúsculo."
+
+msgid "Venus"
+msgstr "Vênus"
+
+msgid "The brightest point of the sky after the Moon."
+msgstr "O ponto mais brilhante do céu depois da Lua."
+
+msgid "Venus is wrapped in clouds that send back the sunlight. People call it the evening star, yet it is a planet about as big as the Earth."
+msgstr "Vênus é envolvida por nuvens que refletem a luz do Sol. As pessoas a chamam de estrela da tarde, mas é um planeta quase do tamanho da Terra."
+
+msgid "Mars"
+msgstr "Marte"
+
+msgid "An orange point that does not twinkle."
+msgstr "Um ponto laranja que não pisca."
+
+msgid "The red planet owes its color to rusty dust. It grows much brighter about every two years, when the Earth passes close to it."
+msgstr "O planeta vermelho deve sua cor a uma poeira cor de ferrugem. Ele fica muito mais brilhante mais ou menos a cada dois anos, quando a Terra passa perto dele."
+
+msgid "Jupiter"
+msgstr "Júpiter"
+
+msgid "A very bright, steady, cream-white point."
+msgstr "Um ponto muito brilhante e firme, branco-creme."
+
+msgid "The biggest planet: more than a thousand Earths would fit inside. Binoculars held steady show up to four of its moons, in a line."
+msgstr "O maior planeta: mais de mil Terras caberiam dentro dele. Um binóculo bem firme mostra até quatro de suas luas, em fila."
+
+msgid "Saturn"
+msgstr "Saturno"
+
+msgid "A golden point that does not twinkle."
+msgstr "Um ponto dourado que não pisca."
+
+msgid "The planet with the rings. They cannot be seen with the naked eye: a small telescope is enough to show them."
+msgstr "O planeta dos anéis. Eles não podem ser vistos a olho nu: uma pequena luneta basta para mostrá-los."
+
+msgid "Polaris, the North Star"
+msgstr "Polaris, a Estrela Polar"
+
+msgid "Not the brightest, but it never moves."
+msgstr "Não é a mais brilhante, mas nunca se mexe."
+
+msgid "Polaris sits almost exactly above the Earth’s North Pole, so the whole sky turns around it. Find it and you know where north is."
+msgstr "Polaris fica quase exatamente acima do Polo Norte da Terra, então o céu inteiro gira ao redor dela. Encontre-a e você sabe onde fica o norte."
+
+msgid "Sirius"
+msgstr "Sirius"
+
+msgid "The brightest star of the night."
+msgstr "A estrela mais brilhante da noite."
+
+msgid "Sirius is a neighbor: its light takes less than nine years to reach us. Low in the sky, it flashes red, blue and white."
+msgstr "Sirius é uma vizinha: sua luz leva menos de nove anos para chegar até nós. Baixa no céu, ela pisca em vermelho, azul e branco."
+
+msgid "Arcturus"
+msgstr "Arcturus"
+
+msgid "A bright orange star."
+msgstr "Uma estrela laranja e brilhante."
+
+msgid "Follow the curve of the Great Bear’s tail and you arrive at Arcturus. It is a giant star, much bigger than the Sun."
+msgstr "Siga a curva da cauda da Ursa Maior e você chega a Arcturus. É uma estrela gigante, muito maior que o Sol."
+
+msgid "Vega"
+msgstr "Vega"
+
+msgid "A brilliant blue-white star."
+msgstr "Uma estrela reluzente, branco-azulada."
+
+msgid "Vega is one corner of the Summer Triangle. In about twelve thousand years it will be the North Star, in place of Polaris."
+msgstr "Vega é um canto do Triângulo de Verão. Em uns doze mil anos, ela será a Estrela Polar, no lugar de Polaris."
+
+msgid "Capella"
+msgstr "Capela"
+
+msgid "A bright yellow star."
+msgstr "Uma estrela amarela e brilhante."
+
+msgid "Capella looks like one star, but it is four suns that turn around one another. Its light takes 43 years to reach us."
+msgstr "Capela parece uma só estrela, mas são quatro sóis que giram uns em volta dos outros. Sua luz leva 43 anos para chegar até nós."
+
+msgid "Rigel"
+msgstr "Rigel"
+
+msgid "A blue-white star, the foot of Orion."
+msgstr "Uma estrela branco-azulada, o pé de Órion."
+
+msgid "Rigel is a blue supergiant that shines like tens of thousands of Suns. It marks Orion’s foot, across from red Betelgeuse."
+msgstr "Rigel é uma supergigante azul que brilha como dezenas de milhares de Sóis. Ela marca o pé de Órion, do lado oposto à vermelha Betelgeuse."
+
+msgid "Betelgeuse"
+msgstr "Betelgeuse"
+
+msgid "An orange-red star, the shoulder of Orion."
+msgstr "Uma estrela vermelho-alaranjada, o ombro de Órion."
+
+msgid "Betelgeuse is a red supergiant, so big that it would swallow the orbit of Mars. One day it will explode as a supernova."
+msgstr "Betelgeuse é uma supergigante vermelha, tão grande que engoliria a órbita de Marte. Um dia, ela vai explodir como uma supernova."
+
+msgid "Procyon"
+msgstr "Prócion"
+
+msgid "A bright white star, alone near Orion."
+msgstr "Uma estrela branca e brilhante, sozinha perto de Órion."
+
+msgid "Procyon is the star of the Little Dog. With Sirius and Betelgeuse it draws a big triangle with almost equal sides."
+msgstr "Prócion é a estrela do Cão Menor. Com Sirius e Betelgeuse, ela desenha um grande triângulo de lados quase iguais."
+
+msgid "Aldebaran"
+msgstr "Aldebarã"
+
+msgid "An orange star, the eye of the Bull."
+msgstr "Uma estrela laranja, o olho do Touro."
+
+msgid "Aldebaran is a giant star at the end of a V of fainter stars. Its name means the follower: it follows the Pleiades across the sky."
+msgstr "Aldebarã é uma estrela gigante na ponta de um V de estrelas mais fracas. Seu nome quer dizer a seguidora: ela segue as Plêiades pelo céu."
+
+msgid "Altair"
+msgstr "Altair"
+
+msgid "A bright white star between two fainter ones."
+msgstr "Uma estrela branca e brilhante entre duas mais fracas."
+
+msgid "Altair spins so fast, one turn in about nine hours, that it is flattened like a squashed ball. It is one corner of the Summer Triangle."
+msgstr "Altair gira tão rápido, uma volta em umas nove horas, que é achatada como uma bola amassada. É um canto do Triângulo de Verão."
+
+msgid "Deneb"
+msgstr "Deneb"
+
+msgid "The tail of the Swan, at the top of a big cross."
+msgstr "A cauda do Cisne, no alto de uma grande cruz."
+
+msgid "Deneb is one of the most distant stars seen with the naked eye, well over a thousand light-years away. It still looks bright: it shines like tens of thousands of Suns."
+msgstr "Deneb é uma das estrelas mais distantes vistas a olho nu, a bem mais de mil anos-luz. Mesmo assim parece brilhante: ela brilha como dezenas de milhares de Sóis."
+
+msgid "Spica"
+msgstr "Espiga"
+
+msgid "A blue-white star, alone in its part of the sky."
+msgstr "Uma estrela branco-azulada, sozinha na sua parte do céu."
+
+msgid "Follow the curve of the Great Bear’s tail to Arcturus, then keep going: the next bright star is Spica, the ear of wheat in the Maiden’s hand."
+msgstr "Siga a curva da cauda da Ursa Maior até Arcturus e continue: a próxima estrela brilhante é Espiga, a espiga de trigo na mão da Virgem."
+
+msgid "Antares"
+msgstr "Antares"
+
+msgid "A red star, the heart of the Scorpion."
+msgstr "Uma estrela vermelha, o coração do Escorpião."
+
+msgid "Its name means rival of Mars, because of its color. Antares is a red supergiant, hundreds of times wider than the Sun."
+msgstr "Seu nome quer dizer rival de Marte, por causa da sua cor. Antares é uma supergigante vermelha, centenas de vezes mais larga que o Sol."
+
+msgid "Regulus"
+msgstr "Régulo"
+
+msgid "The star at the foot of a backwards question mark."
+msgstr "A estrela no pé de um ponto de interrogação ao contrário."
+
+msgid "Regulus is the heart of the Lion. Its name means little king."
+msgstr "Régulo é o coração do Leão. Seu nome quer dizer pequeno rei."
+
+msgid "Pollux"
+msgstr "Pólux"
+
+msgid "The brighter of the Twins, slightly orange."
+msgstr "A mais brilhante dos Gêmeos, um pouco alaranjada."
+
+msgid "Pollux is one of the two heads of the Twins. A planet heavier than Jupiter turns around it."
+msgstr "Pólux é uma das duas cabeças dos Gêmeos. Um planeta mais pesado que Júpiter gira ao redor dela."
+
+msgid "Castor"
+msgstr "Castor"
+
+msgid "The white star next to Pollux."
+msgstr "A estrela branca ao lado de Pólux."
+
+msgid "Castor is the other head of the Twins. It looks like one star, but it is six suns held together."
+msgstr "Castor é a outra cabeça dos Gêmeos. Parece uma só estrela, mas são seis sóis presos uns aos outros."
+
+msgid "Fomalhaut"
+msgstr "Fomalhaut"
+
+msgid "A lonely bright star in an empty part of the sky."
+msgstr "Uma estrela brilhante e solitária, numa parte vazia do céu."
+
+msgid "Fomalhaut is the mouth of the Southern Fish. It is a young star, surrounded by a huge ring of dust."
+msgstr "Fomalhaut é a boca do Peixe Austral. É uma estrela jovem, cercada por um enorme anel de poeira."
+
+msgid "Mizar and Alcor"
+msgstr "Mizar e Alcor"
+
+msgid "Two stars very close together, in the Great Bear’s tail."
+msgstr "Duas estrelas bem juntinhas, na cauda da Ursa Maior."
+
+msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
+msgstr "Um velho teste de visão: ao lado de Mizar, a estrela do meio da cauda, você consegue ver a pequena Alcor?"
+
+msgid "Canopus"
+msgstr "Canopus"
+
+msgid "The second brightest star of the night."
+msgstr "A segunda estrela mais brilhante da noite."
+
+msgid "Canopus is a giant white star. Space probes use it to find their way, because it is bright and far from the path of the planets."
+msgstr "Canopus é uma estrela gigante branca. As sondas espaciais a usam para se orientar, porque ela é brilhante e fica longe do caminho dos planetas."
+
+msgid "Alpha Centauri"
+msgstr "Alfa Centauri"
+
+msgid "A very bright star, one of the two Pointers."
+msgstr "Uma estrela muito brilhante, uma das duas Guardas."
+
+msgid "The closest stars to the Sun: their light takes a little more than four years to reach us. With its neighbor Beta, it points to the Southern Cross."
+msgstr "As estrelas mais próximas do Sol: sua luz leva pouco mais de quatro anos para chegar até nós. Com sua vizinha Beta, ela aponta para o Cruzeiro do Sul."
+
+msgid "Achernar"
+msgstr "Achernar"
+
+msgid "A bright blue-white star, far from the others."
+msgstr "Uma estrela brilhante, branco-azulada, longe das outras."
+
+msgid "Its name means the end of the river: it closes the long constellation of the River. It spins so fast that it is one of the flattest stars we know."
+msgstr "Seu nome quer dizer o fim do rio: ela fecha a longa constelação de Erídano. Gira tão rápido que é uma das estrelas mais achatadas que conhecemos."
+
+msgid "Acrux"
+msgstr "Acrux"
+
+msgid "The foot of the Southern Cross."
+msgstr "O pé do Cruzeiro do Sul."
+
+msgid "Acrux is the brightest star of the Southern Cross. A telescope shows that it is several blue suns very close together."
+msgstr "Acrux é a estrela mais brilhante do Cruzeiro do Sul. Um telescópio mostra que ela é feita de vários sóis azuis bem juntinhos."
+
+msgid "The Little Bear"
+msgstr "A Ursa Menor"
+
+msgid "Seven stars, with Polaris at the tip of the tail. All night, the Little Bear turns around Polaris like the hand of a clock."
+msgstr "Sete estrelas, com Polaris na ponta da cauda. A noite toda, a Ursa Menor gira em volta de Polaris como o ponteiro de um relógio."
+
+msgid "The Great Bear"
+msgstr "A Ursa Maior"
+
+msgid "Its seven brightest stars draw a saucepan, the Big Dipper. The two stars at the end of the pan point to Polaris."
+msgstr "Suas sete estrelas mais brilhantes desenham uma panela. As duas estrelas da ponta da panela apontam para Polaris."
+
+msgid "Cassiopeia"
+msgstr "Cassiopeia"
+
+msgid "Five stars that draw a W, or an M, depending on the hour. It faces the Great Bear, on the other side of Polaris."
+msgstr "Cinco estrelas que desenham um W, ou um M, conforme a hora. Ela fica de frente para a Ursa Maior, do outro lado de Polaris."
+
+msgid "Orion"
+msgstr "Órion"
+
+msgid "A hunter drawn by four bright stars, with three stars in a row for his belt. Below the belt hangs his sword, where the Orion Nebula glows."
+msgstr "Um caçador desenhado por quatro estrelas brilhantes, com três estrelas em fila no cinturão: as Três Marias. Abaixo do cinturão fica a espada, onde brilha a Nebulosa de Órion."
+
+msgid "The Bull"
+msgstr "O Touro"
+
+msgid "A V of stars for the head, with orange Aldebaran for the eye, and two long horns. The Pleiades ride on its back. Star maps call it Taurus."
+msgstr "Um V de estrelas para a cabeça, com a laranja Aldebarã no olho, e dois chifres compridos. As Plêiades vão montadas nas suas costas. Seu nome em latim: Taurus."
+
+msgid "The Twins"
+msgstr "Os Gêmeos"
+
+msgid "Two bright stars side by side, Castor and Pollux: the heads of twin brothers who stand shoulder to shoulder. Star maps call them Gemini."
+msgstr "Duas estrelas brilhantes lado a lado, Castor e Pólux: as cabeças de dois irmãos gêmeos, ombro a ombro. Seu nome em latim: Gemini."
+
+msgid "The Great Dog"
+msgstr "O Cão Maior"
+
+msgid "Orion’s dog, with Sirius, the brightest star of the night, on its chest. Orion’s belt points to it. Star maps call it Canis Major."
+msgstr "O cão de Órion, com Sirius, a estrela mais brilhante da noite, no peito. O cinturão de Órion aponta para ele. Seu nome em latim: Canis Major."
+
+msgid "The Charioteer"
+msgstr "O Cocheiro"
+
+msgid "A big ring of stars, with yellow Capella the brightest. Star maps call it Auriga."
+msgstr "Um grande anel de estrelas, com a amarela Capela como a mais brilhante. Seu nome em latim: Auriga."
+
+msgid "The Lion"
+msgstr "O Leão"
+
+msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
+msgstr "Um ponto de interrogação ao contrário desenha a juba, com Régulo no pé. Um triângulo de estrelas, mais adiante, forma as costas e a cauda."
+
+msgid "The Crab"
+msgstr "O Caranguejo"
+
+msgid "A faint constellation between the Twins and the Lion: it needs a dark sky. At its heart, a small cloud of stars is called the Beehive. Star maps call it Cancer."
+msgstr "Uma constelação fraca entre os Gêmeos e o Leão: precisa de um céu escuro. No seu coração, uma pequena nuvem de estrelas se chama Colmeia. Seu nome em latim: Cancer."
+
+msgid "The Maiden"
+msgstr "A Virgem"
+
+msgid "A big, faint figure that holds an ear of wheat: the bright star Spica. Star maps call it Virgo."
+msgstr "Uma grande figura fraca que segura uma espiga de trigo: a estrela brilhante Espiga. Seu nome em latim: Virgo."
+
+msgid "The Herdsman"
+msgstr "O Boieiro"
+
+msgid "A kite of stars that rises from orange Arcturus. The Herdsman follows the Great Bear around the pole. Star maps call it Boötes."
+msgstr "Uma pipa de estrelas que sai da laranja Arcturus. O Boieiro segue a Ursa Maior em volta do polo. Seu nome em latim: Boötes."
+
+msgid "The Swan"
+msgstr "O Cisne"
+
+msgid "A big cross: a swan flying along the Milky Way, its long neck stretched out, with Deneb for the tail. Star maps call it Cygnus."
+msgstr "Uma grande cruz: um cisne que voa ao longo da Via Láctea, com o pescoço comprido esticado e Deneb na cauda. Seu nome em latim: Cygnus."
+
+msgid "The Lyre"
+msgstr "A Lira"
+
+msgid "A small diamond of stars hanging from brilliant Vega. The lyre is a little harp from ancient Greece. Star maps call it Lyra."
+msgstr "Um pequeno losango de estrelas pendurado na reluzente Vega. A lira é uma pequena harpa da Grécia antiga. Seu nome em latim: Lyra."
+
+msgid "The Eagle"
+msgstr "A Águia"
+
+msgid "Bright Altair, between two fainter stars, is the head of an eagle that flies along the Milky Way. Star maps call it Aquila."
+msgstr "A brilhante Altair, entre duas estrelas mais fracas, é a cabeça de uma águia que voa ao longo da Via Láctea. Seu nome em latim: Aquila."
+
+msgid "The Scorpion"
+msgstr "O Escorpião"
+
+msgid "One of the few constellations that looks like its name: claws, a red heart, Antares, and a long curled tail with a sting. Star maps call it Scorpius."
+msgstr "Uma das poucas constelações que se parecem com seu nome: garras, um coração vermelho, Antares, e uma longa cauda enrolada com um ferrão. Seu nome em latim: Scorpius."
+
+msgid "The Archer"
+msgstr "O Sagitário"
+
+msgid "Its brightest stars draw a teapot. The center of our galaxy hides behind it, in the thickest part of the Milky Way. Star maps call it Sagittarius."
+msgstr "Suas estrelas mais brilhantes desenham um bule de chá. O centro da nossa galáxia se esconde atrás dele, na parte mais densa da Via Láctea. Seu nome em latim: Sagittarius."
+
+msgid "The Scales"
+msgstr "A Balança"
+
+msgid "Two stars for the beam and two for the pans, between the Maiden and the Scorpion. Star maps call it Libra."
+msgstr "Duas estrelas para a haste e duas para os pratos, entre a Virgem e o Escorpião. Seu nome em latim: Libra."
+
+msgid "Pegasus"
+msgstr "Pégaso"
+
+msgid "A big square of four stars is the body of the winged horse. It flies upside down, the neck and the legs stretching from the corners."
+msgstr "Um grande quadrado de quatro estrelas forma o corpo do cavalo alado. Ele voa de cabeça para baixo, com o pescoço e as patas saindo dos cantos."
+
+msgid "Andromeda"
+msgstr "Andrômeda"
+
+msgid "A line of stars that leaves a corner of the square of Pegasus. Above its middle, a dark sky shows the Andromeda Galaxy."
+msgstr "Uma linha de estrelas que sai de um canto do quadrado de Pégaso. Acima do seu meio, um céu escuro mostra a Galáxia de Andrômeda."
+
+msgid "Perseus"
+msgstr "Perseu"
+
+msgid "A hero drawn along the Milky Way, between Cassiopeia and the Bull. One of its stars, Algol, fades for a few hours every three days."
+msgstr "Um herói desenhado ao longo da Via Láctea, entre Cassiopeia e o Touro. Uma das suas estrelas, Algol, enfraquece por algumas horas a cada três dias."
+
+msgid "The Ram"
+msgstr "O Carneiro"
+
+msgid "Three stars in a bent line, small but easy to spot between the Pleiades and Pegasus. Star maps call it Aries."
+msgstr "Três estrelas numa linha curva, pequenas mas fáceis de achar entre as Plêiades e Pégaso. Seu nome em latim: Aries."
+
+msgid "The Fishes"
+msgstr "Os Peixes"
+
+msgid "Two fishes tied by a long ribbon of faint stars: it needs a dark sky. Star maps call it Pisces."
+msgstr "Dois peixes ligados por uma longa fita de estrelas fracas: precisa de um céu escuro. Seu nome em latim: Pisces."
+
+msgid "The Water Bearer"
+msgstr "O Aquário"
+
+msgid "A faint figure that pours water from a jar, a small Y of four stars. Star maps call it Aquarius."
+msgstr "Uma figura fraca que derrama água de um jarro, um pequeno Y de quatro estrelas. Seu nome em latim: Aquarius."
+
+msgid "The Sea Goat"
+msgstr "O Capricórnio"
+
+msgid "A big, faint triangle of stars, like a smile. Half goat, half fish: one of the oldest constellations. Star maps call it Capricornus."
+msgstr "Um grande triângulo de estrelas fracas, como um sorriso. Metade cabra, metade peixe: uma das constelações mais antigas. Seu nome em latim: Capricornus."
+
+msgid "The Southern Cross"
+msgstr "O Cruzeiro do Sul"
+
+msgid "Four bright stars in a cross, the smallest of all the constellations. Its long bar points to the south pole of the sky. Star maps call it Crux."
+msgstr "Quatro estrelas brilhantes em cruz, a menor de todas as constelações. Seu braço maior aponta para o polo sul do céu. Seu nome em latim: Crux."
+
+msgid "The Centaur"
+msgstr "O Centauro"
+
+msgid "Half man, half horse. Its two brightest stars, the Pointers, show the way to the Southern Cross. Star maps call it Centaurus."
+msgstr "Metade homem, metade cavalo. Suas duas estrelas mais brilhantes, as Guardas, mostram o caminho até o Cruzeiro do Sul. Seu nome em latim: Centaurus."
+
+msgid "The Pleiades"
+msgstr "As Plêiades"
+
+msgid "A tiny cluster of stars, like a small saucepan."
+msgstr "Um aglomerado bem pequeno de estrelas, como uma panelinha."
+
+msgid "A family of young blue stars born together. Most people count six of them: how many can you see?"
+msgstr "Uma família de jovens estrelas azuis que nasceram juntas. A maioria das pessoas conta seis: quantas você consegue ver?"
+
+msgid "The Hyades"
+msgstr "As Híades"
+
+msgid "A V of stars around Aldebaran."
+msgstr "Um V de estrelas em volta de Aldebarã."
+
+msgid "The closest cluster of stars to the Sun. It draws the head of the Bull. Aldebaran is not part of it: it is much closer."
+msgstr "O aglomerado de estrelas mais próximo do Sol. Ele desenha a cabeça do Touro. Aldebarã não faz parte dele: ela está bem mais perto."
+
+msgid "The Orion Nebula"
+msgstr "A Nebulosa de Órion"
+
+msgid "A small misty patch in Orion’s sword."
+msgstr "Uma pequena mancha enevoada na espada de Órion."
+
+msgid "A cloud of gas where stars are being born right now. Binoculars show it well."
+msgstr "Uma nuvem de gás onde estrelas estão nascendo agora mesmo. Um binóculo mostra bem."
+
+msgid "The Andromeda Galaxy"
+msgstr "A Galáxia de Andrômeda"
+
+msgid "A faint, long misty patch: it needs a dark sky."
+msgstr "Uma mancha enevoada, fraca e comprida: precisa de um céu escuro."
+
+msgid "One of the most distant things you can see without a telescope: another galaxy, with hundreds of billions of suns. Its light traveled two and a half million years."
+msgstr "Uma das coisas mais distantes que você pode ver sem telescópio: outra galáxia, com centenas de bilhões de sóis. Sua luz viajou dois milhões e meio de anos."
+
+msgid "The Milky Way"
+msgstr "A Via Láctea"
+
+msgid "A pale band of light across the sky, far from the lamps."
+msgstr "Uma faixa pálida de luz atravessando o céu, longe das luzes da cidade."
+
+msgid "Our own galaxy, seen from the inside. Its glow is the light of billions of stars too far away to be seen one by one."
+msgstr "A nossa própria galáxia, vista de dentro. Seu brilho é a luz de bilhões de estrelas distantes demais para serem vistas uma a uma."
+
+msgid "The Summer Triangle"
+msgstr "O Triângulo de Verão"
+
+msgid "Three bright stars in a big triangle."
+msgstr "Três estrelas brilhantes num grande triângulo."
+
+msgid "Vega, Deneb and Altair are the brightest stars of three constellations: the Lyre, the Swan and the Eagle."
+msgstr "Vega, Deneb e Altair são as estrelas mais brilhantes de três constelações: a Lira, o Cisne e a Águia."
+
+msgid "The Large Magellanic Cloud"
+msgstr "A Grande Nuvem de Magalhães"
+
+msgid "A pale patch, like a piece torn off the Milky Way."
+msgstr "Uma mancha pálida, como um pedaço arrancado da Via Láctea."
+
+msgid "A small galaxy that keeps ours company. It is named after Magellan, whose crew described it on their voyage around the world."
+msgstr "Uma pequena galáxia que faz companhia à nossa. Ela leva o nome de Magalhães, cuja tripulação a descreveu na viagem ao redor do mundo."
+
+msgid "The Quadrantids"
+msgstr "As Quadrântidas"
+
+msgid "Shooting stars, at their best tonight."
+msgstr "Estrelas cadentes, no auge esta noite."
+
+msgid "Every year at the start of January, the Earth crosses a trail of dust. The shooting stars seem to come from a point near the Great Bear’s tail."
+msgstr "Todo ano no começo de janeiro, a Terra atravessa um rastro de poeira. As estrelas cadentes parecem vir de um ponto perto da cauda da Ursa Maior."
+
+msgid "The Lyrids"
+msgstr "As Líridas"
+
+msgid "Every year around April 22, the Earth crosses the dust left by a comet. The shooting stars seem to come from the Lyre."
+msgstr "Todo ano por volta de 22 de abril, a Terra atravessa a poeira deixada por um cometa. As estrelas cadentes parecem vir da Lira."
+
+msgid "The Eta Aquariids"
+msgstr "As Eta Aquáridas"
+
+msgid "Every year at the start of May, the Earth crosses dust left by Halley’s Comet. The shooting stars seem to come from the Water Bearer."
+msgstr "Todo ano no começo de maio, a Terra atravessa a poeira deixada pelo cometa Halley. As estrelas cadentes parecem vir do Aquário."
+
+msgid "The Perseids"
+msgstr "As Perseidas"
+
+msgid "Every year around August 12, the Earth crosses the dust left by a comet. Each grain burns up in the air as a shooting star that seems to come from Perseus."
+msgstr "Todo ano por volta de 12 de agosto, a Terra atravessa a poeira deixada por um cometa. Cada grão queima no ar como uma estrela cadente que parece vir de Perseu."
+
+msgid "The Orionids"
+msgstr "As Oriônidas"
+
+msgid "Every year around October 21, the Earth crosses dust left by Halley’s Comet. The shooting stars seem to come from Orion."
+msgstr "Todo ano por volta de 21 de outubro, a Terra atravessa a poeira deixada pelo cometa Halley. As estrelas cadentes parecem vir de Órion."
+
+msgid "The Leonids"
+msgstr "As Leônidas"
+
+msgid "Every year around November 17, the Earth crosses the dust left by a comet. The shooting stars seem to come from the Lion."
+msgstr "Todo ano por volta de 17 de novembro, a Terra atravessa a poeira deixada por um cometa. As estrelas cadentes parecem vir do Leão."
+
+msgid "The Geminids"
+msgstr "As Geminídeas"
+
+msgid "Every year around December 14, the Earth crosses the dust left by an asteroid. It is one of the richest showers of the year, and the shooting stars seem to come from the Twins."
+msgstr "Todo ano por volta de 14 de dezembro, a Terra atravessa a poeira deixada por um asteroide. É uma das chuvas mais ricas do ano, e as estrelas cadentes parecem vir dos Gêmeos."
+
+msgid "The Moon next to a planet"
+msgstr "A Lua perto de um planeta"
+
+msgid "The two brightest lights of the evening, side by side."
+msgstr "As duas luzes mais brilhantes da noite, lado a lado."
+
+msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
+msgstr "A Lua dá a volta no céu em um mês e passa por cada planeta no caminho. Eles só parecem perto: o planeta está mais de cem vezes mais longe."

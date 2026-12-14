@@ -1,0 +1,47 @@
+# Our own stick figures of the constellations, drawn for Tonight's sky. A
+# constellation, then its lines: chains of stars by Bayer letter, " | "
+# between chains; "bet_Tau" is a star of another constellation, "HR6134" a
+# star by its Bright Star number (Wikidata has no letter for it). The first
+# 27 are the notebook's constellations, the others are only drawn.
+UMi  alf del eps zet bet gam HR6116 zet
+UMa  eta zet eps del alf bet gam del | alf omi ups bet | ups the kap | the iot | gam chi psi mu | psi lam | chi nu HR4375
+Cas  bet alf gam del eps
+Ori  alf zet eps del gam | alf lam gam | zet kap | del bet
+Tau  zet alf gam del1 eps bet | gam lam xi
+Gem  alf tau eps mu eta | bet ups del zet gam | tau iot ups
+CMa  bet alf omi2 del eta | del eps | alf iot the gam iot
+Aur  alf bet the bet_Tau iot alf
+Leo  eps mu zet gam eta alf the bet del gam
+Cnc  iot gam del bet | del alf
+Vir  bet eta gam del eps | gam the alf | del zet iot mu
+Boo  alf eps del bet gam rho alf | alf eta
+Cyg  alf gam eta bet | zet eps gam del iot
+Lyr  alf zet1 bet gam del2 zet1
+Aql  gam alf bet | alf del lam | zet del eta the
+Sco  HR5984 del pi | del sig HR6134 tau eps mu1 zet2 eta the iot1 kap lam ups
+Sgr  gam2 eps zet tau sig phi lam del gam2 | del eps | del phi zet
+Lib  alf2 bet gam alf2 | alf2 sig
+Peg  alf bet alf_And gam alf | alf xi zet the eps | bet mu lam iot kap | bet eta
+And  alf del bet gam1 | bet mu nu
+Per  eta gam alf del eps xi zet | alf kap bet rho
+Ari  alf bet gam1
+Psc  gam kap lam iot the gam | iot HR9072 del eps mu nu alf omi eta phi tau ups phi
+Aqr  eps bet alf gam zet eta | zet pi alf | alf the lam del
+Cap  alf2 HR7776 psi ome zet del gam iot the alf2
+Cru  alf1 gam | bet del
+Cen  bet eps gam del | alf1 zet eps | zet nu the
+# Drawn on the chart only
+CMi  alf bet
+CrB  the bet alf HR5849 del eps
+Del  eps bet alf gam2 del bet
+Crv  alf eps gam del bet eps
+Cep  alf bet gam iot zet alf | bet iot
+Dra  lam kap alf iot the eta zet del xi HR6554 bet gam xi
+Her  eps zet eta pi eps | zet bet gam | eps del | eta sig tau | pi rho the
+Oph  alf bet eta zet del lam kap alf
+Lep  alf bet eps mu alf
+Cet  alf gam xi2 mu lam alf | gam del zet the eta iot bet tau zet
+Tri  alf bet gam alf
+Sge  alf del gam | bet del
+Hya  del eps zet eta sig del | zet HR3665 iot alf
+CVn  alf2 bet

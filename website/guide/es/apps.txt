@@ -84,6 +84,13 @@ Un mando conectado por USB o emparejado por Bluetooth funciona enseguida en la m
 Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes hechos para otra distribución de Linux funcionan en un contenedor con Distrobox: consulta [Para usuarios avanzados](../advanced/#homebrew).
 :::
 
+## El cielo de esta noche {#tonights-sky | El cielo de esta noche}
+**El cielo de esta noche**, en la biblioteca de aplicaciones, muestra lo que se ve esta noche desde tu ciudad: la Luna, los planetas, las estrellas brillantes y las constelaciones, hacia cada punto cardinal, hora a hora. Bajo el mapa, tres cosas para buscar esta noche: **Mostrar** gira el mapa hacia una de ellas.
+
+- De vuelta de fuera, **Lo he visto** guarda la observación en tu cuaderno: **Cuaderno** muestra lo que has visto, para cada persona de la familia.
+- La ciudad sale de la zona horaria del equipo: cámbiala en **Configuración…**. El cielo se calcula en el equipo, y no se envía nada.
+- Una noche especial, con estrellas fugaces o la Luna junto a un planeta, una notificación te avisa. Desactiva **Avisarme las noches especiales** en **Configuración…** para quitarla.
+
 related:
 - [Instalar aplicaciones en la cuenta de un niño](../parental/#apps)
 - [Fuentes de Microsoft para documentos hechos en Windows](../look/#fonts)
