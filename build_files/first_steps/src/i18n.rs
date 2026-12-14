@@ -78,6 +78,21 @@ pub static SKY: Catalog = Catalog {
     template_name: "sterenn-sky.pot",
 };
 
+/// Capsule of the day (sterenn-capsule), with the titles and texts of its
+/// capsules: a catalog of its own too
+pub static CAPSULE: Catalog = Catalog {
+    languages: &[
+        ("de", include_str!("../po/capsule/de.po")),
+        ("es", include_str!("../po/capsule/es.po")),
+        ("fr", include_str!("../po/capsule/fr.po")),
+        ("it", include_str!("../po/capsule/it.po")),
+        ("pt_BR", include_str!("../po/capsule/pt_BR.po")),
+    ],
+    template: include_str!("../po/capsule/sterenn-capsule.pot"),
+    po_dir: "po/capsule",
+    template_name: "sterenn-capsule.pot",
+};
+
 /// The catalog of the program that runs
 static CATALOG: OnceLock<&'static Catalog> = OnceLock::new();
 

@@ -15,7 +15,6 @@ use crate::common::{
 };
 use crate::devtools::{self, ToolKind};
 use crate::failure::{self, Failed, Outcome};
-use crate::flatpaks;
 use crate::hardware::Boot;
 use crate::i18n::tr;
 use cosmic::app::Task;
@@ -43,6 +42,7 @@ use state::{DriverKey, Present, State, read_state};
 #[path = "more_jobs.rs"]
 mod jobs;
 pub use jobs::Job;
+use jobs::apply_list;
 // The tools' pages (Inside, Battery, NVIDIA, Advanced, Apps, Look, Repair)
 #[path = "more_views.rs"]
 mod views;
@@ -50,6 +50,10 @@ mod views;
 #[path = "more_devices.rs"]
 mod devices;
 pub use devices::TEXTS as DEVICES_TEXTS;
+// Sterenn's own apps: kept or put away
+#[path = "more_own.rs"]
+mod own_view;
+pub use own_view::{OwnMessage, TEXTS as OWN_TEXTS};
 
 use crate::disks::HELPER as TOOLS_HELPER;
 use crate::system::UPDATES_HELPER;
@@ -266,6 +270,8 @@ pub enum Message {
     Disks(DisksMessage),
     /// The computer's name (more_name.rs)
     Name(NameMessage),
+    /// Sterenn's own apps (more_own.rs)
+    Own(OwnMessage),
 }
 
 pub struct Page {
@@ -293,6 +299,7 @@ pub struct Page {
     disks: disks_view::DisksView,
     /// The computer's name: its field while it is open
     name: name_view::NameView,
+    own: own_view::OwnView,
 }
 
 /// A tool's first row, which says where things stand: its symbol (a green
@@ -368,6 +375,7 @@ impl Page {
             } else {
                 Default::default()
             },
+            own: Default::default(),
         };
         // `sterenn-tools --restore` (the tour's "Bring your things"):
         // the file chooser at once
@@ -661,6 +669,7 @@ impl Page {
             Message::Transfer(message) => return self.transfer_update(message),
             Message::Disks(message) => return self.disks_update(message),
             Message::Name(message) => return self.name_update(message),
+            Message::Own(message) => self.own_update(message),
         }
         Task::none()
     }
@@ -778,6 +787,7 @@ impl Page {
         self.question()
             .or_else(|| self.restore_dialog())
             .or_else(|| self.name_dialog())
+            .or_else(|| self.own_dialog())
     }
 
     /// The kind of apps whose list is open in Install apps
@@ -805,6 +815,9 @@ impl Page {
             } else {
                 Back::Page(Message::Name(NameMessage::Cancel))
             };
+        }
+        if self.own.is_open() {
+            return Back::Page(Message::Own(OwnMessage::Close));
         }
         match part {
             Some(Part::Apps) if self.open.is_some() => Back::Page(Message::ListOpen(None)),
@@ -941,55 +954,4 @@ impl Page {
             _ => Task::none(),
         }
     }
-}
-
-/// Installs the apps ticked and removes the ones unticked, as the first
-/// steps tour installs developer tools (devtools.rs): Homebrew for the user,
-/// Flatpak for everyone (flatpaks.rs). None: the password prompt was
-/// dismissed; the last failure otherwise
-pub(crate) async fn apply_list(
-    list: usize,
-    installed: BTreeSet<usize>,
-    chosen: BTreeSet<usize>,
-) -> Outcome {
-    let (mut formulas, mut casks, mut apps) = (Vec::new(), Vec::new(), Vec::new());
-    let (mut old_formulas, mut old_casks, mut old_apps) = (Vec::new(), Vec::new(), Vec::new());
-    for (i, tool) in CATEGORIES[list].tools().enumerate() {
-        let add = chosen.contains(&i) && !installed.contains(&i);
-        // (what comes with Sterenn OS stays: its box cannot be unticked)
-        let remove = !chosen.contains(&i) && installed.contains(&i) && !apps::kept(tool);
-        if !add && !remove {
-            continue;
-        }
-        match tool.kind {
-            ToolKind::Formula(names) if add => formulas.extend(names),
-            ToolKind::Formula(names) => old_formulas.push(names[0]),
-            ToolKind::Cask(name, tap) if add => casks.push(devtools::cask_name(name, tap)),
-            ToolKind::Cask(name, tap) => old_casks.push(devtools::cask_name(name, tap)),
-            ToolKind::Flatpak(app) if add => apps.push(app.to_owned()),
-            ToolKind::Flatpak(app) => old_apps.push(app.to_owned()),
-        }
-    }
-    let mut result = Ok(());
-    if (!formulas.is_empty() || !casks.is_empty())
-        && let Err(error) = devtools::brew_install(formulas, casks).await
-    {
-        result = Err(failure::failure(&error));
-    }
-    if (!old_formulas.is_empty() || !old_casks.is_empty())
-        && let Err(error) = devtools::brew_remove(old_formulas, old_casks).await
-    {
-        result = Err(failure::failure(&error));
-    }
-    match flatpaks::install(apps).await {
-        Some(Ok(())) => {}
-        Some(Err(failure)) => result = Err(failure),
-        None => return None,
-    }
-    match flatpaks::uninstall(old_apps).await {
-        Some(Ok(())) => {}
-        Some(Err(failure)) => result = Err(failure),
-        None => return None,
-    }
-    Some(result)
 }

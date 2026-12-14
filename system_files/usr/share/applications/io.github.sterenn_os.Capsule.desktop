@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Capsule of the day
+Name[fr]=La capsule du jour
+Name[de]=Die Kapsel des Tages
+Name[es]=La cápsula del día
+Name[it]=La capsula del giorno
+Name[pt_BR]=A cápsula do dia
+Comment=A picture of space each day, with two sentences to read, kept in an album
+Comment[fr]=Une image de l’espace chaque jour, avec deux phrases à lire, gardée dans un album
+Comment[de]=Jeden Tag ein Bild aus dem Weltall, mit zwei Sätzen zum Lesen, gesammelt in einem Album
+Comment[es]=Una imagen del espacio cada día, con dos frases para leer, guardada en un álbum
+Comment[it]=Un’immagine dello spazio ogni giorno, con due frasi da leggere, conservata in un album
+Comment[pt_BR]=Uma imagem do espaço a cada dia, com duas frases para ler, guardada num álbum
+Keywords=Sterenn OS;Space;Pictures;Wallpaper;Astronomy;Planets;Galaxies;
+Keywords[fr]=Sterenn OS;Espace;Images;Fond d’écran;Astronomie;Planètes;Galaxies;
+Keywords[de]=Sterenn OS;Weltall;Bilder;Hintergrundbild;Astronomie;Planeten;Galaxien;
+Keywords[es]=Sterenn OS;Espacio;Imágenes;Fondo de pantalla;Astronomía;Planetas;Galaxias;
+Keywords[it]=Sterenn OS;Spazio;Immagini;Sfondo;Astronomia;Pianeti;Galassie;
+Keywords[pt_BR]=Sterenn OS;Espaço;Imagens;Papel de parede;Astronomia;Planetas;Galáxias;
+Icon=sterenn-capsule
+Exec=/usr/libexec/sterenn-capsule
+Terminal=false
+StartupNotify=true
+Categories=Education;Science;Astronomy;

@@ -1,0 +1,108 @@
+// Capsule of the day: what each person keeps. The days the capsules
+// arrived (~/.local/state/sterenn/capsule.json: capsule n arrived on the
+// n-th day of the list) and the switch of the notification
+// (~/.config/sterenn/capsule.json).
+
+use std::path::{Path, PathBuf};
+use sterenn_apps::system::{config_dir, write_whole, xdg};
+
+fn album_path() -> PathBuf {
+    xdg("XDG_STATE_HOME", ".local/state").join("sterenn/capsule.json")
+}
+
+fn settings_path() -> PathBuf {
+    config_dir().join("sterenn/capsule.json")
+}
+
+fn save(path: &Path, value: serde_json::Value) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    write_whole(path, value.to_string() + "\n")
+}
+
+fn read(path: &Path) -> Option<serde_json::Value> {
+    serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
+}
+
+/// The days the capsules arrived, "2026-12-14", in their order
+pub fn days() -> Vec<String> {
+    read(&album_path())
+        .and_then(|value| {
+            value.get("days")?.as_array().map(|days| {
+                days.iter()
+                    .filter_map(|day| day.as_str().map(str::to_owned))
+                    .collect()
+            })
+        })
+        .unwrap_or_default()
+}
+
+pub fn save_days(days: &[String]) -> std::io::Result<()> {
+    save(&album_path(), serde_json::json!({ "v": 1, "days": days }))
+}
+
+/// Today's capsule, the first time today: a day later than the last one
+/// and a capsule left. Its place in the list (nothing on the same day, with
+/// the clock set back, or once the album is complete).
+pub fn receive(days: &mut Vec<String>, today: &str, total: usize) -> Option<usize> {
+    let later = days.last().is_none_or(|last| today > last.as_str());
+    if days.len() >= total || !later || today.is_empty() {
+        return None;
+    }
+    days.push(today.to_owned());
+    Some(days.len() - 1)
+}
+
+/// Whether a new capsule is told by a notification: the person's choice,
+/// else on for a child and off for an adult
+pub fn tell() -> bool {
+    read(&settings_path())
+        .and_then(|value| value.get("tell")?.as_bool())
+        .unwrap_or_else(is_child)
+}
+
+pub fn save_tell(on: bool) -> std::io::Result<()> {
+    save(&settings_path(), serde_json::json!({ "v": 1, "tell": on }))
+}
+
+/// A child's session: an account with parental rules
+pub fn is_child() -> bool {
+    std::env::var("USER").is_ok_and(|user| {
+        sterenn_apps::parental_rules::config_path(&user).exists()
+            && !sterenn_apps::system::is_admin()
+    })
+}
+
+/// Today's date on this computer's clock, "2026-12-14"
+pub fn today() -> String {
+    std::process::Command::new("date")
+        .arg("+%F")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_capsule_a_day() {
+        let mut days = Vec::new();
+        // The first day, then nothing more that day
+        assert_eq!(receive(&mut days, "2026-12-14", 3), Some(0));
+        assert_eq!(receive(&mut days, "2026-12-14", 3), None);
+        // The clock set back: nothing
+        assert_eq!(receive(&mut days, "2026-12-01", 3), None);
+        // Days later: the next one, not one per day missed
+        assert_eq!(receive(&mut days, "2026-12-20", 3), Some(1));
+        assert_eq!(receive(&mut days, "2027-01-02", 3), Some(2));
+        // The album complete: nothing more
+        assert_eq!(receive(&mut days, "2027-01-03", 3), None);
+        assert_eq!(days, ["2026-12-14", "2026-12-20", "2027-01-02"]);
+        // No date read: nothing
+        assert_eq!(receive(&mut Vec::new(), "", 3), None);
+    }
+}

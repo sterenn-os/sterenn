@@ -554,6 +554,18 @@ if ldd /usr/libexec/sterenn-sky | grep 'not found'; then
     echo "sterenn-sky: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-sky --check
+# Capsule of the day: its launcher, its notice at sign-in, its texts, its
+# sixty pictures with their small copies, and their credits
+grep -qx 'Exec=/usr/libexec/sterenn-capsule' \
+    /usr/share/applications/io.github.sterenn_os.Capsule.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-capsule --notice' \
+    /etc/xdg/autostart/io.github.sterenn_os.CapsuleNotice.desktop
+if ldd /usr/libexec/sterenn-capsule | grep 'not found'; then
+    echo "sterenn-capsule: missing libraries"; exit 1
+fi
+/usr/libexec/sterenn-capsule --check
+/usr/libexec/sterenn-capsule --check-pictures
+test -s /usr/share/licenses/sterenn-capsule/CREDITS
 # Explorer's missions: their launcher, hidden but for a child (the visible
 # copy is written in the child's session), and their sign-in step
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \

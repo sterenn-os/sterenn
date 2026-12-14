@@ -91,6 +91,14 @@ Command line tools install with Homebrew, and packages made for another Linux di
 - The town comes from the computer's time zone: change it in **Settings…**. The sky is computed on the computer, and nothing is sent.
 - On a special evening, with shooting stars or the Moon next to a planet, a notification tells you. Turn off **Tell me on special evenings** in **Settings…** to stop it.
 
+## Capsule of the day {#capsule | Capsule of the day}
+**Capsule of the day**, in the App Library, gives a picture of space for each day you sign in, with two sentences a child can read: the Earth seen from above, the planets, nebulae and galaxies, the rockets and the people who fly them. Each one stays in **My album**, sixty in all.
+
+- **Set as wallpaper** puts the picture on your desktop.
+- On a child's account, a notification says when a new capsule is there. Turn **Tell me when a new capsule is there** on or off in **Settings…**.
+- The pictures come with Sterenn OS, so nothing is downloaded. They are NASA's and ESA's, each one with its credit.
+- To do without Tonight's sky or Capsule of the day, open **Sterenn's own apps** at the end of **Install apps**, in Control Center. Your notebook and your album are kept.
+
 related:
 - [Install apps on a child's account](../parental/#apps)
 - [Microsoft fonts for documents made on Windows](../look/#fonts)

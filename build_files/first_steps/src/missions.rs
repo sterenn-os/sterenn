@@ -17,7 +17,6 @@ use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use data::{Constellation, Place};
-use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 use sterenn_apps::page_keys::{self, PageKey};
@@ -180,33 +179,6 @@ fn due(opened: bool, told: bool, tour: bool) -> bool {
     !opened && !told && !tour
 }
 
-/// Whether the first steps tour is still to open, or open, in this session
-/// (this program without options, not this process)
-fn tour_opens() -> bool {
-    if crate::system::config_dir()
-        .join("sterenn/first-steps-pending")
-        .exists()
-    {
-        return true;
-    }
-    let uid = std::fs::metadata("/proc/self").map_or(u32::MAX, |metadata| metadata.uid());
-    let me = std::process::id().to_string();
-    std::fs::read_dir("/proc")
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|entry| entry.file_name() != me.as_str())
-        .filter(|entry| entry.metadata().is_ok_and(|metadata| metadata.uid() == uid))
-        .filter_map(|entry| std::fs::read(entry.path().join("cmdline")).ok())
-        .any(|cmdline| {
-            let mut words = cmdline
-                .split(|byte| *byte == 0)
-                .filter(|word| !word.is_empty());
-            let program = words.next().unwrap_or_default();
-            program.ends_with(b"sterenn-tour") && words.next().is_none()
-        })
-}
-
 /// At sign-in: the launcher, then the one notification when it is due.
 /// The missions never open by themselves: the button of the notification
 /// opens them.
@@ -223,7 +195,11 @@ fn login() {
     // family board's notice)
     std::thread::sleep(Duration::from_secs(5));
     let told = told_path();
-    if !due(State::load().opened, told.exists(), tour_opens()) {
+    if !due(
+        State::load().opened,
+        told.exists(),
+        crate::system::tour_opens(),
+    ) {
         return;
     }
     if let Err(error) = told

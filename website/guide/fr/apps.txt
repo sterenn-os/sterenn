@@ -91,6 +91,14 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 - La ville vient du fuseau horaire de l'ordinateur : changez-la dans **Paramètres…**. Le ciel est calculé sur l'ordinateur, et rien n'est envoyé.
 - Un soir spécial, avec des étoiles filantes ou la Lune près d'une planète, une notification vous prévient. Désactivez **Me prévenir les soirs spéciaux** dans **Paramètres…** pour l'arrêter.
 
+## La capsule du jour {#capsule | La capsule du jour}
+**La capsule du jour**, dans la bibliothèque d'applications, offre une image de l'espace pour chaque jour où vous vous connectez, avec deux phrases qu'un enfant peut lire : la Terre vue d'en haut, les planètes, les nébuleuses et les galaxies, les fusées et celles et ceux qui volent à bord. Chacune reste dans **Mon album**, soixante en tout.
+
+- **Mettre en fond d'écran** met l'image sur votre bureau.
+- Sur le compte d'un enfant, une notification prévient quand une nouvelle capsule est là. Activez ou désactivez **Me prévenir quand une nouvelle capsule est là** dans **Paramètres…**.
+- Les images viennent avec Sterenn OS, rien n'est donc téléchargé. Ce sont celles de la NASA et de l'ESA, chacune avec son crédit.
+- Pour vous passer du ciel de ce soir ou de la capsule du jour, ouvrez **Les applications de Sterenn** au bas de **Installer des applications**, dans le Centre de contrôle. Votre carnet et votre album sont gardés.
+
 related:
 - [Installer des applications sur le compte d'un enfant](../parental/#apps)
 - [Les polices Microsoft pour les documents faits sur Windows](../look/#fonts)

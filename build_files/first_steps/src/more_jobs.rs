@@ -1,8 +1,14 @@
 // Control Center: every change a button of more.rs makes. Its command (the
 // same as in a terminal), the title of its row, the question asked first
 // when it cannot be undone in one click, and what is said when it worked.
+// Also the lists of Install apps, applied.
 
 use super::{TOOLS_HELPER, UPDATES_HELPER};
+use crate::apps::{self, CATEGORIES};
+use crate::devtools::{self, ToolKind};
+use crate::failure::{self, Outcome};
+use crate::flatpaks;
+use std::collections::BTreeSet;
 
 /// Every change a button makes
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -140,6 +146,57 @@ impl Job {
             _ => None,
         }
     }
+}
+
+/// Installs the apps ticked and removes the ones unticked, as the first
+/// steps tour installs developer tools (devtools.rs): Homebrew for the user,
+/// Flatpak for everyone (flatpaks.rs). None: the password prompt was
+/// dismissed; the last failure otherwise
+pub(crate) async fn apply_list(
+    list: usize,
+    installed: BTreeSet<usize>,
+    chosen: BTreeSet<usize>,
+) -> Outcome {
+    let (mut formulas, mut casks, mut apps) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut old_formulas, mut old_casks, mut old_apps) = (Vec::new(), Vec::new(), Vec::new());
+    for (i, tool) in CATEGORIES[list].tools().enumerate() {
+        let add = chosen.contains(&i) && !installed.contains(&i);
+        // (what comes with Sterenn OS stays: its box cannot be unticked)
+        let remove = !chosen.contains(&i) && installed.contains(&i) && !apps::kept(tool);
+        if !add && !remove {
+            continue;
+        }
+        match tool.kind {
+            ToolKind::Formula(names) if add => formulas.extend(names),
+            ToolKind::Formula(names) => old_formulas.push(names[0]),
+            ToolKind::Cask(name, tap) if add => casks.push(devtools::cask_name(name, tap)),
+            ToolKind::Cask(name, tap) => old_casks.push(devtools::cask_name(name, tap)),
+            ToolKind::Flatpak(app) if add => apps.push(app.to_owned()),
+            ToolKind::Flatpak(app) => old_apps.push(app.to_owned()),
+        }
+    }
+    let mut result = Ok(());
+    if (!formulas.is_empty() || !casks.is_empty())
+        && let Err(error) = devtools::brew_install(formulas, casks).await
+    {
+        result = Err(failure::failure(&error));
+    }
+    if (!old_formulas.is_empty() || !old_casks.is_empty())
+        && let Err(error) = devtools::brew_remove(old_formulas, old_casks).await
+    {
+        result = Err(failure::failure(&error));
+    }
+    match flatpaks::install(apps).await {
+        Some(Ok(())) => {}
+        Some(Err(failure)) => result = Err(failure),
+        None => return None,
+    }
+    match flatpaks::uninstall(old_apps).await {
+        Some(Ok(())) => {}
+        Some(Err(failure)) => result = Err(failure),
+        None => return None,
+    }
+    Some(result)
 }
 
 #[cfg(test)]

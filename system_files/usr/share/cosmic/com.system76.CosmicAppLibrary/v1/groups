@@ -10,6 +10,7 @@
             "io.github.sterenn_os.Phone",
             "io.github.sterenn_os.Board",
             "io.github.sterenn_os.Sky",
+            "io.github.sterenn_os.Capsule",
             "io.github.sterenn_os.Missions",
             "io.github.sterenn_os.ParentalControls",
             "io.github.sterenn_os.ParentalControls.MoreTime",

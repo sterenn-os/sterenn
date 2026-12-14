@@ -295,6 +295,37 @@ copies what parents see of it, the missions completed and when, to
 | `sterenn-tour --missions` | A child | The window: the sky map, the missions, a mission's steps and its hint |
 | `sterenn-tour --missions-login` | Each person (autostart `io.github.sterenn_os.MissionsLogin.desktop`) | Writes or removes the visible launcher; once per account, when a child never opened the missions and the tour does not open, one notification whose button opens them (`~/.local/state/sterenn/missions-told`) |
 
+### Capsule of the day (`capsule.rs`, `capsule_*.rs`)
+
+A picture of space for each day a person signs in, with a title and two
+sentences a child can read, kept in an album that grows day after day
+(`capsule_store.rs`: `~/.local/state/sterenn/capsule.json`, the day each
+capsule arrived). Sixty capsules, in a fixed order; once all are there,
+nothing more arrives. Any of them can become the wallpaper (both themes,
+`system::set_wallpaper`).
+
+The pictures are in the image (`/usr/share/sterenn/capsule`, 1920 × 1080,
+with small copies in `thumbs/`): nothing is ever fetched. 44 come from
+NASA (not under copyright) and 16 from ESA/Hubble and ESA/Webb (CC BY 4.0:
+their credit, word for word, shows under each one, with the licence).
+`capsule/capsules.tsv` lists them with their source, credit and English
+texts; `capsule/make.py` fetches the originals again and cuts the frames,
+the small copies and `/usr/share/licenses/sterenn-capsule/CREDITS`. The
+texts in the other languages are in the catalog (`po/capsule`).
+
+Tonight's sky and Capsule of the day are "Sterenn's own apps": an adult
+can put either away in Control Center's Install apps (`more_own.rs`).
+`own_apps.rs` keeps the choice (`~/.config/sterenn/own-apps.json`), hides
+the launcher with one of the same id in the person's own applications
+folder (marked `X-Sterenn-Away=true`), and both notices then say nothing.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-capsule` | Each person | The window: a capsule, the album, Settings |
+| `sterenn-capsule --notice` | Each person (autostart `io.github.sterenn_os.CapsuleNotice.desktop`) | At sign-in, the day's capsule arrives; one notification whose button opens the window when "Tell me when a new capsule is there" is on (on by default for a child), not when the tour opens, the app is put away or a parent did not allow it |
+| `sterenn-capsule --check` | The image build and test | No window: every text is in its catalog, each capsule's title and text within their length in every language |
+| `sterenn-capsule --check-pictures` | The image test | Every picture and small copy is there, at its size |
+
 ### The family backup (`backup.rs`)
 
 Protect your files, in Control Center, copies the files of every account

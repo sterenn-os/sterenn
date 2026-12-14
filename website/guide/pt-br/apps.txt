@@ -91,6 +91,14 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 - A cidade vem do fuso horário do computador: mude-a em **Configurações…**. O céu é calculado no computador, e nada é enviado.
 - Numa noite especial, com estrelas cadentes ou a Lua perto de um planeta, uma notificação avisa você. Desligue **Avisar nas noites especiais** em **Configurações…** para pará-la.
 
+## A cápsula do dia {#capsule | A cápsula do dia}
+**A cápsula do dia**, na biblioteca de aplicativos, traz uma imagem do espaço a cada dia em que você entra, com duas frases que uma criança consegue ler: a Terra vista do alto, os planetas, as nebulosas e as galáxias, os foguetes e as pessoas que voam neles. Cada uma fica em **Meu álbum**, sessenta ao todo.
+
+- **Usar como papel de parede** põe a imagem na sua área de trabalho.
+- Na conta de uma criança, uma notificação avisa quando há uma nova cápsula. Ligue ou desligue **Avisar quando houver uma nova cápsula** em **Configurações…**.
+- As imagens vêm com o Sterenn OS, então nada é baixado. São da NASA e da ESA, cada uma com seu crédito.
+- Para ficar sem o céu desta noite ou a cápsula do dia, abra **Os aplicativos do Sterenn** no fim de **Instalar aplicativos**, na Central de controle. Seu caderno e seu álbum são mantidos.
+
 related:
 - [Instalar aplicativos na conta de uma criança](../parental/#apps)
 - [Fontes da Microsoft para documentos feitos no Windows](../look/#fonts)
