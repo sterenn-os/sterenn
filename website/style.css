@@ -773,9 +773,6 @@ main {
   margin: 0 auto 56px;
 }
 
-/* Install: its title on the header's edge, like Why and Screenshots */
-main.docs:not(.doc-layout) > .block { margin-left: 0; }
-
 .block h2 {
   margin: 0 0 16px;
   font-size: 1.6rem;
@@ -1409,14 +1406,18 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
   line-height: 1.35;
 }
 
-/* Why and Screenshots: the title on the same grid as the header */
+/* Why, Apps and Screenshots: the title on the same grid as the header */
 .page-head {
   max-width: 1152px;
   margin: 0 auto 56px;
 }
 
-.page-head .lead { max-width: 40em; margin: 0; font-size: 1.12rem; }
+.page-head .lead { max-width: 36em; margin: 0; font-size: 1.12rem; }
 .page-head .fine-print { margin: 14px 0 0; color: var(--muted); }
+/* Apps: where to find the other apps */
+.page-head .also { margin: 18px 0 0; color: var(--muted); font-size: .95rem; }
+.page-head .also a { font-weight: 500; text-decoration: none; }
+.page-head .also a:hover { text-decoration: underline; }
 
 /* Links to the parts of the page, under its title */
 .jump {
@@ -1432,6 +1433,15 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 
 .jump a { text-decoration: none; }
 .jump a:hover { text-decoration: underline; }
+
+/* Links on a line of their own: a target the size of a finger on touch
+   screens */
+@media (max-width: 899px), (pointer: coarse) {
+  .jump { gap: 0 24px; margin-top: 16px; }
+  .jump a,
+  .page-head .also a,
+  .reason .after a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* Screenshots page: each window alone, in a frame of one size */
 
@@ -1603,9 +1613,28 @@ main.docs:not(.doc-layout) > .block { margin-left: 0; }
 }
 
 .reason p { margin: 0 0 16px; color: var(--muted); }
+
+/* No short word alone on the last line, where the browser can */
+.reason p,
+.reason li,
+.point,
+.reasons p,
+.know p,
+.gallery figcaption p { text-wrap: pretty; }
+
+/* A link to a reason shows its title 32 px under the header rather than
+   after the whole top padding (a title beside its picture stays as is) */
+.reason[id] { scroll-margin-top: -40px; }
+
+@media (min-width: 900px) {
+  .reason[id] { scroll-margin-top: -56px; }
+  .reason.plain[id] { scroll-margin-top: 0; }
+}
 .reason .after { grid-column: 1; margin: 20px 0 0; }
 .reason .after a { font-weight: 500; text-decoration: none; }
 .reason .after a:hover { text-decoration: underline; }
+.reason .after + .after { margin-top: 8px; }
+.reason .after.links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
 
 .reason > input {
   position: absolute;
@@ -1737,17 +1766,34 @@ input:focus-visible + .point {
 .reason.list { align-items: start; }
 
 /* A long list of points: its picture stays in view, with its caption and
-   buttons, on a laptop's short screen too */
+   buttons, on a laptop's short screen too. Each hidden radio button lies on
+   its own point, so the browser keeps the chosen point in view instead of
+   scrolling up to the top of the list (both grid lines: with one only, an
+   absolute box spans to the end of the grid). Up to 12 points. */
 @media (min-width: 900px) {
+  .reason { position: relative; }
+  .reason > input { grid-column: 1 / 2; inset: 0; width: 100%; height: 100%; margin: 0; }
+  .reason > input:nth-of-type(1) { grid-row: 2 / 3; }
+  .reason > input:nth-of-type(2) { grid-row: 3 / 4; }
+  .reason > input:nth-of-type(3) { grid-row: 4 / 5; }
+  .reason > input:nth-of-type(4) { grid-row: 5 / 6; }
+  .reason > input:nth-of-type(5) { grid-row: 6 / 7; }
+  .reason > input:nth-of-type(6) { grid-row: 7 / 8; }
+  .reason > input:nth-of-type(7) { grid-row: 8 / 9; }
+  .reason > input:nth-of-type(8) { grid-row: 9 / 10; }
+  .reason > input:nth-of-type(9) { grid-row: 10 / 11; }
+  .reason > input:nth-of-type(10) { grid-row: 11 / 12; }
+  .reason > input:nth-of-type(11) { grid-row: 12 / 13; }
+  .reason > input:nth-of-type(12) { grid-row: 13 / 14; }
   .reason figure { position: sticky; top: calc(var(--header) + 24px); align-self: start; }
   .reason.plain figure { position: static; align-self: center; }
   .reason .picture { max-height: calc(100vh - var(--header) - 100px); }
 }
 
 /* Phones and tablets: each point a box of its own, its picture opening
-   under it (the arrow turns down, then up), at the full width and as high
-   as the window, so no empty band comes between them; its size is known
-   before it loads. The next point is right under: no buttons. */
+   under it (the arrow turns down, then up), as wide as the window but never
+   larger than itself, so no empty band comes between them; its size is
+   known before it loads. The next point is right under: no buttons. */
 @media (max-width: 899px) {
   .reason { display: block; padding: 56px 0; }
   .point,
@@ -1760,7 +1806,7 @@ input:focus-visible + .point {
   .reason .turn,
   .reason .count { display: none; }
   .picture { aspect-ratio: auto; }
-  .picture img { position: static; display: block; width: 100%; height: auto; margin: 0; }
+  .picture img { position: static; display: block; width: auto; max-width: 100%; height: auto; margin: 0 auto; }
   .reason figure.still { margin-top: 24px; }
   .reason.plain > ul { margin-top: 8px; }
 }
@@ -1794,8 +1840,20 @@ input:focus-visible + .point {
 
 .reasons p { margin: 0 0 14px; color: var(--muted); }
 .reasons code { color: var(--text); }
-.reasons .go { font-weight: 500; text-decoration: none; }
+.reasons .go { align-self: start; font-weight: 500; text-decoration: none; }
 .reasons .go:hover { text-decoration: underline; }
+
+/* The whole card is its link, and the links of a row line up at its foot */
+.reasons article { position: relative; display: flex; flex-direction: column; }
+.reasons article > p { flex: 1; }
+.reasons .go::after { content: ""; position: absolute; inset: -16px -16px -14px; border-radius: var(--radius-large); }
+.reasons .go:focus-visible { outline: none; }
+.reasons .go:focus-visible::after { outline: 2px solid var(--accent-light); }
+
+@media (hover: hover) {
+  .reasons article:hover .go { text-decoration: underline; }
+  .reasons article:hover .go::after { background: rgb(255 255 255 / .04); box-shadow: 0 0 0 1px var(--border-soft); }
+}
 
 @media (max-width: 880px) {
   .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 32px; }
@@ -1813,7 +1871,24 @@ input:focus-visible + .point {
 }
 
 .know p { max-width: 44em; margin: 0; color: var(--muted); }
+.know p + p { margin-top: 16px; }
 .know .actions-inline { margin-top: 28px; }
+/* The page's last words and its buttons, apart from what comes before */
+.know:has(+ .know.closing) { padding-bottom: 64px; }
+
+/* From tablets up, a page's title, its group titles and its last words
+   are in the middle, like the home page's (phones: on the left edge) */
+@media (min-width: 768px) {
+  .page-head,
+  .gallery-title,
+  .know { text-align: center; }
+  .page-head .lead,
+  .page-head .fine-print,
+  .page-head .also,
+  .know p { margin-right: auto; margin-left: auto; }
+  .jump,
+  .know .actions-inline { justify-content: center; }
+}
 
 .actions-inline { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 

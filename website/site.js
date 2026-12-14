@@ -325,6 +325,30 @@ for (const reason of document.querySelectorAll(".reason")) {
   });
 }
 
+// Phones and tablets: the picture of the point above closes as the touched
+// one opens. The touched point stays under the finger, then its picture
+// comes into view when it opens below the screen.
+const stacked = matchMedia("(max-width: 899px)");
+for (const label of document.querySelectorAll(".reason > label.point")) {
+  const input = label.previousElementSibling;
+  let before = null;
+  label.addEventListener("click", () => {
+    before = label.getBoundingClientRect().top;
+    requestAnimationFrame(() => { before = null; });
+  });
+  input?.addEventListener("change", () => {
+    if (before === null || !stacked.matches) return;
+    const moved = label.getBoundingClientRect().top - before;
+    if (moved) window.scrollBy({ top: moved, behavior: "instant" });
+    const figure = label.nextElementSibling;
+    if (!figure?.matches("figure")) return;
+    const header = document.querySelector(".site-header")?.offsetHeight ?? 0;
+    const below = figure.getBoundingClientRect().bottom + 12 - innerHeight;
+    const room = label.getBoundingClientRect().top - header - 8;
+    if (below > 0 && room > 0) window.scrollBy({ top: Math.min(below, room) });
+  });
+}
+
 // Screenshots, and the pictures of the guide and of the Why page: a full
 // size viewer instead of opening the image alone; the link still works
 // without JavaScript.
