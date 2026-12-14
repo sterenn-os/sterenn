@@ -4,5 +4,11 @@
   "description": "web-ext, which signs the Firefox theme with Mozilla (.github/workflows/sign-firefox-theme.yml), locked with all its dependencies",
   "dependencies": {
     "web-ext": "10.9.0"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "multimatch": {
+      "minimatch": "11.0.13"
+    }
   }
 }
