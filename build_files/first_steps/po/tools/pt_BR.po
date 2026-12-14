@@ -3209,3 +3209,24 @@ msgstr "Um novo recado de {}."
 
 msgid "{} new notes, from {}."
 msgstr "{} novos recados, de {}."
+
+msgid "Sterenn’s own apps"
+msgstr "Os aplicativos do Sterenn"
+
+msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
+msgstr "O céu desta noite e a cápsula do dia: manter ou guardar."
+
+msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgstr "Desligado, um aplicativo sai dos seus aplicativos e não diz mais nada quando você entra. Seu caderno e seu álbum são mantidos."
+
+msgid "Tonight’s sky"
+msgstr "O céu desta noite"
+
+msgid "The sky above your town, and what to see tonight."
+msgstr "O céu sobre a sua cidade, e o que ver esta noite."
+
+msgid "Capsule of the day"
+msgstr "A cápsula do dia"
+
+msgid "own|A picture of space each day you sign in."
+msgstr "Uma imagem do espaço a cada dia em que você entra."

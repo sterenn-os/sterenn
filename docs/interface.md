@@ -70,6 +70,7 @@ Few sizes, so that the windows of the product line up:
 | The family board | 480 × 620, as More time |
 | Tonight's sky | 760 × 760, as Parental controls |
 | Explorer's missions | 760 × 760, as Parental controls |
+| Capsule of the day | 760 × 760, as Parental controls |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
 

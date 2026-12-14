@@ -16,9 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 PO = ROOT / "build_files/first_steps/po"
 GUIDE = ROOT / "website/guide"
 LANGS = {"fr": "fr", "de": "de", "es": "es", "it": "it", "pt-br": "pt_BR"}
-CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po"]
+CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po"]
 TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot",
-             "sky/sterenn-sky.pot"]
+             "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot"]
 ELSEWHERE = ROOT / "tests/guide-labels-elsewhere.txt"
 ENTRY = re.compile(
     r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'

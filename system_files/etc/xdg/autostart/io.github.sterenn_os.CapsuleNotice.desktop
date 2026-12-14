@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Capsule of the day
+Name[fr]=La capsule du jour
+Name[de]=Die Kapsel des Tages
+Name[es]=La cápsula del día
+Name[it]=La capsula del giorno
+Name[pt_BR]=A cápsula do dia
+Comment=Today’s capsule at the first sign-in of the day, and one notification if wished
+Comment[fr]=La capsule du jour à la première connexion de la journée, et une notification si on le souhaite
+Comment[de]=Die Kapsel des Tages bei der ersten Anmeldung am Tag, und eine Benachrichtigung, wenn gewünscht
+Comment[es]=La cápsula del día en el primer inicio de sesión del día, y una notificación si se desea
+Comment[it]=La capsula del giorno al primo accesso della giornata, e una notifica se lo si desidera
+Comment[pt_BR]=A cápsula do dia no primeiro acesso do dia, e uma notificação se desejado
+Icon=sterenn-capsule
+Exec=/usr/libexec/sterenn-capsule --notice
+Terminal=false
+NoDisplay=true

@@ -25,7 +25,7 @@ WIZARDS = {"tour_frame.rs", "parental_add_rules.rs", "parental_code_view.rs",
            "parental_password_view.rs"}
 # The chevron: the link above a title (style.rs); the history's and the
 # sky's arrows, which change the period or the hour shown, not the page
-CHEVRON = {"style.rs", "parental_history.rs", "sky_view.rs"}
+CHEVRON = {"style.rs", "parental_history.rs", "sky_view.rs", "capsule_view.rs"}
 # Windows of a single page: Escape closes them, there is nothing to go back to
 ONE_PAGE = {"quick.rs": "the quick menu"}
 COLOR = re.compile(r"\bColor::(?:from_rgb8?|from_rgba8?|new)\(|\bSrgba?::new\(|\bColor::(?:WHITE|BLACK)\b|\bColor \{\s*r:")
@@ -39,7 +39,8 @@ CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental
             "tour_windows.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
 # window) and the service
-EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs"}
+EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
+         "capsule.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)
 MARKS = {"style_marks.rs"}
 # The tick: the marks, the chosen tab (style.rs), and Updates' row to keep

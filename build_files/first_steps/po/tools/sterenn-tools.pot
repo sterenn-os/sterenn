@@ -3208,3 +3208,24 @@ msgstr ""
 
 msgid "{} new notes, from {}."
 msgstr ""
+
+msgid "Sterenn’s own apps"
+msgstr ""
+
+msgid "Tonight’s sky and Capsule of the day: keep them or put them away."
+msgstr ""
+
+msgid "Switched off, an app leaves your apps and tells you nothing at sign-in. Your notebook and your album are kept."
+msgstr ""
+
+msgid "Tonight’s sky"
+msgstr ""
+
+msgid "The sky above your town, and what to see tonight."
+msgstr ""
+
+msgid "Capsule of the day"
+msgstr ""
+
+msgid "own|A picture of space each day you sign in."
+msgstr ""

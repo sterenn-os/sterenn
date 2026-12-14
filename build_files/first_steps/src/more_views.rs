@@ -338,6 +338,27 @@ impl Page {
                 .spacing(space_s),
                 Job::Fonts(!state.fonts).terminal(),
             ));
+        // Sterenn's own apps (a child's are the parents' to choose)
+        let store = if crate::tools_account::child() {
+            store
+        } else {
+            store.add(
+                settings::item_row(vec![
+                    widget::container(crate::common::symbol("starred-symbolic", 24))
+                        .center(Length::Fixed(32.0))
+                        .into(),
+                    label(
+                        tr("Sterenn’s own apps"),
+                        tr("Tonight’s sky and Capsule of the day: keep them or put them away.")
+                            .to_owned(),
+                    ),
+                    widget::button::standard(tr("Choose…"))
+                        .on_press(Message::Own(super::OwnMessage::Open))
+                        .into(),
+                ])
+                .spacing(space_s),
+            )
+        };
         widget::column::with_capacity(2)
             .spacing(space_m)
             // The web apps among them, as in the first steps tour

@@ -3,20 +3,16 @@
 # requires-python = ">=3.12"
 # dependencies = ["pillow==13.0.0"]
 # ///
-"""Capsule of the day: the pictures, from capsules.tsv (n, slug, category,
-source, id, page, licence, credit, title, text).
+"""Capsule of the day: the pictures, from capsules.tsv.
 
-  make.py fetch    downloads each source picture from NASA or ESA into
-                   CACHE (a few hundred MB, kept out of the repository)
-  make.py frames   cuts each one to a 1920 x 1080 frame with its view
-  make.py thumbs   the small copies (270 x 180, the frame's centre) and
-                   the CREDITS file, from the frames
+  make.py fetch    each source picture from NASA or ESA, into CACHE
+  make.py frames   each one cut to a 1920 x 1080 frame with its view
+  make.py thumbs   the small copies (270 x 180) and the CREDITS file
   make.py          all three
 
-A frame or a small copy holds nothing but pixels: no colour profile (the
-sources in a wide colour space are converted to sRGB first), no EXIF, no
-comment. The frames are committed: a frame shipped once is never removed
-or renamed, as it may be someone's wallpaper.
+A frame or a small copy holds nothing but pixels: no colour profile (wide
+colour spaces are converted to sRGB first), no EXIF, no comment. A frame
+shipped once is never removed or renamed: it may be someone's wallpaper.
 """
 
 import io
