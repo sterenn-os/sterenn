@@ -677,13 +677,12 @@ bluefin /etc/profile.d/caffeinate.sh 21c6d155fb23
 bluefin /etc/profile.d/ublue-fastfetch.sh 599e28e4ddb3
 bluefin /etc/profile.d/uwelcome.sh 05316f14af47
 bluefin /etc/skel/.config/Code/User/settings.json 586c72d8dfd4
-bluefin /etc/skel/.config/ghostty/config.ghostty 07e0fe3c85ab
+bluefin /etc/skel/.config/ghostty/config.ghostty 1fc133db395d
 bluefin /etc/skel/.local/share/flatpak/overrides/com.google.Chrome 212820a82b38
 bluefin /etc/skel/.local/share/flatpak/overrides/com.visualstudio.code a5ee93b14a8f
 bluefin /etc/sudoers.d/001-bootc 2711c6f43f8d
 bluefin /etc/xdg/mimeapps.list 2dcadfb60ea3
 bluefin /usr/bin/brew-preinstall 22638cadaab7
-bluefin /usr/bin/rechunker-group-fix 42fd1117a03e
 bluefin /usr/bin/ublue-bling 3226ec5c6c7e
 bluefin /usr/bin/ublue-bling-fastfetch 5b0d258e5d4e
 bluefin /usr/bin/ublue-fastfetch 55ebe47b5060
@@ -693,11 +692,10 @@ bluefin /usr/bin/ublue-privileged-setup 83867c49c459
 bluefin /usr/bin/ublue-system-setup 56d331e910d2
 bluefin /usr/bin/ublue-user-setup 3269aec9a104
 bluefin /usr/bin/ujust 1a5fcaa7fbd8
-bluefin /usr/bin/uwelcome fa12d23568b8
+bluefin /usr/bin/uwelcome 20c9cdad2e24
 bluefin /usr/lib/dracut/dracut.conf.d/90-passkeys-tpm.conf 270d414149af
 bluefin /usr/lib/modprobe.d/amd-legacy.conf d52a1d682333
 bluefin /usr/lib/modprobe.d/zz-nvidia-suspend.conf 66a4fcae7c32
-bluefin /usr/lib/systemd/system-preset/00-rechunker-group-fix.preset 34c503a739cb
 bluefin /usr/lib/systemd/system-preset/01-homebrew.preset 7036e0bb062f
 bluefin /usr/lib/systemd/system-preset/01-uupd.preset 4ec8c3f92ae9
 bluefin /usr/lib/systemd/system-preset/02-flatpak-appstream-refresh.preset 8f75cf54d81e
@@ -708,18 +706,19 @@ bluefin /usr/lib/systemd/system/brew-update.service 42bfb2d0a455
 bluefin /usr/lib/systemd/system/brew-update.timer 1e864adc66d9
 bluefin /usr/lib/systemd/system/brew-upgrade.service b137176bb4d6
 bluefin /usr/lib/systemd/system/brew-upgrade.timer fb2b3633e0c9
-bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 4418a3103b8d
+bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.service 32d521112ac0
 bluefin /usr/lib/systemd/system/flatpak-appstream-refresh.timer e192edebac5a
-bluefin /usr/lib/systemd/system/flatpak-preinstall.service ba912c46be13
+bluefin /usr/lib/systemd/system/flatpak-preinstall.service 4637a98fa74a
 bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-booted-image.service -> ../ublue-booted-image.service
 bluefin /usr/lib/systemd/system/multi-user.target.wants/ublue-firstboot-date.path -> ../ublue-firstboot-date.path
-bluefin /usr/lib/systemd/system/rechunker-group-fix.service 578c8d58eed9
 bluefin /usr/lib/systemd/system/ublue-booted-image.service d58601963f64
 bluefin /usr/lib/systemd/system/ublue-firstboot-date.path 63420428bf6c
 bluefin /usr/lib/systemd/system/ublue-firstboot-date.service 3236abb988a5
 bluefin /usr/lib/systemd/system/ublue-system-setup.service 3724671e5c0e
+bluefin /usr/lib/systemd/system/uupd-manual.service 708a542df388
 bluefin /usr/lib/systemd/system/uupd-on-ac.service eacf8ca2165c
 bluefin /usr/lib/systemd/system/uupd-resume.timer 2d8cf43163f3
+bluefin /usr/lib/systemd/system/uupd.service 758980d2e6b3
 bluefin /usr/lib/systemd/system/uupd.service.d/10-bluefin.conf 15a1b7ccb585
 bluefin /usr/lib/systemd/system/uupd.timer 3d44757bbb65
 bluefin /usr/lib/systemd/user-preset/01-brew-preinstall.preset 7edb0fd62dae
@@ -774,10 +773,11 @@ bluefin /usr/libexec/ensure-libvirt-session-config 5d235f62cdf2
 bluefin /usr/libexec/ublue-booted-image a2a256648cf9
 bluefin /usr/libexec/ublue-booted-image-sync 6c624da366e9
 bluefin /usr/libexec/ublue-image-repo f5110ddaa33b
-bluefin /usr/libexec/ublue-luks-tpm2-autounlock c460e59f61ae
+bluefin /usr/libexec/ublue-luks-tpm2-autounlock d5d9143dd3b9
 bluefin /usr/share/polkit-1/actions/org.ublue.privileged.user.setup.policy b5dceb454793
 bluefin /usr/share/polkit-1/rules.d/20-privileged-user-setup.rules 20af054c0423
 bluefin /usr/share/polkit-1/rules.d/org.debian.pcsc-lite.access_card.rules 17554ba6c1ec
+bluefin /usr/share/polkit-1/rules.d/uupd.rules 6e799298c44c
 bluefin /usr/share/ublue-os/bling/bash-preexec-rearm.sh 5b29c0d708ed
 bluefin /usr/share/ublue-os/bling/bling.fish f36058ac1df9
 bluefin /usr/share/ublue-os/bling/bling.sh e4f28bd5ca67
@@ -796,7 +796,8 @@ bluefin /usr/share/ublue-os/homebrew/nsl.Brewfile d766a62ac535
 bluefin /usr/share/ublue-os/homebrew/preinstall.d/system-cli.Brewfile a44471b1a768
 bluefin /usr/share/ublue-os/homebrew/swift.Brewfile d984f47c730c
 bluefin /usr/share/ublue-os/homebrew/system-flatpaks.Brewfile af4fa667536f
-bluefin /usr/share/ublue-os/just/00-entry.just d2685e22fdf4
+bluefin /usr/share/ublue-os/just/00-common.just 4cef199f3414
+bluefin /usr/share/ublue-os/just/00-entry.just b999b9f08ad8
 bluefin /usr/share/ublue-os/just/apps.just b893f8def7be
 bluefin /usr/share/ublue-os/just/default.just edc3d7f54039
 bluefin /usr/share/ublue-os/just/flutter.just ea5031ebdc3a
@@ -809,6 +810,6 @@ bluefin /usr/share/ublue-os/oem/ASUS/packages.Brewfile 69c6f2d4901e
 bluefin /usr/share/ublue-os/oem/Framework/51-framework-desktop.conf a47b72c0f26e
 bluefin /usr/share/ublue-os/oem/Framework/logo b9ced4ad8db3
 bluefin /usr/share/ublue-os/oem/Framework/packages.Brewfile bad3f897e898
-bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh 98ade63aaef6
+bluefin /usr/share/ublue-os/system-setup.hooks.d/10-framework.sh c90c1398b8f6
 bluefin /usr/share/ublue-os/system-setup.hooks.d/11-asus.sh c4952221f766
 bluefin /usr/share/ublue-os/user-setup.hooks.d/20-oem-brew.sh d706569a849f
