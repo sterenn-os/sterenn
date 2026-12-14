@@ -83,7 +83,7 @@ jobs:
       # The Python scripts' mistakes: an unused import or variable, a name
       # never defined (ruff.toml)
       - name: ruff
-        uses: docker://ghcr.io/astral-sh/ruff:0.17.6@sha256:2671e9bf3e50c24a88e731f209f9bf01c0360da6857ae36bca680b222efc3528
+        uses: docker://ghcr.io/astral-sh/ruff:0.17.7@sha256:4f73d03f5f22c169f1f2231c6e57f2122e2cd3d7079d2dcd373dd56ee8601e99
         with:
           args: check --no-cache .
 
@@ -138,7 +138,7 @@ jobs:
       pull-requests: read
     env:
       # Updated by Renovate (see .github/renovate.json5)
-      RENOVATE_VERSION: "45.14.1"
+      RENOVATE_VERSION: "45.28.5"
     steps:
       # Only when the pull request changes the config, or this workflow (a new
       # Node.js or Renovate version for the validator itself); the job is
@@ -252,7 +252,7 @@ jobs:
       pull-requests: read
     env:
       # Updated by Renovate (see .github/renovate.json5)
-      PLAYWRIGHT_VERSION: "1.65.2"
+      PLAYWRIGHT_VERSION: "1.66.0"
     steps:
       # Only when the pull request changes the avatars or their pictures; the
       # job is skipped quickly otherwise
