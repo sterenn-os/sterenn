@@ -176,7 +176,8 @@ done
 # tablets, ASUS, Flutter, toggle-updates, reset-system, device-info, and
 # install-system-flatpaks, removed the day before by #1797) come
 # from our copies in build_files/bluefin-just, imported like Bluefin's own
-# were. Fails if upstream ships these files again, to drop our copies then.
+# were (Bluefin's imports live in 00-common.just since common #1825).
+# Fails if upstream ships these files again, to drop our copies then.
 for file in apps flutter; do
     if [[ -e "${STAGE}/usr/share/ublue-os/just/${file}.just" ]]; then
         echo "projectbluefin/common ships ${file}.just again: remove build_files/bluefin-just/${file}.just" >&2
@@ -184,7 +185,7 @@ for file in apps flutter; do
     fi
     install -m 0644 "/ctx/build_files/bluefin-just/${file}.just" "${STAGE}/usr/share/ublue-os/just/${file}.just"
 done
-python3 -I - "${STAGE}/usr/share/ublue-os/just/00-entry.just" <<'PY'
+python3 -I - "${STAGE}/usr/share/ublue-os/just/00-common.just" <<'PY'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
 text = path.read_text()
