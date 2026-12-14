@@ -378,6 +378,23 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
     }
     // Names of the notebook's constellations in view, the six highest,
     // where no other name is
+    let around = |at: &Point, r: f32| {
+        Rectangle::new(Point::new(at.x - r, at.y - r), Size::new(2.0 * r, 2.0 * r))
+    };
+    // A shower's constellation is named under its radiant, off the rays
+    if let Some((at, _)) = &scene.radiant {
+        let rays = around(at, 30.0);
+        let below = if at.y + 42.0 < HEIGHT - 12.0 {
+            42.0
+        } else {
+            -62.0
+        };
+        for label in scene.labels.iter_mut().filter(|label| label.bright) {
+            if text_box(&label.words, label.at, 14.0, true).intersects(&rays) {
+                label.at = Point::new(at.x, at.y + below);
+            }
+        }
+    }
     let mut taken: Vec<Rectangle> = Vec::new();
     for label in &scene.labels {
         taken.push(text_box(&label.words, label.at, 14.0, true));
@@ -393,11 +410,14 @@ pub fn scene(at: &Snapshot, view: View, shown: Option<&Sight>) -> Scene {
             true,
         ));
     }
+    // The ring and the radiant's rays too: no name across them
     if let Some((at, label)) = &scene.ring {
         taken.push(text_box(label, Point::new(at.x + 16.0, at.y), 13.0, false));
+        taken.push(around(at, 11.0));
     }
     if let Some((at, label)) = &scene.radiant {
         taken.push(text_box(label, Point::new(at.x, at.y - 42.0), 13.0, true));
+        taken.push(around(at, 30.0));
     }
     let mut names: Vec<(f64, &str, Point)> = SIGHTS
         .iter()
