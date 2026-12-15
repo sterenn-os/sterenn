@@ -1,0 +1,500 @@
+// The window's side of the engine: the list it sends (its socket, one JSON
+// line each time something changes), the person's commands, and what the
+// window works out from the list: the lines of a page, their days, the
+// files no longer there, their thumbnails.
+
+use cosmic::iced::futures::{SinkExt, Stream};
+use serde_json::{Value, json};
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Write};
+use std::os::unix::net::UnixStream;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+use sterenn_apps::downloads_list::{self as list, Item, Kind, Settings, State};
+
+/// What the engine said last
+#[derive(Clone, Debug, Default)]
+pub struct Snapshot {
+    pub lines: Vec<Line>,
+    pub settings: Settings,
+    pub free: u64,
+    pub total: u64,
+    /// A parent allowed the app (false: nothing starts)
+    pub allowed: bool,
+}
+
+/// A line as the window shows it
+#[derive(Clone, Debug)]
+pub struct Line {
+    pub item: Item,
+    /// Arrived, then moved or deleted
+    pub gone: bool,
+    /// The system's thumbnail of the file, when Files made one
+    pub thumbnail: Option<PathBuf>,
+}
+
+/// What the window knows of each arrived file (there or not, its
+/// thumbnail), looked at again after a while
+pub type Known = HashMap<(u64, String), (Instant, bool, Option<PathBuf>)>;
+
+impl Snapshot {
+    pub fn read(value: &Value, known: &mut Known) -> Snapshot {
+        let lines = value
+            .get("items")
+            .and_then(Value::as_array)
+            .map(|items| {
+                items
+                    .iter()
+                    .filter_map(Item::from_json)
+                    .map(|item| {
+                        let (gone, thumbnail) = if item.state == State::Done {
+                            look_at(&item, known)
+                        } else {
+                            (false, None)
+                        };
+                        Line {
+                            item,
+                            gone,
+                            thumbnail,
+                        }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        let number = |key: &str| value.get(key).and_then(Value::as_u64).unwrap_or(0);
+        Snapshot {
+            lines,
+            settings: Settings::from_json(value.get("settings").unwrap_or(&Value::Null)),
+            free: number("free"),
+            total: number("total"),
+            allowed: value
+                .get("allowed")
+                .and_then(Value::as_bool)
+                .unwrap_or(true),
+        }
+    }
+}
+
+/// Whether the file is gone, and its thumbnail: from what was seen less
+/// than half a minute ago, else from the disk
+fn look_at(item: &Item, known: &mut Known) -> (bool, Option<PathBuf>) {
+    let key = (item.id, item.name.clone());
+    if let Some((at, gone, thumbnail)) = known.get(&key)
+        && at.elapsed() < Duration::from_secs(30)
+    {
+        return (*gone, thumbnail.clone());
+    }
+    let path = item.path();
+    let gone = !path.is_file();
+    let thumbnail = if gone { None } else { thumbnail(&path) };
+    known.insert(key, (Instant::now(), gone, thumbnail.clone()));
+    (gone, thumbnail)
+}
+
+/// What the engine's watch gives the window
+#[derive(Clone, Debug)]
+pub enum Watched {
+    List(Box<Snapshot>),
+    /// No engine to speak to (it starts again by its socket at the next try)
+    Lost,
+}
+
+/// The engine's list, each time it changes, for as long as the window is
+/// open; speaking to the socket starts the engine when it is not running
+pub fn watch() -> impl Stream<Item = Watched> {
+    cosmic::iced::stream::channel(4, async move |mut output| {
+        loop {
+            let (sender, mut received) = tokio::sync::mpsc::channel::<Watched>(4);
+            let reading = tokio::task::spawn_blocking(move || {
+                let Ok(stream) = UnixStream::connect(list::socket_path()) else {
+                    return;
+                };
+                let mut writing = &stream;
+                if writeln!(writing, "{}", json!({ "do": "watch" })).is_err() {
+                    return;
+                }
+                // (the engine sends every few seconds: a silence is a lost engine)
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
+                let mut known = Known::new();
+                for line in BufReader::new(&stream).lines() {
+                    let Ok(line) = line else {
+                        return;
+                    };
+                    let Ok(value) = serde_json::from_str::<Value>(&line) else {
+                        continue;
+                    };
+                    let snapshot = Snapshot::read(&value, &mut known);
+                    if sender
+                        .blocking_send(Watched::List(Box::new(snapshot)))
+                        .is_err()
+                    {
+                        return;
+                    }
+                }
+            });
+            while let Some(watched) = received.recv().await {
+                if output.send(watched).await.is_err() {
+                    return;
+                }
+            }
+            let _ = reading.await;
+            if output.send(Watched::Lost).await.is_err() {
+                return;
+            }
+            tokio::time::sleep(Duration::from_secs(2)).await;
+        }
+    })
+}
+
+/// One request to the engine, and its answer
+pub async fn ask(request: Value) -> Result<Value, String> {
+    tokio::task::spawn_blocking(move || {
+        let stream = UnixStream::connect(list::socket_path()).map_err(|error| error.to_string())?;
+        // Looking at links waits for the sites: up to a minute
+        stream
+            .set_read_timeout(Some(Duration::from_secs(60)))
+            .map_err(|error| error.to_string())?;
+        let mut writing = &stream;
+        writeln!(writing, "{request}").map_err(|error| error.to_string())?;
+        let mut answer = String::new();
+        BufReader::new(&stream)
+            .read_line(&mut answer)
+            .map_err(|error| error.to_string())?;
+        serde_json::from_str::<Value>(&answer).map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// A command on a line: "pause", "resume", "first", "stop", "forget",
+/// "restore", "again"
+pub fn command(what: &str, id: u64) -> Value {
+    json!({ "do": what, "id": id })
+}
+
+/// What "Add links" found at a link
+#[derive(Clone, Debug, PartialEq)]
+pub struct Looked {
+    pub link: String,
+    pub name: String,
+    pub size: Option<u64>,
+    pub mime: String,
+    /// "" when it is a file to download; else why not ("page", "missing"...)
+    pub problem: String,
+    /// The same file, already in the Downloads folder
+    pub duplicate: Option<PathBuf>,
+}
+
+impl Looked {
+    pub fn read(answer: &Value) -> Vec<Looked> {
+        answer
+            .get("files")
+            .and_then(Value::as_array)
+            .map(|files| {
+                files
+                    .iter()
+                    .map(|file| {
+                        let text = |key: &str| {
+                            file.get(key)
+                                .and_then(Value::as_str)
+                                .unwrap_or("")
+                                .to_owned()
+                        };
+                        Looked {
+                            link: text("link"),
+                            name: text("name"),
+                            size: file.get("size").and_then(Value::as_u64),
+                            mime: text("mime"),
+                            problem: text("problem"),
+                            duplicate: file
+                                .get("duplicate")
+                                .and_then(Value::as_str)
+                                .map(PathBuf::from),
+                        }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+}
+
+/// The web links in a text: one per line (or separated by spaces), the
+/// same link once
+pub fn links_in(text: &str) -> Vec<String> {
+    let mut links: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        let word = word.trim_matches(|c: char| matches!(c, '<' | '>' | '"' | '\''));
+        if list::is_web_link(word) && !links.iter().any(|link| link == word) {
+            links.push(word.to_owned());
+        }
+    }
+    links
+}
+
+/// The pages of the window's menu
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Page {
+    All,
+    Kind(Kind),
+    Settings,
+}
+
+/// How a page's arrived files are put in order
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sort {
+    Newest,
+    Largest,
+    Name,
+}
+
+/// The lines under way: in the order of the queue, the running first
+pub fn under_way<'a>(lines: &'a [Line], page: Page, words: &str) -> Vec<&'a Line> {
+    let mut found: Vec<&Line> = lines
+        .iter()
+        .filter(|line| line.item.state != State::Done)
+        .filter(|line| on_page(line, page) && matches(line, words))
+        .collect();
+    found.sort_by_key(|line| {
+        (
+            line.item.state != State::Running,
+            line.item.order,
+            line.item.id,
+        )
+    });
+    found
+}
+
+/// The files arrived, in the order asked
+pub fn arrived<'a>(lines: &'a [Line], page: Page, words: &str, sort: Sort) -> Vec<&'a Line> {
+    let mut found: Vec<&Line> = lines
+        .iter()
+        .filter(|line| line.item.state == State::Done)
+        .filter(|line| on_page(line, page) && matches(line, words))
+        .collect();
+    match sort {
+        Sort::Newest => {
+            found.sort_by_key(|line| std::cmp::Reverse((line.item.ended, line.item.id)))
+        }
+        Sort::Largest => found.sort_by_key(|line| std::cmp::Reverse(line.item.size.unwrap_or(0))),
+        Sort::Name => found.sort_by_cached_key(|line| line.item.name.to_lowercase()),
+    }
+    found
+}
+
+fn on_page(line: &Line, page: Page) -> bool {
+    match page {
+        Page::All | Page::Settings => true,
+        Page::Kind(kind) => line.item.kind() == kind,
+    }
+}
+
+/// The words searched are in the file's name or its site (case and
+/// accents aside)
+pub fn matches(line: &Line, words: &str) -> bool {
+    let words = folded(words);
+    let name = folded(&line.item.name);
+    let site = folded(line.item.site());
+    words
+        .split_whitespace()
+        .all(|word| name.contains(word) || site.contains(word))
+}
+
+/// Lower case without accents: "Éclipse" finds "eclipse"
+pub fn folded(text: &str) -> String {
+    text.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
+            'ç' => 'c',
+            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'ì' | 'í' | 'î' | 'ï' => 'i',
+            'ñ' => 'n',
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
+            'ù' | 'ú' | 'û' | 'ü' => 'u',
+            'ý' | 'ÿ' => 'y',
+            'ł' => 'l',
+            'ś' => 's',
+            'ź' | 'ż' => 'z',
+            'ć' => 'c',
+            'ń' => 'n',
+            'ę' => 'e',
+            'ą' => 'a',
+            c => c,
+        })
+        .collect()
+}
+
+/// The days the files arrived, for the groups of a page: today,
+/// yesterday, the last seven days, earlier
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum When {
+    Today,
+    Yesterday,
+    ThisWeek,
+    Earlier,
+}
+
+/// Which group a file that arrived at `ended` (seconds since 1970) is in,
+/// `now` and `offset` (the time zone, seconds east of UTC) given
+pub fn when(ended: u64, now: u64, offset: i64) -> When {
+    let day = |seconds: u64| (seconds as i64 + offset).div_euclid(86_400);
+    match day(now) - day(ended) {
+        ..=0 => When::Today,
+        1 => When::Yesterday,
+        2..=6 => When::ThisWeek,
+        _ => When::Earlier,
+    }
+}
+
+/// The time zone's offset now, in seconds east of UTC (date +%z)
+pub fn utc_offset() -> i64 {
+    let output = std::process::Command::new("date").arg("+%z").output();
+    let text = output.map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned());
+    let text = text.unwrap_or_default();
+    let sign = if text.starts_with('-') { -1 } else { 1 };
+    let digits: String = text.chars().filter(char::is_ascii_digit).collect();
+    let (hours, minutes) = digits.split_at(digits.len().min(2));
+    sign * (hours.parse::<i64>().unwrap_or(0) * 3600 + minutes.parse::<i64>().unwrap_or(0) * 60)
+}
+
+/// The thumbnail freedesktop.org's cache holds for a file (made by Files
+/// and the other apps that show pictures): its name is the MD5 of the
+/// file's link. The window reads only this small picture, never the file.
+pub fn thumbnail(path: &Path) -> Option<PathBuf> {
+    use md5::Digest;
+    let uri = list::file_uri(path);
+    let name: String = md5::Md5::digest(uri.as_bytes())
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let cache = std::env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .unwrap_or_else(|| sterenn_apps::system::home().join(".cache"))
+        .join("thumbnails");
+    ["large", "x-large", "normal"]
+        .iter()
+        .map(|size| cache.join(size).join(format!("{name}.png")))
+        .find(|thumbnail| thumbnail.is_file())
+}
+
+/// A file's icon as COSMIC Files shows it, from its kind and extension
+pub fn icon_name(item: &Item) -> &'static str {
+    let extension = list::extension(&item.name);
+    match (item.kind(), extension.as_str()) {
+        (Kind::Video, _) => "video-x-generic",
+        (Kind::Music, _) => "audio-x-generic",
+        (Kind::Picture, _) => "image-x-generic",
+        (Kind::Document, "pdf") => "application-pdf",
+        (Kind::Document, "odt" | "doc" | "docx" | "rtf") => "x-office-document",
+        (Kind::Document, "ods" | "xls" | "xlsx" | "csv") => "x-office-spreadsheet",
+        (Kind::Document, "odp" | "ppt" | "pptx") => "x-office-presentation",
+        (Kind::Document, _) => "text-x-generic",
+        (_, "iso" | "img") => "application-x-cd-image",
+        (_, "zip" | "7z" | "rar" | "gz" | "xz" | "bz2" | "zst" | "tar") => "package-x-generic",
+        _ if list::is_program(&item.name) => "application-x-executable",
+        _ => "text-x-generic",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn line(id: u64, name: &str, state: State, ended: u64) -> Line {
+        let mut item = Item::new(
+            id,
+            &format!("https://www.school.example.org/{name}"),
+            Path::new("/d"),
+            0,
+        );
+        item.name = name.to_owned();
+        item.state = state;
+        item.ended = ended;
+        item.size = Some(id * 10);
+        Line {
+            item,
+            gone: false,
+            thumbnail: None,
+        }
+    }
+
+    #[test]
+    fn pages_and_search() {
+        let lines = vec![
+            line(1, "Éclipse.mp4", State::Done, 100),
+            line(2, "atlas.pdf", State::Done, 300),
+            line(3, "photos.zip", State::Running, 0),
+            line(4, "notes.pdf", State::Paused, 0),
+        ];
+        let names = |found: Vec<&Line>| {
+            found
+                .iter()
+                .map(|line| line.item.name.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(arrived(&lines, Page::All, "", Sort::Newest)),
+            ["atlas.pdf", "Éclipse.mp4"]
+        );
+        assert_eq!(
+            names(arrived(&lines, Page::All, "", Sort::Largest)),
+            ["atlas.pdf", "Éclipse.mp4"]
+        );
+        assert_eq!(
+            names(arrived(&lines, Page::All, "", Sort::Name)),
+            ["atlas.pdf", "Éclipse.mp4"]
+        );
+        assert_eq!(
+            names(arrived(&lines, Page::Kind(Kind::Video), "", Sort::Newest)),
+            ["Éclipse.mp4"]
+        );
+        assert_eq!(
+            names(under_way(&lines, Page::All, "")),
+            ["photos.zip", "notes.pdf"]
+        );
+        assert_eq!(
+            names(arrived(&lines, Page::All, "eclipse", Sort::Newest)),
+            ["Éclipse.mp4"]
+        );
+        // The site counts as well as the name
+        assert_eq!(arrived(&lines, Page::All, "school", Sort::Newest).len(), 2);
+        assert!(arrived(&lines, Page::All, "nothing", Sort::Newest).is_empty());
+    }
+
+    #[test]
+    fn days() {
+        let noon = 20_800 * 86_400 + 12 * 3600;
+        assert_eq!(when(noon - 3600, noon, 0), When::Today);
+        assert_eq!(when(noon - 13 * 3600, noon, 0), When::Yesterday);
+        assert_eq!(when(noon - 3 * 86_400, noon, 0), When::ThisWeek);
+        assert_eq!(when(noon - 8 * 86_400, noon, 0), When::Earlier);
+        // 23:30 in Luxembourg is the next day in UTC+1
+        let late = 20_800 * 86_400 + 23 * 3600 + 1800;
+        assert_eq!(when(late, late + 3600, 3600), When::Yesterday);
+    }
+
+    #[test]
+    fn links_are_found() {
+        let text = "https://a.example/x.iso\n  <https://b.example/y.zip>\nnot a link ftp://c/z https://a.example/x.iso";
+        assert_eq!(
+            links_in(text),
+            ["https://a.example/x.iso", "https://b.example/y.zip"]
+        );
+    }
+
+    #[test]
+    fn thumbnail_names() {
+        use md5::Digest;
+        // freedesktop.org's own example
+        let digest: String = md5::Md5::digest(b"file:///home/jens/photos/me.png")
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        assert_eq!(digest, "c6ee772d9e49320e97ec29a7eb5b1697");
+        assert_eq!(
+            list::file_uri(Path::new("/home/a/My file#1.png")),
+            "file:///home/a/My%20file%231.png"
+        );
+    }
+}

@@ -64,6 +64,12 @@ path = "src/sky.rs"
 name = "sterenn-capsule"
 path = "src/capsule.rs"
 
+# Downloads: the window of the account's downloads (its engine, without a
+# window, is downloads/)
+[[bin]]
+name = "sterenn-downloads"
+path = "src/downloads.rs"
+
 [dependencies]
 sterenn-core = { path = "core" }
 # Account pictures cut as rounded squares (style.rs), and the icons of web
@@ -80,6 +86,9 @@ serde = { version = "1", features = ["derive"] }
 roxmltree = "0.21"
 serde_json = "1"
 tokio = { version = "1", features = ["io-util", "process", "rt", "time"] }
+# The names of the system's thumbnails, the MD5 of the file's link as
+# freedesktop.org says (downloads_client.rs)
+md-5 = { version = "0.11", default-features = false }
 
 # libcosmic's own copy, named by whole_pixels.rs (what screen readers read)
 [dependencies.iced_accessibility]
