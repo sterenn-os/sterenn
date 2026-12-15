@@ -701,6 +701,6 @@ impl Application for Board {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        view::view(self)
+        sterenn_apps::space_key::like_enter(view::view(self))
     }
 }

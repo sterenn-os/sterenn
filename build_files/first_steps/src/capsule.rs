@@ -445,17 +445,19 @@ impl Application for App {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        match self.page {
+        let page = match self.page {
             Page::Capsule => capsule_view::capsule(self),
             Page::Album => capsule_view::album(self),
-        }
+        };
+        sterenn_apps::space_key::like_enter(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        if let Some(card) = self.cards.first() {
-            return Some(card.dialog(Message::Card));
-        }
-        self.settings.then(|| capsule_view::settings_dialog(self))
+        let dialog = match self.cards.first() {
+            Some(card) => Some(card.dialog(Message::Card)),
+            None => self.settings.then(|| capsule_view::settings_dialog(self)),
+        };
+        dialog.map(sterenn_apps::space_key::like_enter)
     }
 }
 

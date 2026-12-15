@@ -115,6 +115,28 @@ pub(super) fn rows() -> impl Iterator<Item = Tool> {
 }
 
 impl App {
+    /// The menu as libcosmic draws it (Application::nav_bar, app/mod.rs),
+    /// where Space opens a page as Enter does
+    pub(super) fn menu_bar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
+        use cosmic::app::Action;
+        if !self.core.nav_bar_active() {
+            return None;
+        }
+        let menu = widget::nav_bar(&self.nav, |id| cosmic::Action::Cosmic(Action::NavBar(id)))
+            .on_context(|id| cosmic::Action::Cosmic(Action::NavBarContext(id)))
+            .window_id_maybe(self.core.main_window_id())
+            .on_surface_action(|action| cosmic::Action::Surface(action.flatten()))
+            .into_container()
+            .width(Length::Shrink)
+            .height(Length::Fill);
+        let menu = if self.core.is_condensed() {
+            menu
+        } else {
+            menu.max_width(280)
+        };
+        Some(sterenn_apps::space_key::like_enter(menu.into()))
+    }
+
     /// The menu's entry of the page shown, highlighted
     pub(super) fn select_entry(&mut self) {
         let section = self.section;

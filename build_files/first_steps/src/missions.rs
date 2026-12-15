@@ -592,17 +592,19 @@ impl Application for Missions {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        match self.page {
+        let page = match self.page {
             Page::Home => view::home(self),
             Page::Mission(at) => view::mission(self, at),
-        }
+        };
+        sterenn_apps::space_key::like_enter(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        if let Some(card) = self.cards.first() {
-            return Some(card.dialog(Message::Card));
-        }
-        self.lit.map(|at| view::lit_dialog(self, at))
+        let dialog = match self.cards.first() {
+            Some(card) => Some(card.dialog(Message::Card)),
+            None => self.lit.map(|at| view::lit_dialog(self, at)),
+        };
+        dialog.map(sterenn_apps::space_key::like_enter)
     }
 }
 

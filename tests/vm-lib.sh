@@ -1900,10 +1900,11 @@ switch_user_steps() {
     sleep 15
     screenshot "${SHOTS}/08-switch-user-3-login"
     # Another account picked, then the test user's again (the avatars of a
-    # login screen with two accounts, the test user's on the left): the
-    # panel stays in place
-    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,536
-    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,536
+    # login screen with two accounts, the test user's on the left, at the
+    # height of the small ones' middle, which the zoomed one covers too):
+    # the panel stays in place
+    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,268
+    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,268
     park_pointer
     resume "first time" || return 1
     vm 'systemctl -q is-active sterenn-login-screen@7.service' \
@@ -2902,9 +2903,9 @@ parental_time_up_checks() {
     sleep 20
     screenshot "${SHOTS}/09-login-users"
     # The test user, last of the 8, opens the second page: the left arrow
-    # (on the right half of the 866 px panel, in the middle of the avatars'
-    # height) shows the first 4, and the panel does not move
-    login_frames 09-login-users-turn-frames 3 0 click:976,539
+    # (on the right half of the 866 px panel, in the middle of the avatars
+    # that are not zoomed) shows the first 4, and the panel does not move
+    login_frames 09-login-users-turn-frames 3 0 click:976,268
     # A child account deleted: the service erases its rules, which an
     # account made later with the same name must not get
     vm "userdel -r ${gone}" || problem "could not delete the account ${gone}"

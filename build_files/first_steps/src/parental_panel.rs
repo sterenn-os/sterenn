@@ -509,10 +509,11 @@ impl cosmic::Application for Panel {
         let Some(time) = &self.time else {
             return nothing();
         };
-        self.core
+        let popup = self
+            .core
             .applet
-            .popup_container(popup(time, PanelMessage::AskMoreTime))
-            .into()
+            .popup_container(popup(time, PanelMessage::AskMoreTime));
+        sterenn_apps::space_key::like_enter(popup.into())
     }
 
     fn style(&self) -> Option<cosmic::iced::theme::Style> {

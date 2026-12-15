@@ -26,6 +26,7 @@ mod one_of;
 pub mod own_apps;
 pub mod page_keys;
 mod picture_preview;
+pub mod space_key;
 pub mod style;
 pub mod system;
 pub mod toggle;

@@ -2,7 +2,8 @@
 // Super + Alt + Space): a small window with what people do most, a search,
 // and all of Control Center one click away. The same shortcut, Escape or a click
 // elsewhere closes it. It opens the tools themselves (tools.rs), so they
-// stay in one place.
+// stay in one place. The keyboard is in the search: the arrows pick an
+// entry, Enter runs it, and so does Space while nothing is typed.
 
 use crate::common::{dim_caption, row_title, spawn, tool_icon};
 use crate::i18n::tr;
@@ -113,6 +114,10 @@ pub enum Message {
     /// The chosen entry (None: the one selected)
     Run(Option<usize>),
     Toolbox,
+    /// The window took the keyboard: into the search
+    Focused,
+    /// Typed while the search did not have the keyboard
+    Typed(String),
     Close,
 }
 
@@ -230,10 +235,8 @@ impl Application for App {
             Some(id) => app.set_window_title(tr("Quick menu").to_owned(), id),
             None => Task::none(),
         };
-        (
-            app,
-            Task::batch([title, widget::text_input::focus(search_id())]),
-        )
+        // (the search takes the keyboard once the window has it: Focused)
+        (app, title)
     }
 
     fn on_escape(&mut self) -> Task<Message> {
@@ -248,10 +251,24 @@ impl Application for App {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
+            // Space in the empty search runs the entry selected, as Enter;
+            // once something is typed, it is a space between two words
             Message::Search(query) => {
+                if self.query.is_empty() && !query.is_empty() && query.trim().is_empty() {
+                    return self.update(Message::Run(None));
+                }
                 self.query = query;
                 self.selected = 0;
                 Task::none()
+            }
+            Message::Focused => widget::text_input::focus(search_id()),
+            Message::Typed(text) => {
+                self.query.push_str(&text);
+                self.selected = 0;
+                Task::batch([
+                    widget::text_input::focus(search_id()),
+                    widget::text_input::move_cursor_to_end(search_id()),
+                ])
             }
             Message::Move(step) => {
                 let count = self.shown().len();
@@ -279,8 +296,11 @@ impl Application for App {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        // Up and down choose; a click elsewhere closes it, like a menu
-        event::listen_with(|event, _status, _window| match event {
+        // Up and down choose; a click elsewhere closes it, like a menu.
+        // Without the search (a click took it away), Enter and Space still
+        // run the entry selected, unless a button has the keyboard (Tab),
+        // and what is typed goes on into the search
+        event::listen_with(|event, status, _window| match event {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: Key::Named(Named::ArrowDown),
                 ..
@@ -289,6 +309,31 @@ impl Application for App {
                 key: Key::Named(Named::ArrowUp),
                 ..
             }) => Some(Message::Move(-1)),
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key,
+                modifiers,
+                repeat: false,
+                ..
+            }) if (key == Key::Named(Named::Enter) || sterenn_apps::space_key::is_space(&key))
+                && modifiers.is_empty()
+                && status == event::Status::Ignored =>
+            {
+                Some(Message::Run(None))
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                text: Some(text),
+                modifiers,
+                ..
+            }) if status == event::Status::Ignored
+                && !modifiers.control()
+                && !modifiers.alt()
+                && !modifiers.logo()
+                && !text.trim().is_empty()
+                && !text.chars().any(char::is_control) =>
+            {
+                Some(Message::Typed(text.to_string()))
+            }
+            Event::Window(window::Event::Focused) => Some(Message::Focused),
             Event::Window(window::Event::Unfocused) => Some(Message::Close),
             _ => None,
         })
@@ -344,7 +389,8 @@ impl Application for App {
             .push(widget::divider::horizontal::light())
             .push(footer)
             .padding([space_m, space_m, space_s, space_m])
-            .into()
+            .apply(Element::from)
+            .apply(sterenn_apps::space_key::like_enter)
     }
 }
 

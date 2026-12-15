@@ -1,11 +1,47 @@
-// Control Center: a tool's page in the window (tools.rs). The way up to
-// its theme's page (none for a tool the menu opens itself), its header
-// (its symbol, its name, what it does, the "?" of its guide), and its
-// rows, which come from the pages that hold their state.
+// Control Center: a tool's page in the window (tools.rs), and the dialog
+// over it. The way up to its theme's page (none for a tool the menu opens
+// itself), its header (its symbol, its name, what it does, the "?" of its
+// guide), and its rows, which come from the pages that hold their state.
 
 use super::*;
 
 impl App {
+    /// What did not work, until it is answered; else a tool's own dialog
+    /// (Web apps' question, the question before a change or a restart,
+    /// Change computers taking a settings file back)
+    pub(super) fn open_dialog(&self) -> Option<Element<'_, Message>> {
+        if let Some(card) = self.cards.first() {
+            return Some(card.dialog(Message::Card));
+        }
+        // (Web apps: the question before one is removed; Free up space:
+        // the one before the trash is emptied)
+        if self.tool == Some(Tool::WebApps)
+            && let Some(dialog) = self.webapps.dialog()
+        {
+            return Some(dialog.map(Message::WebApps));
+        }
+        if self.tool == Some(Tool::Phone)
+            && let Some(dialog) = self.phone.dialog()
+        {
+            return Some(dialog.map(Message::Phone));
+        }
+        if self.tool == Some(Tool::Backup)
+            && let Some(dialog) = self.backup.dialog()
+        {
+            return Some(dialog.map(Message::Backup));
+        }
+        if self.tool == Some(Tool::Space)
+            && let Some(dialog) = self.maintenance.dialog()
+        {
+            return Some(dialog.map(Message::Maintenance));
+        }
+        // (the question before a restart: Update, its row, Go back)
+        if let Some(dialog) = self.updates.dialog() {
+            return Some(dialog.map(Message::Updates));
+        }
+        self.more.dialog().map(|dialog| dialog.map(Message::More))
+    }
+
     /// Escape (once the dialog of what did not work is closed), Alt + Left
     /// and the mouse's back button: one step back. The question before a
     /// restart first; on a tool, what the tool has open (its question, its

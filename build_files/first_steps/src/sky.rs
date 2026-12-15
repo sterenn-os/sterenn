@@ -735,17 +735,19 @@ impl Application for App {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        match self.page {
+        let page = match self.page {
             Page::Home => sky_view::home(self),
             Page::Notebook => sky_view::notebook(self),
-        }
+        };
+        sterenn_apps::space_key::like_enter(page)
     }
 
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        match self.dialog? {
+        let dialog = match self.dialog? {
             Dialog::Sight(id) => sky_view::sight_dialog(self, sky_sights::by_id(id)?),
             Dialog::Settings => Some(sky_view::settings_dialog(self)),
-        }
+        };
+        dialog.map(sterenn_apps::space_key::like_enter)
     }
 }
 
