@@ -224,7 +224,8 @@ helpers-keys:
                     files build_files/first_steps \
                         system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
                         system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
-                        system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
+                        system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
+                        'website/guide/*/start.txt'
                     echo "week $(date -u +%G-W%V)" ;;
                 greeter)
                     files build_files/greeter system_files/usr/share/backgrounds/sterenn/sterenn-45-polaris.jpg

@@ -57,6 +57,14 @@ COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
     /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 COPY system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
     /system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom
+# The guide's page on the desktop: the words it gives as examples for the
+# quick menu must find something (src/quick_tests.rs)
+COPY website/guide/en/start.txt /website/guide/en/start.txt
+COPY website/guide/fr/start.txt /website/guide/fr/start.txt
+COPY website/guide/de/start.txt /website/guide/de/start.txt
+COPY website/guide/es/start.txt /website/guide/es/start.txt
+COPY website/guide/it/start.txt /website/guide/it/start.txt
+COPY website/guide/pt-br/start.txt /website/guide/pt-br/start.txt
 ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # Every unit test of every program runs here (cargo test), and clippy's
 # warnings fail the build. THIRD-PARTY.txt: the crates built in, with their

@@ -21,6 +21,7 @@ on:
       - 'Justfile'
       - 'build_files/**'
       - 'system_files/usr/share/backgrounds/sterenn/**'
+      - 'website/guide/*/start.txt'
       - '.github/actions/helper-stage/**'
       - '.github/actions/helper-stages/**'
       - '.github/workflows/helpers-cache.yml'

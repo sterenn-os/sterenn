@@ -3230,3 +3230,57 @@ msgstr "La capsula del giorno"
 
 msgid "own|A picture of space each day you sign in."
 msgstr "Un’immagine dello spazio ogni giorno in cui accedi."
+
+msgid "Switch user"
+msgstr "Cambia utente"
+
+msgid "This session stays open"
+msgstr "Questa sessione resta aperta"
+
+msgid "Power off or restart…"
+msgstr "Spegnere o riavviare…"
+
+msgid "The computer asks you to confirm first"
+msgstr "Il computer chiede prima conferma"
+
+msgid "Log out…"
+msgstr "Disconnettersi…"
+
+msgid "Closes your apps and your session"
+msgstr "Chiude le app e la sessione"
+
+msgid "Sleep"
+msgstr "Sospendere"
+
+msgid "Ask for more time…"
+msgstr "Chiedere più tempo…"
+
+msgid "A parent confirms with their code or password"
+msgstr "Un genitore conferma con il suo codice o la sua password"
+
+msgid "{} {} to choose, {} to open"
+msgstr "{} {} per scegliere, {} per aprire"
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr "cattura dello schermo, schermata, istantanea"
+
+msgid "lock, padlock, away"
+msgstr "bloccare, lucchetto, assente"
+
+msgid "switch user, other account, another person, change account"
+msgstr "cambiare utente, altro account, altra persona"
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr "spegnere, riavviare, arresto"
+
+msgid "log out, sign out, close the session"
+msgstr "disconnettersi, uscire, chiudere la sessione"
+
+msgid "sleep, suspend, standby, pause"
+msgstr "sospendere, sospensione, standby, riposo"
+
+msgid "shortcuts, keys, keyboard"
+msgstr "scorciatoie, tasti, tastiera"
+
+msgid "more time, screen time, extra time, ask"
+msgstr "più tempo, tempo davanti allo schermo, chiedere"

@@ -26,7 +26,14 @@ When a rule does not fit, the rule changes here, for every app at once.
   whose words ask the question. It opens with the keyboard in that field:
   the arrows pick an entry, Enter runs it, and so does Space while
   nothing is typed. Typed while the field does not have the keyboard,
-  words still go to the search.
+  words still go to the search. It searches as Control Center does
+  (the same results, the same "Search … in the guide" row last), after
+  its own actions; at its foot, the same hint as Control Center's results
+  says which keys choose and open. Before anything is typed it shows
+  eight rows at most, so that it never scrolls: the actions first
+  (screenshot, lock, switch user, power off), then Control Center's tools.
+  A child's rows are their own (Ask for more time, Make it yours, never
+  Parental controls).
 - The content is centered, 640 px wide.
 - Control Center keeps its tools behind a menu on the left (COSMIC's
   navigation bar, `tools_menu.rs`), which COSMIC hides when the window is

@@ -3230,3 +3230,57 @@ msgstr "La capsule du jour"
 
 msgid "own|A picture of space each day you sign in."
 msgstr "Une image de l’espace chaque jour où vous vous connectez."
+
+msgid "Switch user"
+msgstr "Autre utilisateur"
+
+msgid "This session stays open"
+msgstr "Cette session reste ouverte"
+
+msgid "Power off or restart…"
+msgstr "Éteindre ou redémarrer…"
+
+msgid "The computer asks you to confirm first"
+msgstr "L’ordinateur demande d’abord confirmation"
+
+msgid "Log out…"
+msgstr "Se déconnecter…"
+
+msgid "Closes your apps and your session"
+msgstr "Ferme vos applications et votre session"
+
+msgid "Sleep"
+msgstr "Mettre en veille"
+
+msgid "Ask for more time…"
+msgstr "Demander plus de temps…"
+
+msgid "A parent confirms with their code or password"
+msgstr "Un parent confirme avec son code ou son mot de passe"
+
+msgid "{} {} to choose, {} to open"
+msgstr "{} {} pour choisir, {} pour ouvrir"
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr "capture d’écran, impression d’écran, photo de l’écran"
+
+msgid "lock, padlock, away"
+msgstr "verrouiller, cadenas, absent, partir"
+
+msgid "switch user, other account, another person, change account"
+msgstr "changer d’utilisateur, autre compte, autre personne, changer de compte"
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr "éteindre, arrêter, redémarrer"
+
+msgid "log out, sign out, close the session"
+msgstr "déconnexion, se déconnecter, fermer la session"
+
+msgid "sleep, suspend, standby, pause"
+msgstr "veille, mettre en veille, suspendre"
+
+msgid "shortcuts, keys, keyboard"
+msgstr "raccourcis, touches, clavier"
+
+msgid "more time, screen time, extra time, ask"
+msgstr "plus de temps, temps d’écran, encore, demander"
