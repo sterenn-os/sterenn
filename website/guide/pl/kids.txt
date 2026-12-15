@@ -1,0 +1,46 @@
+title: Dla dzieci i nastolatków
+nav: Dla dzieci i nastolatków
+head: Dla dzieci i nastolatków · Podręcznik Sterenn OS
+description: Twoje własne konto, twój czas ekranowy, prośba o więcej czasu, zablokowane strony i aplikacje oraz to, co widzą rodzice. Strona do przeczytania razem z rodzicem.
+lead: Rodzice wybrali dla twojego konta kilka zasad. Oto jak działają i co widzą rodzice. Przeczytajcie to razem.
+
+## Twoje konto {#account | Twoje konto}
+To konto jest twoje: twoje pliki, twoja tapeta i twój obrazek. Inne dzieci w domu mają własne konta i nie mogą otwierać twoich plików. Aby zmienić tapetę, obrazek lub motyw, otwórz **Centrum sterowania**: otwiera się na stronie **Po swojemu**.
+
+Wyjątkiem jest folder **Rodzina** w aplikacji Pliki: każdy w rodzinie może otworzyć to, co w nim jest.
+
+## Twój czas ekranowy {#time | Czas ekranowy}
+- **Kółko** u góry ekranu opróżnia się w miarę upływu czasu. Kliknij je, aby zobaczyć, ile czasu zostało i kiedy zamknie się sesja.
+- **Komunikat** ostrzega cię 10, 5 i 1 minutę przed końcem: zapisz to, nad czym pracujesz.
+- **Gdy czas się skończy**, albo w porze snu, sesja się zamyka. Ekran logowania mówi, kiedy możesz wrócić.
+- **Czas liczy się tylko wtedy, gdy używasz komputera**: gdy ekran jest zablokowany, zatrzymuje się.
+
+!shot child-tour-rules | Twoje zasady w twoim przewodniku: czas na każdy dzień, kółko u góry ekranu, ostrzeżenia i jak poprosić o więcej czasu. | Twoje zasady w twoim przewodniku Pierwsze kroki.
+
+Jeśli rodzice na to pozwolili, aplikacje do szkoły zostają otwarte po końcu czasu, żebyś mógł lub mogła skończyć zadanie domowe. Albo sesja zostaje otwarta z samym komunikatem, a dodatkowy czas jest zapisywany dla rodziców.
+
+## Poproś o więcej czasu {#more-time | Więcej czasu}
+1. Kliknij kółko u góry ekranu, potem **Poproś o więcej czasu**.
+2. Rodzic podchodzi, wybiera, ile czasu dać, i wpisuje na twoim komputerze swoje hasło lub kod rodzica.
+
+## Strona się nie otwiera {#websites | Strony}
+Niektóre strony są zablokowane na twoim koncie, na przykład te dla dorosłych. Gdy stronę zablokował rodzic, mówi o tym komunikat. Nie otwiera się strona, której potrzebujesz, na przykład do szkoły? Poproś rodzica: może na nią zezwolić.
+
+## Zainstaluj aplikację {#apps | Aplikacje}
+Możesz używać aplikacji, które zaznaczyli rodzice. Aby dostać nową, poproś rodzica: do instalacji potrzebne jest jego hasło, a potem rodzic na nią zezwala. Programy pobrane ze stron nie działają na twoim koncie.
+
+## Co widzą rodzice {#parents-see | Co widzą rodzice}
+W Kontroli rodzicielskiej rodzice widzą:
+
+- Jak długo używasz komputera każdego dnia, przez rok, i o jakich porach dnia.
+- Aplikacje, których używasz najczęściej.
+- Błędny kod rodzica wpisany na twoim koncie, i kiedy.
+- Jeśli możesz otwierać tylko niektóre strony: strony spoza twojej listy, które próbowano otworzyć, żeby mogli je dodać.
+
+Kontrola rodzicielska nie pokazuje im, co piszesz, twoich wiadomości, zdjęć ani czytanych stron.
+
+> note: **Coś jest nie tak?** Jeśli wiadomość, strona albo gra sprawia, że czujesz się źle lub nieswojo, zamknij ją i porozmawiaj o tym z rodzicem albo dorosłym, któremu ufasz.
+
+related:
+- [Kontrola rodzicielska dla rodziców](../parental/)
+- [Folder Rodzina](../family/#family-folder)

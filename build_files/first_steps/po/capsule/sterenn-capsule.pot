@@ -4,6 +4,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 msgid "weekday|Monday"
 msgstr ""
@@ -107,11 +108,10 @@ msgstr ""
 msgid "This is your wallpaper."
 msgstr ""
 
-msgid "1 capsule out of {total}. A new one each day you sign in."
-msgstr ""
-
-msgid "{count} capsules out of {total}. A new one each day you sign in."
-msgstr ""
+msgid "{count} capsule out of {total}. A new one each day you sign in."
+msgid_plural "{count} capsules out of {total}. A new one each day you sign in."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "{total} capsules. Your album is complete."
 msgstr ""

@@ -252,7 +252,7 @@ sights and their texts (`sky_sights.rs`).
 
 Its data is built into the program (`sky/`, `sky_data.rs`): `stars.txt`,
 the 1,606 stars down to magnitude 5, and `towns.txt`, about 2,900 towns
-and the countries' names in the six languages, both from Wikidata (CC0,
+and the countries' names in the site's languages, both from Wikidata (CC0,
 made by `make.py`); `figures.txt`, the lines of 41 constellations, drawn
 for Sterenn OS. No star catalogue with a licence of its own is used.
 
@@ -351,7 +351,7 @@ again. Once a month, after a copy, a twelfth of the copies is read again
 (`restic check --read-data-subset`): all of them in a year. Damage found
 twice in a row is kept until a parent starts a new backup (`renew`: the
 old folder set aside on the drive, nothing deleted). A parent's session
-tells all three (`housekeeping_backup.rs`). A note in six languages sits
+tells all three (`housekeeping_backup.rs`). A note in the site's languages sits
 next to the copies' folder, for whoever opens the drive.
 
 A copy that did not end is tried again by the timer a day after Stop or a

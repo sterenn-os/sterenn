@@ -5,7 +5,7 @@
 
 use super::data::{Constellation, Step};
 use super::{Message, Missions, Page};
-use crate::i18n::{fill, tr};
+use crate::i18n::{fill, tr, tr_n};
 use crate::style;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
@@ -139,13 +139,14 @@ fn two_lines<'a>(title: impl Into<String>, caption: String) -> Element<'a, Messa
 /// "3 stars out of 7"
 fn count(app: &Missions) -> String {
     let total = app.constellation.missions.len().to_string();
-    match app.done_count() {
-        0 => tr("0 stars out of {total}").replace("{total}", &total),
-        1 => tr("1 star out of {total}").replace("{total}", &total),
-        done => tr("{done} stars out of {total}")
-            .replace("{done}", &done.to_string())
-            .replace("{total}", &total),
-    }
+    let done = app.done_count();
+    tr_n(
+        "{done} star out of {total}",
+        "{done} stars out of {total}",
+        done as u64,
+    )
+    .replace("{done}", &done.to_string())
+    .replace("{total}", &total)
 }
 
 /// The missions, the constellation they light, and the way on

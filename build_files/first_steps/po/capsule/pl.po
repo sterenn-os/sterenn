@@ -1,0 +1,616 @@
+# Polish translation of Sterenn OS Capsule of the day
+# (build_files/first_steps/src/capsule.rs): the window, then each
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);\n"
+
+msgid "weekday|Monday"
+msgstr "poniedziałek"
+
+msgid "weekday|Tuesday"
+msgstr "wtorek"
+
+msgid "weekday|Wednesday"
+msgstr "środa"
+
+msgid "weekday|Thursday"
+msgstr "czwartek"
+
+msgid "weekday|Friday"
+msgstr "piątek"
+
+msgid "weekday|Saturday"
+msgstr "sobota"
+
+msgid "weekday|Sunday"
+msgstr "niedziela"
+
+msgid "January"
+msgstr "stycznia"
+
+msgid "February"
+msgstr "lutego"
+
+msgid "March"
+msgstr "marca"
+
+msgid "April"
+msgstr "kwietnia"
+
+msgid "May"
+msgstr "maja"
+
+msgid "June"
+msgstr "czerwca"
+
+msgid "July"
+msgstr "lipca"
+
+msgid "August"
+msgstr "sierpnia"
+
+msgid "September"
+msgstr "września"
+
+msgid "October"
+msgstr "października"
+
+msgid "November"
+msgstr "listopada"
+
+msgid "December"
+msgstr "grudnia"
+
+msgid "Capsule of the day"
+msgstr "Kapsuła dnia"
+
+msgid "{weekday}, {month} {day}"
+msgstr "{weekday}, {day} {month}"
+
+msgid "{weekday}, {month} 1"
+msgstr "{weekday}, 1 {month}"
+
+msgid "Picture: {}"
+msgstr "Obraz: {}"
+
+msgid "notification|Look"
+msgstr "Zobacz"
+
+msgid "A new picture of space is waiting in your album."
+msgstr "W twoim albumie czeka nowe zdjęcie kosmosu."
+
+msgid "Set as wallpaper"
+msgstr "Ustaw jako tapetę"
+
+msgid "{}, current choice"
+msgstr "{}, obecny wybór"
+
+msgid "My album"
+msgstr "Mój album"
+
+msgid "Settings…"
+msgstr "Ustawienia…"
+
+msgid "{date}. A picture of space each day you sign in."
+msgstr "{date}. Zdjęcie kosmosu każdego dnia, gdy się logujesz."
+
+msgid "{date}. Capsule {n} of {total}."
+msgstr "{date}. Kapsuła {n} z {total}."
+
+msgid "{date}. Your album is complete."
+msgstr "{date}. Twój album jest kompletny."
+
+msgid "A picture of space each day you sign in."
+msgstr "Zdjęcie kosmosu każdego dnia, gdy się logujesz."
+
+msgid "This is your wallpaper."
+msgstr "To twoja tapeta."
+
+msgid "{count} capsule out of {total}. A new one each day you sign in."
+msgid_plural "{count} capsules out of {total}. A new one each day you sign in."
+msgstr[0] "{count} kapsuła z {total}. Nowa każdego dnia, gdy się logujesz."
+msgstr[1] "{count} kapsuły z {total}. Nowa każdego dnia, gdy się logujesz."
+msgstr[2] "{count} kapsuł z {total}. Nowa każdego dnia, gdy się logujesz."
+
+msgid "{total} capsules. Your album is complete."
+msgstr "Wszystkie kapsuły: {total}. Twój album jest kompletny."
+
+msgid "More recent capsules"
+msgstr "Nowsze kapsuły"
+
+msgid "Earlier capsules"
+msgstr "Starsze kapsuły"
+
+msgid "Settings"
+msgstr "Ustawienia"
+
+msgid "Tell me when a new capsule is there"
+msgstr "Powiadom mnie, gdy pojawi się nowa kapsuła"
+
+msgid "One notification, the first time you sign in that day."
+msgstr "Jedno powiadomienie, gdy zalogujesz się pierwszy raz tego dnia."
+
+msgid "About the pictures"
+msgstr "O zdjęciach"
+
+msgid "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen."
+msgstr "Pochodzą z NASA i ESA (teleskopy Hubble’a i Webba). Przy każdym podane jest źródło. Sterenn OS przyciął je do kształtu ekranu."
+
+msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
+msgstr "Zdjęcia ESA są udostępniane na licencji Creative Commons Uznanie autorstwa 4.0 (CC BY 4.0). NASA i ESA nie mają nic wspólnego ze Sterenn OS."
+
+msgid "Close"
+msgstr "Zamknij"
+
+msgid "“{}” did not work"
+msgstr "„{}” się nie udało"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Brak połączenia z internetem. Połącz się z siecią i spróbuj ponownie. Nic nie zostało zmienione."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Dysk jest pełny (wolne: {}). Zwolnij miejsce w Centrum sterowania i spróbuj ponownie."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "Serwer nie odpowiada. Spróbuj ponownie za kilka minut."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Coś nieoczekiwanie poszło nie tak. Nic nie zostało zmienione."
+
+msgid "Try again"
+msgstr "Spróbuj ponownie"
+
+msgid "Network settings"
+msgstr "Ustawienia sieci"
+
+msgid "Report the problem"
+msgstr "Zgłoś problem"
+
+msgid "Technical details"
+msgstr "Szczegóły techniczne"
+
+msgid "Open the report"
+msgstr "Otwórz raport"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Raport otworzy się w przeglądarce, już wypełniony: wersja Sterenn OS, sprzęt i ten błąd. Żadnych plików ani danych osobowych. Przeczytasz go przed wysłaniem; pisz w swoim języku. Wysłanie wymaga konta GitHub."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"
+
+# 1. cosmic-cliffs
+msgid "The Cosmic Cliffs"
+msgstr "Kosmiczne Klify"
+
+msgid "These mountains of gas and dust are a nursery of stars: new suns are being born there right now. The James Webb telescope sees them through the dust."
+msgstr "Te góry gazu i pyłu to żłobek gwiazd: właśnie teraz rodzą się tam nowe słońca. Teleskop Jamesa Webba widzi je przez pył."
+
+# 2. earthrise
+msgid "Earthrise"
+msgstr "Wschód Ziemi"
+
+msgid "In 1968, three astronauts flying around the Moon saw the Earth rise above its horizon. Nobody had ever seen our planet from so far away."
+msgstr "W 1968 roku trzej astronauci lecący wokół Księżyca zobaczyli, jak Ziemia wschodzi nad jego horyzontem. Nikt wcześniej nie widział naszej planety z tak daleka."
+
+# 3. jupiter
+msgid "Jupiter, the giant"
+msgstr "Jowisz, olbrzym"
+
+msgid "Jupiter is the biggest planet: all the others together would fit inside it. Its red spot is a storm wider than the Earth that has been blowing for more than 150 years."
+msgstr "Jowisz to największa planeta: zmieściłyby się w nim wszystkie pozostałe razem. Jego czerwona plama to burza szersza od Ziemi, która szaleje od ponad 150 lat."
+
+# 4. bootprint
+msgid "A step on the Moon"
+msgstr "Krok na Księżycu"
+
+msgid "One of the first two people to walk on the Moon left this footprint in 1969. With no wind and no rain up there, it could stay for a million years."
+msgstr "Jedna z dwóch pierwszych osób, które chodziły po Księżycu, zostawiła ten ślad w 1969 roku. Bez wiatru i deszczu może tam przetrwać milion lat."
+
+# 5. andromeda
+msgid "Andromeda, our neighbor"
+msgstr "Andromeda, nasza sąsiadka"
+
+msgid "Andromeda is the nearest big galaxy to our own. Its light takes two and a half million years to reach us."
+msgstr "Andromeda to najbliższa nam duża galaktyka. Jej światło potrzebuje dwóch i pół miliona lat, aby do nas dotrzeć."
+
+# 6. aurora
+msgid "An aurora seen from above"
+msgstr "Zorza widziana z góry"
+
+msgid "The green ribbon is an aurora: particles from the Sun make the air glow near the poles. Astronauts photographed it from the Space Station, above the city lights of North America."
+msgstr "Zielona wstęga to zorza polarna: cząstki ze Słońca sprawiają, że powietrze przy biegunach świeci. Astronauci sfotografowali ją ze stacji kosmicznej, nad światłami miast Ameryki Północnej."
+
+# 7. saturn
+msgid "Saturn and its rings"
+msgstr "Saturn i jego pierścienie"
+
+msgid "Saturn’s rings are made of countless pieces of ice, from grains of dust to blocks as big as a house. The planet itself is so light that it would float on water."
+msgstr "Pierścienie Saturna składają się z niezliczonych kawałków lodu, od ziarenek pyłu po bryły wielkości domu. Sama planeta jest tak lekka, że unosiłaby się na wodzie."
+
+# 8. perseverance
+msgid "A robot takes a selfie"
+msgstr "Robot robi sobie selfie"
+
+msgid "The Perseverance rover photographed itself on Mars with the camera at the end of its arm. On the left stands Ingenuity, the first helicopter to fly on another planet."
+msgstr "Łazik Perseverance sfotografował sam siebie na Marsie kamerą na końcu swojego ramienia. Po lewej stoi Ingenuity, pierwszy helikopter, który latał na innej planecie."
+
+# 9. station
+msgid "A house in space"
+msgstr "Dom w kosmosie"
+
+msgid "The International Space Station is as big as a football field and circles the Earth every 90 minutes. Astronauts have lived there without a break since the year 2000."
+msgstr "Międzynarodowa Stacja Kosmiczna jest wielka jak boisko do piłki nożnej i okrąża Ziemię co 90 minut. Astronauci mieszkają na niej bez przerwy od 2000 roku."
+
+# 10. blue-marble
+msgid "The blue marble"
+msgstr "Błękitna kulka"
+
+msgid "The whole Earth, photographed in 1972 by astronauts on their way to the Moon. You can see Africa, and the ice of Antarctica at the bottom."
+msgstr "Cała Ziemia, sfotografowana w 1972 roku przez astronautów w drodze na Księżyc. Widać Afrykę, a na dole lód Antarktydy."
+
+# 11. sun
+msgid "Our star, the Sun"
+msgstr "Nasza gwiazda, Słońce"
+
+msgid "The Sun is a star: a ball of glowing gas so big that a million Earths would fit inside. The bright patch near the bottom is a flare, a giant explosion."
+msgstr "Słońce to gwiazda: kula świecącego gazu tak wielka, że zmieściłby się w niej milion Ziem. Jasna plama u dołu to rozbłysk, gigantyczna eksplozja."
+
+# 12. pillars
+msgid "The Pillars of Creation"
+msgstr "Filary Stworzenia"
+
+msgid "These towers of gas and dust are so tall that light takes about four years to go from bottom to top. Stars are being born inside them."
+msgstr "Te wieże gazu i pyłu są tak wysokie, że światło potrzebuje około czterech lat, by przejść z dołu na górę. W ich wnętrzu rodzą się gwiazdy."
+
+# 13. whirlpool
+msgid "The Whirlpool Galaxy"
+msgstr "Galaktyka Wir"
+
+msgid "A galaxy is a gigantic island of stars: this one holds about a hundred billion. The smaller galaxy on the right is passing behind it and pulling on one of its arms."
+msgstr "Galaktyka to gigantyczna wyspa gwiazd: ta ma ich około stu miliardów. Mniejsza galaktyka po prawej przechodzi za nią i ciągnie jedno z jej ramion."
+
+# 14. nearside
+msgid "The face of the Moon"
+msgstr "Twarz Księżyca"
+
+msgid "The Moon always shows us this same face. The dark patches are plains of old lava, and the round marks are craters left by rocks from space."
+msgstr "Księżyc zawsze pokazuje nam tę samą twarz. Ciemne plamy to równiny starej lawy, a okrągłe ślady to kratery po skałach z kosmosu."
+
+# 15. mars
+msgid "Mars, the red planet"
+msgstr "Mars, czerwona planeta"
+
+msgid "Mars is red because its ground is full of rust. The long scar across it is a canyon 4,000 kilometers long."
+msgstr "Mars jest czerwony, bo jego grunt jest pełen rdzy. Długa blizna w poprzek to kanion o długości 4000 kilometrów."
+
+# 16. moon-jump
+msgid "A jump on the Moon"
+msgstr "Skok na Księżycu"
+
+msgid "On the Moon everything weighs six times less, so even in a heavy spacesuit you can jump high. This astronaut is saluting the flag in mid-jump, in 1972."
+msgstr "Na Księżycu wszystko waży sześć razy mniej, więc nawet w ciężkim skafandrze można wysoko skoczyć. Ten astronauta salutuje fladze w połowie skoku, w 1972 roku."
+
+# 17. orion-nebula
+msgid "The Orion Nebula"
+msgstr "Mgławica w Orionie"
+
+msgid "Thousands of young stars shine inside this cloud, the nearest big nursery of stars. On a dark night you can see it with your own eyes: a small blur under Orion’s Belt."
+msgstr "Tysiące młodych gwiazd świeci w tym obłoku, najbliższym dużym żłobku gwiazd. W bardzo ciemną noc zobaczysz go gołym okiem: małą mglistą plamkę pod pasem Oriona."
+
+# 18. hurricane
+msgid "A hurricane from above"
+msgstr "Huragan z góry"
+
+msgid "A hurricane is a giant spinning storm, hundreds of kilometers wide. Astronauts photographed this one, named Ida, from the Space Station in 2021."
+msgstr "Huragan to gigantyczna wirująca burza, szeroka na setki kilometrów. Astronauci sfotografowali ten, nazwany Ida, ze stacji kosmicznej w 2021 roku."
+
+# 19. pluto
+msgid "The heart of Pluto"
+msgstr "Serce Plutona"
+
+msgid "Pluto is a dwarf planet smaller than our Moon, with a pale heart of ice. The New Horizons probe flew for nine years to take this picture in 2015."
+msgstr "Pluton to planeta karłowata mniejsza od naszego Księżyca, z bladym sercem z lodu. Sonda New Horizons leciała dziewięć lat, aby zrobić to zdjęcie w 2015 roku."
+
+# 20. hubble
+msgid "The Hubble telescope"
+msgstr "Teleskop Hubble’a"
+
+msgid "Hubble has been taking pictures of the sky from space since 1990. Up there, no air and no clouds blur its view."
+msgstr "Hubble fotografuje niebo z kosmosu od 1990 roku. Tam w górze ani powietrze, ani chmury nie zamazują mu widoku."
+
+# 21. sombrero
+msgid "The Sombrero Galaxy"
+msgstr "Galaktyka Sombrero"
+
+msgid "Seen from the side, this galaxy looks like a wide Mexican hat. The dark band is a ring of dust around its bright heart."
+msgstr "Widziana z boku, ta galaktyka wygląda jak szeroki meksykański kapelusz. Ciemne pasmo to pierścień pyłu wokół jej jasnego serca."
+
+# 22. far-side
+msgid "The Moon’s hidden side"
+msgstr "Niewidoczna strona Księżyca"
+
+msgid "From the Earth we never see this side of the Moon: only spacecraft have shown it to us. It has many more craters and almost no dark plains."
+msgstr "Z Ziemi nigdy nie widzimy tej strony Księżyca: pokazały nam ją tylko statki kosmiczne. Ma dużo więcej kraterów i prawie żadnych ciemnych równin."
+
+# 23. io
+msgid "Io, the volcano moon"
+msgstr "Io, księżyc wulkanów"
+
+msgid "Io is a moon of Jupiter with more than 400 active volcanoes: no other world we know has so many. Its yellow color comes from sulfur."
+msgstr "Io to księżyc Jowisza z ponad 400 czynnymi wulkanami: żaden inny znany świat nie ma ich tyle. Jego żółty kolor pochodzi od siarki."
+
+# 24. mccandless
+msgid "Free in space"
+msgstr "Wolny w kosmosie"
+
+msgid "In 1984, for the first time, an astronaut flew away from the spacecraft with no rope, using a jet backpack. The flight went as far as 100 meters, high above the Earth."
+msgstr "W 1984 roku astronauta po raz pierwszy odleciał od statku bez żadnej liny, dzięki plecakowi odrzutowemu. Lot sięgnął 100 metrów, wysoko nad Ziemią."
+
+# 25. helix
+msgid "The eye of the Helix"
+msgstr "Oko Helisy"
+
+msgid "This nebula looks like a giant eye watching us. It is the last breath of a star like our Sun, which blew its outer layers into space."
+msgstr "Ta mgławica wygląda jak gigantyczne oko, które na nas patrzy. To ostatni oddech gwiazdy takiej jak nasze Słońce, która wydmuchała swoje zewnętrzne warstwy w kosmos."
+
+# 26. mars-sunset
+msgid "A blue sunset on Mars"
+msgstr "Błękitny zachód Słońca na Marsie"
+
+msgid "On Mars the sky is pinkish-brown by day and the sunset is blue: the opposite of the Earth. The Spirit rover took this picture in 2005."
+msgstr "Na Marsie niebo jest w dzień różowobrązowe, a zachód Słońca niebieski: odwrotnie niż na Ziemi. Łazik Spirit zrobił to zdjęcie w 2005 roku."
+
+# 27. black-marble
+msgid "The Earth at night"
+msgstr "Ziemia nocą"
+
+msgid "Each point of light is a town or a city, seen at night by a satellite. Europe shines at the top, and the Nile draws a bright line across the dark of Africa."
+msgstr "Każdy punkt światła to miasto lub miasteczko, widziane nocą przez satelitę. Europa świeci u góry, a Nil rysuje jasną linię przez ciemność Afryki."
+
+# 28. webb-deep
+msgid "Thousands of galaxies"
+msgstr "Tysiące galaktyk"
+
+msgid "Almost every dot in this picture is a whole galaxy, with billions of stars. Yet this piece of sky is as small as a grain of sand held at arm’s length."
+msgstr "Prawie każda kropka na tym zdjęciu to cała galaktyka, z miliardami gwiazd. A ten kawałek nieba jest mały jak ziarnko piasku trzymane na wyciągnięcie ręki."
+
+# 29. saturn-backlit
+msgid "Saturn hides the Sun"
+msgstr "Saturn zasłania Słońce"
+
+msgid "The Cassini probe slipped into Saturn’s shadow and looked back toward the Sun. With the light coming from behind, even the faintest rings shine."
+msgstr "Sonda Cassini wsunęła się w cień Saturna i obejrzała się w stronę Słońca. Ze światłem padającym od tyłu świecą nawet najbledsze pierścienie."
+
+# 30. moon-rocket
+msgid "Leaving for the Moon"
+msgstr "Start na Księżyc"
+
+msgid "On April 1, 2026, this rocket lifted off with four astronauts on board. They flew around the Moon and came home nine days later."
+msgstr "1 kwietnia 2026 roku ta rakieta wystartowała z czterema astronautami na pokładzie. Obleciały Księżyc i wróciły do domu dziewięć dni później."
+
+# 31. crab
+msgid "The Crab Nebula"
+msgstr "Mgławica Kraba"
+
+msgid "This is what remains of a star that exploded. People saw the explosion in the year 1054: for three weeks it shone even in daylight."
+msgstr "Tak wygląda to, co zostało z gwiazdy, która wybuchła. Ludzie widzieli ten wybuch w roku 1054: przez trzy tygodnie świecił nawet w dzień."
+
+# 32. venus
+msgid "Venus, hidden by clouds"
+msgstr "Wenus ukryta pod chmurami"
+
+msgid "Venus is about as big as the Earth, but thick clouds hide its ground. Under them it is hotter than an oven: about 460 degrees Celsius."
+msgstr "Wenus jest mniej więcej tak duża jak Ziemia, ale grube chmury zasłaniają jej powierzchnię. Pod nimi jest goręcej niż w piekarniku: około 460 stopni Celsjusza."
+
+# 33. orbital-sunrise
+msgid "Sunrise from space"
+msgstr "Wschód Słońca z kosmosu"
+
+msgid "From the Space Station, astronauts see the Sun rise 16 times a day. The thin blue line is the air that we breathe."
+msgstr "Ze stacji kosmicznej astronauci widzą wschód Słońca 16 razy dziennie. Cienka niebieska linia to powietrze, którym oddychamy."
+
+# 34. antennae
+msgid "Two galaxies collide"
+msgstr "Zderzenie dwóch galaktyk"
+
+msgid "These two galaxies have been running into each other for hundreds of millions of years. The crash squeezes their gas and lights up billions of new stars."
+msgstr "Te dwie galaktyki zderzają się od setek milionów lat. Zderzenie ściska ich gaz i zapala miliardy nowych gwiazd."
+
+# 35. earthset
+msgid "Earthset"
+msgstr "Zachód Ziemi"
+
+msgid "In April 2026, astronauts flew around the Moon for the first time in more than fifty years. They watched the Earth slip behind the Moon and took this picture."
+msgstr "W kwietniu 2026 roku astronauci po raz pierwszy od ponad pięćdziesięciu lat oblecieli Księżyc. Patrzyli, jak Ziemia chowa się za Księżycem, i zrobili to zdjęcie."
+
+# 36. europa
+msgid "Europa, a hidden ocean"
+msgstr "Europa, ukryty ocean"
+
+msgid "This moon of Jupiter is covered with cracked ice. Scientists think an ocean lies under the ice, with more water than all the seas of the Earth."
+msgstr "Ten księżyc Jowisza pokrywa popękany lód. Naukowcy uważają, że pod lodem jest ocean, z większą ilością wody niż wszystkie morza Ziemi."
+
+# 37. horsehead
+msgid "The Horsehead"
+msgstr "Koński Łeb"
+
+msgid "This cloud of dust looks like the head of a horse, or of a seahorse. The Hubble telescope photographed it in infrared, a light that our eyes cannot see."
+msgstr "Ten obłok pyłu wygląda jak głowa konia albo konika morskiego. Teleskop Hubble’a sfotografował go w podczerwieni, świetle, którego nasze oczy nie widzą."
+
+# 38. webb-mirror
+msgid "A mirror of gold"
+msgstr "Złote lustro"
+
+msgid "This is the mirror of the James Webb telescope: 6.5 meters wide and covered with a very thin layer of gold. It now works in space, 1.5 million kilometers from the Earth."
+msgstr "To lustro Teleskopu Jamesa Webba: ma 6,5 metra szerokości i pokrywa je bardzo cienka warstwa złota. Pracuje teraz w kosmosie, 1,5 miliona kilometrów od Ziemi."
+
+# 39. eclipse
+msgid "The Moon hides the Sun"
+msgstr "Księżyc zasłania Słońce"
+
+msgid "During a total eclipse the Moon passes in front of the Sun, and day turns to night for a few minutes. Remember: never look at the Sun without special eclipse glasses."
+msgstr "Podczas całkowitego zaćmienia Księżyc przechodzi przed Słońcem i na kilka minut dzień zmienia się w noc. Pamiętaj: nigdy nie patrz na Słońce bez specjalnych okularów do zaćmień."
+
+# 40. moon-transit
+msgid "The Moon crosses the Earth"
+msgstr "Księżyc przechodzi przed Ziemią"
+
+msgid "A satellite a million and a half kilometers away caught the Moon passing in front of the Earth. It shows the Moon’s far side, the one we never see from home."
+msgstr "Satelita oddalony o półtora miliona kilometrów uchwycił Księżyc przechodzący przed Ziemią. Widać niewidoczną stronę Księżyca, której nigdy nie widzimy z domu."
+
+# 41. cartwheel
+msgid "The Cartwheel Galaxy"
+msgstr "Galaktyka Koło Wozu"
+
+msgid "Long ago, a small galaxy shot right through the middle of this one. The shock spread like a ripple on a pond and left this wheel of stars."
+msgstr "Dawno temu mała galaktyka przeleciała przez sam środek tej. Wstrząs rozszedł się jak fala na stawie i zostawił to koło z gwiazd."
+
+# 42. rover
+msgid "A car on the Moon"
+msgstr "Samochód na Księżycu"
+
+msgid "Astronauts took an electric car to the Moon to explore farther from their lander. Three of these cars are still parked up there."
+msgstr "Astronauci zabrali na Księżyc elektryczny samochód, aby badać tereny dalej od lądownika. Trzy takie samochody wciąż tam stoją zaparkowane."
+
+# 43. neptune
+msgid "Neptune, the blue giant"
+msgstr "Neptun, błękitny olbrzym"
+
+msgid "Neptune is the farthest planet from the Sun: one year there lasts 165 of ours. Only one spacecraft has ever visited it, Voyager 2, in 1989."
+msgstr "Neptun to planeta najdalsza od Słońca: jeden rok trwa tam 165 naszych. Odwiedziła go tylko jedna sonda, Voyager 2, w 1989 roku."
+
+# 44. butterfly
+msgid "The Butterfly Nebula"
+msgstr "Mgławica Motyl"
+
+msgid "These wings are gas thrown out by a dying star, hidden in the middle. The gas rushes away at almost a million kilometers per hour."
+msgstr "Te skrzydła to gaz wyrzucony przez umierającą gwiazdę, ukrytą pośrodku. Gaz oddala się z prędkością prawie miliona kilometrów na godzinę."
+
+# 45. comet
+msgid "A comet in the evening sky"
+msgstr "Kometa na wieczornym niebie"
+
+msgid "A comet is a ball of ice and dust that grows a tail when it comes near the Sun. This one, called NEOWISE, could be seen without a telescope in July 2020."
+msgstr "Kometa to kula lodu i pyłu, której wyrasta ogon, gdy zbliża się do Słońca. Tę, nazwaną NEOWISE, można było zobaczyć bez teleskopu w lipcu 2020 roku."
+
+# 46. spacewalk
+msgid "Working outside"
+msgstr "Praca na zewnątrz"
+
+msgid "This astronaut is repairing the Space Station from the outside, 400 kilometers above the Earth. The golden visor works like sunglasses against the fierce light of the Sun."
+msgstr "Ten astronauta naprawia stację kosmiczną od zewnątrz, 400 kilometrów nad Ziemią. Złota osłona hełmu działa jak okulary przeciwsłoneczne chroniące przed ostrym światłem Słońca."
+
+# 47. barred-spiral
+msgid "A spiral with a bar"
+msgstr "Spirala z poprzeczką"
+
+msgid "Our own galaxy, the Milky Way, probably looks like this one: a bar of stars in the middle and long arms curling around it. Nobody can photograph ours from outside, because we live inside it."
+msgstr "Nasza galaktyka, Droga Mleczna, wygląda zapewne jak ta: poprzeczka z gwiazd pośrodku i długie ramiona zawinięte wokół niej. Nikt nie może sfotografować naszej z zewnątrz, bo mieszkamy w środku."
+
+# 48. mercury
+msgid "Mercury in false colors"
+msgstr "Merkury w fałszywych kolorach"
+
+msgid "Mercury is the planet closest to the Sun, and it is really gray like the Moon. Scientists added these colors to tell its different kinds of rock apart."
+msgstr "Merkury to planeta najbliższa Słońcu i naprawdę jest szary jak Księżyc. Naukowcy dodali te kolory, aby rozróżnić różne rodzaje jego skał."
+
+# 49. ring
+msgid "The Ring Nebula"
+msgstr "Mgławica Pierścień"
+
+msgid "A star at the end of its life blew this ring of glowing gas. The tiny white dot in the middle is all that remains of the star."
+msgstr "Gwiazda u kresu życia wydmuchała ten pierścień świecącego gazu. Maleńka biała kropka pośrodku to wszystko, co z niej zostało."
+
+# 50. pale-blue-dot
+msgid "A pale blue dot"
+msgstr "Blada niebieska kropka"
+
+msgid "See the tiny dot in the ray of light? It is the Earth, photographed in 1990 by the Voyager 1 probe from 6 billion kilometers away."
+msgstr "Widzisz maleńką kropkę w promieniu światła? To Ziemia, sfotografowana w 1990 roku przez sondę Voyager 1 z odległości 6 miliardów kilometrów."
+
+# 51. enceladus
+msgid "The geysers of Enceladus"
+msgstr "Gejzery Enceladusa"
+
+msgid "This small moon of Saturn shoots jets of icy water into space through cracks near its south pole. They come from an ocean hidden under its ice."
+msgstr "Ten mały księżyc Saturna wystrzeliwuje w kosmos strumienie lodowatej wody przez szczeliny przy biegunie południowym. Pochodzą z oceanu ukrytego pod lodem."
+
+# 52. veil
+msgid "The Veil Nebula"
+msgstr "Mgławica Welon"
+
+msgid "These colored threads are the remains of a star that exploded about 8,000 years ago. They are still flying apart today."
+msgstr "Te kolorowe nici to szczątki gwiazdy, która wybuchła około 8000 lat temu. Wciąż się od siebie oddalają."
+
+# 53. shuttle
+msgid "A shuttle on the horizon"
+msgstr "Wahadłowiec na horyzoncie"
+
+msgid "The small dark shape is a space shuttle on its way to the Space Station, in 2010. Behind it, the colored bands are the layers of air around the Earth."
+msgstr "Mały ciemny kształt to wahadłowiec kosmiczny w drodze do stacji kosmicznej, w 2010 roku. Za nim kolorowe pasy to warstwy powietrza wokół Ziemi."
+
+# 54. stephan
+msgid "A group of five galaxies"
+msgstr "Grupa pięciu galaktyk"
+
+msgid "Four of these galaxies are pulling on each other in a slow dance. The fifth, on the left, is much closer to us and only seems to be with them."
+msgstr "Cztery z tych galaktyk przyciągają się nawzajem w powolnym tańcu. Piąta, po lewej, jest dużo bliżej nas i tylko wydaje się być razem z nimi."
+
+# 55. uranus
+msgid "Uranus and its rings"
+msgstr "Uran i jego pierścienie"
+
+msgid "Uranus travels around the Sun lying on its side: that is why its rings stand upright here. The James Webb telescope shows them clearly, though they are almost invisible to our eyes."
+msgstr "Uran krąży wokół Słońca leżąc na boku: dlatego jego pierścienie stoją tu pionowo. Teleskop Jamesa Webba dobrze je pokazuje, choć dla naszych oczu są prawie niewidoczne."
+
+# 56. cosmic-reef
+msgid "A reef in space"
+msgstr "Rafa w kosmosie"
+
+msgid "Astronomers call this place the Cosmic Reef, because it looks like corals under the sea. Giant young stars light up the red cloud and the blue one."
+msgstr "Astronomowie nazywają to miejsce Kosmiczną Rafą, bo przypomina koralowce pod wodą. Olbrzymie młode gwiazdy oświetlają czerwony i niebieski obłok."
+
+# 57. golden-record
+msgid "A message for the stars"
+msgstr "Wiadomość dla gwiazd"
+
+msgid "In 1977, the two Voyager probes each left with a golden disc of sounds, music and greetings from Earth in 55 languages. They are still flying, farther than anything else people have built."
+msgstr "W 1977 roku dwie sondy Voyager wyruszyły, każda ze złotą płytą z dźwiękami, muzyką i pozdrowieniami z Ziemi w 55 językach. Wciąż lecą, dalej niż cokolwiek innego zbudowanego przez ludzi."
+
+# 58. bubble
+msgid "A bubble in space"
+msgstr "Bańka w kosmosie"
+
+msgid "A star much bigger and hotter than the Sun blows this bubble with its powerful wind. The bubble is 7 light-years wide: light itself takes seven years to cross it."
+msgstr "Gwiazda dużo większa i gorętsza od Słońca wydmuchuje tę bańkę swoim silnym wiatrem. Bańka ma 7 lat świetlnych szerokości: samo światło potrzebuje siedmiu lat, by ją przebyć."
+
+# 59. rho-ophiuchi
+msgid "The nearest star nursery"
+msgstr "Najbliższy żłobek gwiazd"
+
+msgid "This cloud is the star nursery closest to us, 390 light-years away. About fifty young stars are growing in it, most of them no bigger than our Sun."
+msgstr "Ten obłok to najbliższy nam żłobek gwiazd, odległy o 390 lat świetlnych. Rośnie w nim około pięćdziesięciu młodych gwiazd, w większości nie większych od naszego Słońca."
+
+# 60. milky-centre
+msgid "The heart of our galaxy"
+msgstr "Serce naszej galaktyki"
+
+msgid "This is the center of the Milky Way, our own galaxy, seen by three space telescopes at once. A giant black hole hides there."
+msgstr "To środek Drogi Mlecznej, naszej galaktyki, widziany przez trzy teleskopy kosmiczne naraz. Kryje się tam gigantyczna czarna dziura."

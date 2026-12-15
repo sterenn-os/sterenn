@@ -1,0 +1,74 @@
+title: Prywatność i bezpieczeństwo
+head: Prywatność i bezpieczeństwo · Podręcznik Sterenn OS
+description: Co Sterenn OS wysyła, a czego nie, do czego ma dostęp każda aplikacja, jak szybko przychodzą poprawki bezpieczeństwa, jak sprawdzić pobrany plik i zgłosić problem z bezpieczeństwem.
+lead: Sterenn OS nic o tobie nie zbiera. Ta strona wymienia to niewiele, z czym łączy się sam, i to, jak dba o bezpieczeństwo komputera.
+
+## Co wysyła Sterenn OS {#sends | Co wysyła}
+Bez konta, bez reklam, bez śledzenia. Z czym system łączy się sam:
+
+- **Aktualizacje**, raz dziennie: obrazy Sterenn OS na GitHubie, Flathub i repozytorium aplikacji COSMIC oraz lista narzędzi wiersza poleceń Homebrew, z wyłączonymi statystykami użycia Homebrew. Po zainstalowaniu GeForce NOW także repozytorium aplikacji NVIDIA. Lista aplikacji Sklepu COSMIC odświeża się też 2 minuty po każdym uruchomieniu.
+- **AppImage i kontenery**, gdy jakieś dodasz: pliki AppImage dodane przez Gear Lever i kontenery Distroboksa aktualizują się codziennie, z miejsca, z którego pochodzą.
+- **Firmware**: raz dziennie lista aktualizacji oprogramowania układowego z LVFS, usługi, w której producenci komputerów je publikują, żeby Centrum sterowania mogło powiedzieć, kiedy jakieś urządzenie ma aktualizację. Nic o twoich urządzeniach nie jest wysyłane.
+- **Cotygodniowe liczenie Fedory**: jedno anonimowe zapytanie tygodniowo do serwerów Fedory, z wersją Fedory i przybliżonym wiekiem systemu, ale bez identyfikatora, żeby Fedora wiedziała, ile systemów jej używa.
+- **Sprawdzanie internetu**: co 5 minut komputer prosi fedoraproject.org o maleńką stronę testową, żeby zauważyć sieć Wi-Fi, w której trzeba się najpierw zalogować, jak w hotelu czy na dworcu.
+- **Zegar**: czas jest ustawiany z publicznych serwerów czasu puli NTP.
+- **Instalacja**: z pendrive’a komputer pyta usługę lokalizacji Fedory, w jakiej strefie czasowej jest jego adres internetowy, żeby ustawić zegar i zaproponować tę strefę w instalatorze. Zainstalowany system już nie pyta.
+- **Firefox**: telemetria, badania, treści sponsorowane i pomiar reklam są wyłączone, a strony otwierają się przez HTTPS, kiedy tylko się da. Jak domyślnie, Firefox nadal pyta Mozillę o aktualizacje dodatków, ustawień i list elementów śledzących, pyta Google o listy niebezpiecznych stron i wczytuje stronę testową Mozilli, żeby zauważyć sieć, w której trzeba się zalogować. To, co wpisujesz w pasku adresu, trafia w trakcie pisania do wyszukiwarki, żeby podpowiadać wyszukiwania.
+- **uBlock Origin**, który blokuje reklamy i elementy śledzące w Firefoksie, pobiera się ze strony dodatków Mozilli przy pierwszym otwarciu Firefoksa, a potem aktualizuje listy blokowania ze stron ich autorów.
+- **Thunderbird**, aplikacja pocztowa, wysyła Mozilli dane techniczne i dane o użyciu, jak domyślnie. Aby to zatrzymać: w ustawieniach Thunderbirda, w sekcji Prywatność i bezpieczeństwo, odznacz wysyłanie danych technicznych i danych o interakcjach.
+- **Aplikacje webowe**: loga stron proponowanych przez to narzędzie są pobierane w tle, raz dla każdego konta, z usługi ikon Google albo z samej strony, gdy ta usługa ich nie ma. W przypadku strony, którą dodajesz, o nazwę i logo pytana jest tylko ta strona.
+- **Konta dzieci z włączonym filtrem stron**: aby blokować strony, nazwy otwieranych stron trafiają do filtra rodzinnego CleanBrowsing zamiast do zwykłego serwera DNS. Gdy dziecku są blokowane strony, komputer zapisuje w pamięci nazwy, o które pyta jego konto, żeby powiedzieć mu, która strona została zablokowana, i kasuje tę notatkę w ciągu kilku sekund: nigdy nie trafia ona na dysk.
+- **Tailscale** jest zainstalowany, ale nie dołącza do żadnej sieci, dopóki się w nim nie zalogujesz, a jego dzienniki diagnostyczne nigdy nie są wysyłane do Tailscale.
+- **W twojej sieci lokalnej** komputer ogłasza swoją nazwę, żeby drukarki i inne urządzenia mogły go znaleźć.
+
+::: expert
+Aby wyłączyć liczenie Fedory, sprawdzanie internetu, listę firmware albo usługę Tailscale, jeśli jej nie używasz:
+```
+sudo systemctl mask --now rpm-ostree-countme.timer
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
+sudo nmcli general reload conf
+sudo systemctl disable --now fwupd-refresh.timer
+sudo systemctl disable --now tailscaled.service
+```
+:::
+
+## Do czego ma dostęp każda aplikacja {#permissions | Uprawnienia aplikacji}
+Aplikacje ze Sklepu COSMIC działają oddzielnie od systemu i sięgają tylko tam, gdzie im wolno: do twoich plików, kamery, sieci…
+
+- **Flatseal**, w bibliotece aplikacji, pokazuje i zmienia, do czego ma dostęp każda aplikacja.
+- **Zapora sieciowa** jest włączona i blokuje połączenia z zewnątrz, o które nic nie prosiło, także zdalne logowanie (SSH). Aplikacja **Zapora sieciowa** zmienia jej ustawienia: aby łączyć się z komputerem w domu przez SSH, umieść swoją sieć domową w jej strefie **home**.
+- **Sam system** jest tylko do odczytu: aplikacje nie mogą go zmienić, a aktualizacja zastępuje go w całości.
+
+## Poprawki bezpieczeństwa {#fixes | Poprawki bezpieczeństwa}
+- **System** dostaje jedną przetestowaną aktualizację tygodniowo, we wtorek. Poprawka Fedory, także bezpieczeństwa, trafia do niego 8 do 14 dni po tym, jak Fedora ją wyda, a pilna poprawka może przyjść wcześniej.
+- **Firefox, Thunderbird i inne aplikacje** ze Sklepu COSMIC nie czekają: aktualizują się codziennie.
+- Poprawki dostają tylko bieżące wersje. Komputer zostawiony na starszej wersji (zobacz [Użyj starszej wersji](../updates/#older)) już ich nie dostaje: wznów aktualizacje, jak tylko możesz.
+
+## Sprawdź pobrany plik {#verify | Sprawdź pobrany plik}
+Suma kontrolna każdego obrazu ISO na żywo jest podpisana kluczem projektu, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Pobierz ISO, jego plik `.sha256` i podpis `.sha256.sigstore.json` do tego samego folderu, potem sprawdź je narzędziem [cosign](https://github.com/sigstore/cosign). Dla ISO NVIDIA użyj nazw `sterenn-nvidia-live-amd64`.
+
+::: expert
+```
+cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256
+```
+Obrazy systemu też są podpisane, a zainstalowane systemy odrzucają niepodpisane aktualizacje. Każdy obraz niesie też podpisaną listę swoich pakietów (SBOM w formacie SPDX):
+```
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+```
+:::
+
+## Zgłoś problem z bezpieczeństwem {#report | Zgłoś problem z bezpieczeństwem}
+Problem z bezpieczeństwem w Sterenn OS? Zgłoś go prywatnie, jak wyjaśnia [polityka bezpieczeństwa](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md), a nie w publicznej dyskusji.
+
+## Ta strona internetowa {#website | Ta strona internetowa}
+Strona nie ustawia żadnych ciasteczek, nie prowadzi statystyk odwiedzin i niczego nie wczytuje z innych stron. Jej strony serwuje GitHub Pages, a pliki ISO Cloudflare: jak każdy host widzą adres internetowy każdej wizyty. Projekt widzi tylko sumy: ile pobrań i z jakich krajów. Twoja przeglądarka przechowuje tylko dwie rzeczy: kartę graficzną wybraną do pobrania i kopię podręcznika w twoim języku, żeby czytać go offline.
+
+related:
+- [Kontrola rodzicielska: czego nie zatrzyma](../parental/#limits)
+- [Zaszyfruj dysk](../files/#encryption)
+- [Aktualizacje](../updates/)

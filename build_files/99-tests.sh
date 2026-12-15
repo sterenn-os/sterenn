@@ -114,7 +114,7 @@ for tips in "${tips_dir}"/*.txt; do
     [[ "$(grep -c . "${tips}")" == "$(grep -c . "${tips_dir}/en.txt")" ]] \
         || { echo "${tips}: not the same number of tips as en.txt"; exit 1; }
 done
-for locale in en_US fr_FR de_DE es_ES it_IT pt_BR ja_JP; do
+for locale in en_US fr_FR de_DE es_ES it_IT nl_NL pl_PL pt_BR ja_JP; do
     tip="$(env -u LANGUAGE -u LC_ALL -u LC_MESSAGES LANG="${locale}.UTF-8" sterenn-tips)"
     test -n "${tip}"
     file="${tips_dir}/${locale}.txt"
@@ -810,7 +810,7 @@ APPS = {
         "Bro_wse Backups", "Storage _Location"]),
     "input-remapper": ("/usr/share/input-remapper/lang", ["Presets", "Stop", "Devices"]),
 }
-for locale in ["fr_FR", "fr_CH", "de_DE", "de_CH", "es_ES", "it_IT", "pt_BR"]:
+for locale in ["fr_FR", "fr_CH", "de_DE", "de_CH", "es_ES", "it_IT", "nl_NL", "nl_BE", "pl_PL", "pt_BR"]:
     for domain, (localedir, texts) in APPS.items():
         catalog = gettext.translation(domain, localedir, languages=[locale])
         for text in texts:

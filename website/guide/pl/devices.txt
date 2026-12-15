@@ -1,0 +1,89 @@
+title: Urządzenia
+nav: Urządzenia
+head: Urządzenia · Podręcznik Sterenn OS
+description: Drukarki i skanery, telefony, Wi-Fi, dźwięk, Bluetooth, ekrany, tablety graficzne, bateria, nazwa komputera i karty graficzne NVIDIA.
+lead: Większość urządzeń działa od razu po podłączeniu. Ta strona pokazuje, gdzie je ustawić.
+
+## Drukuj i skanuj {#printers | Drukuj i skanuj}
+Większość drukarek niczego nie potrzebuje: włącz swoją, a sama pojawi się w oknie drukowania każdej aplikacji, czy jest podłączona przez USB, czy jest w tej samej sieci Wi-Fi co komputer.
+
+1. Włącz drukarkę.
+2. W dowolnej aplikacji wybierz **Drukuj**, potem drukarkę.
+3. Nie ma jej? Otwórz **Centrum sterowania**, potem **Drukowanie i skanowanie** w sekcji **Urządzenia**, i kliknij **Dodaj lub skonfiguruj**, aby dodać ją ręcznie albo zmienić jej ustawienia.
+
+!shot print | Drukowanie i skanowanie: jeszcze żadnej drukarki, przyciski Dodaj lub skonfiguruj i Skanuj, potem trzy kroki do wydruku. | Drukowanie i skanowanie w Centrum sterowania.
+
+Aby skanować, kliknij **Skanuj** na tej samej stronie albo otwórz **Skaner dokumentów**: znajduje skanery w sieci i te podłączone przez USB.
+
+## Twój telefon {#phone | Twój telefon}
+Zdjęcia z telefonu na komputer, pliki w obie strony i powiadomienia telefonu na ekranie: otwórz **Centrum sterowania**, potem **Twój telefon** w sekcji **Urządzenia**, i wybierz Android albo iPhone.
+
+- **Telefon z Androidem** łączysz raz, przez Wi-Fi, darmową aplikacją KDE Connect: zeskanuj kod pokazany na stronie, aby ją zainstalować, i otwórz ją na telefonie. Na komputerze kliknij **Połącz…** obok telefonu, potem sprawdź, czy oba ekrany pokazują ten sam kod. Po połączeniu strona otwiera zdjęcia z telefonu w aplikacji **Pliki**, wysyła na niego pliki i pokazuje jego powiadomienia na komputerze, gdzie możesz odpisywać na wiadomości.
+- **iPhone** wysyła zdjęcia i pliki przez LocalSend, który jest już zainstalowany: zeskanuj kod, aby zainstalować darmową aplikację na iPhonie, potem otwórz ją na obu urządzeniach, w tej samej sieci Wi-Fi. Zdjęcia trafiają do folderu **Pobrane**. iPhone zachowuje swoje powiadomienia dla siebie.
+- **Przez kabel**, każdy telefon: odblokuj go i zezwól na dostęp do plików albo na iPhonie stuknij Zaufaj. Pojawi się na pasku bocznym aplikacji **Pliki**: zdjęcia są w folderze **DCIM**.
+
+!shot phone | Twój telefon: Pixel 8 połączony i dostępny, z poziomem baterii, potem jego zdjęcia, wysyłanie plików i jego powiadomienia. | Twój telefon w Centrum sterowania.
+
+Każde konto łączy własne telefony. Rodzic może to wyłączyć dziecku: zobacz [Wybierz aplikacje](../parental/#apps).
+
+## Wi-Fi, dźwięk i Bluetooth {#wifi | Wi-Fi, dźwięk, Bluetooth}
+Kliknij ikony po prawej stronie panelu: sieć, aby połączyć się z Wi-Fi, głośnik, aby zmienić głośność i wyjście dźwięku, Bluetooth, aby sparować słuchawki albo mysz. Wszystko inne jest w aplikacji **Ustawienia**, w sekcjach **Połączenia sieciowe**, **Dźwięk** i **Bluetooth**.
+
+## Ekrany {#displays | Ekrany}
+Drugi ekran albo projektor działa od razu po podłączeniu. Aby go ustawić albo zmienić rozdzielczość czy rozmiar wszystkiego, otwórz **Ustawienia**, potem **Wyświetlacze**. **Nocne Światło** nadaje ekranowi wieczorem cieplejsze kolory.
+
+## Tablety graficzne {#drawing-tablets | Tablety graficzne}
+Większość tabletów graficznych działa od razu po podłączeniu: pióro porusza wskaźnikiem, a mocniejszy nacisk rysuje grubszą linię w Kricie albo w GIMP-ie. Przy kilku ekranach wybierasz w aplikacji **Ustawienia**, w sekcji **Urządzenia wprowadzania danych**, ekran, który obejmuje pióro.
+
+Aby ustawić przyciski pióra i tabletu albo dla tabletu, którego Linux nie zna, zainstaluj OpenTabletDriver:
+
+1. Otwórz **Centrum sterowania**, potem **Tablet graficzny** w sekcji **Urządzenia**: pojawia się, gdy tablet jest podłączony.
+2. Obok OpenTabletDriver kliknij **Zainstaluj**, potem wpisz hasło administratora.
+3. Otwórz **OpenTabletDriver**, wybierz część tabletu, po której rysujesz, ekran, który obejmuje, i to, co robi każdy przycisk, potem kliknij **Zapisz**.
+
+Działa na każdym koncie, także dzieci, a każde konto ma własne ustawienia. Zastępuje sterownik samego Linuksa: **Usuń**, na tej samej stronie, oddaje mu tablet z powrotem.
+
+## Oszczędzaj baterię {#battery | Bateria}
+Laptop, który cały dzień jest podłączony do prądu, dłużej zachowa baterię, jeśli nie ładuje jej do 100 %.
+
+1. Otwórz **Centrum sterowania**, potem **Oszczędzaj baterię** w sekcji **Urządzenia**.
+2. Włącz **Limit ładowania baterii**: ładowanie zatrzymuje się na 80 %.
+
+Wyłącz go przed podróżą, żeby bateria naładowała się do pełna, i włącz z powrotem po powrocie. Zmiana działa od razu i zostaje po ponownym uruchomieniu.
+
+## Zmień nazwę komputera {#computer-name | Nazwa komputera}
+Inne urządzenia widzą komputer pod jego nazwą, w sieci i w Bluetooth: na początku **sterenn**.
+
+1. Otwórz **Centrum sterowania**: nazwa komputera jest na górze strony **Twój komputer**.
+2. Kliknij **Zmień nazwę…**, wpisz nazwę, jaką chcesz, potem kliknij **Zapisz**.
+
+!shot computer-name | Twój komputer z oknem zmiany nazwy komputera na wierzchu: wpisana nowa nazwa i to, co zostanie pod nią zapisane. | Zmiana nazwy komputera, z góry strony Twój komputer.
+
+Spacje i znaki diakrytyczne zmieniają się w to, co przyjmuje sieć: *Laptop Łucji* staje się `Laptop-Lucji`.
+
+**Co jest w środku**, na stronie **Twój komputer**, pokazuje, z czego składa się komputer. Na laptopie ASUS proponuje też **ROG Control Center**, który ustawia wentylatory, podświetlenie klawiatury i wydajność: kliknij **Zainstaluj** obok modelu i wpisz hasło administratora, potem kliknij **Otwórz**.
+
+## Karty graficzne NVIDIA {#nvidia | NVIDIA}
+Z kartą NVIDIA gry i aplikacje graficzne działają lepiej z własnym sterownikiem NVIDIA, który jest w edycji NVIDIA systemu Sterenn OS.
+
+1. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Urządzenia**, i kliknij **Użyj**. Edycja NVIDIA pobiera się w tle. Twoje pliki i aplikacje zostają takie, jakie są.
+2. Uruchom komputer ponownie, gdy będzie gotowa.
+3. Jeśli komputer używa Secure Boot, strona prosi potem, by raz zezwolić na sterownik: kliknij **Zezwól**, potem uruchom komputer ponownie. Na niebieskim ekranie wybierz **Enroll MOK**, potem **Continue** i **Yes**, wpisz `sterennos` i wybierz **Reboot**.
+
+Klawiatura niebieskiego ekranu może być w układzie QWERTY. To pytanie pada tylko raz: potem sterownik przychodzi z każdą nową wersją.
+
+::: expert
+```
+ujust toggle-battery-limit        # zatrzymaj ładowanie na 80 % albo nie
+ujust enroll-secure-boot-key      # NVIDIA z Secure Boot: zarejestruj klucz sterownika
+ujust update-firmware             # aktualizacje oprogramowania układowego
+ujust install-opentabletdriver    # OpenTabletDriver dla każdego konta
+ujust install-asus                # laptopy ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # telefony widziane przez KDE Connect
+hostnamectl hostname NAZWA        # zmień nazwę komputera
+```
+:::
+
+related:
+- [Aktualizacje urządzeń](../updates/#devices)
+- [Wygląd, język i klawiatura](../look/)

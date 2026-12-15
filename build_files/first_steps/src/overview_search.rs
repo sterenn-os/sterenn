@@ -373,14 +373,16 @@ pub(crate) fn fold(text: &str) -> String {
     text.to_lowercase()
         .chars()
         .map(|c| match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' => 'a',
-            'ç' => 'c',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'ą' => 'a',
+            'ç' | 'ć' => 'c',
+            'è' | 'é' | 'ê' | 'ë' | 'ę' => 'e',
             'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ñ' => 'n',
+            'ł' => 'l',
+            'ñ' | 'ń' => 'n',
             'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
             'ù' | 'ú' | 'û' | 'ü' => 'u',
-            'ß' => 's',
+            'ß' | 'ś' => 's',
+            'ź' | 'ż' => 'z',
             c => c,
         })
         .collect()
@@ -780,6 +782,10 @@ mod tests {
     fn folds_accents() {
         assert_eq!(fold("Thème Sombre"), "theme sombre");
         assert_eq!(words("Fond d’écran"), ["fond", "d", "ecran"]);
+        assert_eq!(
+            fold("Tło pulpitu, źródła dźwięku"),
+            "tlo pulpitu, zrodla dzwieku"
+        );
     }
 
     /// The tool a result opens, or the page of COSMIC Settings

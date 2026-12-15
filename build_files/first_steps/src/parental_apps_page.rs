@@ -3,6 +3,7 @@
 // suggests, parental_ages.rs), and what its buttons do.
 
 use super::*;
+use crate::i18n::tr_n;
 
 /// The applications installed, every launcher and their suggested ages,
 /// read in the background
@@ -164,7 +165,11 @@ impl App {
         } else if found.len() == 1 {
             tr("One application found").to_owned()
         } else {
-            fill(tr("{} applications found"), &found.len().to_string())
+            let n = found.len() as u64;
+            fill(
+                tr_n("{} application found", "{} applications found", n),
+                &n.to_string(),
+            )
         };
         content = content.push(
             widget::row::with_capacity(3)
@@ -339,8 +344,22 @@ impl App {
         let text = match (on, changed) {
             (true, 1) => tr("One application allowed").to_owned(),
             (false, 1) => tr("One application blocked").to_owned(),
-            (true, n) => fill(tr("{} applications allowed"), &n.to_string()),
-            (false, n) => fill(tr("{} applications blocked"), &n.to_string()),
+            (true, n) => fill(
+                tr_n(
+                    "{} application allowed",
+                    "{} applications allowed",
+                    n as u64,
+                ),
+                &n.to_string(),
+            ),
+            (false, n) => fill(
+                tr_n(
+                    "{} application blocked",
+                    "{} applications blocked",
+                    n as u64,
+                ),
+                &n.to_string(),
+            ),
         };
         let toast = self
             .toasts

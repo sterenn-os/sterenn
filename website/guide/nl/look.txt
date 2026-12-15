@@ -1,0 +1,59 @@
+title: Uiterlijk, taal en toetsenbord
+head: Uiterlijk, taal en toetsenbord · Handleiding van Sterenn OS
+description: Donker of licht, een grotere weergave, het paneel en het dock, de achtergrond, je afbeelding, de taal, de toetsenbordindeling en de lettertypen van Microsoft.
+lead: Maak de computer van jou: het uiterlijk, de taal en het toetsenbord.
+
+## Donker of licht, grootte en indeling {#look | Het uiterlijk}
+1. Open het **Bedieningspaneel** en dan **Maak het van jou**.
+2. **Je afbeelding**: **Wijzigen…** opent de afbeeldingen om uit te kiezen, zie [Je afbeelding wijzigen](#picture).
+3. **Schermachtergrond**: **Wijzigen…** opent de achtergronden van **Instellingen**: een afbeelding van Sterenn OS, of een van je foto’s.
+4. **Weergave**: **Groot** maakt de tekst, de aanwijzer en de vensters in één keer groter.
+5. **Thema**: **Donker** of **Licht**, voor elke app en het bureaublad.
+6. **Indeling**: **Paneel en dock**, zoals op een Mac, of **Balk onderaan**, zoals in Windows.
+7. **Paneel en dock altijd zichtbaar**: staat dit uit, dan verdwijnen ze als een venster ze bedekt.
+
+!shot make-it-yours | Maak het van jou: je afbeelding, de achtergrond, de grootte van de weergave, het thema, donker of licht, en twee indelingen om uit te kiezen. | Maak het van jou, in het Bedieningspaneel.
+
+De accentkleur, de lettertypen en meer vind je in **Instellingen**, het laatste item van het menu.
+
+!shot settings | Instellingen, Uiterlijk: Donker of Licht, dan de thema’s als afbeeldingen, met Sterenn Dark gekozen. | Het uiterlijk, in Instellingen.
+
+Om na veel wijzigingen het uiterlijk van Sterenn OS terug te zetten, zie [Herstellen](../troubleshooting/#repair).
+
+## Je afbeelding wijzigen {#picture | Je afbeelding}
+Je afbeelding staat op het aanmeld- en het vergrendelscherm.
+
+1. Open het **Bedieningspaneel**, dan **Maak het van jou**, en klik op **Wijzigen…** naast **Je afbeelding**. Je afbeelding linksboven in het Bedieningspaneel opent het ook.
+2. Klik op de afbeelding die je mooi vindt: ze verandert meteen.
+3. Wil je liever een foto gebruiken, klik dan op **Openen** naast **Een eigen foto**. Klik in **Instellingen** op je afbeelding en kies dan een bestand.
+
+## De taal wijzigen {#language | Taal}
+Iedereen op de computer kan een eigen taal hebben.
+
+1. Open **Instellingen**, dan **Tijd- en taalinstellingen**, dan **Regio en taal**.
+2. Klik onder **Taalvoorkeur** op **Taal toevoegen**, kies de jouwe en zet die bovenaan de lijst.
+3. Meld je af en weer aan: het bureaublad en de apps gebruiken haar nu.
+
+## De toetsenbordindeling wijzigen {#keyboard-layout | Toetsenbordindeling}
+1. Open **Instellingen**, dan **Invoerapparaten**, dan **Toetsenbord**.
+2. Klik onder **Invoermethodes** op **Invoermethode toevoegen** en kies je toetsenbord, bijvoorbeeld *Nederlands* of *Belgisch*.
+3. Met meerdere toetsenborden ga je met [[Super]] + [[Spatie]] van het ene naar het andere.
+
+## Lettertypen van Microsoft {#fonts | Lettertypen van Microsoft}
+Documenten die op Windows zijn gemaakt, gebruiken lettertypen zoals Arial, Times New Roman of Verdana. Zonder die lettertypen nemen andere hun plaats in, en kan het document er anders uitzien.
+
+1. Open het **Bedieningspaneel**, dan **Microsoft-lettertypen** in **Apps installeren**.
+2. Klik op **Installeren** en start de apps die open waren opnieuw.
+
+Voor deze lettertypen geldt de licentie van Microsoft.
+
+::: expert
+```
+ujust install-microsoft-fonts     # de lettertypen van Microsoft
+```
+:::
+
+related:
+- [Alles groter maken](../accessibility/#bigger)
+- [Sneltoetsen](../start/#shortcuts)
+- [Het uiterlijk herstellen](../troubleshooting/#repair)

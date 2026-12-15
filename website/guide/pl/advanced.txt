@@ -1,0 +1,127 @@
+title: Dla doświadczonych
+head: Dla doświadczonych · Podręcznik Sterenn OS
+description: Terminal, asystent AI, polecenia ujust, Homebrew, Distrobox, narzędzia programistyczne, kanały aktualizacji, starsze wersje, maszyny wirtualne, układ TPM2 i Secure Boot.
+lead: Nic z tej strony nie jest potrzebne na co dzień. Sterenn OS to obraz atomowy zbudowany na bazie Universal Blue: system jest tylko do odczytu i aktualizowany w całości, a twoje aplikacje i narzędzia żyją oddzielnie od niego.
+
+## Narzędzia dla doświadczonych {#tools | W Centrum sterowania}
+W **Centrum sterowania** pozycja **Dla doświadczonych**, na dole menu, zbiera to, co przydaje się, gdy wiesz, co robisz. Tej pozycji nie ma na koncie dziecka.
+
+!shot experienced | Dla doświadczonych: szczegóły techniczne, nowości wcześniej, starsza wersja, ustawienia oprogramowania sprzętowego, maszyny wirtualne, narzędzia programistyczne i FlatPark. | Dla doświadczonych w Centrum sterowania.
+
+- **Pokaż szczegóły techniczne** pokazuje odpowiadające polecenie `ujust`, gdy wskaźnik zatrzyma się na ustawieniu, które je ma, i dodaje dokładną wersję oraz dziennik aktualizacji na stronie **Aktualizuj**, pod przyciskiem **Szczegóły techniczne**.
+- **Ustawienia oprogramowania sprzętowego (BIOS/UEFI)** uruchamia ponownie komputer w jego własnych ustawieniach: kolejność rozruchu, wirtualizacja, Secure Boot.
+- **Maszyny wirtualne** instaluje virt-manager, żeby uruchomić Windowsa albo innego Linuksa w oknie.
+- **FlatPark** dodaje do Sklepu COSMIC aplikacje spoza Flathuba. Są słabiej sprawdzane: domyślnie jest wyłączony.
+
+## Asystent AI na tym komputerze {#ai-assistant | Asystent AI}
+Gdy **Pokaż szczegóły techniczne** jest włączone, strona **Uzyskaj pomoc** proponuje pozycję **Asystent AI**: zapytaj asystenta własnymi słowami, co nie działa. Działa na tym komputerze, więc nic, co wpiszesz, go nie opuszcza. Czyta dzienniki, usługi i sieć komputera narzędziami tylko do odczytu i niczego nie zmienia. Jego odpowiedzi mogą być błędne: sprawdź polecenie, zanim je uruchomisz.
+
+1. Otwórz **Centrum sterowania**, potem **Uzyskaj pomoc** w sekcji **Gdy coś nie działa**, i kliknij **Skonfiguruj…** obok pozycji **Asystent AI**.
+2. Wybierz model. Przy każdym widać, ile pobiera i ile pamięci potrzebuje, a gwiazdka oznacza ten, który pasuje do tego komputera, według jego pamięci i karty graficznej. Bez karty graficznej przyspieszającej AI pracę wykonuje procesor: lżejszy model odpowiada szybciej.
+3. Kliknij **Zainstaluj**. Goose, llmman i model pobierają się w tle, tylko na twoim koncie, bez hasła administratora. W tym czasie można zamknąć Centrum sterowania.
+4. Kliknij **Otwórz**.
+
+Potrzebny jest komputer x86_64 z co najmniej 16 GB pamięci i Homebrew. Na koncie dziecka asystent nigdy nie jest proponowany. **Usuń**, na tej samej stronie, usuwa model i to, co zainstalowała konfiguracja.
+
+## Terminal {#terminal}
+**Terminal** jest w doku albo pod [[Ctrl]] + [[Alt]] + [[T]]. Każdy nowy terminal pokazuje powitanie z poradą: `uwelcome toggle` je wyłącza albo włącza. `fastfetch` pokazuje informacje o systemie.
+
+## Polecenia ujust {#ujust}
+`ujust` uruchamia skróty dostarczane z systemem. Wpisz `ujust`, aby je wszystkie wyświetlić, albo `ujust --choose`, aby wybrać jeden z menu. Każde polecenie `install-…` ma odpowiadające mu `remove-…`. Najprzydatniejsze:
+
+<dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Poszukaj nowej wersji systemu, bez pobierania jej.</dd>
+<dt><code>ujust update</code></dt>
+<dd>Zaktualizuj teraz system, aplikacje i Homebrew.</dd>
+<dt><code>ujust toggle-updates</code></dt>
+<dd>Włącz albo wyłącz automatyczne aktualizacje.</dd>
+<dt><code>ujust update-firmware</code></dt>
+<dd>Zainstaluj aktualizacje oprogramowania układowego (BIOS/UEFI, SSD, stacja dokująca…).</dd>
+<dt><code>ujust switch-channel</code></dt>
+<dd>Przełącz kanał aktualizacji: <code>stable</code>, <code>testing</code> albo <code>dev</code>.</dd>
+<dt><code>ujust install-dev-tools</code></dt>
+<dd>Narzędzia programistyczne wybierane z menu: Docker, VS Code, Podman Desktop…</dd>
+<dt><code>ujust install-cli-tools</code></dt>
+<dd>Narzędzia wiersza poleceń: bat, eza, fd, ripgrep, zoxide…</dd>
+<dt><code>ujust install-microsoft-fonts</code></dt>
+<dd>Czcionki Microsoft: Arial, Times New Roman, Verdana…</dd>
+<dt><code>ujust install-gaming</code></dt>
+<dd>Steam i Heroic (Epic Games, GOG, Amazon).</dd>
+<dt><code>ujust toggle-flatpark</code></dt>
+<dd>Włącz albo wyłącz FlatPark, dodatkowe źródło aplikacji.</dd>
+<dt><code>ujust toggle-dark-mode</code></dt>
+<dd>Przełącz między motywem ciemnym a jasnym.</dd>
+<dt><code>ujust reset-cosmic-theme</code></dt>
+<dd>Przywróć wygląd Sterenn OS.</dd>
+<dt><code>ujust reset-cosmic-config</code></dt>
+<dd>Przywróć wszystkie ustawienia COSMIC (kopia zostaje zachowana).</dd>
+<dt><code>ujust toggle-battery-limit</code></dt>
+<dd>Zatrzymuj ładowanie laptopa na 80 %.</dd>
+<dt><code>ujust clean-system</code></dt>
+<dd>Usuń to, czego nic już nie używa: środowiska Flatpak, nieużywane obrazy kontenerów, stare pobrania Homebrew.</dd>
+<dt><code>ujust toggle-tpm2</code></dt>
+<dd>Odblokowuj zaszyfrowany dysk układem TPM2.</dd>
+<dt><code>ujust enroll-secure-boot-key</code></dt>
+<dd>NVIDIA z Secure Boot: zarejestruj klucz sterownika.</dd>
+<dt><code>ujust report-bug</code></dt>
+<dd>Otwórz zgłoszenie błędu z wypełnionymi danymi systemu.</dd>
+</dl>
+
+## Narzędzia wiersza poleceń: Homebrew {#homebrew | Homebrew}
+Narzędzia wiersza poleceń instalują się w twoim katalogu domowym przez Homebrew:
+
+```
+brew search ripgrep
+brew install ripgrep
+```
+
+## Pakiety z innych dystrybucji: Distrobox {#distrobox | Distrobox}
+Pakiet, który istnieje tylko dla innej dystrybucji, działa w kontenerze, który współdzieli twój katalog domowy. **DistroShelf** tworzy je w oknie, albo w terminalu:
+
+```
+distrobox create --name arch --image archlinux:latest
+distrobox enter arch
+```
+
+## Narzędzia programistyczne {#dev-tools | Narzędzia programistyczne}
+W sekcji **Zainstaluj aplikacje** kategoria **Programowanie** instaluje edytory kodu, języki i kontenery: VS Code, Docker, Zed, Neovim i inne. W terminalu `ujust install-dev-tools` proponuje to samo z menu, razem z Limą.
+
+## Kanały aktualizacji i wersje {#channels | Kanały i wersje}
+- `stable`, domyślny: jedna aktualizacja tygodniowo, po tygodniu testów na `testing`.
+- `testing`: aktualizacja codziennie. **Otrzymuj nowości wcześniej** w Centrum sterowania przełącza na niego.
+- `dev`: każda zmiana, dla testerów.
+
+```
+ujust switch-channel testing
+```
+
+Każda kompilacja ma własną wersję, na przykład `F45.20261130`: Fedora 45, zbudowana 30 listopada 2026. [Strona wydań](https://github.com/sterenn-os/sterenn/releases) wymienia te cotygodniowe. Aby zostać na jednej z nich, a potem wrócić do zwykłych aktualizacji (na obrazie NVIDIA wpisz `sterenn-nvidia` zamiast `sterenn`):
+
+```
+# Zostań na tej wersji
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+# Wróć do cotygodniowych aktualizacji
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
+```
+
+**Starsza wersja**, w Centrum sterowania, robi to samo w oknie: zobacz [Użyj starszej wersji](../updates/#older).
+
+## Odblokuj dysk układem TPM {#tpm2 | TPM2}
+Na zaszyfrowanym dysku układ TPM2 komputera może przy uruchamianiu odblokować dysk zamiast hasła:
+
+```
+ujust toggle-tpm2
+```
+
+## Secure Boot i NVIDIA {#secure-boot | Secure Boot}
+Na obrazie NVIDIA z włączonym Secure Boot sterownik ładuje się dopiero, gdy jego klucz zostanie zarejestrowany. **Sterownik NVIDIA** w Centrum sterowania cię poprowadzi. W terminalu uruchom poniższe polecenie i uruchom komputer ponownie: niebieski ekran poprosi o **Enroll MOK**, z hasłem `sterennos` (wpisanym w układzie QWERTY).
+
+```
+ujust enroll-secure-boot-key
+```
+
+related:
+- [Rozwiązywanie problemów](../troubleshooting/)
+- [Sprawdź pobrany plik](../privacy/#verify)
+- [Zgłoś problem](../troubleshooting/#report)

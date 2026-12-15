@@ -5,6 +5,7 @@
 // confirms, as for any change to the rules (sterenn-parental-helper answer).
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_requests::{Asked, Item, Kind};
 
 #[derive(Clone, Debug)]
@@ -106,8 +107,10 @@ impl App {
         ];
         match waiting.len() - 1 {
             0 => {}
-            1 => caption.push(tr("then 1 more request").to_owned()),
-            more => caption.push(fill(tr("then {} more requests"), &more.to_string())),
+            more => caption.push(fill(
+                tr_n("then {} more request", "then {} more requests", more as u64),
+                &more.to_string(),
+            )),
         }
         let free = !self.answering.busy;
         let message = |message: AnswerMessage| free.then_some(Message::Answer(message));
@@ -354,7 +357,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Application",
     "Today at {}",
     "Yesterday at {}",
-    "then 1 more request",
+    "then {} more request",
     "then {} more requests",
     "Refuse",
     "Allow…",
@@ -383,6 +386,7 @@ pub(super) const TEXTS: &[&str] = &[
     "You can open {}",
     "A parent allowed it.",
     "A parent said no to {}",
+    "{} request from your children",
     "{} requests from your children",
     "They wait for your answer in Parental controls.",
     "Answer",

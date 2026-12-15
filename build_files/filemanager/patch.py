@@ -123,6 +123,8 @@ replace(
                     Some("de") => "Familie",
                     Some("es") => "Familia",
                     Some("it") => "Famiglia",
+                    Some("nl") => "Familie",
+                    Some("pl") => "Rodzina",
                     Some("pt") => "Família",
                     _ => "Family",
                 }

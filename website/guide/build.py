@@ -33,8 +33,8 @@ SITE_URL = "https://sterenn-os.org/"
 REPORT_URL = "https://github.com/sterenn-os/sterenn/issues/new?template=guide.yml&page="
 PAGES = ["start", "switch", "apps", "family", "parental", "kids", "files", "updates",
          "devices", "look", "accessibility", "privacy", "advanced", "troubleshooting"]
-# French and Italian get typographic apostrophes
-TYPOGRAPHIC = {"fr", "it"}
+# French, Italian and Dutch get typographic apostrophes
+TYPOGRAPHIC = {"fr", "it", "nl"}
 # The words of the page frame, in English (website/i18n/ translates them)
 TEXTS = dict(
     guide="Guide", home="Guide home", search="Search", crumbs="Breadcrumb",

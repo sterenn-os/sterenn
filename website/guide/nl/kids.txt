@@ -1,0 +1,46 @@
+title: Voor kinderen en tieners
+nav: Voor kinderen en tieners
+head: Voor kinderen en tieners · Handleiding van Sterenn OS
+description: Je eigen account, je schermtijd, om meer tijd vragen, geblokkeerde websites en apps, en wat je ouders kunnen zien. Een pagina om samen met een ouder te lezen.
+lead: Je ouders hebben een paar regels gekozen voor je account. Zo werken ze, en dit kunnen je ouders zien. Lees het samen.
+
+## Je account {#account | Je account}
+Dit account is van jou: je bestanden, je achtergrond en je afbeelding. De andere kinderen in huis hebben hun eigen account, en ze kunnen jouw bestanden niet openen. Om je achtergrond, je afbeelding of het thema te wijzigen, open je het **Bedieningspaneel**: het opent op **Maak het van jou**.
+
+De map **Familie**, in Bestanden, is de uitzondering: iedereen in het gezin kan openen wat erin staat.
+
+## Je schermtijd {#time | Schermtijd}
+- **Het rondje** bovenaan het scherm loopt leeg terwijl je tijd verstrijkt. Klik erop om te zien hoeveel tijd je nog hebt en wanneer je sessie sluit.
+- **Een bericht** waarschuwt je 10, 5 en 1 minuut voor het einde: bewaar waar je mee bezig bent.
+- **Als de tijd op is**, of op bedtijd, sluit je sessie. Het aanmeldscherm zegt wanneer je terug mag.
+- **De tijd telt alleen als je de computer gebruikt**: als het scherm vergrendeld is, stopt hij.
+
+!shot child-tour-rules | Jouw regels, in je rondleiding: je tijd voor elke dag, het rondje bovenaan het scherm, de waarschuwingen, en hoe je om meer tijd vraagt. | Jouw regels, in je rondleiding Eerste stappen.
+
+Als je ouders het hebben toegestaan, blijven de apps voor school open als de tijd op is, zodat je je huiswerk kunt afmaken. Of je sessie blijft open met alleen een bericht, en de extra tijd wordt voor je ouders genoteerd.
+
+## Om meer tijd vragen {#more-time | Meer tijd}
+1. Klik op het rondje bovenaan het scherm en dan op **Om meer tijd vragen**.
+2. Een ouder komt erbij, kiest hoeveel tijd je krijgt en typt het eigen wachtwoord of de oudercode op jouw computer.
+
+## Een website gaat niet open {#websites | Websites}
+Sommige websites zijn geblokkeerd op je account, zoals die voor volwassenen. Heeft een ouder een site geblokkeerd, dan zegt een bericht dat. Gaat een site die je nodig hebt niet open, voor school bijvoorbeeld? Vraag het een ouder: die kan hem toestaan.
+
+## Een app installeren {#apps | Apps}
+Je kunt de apps gebruiken die je ouders hebben aangevinkt. Wil je een nieuwe, vraag het dan een ouder: om hem te installeren is het wachtwoord van een ouder nodig, en daarna staat die hem toe. Programma’s die van websites zijn gedownload, werken niet op je account.
+
+## Wat je ouders kunnen zien {#parents-see | Wat ouders zien}
+In Ouderlijk toezicht zien je ouders:
+
+- Hoelang je de computer elke dag hebt gebruikt, een jaar lang, en op welke momenten van de dag.
+- De apps die je het meest hebt gebruikt.
+- Een verkeerde oudercode die op je account is getypt, en wanneer.
+- Als je maar een paar websites mag openen: de sites die je probeerde en die niet op je lijst staan, zodat ze die kunnen toevoegen.
+
+Ouderlijk toezicht laat hun niet zien wat je schrijft, je berichten, je foto’s of de pagina’s die je leest.
+
+> note: **Klopt er iets niet?** Voel je je naar of ongemakkelijk door een bericht, een website of een game? Sluit het, en praat erover met een ouder of een volwassene die je vertrouwt.
+
+related:
+- [Ouderlijk toezicht, voor ouders](../parental/)
+- [De map Familie](../family/#family-folder)

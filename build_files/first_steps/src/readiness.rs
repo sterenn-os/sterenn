@@ -46,6 +46,7 @@ pub const TEXTS: &[&str] = &[
     "Copied.",
     "A printer or a game controller: plug it in to check it.",
     "One thing to look at before installing",
+    "{} thing to look at before installing",
     "{} things to look at before installing",
     "Review",
     "Installation guide",

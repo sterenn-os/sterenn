@@ -1,0 +1,83 @@
+title: Pliki i kopie zapasowe
+head: Pliki i kopie zapasowe · Podręcznik Sterenn OS
+description: Gdzie są twoje pliki, ich kopia robiona codziennie na dysku, w sieci domowej lub online, odzyskiwanie pliku, kosz, zwalnianie miejsca, inne dyski i zmiana komputera.
+lead: Twoje dokumenty i zdjęcia są tylko na tym komputerze, dopóki nie zachowasz ich kopii. Wystarczy dysk USB lub konto online i kilka kliknięć.
+
+## Gdzie są twoje pliki {#where | Twoje pliki}
+Aplikacja **Pliki** w doku ([[Super]] + [[E]]) otwiera twój folder domowy: **Dokumenty**, **Pobrane**, **Obrazy**, **Muzyka**, **Wideo** i inne. Każda osoba na komputerze ma własny.
+
+!shot files | Pliki: miejsca, takie jak Dokumenty, Pobrane i Kosz, po lewej, a foldery twojego folderu domowego po prawej. | Pliki, w folderze domowym.
+
+- **Dyski USB i telefony** pojawiają się na pasku bocznym Plików, gdy je podłączysz. Przed odłączeniem dysku kliknij **Wysuń** obok jego nazwy.
+- Aby udostępnić pliki reszcie rodziny, zobacz [Folder Rodzina](../family/#family-folder).
+
+## Chroń swoje pliki {#backup | Chroń swoje pliki}
+Kopia plików całej rodziny na dysku USB, robiona samoczynnie od nowa przy każdym podłączeniu dysku: jeśli komputer się zepsuje albo zginie, nic nie przepadnie.
+
+1. Podłącz dysk USB: dysk zewnętrzny albo pendrive wystarczająco duży na pliki wszystkich. To, co jest na nim, zostaje na miejscu.
+2. Otwórz **Centrum sterowania**, potem **Chroń swoje pliki**, i kliknij **Skonfiguruj**. Pojawi się prośba o hasło rodzica.
+3. Wszystko jest już wybrane: każde konto, folder Rodzina i hasło chroniące kopie. Sprawdź, potem kliknij **Rozpocznij pierwszą kopię**.
+
+!shot backup | Chroń swoje pliki po skonfigurowaniu: pliki rodziny są chronione, potem wiersze do odzyskiwania plików, sprawdzania, co jest kopiowane, gdzie trafiają kopie, i hasło kopii zapasowej. | Chroń swoje pliki, w Centrum sterowania.
+
+Potem nic więcej nie trzeba robić. Przy każdym podłączeniu dysku, nawet gdy nikt nie jest zalogowany, kopia jest robiona od nowa, a do tego raz dziennie, dopóki dysk jest podłączony. Gdy ostatnia kopia się zestarzeje, powie ci o tym wiersz **Chroń swoje pliki** na stronie **Twój komputer**. Raz w miesiącu część kopii jest odczytywana ponownie: jeśli są uszkodzone, rodzic dostaje informację, a **Zacznij nową kopię zapasową** robi je od nowa.
+
+> note: **Dobrze wiedzieć.** Zapisz hasło w bezpiecznym miejscu. Ten komputer je pamięta, ale inny komputer potrzebuje go do odczytania kopii: **Hasło kopii zapasowej** pokazuje je ponownie.
+
+Aby kopiować swoje pliki także do folderu udostępnionego w sieci domowej (NAS), na Dysk Google lub OneDrive, kliknij **Otwórz** obok pozycji **W sieci lub online**: aplikacja **Kopie zapasowe** poprowadzi cię krok po kroku.
+
+!shot backups | Aplikacja Kopie zapasowe przy pierwszym otwarciu: przycisk tworzenia pierwszej kopii zapasowej i przycisk przywracania wcześniejszej. | Kopie zapasowe przy pierwszym otwarciu.
+
+## Odzyskaj plik {#restore | Odzyskaj plik}
+1. Usunięty plik trafia najpierw do **Kosza**: zobacz [Kosz](#trash).
+2. Już go tam nie ma? Podłącz dysk z kopią, otwórz **Chroń swoje pliki** w **Centrum sterowania**, potem kliknij **Odzyskaj…**.
+3. Wybierz, czyje pliki i z którego dnia ma być kopia, potem kliknij **Otwórz w Plikach**. Kopia otwiera się taka, jaka była, i nic się w niej nie zmienia: skopiuj z powrotem to, co chcesz, potem kliknij **Zamknij kopię**.
+
+Rodzic otwiera kopie wszystkich, inna osoba dorosła swoje i folderu Rodzina. W pozycji **Inni** rodzic znajdzie też kopie zrobione na innym komputerze albo kogoś, kto nie jest już kopiowany: na przykład po zmianie komputera. Przez tydzień zachowywana jest jedna kopia dziennie, potem przez miesiąc jedna tygodniowo, potem przez rok jedna miesięcznie. Kopia zrobiona aplikacją **Kopie zapasowe** wraca z jej karty **Przywracanie**.
+
+## Kosz {#trash}
+Usunięty plik trafia do **Kosza** na pasku bocznym Plików. Aby go przywrócić, kliknij go prawym przyciskiem w koszu, potem **Przywróć z kosza**.
+
+Pliki, które leżą w koszu dłużej niż 30 dni, usuwają się same. Aby je zachować, wyłącz **Usuwaj pliki, które leżą w koszu dłużej niż 30 dni** na stronie **Zwolnij miejsce** opisanej poniżej.
+
+## Zwolnij miejsce {#free-up-space | Zwolnij miejsce}
+1. Otwórz **Centrum sterowania**, potem **Zwolnij miejsce**.
+2. Kliknij **Wyczyść**: usuwa to, czego nic już nie używa, na przykład pozostałości usuniętych aplikacji i stare pobrania systemu. Twoje pliki zostają bez zmian.
+3. **Opróżnij** opróżnia kosz. **Zobacz, co zajmuje miejsce** pokazuje, które foldery są największe.
+
+!shot free-up-space | Zwolnij miejsce: zajęte i wolne miejsce, czyszczenie systemu, kosz i dwie automatyczne opcje, obie włączone. | Zwolnij miejsce, w Centrum sterowania.
+
+Gdy dysk jest prawie pełny, ostrzega cię powiadomienie: poniżej 10% wolnego miejsca albo poniżej 20 GB na dużym dysku. Nie pojawia się na koncie dziecka.
+
+## Inne dyski {#other-disks | Inne dyski}
+Drugi dysk w komputerze albo dysk D: Windowsa może otwierać się przy każdym uruchomieniu, zawsze w tym samym miejscu, żeby Pliki, Steam i twoje aplikacje go znajdowały.
+
+1. Otwórz **Centrum sterowania**, potem **Inne dyski** w sekcji **Urządzenia**.
+2. Zaznacz dyski do otwierania przy starcie, potem kliknij **Zastosuj**.
+
+!shot other-disks | Inne dyski: dysk twardy w formacie Linuksa, dobry na bibliotekę Steam, niezaznaczony, i przycisk Zastosuj. | Inne dyski, w Centrum sterowania.
+
+Dysk w formacie Windowsa (NTFS) otwiera się tylko wtedy, gdy Windows został całkowicie wyłączony: w Windowsie wyłącz Szybkie uruchamianie. Dysk, z którego działa Windows, zostaje zamknięty, żeby nic mu nie zaszkodziło. Nie dotyczy to dysków USB: otwierają się po podłączeniu.
+
+## Zmiana komputera {#change-computers | Zmiana komputera}
+Przenieś ustawienia, aplikacje i pliki na inny komputer ze Sterenn OS.
+
+1. Na starym komputerze otwórz **Centrum sterowania**, potem **Zmiana komputera**, i kliknij **Zapisz** obok pozycji **Zapisz moje ustawienia**. Plik zapisze się w folderze **Dokumenty**: skopiuj go na dysk USB.
+2. Skopiuj też na dysk USB dokumenty i zdjęcia albo wyślij je przez Wi-Fi aplikacją **LocalSend**, otwartą na obu komputerach.
+3. Na nowym komputerze otwórz tę samą stronę, kliknij **Przywróć…**, wybierz zapisany plik, zaznacz, co chcesz odzyskać, potem kliknij **Odzyskaj**.
+
+!shot change-computers | Zmiana komputera: zapisz ustawienia, przywróć je i wyślij pliki przez LocalSend. | Zmiana komputera, w Centrum sterowania.
+
+Plik ustawień zawiera wygląd, klawiaturę i skróty oraz listę twoich aplikacji, które same zainstalują się ponownie.
+
+## Zaszyfruj dysk {#encryption | Szyfrowanie}
+Szyfrowanie sprawia, że bez twojego hasła pliki są nieczytelne, jeśli komputer zginie lub zostanie skradziony. Wybiera się je przy instalacji Sterenn OS: w instalatorze zaznacz **Zaszyfruj moje dane** i wybierz hasło. Zrób to na laptopie. Nie da się go włączyć później bez ponownej instalacji: zobacz [instrukcję instalacji](../../install/).
+
+::: expert
+Aktualizacje wymieniają tylko system: folder domowy, aplikacje i ich ustawienia zostają, podobnie jak twoje zmiany w `/etc`. Do kopii zapasowych w terminalu zainstalowane są `restic`, `borg` i `rclone`. Aplikacje Flatpak trzymają swoje dane w `~/.var/app`.
+:::
+
+related:
+- [Udostępniaj pliki w folderze Rodzina](../family/#family-folder)
+- [Odblokuj dysk układem TPM](../advanced/#tpm2)
+- [Aktualizacje](../updates/)

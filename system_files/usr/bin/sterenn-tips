@@ -46,6 +46,8 @@ case "$(basename "${file}")" in
     de*) docs="${site}de/docs/" ;;
     es*) docs="${site}es/docs/" ;;
     it*) docs="${site}it/docs/" ;;
+    nl*) docs="${site}nl/docs/" ;;
+    pl*) docs="${site}pl/docs/" ;;
     pt*) docs="${site}pt-br/docs/" ;;
     *) docs="${site}docs/" ;;
 esac

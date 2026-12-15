@@ -300,6 +300,8 @@ fn folder_name(language: &str) -> &'static str {
         Some("de") => "Familie",
         Some("es") => "Familia",
         Some("it") => "Famiglia",
+        Some("nl") => "Familie",
+        Some("pl") => "Rodzina",
         Some("pt") => "Família",
         _ => "Family",
     }
@@ -622,8 +624,10 @@ mod tests {
     }
 
     #[test]
-    fn names_in_six_languages() {
+    fn names_in_the_website_languages() {
         assert_eq!(folder_name("fr_CH.UTF-8"), "Famille");
+        assert_eq!(folder_name("nl_BE.UTF-8"), "Familie");
+        assert_eq!(folder_name("pl_PL.UTF-8"), "Rodzina");
         assert_eq!(folder_name("pt_BR.UTF-8"), "Família");
         assert_eq!(folder_name("C.UTF-8"), "Family");
         assert_eq!(folder_name(""), "Family");

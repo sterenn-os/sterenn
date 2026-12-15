@@ -1,0 +1,101 @@
+#!/usr/bin/python3
+"""Every place that names the languages names all of them: the languages of
+build_files/first_steps/po/LINGUAS (English is the source, not listed).
+A new language is added to LINGUAS, then this check lists what it misses.
+Run by tests/lint.sh."""
+
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+APPS = ROOT / "build_files/first_steps"
+LINGUAS = [line.strip() for line in (APPS / "po/LINGUAS").read_text().splitlines()
+           if line.strip() and not line.startswith("#")]
+
+
+def names(code):
+    """How a language is written in each kind of place: pt_BR is pt in a
+    shell's locale match, pt-br on the website, pt-BR in COSMIC"""
+    return {"code": code, "short": code.split("_")[0], "site": code.lower().replace("_", "-"),
+            "cosmic": code.replace("_", "-")}
+
+
+# Files every language has
+FILES = [
+    "build_files/first_steps/po/{code}.po",
+    "build_files/first_steps/po/tools/{code}.po",
+    "build_files/first_steps/po/parental/{code}.po",
+    "build_files/first_steps/po/sky/{code}.po",
+    "build_files/first_steps/po/capsule/{code}.po",
+    "system_files/usr/share/sterenn/tips/{code}.txt",
+    "website/i18n/{site}.po",
+    "website/guide/{site}",
+]
+# Places with a line for each language: (file, the line, as a regular
+# expression)
+LINES = [
+    ("build_files/first_steps/src/i18n.rs", r'code: "{code}",'),
+    ("build_files/first_steps/src/family_folder.rs", r'Some\("{short}"\) => "'),
+    ("build_files/filemanager/patch.py", r'Some\("{short}"\) => "'),
+    ("system_files/usr/libexec/sterenn-games-folder", r"^\s*{short}\*\) name="),
+    ("system_files/usr/bin/sterenn-tips", r"^\s*{short}\*\) docs="),
+    ("system_files/usr/bin/sterenn-docs", r"^\s*{short}\*\) folder="),
+    ("tests/check-scripts.sh", r'^docs "{site}/" '),
+    ("build_files/store/patch.py", r'^append\("i18n/{cosmic}(?:-\w+)?/cosmic_store\.ftl"'),
+    ("build_files/greeter/user-switch.patch", r"^\+\+\+ b/i18n/{cosmic}(?:-\w+)?/"),
+    ("build_files/applets/power-switch-user.patch",
+     r"^\+\+\+ b/cosmic-applet-power/i18n/{cosmic}(?:-\w+)?/"),
+]
+# Lines that list the languages: (file, how to find the line, as a regular
+# expression); each language is in each line found
+LISTS = [
+    ("build_files/99-tests.sh", r"^for locale in .*\bfr_FR\b"),
+    ("build_files/app_translations/apply.py", r"^LANGUAGES = "),
+    ("build_files/first_steps/sky/make.py", r"^LANGS = "),
+    ("build_files/first_steps/src/sky_data.rs", r"^const NAME_LANGUAGES\b"),
+    ("build_files/first_steps/sky/towns.txt", r"^# countries: code, then the name in "),
+    ("iso_files/configure_live_iso.sh", r"--set languages '"),
+]
+
+problems = []
+for code in LINGUAS:
+    name = names(code)
+    for pattern in FILES:
+        if not (ROOT / pattern.format(**name)).exists():
+            problems.append(f"{pattern.format(**name)}: missing")
+    for file, pattern in LINES:
+        if not re.search(pattern.format(**name), (ROOT / file).read_text(), re.M):
+            problems.append(f"{file}: no line for {code}")
+    for file, pattern in LISTS:
+        lines = [line for line in (ROOT / file).read_text().splitlines() if re.search(pattern, line)]
+        if not lines:
+            problems.append(f"{file}: the list of languages is gone ({pattern})")
+        for line in lines:
+            if not re.search(rf"\b{name['short']}(?:[_-][A-Za-z]+)?\b", line):
+                problems.append(f"{file}: {code} missing in {line.strip()[:70]!r}")
+
+# Launchers: a key translated in French is translated in every language
+for file in sorted([*(ROOT / "system_files").rglob("*.desktop"), *(ROOT / "iso_files").rglob("*.desktop")]):
+    text = file.read_text()
+    for key in sorted(set(re.findall(r"^(\w+)\[fr\]=", text, re.M))):
+        for code in LINGUAS:
+            if not re.search(rf"^{key}\[{code}\]=", text, re.M):
+                problems.append(f"{file.relative_to(ROOT)}: no {key}[{code}]")
+# Password prompts: each French text is in every language
+for file in sorted((ROOT / "system_files").rglob("*.policy")):
+    text = file.read_text()
+    french = len(re.findall(r'xml:lang="fr"', text))
+    for code in LINGUAS:
+        if len(re.findall(rf'xml:lang="{code}"', text)) != french:
+            problems.append(f"{file.relative_to(ROOT)}: not every text in {code}")
+# The note on a backup drive: one part for each language, English first
+note = APPS / "src/backup_read_me.txt"
+parts = note.read_text().split("\n----\n")
+if len(parts) != len(LINGUAS) + 1:
+    problems.append(f"{note.relative_to(ROOT)}: {len(parts)} parts for {len(LINGUAS) + 1} languages")
+
+for problem in problems:
+    print(problem)
+print(f"languages: {len(LINGUAS)} languages, {len(problems)} problem(s) found")
+sys.exit(1 if problems else 0)

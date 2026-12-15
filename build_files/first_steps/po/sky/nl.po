@@ -1,0 +1,850 @@
+# Dutch translation of Sterenn OS Tonight's sky
+# (build_files/first_steps/src/sky.rs).
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Tonight’s sky"
+msgstr "De hemel vanavond"
+
+msgid "From {place}, {date}."
+msgstr "Vanuit {place}, {date}."
+
+msgid "{weekday}, {month} {day}"
+msgstr "{weekday} {day} {month}"
+
+msgid "{weekday}, {month} 1"
+msgstr "{weekday} 1 {month}"
+
+msgid "{month} {day}"
+msgstr "{day} {month}"
+
+msgid "{month} 1"
+msgstr "1 {month}"
+
+msgid "{month} {year}"
+msgstr "{month} {year}"
+
+msgid "{}: shooting stars at their best tonight."
+msgstr "{}: vallende sterren, vanavond op hun best."
+
+msgid "The Moon next to {} tonight."
+msgstr "De maan naast {} vanavond."
+
+msgid "Show"
+msgstr "Tonen"
+
+msgid "weekday|Monday"
+msgstr "maandag"
+
+msgid "weekday|Tuesday"
+msgstr "dinsdag"
+
+msgid "weekday|Wednesday"
+msgstr "woensdag"
+
+msgid "weekday|Thursday"
+msgstr "donderdag"
+
+msgid "weekday|Friday"
+msgstr "vrijdag"
+
+msgid "weekday|Saturday"
+msgstr "zaterdag"
+
+msgid "weekday|Sunday"
+msgstr "zondag"
+
+msgid "January"
+msgstr "januari"
+
+msgid "February"
+msgstr "februari"
+
+msgid "March"
+msgstr "maart"
+
+msgid "April"
+msgstr "april"
+
+msgid "May"
+msgstr "mei"
+
+msgid "June"
+msgstr "juni"
+
+msgid "July"
+msgstr "juli"
+
+msgid "August"
+msgstr "augustus"
+
+msgid "September"
+msgstr "september"
+
+msgid "October"
+msgstr "oktober"
+
+msgid "November"
+msgstr "november"
+
+msgid "December"
+msgstr "december"
+
+msgid "{}, current choice"
+msgstr "{}, huidige keuze"
+
+msgid "Notebook"
+msgstr "Notitieboek"
+
+msgid "Settings…"
+msgstr "Instellingen…"
+
+msgid "Earlier"
+msgstr "Eerder"
+
+msgid "Later"
+msgstr "Later"
+
+msgid "To see tonight"
+msgstr "Vanavond te zien"
+
+msgid "I saw it"
+msgstr "Ik heb het gezien"
+
+msgid "Seen tonight. It is in your notebook."
+msgstr "Vanavond gezien. Het staat in je notitieboek."
+
+msgid "The constellation of your wallpaper."
+msgstr "Het sterrenbeeld van je schermachtergrond."
+
+msgid "In the north"
+msgstr "In het noorden"
+
+msgid "In the north-east"
+msgstr "In het noordoosten"
+
+msgid "In the east"
+msgstr "In het oosten"
+
+msgid "In the south-east"
+msgstr "In het zuidoosten"
+
+msgid "In the south"
+msgstr "In het zuiden"
+
+msgid "In the south-west"
+msgstr "In het zuidwesten"
+
+msgid "In the west"
+msgstr "In het westen"
+
+msgid "In the north-west"
+msgstr "In het noordwesten"
+
+msgid "High overhead"
+msgstr "Hoog boven je"
+
+msgid "{place}, all evening."
+msgstr "{place}, de hele avond."
+
+msgid "{place}, until {}."
+msgstr "{place}, tot {}."
+
+msgid "{place}, from {}."
+msgstr "{place}, vanaf {}."
+
+msgid "The sky stays too light tonight to see the stars."
+msgstr "De lucht blijft vanavond te licht om de sterren te zien."
+
+msgid "Observation notebook"
+msgstr "Waarnemingsnotitieboek"
+
+msgid "{seen} of {total} seen from {place}."
+msgstr "{seen} van de {total} gezien vanuit {place}."
+
+msgid "Note a sight on an evening when it is in the sky."
+msgstr "Noteer een waarneming op een avond dat ze aan de hemel staat."
+
+msgid "Moon and planets"
+msgstr "Maan en planeten"
+
+msgid "Stars"
+msgstr "Sterren"
+
+msgid "Constellations"
+msgstr "Sterrenbeelden"
+
+msgid "Special sights"
+msgstr "Bijzondere verschijnselen"
+
+msgid "The constellation of this edition"
+msgstr "Het sterrenbeeld van deze editie"
+
+msgid "Seen"
+msgstr "Gezien"
+
+msgid "Not seen yet"
+msgstr "Nog niet gezien"
+
+msgid "Tonight"
+msgstr "Vanavond"
+
+msgid "In your notebook"
+msgstr "In je notitieboek"
+
+msgid "Not seen yet."
+msgstr "Nog niet gezien."
+
+msgid "Seen tonight."
+msgstr "Vanavond gezien."
+
+msgid "Seen on {}."
+msgstr "Gezien op {}."
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Back in the evening sky around {}."
+msgstr "Terug aan de avondhemel rond {}."
+
+msgid "Back in the evening sky in a few days."
+msgstr "Over een paar dagen terug aan de avondhemel."
+
+msgid "Back in the evening sky later this month."
+msgstr "Later deze maand terug aan de avondhemel."
+
+msgid "Not in the evening sky from {}."
+msgstr "Niet aan de avondhemel vanuit {}."
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "The sky is computed for a town, found from the computer’s time zone. The place stays on this computer: nothing is sent."
+msgstr "De hemel wordt berekend voor een stad, gevonden via de tijdzone van de computer. De plaats blijft op deze computer: er wordt niets verstuurd."
+
+msgid "A town"
+msgstr "Een stad"
+
+msgid "No town of that name in the list."
+msgstr "Geen stad met die naam in de lijst."
+
+msgid "Tell me on special evenings"
+msgstr "Waarschuw me op bijzondere avonden"
+
+msgid "A notification for shooting stars or the Moon next to a planet."
+msgstr "Een melding bij vallende sterren of als de maan naast een planeet staat."
+
+msgid "North"
+msgstr "Noorden"
+
+msgid "East"
+msgstr "Oosten"
+
+msgid "South"
+msgstr "Zuiden"
+
+msgid "West"
+msgstr "Westen"
+
+msgid "Up"
+msgstr "Omhoog"
+
+msgid "compass|N"
+msgstr "N"
+
+msgid "compass|NE"
+msgstr "NO"
+
+msgid "compass|E"
+msgstr "O"
+
+msgid "compass|SE"
+msgstr "ZO"
+
+msgid "compass|S"
+msgstr "Z"
+
+msgid "compass|SW"
+msgstr "ZW"
+
+msgid "compass|W"
+msgstr "W"
+
+msgid "compass|NW"
+msgstr "NW"
+
+msgid "Moon"
+msgstr "Maan"
+
+msgid "The crescent Moon"
+msgstr "De maansikkel"
+
+msgid "A thin curve of light."
+msgstr "Een dunne boog van licht."
+
+msgid "In the days after the new Moon, the Sun lights only the edge of the side we see. Each evening the crescent is a little thicker."
+msgstr "In de dagen na nieuwe maan verlicht de zon alleen de rand van de kant die wij zien. Elke avond wordt de sikkel iets dikker."
+
+msgid "The half Moon"
+msgstr "De halve maan"
+
+msgid "Half of the disc, cut by a straight line."
+msgstr "De helft van de schijf, afgesneden door een rechte lijn."
+
+msgid "About a week after the new Moon, half of the disc we see is lit. Along the straight edge, the craters cast long shadows."
+msgstr "Ongeveer een week na nieuwe maan is de helft van de schijf die wij zien verlicht. Langs de rechte rand werpen de kraters lange schaduwen."
+
+msgid "The gibbous Moon"
+msgstr "De bijna volle maan"
+
+msgid "Almost round, one edge still in shadow."
+msgstr "Bijna rond, één rand nog in de schaduw."
+
+msgid "Between the half Moon and the full Moon, the lit part grows every evening. Gibbous means bulging."
+msgstr "Tussen halve en volle maan wordt het verlichte deel elke avond groter. Bijna vol, maar nog niet helemaal."
+
+msgid "The full Moon"
+msgstr "De volle maan"
+
+msgid "A whole bright disc."
+msgstr "Een hele heldere schijf."
+
+msgid "The Moon is opposite the Sun, so we see all of its lit side. It rises when the Sun sets and stays up all night."
+msgstr "De maan staat tegenover de zon, dus zien we haar hele verlichte kant. Ze komt op als de zon ondergaat en blijft de hele nacht aan de hemel."
+
+msgid "Earthshine"
+msgstr "Asgrauw licht"
+
+msgid "The dark part of the crescent glows faintly."
+msgstr "Het donkere deel van de sikkel gloeit zwak."
+
+msgid "The dark part of a thin crescent is not black: it is lit by sunlight that bounced off the Earth."
+msgstr "Het donkere deel van een dunne sikkel is niet zwart: het wordt verlicht door zonlicht dat door de aarde wordt teruggekaatst."
+
+msgid "Mercury"
+msgstr "Mercurius"
+
+msgid "A small point, low where the Sun has set."
+msgstr "Een klein puntje, laag waar de zon is ondergegaan."
+
+msgid "The planet closest to the Sun never strays far from it. It shows only a few weeks a year, low in the twilight."
+msgstr "De planeet die het dichtst bij de zon staat, komt er nooit ver van af. Ze is maar een paar weken per jaar te zien, laag in de schemering."
+
+msgid "Venus"
+msgstr "Venus"
+
+msgid "The brightest point of the sky after the Moon."
+msgstr "Het helderste punt aan de hemel na de maan."
+
+msgid "Venus is wrapped in clouds that send back the sunlight. People call it the evening star, yet it is a planet about as big as the Earth."
+msgstr "Venus is gehuld in wolken die het zonlicht terugkaatsen. Men noemt haar de avondster, maar het is een planeet die ongeveer even groot is als de aarde."
+
+msgid "Mars"
+msgstr "Mars"
+
+msgid "An orange point that does not twinkle."
+msgstr "Een oranje punt dat niet fonkelt."
+
+msgid "The red planet owes its color to rusty dust. It grows much brighter about every two years, when the Earth passes close to it."
+msgstr "De rode planeet dankt haar kleur aan roestig stof. Ongeveer om de twee jaar wordt ze veel helderder, als de aarde dicht langs haar komt."
+
+msgid "Jupiter"
+msgstr "Jupiter"
+
+msgid "A very bright, steady, cream-white point."
+msgstr "Een heel helder, rustig, crèmewit punt."
+
+msgid "The biggest planet: more than a thousand Earths would fit inside. Binoculars held steady show up to four of its moons, in a line."
+msgstr "De grootste planeet: er passen meer dan duizend aardes in. Een stilgehouden verrekijker toont tot vier van zijn manen, op een rij."
+
+msgid "Saturn"
+msgstr "Saturnus"
+
+msgid "A golden point that does not twinkle."
+msgstr "Een goudkleurig punt dat niet fonkelt."
+
+msgid "The planet with the rings. They cannot be seen with the naked eye: a small telescope is enough to show them."
+msgstr "De planeet met de ringen. Met het blote oog zie je ze niet: een kleine telescoop is genoeg om ze te tonen."
+
+msgid "Polaris, the North Star"
+msgstr "Polaris, de Poolster"
+
+msgid "Not the brightest, but it never moves."
+msgstr "Niet de helderste, maar hij beweegt nooit."
+
+msgid "Polaris sits almost exactly above the Earth’s North Pole, so the whole sky turns around it. Find it and you know where north is."
+msgstr "Polaris staat bijna precies boven de Noordpool van de aarde, dus de hele hemel draait eromheen. Vind hem en je weet waar het noorden is."
+
+msgid "Sirius"
+msgstr "Sirius"
+
+msgid "The brightest star of the night."
+msgstr "De helderste ster van de nacht."
+
+msgid "Sirius is a neighbor: its light takes less than nine years to reach us. Low in the sky, it flashes red, blue and white."
+msgstr "Sirius is een buur: zijn licht doet er nog geen negen jaar over om ons te bereiken. Laag aan de hemel flitst hij rood, blauw en wit."
+
+msgid "Arcturus"
+msgstr "Arcturus"
+
+msgid "A bright orange star."
+msgstr "Een heldere oranje ster."
+
+msgid "Follow the curve of the Great Bear’s tail and you arrive at Arcturus. It is a giant star, much bigger than the Sun."
+msgstr "Volg de boog van de staart van de Grote Beer en je komt bij Arcturus. Het is een reuzenster, veel groter dan de zon."
+
+msgid "Vega"
+msgstr "Wega"
+
+msgid "A brilliant blue-white star."
+msgstr "Een schitterende blauwwitte ster."
+
+msgid "Vega is one corner of the Summer Triangle. In about twelve thousand years it will be the North Star, in place of Polaris."
+msgstr "Wega is een hoek van de Zomerdriehoek. Over zo’n twaalfduizend jaar wordt zij de Poolster, in plaats van Polaris."
+
+msgid "Capella"
+msgstr "Capella"
+
+msgid "A bright yellow star."
+msgstr "Een heldere gele ster."
+
+msgid "Capella looks like one star, but it is four suns that turn around one another. Its light takes 43 years to reach us."
+msgstr "Capella lijkt één ster, maar het zijn vier zonnen die om elkaar heen draaien. Haar licht doet er 43 jaar over om ons te bereiken."
+
+msgid "Rigel"
+msgstr "Rigel"
+
+msgid "A blue-white star, the foot of Orion."
+msgstr "Een blauwwitte ster, de voet van Orion."
+
+msgid "Rigel is a blue supergiant that shines like tens of thousands of Suns. It marks Orion’s foot, across from red Betelgeuse."
+msgstr "Rigel is een blauwe superreus die schijnt als tienduizenden zonnen. Hij markeert de voet van Orion, tegenover de rode Betelgeuze."
+
+msgid "Betelgeuse"
+msgstr "Betelgeuze"
+
+msgid "An orange-red star, the shoulder of Orion."
+msgstr "Een oranjerode ster, de schouder van Orion."
+
+msgid "Betelgeuse is a red supergiant, so big that it would swallow the orbit of Mars. One day it will explode as a supernova."
+msgstr "Betelgeuze is een rode superreus, zo groot dat hij de baan van Mars zou opslokken. Ooit ontploft hij als supernova."
+
+msgid "Procyon"
+msgstr "Procyon"
+
+msgid "A bright white star, alone near Orion."
+msgstr "Een heldere witte ster, alleen bij Orion."
+
+msgid "Procyon is the star of the Little Dog. With Sirius and Betelgeuse it draws a big triangle with almost equal sides."
+msgstr "Procyon is de ster van de Kleine Hond. Met Sirius en Betelgeuze tekent hij een grote driehoek met bijna gelijke zijden."
+
+msgid "Aldebaran"
+msgstr "Aldebaran"
+
+msgid "An orange star, the eye of the Bull."
+msgstr "Een oranje ster, het oog van de Stier."
+
+msgid "Aldebaran is a giant star at the end of a V of fainter stars. Its name means the follower: it follows the Pleiades across the sky."
+msgstr "Aldebaran is een reuzenster aan het eind van een V van zwakkere sterren. Zijn naam betekent de volger: hij volgt de Pleiaden langs de hemel."
+
+msgid "Altair"
+msgstr "Altaïr"
+
+msgid "A bright white star between two fainter ones."
+msgstr "Een heldere witte ster tussen twee zwakkere."
+
+msgid "Altair spins so fast, one turn in about nine hours, that it is flattened like a squashed ball. It is one corner of the Summer Triangle."
+msgstr "Altaïr draait zo snel, één keer rond in ongeveer negen uur, dat hij afgeplat is als een ingedeukte bal. Hij is een hoek van de Zomerdriehoek."
+
+msgid "Deneb"
+msgstr "Deneb"
+
+msgid "The tail of the Swan, at the top of a big cross."
+msgstr "De staart van de Zwaan, bovenaan een groot kruis."
+
+msgid "Deneb is one of the most distant stars seen with the naked eye, well over a thousand light-years away. It still looks bright: it shines like tens of thousands of Suns."
+msgstr "Deneb is een van de verste sterren die je met het blote oog ziet, ruim duizend lichtjaar ver. Toch lijkt hij helder: hij schijnt als tienduizenden zonnen."
+
+msgid "Spica"
+msgstr "Spica"
+
+msgid "A blue-white star, alone in its part of the sky."
+msgstr "Een blauwwitte ster, alleen in haar deel van de hemel."
+
+msgid "Follow the curve of the Great Bear’s tail to Arcturus, then keep going: the next bright star is Spica, the ear of wheat in the Maiden’s hand."
+msgstr "Volg de boog van de staart van de Grote Beer tot Arcturus en ga dan verder: de volgende heldere ster is Spica, de korenaar in de hand van de Maagd."
+
+msgid "Antares"
+msgstr "Antares"
+
+msgid "A red star, the heart of the Scorpion."
+msgstr "Een rode ster, het hart van de Schorpioen."
+
+msgid "Its name means rival of Mars, because of its color. Antares is a red supergiant, hundreds of times wider than the Sun."
+msgstr "Zijn naam betekent rivaal van Mars, door zijn kleur. Antares is een rode superreus, honderden keren breder dan de zon."
+
+msgid "Regulus"
+msgstr "Regulus"
+
+msgid "The star at the foot of a backwards question mark."
+msgstr "De ster aan de voet van een omgekeerd vraagteken."
+
+msgid "Regulus is the heart of the Lion. Its name means little king."
+msgstr "Regulus is het hart van de Leeuw. Zijn naam betekent kleine koning."
+
+msgid "Pollux"
+msgstr "Pollux"
+
+msgid "The brighter of the Twins, slightly orange."
+msgstr "De helderste van de Tweelingen, een beetje oranje."
+
+msgid "Pollux is one of the two heads of the Twins. A planet heavier than Jupiter turns around it."
+msgstr "Pollux is een van de twee hoofden van de Tweelingen. Er draait een planeet omheen die zwaarder is dan Jupiter."
+
+msgid "Castor"
+msgstr "Castor"
+
+msgid "The white star next to Pollux."
+msgstr "De witte ster naast Pollux."
+
+msgid "Castor is the other head of the Twins. It looks like one star, but it is six suns held together."
+msgstr "Castor is het andere hoofd van de Tweelingen. Hij lijkt één ster, maar het zijn zes zonnen die bij elkaar horen."
+
+msgid "Fomalhaut"
+msgstr "Fomalhaut"
+
+msgid "A lonely bright star in an empty part of the sky."
+msgstr "Een eenzame heldere ster in een leeg deel van de hemel."
+
+msgid "Fomalhaut is the mouth of the Southern Fish. It is a young star, surrounded by a huge ring of dust."
+msgstr "Fomalhaut is de mond van de Zuidervis. Het is een jonge ster, omringd door een enorme ring van stof."
+
+msgid "Mizar and Alcor"
+msgstr "Mizar en Alcor"
+
+msgid "Two stars very close together, in the Great Bear’s tail."
+msgstr "Twee sterren heel dicht bij elkaar, in de staart van de Grote Beer."
+
+msgid "An old eyesight test: next to Mizar, the middle star of the tail, can you see little Alcor?"
+msgstr "Een oude oogtest: zie je naast Mizar, de middelste ster van de staart, het kleine Alcor?"
+
+msgid "Canopus"
+msgstr "Canopus"
+
+msgid "The second brightest star of the night."
+msgstr "De op een na helderste ster van de nacht."
+
+msgid "Canopus is a giant white star. Space probes use it to find their way, because it is bright and far from the path of the planets."
+msgstr "Canopus is een witte reuzenster. Ruimtesondes gebruiken hem om hun weg te vinden, omdat hij helder is en ver van het pad van de planeten staat."
+
+msgid "Alpha Centauri"
+msgstr "Alpha Centauri"
+
+msgid "A very bright star, one of the two Pointers."
+msgstr "Een heel heldere ster, een van de twee Wijzers."
+
+msgid "The closest stars to the Sun: their light takes a little more than four years to reach us. With its neighbor Beta, it points to the Southern Cross."
+msgstr "De sterren die het dichtst bij de zon staan: hun licht doet er iets meer dan vier jaar over om ons te bereiken. Samen met zijn buur Bèta wijst hij naar het Zuiderkruis."
+
+msgid "Achernar"
+msgstr "Achernar"
+
+msgid "A bright blue-white star, far from the others."
+msgstr "Een heldere blauwwitte ster, ver van de andere."
+
+msgid "Its name means the end of the river: it closes the long constellation of the River. It spins so fast that it is one of the flattest stars we know."
+msgstr "Zijn naam betekent het einde van de rivier: hij sluit het lange sterrenbeeld Eridanus af. Hij draait zo snel dat hij een van de platste sterren is die we kennen."
+
+msgid "Acrux"
+msgstr "Acrux"
+
+msgid "The foot of the Southern Cross."
+msgstr "De voet van het Zuiderkruis."
+
+msgid "Acrux is the brightest star of the Southern Cross. A telescope shows that it is several blue suns very close together."
+msgstr "Acrux is de helderste ster van het Zuiderkruis. Een telescoop toont dat het meerdere blauwe zonnen zijn, heel dicht bij elkaar."
+
+msgid "The Little Bear"
+msgstr "De Kleine Beer"
+
+msgid "Seven stars, with Polaris at the tip of the tail. All night, the Little Bear turns around Polaris like the hand of a clock."
+msgstr "Zeven sterren, met Polaris aan het puntje van de staart. De hele nacht draait de Kleine Beer rond Polaris zoals de wijzer van een klok."
+
+msgid "The Great Bear"
+msgstr "De Grote Beer"
+
+msgid "Its seven brightest stars draw a saucepan, the Big Dipper. The two stars at the end of the pan point to Polaris."
+msgstr "De zeven helderste sterren tekenen een steelpan. De twee sterren aan het eind van de pan wijzen naar Polaris."
+
+msgid "Cassiopeia"
+msgstr "Cassiopeia"
+
+msgid "Five stars that draw a W, or an M, depending on the hour. It faces the Great Bear, on the other side of Polaris."
+msgstr "Vijf sterren die een W tekenen, of een M, afhankelijk van het uur. Ze staat tegenover de Grote Beer, aan de andere kant van Polaris."
+
+msgid "Orion"
+msgstr "Orion"
+
+msgid "A hunter drawn by four bright stars, with three stars in a row for his belt. Below the belt hangs his sword, where the Orion Nebula glows."
+msgstr "Een jager getekend door vier heldere sterren, met drie sterren op een rij als gordel. Onder de gordel hangt zijn zwaard, waar de Orionnevel gloeit."
+
+msgid "The Bull"
+msgstr "De Stier"
+
+msgid "A V of stars for the head, with orange Aldebaran for the eye, and two long horns. The Pleiades ride on its back. Star maps call it Taurus."
+msgstr "Een V van sterren als kop, met het oranje Aldebaran als oog, en twee lange horens. De Pleiaden zitten op zijn rug. Op sterrenkaarten heet hij Taurus."
+
+msgid "The Twins"
+msgstr "De Tweelingen"
+
+msgid "Two bright stars side by side, Castor and Pollux: the heads of twin brothers who stand shoulder to shoulder. Star maps call them Gemini."
+msgstr "Twee heldere sterren naast elkaar, Castor en Pollux: de hoofden van twee tweelingbroers die schouder aan schouder staan. Op sterrenkaarten heten ze Gemini."
+
+msgid "The Great Dog"
+msgstr "De Grote Hond"
+
+msgid "Orion’s dog, with Sirius, the brightest star of the night, on its chest. Orion’s belt points to it. Star maps call it Canis Major."
+msgstr "De hond van Orion, met Sirius, de helderste ster van de nacht, op zijn borst. De gordel van Orion wijst ernaar. Op sterrenkaarten heet hij Canis Major."
+
+msgid "The Charioteer"
+msgstr "De Voerman"
+
+msgid "A big ring of stars, with yellow Capella the brightest. Star maps call it Auriga."
+msgstr "Een grote ring van sterren, met het gele Capella als helderste. Op sterrenkaarten heet hij Auriga."
+
+msgid "The Lion"
+msgstr "De Leeuw"
+
+msgid "A backwards question mark draws the mane, with Regulus at its foot. A triangle of stars, further on, is the back and the tail."
+msgstr "Een omgekeerd vraagteken tekent de manen, met Regulus aan de voet. Een driehoek van sterren, verderop, is de rug en de staart."
+
+msgid "The Crab"
+msgstr "De Kreeft"
+
+msgid "A faint constellation between the Twins and the Lion: it needs a dark sky. At its heart, a small cloud of stars is called the Beehive. Star maps call it Cancer."
+msgstr "Een zwak sterrenbeeld tussen de Tweelingen en de Leeuw: je hebt een donkere hemel nodig. In het hart heet een wolkje sterren de Bijenkorf. Op sterrenkaarten heet hij Cancer."
+
+msgid "The Maiden"
+msgstr "De Maagd"
+
+msgid "A big, faint figure that holds an ear of wheat: the bright star Spica. Star maps call it Virgo."
+msgstr "Een grote, zwakke figuur die een korenaar vasthoudt: de heldere ster Spica. Op sterrenkaarten heet ze Virgo."
+
+msgid "The Herdsman"
+msgstr "De Ossenhoeder"
+
+msgid "A kite of stars that rises from orange Arcturus. The Herdsman follows the Great Bear around the pole. Star maps call it Boötes."
+msgstr "Een vlieger van sterren die opstijgt vanaf het oranje Arcturus. De Ossenhoeder volgt de Grote Beer rond de pool. Op sterrenkaarten heet hij Boötes."
+
+msgid "The Swan"
+msgstr "De Zwaan"
+
+msgid "A big cross: a swan flying along the Milky Way, its long neck stretched out, with Deneb for the tail. Star maps call it Cygnus."
+msgstr "Een groot kruis: een zwaan die langs de Melkweg vliegt, de lange hals gestrekt, met Deneb als staart. Op sterrenkaarten heet hij Cygnus."
+
+msgid "The Lyre"
+msgstr "De Lier"
+
+msgid "A small diamond of stars hanging from brilliant Vega. The lyre is a little harp from ancient Greece. Star maps call it Lyra."
+msgstr "Een kleine ruit van sterren die aan het schitterende Wega hangt. De lier is een kleine harp uit het oude Griekenland. Op sterrenkaarten heet hij Lyra."
+
+msgid "The Eagle"
+msgstr "De Arend"
+
+msgid "Bright Altair, between two fainter stars, is the head of an eagle that flies along the Milky Way. Star maps call it Aquila."
+msgstr "Het heldere Altaïr, tussen twee zwakkere sterren, is de kop van een arend die langs de Melkweg vliegt. Op sterrenkaarten heet hij Aquila."
+
+msgid "The Scorpion"
+msgstr "De Schorpioen"
+
+msgid "One of the few constellations that looks like its name: claws, a red heart, Antares, and a long curled tail with a sting. Star maps call it Scorpius."
+msgstr "Een van de weinige sterrenbeelden die op zijn naam lijkt: scharen, een rood hart, Antares, en een lange gekrulde staart met een angel. Op sterrenkaarten heet hij Scorpius."
+
+msgid "The Archer"
+msgstr "De Boogschutter"
+
+msgid "Its brightest stars draw a teapot. The center of our galaxy hides behind it, in the thickest part of the Milky Way. Star maps call it Sagittarius."
+msgstr "De helderste sterren tekenen een theepot. Het centrum van ons sterrenstelsel verstopt zich erachter, in het dikste deel van de Melkweg. Op sterrenkaarten heet hij Sagittarius."
+
+msgid "The Scales"
+msgstr "De Weegschaal"
+
+msgid "Two stars for the beam and two for the pans, between the Maiden and the Scorpion. Star maps call it Libra."
+msgstr "Twee sterren voor de balk en twee voor de schalen, tussen de Maagd en de Schorpioen. Op sterrenkaarten heet ze Libra."
+
+msgid "Pegasus"
+msgstr "Pegasus"
+
+msgid "A big square of four stars is the body of the winged horse. It flies upside down, the neck and the legs stretching from the corners."
+msgstr "Een groot vierkant van vier sterren is het lijf van het gevleugelde paard. Het vliegt ondersteboven, met hals en benen vanuit de hoeken."
+
+msgid "Andromeda"
+msgstr "Andromeda"
+
+msgid "A line of stars that leaves a corner of the square of Pegasus. Above its middle, a dark sky shows the Andromeda Galaxy."
+msgstr "Een lijn sterren die vertrekt vanuit een hoek van het vierkant van Pegasus. Boven het midden ervan toont een donkere hemel het Andromedastelsel."
+
+msgid "Perseus"
+msgstr "Perseus"
+
+msgid "A hero drawn along the Milky Way, between Cassiopeia and the Bull. One of its stars, Algol, fades for a few hours every three days."
+msgstr "Een held getekend langs de Melkweg, tussen Cassiopeia en de Stier. Een van zijn sterren, Algol, wordt om de drie dagen een paar uur zwakker."
+
+msgid "The Ram"
+msgstr "De Ram"
+
+msgid "Three stars in a bent line, small but easy to spot between the Pleiades and Pegasus. Star maps call it Aries."
+msgstr "Drie sterren op een gebogen lijn, klein maar makkelijk te vinden tussen de Pleiaden en Pegasus. Op sterrenkaarten heet hij Aries."
+
+msgid "The Fishes"
+msgstr "De Vissen"
+
+msgid "Two fishes tied by a long ribbon of faint stars: it needs a dark sky. Star maps call it Pisces."
+msgstr "Twee vissen verbonden door een lang lint van zwakke sterren: je hebt een donkere hemel nodig. Op sterrenkaarten heten ze Pisces."
+
+msgid "The Water Bearer"
+msgstr "De Waterman"
+
+msgid "A faint figure that pours water from a jar, a small Y of four stars. Star maps call it Aquarius."
+msgstr "Een zwakke figuur die water uit een kruik giet, een kleine Y van vier sterren. Op sterrenkaarten heet hij Aquarius."
+
+msgid "The Sea Goat"
+msgstr "De Steenbok"
+
+msgid "A big, faint triangle of stars, like a smile. Half goat, half fish: one of the oldest constellations. Star maps call it Capricornus."
+msgstr "Een grote, zwakke driehoek van sterren, als een glimlach. Half geit, half vis: een van de oudste sterrenbeelden. Op sterrenkaarten heet hij Capricornus."
+
+msgid "The Southern Cross"
+msgstr "Het Zuiderkruis"
+
+msgid "Four bright stars in a cross, the smallest of all the constellations. Its long bar points to the south pole of the sky. Star maps call it Crux."
+msgstr "Vier heldere sterren in een kruis, het kleinste van alle sterrenbeelden. De lange balk wijst naar de zuidpool van de hemel. Op sterrenkaarten heet het Crux."
+
+msgid "The Centaur"
+msgstr "De Centaur"
+
+msgid "Half man, half horse. Its two brightest stars, the Pointers, show the way to the Southern Cross. Star maps call it Centaurus."
+msgstr "Half mens, half paard. De twee helderste sterren, de Wijzers, wijzen de weg naar het Zuiderkruis. Op sterrenkaarten heet hij Centaurus."
+
+msgid "The Pleiades"
+msgstr "De Pleiaden"
+
+msgid "A tiny cluster of stars, like a small saucepan."
+msgstr "Een piepklein sterrenhoopje, als een kleine steelpan."
+
+msgid "A family of young blue stars born together. Most people count six of them: how many can you see?"
+msgstr "Een familie jonge blauwe sterren die samen geboren zijn. De meeste mensen tellen er zes: hoeveel zie jij er?"
+
+msgid "The Hyades"
+msgstr "De Hyaden"
+
+msgid "A V of stars around Aldebaran."
+msgstr "Een V van sterren rond Aldebaran."
+
+msgid "The closest cluster of stars to the Sun. It draws the head of the Bull. Aldebaran is not part of it: it is much closer."
+msgstr "De sterrenhoop die het dichtst bij de zon staat. Hij tekent de kop van de Stier. Aldebaran hoort er niet bij: die staat veel dichterbij."
+
+msgid "The Orion Nebula"
+msgstr "De Orionnevel"
+
+msgid "A small misty patch in Orion’s sword."
+msgstr "Een klein wazig vlekje in het zwaard van Orion."
+
+msgid "A cloud of gas where stars are being born right now. Binoculars show it well."
+msgstr "Een gaswolk waar op dit moment sterren worden geboren. Een verrekijker toont hem goed."
+
+msgid "The Andromeda Galaxy"
+msgstr "Het Andromedastelsel"
+
+msgid "A faint, long misty patch: it needs a dark sky."
+msgstr "Een zwak, langgerekt wazig vlekje: je hebt een donkere hemel nodig."
+
+msgid "One of the most distant things you can see without a telescope: another galaxy, with hundreds of billions of suns. Its light traveled two and a half million years."
+msgstr "Een van de verste dingen die je zonder telescoop kunt zien: een ander sterrenstelsel, met honderden miljarden zonnen. Het licht ervan reisde twee en een half miljoen jaar."
+
+msgid "The Milky Way"
+msgstr "De Melkweg"
+
+msgid "A pale band of light across the sky, far from the lamps."
+msgstr "Een bleke band van licht over de hemel, ver van de lampen."
+
+msgid "Our own galaxy, seen from the inside. Its glow is the light of billions of stars too far away to be seen one by one."
+msgstr "Ons eigen sterrenstelsel, van binnenuit gezien. De gloed is het licht van miljarden sterren die te ver zijn om één voor één te zien."
+
+msgid "The Summer Triangle"
+msgstr "De Zomerdriehoek"
+
+msgid "Three bright stars in a big triangle."
+msgstr "Drie heldere sterren in een grote driehoek."
+
+msgid "Vega, Deneb and Altair are the brightest stars of three constellations: the Lyre, the Swan and the Eagle."
+msgstr "Wega, Deneb en Altaïr zijn de helderste sterren van drie sterrenbeelden: de Lier, de Zwaan en de Arend."
+
+msgid "The Large Magellanic Cloud"
+msgstr "De Grote Magelhaense Wolk"
+
+msgid "A pale patch, like a piece torn off the Milky Way."
+msgstr "Een bleke vlek, als een stuk dat van de Melkweg is afgescheurd."
+
+msgid "A small galaxy that keeps ours company. It is named after Magellan, whose crew described it on their voyage around the world."
+msgstr "Een klein sterrenstelsel dat het onze gezelschap houdt. Het is genoemd naar Magelhaes, wiens bemanning het beschreef tijdens hun reis rond de wereld."
+
+msgid "The Quadrantids"
+msgstr "De Quadrantiden"
+
+msgid "Shooting stars, at their best tonight."
+msgstr "Vallende sterren, vanavond op hun best."
+
+msgid "Every year at the start of January, the Earth crosses a trail of dust. The shooting stars seem to come from a point near the Great Bear’s tail."
+msgstr "Elk jaar begin januari kruist de aarde een spoor van stof. De vallende sterren lijken te komen van een punt bij de staart van de Grote Beer."
+
+msgid "The Lyrids"
+msgstr "De Lyriden"
+
+msgid "Every year around April 22, the Earth crosses the dust left by a comet. The shooting stars seem to come from the Lyre."
+msgstr "Elk jaar rond 22 april kruist de aarde het stof dat een komeet achterliet. De vallende sterren lijken uit de Lier te komen."
+
+msgid "The Eta Aquariids"
+msgstr "De Eta Aquariden"
+
+msgid "Every year at the start of May, the Earth crosses dust left by Halley’s Comet. The shooting stars seem to come from the Water Bearer."
+msgstr "Elk jaar begin mei kruist de aarde stof van de komeet van Halley. De vallende sterren lijken uit de Waterman te komen."
+
+msgid "The Perseids"
+msgstr "De Perseïden"
+
+msgid "Every year around August 12, the Earth crosses the dust left by a comet. Each grain burns up in the air as a shooting star that seems to come from Perseus."
+msgstr "Elk jaar rond 12 augustus kruist de aarde het stof dat een komeet achterliet. Elk korreltje verbrandt in de lucht als een vallende ster die uit Perseus lijkt te komen."
+
+msgid "The Orionids"
+msgstr "De Orioniden"
+
+msgid "Every year around October 21, the Earth crosses dust left by Halley’s Comet. The shooting stars seem to come from Orion."
+msgstr "Elk jaar rond 21 oktober kruist de aarde stof van de komeet van Halley. De vallende sterren lijken uit Orion te komen."
+
+msgid "The Leonids"
+msgstr "De Leoniden"
+
+msgid "Every year around November 17, the Earth crosses the dust left by a comet. The shooting stars seem to come from the Lion."
+msgstr "Elk jaar rond 17 november kruist de aarde het stof dat een komeet achterliet. De vallende sterren lijken uit de Leeuw te komen."
+
+msgid "The Geminids"
+msgstr "De Geminiden"
+
+msgid "Every year around December 14, the Earth crosses the dust left by an asteroid. It is one of the richest showers of the year, and the shooting stars seem to come from the Twins."
+msgstr "Elk jaar rond 14 december kruist de aarde het stof dat een planetoïde achterliet. Het is een van de rijkste zwermen van het jaar, en de vallende sterren lijken uit de Tweelingen te komen."
+
+msgid "The Moon next to a planet"
+msgstr "De maan naast een planeet"
+
+msgid "The two brightest lights of the evening, side by side."
+msgstr "De twee helderste lichten van de avond, naast elkaar."
+
+msgid "The Moon goes around the sky in a month and passes each planet on its way. They only look close: the planet is more than a hundred times further away."
+msgstr "De maan gaat in een maand rond de hemel en passeert onderweg elke planeet. Ze lijken alleen dicht bij elkaar: de planeet staat meer dan honderd keer verder weg."

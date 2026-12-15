@@ -78,3 +78,30 @@ Recuperar. Em outro computador, o restic (https://restic.net) abre as
 cópias com a senha do backup (Central de controle, Proteja seus arquivos,
 Senha do backup):
 restic --repo "Sterenn backup" mount <uma pasta vazia>
+
+----
+
+BACK-UP VAN STERENN
+
+De map ‘Sterenn backup’ bevat de kopieën van de bestanden van een gezin,
+gemaakt door Sterenn OS (Bedieningspaneel, Je bestanden beschermen).
+Verwijder of verplaats haar niet: dan gaan de kopieën verloren.
+
+Om bestanden terug te halen: Bedieningspaneel, Je bestanden beschermen,
+Terughalen. Op een andere computer opent restic (https://restic.net) ze met
+het wachtwoord van de back-up (Bedieningspaneel, Je bestanden beschermen,
+Wachtwoord van de back-up):
+restic --repo "Sterenn backup" mount <een lege map>
+
+----
+
+KOPIA ZAPASOWA STERENN
+
+Folder „Sterenn backup” zawiera kopie plików rodziny, wykonane przez
+Sterenn OS (Centrum sterowania, Chroń swoje pliki). Nie usuwaj go i nie
+przenoś: kopie zostałyby utracone.
+
+Aby odzyskać pliki: Centrum sterowania, Chroń swoje pliki, Odzyskaj.
+Na innym komputerze restic (https://restic.net) otwiera je hasłem kopii
+zapasowej (Centrum sterowania, Chroń swoje pliki, Hasło kopii zapasowej):
+restic --repo "Sterenn backup" mount <pusty folder>

@@ -1,0 +1,73 @@
+title: Wspólny komputer
+nav: Wspólny komputer
+head: Wspólny komputer · Podręcznik Sterenn OS
+description: Konto dla każdej osoby w rodzinie, zmiana osoby bez zamykania sesji i folder Rodzina wspólny dla wszystkich kont.
+lead: Jedno konto na osobę: każdy znajduje własne pliki, tapetę i ustawienia, a dzieci własne zasady.
+
+## Konto dla każdej osoby {#accounts | Każdy ma konto}
+Daj każdej osobie własne konto, zamiast dzielić jedno. Pliki zostają oddzielone, a każde dziecko dostaje własne zasady.
+
+- **Rodzic** potrzebuje konta administratora: może instalować aplikacje, aktualizować komputer i zmieniać kontrolę rodzicielską. Konto utworzone przy instalacji Sterenn OS jest takim kontem.
+- **Inna osoba dorosła** dostaje konto standardowe albo konto administratora, jeśli też dba o komputer.
+- **Dziecko** dostaje konto dziecka, utworzone w Kontroli rodzicielskiej: zobacz [Dodaj konto dziecka](../parental/#add-child).
+
+Na końcu przewodnika Pierwsze kroki rodzic widzi okno **Kto używa tego komputera?**: dorośli i dzieci na jednej liście, z przyciskami **Dodaj osobę dorosłą** i **Dodaj dziecko…**.
+
+!shot parental-family | Okno Kto używa tego komputera? pokazuje Alexa, osobę dorosłą, i Léę, dziecko, z dziennymi limitami i przyciskiem Zmień…. Pod nimi są przyciski Dodaj osobę dorosłą i Dodaj dziecko…. | Kto używa tego komputera? na końcu przewodnika.
+
+## Dodaj osobę dorosłą {#add-adult}
+1. Otwórz **Ustawienia**, potem **System i konta**, potem **Użytkownicy**.
+2. Kliknij **Dodaj użytkownika**.
+3. Wpisz imię i nazwisko osoby oraz wybrane przez nią hasło. Nadaj kontu uprawnienia administratora tylko wtedy, gdy ta osoba dba o komputer.
+
+Potem ta osoba może w tym samym miejscu zmienić swoje hasło, a swój obrazek w [Centrum sterowania](../look/#picture).
+
+## Zmień lub zresetuj hasło {#password | Hasła}
+- **Twoje własne hasło**: otwórz **Ustawienia**, potem **System i konta**, potem **Użytkownicy**. Kliknij swoje imię, potem **Zmień hasło**.
+- **Ktoś zapomniał swojego**, dziecko lub dorosły: rodzic otwiera tę samą stronę na swoim koncie administratora, klika imię tej osoby, potem **Zmień hasło**, i wpisuje nowe.
+- **Zapomniane jest twoje hasło, a nikt inny nie jest administratorem**: nowe ustawia się z pendrive’a, zobacz [Nie pamiętasz hasła](#forgot-password). Druga dorosła osoba z kontem administratora pozwala tego uniknąć.
+
+> warn: **Hasło dysku.** Jeśli dysk jest zaszyfrowany, przed uruchomieniem Sterenn OS pojawia się prośba o hasło. Nikt nie odzyska go po zgubieniu: zapisz je i trzymaj w bezpiecznym miejscu.
+
+## Nie pamiętasz hasła {#forgot-password | Zapomniane hasło}
+Gdy nikt inny nie jest administratorem, nowe hasło ustawia się z pendrive’a, z którego zainstalowano Sterenn OS, albo z nowego: zobacz [instrukcję instalacji](../../install/). Jeśli dysk jest zaszyfrowany, potrzebne jest jego hasło.
+
+1. Podłącz pendrive i uruchom z niego komputer, jak przy instalacji.
+2. Gdy pojawi się pulpit Sterenn OS, a twoja klawiatura nie jest amerykańska, najpierw dodaj jej układ: zobacz [Zmień układ klawiatury](../look/#keyboard-layout). Potem otwórz **Terminal** skrótem [[Ctrl]] + [[Alt]] + [[T]]. Wpisz `sterenn-reset-password` i naciśnij [[Enter]].
+3. Wpisz hasło dysku, jeśli pojawi się prośba. Wybierz swoje konto, potem dwa razy wpisz nowe hasło.
+4. Uruchom komputer ponownie i wyjmij pendrive. Zaloguj się nowym hasłem.
+
+> warn: **Dziecko mogłoby zrobić to samo.** Każdy, kto uruchomi komputer z pendrive’a, może ustawić nowe hasło. Ustaw hasło w BIOS-ie (UEFI) i wyłącz uruchamianie z USB: zobacz [Kontrola rodzicielska: czego nie zatrzyma](../parental/#limits).
+
+## Zmień osobę bez zamykania sesji {#switch-user | Zmiana osoby}
+Ktoś inny może korzystać z komputera, a twoje aplikacje zostają otwarte.
+
+1. Kliknij przycisk zasilania po prawej stronie panelu, potem **Przełącz użytkownika**. Albo naciśnij [[Super]] + [[Ctrl]] + [[Esc]].
+2. Twoja sesja się blokuje, a ekran logowania otwiera się dla drugiej osoby.
+3. Aby wrócić, wybierz swoje konto na ekranie logowania i wpisz hasło.
+
+!shot switch-user-login | Ekran logowania, gdy sesja Alexa zostaje otwarta: zegar, pole hasła Alexa, wiersz mówiący, że sesja jest już otwarta, i konta Alex i Tom. | Ekran logowania, gdy sesja zostaje otwarta.
+
+Gdy sesja jest otwarta, ekran logowania nie wyłącza ani nie uruchamia ponownie komputera, żeby nie przepadła niezapisana praca: najpierw wróć do sesji.
+
+## Udostępniaj pliki w folderze Rodzina {#family-folder | Folder Rodzina}
+Gdy komputer ma dwa konta, aplikacja **Pliki** pokazuje na pasku bocznym folder **Rodzina**, ten sam dla każdego konta. Zdjęcia, zadania domowe czy listę zakupów, które się tam włoży, każdy może otworzyć i zmienić.
+
+!shot family-folder | Pliki, w folderze Rodzina: foldery Holidays i Recipes oraz lista zakupów. | Folder Rodzina w aplikacji Pliki.
+
+- Dziecko, któremu rodzic wyłączył **Folder Rodzina** w Kontroli rodzicielskiej, może tylko otwierać jego pliki.
+- **Chroń swoje pliki** w **Centrum sterowania** przechowuje kopię każdego konta i folderu Rodzina na dysku USB.
+
+> note: **Dobrze wiedzieć.** Folder Rodzina pojawia się od następnego logowania po dodaniu drugiego konta.
+
+## Zostaw liścik na tablicy rodzinnej {#family-board | Tablica rodzinna}
+**Tablica rodzinna** w bibliotece aplikacji pozwala zostawić kilka słów jednej osobie albo całej rodzinie. Liścik pojawia się, gdy ta osoba się zaloguje, zostaje na tablicy przez tydzień i znika po przeczytaniu: autor widzi wtedy, kto go przeczytał.
+
+- Liściki nigdy nie opuszczają komputera, a rodzice nie czytają liścików między innymi kontami.
+- Wyłącz **Otwieraj tablicę, gdy się loguję**, aby zamiast tego dostać powiadomienie.
+- Dziecko, któremu rodzic wyłączył **Tablica rodzinna** w Kontroli rodzicielskiej, nie dostaje ani nie zostawia liścików.
+
+related:
+- [Kontrola rodzicielska](../parental/)
+- [Chroń swoje pliki](../files/#backup)
+- [Zablokuj, uruchom ponownie lub wyłącz](../start/#power)

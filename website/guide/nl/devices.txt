@@ -1,0 +1,89 @@
+title: Apparaten
+nav: Apparaten
+head: Apparaten · Handleiding van Sterenn OS
+description: Printers en scanners, telefoons, wifi, geluid, Bluetooth, schermen, tekentabletten, de batterij, de naam van de computer en grafische kaarten van NVIDIA.
+lead: De meeste apparaten werken zodra ze aangesloten zijn. Deze pagina laat zien waar je ze instelt.
+
+## Printen en scannen {#printers | Printen en scannen}
+De meeste printers hebben niets nodig: zet de jouwe aan en hij verschijnt vanzelf in het printvenster van elke app, of hij nu met USB is aangesloten of op dezelfde wifi zit als de computer.
+
+1. Zet de printer aan.
+2. Kies in een willekeurige app **Afdrukken** en dan de printer.
+3. Staat hij er niet bij? Open het **Bedieningspaneel**, dan **Afdrukken en scannen** onder **Apparaten**, en klik op **Toevoegen of instellen** om hem met de hand toe te voegen of zijn instellingen te wijzigen.
+
+!shot print | Afdrukken en scannen: nog geen printer toegevoegd, de knoppen Toevoegen of instellen en Scannen, en dan drie stappen om te printen. | Afdrukken en scannen, in het Bedieningspaneel.
+
+Klik om te scannen op **Scannen** op dezelfde pagina, of open **Documentscanner**: die vindt de scanners op het netwerk en de scanners die met USB zijn aangesloten.
+
+## Je telefoon {#phone | Je telefoon}
+Foto’s van de telefoon naar de computer, bestanden heen en terug, en de meldingen van de telefoon op het scherm: open het **Bedieningspaneel**, dan **Je telefoon** onder **Apparaten**, en kies Android of iPhone.
+
+- **Een Android-telefoon** koppel je één keer, via de wifi, met de gratis app KDE Connect: scan de code die de pagina toont om hem te installeren en open hem op de telefoon. Klik op de computer op **Koppelen…** naast de telefoon en controleer dan of beide schermen dezelfde code tonen. Eenmaal gekoppeld opent de pagina de foto’s van de telefoon in **Bestanden**, stuurt ze er bestanden naartoe en toont ze de meldingen ervan op de computer, waar je op berichten kunt antwoorden.
+- **Een iPhone** stuurt foto’s en bestanden met LocalSend, dat al geïnstalleerd is: scan de code om de gratis app op de iPhone te installeren en open hem dan op allebei, op dezelfde wifi. De foto’s komen aan in **Downloads**. Een iPhone houdt zijn meldingen voor zichzelf.
+- **Met een kabel**, elke telefoon: ontgrendel hem en sta toegang tot zijn bestanden toe, of tik op een iPhone op Vertrouw. Hij verschijnt in de zijbalk van **Bestanden**: de foto’s staan in de map **DCIM**.
+
+!shot phone | Je telefoon: een Pixel 8, gekoppeld en verbonden, met zijn batterij, en dan zijn foto’s, bestanden ernaartoe sturen en zijn meldingen. | Je telefoon, in het Bedieningspaneel.
+
+Elk account koppelt zijn eigen telefoons. Een ouder kan dit voor een kind uitzetten: zie [De apps kiezen](../parental/#apps).
+
+## Wifi, geluid en Bluetooth {#wifi | Wifi, geluid, Bluetooth}
+Klik op de pictogrammen rechts in het paneel: het netwerk om met een wifi te verbinden, de luidspreker voor het volume en de uitvoer, Bluetooth om een koptelefoon of een muis te koppelen. Al het andere staat in **Instellingen**, onder **Netwerk en wifi**, **Geluid** en **Bluetooth**.
+
+## Beeldschermen {#displays | Beeldschermen}
+Een tweede scherm of een beamer werkt zodra hij aangesloten is. Open **Instellingen** en dan **Beeldschermen** om hem te plaatsen, of om de resolutie of de grootte van alles te wijzigen. **Nachtlichtbeheer** geeft het scherm ’s avonds warmere kleuren.
+
+## Tekentabletten {#drawing-tablets | Tekentabletten}
+De meeste tekentabletten werken zodra ze aangesloten zijn: de pen beweegt de aanwijzer, en harder drukken tekent een dikkere lijn in Krita of GIMP. Met meerdere schermen kies je in **Instellingen**, onder **Invoerapparaten**, het scherm dat de pen bestrijkt.
+
+Installeer OpenTabletDriver om de knoppen van de pen en het tablet in te stellen, of voor een tablet dat Linux niet kent:
+
+1. Open het **Bedieningspaneel** en dan **Tekentablet** onder **Apparaten**: het verschijnt zodra er een tablet is aangesloten.
+2. Klik naast OpenTabletDriver op **Installeren** en typ dan het wachtwoord van een beheerder.
+3. Open **OpenTabletDriver**, kies het deel van het tablet waarop je tekent, het scherm dat het bestrijkt en wat elke knop doet, en klik dan op **Opslaan**.
+
+Het werkt in elk account, ook dat van de kinderen, en elk account houdt zijn eigen instellingen. Het vervangt het eigen stuurprogramma van Linux: **Verwijderen**, op dezelfde pagina, geeft het tablet daaraan terug.
+
+## Spaar de batterij {#battery | Batterij}
+Een laptop die de hele dag aan de stroom hangt, houdt zijn batterij langer goed als hij niet tot 100 % oplaadt.
+
+1. Open het **Bedieningspaneel** en dan **Spaar de batterij** onder **Apparaten**.
+2. Zet **Laadlimiet van de batterij** aan: het opladen stopt bij 80 %.
+
+Zet het uit voor een reis, zodat de batterij helemaal oplaadt, en weer aan als je terug bent. De wijziging werkt meteen en blijft na een herstart.
+
+## De computer hernoemen {#computer-name | De naam van de computer}
+Andere apparaten zien de computer onder zijn naam, op het netwerk en in Bluetooth: eerst **sterenn**.
+
+1. Open het **Bedieningspaneel**: de naam van de computer staat bovenaan **Je computer**.
+2. Klik op **Hernoemen…**, typ de naam die je wilt en klik dan op **Opslaan**.
+
+!shot computer-name | Je computer, met het venster om de computer te hernoemen erboven: een nieuwe naam getypt, en wat eronder bewaard wordt. | De computer hernoemen, bovenaan Je computer.
+
+Spaties en accenten worden wat een netwerk accepteert: *Léa’s laptop* wordt `Leas-laptop`.
+
+**Wat erin zit**, op **Je computer**, toont waaruit de computer bestaat. Op een laptop van ASUS biedt het ook **ROG Control Center** aan, dat de ventilatoren, de verlichting van het toetsenbord en de prestaties instelt: klik op **Installeren** naast het model en typ het wachtwoord van een beheerder, klik dan op **Openen**.
+
+## Grafische kaarten van NVIDIA {#nvidia | NVIDIA}
+Met een kaart van NVIDIA draaien games en grafische apps beter met het eigen stuurprogramma van NVIDIA, dat met de NVIDIA-editie van Sterenn OS komt.
+
+1. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Apparaten**, en klik op **Gebruiken**. De NVIDIA-editie wordt op de achtergrond gedownload. Je bestanden en apps blijven zoals ze zijn.
+2. Herstart als het klaar is.
+3. Gebruikt de computer Secure Boot, dan vraagt de pagina daarna om het stuurprogramma één keer toe te staan: klik op **Toestaan** en herstart. Kies op het blauwe scherm **Enroll MOK**, dan **Continue** en **Yes**, typ `sterennos` en kies **Reboot**.
+
+Het toetsenbord van het blauwe scherm staat misschien in QWERTY. Dit wordt maar één keer gevraagd: daarna komt het stuurprogramma met elke nieuwe versie mee.
+
+::: expert
+```
+ujust toggle-battery-limit        # opladen stoppen bij 80 %, of niet
+ujust enroll-secure-boot-key      # NVIDIA met Secure Boot: de sleutel van het stuurprogramma registreren
+ujust update-firmware             # firmware-updates
+ujust install-opentabletdriver    # OpenTabletDriver, voor elk account
+ujust install-asus                # laptops van ASUS: ROG Control Center
+kdeconnect-cli --list-devices     # telefoons die KDE Connect ziet
+hostnamectl hostname NAAM         # de computer hernoemen
+```
+:::
+
+related:
+- [Updates voor apparaten](../updates/#devices)
+- [Uiterlijk, taal en toetsenbord](../look/)

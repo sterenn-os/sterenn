@@ -19,12 +19,16 @@
     <description xml:lang="de">Die Dateien aller Konten messen</description>
     <description xml:lang="es">Medir los archivos de cada cuenta</description>
     <description xml:lang="it">Misurare i file di ogni account</description>
+    <description xml:lang="nl">De bestanden van elk account meten</description>
+    <description xml:lang="pl">Zmierz pliki wszystkich kont</description>
     <description xml:lang="pt_BR">Medir os arquivos de cada conta</description>
     <message>An administrator's password is required to measure the files of every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mesurer les fichiers de chaque compte</message>
     <message xml:lang="de">Zum Messen der Dateien aller Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para medir los archivos de cada cuenta</message>
     <message xml:lang="it">Serve la password di un amministratore per misurare i file di ogni account</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om de bestanden van elk account te meten</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zmierzyć pliki wszystkich kont</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para medir os arquivos de cada conta</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -41,12 +45,16 @@
     <description xml:lang="de">Die Familiensicherung einrichten</description>
     <description xml:lang="es">Configurar la copia de seguridad de la familia</description>
     <description xml:lang="it">Configurare il backup della famiglia</description>
+    <description xml:lang="nl">De gezinsback-up instellen</description>
+    <description xml:lang="pl">Skonfiguruj rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Configurar o backup da família</description>
     <message>An administrator's password is required to set up the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour mettre en place la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Einrichten der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para configurar la copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per configurare il backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om de gezinsback-up in te stellen</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby skonfigurować rodzinną kopię zapasową</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para configurar o backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -63,12 +71,16 @@
     <description xml:lang="de">Ändern, wer in der Familiensicherung ist</description>
     <description xml:lang="es">Cambiar quién entra en la copia de seguridad de la familia</description>
     <description xml:lang="it">Cambiare chi è nel backup della famiglia</description>
+    <description xml:lang="nl">Wijzigen wie in de gezinsback-up zit</description>
+    <description xml:lang="pl">Zmień, kto jest w rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Mudar quem entra no backup da família</description>
     <message>An administrator's password is required to change who is in the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer qui est dans la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Ändern, wer in der Familiensicherung ist, ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar quién entra en la copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per cambiare chi è nel backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om te wijzigen wie in de gezinsback-up zit</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zmienić, kto jest w rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para mudar quem entra no backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -85,12 +97,16 @@
     <description xml:lang="de">Das Passwort der Familiensicherung anzeigen</description>
     <description xml:lang="es">Mostrar la contraseña de la copia de seguridad de la familia</description>
     <description xml:lang="it">Mostrare la password del backup della famiglia</description>
+    <description xml:lang="nl">Het wachtwoord van de gezinsback-up tonen</description>
+    <description xml:lang="pl">Pokaż hasło rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Mostrar a senha do backup da família</description>
     <message>An administrator's password is required to show the password of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour afficher le mot de passe de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Anzeigen des Passworts der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para mostrar la contraseña de la copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per mostrare la password del backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om het wachtwoord van de gezinsback-up te tonen</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby pokazać hasło rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para mostrar a senha do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -107,12 +123,16 @@
     <description xml:lang="de">Die Familiensicherung starten</description>
     <description xml:lang="es">Iniciar la copia de seguridad de la familia</description>
     <description xml:lang="it">Avviare il backup della famiglia</description>
+    <description xml:lang="nl">De gezinsback-up starten</description>
+    <description xml:lang="pl">Uruchom rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Iniciar o backup da família</description>
     <message>An administrator's password is required to start a copy of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour lancer une copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Starten einer Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para iniciar una copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per avviare una copia del backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om een kopie van de gezinsback-up te starten</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby uruchomić kopię w rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para iniciar uma cópia do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -129,12 +149,16 @@
     <description xml:lang="de">Die Familiensicherung anhalten</description>
     <description xml:lang="es">Detener la copia de seguridad de la familia</description>
     <description xml:lang="it">Fermare il backup della famiglia</description>
+    <description xml:lang="nl">De gezinsback-up stoppen</description>
+    <description xml:lang="pl">Zatrzymaj rodzinną kopię zapasową</description>
     <description xml:lang="pt_BR">Parar o backup da família</description>
     <message>An administrator's password is required to stop the copy of the family backup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour arrêter la copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Anhalten der Kopie der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para detener la copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per fermare la copia del backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om de kopie van de gezinsback-up te stoppen</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zatrzymać kopiowanie rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para parar a cópia do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -151,12 +175,16 @@
     <description xml:lang="de">Die Familiensicherung neu beginnen</description>
     <description xml:lang="es">Empezar de nuevo la copia de seguridad de la familia</description>
     <description xml:lang="it">Ricominciare il backup della famiglia</description>
+    <description xml:lang="nl">De gezinsback-up opnieuw beginnen</description>
+    <description xml:lang="pl">Zacznij rodzinną kopię zapasową od nowa</description>
     <description xml:lang="pt_BR">Recomeçar o backup da família</description>
     <message>An administrator's password is required to start the family backup again</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour recommencer la sauvegarde de la famille</message>
     <message xml:lang="de">Zum Neubeginn der Familiensicherung ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para empezar de nuevo la copia de seguridad de la familia</message>
     <message xml:lang="it">Serve la password di un amministratore per ricominciare il backup della famiglia</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om de gezinsback-up opnieuw te beginnen</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zacząć rodzinną kopię zapasową od nowa</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para recomeçar o backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -173,12 +201,16 @@
     <description xml:lang="de">Die Kopien der Familiensicherung auflisten</description>
     <description xml:lang="es">Listar las copias de seguridad de la familia</description>
     <description xml:lang="it">Elencare le copie del backup della famiglia</description>
+    <description xml:lang="nl">De kopieën van de gezinsback-up weergeven</description>
+    <description xml:lang="pl">Wyświetl kopie z rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Listar as cópias do backup da família</description>
     <message>List the copies of the family backup</message>
     <message xml:lang="fr">Lister les copies de la sauvegarde de la famille</message>
     <message xml:lang="de">Die Kopien der Familiensicherung auflisten</message>
     <message xml:lang="es">Listar las copias de seguridad de la familia</message>
     <message xml:lang="it">Elencare le copie del backup della famiglia</message>
+    <message xml:lang="nl">De kopieën van de gezinsback-up weergeven</message>
+    <message xml:lang="pl">Wyświetl kopie z rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">Listar as cópias do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -195,12 +227,16 @@
     <description xml:lang="de">Eine Kopie der Familiensicherung öffnen</description>
     <description xml:lang="es">Abrir una copia de seguridad de la familia</description>
     <description xml:lang="it">Aprire una copia del backup della famiglia</description>
+    <description xml:lang="nl">Een kopie van de gezinsback-up openen</description>
+    <description xml:lang="pl">Otwórz kopię z rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Abrir uma cópia do backup da família</description>
     <message>Open a copy of the family backup</message>
     <message xml:lang="fr">Ouvrir une copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Eine Kopie der Familiensicherung öffnen</message>
     <message xml:lang="es">Abrir una copia de seguridad de la familia</message>
     <message xml:lang="it">Aprire una copia del backup della famiglia</message>
+    <message xml:lang="nl">Een kopie van de gezinsback-up openen</message>
+    <message xml:lang="pl">Otwórz kopię z rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">Abrir uma cópia do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -217,12 +253,16 @@
     <description xml:lang="de">Eine Kopie der Familiensicherung schließen</description>
     <description xml:lang="es">Cerrar una copia de seguridad de la familia</description>
     <description xml:lang="it">Chiudere una copia del backup della famiglia</description>
+    <description xml:lang="nl">Een kopie van de gezinsback-up sluiten</description>
+    <description xml:lang="pl">Zamknij kopię z rodzinnej kopii zapasowej</description>
     <description xml:lang="pt_BR">Fechar uma cópia do backup da família</description>
     <message>Close a copy of the family backup</message>
     <message xml:lang="fr">Fermer une copie de la sauvegarde de la famille</message>
     <message xml:lang="de">Eine Kopie der Familiensicherung schließen</message>
     <message xml:lang="es">Cerrar una copia de seguridad de la familia</message>
     <message xml:lang="it">Chiudere una copia del backup della famiglia</message>
+    <message xml:lang="nl">Een kopie van de gezinsback-up sluiten</message>
+    <message xml:lang="pl">Zamknij kopię z rodzinnej kopii zapasowej</message>
     <message xml:lang="pt_BR">Fechar uma cópia do backup da família</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>

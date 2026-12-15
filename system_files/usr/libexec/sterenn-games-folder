@@ -26,6 +26,8 @@ make_folder() {
         de*) name=Spiele ;;
         es*) name=Juegos ;;
         it*) name=Giochi ;;
+        nl*) name=Spellen ;;
+        pl*) name=Gry ;;
         pt*) name=Jogos ;;
         *) name=Games ;;
     esac

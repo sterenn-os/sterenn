@@ -2,7 +2,11 @@
 // (its picture, title, two sentences and credit, and Set as wallpaper), the
 // album, and the settings.
 
-use crate::{App, Message, PER_PAGE, Page, capsule_data, date_words, i18n::tr, style};
+use crate::{
+    App, Message, PER_PAGE, Page, capsule_data, date_words,
+    i18n::{tr, tr_n},
+    style,
+};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
@@ -18,7 +22,7 @@ pub const TEXTS: &[&str] = &[
     "{date}. Your album is complete.",
     "A picture of space each day you sign in.",
     "This is your wallpaper.",
-    "1 capsule out of {total}. A new one each day you sign in.",
+    "{count} capsule out of {total}. A new one each day you sign in.",
     "{count} capsules out of {total}. A new one each day you sign in.",
     "{total} capsules. Your album is complete.",
     "More recent capsules",
@@ -219,11 +223,13 @@ pub fn album(app: &App) -> Element<'_, Message> {
     let total = all.len();
     let count = if app.days.len() >= total {
         tr("{total} capsules. Your album is complete.").to_owned()
-    } else if received == 1 {
-        tr("1 capsule out of {total}. A new one each day you sign in.").to_owned()
     } else {
-        tr("{count} capsules out of {total}. A new one each day you sign in.")
-            .replace("{count}", &received.to_string())
+        tr_n(
+            "{count} capsule out of {total}. A new one each day you sign in.",
+            "{count} capsules out of {total}. A new one each day you sign in.",
+            received as u64,
+        )
+        .replace("{count}", &received.to_string())
     }
     .replace("{total}", &total.to_string());
     // Past twelve: the pages, as the sky's hours
