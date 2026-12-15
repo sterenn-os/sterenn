@@ -3254,3 +3254,57 @@ msgstr ""
 
 msgid "own|A picture of space each day you sign in."
 msgstr ""
+
+msgid "Switch user"
+msgstr ""
+
+msgid "This session stays open"
+msgstr ""
+
+msgid "Power off or restart…"
+msgstr ""
+
+msgid "The computer asks you to confirm first"
+msgstr ""
+
+msgid "Log out…"
+msgstr ""
+
+msgid "Closes your apps and your session"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Ask for more time…"
+msgstr ""
+
+msgid "A parent confirms with their code or password"
+msgstr ""
+
+msgid "{} {} to choose, {} to open"
+msgstr ""
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr ""
+
+msgid "lock, padlock, away"
+msgstr ""
+
+msgid "switch user, other account, another person, change account"
+msgstr ""
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr ""
+
+msgid "log out, sign out, close the session"
+msgstr ""
+
+msgid "sleep, suspend, standby, pause"
+msgstr ""
+
+msgid "shortcuts, keys, keyboard"
+msgstr ""
+
+msgid "more time, screen time, extra time, ask"
+msgstr ""

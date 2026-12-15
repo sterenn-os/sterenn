@@ -52,6 +52,7 @@ mod tools_menu;
 mod tools_phone;
 mod tools_picture;
 mod tools_remote;
+mod tools_start;
 mod tools_status;
 mod tools_view;
 mod transfer;
@@ -157,6 +158,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         sorted.extend(tool_steps::texts());
         sorted.extend(tools_backup::texts());
         sorted.extend(tools_remote::texts());
+        sorted.extend(quick::words());
         sorted.sort_unstable();
         sorted.dedup();
         let checked = i18n::check(&i18n::TOOLS, &sorted);
@@ -185,37 +187,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let settings = Settings::default()
         .size(cosmic::iced::Size::new(1000.0, 760.0))
         .size_limits(Limits::NONE.min_width(520.0).min_height(480.0));
-    cosmic::app::run::<App>(settings, first_tool(&args))?;
+    cosmic::app::run::<App>(settings, tools_start::from_args(&args))?;
     Ok(())
-}
-
-/// The tool the window opens on (None: Your computer), from its options
-fn first_tool(args: &[String]) -> Option<Tool> {
-    // Run as /usr/libexec/sterenn-updates (a link): Update
-    if args
-        .first()
-        .is_some_and(|name| name.ends_with("sterenn-updates"))
-    {
-        return Some(Tool::Update);
-    }
-    let options = &args[1..];
-    if let Some(name) = options
-        .iter()
-        .position(|arg| arg == "--tool")
-        .and_then(|at| options.get(at + 1))
-    {
-        // (Parental controls is an app of its own, not a page)
-        return Tool::ALL
-            .into_iter()
-            .find(|tool| tool.name() == name && *tool != Tool::Parental);
-    }
-    // The Updates launcher's option, and the tour's "Bring your things"
-    // (Change computers, choosing a settings file: more.rs)
-    options.iter().find_map(|arg| match arg.as_str() {
-        "--updates" => Some(Tool::Update),
-        "--restore" => Some(Tool::Transfer),
-        _ => None,
-    })
 }
 
 #[derive(Clone, Debug)]
@@ -717,7 +690,7 @@ fn more_part(tool: Tool) -> more::Part {
 
 impl Application for App {
     type Executor = executor::Default;
-    type Flags = Option<Tool>;
+    type Flags = tools_start::Start;
     type Message = Message;
     const APP_ID: &'static str = "io.github.sterenn_os.Tools";
 
@@ -764,10 +737,10 @@ impl Application for App {
         }
     }
 
-    fn init(core: Core, first: Option<Tool>) -> (Self, Task<Message>) {
+    fn init(core: Core, start: tools_start::Start) -> (Self, Task<Message>) {
         // A child's window opens on Make it yours: the other pages are
         // mostly the parents' (and For experienced users is not there)
-        let first = match first {
+        let first = match start.tool {
             Some(tool) if tools_account::offered(tool) => Some(tool),
             _ if tools_account::child() => Some(Tool::Look),
             _ => None,
@@ -837,6 +810,10 @@ impl Application for App {
                 picture_task.map(|action| action.map(Message::Picture)),
                 backup_task.map(|action| action.map(Message::Backup)),
                 remote_task.map(|action| action.map(Message::Remote)),
+                // (what the quick menu found inside a page: tools_start.rs)
+                start.then.map_or_else(Task::none, |then| {
+                    cosmic::task::message(cosmic::Action::App(Message::Overview(then)))
+                }),
             ]),
         )
     }

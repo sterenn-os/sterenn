@@ -4,11 +4,19 @@
 // elsewhere closes it. It opens the tools themselves (tools.rs), so they
 // stay in one place. The keyboard is in the search: the arrows pick an
 // entry, Enter runs it, and so does Space while nothing is typed.
+//
+// Typed words find the menu's own actions, then what Control Center's
+// search finds (its tools, the settings inside them, the pages of COSMIC
+// Settings: overview_search.rs), and last, always, the same words in the
+// guide. A child's menu has its own rows (Ask for more time, Make it yours).
 
-use crate::common::{dim_caption, row_title, spawn, tool_icon};
+use crate::common::{dim_caption, fill, row_title, spawn, tool_icon};
 use crate::i18n::tr;
-use crate::{TOUR, Tool};
+use crate::overview::Found;
+use crate::tools_start::{NAME_OPTION, apps_option};
+use crate::{PARENTAL, TOUR, Tool};
 use cosmic::app::{Core, Settings, Task};
+use cosmic::cosmic_theme;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use cosmic::iced::keyboard::{self, Key, key::Named};
 use cosmic::iced::{Alignment, Event, Length, Subscription, event, window};
@@ -16,6 +24,8 @@ use cosmic::widget::{self, text};
 use cosmic::{Application, ApplicationExt, Apply, Element, executor, theme};
 
 const TOOLS: &str = "/usr/libexec/sterenn-tools";
+/// Locks this session and shows a login screen for another account
+const SWITCH_USER: &str = "/usr/libexec/sterenn-switch-user";
 
 pub const TEXTS: &[&str] = &[
     "Quick menu",
@@ -27,56 +37,130 @@ pub const TEXTS: &[&str] = &[
     "Every key on one page",
     "Lock the screen",
     "Your windows stay open",
+    "Switch user",
+    "This session stays open",
+    "Power off or restart…",
+    "The computer asks you to confirm first",
+    "Log out…",
+    "Closes your apps and your session",
+    "Sleep",
+    "Ask for more time…",
+    "A parent confirms with their code or password",
     "Open Control Center",
     "Control Center",
     "Nothing found.",
     "Shift",
     "Escape",
+    "Enter",
+    "{} {} to choose, {} to open",
 ];
 
 /// What the menu offers
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Entry {
     Screenshot,
-    Shortcuts,
     Lock,
-    Tool(Tool),
+    SwitchUser,
+    Power,
+    LogOut,
+    Sleep,
+    Shortcuts,
+    /// A child's "Ask for more time", while their session has an end
+    MoreTime,
+    /// A tool of Control Center, or what its search found
+    Found(Found),
+    /// The words typed, in the guide
+    Guide,
 }
 
-/// The entries, in order: first what happens right away, then the tools
-const ENTRIES: &[Entry] = &[
-    Entry::Screenshot,
-    Entry::Shortcuts,
-    Entry::Lock,
-    Entry::Tool(Tool::Update),
-    Entry::Tool(Tool::Apps),
-    Entry::Tool(Tool::WebApps),
-    Entry::Tool(Tool::Backup),
-    Entry::Tool(Tool::Help),
+/// The actions, in order, each with words that also find it (besides its
+/// title, in the window's language and in English)
+const ACTIONS: &[(Entry, &str)] = &[
+    (
+        Entry::Screenshot,
+        "screenshot, screen capture, print screen, picture of the screen",
+    ),
+    (Entry::Lock, "lock, padlock, away"),
+    (
+        Entry::SwitchUser,
+        "switch user, other account, another person, change account",
+    ),
+    (
+        Entry::Power,
+        "power off, shut down, turn off, restart, reboot",
+    ),
+    (Entry::LogOut, "log out, sign out, close the session"),
+    (Entry::Sleep, "sleep, suspend, standby, pause"),
+    (Entry::Shortcuts, "shortcuts, keys, keyboard"),
+    (Entry::MoreTime, "more time, screen time, extra time, ask"),
 ];
 
+/// The actions' words, for the translation check (tools.rs)
+pub fn words() -> Vec<&'static str> {
+    ACTIONS.iter().map(|(_, words)| *words).collect()
+}
+
+/// At most this many rows found, then the guide's: the window does not
+/// scroll
+const FOUND: usize = 7;
+
+/// The rows before anything is typed: first what happens right away, then
+/// Control Center's tools. A child gets Make it yours in place of Update
+/// and Parental controls, and Ask for more time when the day has an end.
+fn first_rows(child: bool, more_time: bool) -> Vec<Entry> {
+    let tool = |tool| Entry::Found(Found::Tool(tool));
+    if child {
+        let mut rows = vec![Entry::Screenshot, Entry::Lock];
+        if more_time {
+            rows.push(Entry::MoreTime);
+        }
+        rows.extend([
+            Entry::SwitchUser,
+            Entry::Power,
+            tool(Tool::Apps),
+            tool(Tool::Look),
+            tool(Tool::Help),
+        ]);
+        rows
+    } else {
+        vec![
+            Entry::Screenshot,
+            Entry::Lock,
+            Entry::SwitchUser,
+            Entry::Power,
+            tool(Tool::Apps),
+            tool(Tool::Update),
+            tool(Tool::Parental),
+            tool(Tool::Help),
+        ]
+    }
+}
+
+/// Whether this child's session has an end: a daily time or bedtime
+fn has_an_end() -> bool {
+    std::env::var("USER")
+        .ok()
+        .and_then(|user| sterenn_apps::parental_rules::Rules::load(&user))
+        .is_some_and(|rules| rules.limit_enabled || rules.bedtime_enabled)
+}
+
 impl Entry {
-    /// Its title, its caption, its symbol and its shortcut
-    fn texts(
+    /// An action's title, caption, symbol and shortcut, in English (None:
+    /// a row found, the guide's)
+    fn own(
         self,
-    ) -> (
+    ) -> Option<(
         &'static str,
         &'static str,
         &'static str,
         Option<&'static str>,
-    ) {
-        match self {
+    )> {
+        Some(match self {
             Entry::Screenshot => (
                 "Take a screenshot",
                 "The whole screen, a window or an area",
                 "camera-photo-symbolic",
                 Some("Super + Shift + S"),
-            ),
-            Entry::Shortcuts => (
-                "See the keyboard shortcuts",
-                "Every key on one page",
-                "input-keyboard-symbolic",
-                Some("Super + F1"),
             ),
             Entry::Lock => (
                 "Lock the screen",
@@ -84,26 +168,137 @@ impl Entry {
                 "system-lock-screen-symbolic",
                 Some("Super + Escape"),
             ),
-            Entry::Tool(tool) => {
+            Entry::SwitchUser => (
+                "Switch user",
+                "This session stays open",
+                "system-users-symbolic",
+                Some("Super + Ctrl + Escape"),
+            ),
+            Entry::Power => (
+                "Power off or restart…",
+                "The computer asks you to confirm first",
+                "system-shutdown-symbolic",
+                None,
+            ),
+            Entry::LogOut => (
+                "Log out…",
+                "Closes your apps and your session",
+                "system-log-out-symbolic",
+                None,
+            ),
+            Entry::Sleep => (
+                "Sleep",
+                "Your windows stay open",
+                "system-suspend-symbolic",
+                None,
+            ),
+            Entry::Shortcuts => (
+                "See the keyboard shortcuts",
+                "Every key on one page",
+                "input-keyboard-symbolic",
+                Some("Super + F1"),
+            ),
+            Entry::MoreTime => (
+                "Ask for more time…",
+                "A parent confirms with their code or password",
+                "preferences-system-time-symbolic",
+                None,
+            ),
+            Entry::Found(_) | Entry::Guide => return None,
+        })
+    }
+
+    /// Its title, its caption, its symbol (a tool's own: true) and its
+    /// shortcut, in the window's language
+    fn texts(self, query: &str) -> (String, String, &'static str, bool, Option<&'static str>) {
+        if let Some((title, caption, icon, keys)) = self.own() {
+            return (tr_owned(title), tr_owned(caption), icon, true, keys);
+        }
+        match self {
+            // (a tool says what it holds, as on its row in Control Center)
+            Entry::Found(Found::Tool(tool)) => {
                 let (title, _, caption) = tool.texts();
-                (title, caption, tool.icon(), None)
+                (tr_owned(title), tr_owned(caption), tool.icon(), true, None)
             }
+            Entry::Found(found) => {
+                let (icon, ours, title, caption) = found.texts();
+                (title.to_owned(), caption, icon, ours, None)
+            }
+            _ => (
+                fill(tr("Search “{}” in the guide"), query.trim()),
+                tr_owned("Opens the Sterenn OS guide"),
+                "system-search-symbolic",
+                false,
+                None,
+            ),
         }
     }
 
-    fn run(self) {
+    fn run(self, query: &str) {
         match self {
             Entry::Screenshot => spawn("cosmic-screenshot", &[]),
-            Entry::Shortcuts => spawn(TOUR, &["--shortcuts"]),
             Entry::Lock => spawn("loginctl", &["lock-session"]),
-            Entry::Tool(tool) => spawn(TOOLS, &["--tool", tool.name()]),
+            Entry::SwitchUser => spawn(SWITCH_USER, &[]),
+            // COSMIC's own dialogs, as from the panel: they ask first
+            Entry::Power => spawn("cosmic-osd", &["shutdown"]),
+            Entry::LogOut => spawn("cosmic-osd", &["log-out"]),
+            Entry::Sleep => spawn("systemctl", &["suspend"]),
+            Entry::Shortcuts => spawn(TOUR, &["--shortcuts"]),
+            Entry::MoreTime => spawn(PARENTAL, &["--more-time"]),
+            // (an app of its own, not a page)
+            Entry::Found(Found::Tool(Tool::Parental) | Found::Setting(_, Tool::Parental)) => {
+                spawn(PARENTAL, &[]);
+            }
+            Entry::Found(Found::Tool(tool) | Found::Setting(_, tool)) => {
+                spawn(TOOLS, &["--tool", tool.name()]);
+            }
+            Entry::Found(Found::Name) => spawn(TOOLS, &["--found", NAME_OPTION]),
+            Entry::Found(Found::Apps(n)) => spawn(TOOLS, &["--found", &apps_option(n)]),
+            Entry::Found(Found::Cosmic(_, page)) => spawn("cosmic-settings", &[page]),
+            Entry::Guide => spawn("xdg-open", &[&crate::overview::guide_url(query)]),
         }
     }
+}
+
+fn tr_owned(text: &'static str) -> String {
+    tr(text).to_owned()
 }
 
 /// Lower case, without accents, to search
 fn fold(text: &str) -> String {
     crate::overview::fold(text)
+}
+
+/// The words typed, folded
+fn typed(query: &str) -> Vec<String> {
+    fold(query)
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// Whether every word typed starts a word of the action: its title or its
+/// own words, in the window's language or in English
+fn finds(
+    words: &[String],
+    title: &'static str,
+    own: &'static str,
+    translate: &dyn Fn(&'static str) -> &'static str,
+) -> bool {
+    let among = fold(&format!(
+        "{title} {own} {} {}",
+        translate(title),
+        translate(own)
+    ));
+    let among: Vec<&str> = among
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .collect();
+    !words.is_empty()
+        && words
+            .iter()
+            .all(|word| among.iter().any(|known| known.starts_with(word.as_str())))
 }
 
 #[derive(Clone, Debug)]
@@ -126,39 +321,56 @@ pub struct App {
     query: String,
     /// The selected entry among those shown
     selected: usize,
+    /// The rows before anything is typed
+    first: Vec<Entry>,
 }
 
 impl App {
-    /// The entries the search finds (all of them without a search)
+    /// The rows shown: without a search, the first ones; with one, the
+    /// actions it finds, then Control Center's results, then the guide
     fn shown(&self) -> Vec<Entry> {
-        let words: Vec<String> = fold(&self.query)
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect();
-        ENTRIES
+        let words = typed(&self.query);
+        if self.query.trim().is_empty() {
+            return self.first.clone();
+        }
+        let mut shown: Vec<Entry> = ACTIONS
             .iter()
-            .copied()
-            .filter(|entry| {
-                let (title, caption, _, _) = entry.texts();
-                let haystack = fold(&format!("{} {} {title} {caption}", tr(title), tr(caption)));
-                words.iter().all(|word| haystack.contains(word.as_str()))
+            .filter(|(entry, _)| *entry != Entry::MoreTime || self.first.contains(entry))
+            .filter(|(entry, own)| {
+                entry
+                    .own()
+                    .is_some_and(|(title, ..)| finds(&words, title, own, &tr))
             })
-            .collect()
+            .map(|(entry, _)| *entry)
+            .collect();
+        shown.extend(
+            crate::overview::search(&self.query)
+                .into_iter()
+                .map(Entry::Found),
+        );
+        shown.truncate(FOUND);
+        shown.push(Entry::Guide);
+        shown
     }
 
     fn row<'a>(&self, entry: Entry, i: usize) -> Element<'a, Message> {
         let space_s = theme::spacing().space_s;
         let one_line = Ellipsize::End(EllipsizeHeightLimit::Lines(1));
-        let (title, caption, icon, keys) = entry.texts();
+        let (title, caption, icon, ours, keys) = entry.texts(&self.query);
+        let icon = if ours {
+            tool_icon(icon, 32)
+        } else {
+            crate::overview::plain_icon(icon)
+        };
         let mut row = widget::row::with_capacity(3)
             .spacing(space_s)
             .align_y(Alignment::Center)
-            .push(tool_icon(icon, 32))
+            .push(icon)
             .push(
                 widget::column::with_capacity(2)
                     .spacing(2)
-                    .push(row_title(tr(title)).ellipsize(one_line))
-                    .push(dim_caption(tr(caption)).ellipsize(one_line))
+                    .push(row_title(title.clone()).ellipsize(one_line))
+                    .push(dim_caption(caption.clone()).ellipsize(one_line))
                     .width(Length::Fill)
                     .clip(true),
             );
@@ -177,8 +389,8 @@ impl App {
             .padding(0)
             .width(Length::Fill)
             .height(Length::Fixed(46.0))
-            .name(tr(title))
-            .description(tr(caption))
+            .name(title)
+            .description(caption)
             .on_press(Message::Run(Some(i)))
             .into()
     }
@@ -226,10 +438,12 @@ impl Application for App {
 
     fn init(mut core: Core, _: ()) -> (Self, Task<Message>) {
         core.window.show_headerbar = false;
+        let child = crate::tools_account::child();
         let mut app = App {
             core,
             query: String::new(),
             selected: 0,
+            first: first_rows(child, child && has_an_end()),
         };
         let title = match app.core.main_window_id() {
             Some(id) => app.set_window_title(tr("Quick menu").to_owned(), id),
@@ -281,7 +495,7 @@ impl Application for App {
                 let shown = self.shown();
                 match shown.get(i.unwrap_or(self.selected)) {
                     Some(entry) => {
-                        entry.run();
+                        entry.run(&self.query);
                         sterenn_apps::quit()
                     }
                     None => Task::none(),
@@ -353,15 +567,25 @@ impl Application for App {
             .on_clear(Message::Search(String::new()))
             .on_submit(|_| Message::Run(None));
         let shown = self.shown();
-        let mut list = widget::column::with_capacity(shown.len() + 2).spacing(space_xxs);
+        let searching = !self.query.trim().is_empty();
+        let mut list = widget::column::with_capacity(shown.len() + 3).spacing(space_xxs);
+        // (nothing found: said, above the guide's row)
+        if searching && shown == [Entry::Guide] {
+            list = list.push(
+                dim_caption(tr("Nothing found."))
+                    .apply(widget::container)
+                    .padding([space_xxs, space_s]),
+            );
+        }
         let mut group = None;
         for (i, entry) in shown.iter().enumerate() {
-            let this = if matches!(entry, Entry::Tool(_)) {
+            // (the first rows in two groups; found ones as they come)
+            let this = if matches!(entry, Entry::Found(_)) {
                 "Control Center"
             } else {
                 "Right away"
             };
-            if group != Some(this) {
+            if !searching && group != Some(this) {
                 group = Some(this);
                 list = list.push(
                     dim_caption(tr(this))
@@ -371,15 +595,11 @@ impl Application for App {
             }
             list = list.push(self.row(*entry, i));
         }
-        if shown.is_empty() {
-            list = list.push(
-                dim_caption(tr("Nothing found."))
-                    .apply(widget::container)
-                    .padding(space_s),
-            );
-        }
-        let footer = widget::row::with_capacity(2)
+        let hint =
+            crate::overview::keys_hint(tr("{} {} to choose, {} to open"), &["↑", "↓", tr("Enter")]);
+        let footer = widget::row::with_capacity(3)
             .align_y(Alignment::Center)
+            .push(hint)
             .push(widget::space::horizontal().width(Length::Fill))
             .push(widget::button::standard(tr("Open Control Center")).on_press(Message::Toolbox));
         widget::column::with_capacity(4)
@@ -394,8 +614,6 @@ impl Application for App {
     }
 }
 
-use cosmic::cosmic_theme;
-
 /// The menu, unless it is open: then it closes
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     if crate::toggle::close_if_open("sterenn-quick-menu", "--quick") {
@@ -409,25 +627,5 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// The shortcuts the menu shows are on the shortcuts sheet, which the
-    /// image build checks against the shortcuts COSMIC really has
-    /// (shortcuts.rs, `sterenn-tour --check-shortcuts`)
-    #[test]
-    fn shortcuts_are_on_the_sheet() {
-        let sheet = include_str!("shortcuts.rs");
-        let mut shown = 0;
-        for entry in ENTRIES {
-            if let Some(keys) = entry.texts().3 {
-                assert!(
-                    sheet.contains(&format!("(\"{keys}\", ")),
-                    "{keys} is not on the shortcuts sheet"
-                );
-                shown += 1;
-            }
-        }
-        assert_eq!(shown, 3);
-    }
-}
+#[path = "quick_tests.rs"]
+mod tests;

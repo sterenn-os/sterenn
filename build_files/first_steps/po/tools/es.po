@@ -3257,3 +3257,57 @@ msgstr "La cápsula del día"
 
 msgid "own|A picture of space each day you sign in."
 msgstr "Una imagen del espacio cada día que inicias sesión."
+
+msgid "Switch user"
+msgstr "Otro usuario"
+
+msgid "This session stays open"
+msgstr "Esta sesión sigue abierta"
+
+msgid "Power off or restart…"
+msgstr "Apagar o reiniciar…"
+
+msgid "The computer asks you to confirm first"
+msgstr "El ordenador pide confirmación antes"
+
+msgid "Log out…"
+msgstr "Cerrar sesión…"
+
+msgid "Closes your apps and your session"
+msgstr "Cierra tus aplicaciones y tu sesión"
+
+msgid "Sleep"
+msgstr "Suspender"
+
+msgid "Ask for more time…"
+msgstr "Pedir más tiempo…"
+
+msgid "A parent confirms with their code or password"
+msgstr "Un padre o una madre lo confirma con su código o su contraseña"
+
+msgid "{} {} to choose, {} to open"
+msgstr "{} {} para elegir, {} para abrir"
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr "captura de pantalla, imprimir pantalla, foto de la pantalla"
+
+msgid "lock, padlock, away"
+msgstr "bloquear, candado, ausente"
+
+msgid "switch user, other account, another person, change account"
+msgstr "cambiar de usuario, otra cuenta, otra persona"
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr "apagar, reiniciar"
+
+msgid "log out, sign out, close the session"
+msgstr "cerrar sesión, salir, desconectar"
+
+msgid "sleep, suspend, standby, pause"
+msgstr "suspender, reposo, dormir"
+
+msgid "shortcuts, keys, keyboard"
+msgstr "atajos, teclas, teclado"
+
+msgid "more time, screen time, extra time, ask"
+msgstr "más tiempo, tiempo de pantalla, pedir"

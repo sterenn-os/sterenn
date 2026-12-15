@@ -306,7 +306,7 @@ const RESULTS: usize = 5;
 
 /// What the search finds
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub(super) enum Found {
+pub(crate) enum Found {
     Tool(Tool),
     /// A setting inside a tool: its title
     Setting(&'static str, Tool),
@@ -319,6 +319,44 @@ pub(super) enum Found {
 }
 
 impl Found {
+    /// Its symbol (a tool's own, or a plain one: false), its title and what
+    /// it is; the same in the quick menu (quick.rs)
+    pub(crate) fn texts(self) -> (&'static str, bool, &'static str, String) {
+        match self {
+            Found::Tool(tool) => {
+                let (title, lead, _) = tool.texts();
+                (tool.icon(), true, tr(title), tr(lead).to_owned())
+            }
+            Found::Setting(title, tool) => (
+                tool.icon(),
+                true,
+                tr(title),
+                fill(tr("In {}"), tr(tool.title())),
+            ),
+            Found::Name => (
+                "tag-symbolic",
+                false,
+                tr("Rename this computer"),
+                fill(tr("In {}"), tr(Section::Computer.title())),
+            ),
+            Found::Apps(n) => {
+                let category = &crate::apps::CATEGORIES[n];
+                (
+                    category.icon,
+                    true,
+                    tr(category.title),
+                    tr(category.caption).to_owned(),
+                )
+            }
+            Found::Cosmic(title, _) => (
+                "preferences-system-symbolic",
+                false,
+                tr(title),
+                tr("In Settings").to_owned(),
+            ),
+        }
+    }
+
     /// What opens it
     fn message(self) -> Message {
         match self {
@@ -479,7 +517,7 @@ fn places(offered: &dyn Fn(Tool) -> bool) -> Vec<Place> {
 /// The places whose words hold every word of the query, in the window's
 /// language (`translate`) or in English, the best first: a word of the
 /// title counts twice as much as another
-fn search_in(
+pub(crate) fn search_in(
     query: &str,
     offered: &dyn Fn(Tool) -> bool,
     translate: &dyn Fn(&'static str) -> &'static str,
@@ -545,7 +583,7 @@ fn search_in(
 }
 
 /// What the search finds, in the window's language
-pub(super) fn search(query: &str) -> Vec<Found> {
+pub(crate) fn search(query: &str) -> Vec<Found> {
     search_in(query, &crate::tools_account::offered, &tr)
 }
 
@@ -563,7 +601,7 @@ fn encoded(text: &str) -> String {
 }
 
 /// The guide, its search open on these words (website/site.js)
-pub(super) fn guide_url(query: &str) -> String {
+pub(crate) fn guide_url(query: &str) -> String {
     crate::common::site_url(&format!("docs/?search={}", encoded(query.trim())))
 }
 
@@ -617,34 +655,11 @@ impl Page {
             );
         }
         for (i, place) in found.iter().enumerate() {
-            let (icon, title, caption): (Element<'_, Message>, &str, String) = match *place {
-                Found::Tool(tool) => {
-                    let (title, lead, _) = tool.texts();
-                    (tool_icon(tool.icon(), 32), tr(title), tr(lead).to_owned())
-                }
-                Found::Setting(title, tool) => (
-                    tool_icon(tool.icon(), 32),
-                    tr(title),
-                    fill(tr("In {}"), tr(tool.title())),
-                ),
-                Found::Name => (
-                    plain_icon("tag-symbolic"),
-                    tr("Rename this computer"),
-                    fill(tr("In {}"), tr(Section::Computer.title())),
-                ),
-                Found::Apps(n) => {
-                    let category = &crate::apps::CATEGORIES[n];
-                    (
-                        tool_icon(category.icon, 32),
-                        tr(category.title),
-                        tr(category.caption).to_owned(),
-                    )
-                }
-                Found::Cosmic(title, _) => (
-                    plain_icon("preferences-system-symbolic"),
-                    tr(title),
-                    tr("In Settings").to_owned(),
-                ),
+            let (icon, ours, title, caption) = place.texts();
+            let icon = if ours {
+                tool_icon(icon, 32)
+            } else {
+                plain_icon(icon)
             };
             list = list.push(result_row(
                 icon,
@@ -664,7 +679,10 @@ impl Page {
         widget::column::with_capacity(2)
             .spacing(theme::spacing().space_xs)
             .push(list)
-            .push(keys_hint())
+            .push(keys_hint(
+                tr("{} {} to choose, {} to open, {} to clear"),
+                &["↑", "↓", tr("Enter"), tr("Escape")],
+            ))
             .into()
     }
 }
@@ -731,17 +749,20 @@ pub(crate) fn plain_icon<'a, M: 'a>(name: &'static str) -> Element<'a, M> {
         .into()
 }
 
-/// "↑ ↓ to choose, Enter to open, Escape to clear", with keys
-fn keys_hint<'a>() -> Element<'a, Message> {
-    let keys = ["↑", "↓", tr("Enter"), tr("Escape")];
-    let mut parts = tr("{} {} to choose, {} to open, {} to clear").split("{}");
+/// "↑ ↓ to choose, Enter to open, Escape to clear", with keys: a sentence
+/// and its keys, one for each {} (also the quick menu's)
+pub(crate) fn keys_hint<'a, M: 'a>(
+    sentence: &'static str,
+    keys: &[&'static str],
+) -> Element<'a, M> {
+    let mut parts = sentence.split("{}");
     let mut row = widget::row::with_capacity(9)
         .spacing(4)
         .align_y(Alignment::Center);
     if let Some(before) = parts.next().filter(|before| !before.trim().is_empty()) {
         row = row.push(dim_caption(before.trim()));
     }
-    for (key, after) in keys.into_iter().zip(parts) {
+    for (key, after) in keys.iter().copied().zip(parts) {
         row = row.push(crate::style::keycap(key));
         if !after.trim().is_empty() {
             row = row.push(dim_caption(after.trim()));
