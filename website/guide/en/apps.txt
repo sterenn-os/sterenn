@@ -99,6 +99,17 @@ Command line tools install with Homebrew, and packages made for another Linux di
 - The pictures come with Sterenn OS, so nothing is downloaded. They are NASA's and ESA's, each one with its credit.
 - To do without Tonight's sky or Capsule of the day, open **Sterenn's own apps** at the end of **Install apps**, in Control Center. Your notebook and your album are kept.
 
+## Download large files {#downloads | Downloads}
+**Downloads**, in the App Library, brings the files of the links you give it into your Downloads folder, and keeps the list of everything that arrived, sorted by kind and by day. A download cut by the network waits for the connection and resumes where it stopped, even the next day.
+
+1. Copy the link of the file on its site.
+2. Open **Downloads**, click **Add links…**, paste the link, then click **Download**. You can paste several links, one per line.
+
+- A large file comes in several parts at once, as many as its site allows: often faster. Two large files come at a time, the others wait their turn.
+- **Download first**, in the menu of a line, puts it before the others.
+- **Leave room for the others**, in **Settings**, keeps calls and games smooth while files arrive.
+- A parent can turn **Downloads** off for a child in Parental controls, like any app.
+
 related:
 - [Install apps on a child's account](../parental/#apps)
 - [Microsoft fonts for documents made on Windows](../look/#fonts)
