@@ -103,7 +103,7 @@ jobs:
           REQUIRED: ${{ inputs.image_tag }}
         run: |
           image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
-          if skopeo inspect --raw "docker://${image_ref}" >/dev/null; then
+          if skopeo inspect --retry-times 3 --raw "docker://${image_ref}" >/dev/null; then
             echo "published=true" >> "${GITHUB_OUTPUT}"
           elif [[ -n "${REQUIRED}" ]]; then
             echo "::error::${image_ref} not found"
@@ -146,7 +146,7 @@ jobs:
             echo "::error::${image_ref} has no revision label: its live session files are unknown"
             exit 1
           fi
-          git fetch --quiet --depth 1 origin "${revision}"
+          .github/scripts/retry.sh git fetch --quiet --depth 1 origin "${revision}"
           rm -rf iso_files
           git checkout --quiet FETCH_HEAD -- iso_files
           echo "Live session files of ${image_ref} (${revision:0:7})"
@@ -171,7 +171,7 @@ jobs:
           digest="$(digest_of)"
           cosign verify --key cosign.pub "${image_ref%:*}@${digest}" >/dev/null
           titanoboa_dir="${RUNNER_TEMP}/titanoboa"
-          git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
+          .github/scripts/retry.sh git clone --quiet "${TITANOBOA_REPO}" "${titanoboa_dir}"
           git -C "${titanoboa_dir}" checkout --quiet "${TITANOBOA_REF}"
           # just >= 1.57 requires the list language feature used by which()
           sed -i '1a set lists' "${titanoboa_dir}/Justfile"
@@ -285,7 +285,7 @@ jobs:
         run: |
           image_ref="${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${IMAGE_TAG}"
           echo "ref=${IMAGE_REGISTRY,,}/${IMAGE_NAME,,}:${FOLLOW_TAG}" >> "${GITHUB_OUTPUT}"
-          if skopeo inspect --raw "docker://${image_ref}" >/dev/null; then
+          if skopeo inspect --retry-times 3 --raw "docker://${image_ref}" >/dev/null; then
             echo "published=true" >> "${GITHUB_OUTPUT}"
           else
             echo "published=false" >> "${GITHUB_OUTPUT}"
@@ -308,7 +308,7 @@ jobs:
       # To give the test's copy of the ISO a serial console and SSH
       - name: Install ISO tools
         if: steps.image.outputs.published == 'true'
-        run: sudo apt-get install -y --no-install-recommends xorriso mtools fdisk
+        run: .github/scripts/apt-install.sh --no-install-recommends xorriso mtools fdisk
 
       - name: Download the ISO
         if: steps.image.outputs.published == 'true'

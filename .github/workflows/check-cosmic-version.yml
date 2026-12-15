@@ -175,7 +175,7 @@ jobs:
             if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
               echo "${branch} already exists, testing it again"
               # The checks below read the branch's lock files, not main's
-              git fetch --no-tags --depth=1 origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
+              .github/scripts/retry.sh git fetch --no-tags --depth=1 origin "refs/heads/${branch}:refs/remotes/origin/${branch}"
               git switch -c "${branch}" "origin/${branch}"
               echo "run=true" >> "${GITHUB_OUTPUT}"
             else
@@ -201,7 +201,7 @@ jobs:
           # (upstream tags are epoch-<version>; Fedora writes pre-releases with ~)
           tag="epoch-${CURRENT//\~/-}"
           lock_url="https://raw.githubusercontent.com/pop-os/cosmic-settings/${tag}/Cargo.lock"
-          rev="$(curl -fsSL "${lock_url}" \
+          rev="$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "${lock_url}" \
             | sed -n 's|^source = "git+https://github.com/pop-os/libcosmic[^#]*#\([0-9a-f]\{40\}\)"$|\1|p' \
             | sort -u)"
           if [ "$(printf '%s\n' "${rev}" | grep -c .)" != 1 ]; then
@@ -217,12 +217,12 @@ jobs:
             build_files/theme/Cargo.toml
           # The theme tool's Cargo.lock: cosmic-settings' own, trimmed by cargo
           # to the crates the theme tool uses (same versions as Fedora's COSMIC)
-          curl -fsSL "${lock_url}" -o build_files/theme/Cargo.lock
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "${lock_url}" -o build_files/theme/Cargo.lock
           (cd build_files/theme && cargo metadata --format-version 1 >/dev/null)
           grep -q "libcosmic?rev=${rev}#" build_files/theme/Cargo.lock
           # The tours (build_files/first_steps) follow COSMIC's first-run
           # assistant: its Cargo.lock for this release, trimmed the same way
-          curl -fsSL "https://raw.githubusercontent.com/pop-os/cosmic-initial-setup/${tag}/Cargo.lock" \
+          curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://raw.githubusercontent.com/pop-os/cosmic-initial-setup/${tag}/Cargo.lock" \
             -o build_files/first_steps/Cargo.lock
           (cd build_files/first_steps && cargo metadata --format-version 1 >/dev/null)
           grep -q 'name = "libcosmic"' build_files/first_steps/Cargo.lock

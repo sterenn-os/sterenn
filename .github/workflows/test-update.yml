@@ -98,7 +98,7 @@ jobs:
           echo "image=${image}" >> "${GITHUB_OUTPUT}"
           tested=()
           for tag in "${FROM_TAG}" "${TO_TAG}"; do
-            if ! found="$(skopeo inspect --format '{{index .Labels "org.opencontainers.image.version"}} {{.Digest}}' \
+            if ! found="$(skopeo inspect --retry-times 3 --format '{{index .Labels "org.opencontainers.image.version"}} {{.Digest}}' \
                 "docker://${image}:${tag}" 2>/dev/null)"; then
               # e.g. no stable sterenn-nvidia yet
               echo "::notice::${image}:${tag} does not exist, skipping"
