@@ -1,0 +1,127 @@
+---
+# Firefox installs only add-ons signed by Mozilla. This has Mozilla sign
+# the Sterenn Downloads extension (build_files/downloads_extension) as an
+# unlisted add-on and pushes the signed file to the
+# "downloads-extension-signed" branch; the run's summary gives the two
+# commands that take it into a branch. Started by hand only: it sends the
+# extension to Mozilla. build.py --check tells whether a file is signed and
+# holds the extension's files.
+#
+# Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, as
+# sign-firefox-theme.yml. Mozilla signs each version once: raise "version"
+# in the extension's manifest.json with every change.
+name: Sign Downloads extension
+
+on:
+  workflow_dispatch:
+
+# No rights by default: each job declares the ones it needs
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+env:
+  SOURCE: build_files/downloads_extension
+  XPI: system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi
+  # web-ext and every package it uses, at the versions of its lock file
+  WEB_EXT: branding/firefox-theme/web-ext/node_modules/.bin/web-ext
+
+jobs:
+  sign:
+    name: Sign Downloads extension
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: write  # push the downloads-extension-signed branch
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Check the extension
+        id: build
+        run: |
+          python3 -I "${SOURCE}/build.py" --lint
+          if [[ -f "${XPI}" ]] && python3 -I "${SOURCE}/build.py" --check "${XPI}"; then
+            echo "The committed file is already this extension, signed" >> "${GITHUB_STEP_SUMMARY}"
+            echo "signed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Set up Node.js
+        if: steps.build.outputs.signed != 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      # Installed before the step that holds the Mozilla key, without the
+      # packages' install scripts
+      - name: Install web-ext
+        if: steps.build.outputs.signed != 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund --prefix branding/firefox-theme/web-ext
+
+      - name: Sign with Mozilla
+        if: steps.build.outputs.signed != 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${WEB_EXT_API_KEY}" || -z "${WEB_EXT_API_SECRET}" ]]; then
+            echo "::error::The AMO_JWT_ISSUER and AMO_JWT_SECRET secrets are missing (see this workflow's comments)"
+            exit 1
+          fi
+          # The extension's files only, as build.py packs them
+          python3 -I "${SOURCE}/build.py" pack packed.xpi
+          mkdir source
+          unzip -q packed.xpi -d source
+          "${WEB_EXT}" lint --source-dir source --self-hosted
+          version="$(jq -r .version source/manifest.json)"
+          id="$(jq -r .browser_specific_settings.gecko.id source/manifest.json)"
+          mkdir -p signed
+          # A version sent by an earlier run is fetched, not sent again
+          sent=0
+          node branding/firefox-theme/web-ext/signed.mjs "${id}" "${version}" signed || sent=$?
+          if [[ ${sent} -eq 3 ]]; then
+            if ! "${WEB_EXT}" sign --channel unlisted --approval-timeout 2400000 \
+                --source-dir source --artifacts-dir signed; then
+              echo "::error::Mozilla did not sign version ${version} (see above). If it is still waiting for Mozilla's approval, run this workflow again later: it fetches the version once approved"
+              exit 1
+            fi
+          elif [[ ${sent} -ne 0 ]]; then
+            echo "::error::Version ${version} was sent before and Mozilla has not signed it (see above). Run this workflow again later, or raise the version in manifest.json if Mozilla refused it"
+            exit 1
+          fi
+          shopt -s nullglob
+          signed=(signed/*.xpi)
+          [[ ${#signed[@]} -eq 1 ]] || { echo "::error::Expected one signed file, got: ${signed[*]}"; exit 1; }
+          if ! python3 -I "${SOURCE}/build.py" --check "${signed[0]}"; then
+            unzip -l "${signed[0]}"
+            exit 1
+          fi
+          mkdir -p "out/$(dirname "${XPI}")"
+          cp "${signed[0]}" "out/${XPI}"
+
+      - name: Push the downloads-extension-signed branch
+        if: steps.build.outputs.signed != 'true'
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        working-directory: out
+        run: |
+          set -euo pipefail
+          git init -q -b downloads-extension-signed
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Downloads extension signed by Mozilla, from ${BRANCH} (${GITHUB_SHA})"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" downloads-extension-signed
+          {
+            echo "Signed extension of ${BRANCH} (${GITHUB_SHA}) on the downloads-extension-signed branch. Take it with:"
+            echo '```'
+            echo "git fetch origin downloads-extension-signed"
+            echo "git checkout FETCH_HEAD -- ${XPI}"
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"

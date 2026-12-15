@@ -146,8 +146,13 @@ python3 -I tests/check-languages.py
 # The apps' windows follow docs/interface.md, where a program can tell
 python3 -I tests/check-interface.py
 
-# The Downloads extension asks for no more than it needs, in every language
+# The Downloads extension asks for no more than it needs, in every language,
+# and the image ships it signed by Mozilla, as it is here
 python3 -I build_files/downloads_extension/build.py --lint
+signed_extension=system_files/usr/share/sterenn/firefox/sterenn-downloads.xpi
+if [[ -f "${signed_extension}" ]]; then
+    python3 -I build_files/downloads_extension/build.py --check "${signed_extension}"
+fi
 
 # ujust install-dev-tools offers the same list as the tour and Tools
 tests/check-dev-tools.py
