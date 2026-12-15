@@ -1,11 +1,12 @@
 [Unit]
-Description=Say why an app closed
+Description=Say why an app closed and when a USB stick can be unplugged
 # Not for the login screen's own user, only people's sessions
 ConditionUser=!@system
 
 [Service]
-# A notification when the computer ran out of memory and closed an app
-# (session_watch.rs)
+# Notifications when the computer ran out of memory and closed an app, and
+# for USB sticks and memory cards: what is saved to them is written within
+# seconds (session_watch.rs)
 ExecStart=/usr/libexec/sterenn-tools --session-watch
 Restart=on-failure
 RestartSec=10

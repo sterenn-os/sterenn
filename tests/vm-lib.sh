@@ -1779,14 +1779,20 @@ disks_checks() {
 # The session's watch (sterenn-session-watch.service, session_watch.rs), in
 # the test user's session. An app the computer closes for lack of memory
 # (a unit of the session's systemd named as COSMIC names the apps it opens,
-# with 64 MB at most) gets its notification. The notifications are read on
-# the session bus (busctl monitor), whatever the screen shows. Returns 1 when
-# something is wrong.
+# with 64 MB at most) gets its notification. A USB stick plugged in (QEMU's,
+# on the xhci controller) keeps only a few seconds of writes in memory
+# (60-sterenn-usb-cache.rules), gets "You can unplug" after Eject (unmount,
+# then power off, as Files does) and "unplugged too early" when pulled out
+# just after a save. The notifications are read on the session bus (busctl
+# monitor), whatever the screen shows. Returns 1 when something is wrong.
 session_watch_checks() {
-    local watch_failed=0 monitor=/tmp/sterenn-watch-notices.json
+    local watch_failed=0 monitor=/tmp/sterenn-watch-notices.json disk mp
     local app=app-com.system76.CosmicFiles@sterenntest.service
     problem() { echo "::error::Session watch: $*"; watch_failed=1; }
     as_user() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
+    # In the session's systemd, as polkit lets the session's own programs
+    # open and eject disks (SSH's session could not)
+    in_session() { as_user "systemd-run --user --quiet --wait --pipe $*"; }
     titles() {
         vm "cat ${monitor}" 2>/dev/null \
             | jq -r 'select(.member == "Notify") | .payload.data[3]' 2>/dev/null || true
@@ -1799,6 +1805,29 @@ session_watch_checks() {
             sleep 1
         done
     }
+    # The stick's disk, once the system sees it
+    stick_disk() {
+        local i
+        for (( i = 0; i < 30; i++ )); do
+            disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
+            [[ -n "${disk}" ]] && return 0
+            sleep 1
+        done
+        return 1
+    }
+    stick_in() {
+        qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"stick","bus":"xhci.0","drive":"stick","removable":true}}'
+        stick_disk || { problem "the USB stick did not show up"; return 1; }
+        vm "udevadm settle"
+    }
+    stick_out() { qmp '{"execute":"device_del","arguments":{"id":"stick"}}'; sleep 3; }
+    open_stick() {
+        mp="$(in_session "udisksctl mount --no-user-interaction -b /dev/${disk}" 2>&1 \
+            | sed -n 's/^Mounted .* at \(.*\)$/\1/p')"
+        [[ "${mp}" == "/run/media/${DEMO_USER}/"* ]] \
+            || { problem "the test user could not open the stick (${mp:-not mounted})"; return 1; }
+    }
+
     if ! as_user "systemctl --user is-active -q sterenn-session-watch.service"; then
         problem "it does not run in the test user's session"
         as_user "systemctl --user status --no-pager sterenn-session-watch.service" || true
@@ -1820,6 +1849,37 @@ $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
     fi
     as_user "systemctl --user reset-failed ${app}" 2>/dev/null || true
 
+    # A USB stick: a small write cache, then opened as Files would
+    truncate -s 256M "${WORK}/stick.raw"
+    qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"stick","file":{"driver":"file","filename":"'"${WORK}/stick.raw"'"}}}'
+    if stick_in; then
+        local strict limit
+        strict="$(vm "cat /sys/class/block/${disk}/bdi/strict_limit" 2>/dev/null)" || strict=""
+        limit="$(vm "cat /sys/class/block/${disk}/bdi/max_bytes" 2>/dev/null)" || limit=""
+        log "USB stick ${disk}: strict_limit ${strict:-?}, max_bytes ${limit:-?}"
+        [[ "${strict}" == 1 && "${limit:-0}" -gt 0 && "${limit:-0}" -le $((96 * 1024 * 1024)) ]] \
+            || problem "the stick keeps the usual write cache (strict_limit ${strict:-?}, max_bytes ${limit:-?})"
+        vm "mkfs.vfat -n STICK /dev/${disk} >/dev/null && udevadm settle" \
+            || problem "could not format the stick"
+        # Saved to, then Eject
+        if open_stick; then
+            vm "head -c 8M /dev/urandom > '${mp}/copy.bin'" || problem "could not write to the stick"
+            sleep 3
+            in_session "sh -c 'udisksctl unmount --no-user-interaction -b /dev/${disk} \
+                && udisksctl power-off --no-user-interaction -b /dev/${disk}'" >/dev/null \
+                || problem "the test user could not eject the stick"
+            said 'You can unplug “STICK”' 15 || problem "no \"You can unplug\" after Eject"
+        fi
+        stick_out
+        # Plugged in again, saved to, pulled out at once
+        if stick_in && open_stick; then
+            vm "head -c 8M /dev/urandom > '${mp}/copy2.bin'" || problem "could not write to the stick"
+            sleep 2
+            stick_out
+            said '“STICK” was unplugged too early' 20 \
+                || problem "no \"unplugged too early\" for a stick pulled out just after a save"
+        fi
+    fi
     log "Session watch, its notifications: $(titles | tr '\n' ';')"
     vm "pkill -u ${DEMO_USER} -f '^busctl --user monitor'" || true
     return "${watch_failed}"

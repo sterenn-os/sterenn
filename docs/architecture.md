@@ -131,7 +131,7 @@ show parts of several.
 | `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
 | `sterenn-tools --board-notice` | No window: one notification for the new notes on the family board (a user path unit) |
-| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`) |
+| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`); USB sticks and memory cards written within seconds of a save, and a notification while Eject still writes, when one can be unplugged, when it is still in use, or when it was pulled out too early (`watch_usb.rs`, UDisks) |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
 | `sterenn-tools --older` | No window: the older stable versions Update would offer |
@@ -438,7 +438,7 @@ refuse everything else.
 | `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
-| `sterenn-session-watch.service` (user) | At login | Says why an app closed (`sterenn-tools --session-watch`, above) |
+| `sterenn-session-watch.service` (user) | At login | Says why an app closed and when a USB stick can be unplugged (`sterenn-tools --session-watch`, above) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |
@@ -462,6 +462,7 @@ Scripts of `system_files/` that the tables above do not name:
 | `sterenn-fix-aleph` | `bootloader-update.service` | Fills the empty values of `/sysroot/.bootc-aleph.json`, so that bootupctl can read it |
 | `sterenn-report-bug`, `sterenn-system-info` | `ujust report-bug`, Tools' "Report a problem" | The system details for a bug report, without personal data |
 | `sterenn-ai-assistant` | Tools' AI assistant (`setup` as the user unit `sterenn-ai-setup`) | Installs llmman, Goose and linux-mcp-server with Homebrew in the account, downloads the chosen model, opens Goose in a profile of its own with only read-only tools, removes what it installed |
+| `sterenn-usb-cache` | Its udev rule (`60-sterenn-usb-cache.rules`), when a USB stick or a memory card appears | How much it may keep in memory before writing: a few seconds of its speed (16 MB, 64 MB for USB 3), so that a copy ends when the data is on it; nothing for a disk already in use when it appears (the live ISO's stick). USB hard disks and SSDs keep the usual cache |
 | `sterenn-vm-display` | The session and the login screen, in a virtual machine | The screen follows the size of the window |
 | `sterenn-greeter-session` | The login screen's compositor (`cosmic-greeter-start`) | The login screen, with the SPICE agent and `sterenn-vm-display` in a virtual machine |
 | `sterenn-docs`, `sterenn-tips` | The guide launcher, the terminal's welcome | The guide in the session's language, a tip |

@@ -3334,3 +3334,32 @@ msgstr[2] "Zdarzyło się to {} razy w ciągu 7 dni. Otwieraj mniej aplikacji na
 msgid "Open again"
 msgstr "Otwórz ponownie"
 
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr "Zapisywanie na „{}”…"
+
+msgid "Don’t unplug it yet."
+msgstr "Jeszcze nie odłączaj."
+
+msgid "You can unplug “{}”"
+msgstr "Możesz odłączyć „{}”"
+
+msgid "Everything copied to it is saved."
+msgstr "Wszystko, co na niego skopiowano, jest zapisane."
+
+msgid "“{}” is still in use"
+msgstr "„{}” jest nadal w użyciu"
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr "Zamknij pliki i aplikacje, które z niego korzystają, a potem wysuń go ponownie."
+
+msgid "“{}” was unplugged too early"
+msgstr "„{}” odłączono za wcześnie"
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr "Pliki skopiowane tuż przedtem mogą być niekompletne. Następnym razem najpierw wybierz „Wysuń” w Plikach."
+
+msgid "{} Volume"
+msgstr "Wolumin ({})"

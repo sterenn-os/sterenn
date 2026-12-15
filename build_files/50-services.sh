@@ -93,8 +93,9 @@ systemctl --global enable sterenn-games-folder.service
 # before)
 systemctl --global enable sterenn-opentabletdriver.service
 
-# A notification says which app closed when the computer ran out of memory
-# (sterenn-tools --session-watch)
+# A notification says which app closed when the computer ran out of memory,
+# and when a USB stick can be unplugged; what is saved to a stick is written
+# within seconds (sterenn-tools --session-watch)
 systemctl --global enable sterenn-session-watch.service
 
 # The Family folder in Files' sidebar once the computer has two accounts,

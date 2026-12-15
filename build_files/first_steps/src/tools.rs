@@ -151,6 +151,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             when::TEXTS,
             board::TEXTS,
             session_watch::MEMORY_TEXTS,
+            session_watch::USB_TEXTS,
         ]
         .concat();
         let mut sorted = texts.clone();

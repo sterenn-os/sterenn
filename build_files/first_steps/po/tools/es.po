@@ -3343,3 +3343,32 @@ msgstr[1] "Ha pasado {} veces en 7 días. Abre menos aplicaciones a la vez o añ
 msgid "Open again"
 msgstr "Volver a abrir"
 
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr "Escribiendo en «{}»…"
+
+msgid "Don’t unplug it yet."
+msgstr "No lo desconectes todavía."
+
+msgid "You can unplug “{}”"
+msgstr "Ya puedes desconectar «{}»"
+
+msgid "Everything copied to it is saved."
+msgstr "Todo lo que copiaste está guardado."
+
+msgid "“{}” is still in use"
+msgstr "«{}» todavía está en uso"
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr "Cierra los archivos y las aplicaciones que lo usan y vuelve a expulsarlo."
+
+msgid "“{}” was unplugged too early"
+msgstr "«{}» se desconectó demasiado pronto"
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr "Los archivos copiados justo antes pueden estar incompletos. La próxima vez, elige primero «Expulsar» en Archivos."
+
+msgid "{} Volume"
+msgstr "Volumen de {}"

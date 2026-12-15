@@ -3313,3 +3313,32 @@ msgstr[1] "Dit is {} keer gebeurd in 7 dagen. Open minder apps tegelijk, of voeg
 msgid "Open again"
 msgstr "Opnieuw openen"
 
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr "Schrijven naar ‘{}’…"
+
+msgid "Don’t unplug it yet."
+msgstr "Koppel het nog niet los."
+
+msgid "You can unplug “{}”"
+msgstr "Je kunt ‘{}’ loskoppelen"
+
+msgid "Everything copied to it is saved."
+msgstr "Alles wat je erop hebt gekopieerd, is opgeslagen."
+
+msgid "“{}” is still in use"
+msgstr "‘{}’ is nog in gebruik"
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr "Sluit de bestanden en apps die het gebruiken en werp het daarna opnieuw uit."
+
+msgid "“{}” was unplugged too early"
+msgstr "‘{}’ is te vroeg losgekoppeld"
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr "Bestanden die je er vlak daarvoor op hebt gekopieerd, kunnen onvolledig zijn. Kies de volgende keer eerst ‘Uitwerpen’ in Bestanden."
+
+msgid "{} Volume"
+msgstr "Volume van {}"

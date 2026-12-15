@@ -580,9 +580,13 @@ systemctl --global is-enabled sterenn-games-folder.service
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
 # The session's watch: which app closed for lack of memory ("Open again"
-# relaunches it with gio)
+# relaunches it with gio), and USB sticks written within seconds, whose
+# udev rule asks its helper how much they may keep in memory
 systemctl --global is-enabled sterenn-session-watch.service
 test -x /usr/bin/gio
+udevadm verify --no-style /usr/lib/udev/rules.d/60-sterenn-usb-cache.rules
+test -x /usr/libexec/sterenn-usb-cache
+command -v lsblk >/dev/null
 # The AI assistant's model server: enabled by an account that sets it up,
 # never for everyone
 test -s /usr/lib/systemd/user/sterenn-llmman.service

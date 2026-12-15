@@ -1,0 +1,19 @@
+# USB sticks and memory cards hold only a few seconds of writes in memory, so
+# that a copy ends when the data is on them, and Eject is quick
+# (/usr/libexec/sterenn-usb-cache says how much). Only removable ones: USB
+# hard disks and SSDs, and the computer's own disks, keep the usual cache.
+ACTION!="add", GOTO="sterenn_usb_cache_end"
+SUBSYSTEM!="block", GOTO="sterenn_usb_cache_end"
+ENV{DEVTYPE}!="disk", GOTO="sterenn_usb_cache_end"
+
+# A stick, or a card in a USB reader
+KERNEL=="sd*", ATTR{removable}=="1", SUBSYSTEMS=="usb", \
+    IMPORT{program}="/usr/libexec/sterenn-usb-cache %k usb"
+# A card in the computer's own reader (an eMMC soldered in is "MMC")
+KERNEL=="mmcblk[0-9]*", SUBSYSTEMS=="mmc", ATTRS{type}=="SD", \
+    IMPORT{program}="/usr/libexec/sterenn-usb-cache %k sd"
+
+ENV{STERENN_WRITE_CACHE}=="?*", ATTR{bdi/max_bytes}="$env{STERENN_WRITE_CACHE}", \
+    ATTR{bdi/strict_limit}="1"
+
+LABEL="sterenn_usb_cache_end"

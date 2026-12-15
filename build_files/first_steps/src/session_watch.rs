@@ -1,9 +1,11 @@
 // The session's watch: a service without a window in each person's session
 // (sterenn-session-watch.service runs `sterenn-tools --session-watch`). It
 // says why an app closed when the computer ran out of memory
-// (watch_memory.rs). Everything comes and goes by D-Bus, on the session bus:
-// the session's systemd and the notifications. One loop handles it all, so
-// the state needs no lock.
+// (watch_memory.rs), and looks after USB sticks and memory cards: what is
+// saved to them is written within seconds, and a notification says when one
+// can be unplugged (watch_usb.rs). Everything comes and goes by D-Bus: the
+// session's systemd and notifications on the session bus, UDisks on the
+// system's. One loop handles it all, so the state needs no lock.
 
 use futures_util::StreamExt;
 use std::collections::HashMap;
@@ -14,8 +16,11 @@ use zbus::{Connection, MatchRule, Message, MessageStream, Variant};
 
 #[path = "watch_memory.rs"]
 mod memory;
+#[path = "watch_usb.rs"]
+mod usb;
 
 pub use memory::TEXTS as MEMORY_TEXTS;
+pub use usb::TEXTS as USB_TEXTS;
 
 /// `--session-watch`: the service's only command
 pub fn command_line(options: &[String]) -> Option<i32> {
@@ -45,6 +50,7 @@ fn run() -> i32 {
 
 async fn watch() -> zbus::Result<()> {
     let session = Connection::session().await?;
+    let system = Connection::system().await?;
     let notices = Notices {
         connection: session.clone(),
     };
@@ -58,19 +64,29 @@ async fn watch() -> zbus::Result<()> {
     )
     .await?;
     let mut units = memory::subscribe(&session).await?;
+    let mut disks = usb::subscribe(&system).await?;
     let mut memory = memory::Memory::default();
+    let mut usb = usb::Usb::new(system.clone()).await?;
+    let (flushed, mut flushes) = tokio::sync::mpsc::unbounded_channel();
     loop {
-        let deadline = memory
-            .deadline()
+        let deadline = [memory.deadline(), usb.deadline()]
+            .into_iter()
+            .flatten()
+            .min()
             .unwrap_or_else(|| Instant::now() + Duration::from_secs(3600));
         tokio::select! {
             message = units.next() => memory.message(&received(message)?),
+            message = disks.next() => usb.message(&received(message)?, &notices).await,
             message = actions.next() => {
                 if let Ok((id, action)) = received(message)?.body().deserialize::<(u32, String)>() {
                     memory.action(id, &action, &session).await;
                 }
             }
-            () = tokio::time::sleep_until(deadline) => memory.due(&notices).await,
+            Some(done) = flushes.recv() => usb.flushed(done, &notices).await,
+            () = tokio::time::sleep_until(deadline) => {
+                memory.due(&notices).await;
+                usb.due(&notices, &flushed).await;
+            }
         }
     }
 }
@@ -108,7 +124,7 @@ fn header(message: &Message) -> (String, String, String) {
 }
 
 /// The notifications this service shows. Each replaces an earlier one in
-/// place when it says what became of the same thing, and
+/// place when it says what became of the same thing (an app, a stick), and
 /// its button comes back as an action (ActionInvoked).
 pub struct Notices {
     connection: Connection,

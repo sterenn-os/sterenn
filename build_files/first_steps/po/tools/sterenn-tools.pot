@@ -3340,3 +3340,32 @@ msgstr[1] ""
 msgid "Open again"
 msgstr ""
 
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr ""
+
+msgid "Don’t unplug it yet."
+msgstr ""
+
+msgid "You can unplug “{}”"
+msgstr ""
+
+msgid "Everything copied to it is saved."
+msgstr ""
+
+msgid "“{}” is still in use"
+msgstr ""
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr ""
+
+msgid "“{}” was unplugged too early"
+msgstr ""
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr ""
+
+msgid "{} Volume"
+msgstr ""
