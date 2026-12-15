@@ -10,8 +10,9 @@ use crate::downloads_worker::{self as worker, Shared};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{Problem, State};
@@ -280,6 +281,13 @@ fn download_watched(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf, usize
     let engine = Engine::load(&folder, &folder.join(".state"));
     let shared = Arc::new(Shared::new(engine));
     let id = shared.lock().add(link).unwrap();
+    let most = settle(&shared, id, link);
+    (shared, id, folder, most)
+}
+
+/// Runs the engine's queue until the line settles; the most connections
+/// it had at once
+fn settle(shared: &Arc<Shared>, id: u64, link: &str) -> usize {
     let deadline = Instant::now() + Duration::from_secs(120);
     let mut tries = 0;
     let mut most = 0;
@@ -312,11 +320,11 @@ fn download_watched(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf, usize
             if tries > 30 {
                 break;
             }
-            worker::start(&shared, plan);
+            worker::start(shared, plan);
         }
         std::thread::sleep(Duration::from_millis(50));
     }
-    (shared, id, folder, most)
+    most
 }
 
 /// The line arrived, and its file is exactly the server's
@@ -535,4 +543,148 @@ fn a_site_that_limits_connections() {
     assert!((2..=LIMIT).contains(&most), "{most}");
     assert!(server.most_at_once("/limited.bin") <= LIMIT);
     std::fs::remove_dir_all(folder).unwrap();
+}
+
+/// A browser's session, as its gate opens it: one JSON line each way
+struct Browser {
+    to: UnixStream,
+    from: BufReader<UnixStream>,
+}
+
+impl Browser {
+    fn open(shared: &Arc<Shared>) -> Browser {
+        static ALLOWED: AtomicBool = AtomicBool::new(true);
+        let (ours, theirs) = UnixStream::pair().unwrap();
+        let reader = BufReader::new(theirs.try_clone().unwrap());
+        let shared = shared.clone();
+        std::thread::spawn(move || {
+            crate::downloads_browsers::session(&shared, theirs, reader, FIREFOX, &ALLOWED);
+        });
+        Browser {
+            from: BufReader::new(ours.try_clone().unwrap()),
+            to: ours,
+        }
+    }
+
+    fn say(&mut self, message: serde_json::Value) {
+        writeln!(self.to, "{message}").unwrap();
+    }
+
+    /// The engine's next answer of this kind (ticks and acts aside)
+    fn hear(&mut self, kind: &str) -> serde_json::Value {
+        loop {
+            let mut line = String::new();
+            assert!(
+                self.from.read_line(&mut line).unwrap() > 0,
+                "the engine left"
+            );
+            let message: serde_json::Value = serde_json::from_str(&line).unwrap();
+            if message["type"] == kind {
+                return message;
+            }
+        }
+    }
+}
+
+const FIREFOX: &str = "org.mozilla.firefox";
+
+#[test]
+fn a_browser_hands_over_a_large_file() {
+    let server = Server::start();
+    let folder = folder("browser");
+    let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
+    let mut browser = Browser::open(&shared);
+    browser.say(serde_json::json!({ "type": "hello", "n": 1 }));
+    let hello = browser.hear("hello");
+    assert_eq!(
+        (hello["n"].as_u64(), hello["take"].as_bool()),
+        (Some(1), Some(true))
+    );
+    let offer = |n: u64, path: &str, name: &str, size: u64, at: &std::path::Path| {
+        serde_json::json!({
+            "type": "take", "n": n, "id": n, "link": server.link(path), "name": name,
+            "folder": at, "size": size,
+        })
+    };
+    // What stays in the browser: another size, a program, a small file,
+    // another folder, a site without parts
+    let elsewhere = folder.join("elsewhere");
+    std::fs::create_dir_all(&elsewhere).unwrap();
+    for (n, path, name, size, at, why) in [
+        (2, "/good.bin", "film.iso", LARGE + 1, &folder, "site"),
+        (3, "/good.bin", "setup.exe", LARGE, &folder, "program"),
+        (4, "/good.bin", "film.iso", 1000, &folder, "small"),
+        (5, "/good.bin", "film.iso", LARGE, &elsewhere, "folder"),
+        (6, "/noranges.bin", "film.iso", LARGE, &folder, "site"),
+    ] {
+        browser.say(offer(n, path, name, size, at));
+        let taken = browser.hear("taken");
+        assert_eq!(taken["n"], n);
+        assert_eq!(
+            (taken["ok"].as_bool(), taken["why"].as_str()),
+            (Some(false), Some(why))
+        );
+    }
+    assert!(shared.lock().items.is_empty());
+    // The same file, in parts, told before its size was known: the engine
+    // has it, held until the browser let go of its own
+    browser.say(serde_json::json!({ "type": "mirror", "items": [{
+        "id": 7, "link": server.link("/good.bin"), "file": folder.join("film.iso"),
+        "got": 1000, "state": "in_progress", "started": 1_700_000_000_000u64,
+    }] }));
+    browser.say(offer(7, "/good.bin", "film.iso", LARGE, &folder));
+    let taken = browser.hear("taken");
+    assert_eq!(
+        (taken["n"].as_u64(), taken["ok"].as_bool()),
+        (Some(7), Some(true))
+    );
+    let id = shared
+        .lock()
+        .items
+        .iter()
+        .find(|item| !item.mirror)
+        .unwrap()
+        .id;
+    assert!(shared.lock().plan(Instant::now(), true).is_empty());
+    browser.say(serde_json::json!({ "type": "released", "id": 7 }));
+    browser.say(serde_json::json!({ "type": "hello", "n": 8 }));
+    browser.hear("hello");
+    assert_eq!(shared.lock().plan(Instant::now(), true), vec![id]);
+    assert_eq!(shared.lock().items.len(), 1);
+    settle(&shared, id, "film.iso");
+    let path = arrived(&shared, id, 1, LARGE);
+    assert_eq!(path, folder.join("film.iso"));
+    assert_eq!(shared.lock().item(id).unwrap().browser, FIREFOX);
+    // The browser goes: its session ends
+    drop(browser);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while shared.lock().browsers[FIREFOX].sessions > 0 {
+        assert!(Instant::now() < deadline, "the session did not end");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(shared.lock().browsers[FIREFOX].seen > 0);
+}
+
+#[test]
+fn the_window_reaches_the_browser() {
+    let folder = folder("browser-acts");
+    let shared = Arc::new(Shared::new(Engine::load(&folder, &folder.join(".state"))));
+    let mut browser = Browser::open(&shared);
+    browser.say(serde_json::json!({ "type": "hello", "n": 1 }));
+    browser.hear("hello");
+    let file = folder.join("song.ogg");
+    browser.say(serde_json::json!({ "type": "mirror", "items": [{
+        "id": 12, "link": "https://example.org/song.ogg", "file": file, "size": 5000,
+        "got": 100, "state": "in_progress", "started": 1_700_000_000_000u64,
+    }] }));
+    browser.say(serde_json::json!({ "type": "hello", "n": 2 }));
+    browser.hear("hello");
+    let id = shared.lock().items[0].id;
+    assert!(shared.lock().command("pause", id));
+    shared.changed.notify_all();
+    let act = browser.hear("act");
+    assert_eq!(
+        (act["id"].as_u64(), act["act"].as_str()),
+        (Some(12), Some("pause"))
+    );
 }

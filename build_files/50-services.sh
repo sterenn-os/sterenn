@@ -84,9 +84,11 @@ systemctl --global enable sterenn-backup-notice.path
 # window is open
 systemctl --global enable sterenn-board-notice.path
 
-# Downloads: each account's engine starts when its window connects, and at
-# sign-in only when a download is still to come
-systemctl --global enable sterenn-downloads.socket sterenn-downloads-resume.service
+# Downloads: each account's engine starts when its window or a browser
+# connects, and at sign-in only when a download is still to come. Our
+# Firefox reaches it through its relay and socket (src/downloads_gate.rs).
+systemctl --global enable sterenn-downloads.socket sterenn-downloads-resume.service \
+    sterenn-downloads-browsers.service sterenn-downloads-browser@org.mozilla.firefox.socket
 
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)

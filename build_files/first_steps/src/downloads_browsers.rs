@@ -1,0 +1,566 @@
+// A browser's session with the engine, opened by its gate
+// (downloads_gate.rs), which alone says which browser it is. A browser may
+// only hand over a file, tell how its own downloads go, and hear what the
+// window asks of them; the window's other requests are not for it.
+//
+// What the browser's extension says, one JSON object a line ("n" comes
+// back in the answer):
+//   hello: may large files come here? (hello, with take)
+//   take {id, link, name, folder, size}, or {link, menu}: the engine
+//     answers taken {ok} once it has the same file from the site; the
+//     browser then cancels its own and says released {id}, or untake {id}
+//     when it finished first
+//   mirror {items}: its downloads as they go; erased {ids}
+// What the engine says: act {id, act} (pause, resume, cancel), and a tick
+// every few seconds while files are on their way.
+
+use crate::downloads_fetch::{self as fetch, Answer};
+use crate::downloads_files as files;
+use crate::downloads_state::{DELETE, Engine};
+use crate::downloads_worker::Shared;
+use serde_json::{Value, json};
+use std::collections::VecDeque;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::Shutdown;
+use std::os::unix::net::UnixStream;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
+use sterenn_core::downloads_list::{self as list, Item, State};
+
+/// A browser's message, at most
+const MOST_LINE: u64 = 256 * 1024;
+/// Downloads told in one message, at most
+const MOST_MIRRORED: usize = 200;
+/// Files handed over in a minute, at most
+const MOST_TAKES: usize = 30;
+/// The engine's look at a file handed over: the browser waits five seconds
+/// at most, then keeps it
+const LOOK: Duration = Duration::from_secs(4);
+/// While files are on their way, the browser hears from the engine this
+/// often (its extension's background stays awake)
+const TICK: Duration = Duration::from_secs(10);
+
+type Writer = Arc<Mutex<UnixStream>>;
+
+fn send(writer: &Writer, message: &Value) -> bool {
+    let mut stream = writer.lock().unwrap_or_else(PoisonError::into_inner);
+    writeln!(stream, "{message}").is_ok()
+}
+
+/// The session, until the browser goes. `reader` holds what the gate sent
+/// after its first line.
+pub fn session(
+    shared: &Arc<Shared>,
+    stream: UnixStream,
+    reader: BufReader<UnixStream>,
+    id: &str,
+    allowed: &AtomicBool,
+) {
+    if list::browser(id).is_none() {
+        return;
+    }
+    let _ = stream.set_read_timeout(None);
+    let writer: Writer = Arc::new(Mutex::new(stream));
+    shared
+        .lock()
+        .browsers
+        .entry(id.to_owned())
+        .or_default()
+        .sessions += 1;
+    let open = Arc::new(AtomicBool::new(true));
+    let telling = {
+        let (shared, writer, open, id) =
+            (shared.clone(), writer.clone(), open.clone(), id.to_owned());
+        std::thread::spawn(move || tell(&shared, &writer, &open, &id))
+    };
+    let mut reader = reader;
+    let mut takes = VecDeque::new();
+    loop {
+        let mut line = String::new();
+        match (&mut reader).take(MOST_LINE).read_line(&mut line) {
+            Ok(0) | Err(_) => break,
+            Ok(_) if !line.ends_with('\n') => break,
+            Ok(_) => {}
+        }
+        if let Ok(message) = serde_json::from_str::<Value>(&line) {
+            let allowed = allowed.load(Ordering::Relaxed);
+            heard(shared, &writer, id, &message, &mut takes, allowed);
+        }
+    }
+    open.store(false, Ordering::Relaxed);
+    shared.changed.notify_all();
+    let _ = telling.join();
+    let _ = writer
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .shutdown(Shutdown::Both);
+    let mut engine = shared.lock();
+    if let Some(link) = engine.browsers.get_mut(id) {
+        link.sessions = link.sessions.saturating_sub(1);
+        if link.sessions == 0 {
+            link.acts.clear();
+        }
+    }
+    engine.changed();
+    drop(engine);
+    shared.changed.notify_all();
+}
+
+/// What the window asked of this browser's lines, and the ticks
+fn tell(shared: &Shared, writer: &Writer, open: &AtomicBool, id: &str) {
+    let mut ticked = Instant::now();
+    while open.load(Ordering::Relaxed) {
+        let (acts, busy) = {
+            let engine = shared.lock();
+            let mut engine = shared.wait(engine, Duration::from_secs(2));
+            let busy = engine.items.iter().any(|item| {
+                item.browser == id
+                    && (engine.holds.contains_key(&item.id)
+                        || (item.mirror && item.state == State::Running))
+            });
+            let acts = engine
+                .browsers
+                .get_mut(id)
+                .map(|link| std::mem::take(&mut link.acts))
+                .unwrap_or_default();
+            (acts, busy)
+        };
+        for (key, act) in acts {
+            if !send(writer, &json!({ "type": "act", "id": key, "act": act })) {
+                return;
+            }
+        }
+        if busy && ticked.elapsed() >= TICK {
+            ticked = Instant::now();
+            if !send(writer, &json!({ "type": "tick" })) {
+                return;
+            }
+        }
+    }
+}
+
+fn heard(
+    shared: &Arc<Shared>,
+    writer: &Writer,
+    browser: &str,
+    message: &Value,
+    takes: &mut VecDeque<Instant>,
+    allowed: bool,
+) {
+    let n = message.get("n").cloned().unwrap_or(Value::Null);
+    let id = message.get("id").and_then(Value::as_u64).unwrap_or(0);
+    match message.get("type").and_then(Value::as_str).unwrap_or("") {
+        "hello" => {
+            let take = {
+                let mut engine = shared.lock();
+                engine.browsers.entry(browser.to_owned()).or_default().seen = list::now();
+                engine.changed();
+                engine.settings.take
+            };
+            let hello = json!({ "type": "hello", "n": n, "version": 1, "take": take && allowed });
+            send(writer, &hello);
+        }
+        "take" => {
+            takes.retain(|at: &Instant| at.elapsed() < Duration::from_secs(60));
+            if takes.len() >= MOST_TAKES {
+                send(writer, &json!({ "type": "taken", "n": n, "ok": false }));
+                return;
+            }
+            takes.push_back(Instant::now());
+            // Its own thread: the browser goes on telling meanwhile
+            let (shared, writer, browser, message) = (
+                shared.clone(),
+                writer.clone(),
+                browser.to_owned(),
+                message.clone(),
+            );
+            std::thread::spawn(move || {
+                let taken = take(&shared, &browser, &message, allowed);
+                shared.changed.notify_all();
+                let answer = match taken {
+                    Ok(_) => json!({ "type": "taken", "n": n, "ok": true }),
+                    Err(why) => json!({ "type": "taken", "n": n, "ok": false, "why": why }),
+                };
+                send(&writer, &answer);
+            });
+            return;
+        }
+        "released" => shared.lock().release(browser, id),
+        "untake" => shared.lock().untake(browser, id),
+        "mirror" => {
+            if let Some(items) = message.get("items").and_then(Value::as_array) {
+                shared.lock().mirror(browser, items);
+            }
+        }
+        "erased" => {
+            if let Some(ids) = message.get("ids").and_then(Value::as_array) {
+                let ids: Vec<u64> = ids.iter().filter_map(Value::as_u64).collect();
+                shared.lock().erased(browser, &ids);
+            }
+        }
+        _ => return,
+    }
+    shared.changed.notify_all();
+}
+
+/// A file the browser hands over. The engine takes it only when the person
+/// lets it, and the site gives it the same file, in parts, with what proves
+/// it will not change; else the browser keeps it.
+fn take(
+    shared: &Shared,
+    browser: &str,
+    message: &Value,
+    allowed: bool,
+) -> Result<u64, &'static str> {
+    let text = |key: &str| message.get(key).and_then(Value::as_str).unwrap_or("");
+    let link = text("link").trim();
+    if !allowed {
+        return Err("off");
+    }
+    if !list::is_web_link(link) || link.len() > 8 * 1024 {
+        return Err("link");
+    }
+    if message.get("menu").and_then(Value::as_bool) == Some(true) {
+        // "Download with Sterenn": a link, as if added in the window
+        let mut engine = shared.lock();
+        let id = engine.add(link).ok_or("full")?;
+        if let Some(item) = engine.item_mut(id).filter(|item| item.browser.is_empty()) {
+            item.browser = browser.to_owned();
+        }
+        return Ok(id);
+    }
+    let size = message
+        .get("size")
+        .and_then(Value::as_u64)
+        .filter(|size| *size >= list::LARGE)
+        .ok_or("small")?;
+    let name = files::clean_name(text("name"));
+    if list::is_program(&name) {
+        return Err("program");
+    }
+    let (folder, on) = {
+        let engine = shared.lock();
+        (engine.folder.clone(), engine.settings.take)
+    };
+    if !on {
+        return Err("off");
+    }
+    if !same_folder(Path::new(text("folder")), &folder) {
+        return Err("folder");
+    }
+    let answer = fetch::probe_within(link, Some(LOOK)).map_err(|_| "site")?;
+    let same = answer.code == 206
+        && answer.from == Some(0)
+        && answer.total == Some(size)
+        && !answer.validator().is_empty();
+    if !same {
+        return Err("site");
+    }
+    let key = message.get("id").and_then(Value::as_u64).unwrap_or(0);
+    shared
+        .lock()
+        .taken(browser, key, link, &answer, &name)
+        .ok_or("full")
+}
+
+/// The browser's folder is the Downloads folder (a path may go through a
+/// link, as /home through /var/home)
+fn same_folder(given: &Path, folder: &Path) -> bool {
+    given.is_absolute()
+        && match (given.canonicalize(), folder.canonicalize()) {
+            (Ok(given), Ok(folder)) => given == folder,
+            _ => false,
+        }
+}
+
+/// A browser's state word, and its error, as a line's state; None: the
+/// line goes (cancelled in the browser)
+fn state_of(state: &str, paused: bool, error: &str, retried: bool) -> Option<State> {
+    match state {
+        "complete" => Some(State::Done),
+        "in_progress" if paused => Some(State::Paused),
+        "in_progress" => Some(State::Running),
+        "interrupted" if error == "USER_CANCELED" => None,
+        // The extension starts it again by itself
+        "interrupted" if retried => Some(State::Offline),
+        "interrupted" => Some(State::Failed),
+        _ => None,
+    }
+}
+
+impl Engine {
+    /// The line for a file a browser handed over, held until the browser
+    /// let go of its own copy (released), for its name
+    pub fn taken(
+        &mut self,
+        browser: &str,
+        key: u64,
+        link: &str,
+        answer: &Answer,
+        name: &str,
+    ) -> Option<u64> {
+        let id = self.add(link)?;
+        let item = self.item_mut(id)?;
+        if item.name.is_empty() && item.got == 0 {
+            item.browser = browser.to_owned();
+            item.key = key;
+            item.size = answer.total;
+            item.resumable = true;
+            self.wanted.insert(id, name.to_owned());
+            self.holds.insert(id, Instant::now());
+        }
+        self.changed();
+        Some(id)
+    }
+
+    fn handed(&self, browser: &str, key: u64) -> Option<u64> {
+        self.items
+            .iter()
+            .find(|item| !item.mirror && item.browser == browser && item.key == key)
+            .map(|item| item.id)
+    }
+
+    /// The browser cancelled its own download: the engine's goes on, and
+    /// the browser's line for it, if it told about it before, goes
+    pub fn release(&mut self, browser: &str, key: u64) {
+        if let Some(id) = self.handed(browser, key) {
+            self.holds.remove(&id);
+            self.items
+                .retain(|item| !(item.mirror && item.browser == browser && item.key == key));
+            self.changed();
+        }
+    }
+
+    /// The browser finished first: the engine's line goes
+    pub fn untake(&mut self, browser: &str, key: u64) {
+        let Some(id) = self.handed(browser, key) else {
+            return;
+        };
+        self.holds.remove(&id);
+        self.wanted.remove(&id);
+        if let Some(job) = self.jobs.get(&id) {
+            job.stop.store(DELETE, Ordering::Relaxed);
+        } else if self.item(id).is_some_and(|item| item.got == 0) {
+            self.items.retain(|item| item.id != id);
+        }
+        self.changed();
+    }
+
+    /// How the browser's own downloads go
+    pub fn mirror(&mut self, browser: &str, items: &[Value]) {
+        for value in items.iter().take(MOST_MIRRORED) {
+            self.mirror_one(browser, value);
+        }
+        self.trim();
+        self.changed();
+    }
+
+    fn mirror_one(&mut self, browser: &str, value: &Value) -> Option<()> {
+        let text = |key: &str| value.get(key).and_then(Value::as_str).unwrap_or("");
+        let number = |key: &str| value.get(key).and_then(Value::as_u64);
+        let key = number("id")?;
+        let link = text("link").trim();
+        let link = if list::is_web_link(link) && link.len() <= 8 * 1024 {
+            link
+        } else {
+            ""
+        };
+        // Its start: the same download across the browser's restarts
+        // (its numbers start again from 1)
+        let started = number("started").unwrap_or(0) / 1000;
+        let path = Path::new(text("file"));
+        let name = path.file_name()?.to_str()?.to_owned();
+        let folder = path.parent().filter(|folder| folder.is_absolute())?;
+        if path.as_os_str().len() > 4096 || name.chars().any(char::is_control) {
+            return None;
+        }
+        let retried = value.get("retry").and_then(Value::as_bool) == Some(true);
+        let paused = value.get("paused").and_then(Value::as_bool) == Some(true);
+        let at = self.items.iter().position(|item| {
+            item.mirror && item.browser == browser && item.added == started && item.link == link
+        });
+        let Some(state) = state_of(text("state"), paused, text("error"), retried) else {
+            if let Some(at) = at {
+                self.items.remove(at);
+            }
+            return None;
+        };
+        let at = match at {
+            Some(at) => at,
+            None => {
+                let id = self.next_id();
+                let mut item = Item::new(id, link, folder, started);
+                item.browser = browser.to_owned();
+                item.mirror = true;
+                self.items.push(item);
+                self.items.len() - 1
+            }
+        };
+        let got = number("got").unwrap_or(0);
+        let now = Instant::now();
+        let sample = self.samples.get(&self.items[at].id).copied();
+        let item = &mut self.items[at];
+        item.key = key;
+        item.name = name;
+        item.folder = folder.to_owned();
+        item.size = number("size").filter(|size| *size > 0);
+        item.mime = text("mime").chars().take(128).collect();
+        if state == State::Done && item.state != State::Done {
+            item.ended = number("ended").map_or_else(list::now, |ended| ended / 1000);
+        }
+        item.state = state;
+        // Its speed, from how much came since it was last told
+        match sample {
+            Some((then, before)) if state == State::Running && got >= before => {
+                let seconds = now.duration_since(then).as_secs_f64();
+                if seconds >= 0.5 {
+                    let speed = ((got - before) as f64 / seconds) as u64;
+                    item.speed = (item.speed + speed) / 2;
+                    self.samples.insert(item.id, (now, got));
+                }
+            }
+            _ => {
+                item.speed = 0;
+                self.samples.insert(item.id, (now, got));
+            }
+        }
+        item.got = got;
+        item.left = match (item.size, item.speed) {
+            (Some(size), speed) if speed > 0 && state == State::Running => {
+                Some(size.saturating_sub(got) / speed)
+            }
+            _ => None,
+        };
+        if state != State::Running {
+            item.speed = 0;
+            self.samples.remove(&item.id);
+        }
+        Some(())
+    }
+
+    /// Lines the browser removed from its own list
+    pub fn erased(&mut self, browser: &str, keys: &[u64]) {
+        self.items
+            .retain(|item| !(item.mirror && item.browser == browser && keys.contains(&item.key)));
+        self.changed();
+    }
+
+    /// The window's request on a line the browser receives: the browser
+    /// does it, if it is there to hear it
+    pub fn ask_browser(&mut self, at: usize, what: &str) -> bool {
+        let item = &self.items[at];
+        let act = match (what, item.state) {
+            ("pause", State::Running) => "pause",
+            ("resume", State::Paused | State::Offline | State::Failed) => "resume",
+            ("stop", state) if state.is_unfinished() => "cancel",
+            _ => return false,
+        };
+        let key = item.key;
+        let Some(link) = self
+            .browsers
+            .get_mut(&item.browser)
+            .filter(|link| link.sessions > 0)
+        else {
+            return false;
+        };
+        link.acts.push((key, act));
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn engine() -> Engine {
+        let folder = std::env::temp_dir().join(format!("sterenn-dl-mirror-{}", std::process::id()));
+        Engine::load(&folder, &folder.join("state"))
+    }
+
+    fn told(id: u64, state: &str, got: u64) -> Value {
+        json!({
+            "id": id, "link": "https://example.org/a.pdf", "file": "/home/a/Downloads/a.pdf",
+            "size": 1000, "got": got, "state": state, "started": 1_700_000_000_000u64,
+        })
+    }
+
+    #[test]
+    fn a_browser_download_shows_and_goes() {
+        let mut engine = engine();
+        engine.mirror(FIREFOX, &[told(3, "in_progress", 100)]);
+        assert_eq!(engine.items.len(), 1);
+        let item = &engine.items[0];
+        assert!(item.mirror && item.state == State::Running && item.name == "a.pdf");
+        // The same download, told again: the same line
+        engine.mirror(FIREFOX, &[told(3, "complete", 1000)]);
+        assert_eq!(engine.items.len(), 1);
+        assert_eq!(engine.items[0].state, State::Done);
+        assert!(engine.items[0].ended > 0);
+        // Never a download the engine would wait for or start
+        assert!(!engine.busy());
+        assert!(engine.plan(Instant::now(), true).is_empty());
+        // The browser's numbers start again after a restart: the start tells
+        let mut other = told(3, "in_progress", 5);
+        other["started"] = json!(1_700_000_500_000u64);
+        engine.mirror(FIREFOX, &[other]);
+        assert_eq!(engine.items.len(), 2);
+        engine.erased(FIREFOX, &[3]);
+        assert!(engine.items.is_empty());
+    }
+
+    #[test]
+    fn what_a_browser_cannot_tell() {
+        let mut engine = engine();
+        let mut cancelled = told(1, "interrupted", 10);
+        cancelled["error"] = json!("USER_CANCELED");
+        let mut relative = told(2, "complete", 10);
+        relative["file"] = json!("a.pdf");
+        let mut odd = told(3, "complete", 10);
+        odd["file"] = json!("/home/a/Downloads/a\u{7}.pdf");
+        let mut no_link = told(4, "complete", 10);
+        no_link["link"] = json!("javascript:alert(1)");
+        engine.mirror(FIREFOX, &[cancelled, relative, odd, no_link]);
+        assert_eq!(engine.items.len(), 1);
+        assert_eq!(engine.items[0].link, "");
+        assert_eq!(engine.items[0].site(), "");
+    }
+
+    #[test]
+    fn the_window_asks_the_browser() {
+        let mut engine = engine();
+        engine.mirror(FIREFOX, &[told(8, "in_progress", 100)]);
+        let id = engine.items[0].id;
+        // The browser is not there to hear it
+        assert!(!engine.command("pause", id));
+        engine.browsers.entry(FIREFOX.into()).or_default().sessions = 1;
+        assert!(engine.command("pause", id));
+        assert!(!engine.command("first", id));
+        assert_eq!(engine.browsers[FIREFOX].acts, vec![(8, "pause")]);
+        // A line the browser received is only removed from the list
+        engine.mirror(FIREFOX, &[told(8, "complete", 1000)]);
+        assert!(engine.command("forget", id));
+        assert!(engine.items.is_empty());
+    }
+
+    #[test]
+    fn states() {
+        assert_eq!(
+            state_of("in_progress", true, "", false),
+            Some(State::Paused)
+        );
+        assert_eq!(
+            state_of("interrupted", false, "NETWORK_FAILED", true),
+            Some(State::Offline)
+        );
+        assert_eq!(
+            state_of("interrupted", false, "NETWORK_FAILED", false),
+            Some(State::Failed)
+        );
+        assert_eq!(state_of("interrupted", false, "USER_CANCELED", true), None);
+        assert_eq!(state_of("nonsense", false, "", false), None);
+    }
+
+    const FIREFOX: &str = "org.mozilla.firefox";
+}

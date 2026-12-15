@@ -1,0 +1,17 @@
+# The relay a browser starts in its Flatpak sandbox for the Sterenn
+# Downloads extension (../src/downloads_relay.rs). The standard library
+# only, built static (Containerfile.helpers): it runs in the browser's
+# runtime, not on the system.
+[package]
+name = "sterenn-downloads-relay"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "sterenn-downloads-relay"
+path = "../src/downloads_relay.rs"
+
+[lints]
+workspace = true

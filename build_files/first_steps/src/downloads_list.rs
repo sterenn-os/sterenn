@@ -189,6 +189,12 @@ pub struct Item {
     pub left: Option<u64>,
     /// Connections at work now (not kept)
     pub connections: usize,
+    /// The browser it came from (its Flatpak id), "" for a link added here
+    pub browser: String,
+    /// The browser's own number for it, while the browser runs
+    pub key: u64,
+    /// The browser receives it itself: the line only shows how it goes
+    pub mirror: bool,
 }
 
 impl Item {
@@ -213,6 +219,9 @@ impl Item {
             speed: 0,
             left: None,
             connections: 0,
+            browser: String::new(),
+            key: 0,
+            mirror: false,
         }
     }
 
@@ -265,6 +274,11 @@ impl Item {
             .map(|part| json!([part.start, part.end, part.got]))
             .collect();
         map.insert("parts".into(), Value::Array(parts));
+        if !self.browser.is_empty() {
+            map.insert("browser".into(), json!(self.browser));
+            map.insert("key".into(), json!(self.key));
+            map.insert("mirror".into(), json!(self.mirror));
+        }
         if !kept {
             map.insert("speed".into(), json!(self.speed));
             map.insert("left".into(), json!(self.left));
@@ -322,6 +336,12 @@ impl Item {
             speed: number("speed").unwrap_or(0),
             left: number("left"),
             connections: number("connections").map_or(0, |n| n.min(64) as usize),
+            browser: text("browser"),
+            key: number("key").unwrap_or(0),
+            mirror: value
+                .get("mirror")
+                .and_then(Value::as_bool)
+                .unwrap_or(false),
         })
     }
 }
@@ -333,6 +353,8 @@ pub struct Settings {
     pub room: bool,
     /// "Keep the computer awake" while a file arrives
     pub awake: bool,
+    /// "Take over large downloads" from the browsers
+    pub take: bool,
 }
 
 impl Default for Settings {
@@ -340,13 +362,14 @@ impl Default for Settings {
         Settings {
             room: false,
             awake: true,
+            take: true,
         }
     }
 }
 
 impl Settings {
     pub fn to_json(self) -> Value {
-        json!({ "room": self.room, "awake": self.awake })
+        json!({ "room": self.room, "awake": self.awake, "take": self.take })
     }
 
     pub fn from_json(value: &Value) -> Settings {
@@ -356,6 +379,7 @@ impl Settings {
         Settings {
             room: flag("room", default.room),
             awake: flag("awake", default.awake),
+            take: flag("take", default.take),
         }
     }
 }
@@ -504,6 +528,44 @@ pub fn socket_path() -> PathBuf {
     runtime.join("sterenn-downloads").join("app.sock")
 }
 
+/// A browser whose downloads come here, as Flatpak installs it
+pub struct Browser {
+    /// Its Flatpak id
+    pub id: &'static str,
+    pub name: &'static str,
+    /// Where, in its own folder (~/.var/app/<id>), it looks for the
+    /// programs its extensions may start (native messaging hosts)
+    pub hosts: &'static [&'static str],
+}
+
+/// The browsers connected so far. Ours comes with its extension (the
+/// Firefox policies); the sockets are sterenn-downloads-browser@<id>.socket
+pub const BROWSERS: &[Browser] = &[Browser {
+    id: "org.mozilla.firefox",
+    name: "Firefox",
+    hosts: &[
+        ".mozilla/native-messaging-hosts",
+        "config/mozilla/native-messaging-hosts",
+    ],
+}];
+
+pub fn browser(id: &str) -> Option<&'static Browser> {
+    BROWSERS.iter().find(|browser| browser.id == id)
+}
+
+/// The browser's name for a line ("" for a link added here)
+pub fn browser_name(id: &str) -> &str {
+    browser(id).map_or(id, |browser| browser.name)
+}
+
+/// The extension's id, and the name its browser knows the relay by
+pub const EXTENSION_ID: &str = "downloads@sterenn-os.github.io";
+pub const HOST_NAME: &str = "io.github.sterenn_os.downloads";
+
+/// Where a browser's relay reaches the engine: a folder Flatpak shares with
+/// that browser only ($XDG_RUNTIME_DIR/app/<id>)
+pub const BROWSER_SOCKET: &str = "sterenn-downloads.sock";
+
 fn uid() -> String {
     std::fs::metadata("/proc/self")
         .map(|meta| std::os::unix::fs::MetadataExt::uid(&meta).to_string())
@@ -638,6 +700,12 @@ mod tests {
         item.connections = 3;
         let back = Item::from_json(&item.to_json(false)).unwrap();
         assert_eq!(back, item);
+        // A line from a browser keeps where it came from
+        item.browser = "org.mozilla.firefox".into();
+        item.key = 4;
+        item.mirror = true;
+        assert_eq!(Item::from_json(&item.to_json(true)).unwrap().key, 4);
+        assert!(Item::from_json(&item.to_json(true)).unwrap().mirror);
         // The journal leaves the speed and the connections out
         let kept = Item::from_json(&item.to_json(true)).unwrap();
         assert_eq!((kept.speed, kept.connections), (0, 0));
@@ -659,5 +727,6 @@ mod tests {
     fn settings_default() {
         assert_eq!(Settings::from_json(&json!({})), Settings::default());
         assert!(Settings::from_json(&json!({"room": true})).room);
+        assert!(Settings::from_json(&json!({})).take);
     }
 }

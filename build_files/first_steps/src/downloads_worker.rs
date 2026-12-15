@@ -175,7 +175,9 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
     let folder = engine.folder.clone();
     let named = engine.item(id).is_some_and(|item| !item.name.is_empty());
     if !named {
-        let raw = files::disposition_name(&answer.disposition)
+        let wanted = engine.wanted.remove(&id);
+        let raw = wanted
+            .or_else(|| files::disposition_name(&answer.disposition))
             .or_else(|| files::link_name(&answer.url))
             .or_else(|| files::link_name(&link))
             .unwrap_or_default();

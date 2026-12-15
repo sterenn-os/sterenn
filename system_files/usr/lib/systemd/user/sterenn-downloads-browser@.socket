@@ -1,0 +1,18 @@
+[Unit]
+Description=Downloads: where the browser %i reaches the engine
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+
+[Socket]
+# The folder Flatpak shares with this browser's sandbox, and with it alone:
+# the relay its extension starts connects here. Each connection gets its
+# gate (sterenn-downloads-browser@.service), which knows the browser by
+# this place.
+ListenStream=%t/app/%i/sterenn-downloads.sock
+SocketMode=0600
+DirectoryMode=0700
+Accept=yes
+MaxConnections=8
+
+[Install]
+WantedBy=sockets.target

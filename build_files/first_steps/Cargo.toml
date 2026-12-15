@@ -12,16 +12,17 @@ publish = false
 # panel's settings crate of the same release (cosmic-panel-config, for the
 # applet: "applet" below, src/parental_panel.rs);
 # check-cosmic-version.yml refreshes it with each COSMIC version.
-#
-# Three packages whose sources are all in src/: this one (the apps with a
-# window and what they share), core/ (what needs no window, built without
-# libcosmic) and pam/ (the login screen's check). docs/architecture.md has
-# the details.
-[workspace]
-members = ["core", "downloads", "pam"]
-default-members = [".", "core", "downloads", "pam"]
 
-# The rules of the three packages, wherever cargo and clippy run. Clippy's
+# Packages whose sources are all in src/: this one (the apps with a window
+# and what they share), core/ (what needs no window, built without
+# libcosmic), downloads/ (the downloads' engine), relay/ (what a browser
+# starts to reach it) and pam/ (the login screen's check).
+# docs/architecture.md has the details.
+[workspace]
+members = ["core", "downloads", "pam", "relay"]
+default-members = [".", "core", "downloads", "pam", "relay"]
+
+# The rules of every package, wherever cargo and clippy run. Clippy's
 # own warnings fail the image build (Containerfile.helpers).
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

@@ -43,6 +43,10 @@
       "dom.private-attribution.submission.enabled": {
         "Value": false,
         "Status": "default"
+      },
+      "widget.use-xdg-desktop-portal.native-messaging-proxy": {
+        "Value": 0,
+        "Status": "default"
       }
     }
   }

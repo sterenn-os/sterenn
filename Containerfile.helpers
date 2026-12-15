@@ -71,9 +71,10 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # licence texts (licenses.py), for /usr/share/licenses/sterenn-os. The
 # sources are made newer than the compiled crates of the cache (/cargo):
 # cargo goes by file times, and a cache saved by a later commit would pass
-# for built from these sources.
+# for built from these sources. The browsers' relay is built static: it
+# runs in a browser's Flatpak runtime, whose libraries are not ours.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
-        libxcrypt-devel libcurl-devel python3 \
+        libxcrypt-devel libcurl-devel glibc-static python3 \
     && cd /tour && find . -type f -exec touch {} + \
     && cargo build --release --locked \
     && /cargo/target/release/sterenn-tour --check \
@@ -84,6 +85,11 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && /cargo/target/release/sterenn-downloads --check \
     && cargo test --release --locked \
     && cargo clippy --release --locked --all-targets -- -D warnings \
+    && target="$(rustc -vV | sed -n 's/^host: //p')" \
+    && RUSTFLAGS="-C target-feature=+crt-static" \
+        cargo build --release --locked -p sterenn-downloads-relay --target "${target}" \
+    && relay="/cargo/target/${target}/release/sterenn-downloads-relay" \
+    && if readelf -l "${relay}" | grep -q INTERP; then echo "the relay is not static"; exit 1; fi \
     && python3 /tour/licenses.py /out/THIRD-PARTY.txt \
     && install -D -m 0755 /cargo/target/release/sterenn-tour /out/sterenn-tour \
     && install -D -m 0755 /cargo/target/release/sterenn-tools /out/sterenn-tools \
@@ -93,6 +99,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-capsule /out/sterenn-capsule \
     && install -D -m 0755 /cargo/target/release/sterenn-downloads /out/sterenn-downloads \
     && install -D -m 0755 /cargo/target/release/sterenn-downloads-engine /out/sterenn-downloads-engine \
+    && install -D -m 0755 "${relay}" /out/sterenn-downloads-relay \
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
     && install -D -m 0755 /cargo/target/release/sterenn-backup /out/sterenn-backup \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so

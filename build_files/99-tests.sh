@@ -261,6 +261,10 @@ jq -e '.policies.ExtensionSettings."theme@sterenn-os.github.io"
       and .install_url == "file:///app/etc/firefox/sterenn-theme.xpi"' \
     "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-theme.xpi
+# Extensions start their programs from the browser's own folder (the
+# Downloads relay), never through a portal Firefox might pick one day
+jq -e '.policies.Preferences."widget.use-xdg-desktop-portal.native-messaging-proxy".Value == 0' \
+    "${FIREFOX_POLICIES}" >/dev/null
 SYSTEMCONFIG=/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
 # (Fedora 45's systemd-tmpfiles refuses a --root that does not exist yet)
 mkdir -p /tmp/tmpfiles-root
@@ -567,7 +571,8 @@ fi
 /usr/libexec/sterenn-capsule --check-pictures
 test -s /usr/share/licenses/sterenn-capsule/CREDITS
 # Downloads: its launcher, its texts, its engine on the system's libcurl,
-# started by its socket and at sign-in when a download is still to come
+# started by its socket and at sign-in when a download is still to come,
+# and the browsers' way to it
 grep -qx 'Exec=/usr/libexec/sterenn-downloads' \
     /usr/share/applications/io.github.sterenn_os.Downloads.desktop
 for program in sterenn-downloads sterenn-downloads-engine; do
@@ -579,6 +584,10 @@ ldd /usr/libexec/sterenn-downloads-engine | grep 'libcurl\.so\.4' >/dev/null
 /usr/libexec/sterenn-downloads --check
 systemctl --global is-enabled sterenn-downloads.socket
 systemctl --global is-enabled sterenn-downloads-resume.service
+systemctl --global is-enabled sterenn-downloads-browsers.service
+systemctl --global is-enabled sterenn-downloads-browser@org.mozilla.firefox.socket
+# The relay runs in a browser's Flatpak runtime: static, no library of ours
+ldd /usr/libexec/sterenn-downloads-relay 2>&1 | grep -qE 'statically linked|not a dynamic executable'
 # Explorer's missions: their launcher, hidden but for a child (the visible
 # copy is written in the child's session), and their sign-in step
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
