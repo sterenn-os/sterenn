@@ -89,6 +89,11 @@ for file in sorted((ROOT / "system_files").rglob("*.policy")):
     for code in LINGUAS:
         if len(re.findall(rf'xml:lang="{code}"', text)) != french:
             problems.append(f"{file.relative_to(ROOT)}: not every text in {code}")
+# The note on a backup drive: one part for each language, English first
+note = APPS / "src/backup_read_me.txt"
+parts = note.read_text().split("\n----\n")
+if len(parts) != len(LINGUAS) + 1:
+    problems.append(f"{note.relative_to(ROOT)}: {len(parts)} parts for {len(LINGUAS) + 1} languages")
 
 for problem in problems:
     print(problem)

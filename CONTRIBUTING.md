@@ -98,20 +98,29 @@ boots the image in a virtual machine: what the apps change on the system
 
 ## Translations
 
-The texts Sterenn OS adds to the system are in English, French, German,
-Spanish, Italian and Brazilian Portuguese. Any change to one of them goes in
-every language. To add a language:
+The texts Sterenn OS adds to the system are in English and in each language
+of `build_files/first_steps/po/LINGUAS`: French, German, Spanish, Italian,
+Dutch, Polish and Brazilian Portuguese. Any change to one of them goes in
+every language. To add a language, add its code to `po/LINGUAS`, then run
+`python3 tests/check-languages.py`: it lists every place the language is
+still missing. In short:
 
 - Apps (`build_files/first_steps`), one template per program: copy it to
   `<language>.po` in the same folder (for example `nl.po`, or `pt_BR.po` for
-  a regional variant), translate every `msgstr`, and add the file to the
-  program's catalog in `src/i18n.rs`:
-  - tours, first steps and live ISO welcome: `po/sterenn-tour.pot`, catalog
-    `TOUR`;
-  - Control Center (with Updates): `po/tools/sterenn-tools.pot`, catalog
-    `TOOLS`;
+  a regional variant), with the language's `Plural-Forms` header, translate
+  every `msgstr` (a counted text has one `msgstr[n]` per plural form), and
+  add the language to `LANGUAGES` (its plural rule, its website folder,
+  its typography) and to the `catalog!` macro in `src/i18n.rs`:
+  - tours, first steps and live ISO welcome: `po/sterenn-tour.pot`;
+  - Control Center (with Updates): `po/tools/sterenn-tools.pot`;
   - Parental controls (the app and the login screen's message):
-    `po/parental/sterenn-parental-controls.pot`, catalog `PARENTAL`.
+    `po/parental/sterenn-parental-controls.pot`;
+  - Tonight's sky: `po/sky/sterenn-sky.pot`, and the towns' names in
+    `sky/towns.txt` (`sky/make.py`);
+  - Capsule of the day: `po/capsule/sterenn-capsule.pot`.
+- Folder names: the Family folder (`src/family_folder.rs` and
+  `build_files/filemanager/patch.py`) and the games folder
+  (`system_files/usr/libexec/sterenn-games-folder`).
 - Password prompts of the apps: add a `<description xml:lang="…">` and a
   `<message xml:lang="…">` to each action of
   `system_files/usr/share/polkit-1/actions/io.github.sterenn_os.*.policy`.
@@ -120,23 +129,32 @@ every language. To add a language:
 - Launchers: add `Name[<language>]` and `Comment[<language>]` (and
   `Keywords[<language>]`) to the `.desktop` files of `system_files/` and
   `iso_files/welcome/`.
-- COSMIC Store texts: add an `append()` for the language in
-  `build_files/store/patch.py`.
+- COSMIC texts: an `append()` for the language in
+  `build_files/store/patch.py`, and its lines in the two Switch user patches
+  (`build_files/greeter/`, `build_files/applets/`). Name COSMIC's own
+  buttons and pages as COSMIC's translation does.
 - Packaged apps whose own translation lags behind (Déjà Dup, Input
   Remapper): add the language to `LANGUAGES` in
   `build_files/app_translations/apply.py`; the image build then lists the
   texts to translate in `build_files/app_translations/<app>/<language>.po`.
+- The note on a backup drive: a part for the language in
+  `src/backup_read_me.txt`.
 - Website: copy `website/i18n/fr.po` to `website/i18n/<language>.po`, set
   its header (`Language`, the language's own name in `X-Language-Name`, its
   `X-Locale` for link previews) and translate each msgstr: the language
   menu, the `hreflang` links and the sitemap follow. For the guide,
-  translate `website/guide/en/` into `website/guide/<language>/`, and add
-  the language to `LANGS` in `tests/check-guide-labels.py`.
-- The documentation in the session language: add the language's website
-  folder to `site_folder_of` in `build_files/first_steps/src/i18n.rs` (the
-  apps' "?" buttons) and to the `case` of `system_files/usr/bin/sterenn-docs`
-  (the Documentation launcher and the tips), and a line for it in the
-  `docs` checks of `tests/check-scripts.sh`.
+  translate `website/guide/en/` into `website/guide/<language>/`.
+- The documentation in the session language: the apps' "?" buttons follow
+  `LANGUAGES`; add the language's website folder to the `case` of
+  `system_files/usr/bin/sterenn-docs` (the Documentation launcher) and of
+  `system_files/usr/bin/sterenn-tips`, and a line for it in the `docs`
+  checks of `tests/check-scripts.sh`.
+- The live ISO's Flatpak languages in `iso_files/configure_live_iso.sh`, and
+  the image tests' locale loops in `build_files/99-tests.sh`.
+
+A translation that is too long for its place is shortened; the layout
+stays. The apps' tests measure the tightest places (tabs, chips, captions)
+in every language.
 
 A new text in an app goes through `tr("…")` and into its program's
 template and every `.po` file. The pull request lint fails if a `tr("…")`

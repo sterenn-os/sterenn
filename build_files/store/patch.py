@@ -176,7 +176,7 @@ def append(rel, text):
 
 
 # The texts COSMIC Store writes in English in its code ("TODO: translate"
-# upstream) get Fluent texts in Sterenn OS's six languages: the source name,
+# upstream) get Fluent texts in Sterenn OS's languages: the source name,
 # the "System Upgrade" row of the Updates page and the progress texts
 replace(
     "src/backend/rpm_ostree.rs",

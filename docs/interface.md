@@ -347,7 +347,7 @@ Few sizes, so that the windows of the product line up:
 ## Texts and colors
 
 - Every text goes through `tr("…")`, in English, and is translated into
-  the apps' five other languages.
+  every language of `po/LINGUAS`.
 - Sentences are short and end with a period. List items start with a
   capital letter, and never end with ";".
 - Colors come from the COSMIC theme, in dark and in light; the accent stays
