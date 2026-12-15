@@ -60,9 +60,9 @@ Pour garder une application dans le dock, ouvrez-la, faites un clic droit sur so
 Les **espaces de travail** sont des bureaux séparés, un par activité : votre travail sur l'un, vos jeux sur un autre. [[Super]] + [[Ctrl]] + les flèches passent de l'un à l'autre, et le troisième bouton du panneau les montre tous.
 
 ## Le menu rapide {#quick-menu}
-Appuyez sur [[Super]] + [[Alt]] + [[Espace]] depuis n'importe où, puis tapez ce que vous voulez faire : « imprimante », « wifi », « sauvegarde »… Le menu rapide trouve le bon outil ou le bon réglage. Appuyez de nouveau sur le raccourci, ou sur [[Échap]], pour le fermer.
+Appuyez sur [[Super]] + [[Alt]] + [[Espace]] depuis n'importe où, puis tapez ce que vous voulez faire : « imprimante », « wifi », « sauvegarde »… Le menu rapide trouve le bon outil ou le bon réglage, ou cherche dans le guide : choisissez avec les flèches, puis appuyez sur [[Entrée]]. Avant que vous tapiez, il propose ce qu'on fait le plus, comme changer d'utilisateur ou éteindre. Appuyez de nouveau sur le raccourci, ou sur [[Échap]], pour le fermer.
 
-!shot quick-menu | Le menu rapide : un champ de recherche, trois actions rapides avec leurs raccourcis, cinq outils comme Mettre à jour et Installer des applications, et Ouvrir le Centre de contrôle. | Le menu rapide.
+!shot quick-menu | Le menu rapide : un champ de recherche, quatre actions rapides comme Verrouiller l’écran et Autre utilisateur, quatre outils comme Installer des applications et Mettre à jour, et Ouvrir le Centre de contrôle. | Le menu rapide.
 
 ## Raccourcis clavier {#shortcuts}
 Appuyez sur [[Super]] + [[F1]] pour voir tous les raccourcis sur une page. Les plus utiles :

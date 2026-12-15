@@ -60,9 +60,9 @@ Per tenere un'app nel dock, aprila, fai clic con il tasto destro sulla sua icona
 Gli **spazi di lavoro** sono desktop separati, uno per attività: il lavoro su uno, i giochi su un altro. [[Super]] + [[Ctrl]] + frecce passano dall'uno all'altro, e il terzo pulsante del pannello li mostra tutti.
 
 ## Il menu rapido {#quick-menu}
-Premi [[Super]] + [[Alt]] + [[Spazio]] da qualsiasi punto, poi scrivi cosa vuoi fare: «stampante», «wifi», «backup»… Il menu rapido trova lo strumento o l'impostazione giusta. Premi di nuovo la scorciatoia, o [[Esc]], per chiuderlo.
+Premi [[Super]] + [[Alt]] + [[Spazio]] da qualsiasi punto, poi scrivi cosa vuoi fare: «stampante», «wifi», «backup»… Il menu rapido trova lo strumento o l'impostazione giusta, oppure cerca nella guida: scegli con le frecce, poi premi [[Invio]]. Prima che tu scriva, propone ciò che si fa più spesso, come cambiare utente o spegnere. Premi di nuovo la scorciatoia, o [[Esc]], per chiuderlo.
 
-!shot quick-menu | Il menu rapido: un campo di ricerca, tre azioni rapide con le loro scorciatoie, cinque strumenti come Aggiornare e Installare app, e Apri il Centro di controllo. | Il menu rapido.
+!shot quick-menu | Il menu rapido: un campo di ricerca, quattro azioni rapide come Bloccare lo schermo e Cambia utente, quattro strumenti come Installare app e Aggiornare, e Apri il Centro di controllo. | Il menu rapido.
 
 ## Scorciatoie da tastiera {#shortcuts}
 Premi [[Super]] + [[F1]] per vedere tutte le scorciatoie in una sola pagina. Le più utili:

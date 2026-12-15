@@ -36,8 +36,10 @@ mod search;
 // Where things stand, at the top
 #[path = "overview_status.rs"]
 mod status;
+#[cfg(test)]
+pub(crate) use search::search_in;
 pub use search::texts as search_texts;
-pub(crate) use search::{fold, plain_icon};
+pub(crate) use search::{Found, fold, guide_url, keys_hint, plain_icon, search};
 #[cfg(test)]
 pub use status::BUTTONS as ALERT_BUTTONS;
 pub use status::{Alert, TEXTS as STATUS_TEXTS, working_card};
