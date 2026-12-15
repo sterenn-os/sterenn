@@ -33,7 +33,9 @@ NOT_OURS = {
     ("accessibility", "screen-reader", "Screen reader"),  # COSMIC Settings
     ("devices", "wifi", "Sound"),  # COSMIC Settings
     ("troubleshooting", "no-sound", "Sound"),  # COSMIC Settings
-    ("switch", "files", "Desktop"),  # the old computer's folder
+    ("switch", "files", "Desktop"),  # the old computer's folders
+    ("switch", "files", "Videos"),
+    ("files", "where", "Videos"),  # the home folder's own (xdg-user-dirs)
     ("files", "restore", "Restore"),  # Déjà Dup
     ("devices", "drawing-tablets", "Save"),  # OpenTabletDriver, in English only
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store

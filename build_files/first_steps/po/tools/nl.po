@@ -430,7 +430,7 @@ msgid "Remove"
 msgstr "Verwijderen"
 
 msgid "Reset"
-msgstr "Herstellen"
+msgstr "Resetten"
 
 msgid "Restart into the computer’s own settings: boot order, virtualization, Secure Boot…"
 msgstr "Herstarten in de eigen instellingen van de computer: opstartvolgorde, virtualisatie, Secure Boot…"
@@ -2647,7 +2647,7 @@ msgid "Everything is chosen for you: check, then start the first copy."
 msgstr "Alles is al voor je gekozen: controleer en start dan de eerste kopie."
 
 msgid "Family"
-msgstr "Gezin"
+msgstr "Familie"
 
 msgid "Family folder"
 msgstr "Map Familie"

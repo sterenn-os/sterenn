@@ -1,0 +1,73 @@
+title: De computer delen
+nav: De computer delen
+head: De computer delen · Handleiding van Sterenn OS
+description: Een account voor iedereen in het gezin, van persoon wisselen zonder een sessie te sluiten, en de map Familie die alle accounts delen.
+lead: Eén account per persoon: iedereen vindt zijn eigen bestanden, achtergrond en instellingen terug, en de kinderen hun eigen regels.
+
+## Een account voor iedereen {#accounts | Eén account elk}
+Geef iedereen een eigen account, in plaats van er één te delen. De bestanden blijven gescheiden, en elk kind krijgt eigen regels.
+
+- **Een ouder** heeft een beheerdersaccount nodig: daarmee installeer je apps, werk je de computer bij en wijzig je het ouderlijk toezicht. Het account dat bij de installatie van Sterenn OS is gemaakt, is er een.
+- **Een andere volwassene** krijgt een standaardaccount, of een beheerdersaccount als die ook voor de computer zorgt.
+- **Een kind** krijgt een kinderaccount, gemaakt in Ouderlijk toezicht: zie [Een kinderaccount toevoegen](../parental/#add-child).
+
+Aan het eind van de rondleiding Eerste stappen ziet een ouder **Wie gebruikt deze computer?**: de volwassenen en de kinderen in één lijst, met **Een volwassene toevoegen** en **Een kind toevoegen…**.
+
+!shot parental-family | Het venster Wie gebruikt deze computer? toont Alex, volwassene, en Léa, kind, met de dagelijkse limieten en een knop Wijzigen…. De knoppen Een volwassene toevoegen en Een kind toevoegen… staan eronder. | Wie gebruikt deze computer?, aan het eind van de rondleiding.
+
+## Een volwassene toevoegen {#add-adult}
+1. Open **Instellingen**, dan **Systeem- en gebruikersaccounts**, dan **Gebruikers**.
+2. Klik op **Gebruiker toevoegen**.
+3. Typ de volledige naam van de persoon en een wachtwoord dat die kiest. Maak van het account alleen een beheerder als deze persoon voor de computer zorgt.
+
+Daarna kan de persoon op dezelfde plek het eigen wachtwoord wijzigen, en de afbeelding in het [Bedieningspaneel](../look/#picture).
+
+## Een wachtwoord wijzigen of opnieuw instellen {#password | Wachtwoorden}
+- **Je eigen wachtwoord**: open **Instellingen**, dan **Systeem- en gebruikersaccounts**, dan **Gebruikers**. Klik op je naam en dan op **Wachtwoord wijzigen**.
+- **Iemand is het eigen wachtwoord vergeten**, een kind of een volwassene: een ouder opent dezelfde pagina met een beheerdersaccount, klikt op de naam van de persoon, dan op **Wachtwoord wijzigen**, en typt een nieuw wachtwoord.
+- **Je bent het jouwe vergeten, en niemand anders is beheerder**: een nieuw wachtwoord stel je in vanaf de USB-stick, zie [Je bent je wachtwoord vergeten](#forgot-password). Een tweede volwassene met een beheerdersaccount voorkomt dit.
+
+> warn: **De wachtwoordzin van de schijf.** Is de schijf versleuteld, dan wordt een wachtwoordzin gevraagd voordat Sterenn OS start. Niemand kan hem terughalen als hij kwijt is: schrijf hem op en bewaar hem op een veilige plek.
+
+## Je bent je wachtwoord vergeten {#forgot-password | Wachtwoord vergeten}
+Is niemand anders beheerder, dan stel je een nieuw wachtwoord in vanaf de USB-stick waarmee Sterenn OS is geïnstalleerd, of vanaf een nieuwe: zie de [installatiegids](../../install/). Is de schijf versleuteld, dan heb je de wachtwoordzin nodig.
+
+1. Steek de USB-stick erin en start de computer ervan op, zoals bij de installatie.
+2. Als het bureaublad van Sterenn OS verschijnt en je toetsenbord geen Amerikaans toetsenbord is, voeg dan eerst de indeling toe: zie [De toetsenbordindeling wijzigen](../look/#keyboard-layout). Open daarna **Terminal** met [[Ctrl]] + [[Alt]] + [[T]]. Typ `sterenn-reset-password` en druk op [[Enter]].
+3. Typ de wachtwoordzin van de schijf als die wordt gevraagd. Kies je account en typ twee keer het nieuwe wachtwoord.
+4. Herstart de computer en haal de USB-stick eruit. Meld je aan met het nieuwe wachtwoord.
+
+> warn: **Een kind kan hetzelfde doen.** Iedereen die de computer vanaf een USB-stick start, kan een nieuw wachtwoord instellen. Stel een wachtwoord in in het BIOS (UEFI) en zet opstarten vanaf USB uit: zie [Ouderlijk toezicht: wat het niet kan tegenhouden](../parental/#limits).
+
+## Van persoon wisselen zonder je sessie te sluiten {#switch-user | Van persoon wisselen}
+Iemand anders kan de computer gebruiken terwijl jouw apps open blijven.
+
+1. Klik op de aan-uitknop, helemaal rechts in het paneel, en dan op **Gebruiker wisselen**. Of druk op [[Super]] + [[Ctrl]] + [[Esc]].
+2. Je sessie wordt vergrendeld, en het aanmeldscherm opent voor de andere persoon.
+3. Om terug te komen, kies je je account op het aanmeldscherm en typ je je wachtwoord.
+
+!shot switch-user-login | Het aanmeldscherm terwijl de sessie van Alex open blijft: de klok, het wachtwoordveld van Alex, een regel die zegt dat de sessie al geopend is, en de accounts Alex en Tom. | Het aanmeldscherm, terwijl een sessie open blijft.
+
+Zolang er een sessie open is, sluit het aanmeldscherm de computer niet af en herstart het hem niet, zodat er geen onbewaard werk verloren gaat: ga eerst terug naar de sessie.
+
+## Bestanden delen in de map Familie {#family-folder | De map Familie}
+Zodra de computer twee accounts heeft, toont **Bestanden** een map **Familie** in de zijbalk, dezelfde voor elk account. Foto’s, huiswerk of de boodschappenlijst die je daar zet, kan iedereen openen en wijzigen.
+
+!shot family-folder | Bestanden, in de map Familie: de mappen Holidays en Recipes, en een boodschappenlijst. | De map Familie, in Bestanden.
+
+- Een kind bij wie een ouder **Map Familie** heeft uitgezet in Ouderlijk toezicht, kan alleen de eigen bestanden openen.
+- **Je bestanden beschermen**, in het **Bedieningspaneel**, bewaart een kopie van elk account en van de map Familie op een USB-schijf.
+
+> note: **Goed om te weten.** De map Familie verschijnt vanaf de volgende aanmelding nadat het tweede account is toegevoegd.
+
+## Een briefje achterlaten op het gezinsprikbord {#family-board | Het gezinsprikbord}
+**Gezinsprikbord**, in de appbibliotheek, laat een paar woorden achter voor één persoon of voor het hele gezin. Het briefje verschijnt als die persoon zich aanmeldt, blijft een week op het prikbord en verdwijnt zodra het gelezen is: de schrijver ziet dan wie het heeft gelezen.
+
+- Briefjes verlaten de computer nooit, en ouders lezen de briefjes tussen andere accounts niet.
+- Zet **Het prikbord openen als ik me aanmeld** uit om in plaats daarvan een melding te krijgen.
+- Een kind bij wie een ouder **Gezinsprikbord** heeft uitgezet in Ouderlijk toezicht, krijgt en schrijft geen briefjes.
+
+related:
+- [Ouderlijk toezicht](../parental/)
+- [Je bestanden beschermen](../files/#backup)
+- [Vergrendelen, herstarten of afsluiten](../start/#power)

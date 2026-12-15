@@ -1,0 +1,78 @@
+title: Handleiding van Sterenn OS
+head: Handleiding · Sterenn OS
+description: Sterenn OS gebruiken, stap voor stap: apps, accounts voor het gezin, ouderlijk toezicht, bestanden, updates, toegankelijkheid en hulp als er iets misgaat.
+lead: Stapsgewijze antwoorden voor elke dag, met afbeeldingen van de schermen. Kies een onderwerp, of doorzoek de handleiding.
+
+## Begin hier {#start-here | Begin hier}
+- **Nieuw met Sterenn OS?** Lees [Aan de slag](start/) en [installeer daarna de apps die je nodig hebt](apps/#install-apps).
+- **Kom je van Windows of een Mac?** [Neem je bestanden, foto’s en bladwijzers mee](switch/).
+- **Ben je ouder?** [Geef iedereen een eigen account](family/#accounts) en stel dan [ouderlijk toezicht](parental/) in.
+- **Ben je een kind of een tiener?** [Jouw pagina](kids/), om samen met een ouder te lezen.
+- **Werkt er iets niet?** Kijk bij [Problemen oplossen](troubleshooting/), of [vraag hulp](troubleshooting/#help).
+- **Is Sterenn OS nog niet geïnstalleerd?** Volg de [installatiegids](../install/).
+
+::: topics
+start | Aan de slag | Het bureaublad, je apps, je vensters en het Bedieningspaneel.
+- [Het bureaublad in één oogopslag](start/#desktop)
+- [Een app openen](start/#open-apps)
+- [Je vensters schikken](start/#windows)
+- [Vergrendelen, herstarten of afsluiten](start/#power)
+switch | Overstappen van Windows of een Mac | Je bestanden, foto’s, bladwijzers en e-mail, meegenomen.
+- [Je bestanden meenemen](switch/#files)
+- [Foto’s van je telefoon](switch/#phone)
+- [Bladwijzers en wachtwoorden](switch/#browser)
+apps | Apps | De apps die je nodig hebt, en je favoriete sites als apps.
+- [De bekendste apps installeren](apps/#install-apps)
+- [Elke andere app vinden](apps/#store)
+- [Je favoriete sites als apps](apps/#web-apps)
+- [Je software van Windows en Mac](apps/#alternatives)
+family | De computer delen | Een account voor iedereen, en een map voor het hele gezin.
+- [Een account voor iedereen](family/#accounts)
+- [Van persoon wisselen zonder je sessie te sluiten](family/#switch-user)
+- [Bestanden delen in de map Familie](family/#family-folder)
+- [Een wachtwoord wijzigen of opnieuw instellen](family/#password)
+parental | Ouderlijk toezicht | Schermtijd, bedtijd, websites en apps, voor elk kind.
+- [Een kinderaccount toevoegen](parental/#add-child)
+- [De schermtijd van elke dag kiezen](parental/#screen-time)
+- [De websites kiezen](parental/#websites)
+- [Meer tijd geven](parental/#more-time)
+kids | Voor kinderen en tieners | Je schermtijd, om meer vragen, en wat ouders kunnen zien.
+- [Je schermtijd](kids/#time)
+- [Om meer tijd vragen](kids/#more-time)
+- [Wat je ouders kunnen zien](kids/#parents-see)
+files | Bestanden en back-ups | Je bestanden vinden, er een kopie van bewaren, ze meenemen.
+- [Waar je bestanden staan](files/#where)
+- [Je bestanden beschermen](files/#backup)
+- [Ruimte vrijmaken](files/#free-up-space)
+- [Van computer wisselen](files/#change-computers)
+updates | Updates | Hoe Sterenn OS bijgewerkt blijft, en hoe je teruggaat.
+- [Hoe updates werken](updates/#how)
+- [Een update afronden](updates/#restart)
+- [Teruggaan naar de vorige versie](updates/#go-back)
+devices | Apparaten | Printers, telefoons, wifi, geluid, schermen en de batterij.
+- [Printen en scannen](devices/#printers)
+- [Je telefoon](devices/#phone)
+- [Wifi, geluid en Bluetooth](devices/#wifi)
+- [De computer hernoemen](devices/#computer-name)
+look | Uiterlijk, taal en toetsenbord | Donker of licht, groter, je taal en je toetsenbord.
+- [De taal wijzigen](look/#language)
+- [Donker of licht, grootte en indeling](look/#look)
+- [De toetsenbordindeling wijzigen](look/#keyboard-layout)
+accessibility | Toegankelijkheid | Grotere tekst, zoomen, een schermlezer, alleen het toetsenbord.
+- [Alles groter maken](accessibility/#bigger)
+- [Inzoomen op het scherm](accessibility/#zoom)
+- [Het scherm laten voorlezen](accessibility/#screen-reader)
+privacy | Privacy en beveiliging | Wat Sterenn OS verstuurt, en hoe het je beschermt.
+- [Wat Sterenn OS verstuurt](privacy/#sends)
+- [Waar elke app bij mag](privacy/#permissions)
+- [Beveiligingsupdates](privacy/#fixes)
+advanced | Voor ervaren gebruikers | De terminal, ujust-opdrachten, kanalen en versies.
+- [ujust-opdrachten](advanced/#ujust)
+- [Opdrachtregelprogramma’s en containers](advanced/#homebrew)
+- [Updatekanalen en versies](advanced/#channels)
+troubleshooting | Problemen oplossen | Als iets niet werkt, en waar je hulp vindt.
+- [De computer start niet](troubleshooting/#no-boot)
+- [Er is iets mis sinds een update](troubleshooting/#bad-update)
+- [Geen internet of geen wifi](troubleshooting/#no-wifi)
+- [Hulp krijgen](troubleshooting/#help)
+:::

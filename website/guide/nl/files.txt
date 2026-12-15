@@ -1,0 +1,83 @@
+title: Bestanden en back-ups
+head: Bestanden en back-ups · Handleiding van Sterenn OS
+description: Waar je bestanden staan, een kopie die elke dag wordt gemaakt op een schijf, je netwerk of online, een bestand terughalen, de prullenbak, ruimte vrijmaken, andere schijven en van computer wisselen.
+lead: Je documenten en foto’s staan alleen op deze computer zolang je er geen kopie van bewaart. Een USB-schijf of een online account en een paar klikken zijn genoeg.
+
+## Waar je bestanden staan {#where | Je bestanden}
+**Bestanden**, in het dock ([[Super]] + [[E]]), opent je persoonlijke map: **Documenten**, **Downloads**, **Afbeeldingen**, **Muziek**, **Video’s** en de andere. Iedereen op de computer heeft een eigen map.
+
+!shot files | Bestanden: plekken zoals Documenten, Downloads en Prullenbak links, en de mappen van je persoonlijke map rechts. | Bestanden, in de persoonlijke map.
+
+- **USB-schijven en telefoons** verschijnen in de zijbalk van Bestanden als je ze aansluit. Klik voor je een schijf loskoppelt op **Uitwerpen** naast de naam.
+- Om bestanden te delen met de rest van het gezin, zie [De map Familie](../family/#family-folder).
+
+## Je bestanden beschermen {#backup | Je bestanden beschermen}
+Een kopie van de bestanden van het hele gezin op een USB-schijf, vanzelf opnieuw gemaakt telkens als de schijf wordt aangesloten: gaat de computer kapot of raakt hij zoek, dan gaat er niets verloren.
+
+1. Sluit een USB-schijf aan: een externe schijf, of een stick die groot genoeg is voor ieders bestanden. Wat erop staat, blijft staan.
+2. Open het **Bedieningspaneel**, dan **Je bestanden beschermen**, en klik op **Instellen**. Het vraagt het wachtwoord van een ouder.
+3. Alles is al voor je gekozen: elk account, de map Familie, en een wachtwoord dat de kopieën beschermt. Controleer het en klik op **De eerste kopie starten**.
+
+!shot backup | Je bestanden beschermen, eenmaal ingesteld: de bestanden van het gezin zijn beschermd, dan de rijen om bestanden terug te halen, om te zien wat wordt bewaard, waar de kopieën heen gaan en het wachtwoord van de back-up. | Je bestanden beschermen, in het Bedieningspaneel.
+
+Daarna hoef je niets meer te doen. Telkens als de schijf wordt aangesloten, zelfs als niemand is aangemeld, wordt de kopie opnieuw gemaakt, en één keer per dag zolang hij aangesloten blijft. Wordt de laatste kopie oud, dan zegt de regel **Je bestanden beschermen** van **Je computer** het je. Eén keer per maand wordt een deel van de kopieën opnieuw gelezen: zijn ze beschadigd, dan krijgt een ouder een bericht, en **Een nieuwe back-up beginnen** maakt ze opnieuw.
+
+> note: **Goed om te weten.** Schrijf het wachtwoord op en bewaar het op een veilige plek. Deze computer onthoudt het, maar een andere computer heeft het nodig om de kopieën te lezen: **Wachtwoord van de back-up** toont het opnieuw.
+
+Om je eigen bestanden ook te kopiëren naar een gedeelde map op je netwerk (NAS), Google Drive of OneDrive, klik je op **Openen** naast **Op het netwerk of online**: de app **Back-ups** leidt je erdoorheen.
+
+!shot backups | De app Back-ups de eerste keer dat ze opent: een knop om de eerste back-up te maken, en een om een eerdere back-up terug te zetten. | Back-ups, de eerste keer dat de app opent.
+
+## Een bestand terughalen {#restore | Een bestand terughalen}
+1. Een verwijderd bestand gaat eerst naar de **Prullenbak**: zie [De prullenbak](#trash).
+2. Staat het daar niet meer? Sluit de back-upschijf aan, open **Je bestanden beschermen** in het **Bedieningspaneel** en klik op **Terughalen…**.
+3. Kies wiens bestanden en de dag van de kopie, en klik op **Openen in Bestanden**. De kopie opent zoals ze was, en er verandert niets in: kopieer terug wat je wilt en klik dan op **De kopie sluiten**.
+
+Een ouder opent de kopieën van iedereen, een andere volwassene de eigen kopieën en die van de map Familie. Onder **Anderen** vindt een ouder ook de kopieën die op een andere computer zijn gemaakt, of van iemand die niet meer wordt geback-upt: na het wisselen van computer bijvoorbeeld. Er wordt een week lang één kopie per dag bewaard, dan een maand lang één per week, dan een jaar lang één per maand. Een kopie die met de app **Back-ups** is gemaakt, komt terug via het tabblad **Herstellen**.
+
+## De prullenbak {#trash}
+Een bestand dat je verwijdert, gaat naar de **Prullenbak**, in de zijbalk van Bestanden. Om het terug te zetten, klik je er met rechts op in de prullenbak en kies je **Uit prullenbak terugzetten**.
+
+Bestanden die langer dan 30 dagen in de prullenbak liggen, worden vanzelf verwijderd. Om ze te houden, zet je **Bestanden verwijderen die langer dan 30 dagen in de prullenbak liggen** uit in **Ruimte vrijmaken**, hieronder.
+
+## Ruimte vrijmaken {#free-up-space | Ruimte vrijmaken}
+1. Open het **Bedieningspaneel** en dan **Ruimte vrijmaken**.
+2. Klik op **Opruimen**: dat verwijdert wat niet meer wordt gebruikt, zoals wat verwijderde apps hebben achtergelaten en oude downloads van het systeem. Je bestanden blijven zoals ze zijn.
+3. **Legen** leegt de prullenbak. **Bekijken wat ruimte inneemt** toont welke mappen het grootst zijn.
+
+!shot free-up-space | Ruimte vrijmaken: de gebruikte en vrije ruimte, een opruimbeurt van het systeem, de prullenbak, en twee automatische opties, allebei aan. | Ruimte vrijmaken, in het Bedieningspaneel.
+
+Is de schijf bijna vol, dan waarschuwt een melding je: onder 10 % vrij, of onder 20 GB op een grote schijf. Ze verschijnt niet op het account van een kind.
+
+## Andere schijven {#other-disks | Andere schijven}
+Een tweede schijf in de computer, of de D:-schijf van Windows, kan bij elke opstart opengaan, altijd op dezelfde plek, zodat Bestanden, Steam en je apps haar vinden.
+
+1. Open het **Bedieningspaneel** en dan **Andere schijven** onder **Apparaten**.
+2. Vink de schijven aan die bij het opstarten moeten opengaan en klik op **Toepassen**.
+
+!shot other-disks | Andere schijven: een harde schijf in Linux-formaat, goed voor een Steam-bibliotheek, niet aangevinkt, en een knop Toepassen. | Andere schijven, in het Bedieningspaneel.
+
+Een schijf in Windows-formaat (NTFS) gaat alleen open als Windows volledig was afgesloten: zet in Windows Snel opstarten uit. De schijf waarvan Windows draait, blijft dicht, zodat niets haar kan beschadigen. USB-schijven vallen hier niet onder: die gaan open als je ze aansluit.
+
+## Van computer wisselen {#change-computers | Van computer wisselen}
+Neem je instellingen, je apps en je bestanden mee naar een andere computer met Sterenn OS.
+
+1. Open op de oude computer het **Bedieningspaneel**, dan **Van computer wisselen**, en klik op **Opslaan** naast **Mijn instellingen opslaan**. Er wordt een bestand opgeslagen in **Documenten**: kopieer het naar een USB-schijf.
+2. Kopieer je documenten en foto’s ook naar de USB-schijf, of stuur ze via wifi met **LocalSend**, geopend op beide computers.
+3. Open op de nieuwe computer dezelfde pagina, klik op **Terugzetten…**, kies het opgeslagen bestand, vink aan wat je terug wilt en klik op **Terugzetten**.
+
+!shot change-computers | Van computer wisselen: je instellingen opslaan, ze terugzetten, en je bestanden versturen met LocalSend. | Van computer wisselen, in het Bedieningspaneel.
+
+Het instellingenbestand bevat het uiterlijk, het toetsenbord en de sneltoetsen, en de lijst van je apps, die vanzelf opnieuw worden geïnstalleerd.
+
+## De schijf versleutelen {#encryption | Versleuteling}
+Versleuteling houdt je bestanden onleesbaar zonder je wachtwoordzin als de computer zoekraakt of wordt gestolen. Je kiest ervoor bij de installatie van Sterenn OS: vink in het installatieprogramma **Mijn gegevens versleutelen** aan en kies een wachtwoordzin. Doe het op een laptop. Achteraf aanzetten kan niet zonder opnieuw te installeren: zie de [installatiegids](../../install/).
+
+::: expert
+Updates vervangen alleen het systeem: je persoonlijke map, je apps en hun instellingen blijven, en je wijzigingen in `/etc` ook. Voor back-ups in een terminal zijn `restic`, `borg` en `rclone` geïnstalleerd. Flatpak-apps bewaren hun gegevens in `~/.var/app`.
+:::
+
+related:
+- [Bestanden delen in de map Familie](../family/#family-folder)
+- [De schijf ontgrendelen met de TPM-chip](../advanced/#tpm2)
+- [Updates](../updates/)

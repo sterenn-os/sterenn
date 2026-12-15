@@ -1,0 +1,124 @@
+title: Aan de slag
+head: Aan de slag · Handleiding van Sterenn OS
+description: Het bureaublad van Sterenn OS: het paneel en het dock, een app openen, vensters en werkbladen, het snelmenu, sneltoetsen en het Bedieningspaneel.
+lead: Het weinige dat je moet weten om je thuis te voelen: waar alles staat, hoe je een app opent en waar je een hulpmiddel vindt.
+
+## Het bureaublad in één oogopslag {#desktop | Het bureaublad}
+!shot desktop | Een donkerblauwe hemel met een sterrenbeeld, een smalle balk bovenaan en een rij app-pictogrammen onderaan. | Het bureaublad, met het paneel bovenaan en het dock onderaan.
+
+**Het paneel**, bovenaan het scherm:
+
+!shot panel | Het paneel: drie ronde knoppen links, de datum in het midden en acht pictogrammen rechts, elk met een nummer eronder. | Het paneel.
+
+1. De appbibliotheek: al je apps.
+2. De starter: typ de naam van een app om haar te openen.
+3. Je werkbladen.
+4. De datum en tijd: klik erop voor de agenda.
+5. Toegankelijkheid: schermlezer, zoomen en contrast.
+6. Tegelen: vensters naast elkaar.
+7. Geluid.
+8. Bluetooth.
+9. Netwerk: wifi of kabel.
+10. Batterij en schermhelderheid.
+11. Meldingen.
+12. Het energiemenu: vergrendelen, van gebruiker wisselen, afmelden, herstarten of afsluiten.
+
+**Het dock**, onderaan: je favoriete apps. Klik op een pictogram om de app te openen.
+
+!shot dock | Het dock: zes app-pictogrammen, elk met een nummer erboven. | Het dock.
+
+1. Bedieningspaneel: updates, apps, back-ups en meer.
+2. Firefox, de webbrowser.
+3. Bestanden.
+4. Terminal.
+5. Teksteditor.
+6. COSMIC Store, voor meer apps.
+
+**Instellingen**, voor elke instelling van de computer, staat onderaan het menu van het **Bedieningspaneel**, en in de appbibliotheek.
+
+Veel sneltoetsen gebruiken de toets [[Super]]: op de meeste toetsenborden is dat de toets met het Windows-logo.
+
+> note: **Liever één balk onderaan, zoals in Windows?** Kies **Balk onderaan** in [Donker of licht, grootte en indeling](../look/#look).
+
+## Een app openen {#open-apps | Een app openen}
+Er zijn drie manieren om een app te openen:
+
+- **In het dock**: klik op het pictogram.
+- **Met de starter**: druk op [[Super]], typ de eerste letters van de naam van de app en druk op [[Enter]].
+- **In de appbibliotheek**: druk op [[Super]] + [[A]], of klik op de eerste knop van het paneel, en klik dan op de app. De knoppen onderaan tonen de apps per groep.
+
+!shot app-library | De appbibliotheek onder het paneel: een zoekveld, een raster met apps zoals Bestanden, Instellingen, Firefox en Thunderbird, en groepen onderaan. | De appbibliotheek.
+
+Om een app in het dock te houden, open je haar, klik je met rechts op haar pictogram in het dock en kies je **Aan taakbalk vastmaken**.
+
+## Je vensters schikken {#windows | Vensters en werkbladen}
+- **Al je vensters zien**: [[Super]] + [[W]] toont je vensters en je werkbladen. Klik op een ervan om erheen te gaan.
+- **Van het ene venster naar het andere gaan**: [[Alt]] + [[Tab]].
+- **Een venster sluiten**: [[Super]] + [[Q]], of het kruisje rechtsboven in het venster. **Maximaliseren**: [[Super]] + [[M]].
+- **Vensters naast elkaar**: [[Super]] + [[Y]] zet tegelen aan of uit. Getegelde vensters delen het scherm zonder te overlappen. Met [[Super]] + [[G]] zweeft één venster boven de andere.
+
+**Werkbladen** zijn aparte bureaubladen, één per bezigheid: je werk op het ene, je games op een ander. [[Super]] + [[Ctrl]] + pijltoetsen gaan van het ene naar het volgende, en de derde knop van het paneel toont ze allemaal.
+
+## Het snelmenu {#quick-menu}
+Druk overal op [[Super]] + [[Alt]] + [[Spatie]] en typ wat je wilt doen: ‘printer’, ‘wifi’, ‘back-up’… Het snelmenu vindt het juiste hulpmiddel of de juiste instelling. Druk nog eens op de sneltoets, of op [[Esc]], om het te sluiten.
+
+!shot quick-menu | Het snelmenu: een zoekveld, drie snelle acties met hun sneltoetsen, vijf hulpmiddelen zoals Bijwerken en Apps installeren, en Bedieningspaneel openen. | Het snelmenu.
+
+## Sneltoetsen {#shortcuts}
+Druk op [[Super]] + [[F1]] om alle sneltoetsen op één pagina te zien. De handigste:
+
+| Om | Druk op |
+| De starter te openen | [[Super]] |
+| Al je apps te zien | [[Super]] + [[A]] |
+| Een schermafbeelding te maken | [[Super]] + [[Shift]] + [[S]] |
+| Het scherm te vergrendelen | [[Super]] + [[Esc]] |
+| Bestanden te openen | [[Super]] + [[E]] |
+| De webbrowser te openen | [[Super]] + [[B]] |
+| De terminal te openen | [[Ctrl]] + [[Alt]] + [[T]] |
+| Systeemmonitor te openen | [[Ctrl]] + [[Shift]] + [[Esc]] |
+
+!shot shortcuts | De sneltoetsen in groepen, zoals Bureaublad, Vensters en Apps, elke handeling met haar toetsen. | Alle sneltoetsen op één pagina.
+
+Om een sneltoets te wijzigen, klik je onderaan die pagina op **Ze wijzigen in Instellingen**.
+
+## Het Bedieningspaneel {#tools}
+Het **Bedieningspaneel**, als eerste in het dock, brengt samen wat je nodig hebt om voor de computer te zorgen, zonder terminal. Het opent op **Je computer**: updates, je bestanden beschermen, ouderlijk toezicht op het account van een ouder, ruimte vrijmaken, van computer wisselen en wat erin zit. Updates gaan vanzelf, en hun regel zegt wanneer er een jou nodig heeft. Onder de titel van de pagina zegt één zin of alles in orde is, of hoeveel dingen je aandacht vragen. Het menu links opent de rest:
+
+- **Apps installeren**: de apps, webapps, de lettertypen van Microsoft.
+- **Maak het van jou**: je afbeelding, het thema, de indeling.
+- **Apparaten**: printen en scannen, je telefoon, een tekentablet, andere schijven, de batterij, het NVIDIA-stuurprogramma als het je nodig heeft, en dan de pagina’s van Instellingen voor beeldschermen, geluid, Bluetooth, de muis en het toetsenbord.
+- **Als er iets mis is**: teruggaan naar de vorige versie, herstellen, hulp krijgen, de eerste stappen opnieuw bekijken.
+- **Voor ervaren gebruikers**, onderaan het menu: zie [Voor ervaren gebruikers](../advanced/).
+- **Instellingen**, als laatste: elke instelling van de computer, in een eigen venster.
+
+!shot toolbox | Je computer: het menu links, een zoekveld bovenaan, de naam van de computer met Hernoemen…, dan Bijwerken met Nu controleren, Je bestanden beschermen met Instellen, Ouderlijk toezicht, Ruimte vrijmaken met Opruimen, Van computer wisselen en Wat erin zit, elk met de stand van zaken. | Het Bedieningspaneel, geopend op Je computer.
+
+- Elke regel zegt hoe het ervoor staat, met de knop die je het vaakst nodig hebt, zoals **Nu controleren** of **Opruimen**. Klik op de regel zelf om het hele hulpmiddel te openen.
+- Een regel met een waarschuwing vraagt je aandacht. **Later** zet hem een week opzij. Wat je op een andere pagina nodig heeft, verschijnt bovenaan **Je computer**.
+- Typ in het zoekveld bovenaan om een hulpmiddel te vinden: ‘printer’, ‘back-up’…
+- In elk hulpmiddel opent de knop **?** het bijbehorende deel van deze handleiding.
+- Een hangslot markeert wat het wachtwoord van een ouder of een beheerder vraagt.
+
+## Vergrendelen, herstarten of afsluiten {#power | Vergrendelen of afsluiten}
+Klik op de aan-uitknop, helemaal rechts in het paneel:
+
+- **Vergrendel scherm** ([[Super]] + [[Esc]]): je vensters blijven open achter je wachtwoord.
+- **Gebruiker wisselen**: iemand anders gebruikt de computer terwijl je sessie open blijft. Zie [Van persoon wisselen](../family/#switch-user).
+- **Afmelden**: sluit je sessie en de apps ervan.
+- De drie knoppen onderaan zetten de computer in de slaapstand, herstarten hem of sluiten hem af.
+
+!shot power-menu | Het energiemenu: Vergrendel scherm, Gebruiker wisselen en Afmelden, dan ronde knoppen voor slaapstand, herstarten en afsluiten. | Het energiemenu.
+
+> note: **Goed om te weten.** Een gedownloade update wordt geïnstalleerd als de computer herstart. Meer is niet nodig: zie [Updates](../updates/).
+
+## De rondleiding Eerste stappen {#tour | De rondleiding Eerste stappen}
+Bij je eerste aanmelding opent een korte rondleiding: waar je vandaan komt (Windows, macOS, Linux, een tablet of een telefoon), de grootte van de weergave, het thema en de achtergrond, je afbeelding, waar je apps en het Bedieningspaneel staan, apps om te installeren en een paar dingen om te proberen. Elke knop doet het echt. **Later** sluit haar: ze komt één keer terug, bij je volgende aanmelding.
+
+!shot welcome | De eerste pagina van de rondleiding: waar je vandaan komt (Windows, macOS, Linux, een tablet of een telefoon), de grootte van de weergave en de sneltoetsen voor toegankelijkheid. | De eerste pagina van de rondleiding.
+
+Om haar opnieuw te zien: klik in het **Bedieningspaneel** op **Eerste stappen opnieuw** onder **Als er iets mis is**.
+
+related:
+- [De apps installeren die je nodig hebt](../apps/)
+- [Alles groter maken](../accessibility/#bigger)
+- [Een account toevoegen voor iedereen](../family/#accounts)

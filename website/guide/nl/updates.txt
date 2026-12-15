@@ -1,0 +1,79 @@
+title: Updates
+head: Updates · Handleiding van Sterenn OS
+description: Hoe Sterenn OS zichzelf bijwerkt, je versie bekijken, een update afronden, teruggaan naar de vorige versie, oudere versies en updates voor apparaten.
+lead: Sterenn OS werkt zichzelf bij op de achtergrond, één keer per week, met een vooraf geteste versie. Je hoeft alleen af en toe te herstarten.
+
+## Hoe updates werken {#how | Hoe het werkt}
+- **Het systeem** downloadt één keer per week een nieuwe versie, op de achtergrond. Die wordt gecontroleerd en de volgende keer dat de computer start toegepast, zonder je te storen.
+- **De apps** uit de COSMIC Store werken zichzelf elke dag bij, net als Firefox en Thunderbird.
+- **De vorige versie** blijft geïnstalleerd: gaat er iets mis, dan ga je er met één klik naar terug, zelfs zonder internet.
+
+Een update raakt je bestanden, je apps en je instellingen nooit aan.
+
+## Je versie bekijken {#version | Je versie}
+Open het **Bedieningspaneel** en dan **Bijwerken**, of de app **Updates**. De pagina noemt elke versie naar de dag waarop ze is gebouwd, gevolgd door haar nummer, zoals **Versie van 24 november (F45.20261124)**: Fedora 45, gebouwd op 24 november 2026. Een tweede versie die dezelfde dag is gebouwd, voor een dringende reparatie, eindigt op .2: aan het nummer zie je het verschil.
+
+!shot update | Bijwerken: een nieuwe versie klaar met een knop Herstarten, de versie die nu draait met Nu controleren, dan Wat is er nieuw, je apps en updates voor apparaten. | Bijwerken, in het Bedieningspaneel: een nieuwe versie is klaar.
+
+- **Wat is er nieuw**, **Lezen**: de laatste wijzigingen, in een paar regels.
+- **Nu controleren** zoekt meteen naar een nieuwe versie, zonder haar te downloaden. Is er een, dan zegt de pagina **Er is een nieuwe versie beschikbaar**: **Downloaden** maakt haar klaar voor de volgende herstart, of de automatische update doet het zelf.
+
+Zijn er al een paar dagen geen updates gelukt, of zijn de automatische updates uitgezet? Dat zegt de eerste regel, met een waarschuwingsteken, en ook de regel **Bijwerken** van **Je computer**. **Weer aanzetten** vraagt het wachtwoord van een ouder of een beheerder.
+
+Krijgt je versie geen reparaties meer, omdat de ondersteuning is gestopt of omdat er al acht weken geen nieuwere versie op de computer is aangekomen? De eerste regel zegt dan **Deze versie krijgt geen beveiligingsupdates meer**, en de regel **Bijwerken** van **Je computer** ook.
+
+## Een update afronden {#restart | Een update afronden}
+Is een nieuwe versie gedownload, dan zegt de pagina **Er is een nieuwe versie klaar**. Niets is dringend: ze wordt geïnstalleerd de volgende keer dat je de computer herstart of aanzet. Om het nu te doen, bewaar je je werk en klik je op **Herstarten** en **Nu herstarten**.
+
+## Teruggaan naar de vorige versie {#go-back | Teruggaan}
+Loopt er iets mis sinds de laatste update? Ga terug naar de versie die je daarvoor had. Je bestanden en je eigen instellingen blijven zoals ze zijn.
+
+1. Open het **Bedieningspaneel** en dan **Teruggaan** onder **Als er iets mis is**.
+2. Klik op **Ernaar teruggaan** en typ het wachtwoord van een ouder of een beheerder.
+3. Klik op **Herstarten**: de computer start zoals hij was voor de laatste update.
+
+Toch van gedachten veranderd voor het herstarten? Klik op **Annuleren**: de computer blijft op de versie die nu draait.
+
+!shot go-back | Teruggaan: de versie van voor de laatste update, met een knop Ernaar teruggaan, en hoe het werkt in drie stappen. | Teruggaan, in het Bedieningspaneel.
+
+Accounts, wachtwoorden en wifinetwerken die sinds de update zijn gewijzigd, gaan terug naar hoe ze waren. De versie die je hebt verlaten, wordt niet opnieuw geïnstalleerd: de updates gaan verder met de volgende, die het probleem meestal oplost. Start de computer niet meer? Zie [Problemen oplossen](../troubleshooting/#no-boot).
+
+## Automatische updates uitzetten {#automatic | Automatische updates}
+Automatische updates brengen de beveiligingsupdates: laat ze aan, tenzij je een goede reden hebt, zoals een tijdje een beperkte verbinding.
+
+1. Open het **Bedieningspaneel** en dan **Bijwerken**.
+2. Zet **Automatische updates** uit en typ het wachtwoord van een ouder of een beheerder.
+
+Er wordt dan niets meer vanzelf gedownload, het systeem niet en de apps niet: klik af en toe op **Nu controleren**, dan op **Downloaden** als er een nieuwe versie verschijnt, en werk de apps bij in de COSMIC Store. De eerste regel van de pagina zegt dat ze uit staan, en een week later ook de regel **Bijwerken** van **Je computer**, en daarna weer een week na elke **Later**. Om ze weer aan te zetten, zet je de schakelaar terug aan of klik je op **Weer aanzetten**.
+
+## Een oudere versie gebruiken {#older | Een oudere versie}
+Voor het zeldzame geval dat één versie teruggaan niet genoeg is, kun je de stabiele versie van een vorige week installeren.
+
+1. Open het **Bedieningspaneel** en dan **Voor ervaren gebruikers**.
+2. Klik naast **Een oudere versie** op **Kiezen…** en dan op **Deze gebruiken** naast de week die je wilt.
+3. Herstart de computer.
+
+De computer blijft dan op die versie, zonder updates. De pagina **Bijwerken** zegt **Updates zijn gepauzeerd**: klik op **Updates hervatten** om weer één geteste update per week te krijgen.
+
+## Nieuwe functies eerder krijgen {#early | Nieuwe functies eerder}
+Zet in het **Bedieningspaneel**, **Voor ervaren gebruikers**, **Nieuwe functies eerder krijgen** aan: elke dag een update in plaats van één keer per week, eerder maar minder getest. Laat het uit op een gezinscomputer.
+
+## De apparaten bijwerken {#devices | Updates voor apparaten}
+De makers van computers en hun onderdelen (BIOS, SSD, dock…) brengen nieuwe versies van hun firmware uit. Klik op de pagina **Bijwerken**, naast **Apparaatupdates**, op **Openen**: de app **Firmware** toont wat er bijgewerkt kan worden.
+
+::: expert
+```
+ujust check-update     # naar een nieuwe versie zoeken, zonder te downloaden
+ujust update           # het systeem, de apps en Homebrew nu bijwerken
+ujust toggle-updates   # automatische updates aan- of uitzetten
+sudo bootc status      # de huidige, volgende en vorige versie
+# Teruggaan, zoals op de pagina Bijwerken: de verlaten versie komt niet terug
+pkexec /usr/libexec/sterenn-updates-helper rollback
+```
+De updatekanalen en de versies van vorige weken staan in [Voor ervaren gebruikers](../advanced/#channels).
+:::
+
+related:
+- [Er is iets mis sinds een update](../troubleshooting/#bad-update)
+- [Beveiligingsupdates](../privacy/#fixes)
+- [Updatekanalen en versies](../advanced/#channels)

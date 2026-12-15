@@ -1,0 +1,124 @@
+title: Pierwsze kroki
+head: Pierwsze kroki · Podręcznik Sterenn OS
+description: Pulpit Sterenn OS: panel i dok, otwieranie aplikacji, okna i obszary robocze, szybkie menu, skróty klawiszowe i Centrum sterowania.
+lead: Tych kilka rzeczy wystarczy, żeby poczuć się jak u siebie: gdzie co jest, jak otworzyć aplikację i gdzie znaleźć narzędzie.
+
+## Pulpit w skrócie {#desktop | Pulpit}
+!shot desktop | Ciemnoniebieskie niebo z gwiazdozbiorem, cienki pasek u góry i rząd ikon aplikacji na dole. | Pulpit z panelem u góry i dokiem na dole.
+
+**Panel** u góry ekranu:
+
+!shot panel | Panel: trzy okrągłe przyciski po lewej, data pośrodku i osiem ikon po prawej, każda z numerem pod spodem. | Panel.
+
+1. Biblioteka aplikacji: wszystkie twoje aplikacje.
+2. Program startowy: wpisz nazwę aplikacji, aby ją otworzyć.
+3. Twoje obszary robocze.
+4. Data i godzina: kliknij, aby zobaczyć kalendarz.
+5. Dostępność: czytnik ekranu, powiększanie i kontrast.
+6. Kafelkowanie: okna obok siebie.
+7. Dźwięk.
+8. Bluetooth.
+9. Sieć: Wi-Fi lub kabel.
+10. Bateria i jasność ekranu.
+11. Powiadomienia.
+12. Menu zasilania: blokada, przełączanie użytkownika, wylogowanie, ponowne uruchomienie lub wyłączenie.
+
+**Dok** na dole: twoje ulubione aplikacje. Kliknij ikonę, aby otworzyć aplikację.
+
+!shot dock | Dok: sześć ikon aplikacji, każda z numerem nad nią. | Dok.
+
+1. Centrum sterowania: aktualizacje, aplikacje, kopie zapasowe i więcej.
+2. Firefox, przeglądarka internetowa.
+3. Pliki.
+4. Terminal.
+5. Edytor tekstu.
+6. Sklep COSMIC z kolejnymi aplikacjami.
+
+Aplikacja **Ustawienia**, z każdym ustawieniem komputera, jest na dole menu **Centrum sterowania** i w bibliotece aplikacji.
+
+Wiele skrótów używa klawisza [[Super]]: na większości klawiatur to klawisz z logo Windows.
+
+> note: **Wolisz jeden pasek na dole, jak w Windowsie?** Wybierz **Pasek na dole** w [Ciemny lub jasny, rozmiar i układ](../look/#look).
+
+## Otwórz aplikację {#open-apps | Otwórz aplikację}
+Aplikację można otworzyć na trzy sposoby:
+
+- **W doku**: kliknij jej ikonę.
+- **Programem startowym**: naciśnij [[Super]], wpisz pierwsze litery nazwy aplikacji, potem naciśnij [[Enter]].
+- **W bibliotece aplikacji**: naciśnij [[Super]] + [[A]] albo kliknij pierwszy przycisk panelu, potem kliknij aplikację. Przyciski na dole pokazują aplikacje według grup.
+
+!shot app-library | Biblioteka aplikacji pod panelem: pole wyszukiwania, siatka aplikacji, takich jak Pliki, Ustawienia, Firefox i Thunderbird, i grupy na dole. | Biblioteka aplikacji.
+
+Aby zatrzymać aplikację w doku, otwórz ją, kliknij prawym przyciskiem jej ikonę w doku i wybierz **Przypnij do zasobnika aplikacji**.
+
+## Układaj okna {#windows | Okna i obszary robocze}
+- **Zobacz wszystkie okna**: [[Super]] + [[W]] pokazuje twoje okna i obszary robocze. Kliknij jedno, aby do niego przejść.
+- **Przechodź między oknami**: [[Alt]] + [[Tab]].
+- **Zamknij okno**: [[Super]] + [[Q]] albo krzyżyk w prawym górnym rogu okna. **Zmaksymalizuj je**: [[Super]] + [[M]].
+- **Okna obok siebie**: [[Super]] + [[Y]] włącza lub wyłącza kafelkowanie. Okna kafelkowe dzielą ekran, nie zachodząc na siebie. [[Super]] + [[G]] pozwala jednemu oknu unosić się nad innymi.
+
+**Obszary robocze** to osobne pulpity, jeden na każde zajęcie: praca na jednym, gry na innym. [[Super]] + [[Ctrl]] + strzałki przechodzą od jednego do następnego, a trzeci przycisk panelu pokazuje je wszystkie.
+
+## Szybkie menu {#quick-menu}
+Naciśnij [[Super]] + [[Alt]] + [[Spacja]] w dowolnym miejscu i wpisz, co chcesz zrobić: „drukarka”, „wifi”, „kopia”… Szybkie menu znajdzie właściwe narzędzie lub ustawienie. Naciśnij skrót jeszcze raz albo [[Esc]], aby je zamknąć.
+
+!shot quick-menu | Szybkie menu: pole wyszukiwania, trzy szybkie czynności z ich skrótami, pięć narzędzi, takich jak Aktualizuj i Zainstaluj aplikacje, oraz Otwórz Centrum sterowania. | Szybkie menu.
+
+## Skróty klawiszowe {#shortcuts}
+Naciśnij [[Super]] + [[F1]], aby zobaczyć wszystkie skróty na jednej stronie. Najbardziej przydatne:
+
+| Aby | Naciśnij |
+| Otworzyć program startowy | [[Super]] |
+| Zobaczyć wszystkie aplikacje | [[Super]] + [[A]] |
+| Zrobić zrzut ekranu | [[Super]] + [[Shift]] + [[S]] |
+| Zablokować ekran | [[Super]] + [[Esc]] |
+| Otworzyć Pliki | [[Super]] + [[E]] |
+| Otworzyć przeglądarkę | [[Super]] + [[B]] |
+| Otworzyć terminal | [[Ctrl]] + [[Alt]] + [[T]] |
+| Otworzyć monitor systemu | [[Ctrl]] + [[Shift]] + [[Esc]] |
+
+!shot shortcuts | Skróty klawiszowe w grupach, takich jak Pulpit, Okna i Aplikacje, każda czynność ze swoimi klawiszami. | Wszystkie skróty klawiszowe na jednej stronie.
+
+Aby zmienić skrót, kliknij **Zmień je w Ustawieniach** na dole tej strony.
+
+## Centrum sterowania {#tools}
+**Centrum sterowania**, pierwsze w doku, zbiera to, czego potrzebujesz, żeby dbać o komputer bez terminala. Otwiera się na stronie **Twój komputer**: aktualizacje, ochrona plików, kontrola rodzicielska na koncie rodzica, zwalnianie miejsca, zmiana komputera i to, co jest w środku. Aktualizacje działają same, a ich wiersz mówi, kiedy któraś cię potrzebuje. Pod tytułem strony jedno zdanie mówi, czy wszystko w porządku, albo ile rzeczy wymaga twojej uwagi. Menu po lewej otwiera resztę:
+
+- **Zainstaluj aplikacje**: aplikacje, aplikacje webowe, czcionki Microsoft.
+- **Po swojemu**: twój obrazek, motyw, układ.
+- **Urządzenia**: drukowanie i skanowanie, twój telefon, tablet graficzny, inne dyski, bateria, sterownik NVIDIA, gdy cię potrzebuje, a potem strony Ustawień dotyczące wyświetlaczy, dźwięku, Bluetooth, myszy i klawiatury.
+- **Gdy coś nie działa**: powrót do poprzedniej wersji, naprawa, pomoc, ponowne pierwsze kroki.
+- **Dla doświadczonych**, na dole menu: zobacz [Dla doświadczonych](../advanced/).
+- **Ustawienia**, na końcu: każde ustawienie komputera, we własnym oknie.
+
+!shot toolbox | Twój komputer: menu po lewej, pole wyszukiwania u góry, nazwa komputera z przyciskiem Zmień nazwę…, potem Aktualizuj z przyciskiem Sprawdź teraz, Chroń swoje pliki z przyciskiem Skonfiguruj, Kontrola rodzicielska, Zwolnij miejsce z przyciskiem Wyczyść, Zmiana komputera i Co jest w środku, każdy ze swoim stanem. | Centrum sterowania otwarte na stronie Twój komputer.
+
+- Każdy wiersz mówi, jak się sprawy mają, z najczęściej potrzebnym przyciskiem, takim jak **Sprawdź teraz** czy **Wyczyść**. Kliknij sam wiersz, aby otworzyć całe narzędzie.
+- Wiersz z ostrzeżeniem wymaga twojej uwagi. **Później** odkłada go na tydzień. To, co wymaga twojej uwagi na innej stronie, pojawia się u góry strony **Twój komputer**.
+- Wpisz coś w polu wyszukiwania u góry, aby znaleźć narzędzie: „drukarka”, „kopia”…
+- W każdym narzędziu przycisk **?** otwiera odpowiednią część tego podręcznika.
+- Kłódka oznacza to, co wymaga hasła rodzica lub administratora.
+
+## Zablokuj, uruchom ponownie lub wyłącz {#power | Blokada i wyłączanie}
+Kliknij przycisk zasilania po prawej stronie panelu:
+
+- **Ekran Blokady** ([[Super]] + [[Esc]]): twoje okna zostają otwarte za twoim hasłem.
+- **Przełącz użytkownika**: ktoś inny korzysta z komputera, a twoja sesja zostaje otwarta. Zobacz [Zmień osobę](../family/#switch-user).
+- **Wyloguj się**: zamyka sesję i jej aplikacje.
+- Trzy przyciski na dole usypiają komputer, uruchamiają go ponownie lub go wyłączają.
+
+!shot power-menu | Menu zasilania: Ekran Blokady, Przełącz użytkownika i Wyloguj się, potem okrągłe przyciski uśpienia, ponownego uruchomienia i wyłączenia. | Menu zasilania.
+
+> note: **Dobrze wiedzieć.** Pobrana aktualizacja instaluje się przy ponownym uruchomieniu komputera. Nic więcej nie trzeba: zobacz [Aktualizacje](../updates/).
+
+## Przewodnik Pierwsze kroki {#tour | Przewodnik Pierwsze kroki}
+Przy pierwszym logowaniu otwiera się krótki przewodnik: skąd przychodzisz (Windows, macOS, Linux, tablet lub telefon), rozmiar wyświetlania, motyw i tapeta, twój obrazek, gdzie są aplikacje i Centrum sterowania, aplikacje do zainstalowania i kilka rzeczy do wypróbowania. Każdy przycisk działa naprawdę. **Później** go zamyka: wraca jeden raz, przy następnym logowaniu.
+
+!shot welcome | Pierwsza strona przewodnika: skąd przychodzisz (Windows, macOS, Linux, tablet lub telefon), rozmiar wyświetlania i skróty dostępności. | Pierwsza strona przewodnika.
+
+Aby zobaczyć go ponownie: w **Centrum sterowania** kliknij **Pierwsze kroki od nowa** w sekcji **Gdy coś nie działa**.
+
+related:
+- [Zainstaluj potrzebne aplikacje](../apps/)
+- [Powiększ wszystko](../accessibility/#bigger)
+- [Dodaj konto dla każdej osoby](../family/#accounts)

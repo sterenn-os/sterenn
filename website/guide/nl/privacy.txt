@@ -1,0 +1,74 @@
+title: Privacy en beveiliging
+head: Privacy en beveiliging · Handleiding van Sterenn OS
+description: Wat Sterenn OS wel en niet verstuurt, waar elke app bij mag, hoe snel beveiligingsupdates komen, een download controleren en een beveiligingsprobleem melden.
+lead: Sterenn OS verzamelt niets over je. Deze pagina somt het beetje op dat het zelf contacteert, en hoe het de computer veilig houdt.
+
+## Wat Sterenn OS verstuurt {#sends | Wat het verstuurt}
+Geen account, geen reclame, geen tracking. Wat het systeem zelf contacteert:
+
+- **Updates**, één keer per dag: de images van Sterenn OS op GitHub, Flathub en de appbron van COSMIC, en de lijst met opdrachtregelprogramma’s van Homebrew, met de gebruiksstatistieken van Homebrew uitgeschakeld. Is GeForce NOW geïnstalleerd, dan ook de appbron van NVIDIA. De lijst met apps van COSMIC Store wordt ook 2 minuten na elke start vernieuwd.
+- **AppImages en containers**, zodra je er toevoegt: de AppImages die met Gear Lever zijn toegevoegd en de containers van Distrobox worden elke dag bijgewerkt, vanaf de plek waar ze vandaan komen.
+- **Firmware**: één keer per dag de lijst met firmware-updates van de LVFS, de dienst waar computermakers ze publiceren, zodat het Bedieningspaneel kan zeggen wanneer een apparaat er een heeft. Er wordt niets over je apparaten verstuurd.
+- **De wekelijkse telling van Fedora**: één anonieme aanvraag per week naar de servers van Fedora, met de versie van Fedora en een ruwe leeftijd van het systeem maar zonder kenmerk, zodat Fedora weet hoeveel systemen het gebruiken.
+- **Internetcontrole**: elke 5 minuten vraagt de computer fedoraproject.org om een piepkleine testpagina, om een wifinetwerk op te merken waar je je eerst moet aanmelden, zoals in een hotel of op een station.
+- **Klok**: de tijd wordt ingesteld vanaf de openbare tijdservers van de NTP-pool.
+- **Installatie**: vanaf de USB-stick vraagt de computer de locatiedienst van Fedora in welke tijdzone zijn internetadres ligt, om de klok in te stellen en die tijdzone in het installatieprogramma voor te stellen. Het geïnstalleerde systeem vraagt dat niet meer.
+- **Firefox**: telemetrie, onderzoeken, gesponsorde inhoud en advertentiemetingen staan uit, en sites openen via HTTPS wanneer dat kan. Zoals standaard vraagt Firefox Mozilla nog wel om updates van zijn add-ons, zijn instellingen en zijn lijsten met trackers, vraagt het Google om zijn lijsten met gevaarlijke sites en laadt het een testpagina van Mozilla om een netwerk op te merken waar je je moet aanmelden. Wat je in de adresbalk typt, gaat tijdens het typen naar de zoekmachine, om zoekopdrachten voor te stellen.
+- **uBlock Origin**, dat reclame en trackers in Firefox blokkeert, komt van de add-onsite van Mozilla de eerste keer dat Firefox opent, en werkt daarna zijn blokkeerlijsten bij vanaf de sites van hun makers.
+- **Thunderbird**, de mailapp, stuurt Mozilla technische gegevens en gebruiksgegevens, zoals standaard. Om dat te stoppen: vink in de instellingen van Thunderbird, onder Privacy en beveiliging, het versturen van technische en interactiegegevens uit.
+- **Webapps**: de logo’s van de sites die deze tool aanbiedt, worden op de achtergrond opgehaald, één keer per account, bij de pictogramdienst van Google, of bij de site zelf als die dienst er geen heeft. Voor een site die je toevoegt, wordt alleen die site om zijn naam en logo gevraagd.
+- **Kinderaccounts met het webfilter aan**: om sites te blokkeren, worden de namen van de sites die ze openen naar het gezinsfilter van CleanBrowsing gestuurd in plaats van naar de gewone DNS-server. Als er sites geblokkeerd zijn voor een kind, noteert de computer in het geheugen de namen die het account opvraagt, om het kind te vertellen welke site geblokkeerd is, en wist hij die notitie binnen enkele seconden: ze wordt nooit naar de schijf geschreven.
+- **Tailscale** is geïnstalleerd maar sluit zich bij geen enkel netwerk aan tot je je erbij aanmeldt, en zijn diagnostische logboeken worden nooit naar Tailscale gestuurd.
+- **Op je lokale netwerk** maakt de computer zijn naam bekend, zodat printers en andere apparaten hem kunnen vinden.
+
+::: expert
+Om de telling van Fedora, de internetcontrole, de firmwarelijst of de dienst van Tailscale te stoppen als je die niet gebruikt:
+```
+sudo systemctl mask --now rpm-ostree-countme.timer
+printf '[connectivity]\nenabled=false\n' | sudo tee /etc/NetworkManager/conf.d/90-no-internet-check.conf
+sudo nmcli general reload conf
+sudo systemctl disable --now fwupd-refresh.timer
+sudo systemctl disable --now tailscaled.service
+```
+:::
+
+## Waar elke app bij mag {#permissions | Rechten van apps}
+Apps uit COSMIC Store draaien los van het systeem, en komen alleen bij wat ze mogen: je bestanden, je camera, het netwerk…
+
+- **Flatseal**, in de appbibliotheek, toont en wijzigt waar elke app bij mag.
+- **De firewall** staat aan, en blokkeert verbindingen van buitenaf waar niets om gevraagd heeft, aanmelden op afstand (SSH) inbegrepen. De app **Firewall** wijzigt de instellingen ervan: zet je thuisnetwerk in de zone **home** om de computer thuis via SSH te bereiken.
+- **Het systeem zelf** is alleen-lezen: apps kunnen het niet veranderen, en een update vervangt het in zijn geheel.
+
+## Beveiligingsupdates {#fixes | Beveiligingsupdates}
+- **Het systeem** krijgt één geteste update per week, op dinsdag. Een oplossing van Fedora, beveiligingsupdates inbegrepen, komt 8 tot 14 dagen nadat Fedora haar uitbrengt, en een dringende oplossing kan eerder komen.
+- **Firefox, Thunderbird en de andere apps** uit COSMIC Store wachten niet: ze worden elke dag bijgewerkt.
+- Alleen de huidige versies krijgen oplossingen. Een computer die op een oudere versie blijft (zie [Een oudere versie gebruiken](../updates/#older)), krijgt ze niet meer: hervat de updates zo snel mogelijk.
+
+## Een download controleren {#verify | Een download controleren}
+De controlesom van elke live-ISO is ondertekend met de sleutel van het project, [cosign.pub](https://github.com/sterenn-os/sterenn/blob/main/cosign.pub). Download de ISO, het bestand `.sha256` en de handtekening `.sha256.sigstore.json` in dezelfde map, en controleer ze dan met [cosign](https://github.com/sigstore/cosign). Gebruik voor de NVIDIA-ISO de namen `sterenn-nvidia-live-amd64`.
+
+::: expert
+```
+cosign verify-blob --key cosign.pub \
+  --bundle sterenn-live-amd64.iso.sha256.sigstore.json \
+  sterenn-live-amd64.iso.sha256
+sha256sum -c sterenn-live-amd64.iso.sha256
+```
+De images van het systeem zijn ook ondertekend, en geïnstalleerde systemen weigeren niet-ondertekende updates. Elke image draagt ook een ondertekende lijst van zijn pakketten (een SPDX-SBOM):
+```
+cosign verify --key cosign.pub ghcr.io/sterenn-os/sterenn:stable
+cosign verify-attestation --key cosign.pub --type spdxjson \
+  --insecure-ignore-tlog=true ghcr.io/sterenn-os/sterenn:stable
+```
+:::
+
+## Een beveiligingsprobleem melden {#report | Een beveiligingsprobleem melden}
+Een beveiligingsprobleem in Sterenn OS gevonden? Meld het privé, zoals het [beveiligingsbeleid](https://github.com/sterenn-os/sterenn/blob/main/SECURITY.md) uitlegt, en niet in een openbare discussie.
+
+## Deze website {#website | Deze website}
+De site plaatst geen cookie, houdt geen bezoekstatistieken bij en laadt niets van andere sites. De pagina’s worden geleverd door GitHub Pages en de ISO-bestanden door Cloudflare: zoals elke host zien ze het internetadres van elk bezoek. Het project ziet alleen totalen: hoeveel downloads, en uit welke landen. Je browser bewaart maar twee dingen: de grafische kaart die je voor de download hebt gekozen, en een kopie van de handleiding in jouw taal, om hem offline te lezen.
+
+related:
+- [Ouderlijk toezicht: wat het niet kan tegenhouden](../parental/#limits)
+- [De schijf versleutelen](../files/#encryption)
+- [Updates](../updates/)

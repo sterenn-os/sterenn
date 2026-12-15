@@ -443,7 +443,17 @@ def page(lang, langs, at, title, description, main):
     blocks["alternates"] = "\n  ".join(f'<link rel="alternate" hreflang="{code}" href="{url}">'
                                        for code, url in alternates)
     blocks["languages"] = "\n            ".join(item for _, item in sorted(menu))
-    return fill(layout, blocks, "templates/layout.html")
+    out = fill(layout, blocks, "templates/layout.html")
+    # Letters only in the font's other file (Polish ą, ł...): it loads first too
+    if LATIN_EXT.search(title + main):
+        out = re.sub(r'( *)(<link rel="preload" href="[^"]*)inter-latin\.woff2(".*\n)',
+                     r"\1\2inter-latin.woff2\3\1\2inter-latin-ext.woff2\3", out, count=1)
+    return out
+
+
+# The letters of fonts/inter-latin-ext.woff2 (style.css), less those of
+# inter-latin.woff2
+LATIN_EXT = re.compile("[\u0100-\u0130\u0132-\u0151\u0154-\u024f]")
 
 
 LOST = re.compile(r'( *)<div data-lost="en" lang="en">\n.*?\n\1</div>\n', re.S)

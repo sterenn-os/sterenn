@@ -1,0 +1,105 @@
+title: Apps
+head: Apps · Handleiding van Sterenn OS
+description: Installeer de bekendste apps in een paar klikken, vind elke andere app in COSMIC Store, open je favoriete sites als apps en vervang je software van Windows.
+lead: Firefox, Thunderbird, Bestanden en de basis staan er al. Voor de rest zijn er twee plekken: een korte selectie in het Bedieningspaneel, en elke andere app in COSMIC Store.
+
+## De bekendste apps installeren {#install-apps | De bekendste apps}
+**Apps installeren** is een selectie, geen winkel: per behoefte de bekendste apps, gratis, de meest gebruikte met een ster. Er is vooraf niets aangevinkt.
+
+1. Open het **Bedieningspaneel** en dan **Apps installeren**.
+2. Klik op een behoefte, bijvoorbeeld **Kantoor** of **Games**.
+3. Vink de apps aan die je wilt, vink af wat weg mag en klik dan op **Toepassen**. Een paar woorden onder elke naam zeggen wat de app is.
+
+!shot install-apps | Apps installeren: tien behoeften, van Kantoor tot Ontwikkeling, elk met een paar namen van apps, en een knop om COSMIC Store te openen. | Apps installeren, in het Bedieningspaneel.
+
+De apps installeren zich op de achtergrond en verschijnen in de appbibliotheek. Een app die grijs en aangevinkt is, komt met Sterenn OS mee. De rondleiding Eerste stappen biedt dezelfde selectie aan.
+
+## Elke andere app vinden {#store | Andere apps}
+**COSMIC Store** heeft duizenden andere apps, gratis, van Flathub. Ze werken zichzelf bij en kunnen het systeem niet veranderen. Sommige kunnen je bestanden openen: [Waar elke app bij mag](../privacy/#permissions) legt uit hoe je dat controleert.
+
+1. Open **COSMIC Store**, in het dock.
+2. Typ de naam van de app in het zoekveld, linksboven, en klik er dan op.
+3. Klik op **Installeren**.
+
+!shot store | COSMIC Store: de categorieën links, en de apps die het aanraadt rechts. | COSMIC Store.
+
+> note: **Op het account van een kind** vraagt het installeren van een app om het wachtwoord van een ouder, en de app blijft geblokkeerd tot een ouder hem toestaat. Zie [De apps kiezen](../parental/#apps).
+
+## Je favoriete sites als apps {#web-apps | Webapps}
+WhatsApp, Netflix, Gmail of elke andere site kan in een eigen venster openen, met een eigen pictogram tussen je apps, net als een app.
+
+1. Open het **Bedieningspaneel** en dan **Webapps** in **Apps installeren**.
+2. Klik op **+** naast een site. Typ voor een andere site het adres onder **Een andere site** en klik dan op **Toevoegen**.
+3. Zet eerst **Ook aan het dock toevoegen** aan om hem ook in het dock te houden.
+
+!shot web-apps | Webapps: vijftien bekende sites, elk met een knop +, en dan een veld om een andere site toe te voegen. | Webapps, in het Bedieningspaneel.
+
+Webapps openen met Firefox: de bescherming tegen reclame en tracking geldt dan ook, net als het ouderlijk toezicht. Meld je in elke webapp één keer aan.
+
+## Een app verwijderen {#remove}
+- **Een app uit Apps installeren**: vink hem af en klik dan op **Toepassen**.
+- **Elke andere app**: klik in **COSMIC Store** op **Geïnstalleerde apps** en dan op **Verwijderen** naast de app.
+
+Je documenten blijven. Als je een game-app zoals Steam verwijdert, blijven je games en hun opgeslagen spellen bewaard.
+
+## Je software van Windows en Mac {#alternatives | Software van Windows en Mac}
+Programma’s voor Windows (.exe) en Mac installeren hier niet. Bijna elk programma heeft een gratis tegenhanger, vaak al geïnstalleerd. Andere staan in COSMIC Store: zoek op hun naam.
+
+| Voor | Op Windows of Mac | Op Sterenn OS | Waar |
+| Surfen | Edge, Chrome, Safari | **Firefox** | {{Al geïnstalleerd}} · Chrome, Edge: Apps installeren, *Browsers* |
+| E-mail, agenda | Outlook, Mail | **Thunderbird** | {{Al geïnstalleerd}} |
+| Kantoor | Word, Excel, PowerPoint | **LibreOffice** | Apps installeren, *Kantoor* |
+| Foto’s | Foto’s, Paint | **Afbeeldingenviewer, Pinta** | {{Al geïnstalleerd}} |
+| Foto’s bewerken, tekenen | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Apps installeren, *Grafisch en foto* |
+| Video | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Apps installeren, *Video en streaming* |
+| Muziek, video’s | Spotify, VLC | **Spotify, VLC**, een mediaspeler | COSMIC Store · mediaspeler: {{al geïnstalleerd}} |
+| Bellen, chatten | Teams, Zoom, Discord | **Dezelfde apps** | Apps installeren, *E-mail, chat en videobellen*, en *Games* voor Discord · Teams: COSMIC Store |
+| Games | Steam, Epic, GOG | **Steam, Heroic** | Apps installeren, *Games* |
+| Bestanden, .zip-archieven | Verkenner, Finder, 7-Zip | **Bestanden** | {{Al geïnstalleerd}} |
+| Instellingen | Configuratiescherm | **Instellingen** | {{Al geïnstalleerd}} |
+| Taakbeheer | Taakbeheer | **COSMIC Monitor** | {{Al geïnstalleerd}} |
+| Updates | Windows Update | **Updates** | {{Al geïnstalleerd}} |
+| Back-ups | Bestandsgeschiedenis, Time Machine | **Back-ups** | {{Al geïnstalleerd}} |
+| Wachtwoorden | 1Password, LastPass, iCloud-sleutelhanger | **Bitwarden, Secrets, KeePassXC** | Apps installeren, *Wachtwoorden* |
+
+Een programma voor Windows zonder tegenhanger? **Bottles**, in **Apps installeren**, *Games*, laat er een aantal draaien. Games met anti-cheatsoftware en software van Adobe werken meestal niet.
+
+## Een gedownload programma {#downloaded | Een gedownload programma}
+- **Een AppImage** (een bestand dat eindigt op .AppImage): open het. **Gear Lever** zet het tussen je apps en houdt het bijgewerkt.
+- **Een .exe-bestand**: zie [Je software van Windows en Mac](#alternatives).
+- **Een .deb- of .rpm-pakket**: dat installeert niet op Sterenn OS. Zoek de app eerst in COSMIC Store.
+
+Op het account van een kind draaien gedownloade programma’s niet.
+
+## Games {#games}
+In **Apps installeren** biedt **Games** Steam en Heroic (voor Epic Games, GOG en Amazon) aan, aanbevolen, en dan Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (voor Minecraft) en Discord. De meeste Windows-games op Steam draaien zoals ze zijn: Steam regelt het. Games met anti-cheatsoftware werken misschien niet: kijk ze eerst na op [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** draait de games op de servers van NVIDIA en toont ze op je scherm: een eenvoudige computer en een goede internetverbinding zijn genoeg, en Fortnite werkt er. Je hebt een NVIDIA-account nodig, gratis met reclame en wachttijden, of betaald. De app komt uit de eigen appbron van NVIDIA, die met de app wordt toegevoegd en met de app weer verdwijnt.
+
+!shot games | Apps installeren, Games: de link terug naar Apps installeren boven de titel, Steam en Heroic met hun ster en net aangevinkt, de andere game-apps, en dan Toepassen met wat het installeert. | Games, in Apps installeren.
+
+Een gamecontroller die met USB is aangesloten of via Bluetooth is gekoppeld, werkt meteen in de meeste games.
+
+::: expert
+Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een andere Linux-distributie draaien in een container met Distrobox: zie [Voor ervaren gebruikers](../advanced/#homebrew).
+:::
+
+## De hemel vanavond {#tonights-sky | De hemel vanavond}
+**De hemel vanavond**, in de appbibliotheek, toont wat er vanavond vanuit je woonplaats te zien is: de maan, de planeten, de heldere sterren en de sterrenbeelden, in elke windrichting, uur na uur. Onder de kaart staan drie dingen om vanavond te zoeken: **Tonen** draait de kaart ernaartoe.
+
+- Terug van buiten zet **Ik heb het gezien** het in je notitieboek: **Notitieboek** toont wat je hebt gezien, voor elke persoon in het gezin.
+- De woonplaats komt uit de tijdzone van de computer: wijzig hem in **Instellingen…**. De hemel wordt op de computer berekend, en er wordt niets verstuurd.
+- Op een bijzondere avond, met vallende sterren of de maan vlak bij een planeet, krijg je een melding. Zet **Waarschuw me op bijzondere avonden** in **Instellingen…** uit om dat te stoppen.
+
+## Capsule van de dag {#capsule | Capsule van de dag}
+**Capsule van de dag**, in de appbibliotheek, geeft een ruimtefoto voor elke dag dat je je aanmeldt, met twee zinnen die een kind kan lezen: de aarde van bovenaf gezien, de planeten, nevels en sterrenstelsels, de raketten en de mensen die ermee vliegen. Elke foto blijft in **Mijn album**, zestig in totaal.
+
+- **Als schermachtergrond instellen** zet de foto op je bureaublad.
+- Op het account van een kind krijgt het kind een melding als er een nieuwe capsule is. Zet **Waarschuw me als er een nieuwe capsule is** aan of uit in **Instellingen…**.
+- De foto’s komen met Sterenn OS mee, dus er wordt niets gedownload. Ze zijn van NASA en ESA, elk met zijn bronvermelding.
+- Wil je De hemel vanavond of Capsule van de dag niet, open dan **De eigen apps van Sterenn** onderaan **Apps installeren**, in het Bedieningspaneel. Je notitieboek en je album blijven bewaard.
+
+related:
+- [Apps installeren op het account van een kind](../parental/#apps)
+- [Lettertypen van Microsoft voor documenten die op Windows zijn gemaakt](../look/#fonts)
+- [Waar elke app bij mag](../privacy/#permissions)

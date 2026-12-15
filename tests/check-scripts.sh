@@ -435,9 +435,17 @@ games "${home}" LANG=fr_FR.UTF-8
 { [[ "${status}" == 0 && -d "${home}/Games" ]] \
     && [[ "$(cat "${home}/.var/app/net.lutris.Lutris/data/lutris/system.yml")" == $'system:\n  game_path: /mnt/jeux' ]]; } \
     && ok || fail "games folder: the user's own Games folder or Lutris folder changed"
+# Dutch and Polish get their own name too
+for pair in nl_NL:Spellen pl_PL:Gry; do
+    home="${T}/games-${pair%%:*}"
+    games "${home}" LANG="${pair%%:*}.UTF-8"
+    { [[ "${status}" == 0 && -d "${home}/${pair#*:}" && ! -e "${home}/Games" ]] \
+        && grep -qxF "XDG_GAMES_DIR=\"\$HOME/${pair#*:}\"" "${home}/.config/user-dirs.dirs"; } \
+        && ok || fail "games folder in ${pair%%:*}: ${output} $(tr '\n' ';' < "${LOG}")"
+done
 # In English, or a language the site does not have, the launchers' own
 # ~/Games is the folder: nothing to point them at
-for lang in en_US nl_NL; do
+for lang in en_US sv_SE; do
     home="${T}/games-${lang}"
     games "${home}" LANG="${lang}.UTF-8"
     { [[ "${status}" == 0 && -d "${home}/Games" && ! -e "${home}/.var" ]] \

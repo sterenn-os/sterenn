@@ -1,0 +1,44 @@
+title: Overstappen van Windows of een Mac
+head: Overstappen van Windows of een Mac · Handleiding van Sterenn OS
+description: Neem je bestanden, de foto’s van je telefoon, je bladwijzers en wachtwoorden en je e-mail mee van een Windows-pc of een Mac, en vind daarna je software terug.
+lead: Je bestanden, foto’s, bladwijzers en e-mail neem je in een paar stappen mee. Doe het één keer, op de dag dat je begint, terwijl de oude computer nog werkt.
+
+## Je bestanden meenemen {#files | Je bestanden}
+1. Kopieer op de oude computer je mappen naar een USB-stick of een externe schijf: **Documenten**, **Afbeeldingen**, **Muziek**, **Video’s**, en het **Bureaublad** als je daar bestanden bewaart.
+2. Sluit de schijf aan op de computer met Sterenn OS: hij verschijnt in de zijbalk van **Bestanden**.
+3. Kopieer de inhoud van elke map naar de map met dezelfde naam in je persoonlijke map.
+
+- **Van een Mac** moet de schijf in **exFAT** geformatteerd zijn: een schijf in Mac-formaat (APFS of Mac OS uitgebreid) gaat hier niet open. Schijfhulpprogramma op de Mac formatteert hem in exFAT, en wist hem daarbij.
+- **Staat Windows nog op deze computer**, op een eigen schijf? De bestanden ervan kunnen in Bestanden opengaan: zie [Andere schijven](../files/#other-disks).
+- **Staan je bestanden in OneDrive, iCloud of Google Drive?** Open de website van de dienst in Firefox en download ze.
+
+## Foto’s van je telefoon {#phone | Telefoonfoto’s}
+- **Met de kabel**: sluit de telefoon aan en ontgrendel hem. Een Android-telefoon vraagt waarvoor de kabel dient: kies bestandsoverdracht. Een iPhone vraagt of je de computer vertrouwt: druk op Vertrouw. De telefoon verschijnt in **Bestanden**: de foto’s staan in de map **DCIM**.
+- **Via de wifi**: open het **Bedieningspaneel** en dan **Je telefoon** onder **Apparaten**. Het koppelt een Android-telefoon één keer en haalt daarna de foto’s en meldingen op, en stuurt de foto’s van een iPhone met LocalSend. Zie [Je telefoon](../devices/#phone).
+- **Foto’s die al online staan** (Google Foto’s, iCloud): open de website van de dienst in Firefox om ze te bekijken of te downloaden.
+
+## Bladwijzers en wachtwoorden {#browser | Bladwijzers en wachtwoorden}
+**Firefox** is de browser van Sterenn OS.
+
+- **Je gebruikte Firefox**: meld je in Firefox aan bij je Mozilla-account, en je bladwijzers, wachtwoorden en geschiedenis komen terug.
+- **Je gebruikte Chrome of Edge**: het eenvoudigst is om die te houden. Installeer hem via **Apps installeren**, *Browsers*, en meld je aan met hetzelfde Google- of Microsoft-account.
+- **Om over te stappen op Firefox**: exporteer op de oude computer de bladwijzers (een HTML-bestand) en de wachtwoorden (een CSV-bestand) via de instellingen van de browser. In Firefox opent [[Ctrl]] + [[Shift]] + [[O]] de bladwijzers, waar je het HTML-bestand importeert, en de pagina `about:logins` importeert de wachtwoorden. Verwijder het CSV-bestand daarna: iedereen kan het lezen.
+
+Een wachtwoordbeheerder (1Password, Bitwarden…) werkt hier op dezelfde manier: zie [Je software van Windows en Mac](../apps/#alternatives).
+
+## E-mail, contacten en agenda {#mail | E-mail}
+Open **Thunderbird** en voeg je e-mailaccount toe met je adres en wachtwoord: Gmail, Outlook.com en de meeste aanbieders bewaren je e-mail op hun servers, dus alles komt terug. Thunderbird biedt ook aan om je contacten en agenda’s van hetzelfde account toe te voegen.
+
+## Je software en games {#software | Software en games}
+Programma’s voor Windows (.exe) en Mac installeer je hier niet, maar bijna elk programma heeft een gratis alternatief: zie [Je software van Windows en Mac](../apps/#alternatives). De meeste games van Steam werken zoals ze zijn: zie [Games](../apps/#games).
+
+## Wat er verandert {#changes | Wat er verandert}
+- **De Windows-toets** (of **Command** op een Mac) heet hier [[Super]]. Alleen ingedrukt opent hij de starter: typ de naam van een app en dan [[Enter]].
+- **Apps komen uit Apps installeren en de COSMIC Store**, niet van websites: ze zijn gecontroleerd en werken zichzelf bij.
+- **Sterenn OS werkt zichzelf bij**, op de achtergrond, en rondt af bij de volgende herstart. Er wordt je nooit een herstart opgelegd.
+- **Kopiëren, plakken en de gewone sneltoetsen** blijven hetzelfde: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Aan de slag](../start/)
+- [De bekendste apps installeren](../apps/#install-apps)
+- [Je bestanden beschermen](../files/#backup)
