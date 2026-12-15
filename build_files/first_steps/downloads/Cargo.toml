@@ -1,0 +1,25 @@
+# The downloads' engine: receives the files, without libcosmic. The network
+# and the encryption are the system's libcurl (the curl crate, linked to
+# Fedora's library, never a copy of its own); the sources are with the
+# others, in ../src.
+[package]
+name = "sterenn-downloads-engine"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "sterenn-downloads-engine"
+path = "../src/downloads_engine.rs"
+
+[dependencies]
+sterenn-core = { path = "../core" }
+# No default features: no OpenSSL or HTTP/2 crates, everything comes from
+# the system's libcurl
+curl = { version = "0.4", default-features = false }
+libc = "0.2"
+serde_json = "1"
+
+[lints]
+workspace = true

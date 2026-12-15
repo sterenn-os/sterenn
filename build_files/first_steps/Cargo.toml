@@ -18,8 +18,8 @@ publish = false
 # libcosmic) and pam/ (the login screen's check). docs/architecture.md has
 # the details.
 [workspace]
-members = ["core", "pam"]
-default-members = [".", "core", "pam"]
+members = ["core", "downloads", "pam"]
+default-members = [".", "core", "downloads", "pam"]
 
 # The rules of the three packages, wherever cargo and clippy run. Clippy's
 # own warnings fail the image build (Containerfile.helpers).
