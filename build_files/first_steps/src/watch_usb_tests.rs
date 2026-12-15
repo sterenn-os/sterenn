@@ -188,6 +188,30 @@ fn eject_then_unplug() {
 }
 
 #[test]
+fn powered_off_before_its_job_ends() {
+    let (mut disks, start) = mounted("VACANCES");
+    disks.added(JOB_PATH, job("filesystem-unmount", PART, UID), start);
+    unmounted(&mut disks, start);
+    disks.completed(JOB_PATH, true, start);
+    let off = "/org/freedesktop/UDisks2/jobs/8";
+    disks.added(off, job("drive-power-off", STICK, UID), start);
+    // The drive goes first, its job's end after
+    let gone = disks.removed(
+        PART,
+        &[BLOCK.to_owned(), FILESYSTEM.to_owned()],
+        start + TICK,
+        &reading(0, 0),
+    );
+    assert!(gone.is_empty());
+    assert_eq!(
+        disks.removed(STICK, &[DRIVE.to_owned()], start + TICK, &reading(0, 0)),
+        vec![say(Say::CanUnplug)]
+    );
+    assert!(disks.completed(off, true, start + TICK).is_empty());
+    assert_eq!(disks.deadline(), None);
+}
+
+#[test]
 fn unmount_alone_then_unplug() {
     let (mut disks, start) = mounted("VACANCES");
     disks.added(JOB_PATH, job("filesystem-unmount", PART, UID), start);

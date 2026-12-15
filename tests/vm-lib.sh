@@ -1839,10 +1839,10 @@ session_watch_checks() {
         >${monitor} 2>/dev/null </dev/null" || problem "could not read the notifications"
     sleep 2
 
-    # Files, as COSMIC opens it, runs out of memory
+    # COSMIC Files, as COSMIC opens it, runs out of memory (its launcher's name)
     as_user "systemd-run --user --quiet --unit=${app} -p MemoryMax=64M -p MemorySwapMax=0 tail /dev/zero" \
         || problem "could not start an app in a unit of its own"
-    if ! said "Files was closed" 30; then
+    if ! said "COSMIC Files was closed" 30; then
         problem "no notification for an app closed for lack of memory (its unit's result: \
 $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
         as_user "journalctl --user --no-pager -n 20 -u sterenn-session-watch.service" || true

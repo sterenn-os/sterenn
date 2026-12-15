@@ -235,7 +235,18 @@ impl Disks {
         if interfaces.iter().any(|i| i == DRIVE)
             && !self.volumes.values().any(|v| v.drive == object)
         {
-            self.drives.remove(object);
+            // Powered off by this person's Eject: UDisks may drop the drive
+            // before the job says it is over
+            let ejected = self.jobs.values().any(|job| {
+                job.ours
+                    && matches!(job.operation.as_str(), "drive-eject" | "drive-power-off")
+                    && self.drives_of(&job.objects).iter().any(|d| d == object)
+            });
+            if let Some(state) = self.drives.remove(object)
+                && ejected
+            {
+                actions.push(Action::Say(object.to_owned(), Say::CanUnplug, state.name));
+            }
         }
         actions
     }
