@@ -267,7 +267,7 @@ index 0a768cf..57935a1 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..64321fb 100644
+index 2ca3ff2..1da980a 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -300,7 +300,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
@@ -281,13 +281,22 @@ index 2ca3ff2..64321fb 100644
              .collect(),
          user_datas,
          sessions,
-@@ -319,6 +321,65 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+@@ -319,6 +321,74 @@ pub fn main() -> Result<(), Box<dyn Error>> {
      Ok(())
  }
  
 +/// Sterenn OS: the accounts shown at once on the login screen, the arrows
 +/// beside them show the others
 +const ACCOUNTS_PER_ROW: usize = 4;
++
++/// Sterenn OS: the avatars of the row of accounts: the selected one zoomed,
++/// the one under the pointer a little. Each stands in a slot as high as the
++/// zoomed one with its ring, so that nothing moves when they change
++const AVATAR_SIZE: f32 = 56.0;
++const AVATAR_HOVERED: f32 = 62.0;
++const AVATAR_SELECTED: f32 = 72.0;
++const AVATAR_SLOT: f32 = AVATAR_SELECTED + 8.0;
++const AVATAR_ZOOM_TIME: Duration = Duration::from_millis(200);
 +
 +/// Sterenn OS: an arrow of the row of accounts on a screen, to give it the
 +/// keyboard focus
@@ -330,15 +339,15 @@ index 2ca3ff2..64321fb 100644
 +    }
 +}
 +
-+/// Sterenn OS: the 2 px ring around an account avatar (64 px picture, 4 px
-+/// padding), following the picture's round edge 2 px away from it,
-+/// colored with the accent color when drawn
++/// Sterenn OS: the 2 px ring around the selected account's avatar (72 px
++/// picture, 4 px padding), following the picture's round edge 2 px away from
++/// it, colored with the accent color when drawn. Scaled with the avatar
 +static USER_RING: LazyLock<widget::svg::Handle> = LazyLock::new(|| {
-+    let radius = 64.0 * common::PICTURE_CORNER + 3.0;
++    let radius = AVATAR_SELECTED * common::PICTURE_CORNER + 3.0;
 +    widget::svg::Handle::from_memory(
 +        format!(
-+            "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'>\
-+<rect x='1' y='1' width='70' height='70' rx='{radius}' fill='none' stroke='#000' stroke-width='2'/></svg>"
++            "<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'>\
++<rect x='1' y='1' width='78' height='78' rx='{radius}' fill='none' stroke='#000' stroke-width='2'/></svg>"
 +        )
 +        .into_bytes(),
 +    )
@@ -347,7 +356,7 @@ index 2ca3ff2..64321fb 100644
  #[derive(Clone)]
  pub struct Flags {
      user_datas: Vec<UserData>,
-@@ -410,6 +471,25 @@ pub enum Message {
+@@ -410,6 +480,27 @@ pub enum Message {
      Surface(surface::Action<Message>),
      Suspend,
      Username(String),
@@ -361,6 +370,8 @@ index 2ca3ff2..64321fb 100644
 +    AccountArrowHover(bool),
 +    /// Sterenn OS: the mouse wheel over the row of accounts
 +    AccountScroll(iced::mouse::ScrollDelta),
++    /// Sterenn OS: a frame of the avatars growing or shrinking
++    AccountZoom,
 +    /// Sterenn OS: the accounts with a session open on the screen ("Switch
 +    /// user"), with its id
 +    OpenSessions(std::collections::BTreeMap<String, String>),
@@ -373,7 +384,7 @@ index 2ca3ff2..64321fb 100644
      EnterUser(bool, String),
      ScreenReader(bool),
      Magnifier(bool),
-@@ -442,9 +522,33 @@ pub struct App {
+@@ -442,9 +533,36 @@ pub struct App {
      surface_id_pairs: Vec<(window::Id, window::Id)>,
  
      randr_list: Option<cosmic_randr_shell::List>,
@@ -392,6 +403,9 @@ index 2ca3ff2..64321fb 100644
 +    /// Sterenn OS: the wheel's motion over the row of accounts not yet
 +    /// turned into a page, and when it last turned one
 +    account_scroll: (f32, Option<Instant>),
++    /// Sterenn OS: the avatars growing or shrinking: their size when it
++    /// started, and when
++    account_zoom: HashMap<String, (f32, Instant)>,
 +    /// Sterenn OS: the accounts with a session open on the screen, with its
 +    /// id: their password resumes it ("Switch user")
 +    open_sessions: std::collections::BTreeMap<String, String>,
@@ -407,7 +421,7 @@ index 2ca3ff2..64321fb 100644
  }
  
  #[derive(Default)]
-@@ -740,22 +844,28 @@ impl App {
+@@ -740,22 +858,28 @@ impl App {
                      text(fl!("on-screen-keyboard")),
                      widget::tooltip::Position::Top,
                  ),
@@ -446,9 +460,15 @@ index 2ca3ff2..64321fb 100644
              if self.flags.logind_available {
                  button_row = button_row
                      .push(widget::tooltip(
-@@ -797,16 +907,10 @@ impl App {
+@@ -796,17 +920,16 @@ impl App {
+             let mut column = widget::column::with_capacity(5)
                  .spacing(12.0)
                  .max_width(280.0);
++            // Sterenn OS: with 2 accounts or more, a row of them in the place
++            // of the picture and name (see below)
++            let account_row = matches!(self.socket_state, SocketState::Open)
++                && !self.entering_name
++                && self.usernames.len() >= 2;
  
 -            let military_time = self
 -                .selected_username
@@ -467,7 +487,33 @@ index 2ca3ff2..64321fb 100644
  
              // Add top spacing for better visual appearance
              // Bottom of the password text input field should align with bottom of time widget
-@@ -830,24 +934,25 @@ impl App {
+@@ -817,37 +940,50 @@ impl App {
+                     column = column.push(widget::text("Opening GREETD_SOCK"));
+                 }
+                 SocketState::Open => {
++                    // Sterenn OS: the picture and name keep their room under
++                    // the row of accounts
++                    if account_row {
++                        column = column
++                            .push(
++                                widget::space::vertical()
++                                    .height(Length::Fixed(common::SELECTED_PICTURE)),
++                            )
++                            .push(widget::text::title4(""));
++                    }
+                     for (user_data, user_icon) in self
+                         .flags
+                         .user_datas
+                         .iter()
+                         .zip(self.flags.user_icons.iter())
+                     {
+-                        if !self.entering_name && user_data.name == self.selected_username.username
++                        if !account_row
++                            && !self.entering_name
++                            && user_data.name == self.selected_username.username
+                         {
+                             // Display user icon or empty transparent box
+                             if let Some(icon_handle) = user_icon {
                                  column = column.push(
                                      widget::container(
                                          widget::image(icon_handle)
@@ -498,7 +544,7 @@ index 2ca3ff2..64321fb 100644
                                      .align_x(Alignment::Center),
                                  );
                              }
-@@ -874,8 +979,9 @@ impl App {
+@@ -874,8 +1010,9 @@ impl App {
                      {
                          match value_opt {
                              Some(value) => {
@@ -510,7 +556,7 @@ index 2ca3ff2..64321fb 100644
                                      let text_input_id = self
                                          .common
                                          .surface_names
-@@ -921,12 +1027,6 @@ impl App {
+@@ -921,12 +1058,6 @@ impl App {
                                      }
  
                                      column = column.push(text_input);
@@ -523,7 +569,7 @@ index 2ca3ff2..64321fb 100644
                                  }
                              }
                              None => {
-@@ -949,32 +1049,203 @@ impl App {
+@@ -949,32 +1080,227 @@ impl App {
                  }
              }
  
@@ -591,13 +637,11 @@ index 2ca3ff2..64321fb 100644
 +
 +            // Sterenn OS: with 2 accounts or more, show them as avatars to
 +            // pick one in a click, on one row of 4 at most with arrows to the
-+            // others; the users menu stays. The row is put under the 280 px
++            // others; the users menu stays. The row is laid over the 280 px
 +            // column, as a row of 4 is wider
 +            let mut user_rows_opt = None;
-+            if matches!(self.socket_state, SocketState::Open)
-+                && !self.entering_name
-+                && self.usernames.len() >= 2
-+            {
++            if account_row {
++                let now = Instant::now();
 +                let count = self.usernames.len();
 +                let page = self.account_page();
 +                let start = self.account_page_start(page);
@@ -612,32 +656,35 @@ index 2ca3ff2..64321fb 100644
 +                            .position(|d| &d.name == name)
 +                            .and_then(|i| self.flags.user_icons.get(i))
 +                            .and_then(|icon| icon.clone());
++                        let size = self.avatar_size(name, now);
 +                        let picture: Element<_> = match icon {
 +                            Some(handle) => widget::image(handle)
-+                                .width(Length::Fixed(64.0))
-+                                .height(Length::Fixed(64.0))
++                                .width(Length::Fixed(size))
++                                .height(Length::Fixed(size))
 +                                .content_fit(iced::ContentFit::Fill)
 +                                .into(),
 +                            None => widget::icon::from_name("avatar-default-symbolic")
-+                                .size(64)
++                                .size(size.round() as u16)
 +                                .into(),
 +                        };
 +                        // The ring around the selected account (a fainter one
-+                        // under the pointer) is an image drawn at the same
-+                        // offset as the picture: a border would be drawn at a
-+                        // fraction of a pixel while the software renderer puts
-+                        // images on whole pixels, which moves the picture off
-+                        // the ring's center
++                        // under the pointer, its avatar on the way) is an
++                        // image drawn at the same offset as the picture: a
++                        // border would be drawn at a fraction of a pixel
++                        // while the software renderer puts images on whole
++                        // pixels, which moves the picture off the ring's
++                        // center
 +                        let selected = name == &self.selected_username.username;
-+                        let hovered = self.hovered_username.as_ref() == Some(name);
++                        let ring = ((size - AVATAR_SIZE) / (2.0 * (AVATAR_HOVERED - AVATAR_SIZE)))
++                            .clamp(0.0, 1.0);
 +                        let mut avatar = iced::widget::Stack::with_capacity(3)
 +                            .push(widget::container(picture).padding(4.0));
-+                        if selected || hovered {
++                        if ring > 0.0 {
 +                            avatar = avatar.push(
 +                                widget::svg(USER_RING.clone())
-+                                    .width(Length::Fixed(72.0))
-+                                    .height(Length::Fixed(72.0))
-+                                    .opacity(if selected { 1.0 } else { 0.5 })
++                                    .width(Length::Fixed(size + 8.0))
++                                    .height(Length::Fixed(size + 8.0))
++                                    .opacity(ring)
 +                                    .class(theme::Svg::custom(|theme| widget::svg::Style {
 +                                        color: Some(theme.cosmic().accent.base.into()),
 +                                    })),
@@ -648,8 +695,8 @@ index 2ca3ff2..64321fb 100644
 +                        if self.open_sessions.contains_key(name) {
 +                            avatar = avatar.push(
 +                                widget::container(open_session_badge())
-+                                    .width(Length::Fixed(72.0))
-+                                    .height(Length::Fixed(72.0))
++                                    .width(Length::Fixed(size + 8.0))
++                                    .height(Length::Fixed(size + 8.0))
 +                                    .align_x(Alignment::End)
 +                                    .align_y(Alignment::End),
 +                            );
@@ -658,7 +705,7 @@ index 2ca3ff2..64321fb 100644
 +                        let class = theme::Button::Custom {
 +                            active: Box::new(move |focused, theme| {
 +                                let mut style = widget::button::Style::new();
-+                                style.border_radius = (64.0 * common::PICTURE_CORNER + 4.0).into();
++                                style.border_radius = (size * common::PICTURE_CORNER + 4.0).into();
 +                                if focused && !selected {
 +                                    style.border_width = 2.0;
 +                                    style.border_color = theme.cosmic().accent.base.into();
@@ -669,27 +716,49 @@ index 2ca3ff2..64321fb 100644
 +                            hovered: Box::new(|_, _| widget::button::Style::new()),
 +                            pressed: Box::new(|_, _| widget::button::Style::new()),
 +                        };
++                        // The selected account's name in semibold, the others
++                        // dimmed a little
++                        let caption = widget::text::caption(full_name.as_str())
++                            .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
++                            .width(Length::Fill)
++                            .center();
++                        let caption = if selected {
++                            caption.font(cosmic::font::semibold())
++                        } else {
++                            caption.class(theme::Text::Custom(|theme| {
++                                let on = theme.cosmic().background(theme.transparent).on;
++                                iced::widget::text::Style {
++                                    color: Some(iced::Color {
++                                        a: 0.78,
++                                        ..on.into()
++                                    }),
++                                    ..Default::default()
++                                }
++                            }))
++                        };
++                        // All the avatars stand on the bottom of their slot
 +                        user_row = user_row.push(
 +                            widget::column::with_capacity(2)
 +                                .spacing(4.0)
 +                                .width(Length::Fixed(80.0))
 +                                .align_x(Alignment::Center)
 +                                .push(
-+                                    widget::mouse_area(
-+                                        widget::button::custom(avatar)
-+                                            .class(class)
-+                                            .padding(0.0)
-+                                            .on_press(Message::Username(name.clone())),
++                                    widget::container(
++                                        widget::mouse_area(
++                                            widget::button::custom(avatar)
++                                                .class(class)
++                                                .padding(0.0)
++                                                .on_press(Message::Username(name.clone())),
++                                        )
++                                        .on_enter(Message::UserHover(name.clone(), true))
++                                        .on_exit(Message::UserHover(name.clone(), false)),
 +                                    )
-+                                    .on_enter(Message::UserHover(name.clone(), true))
-+                                    .on_exit(Message::UserHover(name.clone(), false)),
++                                    .width(Length::Fill)
++                                    .height(Length::Fixed(AVATAR_SLOT))
++                                    .align_x(Alignment::Center)
++                                    .align_y(Alignment::End),
 +                                )
-+                                .push(
-+                                    widget::text::caption(full_name.as_str())
-+                                        .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
-+                                        .width(Length::Fill)
-+                                        .center(),
-+                                ),
++                                .push(caption),
 +                        );
 +                    }
 +                }
@@ -710,7 +779,7 @@ index 2ca3ff2..64321fb 100644
 +                        } else {
 +                            "go-previous-symbolic"
 +                        };
-+                        // In the middle of the avatars' height
++                        // In the middle of the avatars that are not zoomed
 +                        widget::container(
 +                            widget::mouse_area(
 +                                widget::button::custom(widget::icon::from_name(icon))
@@ -722,8 +791,9 @@ index 2ca3ff2..64321fb 100644
 +                            .on_enter(Message::AccountArrowHover(true))
 +                            .on_exit(Message::AccountArrowHover(false)),
 +                        )
-+                        .height(Length::Fixed(72.0))
-+                        .align_y(Alignment::Center)
++                        .height(Length::Fixed(AVATAR_SLOT))
++                        .padding([0.0, 0.0, (AVATAR_SIZE + 8.0) / 2.0 - 16.0, 0.0])
++                        .align_y(Alignment::End)
 +                    };
 +                    widget::mouse_area(
 +                        widget::row::with_capacity(3)
@@ -749,26 +819,33 @@ index 2ca3ff2..64321fb 100644
                  widget::container(column)
                      .align_x(Alignment::Center)
                      .width(Length::Fill),
-@@ -983,7 +1254,17 @@ impl App {
+@@ -983,7 +1309,24 @@ impl App {
                  } else {
                      iced::id::Id::new("main_menu")
                  },
 -            )
 +            );
++            // Sterenn OS: the avatars stand where the picture's bottom is with
++            // one account: the password field stays in its place, as on the
++            // lock screen
 +            match user_rows_opt {
 +                Some(user_rows) => Element::from(
-+                    widget::column::with_capacity(2)
-+                        .spacing(12.0)
++                    iced::widget::Stack::with_capacity(2)
 +                        .width(Length::Fill)
 +                        .push(main_menu)
-+                        .push(user_rows),
++                        .push(widget::container(user_rows).padding([
++                            space_height + 12.0 + common::SELECTED_PICTURE - AVATAR_SLOT,
++                            0.0,
++                            0.0,
++                            0.0,
++                        ])),
 +                ),
 +                None => Element::from(main_menu),
 +            }
          };
  
          let menu = widget::layer_container(
-@@ -1079,6 +1360,91 @@ impl App {
+@@ -1079,6 +1422,149 @@ impl App {
          }
      }
  
@@ -847,6 +924,64 @@ index 2ca3ff2..64321fb 100644
 +        true
 +    }
 +
++    /// Sterenn OS: the size an account's avatar goes to: zoomed for the
++    /// selected account, a little under the pointer
++    fn avatar_target(&self, name: &str) -> f32 {
++        if name == self.selected_username.username {
++            AVATAR_SELECTED
++        } else if self.hovered_username.as_deref() == Some(name) {
++            AVATAR_HOVERED
++        } else {
++            AVATAR_SIZE
++        }
++    }
++
++    /// Sterenn OS: the size of an account's avatar at `now`, on its way
++    /// (fast, then slow) from its size when it started to change
++    fn avatar_size(&self, name: &str, now: Instant) -> f32 {
++        let target = self.avatar_target(name);
++        match self.account_zoom.get(name) {
++            Some(&(from, start)) => {
++                let t = now.saturating_duration_since(start).as_secs_f32()
++                    / AVATAR_ZOOM_TIME.as_secs_f32();
++                if t >= 1.0 {
++                    target
++                } else {
++                    from + (target - from) * (1.0 - (1.0 - t).powi(3))
++                }
++            }
++            None => target,
++        }
++    }
++
++    /// Sterenn OS: the avatars now, before another account is selected or
++    /// comes under the pointer: give them to `zoom_avatars` after that
++    fn avatars_before(&self) -> (Instant, Vec<(String, f32, f32)>) {
++        let now = Instant::now();
++        let avatars = self
++            .usernames
++            .iter()
++            .map(|(name, _)| {
++                (
++                    name.clone(),
++                    self.avatar_target(name),
++                    self.avatar_size(name, now),
++                )
++            })
++            .collect();
++        (now, avatars)
++    }
++
++    /// Sterenn OS: the avatars resized by a change grow or shrink from their
++    /// size before it
++    fn zoom_avatars(&mut self, (now, avatars): (Instant, Vec<(String, f32, f32)>)) {
++        for (name, target, size) in avatars {
++            if self.avatar_target(&name) != target {
++                self.account_zoom.insert(name, (size, now));
++            }
++        }
++    }
++
 +    /// Sterenn OS: puts the keyboard focus back in the password field
 +    /// (clicking an account takes it away)
 +    fn focus_prompt(&self) -> Task<Message> {
@@ -860,7 +995,7 @@ index 2ca3ff2..64321fb 100644
      fn update_user_data(&mut self) -> Task<Message> {
          let user_data = match self
              .selected_username
-@@ -1212,17 +1578,74 @@ impl cosmic::Application for App {
+@@ -1212,17 +1698,75 @@ impl cosmic::Application for App {
              accessibility,
              theme_builder: Default::default(),
              randr_list: None,
@@ -871,6 +1006,7 @@ index 2ca3ff2..64321fb 100644
 +            account_page: None,
 +            account_arrow_hovered: false,
 +            account_scroll: (0.0, None),
++            account_zoom: HashMap::new(),
 +            open_sessions: Default::default(),
 +            login_cancelled: false,
 +            awaiting_question: false,
@@ -936,7 +1072,7 @@ index 2ca3ff2..64321fb 100644
                      && self.authenticating
                  {
                      self.authenticating = false;
-@@ -1233,15 +1656,20 @@ impl cosmic::Application for App {
+@@ -1233,15 +1777,20 @@ impl cosmic::Application for App {
                  // (fingerprint prompts typically come through here), the correct response
                  // is `None`. If we don't ACK, greetd will wait forever and the UI will
                  // appear "stuck" on the last info message.
@@ -959,7 +1095,7 @@ index 2ca3ff2..64321fb 100644
                          tracing::info!("output {}: created", output.id());
  
                          let surface_id = SurfaceId::unique();
-@@ -1370,6 +1798,9 @@ impl cosmic::Application for App {
+@@ -1370,6 +1919,9 @@ impl cosmic::Application for App {
                          ]);
                      }
                      OutputEvent::Removed => {
@@ -969,12 +1105,14 @@ index 2ca3ff2..64321fb 100644
                          tracing::info!("output {}: removed", output.id());
                          match self.common.surface_ids.remove(&output) {
                              Some(surface_id) => {
-@@ -1429,20 +1860,109 @@ impl cosmic::Application for App {
+@@ -1429,20 +1981,123 @@ impl cosmic::Application for App {
                      ]);
                  }
              }
 +            Message::UserHover(username, true) => {
++                let before = self.avatars_before();
 +                self.hovered_username = Some(username);
++                self.zoom_avatars(before);
 +            }
 +            Message::OpenSessions(open_sessions) => {
 +                self.open_sessions = open_sessions;
@@ -985,8 +1123,16 @@ index 2ca3ff2..64321fb 100644
 +            }
 +            Message::UserHover(username, false) => {
 +                if self.hovered_username.as_ref() == Some(&username) {
++                    let before = self.avatars_before();
 +                    self.hovered_username = None;
++                    self.zoom_avatars(before);
 +                }
++            }
++            Message::AccountZoom => {
++                let now = Instant::now();
++                self.account_zoom.retain(|_, (_, start)| {
++                    now.saturating_duration_since(*start) < AVATAR_ZOOM_TIME
++                });
 +            }
 +            Message::AccountPage(next) => {
 +                if !self.turn_account_page(next) {
@@ -1068,7 +1214,11 @@ index 2ca3ff2..64321fb 100644
 +                            .position(|(name, _)| *name == username),
 +                    );
 +                    self.account_page = Some((username.clone(), page));
++                    // Sterenn OS: the avatar of the account picked grows as
++                    // the one before shrinks
++                    let before = self.avatars_before();
                      self.selected_username = NameIndexPair { username, data_idx };
++                    self.zoom_avatars(before);
                      self.common.surface_images.clear();
 +                    // Sterenn OS: the new account's wallpapers at once, so that
 +                    // no frame shows the built-in one in between (which had to
@@ -1079,7 +1229,7 @@ index 2ca3ff2..64321fb 100644
                      if let Some(session) = data_idx.and_then(|i| {
                          self.flags
                              .user_datas
-@@ -1459,18 +1979,21 @@ impl cosmic::Application for App {
+@@ -1459,18 +2114,21 @@ impl cosmic::Application for App {
                      }) {
                          session.clone_into(&mut self.selected_session);
                      };
@@ -1103,7 +1253,7 @@ index 2ca3ff2..64321fb 100644
                  }
              }
              Message::ConfigUpdateUser => {
-@@ -1550,11 +2073,19 @@ impl cosmic::Application for App {
+@@ -1550,11 +2208,19 @@ impl cosmic::Application for App {
                  }
              }
              Message::Auth(response) => {
@@ -1125,7 +1275,7 @@ index 2ca3ff2..64321fb 100644
                  self.send_request(Request::PostAuthMessageResponse { response });
              }
              Message::AuthError(error) => {
-@@ -1562,7 +2093,8 @@ impl cosmic::Application for App {
+@@ -1562,7 +2228,8 @@ impl cosmic::Application for App {
                  if self.authenticating {
                      // Cancel failed password session so pam_faillock records the attempt.
                      self.authenticating = false;
@@ -1135,7 +1285,7 @@ index 2ca3ff2..64321fb 100644
                  } else {
                      // The conversation continues, so acknowledge like any other
                      // non-interactive auth message rather than cancelling the session.
-@@ -1570,9 +2102,39 @@ impl cosmic::Application for App {
+@@ -1570,9 +2237,39 @@ impl cosmic::Application for App {
                  }
              }
              Message::Login => {
@@ -1177,7 +1327,7 @@ index 2ca3ff2..64321fb 100644
  
                  match self.flags.sessions.get(&self.selected_session).cloned() {
                      Some((cmd, env)) => {
-@@ -1586,9 +2148,11 @@ impl cosmic::Application for App {
+@@ -1586,9 +2283,11 @@ impl cosmic::Application for App {
                  self.common.error_opt = Some(error);
                  self.authenticating = false;
  
@@ -1190,7 +1340,7 @@ index 2ca3ff2..64321fb 100644
                  return self.update_user_data();
              }
              Message::DialogCancel => {
-@@ -1603,27 +2167,29 @@ impl cosmic::Application for App {
+@@ -1603,27 +2302,29 @@ impl cosmic::Application for App {
              Message::DialogConfirm => match self.dialog_page_opt.take() {
                  Some(DialogPage::Restart(_)) => {
                      #[cfg(feature = "logind")]
@@ -1238,7 +1388,7 @@ index 2ca3ff2..64321fb 100644
                  }
                  None => {
                      if self.dropdown_opt.is_some() {
-@@ -1662,6 +2228,13 @@ impl cosmic::Application for App {
+@@ -1662,6 +2363,13 @@ impl cosmic::Application for App {
                  .discard();
              }
              Message::Restart | Message::Shutdown => {
@@ -1252,7 +1402,7 @@ index 2ca3ff2..64321fb 100644
                  let instant = Instant::now();
  
                  self.dialog_page_opt = Some(if matches!(message, Message::Restart) {
-@@ -1897,7 +2470,15 @@ impl cosmic::Application for App {
+@@ -1897,7 +2605,15 @@ impl cosmic::Application for App {
                          }
                      }
                      if let Some(list) = list {
@@ -1269,7 +1419,7 @@ index 2ca3ff2..64321fb 100644
                      } else {
                          tracing::warn!("Failed to apply user display config");
                      }
-@@ -1948,7 +2529,8 @@ impl cosmic::Application for App {
+@@ -1948,7 +2664,8 @@ impl cosmic::Application for App {
      }
  
      fn subscription(&self) -> Subscription<Self::Message> {
@@ -1279,7 +1429,7 @@ index 2ca3ff2..64321fb 100644
              self.common.subscription().map(Message::from),
              ipc::subscription(),
              wayland::a11y_subscription().map(Message::WaylandUpdate),
-@@ -1959,10 +2541,68 @@ impl cosmic::Application for App {
+@@ -1959,10 +2676,74 @@ impl cosmic::Application for App {
                  }
                  _ => None,
              }),
@@ -1288,6 +1438,12 @@ index 2ca3ff2..64321fb 100644
 +        // Sterenn OS: "Switch user"
 +        #[cfg(feature = "logind")]
 +        subscriptions.push(open_sessions_subscription());
++        // Sterenn OS: frames while avatars grow or shrink
++        if !self.account_zoom.is_empty() {
++            subscriptions.push(
++                cosmic::iced::time::every(Duration::from_millis(16)).map(|_| Message::AccountZoom),
++            );
++        }
 +        Subscription::batch(subscriptions)
      }
  }
