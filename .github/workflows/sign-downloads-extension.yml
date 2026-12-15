@@ -1,11 +1,11 @@
 ---
-# Firefox installs only add-ons signed by Mozilla. This has Mozilla sign
-# the Sterenn Download Manager extension (build_files/downloads_extension) as an
-# unlisted add-on and pushes the signed file to the
-# "downloads-extension-signed" branch; the run's summary gives the two
-# commands that take it into a branch. Started by hand only: it sends the
-# extension to Mozilla. build.py --check tells whether a file is signed and
-# holds the extension's files.
+# Firefox installs only add-ons signed by Mozilla. When a branch changes the
+# Sterenn Download Manager extension (build_files/downloads_extension), this
+# has Mozilla sign it as an unlisted add-on and pushes the signed file to the
+# "downloads-extension-signed" branch, as sign-firefox-theme.yml does for the
+# theme; the run's summary gives the two commands that take it into the
+# branch. Lint checks that the committed file is signed and holds the
+# extension's files (build.py --check).
 #
 # Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET, as
 # sign-firefox-theme.yml. Mozilla signs each version once: raise "version"
@@ -13,6 +13,14 @@
 name: Sign Downloads extension
 
 on:
+  push:
+    branches-ignore:
+      - main
+      - screenshots
+      - downloads-extension-signed
+    paths:
+      - 'build_files/downloads_extension/**'
+      - '.github/workflows/sign-downloads-extension.yml'
   workflow_dispatch:
 
 # No rights by default: each job declares the ones it needs
