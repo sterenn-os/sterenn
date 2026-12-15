@@ -4,7 +4,7 @@
     "description": "The extension's name: the Downloads app's name and Sterenn"
   },
   "extensionDescription": {
-    "message": "Un téléchargement échoué repart tout seul. Avec Sterenn OS, les gros fichiers arrivent en plusieurs parts, tout dans une liste.",
+    "message": "Un téléchargement échoué repart seul. Avec Sterenn OS, les gros fichiers arrivent en plusieurs parties et tout est dans une liste.",
     "description": "What the extension does, 132 characters at most"
   },
   "menu": {

@@ -34,6 +34,8 @@ SMALL = "sterenn-browser-small.dat"
 AGAIN = "sterenn-browser-again.dat"
 LARGE = "sterenn-browser-large.iso"
 SIZES = {SMALL: MIB, AGAIN: 20 * MIB, LARGE: 150 * MIB}
+# The server's paths: anything else is not found
+PATHS = {"/" + name: name for name in SIZES}
 # Bytes a second on each connection: Firefox slower than the engine, so
 # that the large file is handed over well before Firefox would finish it
 BROWSER_PACE = 3 * MIB
@@ -74,11 +76,11 @@ class Site(http.server.BaseHTTPRequestHandler):
         self.answer(True)
 
     def answer(self, body):
-        name = self.path.lstrip("/")
-        size = SIZES.get(name)
-        if size is None:
+        name = PATHS.get(self.path)
+        if name is None:
             self.send_error(404)
             return
+        size = SIZES[name]
         engine = self.headers.get("User-Agent", "").startswith("SterennDownloads/")
         start, end = 0, size
         asked = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", "").strip())
