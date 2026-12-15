@@ -187,6 +187,8 @@ pub struct Item {
     /// Bytes a second, and seconds left (the engine's estimate, not kept)
     pub speed: u64,
     pub left: Option<u64>,
+    /// Connections at work now (not kept)
+    pub connections: usize,
 }
 
 impl Item {
@@ -210,6 +212,7 @@ impl Item {
             parts: Vec::new(),
             speed: 0,
             left: None,
+            connections: 0,
         }
     }
 
@@ -265,6 +268,7 @@ impl Item {
         if !kept {
             map.insert("speed".into(), json!(self.speed));
             map.insert("left".into(), json!(self.left));
+            map.insert("connections".into(), json!(self.connections));
         }
         Value::Object(map)
     }
@@ -317,6 +321,7 @@ impl Item {
             parts,
             speed: number("speed").unwrap_or(0),
             left: number("left"),
+            connections: number("connections").map_or(0, |n| n.min(64) as usize),
         })
     }
 }
@@ -630,11 +635,12 @@ mod tests {
             },
         ];
         item.speed = 12;
+        item.connections = 3;
         let back = Item::from_json(&item.to_json(false)).unwrap();
         assert_eq!(back, item);
-        // The journal leaves the speed out
+        // The journal leaves the speed and the connections out
         let kept = Item::from_json(&item.to_json(true)).unwrap();
-        assert_eq!(kept.speed, 0);
+        assert_eq!((kept.speed, kept.connections), (0, 0));
         // A part that says more than it holds is dropped
         let mut value = item.to_json(true);
         value["parts"] = json!([[0, 10, 11], [10, 5, 0], [0, 10, 3]]);

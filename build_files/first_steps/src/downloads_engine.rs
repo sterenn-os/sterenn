@@ -7,12 +7,7 @@
 // in the account's own runtime folder, one JSON line a request, and the
 // engine checks that the other side is the same account. It writes only in
 // the Downloads folder and its state folder, never makes a file runnable
-// and never runs one.
-//
-// The list and its rules: downloads_state.rs; a download at work:
-// downloads_worker.rs; the requests: downloads_fetch.rs (the system's
-// libcurl); the files: downloads_files.rs; the notifications:
-// downloads_notify.rs; what the window shares: downloads_list.rs (core).
+// and never runs one. Its pieces: docs/architecture.md, "Downloads".
 
 mod downloads_fetch;
 mod downloads_files;

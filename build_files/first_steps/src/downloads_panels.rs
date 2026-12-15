@@ -40,7 +40,7 @@ pub fn first_time<'a>() -> Element<'a, Message> {
         .add(explains(
             "view-grid-symbolic",
             "Large files come in several parts",
-            "Over 100 MB, up to four parts at once: often faster, and two large files at a time.",
+            "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time.",
         ))
         .add(explains(
             "system-search-symbolic",
@@ -205,9 +205,10 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     column = column.push(toggle);
     if app.technical {
         let yes_no = |yes: bool| if yes { tr("Yes") } else { tr("No") }.to_owned();
-        let mut more = settings::section()
-            .add(fact("Resumes after a cut", yes_no(item.resumable)))
-            .add(fact("Parts at once", item.parts.len().max(1).to_string()));
+        let mut more = settings::section().add(fact("Resumes after a cut", yes_no(item.resumable)));
+        if item.state == State::Running && item.connections > 0 {
+            more = more.add(fact("Parts at once", item.connections.to_string()));
+        }
         if item.state == State::Running && item.speed > 0 {
             more = more.add(fact("Speed", fill(tr("{}/s"), &units::size(item.speed))));
         }

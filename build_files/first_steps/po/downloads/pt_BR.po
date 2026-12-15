@@ -320,8 +320,8 @@ msgstr "Ele espera a conexão e continua de onde parou, mesmo no dia seguinte."
 msgid "Large files come in several parts"
 msgstr "Arquivos grandes chegam em várias partes"
 
-msgid "Over 100 MB, up to four parts at once: often faster, and two large files at a time."
-msgstr "Acima de 100 MB, até quatro partes ao mesmo tempo: muitas vezes mais rápido, e dois arquivos grandes por vez."
+msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
+msgstr "Acima de 100 MB, tantas partes ao mesmo tempo quanto o site permitir, até oito: muitas vezes mais rápido. Dois arquivos grandes por vez."
 
 msgid "Found by kind, by day, by name"
 msgstr "Por tipo, por dia, por nome"

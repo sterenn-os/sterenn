@@ -1,12 +1,14 @@
 // The engine against a local web server that misbehaves on purpose: cut
 // connections, a file that changes, ranges refused, a size that lies,
-// redirect loops, a web page instead of a file. Each time the file that
+// redirect loops, a web page instead of a file, a site that limits each
+// connection's speed or how many it accepts. Each time the file that
 // arrives must be exactly the server's, or the line must say why not.
 
 use crate::downloads_fetch::{self as fetch, Failure};
 use crate::downloads_state::Engine;
 use crate::downloads_worker::{self as worker, Shared};
-use std::io::{BufRead, BufReader, Write};
+use std::collections::HashMap;
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -14,20 +16,47 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{Problem, State};
 
+/// A small file, and a large one (over 100 MB: it comes in parts)
 const SIZE: u64 = 52_000_000;
+const LARGE: u64 = 120_000_000;
+/// Each connection's speed on the slow paths, and how many the limited one
+/// accepts at once
+const SLOW: u64 = 8_000_000;
+const LIMIT: usize = 3;
 
 fn byte(at: u64, version: u64) -> u8 {
     ((at * 7 + at / 1000 + version * 13) % 251) as u8
 }
 
-fn content(version: u64, size: u64) -> Vec<u8> {
-    (0..size).map(|at| byte(at, version)).collect()
-}
+/// Connections sending a path's body now, and the most seen at once
+type Busy = Arc<Mutex<HashMap<String, (usize, usize)>>>;
 
 /// The server: how many requests each path received
 struct Server {
     address: String,
     hits: Arc<Mutex<Vec<String>>>,
+    busy: Busy,
+}
+
+/// A connection sending a body, counted until it ends
+struct Sending<'a> {
+    busy: &'a Mutex<HashMap<String, (usize, usize)>>,
+    path: String,
+}
+
+impl Drop for Sending<'_> {
+    fn drop(&mut self) {
+        if let Some(count) = self.busy.lock().unwrap().get_mut(&self.path) {
+            count.0 -= 1;
+        }
+    }
+}
+
+fn size_of(path: &str) -> u64 {
+    match path {
+        "/good.bin" | "/weak.bin" | "/slow.bin" | "/limited.bin" => LARGE,
+        _ => SIZE,
+    }
 }
 
 impl Server {
@@ -35,16 +64,30 @@ impl Server {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let address = format!("http://{}", listener.local_addr().unwrap());
         let hits: Arc<Mutex<Vec<String>>> = Arc::default();
+        let busy: Busy = Arc::default();
         let changes = Arc::new(AtomicUsize::new(0));
-        let shared_hits = hits.clone();
+        let (shared_hits, shared_busy) = (hits.clone(), busy.clone());
         std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
                 let hits = shared_hits.clone();
+                let busy = shared_busy.clone();
                 let changes = changes.clone();
-                std::thread::spawn(move || serve(stream, &hits, &changes));
+                std::thread::spawn(move || serve(stream, &hits, &busy, &changes));
             }
         });
-        Server { address, hits }
+        Server {
+            address,
+            hits,
+            busy,
+        }
+    }
+
+    fn most_at_once(&self, path: &str) -> usize {
+        self.busy
+            .lock()
+            .unwrap()
+            .get(path)
+            .map_or(0, |count| count.1)
     }
 
     fn link(&self, path: &str) -> String {
@@ -61,7 +104,12 @@ impl Server {
     }
 }
 
-fn serve(stream: TcpStream, hits: &Mutex<Vec<String>>, changes: &AtomicUsize) {
+fn serve(
+    stream: TcpStream,
+    hits: &Mutex<Vec<String>>,
+    busy: &Mutex<HashMap<String, (usize, usize)>>,
+    changes: &AtomicUsize,
+) {
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut first = String::new();
     if reader.read_line(&mut first).is_err() {
@@ -87,7 +135,7 @@ fn serve(stream: TcpStream, hits: &Mutex<Vec<String>>, changes: &AtomicUsize) {
     hits.lock().unwrap().push(path.clone());
     let mut out = stream;
     let (version, etag, ranges, cut) = match path.as_str() {
-        "/good.bin" => (1, "\"v1\"", true, None),
+        "/good.bin" | "/slow.bin" | "/limited.bin" => (1, "\"v1\"", true, None),
         "/noranges.bin" => (1, "", false, None),
         "/cut.bin" => (1, "\"v1\"", true, Some(3_000_000)),
         "/weak.bin" => (1, "W/\"v1\"", true, None),
@@ -149,7 +197,7 @@ fn serve(stream: TcpStream, hits: &Mutex<Vec<String>>, changes: &AtomicUsize) {
             return;
         }
     };
-    let size = SIZE;
+    let size = size_of(&path);
     let validator_ok = if_range.is_empty() || if_range == etag;
     let (code, from, to) = match range {
         Some((from, to)) if ranges && validator_ok && from < size => {
@@ -173,14 +221,35 @@ fn serve(stream: TcpStream, hits: &Mutex<Vec<String>>, changes: &AtomicUsize) {
         head.push_str(&format!("ETag: {etag}\r\n"));
     }
     head.push_str("\r\n");
+    let _sending = {
+        let mut counts = busy.lock().unwrap();
+        let count = counts.entry(path.clone()).or_default();
+        if path == "/limited.bin" && count.0 >= LIMIT {
+            let _ = write!(
+                out,
+                "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n"
+            );
+            return;
+        }
+        count.0 += 1;
+        count.1 = count.1.max(count.0);
+        Sending {
+            busy,
+            path: path.clone(),
+        }
+    };
     if out.write_all(head.as_bytes()).is_err() {
         return;
     }
+    let slow = matches!(path.as_str(), "/slow.bin" | "/limited.bin");
     let send = cut.map_or(length, |cut| length.min(cut));
     let mut at = from;
     let end = from + send;
     while at < end {
         let block = (end - at).min(64 * 1024);
+        if slow {
+            std::thread::sleep(Duration::from_secs_f64(block as f64 / SLOW as f64));
+        }
         let data: Vec<u8> = (at..at + block).map(|at| byte(at, version)).collect();
         if out.write_all(&data).is_err() {
             return;
@@ -201,19 +270,28 @@ fn folder(name: &str) -> PathBuf {
 /// Adds the link and runs the engine's queue until the line settles (an
 /// offline line is retried at once, a few times)
 fn download(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf) {
+    let (shared, id, folder, _) = download_watched(name, link);
+    (shared, id, folder)
+}
+
+/// The same, with the most connections the line had at once
+fn download_watched(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf, usize) {
     let folder = folder(name);
     let engine = Engine::load(&folder, &folder.join(".state"));
     let shared = Arc::new(Shared::new(engine));
     let id = shared.lock().add(link).unwrap();
     let deadline = Instant::now() + Duration::from_secs(120);
     let mut tries = 0;
+    let mut most = 0;
     loop {
         assert!(Instant::now() < deadline, "{link}: too long");
         let (plan, state) = {
             let mut engine = shared.lock();
             // Straight away rather than after the waiting time
             engine.wake(Instant::now() + Duration::from_secs(600));
-            let state = engine.item(id).map(|item| item.state);
+            let item = engine.item(id);
+            most = most.max(item.map_or(0, |item| item.connections));
+            let state = item.map(|item| item.state);
             (
                 engine.plan(Instant::now() + Duration::from_secs(600), true),
                 state,
@@ -238,20 +316,28 @@ fn download(name: &str, link: &str) -> (Arc<Shared>, u64, PathBuf) {
         }
         std::thread::sleep(Duration::from_millis(50));
     }
-    (shared, id, folder)
+    (shared, id, folder, most)
 }
 
-fn arrived(shared: &Shared, id: u64, version: u64) -> PathBuf {
+/// The line arrived, and its file is exactly the server's
+fn arrived(shared: &Shared, id: u64, version: u64, size: u64) -> PathBuf {
     let engine = shared.lock();
     let item = engine.item(id).unwrap();
     assert_eq!(item.state, State::Done, "{item:?}");
     let path = item.path();
-    let data = std::fs::read(&path).unwrap();
-    assert_eq!(data.len() as u64, SIZE);
-    assert!(
-        data == content(version, SIZE),
-        "the file differs from the server's"
-    );
+    let mut file = std::fs::File::open(&path).unwrap();
+    assert_eq!(file.metadata().unwrap().len(), size);
+    let mut block = vec![0; 1 << 20];
+    let mut at = 0;
+    while at < size {
+        let length = block.len().min((size - at) as usize);
+        file.read_exact(&mut block[..length]).unwrap();
+        assert!(
+            (0..length as u64).all(|n| block[n as usize] == byte(at + n, version)),
+            "the file differs from the server's near byte {at}"
+        );
+        at += length as u64;
+    }
     assert!(!item.part_path().exists());
     path
 }
@@ -260,10 +346,10 @@ fn arrived(shared: &Shared, id: u64, version: u64) -> PathBuf {
 fn a_good_server() {
     let server = Server::start();
     let (shared, id, folder) = download("good", &server.link("/good.bin"));
-    let path = arrived(&shared, id, 1);
+    let path = arrived(&shared, id, 1, LARGE);
     assert_eq!(path, folder.join("good.bin"));
-    // Three parts side by side (52 MB), plus the probe
-    assert_eq!(server.count("/good.bin"), 4);
+    // The probe, then two connections at least
+    assert!(server.count("/good.bin") >= 3);
     let mode =
         std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&path).unwrap().permissions());
     assert_eq!(mode & 0o111, 0, "never runnable");
@@ -282,7 +368,7 @@ fn a_good_server() {
 fn cut_connections_resume() {
     let server = Server::start();
     let (shared, id, folder) = download("cut", &server.link("/cut.bin"));
-    arrived(&shared, id, 1);
+    arrived(&shared, id, 1, SIZE);
     assert!(server.count("/cut.bin") > 4, "it had to resume");
     std::fs::remove_dir_all(folder).unwrap();
 }
@@ -292,7 +378,7 @@ fn a_file_that_changes_starts_again() {
     let server = Server::start();
     let (shared, id, folder) = download("changing", &server.link("/changing.bin"));
     // Never a mix of both versions
-    arrived(&shared, id, 2);
+    arrived(&shared, id, 2, SIZE);
     std::fs::remove_dir_all(folder).unwrap();
 }
 
@@ -300,12 +386,12 @@ fn a_file_that_changes_starts_again() {
 fn ranges_refused_or_weak() {
     let server = Server::start();
     let (shared, id, folder) = download("noranges", &server.link("/noranges.bin"));
-    arrived(&shared, id, 1);
+    arrived(&shared, id, 1, SIZE);
     assert!(!shared.lock().item(id).unwrap().resumable);
     std::fs::remove_dir_all(folder).unwrap();
-    // A weak ETag cannot prove the file stays the same: one part only
+    // A weak ETag cannot prove the file stays the same: one connection only
     let (shared, id, folder) = download("weak", &server.link("/weak.bin"));
-    arrived(&shared, id, 1);
+    arrived(&shared, id, 1, LARGE);
     assert_eq!(server.count("/weak.bin"), 2);
     std::fs::remove_dir_all(folder).unwrap();
 }
@@ -326,7 +412,7 @@ fn a_size_that_lies() {
 fn redirects_pages_and_errors() {
     let server = Server::start();
     let (shared, id, folder) = download("redirect", &server.link("/redirect"));
-    let path = arrived(&shared, id, 1);
+    let path = arrived(&shared, id, 1, LARGE);
     assert_eq!(path.file_name().unwrap(), "good.bin");
     std::fs::remove_dir_all(folder).unwrap();
     for (path, problem) in [
@@ -396,7 +482,7 @@ fn pause_keeps_what_arrived() {
         let engine = shared.lock();
         let item = engine.item(id).unwrap();
         assert_eq!(item.state, State::Paused);
-        assert!(item.got > 0 && item.got < SIZE);
+        assert!(item.got > 0 && item.got < LARGE);
         assert!(item.part_path().exists());
     }
     // The journal, read back as after a restart, then resumed to the end
@@ -410,7 +496,7 @@ fn pause_keeps_what_arrived() {
     while !shared.lock().jobs.is_empty() {
         std::thread::sleep(Duration::from_millis(50));
     }
-    arrived(&shared, id, 1);
+    arrived(&shared, id, 1, LARGE);
     assert!(server.count("/good.bin") > before);
     // "Stop and delete" leaves nothing behind
     let id = shared.lock().add(&server.link("/good.bin")).unwrap();
@@ -425,5 +511,28 @@ fn pause_keeps_what_arrived() {
     }
     assert!(shared.lock().item(id).is_none());
     assert!(!part.exists());
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn parts_grow_while_it_helps() {
+    let server = Server::start();
+    // Each connection is slow: more of them, more speed
+    let (shared, id, folder, most) = download_watched("slow", &server.link("/slow.bin"));
+    arrived(&shared, id, 1, LARGE);
+    assert!((5..=8).contains(&most), "{most} connections at most");
+    assert!(server.most_at_once("/slow.bin") >= 5);
+    std::fs::remove_dir_all(folder).unwrap();
+}
+
+#[test]
+fn a_site_that_limits_connections() {
+    let server = Server::start();
+    let (shared, id, folder) = download("limited", &server.link("/limited.bin"));
+    arrived(&shared, id, 1, LARGE);
+    // It found the limit, and keeps it for the next files from that site
+    let most = shared.lock().site_most("127.0.0.1");
+    assert!((2..=LIMIT).contains(&most), "{most}");
+    assert!(server.most_at_once("/limited.bin") <= LIMIT);
     std::fs::remove_dir_all(folder).unwrap();
 }

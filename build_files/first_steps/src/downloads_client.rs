@@ -487,12 +487,12 @@ mod tests {
     #[test]
     fn thumbnail_names() {
         use md5::Digest;
-        // freedesktop.org's own example
-        let digest: String = md5::Md5::digest(b"file:///home/jens/photos/me.png")
+        // A thumbnail is named after the MD5 of its file's URI
+        let digest: String = md5::Md5::digest(b"file:///home/demo/photos/me.png")
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect();
-        assert_eq!(digest, "c6ee772d9e49320e97ec29a7eb5b1697");
+        assert_eq!(digest, "25731b45170272a0e9dfce766ce395bf");
         assert_eq!(
             list::file_uri(Path::new("/home/a/My file#1.png")),
             "file:///home/a/My%20file%231.png"

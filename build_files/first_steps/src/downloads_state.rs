@@ -1,7 +1,7 @@
 // The engine's list and its rules: what each line becomes after a request,
-// the queue (two large files at a time, eight connections in all), the
-// person's commands, and the journal that keeps it all across a sign-out or
-// a power cut (~/.local/state/sterenn-downloads/list.json).
+// the queue (six downloads, two large files at a time, twelve connections
+// in all), the person's commands, and the journal that keeps it all across
+// a sign-out or a power cut (~/.local/state/sterenn-downloads/list.json).
 
 use crate::downloads_fetch::Failure;
 use crate::downloads_files as files;
@@ -11,15 +11,14 @@ use std::io::Write;
 use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
-use sterenn_core::downloads_list::{self as list, Item, Part, Problem, Settings, State};
+use sterenn_core::downloads_list::{self as list, Item, Problem, Settings, State};
 
 /// Connections for all the files at once
-pub const CONNECTIONS: usize = 8;
-/// Parts of one file, at most, and the size of one part at least
-pub const PARTS: usize = 4;
-const PART_SIZE: u64 = 25_000_000;
+pub const CONNECTIONS: usize = 12;
+/// Parts of one file at once, at most
+pub const PARTS: usize = 8;
 const MOST_LARGE: usize = 2;
 const MOST_RUNNING: usize = 6;
 /// Lines in the list at most: the oldest finished ones go first
@@ -41,16 +40,41 @@ pub const DELETE: u8 = 2;
 /// Back to the queue ("Download first" put another before it)
 pub const WAIT: u8 = 3;
 
-/// A download that runs: what the engine asks of it, and the connections
-/// it was given
+/// A download that runs: what the engine asks of it, and its connections
 pub struct Job {
     pub stop: AtomicU8,
-    pub connections: usize,
+    /// Connections at work (the first one counts from the start)
+    pub active: AtomicUsize,
+    /// Its share of the connections now
+    pub most: AtomicUsize,
+    /// A large file the site lets come in parts
+    pub multi: AtomicBool,
 }
 
 impl Job {
+    pub fn new() -> Job {
+        Job {
+            stop: AtomicU8::new(GO),
+            active: AtomicUsize::new(1),
+            most: AtomicUsize::new(1),
+            multi: AtomicBool::new(false),
+        }
+    }
+
     pub fn asked(&self) -> u8 {
         self.stop.load(Ordering::Relaxed)
+    }
+
+    pub fn active(&self) -> usize {
+        self.active.load(Ordering::Relaxed)
+    }
+
+    pub fn most(&self) -> usize {
+        self.most.load(Ordering::Relaxed)
+    }
+
+    pub fn multi(&self) -> bool {
+        self.multi.load(Ordering::Relaxed)
     }
 }
 
@@ -85,6 +109,9 @@ pub struct Engine {
     retries: HashMap<u64, Retry>,
     stash: Vec<(Instant, Item)>,
     pub looked: HashMap<String, Looked>,
+    /// The most connections a site accepted, once it refused one more
+    /// (for as long as the engine runs)
+    site_most: HashMap<String, usize>,
     /// The fastest the downloads went together, bytes a second
     pub peak: u64,
     /// Grows with each change the window should see
@@ -133,6 +160,7 @@ impl Engine {
             retries: HashMap::new(),
             stash: Vec::new(),
             looked: HashMap::new(),
+            site_most: HashMap::new(),
             peak: value.get("peak").and_then(Value::as_u64).unwrap_or(0),
             generation: 1,
             dirty: false,
@@ -255,13 +283,13 @@ impl Engine {
         }
     }
 
-    /// The downloads to start now, with their connections: in the order of
-    /// the queue, two large files at a time, eight connections in all
-    pub fn plan(&self, now: Instant, allowed: bool) -> Vec<(u64, usize)> {
+    /// The downloads to start now, in the order of the queue: six at a
+    /// time, two large files among them, one connection each to begin with
+    pub fn plan(&self, now: Instant, allowed: bool) -> Vec<u64> {
         if !allowed {
             return Vec::new();
         }
-        let mut used: usize = self.jobs.values().map(|job| job.connections).sum();
+        let mut used = self.used();
         let mut running = self.jobs.len();
         let mut large = self
             .items
@@ -287,24 +315,69 @@ impl Engine {
             if item.is_large() && large >= MOST_LARGE {
                 continue;
             }
-            let wanted = if !item.parts.is_empty() {
-                item.parts.iter().filter(|part| part.left() > 0).count()
-            } else if item.resumable {
-                item.size
-                    .map_or(1, |size| size.div_ceil(PART_SIZE) as usize)
-            } else if item.size.is_none() {
-                // Not asked yet: room for the parts it may have
-                PARTS
-            } else {
-                1
-            };
-            let given = wanted.clamp(1, PARTS).min(CONNECTIONS - used);
-            used += given;
+            used += 1;
             running += 1;
             large += usize::from(item.is_large());
-            start.push((item.id, given));
+            start.push(item.id);
         }
         start
+    }
+
+    /// Connections at work, all downloads together
+    fn used(&self) -> usize {
+        self.jobs.values().map(|job| job.active()).sum()
+    }
+
+    /// One kept for a new download while there is room for one
+    fn reserve(&self) -> usize {
+        usize::from(self.jobs.len() < MOST_RUNNING)
+    }
+
+    /// Each download's share: one connection for a file that comes whole,
+    /// the others split between the large ones
+    pub fn balance(&self) {
+        let multi = self.jobs.values().filter(|job| job.multi()).count();
+        if multi == 0 {
+            return;
+        }
+        let whole = self.jobs.len() - multi;
+        let share = (CONNECTIONS.saturating_sub(whole + self.reserve()) / multi).clamp(1, PARTS);
+        for job in self.jobs.values().filter(|job| job.multi()) {
+            job.most.store(share, Ordering::Relaxed);
+        }
+    }
+
+    /// One more connection for a download that runs: within its share,
+    /// `most` (the site's limit, what still helped) and the connections
+    /// left, one kept aside
+    pub fn grant(&self, id: u64, most: usize) -> bool {
+        let Some(job) = self.jobs.get(&id) else {
+            return false;
+        };
+        if self.used() + self.reserve() >= CONNECTIONS || job.active() >= job.most().min(most) {
+            return false;
+        }
+        job.active.fetch_add(1, Ordering::Relaxed);
+        true
+    }
+
+    /// The most connections a site accepts, as far as the engine knows
+    pub fn site_most(&self, site: &str) -> usize {
+        self.site_most.get(site).copied().unwrap_or(PARTS)
+    }
+
+    /// The site refused one more connection while `most` worked
+    pub fn site_refused(&mut self, site: &str, most: usize) {
+        let most = most.max(1);
+        self.site_most
+            .entry(site.to_owned())
+            .and_modify(|known| *known = (*known).min(most))
+            .or_insert(most);
+    }
+
+    /// The connection was lost altogether: the refusals said nothing sure
+    pub fn site_forget(&mut self, site: &str) {
+        self.site_most.remove(site);
     }
 
     /// Lines that waited for the network or the disk come back to the queue
@@ -341,6 +414,7 @@ impl Engine {
     /// A download stopped: what its line becomes
     pub fn ended(&mut self, id: u64, result: Result<(), Failure>, asked: u8) {
         self.jobs.remove(&id);
+        self.balance();
         let Some(at) = self.items.iter().position(|item| item.id == id) else {
             return;
         };
@@ -352,6 +426,7 @@ impl Engine {
         let item = &mut self.items[at];
         item.speed = 0;
         item.left = None;
+        item.connections = 0;
         let mut delete = false;
         let arrived = result.is_ok();
         match result {
@@ -626,20 +701,6 @@ fn backoff(tries: u32) -> Duration {
     Duration::from_secs(2u64.saturating_pow(tries.min(7)).min(120))
 }
 
-/// The parts of a file of this size: equal, `count` of them
-pub fn split(size: u64, count: usize) -> Vec<Part> {
-    let count = count.max(1) as u64;
-    let each = size.div_ceil(count).max(1);
-    (0..count)
-        .map(|n| Part {
-            start: (n * each).min(size),
-            end: ((n + 1) * each).min(size),
-            got: 0,
-        })
-        .filter(|part| part.end > part.start || size == 0)
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -667,26 +728,43 @@ mod tests {
         let c = line(&mut engine, 4_000_000_000);
         let small = line(&mut engine, 5_000_000);
         let plan = engine.plan(Instant::now(), true);
-        assert_eq!(plan, vec![(a, 4), (b, 4)]);
-        for (id, connections) in &plan {
-            engine.jobs.insert(
-                *id,
-                Arc::new(Job {
-                    stop: AtomicU8::new(GO),
-                    connections: *connections,
-                }),
-            );
+        // The third large file waits; the small one goes beside
+        assert_eq!(plan, vec![a, b, small]);
+        for id in &plan {
+            engine.jobs.insert(*id, Arc::new(Job::new()));
         }
-        // Eight connections in use: the small file waits too
-        assert_eq!(engine.plan(Instant::now(), true), vec![]);
+        for id in [a, b] {
+            engine.jobs[&id].multi.store(true, Ordering::Relaxed);
+        }
+        engine.balance();
+        // Twelve, less the small file's and the one kept for a new download
+        assert_eq!(engine.jobs[&a].most(), 5);
+        while engine.grant(a, PARTS) {}
+        while engine.grant(b, PARTS) {}
+        assert!(!engine.grant(small, PARTS), "a small file comes whole");
+        assert_eq!((engine.jobs[&a].active(), engine.jobs[&b].active()), (5, 5));
+        assert_eq!(engine.used(), 11);
+        // A new small file takes the connection kept aside
+        let other = line(&mut engine, 5_000_000);
+        assert_eq!(engine.plan(Instant::now(), true), vec![other]);
         engine.ended(b, Err(Failure::Stopped), PAUSE);
         assert_eq!(engine.item(b).unwrap().state, State::Paused);
-        assert_eq!(engine.plan(Instant::now(), true), vec![(c, 4)]);
-        // "Download first" on the small file
-        assert!(engine.command("first", small));
-        assert_eq!(engine.plan(Instant::now(), true)[0], (small, 1));
+        assert_eq!(engine.plan(Instant::now(), true), vec![c, other]);
+        // Alone, a large file may have eight, never more
+        engine.jobs.remove(&small);
+        engine.balance();
+        assert_eq!(engine.jobs[&a].most(), 8);
+        // A site that refused a fourth connection gets three at most
+        engine.site_refused("example.org", 3);
+        engine.site_refused("example.org", 5);
+        assert_eq!(engine.site_most("example.org"), 3);
+        engine.site_forget("example.org");
+        assert_eq!(engine.site_most("example.org"), PARTS);
+        // "Download first" on a waiting line
+        assert!(engine.command("first", other));
+        assert_eq!(engine.plan(Instant::now(), true)[0], other);
         // Not allowed by a parent: nothing starts
-        assert_eq!(engine.plan(Instant::now(), false), vec![]);
+        assert_eq!(engine.plan(Instant::now(), false), Vec::<u64>::new());
     }
 
     #[test]
@@ -735,28 +813,7 @@ mod tests {
     }
 
     #[test]
-    fn parts() {
-        assert_eq!(
-            split(10, 3),
-            vec![
-                Part {
-                    start: 0,
-                    end: 4,
-                    got: 0
-                },
-                Part {
-                    start: 4,
-                    end: 8,
-                    got: 0
-                },
-                Part {
-                    start: 8,
-                    end: 10,
-                    got: 0
-                }
-            ]
-        );
-        assert_eq!(split(2, 4).len(), 2);
+    fn tries_spread_out() {
         assert_eq!(backoff(1), Duration::from_secs(2));
         assert_eq!(backoff(40), Duration::from_secs(120));
     }

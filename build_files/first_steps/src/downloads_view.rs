@@ -105,7 +105,7 @@ pub const TEXTS: &[&str] = &[
     "A cut no longer loses a download",
     "It waits for the connection and resumes from where it stopped, even the next day.",
     "Large files come in several parts",
-    "Over 100 MB, up to four parts at once: often faster, and two large files at a time.",
+    "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time.",
     "Found by kind, by day, by name",
     "The menu sorts the files by kind; the search finds a word of their name or their site.",
     "Downloads are not available right now.",

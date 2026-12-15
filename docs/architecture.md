@@ -344,9 +344,14 @@ peer's account), one JSON message a line. It fetches with the system's
 libcurl, only http and https, never from https to http, only into the
 Downloads folder (`downloads_files.rs`: names cleaned, never over a file,
 `name.part` while it comes), and never runs or opens what it fetched.
-Large files (100 MB and more) come in up to four parts when the site
-proves the file stays the same (a strong ETag or a date, `If-Range`); two
-large files at a time, eight connections in all (`downloads_state.rs`).
+Large files (100 MB and more) come in parts when the site proves the
+file stays the same (a strong ETag or a date, `If-Range`): two connections
+first, one more every few seconds while the speed rises by a tenth, fewer
+when the site refuses one (its limit is kept until the engine stops), and
+a connection done with its part takes half of the largest one left
+(`downloads_worker.rs`). At most eight parts for a file, six downloads and
+two large files at a time, twelve connections in all, one kept for a new
+download (`downloads_state.rs`).
 The list is `~/.local/state/sterenn-downloads/list.json` (0600), with
 `unfinished` beside it while something is still to come. A parent who
 limits a child's apps decides with the same list as for the others: the

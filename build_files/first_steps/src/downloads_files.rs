@@ -259,7 +259,7 @@ mod tests {
     #[test]
     fn names_are_cleaned() {
         assert_eq!(clean_name("../../.bashrc"), "bashrc");
-        assert_eq!(clean_name("C:\\Users\\x\\report.pdf"), "report.pdf");
+        assert_eq!(clean_name("C:\\Temp\\x\\report.pdf"), "report.pdf");
         assert_eq!(clean_name(" ..hidden. "), "hidden");
         assert_eq!(clean_name("a\u{7}b\nc.txt"), "abc.txt");
         assert_eq!(clean_name("what?.iso"), "what_.iso");

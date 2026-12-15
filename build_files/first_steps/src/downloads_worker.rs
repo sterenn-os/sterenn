@@ -1,6 +1,9 @@
 // One download at work: asks the site what the link gives, names the file,
-// receives its parts side by side into "name.part", notes in the journal
-// only what is surely on the disk, and gives the file its name once whole.
+// receives it into "name.part", notes in the journal only what is surely on
+// the disk, and gives the file its name once whole. A large file comes in
+// parts side by side: two connections first, one more every few seconds
+// while the speed still rises, fewer when the site refuses one; and a
+// connection done with its part takes half of the largest one left.
 
 use crate::downloads_fetch::{self as fetch, Answer, Failure, Range, Take};
 use crate::downloads_files as files;
@@ -10,8 +13,41 @@ use std::fs::File;
 use std::os::unix::fs::FileExt;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
+use std::thread::Scope;
 use std::time::{Duration, Instant};
 use sterenn_core::downloads_list::{self as list, Part, State};
+
+/// Connections a large file starts with
+const FIRST: usize = 2;
+/// A part is shared only when each half keeps this much at least
+const HALF_LEAST: u64 = 8_000_000;
+
+/// How fast the connections grow (quicker in the tests)
+#[cfg(not(test))]
+mod pace {
+    use std::time::Duration;
+    /// How often a download's progress is looked at
+    pub const TICK: Duration = Duration::from_millis(500);
+    /// How long one more connection runs before its help is measured
+    pub const GROW: Duration = Duration::from_secs(3);
+    /// After one more did not help, the wait before trying again
+    pub const REST: Duration = Duration::from_secs(60);
+    /// A connection cut in the middle goes on after this
+    pub const AGAIN: Duration = Duration::from_secs(1);
+}
+
+#[cfg(test)]
+mod pace {
+    use std::time::Duration;
+    pub const TICK: Duration = Duration::from_millis(50);
+    pub const GROW: Duration = Duration::from_millis(400);
+    pub const REST: Duration = Duration::from_secs(3);
+    pub const AGAIN: Duration = Duration::from_millis(20);
+}
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 /// What the engine's threads share
 pub struct Shared {
@@ -189,15 +225,17 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         return Err(Failure::Full);
     }
     if ranged && item.parts.is_empty() {
-        let size = size.unwrap_or(0);
-        // Several parts only when the server proves the file stays the same
-        let count = if validator.is_empty() {
-            1
-        } else {
-            (size.div_ceil(25_000_000) as usize).clamp(1, job.connections.min(state::PARTS))
-        };
-        item.parts = state::split(size, count);
+        item.parts = vec![Part {
+            start: 0,
+            end: size.unwrap_or(0),
+            got: 0,
+        }];
     }
+    // Several connections only when the server proves the file stays the same
+    job.multi.store(
+        ranged && !validator.is_empty() && item.is_large(),
+        Ordering::Relaxed,
+    );
     item.state = State::Running;
     item.problem = list::Problem::None;
     let ready = Ready {
@@ -217,6 +255,7 @@ fn prepare(shared: &Shared, id: u64, job: &Job) -> Result<Option<Ready>, Failure
         folder,
         name: item.name.clone(),
     };
+    engine.balance();
     engine.changed();
     drop(engine);
     shared.changed.notify_all();
@@ -248,23 +287,43 @@ fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
             }
         }
     };
-    let counters: Vec<AtomicU64> = ready
-        .parts
-        .iter()
-        .map(|part| AtomicU64::new(part.got))
-        .collect();
-    let result = receive(shared, id, job, &ready, &file, &counters);
-    if let Err(Failure::Changed) = result
-        && let Some(item) = shared.lock().item_mut(id)
-    {
-        item.parts.clear();
-        item.got = 0;
+    let site = list::site(&ready.url).to_owned();
+    let work = Work {
+        shared,
+        id,
+        job,
+        ready: &ready,
+        file: &file,
+        slots: Mutex::new(
+            ready
+                .parts
+                .iter()
+                .map(|part| Slot::new(*part, false))
+                .collect(),
+        ),
+        alive: AtomicUsize::new(0),
+        site_most: AtomicUsize::new(shared.lock().site_most(&site)),
+        useful: AtomicUsize::new(state::PARTS),
+        refused: AtomicUsize::new(usize::MAX),
+        abort: AtomicBool::new(false),
+        error: Mutex::new(None),
+        site,
+    };
+    let result = receive(&work);
+    match result {
+        Err(Failure::Changed) => {
+            if let Some(item) = shared.lock().item_mut(id) {
+                item.parts.clear();
+                item.got = 0;
+            }
+        }
+        // Lost altogether: what the site seemed to refuse may have been the network
+        Err(Failure::Offline) => shared.lock().site_forget(&work.site),
+        _ => {}
     }
     result?;
-    let total: u64 = counters
-        .iter()
-        .map(|counter| counter.load(Ordering::Relaxed))
-        .sum();
+    let total: u64 = work.parts().iter().map(|part| part.got).sum();
+    drop(work);
     if ready.size.is_some_and(|size| size != total) {
         return Err(Failure::Offline);
     }
@@ -293,160 +352,269 @@ fn fetch(shared: &Shared, id: u64, job: &Job) -> Result<(), Failure> {
     Ok(())
 }
 
-/// The parts side by side, the progress shown, the journal kept up to date
-fn receive(
-    shared: &Shared,
-    id: u64,
-    job: &Job,
-    ready: &Ready,
-    file: &File,
-    counters: &[AtomicU64],
-) -> Result<(), Failure> {
-    let todo: Vec<usize> = (0..ready.parts.len())
-        .filter(|&n| {
-            ready.parts[n].start + counters[n].load(Ordering::Relaxed) < ready.parts[n].end
+/// A stretch of the file that one connection receives: bytes from `start`
+/// to `end`, `got` of them written. Another connection may take the second
+/// half of what is left, so `end` and `got` change together, under the lock.
+struct Slot {
+    start: u64,
+    /// (end, got)
+    span: Mutex<(u64, u64)>,
+    busy: AtomicBool,
+}
+
+impl Slot {
+    fn new(part: Part, busy: bool) -> Arc<Slot> {
+        Arc::new(Slot {
+            start: part.start,
+            span: Mutex::new((part.end, part.got)),
+            busy: AtomicBool::new(busy),
         })
-        .rev()
-        .collect();
-    let threads = todo.len().min(job.connections.max(1));
-    let queue = Mutex::new(todo);
-    let error: Mutex<Option<Failure>> = Mutex::new(None);
-    let abort = AtomicBool::new(false);
-    let finished = AtomicUsize::new(0);
-    std::thread::scope(|scope| {
-        for _ in 0..threads {
-            scope.spawn(|| {
-                loop {
-                    if abort.load(Ordering::Relaxed) || job.asked() != GO {
-                        break;
-                    }
-                    let next = queue.lock().unwrap_or_else(PoisonError::into_inner).pop();
-                    let Some(n) = next else {
-                        break;
-                    };
-                    if let Err(failure) = part(shared, job, ready, file, n, &counters[n], &abort) {
-                        let mut error = error.lock().unwrap_or_else(PoisonError::into_inner);
-                        if error.is_none() || *error == Some(Failure::Stopped) {
-                            *error = Some(failure);
-                        }
-                        abort.store(true, Ordering::Relaxed);
-                        break;
-                    }
-                }
-                finished.fetch_add(1, Ordering::Relaxed);
-            });
+    }
+
+    fn part(&self) -> Part {
+        let (end, got) = *lock(&self.span);
+        Part {
+            start: self.start,
+            end,
+            got,
         }
-        watch(shared, id, ready, file, counters, &abort, &error, || {
-            finished.load(Ordering::Relaxed) >= threads
-        });
+    }
+
+    fn busy(&self) -> bool {
+        self.busy.load(Ordering::Relaxed)
+    }
+}
+
+/// What the connections of one download share
+struct Work<'a> {
+    shared: &'a Shared,
+    id: u64,
+    job: &'a Job,
+    ready: &'a Ready,
+    file: &'a File,
+    site: String,
+    slots: Mutex<Vec<Arc<Slot>>>,
+    /// Connections still running (their threads)
+    alive: AtomicUsize,
+    /// The most the site accepts, and the most that still helped
+    site_most: AtomicUsize,
+    useful: AtomicUsize,
+    /// The site refused one more connection: how many worked then
+    /// (usize::MAX: no refusal since last looked)
+    refused: AtomicUsize,
+    abort: AtomicBool,
+    error: Mutex<Option<Failure>>,
+}
+
+impl Work<'_> {
+    /// The most connections this download may have now
+    fn most(&self) -> usize {
+        self.job
+            .most()
+            .min(self.site_most.load(Ordering::Relaxed))
+            .min(self.useful.load(Ordering::Relaxed))
+            .max(1)
+    }
+
+    /// The parts as they stand, in the file's order
+    fn parts(&self) -> Vec<Part> {
+        let mut parts: Vec<Part> = lock(&self.slots).iter().map(|slot| slot.part()).collect();
+        parts.sort_by_key(|part| part.start);
+        parts
+    }
+
+    /// Something left for one more connection
+    fn more_to_share(&self) -> bool {
+        lock(&self.slots).iter().any(|slot| {
+            let left = slot.part().left();
+            left > 0 && (!slot.busy() || left >= 2 * HALF_LEAST)
+        })
+    }
+
+    /// The next stretch for a connection: one nobody works on, else the
+    /// second half of the largest one left. None: nothing to share, and
+    /// the connection stops counting at once, under the lock, so that no
+    /// stretch is ever left without one
+    fn pick(&self) -> Option<Arc<Slot>> {
+        let mut slots = lock(&self.slots);
+        let free = slots
+            .iter()
+            .filter(|slot| !slot.busy() && slot.part().left() > 0)
+            .min_by_key(|slot| slot.start)
+            .cloned();
+        if let Some(slot) = free {
+            slot.busy.store(true, Ordering::Relaxed);
+            return Some(slot);
+        }
+        let largest = slots
+            .iter()
+            .filter(|slot| slot.busy())
+            .max_by_key(|slot| slot.part().left())
+            .cloned();
+        if let Some(largest) = largest.filter(|_| self.job.multi()) {
+            let mut span = lock(&largest.span);
+            let at = largest.start + span.1;
+            let left = span.0.saturating_sub(at);
+            if left >= 2 * HALF_LEAST {
+                let middle = at + left / 2;
+                let half = Slot::new(
+                    Part {
+                        start: middle,
+                        end: span.0,
+                        got: 0,
+                    },
+                    true,
+                );
+                span.0 = middle;
+                drop(span);
+                slots.push(half.clone());
+                return Some(half);
+            }
+        }
+        self.job.active.fetch_sub(1, Ordering::Relaxed);
+        None
+    }
+
+    /// The connection on `slot` ends early and leaves its stretch to the
+    /// others, never the last one; with `beyond`, only while the download
+    /// has more connections than it may. Some: how many are left.
+    fn leave(&self, slot: &Slot, beyond: bool) -> Option<usize> {
+        let _slots = lock(&self.slots);
+        let floor = if beyond { self.most() } else { 1 };
+        let mut active = self.job.active();
+        loop {
+            if active <= floor {
+                return None;
+            }
+            match self.job.active.compare_exchange(
+                active,
+                active - 1,
+                Ordering::Relaxed,
+                Ordering::Relaxed,
+            ) {
+                Ok(_) => break,
+                Err(now) => active = now,
+            }
+        }
+        slot.busy.store(false, Ordering::Relaxed);
+        Some(active - 1)
+    }
+
+    /// The download cannot go on: every connection stops
+    fn fail(&self, failure: Failure) {
+        let mut error = lock(&self.error);
+        if error.is_none() || *error == Some(Failure::Stopped) {
+            *error = Some(failure);
+        }
+        self.abort.store(true, Ordering::Relaxed);
+    }
+}
+
+fn spawn<'scope, 'env>(work: &'env Work<'env>, scope: &'scope Scope<'scope, 'env>) {
+    work.alive.fetch_add(1, Ordering::Relaxed);
+    scope.spawn(move || connection(work));
+}
+
+/// The connections side by side, watched until the last one ends
+fn receive(work: &Work) -> Result<(), Failure> {
+    std::thread::scope(|scope| {
+        // The first one counts from the start
+        spawn(work, scope);
+        if work.job.multi() {
+            for _ in 1..FIRST {
+                let most = work.site_most.load(Ordering::Relaxed);
+                if work.shared.lock().grant(work.id, most) {
+                    spawn(work, scope);
+                }
+            }
+        }
+        watch(work, scope);
     });
-    if job.asked() != GO {
+    if work.job.asked() != GO {
         return Err(Failure::Stopped);
     }
-    match error.into_inner().unwrap_or_else(PoisonError::into_inner) {
+    match lock(&work.error).take() {
         Some(failure) => Err(failure),
         None => Ok(()),
     }
 }
 
-/// While the parts arrive: the progress twice a second, the journal every
-/// two seconds (after the bytes are on the disk), the room on the disk
-#[allow(clippy::too_many_arguments)]
-fn watch(
-    shared: &Shared,
-    id: u64,
-    ready: &Ready,
-    file: &File,
-    counters: &[AtomicU64],
-    abort: &AtomicBool,
-    error: &Mutex<Option<Failure>>,
-    done: impl Fn() -> bool,
-) {
-    let mut seen: VecDeque<(Instant, u64)> = VecDeque::new();
-    let mut synced = Instant::now();
-    let mut checked = Instant::now();
+/// One connection: stretch after stretch, until nothing is left to share
+fn connection(work: &Work) {
+    let mut current: Option<Arc<Slot>> = None;
+    // Bytes came through it once: a refusal later says nothing of the
+    // site's limit (a busy moment, the last connection not closed yet)
+    let mut proven = false;
     loop {
-        let finished = done();
-        let got: Vec<u64> = counters
-            .iter()
-            .map(|counter| counter.load(Ordering::Relaxed))
-            .collect();
-        let total: u64 = got.iter().sum();
-        let now = Instant::now();
-        seen.push_back((now, total));
-        while seen.len() > 2 && now.duration_since(seen[0].0) > Duration::from_secs(6) {
-            seen.pop_front();
-        }
-        let speed = match (seen.front(), seen.back()) {
-            (Some(first), Some(last)) if last.0 > first.0 => {
-                ((last.1 - first.1) as f64 / last.0.duration_since(first.0).as_secs_f64()) as u64
-            }
-            _ => 0,
-        };
-        let keep = ready.ranged && (finished || synced.elapsed() >= Duration::from_secs(2));
-        // The journal never says more than what is surely on the disk
-        let durable = keep && file.sync_data().is_ok();
-        if durable {
-            synced = Instant::now();
-        }
-        {
-            let mut engine = shared.lock();
-            if let Some(item) = engine.item_mut(id) {
-                item.got = total;
-                item.speed = speed;
-                item.left = match (ready.size, speed) {
-                    (Some(size), speed) if speed > 0 => Some(size.saturating_sub(total) / speed),
-                    _ => None,
-                };
-                if durable {
-                    for (part, got) in item.parts.iter_mut().zip(&got) {
-                        part.got = *got;
-                    }
-                }
-            }
-            if durable {
-                engine.changed();
-            } else {
-                engine.generation += 1;
-            }
-        }
-        shared.changed.notify_all();
-        if finished {
+        if work.abort.load(Ordering::Relaxed) || work.job.asked() != GO {
+            work.job.active.fetch_sub(1, Ordering::Relaxed);
             break;
         }
-        if checked.elapsed() >= Duration::from_secs(15) {
-            checked = Instant::now();
-            let left = ready.size.unwrap_or(0).saturating_sub(total);
-            if files::missing(&ready.folder, left).is_some() {
-                *error.lock().unwrap_or_else(PoisonError::into_inner) = Some(Failure::Full);
-                abort.store(true, Ordering::Relaxed);
+        let slot = match current.take().or_else(|| work.pick()) {
+            Some(slot) => slot,
+            None => break,
+        };
+        let result = stretch(work, &slot);
+        proven |= matches!(result, Ok(Ended::Whole) | Err((_, true)));
+        let failure = match result {
+            Ok(Ended::Whole) => {
+                slot.busy.store(false, Ordering::Relaxed);
+                continue;
             }
+            Ok(Ended::Left) => break,
+            // Cut in the middle: on from where it stopped (the validator
+            // makes sure it is still the same file)
+            Err((Failure::Offline, true))
+                if work.ready.ranged && !work.ready.validator.is_empty() =>
+            {
+                std::thread::sleep(pace::AGAIN);
+                current = Some(slot);
+                continue;
+            }
+            Err((failure, _)) => failure,
+        };
+        // Refused while the others go on: this one goes
+        let refused = matches!(
+            failure,
+            Failure::Offline | Failure::Busy(_) | Failure::Denied
+        );
+        if let Some(left) = refused.then(|| work.leave(&slot, false)).flatten() {
+            if !proven {
+                work.refused.fetch_min(left, Ordering::Relaxed);
+            }
+            break;
         }
-        std::thread::sleep(Duration::from_millis(500));
+        work.fail(failure);
+        work.job.active.fetch_sub(1, Ordering::Relaxed);
+        break;
     }
+    work.alive.fetch_sub(1, Ordering::Relaxed);
 }
 
-/// One part, from where it stopped to its end
-fn part(
-    shared: &Shared,
-    job: &Job,
-    ready: &Ready,
-    file: &File,
-    n: usize,
-    counter: &AtomicU64,
-    abort: &AtomicBool,
-) -> Result<(), Failure> {
-    let span = ready.parts[n];
-    let from = span.start + counter.load(Ordering::Relaxed);
+/// How a connection's stretch ended
+enum Ended {
+    Whole,
+    /// The download had more connections than it may: this one went
+    Left,
+}
+
+/// One stretch, from where it stopped to its end, which may come closer
+/// while it arrives; a failure says whether bytes came first
+fn stretch(work: &Work, slot: &Slot) -> Result<Ended, (Failure, bool)> {
+    let ready = work.ready;
+    let first = slot.part();
+    let from = first.start + first.got;
     let range = ready.ranged.then_some(Range {
         from,
-        to: Some(span.end - 1),
+        to: Some(first.end - 1),
     });
     let validator = if ready.ranged {
         ready.validator.as_str()
     } else {
         ""
     };
+    let mut left = false;
+    let mut came = false;
     let mut take = |answer: &Answer, data: &[u8]| {
         // Exactly the bytes asked, of the same file
         let right = if ready.ranged {
@@ -457,35 +625,173 @@ fn part(
         if !right {
             return Take::Fail(Failure::Changed);
         }
-        if job.asked() != GO || abort.load(Ordering::Relaxed) {
+        if work.job.asked() != GO || work.abort.load(Ordering::Relaxed) {
             return Take::Enough;
         }
-        let at = span.start + counter.load(Ordering::Relaxed);
-        let room = span.end.saturating_sub(at);
+        if work.job.active() > work.most() && work.leave(slot, true).is_some() {
+            left = true;
+            return Take::Enough;
+        }
+        let mut span = lock(&slot.span);
+        let at = slot.start + span.1;
+        let room = span.0.saturating_sub(at);
         let data = &data[..data.len().min(usize::try_from(room).unwrap_or(usize::MAX))];
         if data.is_empty() {
             return Take::Fail(Failure::Changed);
         }
-        if let Err(error) = file.write_all_at(data, at) {
+        if let Err(error) = work.file.write_all_at(data, at) {
             return Take::Fail(Failure::Disk(error.kind()));
         }
-        counter.fetch_add(data.len() as u64, Ordering::Relaxed);
-        shared.limiter.take(data.len());
-        if at + data.len() as u64 >= span.end && ready.ranged {
+        span.1 += data.len() as u64;
+        let whole = at + data.len() as u64 >= span.0;
+        drop(span);
+        came = true;
+        work.shared.limiter.take(data.len());
+        if whole && ready.ranged {
             Take::Enough
         } else {
             Take::More
         }
     };
-    let answer = fetch::request(&ready.url, range, validator, &mut take)?;
-    let reached = span.start + counter.load(Ordering::Relaxed) >= span.end;
-    if reached || (!ready.ranged && !answer.cut) {
-        Ok(())
-    } else if answer.cut {
-        Err(Failure::Stopped)
-    } else {
-        // The connection ended before the part: try again later
-        Err(Failure::Offline)
+    let answer = fetch::request(&ready.url, range, validator, &mut take);
+    if left {
+        return Ok(Ended::Left);
+    }
+    let reached = slot.part().left() == 0;
+    match answer {
+        Ok(answer) if reached || (!ready.ranged && !answer.cut) => Ok(Ended::Whole),
+        Ok(answer) if answer.cut => Err((Failure::Stopped, came)),
+        // The connection ended before the stretch
+        Ok(_) => Err((Failure::Offline, came)),
+        Err(failure) => Err((failure, came)),
+    }
+}
+
+/// Bytes a second over the last `window` of the samples
+fn rate(seen: &VecDeque<(Instant, u64)>, window: Duration) -> u64 {
+    let Some(&(last_at, last)) = seen.back() else {
+        return 0;
+    };
+    let Some(&(first_at, first)) = seen
+        .iter()
+        .find(|(at, _)| last_at.duration_since(*at) <= window)
+    else {
+        return 0;
+    };
+    let time = last_at.duration_since(first_at).as_secs_f64();
+    if time <= 0.0 {
+        return 0;
+    }
+    (last.saturating_sub(first) as f64 / time) as u64
+}
+
+/// The parts for the journal: one received whole joins the next
+fn joined(parts: Vec<Part>) -> Vec<Part> {
+    let mut out: Vec<Part> = Vec::with_capacity(parts.len());
+    for part in parts {
+        match out.last_mut() {
+            Some(last) if last.left() == 0 && last.end == part.start => {
+                last.end = part.end;
+                last.got += part.got;
+            }
+            _ => out.push(part),
+        }
+    }
+    out
+}
+
+/// While the parts arrive: the progress, the journal every two seconds
+/// (after the bytes are on the disk), the room on the disk, and one more
+/// connection every few seconds while it helps
+fn watch<'scope, 'env>(work: &'env Work<'env>, scope: &'scope Scope<'scope, 'env>) {
+    let mut seen: VecDeque<(Instant, u64)> = VecDeque::new();
+    let mut synced = Instant::now();
+    let mut checked = Instant::now();
+    // The first try once the first two are well under way
+    let mut rest = Instant::now() + pace::GROW;
+    // When one more was added, the speed before, and how many then
+    let mut trial: Option<(Instant, u64, usize)> = None;
+    let measured = pace::GROW * 2 / 3;
+    loop {
+        let finished = work.alive.load(Ordering::Relaxed) == 0;
+        let parts = work.parts();
+        let total: u64 = parts.iter().map(|part| part.got).sum();
+        let now = Instant::now();
+        seen.push_back((now, total));
+        while seen.len() > 2 && now.duration_since(seen[0].0) > Duration::from_secs(10) {
+            seen.pop_front();
+        }
+        let speed = rate(&seen, Duration::from_secs(6));
+        let keep = work.ready.ranged && (finished || synced.elapsed() >= Duration::from_secs(2));
+        // The journal never says more than what is surely on the disk
+        let durable = keep && work.file.sync_data().is_ok();
+        if durable {
+            synced = Instant::now();
+        }
+        {
+            let mut engine = work.shared.lock();
+            if let Some(item) = engine.item_mut(work.id) {
+                item.got = total;
+                item.speed = speed;
+                item.left = match (work.ready.size, speed) {
+                    (Some(size), speed) if speed > 0 => Some(size.saturating_sub(total) / speed),
+                    _ => None,
+                };
+                item.connections = work.job.active();
+                if durable {
+                    item.parts = joined(parts);
+                }
+            }
+            if durable {
+                engine.changed();
+            } else {
+                engine.generation += 1;
+            }
+        }
+        work.shared.changed.notify_all();
+        if finished {
+            break;
+        }
+        if checked.elapsed() >= Duration::from_secs(15) {
+            checked = Instant::now();
+            let left = work.ready.size.unwrap_or(0).saturating_sub(total);
+            if files::missing(&work.ready.folder, left).is_some() {
+                work.fail(Failure::Full);
+            }
+        }
+        let most = work.refused.swap(usize::MAX, Ordering::Relaxed);
+        if most != usize::MAX {
+            // The site said no to one more: as many as worked then, no more
+            work.site_most.fetch_min(most, Ordering::Relaxed);
+            work.shared.lock().site_refused(&work.site, most);
+            trial = None;
+            rest = now + pace::GROW;
+        }
+        let growing =
+            work.job.multi() && work.job.asked() == GO && !work.abort.load(Ordering::Relaxed);
+        match trial {
+            Some((at, before, count)) if now.duration_since(at) >= pace::GROW => {
+                trial = None;
+                let helped = rate(&seen, measured).saturating_mul(10) >= before.saturating_mul(11);
+                // Measured only if nothing else changed the count meanwhile
+                if !helped && work.job.active() == count {
+                    // One fewer, for a while
+                    work.useful
+                        .store(count.saturating_sub(1).max(FIRST), Ordering::Relaxed);
+                    rest = now + pace::REST;
+                }
+            }
+            None if growing && now >= rest => {
+                work.useful.store(state::PARTS, Ordering::Relaxed);
+                let most = work.site_most.load(Ordering::Relaxed);
+                if work.more_to_share() && work.shared.lock().grant(work.id, most) {
+                    trial = Some((now, rate(&seen, measured), work.job.active()));
+                    spawn(work, scope);
+                }
+            }
+            _ => {}
+        }
+        std::thread::sleep(pace::TICK);
     }
 }
 
@@ -540,13 +846,10 @@ pub fn look(shared: &Shared, link: &str) -> serde_json::Value {
 }
 
 /// The lines to start, started
-pub fn start(shared: &Arc<Shared>, plan: Vec<(u64, usize)>) {
+pub fn start(shared: &Arc<Shared>, plan: Vec<u64>) {
     let mut engine = shared.lock();
-    for (id, connections) in plan {
-        let job = Arc::new(Job {
-            stop: std::sync::atomic::AtomicU8::new(GO),
-            connections,
-        });
+    for id in plan {
+        let job = Arc::new(Job::new());
         engine.jobs.insert(id, job.clone());
         if let Some(item) = engine.item_mut(id) {
             item.state = State::Running;
@@ -562,5 +865,40 @@ pub fn start(shared: &Arc<Shared>, plan: Vec<(u64, usize)>) {
             }
         }
     }
+    engine.balance();
     engine.changed();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn part(start: u64, end: u64, got: u64) -> Part {
+        Part { start, end, got }
+    }
+
+    #[test]
+    fn whole_parts_join_the_next() {
+        assert_eq!(
+            joined(vec![
+                part(0, 10, 10),
+                part(10, 20, 10),
+                part(20, 30, 4),
+                part(30, 40, 0),
+                part(40, 50, 10),
+            ]),
+            vec![part(0, 30, 24), part(30, 40, 0), part(40, 50, 10)]
+        );
+    }
+
+    #[test]
+    fn speed_over_a_window() {
+        let start = Instant::now();
+        let seen: VecDeque<(Instant, u64)> = [0, 1, 2, 3]
+            .iter()
+            .map(|&n| (start + Duration::from_secs(n), n * 1_000))
+            .collect();
+        assert_eq!(rate(&seen, Duration::from_secs(2)), 1_000);
+        assert_eq!(rate(&VecDeque::new(), Duration::from_secs(2)), 0);
+    }
 }
