@@ -99,6 +99,17 @@ Las herramientas de línea de comandos se instalan con Homebrew, y los paquetes 
 - Las imágenes vienen con Sterenn OS, así que no se descarga nada. Son de la NASA y de la ESA, cada una con su crédito.
 - Para prescindir del cielo de esta noche o de la cápsula del día, abre **Las aplicaciones de Sterenn** al final de **Instalar aplicaciones**, en el Centro de control. Tu cuaderno y tu álbum se conservan.
 
+## Descargar archivos grandes {#downloads | Descargas}
+**Descargas**, en la biblioteca de aplicaciones, trae a tu carpeta Descargas los archivos de los enlaces que le das, y guarda la lista de todo lo que llegó, ordenada por tipo y por día. Una descarga cortada por la red espera la conexión y sigue donde se quedó, incluso al día siguiente.
+
+1. Copia el enlace del archivo en su sitio.
+2. Abre **Descargas**, haz clic en **Añadir enlaces…**, pega el enlace y luego haz clic en **Descargar**. Puedes pegar varios enlaces, uno por línea.
+
+- Un archivo grande llega en varias partes a la vez, tantas como permita su sitio: suele ser más rápido. Llegan dos archivos grandes a la vez, y los demás esperan su turno.
+- **Descargar primero**, en el menú de una línea, la pone delante de las demás.
+- **Dejar sitio a los demás**, en **Configuración**, mantiene fluidas las llamadas y los juegos mientras llegan archivos.
+- Un padre o una madre puede desactivar **Descargas** para un niño en el control parental, como cualquier aplicación.
+
 related:
 - [Instalar aplicaciones en la cuenta de un niño](../parental/#apps)
 - [Fuentes de Microsoft para documentos hechos en Windows](../look/#fonts)

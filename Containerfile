@@ -41,6 +41,8 @@ COPY --chown=0:0 --from=helpers /tour/sterenn-parental-controls /system_files/st
 COPY --chown=0:0 --from=helpers /tour/sterenn-parental-daemon /system_files/sterenn/usr/libexec/sterenn-parental-daemon
 COPY --chown=0:0 --from=helpers /tour/sterenn-sky /system_files/sterenn/usr/libexec/sterenn-sky
 COPY --chown=0:0 --from=helpers /tour/sterenn-capsule /system_files/sterenn/usr/libexec/sterenn-capsule
+COPY --chown=0:0 --from=helpers /tour/sterenn-downloads /system_files/sterenn/usr/libexec/sterenn-downloads
+COPY --chown=0:0 --from=helpers /tour/sterenn-downloads-engine /system_files/sterenn/usr/libexec/sterenn-downloads-engine
 COPY --chown=0:0 --from=helpers /tour/sterenn-family-folder /system_files/sterenn/usr/libexec/sterenn-family-folder
 COPY --chown=0:0 --from=helpers /tour/sterenn-backup /system_files/sterenn/usr/libexec/sterenn-backup
 COPY --chown=0:0 --from=helpers /tour/pam_sterenn_parental.so /system_files/sterenn/usr/lib64/security/pam_sterenn_parental.so

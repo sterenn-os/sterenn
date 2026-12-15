@@ -279,6 +279,7 @@ elif (( errors == 0 )); then
         brew_checks || errors=1
         disks_checks || errors=1
         name_checks || errors=1
+        downloads_checks || errors=1
         switch_user_checks || errors=1
         parental_checks || errors=1
     fi

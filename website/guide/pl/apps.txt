@@ -99,6 +99,17 @@ Narzędzia wiersza poleceń instaluje się przez Homebrew, a pakiety z innej dys
 - Zdjęcia są dostarczane ze Sterenn OS, więc nic nie jest pobierane. Pochodzą od NASA i ESA, każde z podpisem autora.
 - Aby zrezygnować z Nieba dziś wieczorem albo z Kapsuły dnia, otwórz **Własne aplikacje Sterenn** na końcu sekcji **Zainstaluj aplikacje** w Centrum sterowania. Twój notatnik i album zostają.
 
+## Pobieranie dużych plików {#downloads | Pobrane}
+Aplikacja **Pobrane**, w bibliotece aplikacji, pobiera do folderu Pobrane pliki z linków, które jej podasz, i prowadzi listę wszystkiego, co zostało pobrane, uporządkowaną według rodzaju i dnia. Pobieranie przerwane przez sieć czeka na połączenie i wznawia się od miejsca, w którym się zatrzymało, nawet następnego dnia.
+
+1. Skopiuj link do pliku na jego stronie.
+2. Otwórz aplikację **Pobrane**, kliknij **Dodaj linki…**, wklej link, a potem kliknij **Pobierz**. Możesz wkleić kilka linków, po jednym w wierszu.
+
+- Duży plik pobiera się w kilku częściach naraz, tylu, na ile pozwala jego strona: często szybciej. Dwa duże pliki pobierają się naraz, a pozostałe czekają na swoją kolej.
+- Opcja **Pobierz jako pierwsze** w menu wiersza przesuwa go przed pozostałe.
+- Opcja **Zostaw miejsce dla innych** w sekcji **Ustawienia** sprawia, że rozmowy i gry działają płynnie, gdy pobierają się pliki.
+- Rodzic może wyłączyć aplikację **Pobrane** dla dziecka w Kontroli rodzicielskiej, tak jak każdą aplikację.
+
 related:
 - [Instalowanie aplikacji na koncie dziecka](../parental/#apps)
 - [Czcionki Microsoft do dokumentów z Windowsa](../look/#fonts)

@@ -99,6 +99,17 @@ Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine and
 - Die Bilder kommen mit Sterenn OS, es wird also nichts heruntergeladen. Sie stammen von der NASA und der ESA, jedes mit seinem Bildnachweis.
 - Um ohne den Himmel heute Abend oder die Kapsel des Tages auszukommen, öffnen Sie **Die Apps von Sterenn** am Ende von **Apps installieren** im Kontrollzentrum. Ihr Heft und Ihr Album bleiben erhalten.
 
+## Große Dateien herunterladen {#downloads | Downloads}
+**Downloads**, in der App-Bibliothek, holt die Dateien der Links, die Sie ihm geben, in Ihren Ordner Downloads und behält die Liste von allem, was angekommen ist, nach Art und Tag geordnet. Ein vom Netz unterbrochener Download wartet auf die Verbindung und macht dort weiter, wo er aufgehört hat, auch am nächsten Tag.
+
+1. Kopieren Sie den Link der Datei auf ihrer Website.
+2. Öffnen Sie **Downloads**, klicken Sie auf **Links hinzufügen…**, fügen Sie den Link ein und klicken Sie dann auf **Herunterladen**. Sie können mehrere Links einfügen, einen pro Zeile.
+
+- Eine große Datei kommt in mehreren Teilen gleichzeitig, so vielen, wie ihre Website erlaubt: oft schneller. Zwei große Dateien kommen gleichzeitig, die anderen warten, bis sie dran sind.
+- **Zuerst herunterladen**, im Menü einer Zeile, stellt sie vor die anderen.
+- **Platz für die anderen lassen**, unter **Einstellungen**, hält Anrufe und Spiele flüssig, während Dateien ankommen.
+- Ein Elternteil kann **Downloads** für ein Kind im Jugendschutz ausschalten, wie jede App.
+
 related:
 - [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
 - [Microsoft-Schriften für Dokumente aus Windows](../look/#fonts)

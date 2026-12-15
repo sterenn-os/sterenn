@@ -1,0 +1,454 @@
+# Dutch translation of Sterenn OS Downloads
+# (build_files/first_steps/src/downloads.rs and its engine).
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "All downloads"
+msgstr "Alle downloads"
+
+msgid "Videos"
+msgstr "Video’s"
+
+msgid "Music"
+msgstr "Muziek"
+
+msgid "Pictures"
+msgstr "Afbeeldingen"
+
+msgid "Documents"
+msgstr "Documenten"
+
+msgid "Other files"
+msgstr "Andere bestanden"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Search a file or a site"
+msgstr "Zoek een bestand of een site"
+
+msgid "Removed from the list."
+msgstr "Uit de lijst verwijderd."
+
+msgid "Undo"
+msgstr "Ongedaan maken"
+
+msgid "Moved to the trash."
+msgstr "Naar de prullenbak verplaatst."
+
+msgid "Address copied."
+msgstr "Adres gekopieerd."
+
+msgid "The downloads could not be reached."
+msgstr "De downloads zijn niet bereikbaar."
+
+msgid "Move to the trash"
+msgstr "Naar de prullenbak"
+
+msgid "{}, current choice"
+msgstr "{}, huidige keuze"
+
+msgid "{}%"
+msgstr "{}%"
+
+msgid "about {} min left"
+msgstr "nog ongeveer {} min"
+
+msgid "about {} h left"
+msgstr "nog ongeveer {} u"
+
+msgid "{} of {}"
+msgstr "{} van {}"
+
+msgid "{} free on this computer"
+msgstr "{} vrij op deze computer"
+
+msgid "Your downloads take {}."
+msgstr "Je downloads nemen {} in beslag."
+
+msgid "In progress"
+msgstr "Bezig"
+
+msgid "Pause all"
+msgstr "Alles pauzeren"
+
+msgid "Resume all"
+msgstr "Alles hervatten"
+
+msgid "Today"
+msgstr "Vandaag"
+
+msgid "Yesterday"
+msgstr "Gisteren"
+
+msgid "Last 7 days"
+msgstr "Afgelopen 7 dagen"
+
+msgid "Earlier"
+msgstr "Eerder"
+
+msgid "Today at {}"
+msgstr "Vandaag om {}"
+
+msgid "Yesterday at {}"
+msgstr "Gisteren om {}"
+
+msgid "Arrived"
+msgstr "Binnengekomen"
+
+msgid "Downloading: {}"
+msgstr "Downloaden: {}"
+
+msgid "Waiting: {}"
+msgstr "Wachtend: {}"
+
+msgid "Paused: {}"
+msgstr "Gepauzeerd: {}"
+
+msgid "Nothing is downloading."
+msgstr "Er wordt niets gedownload."
+
+msgid "Everything arrived."
+msgstr "Alles is binnen."
+
+msgid "Files: {}"
+msgstr "Bestanden: {}"
+
+msgid "No files of this kind yet."
+msgstr "Nog geen bestanden van deze soort."
+
+msgid "Add links…"
+msgstr "Links toevoegen…"
+
+msgid "Newest first"
+msgstr "Nieuwste eerst"
+
+msgid "Largest first"
+msgstr "Grootste eerst"
+
+msgid "By name"
+msgstr "Op naam"
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "Nothing found for “{}”."
+msgstr "Niets gevonden voor ‘{}’."
+
+msgid "Their name or their site contains “{}”."
+msgstr "Hun naam of hun site bevat ‘{}’."
+
+msgid "Waiting for its turn."
+msgstr "Wacht op zijn beurt."
+
+msgid "Waiting for its turn: two large files download at a time."
+msgstr "Wacht op zijn beurt: er worden twee grote bestanden tegelijk gedownload."
+
+msgid "Waiting for the connection. It resumes by itself."
+msgstr "Wacht op de verbinding. Gaat vanzelf verder."
+
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgid "Starting…"
+msgstr "Starten…"
+
+msgid "This link has expired. Paste a new link from its site: it resumes from here."
+msgstr "Deze link is verlopen. Plak een nieuwe link van de site: het gaat hier verder."
+
+msgid "Not enough room on this computer: {} missing."
+msgstr "Niet genoeg ruimte op deze computer: er ontbreekt {}."
+
+msgid "The site no longer has this file."
+msgstr "De site heeft dit bestand niet meer."
+
+msgid "The site asks you to sign in: download it from your browser."
+msgstr "De site vraagt je om in te loggen: download het vanuit je browser."
+
+msgid "This link opens a web page, not a file."
+msgstr "Deze link opent een webpagina, geen bestand."
+
+msgid "The connection to this site could not be checked: nothing was downloaded."
+msgstr "De verbinding met deze site kon niet worden gecontroleerd: er is niets gedownload."
+
+msgid "The site kept failing. Try again later."
+msgstr "De site bleef fouten geven. Probeer het later opnieuw."
+
+msgid "The file could not be written in your Downloads folder."
+msgstr "Het bestand kon niet in je map Downloads worden opgeslagen."
+
+msgid "This is not a web link."
+msgstr "Dit is geen weblink."
+
+msgid "The download stopped. Try again."
+msgstr "De download is gestopt. Probeer het opnieuw."
+
+msgid "No longer where it arrived"
+msgstr "Niet meer waar het binnenkwam"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "More actions"
+msgstr "Meer acties"
+
+msgid "Open"
+msgstr "Openen"
+
+msgid "Show in folder"
+msgstr "In map tonen"
+
+msgid "Download again"
+msgstr "Opnieuw downloaden"
+
+msgid "New link…"
+msgstr "Nieuwe link…"
+
+msgid "Free up space"
+msgstr "Ruimte vrijmaken"
+
+msgid "Open the link"
+msgstr "Link openen"
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Details"
+msgstr "Details"
+
+msgid "Copy the address"
+msgstr "Adres kopiëren"
+
+msgid "Download first"
+msgstr "Eerst downloaden"
+
+msgid "Stop and delete…"
+msgstr "Stoppen en verwijderen…"
+
+msgid "Remove from the list"
+msgstr "Uit de lijst verwijderen"
+
+msgid "Size"
+msgstr "Grootte"
+
+msgid "From"
+msgstr "Van"
+
+msgid "Folder"
+msgstr "Map"
+
+msgid "Technical details"
+msgstr "Technische details"
+
+msgid "Parts at once"
+msgstr "Delen tegelijk"
+
+msgid "Resumes after a cut"
+msgstr "Hervat na een onderbreking"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "Speed"
+msgstr "Snelheid"
+
+msgid "{}/s"
+msgstr "{}/s"
+
+msgid "Leave room for the others"
+msgstr "Ruimte laten voor de anderen"
+
+msgid "On: downloads use about half of the connection, so calls and games stay smooth."
+msgstr "Aan: downloads gebruiken ongeveer de helft van de verbinding, zodat gesprekken en spellen soepel blijven."
+
+msgid "Off: downloads use all of it."
+msgstr "Uit: downloads gebruiken de hele verbinding."
+
+msgid "Keep the computer awake"
+msgstr "Computer wakker houden"
+
+msgid "On (recommended): it does not go to sleep while a file is downloading."
+msgstr "Aan (aanbevolen): hij gaat niet in slaapstand zolang er een bestand wordt gedownload."
+
+msgid "Off: it may go to sleep. Downloads resume when it wakes."
+msgstr "Uit: hij kan in slaapstand gaan. Downloads gaan verder als hij wakker wordt."
+
+msgid "How files are handled"
+msgstr "Hoe bestanden worden behandeld"
+
+msgid "The list"
+msgstr "De lijst"
+
+msgid "Finished downloads"
+msgstr "Voltooide downloads"
+
+msgid "A line leaves the list by itself after 3 months. The files stay where they are."
+msgstr "Een regel verdwijnt na 3 maanden vanzelf uit de lijst. De bestanden blijven waar ze zijn."
+
+msgid "Clear the list…"
+msgstr "Lijst wissen…"
+
+msgid "How downloads are handled. Nothing technical to set."
+msgstr "Hoe downloads worden behandeld. Niets technisch in te stellen."
+
+msgid "How files get here"
+msgstr "Hoe bestanden hier komen"
+
+msgid "A link from elsewhere"
+msgstr "Een link van ergens anders"
+
+msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
+msgstr "Gebruik ‘Links toevoegen…’, plak er een met Ctrl + V of sleep er een naar dit venster."
+
+msgid "A cut no longer loses a download"
+msgstr "Een onderbreking kost geen download meer"
+
+msgid "It waits for the connection and resumes from where it stopped, even the next day."
+msgstr "Hij wacht op de verbinding en gaat verder waar hij stopte, zelfs de volgende dag."
+
+msgid "Large files come in several parts"
+msgstr "Grote bestanden komen in meerdere delen"
+
+msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
+msgstr "Boven 100 MB zoveel delen tegelijk als de site toestaat, tot acht: vaak sneller. Twee grote bestanden tegelijk."
+
+msgid "Found by kind, by day, by name"
+msgstr "Te vinden op soort, dag en naam"
+
+msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
+msgstr "Het menu ordent de bestanden op soort; de zoekfunctie vindt een woord uit hun naam of hun site."
+
+msgid "Downloads are not available right now."
+msgstr "Downloads zijn nu niet beschikbaar."
+
+msgid "Add links"
+msgstr "Links toevoegen"
+
+msgid "Paste one or more addresses, one per line. Files arrive in your Downloads folder."
+msgstr "Plak een of meer adressen, één per regel. De bestanden komen in je map Downloads."
+
+msgid "Looking at the links…"
+msgstr "De links bekijken…"
+
+msgid "Files: {} · {} in all"
+msgstr "Bestanden: {} · {} in totaal"
+
+msgid "{} free"
+msgstr "{} vrij"
+
+msgid "Starts once the connection to the site is back: {}"
+msgstr "Begint zodra de verbinding met de site terug is: {}"
+
+msgid "And {} more links left aside."
+msgstr "Nog {} links opzijgezet."
+
+msgid "Download"
+msgstr "Downloaden"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "You already have this file"
+msgstr "Je hebt dit bestand al"
+
+msgid "“{}” is already in your Downloads folder."
+msgstr "‘{}’ staat al in je map Downloads."
+
+msgid "Show the file"
+msgstr "Bestand tonen"
+
+msgid "Stop and delete this download?"
+msgstr "Deze download stoppen en verwijderen?"
+
+msgid "What arrived of “{}” is deleted. To come back to it later, use Pause instead."
+msgstr "Wat er van ‘{}’ binnen is, wordt verwijderd. Gebruik liever Pauzeren om er later op terug te komen."
+
+msgid "Stop and delete"
+msgstr "Stoppen en verwijderen"
+
+msgid "Clear the list?"
+msgstr "De lijst wissen?"
+
+msgid "The finished downloads leave the list. The files stay in your Downloads folder."
+msgstr "De voltooide downloads verdwijnen uit de lijst. De bestanden blijven in je map Downloads."
+
+msgid "Clear the list"
+msgstr "Lijst wissen"
+
+msgid "Arrived in your Downloads folder."
+msgstr "Binnengekomen in je map Downloads."
+
+msgid "Your files arrived"
+msgstr "Je bestanden zijn binnen"
+
+msgid "notification|Open"
+msgstr "Openen"
+
+msgid "notification|Show in folder"
+msgstr "In map tonen"
+
+msgid "notification|Show"
+msgstr "Tonen"
+
+msgid "The link expired. Start the download again from its site: what arrived is kept."
+msgstr "De link is verlopen. Start de download opnieuw vanaf de site: wat al binnen is, blijft bewaard."
+
+msgid "A file is arriving"
+msgstr "Er komt een bestand binnen"
+
+msgid "“{}” did not work"
+msgstr "‘{}’ is niet gelukt"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Geen internetverbinding. Maak verbinding met een netwerk en probeer het opnieuw. Er is niets gewijzigd."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en probeer het opnieuw."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
+
+msgid "Network settings"
+msgstr "Netwerkinstellingen"
+
+msgid "Report the problem"
+msgstr "Het probleem melden"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+
+msgid "Open the report"
+msgstr "Het rapport openen"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"

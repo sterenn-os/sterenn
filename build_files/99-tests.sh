@@ -566,6 +566,19 @@ fi
 /usr/libexec/sterenn-capsule --check
 /usr/libexec/sterenn-capsule --check-pictures
 test -s /usr/share/licenses/sterenn-capsule/CREDITS
+# Downloads: its launcher, its texts, its engine on the system's libcurl,
+# started by its socket and at sign-in when a download is still to come
+grep -qx 'Exec=/usr/libexec/sterenn-downloads' \
+    /usr/share/applications/io.github.sterenn_os.Downloads.desktop
+for program in sterenn-downloads sterenn-downloads-engine; do
+    if ldd "/usr/libexec/${program}" | grep 'not found'; then
+        echo "${program}: missing libraries"; exit 1
+    fi
+done
+ldd /usr/libexec/sterenn-downloads-engine | grep 'libcurl\.so\.4' >/dev/null
+/usr/libexec/sterenn-downloads --check
+systemctl --global is-enabled sterenn-downloads.socket
+systemctl --global is-enabled sterenn-downloads-resume.service
 # Explorer's missions: their launcher, hidden but for a child (the visible
 # copy is written in the child's session), and their sign-in step
 grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
