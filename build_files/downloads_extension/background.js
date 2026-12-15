@@ -1,5 +1,5 @@
-// Sterenn Downloads: one extension for the browsers based on Firefox and on
-// Chrome. A download that fails starts again by itself while the browser
+// Sterenn Download Manager: one extension for the browsers based on Firefox
+// and on Chrome. A download that fails starts again by itself while the browser
 // can resume it (even without Sterenn OS). On Sterenn OS, a large file goes
 // to the Downloads app's engine once it checked that the site gives it the
 // same file in parts, and every download shows in the app's list.

@@ -364,7 +364,7 @@ engine starts nothing for a child who may not use it. The window
 videos and images come from the system's thumbnail cache, the window never
 opens a downloaded file itself.
 
-Browsers reach the engine through the Sterenn Downloads extension
+Browsers reach the engine through the Sterenn Download Manager extension
 (`build_files/downloads_extension`, one for the browsers based on Firefox
 and on Chrome): a failed download starts again by itself while the browser
 can resume it; a large file goes to the engine once the engine checked

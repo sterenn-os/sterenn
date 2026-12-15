@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Downloads in Firefox, as a person meets them. Runs in the test virtual
 machine as the test user, once Firefox (Flatpak) ran once: Firefox starts
-headless on a profile of its own with the Sterenn Downloads extension for
+headless on a profile of its own with the Sterenn Download Manager extension for
 the session (unsigned), and downloads from a web server of the machine a
 small file (its line shows in the list: the relay reached the engine from
 Firefox's sandbox), a file cut on the way (the extension resumes it) and a

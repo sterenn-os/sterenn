@@ -1,7 +1,7 @@
 {
   "extensionName": {
-    "message": "Pobrane Sterenn",
-    "description": "The extension's name: the Downloads app's name and Sterenn"
+    "message": "Menedżer pobierania Sterenn",
+    "description": "The extension's name: Sterenn's download manager. Sterenn stays as it is"
   },
   "extensionDescription": {
     "message": "Nieudane pobrania wznawiają się same. W Sterenn OS duże pliki przychodzą w częściach, a wszystko jest na jednej liście.",

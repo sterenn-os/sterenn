@@ -1,7 +1,7 @@
 {
   "extensionName": {
-    "message": "Téléchargements Sterenn",
-    "description": "The extension's name: the Downloads app's name and Sterenn"
+    "message": "Gestionnaire de téléchargements Sterenn",
+    "description": "The extension's name: Sterenn's download manager. Sterenn stays as it is"
   },
   "extensionDescription": {
     "message": "Un téléchargement échoué repart seul. Avec Sterenn OS, les gros fichiers arrivent en plusieurs parties et tout est dans une liste.",

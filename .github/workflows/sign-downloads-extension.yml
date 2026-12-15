@@ -1,6 +1,6 @@
 ---
 # Firefox installs only add-ons signed by Mozilla. This has Mozilla sign
-# the Sterenn Downloads extension (build_files/downloads_extension) as an
+# the Sterenn Download Manager extension (build_files/downloads_extension) as an
 # unlisted add-on and pushes the signed file to the
 # "downloads-extension-signed" branch; the run's summary gives the two
 # commands that take it into a branch. Started by hand only: it sends the

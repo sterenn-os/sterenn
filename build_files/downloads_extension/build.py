@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pack the Sterenn Downloads extension, or check a packed one.
+"""Pack the Sterenn Download Manager extension, or check a packed one.
 
 One extension for the browsers based on Firefox and on Chrome: its files are
 in this folder. Firefox installs it only once Mozilla signed it (unlisted):
