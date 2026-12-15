@@ -1885,6 +1885,34 @@ $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
     return "${watch_failed}"
 }
 
+# .7z archives in Files: `sterenn-tools --extract` as Files runs it (its
+# patch), as the test user, with 7-Zip in its sandbox (bubblewrap): an
+# archive made here, then one whose names and data are encrypted, with a
+# wrong password (exit 2, which opens Files' password dialog, nothing left
+# behind) and with the right one. Returns 1 when something is wrong.
+archive_checks() {
+    local archive_failed=0 dir="/home/${DEMO_USER}/archive-test" out code
+    problem() { echo "::error::7z archives: $*"; archive_failed=1; }
+    as_test_user() { vm "runuser -u ${DEMO_USER} -- sh -c \"cd ${dir} && $1\""; }
+    vm "runuser -u ${DEMO_USER} -- sh -c 'rm -rf ${dir} && mkdir -p ${dir}/src/sub \
+        && echo homework > ${dir}/src/sub/notes.txt && cd ${dir}/src \
+        && /usr/libexec/sterenn-7zip/7zz a -bso0 -bsp0 ../plain.7z . \
+        && /usr/libexec/sterenn-7zip/7zz a -bso0 -bsp0 -psecret -mhe=on ../secret.7z .'" \
+        || { problem "could not make the test archives"; return 1; }
+    out="$(as_test_user "echo | /usr/libexec/sterenn-tools --extract plain.7z plain" 2>&1)" \
+        || problem "a plain archive was not extracted: ${out}"
+    as_test_user "grep -qx homework plain/sub/notes.txt" || problem "a plain archive's file is missing"
+    code=0
+    out="$(as_test_user "echo wrong | /usr/libexec/sterenn-tools --extract secret.7z wrong" 2>&1)" || code=$?
+    [[ "${code}" == 2 ]] || problem "a wrong password did not ask for the password again (exit ${code}: ${out})"
+    as_test_user "test ! -e wrong" || problem "a wrong password left a folder behind"
+    out="$(as_test_user "echo secret | /usr/libexec/sterenn-tools --extract secret.7z right" 2>&1)" \
+        || problem "an encrypted archive was not extracted with its password: ${out}"
+    as_test_user "grep -qx homework right/sub/notes.txt" || problem "an encrypted archive's file is missing"
+    vm "rm -rf ${dir}" || true
+    return "${archive_failed}"
+}
+
 # "Switch user", after the desktop tour (the test user's session is open,
 # locked by the tour's last step) and before the parental checks. With a
 # second account: the entry of the power menu and the button of the lock

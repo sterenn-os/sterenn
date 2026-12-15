@@ -3372,3 +3372,17 @@ msgstr "Kurz zuvor kopierte Dateien sind möglicherweise unvollständig. Wählen
 
 msgid "{} Volume"
 msgstr "Datenträger {}"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Ein Teil dieses Archivs fehlt. Legen Sie alle Teile in denselben Ordner und versuchen Sie es dann erneut."
+
+msgid "This archive is damaged or incomplete."
+msgstr "Dieses Archiv ist beschädigt oder unvollständig."
+
+msgid "There is not enough space on the disk."
+msgstr "Auf dem Datenträger ist nicht genug Platz."
+
+msgid "This archive could not be extracted."
+msgstr "Dieses Archiv konnte nicht entpackt werden."

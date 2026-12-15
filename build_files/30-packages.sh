@@ -181,6 +181,27 @@ install -Dpm 0644 /tmp/starship-LICENSE /usr/share/licenses/starship/LICENSE
 rm -f "/tmp/${STARSHIP_ASSET}" "/tmp/${STARSHIP_ASSET}.sha256" /tmp/starship /tmp/starship-LICENSE
 starship --version | grep -Fx "starship ${STARSHIP_VERSION#v}"
 
+# 7-Zip, the official build (updated by Renovate), for the .7z and .rar
+# archives Files extracts (sterenn-tools --extract, in a sandbox). Fedora's
+# 7zip package cannot read RAR: the official one can, under the unRAR
+# licence restriction (License.txt). Not on PATH: Files' helper is its only
+# user. The release publishes no checksum list: the SHA-256 is the one of
+# the archive checked when the version changed, so a new version (Renovate)
+# needs its new SHA-256 here too.
+SEVEN_ZIP_REPO="https://github.com/ip7z/7zip"
+SEVEN_ZIP_VERSION="26.06"
+SEVEN_ZIP_SHA256="2b539cf067b2ad48e1baa5093dbaa8818b73542d1222a0ffde9dc5f2922ea62e"
+SEVEN_ZIP_ASSET="7z${SEVEN_ZIP_VERSION//./}-linux-x64.tar.xz"
+curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors -o "/tmp/${SEVEN_ZIP_ASSET}" \
+    "${SEVEN_ZIP_REPO}/releases/download/${SEVEN_ZIP_VERSION}/${SEVEN_ZIP_ASSET}"
+echo "${SEVEN_ZIP_SHA256}  /tmp/${SEVEN_ZIP_ASSET}" | sha256sum -c -
+mkdir -p /tmp/7zip
+tar -xJf "/tmp/${SEVEN_ZIP_ASSET}" -C /tmp/7zip 7zz License.txt readme.txt
+install -Dm 0755 /tmp/7zip/7zz /usr/libexec/sterenn-7zip/7zz
+install -Dpm 0644 -t /usr/share/licenses/sterenn-7zip /tmp/7zip/License.txt /tmp/7zip/readme.txt
+rm -rf "/tmp/${SEVEN_ZIP_ASSET}" /tmp/7zip
+/usr/libexec/sterenn-7zip/7zz | grep -F "7-Zip (z) ${SEVEN_ZIP_VERSION} "
+
 # Removed packages, as in Bluefin (Firefox comes as a flatpak)
 EXCLUDED_PACKAGES=(
     fedora-bookmarks

@@ -3363,3 +3363,17 @@ msgstr "Pliki skopiowane tuż przedtem mogą być niekompletne. Następnym razem
 
 msgid "{} Volume"
 msgstr "Wolumin ({})"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Brakuje części tego archiwum. Umieść wszystkie jego części w tym samym folderze i spróbuj ponownie."
+
+msgid "This archive is damaged or incomplete."
+msgstr "To archiwum jest uszkodzone lub niekompletne."
+
+msgid "There is not enough space on the disk."
+msgstr "Na dysku nie ma wystarczająco miejsca."
+
+msgid "This archive could not be extracted."
+msgstr "Nie udało się rozpakować tego archiwum."

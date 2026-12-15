@@ -34,6 +34,7 @@ mod ai;
 mod board;
 mod common;
 mod disks;
+mod extract;
 mod help;
 mod housekeeping;
 mod maintenance;
@@ -152,6 +153,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             board::TEXTS,
             session_watch::MEMORY_TEXTS,
             session_watch::USB_TEXTS,
+            extract::TEXTS,
         ]
         .concat();
         let mut sorted = texts.clone();
@@ -177,6 +179,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(code);
     }
     if let Some(code) = session_watch::command_line(options) {
+        std::process::exit(code);
+    }
+    if let Some(code) = extract::command_line(options) {
         std::process::exit(code);
     }
     if options.iter().any(|arg| arg == "--switch-user-failed") {

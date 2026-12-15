@@ -173,6 +173,15 @@
     },
     {
       "customType": "regex",
+      "managerFilePatterns": ["/^build_files/30-packages\\.sh$/"],
+      "matchStrings": [
+        "SEVEN_ZIP_REPO=\"https://github\\.com/(?<depName>[^\"]+)\"\\s+SEVEN_ZIP_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
       "managerFilePatterns": ["/^build_files/uupd/build\\.sh$/"],
       "matchStrings": [
         "UUPD_REPO=\"https://github\\.com/(?<depName>[^\"]+)\\.git\"\\s+UUPD_VERSION=\"(?<currentValue>[^\"]+)\"\\s+UUPD_COMMIT=\"(?<currentDigest>[0-9a-f]{40})\""

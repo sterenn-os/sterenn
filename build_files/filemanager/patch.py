@@ -7,8 +7,8 @@
 - Projects, Games (sterenn-games-folder) and the shared Family folder
   (sterenn-family-folder) get the Sterenn OS icons; Family also its name in
   the user's language in the path bar, as a place of its own.
-- The desktop icons no longer panic when the scale changes in a session
-  drawn without a graphics card (see the end of this file).
+- The desktop icons no longer panic when the scale changes without a GPU.
+- .7z and .rar archives are extracted too (`sterenn-tools --extract`).
 Each replacement must match exactly once, so the build fails loudly when a
 new upstream version changes this code.
 Usage: patch.py <source dir>
@@ -131,6 +131,130 @@ replace(
                 .to_string()
             } else {
 """,
+)
+
+
+# .7z and .rar: Files offers to extract them (its menu, a double click) and
+# names the new folder without the extension. The official 7-Zip does it,
+# through `sterenn-tools --extract`, which says how far it got and why it
+# failed in the session's language; exit 2 opens the password dialog, as a
+# zip archive's does.
+SEVEN_ZIP_TYPES = """    "application/x-7z-compressed",
+    "application/vnd.rar",
+    "application/x-rar",
+    "application/x-rar-compressed",
+"""
+replace(
+    ["src/archive.rs"],
+    """pub const SUPPORTED_ARCHIVE_TYPES: &[&str] = &[
+""",
+    """pub const SUPPORTED_ARCHIVE_TYPES: &[&str] = &[
+    // Sterenn OS: extracted by 7-Zip (sterenn_extract below)
+""" + SEVEN_ZIP_TYPES,
+)
+replace(
+    ["src/archive.rs"],
+    """    ".zip",
+];
+""",
+    """    ".zip",
+    // Sterenn OS
+    ".7z",
+    ".rar",
+];
+""",
+)
+replace(
+    ["src/archive.rs"],
+    """        _ => Err(OperationError::from_err(
+            format!("unsupported mime type {mime:?}"),
+""",
+    """        // Sterenn OS
+        "application/x-7z-compressed"
+        | "application/vnd.rar"
+        | "application/x-rar"
+        | "application/x-rar-compressed" => sterenn_extract(path, new_dir, password, controller),
+        _ => Err(OperationError::from_err(
+            format!("unsupported mime type {mime:?}"),
+""",
+)
+replace(
+    ["src/archive.rs"],
+    """// From https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html#method.extract""",
+    r"""// Sterenn OS: a .7z or .rar archive, extracted by `sterenn-tools --extract`
+// (the official 7-Zip, in a sandbox). The password goes on its input, an
+// empty line without one; it answers "progress <percent>" lines, and "error
+// <text>" in the session's language when it fails. Exit 2: a password is
+// needed or was wrong. It removes the new folder when it fails; when the
+// extraction is cancelled, this does.
+fn sterenn_extract(
+    path: &Path,
+    new_dir: &Path,
+    password: Option<&str>,
+    controller: &Controller,
+) -> Result<(), OperationError> {
+    use std::io::BufRead;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("/usr/libexec/sterenn-tools")
+        .arg("--extract")
+        .arg(path)
+        .arg(new_dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .map_err(|e| OperationError::from_err(e, controller))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = writeln!(stdin, "{}", password.unwrap_or_default());
+    }
+    let (progress_tx, progress_rx) = std::sync::mpsc::channel();
+    let stdout = child.stdout.take();
+    let reader = std::thread::spawn(move || {
+        let mut error = String::new();
+        for line in stdout
+            .map(io::BufReader::new)
+            .into_iter()
+            .flat_map(|stdout| stdout.lines().map_while(Result::ok))
+        {
+            if let Some(percent) = line.strip_prefix("progress ") {
+                if let Ok(percent) = percent.trim().parse::<f32>() {
+                    let _ = progress_tx.send(percent);
+                }
+            } else if let Some(text) = line.strip_prefix("error ") {
+                error = text.to_string();
+            }
+        }
+        error
+    });
+    let status = loop {
+        while let Ok(percent) = progress_rx.try_recv() {
+            controller.set_progress(percent / 100.0);
+        }
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) => {}
+            Err(e) => return Err(OperationError::from_err(e, controller)),
+        }
+        if controller.is_cancelled() || controller.is_failed() {
+            let _ = child.kill();
+            let _ = child.wait();
+            let _ = fs::remove_dir_all(new_dir);
+            return Err(OperationError::from_state(controller.state(), controller));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    };
+    let error = reader.join().unwrap_or_default();
+    match status.code() {
+        Some(0) => Ok(()),
+        Some(2) => Err(OperationError::from_kind(
+            OperationErrorType::PasswordRequired,
+            controller,
+        )),
+        _ if !error.is_empty() => Err(OperationError::from_err(error, controller)),
+        _ => Err(OperationError::from_err(status, controller)),
+    }
+}
+
+// From https://docs.rs/zip/latest/zip/read/struct.ZipArchive.html#method.extract""",
 )
 
 

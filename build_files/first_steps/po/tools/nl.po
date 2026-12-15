@@ -3342,3 +3342,17 @@ msgstr "Bestanden die je er vlak daarvoor op hebt gekopieerd, kunnen onvolledig 
 
 msgid "{} Volume"
 msgstr "Volume van {}"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Er ontbreekt een deel van dit archief. Zet alle delen in dezelfde map en probeer het opnieuw."
+
+msgid "This archive is damaged or incomplete."
+msgstr "Dit archief is beschadigd of onvolledig."
+
+msgid "There is not enough space on the disk."
+msgstr "Er is niet genoeg ruimte op de schijf."
+
+msgid "This archive could not be extracted."
+msgstr "Dit archief kon niet worden uitgepakt."

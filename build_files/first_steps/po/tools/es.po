@@ -3372,3 +3372,17 @@ msgstr "Los archivos copiados justo antes pueden estar incompletos. La próxima 
 
 msgid "{} Volume"
 msgstr "Volumen de {}"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Falta una parte de este archivo comprimido. Pon todas sus partes en la misma carpeta y vuelve a intentarlo."
+
+msgid "This archive is damaged or incomplete."
+msgstr "Este archivo comprimido está dañado o incompleto."
+
+msgid "There is not enough space on the disk."
+msgstr "No hay suficiente espacio en el disco."
+
+msgid "This archive could not be extracted."
+msgstr "No se ha podido extraer este archivo comprimido."

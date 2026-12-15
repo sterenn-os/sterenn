@@ -3369,3 +3369,17 @@ msgstr ""
 
 msgid "{} Volume"
 msgstr ""
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr ""
+
+msgid "This archive is damaged or incomplete."
+msgstr ""
+
+msgid "There is not enough space on the disk."
+msgstr ""
+
+msgid "This archive could not be extracted."
+msgstr ""
