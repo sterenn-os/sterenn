@@ -1,11 +1,8 @@
 // Sterenn Downloads: one extension for the browsers based on Firefox and on
-// Chrome. Three roles:
-// - a download that fails starts again by itself, as long as the browser
-//   can resume it (this one works without Sterenn OS);
-// - on Sterenn OS, a large file goes to the Downloads app's engine, which
-//   receives it in parts and resumes it after a cut, once the engine has
-//   checked that the site gives it the same file; otherwise nothing changes;
-// - every download shows in the Downloads app's list.
+// Chrome. A download that fails starts again by itself while the browser
+// can resume it (even without Sterenn OS). On Sterenn OS, a large file goes
+// to the Downloads app's engine once it checked that the site gives it the
+// same file in parts, and every download shows in the app's list.
 // Nothing from private windows, nothing from the pages (no content script,
 // no access to the sites), no cookies: the engine asks the site itself.
 // The engine is reached through the native messaging host
@@ -346,11 +343,15 @@ async function menus() {
   );
 }
 
-api.runtime.onInstalled.addListener(menus);
-api.runtime.onStartup.addListener(() => {
+// Saying hello at once tells the Downloads app that the browser is
+// connected
+function started() {
   menus();
   engine();
-});
+}
+
+api.runtime.onInstalled.addListener(started);
+api.runtime.onStartup.addListener(started);
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
   const link = info.linkUrl;

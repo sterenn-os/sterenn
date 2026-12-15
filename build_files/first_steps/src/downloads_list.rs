@@ -536,6 +536,8 @@ pub struct Browser {
     /// Where, in its own folder (~/.var/app/<id>), it looks for the
     /// programs its extensions may start (native messaging hosts)
     pub hosts: &'static [&'static str],
+    /// Our extension, signed for it, where the image installs it from
+    pub extension: &'static str,
 }
 
 /// The browsers connected so far. Ours comes with its extension (the
@@ -547,6 +549,7 @@ pub const BROWSERS: &[Browser] = &[Browser {
         ".mozilla/native-messaging-hosts",
         "config/mozilla/native-messaging-hosts",
     ],
+    extension: "/usr/share/sterenn/firefox/sterenn-downloads.xpi",
 }];
 
 pub fn browser(id: &str) -> Option<&'static Browser> {

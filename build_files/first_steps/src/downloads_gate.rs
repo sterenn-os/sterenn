@@ -1,16 +1,13 @@
 // The browsers' way in. A browser in a Flatpak sandbox can only start a
-// program inside it, and Flatpak shares one folder of the account's runtime
-// folder with each app ($XDG_RUNTIME_DIR/app/<id>). So:
-//   - at sign-in, `--browsers` puts the relay (sterenn-downloads-relay) in
-//     each browser's own folder, with the card that lets our extension
-//     alone start it (a native messaging host);
-//   - systemd keeps a socket in the shared folder of each browser
-//     (sterenn-downloads-browser@<id>.socket) and starts `--browser`, the
-//     gate, for each connection;
-//   - the gate knows the browser by the socket's place, never by what the
-//     browser says, opens its session on the engine's socket and turns the
-//     browser's messages (a length, then JSON) into lines and back.
-// Nothing is added to the browser's sandbox.
+// program inside it, and Flatpak shares one folder of the runtime folder
+// with each app ($XDG_RUNTIME_DIR/app/<id>). So `--browsers`, at sign-in,
+// puts the relay (sterenn-downloads-relay) in each browser's own folder with
+// the card that lets our extension alone start it (native messaging);
+// systemd keeps a socket in each browser's shared folder
+// (sterenn-downloads-browser@<id>.socket) and starts `--browser`, the gate,
+// for each connection. The gate knows the browser by the socket's place,
+// never by what it says, and turns its messages (a length, then JSON) into
+// the engine's lines and back. Nothing is added to the browser's sandbox.
 
 use crate::same_account;
 use serde_json::{Value, json};

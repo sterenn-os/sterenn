@@ -1,24 +1,15 @@
 #!/usr/bin/env python3
 """Downloads in Firefox, as a person meets them. Runs in the test virtual
-machine as the test user, once Firefox (Flatpak) has run once.
-
-Firefox starts headless on a profile of its own, receives the Sterenn
-Downloads extension for the session (unsigned: until Mozilla signs it,
-Firefox installs it only that way) and downloads from a small web server of
-the machine:
-- a small file, which Firefox keeps: its line shows in the Downloads list,
-  so the relay in Firefox's folder reached the engine from inside Firefox's
-  sandbox;
-- a file cut once on the way, which Firefox keeps: the extension resumes it,
-  and it arrives whole;
-- a large file, which the engine takes over: it arrives whole and once, with
-  nothing left of Firefox's own copy.
-Then the files, their lines and the profile go.
-
-Prints "all arrived" when all went right, else what went wrong.
+machine as the test user, once Firefox (Flatpak) ran once: Firefox starts
+headless on a profile of its own with the Sterenn Downloads extension for
+the session (unsigned), and downloads from a web server of the machine a
+small file (its line shows in the list: the relay reached the engine from
+Firefox's sandbox), a file cut on the way (the extension resumes it) and a
+large file (the engine takes it over: it arrives whole and once). Prints
+"all arrived", else what went wrong.
 
 Usage: vm-downloads-browser.py EXTENSION.xpi [FIREFOX COMMAND...]
-       (the command is Firefox's Flatpak by default)
+       (Firefox's Flatpak by default)
 """
 import base64
 import http.server

@@ -610,7 +610,8 @@ impl Engine {
                 None => return false,
             },
             "forget" => {
-                if state.is_unfinished() {
+                // A browser's own download goes on there: only its line goes
+                if state.is_unfinished() && !self.items[at].mirror {
                     return false;
                 }
                 let item = self.items.remove(at);

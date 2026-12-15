@@ -452,3 +452,30 @@ msgstr "GB"
 
 msgid "TB"
 msgstr "TB"
+
+msgid "Via {}"
+msgstr "W przeglądarce {}"
+
+msgid "Open {} to resume it."
+msgstr "Otwórz przeglądarkę {}, aby wznowić pobieranie."
+
+msgid "Started in"
+msgstr "Rozpoczęto w"
+
+msgid "Browsers"
+msgstr "Przeglądarki"
+
+msgid "Connected: its downloads show in this list."
+msgstr "Połączono: jej pobrane pliki są na tej liście."
+
+msgid "Open it once to connect it."
+msgstr "Otwórz ją raz, aby ją połączyć."
+
+msgid "Take over large downloads"
+msgstr "Przejmuj duże pobierania"
+
+msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
+msgstr "Włączone (zalecane): pliki powyżej 100 MB pobierają się tutaj w kilku częściach i wznawiają się po przerwie."
+
+msgid "Off: the browser keeps them. They still show in this list."
+msgstr "Wyłączone: zostają w przeglądarce. Nadal są na tej liście."

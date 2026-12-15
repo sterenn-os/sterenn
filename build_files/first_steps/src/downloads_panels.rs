@@ -97,6 +97,7 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
             "Off: it may go to sleep. Downloads resume when it wakes.",
             Message::Awake,
         ));
+    let browsers = browsers(app, settings.take);
     let finished = app
         .lines()
         .iter()
@@ -117,8 +118,9 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         ])
         .spacing(theme::spacing().space_s),
     );
-    let content = widget::column::with_capacity(2)
+    let content = widget::column::with_capacity(3)
         .spacing(theme::spacing().space_m)
+        .push_maybe(browsers)
         .push(how)
         .push(list);
     frame(
@@ -128,6 +130,59 @@ pub fn settings_page(app: &App) -> Element<'_, Message> {
         None,
         content.into(),
     )
+}
+
+/// The browsers that come with their extension, or that spoke to the
+/// engine: whether each is connected, and whether their large files come
+/// here
+fn browsers<'a>(app: &App, take: bool) -> Option<Element<'a, Message>> {
+    let seen = |id: &str| {
+        app.snapshot
+            .as_ref()
+            .is_some_and(|snapshot| snapshot.seen(id))
+    };
+    let shown: Vec<&list::Browser> = list::BROWSERS
+        .iter()
+        .filter(|browser| seen(browser.id) || std::path::Path::new(browser.extension).exists())
+        .collect();
+    if shown.is_empty() {
+        return None;
+    }
+    let mut section = settings::section().title(tr("Browsers"));
+    for browser in shown {
+        // Where it stands, as in Control Center: a green tick once connected
+        let (icon, words): (Element<'a, Message>, _) = if seen(browser.id) {
+            (
+                style::done_icon(24),
+                tr("Connected: its downloads show in this list."),
+            )
+        } else {
+            (
+                style::symbol("web-browser-symbolic", 24).into(),
+                tr("Open it once to connect it."),
+            )
+        };
+        section = section.add(
+            settings::item_row(vec![
+                icon,
+                widget::column::with_capacity(2)
+                    .spacing(2)
+                    .push(style::row_title(browser.name))
+                    .push(caption(words))
+                    .width(Length::Fill)
+                    .into(),
+            ])
+            .spacing(theme::spacing().space_s),
+        );
+    }
+    section = section.add(switch(
+        "Take over large downloads",
+        take,
+        "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
+        "Off: the browser keeps them. They still show in this list.",
+        Message::Take,
+    ));
+    Some(section.into())
 }
 
 /// A file's details, in COSMIC's side panel
@@ -153,6 +208,12 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
         facts = facts.add(fact("Arrived", arrived(app, item.ended)));
     }
     facts = facts.add(fact("From", item.site().to_owned()));
+    if !item.browser.is_empty() {
+        facts = facts.add(fact(
+            "Started in",
+            list::browser_name(&item.browser).to_owned(),
+        ));
+    }
     let folder = item
         .folder
         .file_name()

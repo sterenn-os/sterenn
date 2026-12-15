@@ -687,4 +687,16 @@ fn the_window_reaches_the_browser() {
         (act["id"].as_u64(), act["act"].as_str()),
         (Some(12), Some("pause"))
     );
+    // Firefox closed with it on its way: it stopped there, and its line
+    // may go
+    drop(browser);
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while shared.lock().browsers[FIREFOX].sessions > 0 {
+        assert!(Instant::now() < deadline, "the session did not end");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert_eq!(shared.lock().items[0].state, State::Paused);
+    assert!(!shared.lock().command("resume", id));
+    assert!(shared.lock().command("forget", id));
+    assert!(shared.lock().items.is_empty());
 }

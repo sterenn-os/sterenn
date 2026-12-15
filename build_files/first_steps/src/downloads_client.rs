@@ -21,6 +21,32 @@ pub struct Snapshot {
     pub total: u64,
     /// A parent allowed the app (false: nothing starts)
     pub allowed: bool,
+    pub browsers: Vec<Seen>,
+}
+
+/// A browser the engine heard from
+#[derive(Clone, Debug, Default)]
+pub struct Seen {
+    pub id: String,
+    /// When it last spoke (0: never)
+    pub seen: u64,
+    /// Its extension speaks to the engine now
+    pub open: bool,
+}
+
+impl Snapshot {
+    /// The browser's own downloads can be paused, resumed or stopped
+    pub fn reaches(&self, browser: &str) -> bool {
+        self.browsers
+            .iter()
+            .any(|seen| seen.id == browser && seen.open)
+    }
+
+    pub fn seen(&self, browser: &str) -> bool {
+        self.browsers
+            .iter()
+            .any(|seen| seen.id == browser && seen.seen > 0)
+    }
 }
 
 /// A line as the window shows it
@@ -71,6 +97,24 @@ impl Snapshot {
                 .get("allowed")
                 .and_then(Value::as_bool)
                 .unwrap_or(true),
+            browsers: value
+                .get("browsers")
+                .and_then(Value::as_array)
+                .map(|browsers| {
+                    browsers
+                        .iter()
+                        .map(|browser| Seen {
+                            id: browser
+                                .get("id")
+                                .and_then(Value::as_str)
+                                .unwrap_or("")
+                                .to_owned(),
+                            seen: browser.get("seen").and_then(Value::as_u64).unwrap_or(0),
+                            open: browser.get("open").and_then(Value::as_bool) == Some(true),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
         }
     }
 }

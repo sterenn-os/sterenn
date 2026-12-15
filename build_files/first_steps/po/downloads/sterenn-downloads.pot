@@ -450,3 +450,31 @@ msgstr ""
 
 msgid "TB"
 msgstr ""
+
+#. {} is a browser's name: it downloads the file itself ("Via Firefox")
+msgid "Via {}"
+msgstr ""
+
+msgid "Open {} to resume it."
+msgstr ""
+
+msgid "Started in"
+msgstr ""
+
+msgid "Browsers"
+msgstr ""
+
+msgid "Connected: its downloads show in this list."
+msgstr ""
+
+msgid "Open it once to connect it."
+msgstr ""
+
+msgid "Take over large downloads"
+msgstr ""
+
+msgid "On (recommended): files over 100 MB come here in several parts and resume after a cut."
+msgstr ""
+
+msgid "Off: the browser keeps them. They still show in this list."
+msgstr ""

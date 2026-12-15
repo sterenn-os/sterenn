@@ -1,18 +1,14 @@
 // A browser's session with the engine, opened by its gate
 // (downloads_gate.rs), which alone says which browser it is. A browser may
-// only hand over a file, tell how its own downloads go, and hear what the
-// window asks of them; the window's other requests are not for it.
-//
-// What the browser's extension says, one JSON object a line ("n" comes
-// back in the answer):
-//   hello: may large files come here? (hello, with take)
-//   take {id, link, name, folder, size}, or {link, menu}: the engine
-//     answers taken {ok} once it has the same file from the site; the
-//     browser then cancels its own and says released {id}, or untake {id}
-//     when it finished first
-//   mirror {items}: its downloads as they go; erased {ids}
-// What the engine says: act {id, act} (pause, resume, cancel), and a tick
-// every few seconds while files are on their way.
+// only hand over a file, tell how its own downloads go and hear what the
+// window asks of them. Its messages, one JSON object a line ("n" comes back
+// in the answer):
+//   hello (may large files come here?); take {id, link, name, folder, size}
+//     or {link, menu}, answered taken {ok} once the engine has the same file
+//     from the site, then released {id}, or untake {id} if it finished first;
+//   mirror {items} and erased {ids}: its own downloads.
+// The engine's: act {id, act} (pause, resume, cancel), and a tick every few
+// seconds while files are on their way.
 
 use crate::downloads_fetch::{self as fetch, Answer};
 use crate::downloads_files as files;
@@ -97,10 +93,21 @@ pub fn session(
         .unwrap_or_else(PoisonError::into_inner)
         .shutdown(Shutdown::Both);
     let mut engine = shared.lock();
-    if let Some(link) = engine.browsers.get_mut(id) {
+    let gone = engine.browsers.get_mut(id).is_some_and(|link| {
         link.sessions = link.sessions.saturating_sub(1);
         if link.sessions == 0 {
             link.acts.clear();
+        }
+        link.sessions == 0
+    });
+    // The browser closed with files on their way: they stopped there
+    if gone {
+        for item in engine.items.iter_mut() {
+            if item.mirror && item.browser == id && item.state == State::Running {
+                item.state = State::Paused;
+                item.speed = 0;
+                item.left = None;
+            }
         }
     }
     engine.changed();

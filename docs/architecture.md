@@ -380,8 +380,11 @@ browser's runtime folder (`$XDG_RUNTIME_DIR/app/<id>/sterenn-downloads.sock`),
 which only that sandbox and the account reach; systemd starts the gate
 there for each connection, which names the browser from the socket's
 place, never from what it says. A browser's request gets the same checks
-as the window's. Firefox only for now: the others once the stores have the
-extension (Mozilla's signature, the Chrome Web Store).
+as the window's. The window's lines of a browser's own downloads say so,
+and only that browser pauses, resumes or stops them; Settings shows a
+browser once the image has its extension, or once it spoke to the engine.
+Firefox only for now: the others once the stores have the extension
+(Mozilla's signature, the Chrome Web Store).
 
 | Piece | Runs as | Role |
 | --- | --- | --- |
