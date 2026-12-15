@@ -37,7 +37,7 @@ vm_reboot() {
     log "The virtual machine is back"
 }
 
-to_digest="$(skopeo inspect --format '{{.Digest}}' "docker://${TO}")"
+to_digest="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${TO}")"
 log "Pulling ${FROM}"
 sudo podman pull -q "${FROM}" >/dev/null
 from_digest="$(sudo podman image inspect --format '{{.Digest}}' "${FROM}")"
@@ -182,7 +182,7 @@ demo_journal after-update
 # the disk. The version it stages is then dropped and the system follows the
 # new image again, for the rest of the test.
 log "The updater of ${TO} downloads an image"
-from_now="$(skopeo inspect --format '{{.Digest}}' "docker://${FROM}")"
+from_now="$(skopeo inspect --retry-times 3 --format '{{.Digest}}' "docker://${FROM}")"
 vm "unshare --mount sh -c 'mount -o remount,rw /sysroot \
         && bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registry ${FROM}'" \
     || fail "bootc could not point the system at ${FROM}"

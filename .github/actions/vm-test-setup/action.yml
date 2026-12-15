@@ -16,5 +16,5 @@ runs:
           | sudo tee /etc/udev/rules.d/99-kvm4all.rules
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
-        sudo apt-get update
-        sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-modules-spice ovmf socat python3-pil tesseract-ocr
+        "${{ github.action_path }}/../../scripts/apt-install.sh" --no-install-recommends \
+          qemu-system-x86 qemu-system-modules-spice ovmf socat python3-pil tesseract-ocr
