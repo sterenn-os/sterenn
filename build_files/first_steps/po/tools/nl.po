@@ -1387,7 +1387,7 @@ msgid "Use at least one letter or digit."
 msgstr "Gebruik minstens één letter of cijfer."
 
 msgid "Could not switch user: the screen could not be locked. Lock it with Super + Escape, then choose Switch user."
-msgstr "Kon niet van gebruiker wisselen: het scherm kon niet worden vergrendeld. Vergrendel het met Super + Escape en kies dan Andere gebruiker."
+msgstr "Kon niet van gebruiker wisselen: het scherm kon niet worden vergrendeld. Vergrendel het met Super + Escape en kies dan Gebruiker wisselen."
 
 msgid "Open the guide"
 msgstr "De handleiding openen"
@@ -3227,3 +3227,57 @@ msgstr "Capsule van de dag"
 
 msgid "own|A picture of space each day you sign in."
 msgstr "Een ruimtefoto op elke dag dat je je aanmeldt."
+
+msgid "Switch user"
+msgstr "Gebruiker wisselen"
+
+msgid "This session stays open"
+msgstr "Deze sessie blijft open"
+
+msgid "Power off or restart…"
+msgstr "Uitschakelen of herstarten…"
+
+msgid "The computer asks you to confirm first"
+msgstr "De computer vraagt eerst om bevestiging"
+
+msgid "Log out…"
+msgstr "Afmelden…"
+
+msgid "Closes your apps and your session"
+msgstr "Sluit je apps en je sessie"
+
+msgid "Sleep"
+msgstr "Slaapstand"
+
+msgid "Ask for more time…"
+msgstr "Om meer tijd vragen…"
+
+msgid "A parent confirms with their code or password"
+msgstr "Een ouder bevestigt met de code of het wachtwoord"
+
+msgid "{} {} to choose, {} to open"
+msgstr "{} {} om te kiezen, {} om te openen"
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr "schermafbeelding, schermopname, screenshot, printscreen, foto van het scherm"
+
+msgid "lock, padlock, away"
+msgstr "vergrendelen, slot, hangslot, weg"
+
+msgid "switch user, other account, another person, change account"
+msgstr "gebruiker wisselen, ander account, andere persoon, account wisselen"
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr "uitschakelen, afsluiten, uitzetten, herstarten, opnieuw opstarten"
+
+msgid "log out, sign out, close the session"
+msgstr "afmelden, uitloggen, sessie sluiten"
+
+msgid "sleep, suspend, standby, pause"
+msgstr "slaapstand, sluimerstand, stand-by, pauze"
+
+msgid "shortcuts, keys, keyboard"
+msgstr "sneltoetsen, toetsen, toetsenbord"
+
+msgid "more time, screen time, extra time, ask"
+msgstr "meer tijd, schermtijd, extra tijd, vragen"

@@ -60,9 +60,9 @@ Om een app in het dock te houden, open je haar, klik je met rechts op haar picto
 **Werkbladen** zijn aparte bureaubladen, één per bezigheid: je werk op het ene, je games op een ander. [[Super]] + [[Ctrl]] + pijltoetsen gaan van het ene naar het volgende, en de derde knop van het paneel toont ze allemaal.
 
 ## Het snelmenu {#quick-menu}
-Druk overal op [[Super]] + [[Alt]] + [[Spatie]] en typ wat je wilt doen: ‘printer’, ‘wifi’, ‘back-up’… Het snelmenu vindt het juiste hulpmiddel of de juiste instelling. Druk nog eens op de sneltoets, of op [[Esc]], om het te sluiten.
+Druk overal op [[Super]] + [[Alt]] + [[Spatie]] en typ wat je wilt doen: ‘printer’, ‘wifi’, ‘back-up’… Het snelmenu vindt het juiste hulpmiddel of de juiste instelling, of zoekt in de handleiding: kies met de pijltjes en druk dan op [[Enter]]. Voordat je typt, biedt het aan wat mensen het vaakst doen, zoals van gebruiker wisselen of de computer uitschakelen. Druk nog eens op de sneltoets, of op [[Esc]], om het te sluiten.
 
-!shot quick-menu | Het snelmenu: een zoekveld, drie snelle acties met hun sneltoetsen, vijf hulpmiddelen zoals Bijwerken en Apps installeren, en Bedieningspaneel openen. | Het snelmenu.
+!shot quick-menu | Het snelmenu: een zoekveld, vier snelle acties zoals Het scherm vergrendelen en Gebruiker wisselen, vier hulpmiddelen zoals Apps installeren en Bijwerken, en Bedieningspaneel openen. | Het snelmenu.
 
 ## Sneltoetsen {#shortcuts}
 Druk op [[Super]] + [[F1]] om alle sneltoetsen op één pagina te zien. De handigste:

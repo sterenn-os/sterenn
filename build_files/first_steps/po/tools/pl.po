@@ -3246,3 +3246,57 @@ msgstr "Kapsuła dnia"
 
 msgid "own|A picture of space each day you sign in."
 msgstr "Zdjęcie kosmosu każdego dnia, gdy się logujesz."
+
+msgid "Switch user"
+msgstr "Przełącz użytkownika"
+
+msgid "This session stays open"
+msgstr "Ta sesja zostaje otwarta"
+
+msgid "Power off or restart…"
+msgstr "Wyłącz lub uruchom ponownie…"
+
+msgid "The computer asks you to confirm first"
+msgstr "Komputer najpierw poprosi o potwierdzenie"
+
+msgid "Log out…"
+msgstr "Wyloguj się…"
+
+msgid "Closes your apps and your session"
+msgstr "Zamyka twoje aplikacje i sesję"
+
+msgid "Sleep"
+msgstr "Uśpij"
+
+msgid "Ask for more time…"
+msgstr "Poproś o więcej czasu…"
+
+msgid "A parent confirms with their code or password"
+msgstr "Rodzic potwierdza swoim kodem lub hasłem"
+
+msgid "{} {} to choose, {} to open"
+msgstr "{} {} aby wybrać, {} aby otworzyć"
+
+msgid "screenshot, screen capture, print screen, picture of the screen"
+msgstr "zrzut ekranu, zrzut, print screen, zdjęcie ekranu"
+
+msgid "lock, padlock, away"
+msgstr "zablokuj, blokada, kłódka, odejdź"
+
+msgid "switch user, other account, another person, change account"
+msgstr "przełącz użytkownika, inne konto, inna osoba, zmień konto"
+
+msgid "power off, shut down, turn off, restart, reboot"
+msgstr "wyłącz, zamknij system, wyłączenie, uruchom ponownie, restart"
+
+msgid "log out, sign out, close the session"
+msgstr "wyloguj, wylogowanie, zamknij sesję"
+
+msgid "sleep, suspend, standby, pause"
+msgstr "uśpij, uśpienie, wstrzymaj, czuwanie"
+
+msgid "shortcuts, keys, keyboard"
+msgstr "skróty, klawisze, klawiatura"
+
+msgid "more time, screen time, extra time, ask"
+msgstr "więcej czasu, czas ekranowy, dodatkowy czas, poproś"

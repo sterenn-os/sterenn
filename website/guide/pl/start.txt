@@ -60,9 +60,9 @@ Aby zatrzymać aplikację w doku, otwórz ją, kliknij prawym przyciskiem jej ik
 **Obszary robocze** to osobne pulpity, jeden na każde zajęcie: praca na jednym, gry na innym. [[Super]] + [[Ctrl]] + strzałki przechodzą od jednego do następnego, a trzeci przycisk panelu pokazuje je wszystkie.
 
 ## Szybkie menu {#quick-menu}
-Naciśnij [[Super]] + [[Alt]] + [[Spacja]] w dowolnym miejscu i wpisz, co chcesz zrobić: „drukarka”, „wifi”, „kopia”… Szybkie menu znajdzie właściwe narzędzie lub ustawienie. Naciśnij skrót jeszcze raz albo [[Esc]], aby je zamknąć.
+Naciśnij [[Super]] + [[Alt]] + [[Spacja]] w dowolnym miejscu i wpisz, co chcesz zrobić: „drukarka”, „wifi”, „kopia”… Szybkie menu znajdzie właściwe narzędzie lub ustawienie albo przeszuka podręcznik: wybierz strzałkami, potem naciśnij [[Enter]]. Zanim zaczniesz pisać, proponuje to, co robi się najczęściej, na przykład przełączenie użytkownika albo wyłączenie komputera. Naciśnij skrót jeszcze raz albo [[Esc]], aby je zamknąć.
 
-!shot quick-menu | Szybkie menu: pole wyszukiwania, trzy szybkie czynności z ich skrótami, pięć narzędzi, takich jak Aktualizuj i Zainstaluj aplikacje, oraz Otwórz Centrum sterowania. | Szybkie menu.
+!shot quick-menu | Szybkie menu: pole wyszukiwania, cztery szybkie czynności, takie jak Zablokuj ekran i Przełącz użytkownika, cztery narzędzia, takie jak Zainstaluj aplikacje i Aktualizuj, oraz Otwórz Centrum sterowania. | Szybkie menu.
 
 ## Skróty klawiszowe {#shortcuts}
 Naciśnij [[Super]] + [[F1]], aby zobaczyć wszystkie skróty na jednej stronie. Najbardziej przydatne:

@@ -467,7 +467,7 @@ msgid "Lock the screen"
 msgstr "Het scherm vergrendelen"
 
 msgid "Switch user"
-msgstr "Andere gebruiker"
+msgstr "Gebruiker wisselen"
 
 msgid "Windows"
 msgstr "Vensters"
