@@ -19,12 +19,16 @@
     <description xml:lang="de">Den Jugendschutz öffnen oder ändern</description>
     <description xml:lang="es">Abrir o cambiar el control parental</description>
     <description xml:lang="it">Aprire o modificare il controllo parentale</description>
+    <description xml:lang="nl">Het ouderlijk toezicht openen of wijzigen</description>
+    <description xml:lang="pl">Otwórz lub zmień kontrolę rodzicielską</description>
     <description xml:lang="pt_BR">Abrir ou alterar o controle parental</description>
     <message>A parent's password is required to open or change the parental controls</message>
     <message xml:lang="fr">Le mot de passe d’un parent est nécessaire pour ouvrir ou modifier le contrôle parental</message>
     <message xml:lang="de">Zum Öffnen oder Ändern des Jugendschutzes ist das Passwort eines Elternteils erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un padre o una madre para abrir o cambiar el control parental</message>
     <message xml:lang="it">Serve la password di un genitore per aprire o modificare il controllo parentale</message>
+    <message xml:lang="nl">Het wachtwoord van een ouder is vereist om het ouderlijk toezicht te openen of te wijzigen</message>
+    <message xml:lang="pl">Wymagane jest hasło rodzica, aby otworzyć lub zmienić kontrolę rodzicielską</message>
     <message xml:lang="pt_BR">É necessária a senha de um responsável para abrir ou alterar o controle parental</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>
@@ -40,12 +44,16 @@
     <description xml:lang="de">Mehr Bildschirmzeit gewähren</description>
     <description xml:lang="es">Conceder más tiempo de pantalla</description>
     <description xml:lang="it">Concedere più tempo di utilizzo</description>
+    <description xml:lang="nl">Meer schermtijd geven</description>
+    <description xml:lang="pl">Daj więcej czasu ekranowego</description>
     <description xml:lang="pt_BR">Conceder mais tempo de tela</description>
     <message>A parent's password is required to give more screen time</message>
     <message xml:lang="fr">Le mot de passe d’un parent est nécessaire pour accorder plus de temps d’écran</message>
     <message xml:lang="de">Für mehr Bildschirmzeit ist das Passwort eines Elternteils erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un padre o una madre para conceder más tiempo de pantalla</message>
     <message xml:lang="it">Serve la password di un genitore per concedere più tempo di utilizzo</message>
+    <message xml:lang="nl">Het wachtwoord van een ouder is vereist om meer schermtijd te geven</message>
+    <message xml:lang="pl">Wymagane jest hasło rodzica, aby dać więcej czasu ekranowego</message>
     <message xml:lang="pt_BR">É necessária a senha de um responsável para conceder mais tempo de tela</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>
@@ -61,12 +69,16 @@
     <description xml:lang="de">Mehr Bildschirmzeit mit dem Elterncode gewähren</description>
     <description xml:lang="es">Conceder más tiempo de pantalla con el código parental</description>
     <description xml:lang="it">Concedere più tempo di utilizzo con il codice genitori</description>
+    <description xml:lang="nl">Meer schermtijd geven met de oudercode</description>
+    <description xml:lang="pl">Daj więcej czasu ekranowego za pomocą kodu rodzica</description>
     <description xml:lang="pt_BR">Conceder mais tempo de tela com o código dos responsáveis</description>
     <message>The parental code is required to give more screen time</message>
     <message xml:lang="fr">Le code parental est nécessaire pour accorder plus de temps d’écran</message>
     <message xml:lang="de">Für mehr Bildschirmzeit ist der Elterncode erforderlich</message>
     <message xml:lang="es">Se necesita el código parental para conceder más tiempo de pantalla</message>
     <message xml:lang="it">Serve il codice genitori per concedere più tempo di utilizzo</message>
+    <message xml:lang="nl">De oudercode is vereist om meer schermtijd te geven</message>
+    <message xml:lang="pl">Wymagany jest kod rodzica, aby dać więcej czasu ekranowego</message>
     <message xml:lang="pt_BR">É necessário o código dos responsáveis para conceder mais tempo de tela</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>
@@ -82,12 +94,16 @@
     <description xml:lang="de">Ein Elternteil um eine Website oder eine App bitten</description>
     <description xml:lang="es">Pedir un sitio o una aplicación a un padre o una madre</description>
     <description xml:lang="it">Chiedere un sito o un’app a un genitore</description>
+    <description xml:lang="nl">Een ouder om een website of app vragen</description>
+    <description xml:lang="pl">Poproś rodzica o stronę lub aplikację</description>
     <description xml:lang="pt_BR">Pedir um site ou um app a um responsável</description>
     <message>Asking a parent for a site or an app</message>
     <message xml:lang="fr">Demande d’un site ou d’une application à un parent</message>
     <message xml:lang="de">Ein Elternteil um eine Website oder eine App bitten</message>
     <message xml:lang="es">Pedir un sitio o una aplicación a un padre o una madre</message>
     <message xml:lang="it">Richiesta di un sito o di un’app a un genitore</message>
+    <message xml:lang="nl">Een ouder om een website of app vragen</message>
+    <message xml:lang="pl">Prośba do rodzica o stronę lub aplikację</message>
     <message xml:lang="pt_BR">Pedido de um site ou de um app a um responsável</message>
     <icon_name>sterenn-parental-controls</icon_name>
     <defaults>

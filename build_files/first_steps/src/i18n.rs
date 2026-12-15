@@ -72,6 +72,24 @@ pub const LANGUAGES: &[Language] = &[
         capital_nouns: false,
     },
     Language {
+        code: "nl",
+        site: "nl/",
+        plural: one_other,
+        forms: 2,
+        plural_forms: "nplurals=2; plural=(n != 1);",
+        small_days: true,
+        capital_nouns: false,
+    },
+    Language {
+        code: "pl",
+        site: "pl/",
+        plural: polish,
+        forms: 3,
+        plural_forms: "nplurals=3; plural=(n == 1 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2);",
+        small_days: true,
+        capital_nouns: false,
+    },
+    Language {
         code: "pt_BR",
         site: "pt-br/",
         // (0 estrelas: zero takes the plural, as its translations always
@@ -84,7 +102,7 @@ pub const LANGUAGES: &[Language] = &[
     },
 ];
 
-/// 1 apart (n != 1): English, German, Spanish, Italian, Brazilian
+/// 1 apart (n != 1): English, German, Spanish, Italian, Dutch, Brazilian
 /// Portuguese
 fn one_other(n: u64) -> usize {
     usize::from(n != 1)
@@ -95,6 +113,17 @@ fn zero_one_other(n: u64) -> usize {
     usize::from(n > 1)
 }
 
+/// Polish: 1 plik, 2-4 pliki (but 12-14 plików, 22 pliki), 5 plików
+fn polish(n: u64) -> usize {
+    if n == 1 {
+        0
+    } else if (2..=4).contains(&(n % 10)) && !(12..=14).contains(&(n % 100)) {
+        1
+    } else {
+        2
+    }
+}
+
 /// The PO files of a program's catalog, one per language of LANGUAGES
 macro_rules! catalog {
     ($dir:literal) => {
@@ -103,6 +132,8 @@ macro_rules! catalog {
             ("es", include_str!(concat!("../", $dir, "es.po"))),
             ("fr", include_str!(concat!("../", $dir, "fr.po"))),
             ("it", include_str!(concat!("../", $dir, "it.po"))),
+            ("nl", include_str!(concat!("../", $dir, "nl.po"))),
+            ("pl", include_str!(concat!("../", $dir, "pl.po"))),
             ("pt_BR", include_str!(concat!("../", $dir, "pt_BR.po"))),
         ]
     };
@@ -726,6 +757,10 @@ msgstr "Zamknij"
         };
         assert_eq!(forms("de"), [1, 0, 1, 1, 1, 1, 1, 1]);
         assert_eq!(forms("fr"), [0, 0, 1, 1, 1, 1, 1, 1]);
+        assert_eq!(forms("nl"), [1, 0, 1, 1, 1, 1, 1, 1]);
+        // 0 plików, 1 plik, 2 pliki, 5 plików, 11 plików, 21 plików, 22
+        // pliki, 112 plików
+        assert_eq!(forms("pl"), [2, 0, 1, 2, 2, 2, 1, 2]);
         assert_eq!(forms("pt_BR"), [1, 0, 1, 1, 1, 1, 1, 1]);
         for language in LANGUAGES {
             for n in 0..1000 {
@@ -746,6 +781,8 @@ msgstr "Zamknij"
         assert_eq!(code("de_CH.UTF-8@euro"), Some("de"));
         assert_eq!(code("it_IT"), Some("it"));
         assert_eq!(code("es_MX.UTF-8"), Some("es"));
+        assert_eq!(code("nl_BE.UTF-8"), Some("nl"));
+        assert_eq!(code("pl_PL.UTF-8"), Some("pl"));
         // The same language and region first, else another region of it
         assert_eq!(code("pt_BR.UTF-8"), Some("pt_BR"));
         assert_eq!(code("pt_PT.UTF-8"), Some("pt_BR"));

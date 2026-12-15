@@ -1,0 +1,305 @@
+# Input Remapper's texts in Dutch, which it has no translation for (version 2.2.1).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Input Remapper)
+msgid ""
+msgstr ""
+"Project-Id-Version: input-remapper\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "\nIf you mean to create a key or macro mapping go to the advanced input configuration and set a \"Trigger Threshold\" for "
+msgstr "\nAls je een toets- of macrotoewijzing wilt maken, ga dan naar de geavanceerde invoerinstellingen en stel een ‘Activeringsdrempel’ in voor "
+
+msgid "\nIf you mean to create an analog axis mapping go to the advanced input configuration and set an input to \"Use as Analog\"."
+msgstr "\nAls je een analoge-as-toewijzing wilt maken, ga dan naar de geavanceerde invoerinstellingen en zet een invoer op ‘Als analoog gebruiken’."
+
+msgid "\nThe input \"{}\" will be used as analog input."
+msgstr "\nDe invoer ‘{}’ wordt als analoge invoer gebruikt."
+
+msgid "\nThis will remove \"{}\" from the text input!"
+msgstr "\nHierdoor wordt ‘{}’ uit de tekstinvoer verwijderd!"
+
+msgid "\nYou need to record an analog input."
+msgstr "\nJe moet een analoge invoer opnemen."
+
+msgid " (recording ...)"
+msgstr " (opnemen …)"
+
+msgid "%d Mapping errors at \"%s\", hover for info"
+msgstr "%d toewijzingsfouten bij ‘%s’, wijs aan voor info"
+
+msgid ", CTRL + DEL to stop"
+msgstr ", Ctrl + Del om te stoppen"
+
+msgid "About"
+msgstr "Over"
+
+msgid "Activate this to load the preset next time the device connects, or when the user logs in"
+msgstr "Zet dit aan om de voorinstelling te laden wanneer het apparaat de volgende keer verbindt, of wanneer de gebruiker zich aanmeldt"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Add a mapping first"
+msgstr "Voeg eerst een toewijzing toe"
+
+msgid "Advanced"
+msgstr "Geavanceerd"
+
+msgid "Analog Axis"
+msgstr "Analoge as"
+
+msgid "Applied preset %s"
+msgstr "Voorinstelling %s toegepast"
+
+msgid "Apply"
+msgstr "Toepassen"
+
+msgid "Are you sure you want to delete the preset \"%s\"?"
+msgstr "Weet je zeker dat je de voorinstelling ‘%s’ wilt verwijderen?"
+
+msgid "Are you sure you want to delete this mapping?"
+msgstr "Weet je zeker dat je deze toewijzing wilt verwijderen?"
+
+msgid "Autoload"
+msgstr "Automatisch laden"
+
+msgid "Available output axes are affected by the Target setting."
+msgstr "De beschikbare uitvoerassen hangen af van de instelling ‘Doel’."
+
+msgid "Cannot apply empty preset file"
+msgstr "Een leeg voorinstellingsbestand kan niet worden toegepast"
+
+msgid "Change Mapping Name"
+msgstr "Naam van toewijzing wijzigen"
+
+msgid "Copy"
+msgstr "Kopiëren"
+
+msgid "Create a new preset"
+msgstr "Een nieuwe voorinstelling maken"
+
+msgid "Deadzone"
+msgstr "Dode zone"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "Delete this entry"
+msgstr "Dit item verwijderen"
+
+msgid "Delete this preset"
+msgstr "Deze voorinstelling verwijderen"
+
+msgid "Device Name"
+msgstr "Apparaatnaam"
+
+msgid "Devices"
+msgstr "Apparaten"
+
+msgid "Duplicate this preset"
+msgstr "Deze voorinstelling dupliceren"
+
+msgid "Editor"
+msgstr "Bewerker"
+
+msgid "Empty Mapping"
+msgstr "Lege toewijzing"
+
+msgid "Enter your output here"
+msgstr "Voer hier je uitvoer in"
+
+msgid "Event Specific"
+msgstr "Per gebeurtenis"
+
+msgid "Expo"
+msgstr "Expo"
+
+msgid "Failed to apply preset %s"
+msgstr "Voorinstelling %s kon niet worden toegepast"
+
+msgid "Gain"
+msgstr "Versterking"
+
+msgid "General"
+msgstr "Algemeen"
+
+msgid "Help"
+msgstr "Hulp"
+
+msgid "Input"
+msgstr "Invoer"
+
+msgid "Input Remapper"
+msgstr "Input Remapper"
+
+msgid "Input cutoff"
+msgstr "Invoergrens"
+
+msgid "Key or Macro"
+msgstr "Toets of macro"
+
+msgid "Map this input to an Analog Axis"
+msgstr "Deze invoer aan een analoge as toewijzen"
+
+msgid "New"
+msgstr "Nieuw"
+
+msgid "No Axis"
+msgstr "Geen as"
+
+msgid "Output"
+msgstr "Uitvoer"
+
+msgid "Output axis"
+msgstr "Uitvoeras"
+
+msgid "Permission denied!"
+msgstr "Toegang geweigerd!"
+
+msgid "Preset Name"
+msgstr "Naam van voorinstelling"
+
+msgid "Presets"
+msgstr "Voorinstellingen"
+
+msgid "Record"
+msgstr "Opnemen"
+
+msgid "Record a button of your device that should be remapped"
+msgstr "Een knop van je apparaat opnemen die een andere functie moet krijgen"
+
+msgid "Record input first"
+msgstr "Neem eerst een invoer op"
+
+msgid "Record the input first"
+msgstr "Neem eerst de invoer op"
+
+msgid "Release all inputs which are part of the combination before the mapping is injected"
+msgstr "Alle invoer van de combinatie loslaten voordat de toewijzing wordt geïnjecteerd"
+
+msgid "Release input"
+msgstr "Invoer loslaten"
+
+msgid "Release timeout"
+msgstr "Wachttijd voor loslaten"
+
+msgid "Remove the Analog Output Axis when specifying a macro or key output"
+msgstr "De analoge uitvoeras verwijderen bij het instellen van een macro- of toetsuitvoer"
+
+msgid "Remove the macro or key from the macro input field when specifying an analog output"
+msgstr "De macro of toets uit het macro-invoerveld verwijderen bij het instellen van een analoge uitvoer"
+
+msgid "Remove this input"
+msgstr "Deze invoer verwijderen"
+
+msgid "Rename"
+msgstr "Hernoemen"
+
+msgid "Save the entered name"
+msgstr "De ingevoerde naam opslaan"
+
+msgid "See <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/usage.md\">usage.md</a> online on github for comprehensive information.\n\nA \"key + key + ... + key\" syntax can be used to trigger key combinations. For example \"Control_L + a\".\n\nWriting \"disable\" as a mapping disables a key.\n\nMacros allow multiple characters to be written with a single key-press. Information about programming them is available online on github. See <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/macros.md\">macros.md</a> and <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/examples.md\">examples.md</a>"
+msgstr "Zie <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/usage.md\">usage.md</a> online op GitHub voor uitgebreide informatie.\n\nMet de schrijfwijze ‘toets + toets + … + toets’ activeer je toetscombinaties. Bijvoorbeeld ‘Control_L + a’.\n\nAls je ‘disable’ als toewijzing schrijft, wordt een toets uitgeschakeld.\n\nMet macro’s schrijf je meerdere tekens met één toetsaanslag. Hoe je ze programmeert, staat online op GitHub. Zie <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/macros.md\">macros.md</a> en <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/examples.md\">examples.md</a>"
+
+msgid "Shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "Shortcuts only work while keys are not being recorded and the gui is in focus."
+msgstr "Sneltoetsen werken alleen als er geen toetsen worden opgenomen en het venster de focus heeft."
+
+msgid "Start injecting. Don't hold down any keys while the injection starts"
+msgstr "Injecteren starten. Houd geen toetsen ingedrukt terwijl het injecteren start"
+
+msgid "Starting injection..."
+msgstr "Injecteren wordt gestart …"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Stopped the injection"
+msgstr "Injecteren gestopt"
+
+msgid "Stops the Injection for the selected device,\ngives your keys their original function back\nShortcut: ctrl + del"
+msgstr "Stopt het injecteren voor het gekozen apparaat,\nje toetsen krijgen hun oorspronkelijke functie terug\nSneltoets: Ctrl + Del"
+
+msgid "Target"
+msgstr "Doel"
+
+msgid "The Speed at which the Input is considered at maximum.\nOnly relevant when mapping relative inputs (e.g. mouse) to absolute outputs (e.g. gamepad)"
+msgstr "De snelheid waarbij de invoer als maximaal geldt.\nAlleen van belang bij het toewijzen van relatieve invoer (bijv. muis) aan absolute uitvoer (bijv. gamepad)"
+
+msgid "The input specifies a key or macro input, but no macro or key is programmed."
+msgstr "De invoer geeft een toets- of macro-invoer aan, maar er is geen macro of toets geprogrammeerd."
+
+msgid "The input specifies an analog axis, but no output axis is selected."
+msgstr "De invoer geeft een analoge as aan, maar er is geen uitvoeras gekozen."
+
+msgid "The type of device this mapping is emulating."
+msgstr "Het soort apparaat dat deze toewijzing nabootst."
+
+msgid "Trigger threshold"
+msgstr "Activeringsdrempel"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Usage"
+msgstr "Gebruik"
+
+msgid "Use \"Stop\" to stop before editing"
+msgstr "Gebruik ‘Stoppen’ om te stoppen voordat je iets bewerkt"
+
+msgid "Use as analog"
+msgstr "Als analoog gebruiken"
+
+msgid "Version unknown"
+msgstr "Versie onbekend"
+
+msgid "What should be written. For example KEY_A"
+msgstr "Wat er geschreven moet worden. Bijvoorbeeld KEY_A"
+
+msgid "You are about to change the mapping to analog."
+msgstr "Je staat op het punt de toewijzing analoog te maken."
+
+msgid "You can copy this text into the output"
+msgstr "Je kunt deze tekst naar de uitvoer kopiëren"
+
+msgid "You can find more information and report bugs at\n<a href=\"https://github.com/sezanzeb/input-remapper\">https://github.com/sezanzeb/input-remapper</a>"
+msgstr "Meer informatie en bugs melden:\n<a href=\"https://github.com/sezanzeb/input-remapper\">https://github.com/sezanzeb/input-remapper</a>"
+
+msgid "You need to add mappings first"
+msgstr "Voeg eerst toewijzingen toe"
+
+msgid "Your system might reinterpret combinations with those after they are injected, and by doing so break them."
+msgstr "Je systeem kan combinaties met deze toetsen na het injecteren anders opvatten en ze daardoor onbruikbaar maken."
+
+msgid "closes the application"
+msgstr "sluit de toepassing"
+
+msgid "ctrl + del"
+msgstr "Ctrl + Del"
+
+msgid "ctrl + q"
+msgstr "Ctrl + Q"
+
+msgid "ctrl + r"
+msgstr "Ctrl + R"
+
+msgid "ctrl, alt and shift may not combine properly"
+msgstr "Ctrl, Alt en Shift werken mogelijk niet goed samen"
+
+msgid "new preset"
+msgstr "nieuwe voorinstelling"
+
+msgid "no input configured"
+msgstr "geen invoer ingesteld"
+
+msgid "refreshes the device list"
+msgstr "vernieuwt de lijst met apparaten"
+
+msgid "stops the injection"
+msgstr "stopt het injecteren"

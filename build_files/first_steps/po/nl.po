@@ -1,0 +1,1672 @@
+# Dutch translation of the Sterenn OS tours
+# (build_files/first_steps/src/main.rs).
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Back"
+msgstr "Vorige"
+
+msgid "Next"
+msgstr "Volgende"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Later"
+msgstr "Later"
+
+msgid "“Later” closes the tour: it comes back once, at your next login."
+msgstr "‘Later’ sluit de rondleiding: ze komt één keer terug, bij je volgende aanmelding."
+
+msgid "“Later” closes the tour: it stays in your apps as “First steps”."
+msgstr "‘Later’ sluit de rondleiding: ze blijft bij je apps staan als ‘Eerste stappen’."
+
+msgid "Step {} of {}"
+msgstr "Stap {} van {}"
+
+msgid "Welcome to Sterenn OS"
+msgstr "Welkom bij Sterenn OS"
+
+msgid "Accessibility"
+msgstr "Toegankelijkheid"
+
+msgid "Screen reader: Super + Alt + S\nZoom: Super + = and Super + -"
+msgstr "Schermlezer: Super + Alt + S\nZoom: Super + = en Super + -"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "First steps"
+msgstr "Eerste stappen"
+
+msgid "Open COSMIC Store"
+msgstr "COSMIC Store openen"
+
+msgid "Protect your files"
+msgstr "Je bestanden beschermen"
+
+msgid "An automatic copy of your files, on a USB drive, your network or online."
+msgstr "Een automatische kopie van je bestanden, op een usb-stick, je netwerk of online."
+
+msgid "Tile your windows"
+msgstr "Je vensters tegelen"
+
+msgid "Turn tiling on or off"
+msgstr "Tegelen aan- of uitzetten"
+
+msgid "Sterenn OS guide"
+msgstr "Handleiding van Sterenn OS"
+
+msgid "This tour stays in your apps as “First steps”, next to “Keyboard shortcuts”."
+msgstr "Deze rondleiding blijft bij je apps staan als ‘Eerste stappen’, naast ‘Sneltoetsen’."
+
+msgid "Open"
+msgstr "Openen"
+
+msgid "Get started"
+msgstr "Aan de slag"
+
+msgid "A desktop for the whole family that stays out of your way and keeps itself up to date."
+msgstr "Een bureaublad voor het hele gezin dat je niet in de weg zit en zichzelf bijwerkt."
+
+msgid "Is this computer ready?"
+msgstr "Is deze computer klaar?"
+
+msgid "Sterenn OS runs from the USB drive, without touching your disk. Here is what it found."
+msgstr "Sterenn OS draait vanaf de usb-stick, zonder je schijf aan te raken. Dit is wat het vond."
+
+msgid "Wi-Fi"
+msgstr "Wifi"
+
+msgid "{}: works."
+msgstr "{}: werkt."
+
+msgid "Wi-Fi works."
+msgstr "Wifi werkt."
+
+msgid "{} has no free driver. Plug in a network cable, or a small USB Wi-Fi adapter: everything else works."
+msgstr "{} heeft geen vrij stuurprogramma. Sluit een netwerkkabel aan, of een kleine usb-wifi-adapter: al de rest werkt."
+
+msgid "{} was found but does not start. Its driver may need firmware that is missing."
+msgstr "{} is gevonden maar start niet. Het stuurprogramma heeft misschien firmware nodig die ontbreekt."
+
+msgid "No Wi-Fi card found. A network cable works."
+msgstr "Geen wifikaart gevonden. Een netwerkkabel werkt wel."
+
+msgid "Sound"
+msgstr "Geluid"
+
+msgid "Sound card found."
+msgstr "Geluidskaart gevonden."
+
+msgid "No sound card was recognized. USB or Bluetooth headphones may still work."
+msgstr "Geen geluidskaart herkend. Een usb- of bluetooth-hoofdtelefoon kan toch werken."
+
+msgid "Graphics card"
+msgstr "Videokaart"
+
+msgid "{}: the driver is already in the system."
+msgstr "{}: het stuurprogramma zit al in het systeem."
+
+msgid "{}: the NVIDIA driver is ready."
+msgstr "{}: het NVIDIA-stuurprogramma is klaar."
+
+msgid "{}. For games, switch to the NVIDIA edition after installing: one click in Control Center → NVIDIA driver."
+msgstr "{}. Voor games stap je na de installatie over op de NVIDIA-editie: één klik in Bedieningspaneel → NVIDIA-stuurprogramma."
+
+msgid "{}: no driver, the picture may be slow."
+msgstr "{}: geen stuurprogramma, het beeld kan traag zijn."
+
+msgid "Memory"
+msgstr "Geheugen"
+
+msgid "{} GB: too little, 4 GB is the minimum."
+msgstr "{} GB: te weinig, 4 GB is het minimum."
+
+msgid "{} GB: it works, but 8 GB are recommended for a browser with many tabs."
+msgstr "{} GB: het werkt, maar 8 GB is aangeraden voor een browser met veel tabbladen."
+
+msgid "{} GB of memory."
+msgstr "{} GB geheugen."
+
+msgid "Disk"
+msgstr "Schijf"
+
+msgid "No internal disk found. If this computer has one, its firmware may hide it: in its settings, set the storage mode to AHCI instead of RAID or Intel RST."
+msgstr "Geen interne schijf gevonden. Heeft deze computer er een, dan verbergt de firmware hem misschien: zet in de instellingen ervan de opslagmodus op AHCI in plaats van RAID of Intel RST."
+
+msgid "{} GB disk: too small, 40 GB is the minimum."
+msgstr "Schijf van {} GB: te klein, 40 GB is het minimum."
+
+msgid "{} GB disk: it works, but 64 GB are recommended for updates and your apps."
+msgstr "Schijf van {} GB: het werkt, maar 64 GB is aangeraden voor updates en je apps."
+
+msgid "{} GB disk, empty."
+msgstr "Schijf van {} GB, leeg."
+
+msgid "{} GB disk."
+msgstr "Schijf van {} GB."
+
+msgid "{} GB disk. Windows is on it: you can keep both."
+msgstr "Schijf van {} GB. Windows staat erop: je kunt beide houden."
+
+msgid "{} GB disk. Windows is on it, encrypted with BitLocker: before installing, turn BitLocker off in Windows, or at least write down its recovery key."
+msgstr "Schijf van {} GB. Windows staat erop, versleuteld met BitLocker: zet vóór de installatie BitLocker uit in Windows, of noteer op zijn minst de herstelsleutel."
+
+msgid "Could not be checked."
+msgstr "Kon niet worden gecontroleerd."
+
+msgid "Checking this computer…"
+msgstr "Deze computer controleren…"
+
+msgid "Test the sound"
+msgstr "Geluid testen"
+
+msgid "How to do it"
+msgstr "Hoe het moet"
+
+msgid "Copy the report"
+msgstr "Rapport kopiëren"
+
+msgid "Copied."
+msgstr "Gekopieerd."
+
+msgid "A printer or a game controller: plug it in to check it."
+msgstr "Een printer of een gamecontroller: sluit hem aan om hem te controleren."
+
+msgid "One thing to look at before installing"
+msgstr "Eén punt om te bekijken voor de installatie"
+
+msgid "{} thing to look at before installing"
+msgid_plural "{} things to look at before installing"
+msgstr[0] "{} punt om te bekijken voor de installatie"
+msgstr[1] "{} punten om te bekijken voor de installatie"
+
+msgid "Review"
+msgstr "Bekijken"
+
+msgid "Installation guide"
+msgstr "Installatiehandleiding"
+
+msgid "Keep Windows next to it, choose where to install, the NVIDIA key."
+msgstr "Windows ernaast houden, kiezen waar je installeert, de NVIDIA-sleutel."
+
+msgid "What you get"
+msgstr "Wat je krijgt"
+
+msgid "Automatic updates"
+msgstr "Automatische updates"
+
+msgid "Applied at the next restart. Going back takes one click."
+msgstr "Toegepast bij de volgende herstart. Teruggaan kost één klik."
+
+msgid "Parental controls"
+msgstr "Ouderlijk toezicht"
+
+msgid "Screen time, bedtime, a family web filter and the apps you allow."
+msgstr "Schermtijd, bedtijd, een webfilter voor het gezin en de apps die je toestaat."
+
+msgid "A guided tour"
+msgstr "Een rondleiding"
+
+msgid "Theme, everyday apps and your bearings from Windows or Mac."
+msgstr "Thema, apps voor elke dag en je vertrouwde plekjes uit Windows of Mac."
+
+msgid "Control Center"
+msgstr "Bedieningspaneel"
+
+msgid "Backups, printers, changing computers… all without a terminal."
+msgstr "Back-ups, printers, overstappen naar een andere computer… allemaal zonder terminal."
+
+msgid "Thousands of apps"
+msgstr "Duizenden apps"
+
+msgid "Firefox, Thunderbird and more are installed. COSMIC Store has the rest."
+msgstr "Firefox, Thunderbird en meer zijn geïnstalleerd. COSMIC Store heeft de rest."
+
+msgid "WhatsApp, Netflix, Gmail… in their own window, like an app."
+msgstr "WhatsApp, Netflix, Gmail… in een eigen venster, zoals een app."
+
+msgid "Firefox protects your privacy"
+msgstr "Firefox beschermt je privacy"
+
+msgid "Ad blocker built in, no telemetry, secure connections."
+msgstr "Ingebouwde adblocker, geen telemetrie, beveiligde verbindingen."
+
+msgid "Steam and Heroic in one click. Most Windows games run through Proton."
+msgstr "Steam en Heroic met één klik. De meeste Windows-games draaien via Proton."
+
+msgid "Tiled windows"
+msgstr "Getegelde vensters"
+
+msgid "Super + Y puts them side by side."
+msgstr "Super + Y zet ze naast elkaar."
+
+msgid "For Linux users"
+msgstr "Voor Linux-gebruikers"
+
+msgid "Fedora Atomic and COSMIC, like Bluefin. Homebrew, Distrobox and ujust."
+msgstr "Fedora Atomic en COSMIC, zoals Bluefin. Homebrew, Distrobox en ujust."
+
+msgid "Ready to install?"
+msgstr "Klaar om te installeren?"
+
+msgid "The installer copies Sterenn OS to your disk. After that, it updates itself in the background."
+msgstr "Het installatieprogramma kopieert Sterenn OS naar je schijf. Daarna werkt het zichzelf bij op de achtergrond."
+
+msgid "Install Sterenn OS"
+msgstr "Sterenn OS installeren"
+
+msgid "Keep trying"
+msgstr "Verder proberen"
+
+msgid "Installing your apps: {} of {}"
+msgstr "Je apps installeren: {} van {}"
+
+msgid "Theme"
+msgstr "Thema"
+
+msgid "Dark"
+msgstr "Donker"
+
+msgid "Light"
+msgstr "Licht"
+
+msgid "Wallpaper"
+msgstr "Schermachtergrond"
+
+msgid "Your picture"
+msgstr "Je afbeelding"
+
+msgid "Layout"
+msgstr "Indeling"
+
+msgid "Panel and dock: like the Mac. One bar at the bottom: like Windows."
+msgstr "Paneel en dock: zoals op de Mac. Eén balk onderaan: zoals op Windows."
+
+msgid "Panel and dock"
+msgstr "Paneel en dock"
+
+msgid "Bar at the bottom"
+msgstr "Balk onderaan"
+
+msgid "{}, current choice"
+msgstr "{}, huidige keuze"
+
+msgid "Development"
+msgstr "Ontwikkeling"
+
+msgid "Installing: {} of {}"
+msgstr "Installeren: {} van {}"
+
+msgid "No internet connection"
+msgstr "Geen internetverbinding"
+
+msgid "Apps and updates need it."
+msgstr "Apps en updates hebben die nodig."
+
+msgid "Network settings"
+msgstr "Netwerkinstellingen"
+
+msgid "NVIDIA graphics card"
+msgstr "NVIDIA-videokaart"
+
+msgid "The NVIDIA edition has its driver: about 4 GB to download, active from the next restart."
+msgstr "De NVIDIA-editie heeft het stuurprogramma: ongeveer 4 GB om te downloaden, actief vanaf de volgende herstart."
+
+msgid "Switch"
+msgstr "Overstappen"
+
+msgid "Downloading the NVIDIA edition… This can take a while."
+msgstr "De NVIDIA-editie downloaden… Dit kan even duren."
+
+msgid "The NVIDIA edition starts at the next restart."
+msgstr "De NVIDIA-editie start bij de volgende herstart."
+
+msgid "At the restart, a blue screen asks to enroll a key: choose Enroll MOK, Continue, Yes, then type the password sterennos (the keyboard is QWERTY there)."
+msgstr "Bij de herstart vraagt een blauw scherm om een sleutel in te schrijven: kies Enroll MOK, Continue, Yes en typ dan het wachtwoord sterennos (het toetsenbord is daar QWERTY)."
+
+msgid "Firmware updates are available"
+msgstr "Er zijn firmware-updates beschikbaar"
+
+msgid "Open Firmware"
+msgstr "Firmware openen"
+
+msgid "Take care of the battery"
+msgstr "Zorg voor de batterij"
+
+msgid "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer."
+msgstr "Stop met laden bij 80 % als de laptop aan de stekker blijft: de batterij gaat langer mee."
+
+msgid "{} thing to look at on this computer"
+msgid_plural "{} things to look at on this computer"
+msgstr[0] "{} punt om te bekijken op deze computer"
+msgstr[1] "{} punten om te bekijken op deze computer"
+
+msgid "Internet connection"
+msgstr "Internetverbinding"
+
+msgid "Firmware"
+msgstr "Firmware"
+
+msgid "Battery"
+msgstr "Batterij"
+
+msgid "Show"
+msgstr "Tonen"
+
+msgid "Screen scale"
+msgstr "Schermschaal"
+
+msgid "Text and windows too small or too big? Change the scale of the screen."
+msgstr "Tekst en vensters te klein of te groot? Verander de schaal van het scherm."
+
+msgid "Display settings"
+msgstr "Scherminstellingen"
+
+msgid "Try"
+msgstr "Proberen"
+
+msgid "Turn on"
+msgstr "Aanzetten"
+
+msgid "Turn off"
+msgstr "Uitzetten"
+
+msgid "“{}” does not install here"
+msgstr "‘{}’ installeert hier niet"
+
+msgid "This is a Windows program. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
+msgstr "Dit is een Windows-programma. Op Sterenn OS komen apps uit COSMIC Store: de meeste bekende apps staan erin, of een goed alternatief."
+
+msgid "This is a package for Debian and Ubuntu. On Sterenn OS, apps come from COSMIC Store: most well-known apps are there, or a good alternative."
+msgstr "Dit is een pakket voor Debian en Ubuntu. Op Sterenn OS komen apps uit COSMIC Store: de meeste bekende apps staan erin, of een goed alternatief."
+
+msgid "This is a package for Fedora. Sterenn OS’s system is a read-only image: apps come from COSMIC Store instead. Most well-known apps are there, or a good alternative."
+msgstr "Dit is een pakket voor Fedora. Het systeem van Sterenn OS is een alleen-lezen image: apps komen in plaats daarvan uit COSMIC Store. De meeste bekende apps staan erin, of een goed alternatief."
+
+msgid "Search for “{}” in COSMIC Store"
+msgstr "‘{}’ zoeken in COSMIC Store"
+
+msgid "A Windows program with no equivalent? Bottles, in COSMIC Store, runs some of them."
+msgstr "Een Windows-programma zonder tegenhanger? Bottles, in COSMIC Store, laat er een aantal draaien."
+
+msgid "Open with Bottles"
+msgstr "Openen met Bottles"
+
+msgid "See the equivalents of Windows programs"
+msgstr "De tegenhangers van Windows-programma’s bekijken"
+
+msgid "For advanced users: distrobox installs it in a container of another distribution."
+msgstr "Voor gevorderde gebruikers: distrobox installeert het in een container van een andere distributie."
+
+msgid "Keyboard shortcuts"
+msgstr "Sneltoetsen"
+
+msgid "Super is the key with the Windows logo on most keyboards."
+msgstr "Super is de toets met het Windows-logo op de meeste toetsenborden."
+
+msgid "Change them in Settings"
+msgstr "Ze wijzigen in Instellingen"
+
+msgid "Your bearings from Windows"
+msgstr "Je vertrouwde plekjes uit Windows"
+
+msgid "Your bearings from the Mac"
+msgstr "Je vertrouwde plekjes uit de Mac"
+
+msgid "Tablet, phone"
+msgstr "Tablet, telefoon"
+
+msgid "Or a first computer"
+msgstr "Of een eerste computer"
+
+msgid "Office"
+msgstr "Kantoor"
+
+msgid "Games"
+msgstr "Games"
+
+msgid "Open the launcher"
+msgstr "De starter openen"
+
+msgid "Press Super, type the name of an app, then Enter."
+msgstr "Druk op Super, typ de naam van een app en dan Enter."
+
+msgid "See all your apps"
+msgstr "Al je apps bekijken"
+
+msgid "Super + A"
+msgstr "Super + A"
+
+msgid "See your workspaces"
+msgstr "Je werkbladen bekijken"
+
+msgid "Super + W: one desktop per activity. Super + Ctrl + arrows goes from one to the next."
+msgstr "Super + W: één bureaublad per activiteit. Super + Ctrl + pijltjes gaat van het ene naar het andere."
+
+msgid "Windows side by side, without overlap. Super + Y turns it on or off."
+msgstr "Vensters naast elkaar, zonder overlap. Super + Y zet het aan of uit."
+
+msgid "Take a screenshot"
+msgstr "Een schermafbeelding maken"
+
+msgid "Super + Shift + S, or the Print Screen key"
+msgstr "Super + Shift + S, of de Print Screen-toets"
+
+msgid "Desktop"
+msgstr "Bureaublad"
+
+msgid "See your windows and workspaces"
+msgstr "Je vensters en werkbladen bekijken"
+
+msgid "Lock the screen"
+msgstr "Het scherm vergrendelen"
+
+msgid "Switch user"
+msgstr "Andere gebruiker"
+
+msgid "Windows"
+msgstr "Vensters"
+
+msgid "Go from one window to the next"
+msgstr "Van het ene venster naar het andere gaan"
+
+msgid "Close the window"
+msgstr "Het venster sluiten"
+
+msgid "Maximize the window"
+msgstr "Het venster maximaliseren"
+
+msgid "Workspaces"
+msgstr "Werkbladen"
+
+msgid "Go to a workspace"
+msgstr "Naar een werkblad gaan"
+
+msgid "Apps"
+msgstr "Apps"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "Files"
+msgstr "Bestanden"
+
+msgid "System monitor"
+msgstr "Systeemmonitor"
+
+msgid "Zoom in and out"
+msgstr "In- en uitzoomen"
+
+msgid "Your system is installed and ready. Where do you come from? The tour adapts to you."
+msgstr "Je systeem is geïnstalleerd en klaar. Waar kom je vandaan? De rondleiding past zich aan jou aan."
+
+msgid "Make it yours"
+msgstr "Maak het van jou"
+
+msgid "Your desktop"
+msgstr "Je bureaublad"
+
+msgid "Where your apps and settings are. Each button does the real thing."
+msgstr "Waar je apps en instellingen zijn. Elke knop doet het echt."
+
+msgid "All your apps"
+msgstr "Al je apps"
+
+msgid "The first button of the panel, at the top. Super + A opens it too."
+msgstr "De eerste knop van het paneel, bovenaan. Super + A opent hem ook."
+
+msgid "The first button of the bar, at the bottom left. Super + A opens it too."
+msgstr "De eerste knop van de balk, linksonder. Super + A opent hem ook."
+
+msgid "Search"
+msgstr "Zoeken"
+
+msgid "The button next to it, or the Super key (the one with the Windows logo): type the name of an app, then Enter."
+msgstr "De knop ernaast, of de Super-toets (die met het Windows-logo): typ de naam van een app en dan Enter."
+
+msgid "The Sterenn OS icon, first in the dock: updates, backups, printers and help."
+msgstr "Het Sterenn OS-pictogram, als eerste in het dock: updates, back-ups, printers en hulp."
+
+msgid "The Sterenn OS icon, first of the apps in the bar: updates, backups, printers and help."
+msgstr "Het Sterenn OS-pictogram, de eerste app in de balk: updates, back-ups, printers en hulp."
+
+msgid "Wi-Fi, sound and shutting down"
+msgstr "Wifi, geluid en afsluiten"
+
+msgid "On the right of the panel: click an icon to open its menu."
+msgstr "Rechts in het paneel: klik op een pictogram om het menu te openen."
+
+msgid "On the right of the bar: click an icon to open its menu."
+msgstr "Rechts in de balk: klik op een pictogram om het menu te openen."
+
+msgid "Thousands of other apps are in COSMIC Store."
+msgstr "Duizenden andere apps staan in COSMIC Store."
+
+msgid "Try it, it is safe"
+msgstr "Probeer het, het kan geen kwaad"
+
+msgid "Each button does the real thing."
+msgstr "Elke knop doet het echt."
+
+msgid "Bring your things"
+msgstr "Je spullen meenemen"
+
+msgid "Files from an old disk"
+msgstr "Bestanden van een oude schijf"
+
+msgid "Plug it in: it shows up in Files, on the left. A Windows partition of this computer too."
+msgstr "Sluit hem aan: hij verschijnt in Bestanden, links. Een Windows-partitie van deze computer ook."
+
+msgid "Open Files"
+msgstr "Bestanden openen"
+
+msgid "Photos from a phone"
+msgstr "Foto’s van een telefoon"
+
+msgid "Bookmarks and passwords"
+msgstr "Bladwijzers en wachtwoorden"
+
+msgid "Export them from your old browser (an HTML file for bookmarks, a CSV file for passwords), then import them in Firefox."
+msgstr "Exporteer ze uit je oude browser (een HTML-bestand voor bladwijzers, een CSV-bestand voor wachtwoorden) en importeer ze dan in Firefox."
+
+msgid "Open Firefox"
+msgstr "Firefox openen"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Thunderbird sets up your account with just your address and password."
+msgstr "Thunderbird stelt je account in met alleen je adres en wachtwoord."
+
+msgid "Open Thunderbird"
+msgstr "Thunderbird openen"
+
+msgid "Updates"
+msgstr "Updates"
+
+msgid "An app cannot see a folder or a USB drive?"
+msgstr "Ziet een app een map of usb-stick niet?"
+
+msgid "Apps run apart from the system and only see what they need. Flatseal gives them access to more."
+msgstr "Apps draaien los van het systeem en zien alleen wat ze nodig hebben. Flatseal geeft ze toegang tot meer."
+
+msgid "Open Flatseal"
+msgstr "Flatseal openen"
+
+msgid "You are ready"
+msgstr "Je bent klaar"
+
+msgid "Windows key → the Super key"
+msgstr "Windows-toets → de Super-toets"
+
+msgid "It opens the launcher, like the Start menu: type the name of an app"
+msgstr "Hij opent de starter, zoals het Startmenu: typ de naam van een app"
+
+msgid "Microsoft Store → COSMIC Store"
+msgstr "Microsoft Store → COSMIC Store"
+
+msgid "Apps install and update from there"
+msgstr "Apps worden daar geïnstalleerd en bijgewerkt"
+
+msgid "File Explorer → Files"
+msgstr "Verkenner → Bestanden"
+
+msgid "Super + E opens it, as on Windows"
+msgstr "Super + E opent het, zoals op Windows"
+
+msgid "Same as on Windows"
+msgstr "Hetzelfde als op Windows"
+
+msgid "Alt + Tab, Ctrl + C and Ctrl + V, Super + Shift + S for a screenshot, Ctrl + Shift + Esc for the task manager"
+msgstr "Alt + Tab, Ctrl + C en Ctrl + V, Super + Shift + S voor een schermafbeelding, Ctrl + Shift + Esc voor taakbeheer"
+
+msgid "Your bearings from the phone"
+msgstr "Je vertrouwde plekjes van de telefoon"
+
+msgid "App drawer → All your apps"
+msgstr "App-lade → Al je apps"
+
+msgid "The grid of all your apps: Super + A"
+msgstr "Het raster met al je apps: Super + A"
+
+msgid "Play Store, App Store → COSMIC Store"
+msgstr "Play Store, App Store → COSMIC Store"
+
+msgid "Recent apps → Super + W"
+msgstr "Recente apps → Super + W"
+
+msgid "Your open windows at a glance, to go from one to another"
+msgstr "Je open vensters in één oogopslag, om van het ene naar het andere te gaan"
+
+msgid "Gallery and files → Files"
+msgstr "Galerij en bestanden → Bestanden"
+
+msgid "Photos, documents and downloads, sorted in folders: Super + E"
+msgstr "Foto’s, documenten en downloads, in mappen gesorteerd: Super + E"
+
+msgid "Screenshot → Super + Shift + S"
+msgstr "Schermafbeelding → Super + Shift + S"
+
+msgid "Or the Print Screen key: the whole screen, a window or an area"
+msgstr "Of de Print Screen-toets: het hele scherm, een venster of een gebied"
+
+msgid "Closing an app → the cross of its window"
+msgstr "Een app sluiten → het kruisje van het venster"
+
+msgid "At the top right. On a computer, an app stays open until you close it."
+msgstr "Rechtsboven. Op een computer blijft een app open tot je hem sluit."
+
+msgid "Command key → Ctrl, most of the time"
+msgstr "Command-toets → meestal Ctrl"
+
+msgid "Copy, paste, save: Ctrl + C, Ctrl + V, Ctrl + S"
+msgstr "Kopiëren, plakken, opslaan: Ctrl + C, Ctrl + V, Ctrl + S"
+
+msgid "Spotlight → the Super key"
+msgstr "Spotlight → de Super-toets"
+
+msgid "Super opens the launcher: type the name of an app"
+msgstr "Super opent de starter: typ de naam van een app"
+
+msgid "App Store → COSMIC Store"
+msgstr "App Store → COSMIC Store"
+
+msgid "Finder → Files"
+msgstr "Finder → Bestanden"
+
+msgid "Super + E opens it"
+msgstr "Super + E opent het"
+
+msgid "Mission Control → Super + W"
+msgstr "Mission Control → Super + W"
+
+msgid "Your windows and workspaces at a glance"
+msgstr "Je vensters en werkbladen in één oogopslag"
+
+msgid "Chosen: {}"
+msgstr "Gekozen: {}"
+
+msgid "Install and continue"
+msgstr "Installeren en doorgaan"
+
+msgid "Containers"
+msgstr "Containers"
+
+msgid "Code editors"
+msgstr "Code-editors"
+
+msgid "In the terminal"
+msgstr "In de terminal"
+
+msgid "Other tools"
+msgstr "Andere hulpmiddelen"
+
+msgid "Homebrew is still being set up: the code editors and terminal tools can be chosen in a few minutes."
+msgstr "Homebrew wordt nog ingesteld: de code-editors en terminalhulpmiddelen kun je over een paar minuten kiezen."
+
+msgid "Videos and streaming"
+msgstr "Video en streaming"
+
+msgid "What is different here"
+msgstr "Wat hier anders is"
+
+msgid "Another Linux, with its own habits, and an app for each of them."
+msgstr "Een andere Linux, met eigen gewoonten, en een app voor elk ervan."
+
+msgid "The system is an image"
+msgstr "Het systeem is een image"
+
+msgid "Signed and read-only, it updates as a whole: no dnf on the system, and the previous version is one click away."
+msgstr "Ondertekend en alleen-lezen, het wordt als geheel bijgewerkt: geen dnf op het systeem, en de vorige versie is één klik verwijderd."
+
+msgid "Apps → COSMIC Store"
+msgstr "Apps → COSMIC Store"
+
+msgid "Flatpak apps from Flathub, kept apart from the system"
+msgstr "Flatpak-apps van Flathub, los van het systeem gehouden"
+
+msgid "Packages from other distributions → DistroShelf"
+msgstr "Pakketten van andere distributies → DistroShelf"
+
+msgid "Arch, Debian, Ubuntu… in a container that shares your home folder, set up in a few clicks"
+msgstr "Arch, Debian, Ubuntu… in een container die je persoonlijke map deelt, in een paar klikken ingesteld"
+
+msgid "Open DistroShelf"
+msgstr "DistroShelf openen"
+
+msgid "If you like the terminal"
+msgstr "Als je van de terminal houdt"
+
+msgid "ujust lists the system’s recipes, brew installs command line tools: the guide has them all."
+msgstr "ujust toont de recepten van het systeem, brew installeert opdrachtregelhulpmiddelen: de handleiding beschrijft ze allemaal."
+
+msgid "“{}” did not work"
+msgstr "‘{}’ is niet gelukt"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Geen internetverbinding. Maak verbinding met een netwerk en probeer het opnieuw. Er is niets gewijzigd."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en probeer het opnieuw."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Report the problem"
+msgstr "Het probleem melden"
+
+msgid "Technical details"
+msgstr "Technische details"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+
+msgid "Open the report"
+msgstr "Het rapport openen"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Only on this computer"
+msgstr "Alleen op deze computer"
+
+msgid "Linux and you"
+msgstr "Linux en jij"
+
+msgid "I am new to it"
+msgstr "Het is nieuw voor me"
+
+msgid "I know it well"
+msgstr "Ik ken het goed"
+
+msgid "I know it well: a shorter tour, in three steps."
+msgstr "Ik ken het goed: een kortere rondleiding, in drie stappen."
+
+msgid "Passwords"
+msgstr "Wachtwoorden"
+
+msgid "Installed: {}"
+msgstr "Geïnstalleerd: {}"
+
+msgid "Recommended"
+msgstr "Aanbevolen"
+
+msgid "Recommended: the most used on Linux."
+msgstr "Aanbevolen: het meest gebruikt op Linux."
+
+msgid "Everything updates by itself"
+msgstr "Alles werkt zichzelf bij"
+
+msgid "Your look is set."
+msgstr "Je uiterlijk is ingesteld."
+
+msgid "Your apps are installing: {} of {}."
+msgstr "Je apps worden geïnstalleerd: {} van {}."
+
+msgid "Your apps are installed."
+msgstr "Je apps zijn geïnstalleerd."
+
+msgid "Updates happen in the background and apply at the next restart."
+msgstr "Updates gebeuren op de achtergrond en worden toegepast bij de volgende herstart."
+
+msgid "An account for each person. For the children: screen time, allowed sites and apps."
+msgstr "Een account voor iedereen. Voor de kinderen: schermtijd, toegestane sites en apps."
+
+msgid "Set up"
+msgstr "Instellen"
+
+msgid "Files, photos from a phone, bookmarks and email from before"
+msgstr "Bestanden, foto’s van een telefoon, bladwijzers en e-mail van vroeger"
+
+msgid "Show me how"
+msgstr "Laat zien hoe"
+
+msgid "Your apps"
+msgstr "Je apps"
+
+msgid "What is done, and what is left for when you want."
+msgstr "Wat klaar is, en wat er nog overblijft voor wanneer je wilt."
+
+msgid "What changes, and what stays the same. Try it, it is safe."
+msgstr "Wat er verandert, en wat hetzelfde blijft. Probeer het, het kan geen kwaad."
+
+msgid "Task View → Super + W"
+msgstr "Taakweergave → Super + W"
+
+msgid "The essentials"
+msgstr "Het belangrijkste"
+
+msgid "What is different here, and your tools."
+msgstr "Wat hier anders is, en je hulpmiddelen."
+
+msgid "From another Sterenn OS computer"
+msgstr "Vanaf een andere Sterenn OS-computer"
+
+msgid "Your settings and the list of your apps, with the file saved there in Control Center → Change computers."
+msgstr "Je instellingen en de lijst van je apps, met het bestand dat daar is opgeslagen via Bedieningspaneel → Van computer wisselen."
+
+msgid "Restore…"
+msgstr "Terugzetten…"
+
+msgid "Ticked and gray: already installed."
+msgstr "Aangevinkt en grijs: al geïnstalleerd."
+
+msgid "Homebrew is not set up yet: only the apps from Flathub can be installed now."
+msgstr "Homebrew is nog niet ingesteld: alleen apps van Flathub kunnen nu worden geïnstalleerd."
+
+msgid "LibreOffice, OnlyOffice…"
+msgstr "LibreOffice, OnlyOffice…"
+
+msgid "Your office apps are ready."
+msgstr "Je kantoorapps zijn klaar."
+
+msgid "LibreOffice and OnlyOffice open and save Word, Excel and PowerPoint files."
+msgstr "LibreOffice en OnlyOffice openen en bewaren Word-, Excel- en PowerPoint-bestanden."
+
+msgid "Office suites"
+msgstr "Kantoorpakketten"
+
+msgid "PDF files"
+msgstr "PDF-bestanden"
+
+msgid "Your messaging apps are ready."
+msgstr "Je berichtenapps zijn klaar."
+
+msgid "Messaging"
+msgstr "Berichten"
+
+msgid "Video calls"
+msgstr "Videobellen"
+
+msgid "Bitwarden, Secrets, KeePassXC"
+msgstr "Bitwarden, Secrets, KeePassXC"
+
+msgid "Your password manager is ready."
+msgstr "Je wachtwoordbeheerder is klaar."
+
+msgid "Bitwarden: a free account, on this computer, your phone and in Firefox. Secrets and KeePassXC: an encrypted file, no account."
+msgstr "Bitwarden: een gratis account, op deze computer, je telefoon en in Firefox. Secrets en KeePassXC: een versleuteld bestand, geen account."
+
+msgid "Synced with your phone"
+msgstr "Gesynchroniseerd met je telefoon"
+
+msgid "Graphics and photos"
+msgstr "Grafisch en foto"
+
+msgid "GIMP, Inkscape, Krita, darktable…"
+msgstr "GIMP, Inkscape, Krita, darktable…"
+
+msgid "Your graphics apps are ready."
+msgstr "Je grafische apps zijn klaar."
+
+msgid "Drawing and editing"
+msgstr "Tekenen en bewerken"
+
+msgid "Photos"
+msgstr "Foto’s"
+
+msgid "And also"
+msgstr "En ook"
+
+msgid "OBS Studio, Kdenlive, Audacity…"
+msgstr "OBS Studio, Kdenlive, Audacity…"
+
+msgid "Your video apps are ready."
+msgstr "Je video-apps zijn klaar."
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Steam, Heroic, GeForce NOW…"
+msgstr "Steam, Heroic, GeForce NOW…"
+
+msgid "Your game apps are ready."
+msgstr "Je game-apps zijn klaar."
+
+msgid "Removing an app keeps your games and saves. Fortnite: with GeForce NOW."
+msgstr "Een app verwijderen bewaart je games en voortgang. Fortnite: met GeForce NOW."
+
+msgid "Stores"
+msgstr "Winkels"
+
+msgid "Cloud gaming"
+msgstr "Cloudgaming"
+
+msgid "Windows games"
+msgstr "Windows-games"
+
+msgid "School and science"
+msgstr "School en wetenschap"
+
+msgid "GCompris, Stellarium, GeoGebra…"
+msgstr "GCompris, Stellarium, GeoGebra…"
+
+msgid "Your school apps are ready."
+msgstr "Je school-apps zijn klaar."
+
+msgid "For children"
+msgstr "Voor kinderen"
+
+msgid "Science"
+msgstr "Wetenschap"
+
+msgid "Studying"
+msgstr "Studeren"
+
+msgid "VS Code, Docker, Zed, Neovim…"
+msgstr "VS Code, Docker, Zed, Neovim…"
+
+msgid "The developer tools are ready."
+msgstr "De ontwikkelhulpmiddelen zijn klaar."
+
+msgid "Lima: ujust install-dev-tools, in a terminal."
+msgstr "Lima: ujust install-dev-tools, in een terminal."
+
+msgid "Open what concerns you and tick the apps you want, all free. Nothing installs without your OK."
+msgstr "Open wat je aangaat en vink de apps aan die je wilt, allemaal gratis. Niets wordt geïnstalleerd zonder je akkoord."
+
+msgid "These keyboard shortcuts"
+msgstr "Deze sneltoetsen"
+
+msgid "Let the window float"
+msgstr "Het venster laten zweven"
+
+msgid "Go to a nearby window"
+msgstr "Naar een venster ernaast gaan"
+
+msgid "Move the window"
+msgstr "Het venster verplaatsen"
+
+msgid "Move the window there"
+msgstr "Het venster daarheen verplaatsen"
+
+msgid "Next or previous workspace"
+msgstr "Volgend of vorig werkblad"
+
+msgid "Web browser"
+msgstr "Webbrowser"
+
+msgid "Screen reader"
+msgstr "Schermlezer"
+
+msgid "Escape closes this window."
+msgstr "Escape sluit dit venster."
+
+msgid "Shift"
+msgstr "Shift"
+
+msgid "Ctrl"
+msgstr "Ctrl"
+
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Space"
+msgstr "Spatie"
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"
+
+msgid "Quick menu"
+msgstr "Snelmenu"
+
+msgid "Email, chat and video calls"
+msgstr "E-mail, chat en videobellen"
+
+msgid "Thunderbird, Signal, Telegram…"
+msgstr "Thunderbird, Signal, Telegram…"
+
+msgid "Evolution: for an Outlook or Exchange account from work, calendar included."
+msgstr "Evolution: voor een Outlook- of Exchange-account van het werk, agenda inbegrepen."
+
+msgid "Browsers"
+msgstr "Browsers"
+
+msgid "Chrome, Edge, Brave, Vivaldi…"
+msgstr "Chrome, Edge, Brave, Vivaldi…"
+
+msgid "Your browsers are ready."
+msgstr "Je browsers zijn klaar."
+
+msgid "Links open in Firefox. To change that: Settings → Applications → Default applications."
+msgstr "Links openen in Firefox. Dat wijzigen: Instellingen → Toepassingen → Standaardtoepassingen."
+
+msgid "Best known"
+msgstr "Bekendste"
+
+msgid "Web apps"
+msgstr "Webapps"
+
+msgid "WhatsApp, Netflix, Gmail…"
+msgstr "WhatsApp, Netflix, Gmail…"
+
+msgid "Who uses this computer?"
+msgstr "Wie gebruikt deze computer?"
+
+msgid "Every shortcut: Super + F1."
+msgstr "Alle sneltoetsen: Super + F1."
+
+msgid "Snap → tiling"
+msgstr "Snap → tegelen"
+
+msgid "Split View → tiling"
+msgstr "Split View → tegelen"
+
+msgid "Super + Y puts your windows side by side, without overlap. Off to start with."
+msgstr "Super + Y zet je vensters naast elkaar, zonder overlap. Staat eerst uit."
+
+msgid "Automatic tiling"
+msgstr "Automatisch tegelen"
+
+msgid "Like i3 or Hyprland, with nothing to install: Super + Y. Off to start with."
+msgstr "Zoals i3 of Hyprland, zonder iets te installeren: Super + Y. Staat eerst uit."
+
+msgid "Automatic tiling: Super + Y. Every shortcut: Super + F1."
+msgstr "Automatisch tegelen: Super + Y. Alle sneltoetsen: Super + F1."
+
+# A child's first steps tour (tour_child.rs), said to the child
+msgid "Welcome, {}"
+msgstr "Welkom, {}"
+
+msgid "This computer is ready for you. Start by choosing your picture and your wallpaper."
+msgstr "Deze computer is klaar voor jou. Kies eerst je afbeelding en je schermachtergrond."
+
+msgid "Your rules"
+msgstr "Jouw regels"
+
+msgid "Your parents set up this computer for you. Here is what changes."
+msgstr "Je ouders hebben deze computer voor jou ingesteld. Dit is wat er verandert."
+
+msgid "Apps for you"
+msgstr "Apps voor jou"
+
+msgid "All of your apps"
+msgstr "Al je apps"
+
+msgid "The first button at the top of the screen shows them all."
+msgstr "De eerste knop bovenaan het scherm toont ze allemaal."
+
+msgid "The first button at the bottom of the screen shows them all."
+msgstr "De eerste knop onderaan het scherm toont ze allemaal."
+
+msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
+msgstr "Mis je er een? Vraag het een ouder. Wil je later je afbeelding veranderen, open dan opnieuw ‘Eerste stappen’."
+
+msgid "Here is what you can use on this computer."
+msgstr "Dit kun je gebruiken op deze computer."
+
+msgid "Your own picture"
+msgstr "Je eigen afbeelding"
+
+msgid "Your wallpaper"
+msgstr "Je schermachtergrond"
+
+msgid "{} a day"
+msgstr "{} per dag"
+
+msgid "{} a day, {} at the weekend"
+msgstr "{} per dag, {} in het weekend"
+
+msgid "{} today"
+msgstr "{} vandaag"
+
+msgid "The other days: between {} and {}."
+msgstr "De andere dagen: tussen {} en {}."
+
+msgid "The other days: {}."
+msgstr "De andere dagen: {}."
+
+msgid "Only the time spent in front of the screen counts."
+msgstr "Alleen de tijd voor het scherm telt."
+
+msgid "Today, you have {} left."
+msgstr "Vandaag heb je nog {}."
+
+msgid "No computer from {} to {}"
+msgstr "Geen computer van {} tot {}"
+
+msgid "Your session closes by itself. Remember to save your work before."
+msgstr "Je sessie sluit vanzelf. Vergeet niet eerst je werk op te slaan."
+
+msgid "Need more time?"
+msgstr "Meer tijd nodig?"
+
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with their password."
+msgstr "Een bericht waarschuwt je 10, 5 en 1 minuut voor het einde. Vraag het dan een ouder: die bevestigt met zijn of haar wachtwoord."
+
+msgid "A message warns you 10, 5 and 1 minute before the end. Then ask a parent: they confirm with the parental code or their password."
+msgstr "Een bericht waarschuwt je 10, 5 en 1 minuut voor het einde. Vraag het dan een ouder: die bevestigt met de oudercode of het eigen wachtwoord."
+
+msgid "See how"
+msgstr "Bekijk hoe"
+
+msgid "Protected internet"
+msgstr "Beschermd internet"
+
+msgid "Some sites do not open. A useful site is blocked? Tell a parent."
+msgstr "Sommige sites gaan niet open. Is een nuttige site geblokkeerd? Zeg het tegen een ouder."
+
+msgid "Only the sites your parents chose open. You need another one? Tell a parent."
+msgstr "Alleen de sites die je ouders kozen gaan open. Heb je een andere nodig? Zeg het tegen een ouder."
+
+msgid "{h} h {m} min"
+msgstr "{h} u {m} min"
+
+msgid "{h} h"
+msgstr "{h} u"
+
+msgid "{m} min"
+msgstr "{m} min"
+
+msgid "Go on the internet"
+msgstr "Op internet gaan"
+
+msgid "Your documents and pictures"
+msgstr "Je documenten en afbeeldingen"
+
+msgid "Make your own games"
+msgstr "Je eigen games maken"
+
+msgid "Play to learn"
+msgstr "Spelend leren"
+
+msgid "Draw"
+msgstr "Tekenen"
+
+msgid "Write, calculate, present"
+msgstr "Schrijven, rekenen, presenteren"
+
+msgid "Learn to type"
+msgstr "Leren typen"
+
+msgid "Play with numbers"
+msgstr "Spelen met getallen"
+
+msgid "Race with Tux"
+msgstr "Racen met Tux"
+
+msgid "An encyclopedia without internet"
+msgstr "Een encyclopedie zonder internet"
+
+msgid "Look at the stars"
+msgstr "Naar de sterren kijken"
+
+msgid "Draw and touch up pictures"
+msgstr "Afbeeldingen tekenen en bewerken"
+
+msgid "Take pictures"
+msgstr "Foto’s maken"
+
+msgid "Calculate"
+msgstr "Rekenen"
+
+# The welcome page's Display row (tour_view.rs, display_size.rs)
+msgid "Display"
+msgstr "Weergave"
+
+msgid "Large: the text, the pointer and the windows get bigger at once."
+msgstr "Groot: de tekst, de aanwijzer en de vensters worden in één keer groter."
+
+msgid "Normal"
+msgstr "Normaal"
+
+msgid "Large"
+msgstr "Groot"
+
+# The child's tour: a screen time for each day, a later bedtime on Friday and Saturday
+msgid "On Friday and Saturday evenings, from {}."
+msgstr "Op vrijdag- en zaterdagavond, vanaf {}."
+
+msgid "Not on Friday and Saturday evenings."
+msgstr "Niet op vrijdag- en zaterdagavond."
+
+msgid "Only on Friday and Saturday evenings."
+msgstr "Alleen op vrijdag- en zaterdagavond."
+
+# A child's first steps tour (tour_child.rs): the apps for school once the screen time is used up
+msgid "Then, for school, you can still use {} until bedtime."
+msgstr "Daarna kun je voor school nog {} gebruiken tot bedtijd."
+
+msgid "Then, for school, you can still use {}."
+msgstr "Daarna kun je voor school nog {} gebruiken."
+
+msgid "{first} and {last}"
+msgstr "{first} en {last}"
+
+msgid "The disc at the top of the screen"
+msgstr "De schijf bovenaan het scherm"
+
+msgid "The disc at the bottom of the screen"
+msgstr "De schijf onderaan het scherm"
+
+msgid "It empties during the day. Click it to see how much time you have left."
+msgstr "Hij loopt leeg tijdens de dag. Klik erop om te zien hoeveel tijd je nog hebt."
+
+# The child's rules, with only a warning once the screen time is used up (tour_child.rs)
+msgid "Then, your session stays open until bedtime, and your parents see the extra time."
+msgstr "Daarna blijft je sessie open tot bedtijd, en je ouders zien de extra tijd."
+
+msgid "Then, your session stays open, and your parents see the extra time."
+msgstr "Daarna blijft je sessie open, en je ouders zien de extra tijd."
+
+# Your phone (tools_phone.rs)
+msgid "Android or iPhone, with or without a cable: Control Center shows you how."
+msgstr "Android of iPhone, met of zonder kabel: Bedieningspaneel laat je zien hoe."
+
+msgid "Get the photos"
+msgstr "De foto’s ophalen"
+
+msgid "Text, spreadsheets, slides"
+msgstr "Tekst, rekenbladen, dia’s"
+
+msgid "Looks like Microsoft Office"
+msgstr "Lijkt op Microsoft Office"
+
+msgid "Merge and sort PDF pages"
+msgstr "PDF’s bundelen en ordenen"
+
+msgid "Email, calendar, contacts"
+msgstr "E-mail, agenda, contacten"
+
+msgid "For Outlook and Exchange"
+msgstr "Voor Outlook en Exchange"
+
+msgid "Simple, light email"
+msgstr "Eenvoudige, lichte e-mail"
+
+msgid "Private messaging"
+msgstr "Privé berichten"
+
+msgid "Messages, groups, channels"
+msgstr "Berichten, groepen, kanalen"
+
+msgid "Group chats"
+msgstr "Groepsgesprekken"
+
+msgid "Video meetings"
+msgstr "Videovergaderingen"
+
+msgid "Mozilla’s browser"
+msgstr "De browser van Mozilla"
+
+msgid "Google’s browser"
+msgstr "De browser van Google"
+
+msgid "Microsoft’s browser"
+msgstr "De browser van Microsoft"
+
+msgid "Blocks ads and trackers"
+msgstr "Blokkeert reclame en trackers"
+
+msgid "Many settings to adjust"
+msgstr "Alles naar je hand te zetten"
+
+msgid "Chrome without Google"
+msgstr "Chrome zonder Google"
+
+msgid "On every device, free"
+msgstr "Op elk apparaat, gratis"
+
+msgid "Simple and clear"
+msgstr "Eenvoudig en overzichtelijk"
+
+msgid "Many options"
+msgstr "Veel opties"
+
+msgid "Edit and retouch photos"
+msgstr "Foto’s retoucheren"
+
+msgid "Drawings, logos, posters"
+msgstr "Tekeningen, logo’s, posters"
+
+msgid "Digital painting"
+msgstr "Digitaal schilderen"
+
+msgid "Develop RAW photos"
+msgstr "RAW-foto’s ontwikkelen"
+
+msgid "Sort and view your photos"
+msgstr "Je foto’s ordenen en bekijken"
+
+msgid "3D and animation"
+msgstr "3D en animatie"
+
+msgid "Page layout, flyers"
+msgstr "Opmaak, flyers"
+
+msgid "Record or stream your screen"
+msgstr "Scherm opnemen of streamen"
+
+msgid "Video editing"
+msgstr "Video’s monteren"
+
+msgid "Simple video editing"
+msgstr "Eenvoudige videomontage"
+
+msgid "Convert videos"
+msgstr "Video’s omzetten"
+
+msgid "Record and edit sound"
+msgstr "Geluid opnemen en bewerken"
+
+msgid "The big game store"
+msgstr "De grote gamewinkel"
+
+msgid "Epic, GOG, Amazon games"
+msgstr "Epic-, GOG- en Amazon-games"
+
+msgid "All your games in one place"
+msgstr "Al je games op één plek"
+
+msgid "Play without a gaming PC"
+msgstr "Gamen zonder gaming-pc"
+
+msgid "Windows games and apps"
+msgstr "Windows-games en -apps"
+
+msgid "For more Windows games"
+msgstr "Voor meer Windows-games"
+
+msgid "Games from old consoles"
+msgstr "Games van oude consoles"
+
+msgid "Minecraft (Java Edition)"
+msgstr "Minecraft (Java Edition)"
+
+msgid "Chat while you play"
+msgstr "Chatten tijdens het spelen"
+
+msgid "Learning games, ages 2 to 10"
+msgstr "Leerspelletjes, 2 tot 10 jaar"
+
+msgid "Drawing for little ones"
+msgstr "Tekenen voor de kleintjes"
+
+msgid "Explore the night sky"
+msgstr "De sterrenhemel verkennen"
+
+msgid "Geometry and functions"
+msgstr "Meetkunde en functies"
+
+msgid "Periodic table"
+msgstr "Periodiek systeem"
+
+msgid "Flashcards to memorize"
+msgstr "Flitskaarten om te onthouden"
+
+msgid "Your missions"
+msgstr "Je missies"
+
+msgid "missions|Start"
+msgstr "Beginnen"
+
+msgid "Explorer’s missions"
+msgstr "Ontdekkersmissies"
+
+msgid "Continue"
+msgstr "Doorgaan"
+
+msgid "See it tonight"
+msgstr "Vanavond zien"
+
+msgid "{done} star out of {total}"
+msgid_plural "{done} stars out of {total}"
+msgstr[0] "{done} ster van de {total}"
+msgstr[1] "{done} sterren van de {total}"
+
+msgid "Completed"
+msgstr "Voltooid"
+
+msgid "Next mission"
+msgstr "Volgende missie"
+
+msgid "Ask a parent to allow {} for this mission."
+msgstr "Vraag een ouder om {} toe te staan voor deze missie."
+
+msgid "Your turn"
+msgstr "Jouw beurt"
+
+msgid "The star is waiting"
+msgstr "De ster wacht"
+
+msgid "Completed. Its star shines on your sky map."
+msgstr "Voltooid. Haar ster schittert op je sterrenkaart."
+
+msgid "Need a hint?"
+msgstr "Een tip nodig?"
+
+msgid "One more sentence to help you."
+msgstr "Nog een zin om je te helpen."
+
+msgid "Show me"
+msgstr "Laat zien"
+
+msgid "The hint is under step {}."
+msgstr "De tip staat onder stap {}."
+
+msgid "A star lights up"
+msgstr "Een ster gaat aan"
+
+msgid "Mission completed. {} now shines on your sky map."
+msgstr "Missie voltooid. {} schittert nu op je sterrenkaart."
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "file name|mystery-planet"
+msgstr "mysterieplaneet"
+
+msgid "file name|comet"
+msgstr "komeet"
+
+msgid "folder name|Missions"
+msgstr "Missies"
+
+msgid "Saturn"
+msgstr "Saturnus"
+
+msgid "The Little Bear"
+msgstr "De Kleine Beer"
+
+msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
+msgstr "Polaris-editie: 7 missies om je thuis te voelen op deze computer. Elke missie laat een ster van de Kleine Beer stralen."
+
+msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
+msgstr "De Kleine Beer is compleet. Polaris, aan het puntje van zijn staart, wijst altijd naar het noorden."
+
+msgid "7 missions to feel at home on this computer. Each one lights a star."
+msgstr "7 missies om je thuis te voelen op deze computer. Elke missie laat een ster stralen."
+
+msgid "7 missions are waiting for you"
+msgstr "7 missies wachten op je"
+
+msgid "Learn to feel at home on this computer. The first one takes two minutes."
+msgstr "Leer je thuis te voelen op deze computer. De eerste duurt twee minuten."
+
+msgid "Mission {} of 7 of the Little Bear."
+msgstr "Missie {} van 7 van de Kleine Beer."
+
+msgid "Choose your profile picture"
+msgstr "Kies je profielfoto"
+
+msgid "Change your wallpaper"
+msgstr "Verander je schermachtergrond"
+
+msgid "mission|Take a screenshot"
+msgstr "Maak een schermafbeelding"
+
+msgid "Rename a file"
+msgstr "Geef een bestand een andere naam"
+
+msgid "Put a file in a folder"
+msgstr "Stop een bestand in een map"
+
+msgid "Rescue a file from the trash"
+msgstr "Red een bestand uit de prullenbak"
+
+msgid "Lock your session"
+msgstr "Vergrendel je sessie"
+
+msgid "1 more to reach Polaris."
+msgstr "Nog 1 tot Polaris."
+
+msgid "{} more to reach Polaris."
+msgstr "Nog {} tot Polaris."
+
+msgid "1 more to complete the Little Bear."
+msgstr "Nog 1 om de Kleine Beer compleet te maken."
+
+msgid "{} more to complete the Little Bear."
+msgstr "Nog {} om de Kleine Beer compleet te maken."
+
+msgid "The Little Bear is complete."
+msgstr "De Kleine Beer is compleet."
+
+msgid "The 3rd star of the Little Bear"
+msgstr "De 3e ster van de Kleine Beer"
+
+msgid "The 4th star of the Little Bear"
+msgstr "De 4e ster van de Kleine Beer"
+
+msgid "The 5th star of the Little Bear"
+msgstr "De 5e ster van de Kleine Beer"
+
+msgid "So that everyone knows it is you."
+msgstr "Zodat iedereen weet dat jij het bent."
+
+msgid "It lights up by itself as soon as your picture changes."
+msgstr "Ze gaat vanzelf aan zodra je afbeelding verandert."
+
+msgid "It is the first row of the page, at the top."
+msgstr "Het is de eerste rij van de pagina, helemaal bovenaan."
+
+msgid "Open Control Center."
+msgstr "Open Bedieningspaneel."
+
+msgid "Open Control Center"
+msgstr "Bedieningspaneel openen"
+
+msgid "In “Your picture”, press “Change…”."
+msgstr "Druk bij ‘Je afbeelding’ op ‘Wijzigen…’."
+
+msgid "Click the picture you like."
+msgstr "Klik op de afbeelding die je mooi vindt."
+
+msgid "A desktop to your taste."
+msgstr "Een bureaublad naar jouw smaak."
+
+msgid "It lights up by itself as soon as your wallpaper changes."
+msgstr "Ze gaat vanzelf aan zodra je schermachtergrond verandert."
+
+msgid "A Settings window opens: the wallpapers are the small pictures in it."
+msgstr "Er opent een venster van Instellingen: de schermachtergronden zijn de kleine afbeeldingen erin."
+
+msgid "In “Wallpaper”, press “Change…”."
+msgstr "Druk bij ‘Schermachtergrond’ op ‘Wijzigen…’."
+
+msgid "Click the wallpaper you like."
+msgstr "Klik op de schermachtergrond die je mooi vindt."
+
+msgid "To show what you see."
+msgstr "Om te laten zien wat jij ziet."
+
+msgid "It lights up by itself as soon as the picture is in your Pictures."
+msgstr "Ze gaat vanzelf aan zodra de afbeelding in je Afbeeldingen staat."
+
+msgid "Press Super, Shift and S together."
+msgstr "Druk tegelijk op Super, Shift en S."
+
+msgid "In the bar that shows, press “Capture”."
+msgstr "Druk in de balk die verschijnt op ‘Opnemen’."
+
+msgid "A clear name helps to find a file again."
+msgstr "Een duidelijke naam helpt om een bestand terug te vinden."
+
+msgid "It lights up by itself as soon as the file is called Saturn."
+msgstr "Ze gaat vanzelf aan zodra het bestand Saturnus heet."
+
+msgid "You can also right-click the file and choose “Rename…”."
+msgstr "Je kunt ook met de rechtermuisknop op het bestand klikken en ‘Hernoemen…’ kiezen."
+
+msgid "Open the Missions folder, in your Documents."
+msgstr "Open de map Missies, in je Documenten."
+
+msgid "Open the folder"
+msgstr "De map openen"
+
+msgid "Click once on the file “{}”."
+msgstr "Klik één keer op het bestand ‘{}’."
+
+msgid "Press F2, type Saturn, then press Enter."
+msgstr "Druk op F2, typ Saturnus en druk dan op Enter."
+
+msgid "So that everything has its place."
+msgstr "Zodat alles zijn plek heeft."
+
+msgid "It lights up by itself as soon as the planet is in a folder."
+msgstr "Ze gaat vanzelf aan zodra de planeet in een map staat."
+
+msgid "Keep the mouse button pressed on the picture, move it onto the folder, then let go."
+msgstr "Houd de muisknop ingedrukt op de afbeelding, sleep hem naar de map en laat dan los."
+
+msgid "Right-click an empty spot, choose “New folder…” and call it Planets."
+msgstr "Klik met de rechtermuisknop op een lege plek, kies ‘Nieuwe map…’ en noem hem Planeten."
+
+msgid "Drag the planet’s picture onto the Planets folder."
+msgstr "Sleep de afbeelding van de planeet naar de map Planeten."
+
+msgid "Nothing is lost right away."
+msgstr "Er gaat niet meteen iets verloren."
+
+msgid "It lights up by itself as soon as the comet is back in its folder."
+msgstr "Ze gaat vanzelf aan zodra de komeet terug in haar map staat."
+
+msgid "The Trash keeps what you delete until someone empties it."
+msgstr "De prullenbak bewaart wat je verwijdert tot iemand hem leegmaakt."
+
+msgid "Click once on “{}” and press Delete."
+msgstr "Klik één keer op ‘{}’ en druk op Delete."
+
+msgid "Open the Trash in the list on the left, right-click the comet and choose “Restore from trash”."
+msgstr "Open de Prullenbak in de lijst links, klik met de rechtermuisknop op de komeet en kies ‘Uit prullenbak terugzetten’."
+
+msgid "So that nobody touches it."
+msgstr "Zodat niemand eraan komt."
+
+msgid "It lights up by itself when you come back."
+msgstr "Ze gaat vanzelf aan als je terugkomt."
+
+msgid "Nothing closes: your windows wait for you behind the lock."
+msgstr "Er sluit niets: je vensters wachten op je achter het slot."
+
+msgid "Press Super and Escape together."
+msgstr "Druk tegelijk op Super en Escape."
+
+msgid "Type your password, then press Enter, to come back."
+msgstr "Typ je wachtwoord en druk op Enter om terug te komen."

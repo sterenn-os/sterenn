@@ -21,12 +21,16 @@
     <description xml:lang="de">Speicherplatz freigeben</description>
     <description xml:lang="es">Liberar espacio en disco</description>
     <description xml:lang="it">Liberare spazio su disco</description>
+    <description xml:lang="nl">Schijfruimte vrijmaken</description>
+    <description xml:lang="pl">Zwolnij miejsce na dysku</description>
     <description xml:lang="pt_BR">Liberar espaço em disco</description>
     <message>An administrator's password is required to remove what nothing uses any more</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour supprimer ce qui ne sert plus</message>
     <message xml:lang="de">Zum Entfernen von nicht mehr Benötigtem ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para eliminar lo que ya no se usa</message>
     <message xml:lang="it">Serve la password di un amministratore per rimuovere ciò che non serve più</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om te verwijderen wat niet meer wordt gebruikt</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby usunąć to, czego nic już nie używa</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para remover o que não é mais usado</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -43,12 +47,16 @@
     <description xml:lang="de">Laufwerke bei jedem Start öffnen</description>
     <description xml:lang="es">Abrir discos en cada inicio</description>
     <description xml:lang="it">Aprire dischi a ogni avvio</description>
+    <description xml:lang="nl">Schijven openen bij elke opstart</description>
+    <description xml:lang="pl">Otwieraj dyski przy każdym uruchomieniu</description>
     <description xml:lang="pt_BR">Abrir discos a cada inicialização</description>
     <message>An administrator's password is required to change the disks that open at every startup</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour changer les disques qui s’ouvrent à chaque démarrage</message>
     <message xml:lang="de">Zum Ändern der Laufwerke, die bei jedem Start geöffnet werden, ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar los discos que se abren en cada inicio</message>
     <message xml:lang="it">Serve la password di un amministratore per cambiare i dischi che si aprono a ogni avvio</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om de schijven te wijzigen die bij elke opstart opengaan</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zmienić dyski otwierane przy każdym uruchomieniu</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para mudar os discos abertos a cada inicialização</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -65,12 +73,16 @@
     <description xml:lang="de">Den NVIDIA-Treiber mit Secure Boot erlauben</description>
     <description xml:lang="es">Permitir el controlador NVIDIA con Secure Boot</description>
     <description xml:lang="it">Consentire il driver NVIDIA con Secure Boot</description>
+    <description xml:lang="nl">Het NVIDIA-stuurprogramma toestaan met Secure Boot</description>
+    <description xml:lang="pl">Zezwól na sterownik NVIDIA przy Secure Boot</description>
     <description xml:lang="pt_BR">Permitir o driver NVIDIA com o Secure Boot</description>
     <message>An administrator's password is required to allow the NVIDIA driver with Secure Boot</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour autoriser le pilote NVIDIA avec Secure Boot</message>
     <message xml:lang="de">Zum Erlauben des NVIDIA-Treibers mit Secure Boot ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para permitir el controlador NVIDIA con Secure Boot</message>
     <message xml:lang="it">Serve la password di un amministratore per consentire il driver NVIDIA con Secure Boot</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om het NVIDIA-stuurprogramma toe te staan met Secure Boot</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zezwolić na sterownik NVIDIA przy Secure Boot</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para permitir o driver NVIDIA com o Secure Boot</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -87,12 +99,16 @@
     <description xml:lang="de">Diesen Computer umbenennen</description>
     <description xml:lang="es">Cambiar el nombre de este ordenador</description>
     <description xml:lang="it">Rinominare questo computer</description>
+    <description xml:lang="nl">Deze computer hernoemen</description>
+    <description xml:lang="pl">Zmień nazwę tego komputera</description>
     <description xml:lang="pt_BR">Renomear este computador</description>
     <message>An administrator's password is required to rename this computer</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour renommer cet ordinateur</message>
     <message xml:lang="de">Zum Umbenennen dieses Computers ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para cambiar el nombre de este ordenador</message>
     <message xml:lang="it">Serve la password di un amministratore per rinominare questo computer</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om deze computer te hernoemen</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zmienić nazwę tego komputera</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para renomear este computador</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -109,12 +125,16 @@
     <description xml:lang="de">Einen Treiber für Grafiktabletts installieren oder entfernen</description>
     <description xml:lang="es">Instalar o quitar un controlador de tableta gráfica</description>
     <description xml:lang="it">Installare o rimuovere un driver per tavolette grafiche</description>
+    <description xml:lang="nl">Een stuurprogramma voor een tekentablet installeren of verwijderen</description>
+    <description xml:lang="pl">Zainstaluj lub usuń sterownik tabletu graficznego</description>
     <description xml:lang="pt_BR">Instalar ou remover um driver de mesa digitalizadora</description>
     <message>An administrator's password is required to install or remove OpenTabletDriver, for every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer OpenTabletDriver, pour tous les comptes</message>
     <message xml:lang="de">Zum Installieren oder Entfernen von OpenTabletDriver für alle Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar OpenTabletDriver para todas las cuentas</message>
     <message xml:lang="it">Serve la password di un amministratore per installare o rimuovere OpenTabletDriver per tutti gli account</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om OpenTabletDriver te installeren of te verwijderen, voor elk account</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zainstalować lub usunąć OpenTabletDriver dla wszystkich kont</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para instalar ou remover o OpenTabletDriver para todas as contas</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>
@@ -131,12 +151,16 @@
     <description xml:lang="de">Die Werkzeuge für ASUS-Laptops installieren oder entfernen</description>
     <description xml:lang="es">Instalar o quitar las herramientas de los portátiles ASUS</description>
     <description xml:lang="it">Installare o rimuovere gli strumenti dei portatili ASUS</description>
+    <description xml:lang="nl">De hulpprogramma’s voor ASUS-laptops installeren of verwijderen</description>
+    <description xml:lang="pl">Zainstaluj lub usuń narzędzia laptopów ASUS</description>
     <description xml:lang="pt_BR">Instalar ou remover as ferramentas de notebooks ASUS</description>
     <message>An administrator's password is required to install or remove ROG Control Center and its service, for every account</message>
     <message xml:lang="fr">Le mot de passe d’un administrateur est nécessaire pour installer ou retirer ROG Control Center et son service, pour tous les comptes</message>
     <message xml:lang="de">Zum Installieren oder Entfernen von ROG Control Center und seinem Dienst für alle Konten ist das Passwort eines Administrators erforderlich</message>
     <message xml:lang="es">Se necesita la contraseña de un administrador para instalar o quitar ROG Control Center y su servicio para todas las cuentas</message>
     <message xml:lang="it">Serve la password di un amministratore per installare o rimuovere ROG Control Center e il suo servizio per tutti gli account</message>
+    <message xml:lang="nl">Het wachtwoord van een beheerder is vereist om ROG Control Center en de bijbehorende dienst te installeren of te verwijderen, voor elk account</message>
+    <message xml:lang="pl">Wymagane jest hasło administratora, aby zainstalować lub usunąć ROG Control Center i jego usługę dla wszystkich kont</message>
     <message xml:lang="pt_BR">É necessária a senha de um administrador para instalar ou remover o ROG Control Center e seu serviço para todas as contas</message>
     <icon_name>sterenn-tools</icon_name>
     <defaults>

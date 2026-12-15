@@ -121,7 +121,7 @@ impl Sky {
 
 /// The languages of the towns' names, in the order of towns.txt (pt: the
 /// names of Brazilian Portuguese)
-const NAME_LANGUAGES: [&str; 6] = ["en", "fr", "de", "es", "it", "pt"];
+const NAME_LANGUAGES: [&str; 8] = ["en", "fr", "de", "es", "it", "pt", "nl", "pl"];
 
 /// A town of the list
 pub struct Town {

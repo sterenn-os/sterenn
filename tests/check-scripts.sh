@@ -83,6 +83,8 @@ docs "fr/" LANG=fr_CH.UTF-8
 docs "de/" LANG=de_DE.UTF-8
 docs "es/" LANG=es_MX.UTF-8
 docs "it/" LANG=it_IT.UTF-8
+docs "nl/" LANG=nl_BE.UTF-8
+docs "pl/" LANG=pl_PL.UTF-8
 docs "pt-br/" LANG=pt_BR.UTF-8
 # A language the site does not have: English
 docs "" LANG=ja_JP.UTF-8

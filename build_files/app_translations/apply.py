@@ -21,7 +21,7 @@ import re
 import struct
 import sys
 
-LANGUAGES = ["fr", "de", "es", "it", "pt_BR"]
+LANGUAGES = ["fr", "de", "es", "it", "nl", "pl", "pt_BR"]
 # The apps: where their translations are, and the languages whose
 # translation is complete upstream, which tell which texts must be translated
 DOMAINS = {

@@ -79,6 +79,28 @@ index 2a087ea..f45b726 100644
 +# Sterenn OS: "Switch user"
 +switch-user = Cambia utente
 +switch-user-shortcut = Super + Ctrl + Esc
+diff --git a/cosmic-applet-power/i18n/nl/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/nl/cosmic_applet_power.ftl
+--- a/cosmic-applet-power/i18n/nl/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/nl/cosmic_applet_power.ftl
+@@ -35,3 +35,7 @@
+         [log-out] gebruiker wordt in { $countdown } seconden automatisch afgemeld.
+        *[other] geselecteerde actie wordt in { $countdown } seconden automatisch uitgevoerd.
+     }
++
++# Sterenn OS: "Switch user"
++switch-user = Gebruiker wisselen
++switch-user-shortcut = Super + Ctrl + Esc
+diff --git a/cosmic-applet-power/i18n/pl/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/pl/cosmic_applet_power.ftl
+--- a/cosmic-applet-power/i18n/pl/cosmic_applet_power.ftl
++++ b/cosmic-applet-power/i18n/pl/cosmic_applet_power.ftl
+@@ -38,3 +38,7 @@
+         [few] { $countdown } sekundy
+        *[other] { $countdown } sekund
+     }.
++
++# Sterenn OS: "Switch user"
++switch-user = Przełącz użytkownika
++switch-user-shortcut = Super + Ctrl + Esc
 diff --git a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl b/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
 index 855b78e..1597abc 100644
 --- a/cosmic-applet-power/i18n/pt-BR/cosmic_applet_power.ftl
