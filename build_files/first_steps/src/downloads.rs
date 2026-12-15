@@ -10,7 +10,7 @@
 // speaking to the engine and sorting its list: downloads_client.rs.
 
 use cosmic::app::{Core, Settings, Task};
-use cosmic::iced::{Event, Limits, Subscription, event, keyboard, window};
+use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
 use cosmic::widget::{self, text_editor, toaster::Toasts};
 use cosmic::{Application, ApplicationExt, Element, executor};
 use downloads_client::{Line, Looked, Page, Snapshot, Sort, Watched};
@@ -152,6 +152,8 @@ pub enum Message {
     CloseToast(widget::ToastId),
     Keys(PageKey),
     Card(CardMessage),
+    /// Alt + Left, the mouse's back button
+    Back,
 }
 
 pub struct App {
@@ -698,6 +700,19 @@ impl Application for App {
             }
             Message::CloseToast(id) => self.toasts.remove(id),
             Message::Keys(key) => return page_keys::scroll(key),
+            // Back: what Escape closes first, then the list of everything
+            Message::Back => {
+                if self.menu.is_none()
+                    && self.dialog.is_none()
+                    && self.cards.is_empty()
+                    && self.details.is_none()
+                    && self.query.is_empty()
+                {
+                    self.select(Page::All);
+                    return Task::none();
+                }
+                return self.on_escape();
+            }
             Message::Card(message) => {
                 let Some(card) = self.cards.first_mut() else {
                     return Task::none();
@@ -715,6 +730,7 @@ impl Application for App {
 
     fn subscription(&self) -> Subscription<Message> {
         // Ctrl + F searches, Ctrl + V adds the links copied
+        // Back as in a web browser: Alt + Left, the mouse's back button
         let keys = event::listen_with(|event, status, _| match event {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Character(key),
@@ -725,6 +741,12 @@ impl Application for App {
                 "v" => Some(Message::Paste),
                 _ => None,
             },
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key: keyboard::Key::Named(keyboard::key::Named::ArrowLeft),
+                modifiers,
+                ..
+            }) if modifiers.alt() && status == event::Status::Ignored => Some(Message::Back),
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Back)) => Some(Message::Back),
             _ => None,
         });
         Subscription::batch([

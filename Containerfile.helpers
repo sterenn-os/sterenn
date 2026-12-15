@@ -73,7 +73,7 @@ ENV CARGO_HOME=/cargo/home CARGO_TARGET_DIR=/cargo/target
 # cargo goes by file times, and a cache saved by a later commit would pass
 # for built from these sources.
 RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel wayland-devel \
-        libxcrypt-devel python3 \
+        libxcrypt-devel libcurl-devel python3 \
     && cd /tour && find . -type f -exec touch {} + \
     && cargo build --release --locked \
     && /cargo/target/release/sterenn-tour --check \
@@ -81,6 +81,7 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && /cargo/target/release/sterenn-parental-controls --check \
     && /cargo/target/release/sterenn-sky --check \
     && /cargo/target/release/sterenn-capsule --check \
+    && /cargo/target/release/sterenn-downloads --check \
     && cargo test --release --locked \
     && cargo clippy --release --locked --all-targets -- -D warnings \
     && python3 /tour/licenses.py /out/THIRD-PARTY.txt \
@@ -90,6 +91,8 @@ RUN dnf5 -y install cargo rust clippy gcc pkgconf-pkg-config libxkbcommon-devel 
     && install -D -m 0755 /cargo/target/release/sterenn-parental-daemon /out/sterenn-parental-daemon \
     && install -D -m 0755 /cargo/target/release/sterenn-sky /out/sterenn-sky \
     && install -D -m 0755 /cargo/target/release/sterenn-capsule /out/sterenn-capsule \
+    && install -D -m 0755 /cargo/target/release/sterenn-downloads /out/sterenn-downloads \
+    && install -D -m 0755 /cargo/target/release/sterenn-downloads-engine /out/sterenn-downloads-engine \
     && install -D -m 0755 /cargo/target/release/sterenn-family-folder /out/sterenn-family-folder \
     && install -D -m 0755 /cargo/target/release/sterenn-backup /out/sterenn-backup \
     && install -D -m 0755 /cargo/target/release/libpam_sterenn_parental.so /out/pam_sterenn_parental.so

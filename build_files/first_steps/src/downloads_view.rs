@@ -355,7 +355,7 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
             .into()
     } else {
         let sorts: Vec<&'static str> = SORTS.iter().map(|sort| tr(sort)).collect();
-        widget::dropdown(sorts, Some(sort_index(app.sort)), Message::Sort).into()
+        style::choices(&sorts, sort_index(app.sort), Message::Sort)
     };
     if under_way.is_empty() && arrived.is_empty() {
         let content = if page == Page::All {
@@ -472,7 +472,7 @@ fn head<'a>(title: &'static str, action: Option<(&'static str, Message)>) -> Ele
         .align_y(Alignment::Center)
         .push(text::heading(title).width(Length::Fill));
     if let Some((label, message)) = action {
-        row = row.push(widget::button::link(label).on_press(message));
+        row = row.push(style::quiet_button(label).on_press(message));
     }
     row.height(32).into()
 }
@@ -943,16 +943,21 @@ fn tile<'a>(app: &App, line: &Line) -> Element<'a, Message> {
             .center_y(106)
             .into(),
     };
+    // The menu sits beside the name, so the caption has the whole width
+    // ("312 Mo · Aujourd’hui à 15:07" on one line)
     let card = widget::column::with_capacity(4)
-        .spacing(2)
         .push(picture)
         .push(widget::space::vertical().height(4))
-        .push(widget::container(title).width(189).clip(true))
         .push(
             widget::row::with_capacity(2)
                 .align_y(Alignment::Center)
-                .push(style::dim_caption(about).width(Length::Fill))
+                .push(widget::container(title).width(Length::Fill).clip(true))
                 .push(more(app, line)),
+        )
+        .push(
+            style::dim_caption(about)
+                .ellipsize(Ellipsize::End(EllipsizeHeightLimit::Lines(1)))
+                .width(189),
         );
     let open = if line.gone { Act::Again } else { Act::Open };
     widget::button::custom(card)
@@ -964,22 +969,10 @@ fn tile<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .into()
 }
 
-/// The round play sign over a video's picture
+/// The round play sign over a video's picture: the accent disc of the
+/// page headers
 fn play_disc<'a>() -> Element<'a, Message> {
-    style::symbol("media-playback-start-symbolic", 20)
-        .apply(widget::container)
-        .center(40)
-        .class(theme::Container::custom(|_| {
-            cosmic::iced::widget::container::Style {
-                icon_color: Some(cosmic::iced::Color::WHITE),
-                background: Some(cosmic::iced::Color::from_rgba(0.04, 0.06, 0.12, 0.72).into()),
-                border: cosmic::iced::Border {
-                    radius: 20.0.into(),
-                    ..Default::default()
-                },
-                ..Default::default()
-            }
-        }))
+    style::icon_disc("media-playback-start-symbolic", 40)
         .apply(widget::container)
         .center_x(189)
         .center_y(106)

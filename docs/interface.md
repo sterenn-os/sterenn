@@ -81,6 +81,7 @@ Few sizes, so that the windows of the product line up:
 | Tonight's sky | 760 × 760, as Parental controls |
 | Explorer's missions | 760 × 760, as Parental controls |
 | Capsule of the day | 760 × 760, as Parental controls |
+| Downloads | 1000 × 760, as Control Center |
 | The quick menu | 540 × 660 |
 | The keyboard shortcuts | 1120 × 680 |
 

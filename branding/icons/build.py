@@ -546,6 +546,15 @@ TOUR_FILES = tela_app(
     '-2.3 2.3h-26.4a2.3 2.3 0 0 1-2.3-2.3z" fill="#fff"/>'
 )
 
+# Downloads: a white arrow going down into a translucent tray
+DOWNLOADS = tela_app(
+    '<path d="M17 38.5v4.5a3.5 3.5 0 0 0 3.5 3.5h23a3.5 3.5 0 0 0 3.5-3.5v-4.5" fill="none" '
+    'stroke="#fff" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>'
+    '<rect x="28.6" y="15" width="6.8" height="17" rx="2.2" fill="#fff"/>'
+    '<path d="M21.2 28.4h21.6a1.4 1.4 0 0 1 1 2.4l-10.8 10.6a1.4 1.4 0 0 1-2 0'
+    'l-10.8-10.6a1.4 1.4 0 0 1 1-2.4z" fill="#fff"/>'
+)
+
 LAUNCHERS = {
     "sterenn-tour-keyboard": TOUR_KEYBOARD,
     "sterenn-tour-files": TOUR_FILES,
@@ -555,6 +564,7 @@ LAUNCHERS = {
     "sterenn-sky": SKY,
     "sterenn-missions": MISSIONS,
     "sterenn-capsule": CAPSULE,
+    "sterenn-downloads": DOWNLOADS,
 }
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text

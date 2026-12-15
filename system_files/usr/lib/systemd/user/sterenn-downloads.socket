@@ -1,0 +1,13 @@
+[Unit]
+Description=Downloads: where the window (and the browsers) reach the engine
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+
+[Socket]
+# Only this account may connect (the engine also checks who connects)
+ListenStream=%t/sterenn-downloads/app.sock
+SocketMode=0600
+DirectoryMode=0700
+
+[Install]
+WantedBy=sockets.target

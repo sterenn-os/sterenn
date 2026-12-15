@@ -172,7 +172,7 @@ pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
     let mut column = widget::column::with_capacity(7)
         .spacing(space_s)
         .push(picture)
-        .push(text::title4(item_name(line)).wrapping(Wrapping::WordOrGlyph));
+        .push(text::heading(item_name(line)).wrapping(Wrapping::WordOrGlyph));
     if item.state == State::Done && !line.gone {
         let open: Element<'a, Message> = if list::is_program(&item.name) {
             widget::space::horizontal().width(0).into()

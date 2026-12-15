@@ -46,6 +46,9 @@ const ALWAYS_SHOWN: &[&str] = &[
 const NOT_TICKED_FIRST: &[&str] = &["TerminalEmulator", "System", "Development", "Network"];
 /// ... except these (a browser is in "Network")
 const TICKED_FIRST: &[&str] = &["WebBrowser", "Office", "Education", "Graphics", "Game"];
+/// ... and Downloads, ticked like the browser: it reaches nothing more
+/// (same account, same web filter)
+const TICKED_FIRST_IDS: &[&str] = &["io.github.sterenn_os.Downloads"];
 
 /// Where a child must not run programs from: whatever it can write to
 /// (downloads, AppImages, programs it copied or built)
@@ -102,7 +105,7 @@ impl App {
     /// child account
     pub fn ticked_first(&self) -> bool {
         let has = |list: &[&str]| self.categories.iter().any(|c| list.contains(&c.as_str()));
-        has(TICKED_FIRST) || !has(NOT_TICKED_FIRST)
+        TICKED_FIRST_IDS.contains(&self.id.as_str()) || has(TICKED_FIRST) || !has(NOT_TICKED_FIRST)
     }
 
     /// A terminal: the commands typed in it run whatever the rules of the
@@ -438,6 +441,28 @@ mod tests {
         assert_eq!(
             entry_value(&entries, "Name", "de_DE.UTF-8"),
             Some("Files".to_owned())
+        );
+    }
+
+    #[test]
+    fn ticked_first() {
+        let app = |id: &str, categories: &[&str]| App {
+            id: id.to_owned(),
+            name: String::new(),
+            comment: String::new(),
+            icon: String::new(),
+            flatpak: None,
+            program: None,
+            categories: categories.iter().map(|c| (*c).to_owned()).collect(),
+        };
+        assert!(app("org.mozilla.firefox", &["Network", "WebBrowser"]).ticked_first());
+        assert!(!app("org.example.Chat", &["Network", "Chat"]).ticked_first());
+        assert!(
+            app(
+                "io.github.sterenn_os.Downloads",
+                &["Network", "FileTransfer"]
+            )
+            .ticked_first()
         );
     }
 }

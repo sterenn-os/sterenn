@@ -1,0 +1,26 @@
+[Unit]
+Description=Downloads: the engine that fetches this account's files
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+# Started by its socket when the window connects, and at sign-in by
+# sterenn-downloads-resume.service when a download is still to come. It
+# stops by itself once nothing is left to do.
+Requires=sterenn-downloads.socket
+After=sterenn-downloads.socket
+
+[Service]
+ExecStart=/usr/libexec/sterenn-downloads-engine
+Restart=on-failure
+RestartSec=10
+Nice=5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+# It never needs more rights, a raw socket or another architecture's calls,
+# and runs no code it wrote itself
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native

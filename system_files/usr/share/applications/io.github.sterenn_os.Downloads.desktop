@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Downloads
+Name[fr]=Téléchargements
+Name[de]=Downloads
+Name[es]=Descargas
+Name[it]=Download
+Name[pt_BR]=Downloads
+Comment=Files from the web, resumed after a cut and sorted by kind
+Comment[fr]=Les fichiers du web, repris après une coupure et rangés par type
+Comment[de]=Dateien aus dem Web, nach einer Unterbrechung fortgesetzt und nach Art geordnet
+Comment[es]=Archivos de la web, reanudados tras un corte y ordenados por tipo
+Comment[it]=File dal web, ripresi dopo un’interruzione e ordinati per tipo
+Comment[pt_BR]=Arquivos da web, retomados após uma queda e organizados por tipo
+Keywords=Sterenn OS;Download;Links;Files;Resume;
+Keywords[fr]=Sterenn OS;Télécharger;Liens;Fichiers;Reprendre;
+Keywords[de]=Sterenn OS;Herunterladen;Links;Dateien;Fortsetzen;
+Keywords[es]=Sterenn OS;Descargar;Enlaces;Archivos;Reanudar;
+Keywords[it]=Sterenn OS;Scaricare;Link;File;Riprendere;
+Keywords[pt_BR]=Sterenn OS;Baixar;Links;Arquivos;Retomar;
+Icon=sterenn-downloads
+Exec=/usr/libexec/sterenn-downloads
+Terminal=false
+StartupNotify=true
+Categories=Network;FileTransfer;
