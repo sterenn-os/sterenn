@@ -54,6 +54,13 @@ passed go online, then the release notes and the website follow.
   deployed by a workflow). The domain's DNS is on Cloudflare, with the
   GitHub Pages records set to "DNS only". The old
   `sterenn-os.github.io/sterenn/` address redirects to it.
+- **Search engines**: Google Search Console and Bing Webmaster Tools say
+  which pages are indexed, in which language, and why others are not. The
+  domain is a "Domain" property in Search Console, verified by a TXT record
+  in its Cloudflare DNS, and Bing Webmaster Tools imports it from there.
+  Each page names its versions in the other languages (hreflang). The
+  sitemap, named in `robots.txt`, dates each page by the last change of its
+  text, compared with the site online (`website/sitemap.py`).
 - **To promote sooner** (a fix users need now): run `build.yml` by hand on
   `main` (channel `testing`), wait for it, then run `promote-stable.yml` by
   hand with `source_tag` set to `testing`.
@@ -295,6 +302,8 @@ outside this repository:
 - The Cloudflare account: the domain `sterenn-os.org` (its DNS: the website
   itself is on GitHub Pages) and the ISO storage (R2,
   `download.sterenn-os.org`).
+- The Google account that holds the domain in Search Console, and the
+  account Bing Webmaster Tools signs in with.
 - The image signing key (see below). Keep a spare copy offline: without it,
   a new maintainer cannot publish updates that installed systems accept.
 - The Mozilla account that signs the Firefox theme.

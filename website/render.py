@@ -31,6 +31,7 @@ folder, and pictures, fonts and scripts are shared by all.
 """
 import difflib
 import functools
+import json
 import re
 import sys
 from html.parser import HTMLParser
@@ -417,7 +418,7 @@ def page(lang, langs, at, title, description, main):
         # The page's own download panel, or the home page's
         "download": "#download" if 'id="download"' in main else "../#download",
     }
-    blocks = {"main": main.strip("\n"), "alternates": "", "languages": ""}
+    blocks = {"main": main.strip("\n"), "search": "", "languages": ""}
     layout = fill(layout, {**slots, **{name: f"{{{{ {name} }}}}" for name in blocks}}, "templates/layout.html")
     layout = relink(layout, LAYOUT_AT, lang, page_at)
     # The menu's link to this page, or to the part of the site it is in
@@ -440,8 +441,16 @@ def page(lang, langs, at, title, description, main):
         menu.append((other.folder, f'<li><a href="{link}" hreflang="{other.code}" lang="{other.code}"{current}>{other.name}</a></li>'))
     alternates.sort()
     alternates.append(("x-default", SITE_URL + at.lstrip("/")))
-    blocks["alternates"] = "\n  ".join(f'<link rel="alternate" hreflang="{code}" href="{url}">'
-                                       for code, url in alternates)
+    # What search engines read: the page in every language, and its own
+    # language as Bing reads it first (before lang)
+    search = [f'<link rel="alternate" hreflang="{code}" href="{url}">' for code, url in alternates]
+    search.append(f'<meta http-equiv="content-language" content="{lang.code}">')
+    if page_at == "/":
+        # The name search results give the site (Google reads it on the root page only)
+        search.append('<script type="application/ld+json">'
+                      + json.dumps({"@context": "https://schema.org", "@type": "WebSite",
+                                    "name": "Sterenn OS", "url": SITE_URL}) + "</script>")
+    blocks["search"] = "\n  ".join(search)
     blocks["languages"] = "\n            ".join(item for _, item in sorted(menu))
     return fill(layout, blocks, "templates/layout.html")
 
