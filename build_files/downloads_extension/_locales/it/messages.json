@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "Download Sterenn",
+    "description": "The extension's name: the Downloads app's name and Sterenn"
+  },
+  "extensionDescription": {
+    "message": "I download non riusciti ripartono da soli. Su Sterenn OS i file grandi arrivano in più parti e tutto è in un unico elenco.",
+    "description": "What the extension does, 132 characters at most"
+  },
+  "menu": {
+    "message": "Scarica con Sterenn",
+    "description": "The menu item on a link, when right-clicked"
+  }
+}

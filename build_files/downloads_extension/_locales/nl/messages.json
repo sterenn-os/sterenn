@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "Sterenn Downloads",
+    "description": "The extension's name: the Downloads app's name and Sterenn"
+  },
+  "extensionDescription": {
+    "message": "Mislukte downloads starten vanzelf opnieuw. Op Sterenn OS komen grote bestanden in delen binnen, alles in één lijst.",
+    "description": "What the extension does, 132 characters at most"
+  },
+  "menu": {
+    "message": "Downloaden met Sterenn",
+    "description": "The menu item on a link, when right-clicked"
+  }
+}

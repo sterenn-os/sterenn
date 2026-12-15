@@ -146,6 +146,9 @@ python3 -I tests/check-languages.py
 # The apps' windows follow docs/interface.md, where a program can tell
 python3 -I tests/check-interface.py
 
+# The Downloads extension asks for no more than it needs, in every language
+python3 -I build_files/downloads_extension/build.py --lint
+
 # ujust install-dev-tools offers the same list as the tour and Tools
 tests/check-dev-tools.py
 

@@ -1,0 +1,363 @@
+// Sterenn Downloads: one extension for the browsers based on Firefox and on
+// Chrome. Three roles:
+// - a download that fails starts again by itself, as long as the browser
+//   can resume it (this one works without Sterenn OS);
+// - on Sterenn OS, a large file goes to the Downloads app's engine, which
+//   receives it in parts and resumes it after a cut, once the engine has
+//   checked that the site gives it the same file; otherwise nothing changes;
+// - every download shows in the Downloads app's list.
+// Nothing from private windows, nothing from the pages (no content script,
+// no access to the sites), no cookies: the engine asks the site itself.
+// The engine is reached through the native messaging host
+// io.github.sterenn_os.downloads, a relay Sterenn OS puts in the browser's
+// own folder; it answers the messages that carry a number ("n").
+"use strict";
+
+const api = globalThis.browser ?? globalThis.chrome;
+const HOST = "io.github.sterenn_os.downloads";
+const MENU = "sterenn-download";
+/** From this size on (bytes) the engine receives a file better */
+const LARGE = 100_000_000;
+/** How long the engine has to answer; then the browser goes on alone */
+const ANSWER_MS = 5000;
+/** With nothing left to tell for this long, the connection closes */
+const QUIET_MS = 30_000;
+/** How often the progress is told while the browser downloads */
+const PROGRESS_MS = 1000;
+/** No Sterenn OS on the other side: the next try waits this long */
+const ABSENT_MS = 60_000;
+/** The errors after which a download is worth resuming */
+const WORTH_AGAIN = new Set([
+  "NETWORK_FAILED",
+  "NETWORK_TIMEOUT",
+  "NETWORK_DISCONNECTED",
+  "NETWORK_SERVER_DOWN",
+  "SERVER_FAILED",
+  "SERVER_UNREACHABLE",
+  "SERVER_CONTENT_LENGTH_MISMATCH",
+  "CRASH",
+  "USER_SHUTDOWN",
+]);
+
+let port = null;
+/** The engine's hello once heard; greeting: the promise of it */
+let hello = null;
+let greeting = null;
+let absentUntil = 0;
+let asked = 0;
+let quietTimer = 0;
+let progressTimer = 0;
+const answers = new Map();
+/** Downloads offered to the engine, waiting for its answer */
+const handing = new Set();
+/** Downloads the engine took: the browser's copy is gone */
+const handed = new Set();
+/** Downloads already looked at for a hand-over */
+const considered = new Set();
+/** Tries of each failed download, kept while the browser runs */
+let tries = new Map();
+
+const isWeb = (link) => /^https?:\/\//i.test(link ?? "");
+const linkOf = (item) => item.finalUrl || item.url || "";
+const sizeOf = (item) => (item.totalBytes > 0 ? item.totalBytes : item.fileSize > 0 ? item.fileSize : 0);
+const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
+const folderOf = (path) => path.slice(0, Math.max(path.lastIndexOf("/"), 0));
+
+// The connection to the engine
+
+function closed(which) {
+  if (port !== which) return;
+  if (!hello) absentUntil = Date.now() + ABSENT_MS;
+  port = null;
+  hello = null;
+  greeting = null;
+  clearInterval(progressTimer);
+  progressTimer = 0;
+  for (const done of [...answers.values()]) done(null);
+  answers.clear();
+}
+
+/** The port to the engine, opened when needed; null without Sterenn OS */
+function open() {
+  if (port) return port;
+  if (Date.now() < absentUntil) return null;
+  let opened;
+  try {
+    opened = api.runtime.connectNative(HOST);
+  } catch {
+    absentUntil = Date.now() + ABSENT_MS;
+    return null;
+  }
+  port = opened;
+  opened.onMessage.addListener(received);
+  opened.onDisconnect.addListener(() => closed(opened));
+  greeting = request({ type: "hello", version: 1 }).then((answer) => {
+    hello = answer;
+    if (answer) sync();
+    return answer;
+  });
+  return port;
+}
+
+/** A message that has an answer: the answer, or null after ANSWER_MS */
+function request(message) {
+  if (!port) return Promise.resolve(null);
+  const n = ++asked;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => answered(null), ANSWER_MS);
+    function answered(answer) {
+      clearTimeout(timer);
+      answers.delete(n);
+      resolve(answer);
+    }
+    answers.set(n, answered);
+    try {
+      port.postMessage({ ...message, n });
+    } catch {
+      answered(null);
+    }
+  });
+}
+
+/** The engine's hello, or null without Sterenn OS */
+async function engine() {
+  if (!open()) return null;
+  awake();
+  return greeting;
+}
+
+/** A message without an answer, once the engine said hello */
+async function tell(message) {
+  if (!(await engine()) || !port) return;
+  try {
+    port.postMessage(message);
+  } catch {
+    // The engine went: the next message opens a new connection
+  }
+}
+
+function received(message) {
+  if (typeof message !== "object" || message === null) return;
+  if (message.type === "act") {
+    act(message);
+    return;
+  }
+  // "tick" has no number: it only keeps this background awake while
+  // files arrive
+  answers.get(message.n)?.(message);
+}
+
+/** The connection stays while something is on its way */
+function awake() {
+  clearTimeout(quietTimer);
+  quietTimer = setTimeout(rest, QUIET_MS);
+}
+
+async function rest() {
+  const running = await api.downloads.search({ state: "in_progress" });
+  if (handing.size || running.some(shown)) {
+    awake();
+    return;
+  }
+  const which = port;
+  which?.disconnect();
+  closed(which);
+}
+
+// What the engine hears about the browser's downloads
+
+function shown(item) {
+  return !item.incognito && !handing.has(item.id) && !handed.has(item.id) && Boolean(item.filename);
+}
+
+function described(item) {
+  return {
+    id: item.id,
+    link: isWeb(linkOf(item)) ? linkOf(item) : "",
+    file: item.filename,
+    size: sizeOf(item) || null,
+    got: item.bytesReceived,
+    state: item.state,
+    paused: Boolean(item.paused),
+    error: item.error ?? "",
+    mime: item.mime ?? "",
+    started: Date.parse(item.startTime) || 0,
+    ended: Date.parse(item.endTime ?? "") || 0,
+    retry: tries.has(item.id) && Boolean(item.canResume),
+  };
+}
+
+/** The latest downloads, once the engine said hello */
+async function sync() {
+  const items = (await api.downloads.search({ orderBy: ["-startTime"], limit: 100 })).filter(shown);
+  if (items.length) tell({ type: "mirror", items: items.map(described) });
+  if (items.some((item) => item.state === "in_progress")) follow();
+}
+
+/** The progress of the browser's downloads, while there are some */
+function follow() {
+  if (progressTimer || !hello) return;
+  progressTimer = setInterval(async () => {
+    const running = (await api.downloads.search({ state: "in_progress" })).filter(shown);
+    if (!running.length || !hello) {
+      clearInterval(progressTimer);
+      progressTimer = 0;
+      return;
+    }
+    // Firefox learns a download's size without an event: a file found
+    // large here is offered to the engine
+    const large = running.filter((item) => !considered.has(item.id) && isLarge(item));
+    for (const item of large) consider(item);
+    const told = running.filter((item) => !large.includes(item));
+    if (told.length) tell({ type: "mirror", items: told.map(described) });
+  }, PROGRESS_MS);
+}
+
+/** The window asked something of a download the browser receives */
+function act(message) {
+  const id = Number(message.id);
+  const acts = { pause: "pause", resume: "resume", cancel: "cancel" };
+  const name = acts[message.act];
+  if (!name || !Number.isInteger(id)) return;
+  api.downloads[name](id).catch(() => {});
+}
+
+// Large files: to the engine, when it can do better
+
+function isLarge(item) {
+  return (
+    item.state === "in_progress" &&
+    sizeOf(item) >= LARGE &&
+    isWeb(linkOf(item)) &&
+    item.danger === "safe" &&
+    Boolean(item.filename)
+  );
+}
+
+/** True once the engine has the file and the browser let go of its own */
+async function handOver(item) {
+  const greeted = await engine();
+  if (!greeted?.take) return false;
+  handing.add(item.id);
+  try {
+    const answer = await request({
+      type: "take",
+      id: item.id,
+      link: linkOf(item),
+      name: nameOf(item.filename),
+      folder: folderOf(item.filename),
+      size: sizeOf(item),
+    });
+    if (!answer?.ok) return false;
+    const [now] = await api.downloads.search({ id: item.id });
+    if (!now || now.state !== "in_progress") {
+      // The browser finished first, or stopped: the engine lets it go
+      tell({ type: "untake", id: item.id });
+      return false;
+    }
+    handed.add(item.id);
+    await api.downloads.cancel(item.id).catch(() => {});
+    await api.downloads.erase({ id: item.id }).catch(() => {});
+    tell({ type: "released", id: item.id });
+    return true;
+  } finally {
+    handing.delete(item.id);
+  }
+}
+
+async function consider(item) {
+  if (item.incognito || handing.has(item.id) || handed.has(item.id)) return;
+  if (!considered.has(item.id) && isLarge(item)) {
+    considered.add(item.id);
+    if (await handOver(item)) return;
+  }
+  if (!shown(item)) return;
+  tell({ type: "mirror", items: [described(item)] });
+  if (item.state === "in_progress") follow();
+}
+
+// The safety net: a failed download starts again after 5 s, then less and
+// less often, up to every 5 minutes, while the browser can resume it
+
+async function loadTries() {
+  const kept = await api.storage.session.get("tries").catch(() => ({}));
+  tries = new Map(Object.entries(kept.tries ?? {}).map(([id, n]) => [Number(id), n]));
+}
+
+function keepTries() {
+  api.storage.session.set({ tries: Object.fromEntries(tries) }).catch(() => {});
+}
+
+const triesLoaded = loadTries();
+
+async function again(item) {
+  await triesLoaded;
+  if (!item.canResume || !WORTH_AGAIN.has(item.error)) return;
+  const n = (tries.get(item.id) ?? 0) + 1;
+  tries.set(item.id, n);
+  keepTries();
+  const wait = Math.min(5000 * 2 ** (n - 1), 300_000);
+  // A background may sleep after 30 s: longer waits are alarms
+  if (wait < 30_000) setTimeout(() => resume(item.id), wait);
+  else api.alarms.create(`again-${item.id}`, { when: Date.now() + wait });
+}
+
+async function resume(id) {
+  const [item] = await api.downloads.search({ id });
+  if (item?.state === "interrupted" && item.canResume) api.downloads.resume(id).catch(() => {});
+}
+
+function done(id) {
+  if (tries.delete(id)) keepTries();
+}
+
+api.alarms.onAlarm.addListener((alarm) => {
+  const found = /^again-(\d+)$/.exec(alarm.name);
+  if (found) resume(Number(found[1]));
+});
+
+// The browser's events
+
+api.downloads.onCreated.addListener((item) => {
+  consider(item);
+});
+
+api.downloads.onChanged.addListener(async (delta) => {
+  const [item] = await api.downloads.search({ id: delta.id });
+  if (!item || item.incognito) return;
+  if (delta.state?.current === "interrupted" && !handed.has(item.id)) await again(item);
+  if (delta.state?.current === "complete") done(item.id);
+  consider(item);
+});
+
+api.downloads.onErased.addListener((id) => {
+  done(id);
+  if (!handed.delete(id)) tell({ type: "erased", ids: [id] });
+});
+
+// "Download with Sterenn" on a link: the engine receives it, else the
+// browser does
+
+async function menus() {
+  await api.contextMenus.removeAll();
+  api.contextMenus.create(
+    { id: MENU, title: api.i18n.getMessage("menu"), contexts: ["link"] },
+    () => void api.runtime.lastError,
+  );
+}
+
+api.runtime.onInstalled.addListener(menus);
+api.runtime.onStartup.addListener(() => {
+  menus();
+  engine();
+});
+
+api.contextMenus.onClicked.addListener(async (info, tab) => {
+  const link = info.linkUrl;
+  if (info.menuItemId !== MENU || !link) return;
+  if (!tab?.incognito && isWeb(link) && (await engine())) {
+    const answer = await request({ type: "take", link, menu: true });
+    if (answer?.ok) return;
+  }
+  api.downloads.download({ url: link }).catch(() => {});
+});
