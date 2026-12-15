@@ -4751,15 +4751,18 @@ version = "0.1.0"
 name = "sterenn-tour"
 version = "0.1.0"
 dependencies = [
+ "futures-util",
  "iced_accessibility",
  "image",
  "libcosmic",
  "ron",
  "roxmltree 0.21.2",
+ "rustix 1.1.6",
  "serde",
  "serde_json",
  "sterenn-core",
  "tokio",
+ "zbus 6.5.0",
 ]
 
 [[package]]

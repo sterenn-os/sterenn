@@ -41,6 +41,7 @@ mod more;
 mod overview;
 mod phone_link;
 mod quick;
+mod session_watch;
 #[cfg(test)]
 mod text_width;
 mod tool_list;
@@ -149,6 +150,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             quick::TEXTS,
             when::TEXTS,
             board::TEXTS,
+            session_watch::MEMORY_TEXTS,
         ]
         .concat();
         let mut sorted = texts.clone();
@@ -171,6 +173,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(code);
     }
     if let Some(code) = board::command_line(options) {
+        std::process::exit(code);
+    }
+    if let Some(code) = session_watch::command_line(options) {
         std::process::exit(code);
     }
     if options.iter().any(|arg| arg == "--switch-user-failed") {

@@ -131,6 +131,7 @@ show parts of several.
 | `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
 | `sterenn-tools --board-notice` | No window: one notification for the new notes on the family board (a user path unit) |
+| `sterenn-tools --session-watch` | No window: the session's watch (`session_watch.rs`, a user service). Which app the computer closed when it ran out of memory, with Open again (`watch_memory.rs`: a unit of the session's systemd whose result is `oom-kill`) |
 | `sterenn-tools --display large` | No window: Display "Large", or `normal` (`display_size.rs`; the boot test runs it) |
 | `sterenn-tools --status` | No window: what Update would show, as text (`updates_status.rs`; the tests and the screenshots) |
 | `sterenn-tools --older` | No window: the older stable versions Update would offer |
@@ -437,6 +438,7 @@ refuse everything else.
 | `sterenn-backup.service`, `sterenn-backup-daily.service`, `sterenn-backup.timer` | When the family backup's drive is plugged in; every hour, copying once a day | The family backup (above) |
 | `sterenn-login-pictures.service`, `.path` | At boot, when an account's picture changes | Copies a picture chosen among the system's own where the login screen reads it |
 | `sterenn-switch-user.service`, `sterenn-login-screen@.service` | "Switch user" | A login screen on another console, once the session is locked (`sterenn-switch-user`, `sterenn-login-screen`, `sterenn-other-login-screen`) |
+| `sterenn-session-watch.service` (user) | At login | Says why an app closed (`sterenn-tools --session-watch`, above) |
 | `sterenn-games-folder.service` (user) | At login | The Games folder, in the account's language; Heroic, Lutris and Bottles sent there when it is not `~/Games` |
 | `sterenn-opentabletdriver.service` (user) | At login, once OpenTabletDriver is installed for everyone | OpenTabletDriver's daemon, for drawing tablets |
 | `sterenn-llmman.service` (user) | At login, in an account that set up the AI assistant | llmman, serving the assistant's model on 127.0.0.1 only, without prompt history |

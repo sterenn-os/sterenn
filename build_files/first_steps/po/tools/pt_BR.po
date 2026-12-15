@@ -3311,3 +3311,35 @@ msgstr "atalhos, teclas, teclado"
 
 msgid "more time, screen time, extra time, ask"
 msgstr "mais tempo, tempo de tela, pedir"
+
+# The session's watch (session_watch.rs): an app closed when the computer
+# ran out of memory (watch_memory.rs)
+
+msgid "{} was closed"
+msgstr "O aplicativo {} foi fechado"
+
+msgid "{} and {} were closed"
+msgstr "Os aplicativos {} e {} foram fechados"
+
+msgid "{} app was closed"
+msgid_plural "{} apps were closed"
+msgstr[0] "{} aplicativo foi fechado"
+msgstr[1] "{} aplicativos foram fechados"
+
+msgid "An app was closed"
+msgstr "Um aplicativo foi fechado"
+
+msgid "The computer ran out of memory. Close the apps you don’t need, then open it again."
+msgstr "O computador ficou sem memória. Feche os aplicativos de que você não precisa e depois abra-o de novo."
+
+msgid "The computer ran out of memory. Close the apps you don’t need before you open them again."
+msgstr "O computador ficou sem memória. Feche os aplicativos de que você não precisa antes de abri-los de novo."
+
+msgid "This happened {} time in 7 days. Open fewer apps at once, or add memory to this computer."
+msgid_plural "This happened {} times in 7 days. Open fewer apps at once, or add memory to this computer."
+msgstr[0] "Isso aconteceu {} vez em 7 dias. Abra menos aplicativos ao mesmo tempo ou adicione memória a este computador."
+msgstr[1] "Isso aconteceu {} vezes em 7 dias. Abra menos aplicativos ao mesmo tempo ou adicione memória a este computador."
+
+msgid "Open again"
+msgstr "Abrir de novo"
+

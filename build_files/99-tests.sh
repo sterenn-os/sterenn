@@ -579,6 +579,10 @@ test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
+# The session's watch: which app closed for lack of memory ("Open again"
+# relaunches it with gio)
+systemctl --global is-enabled sterenn-session-watch.service
+test -x /usr/bin/gio
 # The AI assistant's model server: enabled by an account that sets it up,
 # never for everyone
 test -s /usr/lib/systemd/user/sterenn-llmman.service

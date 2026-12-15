@@ -3281,3 +3281,35 @@ msgstr "sneltoetsen, toetsen, toetsenbord"
 
 msgid "more time, screen time, extra time, ask"
 msgstr "meer tijd, schermtijd, extra tijd, vragen"
+
+# The session's watch (session_watch.rs): an app closed when the computer
+# ran out of memory (watch_memory.rs)
+
+msgid "{} was closed"
+msgstr "{} is gesloten"
+
+msgid "{} and {} were closed"
+msgstr "{} en {} zijn gesloten"
+
+msgid "{} app was closed"
+msgid_plural "{} apps were closed"
+msgstr[0] "{} app is gesloten"
+msgstr[1] "{} apps zijn gesloten"
+
+msgid "An app was closed"
+msgstr "Er is een app gesloten"
+
+msgid "The computer ran out of memory. Close the apps you don’t need, then open it again."
+msgstr "De computer had te weinig geheugen. Sluit de apps die je niet nodig hebt en open de app daarna opnieuw."
+
+msgid "The computer ran out of memory. Close the apps you don’t need before you open them again."
+msgstr "De computer had te weinig geheugen. Sluit de apps die je niet nodig hebt voordat je de gesloten apps opnieuw opent."
+
+msgid "This happened {} time in 7 days. Open fewer apps at once, or add memory to this computer."
+msgid_plural "This happened {} times in 7 days. Open fewer apps at once, or add memory to this computer."
+msgstr[0] "Dit is {} keer gebeurd in 7 dagen. Open minder apps tegelijk, of voeg geheugen toe aan deze computer."
+msgstr[1] "Dit is {} keer gebeurd in 7 dagen. Open minder apps tegelijk, of voeg geheugen toe aan deze computer."
+
+msgid "Open again"
+msgstr "Opnieuw openen"
+

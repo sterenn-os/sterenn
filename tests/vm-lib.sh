@@ -1776,6 +1776,55 @@ disks_checks() {
     return "${failed}"
 }
 
+# The session's watch (sterenn-session-watch.service, session_watch.rs), in
+# the test user's session. An app the computer closes for lack of memory
+# (a unit of the session's systemd named as COSMIC names the apps it opens,
+# with 64 MB at most) gets its notification. The notifications are read on
+# the session bus (busctl monitor), whatever the screen shows. Returns 1 when
+# something is wrong.
+session_watch_checks() {
+    local watch_failed=0 monitor=/tmp/sterenn-watch-notices.json
+    local app=app-com.system76.CosmicFiles@sterenntest.service
+    problem() { echo "::error::Session watch: $*"; watch_failed=1; }
+    as_user() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
+    titles() {
+        vm "cat ${monitor}" 2>/dev/null \
+            | jq -r 'select(.member == "Notify") | .payload.data[3]' 2>/dev/null || true
+    }
+    # Usage: said <title> <seconds>: until a notification with this title
+    said() {
+        local deadline=$((SECONDS + $2))
+        until titles | grep -qxF -- "$1"; do
+            (( SECONDS > deadline )) && return 1
+            sleep 1
+        done
+    }
+    if ! as_user "systemctl --user is-active -q sterenn-session-watch.service"; then
+        problem "it does not run in the test user's session"
+        as_user "systemctl --user status --no-pager sterenn-session-watch.service" || true
+        return 1
+    fi
+    vm "rm -f ${monitor}"
+    as_user "setsid -f timeout 900 stdbuf -oL busctl --user monitor --json=short \
+        --match \"type='method_call',interface='org.freedesktop.Notifications',member='Notify'\" \
+        >${monitor} 2>/dev/null </dev/null" || problem "could not read the notifications"
+    sleep 2
+
+    # Files, as COSMIC opens it, runs out of memory
+    as_user "systemd-run --user --quiet --unit=${app} -p MemoryMax=64M -p MemorySwapMax=0 tail /dev/zero" \
+        || problem "could not start an app in a unit of its own"
+    if ! said "Files was closed" 30; then
+        problem "no notification for an app closed for lack of memory (its unit's result: \
+$(as_user "systemctl --user show -P Result ${app}" 2>&1))"
+        as_user "journalctl --user --no-pager -n 20 -u sterenn-session-watch.service" || true
+    fi
+    as_user "systemctl --user reset-failed ${app}" 2>/dev/null || true
+
+    log "Session watch, its notifications: $(titles | tr '\n' ';')"
+    vm "pkill -u ${DEMO_USER} -f '^busctl --user monitor'" || true
+    return "${watch_failed}"
+}
+
 # "Switch user", after the desktop tour (the test user's session is open,
 # locked by the tour's last step) and before the parental checks. With a
 # second account: the entry of the power menu and the button of the lock
