@@ -1502,3 +1502,36 @@ msgstr "Tablón de la familia"
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} puede dejar y leer notas en el tablón de la familia. Desactivado: ninguna nota para {name} ni de su parte."
+
+msgid "Explorer’s missions"
+msgstr "Misiones del explorador"
+
+msgid "Not started yet."
+msgstr "Aún no ha empezado."
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "1 estrella de {total} de la Osa Menor. Última misión completada: {}."
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "{done} estrellas de {total} de la Osa Menor. Última misión completada: {}."
+
+msgid "Choose your profile picture"
+msgstr "Elige tu imagen de perfil"
+
+msgid "Change your wallpaper"
+msgstr "Cambia tu fondo de pantalla"
+
+msgid "mission|Take a screenshot"
+msgstr "Haz una captura de pantalla"
+
+msgid "Rename a file"
+msgstr "Cambia el nombre de un archivo"
+
+msgid "Put a file in a folder"
+msgstr "Guarda un archivo en una carpeta"
+
+msgid "Rescue a file from the trash"
+msgstr "Rescata un archivo de la papelera"
+
+msgid "Lock your session"
+msgstr "Bloquea tu sesión"

@@ -16,6 +16,8 @@ pub(super) struct Account {
     /// A child's requests waiting, and the answers of the last two days
     pub(super) requests: parental_requests::Requests,
     pub(super) avatar: Option<widget::image::Handle>,
+    /// A child's explorer's missions done, as the parental service keeps them
+    pub(super) missions: sterenn_apps::missions_progress::Progress,
 }
 
 /// The people's accounts (user ids 1000 and up, with a login shell):
@@ -69,6 +71,11 @@ pub(super) fn accounts() -> Vec<Account> {
                     parental_requests::Requests::load(user)
                 } else {
                     parental_requests::Requests::default()
+                },
+                missions: if rules.is_some() {
+                    sterenn_apps::missions_progress::summary(user)
+                } else {
+                    Default::default()
                 },
                 rules,
                 usage: Usage::load(user),

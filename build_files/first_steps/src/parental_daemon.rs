@@ -496,6 +496,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
+        parental_session::missions_seen(&user);
         // With what a parent allowed for today only
         let rules = parental_requests::Requests::load(&user).with_grants(rules, &now.date);
         let mine = sessions(&user);

@@ -554,6 +554,25 @@ if ldd /usr/libexec/sterenn-sky | grep 'not found'; then
     echo "sterenn-sky: missing libraries"; exit 1
 fi
 /usr/libexec/sterenn-sky --check
+# Capsule of the day: its launcher, its notice at sign-in, its texts, its
+# sixty pictures with their small copies, and their credits
+grep -qx 'Exec=/usr/libexec/sterenn-capsule' \
+    /usr/share/applications/io.github.sterenn_os.Capsule.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-capsule --notice' \
+    /etc/xdg/autostart/io.github.sterenn_os.CapsuleNotice.desktop
+if ldd /usr/libexec/sterenn-capsule | grep 'not found'; then
+    echo "sterenn-capsule: missing libraries"; exit 1
+fi
+/usr/libexec/sterenn-capsule --check
+/usr/libexec/sterenn-capsule --check-pictures
+test -s /usr/share/licenses/sterenn-capsule/CREDITS
+# Explorer's missions: their launcher, hidden but for a child (the visible
+# copy is written in the child's session), and their sign-in step
+grep -qx 'Exec=/usr/libexec/sterenn-tour --missions' \
+    /usr/share/applications/io.github.sterenn_os.Missions.desktop
+grep -qx 'NoDisplay=true' /usr/share/applications/io.github.sterenn_os.Missions.desktop
+grep -qx 'Exec=/usr/libexec/sterenn-tour --missions-login' \
+    /etc/xdg/autostart/io.github.sterenn_os.MissionsLogin.desktop
 # The Games folder, made at login, and the icons Files shows for it and for
 # Projects (the patched Files reads both from user-dirs.dirs)
 test -x /usr/libexec/sterenn-games-folder

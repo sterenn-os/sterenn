@@ -136,6 +136,8 @@ pub(super) enum Action {
     Install,
     /// A "Try it" button in a row: does the real thing (Message::Try)
     Try(Try),
+    /// A child's explorer's missions, which the tour gives way to
+    Missions,
 }
 
 /// A row: title, caption and maybe a button

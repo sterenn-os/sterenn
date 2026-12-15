@@ -1502,3 +1502,36 @@ msgstr "Bacheca di famiglia"
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} può lasciare e leggere messaggi sulla bacheca di famiglia. Disattivato: nessun messaggio da o per {name}."
+
+msgid "Explorer’s missions"
+msgstr "Missioni dell’esploratore"
+
+msgid "Not started yet."
+msgstr "Non ancora iniziate."
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "1 stella su {total} dell’Orsa Minore. Ultima missione completata: {}."
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "{done} stelle su {total} dell’Orsa Minore. Ultima missione completata: {}."
+
+msgid "Choose your profile picture"
+msgstr "Scegli la tua immagine del profilo"
+
+msgid "Change your wallpaper"
+msgstr "Cambia il tuo sfondo"
+
+msgid "mission|Take a screenshot"
+msgstr "Fai uno screenshot"
+
+msgid "Rename a file"
+msgstr "Rinomina un file"
+
+msgid "Put a file in a folder"
+msgstr "Metti un file in una cartella"
+
+msgid "Rescue a file from the trash"
+msgstr "Salva un file dal cestino"
+
+msgid "Lock your session"
+msgstr "Blocca la tua sessione"

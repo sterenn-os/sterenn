@@ -162,6 +162,7 @@ Cada ponto a verificar tem seu botão, por exemplo **Bloquear** para um terminal
 As regras não são surpresa para a criança: o computador as explica com palavras simples.
 
 - **Um tour só dela** no primeiro login: ela escolhe a foto e o papel de parede, descobre **Suas regras** (o tempo dela, a hora de dormir, como pedir mais) e os aplicativos dela.
+- **Missões do explorador**, na biblioteca de aplicativos dela: missões curtas que ensinam a área de trabalho de verdade, como trocar o papel de parede, fazer uma captura de tela ou resgatar um arquivo da lixeira. Cada uma acende uma estrela de uma constelação, uma nova a cada edição do Sterenn OS. Na página da criança, a aba **Aplicativos** mostra quantas estrelas estão acesas.
 - **Um disco no painel**, no alto da tela, que se esvazia conforme o tempo passa. Clicar nele mostra o tempo restante, quando a sessão se fecha e o botão **Pedir mais tempo**. Nos últimos 10 minutos, ele muda de cor e mostra os minutos que faltam.
 - **Avisos** 10, 5 e 1 minuto antes do fim, para salvar o trabalho.
 - Uma mensagem para cada site ou aplicativo recusado, com **Pedir a um responsável** quando um responsável pode permitir (veja [Um pedido](#ask)).

@@ -267,7 +267,7 @@ index 0a768cf..57935a1 100644
 +    (0.5 - distance).clamp(0.0, 1.0)
 +}
 diff --git a/src/greeter.rs b/src/greeter.rs
-index 2ca3ff2..65bd586 100644
+index 2ca3ff2..64321fb 100644
 --- a/src/greeter.rs
 +++ b/src/greeter.rs
 @@ -300,7 +300,9 @@ pub fn main() -> Result<(), Box<dyn Error>> {
@@ -281,10 +281,55 @@ index 2ca3ff2..65bd586 100644
              .collect(),
          user_datas,
          sessions,
-@@ -319,6 +321,20 @@ pub fn main() -> Result<(), Box<dyn Error>> {
+@@ -319,6 +321,65 @@ pub fn main() -> Result<(), Box<dyn Error>> {
      Ok(())
  }
  
++/// Sterenn OS: the accounts shown at once on the login screen, the arrows
++/// beside them show the others
++const ACCOUNTS_PER_ROW: usize = 4;
++
++/// Sterenn OS: an arrow of the row of accounts on a screen, to give it the
++/// keyboard focus
++fn account_arrow_id(surface_name: &str, next: bool) -> widget::Id {
++    let side = if next { "next" } else { "previous" };
++    widget::Id::new(format!("account-{side}-{surface_name}"))
++}
++
++/// Sterenn OS: the look of the arrows of the row of accounts: COSMIC's
++/// standard button, with an arrow that cannot be pressed dimmed as a whole
++/// (COSMIC dims only its background)
++fn account_arrow_class() -> theme::Button {
++    use widget::button::Catalog;
++    let standard = || theme::Button::Standard;
++    theme::Button::Custom {
++        active: Box::new(move |focused, theme| theme.active(focused, false, &standard())),
++        disabled: Box::new(move |theme| {
++            let mut style = theme.active(false, false, &standard());
++            style.background = style
++                .background
++                .map(|background| background.scale_alpha(0.4));
++            // Icons are drawn opaque: their color mixed with the panel's
++            let panel = theme.cosmic().background(theme.transparent);
++            let (color, behind) = (
++                style
++                    .icon_color
++                    .or(style.text_color)
++                    .unwrap_or_else(|| panel.on.into()),
++                iced::Color::from(panel.base),
++            );
++            style.icon_color = Some(iced::Color::from_rgb(
++                color.r * 0.4 + behind.r * 0.6,
++                color.g * 0.4 + behind.g * 0.6,
++                color.b * 0.4 + behind.b * 0.6,
++            ));
++            style
++        }),
++        hovered: Box::new(move |focused, theme| theme.hovered(focused, false, &standard())),
++        pressed: Box::new(move |focused, theme| theme.pressed(focused, false, &standard())),
++    }
++}
++
 +/// Sterenn OS: the 2 px ring around an account avatar (64 px picture, 4 px
 +/// padding), following the picture's round edge 2 px away from it,
 +/// colored with the accent color when drawn
@@ -302,12 +347,20 @@ index 2ca3ff2..65bd586 100644
  #[derive(Clone)]
  pub struct Flags {
      user_datas: Vec<UserData>,
-@@ -410,6 +426,17 @@ pub enum Message {
+@@ -410,6 +471,25 @@ pub enum Message {
      Surface(surface::Action<Message>),
      Suspend,
      Username(String),
 +    /// Sterenn OS: the pointer entered (true) or left (false) an account avatar
 +    UserHover(String, bool),
++    /// Sterenn OS: an arrow of the row of accounts, to the next (true) or
++    /// previous (false) ones
++    AccountPage(bool),
++    /// Sterenn OS: the pointer entered (true) or left (false) an arrow of
++    /// the row of accounts
++    AccountArrowHover(bool),
++    /// Sterenn OS: the mouse wheel over the row of accounts
++    AccountScroll(iced::mouse::ScrollDelta),
 +    /// Sterenn OS: the accounts with a session open on the screen ("Switch
 +    /// user"), with its id
 +    OpenSessions(std::collections::BTreeMap<String, String>),
@@ -320,7 +373,7 @@ index 2ca3ff2..65bd586 100644
      EnterUser(bool, String),
      ScreenReader(bool),
      Magnifier(bool),
-@@ -442,9 +469,25 @@ pub struct App {
+@@ -442,9 +522,33 @@ pub struct App {
      surface_id_pairs: Vec<(window::Id, window::Id)>,
  
      randr_list: Option<cosmic_randr_shell::List>,
@@ -331,6 +384,14 @@ index 2ca3ff2..65bd586 100644
      authenticating: bool,
 +    /// Sterenn OS: the account avatar under the pointer
 +    hovered_username: Option<String>,
++    /// Sterenn OS: the page the row of accounts was turned to, with the
++    /// account selected then
++    account_page: Option<(String, usize)>,
++    /// Sterenn OS: the pointer is on an arrow of the row of accounts
++    account_arrow_hovered: bool,
++    /// Sterenn OS: the wheel's motion over the row of accounts not yet
++    /// turned into a page, and when it last turned one
++    account_scroll: (f32, Option<Instant>),
 +    /// Sterenn OS: the accounts with a session open on the screen, with its
 +    /// id: their password resumes it ("Switch user")
 +    open_sessions: std::collections::BTreeMap<String, String>,
@@ -346,7 +407,7 @@ index 2ca3ff2..65bd586 100644
  }
  
  #[derive(Default)]
-@@ -740,22 +783,28 @@ impl App {
+@@ -740,22 +844,28 @@ impl App {
                      text(fl!("on-screen-keyboard")),
                      widget::tooltip::Position::Top,
                  ),
@@ -385,7 +446,7 @@ index 2ca3ff2..65bd586 100644
              if self.flags.logind_available {
                  button_row = button_row
                      .push(widget::tooltip(
-@@ -797,16 +846,10 @@ impl App {
+@@ -797,16 +907,10 @@ impl App {
                  .spacing(12.0)
                  .max_width(280.0);
  
@@ -406,7 +467,7 @@ index 2ca3ff2..65bd586 100644
  
              // Add top spacing for better visual appearance
              // Bottom of the password text input field should align with bottom of time widget
-@@ -830,24 +873,25 @@ impl App {
+@@ -830,24 +934,25 @@ impl App {
                                  column = column.push(
                                      widget::container(
                                          widget::image(icon_handle)
@@ -437,7 +498,7 @@ index 2ca3ff2..65bd586 100644
                                      .align_x(Alignment::Center),
                                  );
                              }
-@@ -874,8 +918,9 @@ impl App {
+@@ -874,8 +979,9 @@ impl App {
                      {
                          match value_opt {
                              Some(value) => {
@@ -449,7 +510,7 @@ index 2ca3ff2..65bd586 100644
                                      let text_input_id = self
                                          .common
                                          .surface_names
-@@ -921,12 +966,6 @@ impl App {
+@@ -921,12 +1027,6 @@ impl App {
                                      }
  
                                      column = column.push(text_input);
@@ -462,7 +523,7 @@ index 2ca3ff2..65bd586 100644
                                  }
                              }
                              None => {
-@@ -949,32 +988,160 @@ impl App {
+@@ -949,32 +1049,203 @@ impl App {
                  }
              }
  
@@ -528,22 +589,22 @@ index 2ca3ff2..65bd586 100644
 +                self.common.error_opt.as_deref(),
 +            ));
 +
-+            // Sterenn OS: with 2 to 8 accounts, show them as a row of avatars
-+            // (two rows from 5) to pick one in a click; the users menu stays.
-+            // The rows are put under the 280 px column, as a row of 4 is wider
++            // Sterenn OS: with 2 accounts or more, show them as avatars to
++            // pick one in a click, on one row of 4 at most with arrows to the
++            // others; the users menu stays. The row is put under the 280 px
++            // column, as a row of 4 is wider
 +            let mut user_rows_opt = None;
 +            if matches!(self.socket_state, SocketState::Open)
 +                && !self.entering_name
-+                && (2..=8).contains(&self.usernames.len())
++                && self.usernames.len() >= 2
 +            {
 +                let count = self.usernames.len();
-+                let per_row = if count <= 4 { count } else { count.div_ceil(2) };
-+                let mut user_rows = widget::column::with_capacity(2)
-+                    .spacing(8.0)
-+                    .align_x(Alignment::Center);
-+                for chunk in self.usernames.chunks(per_row) {
-+                    let mut user_row = widget::row::with_capacity(chunk.len()).spacing(8.0);
-+                    for (name, full_name) in chunk {
++                let page = self.account_page();
++                let start = self.account_page_start(page);
++                let shown = &self.usernames[start..count.min(start + ACCOUNTS_PER_ROW)];
++                let mut user_row = widget::row::with_capacity(shown.len()).spacing(8.0);
++                {
++                    for (name, full_name) in shown {
 +                        let icon = self
 +                            .flags
 +                            .user_datas
@@ -611,7 +672,7 @@ index 2ca3ff2..65bd586 100644
 +                        user_row = user_row.push(
 +                            widget::column::with_capacity(2)
 +                                .spacing(4.0)
-+                                .width(Length::Fixed(88.0))
++                                .width(Length::Fixed(80.0))
 +                                .align_x(Alignment::Center)
 +                                .push(
 +                                    widget::mouse_area(
@@ -631,10 +692,53 @@ index 2ca3ff2..65bd586 100644
 +                                ),
 +                        );
 +                    }
-+                    user_rows = user_rows.push(user_row);
 +                }
++                // The arrows (from 5 accounts) keep their place at the ends,
++                // where they cannot be pressed: nothing moves. 2 arrows of
++                // 32 px, 4 accounts of 80 px and the spaces between them take
++                // 416 px of the panel's right half (417)
++                let user_row: Element<_> = if count > ACCOUNTS_PER_ROW {
++                    let last = (count - 1) / ACCOUNTS_PER_ROW;
++                    let surface_name = self
++                        .common
++                        .surface_names
++                        .get(&id)
++                        .map_or("", String::as_str);
++                    let arrow = |next: bool, enabled: bool| {
++                        let icon = if next {
++                            "go-next-symbolic"
++                        } else {
++                            "go-previous-symbolic"
++                        };
++                        // In the middle of the avatars' height
++                        widget::container(
++                            widget::mouse_area(
++                                widget::button::custom(widget::icon::from_name(icon))
++                                    .id(account_arrow_id(surface_name, next))
++                                    .class(account_arrow_class())
++                                    .padding(8.0)
++                                    .on_press_maybe(enabled.then_some(Message::AccountPage(next))),
++                            )
++                            .on_enter(Message::AccountArrowHover(true))
++                            .on_exit(Message::AccountArrowHover(false)),
++                        )
++                        .height(Length::Fixed(72.0))
++                        .align_y(Alignment::Center)
++                    };
++                    widget::mouse_area(
++                        widget::row::with_capacity(3)
++                            .spacing(4.0)
++                            .push(arrow(false, page > 0))
++                            .push(user_row)
++                            .push(arrow(true, page < last)),
++                    )
++                    .on_scroll(Message::AccountScroll)
++                    .into()
++                } else {
++                    user_row.into()
++                };
 +                user_rows_opt = Some(
-+                    widget::container(user_rows)
++                    widget::container(user_row)
 +                        .width(Length::Fill)
 +                        .align_x(Alignment::Center),
 +                );
@@ -645,7 +749,7 @@ index 2ca3ff2..65bd586 100644
                  widget::container(column)
                      .align_x(Alignment::Center)
                      .width(Length::Fill),
-@@ -983,7 +1150,17 @@ impl App {
+@@ -983,7 +1254,17 @@ impl App {
                  } else {
                      iced::id::Id::new("main_menu")
                  },
@@ -664,7 +768,7 @@ index 2ca3ff2..65bd586 100644
          };
  
          let menu = widget::layer_container(
-@@ -1079,6 +1256,35 @@ impl App {
+@@ -1079,6 +1360,91 @@ impl App {
          }
      }
  
@@ -687,6 +791,62 @@ index 2ca3ff2..65bd586 100644
 +        self.send_request(Request::CancelSession);
 +    }
 +
++    /// Sterenn OS: the first account the row shows on a page; the last page
++    /// is full, ending with the last account
++    fn account_page_start(&self, page: usize) -> usize {
++        (page * ACCOUNTS_PER_ROW).min(self.usernames.len().saturating_sub(ACCOUNTS_PER_ROW))
++    }
++
++    /// Sterenn OS: a page of the row of accounts, or the account's own page
++    /// when that one does not show it
++    fn account_page_showing(&self, page: usize, account: Option<usize>) -> usize {
++        let page = page.min(self.usernames.len().saturating_sub(1) / ACCOUNTS_PER_ROW);
++        match account {
++            Some(account) => {
++                let start = self.account_page_start(page);
++                if (start..start + ACCOUNTS_PER_ROW).contains(&account) {
++                    page
++                } else {
++                    account / ACCOUNTS_PER_ROW
++                }
++            }
++            None => page,
++        }
++    }
++
++    /// Sterenn OS: the page of the row of accounts on screen: the one it was
++    /// turned to while this account was selected, else one that shows the
++    /// selected account (picked in the users menu, or when the screen opens)
++    fn account_page(&self) -> usize {
++        let selected = &self.selected_username.username;
++        match &self.account_page {
++            Some((name, page)) if name == selected => self.account_page_showing(*page, None),
++            turned => self.account_page_showing(
++                turned.as_ref().map_or(0, |(_, page)| *page),
++                self.usernames.iter().position(|(name, _)| name == selected),
++            ),
++        }
++    }
++
++    /// Sterenn OS: shows the next (or previous) accounts of the row; false
++    /// at its end
++    fn turn_account_page(&mut self, next: bool) -> bool {
++        let page = self.account_page();
++        let last = self.usernames.len().saturating_sub(1) / ACCOUNTS_PER_ROW;
++        let turned = if next {
++            (page + 1).min(last)
++        } else {
++            page.saturating_sub(1)
++        };
++        if turned == page {
++            return false;
++        }
++        self.account_page = Some((self.selected_username.username.clone(), turned));
++        // Another avatar is under the pointer now: its ring waits for a move
++        self.hovered_username = None;
++        true
++    }
++
 +    /// Sterenn OS: puts the keyboard focus back in the password field
 +    /// (clicking an account takes it away)
 +    fn focus_prompt(&self) -> Task<Message> {
@@ -700,7 +860,7 @@ index 2ca3ff2..65bd586 100644
      fn update_user_data(&mut self) -> Task<Message> {
          let user_data = match self
              .selected_username
-@@ -1212,17 +1418,71 @@ impl cosmic::Application for App {
+@@ -1212,17 +1578,74 @@ impl cosmic::Application for App {
              accessibility,
              theme_builder: Default::default(),
              randr_list: None,
@@ -708,6 +868,9 @@ index 2ca3ff2..65bd586 100644
              surface_id_pairs: Vec::new(),
              authenticating: false,
 +            hovered_username: None,
++            account_page: None,
++            account_arrow_hovered: false,
++            account_scroll: (0.0, None),
 +            open_sessions: Default::default(),
 +            login_cancelled: false,
 +            awaiting_question: false,
@@ -773,7 +936,7 @@ index 2ca3ff2..65bd586 100644
                      && self.authenticating
                  {
                      self.authenticating = false;
-@@ -1233,15 +1493,20 @@ impl cosmic::Application for App {
+@@ -1233,15 +1656,20 @@ impl cosmic::Application for App {
                  // (fingerprint prompts typically come through here), the correct response
                  // is `None`. If we don't ACK, greetd will wait forever and the UI will
                  // appear "stuck" on the last info message.
@@ -796,7 +959,7 @@ index 2ca3ff2..65bd586 100644
                          tracing::info!("output {}: created", output.id());
  
                          let surface_id = SurfaceId::unique();
-@@ -1370,6 +1635,9 @@ impl cosmic::Application for App {
+@@ -1370,6 +1798,9 @@ impl cosmic::Application for App {
                          ]);
                      }
                      OutputEvent::Removed => {
@@ -806,7 +969,7 @@ index 2ca3ff2..65bd586 100644
                          tracing::info!("output {}: removed", output.id());
                          match self.common.surface_ids.remove(&output) {
                              Some(surface_id) => {
-@@ -1429,13 +1697,36 @@ impl cosmic::Application for App {
+@@ -1429,20 +1860,109 @@ impl cosmic::Application for App {
                      ]);
                  }
              }
@@ -823,6 +986,57 @@ index 2ca3ff2..65bd586 100644
 +            Message::UserHover(username, false) => {
 +                if self.hovered_username.as_ref() == Some(&username) {
 +                    self.hovered_username = None;
++                }
++            }
++            Message::AccountPage(next) => {
++                if !self.turn_account_page(next) {
++                    return Task::none();
++                }
++                // A click: the password field takes the keyboard back, as
++                // after a click on an account
++                if self.account_arrow_hovered {
++                    return self.focus_prompt();
++                }
++                // The keyboard: an arrow that can no longer be pressed hands
++                // the focus to the other one
++                let last = self.usernames.len().saturating_sub(1) / ACCOUNTS_PER_ROW;
++                if self.account_page() == if next { last } else { 0 }
++                    && let Some(name) = self
++                        .common
++                        .active_surface_id_opt
++                        .and_then(|surface_id| self.common.surface_names.get(&surface_id))
++                {
++                    return widget::button::focus(account_arrow_id(name, !next));
++                }
++            }
++            Message::AccountArrowHover(hovered) => {
++                self.account_arrow_hovered = hovered;
++            }
++            Message::AccountScroll(delta) => {
++                // Lines for a mouse wheel, pixels for a touchpad. Up (or
++                // left) goes back, as in a scrolled list
++                let (x, y) = match delta {
++                    iced::mouse::ScrollDelta::Lines { x, y } => (x, y),
++                    iced::mouse::ScrollDelta::Pixels { x, y } => (x / 50.0, y / 50.0),
++                };
++                let motion = if x.abs() > y.abs() { x } else { y };
++                let (moved, turned_at) = self.account_scroll;
++                // One page at a time: what closely follows a turn (a fast
++                // wheel, a touchpad's glide) is dropped
++                if turned_at.is_some_and(|at| at.elapsed() < Duration::from_millis(300)) {
++                    self.account_scroll = (0.0, turned_at);
++                    return Task::none();
++                }
++                let moved = if moved * motion < 0.0 {
++                    motion
++                } else {
++                    moved + motion
++                };
++                if moved.abs() >= 1.0 {
++                    self.turn_account_page(moved < 0.0);
++                    self.account_scroll = (0.0, Some(Instant::now()));
++                } else {
++                    self.account_scroll = (moved, turned_at);
 +                }
 +            }
              Message::Username(username) => {
@@ -843,8 +1057,17 @@ index 2ca3ff2..65bd586 100644
                      let data_idx = self
                          .flags
                          .user_datas
-@@ -1443,6 +1734,12 @@ impl cosmic::Application for App {
+                         .iter()
                          .position(|d| d.name == username);
++                    // Sterenn OS: the row of accounts stays on its page when
++                    // it shows the account picked, else turns to it
++                    let page = self.account_page_showing(
++                        self.account_page(),
++                        self.usernames
++                            .iter()
++                            .position(|(name, _)| *name == username),
++                    );
++                    self.account_page = Some((username.clone(), page));
                      self.selected_username = NameIndexPair { username, data_idx };
                      self.common.surface_images.clear();
 +                    // Sterenn OS: the new account's wallpapers at once, so that
@@ -856,7 +1079,7 @@ index 2ca3ff2..65bd586 100644
                      if let Some(session) = data_idx.and_then(|i| {
                          self.flags
                              .user_datas
-@@ -1459,18 +1756,21 @@ impl cosmic::Application for App {
+@@ -1459,18 +1979,21 @@ impl cosmic::Application for App {
                      }) {
                          session.clone_into(&mut self.selected_session);
                      };
@@ -880,7 +1103,7 @@ index 2ca3ff2..65bd586 100644
                  }
              }
              Message::ConfigUpdateUser => {
-@@ -1550,11 +1850,19 @@ impl cosmic::Application for App {
+@@ -1550,11 +2073,19 @@ impl cosmic::Application for App {
                  }
              }
              Message::Auth(response) => {
@@ -902,7 +1125,7 @@ index 2ca3ff2..65bd586 100644
                  self.send_request(Request::PostAuthMessageResponse { response });
              }
              Message::AuthError(error) => {
-@@ -1562,7 +1870,8 @@ impl cosmic::Application for App {
+@@ -1562,7 +2093,8 @@ impl cosmic::Application for App {
                  if self.authenticating {
                      // Cancel failed password session so pam_faillock records the attempt.
                      self.authenticating = false;
@@ -912,7 +1135,7 @@ index 2ca3ff2..65bd586 100644
                  } else {
                      // The conversation continues, so acknowledge like any other
                      // non-interactive auth message rather than cancelling the session.
-@@ -1570,9 +1879,39 @@ impl cosmic::Application for App {
+@@ -1570,9 +2102,39 @@ impl cosmic::Application for App {
                  }
              }
              Message::Login => {
@@ -954,7 +1177,7 @@ index 2ca3ff2..65bd586 100644
  
                  match self.flags.sessions.get(&self.selected_session).cloned() {
                      Some((cmd, env)) => {
-@@ -1586,9 +1925,11 @@ impl cosmic::Application for App {
+@@ -1586,9 +2148,11 @@ impl cosmic::Application for App {
                  self.common.error_opt = Some(error);
                  self.authenticating = false;
  
@@ -967,7 +1190,7 @@ index 2ca3ff2..65bd586 100644
                  return self.update_user_data();
              }
              Message::DialogCancel => {
-@@ -1603,27 +1944,29 @@ impl cosmic::Application for App {
+@@ -1603,27 +2167,29 @@ impl cosmic::Application for App {
              Message::DialogConfirm => match self.dialog_page_opt.take() {
                  Some(DialogPage::Restart(_)) => {
                      #[cfg(feature = "logind")]
@@ -1015,7 +1238,7 @@ index 2ca3ff2..65bd586 100644
                  }
                  None => {
                      if self.dropdown_opt.is_some() {
-@@ -1662,6 +2005,13 @@ impl cosmic::Application for App {
+@@ -1662,6 +2228,13 @@ impl cosmic::Application for App {
                  .discard();
              }
              Message::Restart | Message::Shutdown => {
@@ -1029,7 +1252,7 @@ index 2ca3ff2..65bd586 100644
                  let instant = Instant::now();
  
                  self.dialog_page_opt = Some(if matches!(message, Message::Restart) {
-@@ -1897,7 +2247,15 @@ impl cosmic::Application for App {
+@@ -1897,7 +2470,15 @@ impl cosmic::Application for App {
                          }
                      }
                      if let Some(list) = list {
@@ -1046,7 +1269,7 @@ index 2ca3ff2..65bd586 100644
                      } else {
                          tracing::warn!("Failed to apply user display config");
                      }
-@@ -1948,7 +2306,8 @@ impl cosmic::Application for App {
+@@ -1948,7 +2529,8 @@ impl cosmic::Application for App {
      }
  
      fn subscription(&self) -> Subscription<Self::Message> {
@@ -1056,7 +1279,7 @@ index 2ca3ff2..65bd586 100644
              self.common.subscription().map(Message::from),
              ipc::subscription(),
              wayland::a11y_subscription().map(Message::WaylandUpdate),
-@@ -1959,10 +2318,68 @@ impl cosmic::Application for App {
+@@ -1959,10 +2541,68 @@ impl cosmic::Application for App {
                  }
                  _ => None,
              }),

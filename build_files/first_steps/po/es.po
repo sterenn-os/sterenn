@@ -1419,3 +1419,261 @@ msgstr "Tabla periódica"
 msgid "Flashcards to memorize"
 msgstr "Tarjetas para memorizar"
 
+msgid "Your missions"
+msgstr "Tus misiones"
+
+msgid "missions|Start"
+msgstr "Empezar"
+
+msgid "Explorer’s missions"
+msgstr "Misiones del explorador"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "See it tonight"
+msgstr "Verla esta noche"
+
+msgid "{done} stars out of {total}"
+msgstr "{done} estrellas de {total}"
+
+msgid "1 star out of {total}"
+msgstr "1 estrella de {total}"
+
+msgid "0 stars out of {total}"
+msgstr "0 estrellas de {total}"
+
+msgid "Completed"
+msgstr "Completada"
+
+msgid "Next mission"
+msgstr "Siguiente misión"
+
+msgid "Ask a parent to allow {} for this mission."
+msgstr "Pide a tu padre o a tu madre que permita {} para esta misión."
+
+msgid "Your turn"
+msgstr "Te toca"
+
+msgid "The star is waiting"
+msgstr "La estrella espera"
+
+msgid "Completed. Its star shines on your sky map."
+msgstr "Completada. Su estrella brilla en tu mapa del cielo."
+
+msgid "Need a hint?"
+msgstr "¿Necesitas una pista?"
+
+msgid "One more sentence to help you."
+msgstr "Una frase más para ayudarte."
+
+msgid "Show me"
+msgstr "Muéstramelo"
+
+msgid "The hint is under step {}."
+msgstr "La pista está debajo del paso {}."
+
+msgid "A star lights up"
+msgstr "Se enciende una estrella"
+
+msgid "Mission completed. {} now shines on your sky map."
+msgstr "Misión completada. {} brilla ahora en tu mapa del cielo."
+
+msgid "Enter"
+msgstr "Intro"
+
+msgid "Delete"
+msgstr "Supr"
+
+msgid "file name|mystery-planet"
+msgstr "planeta-misterioso"
+
+msgid "file name|comet"
+msgstr "cometa"
+
+msgid "folder name|Missions"
+msgstr "Misiones"
+
+msgid "Saturn"
+msgstr "Saturno"
+
+msgid "The Little Bear"
+msgstr "La Osa Menor"
+
+msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
+msgstr "Edición Polaris: 7 misiones para sentirte como en casa en este ordenador. Cada una enciende una estrella de la Osa Menor."
+
+msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
+msgstr "La Osa Menor está completa. Polaris, en la punta de su cola, siempre señala el norte."
+
+msgid "7 missions to feel at home on this computer. Each one lights a star."
+msgstr "7 misiones para sentirte como en casa en este ordenador. Cada una enciende una estrella."
+
+msgid "7 missions are waiting for you"
+msgstr "7 misiones te esperan"
+
+msgid "Learn to feel at home on this computer. The first one takes two minutes."
+msgstr "Aprende a sentirte como en casa en este ordenador. La primera lleva dos minutos."
+
+msgid "Mission {} of 7 of the Little Bear."
+msgstr "Misión {} de 7 de la Osa Menor."
+
+msgid "Choose your profile picture"
+msgstr "Elige tu imagen de perfil"
+
+msgid "Change your wallpaper"
+msgstr "Cambia tu fondo de pantalla"
+
+msgid "mission|Take a screenshot"
+msgstr "Haz una captura de pantalla"
+
+msgid "Rename a file"
+msgstr "Cambia el nombre de un archivo"
+
+msgid "Put a file in a folder"
+msgstr "Guarda un archivo en una carpeta"
+
+msgid "Rescue a file from the trash"
+msgstr "Rescata un archivo de la papelera"
+
+msgid "Lock your session"
+msgstr "Bloquea tu sesión"
+
+msgid "1 more to reach Polaris."
+msgstr "Falta 1 para llegar a Polaris."
+
+msgid "{} more to reach Polaris."
+msgstr "Faltan {} para llegar a Polaris."
+
+msgid "1 more to complete the Little Bear."
+msgstr "Falta 1 para completar la Osa Menor."
+
+msgid "{} more to complete the Little Bear."
+msgstr "Faltan {} para completar la Osa Menor."
+
+msgid "The Little Bear is complete."
+msgstr "La Osa Menor está completa."
+
+msgid "The 3rd star of the Little Bear"
+msgstr "La 3.ª estrella de la Osa Menor"
+
+msgid "The 4th star of the Little Bear"
+msgstr "La 4.ª estrella de la Osa Menor"
+
+msgid "The 5th star of the Little Bear"
+msgstr "La 5.ª estrella de la Osa Menor"
+
+msgid "So that everyone knows it is you."
+msgstr "Para que todos sepan que eres tú."
+
+msgid "It lights up by itself as soon as your picture changes."
+msgstr "Se enciende sola en cuanto cambia tu imagen."
+
+msgid "It is the first row of the page, at the top."
+msgstr "Es la primera fila de la página, arriba del todo."
+
+msgid "Open Control Center."
+msgstr "Abre el Centro de control."
+
+msgid "Open Control Center"
+msgstr "Abrir el Centro de control"
+
+msgid "In “Your picture”, press “Change…”."
+msgstr "En «Tu imagen», pulsa «Modificar…»."
+
+msgid "Click the picture you like."
+msgstr "Haz clic en la imagen que te guste."
+
+msgid "A desktop to your taste."
+msgstr "Un escritorio a tu gusto."
+
+msgid "It lights up by itself as soon as your wallpaper changes."
+msgstr "Se enciende sola en cuanto cambia tu fondo de pantalla."
+
+msgid "A Settings window opens: the wallpapers are the small pictures in it."
+msgstr "Se abre una ventana de Configuración: los fondos de pantalla son las imágenes pequeñas."
+
+msgid "In “Wallpaper”, press “Change…”."
+msgstr "En «Fondo de pantalla», pulsa «Modificar…»."
+
+msgid "Click the wallpaper you like."
+msgstr "Haz clic en el fondo de pantalla que te guste."
+
+msgid "To show what you see."
+msgstr "Para enseñar lo que ves."
+
+msgid "It lights up by itself as soon as the picture is in your Pictures."
+msgstr "Se enciende sola en cuanto la imagen está en tus Imágenes."
+
+msgid "Press Super, Shift and S together."
+msgstr "Pulsa a la vez Super, Mayús y S."
+
+msgid "In the bar that shows, press “Capture”."
+msgstr "En la barra que aparece, pulsa «Capturar»."
+
+msgid "A clear name helps to find a file again."
+msgstr "Un nombre claro ayuda a encontrar un archivo."
+
+msgid "It lights up by itself as soon as the file is called Saturn."
+msgstr "Se enciende sola en cuanto el archivo se llama Saturno."
+
+msgid "You can also right-click the file and choose “Rename…”."
+msgstr "También puedes hacer clic derecho en el archivo y elegir «Renombrar…»."
+
+msgid "Open the Missions folder, in your Documents."
+msgstr "Abre la carpeta Misiones, en tus Documentos."
+
+msgid "Open the folder"
+msgstr "Abrir la carpeta"
+
+msgid "Click once on the file “{}”."
+msgstr "Haz clic una vez en el archivo «{}»."
+
+msgid "Press F2, type Saturn, then press Enter."
+msgstr "Pulsa F2, escribe Saturno y luego pulsa Intro."
+
+msgid "So that everything has its place."
+msgstr "Para que cada cosa tenga su sitio."
+
+msgid "It lights up by itself as soon as the planet is in a folder."
+msgstr "Se enciende sola en cuanto el planeta está en una carpeta."
+
+msgid "Keep the mouse button pressed on the picture, move it onto the folder, then let go."
+msgstr "Mantén pulsado el botón del ratón sobre la imagen, llévala a la carpeta y suelta."
+
+msgid "Right-click an empty spot, choose “New folder…” and call it Planets."
+msgstr "Haz clic derecho en un sitio vacío, elige «Nueva carpeta…» y llámala Planetas."
+
+msgid "Drag the planet’s picture onto the Planets folder."
+msgstr "Arrastra la imagen del planeta a la carpeta Planetas."
+
+msgid "Nothing is lost right away."
+msgstr "Nada se pierde enseguida."
+
+msgid "It lights up by itself as soon as the comet is back in its folder."
+msgstr "Se enciende sola en cuanto el cometa vuelve a su carpeta."
+
+msgid "The Trash keeps what you delete until someone empties it."
+msgstr "La papelera guarda lo que borras hasta que alguien la vacía."
+
+msgid "Click once on “{}” and press Delete."
+msgstr "Haz clic una vez en «{}» y pulsa Supr."
+
+msgid "Open the Trash in the list on the left, right-click the comet and choose “Restore from trash”."
+msgstr "Abre la Papelera en la lista de la izquierda, haz clic derecho en el cometa y elige «Restaurar de la papelera»."
+
+msgid "So that nobody touches it."
+msgstr "Para que nadie la toque."
+
+msgid "It lights up by itself when you come back."
+msgstr "Se enciende sola cuando vuelves."
+
+msgid "Nothing closes: your windows wait for you behind the lock."
+msgstr "No se cierra nada: tus ventanas te esperan detrás del bloqueo."
+
+msgid "Press Super and Escape together."
+msgstr "Pulsa a la vez Super y Esc."
+
+msgid "Type your password, then press Enter, to come back."
+msgstr "Para volver, escribe tu contraseña y pulsa Intro."
+

@@ -1419,3 +1419,261 @@ msgstr "Tavola periodica"
 msgid "Flashcards to memorize"
 msgstr "Schede per memorizzare"
 
+msgid "Your missions"
+msgstr "Le tue missioni"
+
+msgid "missions|Start"
+msgstr "Inizia"
+
+msgid "Explorer’s missions"
+msgstr "Missioni dell’esploratore"
+
+msgid "Continue"
+msgstr "Continua"
+
+msgid "See it tonight"
+msgstr "Guardala stasera"
+
+msgid "{done} stars out of {total}"
+msgstr "{done} stelle su {total}"
+
+msgid "1 star out of {total}"
+msgstr "1 stella su {total}"
+
+msgid "0 stars out of {total}"
+msgstr "0 stelle su {total}"
+
+msgid "Completed"
+msgstr "Completata"
+
+msgid "Next mission"
+msgstr "Missione successiva"
+
+msgid "Ask a parent to allow {} for this mission."
+msgstr "Chiedi a un genitore di consentire {} per questa missione."
+
+msgid "Your turn"
+msgstr "Tocca a te"
+
+msgid "The star is waiting"
+msgstr "La stella aspetta"
+
+msgid "Completed. Its star shines on your sky map."
+msgstr "Completata. La sua stella brilla sulla tua mappa del cielo."
+
+msgid "Need a hint?"
+msgstr "Ti serve un aiuto?"
+
+msgid "One more sentence to help you."
+msgstr "Una frase in più per aiutarti."
+
+msgid "Show me"
+msgstr "Mostramelo"
+
+msgid "The hint is under step {}."
+msgstr "L’aiuto è sotto il passo {}."
+
+msgid "A star lights up"
+msgstr "Si accende una stella"
+
+msgid "Mission completed. {} now shines on your sky map."
+msgstr "Missione completata. {} ora brilla sulla tua mappa del cielo."
+
+msgid "Enter"
+msgstr "Invio"
+
+msgid "Delete"
+msgstr "Canc"
+
+msgid "file name|mystery-planet"
+msgstr "pianeta-misterioso"
+
+msgid "file name|comet"
+msgstr "cometa"
+
+msgid "folder name|Missions"
+msgstr "Missioni"
+
+msgid "Saturn"
+msgstr "Saturno"
+
+msgid "The Little Bear"
+msgstr "L’Orsa Minore"
+
+msgid "Polaris edition: 7 missions to feel at home on this computer. Each one lights a star of the Little Bear."
+msgstr "Edizione Polaris: 7 missioni per sentirti a casa su questo computer. Ognuna accende una stella dell’Orsa Minore."
+
+msgid "The Little Bear is complete. Polaris, at the tip of its tail, always shows north."
+msgstr "L’Orsa Minore è completa. Polaris, in cima alla sua coda, indica sempre il nord."
+
+msgid "7 missions to feel at home on this computer. Each one lights a star."
+msgstr "7 missioni per sentirti a casa su questo computer. Ognuna accende una stella."
+
+msgid "7 missions are waiting for you"
+msgstr "7 missioni ti aspettano"
+
+msgid "Learn to feel at home on this computer. The first one takes two minutes."
+msgstr "Impara a sentirti a casa su questo computer. La prima richiede due minuti."
+
+msgid "Mission {} of 7 of the Little Bear."
+msgstr "Missione {} di 7 dell’Orsa Minore."
+
+msgid "Choose your profile picture"
+msgstr "Scegli la tua immagine del profilo"
+
+msgid "Change your wallpaper"
+msgstr "Cambia il tuo sfondo"
+
+msgid "mission|Take a screenshot"
+msgstr "Fai uno screenshot"
+
+msgid "Rename a file"
+msgstr "Rinomina un file"
+
+msgid "Put a file in a folder"
+msgstr "Metti un file in una cartella"
+
+msgid "Rescue a file from the trash"
+msgstr "Salva un file dal cestino"
+
+msgid "Lock your session"
+msgstr "Blocca la tua sessione"
+
+msgid "1 more to reach Polaris."
+msgstr "Ne manca 1 per arrivare a Polaris."
+
+msgid "{} more to reach Polaris."
+msgstr "Ne mancano {} per arrivare a Polaris."
+
+msgid "1 more to complete the Little Bear."
+msgstr "Ne manca 1 per completare l’Orsa Minore."
+
+msgid "{} more to complete the Little Bear."
+msgstr "Ne mancano {} per completare l’Orsa Minore."
+
+msgid "The Little Bear is complete."
+msgstr "L’Orsa Minore è completa."
+
+msgid "The 3rd star of the Little Bear"
+msgstr "La 3ª stella dell’Orsa Minore"
+
+msgid "The 4th star of the Little Bear"
+msgstr "La 4ª stella dell’Orsa Minore"
+
+msgid "The 5th star of the Little Bear"
+msgstr "La 5ª stella dell’Orsa Minore"
+
+msgid "So that everyone knows it is you."
+msgstr "Così tutti sanno che sei tu."
+
+msgid "It lights up by itself as soon as your picture changes."
+msgstr "Si accende da sola appena la tua immagine cambia."
+
+msgid "It is the first row of the page, at the top."
+msgstr "È la prima riga della pagina, in alto."
+
+msgid "Open Control Center."
+msgstr "Apri il Centro di controllo."
+
+msgid "Open Control Center"
+msgstr "Apri il Centro di controllo"
+
+msgid "In “Your picture”, press “Change…”."
+msgstr "In «La tua immagine», premi «Modifica…»."
+
+msgid "Click the picture you like."
+msgstr "Fai clic sull’immagine che ti piace."
+
+msgid "A desktop to your taste."
+msgstr "Un desktop come piace a te."
+
+msgid "It lights up by itself as soon as your wallpaper changes."
+msgstr "Si accende da sola appena il tuo sfondo cambia."
+
+msgid "A Settings window opens: the wallpapers are the small pictures in it."
+msgstr "Si apre una finestra di Impostazioni: gli sfondi sono le immagini piccole."
+
+msgid "In “Wallpaper”, press “Change…”."
+msgstr "In «Sfondo», premi «Modifica…»."
+
+msgid "Click the wallpaper you like."
+msgstr "Fai clic sullo sfondo che ti piace."
+
+msgid "To show what you see."
+msgstr "Per mostrare quello che vedi."
+
+msgid "It lights up by itself as soon as the picture is in your Pictures."
+msgstr "Si accende da sola appena l’immagine è nelle tue Immagini."
+
+msgid "Press Super, Shift and S together."
+msgstr "Premi insieme Super, Maiusc e S."
+
+msgid "In the bar that shows, press “Capture”."
+msgstr "Nella barra che compare, premi «Esegui»."
+
+msgid "A clear name helps to find a file again."
+msgstr "Un nome chiaro aiuta a ritrovare un file."
+
+msgid "It lights up by itself as soon as the file is called Saturn."
+msgstr "Si accende da sola appena il file si chiama Saturno."
+
+msgid "You can also right-click the file and choose “Rename…”."
+msgstr "Puoi anche fare clic destro sul file e scegliere «Rinomina…»."
+
+msgid "Open the Missions folder, in your Documents."
+msgstr "Apri la cartella Missioni, nei tuoi Documenti."
+
+msgid "Open the folder"
+msgstr "Apri la cartella"
+
+msgid "Click once on the file “{}”."
+msgstr "Fai clic una volta sul file «{}»."
+
+msgid "Press F2, type Saturn, then press Enter."
+msgstr "Premi F2, scrivi Saturno, poi premi Invio."
+
+msgid "So that everything has its place."
+msgstr "Perché ogni cosa abbia il suo posto."
+
+msgid "It lights up by itself as soon as the planet is in a folder."
+msgstr "Si accende da sola appena il pianeta è in una cartella."
+
+msgid "Keep the mouse button pressed on the picture, move it onto the folder, then let go."
+msgstr "Tieni premuto il tasto del mouse sull’immagine, portala sulla cartella, poi lascia."
+
+msgid "Right-click an empty spot, choose “New folder…” and call it Planets."
+msgstr "Fai clic destro in un punto vuoto, scegli «Nuova cartella…» e chiamala Pianeti."
+
+msgid "Drag the planet’s picture onto the Planets folder."
+msgstr "Trascina l’immagine del pianeta sulla cartella Pianeti."
+
+msgid "Nothing is lost right away."
+msgstr "Niente si perde subito."
+
+msgid "It lights up by itself as soon as the comet is back in its folder."
+msgstr "Si accende da sola appena la cometa torna nella sua cartella."
+
+msgid "The Trash keeps what you delete until someone empties it."
+msgstr "Il cestino tiene ciò che elimini finché qualcuno non lo svuota."
+
+msgid "Click once on “{}” and press Delete."
+msgstr "Fai clic una volta su «{}» e premi Canc."
+
+msgid "Open the Trash in the list on the left, right-click the comet and choose “Restore from trash”."
+msgstr "Apri il Cestino nell’elenco a sinistra, fai clic destro sulla cometa e scegli «Ripristina dal cestino»."
+
+msgid "So that nobody touches it."
+msgstr "Così nessuno la tocca."
+
+msgid "It lights up by itself when you come back."
+msgstr "Si accende da sola quando torni."
+
+msgid "Nothing closes: your windows wait for you behind the lock."
+msgstr "Non si chiude niente: le tue finestre ti aspettano dietro il blocco."
+
+msgid "Press Super and Escape together."
+msgstr "Premi insieme Super ed Esc."
+
+msgid "Type your password, then press Enter, to come back."
+msgstr "Per tornare, scrivi la tua password, poi premi Invio."
+

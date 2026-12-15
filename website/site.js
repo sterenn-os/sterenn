@@ -397,7 +397,9 @@ if (shotLinks.length && window.HTMLDialogElement) {
     const figure = link.closest("figure") ?? link;
     const picture = figure.querySelector("img");
     setZoom(false);
-    image.src = alone(picture) ? picture.currentSrc || link.href : link.href;
+    // The full picture in the format the page's one came in (AVIF or WebP)
+    const full = /\.avif(\?|$)/.test(picture.currentSrc) ? link.href.replace(/\.webp(?=\?|$)/, ".avif") : link.href;
+    image.src = alone(picture) ? picture.currentSrc || full : full;
     image.alt = picture.alt;
     const figcaption = figure.querySelector("figcaption")?.cloneNode(true);
     // Without what only the page needs: the guide's Enlarge link, the Why

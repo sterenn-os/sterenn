@@ -1505,3 +1505,36 @@ msgstr ""
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr ""
+
+msgid "Explorer’s missions"
+msgstr ""
+
+msgid "Not started yet."
+msgstr ""
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr ""
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr ""
+
+msgid "Choose your profile picture"
+msgstr ""
+
+msgid "Change your wallpaper"
+msgstr ""
+
+msgid "mission|Take a screenshot"
+msgstr ""
+
+msgid "Rename a file"
+msgstr ""
+
+msgid "Put a file in a folder"
+msgstr ""
+
+msgid "Rescue a file from the trash"
+msgstr ""
+
+msgid "Lock your session"
+msgstr ""

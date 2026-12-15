@@ -91,6 +91,14 @@ Kommandozeilen-Werkzeuge installieren Sie mit Homebrew, und Pakete für eine and
 - Die Stadt ergibt sich aus der Zeitzone des Computers: Ändern Sie sie unter **Einstellungen…**. Der Himmel wird auf dem Computer berechnet, und nichts wird gesendet.
 - An einem besonderen Abend, mit Sternschnuppen oder dem Mond neben einem Planeten, kommt eine Benachrichtigung. Schalten Sie **An besonderen Abenden Bescheid geben** unter **Einstellungen…** aus, um sie abzustellen.
 
+## Die Kapsel des Tages {#capsule | Die Kapsel des Tages}
+**Die Kapsel des Tages**, in der App-Bibliothek, bringt für jeden Tag, an dem Sie sich anmelden, ein Bild aus dem Weltall, mit zwei Sätzen, die ein Kind lesen kann: die Erde von oben, die Planeten, Nebel und Galaxien, die Raketen und die Menschen, die damit fliegen. Jedes bleibt in **Mein Album**, sechzig insgesamt.
+
+- **Als Hintergrundbild** legt das Bild auf Ihren Schreibtisch.
+- Auf dem Konto eines Kindes meldet eine Benachrichtigung, wenn eine neue Kapsel da ist. Schalten Sie **Bescheid geben, wenn eine neue Kapsel da ist** unter **Einstellungen…** ein oder aus.
+- Die Bilder kommen mit Sterenn OS, es wird also nichts heruntergeladen. Sie stammen von der NASA und der ESA, jedes mit seinem Bildnachweis.
+- Um ohne den Himmel heute Abend oder die Kapsel des Tages auszukommen, öffnen Sie **Die Apps von Sterenn** am Ende von **Apps installieren** im Kontrollzentrum. Ihr Heft und Ihr Album bleiben erhalten.
+
 related:
 - [Apps auf dem Konto eines Kindes installieren](../parental/#apps)
 - [Microsoft-Schriften für Dokumente aus Windows](../look/#fonts)

@@ -91,6 +91,14 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 - La città viene dal fuso orario del computer: cambiala in **Impostazioni…**. Il cielo è calcolato sul computer, e non viene inviato nulla.
 - In una sera speciale, con stelle cadenti o la Luna vicino a un pianeta, una notifica ti avvisa. Disattiva **Avvisami nelle sere speciali** in **Impostazioni…** per toglierla.
 
+## La capsula del giorno {#capsule | La capsula del giorno}
+**La capsula del giorno**, nella libreria delle app, porta un'immagine dello spazio per ogni giorno in cui accedi, con due frasi che un bambino può leggere: la Terra vista dall'alto, i pianeti, le nebulose e le galassie, i razzi e le persone che ci volano. Ognuna resta in **Il mio album**, sessanta in tutto.
+
+- **Imposta come sfondo** mette l'immagine sulla tua scrivania.
+- Sull'account di un bambino, una notifica avvisa quando c'è una nuova capsula. Attiva o disattiva **Avvisami quando c'è una nuova capsula** in **Impostazioni…**.
+- Le immagini arrivano con Sterenn OS, quindi non si scarica nulla. Sono della NASA e dell'ESA, ognuna con il suo credito.
+- Per fare a meno del cielo di stasera o della capsula del giorno, apri **Le app di Sterenn** in fondo a **Installare app**, nel Centro di controllo. Il tuo quaderno e il tuo album restano.
+
 related:
 - [Installare app sull'account di un figlio](../parental/#apps)
 - [I caratteri Microsoft per i documenti fatti su Windows](../look/#fonts)

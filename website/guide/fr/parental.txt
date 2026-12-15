@@ -162,6 +162,7 @@ Chaque point à vérifier a son bouton, par exemple **Le bloquer** pour un termi
 Les règles ne sont pas une surprise pour l'enfant : l'ordinateur les lui explique avec des mots simples.
 
 - **Sa propre visite** à sa première connexion : il choisit son image et son fond d'écran, découvre **Tes règles** (son temps, son heure du coucher, comment demander plus) et ses applications.
+- **Missions de l'explorateur**, dans sa bibliothèque d'applications : de courtes missions qui lui apprennent le vrai bureau, comme changer le fond d'écran, faire une capture d'écran ou sauver un fichier de la corbeille. Chacune allume une étoile d'une constellation, une nouvelle à chaque édition de Sterenn OS. Sur la page de l'enfant, l'onglet **Applications** montre combien d'étoiles sont allumées.
 - **Un disque dans le panneau**, en haut de l'écran, qui se vide au fil du temps. En cliquant dessus, il voit le temps qui reste, l'heure où la session se ferme et le bouton **Demander plus de temps**. Dans les 10 dernières minutes, il change de couleur et affiche les minutes qui restent.
 - **Des avertissements** 10, 5 et 1 minute avant la fin, pour enregistrer son travail.
 - Un message pour chaque site ou application refusé, avec **Demander à un parent** quand un parent peut l'autoriser (voir [Une demande](#ask)).

@@ -57,7 +57,7 @@ fi
 # fails and the COSMIC update pull request waits for it to be adapted
 patch --directory="${src}" --strip=1 --forward --fuzz=0 \
     < "$(dirname "$0")/user-switch.patch"
-grep -q 'Sterenn OS: with 2 to 8 accounts' "${src}/src/greeter.rs"
+grep -q 'Sterenn OS: with 2 accounts or more' "${src}/src/greeter.rs"
 grep -q 'Sterenn OS: "Switch user"' "${src}/src/lib.rs"
 
 # Compiled crates kept from the previous build in CARGO_CACHE_DIR

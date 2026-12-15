@@ -1502,3 +1502,36 @@ msgstr "Familien-Pinnwand"
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} kann Nachrichten an der Familien-Pinnwand hinterlassen und lesen. Aus: keine Nachrichten von oder an {name}."
+
+msgid "Explorer’s missions"
+msgstr "Entdecker-Missionen"
+
+msgid "Not started yet."
+msgstr "Noch nicht begonnen."
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "1 von {total} Sternen des Kleinen Bären. Zuletzt geschaffte Mission: {}."
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "{done} von {total} Sternen des Kleinen Bären. Zuletzt geschaffte Mission: {}."
+
+msgid "Choose your profile picture"
+msgstr "Wähle dein Profilbild"
+
+msgid "Change your wallpaper"
+msgstr "Ändere dein Hintergrundbild"
+
+msgid "mission|Take a screenshot"
+msgstr "Mach ein Bildschirmfoto"
+
+msgid "Rename a file"
+msgstr "Benenne eine Datei um"
+
+msgid "Put a file in a folder"
+msgstr "Lege eine Datei in einen Ordner"
+
+msgid "Rescue a file from the trash"
+msgstr "Rette eine Datei aus dem Papierkorb"
+
+msgid "Lock your session"
+msgstr "Sperre deine Sitzung"

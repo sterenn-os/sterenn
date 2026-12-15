@@ -2884,8 +2884,9 @@ parental_time_up_checks() {
     fi
     vm "journalctl -b --no-pager -u sterenn-parental-controls.service" | tail -n 20 || true
     vm "journalctl -b --no-pager -g pam_sterenn_parental" | tail -n 5 || true
-    # Four more accounts: the login screen shows the most avatars it can (8,
-    # two rows of 4). It reads the accounts when it starts.
+    # Four more accounts: the login screen shows 4 of the 8 avatars, the
+    # chosen account's among them, with arrows to the others. It reads the
+    # accounts when it starts.
     for extra in "${more_users[@]}"; do
         vm "useradd -m -c '${extra^}' ${extra}" || problem "could not add the account ${extra}"
     done
@@ -2900,6 +2901,10 @@ parental_time_up_checks() {
     wait_for 120 'pgrep -x cosmic-greeter' || echo "::warning::Login screen: it did not come back"
     sleep 20
     screenshot "${SHOTS}/09-login-users"
+    # The test user, last of the 8, opens the second page: the left arrow
+    # (on the right half of the 866 px panel, in the middle of the avatars'
+    # height) shows the first 4, and the panel does not move
+    login_frames 09-login-users-turn-frames 3 0 click:976,539
     # A child account deleted: the service erases its rules, which an
     # account made later with the same name must not get
     vm "userdel -r ${gone}" || problem "could not delete the account ${gone}"

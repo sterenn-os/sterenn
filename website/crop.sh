@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Finds and cuts the parts of a boot test screenshot (1920 x 1080, the
 # panel at the top, the dock at the bottom) that the website shows. Sourced
-# by website/build.sh. Needs ImageMagick.
+# by website/build.sh. Needs ImageMagick and avifenc (libavif).
 
 # Prints the window's box (WxH+X+Y) in the screenshot: the pixels of either
 # border color (light blue when the window is active, light gray when it is
@@ -68,7 +68,20 @@ time_left_box() {
 }
 
 # Usage: webp <convert arguments...> <out.webp>
-webp() { convert "${@:1:$#-1}" -strip -quality 88 -define webp:method=6 "${@: -1}"; }
+#   The picture in WebP and, beside it, in AVIF (out.avif): smaller, and
+#   sharper on coloured text. The pages offer both, the browser takes the
+#   AVIF when it reads it. WEBP_QUALITY: the WebP's.
+webp() {
+  local out="${*: -1}" png status=0
+  png="$(mktemp --suffix=.png)"
+  # (the PNG in between only has to be quick to write)
+  convert "${@:1:$#-1}" -strip -define png:compression-level=1 "${png}" \
+    && convert "${png}" -quality "${WEBP_QUALITY:-88}" -define webp:method=6 "${out}" \
+    && avifenc --jobs all --speed 7 -q 60 "${png}" "${out%.webp}.avif" > /dev/null \
+    || status=1
+  rm -f "${png}"
+  return "${status}"
+}
 
 # Usage: cut_window <screenshot> <out.webp>
 #   The app window along its border. Its empty bottom is left out: the
@@ -222,7 +235,8 @@ first_file() {
 }
 
 # Usage: cut_guide_images <screenshots dir> <out dir>
-#   The guide's images (website/guide/images.txt), as <out dir>/<image>.webp.
+#   The guide's images (website/guide/images.txt), as <out dir>/<image>.webp
+#   (and .avif).
 #   Prints the name of each one; a screenshot that is missing is skipped.
 cut_guide_images() {
   local dir="$1" out="$2" image shot cut file
@@ -236,6 +250,7 @@ cut_guide_images() {
       page) cut_page "${file}" "${out}/${image}.webp" ;;
       part) cut_part "${file}" "$(first_file "${dir}"/[0-9][0-9]-desktop.{png,ppm})" "${out}/${image}.webp" ;;
       panel:[0-9]* | dock:[0-9]*) cut_bar "${file}" "${cut%%:*}" "${cut#*:}" "${out}/${image}.webp" ;;
+      [0-9]*x[0-9]*+[0-9]*+[0-9]*@[0-9]*) webp "${file}" -crop "${cut%@*}" +repage -resize "${cut#*@}x" "${out}/${image}.webp" ;;
       [0-9]*x[0-9]*+[0-9]*+[0-9]*) webp "${file}" -crop "${cut}" +repage "${out}/${image}.webp" ;;
       *) echo "::error file=website/guide/images.txt::${image}: unknown cut ${cut}" >&2; return 1 ;;
     esac || { echo "::error file=website/guide/images.txt::${image}: nothing to cut in ${shot} (${cut})" >&2; return 1; }

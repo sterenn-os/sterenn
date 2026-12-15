@@ -465,6 +465,25 @@ SKY = tela_app(
     '<circle cx="28" cy="34" r="13" fill="#fff" mask="url(#crescent)"/>'
     + sparkle(41.5, 21, 6.5) + sparkle(46, 34.5, 3.6)
 )
+# Explorer's missions: a star lit, joined by a line to the next ones, still
+# faint, as the missions' sky map draws a constellation
+MISSIONS = tela_app(
+    '<path d="M29 35L42.5 23.5L47 15" fill="none" stroke="#fff" stroke-width="1.6"'
+    ' stroke-linecap="round" opacity=".45"/>'
+    '<circle cx="42.5" cy="23.5" r="2.6" fill="#fff" opacity=".45"/>'
+    '<circle cx="47" cy="15" r="2" fill="#fff" opacity=".45"/>'
+    '<path d="M29 21.5L32.3 30.5L41.8 30.8L34.3 36.7L36.9 45.9L29 40.6L21.1 45.9L23.7 36.7'
+    'L16.2 30.8L25.7 30.5z" fill="#fff" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>'
+)
+# Capsule of the day: a picture in its frame, a ringed planet and a star
+CAPSULE = tela_app(
+    '<rect x="14.5" y="18" width="35" height="28" rx="4" fill="#fff"/>'
+    '<rect x="18" y="21.5" width="28" height="21" rx="1.6" fill="#4f8dff"/>'
+    '<circle cx="29" cy="33" r="5.2" fill="#fff"/>'
+    '<ellipse cx="29" cy="33" rx="9" ry="2.6" transform="rotate(-18 29 33)" fill="none"'
+    ' stroke="#fff" stroke-width="1.5" opacity=".6"/>'
+    + sparkle(40.5, 26.5, 3.4)
+)
 # Parental controls: a grown-up (translucent) and a child
 PARENTAL = tela_app(
     '<g fill="#fff" opacity=".45"><circle cx="25" cy="19.5" r="6"/>'
@@ -534,6 +553,8 @@ LAUNCHERS = {
     "sterenn-parental-controls": PARENTAL,
     "sterenn-board": BOARD,
     "sterenn-sky": SKY,
+    "sterenn-missions": MISSIONS,
+    "sterenn-capsule": CAPSULE,
 }
 
 # COSMIC Files: the folder fills the whole disk, as Tela's terminal and text

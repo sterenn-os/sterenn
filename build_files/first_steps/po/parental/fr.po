@@ -1502,3 +1502,36 @@ msgstr "Tableau de la famille"
 
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} peut laisser et lire des mots sur le tableau de la famille. Désactivé : aucun mot pour {name} ni de sa part."
+
+msgid "Explorer’s missions"
+msgstr "Missions de l’explorateur"
+
+msgid "Not started yet."
+msgstr "Pas encore commencées."
+
+msgid "1 star out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "1 étoile sur {total} de la Petite Ourse. Dernière mission réussie : {}."
+
+msgid "{done} stars out of {total} of the Little Bear. Last mission completed: {}."
+msgstr "{done} étoiles sur {total} de la Petite Ourse. Dernière mission réussie : {}."
+
+msgid "Choose your profile picture"
+msgstr "Choisis ton image de profil"
+
+msgid "Change your wallpaper"
+msgstr "Change ton fond d’écran"
+
+msgid "mission|Take a screenshot"
+msgstr "Fais une capture d’écran"
+
+msgid "Rename a file"
+msgstr "Renomme un fichier"
+
+msgid "Put a file in a folder"
+msgstr "Range un fichier dans un dossier"
+
+msgid "Rescue a file from the trash"
+msgstr "Sauve un fichier de la corbeille"
+
+msgid "Lock your session"
+msgstr "Verrouille ta session"

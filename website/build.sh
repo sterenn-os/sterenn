@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Assemble the website into the given directory (default: _site).
 # The logo and the wallpaper come from the repository, so the site always
-# shows the current branding. Needs ImageMagick.
+# shows the current branding. Needs ImageMagick and avifenc (libavif).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -59,7 +59,7 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
     name="$(basename "${file%.*}")"
     name="${name#[0-9][0-9]-}"
     [[ " ${shots} " == *" ${name} "* ]] && continue
-    convert "${file}" -strip -quality 90 -define webp:method=6 "${out}/img/screenshots/${name}.webp"
+    WEBP_QUALITY=90 webp "${file}" "${out}/img/screenshots/${name}.webp"
     if [[ " ${win_shots} " == *" ${name} "* ]]; then
       box="$(window_box "${file}")"
       if [[ ! "${box}" =~ ^([0-9]+)x([0-9]+)\+([0-9]+)\+([0-9]+)$ ]] \
@@ -67,16 +67,15 @@ if [[ -n "${shots_dir}" && -f "${shots_dir}/info.env" ]]; then
         echo "::error file=website/build.sh::no app window found in screenshot ${name} (box: ${box})"
         exit 1
       fi
-      convert "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
-        +repage -strip -quality 88 -define webp:method=6 "${out}/img/screenshots/${name}-win.webp"
+      webp "${file}" -crop "${BASH_REMATCH[1]}x${BASH_REMATCH[2]}+${BASH_REMATCH[3]}+$(( BASH_REMATCH[4] + 40 ))" \
+        +repage "${out}/img/screenshots/${name}-win.webp"
     fi
     if [[ " ${pop_shots} " == *" ${name} "* ]]; then
       if ! box="$(time_left_box "${file}")"; then
         echo "::error file=website/build.sh::no time left popup found in screenshot ${name}"
         exit 1
       fi
-      convert "${file}" -crop "${box}" +repage -strip -quality 88 -define webp:method=6 \
-        "${out}/img/screenshots/${name}-pop.webp"
+      webp "${file}" -crop "${box}" +repage "${out}/img/screenshots/${name}-pop.webp"
     fi
     shots+=" ${name}"
   done
@@ -237,6 +236,19 @@ for page in "${all_pages[@]}"; do
     size="$(identify -format 'width="%w" height="%h"' "${out}/img/guide/${image}.webp")"
     sed -i -E "s#(<img( [a-z-]+=\"[^\"]*\")* src=\"[./]*img/guide/${image}\.webp[^\"]*\")#\1 ${size}#g" "${out}/${page}"
   done
+  # Each of these pictures comes in AVIF too (crop.sh): offered first, the
+  # browsers that read it take it, the others the WebP
+  perl -0pi -e '
+    s{<img\b[^>]*>}{
+      my $img = $&;
+      if ($img =~ m{\ssrc="([^"]*img/(?:guide|screenshots)/[a-z0-9-]+\.webp[^"]*)"}) {
+        my $src = $1;
+        my $set = $img =~ m{\ssrcset="([^"]*)"} ? $1 : $src;
+        (my $avif = $set) =~ s{\.webp\b}{.avif}g;
+        my $sizes = $img =~ m{(\ssizes="[^"]*")} ? $1 : "";
+        qq{<picture><source type="image/avif" srcset="$avif"$sizes>$img</picture>};
+      } else { $img }
+    }ge;' "${out}/${page}"
 done
 cp "${root}/website/style.css" "${root}/website/site.js" "${root}/website/sw.js" "${out}/"
 # The page for an address that has none: one for the whole site, kept out of

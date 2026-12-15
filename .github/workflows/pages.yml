@@ -66,10 +66,10 @@ jobs:
       contents: read
       actions: read  # download the boot test screenshots
     steps:
-      - name: Install ImageMagick and skopeo
+      - name: Install ImageMagick, avifenc and skopeo
         run: |
-          command -v convert && command -v skopeo || \
-            (sudo apt-get update && sudo apt-get install -y imagemagick skopeo)
+          command -v convert && command -v avifenc && command -v skopeo || \
+            (sudo apt-get update && sudo apt-get install -y imagemagick libavif-bin skopeo)
 
       # Outside pull requests: the commit the stable image was built from
       - name: Pick the stable commit

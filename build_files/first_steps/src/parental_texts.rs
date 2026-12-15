@@ -106,6 +106,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Link a phone",
     "{name} can link a phone: its photos, files and notifications on this account. Off: only by cable.",
     "Family board",
+    "Explorer’s missions",
+    "Not started yet.",
     "{name} can leave and read notes on the family board. Off: no notes to or from {name}.",
     "Applications of {}",
     "Search for an application",

@@ -253,9 +253,13 @@ fn event_words(sight: &Sight, evening: &[Snapshot]) -> String {
 
 /// At sign-in: one notification when tonight has an event (a meteor
 /// shower at its peak, the Moon next to a planet), unless the person
-/// turned it off, a parent did not allow the app, or this evening was
-/// told already
+/// turned it off or put the app away, a parent did not allow the app, or
+/// this evening was told already
 fn notice() {
+    // (put away in Control Center: nothing at all)
+    if sterenn_apps::own_apps::is_away(sterenn_apps::own_apps::SKY) {
+        return;
+    }
     // (after the tour and the board, which open first)
     std::thread::sleep(Duration::from_secs(8));
     let settings = sky_store::settings();

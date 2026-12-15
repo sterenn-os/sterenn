@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Explorer’s missions
+Name[fr]=Missions de l’explorateur
+Name[de]=Entdecker-Missionen
+Name[es]=Misiones del explorador
+Name[it]=Missioni dell’esploratore
+Name[pt_BR]=Missões do explorador
+Comment=Shows the missions in a child’s App Library, and tells the child once that they are there
+Comment[fr]=Montre les missions dans la bibliothèque d’applications d’un enfant, et le lui dit une fois
+Comment[de]=Zeigt die Missionen in der App-Bibliothek eines Kindes und sagt es ihm einmal
+Comment[es]=Muestra las misiones en la biblioteca de aplicaciones de un niño, y se lo dice una vez
+Comment[it]=Mostra le missioni nella libreria delle app di un bambino, e glielo dice una volta
+Comment[pt_BR]=Mostra as missões na biblioteca de aplicativos de uma criança, e avisa a criança uma vez
+Icon=sterenn-missions
+Exec=/usr/libexec/sterenn-tour --missions-login
+Terminal=false
+NoDisplay=true

@@ -33,9 +33,13 @@ const NEVER_LISTED: &[&str] = &[
 ];
 
 /// ... nor the first steps tour, which is a child's own (its picture, its
-/// wallpaper, its rules said simply, see tour_child.rs): it stays in its
-/// applications whatever a parent ticks
-const ALWAYS_SHOWN: &[&str] = &["io.github.sterenn_os.FirstSteps"];
+/// wallpaper, its rules said simply, see tour_child.rs), and its explorer's
+/// missions (missions.rs): they stay in its applications whatever a parent
+/// ticks
+const ALWAYS_SHOWN: &[&str] = &[
+    "io.github.sterenn_os.FirstSteps",
+    "io.github.sterenn_os.Missions",
+];
 
 /// Categories left unticked when a parent turns the option on (the rest of
 /// the applications installed then are ticked)

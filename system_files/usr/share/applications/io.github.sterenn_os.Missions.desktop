@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Application
+Name=Explorer’s missions
+Name[fr]=Missions de l’explorateur
+Name[de]=Entdecker-Missionen
+Name[es]=Misiones del explorador
+Name[it]=Missioni dell’esploratore
+Name[pt_BR]=Missões do explorador
+Comment=Short missions to feel at home on this computer, each one lights a star
+Comment[fr]=De courtes missions pour te sentir chez toi sur cet ordinateur, chacune allume une étoile
+Comment[de]=Kurze Missionen, damit du dich an diesem Computer zu Hause fühlst, jede lässt einen Stern leuchten
+Comment[es]=Misiones cortas para sentirte como en casa en este ordenador, cada una enciende una estrella
+Comment[it]=Brevi missioni per sentirti a casa su questo computer, ognuna accende una stella
+Comment[pt_BR]=Missões curtas para você se sentir em casa neste computador, cada uma acende uma estrela
+Keywords=Sterenn OS;Missions;Explorer;Learn;Stars;Constellation;
+Keywords[fr]=Sterenn OS;Missions;Explorateur;Apprendre;Étoiles;Constellation;
+Keywords[de]=Sterenn OS;Missionen;Entdecker;Lernen;Sterne;Sternbild;
+Keywords[es]=Sterenn OS;Misiones;Explorador;Aprender;Estrellas;Constelación;
+Keywords[it]=Sterenn OS;Missioni;Esploratore;Imparare;Stelle;Costellazione;
+Keywords[pt_BR]=Sterenn OS;Missões;Explorador;Aprender;Estrelas;Constelação;
+Icon=sterenn-missions
+Exec=/usr/libexec/sterenn-tour --missions
+Terminal=false
+StartupNotify=true
+Categories=Education;
+NoDisplay=true
