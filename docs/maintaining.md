@@ -105,14 +105,19 @@ changes to COSMIC no longer fitting the new code:
 - **Login screen** (`build_files/greeter/user-switch.patch`, applied with no
   fuzz). What it changes on the login and lock screens, to check again after
   regenerating it:
-  - With 2 accounts or more, a row of account pictures under the password
-    field (the users menu stays): 4 at most, with arrows on both sides from
-    5 accounts (dimmed at an end, where they keep their place). The row
-    opens on the chosen account and follows it; the mouse wheel turns it
-    too. Every picture is a disc, as in the tour and Parental controls, its
-    selection ring centered on it, and an account without one gets COSMIC's
-    default picture.
-  - The chosen account's picture is 96 px (78 in COSMIC), as high as the
+  - With 2 accounts or more, a row of account pictures in the place of the
+    chosen account's picture and name (the users menu stays): 4 at most,
+    with arrows on both sides from 5 accounts (dimmed at an end, where they
+    keep their place). The row opens on the chosen account and follows it;
+    the mouse wheel turns it too. The chosen account's picture is zoomed
+    (72 px in its ring, the others 56, 62 under the pointer), growing or
+    shrinking in 0.2 s, all standing on one line in slots that do not move;
+    its name is in semibold, the others dimmed a little. The password field
+    stays where it is with one account and on the lock screen. Every picture
+    is a disc, as in the tour and Parental controls, its selection ring
+    centered on it, and an account without one gets COSMIC's default
+    picture.
+  - With one account, its picture is 96 px (78 in COSMIC), as high as the
     date with either clock.
   - A login message (wrong password, login refused by parental controls)
     shows in a light box with an icon instead of red text, and is cleared
