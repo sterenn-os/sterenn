@@ -731,7 +731,7 @@ impl Application for App {
 
     /// Whose account this is, at the start of the header bar
     fn header_start(&self) -> Vec<Element<'_, Message>> {
-        vec![self.account.view()]
+        vec![sterenn_apps::space_key::like_enter(self.account.view())]
     }
 
     /// The search, in the middle of the header bar: from every page
@@ -747,6 +747,11 @@ impl Application for App {
 
     fn nav_model(&self) -> Option<&widget::nav_bar::Model> {
         Some(&self.nav)
+    }
+
+    /// The menu, where Space opens a page too (tools_menu.rs)
+    fn nav_bar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
+        self.menu_bar()
     }
 
     fn on_nav_select(&mut self, id: widget::nav_bar::Id) -> Task<Message> {
@@ -843,39 +848,9 @@ impl Application for App {
     }
 
     /// What did not work, until it is answered; else a tool's own dialog
-    /// (Web apps' question, the question before a change or a restart,
-    /// Change computers taking a settings file back)
+    /// (tools_view.rs)
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        if let Some(card) = self.cards.first() {
-            return Some(card.dialog(Message::Card));
-        }
-        // (Web apps: the question before one is removed; Free up space:
-        // the one before the trash is emptied)
-        if self.tool == Some(Tool::WebApps)
-            && let Some(dialog) = self.webapps.dialog()
-        {
-            return Some(dialog.map(Message::WebApps));
-        }
-        if self.tool == Some(Tool::Phone)
-            && let Some(dialog) = self.phone.dialog()
-        {
-            return Some(dialog.map(Message::Phone));
-        }
-        if self.tool == Some(Tool::Backup)
-            && let Some(dialog) = self.backup.dialog()
-        {
-            return Some(dialog.map(Message::Backup));
-        }
-        if self.tool == Some(Tool::Space)
-            && let Some(dialog) = self.maintenance.dialog()
-        {
-            return Some(dialog.map(Message::Maintenance));
-        }
-        // (the question before a restart: Update, its row, Go back)
-        if let Some(dialog) = self.updates.dialog() {
-            return Some(dialog.map(Message::Updates));
-        }
-        self.more.dialog().map(|dialog| dialog.map(Message::More))
+        self.open_dialog().map(sterenn_apps::space_key::like_enter)
     }
 
     /// Escape closes the dialog of what did not work; else it steps back:
@@ -988,7 +963,7 @@ impl Application for App {
             None if self.overview.is_searching() => self.results_page(),
             None => self.section_page(self.section),
         };
-        widget::toaster(&self.toasts, page)
+        sterenn_apps::space_key::like_enter(widget::toaster(&self.toasts, page))
     }
 }
 

@@ -915,7 +915,8 @@ impl<T: Tour> Application for App<T> {
     /// person is (a card in the page would push its rows down), one at a
     /// time
     fn dialog(&self) -> Option<Element<'_, Message>> {
-        self.cards.first().map(|card| card.dialog(Message::Card))
+        let card = self.cards.first()?.dialog(Message::Card);
+        Some(sterenn_apps::space_key::like_enter(card))
     }
 
     /// Escape closes the dialog of what did not work, else the window
@@ -979,12 +980,13 @@ impl<T: Tour> Application for App<T> {
     }
 
     fn view(&self) -> Element<'_, Message> {
-        match &self.mode {
+        let page = match &self.mode {
             Mode::Open(file) => self.open_view(file),
             Mode::Shortcuts => self.shortcuts_view(),
             Mode::Belongings => self.belongings_view(),
             Mode::FirstSteps | Mode::Live => self.page_view(),
-        }
+        };
+        sterenn_apps::space_key::like_enter(page)
     }
 }
 
