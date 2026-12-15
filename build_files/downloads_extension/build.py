@@ -11,6 +11,7 @@ Usage: python3 build.py pack OUTPUT.xpi   (unsigned: for the boot test,
        python3 build.py --check XPI       (fails unless XPI is signed by
        Mozilla and holds exactly these files)
 """
+import difflib
 import json
 import pathlib
 import sys
@@ -86,6 +87,10 @@ def check(xpi):
                 problems.append(f"{name}: not one of the extension's files")
             elif archive.read(name) != wanted[name]:
                 problems.append(f"{name}: differs from {HERE.name}/{name}")
+                if not name.endswith(".png"):
+                    problems += difflib.unified_diff(
+                        wanted[name].decode().splitlines(), archive.read(name).decode().splitlines(),
+                        f"{HERE.name}/{name}", f"signed {name}", lineterm="")
     for problem in problems:
         print(f"{xpi}: {problem}")
     if not problems:
