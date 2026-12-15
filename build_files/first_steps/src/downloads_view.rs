@@ -5,9 +5,10 @@
 // panel.
 
 use crate::downloads_client::{self as client, Line, Page, Sort, When};
+use crate::downloads_panels as panels;
 use crate::{Act, App, Message};
-use cosmic::iced::core::text::Wrapping;
-use cosmic::iced::{Alignment, Length};
+use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
+use cosmic::iced::{Alignment, Length, Point};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use sterenn_apps::downloads_list::{self as list, Kind, Problem, State};
@@ -28,6 +29,8 @@ pub const TEXTS: &[&str] = &[
     "Yesterday",
     "Last 7 days",
     "Earlier",
+    "Today at {}",
+    "Yesterday at {}",
     "Arrived",
     "Downloading: {}",
     "Waiting: {}",
@@ -75,7 +78,6 @@ pub const TEXTS: &[&str] = &[
     "Stop and delete…",
     "Remove from the list",
     "Size",
-    "Arrived on",
     "From",
     "Folder",
     "Technical details",
@@ -99,7 +101,7 @@ pub const TEXTS: &[&str] = &[
     "How downloads are handled. Nothing technical to set.",
     "How files get here",
     "A link from elsewhere",
-    "Add links…, paste one with Ctrl + V, or drop one on this window.",
+    "Use Add links…, paste one with Ctrl + V, or drop one on this window.",
     "A cut no longer loses a download",
     "It waits for the connection and resumes from where it stopped, even the next day.",
     "Large files come in several parts",
@@ -135,7 +137,7 @@ fn of(got: u64, size: u64) -> String {
         .replacen("{}", &units::size(size), 1)
 }
 
-fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
+pub(crate) fn caption<'a>(words: impl Into<String>) -> Element<'a, Message> {
     style::dim_caption(words.into())
         .wrapping(Wrapping::Word)
         .width(Length::Fill)
@@ -178,7 +180,7 @@ pub fn nav_bar<'a>(
     let mut column = widget::column::with_capacity(2).push(menu);
     if let Some((free, total, taken)) = crate::space(app) {
         let used = 1.0 - free as f32 / total as f32;
-        let room: Element<'_, Message> = widget::column::with_capacity(3)
+        let mut room = widget::column::with_capacity(3)
             .spacing(space_xxs)
             .push(text::body(fill(
                 tr("{} free on this computer"),
@@ -188,11 +190,14 @@ pub fn nav_bar<'a>(
                 widget::progress_bar::determinate_linear(used.clamp(0.0, 1.0))
                     .width(Length::Fill)
                     .girth(4),
-            )
-            .push(style::dim_caption(fill(
+            );
+        if taken > 0 {
+            room = room.push(style::dim_caption(fill(
                 tr("Your downloads take {}."),
                 &units::size(taken),
-            )))
+            )));
+        }
+        let room: Element<'_, Message> = room
             .apply(widget::container)
             .padding([space_s, space_m, space_m, space_m])
             .into();
@@ -214,7 +219,7 @@ pub fn nav_bar<'a>(
 }
 
 /// A page: its header, then its content, 640 px wide, scrolling when long
-fn frame<'a>(
+pub(crate) fn frame<'a>(
     symbol: &'static str,
     title: String,
     under: String,
@@ -269,7 +274,7 @@ pub fn page(app: &App) -> Element<'_, Message> {
         return search(app);
     }
     match app.page {
-        Page::Settings => settings_page(app),
+        Page::Settings => panels::settings_page(app),
         Page::All => list_page(app, Page::All),
         Page::Kind(kind) => list_page(app, Page::Kind(kind)),
     }
@@ -354,7 +359,7 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
     };
     if under_way.is_empty() && arrived.is_empty() {
         let content = if page == Page::All {
-            first_time()
+            panels::first_time()
         } else {
             caption(tr("No files of this kind yet."))
         };
@@ -382,7 +387,7 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
         ));
     }
     let grid = matches!(page, Page::Kind(Kind::Video | Kind::Picture));
-    for (when, group) in groups(app, &arrived) {
+    for (when, group) in groups(app, &arrived, grid) {
         let title = match when {
             Some(When::Today) => tr("Today"),
             Some(When::Yesterday) => tr("Yesterday"),
@@ -411,14 +416,18 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
 }
 
 /// The files arrived, by day when the newest come first, else in one group
-fn groups<'a>(app: &App, arrived: &[&'a Line]) -> Vec<(Option<When>, Vec<&'a Line>)> {
+fn groups<'a>(app: &App, arrived: &[&'a Line], album: bool) -> Vec<(Option<When>, Vec<&'a Line>)> {
     if app.sort != Sort::Newest {
         return vec![(None, arrived.to_vec())];
     }
     let now = list::now();
     let mut groups: Vec<(Option<When>, Vec<&Line>)> = Vec::new();
     for line in arrived {
-        let when = client::when(line.item.ended, now, app.offset);
+        let when = match client::when(line.item.ended, now, app.offset) {
+            // An album fills its rows: the last 7 days, then the rest
+            When::Today | When::Yesterday if album => When::ThisWeek,
+            when => when,
+        };
         match groups.last_mut() {
             Some((Some(last), group)) if *last == when => group.push(line),
             _ => groups.push((Some(when), vec![line])),
@@ -481,7 +490,7 @@ fn titled<'a>(
 
 /// What stands for a file: its thumbnail when the system has one, else
 /// its kind's icon, in a square of 40
-fn face<'a>(line: &Line) -> Element<'a, Message> {
+pub(crate) fn face<'a>(line: &Line) -> Element<'a, Message> {
     let inside: Element<'a, Message> = match &line.thumbnail {
         Some(path) => widget::image(widget::image::Handle::from_path(path))
             .content_fit(cosmic::iced::ContentFit::Cover)
@@ -506,6 +515,8 @@ fn symbol_button<'a>(
         .on_press(message)
         .into()
 }
+
+const MENU_WIDTH: f32 = 250.0;
 
 /// A line's menu: the symbol, and the menu open under it
 fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
@@ -540,11 +551,16 @@ fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .popup(
             widget::container(list)
                 .padding([8, 0])
-                .width(250)
+                .width(MENU_WIDTH)
                 .class(theme::Container::Dropdown),
         )
         .on_close(Message::Menu(None))
-        .position(widget::popover::Position::Bottom)
+        // Right edges aligned, just under the 32 px button (above it near
+        // the window's foot)
+        .position(widget::popover::Position::Point(Point::new(
+            32.0 - MENU_WIDTH,
+            36.0,
+        )))
         .into()
 }
 
@@ -606,7 +622,8 @@ fn stands(app: &App, line: &Line) -> (String, bool) {
     let figures = |end: &str| {
         let mut parts = Vec::new();
         match item.size {
-            Some(size) if size > 0 => {
+            // Nothing arrived yet: the size alone says more than "0%"
+            Some(size) if size > 0 && item.got > 0 => {
                 parts.push(percent(item.got as f64 / size as f64));
                 parts.push(of(item.got, size));
             }
@@ -684,14 +701,36 @@ pub fn problem_words(problem: Problem) -> &'static str {
     }
 }
 
-/// "14:32" today and yesterday, else the date ("12/4/2026", "04/12/2026")
-fn moment(app: &App, ended: u64) -> String {
+/// When a file arrived: "14:32" under the Today and Yesterday headings,
+/// "Today at 14:32" without them (albums, search), else the date
+/// ("12/4/2026", "04/12/2026")
+fn moment(app: &App, ended: u64, headed: bool) -> String {
     let local = ended as i64 + app.offset;
     let day = local.div_euclid(86_400);
     let minutes = local.rem_euclid(86_400) / 60;
+    let time = format!("{:02}:{:02}", minutes / 60, minutes % 60);
+    let headed = headed && app.query.trim().is_empty();
     match client::when(ended, list::now(), app.offset) {
-        When::Today | When::Yesterday => format!("{:02}:{:02}", minutes / 60, minutes % 60),
+        When::Today | When::Yesterday if headed => time,
+        When::Today => fill(tr("Today at {}"), &time),
+        When::Yesterday => fill(tr("Yesterday at {}"), &time),
         _ => date(day),
+    }
+}
+
+/// When a file arrived, with its time even long ago: "Today at 14:32",
+/// "12/4/2026 14:32"
+pub(crate) fn arrived(app: &App, ended: u64) -> String {
+    let local = ended as i64 + app.offset;
+    let minutes = local.rem_euclid(86_400) / 60;
+    match client::when(ended, list::now(), app.offset) {
+        When::Today | When::Yesterday => moment(app, ended, false),
+        _ => format!(
+            "{} {:02}:{:02}",
+            date(local.div_euclid(86_400)),
+            minutes / 60,
+            minutes % 60
+        ),
     }
 }
 
@@ -726,9 +765,9 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     let item = &line.item;
     let space_s = theme::spacing().space_s;
     let title: Element<'a, Message> = if line.gone {
-        style::dim_title(item_name(line)).into()
+        style::dim_title(item_name(line)).ellipsize(ONE_LINE).into()
     } else {
-        style::row_title(item_name(line)).into()
+        style::row_title(item_name(line)).ellipsize(ONE_LINE).into()
     };
     if item.state == State::Done {
         let about = if line.gone {
@@ -741,7 +780,7 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
             format!(
                 "{} · {} · {}",
                 units::size(item.size.unwrap_or(0)),
-                moment(app, item.ended),
+                moment(app, item.ended, true),
                 item.site()
             )
         };
@@ -835,19 +874,16 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .into()
 }
 
-/// A long name cut in the middle, so that its end (the extension) stays
-fn item_name(line: &Line) -> String {
-    let name = &line.item.name;
-    if name.is_empty() {
-        return line.item.site().to_owned();
+/// Long names are cut in the middle, so that the extension stays
+const ONE_LINE: Ellipsize = Ellipsize::Middle(EllipsizeHeightLimit::Lines(1));
+
+/// A line's name (a link without one shows its site)
+pub(crate) fn item_name(line: &Line) -> String {
+    if line.item.name.is_empty() {
+        line.item.site().to_owned()
+    } else {
+        line.item.name.clone()
     }
-    let chars: Vec<char> = name.chars().collect();
-    if chars.len() <= 60 {
-        return name.clone();
-    }
-    let start: String = chars[..36].iter().collect();
-    let end: String = chars[chars.len() - 20..].iter().collect();
-    format!("{start}…{end}")
 }
 
 /// The videos and pictures that arrived, as an album: three in a row
@@ -866,14 +902,18 @@ fn tiles<'a>(app: &App, lines: &[&Line]) -> Element<'a, Message> {
 
 fn tile<'a>(app: &App, line: &Line) -> Element<'a, Message> {
     let item = &line.item;
+    // The page already says the kind: the name goes without its extension
+    let name = item_name(line);
+    let name = match name.rsplit_once('.') {
+        Some((stem, end)) if !stem.is_empty() && end.len() <= 5 && !end.contains(' ') => {
+            stem.to_owned()
+        }
+        _ => name,
+    };
     let title: Element<'a, Message> = if line.gone {
-        style::dim_title(item_name(line))
-            .wrapping(Wrapping::None)
-            .into()
+        style::dim_title(name).ellipsize(ONE_LINE).into()
     } else {
-        style::row_title(item_name(line))
-            .wrapping(Wrapping::None)
-            .into()
+        style::row_title(name).ellipsize(ONE_LINE).into()
     };
     let about = if line.gone {
         tr("No longer where it arrived").to_owned()
@@ -881,15 +921,21 @@ fn tile<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         format!(
             "{} · {}",
             units::size(item.size.unwrap_or(0)),
-            moment(app, item.ended)
+            moment(app, item.ended, false)
         )
     };
     let picture: Element<'a, Message> = match &line.thumbnail {
-        Some(path) => widget::image(widget::image::Handle::from_path(path))
-            .content_fit(cosmic::iced::ContentFit::Cover)
-            .width(189)
-            .height(106)
-            .into(),
+        Some(path) => {
+            let image = widget::image(widget::image::Handle::from_path(path))
+                .content_fit(cosmic::iced::ContentFit::Cover)
+                .width(189)
+                .height(106);
+            if item.kind() == Kind::Video {
+                cosmic::iced::widget::stack![image, play_disc()].into()
+            } else {
+                image.into()
+            }
+        }
         None => widget::icon::from_name(client::icon_name(item))
             .size(64)
             .apply(widget::container)
@@ -918,213 +964,26 @@ fn tile<'a>(app: &App, line: &Line) -> Element<'a, Message> {
         .into()
 }
 
-/// The list before the first download: how files get here
-fn first_time<'a>() -> Element<'a, Message> {
-    let explains =
-        |icon: &'static str, title: &'static str, about: &'static str| -> Element<'a, Message> {
-            let lines = widget::column::with_capacity(2)
-                .spacing(2)
-                .push(style::row_title(tr(title)))
-                .push(caption(tr(about)))
-                .width(Length::Fill);
-            settings::item_row(vec![style::symbol(icon, 24).into(), lines.into()])
-                .spacing(theme::spacing().space_s)
-                .into()
-        };
-    settings::section()
-        .title(tr("How files get here"))
-        .add(explains(
-            "list-add-symbolic",
-            "A link from elsewhere",
-            "Add links…, paste one with Ctrl + V, or drop one on this window.",
-        ))
-        .add(explains(
-            "network-wireless-symbolic",
-            "A cut no longer loses a download",
-            "It waits for the connection and resumes from where it stopped, even the next day.",
-        ))
-        .add(explains(
-            "view-grid-symbolic",
-            "Large files come in several parts",
-            "Over 100 MB, up to four parts at once: often faster, and two large files at a time.",
-        ))
-        .add(explains(
-            "system-search-symbolic",
-            "Found by kind, by day, by name",
-            "The menu sorts the files by kind; the search finds a word of their name or their site.",
-        ))
+/// The round play sign over a video's picture
+fn play_disc<'a>() -> Element<'a, Message> {
+    style::symbol("media-playback-start-symbolic", 20)
+        .apply(widget::container)
+        .center(40)
+        .class(theme::Container::custom(|_| {
+            cosmic::iced::widget::container::Style {
+                icon_color: Some(cosmic::iced::Color::WHITE),
+                background: Some(cosmic::iced::Color::from_rgba(0.04, 0.06, 0.12, 0.72).into()),
+                border: cosmic::iced::Border {
+                    radius: 20.0.into(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            }
+        }))
+        .apply(widget::container)
+        .center_x(189)
+        .center_y(106)
         .into()
-}
-
-/// A switch with what happens on and off
-fn switch<'a>(
-    title: &'static str,
-    on: bool,
-    first: &'static str,
-    second: &'static str,
-    flip: fn(bool) -> Message,
-) -> Element<'a, Message> {
-    style::switch_row(
-        settings::item_row(vec![
-            widget::column::with_capacity(3)
-                .spacing(2)
-                .push(style::row_title(tr(title)))
-                .push(caption(tr(first)))
-                .push(caption(tr(second)))
-                .width(Length::Fill)
-                .into(),
-            widget::toggler(on).on_toggle(flip).into(),
-        ])
-        .spacing(theme::spacing().space_s),
-        tr(title),
-        Some(flip(!on)),
-    )
-}
-
-fn settings_page(app: &App) -> Element<'_, Message> {
-    let settings = app
-        .snapshot
-        .as_ref()
-        .map(|snapshot| snapshot.settings)
-        .unwrap_or_default();
-    let how = settings::section()
-        .title(tr("How files are handled"))
-        .add(switch(
-            "Leave room for the others",
-            settings.room,
-            "On: downloads use about half of the connection, so calls and games stay smooth.",
-            "Off: downloads use all of it.",
-            Message::Room,
-        ))
-        .add(switch(
-            "Keep the computer awake",
-            settings.awake,
-            "On (recommended): it does not go to sleep while a file is downloading.",
-            "Off: it may go to sleep. Downloads resume when it wakes.",
-            Message::Awake,
-        ));
-    let finished = app
-        .lines()
-        .iter()
-        .any(|line| line.item.state == State::Done || line.item.state == State::Failed);
-    let list = settings::section().title(tr("The list")).add(
-        settings::item_row(vec![
-            widget::column::with_capacity(2)
-                .spacing(2)
-                .push(style::row_title(tr("Finished downloads")))
-                .push(caption(tr(
-                    "A line leaves the list by itself after 3 months. The files stay where they are.",
-                )))
-                .width(Length::Fill)
-                .into(),
-            widget::button::standard(tr("Clear the list…"))
-                .on_press_maybe(finished.then_some(Message::ClearAsk))
-                .into(),
-        ])
-        .spacing(theme::spacing().space_s),
-    );
-    let content = widget::column::with_capacity(2)
-        .spacing(theme::spacing().space_m)
-        .push(how)
-        .push(list);
-    frame(
-        "preferences-system-symbolic",
-        tr("Settings").to_owned(),
-        tr("How downloads are handled. Nothing technical to set.").to_owned(),
-        None,
-        content.into(),
-    )
-}
-
-/// A file's details, in COSMIC's side panel
-pub fn details<'a>(app: &'a App, line: &'a Line) -> Element<'a, Message> {
-    let cosmic_theme::Spacing {
-        space_xxs, space_s, ..
-    } = theme::spacing();
-    let item = &line.item;
-    let fact = |name: &'static str, value: String| -> Element<'a, Message> {
-        settings::item_row(vec![
-            caption(tr(name)),
-            text::body(value)
-                .align_x(cosmic::iced::alignment::Horizontal::Right)
-                .into(),
-        ])
-        .into()
-    };
-    let mut facts = settings::section();
-    if let Some(size) = item.size {
-        facts = facts.add(fact("Size", units::size(size)));
-    }
-    if item.state == State::Done {
-        let day = (item.ended as i64 + app.offset).div_euclid(86_400);
-        let minutes = (item.ended as i64 + app.offset).rem_euclid(86_400) / 60;
-        facts = facts.add(fact(
-            "Arrived on",
-            format!("{} {:02}:{:02}", date(day), minutes / 60, minutes % 60),
-        ));
-    }
-    facts = facts.add(fact("From", item.site().to_owned()));
-    let folder = item
-        .folder
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    facts = facts.add(fact("Folder", folder));
-    let picture: Element<'a, Message> = match &line.thumbnail {
-        Some(path) => widget::image(widget::image::Handle::from_path(path))
-            .width(Length::Fill)
-            .into(),
-        None => widget::icon::from_name(client::icon_name(item))
-            .size(96)
-            .apply(widget::container)
-            .center_x(Length::Fill)
-            .into(),
-    };
-    let mut column = widget::column::with_capacity(7)
-        .spacing(space_s)
-        .push(picture)
-        .push(text::title4(item_name(line)).wrapping(Wrapping::WordOrGlyph));
-    if item.state == State::Done && !line.gone {
-        let open: Element<'a, Message> = if list::is_program(&item.name) {
-            widget::space::horizontal().width(0).into()
-        } else {
-            widget::button::suggested(tr("Open"))
-                .on_press(Message::Row(item.id, Act::Open))
-                .into()
-        };
-        column = column.push(
-            widget::row::with_capacity(2)
-                .spacing(space_xxs)
-                .push(open)
-                .push(
-                    widget::button::standard(tr("Show in folder"))
-                        .on_press(Message::Row(item.id, Act::ShowInFolder)),
-                ),
-        );
-    }
-    column = column.push(facts);
-    let toggle = widget::button::standard(tr("Technical details"))
-        .trailing_icon(style::symbol_handle(
-            if app.technical {
-                "go-up-symbolic"
-            } else {
-                "go-down-symbolic"
-            },
-            0,
-        ))
-        .on_press(Message::Technical(!app.technical));
-    column = column.push(toggle);
-    if app.technical {
-        let yes_no = |yes: bool| if yes { tr("Yes") } else { tr("No") }.to_owned();
-        let mut more = settings::section()
-            .add(fact("Resumes after a cut", yes_no(item.resumable)))
-            .add(fact("Parts at once", item.parts.len().max(1).to_string()));
-        if item.state == State::Running && item.speed > 0 {
-            more = more.add(fact("Speed", fill(tr("{}/s"), &units::size(item.speed))));
-        }
-        column = column.push(more);
-    }
-    column.into()
 }
 
 #[cfg(test)]

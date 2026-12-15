@@ -23,6 +23,7 @@ use sterenn_apps::{i18n, process, units};
 
 mod downloads_client;
 mod downloads_dialogs;
+mod downloads_panels;
 mod downloads_view;
 
 use i18n::tr;
@@ -46,6 +47,8 @@ pub const TEXTS: &[&str] = &[
     "Address copied.",
     "The downloads could not be reached.",
     "Move to the trash",
+    // (the shared style's name of a chosen entry)
+    "{}, current choice",
 ];
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -223,10 +226,13 @@ impl App {
             looked: None,
             looking: false,
         });
+        let focus = cosmic::iced::widget::operation::focus(cosmic::widget::Id::new(
+            downloads_dialogs::LINKS,
+        ));
         if links.is_empty() {
-            Task::none()
+            focus
         } else {
-            self.look_soon(1)
+            Task::batch([focus, self.look_soon(1)])
         }
     }
 
@@ -300,7 +306,7 @@ impl App {
         };
         let looked: Vec<Looked> = looked
             .iter()
-            .filter(|look| look.problem.is_empty())
+            .filter(|look| look.problem.is_empty() || look.problem == downloads_dialogs::OFFLINE)
             .cloned()
             .collect();
         if looked.iter().any(|look| look.duplicate.is_some()) {
@@ -502,7 +508,7 @@ impl Application for App {
         let line = self.line(id)?;
         Some(
             cosmic::app::context_drawer::context_drawer(
-                downloads_view::details(self, line),
+                downloads_panels::details(self, line),
                 Message::Details(None),
             )
             .title(tr("Details")),

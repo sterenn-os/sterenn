@@ -469,9 +469,10 @@ mod tests {
         assert_eq!(when(noon - 13 * 3600, noon, 0), When::Yesterday);
         assert_eq!(when(noon - 3 * 86_400, noon, 0), When::ThisWeek);
         assert_eq!(when(noon - 8 * 86_400, noon, 0), When::Earlier);
-        // 23:30 in Luxembourg is the next day in UTC+1
-        let late = 20_800 * 86_400 + 23 * 3600 + 1800;
+        // 23:30 then 00:30 in Luxembourg (UTC+1): the day changed there
+        let late = 20_800 * 86_400 + 22 * 3600 + 1800;
         assert_eq!(when(late, late + 3600, 3600), When::Yesterday);
+        assert_eq!(when(late, late + 3600, 0), When::Today);
     }
 
     #[test]

@@ -23,7 +23,7 @@ pub const ENGINE_TEXTS: &[&str] = &[
     "notification|Show in folder",
     "notification|Show",
     "The link expired. Start the download again from its site: what arrived is kept.",
-    "Not enough room on the disk: {} missing.",
+    "Not enough room on this computer: {} missing.",
     "A file is arriving",
 ];
 

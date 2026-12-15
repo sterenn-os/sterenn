@@ -213,6 +213,14 @@ impl Engine {
         if !list::is_web_link(link) || unfinished >= MOST_UNFINISHED {
             return None;
         }
+        // Already on its way: the same line stays, never a second copy
+        if let Some(item) = self
+            .items
+            .iter()
+            .find(|item| item.state.is_unfinished() && item.link == link)
+        {
+            return Some(item.id);
+        }
         let id = self.next;
         self.next += 1;
         let mut item = Item::new(id, link, &self.folder, list::now());
@@ -718,6 +726,12 @@ mod tests {
         assert!(engine.command("restore", id));
         assert!(engine.item(id).is_some());
         assert!(engine.add("file:///etc/passwd").is_none());
+        // The same link again while it is coming: still one line
+        let coming = line(&mut engine, 10);
+        let link = engine.item(coming).unwrap().link.clone();
+        let count = engine.items.len();
+        assert_eq!(engine.add(&link), Some(coming));
+        assert_eq!(engine.items.len(), count);
     }
 
     #[test]

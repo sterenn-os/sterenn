@@ -18,8 +18,8 @@ pub const TEXTS: &[&str] = &[
     "Files: {} · {} in all",
     "{} free",
     "Not enough room on this computer: {} missing.",
-    "Left aside, not a file to download: {}",
-    "No connection to this site right now.",
+    "Starts once the connection to the site is back: {}",
+    "And {} more links left aside.",
     "Download",
     "Cancel",
     "You already have this file",
@@ -33,6 +33,9 @@ pub const TEXTS: &[&str] = &[
     "The finished downloads leave the list. The files stay in your Downloads folder.",
     "Clear the list",
 ];
+
+/// The links field, focused when the dialog opens
+pub const LINKS: &str = "downloads-links";
 
 pub fn dialog(app: &App) -> Option<Element<'_, Message>> {
     match app.dialog.as_ref()? {
@@ -82,11 +85,14 @@ pub fn dialog(app: &App) -> Option<Element<'_, Message>> {
     }
 }
 
+/// A probe's word for a site out of reach (no connection, or it does not
+/// answer)
+pub const OFFLINE: &str = "offline";
+/// The links left aside named one by one, then counted
+const SHOWN_ASIDE: usize = 3;
+
 /// Why a link is not a file to download, in words
 fn problem(word: &str) -> &'static str {
-    if word == "offline" {
-        return tr("No connection to this site right now.");
-    }
     crate::downloads_view::problem_words(Problem::from_word(word))
 }
 
@@ -116,20 +122,30 @@ fn add<'a>(
     looking: bool,
 ) -> Element<'a, Message> {
     let space_xxs = theme::spacing().space_xxs;
-    let mut control = widget::column::with_capacity(4)
-        .spacing(space_xxs)
-        .push(style::text_area(links).on_action(Message::Edit).height(112));
+    let mut control = widget::column::with_capacity(4).spacing(space_xxs).push(
+        style::text_area(links)
+            .id(widget::Id::new(LINKS))
+            .on_action(Message::Edit)
+            .height(112),
+    );
     let mut ready = false;
     if looking {
         control = control.push(caption(tr("Looking at the links…").to_owned()));
     } else if let Some(looked) = looked {
+        // A site out of reach right now is still downloaded: the engine
+        // waits for the connection
         let good: Vec<&Looked> = looked
             .iter()
-            .filter(|look| look.problem.is_empty())
+            .filter(|look| look.problem.is_empty() || look.problem == OFFLINE)
+            .collect();
+        let waits: Vec<&str> = good
+            .iter()
+            .filter(|look| look.problem == OFFLINE)
+            .map(|look| site(&look.link))
             .collect();
         let aside: Vec<&Looked> = looked
             .iter()
-            .filter(|look| !look.problem.is_empty())
+            .filter(|look| !look.problem.is_empty() && look.problem != OFFLINE)
             .collect();
         ready = !good.is_empty();
         if ready {
@@ -155,19 +171,23 @@ fn add<'a>(
                 )));
             }
         }
-        if let [only] = aside.as_slice()
-            && good.is_empty()
-        {
+        if !waits.is_empty() {
+            control = control.push(caption(fill(
+                tr("Starts once the connection to the site is back: {}"),
+                &waits.join(", "),
+            )));
+        }
+        for look in aside.iter().take(SHOWN_ASIDE) {
             control = control.push(warning(format!(
                 "{}: {}",
-                site(&only.link),
-                problem(&only.problem)
+                site(&look.link),
+                problem(&look.problem)
             )));
-        } else if !aside.is_empty() {
-            let sites: Vec<&str> = aside.iter().map(|look| site(&look.link)).collect();
+        }
+        if aside.len() > SHOWN_ASIDE {
             control = control.push(warning(fill(
-                tr("Left aside, not a file to download: {}"),
-                &sites.join(", "),
+                tr("And {} more links left aside."),
+                &(aside.len() - SHOWN_ASIDE).to_string(),
             )));
         }
     }

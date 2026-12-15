@@ -107,7 +107,7 @@ fn tell_needs_you(shown: &Shown, item: &Item) {
             let left = item.size.unwrap_or(0).saturating_sub(item.got);
             let missing = crate::downloads_files::missing(&item.folder, left).unwrap_or(left);
             fill(
-                tr("Not enough room on the disk: {} missing."),
+                tr("Not enough room on this computer: {} missing."),
                 &units::size(missing),
             )
         }
