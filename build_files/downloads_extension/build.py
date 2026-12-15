@@ -71,6 +71,14 @@ def pack(output):
             archive.writestr(info, data, zipfile.ZIP_DEFLATED)
 
 
+def same(name, signed, ours):
+    """Mozilla's signing writes manifest.json again, indented its own way:
+    the same manifest is the same JSON."""
+    if name == "manifest.json":
+        return json.loads(signed) == json.loads(ours)
+    return signed == ours
+
+
 def check(xpi):
     """Fail unless xpi is signed and holds exactly the extension's files."""
     problems = []
@@ -85,7 +93,7 @@ def check(xpi):
                 problems.append(f"{name}: missing")
             elif name not in wanted:
                 problems.append(f"{name}: not one of the extension's files")
-            elif archive.read(name) != wanted[name]:
+            elif not same(name, archive.read(name), wanted[name]):
                 problems.append(f"{name}: differs from {HERE.name}/{name}")
                 if not name.endswith(".png"):
                     problems += difflib.unified_diff(
