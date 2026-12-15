@@ -1,0 +1,454 @@
+# Italian translation of Sterenn OS Downloads
+# (build_files/first_steps/src/downloads.rs and its engine).
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Downloads"
+msgstr "Download"
+
+msgid "All downloads"
+msgstr "Tutti i download"
+
+msgid "Videos"
+msgstr "Video"
+
+msgid "Music"
+msgstr "Musica"
+
+msgid "Pictures"
+msgstr "Immagini"
+
+msgid "Documents"
+msgstr "Documenti"
+
+msgid "Other files"
+msgstr "Altri file"
+
+msgid "Settings"
+msgstr "Impostazioni"
+
+msgid "Search a file or a site"
+msgstr "Cerca un file o un sito"
+
+msgid "Removed from the list."
+msgstr "Rimosso dall’elenco."
+
+msgid "Undo"
+msgstr "Annulla"
+
+msgid "Moved to the trash."
+msgstr "Spostato nel cestino."
+
+msgid "Address copied."
+msgstr "Indirizzo copiato."
+
+msgid "The downloads could not be reached."
+msgstr "Impossibile raggiungere i download."
+
+msgid "Move to the trash"
+msgstr "Sposta nel cestino"
+
+msgid "{}, current choice"
+msgstr "{}, scelta attuale"
+
+msgid "{}%"
+msgstr "{}%"
+
+msgid "about {} min left"
+msgstr "ancora {} min circa"
+
+msgid "about {} h left"
+msgstr "ancora {} h circa"
+
+msgid "{} of {}"
+msgstr "{} di {}"
+
+msgid "{} free on this computer"
+msgstr "{} liberi su questo computer"
+
+msgid "Your downloads take {}."
+msgstr "I tuoi download occupano {}."
+
+msgid "In progress"
+msgstr "In corso"
+
+msgid "Pause all"
+msgstr "Metti tutto in pausa"
+
+msgid "Resume all"
+msgstr "Riprendi tutto"
+
+msgid "Today"
+msgstr "Oggi"
+
+msgid "Yesterday"
+msgstr "Ieri"
+
+msgid "Last 7 days"
+msgstr "Ultimi 7 giorni"
+
+msgid "Earlier"
+msgstr "Prima"
+
+msgid "Today at {}"
+msgstr "Oggi alle {}"
+
+msgid "Yesterday at {}"
+msgstr "Ieri alle {}"
+
+msgid "Arrived"
+msgstr "Arrivato"
+
+msgid "Downloading: {}"
+msgstr "In download: {}"
+
+msgid "Waiting: {}"
+msgstr "In attesa: {}"
+
+msgid "Paused: {}"
+msgstr "In pausa: {}"
+
+msgid "Nothing is downloading."
+msgstr "Nessun download in corso."
+
+msgid "Everything arrived."
+msgstr "È arrivato tutto."
+
+msgid "Files: {}"
+msgstr "File: {}"
+
+msgid "No files of this kind yet."
+msgstr "Ancora nessun file di questo tipo."
+
+msgid "Add links…"
+msgstr "Aggiungi link…"
+
+msgid "Newest first"
+msgstr "Prima i più recenti"
+
+msgid "Largest first"
+msgstr "Prima i più grandi"
+
+msgid "By name"
+msgstr "Per nome"
+
+msgid "Search"
+msgstr "Cerca"
+
+msgid "Nothing found for “{}”."
+msgstr "Nessun risultato per «{}»."
+
+msgid "Their name or their site contains “{}”."
+msgstr "Il loro nome o il loro sito contiene «{}»."
+
+msgid "Waiting for its turn."
+msgstr "In attesa del suo turno."
+
+msgid "Waiting for its turn: two large files download at a time."
+msgstr "In attesa del suo turno: si scaricano due file grandi alla volta."
+
+msgid "Waiting for the connection. It resumes by itself."
+msgstr "In attesa della connessione. Riprenderà da solo."
+
+msgid "Paused"
+msgstr "In pausa"
+
+msgid "Starting…"
+msgstr "Avvio…"
+
+msgid "This link has expired. Paste a new link from its site: it resumes from here."
+msgstr "Questo link è scaduto. Incolla un nuovo link dal suo sito: il download riprenderà da qui."
+
+msgid "Not enough room on this computer: {} missing."
+msgstr "Spazio insufficiente su questo computer: mancano {}."
+
+msgid "The site no longer has this file."
+msgstr "Il sito non ha più questo file."
+
+msgid "The site asks you to sign in: download it from your browser."
+msgstr "Il sito chiede di accedere: scaricalo dal browser."
+
+msgid "This link opens a web page, not a file."
+msgstr "Questo link apre una pagina web, non un file."
+
+msgid "The connection to this site could not be checked: nothing was downloaded."
+msgstr "Non è stato possibile verificare la connessione a questo sito: non è stato scaricato nulla."
+
+msgid "The site kept failing. Try again later."
+msgstr "Il sito continua a non rispondere. Riprova più tardi."
+
+msgid "The file could not be written in your Downloads folder."
+msgstr "Impossibile scrivere il file nella cartella Scaricati."
+
+msgid "This is not a web link."
+msgstr "Non è un link web."
+
+msgid "The download stopped. Try again."
+msgstr "Il download si è interrotto. Riprova."
+
+msgid "No longer where it arrived"
+msgstr "Non è più dove è arrivato"
+
+msgid "Pause"
+msgstr "Metti in pausa"
+
+msgid "Resume"
+msgstr "Riprendi"
+
+msgid "More actions"
+msgstr "Altre azioni"
+
+msgid "Open"
+msgstr "Apri"
+
+msgid "Show in folder"
+msgstr "Mostra nella cartella"
+
+msgid "Download again"
+msgstr "Scarica di nuovo"
+
+msgid "New link…"
+msgstr "Nuovo link…"
+
+msgid "Free up space"
+msgstr "Liberare spazio"
+
+msgid "Open the link"
+msgstr "Apri il link"
+
+msgid "Try again"
+msgstr "Riprova"
+
+msgid "Details"
+msgstr "Dettagli"
+
+msgid "Copy the address"
+msgstr "Copia l’indirizzo"
+
+msgid "Download first"
+msgstr "Scarica per primo"
+
+msgid "Stop and delete…"
+msgstr "Interrompi ed elimina…"
+
+msgid "Remove from the list"
+msgstr "Rimuovi dall’elenco"
+
+msgid "Size"
+msgstr "Dimensione"
+
+msgid "From"
+msgstr "Da"
+
+msgid "Folder"
+msgstr "Cartella"
+
+msgid "Technical details"
+msgstr "Dettagli tecnici"
+
+msgid "Parts at once"
+msgstr "Parti insieme"
+
+msgid "Resumes after a cut"
+msgstr "Riprende dopo un’interruzione"
+
+msgid "Yes"
+msgstr "Sì"
+
+msgid "No"
+msgstr "No"
+
+msgid "Speed"
+msgstr "Velocità"
+
+msgid "{}/s"
+msgstr "{}/s"
+
+msgid "Leave room for the others"
+msgstr "Lascia spazio agli altri"
+
+msgid "On: downloads use about half of the connection, so calls and games stay smooth."
+msgstr "Attivo: i download usano circa metà della connessione, così chiamate e giochi restano fluidi."
+
+msgid "Off: downloads use all of it."
+msgstr "Disattivo: la usano tutta."
+
+msgid "Keep the computer awake"
+msgstr "Tieni sveglio il computer"
+
+msgid "On (recommended): it does not go to sleep while a file is downloading."
+msgstr "Attivo (consigliato): non va in sospensione mentre si scarica un file."
+
+msgid "Off: it may go to sleep. Downloads resume when it wakes."
+msgstr "Disattivo: può andare in sospensione. I download riprendono al risveglio."
+
+msgid "How files are handled"
+msgstr "Come vengono gestiti i file"
+
+msgid "The list"
+msgstr "L’elenco"
+
+msgid "Finished downloads"
+msgstr "Download completati"
+
+msgid "A line leaves the list by itself after 3 months. The files stay where they are."
+msgstr "Una riga lascia l’elenco da sola dopo 3 mesi. I file restano dove sono."
+
+msgid "Clear the list…"
+msgstr "Svuota l’elenco…"
+
+msgid "How downloads are handled. Nothing technical to set."
+msgstr "Come vengono gestiti i download. Niente di tecnico da impostare."
+
+msgid "How files get here"
+msgstr "Come arrivano qui i file"
+
+msgid "A link from elsewhere"
+msgstr "Un link da altrove"
+
+msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
+msgstr "Con «Aggiungi link…», incollandone uno con Ctrl + V o trascinandolo su questa finestra."
+
+msgid "A cut no longer loses a download"
+msgstr "Un’interruzione non fa più perdere un download"
+
+msgid "It waits for the connection and resumes from where it stopped, even the next day."
+msgstr "Aspetta la connessione e riprende da dove si era fermato, anche il giorno dopo."
+
+msgid "Large files come in several parts"
+msgstr "I file grandi arrivano in più parti"
+
+msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
+msgstr "Oltre 100 MB, tante parti insieme quante ne consente il sito, fino a otto: spesso più veloce. Due file grandi alla volta."
+
+msgid "Found by kind, by day, by name"
+msgstr "Per tipo, per giorno, per nome"
+
+msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
+msgstr "Il menu ordina i file per tipo; la ricerca trova una parola del loro nome o del loro sito."
+
+msgid "Downloads are not available right now."
+msgstr "I download non sono disponibili in questo momento."
+
+msgid "Add links"
+msgstr "Aggiungi link"
+
+msgid "Paste one or more addresses, one per line. Files arrive in your Downloads folder."
+msgstr "Incolla uno o più indirizzi, uno per riga. I file arrivano nella cartella Scaricati."
+
+msgid "Looking at the links…"
+msgstr "Controllo dei link…"
+
+msgid "Files: {} · {} in all"
+msgstr "File: {} · {} in tutto"
+
+msgid "{} free"
+msgstr "{} liberi"
+
+msgid "Starts once the connection to the site is back: {}"
+msgstr "Partirà quando tornerà la connessione al sito: {}"
+
+msgid "And {} more links left aside."
+msgstr "E altri {} link lasciati da parte."
+
+msgid "Download"
+msgstr "Scarica"
+
+msgid "Cancel"
+msgstr "Annulla"
+
+msgid "You already have this file"
+msgstr "Hai già questo file"
+
+msgid "“{}” is already in your Downloads folder."
+msgstr "«{}» è già nella cartella Scaricati."
+
+msgid "Show the file"
+msgstr "Mostra il file"
+
+msgid "Stop and delete this download?"
+msgstr "Interrompere ed eliminare questo download?"
+
+msgid "What arrived of “{}” is deleted. To come back to it later, use Pause instead."
+msgstr "Ciò che è arrivato di «{}» viene eliminato. Per riprenderlo più tardi, mettilo piuttosto in pausa."
+
+msgid "Stop and delete"
+msgstr "Interrompi ed elimina"
+
+msgid "Clear the list?"
+msgstr "Svuotare l’elenco?"
+
+msgid "The finished downloads leave the list. The files stay in your Downloads folder."
+msgstr "I download completati lasciano l’elenco. I file restano nella cartella Scaricati."
+
+msgid "Clear the list"
+msgstr "Svuota l’elenco"
+
+msgid "Arrived in your Downloads folder."
+msgstr "Arrivato nella cartella Scaricati."
+
+msgid "Your files arrived"
+msgstr "I tuoi file sono arrivati"
+
+msgid "notification|Open"
+msgstr "Apri"
+
+msgid "notification|Show in folder"
+msgstr "Mostra nella cartella"
+
+msgid "notification|Show"
+msgstr "Mostra"
+
+msgid "The link expired. Start the download again from its site: what arrived is kept."
+msgstr "Il link è scaduto. Riavvia il download dal suo sito: ciò che è arrivato viene conservato."
+
+msgid "A file is arriving"
+msgstr "Sta arrivando un file"
+
+msgid "“{}” did not work"
+msgstr "«{}» non è riuscito"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Nessuna connessione a Internet. Collegatevi a una rete, poi riprovate. Non è stato modificato nulla."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "Il disco è pieno ({} liberi). Libera spazio con il Centro di controllo, poi riprova."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "Il server non risponde. Riprovate tra qualche minuto."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Qualcosa di inatteso è andato storto. Non è stato modificato nulla."
+
+msgid "Network settings"
+msgstr "Impostazioni di rete"
+
+msgid "Report the problem"
+msgstr "Segnala il problema"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Il rapporto si apre nel browser, già compilato: la versione di Sterenn OS, l’hardware e questo errore. Nessun file né dato personale. Lo rileggi prima di inviarlo; scrivi nella tua lingua. Per inviarlo serve un account GitHub."
+
+msgid "Open the report"
+msgstr "Apri il rapporto"
+
+msgid "Close"
+msgstr "Chiudi"
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"

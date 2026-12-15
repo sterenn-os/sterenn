@@ -28,6 +28,8 @@ PROGRAMS = {
     "src/parental_daemon.rs": "po/parental/sterenn-parental-controls.pot",
     "src/sky.rs": "po/sky/sterenn-sky.pot",
     "src/capsule.rs": "po/capsule/sterenn-capsule.pot",
+    "src/downloads.rs": "po/downloads/sterenn-downloads.pot",
+    "src/downloads_engine.rs": "po/downloads/sterenn-downloads.pot",
 }
 TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
 # A counted text: tr_n("{} app", "{} apps", n), its two English texts
@@ -51,6 +53,7 @@ CATALOGS = {
     "parental": "po/parental/{}.po",
     "sky": "po/sky/{}.po",
     "capsule": "po/capsule/{}.po",
+    "downloads": "po/downloads/{}.po",
 }
 # Shared texts that may read differently in one program, on purpose:
 # (text, language): the program whose translation differs

@@ -99,6 +99,17 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 - Les images viennent avec Sterenn OS, rien n'est donc téléchargé. Ce sont celles de la NASA et de l'ESA, chacune avec son crédit.
 - Pour vous passer du ciel de ce soir ou de la capsule du jour, ouvrez **Les applications de Sterenn** au bas de **Installer des applications**, dans le Centre de contrôle. Votre carnet et votre album sont gardés.
 
+## Télécharger de gros fichiers {#downloads | Téléchargements}
+**Téléchargements**, dans la bibliothèque d'applications, fait arriver dans votre dossier Téléchargements les fichiers des liens que vous lui donnez, et garde la liste de tout ce qui est arrivé, rangée par type et par jour. Un téléchargement coupé par le réseau attend la connexion et reprend là où il s'était arrêté, même le lendemain.
+
+1. Copiez le lien du fichier sur son site.
+2. Ouvrez **Téléchargements**, cliquez sur **Ajouter des liens…**, collez le lien, puis cliquez sur **Télécharger**. Vous pouvez coller plusieurs liens, un par ligne.
+
+- Un gros fichier arrive en plusieurs parties à la fois, autant que son site le permet : c'est souvent plus rapide. Deux gros fichiers arrivent en même temps, les autres attendent leur tour.
+- **Télécharger en premier**, dans le menu d'une ligne, la fait passer devant les autres.
+- **Laisser de la place aux autres**, dans **Paramètres**, garde les appels et les jeux fluides pendant que les fichiers arrivent.
+- Un parent peut désactiver **Téléchargements** pour un enfant dans le contrôle parental, comme toute application.
+
 related:
 - [Installer des applications sur le compte d'un enfant](../parental/#apps)
 - [Les polices Microsoft pour les documents faits sur Windows](../look/#fonts)

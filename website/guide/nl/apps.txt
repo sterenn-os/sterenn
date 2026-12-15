@@ -99,6 +99,17 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 - De foto’s komen met Sterenn OS mee, dus er wordt niets gedownload. Ze zijn van NASA en ESA, elk met zijn bronvermelding.
 - Wil je De hemel vanavond of Capsule van de dag niet, open dan **De eigen apps van Sterenn** onderaan **Apps installeren**, in het Bedieningspaneel. Je notitieboek en je album blijven bewaard.
 
+## Grote bestanden downloaden {#downloads | Downloads}
+**Downloads**, in de appbibliotheek, haalt de bestanden van de links die je geeft naar je map Downloads, en houdt de lijst bij van alles wat binnenkwam, geordend op soort en op dag. Een download die door het netwerk wordt onderbroken, wacht op de verbinding en gaat verder waar hij stopte, zelfs de volgende dag.
+
+1. Kopieer de link van het bestand op de site.
+2. Open **Downloads**, klik op **Links toevoegen…**, plak de link en klik dan op **Downloaden**. Je kunt meerdere links plakken, één per regel.
+
+- Een groot bestand komt in meerdere delen tegelijk binnen, zoveel als de site toestaat: vaak sneller. Er komen twee grote bestanden tegelijk binnen, de andere wachten op hun beurt.
+- **Eerst downloaden**, in het menu van een regel, zet hem vóór de andere.
+- **Ruimte laten voor de anderen**, in **Instellingen**, houdt gesprekken en spellen soepel terwijl er bestanden binnenkomen.
+- Een ouder kan **Downloads** voor een kind uitzetten in Ouderlijk toezicht, zoals elke app.
+
 related:
 - [Apps installeren op het account van een kind](../parental/#apps)
 - [Lettertypen van Microsoft voor documenten die op Windows zijn gemaakt](../look/#fonts)

@@ -99,6 +99,17 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 - As imagens vêm com o Sterenn OS, então nada é baixado. São da NASA e da ESA, cada uma com seu crédito.
 - Para ficar sem o céu desta noite ou a cápsula do dia, abra **Os aplicativos do Sterenn** no fim de **Instalar aplicativos**, na Central de controle. Seu caderno e seu álbum são mantidos.
 
+## Baixar arquivos grandes {#downloads | Downloads}
+**Downloads**, na biblioteca de aplicativos, traz para a sua pasta Downloads os arquivos dos links que você der a ele, e guarda a lista de tudo o que chegou, organizada por tipo e por dia. Um download cortado pela rede espera a conexão e continua de onde parou, mesmo no dia seguinte.
+
+1. Copie o link do arquivo no site dele.
+2. Abra **Downloads**, clique em **Adicionar links…**, cole o link e depois clique em **Baixar**. Você pode colar vários links, um por linha.
+
+- Um arquivo grande chega em várias partes ao mesmo tempo, quantas o site dele permitir: muitas vezes é mais rápido. Chegam dois arquivos grandes por vez, e os outros esperam a vez deles.
+- **Baixar primeiro**, no menu de uma linha, a coloca na frente das outras.
+- **Deixar espaço para os outros**, em **Configurações**, mantém chamadas e jogos fluidos enquanto os arquivos chegam.
+- Um responsável pode desligar **Downloads** para uma criança no controle parental, como qualquer aplicativo.
+
 related:
 - [Instalar aplicativos na conta de uma criança](../parental/#apps)
 - [Fontes da Microsoft para documentos feitos no Windows](../look/#fonts)

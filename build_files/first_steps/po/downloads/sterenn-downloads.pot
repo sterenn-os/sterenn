@@ -1,0 +1,452 @@
+# Sterenn OS Downloads: the window and its engine
+# (build_files/first_steps/src/downloads.rs, downloads_engine.rs).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Downloads"
+msgstr ""
+
+msgid "All downloads"
+msgstr ""
+
+msgid "Videos"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "Other files"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Search a file or a site"
+msgstr ""
+
+msgid "Removed from the list."
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Moved to the trash."
+msgstr ""
+
+msgid "Address copied."
+msgstr ""
+
+msgid "The downloads could not be reached."
+msgstr ""
+
+msgid "Move to the trash"
+msgstr ""
+
+msgid "{}, current choice"
+msgstr ""
+
+msgid "{}%"
+msgstr ""
+
+msgid "about {} min left"
+msgstr ""
+
+msgid "about {} h left"
+msgstr ""
+
+msgid "{} of {}"
+msgstr ""
+
+msgid "{} free on this computer"
+msgstr ""
+
+msgid "Your downloads take {}."
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "Pause all"
+msgstr ""
+
+msgid "Resume all"
+msgstr ""
+
+msgid "Today"
+msgstr ""
+
+msgid "Yesterday"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Earlier"
+msgstr ""
+
+msgid "Today at {}"
+msgstr ""
+
+msgid "Yesterday at {}"
+msgstr ""
+
+msgid "Arrived"
+msgstr ""
+
+msgid "Downloading: {}"
+msgstr ""
+
+msgid "Waiting: {}"
+msgstr ""
+
+msgid "Paused: {}"
+msgstr ""
+
+msgid "Nothing is downloading."
+msgstr ""
+
+msgid "Everything arrived."
+msgstr ""
+
+msgid "Files: {}"
+msgstr ""
+
+msgid "No files of this kind yet."
+msgstr ""
+
+msgid "Add links…"
+msgstr ""
+
+msgid "Newest first"
+msgstr ""
+
+msgid "Largest first"
+msgstr ""
+
+msgid "By name"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Nothing found for “{}”."
+msgstr ""
+
+msgid "Their name or their site contains “{}”."
+msgstr ""
+
+msgid "Waiting for its turn."
+msgstr ""
+
+msgid "Waiting for its turn: two large files download at a time."
+msgstr ""
+
+msgid "Waiting for the connection. It resumes by itself."
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Starting…"
+msgstr ""
+
+msgid "This link has expired. Paste a new link from its site: it resumes from here."
+msgstr ""
+
+msgid "Not enough room on this computer: {} missing."
+msgstr ""
+
+msgid "The site no longer has this file."
+msgstr ""
+
+msgid "The site asks you to sign in: download it from your browser."
+msgstr ""
+
+msgid "This link opens a web page, not a file."
+msgstr ""
+
+msgid "The connection to this site could not be checked: nothing was downloaded."
+msgstr ""
+
+msgid "The site kept failing. Try again later."
+msgstr ""
+
+msgid "The file could not be written in your Downloads folder."
+msgstr ""
+
+msgid "This is not a web link."
+msgstr ""
+
+msgid "The download stopped. Try again."
+msgstr ""
+
+msgid "No longer where it arrived"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "More actions"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
+msgid "Show in folder"
+msgstr ""
+
+msgid "Download again"
+msgstr ""
+
+msgid "New link…"
+msgstr ""
+
+msgid "Free up space"
+msgstr ""
+
+msgid "Open the link"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Details"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Download first"
+msgstr ""
+
+msgid "Stop and delete…"
+msgstr ""
+
+msgid "Remove from the list"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "From"
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
+msgid "Technical details"
+msgstr ""
+
+msgid "Parts at once"
+msgstr ""
+
+msgid "Resumes after a cut"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "Speed"
+msgstr ""
+
+msgid "{}/s"
+msgstr ""
+
+msgid "Leave room for the others"
+msgstr ""
+
+msgid "On: downloads use about half of the connection, so calls and games stay smooth."
+msgstr ""
+
+msgid "Off: downloads use all of it."
+msgstr ""
+
+msgid "Keep the computer awake"
+msgstr ""
+
+msgid "On (recommended): it does not go to sleep while a file is downloading."
+msgstr ""
+
+msgid "Off: it may go to sleep. Downloads resume when it wakes."
+msgstr ""
+
+msgid "How files are handled"
+msgstr ""
+
+msgid "The list"
+msgstr ""
+
+msgid "Finished downloads"
+msgstr ""
+
+msgid "A line leaves the list by itself after 3 months. The files stay where they are."
+msgstr ""
+
+msgid "Clear the list…"
+msgstr ""
+
+msgid "How downloads are handled. Nothing technical to set."
+msgstr ""
+
+msgid "How files get here"
+msgstr ""
+
+msgid "A link from elsewhere"
+msgstr ""
+
+msgid "Use Add links…, paste one with Ctrl + V, or drop one on this window."
+msgstr ""
+
+msgid "A cut no longer loses a download"
+msgstr ""
+
+msgid "It waits for the connection and resumes from where it stopped, even the next day."
+msgstr ""
+
+msgid "Large files come in several parts"
+msgstr ""
+
+msgid "Over 100 MB, as many parts at once as the site allows, up to eight: often faster. Two large files at a time."
+msgstr ""
+
+msgid "Found by kind, by day, by name"
+msgstr ""
+
+msgid "The menu sorts the files by kind; the search finds a word of their name or their site."
+msgstr ""
+
+msgid "Downloads are not available right now."
+msgstr ""
+
+msgid "Add links"
+msgstr ""
+
+msgid "Paste one or more addresses, one per line. Files arrive in your Downloads folder."
+msgstr ""
+
+msgid "Looking at the links…"
+msgstr ""
+
+msgid "Files: {} · {} in all"
+msgstr ""
+
+msgid "{} free"
+msgstr ""
+
+msgid "Starts once the connection to the site is back: {}"
+msgstr ""
+
+msgid "And {} more links left aside."
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "You already have this file"
+msgstr ""
+
+msgid "“{}” is already in your Downloads folder."
+msgstr ""
+
+msgid "Show the file"
+msgstr ""
+
+msgid "Stop and delete this download?"
+msgstr ""
+
+msgid "What arrived of “{}” is deleted. To come back to it later, use Pause instead."
+msgstr ""
+
+msgid "Stop and delete"
+msgstr ""
+
+msgid "Clear the list?"
+msgstr ""
+
+msgid "The finished downloads leave the list. The files stay in your Downloads folder."
+msgstr ""
+
+msgid "Clear the list"
+msgstr ""
+
+msgid "Arrived in your Downloads folder."
+msgstr ""
+
+msgid "Your files arrived"
+msgstr ""
+
+msgid "notification|Open"
+msgstr ""
+
+msgid "notification|Show in folder"
+msgstr ""
+
+msgid "notification|Show"
+msgstr ""
+
+msgid "The link expired. Start the download again from its site: what arrived is kept."
+msgstr ""
+
+msgid "A file is arriving"
+msgstr ""
+
+msgid "“{}” did not work"
+msgstr ""
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr ""
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr ""
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr ""
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr ""
+
+msgid "Network settings"
+msgstr ""
+
+msgid "Report the problem"
+msgstr ""
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr ""
+
+msgid "Open the report"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "B"
+msgstr ""
+
+msgid "kB"
+msgstr ""
+
+msgid "MB"
+msgstr ""
+
+msgid "GB"
+msgstr ""
+
+msgid "TB"
+msgstr ""

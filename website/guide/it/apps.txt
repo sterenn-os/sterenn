@@ -99,6 +99,17 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 - Le immagini arrivano con Sterenn OS, quindi non si scarica nulla. Sono della NASA e dell'ESA, ognuna con il suo credito.
 - Per fare a meno del cielo di stasera o della capsula del giorno, apri **Le app di Sterenn** in fondo a **Installare app**, nel Centro di controllo. Il tuo quaderno e il tuo album restano.
 
+## Scaricare file grandi {#downloads | Download}
+**Download**, nella libreria delle app, porta nella tua cartella Scaricati i file dei link che gli dai, e tiene l'elenco di tutto ciò che è arrivato, ordinato per tipo e per giorno. Un download interrotto dalla rete aspetta la connessione e riprende da dove si era fermato, anche il giorno dopo.
+
+1. Copia il link del file sul suo sito.
+2. Apri **Download**, fai clic su **Aggiungi link…**, incolla il link, poi fai clic su **Scarica**. Puoi incollare più link, uno per riga.
+
+- Un file grande arriva in più parti insieme, tante quante ne consente il suo sito: spesso è più veloce. Arrivano due file grandi alla volta, gli altri aspettano il loro turno.
+- **Scarica per primo**, nel menu di una riga, la mette davanti alle altre.
+- **Lascia spazio agli altri**, in **Impostazioni**, mantiene fluide chiamate e giochi mentre arrivano i file.
+- Un genitore può disattivare **Download** per un bambino nel controllo parentale, come qualsiasi app.
+
 related:
 - [Installare app sull'account di un figlio](../parental/#apps)
 - [I caratteri Microsoft per i documenti fatti su Windows](../look/#fonts)

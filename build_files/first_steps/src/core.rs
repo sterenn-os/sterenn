@@ -8,6 +8,7 @@
 // these modules on.
 
 pub mod backup_files;
+pub mod downloads_list;
 pub mod family_board;
 pub mod i18n;
 pub mod missions_progress;

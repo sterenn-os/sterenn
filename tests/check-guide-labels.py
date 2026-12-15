@@ -18,9 +18,10 @@ GUIDE = ROOT / "website/guide"
 # Each language: its guide folder, its catalogs' name (pt-br: pt_BR)
 LANGS = {code.lower().replace("_", "-"): code
          for code in (PO / "LINGUAS").read_text().split() if not code.startswith("#")}
-CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po"]
+CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po",
+            "downloads/{}.po"]
 TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot",
-             "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot"]
+             "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot", "downloads/sterenn-downloads.pot"]
 ELSEWHERE = ROOT / "tests/guide-labels-elsewhere.txt"
 ENTRY = re.compile(
     r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'
@@ -41,6 +42,9 @@ NOT_OURS = {
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store
     ("devices", "nvidia", "Continue"),  # the key enrolment screen, in English
     ("updates", "devices", "Firmware"),  # GNOME's Firmware app
+    ("devices", "nvidia", "Yes"),  # the key enrolment screen, in English
+    ("devices", "phone", "Downloads"),  # the folder
+    ("files", "where", "Downloads"),  # the folder
     # Words of the text, not buttons
     ("privacy", "sends", "Updates"),
     ("privacy", "sends", "Firmware"),

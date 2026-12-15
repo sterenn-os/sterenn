@@ -1,0 +1,13 @@
+[Unit]
+Description=Downloads: go on with the downloads left at the last sign-out
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+# Written by the engine while a download is still to come
+ConditionPathExists=%S/sterenn-downloads/unfinished
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user start --no-block sterenn-downloads.service
+
+[Install]
+WantedBy=default.target

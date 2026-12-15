@@ -62,8 +62,9 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 
 | Package | Builds | Role |
 | --- | --- | --- |
-| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, library `sterenn_apps` (`lib.rs`) | The four apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
+| root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`, library `sterenn_apps` (`lib.rs`) | The apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
+| `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
@@ -329,6 +330,45 @@ folder (marked `X-Sterenn-Away=true`), and both notices then say nothing.
 | `sterenn-capsule --check` | The image build and test | No window: every text is in its catalog, each capsule's title and text within their length in every language |
 | `sterenn-capsule --check-pictures` | The image test | Every picture and small copy is there, at its size |
 
+### Downloads (`downloads.rs`, `downloads_*.rs`)
+
+A download manager for each account, in front of the browser's own: a
+download cut by the network waits for it and resumes where it stopped,
+even the next day; a large file comes in parts at once; one list for
+every download, sorted by kind, by day, found by name or site.
+
+Each account has its own engine (`downloads_engine.rs`), never a service
+for the whole computer: it runs with the account's rights and through the
+child's web filter, so it reaches nothing the browser does not. It only
+speaks over a socket of the account's runtime folder
+(`$XDG_RUNTIME_DIR/sterenn-downloads/app.sock`, 0600, and it checks the
+peer's account), one JSON message a line. It fetches with the system's
+libcurl, only http and https, never from https to http, only into the
+Downloads folder (`downloads_files.rs`: names cleaned, never over a file,
+`name.part` while it comes), and never runs or opens what it fetched.
+Large files (100 MB and more) come in parts when the site proves the
+file stays the same (a strong ETag or a date, `If-Range`): two connections
+first, one more every few seconds while the speed rises by a tenth, fewer
+when the site refuses one (its limit is kept until the engine stops), and
+a connection done with its part takes half of the largest one left
+(`downloads_worker.rs`). At most eight parts for a file, six downloads and
+two large files at a time, twelve connections in all, one kept for a new
+download (`downloads_state.rs`).
+The list is `~/.local/state/sterenn-downloads/list.json` (0600), with
+`unfinished` beside it while something is still to come. A parent who
+limits a child's apps decides with the same list as for the others: the
+engine starts nothing for a child who may not use it. The window
+(`downloads.rs`, `downloads_view.rs`, `downloads_panels.rs`,
+`downloads_dialogs.rs`) shows what the engine sends; the pictures of
+videos and images come from the system's thumbnail cache, the window never
+opens a downloaded file itself.
+
+| Piece | Runs as | Role |
+| --- | --- | --- |
+| `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Settings |
+| `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
+| `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when they arrived or need the person (notifications), keeps the computer awake while it works; ends once nothing is left and nobody watches |
+
 ### The family backup (`backup.rs`)
 
 Protect your files, in Control Center, copies the files of every account
@@ -430,6 +470,7 @@ refuse everything else.
 | `sterenn-user-defaults.service` | At boot | Gives new accounts and the login screen the installer's keyboard and clock format |
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
+| `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
 | `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |

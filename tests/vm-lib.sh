@@ -2081,6 +2081,72 @@ name_checks() {
     return "${failed}"
 }
 
+# A real download as the test user, still an adult here: the engine starts
+# from its socket and brings a file from a small web server of the machine
+# into Downloads, whole and not runnable; then the file and its line go.
+# Its notification leaves the screen within 5 s (COSMIC's longest for a
+# normal one), before the next screenshots. Returns 1 when something is wrong.
+downloads_checks() {
+    local answer
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/download.py" <<'PROBE' || true
+import functools, http.server, json, os, socket, sys, tempfile, threading, time
+
+def ask(path, request):
+    with socket.socket(socket.AF_UNIX) as s:
+        s.settimeout(30)
+        s.connect(path)
+        s.sendall((json.dumps(request) + "\n").encode())
+        return json.loads(s.makefile().readline())
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+class Server(http.server.ThreadingHTTPServer):
+    # The engine's first look cuts the connection on purpose
+    def handle_error(self, *args):
+        pass
+
+app = os.path.join(os.environ["XDG_RUNTIME_DIR"], "sterenn-downloads", "app.sock")
+if not os.path.exists(app):
+    sys.exit("no socket at " + app)
+folder = tempfile.mkdtemp()
+data = os.urandom(30_000_000)
+with open(os.path.join(folder, "sterenn-download-check.bin"), "wb") as f:
+    f.write(data)
+server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+link = "http://127.0.0.1:%d/sterenn-download-check.bin" % server.server_address[1]
+ids = ask(app, {"do": "add", "links": [link]}).get("ids") or []
+if not ids:
+    sys.exit("the engine did not take the link")
+deadline = time.time() + 120
+item = None
+with socket.socket(socket.AF_UNIX) as s:
+    s.settimeout(30)
+    s.connect(app)
+    s.sendall(b'{"do": "watch"}\n')
+    for line in s.makefile():
+        item = next((i for i in json.loads(line).get("items", []) if i.get("id") == ids[0]), None)
+        if not item or item["state"] in ("done", "failed", "expired", "full") or time.time() > deadline:
+            break
+if not item or item["state"] != "done":
+    sys.exit("the file did not arrive: %s" % item)
+path = os.path.join(item["folder"], item["name"])
+with open(path, "rb") as f:
+    same = f.read() == data
+runnable = os.stat(path).st_mode & 0o111
+os.remove(path)
+ask(app, {"do": "forget", "id": ids[0]})
+print("arrived" if same and not runnable else "not the server's file" if not same else "runnable")
+PROBE
+    answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} python3 ${PROBES}/download.py" 2>&1)" || true
+    sleep 8
+    [[ "${answer}" == arrived ]] && return 0
+    echo "::error::Downloads: ${answer:-no answer}"
+    return 1
+}
+
 PARENTAL_CHILD=lea
 # A game Flathub rates 13+ (OARS), for the ages in the list of applications
 RATED_APP=org.openttd.OpenTTD

@@ -193,6 +193,15 @@ pub static CAPSULE: Catalog = Catalog {
     template_name: "sterenn-capsule.pot",
 };
 
+/// Downloads: the window (sterenn-downloads) and its engine's
+/// notifications (sterenn-downloads-engine)
+pub static DOWNLOADS: Catalog = Catalog {
+    languages: catalog!("po/downloads/"),
+    template: include_str!("../po/downloads/sterenn-downloads.pot"),
+    po_dir: "po/downloads",
+    template_name: "sterenn-downloads.pot",
+};
+
 /// The catalog of the program that runs
 static CATALOG: OnceLock<&'static Catalog> = OnceLock::new();
 
