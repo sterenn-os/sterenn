@@ -109,7 +109,7 @@ jobs:
           # revision label, or for an image without one the end of its
           # version label (e.g. latest.20261110-abc1234)
           commit_of() {
-            skopeo inspect "docker://$1" \
+            skopeo inspect --retry-times 3 "docker://$1" \
               | jq -r '.Labels["org.opencontainers.image.revision"]
                        // (.Labels["org.opencontainers.image.version"] // ""
                            | capture("-(?<sha>[0-9a-f]{7,40})$").sha)
@@ -119,7 +119,7 @@ jobs:
           # Version of an image (e.g. 44.20261110.1), empty for the images
           # built before versions looked like this
           version_of() {
-            skopeo inspect "docker://$1" \
+            skopeo inspect --retry-times 3 "docker://$1" \
               | jq -r '.Labels["org.opencontainers.image.version"] // ""' \
               | grep -xE '[0-9]+\.[0-9]{8}(\.[0-9]+)?' || true
           }
@@ -303,7 +303,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
-            git fetch -q --depth 1 origin "${BRANCH}"
+            .github/scripts/retry.sh git fetch -q --depth 1 origin "${BRANCH}"
             git checkout -q -f --detach FETCH_HEAD
             python3 -I .github/scripts/readme-versions.py "${block}" README.md "$(cat "${RUNNER_TEMP}/notes/version")"
             if git diff --quiet README.md; then

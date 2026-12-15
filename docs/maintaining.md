@@ -231,10 +231,17 @@ step. The usual causes:
 | "Workflow security" (weekly) | An action with a newly published vulnerability, or a pinned commit that is not the action's own | Update or re-pin the action it names; an accepted finding gets a `# zizmor: ignore[...]` comment with its reason |
 | "Stable image age and NVIDIA size": stable too old | No promotion for over 15 days | Find the failed `promote-stable.yml` run and its issue |
 | "Stable image age and NVIDIA size": NVIDIA size | The NVIDIA edition is no longer about 4 GB more to download | Change "about 4 GB" in the tour (`tour_pages.rs`, `tour_view.rs`) |
+| "Failed 3 times: …" on a download (`apt-get`, `git`) | A mirror or registry down for more than a minute | Re-run the failed job once; if it fails again, check the service's status page |
 | "Personal info" | An email address, home folder, phone number, picture metadata or private term in a file, a commit or the pull request's text | Remove it (invented names in tests, `exiftool -all=` on pictures). Commits are made with a noreply address |
 
 Never skip or disable a test to get green. If the same failure happens again
 after a re-run, it is a real one.
+
+Every download in CI is tried again before failing a run:
+`.github/scripts/retry.sh` around a command, `.github/scripts/apt-install.sh`
+for Ubuntu packages, `--retry-times 3` for skopeo, `--retry` for curl. A new
+workflow step does the same, and installs what a job needs before its long
+steps, so that a failed download costs minutes, not a whole image build.
 
 ### A vulnerable crate
 

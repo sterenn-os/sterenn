@@ -58,11 +58,11 @@ jobs:
           BREW_INSTALL_REPO: "https://github.com/Homebrew/install"
           BREW_INSTALL_COMMIT: "6096e4c85b4908be92dafd6e9a49633622a0003e"
         run: |
-          command -v flatpak >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q flatpak; }
+          command -v flatpak >/dev/null || .github/scripts/apt-install.sh flatpak
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           if ! command -v brew >/dev/null; then
             [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]] \
-              || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL "https://raw.githubusercontent.com/Homebrew/install/${BREW_INSTALL_COMMIT}/install.sh")"
+              || NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors "https://raw.githubusercontent.com/Homebrew/install/${BREW_INSTALL_COMMIT}/install.sh")"
             /home/linuxbrew/.linuxbrew/bin/brew shellenv | sed -n 's/^export \(HOMEBREW_[A-Z_]*\)="\(.*\)";$/\1=\2/p' >> "${GITHUB_ENV}"
             echo /home/linuxbrew/.linuxbrew/bin >> "${GITHUB_PATH}"
           fi

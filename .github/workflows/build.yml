@@ -386,6 +386,11 @@ jobs:
           # be careful when upgrading major versions
           cosign-release: 'v3.1.6'
 
+      # The boot test's tools, before the build: a download that fails here
+      # costs minutes, not the whole build
+      - name: Prepare the boot test
+        uses: ./.github/actions/vm-test-setup
+
       # base-main, brew and projectbluefin/common must carry their publishers'
       # signatures; the build then uses the verified base-main digest
       - name: Verify the source images
@@ -514,9 +519,6 @@ jobs:
 
       # Boot smoke test: install the image to a virtual disk, boot it in QEMU
       # and check the login screen comes up. A failing image is not pushed.
-      - name: Prepare the boot test
-        uses: ./.github/actions/vm-test-setup
-
       # 50 minutes: the full test takes about 30, and a slow runner must not
       # fail a build of main.
       - name: Boot test
@@ -693,7 +695,7 @@ jobs:
           # one started by hand) could pick the same version: the second one
           # stops here instead of replacing the first one's image under that
           # version. (A dev build of the same commit again replaces it.)
-          if [[ "${DEFAULT_TAG}" == testing ]] && skopeo inspect --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}" >/dev/null 2>&1; then
+          if [[ "${DEFAULT_TAG}" == testing ]] && skopeo inspect --retry-times 3 --raw "docker://${IMAGE_REGISTRY}/${IMAGE_NAME}:${first}" >/dev/null 2>&1; then
             echo "::error::${IMAGE_NAME}:${first} is already published by another build: a new build of main starts (report job)"
             echo "version_taken=true" >> "${GITHUB_OUTPUT}"
             exit 1
@@ -859,7 +861,7 @@ jobs:
           later=" "
           read -r image _ tags < "$(find "${dir}" -type f | sort | head -n 1)"
           for tag in ${tags}; do
-            held="$(skopeo inspect --creds "${creds}" "docker://${image}:${tag}" 2>/dev/null \
+            held="$(skopeo inspect --retry-times 3 --creds "${creds}" "docker://${image}:${tag}" 2>/dev/null \
               | jq -r '.Labels["org.opencontainers.image.revision"] // empty')" || true
             [[ -n "${held}" && "${held}" != "${GITHUB_SHA}" ]] || continue
             if [[ "$(gh api "repos/${GITHUB_REPOSITORY}/compare/${held}...${GITHUB_SHA}" --jq .status)" == behind ]]; then
