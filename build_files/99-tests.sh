@@ -603,6 +603,7 @@ command -v bwrap >/dev/null
 # relaunches it with gio), and USB sticks written within seconds, whose
 # udev rule asks its helper how much they may keep in memory
 systemctl --global is-enabled sterenn-session-watch.service
+test "$(readlink /usr/libexec/sterenn-session-watch)" = sterenn-tools
 test -x /usr/bin/gio
 udevadm verify --no-style /usr/lib/udev/rules.d/60-sterenn-usb-cache.rules
 test -x /usr/libexec/sterenn-usb-cache

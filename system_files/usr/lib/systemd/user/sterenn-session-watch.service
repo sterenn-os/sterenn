@@ -6,9 +6,11 @@ ConditionUser=!@system
 [Service]
 # Notifications when the computer ran out of memory and closed an app, and
 # for USB sticks and memory cards: what is saved to them is written within
-# seconds (session_watch.rs)
-ExecStart=/usr/libexec/sterenn-tools --session-watch
-Restart=on-failure
+# seconds (session_watch.rs). Under a name of its own (a link to
+# sterenn-tools), so that closing Control Center by name leaves it running.
+ExecStart=/usr/libexec/sterenn-session-watch --session-watch
+# Back after any end but a stop of this unit: a crash, a kill, a bus gone
+Restart=always
 RestartSec=10
 
 [Install]
