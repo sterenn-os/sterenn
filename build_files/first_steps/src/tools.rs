@@ -82,7 +82,7 @@ const TEXTS: &[&str] = &[
     "Help on this tool",
     "Installed.",
     // The repair tile's caption: one short line
-    "1 app removed. Put it back?",
+    "{} app removed. Put it back?",
     "{} apps removed. Put them back?",
 ];
 

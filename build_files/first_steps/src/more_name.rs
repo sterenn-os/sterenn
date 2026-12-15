@@ -333,6 +333,8 @@ mod tests {
             ("Portátil de Léa", "Portatil-de-Lea"),
             ("Portatile di Léa", "Portatile-di-Lea"),
             ("Notebook da Léa", "Notebook-da-Lea"),
+            ("Léa’s laptop", "Leas-laptop"),
+            ("Laptop Łucji", "Laptop-Lucji"),
             ("L’ordi de Zoé", "Lordi-de-Zoe"),
             ("  PC   du salon  ", "PC-du-salon"),
             ("Bureau.maison", "Bureau-maison"),

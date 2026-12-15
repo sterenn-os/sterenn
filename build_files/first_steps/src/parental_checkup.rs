@@ -7,6 +7,7 @@
 // Tools shows its alerts.
 
 use super::*;
+use crate::i18n::tr_n;
 use crate::style::STATUS_HEIGHT;
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit};
 use sterenn_apps::backup_status::{BACKUP_DAYS, Backup, Family, Problem, last_backup};
@@ -220,7 +221,11 @@ fn family_point(family: &Family) -> Point {
         Some(0) => tr("Last copy of the family’s files: today.").to_owned(),
         Some(1) => tr("Last copy of the family’s files: yesterday.").to_owned(),
         Some(days) => fill(
-            tr("Last copy of the family’s files: {} days ago."),
+            tr_n(
+                "Last copy of the family’s files: {} day ago.",
+                "Last copy of the family’s files: {} days ago.",
+                days,
+            ),
             &days.to_string(),
         ),
     };
@@ -463,10 +468,11 @@ impl App {
                 .push(widget::button::standard(tr("See the check-up")).on_press(open))
                 .into()
         } else {
-            let said = match warned.len() {
-                1 => tr("1 point to check").to_owned(),
-                count => fill(tr("{} points to check"), &count.to_string()),
-            };
+            let count = warned.len();
+            let said = fill(
+                tr_n("{} point to check", "{} points to check", count as u64),
+                &count.to_string(),
+            );
             let titles: Vec<&str> = warned.iter().map(|point| point.title.as_str()).collect();
             style::status_card(
                 widget::row::with_capacity(3)
@@ -534,7 +540,11 @@ fn finish(mut points: Vec<Point>, facts: &Facts, app: &App) -> Vec<Point> {
                 0 => tr("Last copy of your files: today.").to_owned(),
                 1 => tr("Last copy of your files: yesterday.").to_owned(),
                 days => fill(
-                    tr("Last copy of your files: {} days ago."),
+                    tr_n(
+                        "Last copy of your files: {} day ago.",
+                        "Last copy of your files: {} days ago.",
+                        *days,
+                    ),
                     &days.to_string(),
                 ),
             };
@@ -645,7 +655,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Family check-up",
     "What Sterenn OS could check on this computer.",
     "Everything is in order",
-    "1 point to check",
+    "{} point to check",
     "{} points to check",
     "See the check-up",
     "The limits are not applied",
@@ -685,9 +695,11 @@ pub(super) const TEXTS: &[&str] = &[
     "No copy of the family’s files yet.",
     "Last copy of the family’s files: today.",
     "Last copy of the family’s files: yesterday.",
+    "Last copy of the family’s files: {} day ago.",
     "Last copy of the family’s files: {} days ago.",
     "Last copy of your files: today.",
     "Last copy of your files: yesterday.",
+    "Last copy of your files: {} day ago.",
     "Last copy of your files: {} days ago.",
     "Wrong parental codes",
     "{count} today, the last at {time}, in {name}’s session.",

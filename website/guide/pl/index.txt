@@ -1,0 +1,78 @@
+title: Podręcznik Sterenn OS
+head: Podręcznik · Sterenn OS
+description: Jak korzystać ze Sterenn OS krok po kroku: aplikacje, konta rodzinne, kontrola rodzicielska, pliki, aktualizacje, ułatwienia dostępu i pomoc, gdy coś nie działa.
+lead: Odpowiedzi krok po kroku na co dzień, z obrazkami ekranów. Wybierz temat albo przeszukaj podręcznik.
+
+## Zacznij tutaj {#start-here | Zacznij tutaj}
+- **Pierwszy raz ze Sterenn OS?** Przeczytaj [Pierwsze kroki](start/), potem [zainstaluj potrzebne aplikacje](apps/#install-apps).
+- **Przesiadasz się z Windowsa lub Maca?** [Przenieś pliki, zdjęcia i zakładki](switch/).
+- **Jesteś rodzicem?** [Daj każdej osobie konto](family/#accounts), potem ustaw [kontrolę rodzicielską](parental/).
+- **Jesteś dzieckiem lub nastolatkiem?** [Twoja strona](kids/), do przeczytania z rodzicem.
+- **Coś nie działa?** Zajrzyj do [Rozwiązywania problemów](troubleshooting/) albo [poproś o pomoc](troubleshooting/#help).
+- **Sterenn OS nie jest jeszcze zainstalowany?** Skorzystaj z [instrukcji instalacji](../install/).
+
+::: topics
+start | Pierwsze kroki | Pulpit, aplikacje, okna i Centrum sterowania.
+- [Pulpit w skrócie](start/#desktop)
+- [Otwórz aplikację](start/#open-apps)
+- [Układaj okna](start/#windows)
+- [Zablokuj, uruchom ponownie lub wyłącz](start/#power)
+switch | Przesiadka z Windowsa lub Maca | Twoje pliki, zdjęcia, zakładki i poczta zabrane ze sobą.
+- [Przenieś pliki](switch/#files)
+- [Zdjęcia z telefonu](switch/#phone)
+- [Zakładki i hasła](switch/#browser)
+apps | Aplikacje | Potrzebne aplikacje i ulubione strony jako aplikacje.
+- [Zainstaluj najbardziej znane aplikacje](apps/#install-apps)
+- [Znajdź każdą inną aplikację](apps/#store)
+- [Ulubione strony jako aplikacje](apps/#web-apps)
+- [Twoje programy z Windowsa i Maca](apps/#alternatives)
+family | Wspólny komputer | Konto dla każdej osoby i folder dla całej rodziny.
+- [Konto dla każdej osoby](family/#accounts)
+- [Zmień osobę bez zamykania sesji](family/#switch-user)
+- [Udostępniaj pliki w folderze Rodzina](family/#family-folder)
+- [Zmień lub zresetuj hasło](family/#password)
+parental | Kontrola rodzicielska | Czas ekranowy, pora snu, strony i aplikacje dla każdego dziecka.
+- [Dodaj konto dziecka](parental/#add-child)
+- [Wybierz czas ekranowy na każdy dzień](parental/#screen-time)
+- [Wybierz strony](parental/#websites)
+- [Daj więcej czasu](parental/#more-time)
+kids | Dla dzieci i nastolatków | Twój czas ekranowy, prośba o więcej i to, co widzą rodzice.
+- [Twój czas ekranowy](kids/#time)
+- [Poproś o więcej czasu](kids/#more-time)
+- [Co widzą rodzice](kids/#parents-see)
+files | Pliki i kopie zapasowe | Znajdź swoje pliki, zachowaj ich kopię, zabierz je ze sobą.
+- [Gdzie są twoje pliki](files/#where)
+- [Chroń swoje pliki](files/#backup)
+- [Zwolnij miejsce](files/#free-up-space)
+- [Zmiana komputera](files/#change-computers)
+updates | Aktualizacje | Jak Sterenn OS pozostaje aktualny i jak się cofnąć.
+- [Jak działają aktualizacje](updates/#how)
+- [Dokończ aktualizację](updates/#restart)
+- [Wróć do poprzedniej wersji](updates/#go-back)
+devices | Urządzenia | Drukarki, telefony, Wi-Fi, dźwięk, ekrany i bateria.
+- [Drukuj i skanuj](devices/#printers)
+- [Twój telefon](devices/#phone)
+- [Wi-Fi, dźwięk i Bluetooth](devices/#wifi)
+- [Zmień nazwę komputera](devices/#computer-name)
+look | Wygląd, język i klawiatura | Ciemny lub jasny, większy, twój język i twoja klawiatura.
+- [Zmień język](look/#language)
+- [Ciemny lub jasny, rozmiar i układ](look/#look)
+- [Zmień układ klawiatury](look/#keyboard-layout)
+accessibility | Ułatwienia dostępu | Większy tekst, powiększanie, czytnik ekranu, sama klawiatura.
+- [Powiększ wszystko](accessibility/#bigger)
+- [Przybliż ekran](accessibility/#zoom)
+- [Czytanie ekranu na głos](accessibility/#screen-reader)
+privacy | Prywatność i bezpieczeństwo | Co wysyła Sterenn OS i jak cię chroni.
+- [Co wysyła Sterenn OS](privacy/#sends)
+- [Do czego ma dostęp każda aplikacja](privacy/#permissions)
+- [Poprawki bezpieczeństwa](privacy/#fixes)
+advanced | Dla doświadczonych | Terminal, polecenia ujust, kanały i wersje.
+- [Polecenia ujust](advanced/#ujust)
+- [Narzędzia wiersza poleceń i kontenery](advanced/#homebrew)
+- [Kanały aktualizacji i wersje](advanced/#channels)
+troubleshooting | Rozwiązywanie problemów | Gdy coś nie działa, i gdzie szukać pomocy.
+- [Komputer się nie uruchamia](troubleshooting/#no-boot)
+- [Coś nie działa od aktualizacji](troubleshooting/#bad-update)
+- [Brak internetu lub Wi-Fi](troubleshooting/#no-wifi)
+- [Uzyskaj pomoc](troubleshooting/#help)
+:::

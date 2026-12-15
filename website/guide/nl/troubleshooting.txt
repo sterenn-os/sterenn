@@ -1,0 +1,191 @@
+title: Problemen oplossen
+head: Problemen oplossen · Handleiding van Sterenn OS
+description: Wat je doet als de computer of het bureaublad niet start, sinds een update, voor een app, de wifi, het geluid, een printer, een USB-stick of een trage computer.
+lead: De meeste problemen in Sterenn OS kun je ongedaan maken: de vorige versie blijft geïnstalleerd, en de instellingen van het bureaublad kunnen terug zoals ze waren. Begin met de eerste oplossing van elk deel.
+
+## De computer start niet {#no-boot | Start niet}
+Komt de computer na een update niet meer bij het bureaublad? Start de vorige versie.
+
+1. Zet de computer aan en druk een paar keer op [[Esc]] (of houd [[Shift]] ingedrukt) tot het opstartmenu verschijnt.
+2. Kies het tweede item, gemarkeerd met `ostree:1`: dat is de versie die je had voor de update.
+3. Open op het bureaublad het **Bedieningspaneel**, dan **Teruggaan** onder **Als er iets mis is**. Klik op **Houden** en typ dan het wachtwoord van een ouder of een beheerder, zodat de volgende keren ook deze versie start.
+
+!shot go-back-keep | Teruggaan na het starten van de vorige versie: de versie die bij de volgende herstart weer zou starten, en een knop Houden. | Teruggaan, na het starten van de vorige versie.
+
+De nieuwe versie wordt dan opzijgezet: de updates installeren haar niet opnieuw en gaan verder met de volgende, die het probleem meestal oplost.
+
+## Er is iets mis sinds een update {#bad-update | Sinds een update}
+Ga terug naar de versie die je eerder had: open het **Bedieningspaneel**, dan **Teruggaan** onder **Als er iets mis is**, klik op **Ernaar teruggaan** en dan op **Herstarten**. Je bestanden en je eigen instellingen blijven zoals ze zijn. Zie [Teruggaan naar de vorige versie](../updates/#go-back).
+
+[Vertel ons daarna wat er misgaat](#report), zodat de volgende versie het oplost.
+
+::: expert
+```
+# De vorige versie bij de volgende herstart, de verlaten versie opzijgezet
+pkexec /usr/libexec/sterenn-updates-helper rollback
+sudo systemctl reboot
+ujust toggle-updates disable   # automatische updates pauzeren
+ujust toggle-updates enable    # later weer aanzetten
+```
+:::
+
+## Het bureaublad start niet {#no-desktop | Geen bureaublad}
+Een zwart scherm, of terug naar het aanmeldscherm na het typen van je wachtwoord? Je bureaubladinstellingen kunnen de oorzaak zijn.
+
+1. Druk op [[Ctrl]] + [[Alt]] + [[F3]] om een tekstconsole te openen en meld je dan aan met je gebruikersnaam en wachtwoord.
+2. Typ de opdrachten hieronder, elk gevolgd door [[Enter]]: ze zetten de instellingen van het bureaublad terug (je bestanden en apps blijven onaangeroerd) en herstarten dan.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Begon het na een update, ga dan liever terug naar de vorige versie: zie [De computer start niet](#no-boot).
+
+## Het uiterlijk, de instellingen of de apps herstellen {#repair | Herstellen}
+Doet een paneel, het dock of een sneltoets niet meer wat hij moet doen, is het uiterlijk van Sterenn OS weg, of ontbreekt er een app die bij Sterenn OS hoort?
+
+1. Open het **Bedieningspaneel** en dan **Herstellen** onder **Als er iets mis is**.
+2. Klik op de knop van wat terug moet, en meld je daarna af en weer aan om af te ronden.
+
+- **Het uiterlijk van Sterenn OS**, **Terugzetten**: de kleuren, het donkere thema, de pictogrammen, de lettertypen en de achtergrond. Het paneel, het dock, het toetsenbord en de sneltoetsen blijven.
+- **Alle bureaubladinstellingen**, **Resetten**: elke instelling van het bureaublad terug naar de standaard. Er blijft een kopie van de huidige bewaard.
+- **Apps die bij Sterenn OS horen**, **Opnieuw installeren**: zet de apps terug die verwijderd zijn.
+
+!shot repair | Herstellen: de apps die bij Sterenn OS horen, het uiterlijk van Sterenn OS met Terugzetten, en alle bureaubladinstellingen met Resetten. | Herstellen, in het Bedieningspaneel.
+
+## Een app werkt niet {#apps | Een app}
+1. Sluit de app en open hem opnieuw.
+2. Kijk of hij bijgewerkt is: open in **COSMIC Store** **Updates** en dan **Alles bijwerken**.
+3. Werkt hij nog steeds niet? Verwijder hem en installeer hem opnieuw (zie [Een app verwijderen](../apps/#remove)). Je documenten blijven.
+
+::: expert
+Herstel de geïnstalleerde Flatpaks, of start een app met nieuwe instellingen door zijn gegevens opzij te zetten (zet de map terug om het ongedaan te maken):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Doet een app uit FlatPark raar? `ujust toggle-flatpark off` verwijdert zijn apps en zet FlatPark uit.
+:::
+
+## Een app reageert niet {#frozen | Een app reageert niet}
+1. Wacht een paar seconden: de app is misschien bezig.
+2. Druk op [[Super]] + [[Q]] om het venster te sluiten en open de app dan opnieuw.
+3. Gebeurt er niets? Klik op de aan-uitknop, helemaal rechts in het paneel, dan op **Afmelden**, en meld je weer aan. Je andere apps sluiten ook: sla je werk daarin eerst op.
+
+::: expert
+Een Flatpak-app sluiten die niet meer reageert:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Geen internet of geen wifi {#no-wifi | Wifi}
+1. Klik op het netwerkpictogram rechts in het paneel: wifi moet aan staan, de vliegtuigmodus uit, en je netwerk verbonden.
+2. Kies je netwerk opnieuw en typ het wachtwoord nog een keer: het staat vaak op een sticker onder de router.
+3. Hebben andere apparaten ook geen internet? Haal de stekker van de router 30 seconden uit het stopcontact en wacht tot hij weer opgestart is.
+4. Nog steeds niets? Herstart de computer. Een netwerkkabel werkt ook, als de computer er een aansluiting voor heeft.
+
+> note: **Goed om te weten.** Eenmaal geopend in Firefox blijft deze handleiding zonder internet leesbaar.
+
+## Geen geluid {#no-sound | Geluid}
+1. Klik op het luidsprekerpictogram rechts in het paneel: het volume moet omhoog staan en niet gedempt zijn, en de juiste uitvoer gekozen (de luidsprekers, een koptelefoon, of een scherm dat met HDMI is aangesloten).
+2. Een Bluetooth-koptelefoon? Kijk of hij verbonden is, in het Bluetooth-pictogram van het paneel.
+3. Kijk naar het volume van de app zelf, in een video of een game.
+4. Nog steeds niets? Open **Instellingen**, dan **Geluid**, en kies een ander **Uitvoerapparaat**.
+
+## De printer wordt niet gevonden {#printer | Printer}
+1. Kijk of de printer aan staat, papier heeft en verbonden is: met zijn USB-kabel, of met dezelfde wifi als de computer.
+2. Zet de printer uit en weer aan, en print dan opnieuw vanuit de app.
+3. Nog steeds niet in het printvenster? Open het **Bedieningspaneel**, dan **Afdrukken en scannen** onder **Apparaten**, en klik op **Toevoegen of instellen**. Zie [Printen en scannen](../devices/#printers).
+
+## Een USB-stick verschijnt niet {#usb | USB-stick}
+1. Kijk in de zijbalk van **Bestanden**: sticks en schijven verschijnen daar, niet op het bureaublad.
+2. Haal de stick eruit, wacht een paar seconden en steek hem in een andere USB-poort.
+3. Een stick die zonder uitwerpen uit een Windows-pc is gehaald, wil misschien niet openen: steek hem weer in Windows, werp hem daar uit en probeer het opnieuw.
+4. Een schijf die op een Mac is geformatteerd (APFS), opent hier niet: zie [Je bestanden meenemen](../switch/#files).
+
+## De computer is traag {#slow | Trage computer}
+- **Sluit wat je niet meer gebruikt**, vooral tabbladen in de browser: elk tabblad neemt geheugen.
+- **COSMIC Monitor**, in de appbibliotheek, laat zien welke app de processor of het geheugen gebruikt.
+- **Updates worden af en toe op de achtergrond gedownload**: de computer kan intussen iets trager zijn.
+- **Herstart** zo nu en dan: dat rondt ook de updates af.
+- **Is de schijf bijna vol?** Zie [Ruimte vrijmaken](../files/#free-up-space).
+
+## Updates installeren niet {#no-updates | Updates}
+1. Kijk of de computer met internet verbonden is.
+2. Open het **Bedieningspaneel**, dan **Bijwerken**, en klik op **Nu controleren**, en dan op **Downloaden** als er een nieuwe versie verschijnt.
+3. Zegt de pagina **Updates zijn gepauzeerd**? De computer blijft op een versie die je hebt gekozen: klik op **Updates hervatten**.
+4. Is de schijf vol? Zie [Ruimte vrijmaken](../files/#free-up-space).
+
+::: expert
+Voer de update met de hand uit om de fout te zien, en kijk of automatische updates aan staan:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Het NVIDIA-stuurprogramma laadt niet {#nvidia | NVIDIA}
+Op een computer met Secure Boot laadt het NVIDIA-stuurprogramma pas als het is toegestaan. Open het **Bedieningspaneel**, dan **NVIDIA-stuurprogramma** onder **Apparaten**: de pagina laat stap voor stap zien wat je moet doen. Zie [Grafische kaarten van NVIDIA](../devices/#nvidia).
+
+De gewone editie geïnstalleerd op een computer met een kaart van NVIDIA? Dezelfde pagina biedt de NVIDIA-editie aan: klik op **Gebruiken**.
+
+## Hulp krijgen van iemand die je kent {#remote-help | Hulp van iemand die je kent}
+Iemand die je vertrouwt, kan op afstand je scherm zien en je begeleiden, tijdens een telefoongesprek, met RustDesk, een gratis en opensource-app. Buiten de hulp draait er niets: de pagina start RustDesk, en stopt het.
+
+1. Bel de persoon die je gaat helpen en vraag diegene om RustDesk te installeren: het is gratis voor Windows, Mac, Linux, Android en iPhone, op rustdesk.com.
+2. Open het **Bedieningspaneel**, dan **Hulp krijgen van iemand die je kent** onder **Als er iets mis is**, en klik op **Starten**. De eerste keer wordt RustDesk geïnstalleerd: dat duurt een paar minuten. Op een account dat geen beheerder is, wordt die ene keer het wachtwoord van een ouder of een beheerder gevraagd.
+3. Het venster van RustDesk toont de **ID** van deze computer en een **Eenmalig wachtwoord**: lees ze voor. Je helper typt ze in RustDesk.
+4. De computer vraagt welk scherm gedeeld moet worden: accepteer. Je helper ziet nu je scherm en kan de muis en het toetsenbord gebruiken.
+5. Klaar? Klik op **De hulp stoppen**: RustDesk sluit en de verbinding wordt meteen verbroken. Het wachtwoord werkt dan niet meer.
+
+!shot remote-help | Hulp krijgen van iemand die je kent: Hulp ontvangen met de knop Starten, Alleen met iemand die je kent, de drie stappen van Hoe het werkt, en Iemand die je kent helpen met RustDesk openen. | Hulp krijgen van iemand die je kent, in het Bedieningspaneel.
+
+> warn: **Alleen met iemand die je kent**. Geen enkel bedrijf belt je om je computer te repareren. Vraagt een onbekende je om deze pagina te openen, of om de ID of het wachtwoord, hang dan op. Zolang de hulp duurt, ziet je helper alles op het scherm: meld je pas na de hulp aan bij je bank of je mail.
+
+De openbare servers van RustDesk brengen de twee computers met elkaar in contact, en de verbinding is end-to-end versleuteld.
+
+Ben jij degene die helpt? **Iemand die je kent helpen**, onderaan dezelfde pagina, opent RustDesk: typ de ID van de ander, en dan het wachtwoord dat diegene je voorleest.
+
+Deze pagina staat niet op het account van een kind. Daar opent RustDesk alleen als een ouder het heeft aangevinkt tussen de apps van het kind. Met **Toepassingen goedgekeurd door een ouder** uit opent een kind het zoals elke andere geïnstalleerde app. RustDesk blijft geïnstalleerd voor de volgende keer: om het te verwijderen, zie [Een app verwijderen](../apps/#remove).
+
+::: expert
+```
+flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk
+```
+:::
+
+## Hulp krijgen {#help | Hulp krijgen}
+Open het **Bedieningspaneel** en dan **Hulp krijgen** onder **Als er iets mis is**:
+
+- **De handleiding lezen**: deze handleiding.
+- **Een vraag stellen**: andere gebruikers en de makers van Sterenn OS antwoorden, in de [Discussions](https://github.com/sterenn-os/sterenn/discussions). Daarvoor heb je een gratis GitHub-account nodig.
+- **AI-assistent**, als de technische details getoond worden: een AI die op deze computer draait, zie [Een AI-assistent op deze computer](../advanced/#ai-assistant).
+- **Een probleem melden**: zie hieronder.
+
+!shot get-help | Hulp krijgen: de handleiding en de rondleiding Eerste stappen, dan Een vraag stellen en Een probleem melden. | Hulp krijgen, in het Bedieningspaneel.
+
+Iemand die je kent, kan ook je scherm zien en je begeleiden: zie [Hulp krijgen van iemand die je kent](#remote-help).
+
+## Een probleem melden {#report | Een probleem melden}
+1. Open op de computer met het probleem het **Bedieningspaneel** en dan **Hulp krijgen** onder **Als er iets mis is**.
+2. Klik naast **Een probleem melden** op **Melden**. **Technische details**, onder de lijst, laat eerst zien wat de melding bevat.
+3. De melding opent in je browser, ingevuld met de gegevens van de computer, zonder persoonlijke gegevens. Zeg wat je deed en wat er gebeurde, en verstuur haar dan. Daarvoor heb je een GitHub-account nodig.
+
+::: expert
+Dezelfde melding vanuit een terminal, en dan de fouten van de vorige start, als het probleem toen optrad:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Updates](../updates/)
+- [Voor ervaren gebruikers](../advanced/)
+- [Beveiligingsproblemen: meld ze privé](../privacy/#report)

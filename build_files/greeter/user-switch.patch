@@ -63,6 +63,30 @@ index f01391a..80f44ca 100644
 +switch-user = Cambia utente
 +session-open = Sessione già aperta
 +power-sessions-open = Una sessione è ancora aperta. Riprendila per spegnere o riavviare il computer.
+diff --git a/i18n/nl/cosmic_greeter.ftl b/i18n/nl/cosmic_greeter.ftl
+--- a/i18n/nl/cosmic_greeter.ftl
++++ b/i18n/nl/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@
+     .high-contrast = Verhoogd contrast
+     .invert-colors = Kleuren omkeren
+ on-screen-keyboard = Schermtoetsenbord
++
++# Sterenn OS: "Switch user"
++switch-user = Gebruiker wisselen
++session-open = Sessie al geopend
++power-sessions-open = Er is nog een sessie open. Ga ernaar terug om de computer af te sluiten of opnieuw op te starten.
+diff --git a/i18n/pl/cosmic_greeter.ftl b/i18n/pl/cosmic_greeter.ftl
+--- a/i18n/pl/cosmic_greeter.ftl
++++ b/i18n/pl/cosmic_greeter.ftl
+@@ -36,3 +36,8 @@
+ auth-error-maxtries = Zbyt dużo nieudanych prób uwierzytelnienia.
+ auth-error-account = Konto jest niedostępne lub wyłączone.
+ on-screen-keyboard = Klawiatura ekranowa
++
++# Sterenn OS: "Switch user"
++switch-user = Przełącz użytkownika
++session-open = Sesja już otwarta
++power-sessions-open = Sesja jest nadal otwarta. Wróć do niej, aby wyłączyć lub ponownie uruchomić komputer.
 diff --git a/i18n/pt-BR/cosmic_greeter.ftl b/i18n/pt-BR/cosmic_greeter.ftl
 index c50a72b..2a11ae9 100644
 --- a/i18n/pt-BR/cosmic_greeter.ftl

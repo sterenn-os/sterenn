@@ -5,6 +5,7 @@
 // "Add a child account" page parental_add_view.rs.
 
 use super::*;
+use crate::i18n::tr_n;
 
 impl App {
     /// The page around a content: the way up (App::up), its header (a
@@ -140,7 +141,11 @@ fn exceptions_caption(rules: &Rules) -> String {
         0 => tr("None. For a site the filter blocks by mistake.").to_owned(),
         1 => tr("One site, even if the filter blocks it").to_owned(),
         count => fill(
-            tr("{} sites, even if the filter blocks them"),
+            tr_n(
+                "{} site, even if the filter blocks it",
+                "{} sites, even if the filter blocks them",
+                count as u64,
+            ),
             &count.to_string(),
         ),
     }
@@ -201,7 +206,7 @@ fn days_title(days: Days) -> String {
 /// The days in the middle of a sentence ("Screen time: Tuesday"): with a
 /// small letter in the languages that write them so (mardi, martes...)
 fn mid_sentence(title: String) -> String {
-    if !matches!(i18n::language(), Some("fr" | "es" | "it" | "pt_BR")) {
+    if !i18n::rules().is_some_and(|language| language.small_days) {
         return title;
     }
     let mut chars = title.chars();

@@ -119,24 +119,27 @@ impl Sky {
     }
 }
 
+/// The languages of the towns' names, in the order of towns.txt (pt: the
+/// names of Brazilian Portuguese)
+const NAME_LANGUAGES: [&str; 8] = ["en", "fr", "de", "es", "it", "pt", "nl", "pl"];
+
 /// A town of the list
 pub struct Town {
     pub lat: f64,
     pub lon: f64,
     pub country: &'static str,
-    /// In English, French, German, Spanish, Italian, Portuguese (empty: as
-    /// in English)
-    names: [&'static str; 6],
+    /// In each of NAME_LANGUAGES (empty: as in English)
+    names: [&'static str; NAME_LANGUAGES.len()],
 }
 
 pub struct Towns {
     /// Most people first
     pub towns: Vec<Town>,
-    countries: Vec<(&'static str, [&'static str; 6])>,
+    countries: Vec<(&'static str, [&'static str; NAME_LANGUAGES.len()])>,
 }
 
-fn names(fields: &[&'static str]) -> [&'static str; 6] {
-    let mut names = [""; 6];
+fn names(fields: &[&'static str]) -> [&'static str; NAME_LANGUAGES.len()] {
+    let mut names = [""; NAME_LANGUAGES.len()];
     for (at, name) in names.iter_mut().enumerate() {
         *name = fields.get(at).copied().unwrap_or_default();
     }
@@ -169,19 +172,18 @@ pub fn towns() -> &'static Towns {
     })
 }
 
-/// Where the session's language is among the names
+/// Where the session's language is among the names (English when the
+/// towns have no names in it)
 fn language() -> usize {
-    match crate::i18n::language() {
-        Some("fr") => 1,
-        Some("de") => 2,
-        Some("es") => 3,
-        Some("it") => 4,
-        Some("pt_BR") => 5,
-        _ => 0,
-    }
+    let code = crate::i18n::language().unwrap_or("en");
+    let lang = code.split('_').next().unwrap_or(code);
+    NAME_LANGUAGES
+        .iter()
+        .position(|name| *name == lang)
+        .unwrap_or_default()
 }
 
-fn named(names: &[&'static str; 6]) -> &'static str {
+fn named(names: &[&'static str; NAME_LANGUAGES.len()]) -> &'static str {
     match names[language()] {
         "" => names[0],
         name => name,

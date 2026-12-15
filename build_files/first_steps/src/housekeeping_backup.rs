@@ -9,7 +9,7 @@
 // choose another drive.
 
 use super::{AGAIN, notify};
-use crate::i18n::{fill, tr};
+use crate::i18n::{fill, tr, tr_n};
 use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -60,7 +60,14 @@ fn notice(family: &Family, now: u64) -> Option<(&'static str, String, String)> {
     match family.days()? {
         days if days > BACKUP_DAYS => Some((
             "old",
-            fill(tr("Your last backup is {} days old"), &days.to_string()),
+            fill(
+                tr_n(
+                    "Your last backup is {} day old",
+                    "Your last backup is {} days old",
+                    days,
+                ),
+                &days.to_string(),
+            ),
             fill(
                 tr("Plug in the drive “{}”: the copy is made again by itself."),
                 name,

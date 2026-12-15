@@ -9,7 +9,7 @@ use crate::common::{
 };
 use crate::failure::{self, Failed, Outcome};
 use crate::housekeeping;
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_n};
 use crate::units::size;
 use cosmic::app::Task;
 use cosmic::iced::{Alignment, Length};
@@ -48,6 +48,7 @@ pub const TEXTS: &[&str] = &[
     "Apps that come with Sterenn OS",
     "All of them are installed.",
     "One of them was removed. Put it back?",
+    "{} of them was removed. Put it back?",
     "{} of them were removed. Put them back?",
     "Reinstall",
     "Installing…",
@@ -595,7 +596,11 @@ impl Page {
             match state.missing.len() {
                 1 => tr("One of them was removed. Put it back?").to_owned(),
                 count => fill(
-                    tr("{} of them were removed. Put them back?"),
+                    tr_n(
+                        "{} of them was removed. Put it back?",
+                        "{} of them were removed. Put them back?",
+                        count as u64,
+                    ),
                     &count.to_string(),
                 ),
             }

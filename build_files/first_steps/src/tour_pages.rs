@@ -732,6 +732,7 @@ pub(super) const TEXTS: &[&str] = &[
     "Take care of the battery",
     "Stop charging at 80 % when the laptop stays plugged in: the battery lasts longer.",
     // (the row that names them when there are several)
+    "{} thing to look at on this computer",
     "{} things to look at on this computer",
     "Internet connection",
     "Firmware",

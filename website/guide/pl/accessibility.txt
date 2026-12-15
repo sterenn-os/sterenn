@@ -1,0 +1,57 @@
+title: Ułatwienia dostępu
+head: Ułatwienia dostępu · Podręcznik Sterenn OS
+description: Powiększ tekst i okna, przybliż ekran, każ go czytać na głos, zmień kontrast i kolory i korzystaj z komputera samą klawiaturą.
+lead: Dla tych, którzy gorzej widzą, gorzej słyszą albo wolą klawiaturę: większy tekst, powiększanie, czytnik ekranu i więcej, wszystko w zestawie.
+
+Ustawienia z tej strony są w aplikacji **Ustawienia**, w sekcji **Dostępność**. Przycisk dostępności na panelu, mała postać po prawej, włącza i wyłącza te najczęściej używane.
+
+!shot settings-accessibility | Dostępność w Ustawieniach: czytnik ekranu, lupa, wysoki kontrast, odwrócone kolory, filtry kolorów i dźwięk mono. | Dostępność w Ustawieniach.
+
+## Powiększ wszystko {#bigger | Większe}
+**Duży** powiększa naraz tekst, wskaźnik i okna. **Normalny** przywraca poprzedni rozmiar.
+
+1. Otwórz **Centrum sterowania**, potem **Po swojemu**.
+2. Obok pozycji **Wyświetlanie** kliknij **Duży**.
+
+Ten sam wybór jest na pierwszej stronie przewodnika Pierwsze kroki. Na małym ekranie zamiast tego wiersz nazywa się **Skala ekranu**: kliknij **Ustawienia wyświetlacza**. Aby zmieniać rozmiar drobniejszymi krokami, otwórz **Ustawienia**, potem **Wyświetlacze**, i zmień pozycję **Skala**.
+
+## Przybliż ekran {#zoom | Powiększanie}
+- [[Super]] + [[=]] przybliża, a [[Super]] + [[-]] oddala, wszędzie.
+- Albo przytrzymaj [[Super]] i obracaj kółkiem myszy, gdy pozwoli na to **Lupa** w aplikacji **Ustawienia**, w sekcji **Dostępność**.
+
+Powiększony widok podąża za wskaźnikiem. W ustawieniach **Lupa** wybierasz, jak się przesuwa i jak mocno przybliża każdy krok.
+
+## Czytanie ekranu na głos {#screen-reader | Czytnik ekranu}
+Czytnik ekranu czyta na głos to, co ma fokus klawiatury: przyciski, menu, tekst.
+
+- Naciśnij [[Super]] + [[Alt]] + [[S]], aby go włączyć lub wyłączyć, wszędzie.
+- Albo włącz **Czytnik ekranu** w aplikacji **Ustawienia**, w sekcji **Dostępność**.
+
+Własne aplikacje Sterenn OS, Centrum sterowania, Kontrola rodzicielska i przewodnik Pierwsze kroki, nie są jeszcze czytane na głos: zestaw narzędzi, w którym je zbudowano, nie przekazuje czytnikowi ekranu tego, co pokazują. Do wszystkich ich przycisków, przełączników i pól dojdziesz klawiszem [[Tab]], a [[Enter]] je naciska.
+
+## Kontrast i kolory {#contrast | Kontrast i kolory}
+W aplikacji **Ustawienia**, w sekcji **Dostępność**:
+
+- **Tryb wysokiego kontrastu** wyróżnia tekst i krawędzie.
+- **Odwróć kolory** zamienia jasne na ciemne, a ciemne na jasne.
+- **Filtry kolorów** pomagają rozróżniać kolory (zielony i czerwony, niebieski i żółty) albo pokazują wszystko w odcieniach szarości.
+
+Ciemny motyw można też wyłączyć, aby mieć jasne tła: zobacz [Ciemny lub jasny](../look/#look).
+
+## Słuch {#hearing}
+**Odtwarzaj dźwięk stereo jako mono**, w aplikacji **Ustawienia**, w sekcji **Dostępność**, wysyła cały dźwięk do obu uszu: przydatne z jedną słuchawką albo przy słabszym słuchu w jednym uchu.
+
+## Sama klawiatura {#keyboard | Sama klawiatura}
+Wszystko da się zrobić bez myszy:
+
+- [[Super]] otwiera program startowy: wpisz nazwę aplikacji lub ustawienia, potem [[Enter]].
+- [[Alt]] + [[Tab]] przechodzi od jednego okna do następnego, [[Super]] + strzałki od jednego okna kafelkowego do drugiego.
+- [[Tab]] przechodzi w oknie od jednego przycisku do następnego, [[Enter]] go naciska.
+- [[Super]] + [[Alt]] + [[Spacja]] otwiera szybkie menu, a [[Super]] + [[F1]] pokazuje wszystkie skróty.
+
+Zobacz [Skróty klawiszowe](../start/#shortcuts).
+
+related:
+- [Skróty klawiszowe](../start/#shortcuts)
+- [Ekrany](../devices/#displays)
+- [Przewodnik Pierwsze kroki](../start/#tour)

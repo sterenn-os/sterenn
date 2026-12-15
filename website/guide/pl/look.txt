@@ -1,0 +1,59 @@
+title: Wygląd, język i klawiatura
+head: Wygląd, język i klawiatura · Podręcznik Sterenn OS
+description: Ciemny lub jasny, większy ekran, panel i dok, tapeta, twój obrazek, język, układ klawiatury i czcionki Microsoft.
+lead: Urządź komputer po swojemu: jego wygląd, język i klawiaturę.
+
+## Ciemny lub jasny, rozmiar i układ {#look | Wygląd}
+1. Otwórz **Centrum sterowania**, potem **Po swojemu**.
+2. **Twój obrazek**: **Zmień…** otwiera obrazki do wyboru, zobacz [Zmień swój obrazek](#picture).
+3. **Tapeta**: **Zmień…** otwiera tapety w aplikacji **Ustawienia**: obraz Sterenn OS albo jedno z twoich zdjęć.
+4. **Wyświetlanie**: **Duży** powiększa naraz tekst, wskaźnik i okna.
+5. **Motyw**: **Ciemny** lub **Jasny**, dla każdej aplikacji i pulpitu.
+6. **Układ**: **Panel i dok**, jak na Macu, albo **Pasek na dole**, jak w Windowsie.
+7. **Panel i dok zawsze widoczne**: gdy ta opcja jest wyłączona, chowają się, gdy zakrywa je okno.
+
+!shot make-it-yours | Po swojemu: twój obrazek, tapeta, rozmiar wyświetlania, motyw ciemny lub jasny i dwa układy do wyboru. | Po swojemu, w Centrum sterowania.
+
+Kolor akcentu, czcionki i więcej znajdziesz w aplikacji **Ustawienia**, ostatniej pozycji menu.
+
+!shot settings | Ustawienia, Wygląd: Ciemny lub Jasny, potem motywy w postaci obrazków, z wybranym Sterenn Dark. | Wygląd w Ustawieniach.
+
+Aby przywrócić wygląd Sterenn OS po wielu zmianach, zobacz [Napraw](../troubleshooting/#repair).
+
+## Zmień swój obrazek {#picture | Twój obrazek}
+Twój obrazek widać na ekranie logowania i ekranie blokady.
+
+1. Otwórz **Centrum sterowania**, potem **Po swojemu**, i kliknij **Zmień…** obok pozycji **Twój obrazek**. Otwiera to też twój obrazek w lewym górnym rogu Centrum sterowania.
+2. Kliknij obrazek, który ci się podoba: zmienia się od razu.
+3. Aby zamiast tego użyć zdjęcia, kliknij **Otwórz** obok pozycji **Własne zdjęcie**. W aplikacji **Ustawienia** kliknij swój obrazek, a potem wybierz plik.
+
+## Zmień język {#language | Język}
+Każda osoba na komputerze może mieć własny język.
+
+1. Otwórz **Ustawienia**, potem **Czas i język**, potem **Region i język**.
+2. W sekcji **Preferowane języki** kliknij **Dodaj język**, wybierz swój i przesuń go na początek listy.
+3. Wyloguj się i zaloguj ponownie: pulpit i aplikacje używają go teraz.
+
+## Zmień układ klawiatury {#keyboard-layout | Układ klawiatury}
+1. Otwórz **Ustawienia**, potem **Urządzenia wprowadzania danych**, potem **Klawiatura**.
+2. W sekcji **Źródła wprowadzania danych** kliknij **Dodaj źródło wprowadzania danych** i wybierz swoją klawiaturę, na przykład *Polska*.
+3. Przy kilku klawiaturach [[Super]] + [[Spacja]] przełącza z jednej na następną.
+
+## Czcionki Microsoft {#fonts | Czcionki Microsoft}
+Dokumenty utworzone w Windowsie używają czcionek takich jak Arial, Times New Roman czy Verdana. Bez nich zastępują je inne czcionki, a dokument może wyglądać inaczej.
+
+1. Otwórz **Centrum sterowania**, potem **Czcionki Microsoft** w sekcji **Zainstaluj aplikacje**.
+2. Kliknij **Zainstaluj**, potem uruchom ponownie aplikacje, które były otwarte.
+
+Te czcionki objęte są licencją Microsoftu.
+
+::: expert
+```
+ujust install-microsoft-fonts     # czcionki Microsoft
+```
+:::
+
+related:
+- [Powiększ wszystko](../accessibility/#bigger)
+- [Skróty klawiszowe](../start/#shortcuts)
+- [Napraw wygląd](../troubleshooting/#repair)

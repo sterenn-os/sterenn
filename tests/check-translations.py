@@ -1,8 +1,8 @@
 #!/usr/bin/python3
 """Checks the apps' translations beyond what each program's own `--check`
 (run by the image build) sees:
-- Every tr("...") text is in the template (.pot) of each program that
-  compiles it, and is defined once in each template and translation.
+- Every tr("...") and tr_n text is in the template of each program that
+  compiles it, once, and once in each translation.
 - A text two programs share reads the same in both.
 - English, French and Italian use ’ (the child’s, l’écran), French a
   no-break space before ? ! : ; and inside « », no space before "…", in the
@@ -32,6 +32,8 @@ PROGRAMS = {
     "src/downloads_engine.rs": "po/downloads/sterenn-downloads.pot",
 }
 TR = re.compile(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*\)', re.S)
+# A counted text: tr_n("{} app", "{} apps", n), its two English texts
+TR_N = re.compile(r'\btr_n\(\s*"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,', re.S)
 # A module declaration, with the file named by #[path = "..."] when it has one
 MOD = re.compile(
     r'^\s*(?:#\[path\s*=\s*"([^"]+)"\]\s*)?(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;', re.M
@@ -41,12 +43,9 @@ MOD = re.compile(
 # `use sterenn_core::a::...;`, and the modules those use (crate::a)
 SHARED_LIST = re.compile(r"\bsterenn_(?:apps|core)::\{([^}]*)\}")
 SHARED_ONE = re.compile(r"\b(?:sterenn_(?:apps|core)|crate)::(\w+)")
-MSGID = re.compile(r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)', re.M)
-ENTRY = re.compile(
-    r'^msgid "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)'
-    r'msgstr "((?:[^"\\]|\\.)*)"\n((?:"(?:[^"\\]|\\.)*"\n)*)',
-    re.M,
-)
+# One line of a .po file: its keyword (msgid, msgid_plural, msgstr,
+# msgstr[1]...) and its quoted text, or a continuation line (no keyword)
+PO_LINE = re.compile(r'^(?:(msgid|msgid_plural|msgstr(?:\[\d+\])?) )?"((?:[^"\\]|\\.)*)"$')
 # The catalogs of one language, by program
 CATALOGS = {
     "tour": "po/{}.po",
@@ -94,11 +93,50 @@ def rust_unescape(text):
     return unescape(text)
 
 
+def entries(path):
+    """The entries of a .po file, in order: (text, plural text or None,
+    translations, one per form); the header is the entry with no text"""
+    found = []
+    entry = None
+    key = None
+    for line in path.read_text().splitlines():
+        match = PO_LINE.match(line.strip())
+        if not match:
+            key = None
+            continue
+        keyword, text = match.groups()
+        if keyword == "msgid":
+            entry = {"msgid": "", "msgid_plural": None, "forms": {}}
+            found.append(entry)
+        if keyword:
+            key = keyword
+            if keyword.startswith("msgstr"):
+                entry["forms"][keyword] = ""
+            elif keyword == "msgid_plural":
+                entry["msgid_plural"] = ""
+        if entry is None or key is None:
+            continue
+        if key.startswith("msgstr"):
+            entry["forms"][key] += text
+        else:
+            entry[key] += text
+    return [
+        (
+            unescape(entry["msgid"]),
+            None if entry["msgid_plural"] is None else unescape(entry["msgid_plural"]),
+            [unescape(form) for form in entry["forms"].values()],
+        )
+        for entry in found
+    ]
+
+
 def msgids(path):
+    """The texts a catalog defines, a counted text's plural one included"""
     ids = []
-    for match in MSGID.finditer(path.read_text()):
-        more = re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(2))
-        ids.append(unescape(match.group(1) + "".join(more)))
+    for text, plural, _ in entries(path):
+        ids.append(text)
+        if plural is not None:
+            ids.append(plural)
     return ids
 
 
@@ -107,15 +145,17 @@ def template(path):
 
 
 def translations(path):
-    """{text: translation} of a .po file, its header left out"""
-    found = {}
-    for match in ENTRY.finditer(path.read_text()):
-        text = unescape(match.group(1) + "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(2))))
-        if text:
-            found[text] = unescape(
-                match.group(3) + "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', match.group(4)))
-            )
-    return found
+    """{text: its translations, one per form} of a .po file, its header left
+    out"""
+    return {text: (plural, forms) for text, plural, forms in entries(path) if text}
+
+
+def pairs(found):
+    """(English text, translation) of each form: a counted text's first form
+    translates its singular text, the others its plural one"""
+    for text, (plural, forms) in found.items():
+        for number, translation in enumerate(forms):
+            yield (plural if plural is not None and number else text), translation
 
 
 errors = 0
@@ -146,7 +186,7 @@ for lang in languages:
     }
     for name, found in catalogs.items():
         where = CATALOGS[name].format(lang)
-        for text, translation in found.items():
+        for text, translation in pairs(found):
             if lang in ("fr", "it") and STRAIGHT_APOSTROPHE.search(translation):
                 print(f"{where}: straight apostrophe, use ’: {translation!r}")
                 errors += 1
@@ -169,7 +209,7 @@ for lang in languages:
     for text in sorted(shared):
         apart = SHARED_EXCEPTIONS.get((text, lang))
         versions = {
-            name: found[text] for name, found in catalogs.items() if text in found and name != apart
+            name: tuple(found[text][1]) for name, found in catalogs.items() if text in found and name != apart
         }
         if len(set(versions.values())) > 1:
             print(f"{lang}: {text!r} reads differently: {versions}")
@@ -194,12 +234,13 @@ for root, pot in PROGRAMS.items():
         source = file.read_text()
         # Not the unit tests (their module, not any line marked for tests)
         source = TEST_MODULE.split(source, maxsplit=1)[0]
-        for match in TR.finditer(source):
-            text = rust_unescape(match.group(1))
-            if text not in known:
-                line = source.count("\n", 0, match.start()) + 1
-                print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
-                errors += 1
+        for match in [*TR.finditer(source), *TR_N.finditer(source)]:
+            for text in match.groups():
+                text = rust_unescape(text)
+                if text not in known:
+                    line = source.count("\n", 0, match.start()) + 1
+                    print(f"{file.relative_to(CRATE)}:{line}: not in {pot}: {text!r}")
+                    errors += 1
 # The French and Italian texts of the launchers and the password prompts,
 # installed or on the live ISO (Keywords stay as people type them: a search
 # with ' finds them)

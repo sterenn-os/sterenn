@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "Downloads"
 msgstr "Téléchargements"

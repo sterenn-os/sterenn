@@ -1,11 +1,10 @@
 # Texts of Sterenn OS Tonight's sky (build_files/first_steps/src/sky.rs).
-# To add a language: copy this file to <language>.po in this folder (pt_BR
-# for a regional variant), fill in every msgstr and add the file to the
-# catalog SKY in src/i18n.rs. The image build fails when a text has no
-# translation.
+# To add a language, see CONTRIBUTING.md (Translations). The image build
+# fails when a text has no translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 # The program's name, in the launcher and the window's title
 msgid "Tonight’s sky"

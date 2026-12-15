@@ -5,6 +5,7 @@
 // (parental_code_check.rs).
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_password_view::forget;
 use sterenn_apps::parental_code;
 
@@ -400,10 +401,14 @@ impl App {
                 tr("Too many tries. A new code is possible at {}."),
                 &self.code.wait_clock,
             )),
-            (Some(Check::Wrong(1)), _) => error_caption(tr("Wrong code. 1 try left.").to_owned()),
-            (Some(Check::Wrong(tries)), _) => {
-                error_caption(fill(tr("Wrong code. {} tries left."), &tries.to_string()))
-            }
+            (Some(Check::Wrong(tries)), _) => error_caption(fill(
+                tr_n(
+                    "Wrong code. {} try left.",
+                    "Wrong code. {} tries left.",
+                    u64::from(*tries),
+                ),
+                &tries.to_string(),
+            )),
             _ => style::dim_caption(tr("A parent types their code."))
                 .center()
                 .width(Length::Fill)
@@ -494,7 +499,7 @@ pub(super) const TEXTS: &[&str] = &[
     "To remove today’s limit for {}.",
     "A parent types their code.",
     "Confirm",
-    "Wrong code. 1 try left.",
+    "Wrong code. {} try left.",
     "Wrong code. {} tries left.",
     "Too many tries. A new code is possible at {}.",
 ];

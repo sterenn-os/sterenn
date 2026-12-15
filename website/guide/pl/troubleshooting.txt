@@ -1,0 +1,191 @@
+title: Rozwiązywanie problemów
+head: Rozwiązywanie problemów · Podręcznik Sterenn OS
+description: Co zrobić, gdy komputer albo pulpit się nie uruchamia, coś nie działa od aktualizacji, z aplikacją, Wi-Fi, dźwiękiem, drukarką, pendrive’em albo gdy komputer zwalnia.
+lead: Większość problemów w Sterenn OS da się cofnąć: poprzednia wersja zostaje zainstalowana, a ustawienia pulpitu można przywrócić. Zacznij od pierwszego rozwiązania w każdej części.
+
+## Komputer się nie uruchamia {#no-boot | Nie uruchamia się}
+Po aktualizacji komputer nie dochodzi już do pulpitu? Uruchom poprzednią wersję.
+
+1. Włącz komputer i naciśnij kilka razy [[Esc]] (albo przytrzymaj [[Shift]]), aż pojawi się menu rozruchu.
+2. Wybierz drugą pozycję, oznaczoną `ostree:1`: to wersja sprzed aktualizacji.
+3. Na pulpicie otwórz **Centrum sterowania**, potem **Cofnij się** w sekcji **Gdy coś nie działa**. Kliknij **Zachowaj**, potem wpisz hasło rodzica albo administratora, żeby kolejne uruchomienia też korzystały z tej wersji.
+
+!shot go-back-keep | Cofnij się po uruchomieniu poprzedniej wersji: wersja, która uruchomiłaby się przy następnym restarcie, i przycisk Zachowaj. | Cofnij się, po uruchomieniu poprzedniej wersji.
+
+Nowa wersja zostaje wtedy odłożona: aktualizacje nie zainstalują jej ponownie i ruszą dalej od następnej, która zwykle naprawia problem.
+
+## Coś nie działa od aktualizacji {#bad-update | Od aktualizacji}
+Wróć do wersji sprzed aktualizacji: otwórz **Centrum sterowania**, potem **Cofnij się** w sekcji **Gdy coś nie działa**, kliknij **Wróć do niej**, potem **Uruchom ponownie**. Twoje pliki i własne ustawienia zostają bez zmian. Zobacz [Wróć do poprzedniej wersji](../updates/#go-back).
+
+Potem [powiedz nam, co nie działa](#report), żeby następna wersja to naprawiła.
+
+::: expert
+```
+# Poprzednia wersja przy następnym restarcie, porzucona wersja odłożona
+pkexec /usr/libexec/sterenn-updates-helper rollback
+sudo systemctl reboot
+ujust toggle-updates disable   # wstrzymaj automatyczne aktualizacje
+ujust toggle-updates enable    # włącz je później z powrotem
+```
+:::
+
+## Pulpit się nie uruchamia {#no-desktop | Brak pulpitu}
+Czarny ekran albo powrót do ekranu logowania po wpisaniu hasła? Przyczyną mogą być ustawienia pulpitu.
+
+1. Naciśnij [[Ctrl]] + [[Alt]] + [[F3]], aby otworzyć konsolę tekstową, potem zaloguj się swoją nazwą użytkownika i hasłem.
+2. Wpisz poniższe polecenia, każde zakończone [[Enter]]: przywracają ustawienia pulpitu (pliki i aplikacje zostają nietknięte), a potem uruchamiają komputer ponownie.
+
+```
+ujust reset-cosmic-config
+sudo systemctl reboot
+```
+
+Jeśli zaczęło się po aktualizacji, wróć raczej do poprzedniej wersji: zobacz [Komputer się nie uruchamia](#no-boot).
+
+## Napraw wygląd, ustawienia albo aplikacje {#repair | Napraw}
+Panel, dok albo skrót przestał działać jak trzeba, wygląd Sterenn OS zniknął albo brakuje aplikacji dołączonej do Sterenn OS?
+
+1. Otwórz **Centrum sterowania**, potem **Napraw** w sekcji **Gdy coś nie działa**.
+2. Kliknij przycisk tego, co chcesz przywrócić, potem wyloguj się i zaloguj ponownie, żeby dokończyć.
+
+- **Wygląd Sterenn OS**, **Przywróć**: kolory, ciemny motyw, ikony, czcionki i tapeta. Panel, dok, klawiatura i skróty zostają.
+- **Wszystkie ustawienia pulpitu**, **Resetuj**: każde ustawienie pulpitu wraca do domyślnego. Kopia obecnych zostaje zachowana.
+- **Aplikacje dołączone do Sterenn OS**, **Zainstaluj ponownie**: przywraca te, które zostały usunięte.
+
+!shot repair | Napraw: aplikacje dołączone do Sterenn OS, wygląd Sterenn OS z przyciskiem Przywróć i wszystkie ustawienia pulpitu z przyciskiem Resetuj. | Napraw w Centrum sterowania.
+
+## Aplikacja nie działa {#apps | Aplikacja}
+1. Zamknij aplikację, potem otwórz ją ponownie.
+2. Upewnij się, że jest aktualna: w aplikacji **Sklep COSMIC** otwórz **Aktualizacje**, potem **Zaktualizuj wszystkie**.
+3. Nadal nie działa? Usuń ją, potem zainstaluj ponownie (zobacz [Usuń aplikację](../apps/#remove)). Twoje dokumenty zostają.
+
+::: expert
+Napraw zainstalowane Flatpaki albo uruchom aplikację z nowymi ustawieniami, odkładając jej dane na bok (przywróć folder, aby to cofnąć):
+```
+flatpak update
+sudo flatpak repair
+flatpak list --app
+mv ~/.var/app/org.example.App ~/.var/app/org.example.App.old
+```
+Aplikacja z FlatPark działa dziwnie? `ujust toggle-flatpark off` usuwa jego aplikacje i wyłącza FlatPark.
+:::
+
+## Aplikacja się zawiesiła {#frozen | Zawieszona aplikacja}
+1. Poczekaj kilka sekund: aplikacja może być zajęta.
+2. Naciśnij [[Super]] + [[Q]], aby zamknąć jej okno, potem otwórz aplikację ponownie.
+3. Nic się nie dzieje? Kliknij przycisk zasilania, na samym prawym końcu panelu, potem **Wyloguj się**, i zaloguj się ponownie. Inne aplikacje też się zamkną: najpierw zapisz w nich swoją pracę.
+
+::: expert
+Zamknij aplikację Flatpak, która już nie odpowiada:
+```
+flatpak ps
+flatpak kill org.example.App
+```
+:::
+
+## Brak internetu lub Wi-Fi {#no-wifi | Wi-Fi}
+1. Kliknij ikonę sieci po prawej stronie panelu: Wi-Fi musi być włączone, tryb samolotowy wyłączony, a twoja sieć połączona.
+2. Wybierz ponownie swoją sieć i jeszcze raz wpisz jej hasło: często jest na naklejce pod routerem.
+3. Inne urządzenia też nie mają internetu? Odłącz router od prądu na 30 sekund, potem poczekaj, aż się uruchomi.
+4. Nadal nic? Uruchom komputer ponownie. Kabel sieciowy też działa, jeśli komputer ma na niego gniazdo.
+
+> note: **Warto wiedzieć.** Raz otwarty w Firefoksie, ten podręcznik da się czytać bez internetu.
+
+## Brak dźwięku {#no-sound | Dźwięk}
+1. Kliknij ikonę głośnika po prawej stronie panelu: głośność musi być podgłośniona i niewyciszona, a wybrane właściwe wyjście (głośniki, słuchawki albo ekran podłączony przez HDMI).
+2. Słuchawki Bluetooth? Sprawdź, czy są połączone, w ikonie Bluetooth na panelu.
+3. Sprawdź głośność samej aplikacji, w filmie albo w grze.
+4. Nadal nic? Otwórz **Ustawienia**, potem **Dźwięk**, i wybierz inną pozycję w **Urządzenie wyjścia**.
+
+## Drukarka nie jest wykrywana {#printer | Drukarka}
+1. Sprawdź, czy drukarka jest włączona, ma papier i jest podłączona: kablem USB albo do tej samej sieci Wi-Fi co komputer.
+2. Wyłącz i włącz drukarkę, potem wydrukuj ponownie z aplikacji.
+3. Nadal nie ma jej w oknie drukowania? Otwórz **Centrum sterowania**, potem **Drukowanie i skanowanie** w sekcji **Urządzenia**, i kliknij **Dodaj lub skonfiguruj**. Zobacz [Drukuj i skanuj](../devices/#printers).
+
+## Pendrive się nie pokazuje {#usb | Pendrive}
+1. Zajrzyj na pasek boczny aplikacji **Pliki**: dyski pojawiają się tam, a nie na pulpicie.
+2. Wyjmij pendrive, poczekaj kilka sekund i włóż go do innego portu USB.
+3. Pendrive wyjęty z komputera z Windowsem bez wysunięcia może nie chcieć się otworzyć: włóż go z powrotem do Windowsa, wysuń go tam, potem spróbuj ponownie.
+4. Dysk sformatowany na Macu (APFS) się tu nie otwiera: zobacz [Przenieś pliki](../switch/#files).
+
+## Komputer zwalnia {#slow | Wolny komputer}
+- **Zamknij to, czego już nie używasz**, przede wszystkim karty przeglądarki: każda zajmuje pamięć.
+- **COSMIC Monitor**, w bibliotece aplikacji, pokazuje, która aplikacja zajmuje procesor albo pamięć.
+- **Aktualizacje pobierają się co jakiś czas w tle**: komputer może w tym czasie trochę zwolnić.
+- **Uruchamiaj ponownie** od czasu do czasu: to też kończy aktualizacje.
+- **Dysk jest prawie pełny?** Zobacz [Zwolnij miejsce](../files/#free-up-space).
+
+## Aktualizacje się nie instalują {#no-updates | Aktualizacje}
+1. Sprawdź, czy komputer jest połączony z internetem.
+2. Otwórz **Centrum sterowania**, potem **Aktualizuj**, i kliknij **Sprawdź teraz**, potem **Pobierz**, jeśli pojawi się nowa wersja.
+3. Strona mówi **Aktualizacje są wstrzymane**? Komputer zostaje na wybranej przez ciebie wersji: kliknij **Wznów aktualizacje**.
+4. Dysk jest pełny? Zobacz [Zwolnij miejsce](../files/#free-up-space).
+
+::: expert
+Uruchom aktualizację ręcznie, żeby zobaczyć błąd, i sprawdź, czy automatyczne aktualizacje są włączone:
+```
+ujust update
+ujust toggle-updates
+```
+:::
+
+## Sterownik NVIDIA się nie ładuje {#nvidia | NVIDIA}
+Na komputerze z Secure Boot sterownik NVIDIA ładuje się dopiero po zezwoleniu. Otwórz **Centrum sterowania**, potem **Sterownik NVIDIA** w sekcji **Urządzenia**: strona pokazuje krok po kroku, co zrobić. Zobacz [Karty graficzne NVIDIA](../devices/#nvidia).
+
+Edycja standardowa zainstalowana na komputerze z kartą NVIDIA? Ta sama strona proponuje edycję NVIDIA: kliknij **Użyj**.
+
+## Pomoc od bliskiej osoby {#remote-help | Pomoc od bliskiej osoby}
+Ktoś, komu ufasz, może zdalnie zobaczyć twój ekran i poprowadzić cię, na czas rozmowy telefonicznej, z RustDesk, darmową aplikacją o otwartym kodzie. Poza pomocą nic nie działa: strona uruchamia RustDesk i go zatrzymuje.
+
+1. Zadzwoń do osoby, która ci pomoże, i poproś ją o zainstalowanie RustDesk: jest darmowy na Windowsa, Maca, Linuksa, Androida i iPhone’a, na rustdesk.com.
+2. Otwórz **Centrum sterowania**, potem **Pomoc od bliskiej osoby** w sekcji **Gdy coś nie działa**, i kliknij **Rozpocznij**. Za pierwszym razem RustDesk się instaluje: trwa to kilka minut. Na koncie, które nie jest kontem administratora, ten jeden raz potrzebne jest hasło rodzica albo administratora.
+3. Okno RustDesk pokazuje **ID** tego komputera i **Hasło jednorazowe**: przeczytaj je na głos. Osoba pomagająca wpisuje je w RustDesk.
+4. Komputer pyta, który ekran udostępnić: zaakceptuj. Osoba pomagająca widzi teraz twój ekran i może używać myszy i klawiatury.
+5. Gotowe? Kliknij **Zakończ pomoc**: RustDesk się zamyka, a połączenie zostaje od razu przerwane. Hasło przestaje działać.
+
+!shot remote-help | Pomoc od bliskiej osoby: Otrzymaj pomoc z przyciskiem Rozpocznij, Tylko z kimś, kogo znasz, trzy kroki z Jak to działa i Pomóż bliskiej osobie z Otwórz RustDesk. | Pomoc od bliskiej osoby w Centrum sterowania.
+
+> warn: **Tylko z kimś, kogo znasz**. Żadna firma nie dzwoni, żeby naprawić twój komputer. Jeśli obca osoba prosi cię o otwarcie tej strony albo o ID czy hasło, rozłącz się. Dopóki trwa pomoc, osoba pomagająca widzi wszystko na ekranie: do banku czy poczty loguj się dopiero po pomocy.
+
+Publiczne serwery RustDesk łączą oba komputery, a połączenie jest szyfrowane od końca do końca.
+
+To ty pomagasz? **Pomóż bliskiej osobie**, na dole tej samej strony, otwiera RustDesk: wpisz ID drugiej osoby, potem hasło, które ci przeczyta.
+
+Tej strony nie ma na koncie dziecka. Tam RustDesk otwiera się tylko, jeśli rodzic zaznaczył go wśród aplikacji dziecka. Gdy **Aplikacje zatwierdzone przez rodzica** jest wyłączone, dziecko otwiera go jak każdą inną zainstalowaną aplikację. RustDesk zostaje zainstalowany na następny raz: aby go usunąć, zobacz [Usuń aplikację](../apps/#remove).
+
+::: expert
+```
+flatpak run com.rustdesk.RustDesk
+flatpak kill com.rustdesk.RustDesk
+```
+:::
+
+## Uzyskaj pomoc {#help | Uzyskaj pomoc}
+Otwórz **Centrum sterowania**, potem **Uzyskaj pomoc** w sekcji **Gdy coś nie działa**:
+
+- **Przeczytaj podręcznik**: ten podręcznik.
+- **Zadaj pytanie**: inni użytkownicy i twórcy Sterenn OS odpowiadają w [Discussions](https://github.com/sterenn-os/sterenn/discussions). Potrzebne jest darmowe konto GitHub.
+- **Asystent AI**, gdy szczegóły techniczne są pokazane: AI działająca na tym komputerze, zobacz [Asystent AI na tym komputerze](../advanced/#ai-assistant).
+- **Zgłoś problem**: zobacz niżej.
+
+!shot get-help | Uzyskaj pomoc: podręcznik i przewodnik Pierwsze kroki, potem Zadaj pytanie i Zgłoś problem. | Uzyskaj pomoc w Centrum sterowania.
+
+Bliska osoba może też zobaczyć twój ekran i cię poprowadzić: zobacz [Pomoc od bliskiej osoby](#remote-help).
+
+## Zgłoś problem {#report | Zgłoś problem}
+1. Na komputerze z problemem otwórz **Centrum sterowania**, potem **Uzyskaj pomoc** w sekcji **Gdy coś nie działa**.
+2. Obok pozycji **Zgłoś problem** kliknij **Zgłoś**. **Szczegóły techniczne**, pod listą, najpierw pokazują, co będzie w zgłoszeniu.
+3. Zgłoszenie otwiera się w przeglądarce, wypełnione danymi komputera, bez danych osobowych. Opisz swoje kroki i to, co się stało, potem je wyślij. Potrzebne jest konto GitHub.
+
+::: expert
+To samo zgłoszenie z terminala, potem błędy poprzedniego uruchomienia, jeśli problem pojawił się wtedy:
+```
+ujust report-bug
+sudo journalctl -b -1 -p err --no-pager
+```
+:::
+
+related:
+- [Aktualizacje](../updates/)
+- [Dla doświadczonych](../advanced/)
+- [Problemy z bezpieczeństwem: zgłaszaj je prywatnie](../privacy/#report)

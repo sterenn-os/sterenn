@@ -1,0 +1,127 @@
+title: Voor ervaren gebruikers
+head: Voor ervaren gebruikers · Handleiding van Sterenn OS
+description: De terminal, een AI-assistent, ujust-opdrachten, Homebrew, Distrobox, ontwikkeltools, updatekanalen, oudere versies, virtuele machines, de TPM2-chip en Secure Boot.
+lead: Niets op deze pagina heb je dagelijks nodig. Sterenn OS is een atomaire image, gebouwd op de basis van Universal Blue: het systeem is alleen-lezen en wordt in zijn geheel bijgewerkt, en je apps en tools staan er los van.
+
+## De tools voor ervaren gebruikers {#tools | In het Bedieningspaneel}
+In het **Bedieningspaneel** verzamelt **Voor ervaren gebruikers**, onderaan het menu, wat handig is als je weet wat je doet. Dit item staat niet op het account van een kind.
+
+!shot experienced | Voor ervaren gebruikers: technische details, nieuwe functies eerder, een oudere versie, firmware-instellingen, virtuele machines, ontwikkeltools en FlatPark. | Voor ervaren gebruikers, in het Bedieningspaneel.
+
+- **Technische details tonen** toont de bijbehorende opdracht `ujust` als de aanwijzer op een instelling rust die er een heeft, en voegt de exacte versie en het updatelogboek toe aan **Bijwerken**, onder de knop **Technische details**.
+- **Firmware-instellingen (BIOS/UEFI)** herstart naar de eigen instellingen van de computer: opstartvolgorde, virtualisatie, Secure Boot.
+- **Virtuele machines** installeert virt-manager, om Windows of een andere Linux in een venster te draaien.
+- **FlatPark** voegt apps van buiten Flathub toe aan COSMIC Store. Die worden minder gecontroleerd: het staat standaard uit.
+
+## Een AI-assistent op deze computer {#ai-assistant | AI-assistent}
+Met **Technische details tonen** aan biedt **Hulp krijgen** een **AI-assistent** aan: vraag hem in je eigen woorden wat er misgaat. Hij draait op deze computer, dus niets wat je typt verlaat hem. Hij leest de logboeken, de diensten en het netwerk van de computer met tools die alleen kunnen lezen, en verandert niets. Zijn antwoorden kunnen fout zijn: controleer een opdracht voordat je hem uitvoert.
+
+1. Open het **Bedieningspaneel**, dan **Hulp krijgen** onder **Als er iets mis is**, en klik op **Instellen…** naast **AI-assistent**.
+2. Kies een model. Bij elk model staat wat het downloadt en hoeveel geheugen het nodig heeft, en een ster wijst het model aan dat bij deze computer past, volgens zijn geheugen en zijn grafische kaart. Zonder grafische kaart die AI versnelt, doet de processor het werk: een lichter model antwoordt sneller.
+3. Klik op **Installeren**. Goose, llmman en het model worden op de achtergrond gedownload, alleen in jouw account, zonder het wachtwoord van een beheerder. Het Bedieningspaneel mag intussen dicht.
+4. Klik op **Openen**.
+
+Er is een x86_64-computer met 16 GB geheugen of meer nodig, en Homebrew. Op het account van een kind wordt hij nooit aangeboden. **Verwijderen**, op dezelfde pagina, haalt het model weg en wat de installatie heeft geïnstalleerd.
+
+## De terminal {#terminal}
+**Terminal** staat in het dock, of [[Ctrl]] + [[Alt]] + [[T]]. Elke nieuwe terminal toont een welkomstbericht met een tip: `uwelcome toggle` zet het uit of aan. `fastfetch` toont de informatie van het systeem.
+
+## ujust-opdrachten {#ujust}
+`ujust` voert de snelkoppelingen uit die met het systeem meekomen. Typ `ujust` om ze allemaal op te sommen, of `ujust --choose` om er een uit een menu te kiezen. Bij elke opdracht `install-…` hoort een `remove-…`. De handigste:
+
+<dl class="commands">
+<dt><code>ujust check-update</code></dt>
+<dd>Zoeken naar een nieuwe versie van het systeem, zonder die te downloaden.</dd>
+<dt><code>ujust update</code></dt>
+<dd>Het systeem, de apps en Homebrew nu bijwerken.</dd>
+<dt><code>ujust toggle-updates</code></dt>
+<dd>Automatische updates aan- of uitzetten.</dd>
+<dt><code>ujust update-firmware</code></dt>
+<dd>Firmware-updates installeren (BIOS/UEFI, SSD, dock…).</dd>
+<dt><code>ujust switch-channel</code></dt>
+<dd>Wisselen tussen de updatekanalen: <code>stable</code>, <code>testing</code> en <code>dev</code>.</dd>
+<dt><code>ujust install-dev-tools</code></dt>
+<dd>Ontwikkeltools, gekozen uit een menu: Docker, VS Code, Podman Desktop…</dd>
+<dt><code>ujust install-cli-tools</code></dt>
+<dd>Opdrachtregelprogramma’s: bat, eza, fd, ripgrep, zoxide…</dd>
+<dt><code>ujust install-microsoft-fonts</code></dt>
+<dd>Lettertypen van Microsoft: Arial, Times New Roman, Verdana…</dd>
+<dt><code>ujust install-gaming</code></dt>
+<dd>Steam en Heroic (Epic Games, GOG, Amazon).</dd>
+<dt><code>ujust toggle-flatpark</code></dt>
+<dd>FlatPark, een extra bron van apps, aan- of uitzetten.</dd>
+<dt><code>ujust toggle-dark-mode</code></dt>
+<dd>Wisselen tussen het donkere en het lichte thema.</dd>
+<dt><code>ujust reset-cosmic-theme</code></dt>
+<dd>Het uiterlijk van Sterenn OS terugzetten.</dd>
+<dt><code>ujust reset-cosmic-config</code></dt>
+<dd>Alle instellingen van COSMIC terugzetten (er blijft een kopie bewaard).</dd>
+<dt><code>ujust toggle-battery-limit</code></dt>
+<dd>Het opladen van de laptop stoppen bij 80 %.</dd>
+<dt><code>ujust clean-system</code></dt>
+<dd>Weghalen wat niets meer gebruikt: runtimes van Flatpak, ongebruikte container-images, oude downloads van Homebrew.</dd>
+<dt><code>ujust toggle-tpm2</code></dt>
+<dd>De versleutelde schijf ontgrendelen met de TPM2-chip.</dd>
+<dt><code>ujust enroll-secure-boot-key</code></dt>
+<dd>NVIDIA met Secure Boot: de sleutel van het stuurprogramma registreren.</dd>
+<dt><code>ujust report-bug</code></dt>
+<dd>Een foutmelding openen waarin de gegevens van je systeem al zijn ingevuld.</dd>
+</dl>
+
+## Opdrachtregelprogramma’s: Homebrew {#homebrew | Homebrew}
+Opdrachtregelprogramma’s installeren in je persoonlijke map met Homebrew:
+
+```
+brew search ripgrep
+brew install ripgrep
+```
+
+## Pakketten van andere distributies: Distrobox {#distrobox | Distrobox}
+Een pakket dat alleen voor een andere distributie bestaat, draait in een container die je persoonlijke map deelt. **DistroShelf** maakt ze met een venster, of in een terminal:
+
+```
+distrobox create --name arch --image archlinux:latest
+distrobox enter arch
+```
+
+## Ontwikkeltools {#dev-tools | Ontwikkeltools}
+In **Apps installeren** installeert **Ontwikkeling** code-editors, programmeertalen en containers: VS Code, Docker, Zed, Neovim en meer. In een terminal biedt `ujust install-dev-tools` hetzelfde aan uit een menu, met Lima.
+
+## Updatekanalen en versies {#channels | Kanalen en versies}
+- `stable`, de standaard: één update per week, na een week tests op `testing`.
+- `testing`: elke dag een update. **Nieuwe functies eerder krijgen** in het Bedieningspaneel schakelt erop over.
+- `dev`: elke wijziging, voor testers.
+
+```
+ujust switch-channel testing
+```
+
+Elke build heeft zijn eigen versie, zoals `F45.20261130`: Fedora 45, gebouwd op 30 november 2026. De [pagina met releases](https://github.com/sterenn-os/sterenn/releases) somt de wekelijkse op. Om op een ervan te blijven en daarna terug te keren naar de gewone updates (schrijf op de NVIDIA-image `sterenn-nvidia` in plaats van `sterenn`):
+
+```
+# Op deze versie blijven
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:45.20261130
+# Terug naar de wekelijkse updates
+sudo bootc switch --enforce-container-sigpolicy ghcr.io/sterenn-os/sterenn:stable
+```
+
+**Een oudere versie**, in het Bedieningspaneel, doet hetzelfde met een venster: zie [Een oudere versie gebruiken](../updates/#older).
+
+## De schijf ontgrendelen met de TPM-chip {#tpm2 | TPM2}
+Op een versleutelde schijf kan de TPM2-chip van de computer de schijf bij het opstarten ontgrendelen in plaats van de wachtwoordzin:
+
+```
+ujust toggle-tpm2
+```
+
+## Secure Boot en NVIDIA {#secure-boot | Secure Boot}
+Op de NVIDIA-image met Secure Boot aan laadt het stuurprogramma pas als zijn sleutel geregistreerd is. **NVIDIA-stuurprogramma**, in het Bedieningspaneel, begeleidt je. Voer in een terminal de opdracht hieronder uit en herstart: een blauw scherm vraagt om **Enroll MOK**, met het wachtwoord `sterennos` (getypt in een QWERTY-indeling).
+
+```
+ujust enroll-secure-boot-key
+```
+
+related:
+- [Problemen oplossen](../troubleshooting/)
+- [Een download controleren](../privacy/#verify)
+- [Een probleem melden](../troubleshooting/#report)

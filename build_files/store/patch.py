@@ -176,7 +176,7 @@ def append(rel, text):
 
 
 # The texts COSMIC Store writes in English in its code ("TODO: translate"
-# upstream) get Fluent texts in Sterenn OS's six languages: the source name,
+# upstream) get Fluent texts in Sterenn OS's languages: the source name,
 # the "System Upgrade" row of the Updates page and the progress texts
 replace(
     "src/backend/rpm_ostree.rs",
@@ -581,6 +581,70 @@ operation-failed = { $kind ->
     [remove-repositories] Impossibile rimuovere i repository { $name }
     [update-system] Impossibile aggiornare il sistema
    *[update] Impossibile aggiornare { $name } da { $source }
+}
+""")
+
+append("i18n/nl/cosmic_store.ftl", """## Sterenn OS
+source-system = Systeem
+source-included = Inbegrepen
+system-upgrade = Systeemupdate
+system-upgrade-summary = Bijwerken naar versie { $version }
+system-upgrade-description = Er is een nieuwe versie van het systeem. Ze wordt op de achtergrond geïnstalleerd en start bij de volgende herstart.
+operation-pending = { $kind ->
+    [install] { $name } installeren uit { $source } ({ $percent }%)...
+    [uninstall] { $name } verwijderen ({ $source }, { $percent }%)...
+    [add-repositories] Softwarebronnen { $name } toevoegen ({ $percent }%)...
+    [remove-repositories] Softwarebronnen { $name } verwijderen ({ $percent }%)...
+    [update-system] Het systeem bijwerken ({ $percent }%)...
+   *[update] { $name } bijwerken uit { $source } ({ $percent }%)...
+}
+operation-completed = { $kind ->
+    [install] { $name } geïnstalleerd uit { $source }
+    [uninstall] { $name } verwijderd ({ $source })
+    [add-repositories] Softwarebronnen { $name } toegevoegd
+    [remove-repositories] Softwarebronnen { $name } verwijderd
+    [update-system] Systeem bijgewerkt: de nieuwe versie start bij de volgende herstart
+   *[update] { $name } bijgewerkt uit { $source }
+}
+operation-failed = { $kind ->
+    [install] { $name } kon niet worden geïnstalleerd uit { $source }
+    [uninstall] { $name } kon niet worden verwijderd ({ $source })
+    [add-repositories] Softwarebronnen { $name } konden niet worden toegevoegd
+    [remove-repositories] Softwarebronnen { $name } konden niet worden verwijderd
+    [update-system] Het systeem kon niet worden bijgewerkt
+   *[update] { $name } kon niet worden bijgewerkt uit { $source }
+}
+""")
+
+append("i18n/pl/cosmic_store.ftl", """## Sterenn OS
+source-system = System
+source-included = W zestawie
+system-upgrade = Aktualizacja systemu
+system-upgrade-summary = Aktualizuj do wersji { $version }
+system-upgrade-description = Dostępna jest nowa wersja systemu. Instaluje się w tle i zacznie działać po następnym ponownym uruchomieniu.
+operation-pending = { $kind ->
+    [install] Instalowanie { $name } z { $source } ({ $percent }%)...
+    [uninstall] Odinstalowywanie { $name } ({ $source }, { $percent }%)...
+    [add-repositories] Dodawanie repozytoriów { $name } ({ $percent }%)...
+    [remove-repositories] Usuwanie repozytoriów { $name } ({ $percent }%)...
+    [update-system] Aktualizowanie systemu ({ $percent }%)...
+   *[update] Aktualizowanie { $name } z { $source } ({ $percent }%)...
+}
+operation-completed = { $kind ->
+    [install] Zainstalowano { $name } z { $source }
+    [uninstall] Odinstalowano { $name } ({ $source })
+    [add-repositories] Dodano repozytoria { $name }
+    [remove-repositories] Usunięto repozytoria { $name }
+    [update-system] Zaktualizowano system: nowa wersja zacznie działać po następnym ponownym uruchomieniu
+   *[update] Zaktualizowano { $name } z { $source }
+}
+operation-failed = { $kind ->
+    [install] Nie udało się zainstalować { $name } z { $source }
+    [uninstall] Nie udało się odinstalować { $name } ({ $source })
+    [add-repositories] Nie udało się dodać repozytoriów { $name }
+    [remove-repositories] Nie udało się usunąć repozytoriów { $name }
+    [update-system] Nie udało się zaktualizować systemu
+   *[update] Nie udało się zaktualizować { $name } z { $source }
 }
 """)
 

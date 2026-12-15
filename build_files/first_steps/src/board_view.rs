@@ -3,7 +3,7 @@
 
 use super::{Board, Message, Page, Person, To, Without, state::Sent};
 use crate::common::two_lines;
-use crate::i18n::{fill, tr};
+use crate::i18n::{fill, tr, tr_n};
 use crate::style;
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
@@ -303,10 +303,10 @@ fn write(board: &Board) -> Element<'_, Message> {
         .push(style::row_title(tr("Who is it for?")))
         .push(widget::column::with_children(lines).spacing(space_s));
     let left = MAX_CHARS.saturating_sub(board.editor.text().chars().count());
-    let left = match left {
-        1 => tr("1 character left.").to_owned(),
-        left => fill(tr("{} characters left."), &left.to_string()),
-    };
+    let left = fill(
+        tr_n("{} character left.", "{} characters left.", left as u64),
+        &left.to_string(),
+    );
     let field = style::text_area(&board.editor)
         .id(widget::Id::new(NOTE))
         .height(Length::Fixed(96.0))

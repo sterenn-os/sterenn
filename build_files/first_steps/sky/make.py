@@ -19,7 +19,8 @@ import urllib.parse
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
-LANGS = ("en", "fr", "de", "es", "it", "pt")
+LANGS = ("en", "fr", "de", "es", "it", "pt", "nl", "pl")
+VARS = " ".join(f"?{lang}" for lang in LANGS)
 LABELS = "\n".join(
     f'  OPTIONAL {{ ?c rdfs:label ?{lang} FILTER(lang(?{lang}) = "{lang}") }}' for lang in LANGS
 )
@@ -60,7 +61,7 @@ QUERIES = {
   ?star wdt:P215 ?sp .
 }}""",
     # Towns of 100,000 people, and the capitals of the countries
-    "cities": f"""SELECT ?c ?pop ?lat ?lon ?cc ?links ?en ?fr ?de ?es ?it ?pt WHERE {{
+    "cities": f"""SELECT ?c ?pop ?lat ?lon ?cc ?links {VARS} WHERE {{
   ?c wdt:P31/wdt:P279* wd:Q515 ; wdt:P1082 ?pop .
   FILTER(?pop >= 100000)
   ?c wikibase:sitelinks ?links .
@@ -68,14 +69,14 @@ QUERIES = {
   ?c wdt:P17 ?country . ?country wdt:P297 ?cc .
 {LABELS}
 }}""",
-    "capitals": f"""SELECT ?c ?pop ?lat ?lon ?cc ?links ?en ?fr ?de ?es ?it ?pt WHERE {{
+    "capitals": f"""SELECT ?c ?pop ?lat ?lon ?cc ?links {VARS} WHERE {{
   ?country wdt:P31 wd:Q3624078 ; wdt:P36 ?c ; wdt:P297 ?cc .
   OPTIONAL {{ ?c wdt:P1082 ?pop . }}
   OPTIONAL {{ ?c wikibase:sitelinks ?links . }}
   ?c p:P625/psv:P625 ?node . ?node wikibase:geoLatitude ?lat ; wikibase:geoLongitude ?lon .
 {LABELS}
 }}""",
-    "countries": f"""SELECT ?cc ?en ?fr ?de ?es ?it ?pt WHERE {{
+    "countries": f"""SELECT ?cc {VARS} WHERE {{
   ?c wdt:P31 wd:Q3624078 ; wdt:P297 ?cc .
 {LABELS}
 }}""",
@@ -254,7 +255,7 @@ def label(row, lang):
 
 # Wikidata often keeps a town twice: the municipality, and an item for its
 # city ("Madrid city", "City of Valencia", "Ville de Madrid") with few links
-DECORATIONS = re.compile(r"^(?i:city of |ville d[e'] ?|ciudad de |città di |cidade de |stadt )|(?: city| City| Stadt)$")
+DECORATIONS = re.compile(r"^(?i:city of |ville d[e'] ?|ciudad de |città di |cidade de |stadt |stad |miasto )|(?: city| City| Stadt)$")
 
 
 def decorated(row):
@@ -319,7 +320,7 @@ def write_towns(cache):
     ]
     header = (
         "# The towns of Tonight's sky, made by make.py from Wikidata (CC0). First the\n"
-        "# countries: code, then the name in en fr de es it pt. Then the towns, most\n"
+        f"# countries: code, then the name in {' '.join(LANGS)}. Then the towns, most\n"
         "# people first: latitude, longitude, country, then the names (empty: as in English)\n"
     )
     (HERE / "towns.txt").write_text(header + "\n".join(country_lines) + "\n\n" + "\n".join(lines) + "\n")

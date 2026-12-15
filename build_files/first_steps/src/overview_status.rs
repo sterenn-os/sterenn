@@ -8,6 +8,7 @@
 // that does not want backups is not warned forever).
 
 use super::*;
+use crate::i18n::tr_n;
 use std::collections::BTreeMap;
 
 pub const TEXTS: &[&str] = &[
@@ -16,6 +17,7 @@ pub const TEXTS: &[&str] = &[
     // (the backups')
     "Your files are not protected yet",
     "The family’s documents and photos are only on this computer.",
+    "Your last backup is {} day old",
     "Your last backup is {} days old",
     "Plug in the drive your copies go to.",
     "Plug in the drive “{}”: the copy is made again by itself.",
@@ -103,7 +105,7 @@ fn keep_later(later: &BTreeMap<String, u64>) {
 /// A first letter in lower case, after "Also:" (not in German, where
 /// nouns and the polite "Ihre" keep theirs)
 fn continued(sentence: &str) -> String {
-    if crate::i18n::language() == Some("de") {
+    if crate::i18n::rules().is_some_and(|language| language.capital_nouns) {
         return sentence.to_owned();
     }
     let mut chars = sentence.chars();
@@ -136,7 +138,14 @@ fn family_alert(family: &Family) -> Option<Alert> {
             ),
         ),
         Some(days) if days > BACKUP_DAYS => (
-            fill(tr("Your last backup is {} days old"), &days.to_string()),
+            fill(
+                tr_n(
+                    "Your last backup is {} day old",
+                    "Your last backup is {} days old",
+                    days,
+                ),
+                &days.to_string(),
+            ),
             fill(
                 tr("Plug in the drive “{}”: the copy is made again by itself."),
                 name,
@@ -169,7 +178,14 @@ impl Page {
                 // Protect your files opens the app)
                 (None, Some(Backup::Last(days))) if *days > BACKUP_DAYS => Some(Alert {
                     tool,
-                    title: fill(tr("Your last backup is {} days old"), &days.to_string()),
+                    title: fill(
+                        tr_n(
+                            "Your last backup is {} day old",
+                            "Your last backup is {} days old",
+                            *days,
+                        ),
+                        &days.to_string(),
+                    ),
                     caption: tr("Plug in the drive your copies go to.").to_owned(),
                     button: "Open",
                     action: Message::Go(tool),

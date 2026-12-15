@@ -15,7 +15,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PO = ROOT / "build_files/first_steps/po"
 GUIDE = ROOT / "website/guide"
-LANGS = {"fr": "fr", "de": "de", "es": "es", "it": "it", "pt-br": "pt_BR"}
+# Each language: its guide folder, its catalogs' name (pt-br: pt_BR)
+LANGS = {code.lower().replace("_", "-"): code
+         for code in (PO / "LINGUAS").read_text().split() if not code.startswith("#")}
 CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po",
             "downloads/{}.po"]
 TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot",
@@ -32,7 +34,9 @@ NOT_OURS = {
     ("accessibility", "screen-reader", "Screen reader"),  # COSMIC Settings
     ("devices", "wifi", "Sound"),  # COSMIC Settings
     ("troubleshooting", "no-sound", "Sound"),  # COSMIC Settings
-    ("switch", "files", "Desktop"),  # the old computer's folder
+    ("switch", "files", "Desktop"),  # the old computer's folders
+    ("switch", "files", "Videos"),
+    ("files", "where", "Videos"),  # the home folder's own (xdg-user-dirs)
     ("files", "restore", "Restore"),  # Déjà Dup
     ("devices", "drawing-tablets", "Save"),  # OpenTabletDriver, in English only
     ("troubleshooting", "apps", "Updates"),  # COSMIC Store

@@ -1,0 +1,350 @@
+# Déjà Dup's texts that its Polish translation lacks (version 50.2), from the
+# newer Polish translation of the GNOME translation team (Déjà Dup's main branch).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Déjà Dup)
+msgid ""
+msgstr ""
+"Project-Id-Version: deja-dup\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "%s with Rclone"
+msgstr "%s używając Rclone"
+
+msgid "_About Déjà Dup Backups"
+msgstr "O _aplikacji"
+
+msgid "_Connect…"
+msgstr "P_ołącz…"
+
+msgid "_Enter Password…"
+msgstr "_Wprowadź hasło…"
+
+msgid "_Folders"
+msgstr "_Katalogi"
+
+msgid "_Grant Access…"
+msgstr "_Udziel dostępu…"
+
+msgid "_Pause"
+msgstr "_Wstrzymaj"
+
+msgid "_Remote"
+msgstr "Ad_res zdalny"
+
+msgid "_Reset Config Encryption Password"
+msgstr "_Resetuj hasło szyfrowania"
+
+msgid "_Restore From a Previous Backup…"
+msgstr "_Przywróć z poprzedniej kopii zapasowej…"
+
+msgid "_Restore…"
+msgstr "P_rzywróć…"
+
+msgid "_Schedule"
+msgstr "_Harmonogram"
+
+msgid "_Stop"
+msgstr "_Zatrzymaj"
+
+msgid "Access to your %s account is required"
+msgstr "Dostęp do Twojego konta %s jest wymagany"
+
+msgid "Add Backed _Up Folder…"
+msgstr "_Dodaj katalog, który będzie kopiowany…"
+
+msgid "Add I_gnored Folder…"
+msgstr "Dodaj _ignorowany katalog…"
+
+msgid "All changes to backed up and ignored folders will be lost."
+msgstr "Wszystkie zmiany odnośnie katalogów kopiowanych i ignorowanych zostaną utracone."
+
+msgid "An error occurred while validating your backup: ‘%s’."
+msgstr "Wystąpił błąd podczas sprawdzania kopii zapasowej: „%s”."
+
+msgid "An Rclone remote needs to be set."
+msgstr "Serwer zdalny Rclone musi być skonfigurowany."
+
+msgid "Automatic backups disabled"
+msgstr "Automatyczne kopie zapasowe wyłączone"
+
+msgid "Backup completed, but not all files were successfully backed up"
+msgstr "Ukończono tworzenie kopii, lecz nie wszystkie pliki udało się w niej umieścić"
+
+msgid "Bad session key"
+msgstr "Błędny klucz sesji"
+
+msgid "Bro_wse Backups"
+msgstr "Przeglądaj kopie _zapasowe"
+
+msgid "But not all files were successfully backed up"
+msgstr "Ale nie wszystkie pliki udało się umieścić w kopii zapasowej."
+
+msgid "But not all files were successfully restored"
+msgstr "Ale nie wszystkie pliki udało się przywrócić z kopii zapasowej."
+
+msgid "Cannot remember password"
+msgstr "Nie można zapamiętać hasła"
+
+msgid "Computer Name Changed"
+msgstr "Zmieniono nazwę komputera"
+
+msgid "Could not find storage location ‘%s’."
+msgstr "Nie znaleziono położenia przechowywania „%s”."
+
+msgid "could not restore test file"
+msgstr "nie można przywrócić pliku testowego"
+
+msgid "Create Your First _Backup…"
+msgstr "_Utwórz pierwszą kopię zapasową…"
+
+msgid "Déjà Dup is a simple backup tool. It hides the complexity of backing up the Right Way (encrypted, off-site, and regular) and uses Restic behind the scenes."
+msgstr "Déjà Dup to proste narzędzie do robienia kopii zapasowych. Ukrywa ono złożoność kopii zapasowych (regularnie szyfrując je i przechowując poza komputerem) i używa programu Restic."
+
+msgid "déjà;deja;dup;archive;archiving;backup;backups;back up;"
+msgstr "déjà;deja;dup;archive;archiving;backup;backups;back up;archiwum;archiwizacja;kopia;zapasowa;"
+
+msgid "Encryption setup needed"
+msgstr "Wymagane jest skonfigurowanie szyfrowania"
+
+msgid "Enter Password"
+msgstr "Wprowadź hasło"
+
+msgid "Failed to back up"
+msgstr "Utworzenie kopii zapasowej nie powiodło się"
+
+msgid "Failed to list files"
+msgstr "Wypisanie plików nie powiodło się"
+
+msgid "Failed to Open Backup"
+msgstr "Niepowodzenie otwierania kopii zapasowej"
+
+msgid "Failed to Open URL"
+msgstr "Otwarcie adresu URL się nie powiodło"
+
+msgid "Failed to restore"
+msgstr "Przywracanie nie powiodło się"
+
+msgid "Failed to restore; there's already an ongoing operation"
+msgstr "Przywrócenie się nie powiodło; trwa inna operacja"
+
+msgid "Failed to start backup; there's already an ongoing operation"
+msgstr "Rozpoczęcie tworzenia kopii zapasowej się nie powiodło; trwa inna operacja"
+
+msgid "Grant Access to %s"
+msgstr "Udzielenie dostępu do %s"
+
+msgid "HTTP network locations are not supported. If you want to connect to a WebDAV server, use `davs://` or `dav://` instead."
+msgstr "Lokalizacje sieciowe HTTP nie są wspierane. Jeśli chcesz połączyć się z serwerem WebDAV użyj „davs://” lub „dav://”."
+
+msgid "If false, Déjà Dup will refuse to run scheduled backups during Power Saver mode."
+msgstr "Jeśli wynosi „false”, to aplikacja Déjà Dup nie będzie wykonywała zaplanowanych kopii zapasowych kiedy aktywny jest Tryb Oszczędzania energii."
+
+msgid "Installing packages…"
+msgstr "Instalowanie pakietów…"
+
+msgid "Make sure Backups has permission to run in the background in your desktop session’s settings and try again."
+msgstr "Proszę się upewnić, że aplikacja ma uprawnienie do działania w tle (sprawdź Ustawienia → Aplikacje → Kopie zapasowe) i spróbuj ponownie."
+
+msgid "New Backup"
+msgstr "Nowa kopia zapasowa"
+
+msgid "Next backup is %d day from now"
+msgid_plural "Next backup is %d days from now"
+msgstr[0] "Następna kopia zapasowa zostanie wykonana za %d dzień."
+msgstr[1] "Następna kopia zapasowa zostanie wykonana za %d dni."
+msgstr[2] "Następna kopia zapasowa zostanie wykonana za %d dni."
+
+msgid "Next backup is today"
+msgstr "Następna kopia zapasowa zostanie wykonana dzisiaj."
+
+msgid "Next backup is tomorrow"
+msgstr "Następna kopia zapasowa zostanie wykonana jutro."
+
+msgid "Next backup would be %d day from now"
+msgid_plural "Next backup would be %d days from now"
+msgstr[0] "Następna kopia zapasowa zostałaby wykonana za %d dzień."
+msgstr[1] "Następna kopia zapasowa zostałaby wykonana za %d dni."
+msgstr[2] "Następna kopia zapasowa zostałaby wykonana za %d dni."
+
+msgid "Next backup would be today"
+msgstr "Następna kopia zapasowa zostałaby wykonana dzisiaj."
+
+msgid "Next backup would be tomorrow"
+msgstr "Następna kopia zapasowa zostałaby wykonana jutro."
+
+msgid "No Backups Found"
+msgstr "Nie odnaleziono żadnych plików kopii zapasowych"
+
+msgid "No secret key"
+msgstr "Brak klucza tajnego"
+
+msgctxt "non-Deja-Dup backup"
+msgid "external"
+msgstr "zewnętrzny"
+
+msgid "None"
+msgstr "Brak"
+
+msgid "Note that you will have to grant access every time because your desktop session does not support saving credentials"
+msgstr "Weź pod uwagę, że będzie konieczność udzielania dostępu każdorazowo, ponieważ Twoja sesja pulpitu nie wspiera zachowywania poświadczeń"
+
+msgctxt "noun"
+msgid "Search"
+msgstr "Wyszukiwanie"
+
+msgid "Once granted, Backups will automatically continue"
+msgstr "Po udzieleniu dostępu Kopie zapasowe automatycznie wznowią działanie"
+
+msgid "Please investigate the problem or start a new, separate backup."
+msgstr "Proszę zweryfikować problem lub utworzyć nową, odseparowaną kopię."
+
+msgid "Rclone Config Encryption _Password"
+msgstr "_Hasło szyfrowania konfiguracji Rclone"
+
+msgid "Rclone config encryption password"
+msgstr "Hasło szyfrowania konfiguracji Rclone"
+
+msgid "Rclone is an advanced cloud storage tool. Read <a href=\"https://rclone.org/\">its documentation</a> for how to configure a remote."
+msgstr "Rclone jest zaawansowanym narzędziem do magazynu w chmurze. Przeczytaj <a href=\"https://rclone.org/\">dokumentację</a>, by dowiedzieć się jak skonfigurować serwer zdalny."
+
+msgid "Rclone remote '%s' needs to be configured in Rclone first."
+msgstr "Zdalny Rclone „%s” musi być najpierw skonfigurowany w Rclone."
+
+msgid "Re_set All Folders…"
+msgstr "_Przywróć wszystkie katalogi…"
+
+msgid "Remote restic servers are not supported. Try another connection method (like `sftp://`) instead."
+msgstr "Zdalne serwery restic nie są wspierane. Spróbuj innej metody połączenia, np. „sftp://”."
+
+msgid "Required Packages"
+msgstr "Wymagane pakiety"
+
+msgid "Required packages need to be installed."
+msgstr "Wymagane pakiety muszą zostać zainstalowane."
+
+msgid "Rese_t"
+msgstr "_Przywróć"
+
+msgid "Reset All Folders?"
+msgstr "Przywrócić wszystkie katalogi?"
+
+msgid "Restore completed"
+msgstr "Ukończono przywracanie"
+
+msgid "Restore completed, but not all files were successfully restored"
+msgstr "Ukończono przywracanie, lecz nie wszystkie pliki mogły zostać przywrócone"
+
+msgid "Restore files to a _specific folder"
+msgstr "Przywrócenie plików do _wybranego katalogu"
+
+msgid "Restore files to their _original locations"
+msgstr "Przywrócenie plików do pierw_otnych położeń"
+
+msgid "Restoring is a breeze — choose a backup and then copy files out using your file manager"
+msgstr "Przywracanie to pestka – wybierz kopię i skopiuj pliki używając swojego eksploratora plików"
+
+msgctxt "scanning a folder for its disk usage"
+msgid "Scanning…"
+msgstr "Skanowanie…"
+
+msgctxt "shortcut window"
+msgid "Go up"
+msgstr "W górę"
+
+msgid "Storage _Location"
+msgstr "_Magazyn"
+
+msgid "The backup might be corrupted."
+msgstr "Kopia zapasowa może być uszkodzona."
+
+msgid "The fusermount command is required, but was not found. Please install FUSE."
+msgstr "Wymagana jest komenda „fusermount”, ale nie została znaleziona. Spróbuj zainstalować FUSE."
+
+msgid "The name of a pre-configured Rclone remote. See Rclone documentation for how to configure one."
+msgstr "Nazwa prekonfigurowanego zdalnego serwera Rclone. Sprawdź dokumentację Rclone, żeby dowiedzieć się jak go skonfigurować."
+
+msgid "The Rclone remote"
+msgstr "Zdalny Rclone"
+
+msgid "The storage location is out of space but busy."
+msgstr "Magazyn jest pełny, ale zajęty."
+
+msgid "There's already an ongoing operation"
+msgstr "Trwa inna operacja"
+
+msgid "This folder cannot be backed up because it is a network folder."
+msgstr "Ten katalog nie może być zawarty w kopii zapasowej, ponieważ jest katalogiem sieciowym."
+
+msgid "This folder cannot be used as a storage location because Backups does not have access to it."
+msgstr "Ten katalog nie może być używany jako magazyn, ponieważ aplikacja nie ma do niego dostępu."
+
+msgid "This folder does not exist."
+msgstr "Ten katalog nie istnieje."
+
+msgid "This storage location is empty"
+msgstr "Ten magazyn jest pusty"
+
+msgid "This time should be in ISO 8601 format."
+msgstr "Ten czas powinien być w formacie ISO 8601."
+
+msgid "Try again."
+msgstr "Spróbuj ponownie."
+
+msgid "Try closing any open file manager windows and try again."
+msgstr "Spróbuj zamknąć wszelkie otwarte okna menedżerów plików i spróbuj ponownie."
+
+msgid "Try closing any open file manager windows and trying again."
+msgstr "Spróbuj zamknąć wszystkie okna menedżerów plików i spróbuj ponownie."
+
+msgid "Unexpected computer name encountered"
+msgstr "Napotkano nieprzewidzianą nazwę komputera"
+
+msgid "Unrecognized file in storage location: '%s'. Choose an empty folder instead."
+msgstr "Nieokreślony plik w lokalizacji magazynu „%s”. Zamiast tego wybierz pusty folder."
+
+msgid "Up"
+msgstr "W górę"
+
+msgid "Use _Restic for new backups"
+msgstr "_Restic dla nowych kopii"
+
+msgctxt "verb"
+msgid "_Search"
+msgstr "Wy_szukaj"
+
+msgid "When automatic backups were enabled"
+msgstr "Kiedy automatyczne kopie zapasowe zostały aktywowane"
+
+msgid "Whether to ignore Power Saver mode"
+msgstr "Czy ignorować tryb oszczędzania energii?"
+
+msgid "Wrong Encryption Password"
+msgstr "Nieprawidłowe hasło szyfrowania"
+
+msgid "Wrong encryption password, try again"
+msgstr "Nieprawidłowe hasło szyfrowania, spróbuj ponownie."
+
+msgid "Wrong Rclone config encryption password. Try again."
+msgstr "Błędne hasło szyfrowania konfiguracji Rclone. Spróbuj ponownie."
+
+msgid "You must first install a gvfs backend that can connect to ‘%s’ network locations."
+msgstr "Musisz najpierw zainstalować silnik gvfs, który umożliwia łączenie do lokacji „%s”."
+
+msgid "You must first install FUSE support for GVfs, likely provided by the gvfs-fuse package. Then log out, log back in, and try again."
+msgstr "Musisz najpierw zainstalować obsługę FUSE dla GVfs. Prawdopodobnie jest dostarczana przez pakiet gvfs-fuse. Następnie przeloguj się i spróbuj ponownie."
+
+msgid "Your desktop session does not support automatically starting Flatpak apps."
+msgstr "Twoja sesja pulpitu nie wspiera automatycznego uruchamiania aplikacji Flatpak."
+
+msgid "Your desktop session does not support saving passwords."
+msgstr "Twoje środowisko nie wspiera zachowywania haseł."
+
+msgid "Your Rclone config file is encrypted. Please provide its password."
+msgstr "Plik Twojej konfiguracji Rclone jest zaszyfrowany. Proszę podać hasło dostępu do niego."
+
+msgid "‘%s’ does not appear to be a network location."
+msgstr "Wygląda na to, że „%s” nie jest położeniem sieciowym."

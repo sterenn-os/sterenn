@@ -1,0 +1,44 @@
+title: Przesiadka z Windowsa lub Maca
+head: Przesiadka z Windowsa lub Maca · Podręcznik Sterenn OS
+description: Przenieś pliki, zdjęcia z telefonu, zakładki i hasła oraz pocztę z komputera z Windowsem lub Maca, a potem odnajdź swoje programy.
+lead: Pliki, zdjęcia, zakładki i poczta przeniosą się w kilku krokach. Zrób to raz, w dniu, w którym zaczynasz, póki stary komputer jeszcze działa.
+
+## Przenieś pliki {#files | Twoje pliki}
+1. Na starym komputerze skopiuj swoje foldery na pendrive lub dysk zewnętrzny: **Dokumenty**, **Obrazy**, **Muzyka**, **Wideo**, a także **Pulpit**, jeśli trzymasz tam pliki.
+2. Podłącz dysk do komputera ze Sterenn OS: pojawi się na pasku bocznym aplikacji **Pliki**.
+3. Skopiuj zawartość każdego folderu do folderu o tej samej nazwie w swoim folderze domowym.
+
+- **Z Maca** dysk musi być sformatowany w systemie **exFAT**: dysk w formacie Maca (APFS lub Mac OS Extended) się tu nie otworzy. Narzędzie dyskowe na Macu sformatuje go jako exFAT, co go wyczyści.
+- **Windows nadal jest na tym komputerze**, na własnym dysku? Jego pliki mogą otwierać się w aplikacji Pliki: zobacz [Inne dyski](../files/#other-disks).
+- **Twoje pliki są w OneDrive, iCloud lub na Dysku Google?** Otwórz stronę usługi w Firefoksie i pobierz je.
+
+## Zdjęcia z telefonu {#phone | Zdjęcia z telefonu}
+- **Przez kabel**: podłącz telefon i go odblokuj. Telefon z Androidem pyta, do czego służy kabel: wybierz przesyłanie plików. iPhone pyta, czy ufać komputerowi: naciśnij Zaufaj. Telefon pojawi się w aplikacji **Pliki**: zdjęcia są w folderze **DCIM**.
+- **Przez Wi-Fi**: otwórz **Centrum sterowania**, potem **Twój telefon** w sekcji **Urządzenia**. Łączy raz telefon z Androidem, a potem pobiera jego zdjęcia i powiadomienia, a zdjęcia z iPhone’a przesyła za pomocą LocalSend. Zobacz [Twój telefon](../devices/#phone).
+- **Zdjęcia, które już są w sieci** (Zdjęcia Google, iCloud): otwórz stronę usługi w Firefoksie, aby je obejrzeć lub pobrać.
+
+## Zakładki i hasła {#browser | Zakładki i hasła}
+**Firefox** to przeglądarka Sterenn OS.
+
+- **Firefox był twoją przeglądarką**: zaloguj się w Firefoksie na konto Mozilli, a zakładki, hasła i historia wrócą.
+- **Twoją przeglądarką był Chrome lub Edge**: najprościej przy nim zostać. Zainstaluj go z sekcji **Zainstaluj aplikacje**, *Przeglądarki*, i zaloguj się na to samo konto Google lub Microsoft.
+- **Przejście na Firefoksa**: na starym komputerze wyeksportuj z ustawień przeglądarki zakładki (plik HTML) i hasła (plik CSV). W Firefoksie [[Ctrl]] + [[Shift]] + [[O]] otwiera zakładki, gdzie zaimportujesz plik HTML, a strona `about:logins` importuje hasła. Potem usuń plik CSV: każdy mógłby go przeczytać.
+
+Menedżer haseł (1Password, Bitwarden…) działa tu tak samo: zobacz [Twoje programy z Windowsa i Maca](../apps/#alternatives).
+
+## Poczta, kontakty i kalendarz {#mail | Poczta}
+Otwórz **Thunderbird** i dodaj swoje konto pocztowe, podając adres i hasło: Gmail, Outlook.com i większość dostawców trzyma pocztę na swoich serwerach, więc wszystko wróci. Thunderbird zaproponuje też dodanie kontaktów i kalendarzy z tego samego konta.
+
+## Twoje programy i gry {#software | Programy i gry}
+Programy z Windowsa (.exe) i Maca się tu nie instalują, ale prawie każdy ma darmowy odpowiednik: zobacz [Twoje programy z Windowsa i Maca](../apps/#alternatives). Większość gier ze Steama działa bez zmian: zobacz [Gry](../apps/#games).
+
+## Co się zmienia {#changes | Co się zmienia}
+- **Klawisz Windows** (lub **Command** na Macu) nazywa się tu [[Super]]. Naciśnięty sam otwiera program startowy: wpisz nazwę aplikacji, potem [[Enter]].
+- **Aplikacje pochodzą z sekcji Zainstaluj aplikacje i ze Sklepu COSMIC**, nie ze stron internetowych: są sprawdzone i same się aktualizują.
+- **Sterenn OS sam się aktualizuje**, w tle, i kończy przy następnym uruchomieniu. Nikt nie wymusza na tobie ponownego uruchomienia.
+- **Kopiowanie, wklejanie i zwykłe skróty** zostają takie same: [[Ctrl]] + [[C]], [[Ctrl]] + [[V]], [[Ctrl]] + [[Z]].
+
+related:
+- [Pierwsze kroki](../start/)
+- [Zainstaluj najbardziej znane aplikacje](../apps/#install-apps)
+- [Chroń swoje pliki](../files/#backup)

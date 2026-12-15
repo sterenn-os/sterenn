@@ -140,6 +140,9 @@ tests/check-comments.py
 # Every tr("...") of the apps is in its program's translation template
 tests/check-translations.py
 
+# Every place that lists the languages has those of po/LINGUAS
+python3 -I tests/check-languages.py
+
 # The apps' windows follow docs/interface.md, where a program can tell
 python3 -I tests/check-interface.py
 

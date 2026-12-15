@@ -9,6 +9,7 @@
 // overview_kept.rs).
 
 use super::*;
+use crate::i18n::tr_n;
 use overview::Alert;
 
 pub const TEXTS: &[&str] = &[
@@ -17,6 +18,7 @@ pub const TEXTS: &[&str] = &[
     "This computer stays on the version you chose, without updates.",
     "Open Update to see why.",
     "An app that comes with Sterenn OS was removed",
+    "{} app that comes with Sterenn OS was removed",
     "{} apps that come with Sterenn OS were removed",
     "Repair puts them back in one click.",
     "Repair puts it back in one click.",
@@ -53,9 +55,12 @@ impl App {
                 .map_or(Summary::Unknown, Summary::Says),
             Tool::Repair => match self.maintenance.missing() {
                 0 => Summary::Unknown,
-                1 => Summary::Warns(tr("1 app removed. Put it back?").to_owned()),
                 count => Summary::Warns(fill(
-                    tr("{} apps removed. Put them back?"),
+                    tr_n(
+                        "{} app removed. Put it back?",
+                        "{} apps removed. Put them back?",
+                        count as u64,
+                    ),
                     &count.to_string(),
                 )),
             },
@@ -75,9 +80,12 @@ impl App {
                 }
                 match self.overview.requests() {
                     0 => Summary::Unknown,
-                    1 => Summary::Warns(tr("1 request from your children").to_owned()),
                     count => Summary::Warns(fill(
-                        tr("{} requests from your children"),
+                        tr_n(
+                            "{} request from your children",
+                            "{} requests from your children",
+                            count as u64,
+                        ),
                         &count.to_string(),
                     )),
                 }
@@ -193,7 +201,14 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                 Some(devices) if devices > 1 => Some((
                     6,
                     open(
-                        fill(tr("{} devices have an update."), &devices.to_string()),
+                        fill(
+                            tr_n(
+                                "{} device has an update.",
+                                "{} devices have an update.",
+                                devices as u64,
+                            ),
+                            &devices.to_string(),
+                        ),
                         "New versions of the BIOS, SSD, dock… from their makers.",
                     ),
                 )),
@@ -232,7 +247,11 @@ fn alert_for(tool: Tool, caption: &str, known: Known) -> (u8, Alert) {
                         tr("An app that comes with Sterenn OS was removed").to_owned()
                     } else {
                         fill(
-                            tr("{} apps that come with Sterenn OS were removed"),
+                            tr_n(
+                                "{} app that comes with Sterenn OS was removed",
+                                "{} apps that come with Sterenn OS were removed",
+                                count as u64,
+                            ),
                             &count.to_string(),
                         )
                     },

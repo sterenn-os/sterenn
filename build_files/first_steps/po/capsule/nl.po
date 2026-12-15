@@ -1,0 +1,615 @@
+# Dutch translation of Sterenn OS Capsule of the day
+# (build_files/first_steps/src/capsule.rs): the window, then each
+msgid ""
+msgstr ""
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "weekday|Monday"
+msgstr "maandag"
+
+msgid "weekday|Tuesday"
+msgstr "dinsdag"
+
+msgid "weekday|Wednesday"
+msgstr "woensdag"
+
+msgid "weekday|Thursday"
+msgstr "donderdag"
+
+msgid "weekday|Friday"
+msgstr "vrijdag"
+
+msgid "weekday|Saturday"
+msgstr "zaterdag"
+
+msgid "weekday|Sunday"
+msgstr "zondag"
+
+msgid "January"
+msgstr "januari"
+
+msgid "February"
+msgstr "februari"
+
+msgid "March"
+msgstr "maart"
+
+msgid "April"
+msgstr "april"
+
+msgid "May"
+msgstr "mei"
+
+msgid "June"
+msgstr "juni"
+
+msgid "July"
+msgstr "juli"
+
+msgid "August"
+msgstr "augustus"
+
+msgid "September"
+msgstr "september"
+
+msgid "October"
+msgstr "oktober"
+
+msgid "November"
+msgstr "november"
+
+msgid "December"
+msgstr "december"
+
+msgid "Capsule of the day"
+msgstr "Capsule van de dag"
+
+msgid "{weekday}, {month} {day}"
+msgstr "{weekday} {day} {month}"
+
+msgid "{weekday}, {month} 1"
+msgstr "{weekday} 1 {month}"
+
+msgid "Picture: {}"
+msgstr "Afbeelding: {}"
+
+msgid "notification|Look"
+msgstr "Bekijken"
+
+msgid "A new picture of space is waiting in your album."
+msgstr "Er wacht een nieuwe ruimtefoto in je album."
+
+msgid "Set as wallpaper"
+msgstr "Als schermachtergrond instellen"
+
+msgid "{}, current choice"
+msgstr "{}, huidige keuze"
+
+msgid "My album"
+msgstr "Mijn album"
+
+msgid "Settings…"
+msgstr "Instellingen…"
+
+msgid "{date}. A picture of space each day you sign in."
+msgstr "{date}. Een ruimtefoto op elke dag dat je je aanmeldt."
+
+msgid "{date}. Capsule {n} of {total}."
+msgstr "{date}. Capsule {n} van {total}."
+
+msgid "{date}. Your album is complete."
+msgstr "{date}. Je album is compleet."
+
+msgid "A picture of space each day you sign in."
+msgstr "Een ruimtefoto op elke dag dat je je aanmeldt."
+
+msgid "This is your wallpaper."
+msgstr "Dit is je schermachtergrond."
+
+msgid "{count} capsule out of {total}. A new one each day you sign in."
+msgid_plural "{count} capsules out of {total}. A new one each day you sign in."
+msgstr[0] "{count} capsule van de {total}. Een nieuwe op elke dag dat je je aanmeldt."
+msgstr[1] "{count} capsules van de {total}. Een nieuwe op elke dag dat je je aanmeldt."
+
+msgid "{total} capsules. Your album is complete."
+msgstr "{total} capsules. Je album is compleet."
+
+msgid "More recent capsules"
+msgstr "Recentere capsules"
+
+msgid "Earlier capsules"
+msgstr "Eerdere capsules"
+
+msgid "Settings"
+msgstr "Instellingen"
+
+msgid "Tell me when a new capsule is there"
+msgstr "Waarschuw me als er een nieuwe capsule is"
+
+msgid "One notification, the first time you sign in that day."
+msgstr "Eén melding, de eerste keer dat je je die dag aanmeldt."
+
+msgid "About the pictures"
+msgstr "Over de afbeeldingen"
+
+msgid "They come from NASA and from ESA (the Hubble and Webb telescopes). Each one shows its credit. Sterenn OS cut them to the shape of the screen."
+msgstr "Ze komen van NASA en ESA (de Hubble- en Webb-telescopen). Bij elke afbeelding staat de bron. Sterenn OS heeft ze bijgesneden tot de vorm van het scherm."
+
+msgid "ESA’s pictures are shared under the Creative Commons Attribution 4.0 licence (CC BY 4.0). NASA and ESA have no part in Sterenn OS."
+msgstr "De afbeeldingen van ESA worden gedeeld onder de licentie Creative Commons Naamsvermelding 4.0 (CC BY 4.0). NASA en ESA hebben niets met Sterenn OS te maken."
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "“{}” did not work"
+msgstr "‘{}’ is niet gelukt"
+
+msgid "No internet connection. Connect to a network, then try again. Nothing was changed."
+msgstr "Geen internetverbinding. Maak verbinding met een netwerk en probeer het opnieuw. Er is niets gewijzigd."
+
+msgid "The disk is full ({} free). Free up space with Control Center, then try again."
+msgstr "De schijf is vol ({} vrij). Maak ruimte vrij met Bedieningspaneel en probeer het opnieuw."
+
+msgid "The server does not answer. Try again in a few minutes."
+msgstr "De server antwoordt niet. Probeer het over een paar minuten opnieuw."
+
+msgid "Something unexpected went wrong. Nothing was changed."
+msgstr "Er ging onverwacht iets mis. Er is niets gewijzigd."
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Network settings"
+msgstr "Netwerkinstellingen"
+
+msgid "Report the problem"
+msgstr "Het probleem melden"
+
+msgid "Technical details"
+msgstr "Technische details"
+
+msgid "Open the report"
+msgstr "Het rapport openen"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "The report opens in your browser, filled in: the Sterenn OS version, the hardware and this error. No files or personal data. You read it before sending it; write in your own language. Sending needs a GitHub account."
+msgstr "Het rapport opent ingevuld in je browser: de versie van Sterenn OS, de hardware en deze fout. Geen bestanden of persoonlijke gegevens. Je leest het voor je het verstuurt; schrijf in je eigen taal. Versturen vraagt een GitHub-account."
+
+msgid "B"
+msgstr "B"
+
+msgid "kB"
+msgstr "kB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "TB"
+msgstr "TB"
+
+# 1. cosmic-cliffs
+msgid "The Cosmic Cliffs"
+msgstr "De Kosmische Kliffen"
+
+msgid "These mountains of gas and dust are a nursery of stars: new suns are being born there right now. The James Webb telescope sees them through the dust."
+msgstr "Deze bergen van gas en stof zijn een kraamkamer van sterren: er worden op dit moment nieuwe zonnen geboren. De James Webb-telescoop ziet ze door het stof heen."
+
+# 2. earthrise
+msgid "Earthrise"
+msgstr "Aardopkomst"
+
+msgid "In 1968, three astronauts flying around the Moon saw the Earth rise above its horizon. Nobody had ever seen our planet from so far away."
+msgstr "In 1968 zagen drie astronauten die rond de maan vlogen de aarde opkomen boven de horizon van de maan. Niemand had onze planeet ooit van zo ver gezien."
+
+# 3. jupiter
+msgid "Jupiter, the giant"
+msgstr "Jupiter, de reus"
+
+msgid "Jupiter is the biggest planet: all the others together would fit inside it. Its red spot is a storm wider than the Earth that has been blowing for more than 150 years."
+msgstr "Jupiter is de grootste planeet: alle andere samen passen erin. Zijn rode vlek is een storm, breder dan de aarde, die al meer dan 150 jaar raast."
+
+# 4. bootprint
+msgid "A step on the Moon"
+msgstr "Een stap op de maan"
+
+msgid "One of the first two people to walk on the Moon left this footprint in 1969. With no wind and no rain up there, it could stay for a million years."
+msgstr "Een van de eerste twee mensen die op de maan liepen, liet deze voetafdruk achter in 1969. Zonder wind of regen daarboven kan hij een miljoen jaar blijven."
+
+# 5. andromeda
+msgid "Andromeda, our neighbor"
+msgstr "Andromeda, onze buur"
+
+msgid "Andromeda is the nearest big galaxy to our own. Its light takes two and a half million years to reach us."
+msgstr "Andromeda is het grote sterrenstelsel dat het dichtst bij het onze staat. Zijn licht doet er twee en een half miljoen jaar over om ons te bereiken."
+
+# 6. aurora
+msgid "An aurora seen from above"
+msgstr "Een poollicht van bovenaf"
+
+msgid "The green ribbon is an aurora: particles from the Sun make the air glow near the poles. Astronauts photographed it from the Space Station, above the city lights of North America."
+msgstr "Het groene lint is een poollicht: deeltjes van de zon laten de lucht bij de polen gloeien. Astronauten fotografeerden het vanuit het ruimtestation, boven de lichten van de steden van Noord-Amerika."
+
+# 7. saturn
+msgid "Saturn and its rings"
+msgstr "Saturnus en zijn ringen"
+
+msgid "Saturn’s rings are made of countless pieces of ice, from grains of dust to blocks as big as a house. The planet itself is so light that it would float on water."
+msgstr "De ringen van Saturnus bestaan uit ontelbare stukjes ijs, van stofkorrels tot blokken zo groot als een huis. De planeet zelf is zo licht dat ze op water zou drijven."
+
+# 8. perseverance
+msgid "A robot takes a selfie"
+msgstr "Een robot maakt een selfie"
+
+msgid "The Perseverance rover photographed itself on Mars with the camera at the end of its arm. On the left stands Ingenuity, the first helicopter to fly on another planet."
+msgstr "De rover Perseverance fotografeerde zichzelf op Mars met de camera aan het eind van zijn arm. Links staat Ingenuity, de eerste helikopter die op een andere planeet vloog."
+
+# 9. station
+msgid "A house in space"
+msgstr "Een huis in de ruimte"
+
+msgid "The International Space Station is as big as a football field and circles the Earth every 90 minutes. Astronauts have lived there without a break since the year 2000."
+msgstr "Het Internationaal Ruimtestation is zo groot als een voetbalveld en draait elke 90 minuten rond de aarde. Er wonen sinds 2000 onafgebroken astronauten."
+
+# 10. blue-marble
+msgid "The blue marble"
+msgstr "De blauwe knikker"
+
+msgid "The whole Earth, photographed in 1972 by astronauts on their way to the Moon. You can see Africa, and the ice of Antarctica at the bottom."
+msgstr "De hele aarde, in 1972 gefotografeerd door astronauten op weg naar de maan. Je ziet Afrika, en onderaan het ijs van Antarctica."
+
+# 11. sun
+msgid "Our star, the Sun"
+msgstr "Onze ster, de zon"
+
+msgid "The Sun is a star: a ball of glowing gas so big that a million Earths would fit inside. The bright patch near the bottom is a flare, a giant explosion."
+msgstr "De zon is een ster: een bol gloeiend gas zo groot dat er een miljoen aardes in passen. De heldere vlek onderaan is een zonnevlam, een reusachtige ontploffing."
+
+# 12. pillars
+msgid "The Pillars of Creation"
+msgstr "De Zuilen van de Schepping"
+
+msgid "These towers of gas and dust are so tall that light takes about four years to go from bottom to top. Stars are being born inside them."
+msgstr "Deze torens van gas en stof zijn zo hoog dat het licht er ongeveer vier jaar over doet om van onder naar boven te gaan. Binnenin worden sterren geboren."
+
+# 13. whirlpool
+msgid "The Whirlpool Galaxy"
+msgstr "Het Draaikolkstelsel"
+
+msgid "A galaxy is a gigantic island of stars: this one holds about a hundred billion. The smaller galaxy on the right is passing behind it and pulling on one of its arms."
+msgstr "Een sterrenstelsel is een reusachtig eiland van sterren: dit telt er zo’n honderd miljard. Het kleinere stelsel rechts trekt erachter voorbij en trekt aan een van zijn armen."
+
+# 14. nearside
+msgid "The face of the Moon"
+msgstr "Het gezicht van de maan"
+
+msgid "The Moon always shows us this same face. The dark patches are plains of old lava, and the round marks are craters left by rocks from space."
+msgstr "De maan toont ons altijd hetzelfde gezicht. De donkere vlekken zijn vlaktes van oude lava, en de ronde vormen zijn kraters van rotsen uit de ruimte."
+
+# 15. mars
+msgid "Mars, the red planet"
+msgstr "Mars, de rode planeet"
+
+msgid "Mars is red because its ground is full of rust. The long scar across it is a canyon 4,000 kilometers long."
+msgstr "Mars is rood omdat de grond vol roest zit. De lange litteken erover is een kloof van 4.000 kilometer lang."
+
+# 16. moon-jump
+msgid "A jump on the Moon"
+msgstr "Een sprong op de maan"
+
+msgid "On the Moon everything weighs six times less, so even in a heavy spacesuit you can jump high. This astronaut is saluting the flag in mid-jump, in 1972."
+msgstr "Op de maan weegt alles zes keer minder, dus zelfs in een zwaar ruimtepak spring je hoog. Deze astronaut groet de vlag midden in een sprong, in 1972."
+
+# 17. orion-nebula
+msgid "The Orion Nebula"
+msgstr "De Orionnevel"
+
+msgid "Thousands of young stars shine inside this cloud, the nearest big nursery of stars. On a dark night you can see it with your own eyes: a small blur under Orion’s Belt."
+msgstr "Duizenden jonge sterren stralen in deze wolk, de dichtstbijzijnde grote kraamkamer van sterren. Op een donkere nacht zie je haar met het blote oog: een vaag vlekje onder de gordel van Orion."
+
+# 18. hurricane
+msgid "A hurricane from above"
+msgstr "Een orkaan van bovenaf"
+
+msgid "A hurricane is a giant spinning storm, hundreds of kilometers wide. Astronauts photographed this one, named Ida, from the Space Station in 2021."
+msgstr "Een orkaan is een reusachtige draaiende storm, honderden kilometers breed. Astronauten fotografeerden deze, Ida genaamd, vanuit het ruimtestation in 2021."
+
+# 19. pluto
+msgid "The heart of Pluto"
+msgstr "Het hart van Pluto"
+
+msgid "Pluto is a dwarf planet smaller than our Moon, with a pale heart of ice. The New Horizons probe flew for nine years to take this picture in 2015."
+msgstr "Pluto is een dwergplaneet, kleiner dan onze maan, met een bleek hart van ijs. De sonde New Horizons vloog negen jaar om deze foto te maken in 2015."
+
+# 20. hubble
+msgid "The Hubble telescope"
+msgstr "De Hubble-telescoop"
+
+msgid "Hubble has been taking pictures of the sky from space since 1990. Up there, no air and no clouds blur its view."
+msgstr "Hubble fotografeert de hemel vanuit de ruimte sinds 1990. Daarboven vertroebelen geen lucht en geen wolken het zicht."
+
+# 21. sombrero
+msgid "The Sombrero Galaxy"
+msgstr "Het Sombrerostelsel"
+
+msgid "Seen from the side, this galaxy looks like a wide Mexican hat. The dark band is a ring of dust around its bright heart."
+msgstr "Van opzij gezien lijkt dit sterrenstelsel op een brede Mexicaanse hoed. De donkere band is een ring van stof rond het heldere hart."
+
+# 22. far-side
+msgid "The Moon’s hidden side"
+msgstr "De verborgen kant van de maan"
+
+msgid "From the Earth we never see this side of the Moon: only spacecraft have shown it to us. It has many more craters and almost no dark plains."
+msgstr "Vanaf de aarde zien we deze kant van de maan nooit: alleen ruimtevaartuigen hebben hem ons laten zien. Hij heeft veel meer kraters en bijna geen donkere vlaktes."
+
+# 23. io
+msgid "Io, the volcano moon"
+msgstr "Io, de vulkaanmaan"
+
+msgid "Io is a moon of Jupiter with more than 400 active volcanoes: no other world we know has so many. Its yellow color comes from sulfur."
+msgstr "Io is een maan van Jupiter met meer dan 400 actieve vulkanen: geen andere wereld die we kennen heeft er zoveel. De gele kleur komt van zwavel."
+
+# 24. mccandless
+msgid "Free in space"
+msgstr "Vrij in de ruimte"
+
+msgid "In 1984, for the first time, an astronaut flew away from the spacecraft with no rope, using a jet backpack. The flight went as far as 100 meters, high above the Earth."
+msgstr "In 1984 vloog een astronaut voor het eerst weg van het ruimteschip zonder touw, met een raketrugzak. De vlucht ging tot 100 meter ver, hoog boven de aarde."
+
+# 25. helix
+msgid "The eye of the Helix"
+msgstr "Het oog van de Helix"
+
+msgid "This nebula looks like a giant eye watching us. It is the last breath of a star like our Sun, which blew its outer layers into space."
+msgstr "Deze nevel lijkt op een reusachtig oog dat naar ons kijkt. Het is de laatste adem van een ster zoals onze zon, die haar buitenste lagen de ruimte in blies."
+
+# 26. mars-sunset
+msgid "A blue sunset on Mars"
+msgstr "Een blauwe zonsondergang op Mars"
+
+msgid "On Mars the sky is pinkish-brown by day and the sunset is blue: the opposite of the Earth. The Spirit rover took this picture in 2005."
+msgstr "Op Mars is de lucht overdag rozebruin en de zonsondergang blauw: het omgekeerde van de aarde. De rover Spirit nam deze foto in 2005."
+
+# 27. black-marble
+msgid "The Earth at night"
+msgstr "De aarde bij nacht"
+
+msgid "Each point of light is a town or a city, seen at night by a satellite. Europe shines at the top, and the Nile draws a bright line across the dark of Africa."
+msgstr "Elk lichtpuntje is een dorp of een stad, ’s nachts gezien door een satelliet. Europa straalt bovenaan, en de Nijl tekent een heldere lijn door het donker van Afrika."
+
+# 28. webb-deep
+msgid "Thousands of galaxies"
+msgstr "Duizenden sterrenstelsels"
+
+msgid "Almost every dot in this picture is a whole galaxy, with billions of stars. Yet this piece of sky is as small as a grain of sand held at arm’s length."
+msgstr "Bijna elk puntje op deze foto is een heel sterrenstelsel, met miljarden sterren. Toch is dit stukje hemel zo klein als een zandkorrel op armlengte."
+
+# 29. saturn-backlit
+msgid "Saturn hides the Sun"
+msgstr "Saturnus verbergt de zon"
+
+msgid "The Cassini probe slipped into Saturn’s shadow and looked back toward the Sun. With the light coming from behind, even the faintest rings shine."
+msgstr "De sonde Cassini gleed in de schaduw van Saturnus en keek terug naar de zon. Met het licht van achteren schitteren zelfs de zwakste ringen."
+
+# 30. moon-rocket
+msgid "Leaving for the Moon"
+msgstr "Vertrek naar de maan"
+
+msgid "On April 1, 2026, this rocket lifted off with four astronauts on board. They flew around the Moon and came home nine days later."
+msgstr "Op 1 april 2026 steeg deze raket op met vier astronauten aan boord. Ze vlogen rond de maan en kwamen negen dagen later thuis."
+
+# 31. crab
+msgid "The Crab Nebula"
+msgstr "De Krabnevel"
+
+msgid "This is what remains of a star that exploded. People saw the explosion in the year 1054: for three weeks it shone even in daylight."
+msgstr "Dit is wat er overblijft van een ster die ontplofte. Mensen zagen de ontploffing in het jaar 1054: drie weken lang scheen ze zelfs bij daglicht."
+
+# 32. venus
+msgid "Venus, hidden by clouds"
+msgstr "Venus, verborgen door wolken"
+
+msgid "Venus is about as big as the Earth, but thick clouds hide its ground. Under them it is hotter than an oven: about 460 degrees Celsius."
+msgstr "Venus is ongeveer even groot als de aarde, maar dikke wolken verbergen de grond. Daaronder is het heter dan in een oven: zo’n 460 graden Celsius."
+
+# 33. orbital-sunrise
+msgid "Sunrise from space"
+msgstr "Zonsopgang vanuit de ruimte"
+
+msgid "From the Space Station, astronauts see the Sun rise 16 times a day. The thin blue line is the air that we breathe."
+msgstr "Vanuit het ruimtestation zien astronauten de zon 16 keer per dag opkomen. De dunne blauwe lijn is de lucht die we inademen."
+
+# 34. antennae
+msgid "Two galaxies collide"
+msgstr "Twee sterrenstelsels botsen"
+
+msgid "These two galaxies have been running into each other for hundreds of millions of years. The crash squeezes their gas and lights up billions of new stars."
+msgstr "Deze twee sterrenstelsels botsen al honderden miljoenen jaren op elkaar. De botsing perst hun gas samen en laat miljarden nieuwe sterren oplichten."
+
+# 35. earthset
+msgid "Earthset"
+msgstr "Aardondergang"
+
+msgid "In April 2026, astronauts flew around the Moon for the first time in more than fifty years. They watched the Earth slip behind the Moon and took this picture."
+msgstr "In april 2026 vlogen astronauten voor het eerst in meer dan vijftig jaar rond de maan. Ze zagen de aarde achter de maan wegglijden en maakten deze foto."
+
+# 36. europa
+msgid "Europa, a hidden ocean"
+msgstr "Europa, een verborgen oceaan"
+
+msgid "This moon of Jupiter is covered with cracked ice. Scientists think an ocean lies under the ice, with more water than all the seas of the Earth."
+msgstr "Deze maan van Jupiter is bedekt met gebarsten ijs. Wetenschappers denken dat er onder het ijs een oceaan ligt, met meer water dan alle zeeën van de aarde."
+
+# 37. horsehead
+msgid "The Horsehead"
+msgstr "De Paardenkopnevel"
+
+msgid "This cloud of dust looks like the head of a horse, or of a seahorse. The Hubble telescope photographed it in infrared, a light that our eyes cannot see."
+msgstr "Deze stofwolk lijkt op het hoofd van een paard, of van een zeepaardje. De Hubble-telescoop fotografeerde hem in infrarood, licht dat onze ogen niet kunnen zien."
+
+# 38. webb-mirror
+msgid "A mirror of gold"
+msgstr "Een spiegel van goud"
+
+msgid "This is the mirror of the James Webb telescope: 6.5 meters wide and covered with a very thin layer of gold. It now works in space, 1.5 million kilometers from the Earth."
+msgstr "Dit is de spiegel van de James Webb-telescoop: 6,5 meter breed en bedekt met een heel dun laagje goud. Hij werkt nu in de ruimte, 1,5 miljoen kilometer van de aarde."
+
+# 39. eclipse
+msgid "The Moon hides the Sun"
+msgstr "De maan verbergt de zon"
+
+msgid "During a total eclipse the Moon passes in front of the Sun, and day turns to night for a few minutes. Remember: never look at the Sun without special eclipse glasses."
+msgstr "Bij een totale zonsverduistering schuift de maan voor de zon, en wordt het een paar minuten nacht. Onthoud: kijk nooit naar de zon zonder speciale eclipsbril."
+
+# 40. moon-transit
+msgid "The Moon crosses the Earth"
+msgstr "De maan schuift voor de aarde"
+
+msgid "A satellite a million and a half kilometers away caught the Moon passing in front of the Earth. It shows the Moon’s far side, the one we never see from home."
+msgstr "Een satelliet op anderhalf miljoen kilometer afstand zag de maan voor de aarde langs trekken. Je ziet de achterkant van de maan, die we van hieruit nooit zien."
+
+# 41. cartwheel
+msgid "The Cartwheel Galaxy"
+msgstr "Het Wagenwielstelsel"
+
+msgid "Long ago, a small galaxy shot right through the middle of this one. The shock spread like a ripple on a pond and left this wheel of stars."
+msgstr "Lang geleden schoot een klein sterrenstelsel dwars door het midden van dit stelsel. De schok verspreidde zich als een rimpeling in een vijver en liet dit wiel van sterren achter."
+
+# 42. rover
+msgid "A car on the Moon"
+msgstr "Een auto op de maan"
+
+msgid "Astronauts took an electric car to the Moon to explore farther from their lander. Three of these cars are still parked up there."
+msgstr "Astronauten namen een elektrische auto mee naar de maan om verder van hun landingsmodule te verkennen. Drie van die auto’s staan daarboven nog altijd geparkeerd."
+
+# 43. neptune
+msgid "Neptune, the blue giant"
+msgstr "Neptunus, de blauwe reus"
+
+msgid "Neptune is the farthest planet from the Sun: one year there lasts 165 of ours. Only one spacecraft has ever visited it, Voyager 2, in 1989."
+msgstr "Neptunus is de planeet die het verst van de zon staat: een jaar duurt er 165 van onze jaren. Maar één ruimtesonde heeft hem ooit bezocht, Voyager 2, in 1989."
+
+# 44. butterfly
+msgid "The Butterfly Nebula"
+msgstr "De Vlindernevel"
+
+msgid "These wings are gas thrown out by a dying star, hidden in the middle. The gas rushes away at almost a million kilometers per hour."
+msgstr "Deze vleugels zijn gas dat is uitgestoten door een stervende ster, verborgen in het midden. Het gas schiet weg met bijna een miljoen kilometer per uur."
+
+# 45. comet
+msgid "A comet in the evening sky"
+msgstr "Een komeet aan de avondhemel"
+
+msgid "A comet is a ball of ice and dust that grows a tail when it comes near the Sun. This one, called NEOWISE, could be seen without a telescope in July 2020."
+msgstr "Een komeet is een bol van ijs en stof die een staart krijgt als hij dicht bij de zon komt. Deze, NEOWISE genaamd, was in juli 2020 zonder telescoop te zien."
+
+# 46. spacewalk
+msgid "Working outside"
+msgstr "Buiten werken"
+
+msgid "This astronaut is repairing the Space Station from the outside, 400 kilometers above the Earth. The golden visor works like sunglasses against the fierce light of the Sun."
+msgstr "Deze astronaut repareert het ruimtestation van buitenaf, 400 kilometer boven de aarde. Het gouden vizier werkt als een zonnebril tegen het felle licht van de zon."
+
+# 47. barred-spiral
+msgid "A spiral with a bar"
+msgstr "Een spiraal met een balk"
+
+msgid "Our own galaxy, the Milky Way, probably looks like this one: a bar of stars in the middle and long arms curling around it. Nobody can photograph ours from outside, because we live inside it."
+msgstr "Ons eigen sterrenstelsel, de Melkweg, ziet er waarschijnlijk zo uit: een balk van sterren in het midden en lange armen die eromheen krullen. Niemand kan het onze van buitenaf fotograferen, want we wonen erin."
+
+# 48. mercury
+msgid "Mercury in false colors"
+msgstr "Mercurius in valse kleuren"
+
+msgid "Mercury is the planet closest to the Sun, and it is really gray like the Moon. Scientists added these colors to tell its different kinds of rock apart."
+msgstr "Mercurius is de planeet die het dichtst bij de zon staat, en hij is eigenlijk grijs zoals de maan. Wetenschappers voegden deze kleuren toe om de verschillende soorten gesteente uit elkaar te houden."
+
+# 49. ring
+msgid "The Ring Nebula"
+msgstr "De Ringnevel"
+
+msgid "A star at the end of its life blew this ring of glowing gas. The tiny white dot in the middle is all that remains of the star."
+msgstr "Een ster aan het eind van haar leven blies deze ring van gloeiend gas uit. Het piepkleine witte puntje in het midden is alles wat er van de ster over is."
+
+# 50. pale-blue-dot
+msgid "A pale blue dot"
+msgstr "Een lichtblauwe stip"
+
+msgid "See the tiny dot in the ray of light? It is the Earth, photographed in 1990 by the Voyager 1 probe from 6 billion kilometers away."
+msgstr "Zie je het piepkleine puntje in de lichtstraal? Dat is de aarde, in 1990 gefotografeerd door de sonde Voyager 1 van 6 miljard kilometer ver."
+
+# 51. enceladus
+msgid "The geysers of Enceladus"
+msgstr "De geisers van Enceladus"
+
+msgid "This small moon of Saturn shoots jets of icy water into space through cracks near its south pole. They come from an ocean hidden under its ice."
+msgstr "Deze kleine maan van Saturnus spuit stralen ijskoud water de ruimte in door scheuren bij haar zuidpool. Ze komen uit een oceaan die onder het ijs verborgen ligt."
+
+# 52. veil
+msgid "The Veil Nebula"
+msgstr "De Sluiernevel"
+
+msgid "These colored threads are the remains of a star that exploded about 8,000 years ago. They are still flying apart today."
+msgstr "Deze gekleurde draden zijn de resten van een ster die ongeveer 8.000 jaar geleden ontplofte. Ze vliegen vandaag nog altijd uit elkaar."
+
+# 53. shuttle
+msgid "A shuttle on the horizon"
+msgstr "Een spaceshuttle aan de horizon"
+
+msgid "The small dark shape is a space shuttle on its way to the Space Station, in 2010. Behind it, the colored bands are the layers of air around the Earth."
+msgstr "De kleine donkere vorm is een spaceshuttle op weg naar het ruimtestation, in 2010. Erachter zijn de gekleurde banden de luchtlagen rond de aarde."
+
+# 54. stephan
+msgid "A group of five galaxies"
+msgstr "Vijf sterrenstelsels bij elkaar"
+
+msgid "Four of these galaxies are pulling on each other in a slow dance. The fifth, on the left, is much closer to us and only seems to be with them."
+msgstr "Vier van deze sterrenstelsels trekken aan elkaar in een trage dans. Het vijfde, links, staat veel dichter bij ons en lijkt er alleen bij te horen."
+
+# 55. uranus
+msgid "Uranus and its rings"
+msgstr "Uranus en zijn ringen"
+
+msgid "Uranus travels around the Sun lying on its side: that is why its rings stand upright here. The James Webb telescope shows them clearly, though they are almost invisible to our eyes."
+msgstr "Uranus draait rond de zon terwijl hij op zijn zij ligt: daarom staan zijn ringen hier rechtop. De James Webb-telescoop toont ze duidelijk, al zijn ze voor onze ogen bijna onzichtbaar."
+
+# 56. cosmic-reef
+msgid "A reef in space"
+msgstr "Een rif in de ruimte"
+
+msgid "Astronomers call this place the Cosmic Reef, because it looks like corals under the sea. Giant young stars light up the red cloud and the blue one."
+msgstr "Sterrenkundigen noemen deze plek het Kosmische Rif, omdat het lijkt op koraal onder de zee. Reusachtige jonge sterren verlichten de rode en de blauwe wolk."
+
+# 57. golden-record
+msgid "A message for the stars"
+msgstr "Een boodschap voor de sterren"
+
+msgid "In 1977, the two Voyager probes each left with a golden disc of sounds, music and greetings from Earth in 55 languages. They are still flying, farther than anything else people have built."
+msgstr "In 1977 vertrokken de twee Voyager-sondes elk met een gouden plaat met geluiden, muziek en groeten van de aarde in 55 talen. Ze vliegen nog altijd, verder dan iets anders wat mensen hebben gebouwd."
+
+# 58. bubble
+msgid "A bubble in space"
+msgstr "Een bel in de ruimte"
+
+msgid "A star much bigger and hotter than the Sun blows this bubble with its powerful wind. The bubble is 7 light-years wide: light itself takes seven years to cross it."
+msgstr "Een ster die veel groter en heter is dan de zon blaast deze bel op met haar krachtige wind. De bel is 7 lichtjaar breed: zelfs het licht doet er zeven jaar over om hem over te steken."
+
+# 59. rho-ophiuchi
+msgid "The nearest star nursery"
+msgstr "De naaste kraamkamer van sterren"
+
+msgid "This cloud is the star nursery closest to us, 390 light-years away. About fifty young stars are growing in it, most of them no bigger than our Sun."
+msgstr "Deze wolk is de kraamkamer van sterren die het dichtst bij ons staat, op 390 lichtjaar. Er groeien zo’n vijftig jonge sterren in, de meeste niet groter dan onze zon."
+
+# 60. milky-centre
+msgid "The heart of our galaxy"
+msgstr "Het hart van ons sterrenstelsel"
+
+msgid "This is the center of the Milky Way, our own galaxy, seen by three space telescopes at once. A giant black hole hides there."
+msgstr "Dit is het centrum van de Melkweg, ons eigen sterrenstelsel, gezien door drie ruimtetelescopen tegelijk. Er verstopt zich een reusachtig zwart gat."

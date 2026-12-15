@@ -5,6 +5,7 @@
 // Then the applications most used in that time.
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_rules::{Day, day_number};
 use sterenn_apps::parental_days::{self, date_of, weekday_of};
 
@@ -150,6 +151,29 @@ fn month_name(month: u32) -> &'static str {
         .map_or("", |name| tr(name))
 }
 
+/// "January {year}" ... "December {year}" (1 to 12), translated: a month
+/// alone, as a heading, which some languages name differently than in a
+/// date (Polish: grudzień 2026, but 14 grudnia)
+fn month_alone(month: u32) -> &'static str {
+    const MONTHS: [&str; 12] = [
+        "January {year}",
+        "February {year}",
+        "March {year}",
+        "April {year}",
+        "May {year}",
+        "June {year}",
+        "July {year}",
+        "August {year}",
+        "September {year}",
+        "October {year}",
+        "November {year}",
+        "December {year}",
+    ];
+    MONTHS
+        .get(month.saturating_sub(1) as usize)
+        .map_or("", |name| tr(name))
+}
+
 /// A day of the month, as said in a date: the 1st is "1er" in French
 fn day_text(day: u32) -> String {
     if day == 1 {
@@ -192,9 +216,7 @@ fn period_label(period: Period, (first, last): (i64, i64), today: i64) -> String
                     .replace("{last}", &day_text(last_day))
             }
         }
-        Period::Month => tr("{month} {year}")
-            .replace("{month}", month_name(month))
-            .replace("{year}", &year.to_string()),
+        Period::Month => month_alone(month).replace("{year}", &year.to_string()),
     };
     // "du 23 au 29 novembre" starts a line: "Du 23..."
     let mut chars = label.chars();
@@ -480,14 +502,14 @@ impl App {
         let over_text = match (period, over_days) {
             (_, 0) => None,
             (Period::Day, _) => Some(fill(tr("{} over"), &duration(over_total))),
-            (_, 1) => Some(fill(
-                tr("1 day over the limit, {} in all"),
-                &duration(over_total),
-            )),
             _ => Some(
-                tr("{days} days over the limit, {time} in all")
-                    .replace("{days}", &over_days.to_string())
-                    .replace("{time}", &duration(over_total)),
+                tr_n(
+                    "{days} day over the limit, {time} in all",
+                    "{days} days over the limit, {time} in all",
+                    over_days as u64,
+                )
+                .replace("{days}", &over_days.to_string())
+                .replace("{time}", &duration(over_total)),
             ),
         };
         let summary = match period {
@@ -720,12 +742,23 @@ pub(super) const TEXTS: &[&str] = &[
     "{weekday}, {month} {day}",
     "{month} {first} – {last}",
     "{first_month} {first} – {last_month} {last}",
-    "{month} {year}",
+    "January {year}",
+    "February {year}",
+    "March {year}",
+    "April {year}",
+    "May {year}",
+    "June {year}",
+    "July {year}",
+    "August {year}",
+    "September {year}",
+    "October {year}",
+    "November {year}",
+    "December {year}",
     "{}:00",
     "Total: {}",
     "Total: {used} of {allowed}",
     "No detail by hour for this day.",
-    "1 day over the limit, {} in all",
+    "{days} day over the limit, {time} in all",
     "{days} days over the limit, {time} in all",
     // The 1st of a month in a date ("1er" in French)
     "1",

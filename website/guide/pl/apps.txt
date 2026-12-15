@@ -1,0 +1,116 @@
+title: Aplikacje
+head: Aplikacje · Podręcznik Sterenn OS
+description: Zainstaluj najbardziej znane aplikacje kilkoma kliknięciami, znajdź każdą inną w Sklepie COSMIC, otwieraj ulubione strony jak aplikacje i zastąp swoje programy z Windowsa.
+lead: Firefox, Thunderbird, Pliki i to, co najważniejsze, już są. Na resztę są dwa miejsca: krótki wybór w Centrum sterowania i każda inna aplikacja w Sklepie COSMIC.
+
+## Zainstaluj najbardziej znane aplikacje {#install-apps | Najbardziej znane aplikacje}
+**Zainstaluj aplikacje** to wybór, a nie sklep: dla każdej potrzeby najbardziej znane aplikacje, darmowe, a najczęściej używane oznaczone gwiazdką. Nic nie jest zaznaczone z góry.
+
+1. Otwórz **Centrum sterowania**, potem **Zainstaluj aplikacje**.
+2. Kliknij potrzebę, na przykład **Biuro** albo **Gry**.
+3. Zaznacz aplikacje, które chcesz, odznacz te do usunięcia, potem kliknij **Zastosuj**. Kilka słów pod każdą nazwą mówi, czym jest aplikacja.
+
+!shot install-apps | Zainstaluj aplikacje: dziesięć potrzeb, od Biura po Programowanie, każda z kilkoma nazwami aplikacji, i przycisk otwierający Sklep COSMIC. | Zainstaluj aplikacje w Centrum sterowania.
+
+Aplikacje instalują się w tle i pojawiają się w bibliotece aplikacji. Aplikacja zaznaczona i szara jest dostarczana ze Sterenn OS. Przewodnik Pierwsze kroki proponuje ten sam wybór.
+
+## Znajdź każdą inną aplikację {#store | Inne aplikacje}
+**Sklep COSMIC** ma tysiące innych aplikacji, darmowych, z Flathuba. Aktualizują się same i nie mogą zmienić systemu. Niektóre mogą otwierać twoje pliki: [Do czego ma dostęp każda aplikacja](../privacy/#permissions) mówi, jak to sprawdzić.
+
+1. Otwórz **Sklep COSMIC** w doku.
+2. Wpisz nazwę aplikacji w wyszukiwarce, w lewym górnym rogu, potem ją kliknij.
+3. Kliknij **Zainstaluj**.
+
+!shot store | Sklep COSMIC: kategorie po lewej i polecane aplikacje po prawej. | Sklep COSMIC.
+
+> note: **Na koncie dziecka** instalacja aplikacji prosi o hasło rodzica, a aplikacja pozostaje zablokowana, dopóki rodzic na nią nie zezwoli. Zobacz [Wybierz aplikacje](../parental/#apps).
+
+## Ulubione strony jako aplikacje {#web-apps | Aplikacje webowe}
+WhatsApp, Netflix, Gmail czy każda inna strona może otwierać się we własnym oknie, z własną ikoną wśród twoich aplikacji, jak aplikacja.
+
+1. Otwórz **Centrum sterowania**, potem **Aplikacje webowe** w sekcji **Zainstaluj aplikacje**.
+2. Kliknij **+** obok strony. Inną stronę dodasz, wpisując jej adres pod **Inna strona** i klikając **Dodaj**.
+3. Aby mieć ją też w doku, najpierw włącz **Dodaj też do doku**.
+
+!shot web-apps | Aplikacje webowe: piętnaście znanych stron, każda z przyciskiem +, potem pole do dodania innej strony. | Aplikacje webowe w Centrum sterowania.
+
+Aplikacje webowe otwierają się w Firefoksie: działa w nich jego ochrona przed reklamami i śledzeniem, a także kontrola rodzicielska. Zaloguj się raz w każdej z nich.
+
+## Usuń aplikację {#remove}
+- **Aplikacja z sekcji Zainstaluj aplikacje**: odznacz ją, potem kliknij **Zastosuj**.
+- **Każda inna aplikacja**: w aplikacji **Sklep COSMIC** kliknij **Zainstalowane aplikacje**, potem **Odinstaluj** obok aplikacji.
+
+Twoje dokumenty zostają. Usunięcie aplikacji do gier, takiej jak Steam, zachowuje twoje gry i ich zapisy.
+
+## Twoje programy z Windowsa i Maca {#alternatives | Programy z Windowsa i Maca}
+Programy dla Windowsa (.exe) i Maca się tu nie instalują. Prawie każdy ma darmowy odpowiednik, często już zainstalowany. Inne są w Sklepie COSMIC: wyszukaj ich nazwę.
+
+| Do czego | Na Windowsie lub Macu | Na Sterenn OS | Gdzie |
+| Przeglądanie stron | Edge, Chrome, Safari | **Firefox** | {{Już zainstalowany}} · Chrome, Edge: Zainstaluj aplikacje, *Przeglądarki* |
+| Poczta, kalendarz | Outlook, Mail | **Thunderbird** | {{Już zainstalowany}} |
+| Biuro | Word, Excel, PowerPoint | **LibreOffice** | Zainstaluj aplikacje, *Biuro* |
+| Zdjęcia | Zdjęcia, Paint | **Przeglądarka obrazów, Pinta** | {{Już zainstalowane}} |
+| Obróbka zdjęć, rysowanie | Photoshop, Illustrator | **GIMP, Inkscape, Krita** | Zainstaluj aplikacje, *Grafika i zdjęcia* |
+| Wideo | Premiere, iMovie, OBS | **Kdenlive, OBS Studio** | Zainstaluj aplikacje, *Wideo i streaming* |
+| Muzyka, filmy | Spotify, VLC | **Spotify, VLC**, odtwarzacz multimediów | Sklep COSMIC · odtwarzacz multimediów: {{już zainstalowany}} |
+| Rozmowy, czat | Teams, Zoom, Discord | **Te same aplikacje** | Zainstaluj aplikacje, *Poczta, czat i rozmowy wideo*, i *Gry* dla Discorda · Teams: Sklep COSMIC |
+| Gry | Steam, Epic, GOG | **Steam, Heroic** | Zainstaluj aplikacje, *Gry* |
+| Pliki, archiwa .zip | Eksplorator, Finder, 7-Zip | **Pliki** | {{Już zainstalowane}} |
+| Ustawienia | Panel sterowania | **Ustawienia** | {{Już zainstalowane}} |
+| Menedżer zadań | Menedżer zadań | **COSMIC Monitor** | {{Już zainstalowany}} |
+| Aktualizacje | Windows Update | **Aktualizacje** | {{Już zainstalowane}} |
+| Kopie zapasowe | Historia plików, Time Machine | **Kopie zapasowe** | {{Już zainstalowane}} |
+| Hasła | 1Password, LastPass, pęk kluczy iCloud | **Bitwarden, Secrets, KeePassXC** | Zainstaluj aplikacje, *Hasła* |
+
+Program dla Windowsa bez odpowiednika? **Bottles**, w sekcji **Zainstaluj aplikacje**, *Gry*, uruchamia niektóre z nich. Gry z oprogramowaniem antycheatowym i programy Adobe zwykle nie działają.
+
+## Pobrany program {#downloaded | Pobrany program}
+- **AppImage** (plik z końcówką .AppImage): otwórz go. **Gear Lever** dodaje go do twoich aplikacji i dba o jego aktualizacje.
+- **Plik .exe**: zobacz [Twoje programy z Windowsa i Maca](#alternatives).
+- **Pakiet .deb lub .rpm**: nie instaluje się na Sterenn OS. Najpierw poszukaj aplikacji w Sklepie COSMIC.
+
+Na koncie dziecka pobrane programy się nie uruchamiają.
+
+## Gry {#games}
+W sekcji **Zainstaluj aplikacje** kategoria **Gry** proponuje polecane Steam i Heroic (do Epic Games, GOG i Amazon), potem Lutris, GeForce NOW, Bottles, ProtonPlus, RetroArch, Prism Launcher (do Minecrafta) i Discord. Większość gier z Windowsa na Steamie działa bez zmian: Steam się tym zajmuje. Gry z oprogramowaniem antycheatowym mogą nie działać: najpierw sprawdź je w [ProtonDB](https://www.protondb.com/).
+
+**GeForce NOW** uruchamia gry na serwerach NVIDIA i pokazuje je na twoim ekranie: wystarczy skromny komputer i dobre łącze internetowe, a Fortnite tam działa. Potrzebne jest konto NVIDIA, darmowe z reklamami i kolejkami albo płatne. Aplikacja pochodzi z własnego repozytorium aplikacji NVIDIA, dodawanego i usuwanego razem z nią.
+
+!shot games | Zainstaluj aplikacje, Gry: link z powrotem do Zainstaluj aplikacje nad tytułem, Steam i Heroic z gwiazdką i właśnie zaznaczone, inne aplikacje do gier, potem Zastosuj z tym, co zainstaluje. | Gry w sekcji Zainstaluj aplikacje.
+
+Kontroler do gier podłączony przez USB albo sparowany przez Bluetooth działa od razu w większości gier.
+
+::: expert
+Narzędzia wiersza poleceń instaluje się przez Homebrew, a pakiety z innej dystrybucji Linuksa działają w kontenerze z Distroboksem: zobacz [Dla doświadczonych](../advanced/#homebrew).
+:::
+
+## Niebo dziś wieczorem {#tonights-sky | Niebo dziś wieczorem}
+**Niebo dziś wieczorem**, w bibliotece aplikacji, pokazuje, co widać dziś wieczorem z twojej miejscowości: Księżyc, planety, jasne gwiazdy i gwiazdozbiory, w każdą stronę świata, godzina po godzinie. Pod mapą są trzy rzeczy do wypatrzenia dziś wieczorem: **Pokaż** obraca mapę w stronę jednej z nich.
+
+- Po powrocie z zewnątrz **Zobaczone** wpisuje ją do twojego notatnika: **Notatnik** pokazuje, co kto w rodzinie już widział.
+- Miejscowość wynika ze strefy czasowej komputera: zmień ją w oknie **Ustawienia…**. Niebo jest liczone na komputerze i nic nie jest wysyłane.
+- W wyjątkowy wieczór, gdy spadają gwiazdy albo Księżyc jest blisko planety, dostajesz powiadomienie. Aby je wyłączyć, wyłącz **Powiadamiaj mnie w szczególne wieczory** w oknie **Ustawienia…**.
+
+## Kapsuła dnia {#capsule | Kapsuła dnia}
+**Kapsuła dnia**, w bibliotece aplikacji, daje zdjęcie kosmosu na każdy dzień, w którym się logujesz, z dwoma zdaniami, które dziecko może przeczytać: Ziemia widziana z góry, planety, mgławice i galaktyki, rakiety i ludzie, którzy nimi latają. Każde zostaje w albumie **Mój album**, w sumie sześćdziesiąt.
+
+- **Ustaw jako tapetę** kładzie zdjęcie na pulpicie.
+- Na koncie dziecka powiadomienie mówi, kiedy pojawiła się nowa kapsuła. Włącz albo wyłącz **Powiadom mnie, gdy pojawi się nowa kapsuła** w oknie **Ustawienia…**.
+- Zdjęcia są dostarczane ze Sterenn OS, więc nic nie jest pobierane. Pochodzą od NASA i ESA, każde z podpisem autora.
+- Aby zrezygnować z Nieba dziś wieczorem albo z Kapsuły dnia, otwórz **Własne aplikacje Sterenn** na końcu sekcji **Zainstaluj aplikacje** w Centrum sterowania. Twój notatnik i album zostają.
+
+## Pobieranie dużych plików {#downloads | Pobrane}
+Aplikacja **Pobrane**, w bibliotece aplikacji, pobiera do folderu Pobrane pliki z linków, które jej podasz, i prowadzi listę wszystkiego, co zostało pobrane, uporządkowaną według rodzaju i dnia. Pobieranie przerwane przez sieć czeka na połączenie i wznawia się od miejsca, w którym się zatrzymało, nawet następnego dnia.
+
+1. Skopiuj link do pliku na jego stronie.
+2. Otwórz aplikację **Pobrane**, kliknij **Dodaj linki…**, wklej link, a potem kliknij **Pobierz**. Możesz wkleić kilka linków, po jednym w wierszu.
+
+- Duży plik pobiera się w kilku częściach naraz, tylu, na ile pozwala jego strona: często szybciej. Dwa duże pliki pobierają się naraz, a pozostałe czekają na swoją kolej.
+- Opcja **Pobierz jako pierwsze** w menu wiersza przesuwa go przed pozostałe.
+- Opcja **Zostaw miejsce dla innych** w sekcji **Ustawienia** sprawia, że rozmowy i gry działają płynnie, gdy pobierają się pliki.
+- Rodzic może wyłączyć aplikację **Pobrane** dla dziecka w Kontroli rodzicielskiej, tak jak każdą aplikację.
+
+related:
+- [Instalowanie aplikacji na koncie dziecka](../parental/#apps)
+- [Czcionki Microsoft do dokumentów z Windowsa](../look/#fonts)
+- [Do czego ma dostęp każda aplikacja](../privacy/#permissions)

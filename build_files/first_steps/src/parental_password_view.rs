@@ -5,6 +5,7 @@
 // checks it, with the same tries as the code (parental_code_check.rs).
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_code_view::{Check, CodeMessage, error_caption, now_unix};
 use std::ffi::{c_int, c_ulong};
 
@@ -138,11 +139,12 @@ impl App {
                 tr("Too many tries. A new try is possible at {}."),
                 &self.code.wait_clock,
             )),
-            (Some(Check::Wrong(1)), _) => {
-                error_caption(tr("Wrong password. 1 try left.").to_owned())
-            }
             (Some(Check::Wrong(tries)), _) => error_caption(fill(
-                tr("Wrong password. {} tries left."),
+                tr_n(
+                    "Wrong password. {} try left.",
+                    "Wrong password. {} tries left.",
+                    u64::from(*tries),
+                ),
                 &tries.to_string(),
             )),
             // The code is the safer way: the password is typed in a window
@@ -226,7 +228,7 @@ pub(super) const TEXTS: &[&str] = &[
     "The parent chosen types their password.",
     "On a child’s account, the parental code is safer.",
     "{} types their password.",
-    "Wrong password. 1 try left.",
+    "Wrong password. {} try left.",
     "Wrong password. {} tries left.",
     "Too many tries. A new try is possible at {}.",
 ];

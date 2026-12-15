@@ -90,7 +90,7 @@ dnf install -y \
 # offline. The other first-boot apps still come from Flathub at the first
 # boot. The live session uses them too: Firefox is its browser, with the
 # installed system's defaults (sterenn-firefox.conf links them at boot).
-# Translations for the site's six languages; flatpak adds the system's own
+# Translations for the site's languages; flatpak adds the system's own
 # at the next update.
 DOCK=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 dock_flatpaks=()
@@ -100,7 +100,7 @@ for app in $(grep -o '"[^"]*"' "${DOCK}" | tr -d '"'); do
     fi
 done
 (( ${#dock_flatpaks[@]} > 0 )) || { echo "No flatpak found in the dock (${DOCK})" >&2; exit 1; }
-flatpak config --system --set languages 'en;fr;de;es;it;pt'
+flatpak config --system --set languages 'en;fr;de;es;it;nl;pl;pt'
 flatpak install --system --noninteractive --assumeyes flathub "${dock_flatpaks[@]}"
 flatpak config --system --unset languages
 for app in "${dock_flatpaks[@]}"; do

@@ -11,7 +11,7 @@
 // why. Blocking functions: called off the window's thread.
 
 use crate::devtools;
-use crate::i18n::{fill, tr};
+use crate::i18n::{fill, tr, tr_n};
 #[path = "transfer_shortcuts.rs"]
 mod shortcuts;
 use crate::system;
@@ -51,13 +51,17 @@ pub const TEXTS: &[&str] = &[
     "Restored",
     "Close",
     "Your own wallpaper is not in the file: copy the picture, then choose it in Settings.",
+    "{} shortcut starts a program: for safety, add it again in Settings.",
     "{} shortcuts start a program: for safety, add them again in Settings.",
     "One shortcut starts a program: for safety, add it again in Settings.",
     "One shortcut was left out: it could end the session or get in the way of typing.",
+    "{} shortcut was left out: it could end the session or get in the way of typing.",
     "{} shortcuts were left out: they could end the session or get in the way of typing.",
     "One setting unknown to this version of Sterenn OS was left out.",
+    "{} setting unknown to this version of Sterenn OS was left out.",
     "{} settings unknown to this version of Sterenn OS were left out.",
     "One app name was not valid and was left out.",
+    "{} app name was not valid and was left out.",
     "{} app names were not valid and were left out.",
     "The apps could not be installed.",
     "A copy of your previous settings is in {}.",
@@ -622,7 +626,11 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
             tr("One shortcut starts a program: for safety, add it again in Settings.").to_owned(),
         ),
         n => lines.push(fill(
-            tr("{} shortcuts start a program: for safety, add them again in Settings."),
+            tr_n(
+                "{} shortcut starts a program: for safety, add it again in Settings.",
+                "{} shortcuts start a program: for safety, add them again in Settings.",
+                n as u64,
+            ),
             &n.to_string(),
         )),
     }
@@ -633,7 +641,11 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
                 .to_owned(),
         ),
         n => lines.push(fill(
-            tr("{} shortcuts were left out: they could end the session or get in the way of typing."),
+            tr_n(
+                "{} shortcut was left out: it could end the session or get in the way of typing.",
+                "{} shortcuts were left out: they could end the session or get in the way of typing.",
+                n as u64,
+            ),
             &n.to_string(),
         )),
     }
@@ -642,7 +654,11 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
         1 => lines
             .push(tr("One setting unknown to this version of Sterenn OS was left out.").to_owned()),
         n => lines.push(fill(
-            tr("{} settings unknown to this version of Sterenn OS were left out."),
+            tr_n(
+                "{} setting unknown to this version of Sterenn OS was left out.",
+                "{} settings unknown to this version of Sterenn OS were left out.",
+                n as u64,
+            ),
             &n.to_string(),
         )),
     }
@@ -650,7 +666,11 @@ pub fn left_out(restore: &Restore, report: &Report) -> Vec<String> {
         0 => {}
         1 => lines.push(tr("One app name was not valid and was left out.").to_owned()),
         n => lines.push(fill(
-            tr("{} app names were not valid and were left out."),
+            tr_n(
+                "{} app name was not valid and was left out.",
+                "{} app names were not valid and were left out.",
+                n as u64,
+            ),
             &n.to_string(),
         )),
     }

@@ -1,0 +1,305 @@
+# Input Remapper's texts in Polish, which it has no translation for (version 2.2.1).
+# Merged into the app's translation at build time: see apply.py.
+# SPDX-License-Identifier: GPL-3.0-or-later (the license of Input Remapper)
+msgid ""
+msgstr ""
+"Project-Id-Version: input-remapper\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "\nIf you mean to create a key or macro mapping go to the advanced input configuration and set a \"Trigger Threshold\" for "
+msgstr "\nJeśli chcesz utworzyć przypisanie klawisza lub makra, przejdź do zaawansowanej konfiguracji wejścia i ustaw „Próg wyzwalania” dla "
+
+msgid "\nIf you mean to create an analog axis mapping go to the advanced input configuration and set an input to \"Use as Analog\"."
+msgstr "\nJeśli chcesz utworzyć przypisanie osi analogowej, przejdź do zaawansowanej konfiguracji wejścia i ustaw wejście na „Użyj jako analogowe”."
+
+msgid "\nThe input \"{}\" will be used as analog input."
+msgstr "\nWejście „{}” będzie używane jako wejście analogowe."
+
+msgid "\nThis will remove \"{}\" from the text input!"
+msgstr "\nTo usunie „{}” z pola tekstowego!"
+
+msgid "\nYou need to record an analog input."
+msgstr "\nMusisz nagrać wejście analogowe."
+
+msgid " (recording ...)"
+msgstr " (nagrywanie…)"
+
+msgid "%d Mapping errors at \"%s\", hover for info"
+msgstr "Błędy przypisań (%d) przy „%s”, najedź kursorem, aby zobaczyć szczegóły"
+
+msgid ", CTRL + DEL to stop"
+msgstr ", Ctrl + Del, aby zatrzymać"
+
+msgid "About"
+msgstr "O programie"
+
+msgid "Activate this to load the preset next time the device connects, or when the user logs in"
+msgstr "Włącz, aby wczytać profil przy następnym podłączeniu urządzenia lub po zalogowaniu użytkownika"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "Add a mapping first"
+msgstr "Najpierw dodaj przypisanie"
+
+msgid "Advanced"
+msgstr "Zaawansowane"
+
+msgid "Analog Axis"
+msgstr "Oś analogowa"
+
+msgid "Applied preset %s"
+msgstr "Zastosowano profil %s"
+
+msgid "Apply"
+msgstr "Zastosuj"
+
+msgid "Are you sure you want to delete the preset \"%s\"?"
+msgstr "Czy na pewno usunąć profil „%s”?"
+
+msgid "Are you sure you want to delete this mapping?"
+msgstr "Czy na pewno usunąć to przypisanie?"
+
+msgid "Autoload"
+msgstr "Wczytuj automatycznie"
+
+msgid "Available output axes are affected by the Target setting."
+msgstr "Dostępne osie wyjściowe zależą od opcji „Cel”."
+
+msgid "Cannot apply empty preset file"
+msgstr "Nie można zastosować pustego pliku profilu"
+
+msgid "Change Mapping Name"
+msgstr "Zmień nazwę przypisania"
+
+msgid "Copy"
+msgstr "Kopiuj"
+
+msgid "Create a new preset"
+msgstr "Utwórz nowy profil"
+
+msgid "Deadzone"
+msgstr "Martwa strefa"
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "Delete this entry"
+msgstr "Usuń ten wpis"
+
+msgid "Delete this preset"
+msgstr "Usuń ten profil"
+
+msgid "Device Name"
+msgstr "Nazwa urządzenia"
+
+msgid "Devices"
+msgstr "Urządzenia"
+
+msgid "Duplicate this preset"
+msgstr "Powiel ten profil"
+
+msgid "Editor"
+msgstr "Edytor"
+
+msgid "Empty Mapping"
+msgstr "Puste przypisanie"
+
+msgid "Enter your output here"
+msgstr "Wpisz tutaj wyjście"
+
+msgid "Event Specific"
+msgstr "Zależne od zdarzenia"
+
+msgid "Expo"
+msgstr "Expo"
+
+msgid "Failed to apply preset %s"
+msgstr "Nie udało się zastosować profilu %s"
+
+msgid "Gain"
+msgstr "Wzmocnienie"
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Help"
+msgstr "Pomoc"
+
+msgid "Input"
+msgstr "Wejście"
+
+msgid "Input Remapper"
+msgstr "Input Remapper"
+
+msgid "Input cutoff"
+msgstr "Odcięcie wejścia"
+
+msgid "Key or Macro"
+msgstr "Klawisz lub makro"
+
+msgid "Map this input to an Analog Axis"
+msgstr "Przypisz to wejście do osi analogowej"
+
+msgid "New"
+msgstr "Nowe"
+
+msgid "No Axis"
+msgstr "Brak osi"
+
+msgid "Output"
+msgstr "Wyjście"
+
+msgid "Output axis"
+msgstr "Oś wyjściowa"
+
+msgid "Permission denied!"
+msgstr "Brak uprawnień!"
+
+msgid "Preset Name"
+msgstr "Nazwa profilu"
+
+msgid "Presets"
+msgstr "Profile"
+
+msgid "Record"
+msgstr "Nagraj"
+
+msgid "Record a button of your device that should be remapped"
+msgstr "Nagraj przycisk urządzenia, który ma dostać nowe przypisanie"
+
+msgid "Record input first"
+msgstr "Najpierw nagraj wejście"
+
+msgid "Record the input first"
+msgstr "Najpierw nagraj to wejście"
+
+msgid "Release all inputs which are part of the combination before the mapping is injected"
+msgstr "Puść wszystkie wejścia kombinacji, zanim przypisanie zostanie wstrzyknięte"
+
+msgid "Release input"
+msgstr "Puszczanie wejść"
+
+msgid "Release timeout"
+msgstr "Czas na puszczenie"
+
+msgid "Remove the Analog Output Axis when specifying a macro or key output"
+msgstr "Usuń analogową oś wyjściową przy ustawianiu wyjścia makra lub klawisza"
+
+msgid "Remove the macro or key from the macro input field when specifying an analog output"
+msgstr "Usuń makro lub klawisz z pola makra przy ustawianiu wyjścia analogowego"
+
+msgid "Remove this input"
+msgstr "Usuń to wejście"
+
+msgid "Rename"
+msgstr "Zmień nazwę"
+
+msgid "Save the entered name"
+msgstr "Zapisz wpisaną nazwę"
+
+msgid "See <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/usage.md\">usage.md</a> online on github for comprehensive information.\n\nA \"key + key + ... + key\" syntax can be used to trigger key combinations. For example \"Control_L + a\".\n\nWriting \"disable\" as a mapping disables a key.\n\nMacros allow multiple characters to be written with a single key-press. Information about programming them is available online on github. See <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/macros.md\">macros.md</a> and <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/examples.md\">examples.md</a>"
+msgstr "Wyczerpujące informacje znajdziesz w pliku <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/usage.md\">usage.md</a> w serwisie GitHub.\n\nSkładnia „klawisz + klawisz + … + klawisz” pozwala wywoływać kombinacje klawiszy. Na przykład „Control_L + a”.\n\nWpisanie „disable” jako przypisania wyłącza klawisz.\n\nMakra pozwalają wpisać wiele znaków jednym naciśnięciem klawisza. Jak je programować, opisano w serwisie GitHub. Zobacz <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/macros.md\">macros.md</a> i <a href=\"https://github.com/sezanzeb/input-remapper/blob/HEAD/readme/examples.md\">examples.md</a>"
+
+msgid "Shortcuts"
+msgstr "Skróty klawiszowe"
+
+msgid "Shortcuts only work while keys are not being recorded and the gui is in focus."
+msgstr "Skróty działają tylko wtedy, gdy klawisze nie są nagrywane, a okno jest aktywne."
+
+msgid "Start injecting. Don't hold down any keys while the injection starts"
+msgstr "Rozpocznij wstrzykiwanie. Nie przytrzymuj żadnych klawiszy, gdy wstrzykiwanie się uruchamia"
+
+msgid "Starting injection..."
+msgstr "Uruchamianie wstrzykiwania…"
+
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+msgid "Stopped the injection"
+msgstr "Zatrzymano wstrzykiwanie"
+
+msgid "Stops the Injection for the selected device,\ngives your keys their original function back\nShortcut: ctrl + del"
+msgstr "Zatrzymuje wstrzykiwanie dla wybranego urządzenia,\nklawisze odzyskują swoje pierwotne działanie\nSkrót: Ctrl + Del"
+
+msgid "Target"
+msgstr "Cel"
+
+msgid "The Speed at which the Input is considered at maximum.\nOnly relevant when mapping relative inputs (e.g. mouse) to absolute outputs (e.g. gamepad)"
+msgstr "Prędkość, przy której wejście uznaje się za maksymalne.\nMa znaczenie tylko przy przypisywaniu wejść względnych (np. mysz) do wyjść bezwzględnych (np. gamepad)"
+
+msgid "The input specifies a key or macro input, but no macro or key is programmed."
+msgstr "Wejście wskazuje klawisz lub makro, ale nie zaprogramowano żadnego makra ani klawisza."
+
+msgid "The input specifies an analog axis, but no output axis is selected."
+msgstr "Wejście wskazuje oś analogową, ale nie wybrano osi wyjściowej."
+
+msgid "The type of device this mapping is emulating."
+msgstr "Rodzaj urządzenia, które emuluje to przypisanie."
+
+msgid "Trigger threshold"
+msgstr "Próg wyzwalania"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Usage"
+msgstr "Użycie"
+
+msgid "Use \"Stop\" to stop before editing"
+msgstr "Użyj „Zatrzymaj”, zanim zaczniesz edytować"
+
+msgid "Use as analog"
+msgstr "Użyj jako analogowe"
+
+msgid "Version unknown"
+msgstr "Nieznana wersja"
+
+msgid "What should be written. For example KEY_A"
+msgstr "Co ma zostać wpisane. Na przykład KEY_A"
+
+msgid "You are about to change the mapping to analog."
+msgstr "Przypisanie zmieni się na analogowe."
+
+msgid "You can copy this text into the output"
+msgstr "Możesz skopiować ten tekst do wyjścia"
+
+msgid "You can find more information and report bugs at\n<a href=\"https://github.com/sezanzeb/input-remapper\">https://github.com/sezanzeb/input-remapper</a>"
+msgstr "Więcej informacji i zgłaszanie błędów:\n<a href=\"https://github.com/sezanzeb/input-remapper\">https://github.com/sezanzeb/input-remapper</a>"
+
+msgid "You need to add mappings first"
+msgstr "Najpierw dodaj przypisania"
+
+msgid "Your system might reinterpret combinations with those after they are injected, and by doing so break them."
+msgstr "System może po wstrzyknięciu inaczej zinterpretować kombinacje z tymi klawiszami i przez to je zepsuć."
+
+msgid "closes the application"
+msgstr "zamyka aplikację"
+
+msgid "ctrl + del"
+msgstr "Ctrl + Del"
+
+msgid "ctrl + q"
+msgstr "Ctrl + Q"
+
+msgid "ctrl + r"
+msgstr "Ctrl + R"
+
+msgid "ctrl, alt and shift may not combine properly"
+msgstr "Ctrl, Alt i Shift mogą nie łączyć się poprawnie"
+
+msgid "new preset"
+msgstr "nowy profil"
+
+msgid "no input configured"
+msgstr "brak skonfigurowanego wejścia"
+
+msgid "refreshes the device list"
+msgstr "odświeża listę urządzeń"
+
+msgid "stops the injection"
+msgstr "zatrzymuje wstrzykiwanie"

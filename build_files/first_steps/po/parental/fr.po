@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "Parental controls"
 msgstr "Contrôle parental"
@@ -409,8 +410,10 @@ msgstr "Aucune. Pour un site que le filtre bloque à tort."
 msgid "One site, even if the filter blocks it"
 msgstr "Un site, même si le filtre le bloque"
 
-msgid "{} sites, even if the filter blocks them"
-msgstr "{} sites, même si le filtre les bloque"
+msgid "{} site, even if the filter blocks it"
+msgid_plural "{} sites, even if the filter blocks them"
+msgstr[0] "{} site, même si le filtre le bloque"
+msgstr[1] "{} sites, même si le filtre les bloque"
 
 msgid "Sites blocked for {}"
 msgstr "Sites bloqués pour {}"
@@ -481,8 +484,10 @@ msgstr "{allowed} autorisées sur {total}"
 msgid "One application found"
 msgstr "Une application trouvée"
 
-msgid "{} applications found"
-msgstr "{} applications trouvées"
+msgid "{} application found"
+msgid_plural "{} applications found"
+msgstr[0] "{} application trouvée"
+msgstr[1] "{} applications trouvées"
 
 msgid "One application allowed"
 msgstr "Une application autorisée"
@@ -490,11 +495,15 @@ msgstr "Une application autorisée"
 msgid "One application blocked"
 msgstr "Une application bloquée"
 
-msgid "{} applications allowed"
-msgstr "{} applications autorisées"
+msgid "{} application allowed"
+msgid_plural "{} applications allowed"
+msgstr[0] "{} application autorisée"
+msgstr[1] "{} applications autorisées"
 
-msgid "{} applications blocked"
-msgstr "{} applications bloquées"
+msgid "{} application blocked"
+msgid_plural "{} applications blocked"
+msgstr[0] "{} application bloquée"
+msgstr[1] "{} applications bloquées"
 
 msgid "Today"
 msgstr "Aujourd’hui"
@@ -631,8 +640,41 @@ msgstr "Du {first} au {last} {month}"
 msgid "{first_month} {first} – {last_month} {last}"
 msgstr "Du {first} {first_month} au {last} {last_month}"
 
-msgid "{month} {year}"
-msgstr "{month} {year}"
+msgid "January {year}"
+msgstr "janvier {year}"
+
+msgid "February {year}"
+msgstr "février {year}"
+
+msgid "March {year}"
+msgstr "mars {year}"
+
+msgid "April {year}"
+msgstr "avril {year}"
+
+msgid "May {year}"
+msgstr "mai {year}"
+
+msgid "June {year}"
+msgstr "juin {year}"
+
+msgid "July {year}"
+msgstr "juillet {year}"
+
+msgid "August {year}"
+msgstr "août {year}"
+
+msgid "September {year}"
+msgstr "septembre {year}"
+
+msgid "October {year}"
+msgstr "octobre {year}"
+
+msgid "November {year}"
+msgstr "novembre {year}"
+
+msgid "December {year}"
+msgstr "décembre {year}"
 
 msgid "{}:00"
 msgstr "{} h"
@@ -987,11 +1029,10 @@ msgstr "Ta session reste ouverte"
 msgid "Your screen time ends at {}"
 msgstr "Ton temps d’écran se termine à {}"
 
-msgid "1 day over the limit, {} in all"
-msgstr "1 jour au-dessus de la limite, {} en tout"
-
-msgid "{days} days over the limit, {time} in all"
-msgstr "{days} jours au-dessus de la limite, {time} en tout"
+msgid "{days} day over the limit, {time} in all"
+msgid_plural "{days} days over the limit, {time} in all"
+msgstr[0] "{days} jour au-dessus de la limite, {time} en tout"
+msgstr[1] "{days} jours au-dessus de la limite, {time} en tout"
 
 # The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
 msgid "Parental code"
@@ -1065,11 +1106,10 @@ msgstr "Un parent tape son code."
 msgid "Confirm"
 msgstr "Confirmer"
 
-msgid "Wrong code. 1 try left."
-msgstr "Code incorrect. Encore 1 essai."
-
-msgid "Wrong code. {} tries left."
-msgstr "Code incorrect. Encore {} essais."
+msgid "Wrong code. {} try left."
+msgid_plural "Wrong code. {} tries left."
+msgstr[0] "Code incorrect. Encore {} essai."
+msgstr[1] "Code incorrect. Encore {} essais."
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr "Trop d’essais. Nouveau code possible à {}."
@@ -1086,11 +1126,10 @@ msgstr "Le parent choisi tape son mot de passe."
 msgid "{} types their password."
 msgstr "{} tape son mot de passe."
 
-msgid "Wrong password. 1 try left."
-msgstr "Mot de passe incorrect. Encore 1 essai."
-
-msgid "Wrong password. {} tries left."
-msgstr "Mot de passe incorrect. Encore {} essais."
+msgid "Wrong password. {} try left."
+msgid_plural "Wrong password. {} tries left."
+msgstr[0] "Mot de passe incorrect. Encore {} essai."
+msgstr[1] "Mot de passe incorrect. Encore {} essais."
 
 msgid "Too many tries. A new try is possible at {}."
 msgstr "Trop d’essais. Nouvel essai possible à {}."
@@ -1105,11 +1144,10 @@ msgstr "Ce que Sterenn OS a pu vérifier sur cet ordinateur."
 msgid "Everything is in order"
 msgstr "Tout est en ordre"
 
-msgid "1 point to check"
-msgstr "1 point à vérifier"
-
-msgid "{} points to check"
-msgstr "{} points à vérifier"
+msgid "{} point to check"
+msgid_plural "{} points to check"
+msgstr[0] "{} point à vérifier"
+msgstr[1] "{} points à vérifier"
 
 msgid "See the check-up"
 msgstr "Voir le bilan"
@@ -1191,8 +1229,10 @@ msgstr "Dernière copie de vos fichiers : aujourd’hui."
 msgid "Last copy of your files: yesterday."
 msgstr "Dernière copie de vos fichiers : hier."
 
-msgid "Last copy of your files: {} days ago."
-msgstr "Dernière copie de vos fichiers : il y a {} jours."
+msgid "Last copy of your files: {} day ago."
+msgid_plural "Last copy of your files: {} days ago."
+msgstr[0] "Dernière copie de vos fichiers : il y a {} jour."
+msgstr[1] "Dernière copie de vos fichiers : il y a {} jours."
 
 msgid "Wrong parental codes"
 msgstr "Codes parentaux incorrects"
@@ -1222,11 +1262,10 @@ msgstr "Filtre web activé"
 msgid "Web filter off"
 msgstr "Filtre web désactivé"
 
-msgid "1 app allowed"
-msgstr "1 application autorisée"
-
-msgid "{} apps allowed"
-msgstr "{} applications autorisées"
+msgid "{} app allowed"
+msgid_plural "{} apps allowed"
+msgstr[0] "{} application autorisée"
+msgstr[1] "{} applications autorisées"
 
 msgid "Every app"
 msgstr "Toutes les applications"
@@ -1344,8 +1383,10 @@ msgstr "Dernière copie des fichiers de la famille : aujourd’hui."
 msgid "Last copy of the family’s files: yesterday."
 msgstr "Dernière copie des fichiers de la famille : hier."
 
-msgid "Last copy of the family’s files: {} days ago."
-msgstr "Dernière copie des fichiers de la famille : il y a {} jours."
+msgid "Last copy of the family’s files: {} day ago."
+msgid_plural "Last copy of the family’s files: {} days ago."
+msgstr[0] "Dernière copie des fichiers de la famille : il y a {} jour."
+msgstr[1] "Dernière copie des fichiers de la famille : il y a {} jours."
 
 msgid "The backup copies are damaged."
 msgstr "Les copies de la sauvegarde sont abîmées."
@@ -1414,12 +1455,11 @@ msgstr "Site"
 msgid "Application"
 msgstr "Application"
 
-msgid "then 1 more request"
-msgstr "puis 1 autre demande"
-
 # After a request: how many more wait after it
-msgid "then {} more requests"
-msgstr "puis {} autres demandes"
+msgid "then {} more request"
+msgid_plural "then {} more requests"
+msgstr[0] "puis {} autre demande"
+msgstr[1] "puis {} autres demandes"
 
 msgid "Refuse"
 msgstr "Refuser"
@@ -1485,8 +1525,10 @@ msgstr "Un parent l’a autorisé."
 msgid "A parent said no to {}"
 msgstr "Un parent a dit non pour {}"
 
-msgid "{} requests from your children"
-msgstr "{} demandes de vos enfants"
+msgid "{} request from your children"
+msgid_plural "{} requests from your children"
+msgstr[0] "{} demande de vos enfants"
+msgstr[1] "{} demandes de vos enfants"
 
 msgid "They wait for your answer in Parental controls."
 msgstr "Elles attendent votre réponse dans le Contrôle parental."

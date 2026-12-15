@@ -1,0 +1,57 @@
+title: Toegankelijkheid
+head: Toegankelijkheid · Handleiding van Sterenn OS
+description: Tekst en vensters groter maken, inzoomen op het scherm, het laten voorlezen, het contrast en de kleuren wijzigen, en de computer alleen met het toetsenbord gebruiken.
+lead: Voor wie minder goed ziet, minder goed hoort of liever het toetsenbord gebruikt: grotere tekst, zoomen, een schermlezer en meer, allemaal inbegrepen.
+
+De instellingen van deze pagina staan in **Instellingen**, **Toegankelijkheid**. De toegankelijkheidsknop in het paneel, het poppetje rechts, zet de meest gebruikte aan en uit.
+
+!shot settings-accessibility | Toegankelijkheid, in Instellingen: schermlezer, vergrootglas, hoog contrast, omgekeerde kleuren, kleurenfilters en mono-audio. | Toegankelijkheid, in Instellingen.
+
+## Alles groter maken {#bigger | Groter}
+**Groot** maakt de tekst, de aanwijzer en de vensters in één keer groter. **Normaal** zet het terug.
+
+1. Open het **Bedieningspaneel** en dan **Maak het van jou**.
+2. Klik naast **Weergave** op **Groot**.
+
+Dezelfde keuze staat op de eerste pagina van de rondleiding Eerste stappen. Op een klein scherm heet de rij **Schermschaal**: klik op **Scherminstellingen**. Voor fijnere stappen open je **Instellingen**, dan **Beeldschermen**, en wijzig je de **Schaal**.
+
+## Inzoomen op het scherm {#zoom | Zoomen}
+- [[Super]] + [[=]] zoomt in en [[Super]] + [[-]] zoomt uit, overal.
+- Of houd [[Super]] ingedrukt en draai aan het muiswiel, zodra **Vergrootglas** dat toestaat in **Instellingen**, **Toegankelijkheid**.
+
+Het ingezoomde beeld volgt de aanwijzer. In **Vergrootglas** kies je hoe het beweegt en hoeveel elke stap inzoomt.
+
+## Het scherm laten voorlezen {#screen-reader | Schermlezer}
+De schermlezer leest voor wat de toetsenbordfocus heeft: knoppen, menu’s, tekst.
+
+- Druk op [[Super]] + [[Alt]] + [[S]] om hem aan of uit te zetten, overal.
+- Of zet **Schermlezer** aan in **Instellingen**, **Toegankelijkheid**.
+
+De eigen apps van Sterenn OS, het Bedieningspaneel, Ouderlijk toezicht en de rondleiding Eerste stappen, worden nog niet voorgelezen: de toolkit waarmee ze gemaakt zijn, geeft wat ze tonen niet door aan de schermlezer. Al hun knoppen, schakelaars en vakjes bereik je met [[Tab]], en [[Enter]] drukt ze in.
+
+## Contrast en kleuren {#contrast | Contrast en kleuren}
+In **Instellingen**, **Toegankelijkheid**:
+
+- **Modus voor hoog contrast** laat tekst en randen beter uitkomen.
+- **Kleuren omkeren** maakt licht donker en donker licht.
+- **Kleurenfilters** helpt kleuren uit elkaar te houden (groen en rood, blauw en geel), of toont alles in grijstinten.
+
+Het donkere thema kun je ook uitzetten voor lichte achtergronden: zie [Donker of licht](../look/#look).
+
+## Horen {#hearing}
+**Stereo audio als mono afspelen**, in **Instellingen**, **Toegankelijkheid**, stuurt al het geluid naar beide oren: handig met één oortje, of als je aan één oor minder goed hoort.
+
+## Alleen het toetsenbord gebruiken {#keyboard | Alleen het toetsenbord}
+Alles kan zonder muis:
+
+- [[Super]] opent de starter: typ de naam van een app of een instelling, en dan [[Enter]].
+- [[Alt]] + [[Tab]] gaat van het ene venster naar het volgende, [[Super]] + pijltoetsen van het ene getegelde venster naar het andere.
+- [[Tab]] gaat in een venster van de ene knop naar de volgende, [[Enter]] drukt hem in.
+- [[Super]] + [[Alt]] + [[Spatie]] opent het snelmenu, en [[Super]] + [[F1]] toont alle sneltoetsen.
+
+Zie [Sneltoetsen](../start/#shortcuts).
+
+related:
+- [Sneltoetsen](../start/#shortcuts)
+- [Beeldschermen](../devices/#displays)
+- [De rondleiding Eerste stappen](../start/#tour)

@@ -12,7 +12,7 @@
 use crate::Tool;
 use crate::common::{Back, Summary, dim_caption, fill, row_title, tool_icon};
 use crate::failure::{self, Failed};
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_n};
 use crate::maintenance::{self, Disk};
 use crate::updates_checked::Health;
 use crate::updates_status::{Summary as System, shown_version};
@@ -52,10 +52,12 @@ pub const TEXTS: &[&str] = &[
     "Automatic updates are off",
     "The version could not be read.",
     "One device has an update.",
+    "{} device has an update.",
     "{} devices have an update.",
     "Not set up yet.",
     "Last backup today.",
     "Last backup yesterday.",
+    "Last backup {} day ago.",
     "Last backup {} days ago.",
     "Backing up…",
     "No copy yet.",
@@ -67,7 +69,7 @@ pub const TEXTS: &[&str] = &[
     "Set up",
     "Open",
     "Version {}",
-    "1 request from your children",
+    "{} request from your children",
     "{} requests from your children",
     "Answer",
 ];
@@ -355,7 +357,11 @@ impl Page {
             Some(1) => return Summary::Warns(tr("One device has an update.").to_owned()),
             Some(devices) => {
                 return Summary::Warns(fill(
-                    tr("{} devices have an update."),
+                    tr_n(
+                        "{} device has an update.",
+                        "{} devices have an update.",
+                        devices as u64,
+                    ),
                     &devices.to_string(),
                 ));
             }
@@ -386,7 +392,11 @@ impl Page {
                 health: Health::NotRecently(checked),
                 ..
             })) => Summary::Says(fill(
-                tr("Not checked for {} days"),
+                tr_n(
+                    "Not checked for {} day",
+                    "Not checked for {} days",
+                    checked.days_ago.unsigned_abs(),
+                ),
                 &checked.days_ago.to_string(),
             )),
             // (technical details shown: with the version's number)
@@ -505,7 +515,10 @@ fn backup_summary(facts: &Facts) -> Summary {
         0 => Summary::Says(tr("Last backup today.").to_owned()),
         1 => Summary::Says(tr("Last backup yesterday.").to_owned()),
         days => {
-            let text = fill(tr("Last backup {} days ago."), &days.to_string());
+            let text = fill(
+                tr_n("Last backup {} day ago.", "Last backup {} days ago.", days),
+                &days.to_string(),
+            );
             if days > BACKUP_DAYS {
                 Summary::Warns(text)
             } else {

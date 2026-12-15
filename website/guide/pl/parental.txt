@@ -1,0 +1,203 @@
+title: Kontrola rodzicielska
+head: Kontrola rodzicielska · Podręcznik Sterenn OS
+description: Dodaj konto dziecka, potem wybierz dla każdego dziecka czas ekranowy na każdy dzień, porę snu, strony i aplikacje. Dawaj więcej czasu i sprawdzaj spędzony czas.
+lead: Proste zasady dla każdego dziecka: jak długo, do której godziny, jakie strony i jakie aplikacje. Komputer sam ich pilnuje, nawet bez internetu.
+
+> note: **Zanim zaczniesz.** Potrzebujesz konta rodzica, czyli konta administratora: konto utworzone przy instalacji Sterenn OS nim jest. Ustaw na nim hasło, którego twoje dzieci nie znają, inaczej mogłyby zmienić własne zasady.
+
+Aby otworzyć **Kontrola rodzicielska**, kliknij jej wiersz na stronie **Twój komputer** w **Centrum sterowania** albo poszukaj jej w bibliotece aplikacji ([[Super]] + [[A]]).
+
+Na każdym innym koncie, dorosłego czy dziecka, Kontrola rodzicielska otwiera się zablokowana: rodzic klika **Odblokuj…** i wpisuje swoje hasło. Po kilku minutach blokuje się znowu.
+
+!shot parental-home | Kontrola rodzicielska: Léa w sekcji Konta dzieci, z dzisiejszym czasem ekranowym oraz jej filtrem stron, aplikacjami i porą snu, potem przycisk dodania dziecka i kod rodzicielski pod pozycją Rodzic: Alex. | Strona główna Kontroli rodzicielskiej.
+
+Pod imieniem każdego dziecka: dzisiejszy czas ekranowy, potem filtr stron, dozwolone aplikacje i dzisiejsza pora snu. To, co wymaga sprawdzenia, pojawia się na górze strony (zobacz [Sprawdź ustawienia rodziny](#checkup)).
+
+## Dodaj konto dziecka {#add-child | Dodaj dziecko}
+Każde dziecko ma własne konto: swoje pliki, swoją tapetę i swoje zasady.
+
+1. W aplikacji **Kontrola rodzicielska** kliknij **Dodaj…** obok pozycji **Dodaj konto dziecka**.
+2. Wpisz imię dziecka i hasło, które zapamięta, wybierz obrazek, potem kliknij **Dalej**.
+3. Przejrzyj zasady, z którymi konto startuje, i zmień, co chcesz: czas ekranowy, porę snu, filtr stron i aplikacje.
+4. Kliknij **Utwórz**, potem potwierdź swoim hasłem, jeśli komputer o nie poprosi.
+
+!shot parental-add-child | Dodaj konto dziecka, krok 1 z 2: imię, hasło i obrazek. | Dodawanie konta dziecka: imię, hasło i obrazek.
+
+!shot parental-add-child-rules | Dodaj konto dziecka, krok 2 z 2: czas ekranowy w dni szkolne i w weekend, pora snu, filtr stron, aplikacje zatwierdzone przez rodzica i aplikacje dla dzieci. | Zasady, z którymi konto startuje.
+
+Konto pojawia się na ekranie logowania, a jego strona się otwiera: każdą zasadę można tam potem zmienić. Pozostawione bez zmian zasady to 2 h dziennie (3 h w sobotę i niedzielę), bez komputera od 20:30 do 07:00 (21:30 w piątek i sobotę), zablokowane nieodpowiednie strony i tylko zwykłe aplikacje. **Aplikacje dla dzieci** proponuje darmowe aplikacje do zainstalowania i dopuszczenia razem z kontem: Scratch, GCompris, Tux Paint, Tux Typing, Tux Math i SuperTuxKart. Zaznacz te, które chcesz: żadna nie jest zaznaczona z góry.
+
+> note: **Konto już istnieje?** W sekcji **Inne konta** kliknij **Ustaw limity** obok niego. Jego strona startuje ze wszystkimi zasadami wyłączonymi: włącz te, które chcesz, łącznie z filtrem stron i pozycją **Aplikacje zatwierdzone przez rodzica**. Aby dodać też dorosłych z domu, zobacz [Konto dla każdej osoby](../family/#accounts).
+
+Dziecko zapomniało hasła? Zobacz [Zmień lub zresetuj hasło](../family/#password).
+
+## Wybierz czas ekranowy na każdy dzień {#screen-time | Czas ekranowy}
+Każdy dzień tygodnia ma własną ilość czasu.
+
+1. W aplikacji **Kontrola rodzicielska** kliknij imię dziecka.
+2. Na karcie **Czas ekranowy** sprawdź, czy **Ogranicz czas ekranowy** jest włączone.
+3. Kliknij dzień albo jeden z przycisków pod dniami: **Dni szkolne**, **Weekend** albo **Cały tydzień**.
+4. Ustaw czas przyciskami **−** i **+** albo go wpisz, na przykład `45` lub `1:20`.
+
+!shot parental-child | Karta Czas ekranowy Léi: 2 h dziennie w dni szkolne, 3 h w środę i w weekend, potem Gdy skończy się czas ekranowy. | Strona dziecka: czas ekranowy na każdy dzień i to, co dzieje się, gdy się skończy.
+
+> note: **Warto wiedzieć.** Liczy się tylko czas przed ekranem: gdy ktoś inny używa komputera albo ekran jest zablokowany, czas staje. Dziecko dostaje ostrzeżenie 10, 5 i 1 minutę przed końcem.
+
+## Ustaw porę snu {#bedtime | Pora snu}
+W nocy sesja dziecka się zamyka, a ekran logowania nie wpuszcza go aż do rana.
+
+1. Na stronie dziecka, na karcie **Pora snu**, włącz **Bez komputera w nocy**.
+2. Ustaw godzinę dla **Przed dniami szkolnymi** (od niedzieli do czwartku) i dla **Piątek i sobota**.
+3. Ustaw godzinę rano w **Do rana, o**.
+
+Dziecko dostaje ostrzeżenie przed zamknięciem sesji, tak jak przy czasie ekranowym. Przypomnij mu, żeby zapisało swoją pracę.
+
+## Wybierz strony {#websites | Strony}
+Karta **Internet** ustala, co dziecko może otwierać, w każdej przeglądarce i każdej aplikacji.
+
+- **Blokuj nieodpowiednie strony** jest włączone od początku: treści dla dorosłych, hazard i złośliwe strony są blokowane, a bezpieczne wyszukiwanie wymuszone.
+- **Blokuj sieci społecznościowe** blokuje TikToka, Instagram, Snapchata, Facebooka, X, Discorda, Reddita i inne, strony i aplikacje.
+- **Inne zablokowane strony** dodaje twoje własne strony. Komunikat mówi dziecku, gdy próbuje otworzyć zablokowaną przez ciebie stronę.
+- **Wyjątki filtra** przepuszczają stronę, którą filtr zablokował przez pomyłkę.
+- **Tylko dozwolone strony**, dla najmłodszych: dziecko otwiera tylko strony z twojej listy, ustawionej w **Dozwolone strony** tuż poniżej. Strony z **Ostatnio zablokowane** trafiają na listę jednym kliknięciem. Gry online, rozmowy wideo i VPN-y nie działają. Komunikat mówi dziecku, gdy strony nie ma na twojej liście.
+
+!shot parental-internet | Karta Internet Léi: Blokuj nieodpowiednie strony jest włączone, potem Blokuj sieci społecznościowe, Inne zablokowane strony, Wyjątki filtra i, dla najmłodszych, Tylko dozwolone strony. | Karta Internet dziecka.
+
+Strona jest blokowana ze wszystkimi swoimi adresami: `youtube.com` blokuje też `m.youtube.com`.
+
+## Wybierz aplikacje {#apps | Aplikacje}
+Gdy **Aplikacje zatwierdzone przez rodzica** jest włączone, dziecko używa tylko zaznaczonych przez ciebie aplikacji. Jest włączone od początku.
+
+1. Na stronie dziecka otwórz kartę **Aplikacje**.
+2. Kliknij **Wybierz…** obok pozycji **Dozwolone aplikacje**.
+3. Zaznacz aplikacje, na które zezwalasz, i odznacz pozostałe. **Zezwól na wszystkie** i **Zablokuj wszystkie** działają szybciej. Aplikacja zostaje na swoim miejscu, dopóki lista nie otworzy się ponownie.
+
+!shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon i Usuń zasady. | Karta Aplikacje dziecka.
+
+Aplikacja zainstalowana później zostaje zablokowana, dopóki jej nie zaznaczysz, a instalacja aplikacji prosi o hasło rodzica. Pobrane programy (AppImage, pliki wykonywalne) i skrypty nie uruchamiają się na koncie dziecka.
+
+Przy niektórych aplikacjach wiek, na przykład 15+, to wiek zalecany przez sklep z aplikacjami (Flathub), na podstawie tego, co aplikacja według swojej deklaracji pokazuje: przemoc, zakupy, czat z nieznajomymi… Opisuje treść aplikacji, a nie to, co pozwala dziecku otworzyć: przeglądarka internetowa nie ma wieku, a otwiera każdą stronę.
+
+!shot parental-apps-list | Aplikacje Léi: Firefox, OpenTTD z 13+ i Thunderbird dozwolone, potem zablokowane. | Aplikacje dziecka, z wiekiem zalecanym przez sklep z aplikacjami.
+
+> warn: **Ważne.** Terminal może uruchamiać polecenia, których zasady nie sprawdzają. Gdy jakiś jest dozwolony, strona ci o tym mówi: kliknij **Zablokuj go**, jeśli dziecko go nie potrzebuje.
+
+Ta sama karta ustawia **Folder Rodzina**: gdy jest wyłączony, dziecko może tylko otwierać pliki, które w nim są. Zobacz [Udostępniaj pliki w folderze Rodzina](../family/#family-folder).
+
+**Połącz telefon**, tuż poniżej, pozwala dziecku połączyć telefon z własnym kontem, przez [Twój telefon](../devices/#phone). Gdy jest wyłączone, zdjęcia z telefonu mogą przyjść tylko przez kabel. Zmiana działa od następnego logowania dziecka.
+
+## Gdy skończy się czas ekranowy {#homework | Koniec czasu}
+Gdy czas ekranowy się wyczerpie, sesja się zamyka. Na stronie dziecka, na karcie **Czas ekranowy**, pozycja **Gdy skończy się czas ekranowy** daje dwa inne wybory:
+
+- **Aplikacje do szkoły**, żeby dało się skończyć lekcje: sesja zostaje otwarta tylko z aplikacjami i stronami do szkoły. Wybierz je w **Aplikacje zawsze dozwolone** (na początek: LibreOffice, GCompris i Scratch) i w **Strony zawsze dozwolone**, na przykład stronę szkoły. Pozostałe aplikacje się zamykają, a dziecko dostaje ostrzeżenie minutę wcześniej.
+- **Tylko ostrzegaj**, dla nastolatków: sesja zostaje otwarta, a dziecko dowiaduje się, że czas się skończył. Czas ponad limit pojawia się na żółto na karcie **Historia**.
+
+!shot parental-time-over | Pozostały czas, otwarty na górze ekranu Toma: 25 min ponad czas, pasek na żółto i Poproś o więcej czasu. | Tylko ostrzegaj, na ekranie dziecka.
+
+W porze snu sesja i tak się zamyka.
+
+## Daj więcej czasu {#more-time | Więcej czasu}
+Dziecko prosi, a rodzic daje czas na komputerze dziecka albo ze swojego konta.
+
+1. Dziecko klika **Poproś o więcej czasu** w pozostałym czasie na górze ekranu.
+2. W oknie **Więcej czasu:** z imieniem dziecka wybierz ilość: **15 min**, **30 min**, **1 h** albo **2 h**, albo **Bez limitu** do końca dnia.
+3. Kliknij **Daj 30 min** (przycisk podaje wybraną ilość), potem wybierz swoje konto i wpisz hasło.
+
+!shot parental-more-time | Więcej czasu: Tom, 30 min wybrane spośród 15 min, 30 min, 1 h, 2 h i Bez limitu, nowa godzina zamknięcia i Daj 30 min. | Okno Więcej czasu na ekranie dziecka.
+
+Gdy dany czas wykracza poza porę snu, **Trzymaj się pory snu** decyduje, czy sesja i tak zamyka się w porze snu.
+
+### Ze swojego konta
+Sesja dziecka jest zamknięta albo nie ma cię obok? W aplikacji **Kontrola rodzicielska** kliknij dziecko, potem **Więcej czasu…** na górze. Te same wybory otwierają się nad stroną dziecka, a ty potwierdzasz hasłem.
+
+### Kodem rodzicielskim
+Aby nie wpisywać hasła przy dziecku, wybierz kod rodzicielski: w aplikacji **Kontrola rodzicielska** kliknij **Wybierz…** obok pozycji **Kod rodzicielski**, pod imionami rodziców, potem dwa razy wpisz od 4 do 6 cyfr. Rodzic wpisuje potem ten kod w oknie dziecka, po **Daj 30 min**. Zapomniany? **Użyj hasła rodzica**, pod polem, prosi zamiast tego o twoje hasło. Kod daje tylko więcej czasu: zmiana zasady nadal wymaga hasła.
+
+!shot parental-code | Kod rodzicielski, by dać Tomowi 30 min: pole na kod, Użyj hasła rodzica, Wstecz i Potwierdź. | Rodzic wpisuje kod na ekranie dziecka.
+
+Po 3 błędnych kodach lub hasłach następna próba musi poczekać, za każdym razem dłużej: 15 min, potem 30 min, aż do doby. Przegląd rodziny pokazuje błędne kody z danego dnia.
+
+Kod zapomniany albo chcesz inny? Kliknij **Zmień…** obok pozycji **Kod rodzicielski** i dwa razy wpisz nowy. **Usuń kod** wraca do samego hasła.
+
+## Gdy dziecko prosi o stronę lub aplikację {#ask | Dziecko prosi}
+Gdy komputer odmawia strony spoza **Dozwolone strony** albo aplikacji, której nie zaznaczono, jego komunikat ma przycisk **Poproś rodzica**. Dziecko go klika: prośba zostaje wysłana, bez hasła.
+
+!shot parental-ask | Tom prosi o stronę: scratch.mit.edu, spoza stron dozwolonych na tym koncie, Prośba wysłana, potem Zamknij i Zezwól na dziś. | Prośba dziecka na jego ekranie.
+
+- Jesteś obok dziecka? W tym samym oknie **Zezwól na dziś** otwiera stronę albo aplikację do północy, kodem rodzicielskim albo twoim hasłem.
+- W przeciwnym razie prośba na ciebie czeka. Na górze aplikacji **Kontrola rodzicielska** karta pokazuje najstarszą: kliknij **Odrzuć** albo **Zezwól…**, potem **Dzisiaj** (do północy) albo **Zawsze** (strona lub aplikacja trafia na listy dziecka). Jej miejsce zajmuje wtedy następna prośba. **Centrum sterowania** też je pokazuje, w wierszu **Kontrola rodzicielska**, a powiadomienie informuje cię o nich przy logowaniu.
+
+!shot parental-requests | Strona główna Kontroli rodzicielskiej: Léa prosi o scratch.mit.edu, z przyciskami Odrzuć i Zezwól…, nad kontami dzieci. | Prośba dziecka na górze Kontroli rodzicielskiej.
+
+Dziecko dowiaduje się o twojej odpowiedzi. **Cofnij**, tuż po **Odrzuć**, przywraca prośbę. Na każde dziecko czeka najwyżej dziesięć próśb, a o odrzuconą stronę nie można poprosić ponownie tego samego dnia. To, na co zezwolono do północy, widać na karcie **Historia**, pod **Dozwolone do północy**.
+
+> note: **Warto wiedzieć.** Poprosić można tylko o to, czego komputer przed chwilą odmówił: nie o stronę zablokowaną przez filtr stron albo przez **Inne zablokowane strony** ani nie o aplikację do zainstalowania.
+
+## Zobacz spędzony czas {#history | Spędzony czas}
+Karta **Historia** przechowuje rok czasu ekranowego.
+
+1. Na stronie dziecka otwórz kartę **Historia**.
+2. Wybierz **Dzień**, **Tydzień** albo **Miesiąc**, potem przechodź strzałkami od jednego okresu do następnego.
+
+!shot parental-history | Karta Historia Léi, według tygodni: słupek na każdy dzień, suma tygodnia i najczęściej używane aplikacje. | Tydzień czasu ekranowego z najczęściej używanymi aplikacjami.
+
+Gdy dziś albo wczoraj dano więcej czasu, **Dano więcej czasu** mówi, ile i kiedy, oraz czy wpisano to na ekranie dziecka (kodem rodzicielskim albo hasłem), czy dano z konta rodzica.
+
+## Sprawdź ustawienia rodziny {#checkup | Przegląd rodziny}
+Na górze strony głównej aplikacji **Kontrola rodzicielska** karta pokazuje, ile punktów trzeba sprawdzić, albo wiersz mówi, że wszystko jest w porządku. Kliknij **Zobacz przegląd**, aby je zobaczyć, najpierw te do sprawdzenia:
+
+- Dwóch administratorów, żeby dało się zmienić zapomniane hasło.
+- Hasło na koncie każdego dorosłego, żeby dziecko nie mogło go otworzyć z ekranu logowania.
+- Usługa, która liczy czas ekranowy i pilnuje zasad: musi działać.
+- Żadnego terminala wśród aplikacji, których dziecko może używać.
+- Działający filtr stron dla każdego dziecka, które go ma.
+- Błędne kody rodzicielskie z danego dnia.
+- Data przestawiona do przodu w ostatnim tygodniu, z wykorzystanym pod nią czasem.
+
+!shot parental-checkup | Przegląd rodziny: punkty do sprawdzenia, każdy ze swoim przyciskiem, potem to, co jest w porządku, i uruchamianie komputera. | Przegląd rodziny.
+
+Każdy punkt do sprawdzenia ma swój przycisk, na przykład **Zablokuj go** dla terminala. Pod nimi strona pokazuje też kopię zapasową rodziny i przypomina, że ustawienie uruchamiania komputera (hasło BIOS, brak rozruchu z USB) należy do ciebie: zobacz [Czego kontrola rodzicielska nie zatrzyma](#limits).
+
+## Co widzi twoje dziecko {#child-view | Co widzi dziecko}
+Zasady nie są dla dziecka niespodzianką: komputer wyjaśnia je prostymi słowami.
+
+- **Własny przewodnik** przy pierwszym logowaniu: dziecko wybiera obrazek i tapetę, poznaje **Twoje zasady** (swój czas, porę snu, jak poprosić o więcej) i swoje aplikacje.
+- **Misje odkrywcy**, w bibliotece aplikacji dziecka: krótkie misje, które uczą prawdziwego pulpitu, na przykład zmiany tapety, zrobienia zrzutu ekranu albo ratowania pliku z kosza. Każda zapala gwiazdę gwiazdozbioru, nowego w każdej edycji Sterenn OS. Na stronie dziecka karta **Aplikacje** pokazuje, ile gwiazd się świeci.
+- **Krążek na panelu**, na górze ekranu, który pustoszeje w miarę upływu czasu. Kliknięcie go pokazuje pozostały czas, godzinę zamknięcia sesji i przycisk **Poproś o więcej czasu**. W ostatnich 10 minutach zmienia kolor i pokazuje pozostałe minuty.
+- **Ostrzeżenia** 10, 5 i 1 minutę przed końcem, żeby zapisać pracę.
+- Komunikat przy każdej odrzuconej stronie lub aplikacji, z przyciskiem **Poproś rodzica**, gdy rodzic może na nią zezwolić (zobacz [Gdy dziecko prosi](#ask)).
+
+!shot child-tour-rules | Twoje zasady w przewodniku dziecka: czas na każdy dzień, krążek na górze ekranu, ostrzeżenia i jak poprosić o więcej czasu. | Strona Twoje zasady w przewodniku dziecka.
+
+!shot parental-warning | Powiadomienie w prawym górnym rogu ekranu: zostało 5 minut, godzina zamknięcia sesji i zapisz swoją pracę. | Ostrzeżenie 5 minut przed końcem.
+
+Gdy czas się skończy albo nadejdzie pora snu, sesja się zamyka, a ekran logowania mówi, kiedy dziecko może wrócić. Przy **Tylko ostrzegaj** sesja zostaje otwarta, a krążek pokazuje czas ponad limit.
+
+## Gdy dziecko dorasta {#grown-up | Dziecko dorasta}
+Dziecko, które dorosło, może zachować swoje konto bez zasad.
+
+1. Na stronie dziecka otwórz kartę **Aplikacje**: **Usuń zasady** to jej ostatni wiersz, pod kontem dziecka.
+2. Kliknij **Usuń…**, przeczytaj, co się zmieni, potem kliknij **Usuń zasady**.
+
+Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikacji do zatwierdzania. Jego zasady, czas ekranowy i historia zostają usunięte. Konto, jego pliki i aplikacje zostają.
+
+## Czego kontrola rodzicielska nie zatrzyma {#limits | Granice}
+Żadna kontrola rodzicielska nie zastąpi rozmowy z dzieckiem. Oto, co obejmuje kontrola rodzicielska Sterenn OS, a czego nie.
+
+- Czas ekranowy, pora snu i dozwolone aplikacje działają bez internetu: komputer sam ich pilnuje. Dziecko nie może zmienić zegara ani strefy czasowej bez hasła rodzica. Jeśli komputer uruchomi się ze spóźnionym zegarem (rozładowana bateria), wykorzystany już czas pozostaje policzony.
+- Filtr odrzuca zwykłe sposoby obejścia: inne serwery DNS, szyfrowany DNS do najbardziej znanych publicznych resolwerów i VPN-y, które dziecko by dodało. Jeśli filtr nie odpowiada, otwierają się tylko wyjątki filtra.
+- Aplikacja, która ukrywa swój ruch jako zwykłe przeglądanie stron, jak Tor Browser albo rozszerzenie VPN do przeglądarki, przechodzi przez filtr. **Tylko dozwolone strony** zatrzymuje jedno i drugie. **Aplikacje zatwierdzone przez rodzica** nie pozwala uruchomić Tor Browser, ale nie blokuje rozszerzenia dodanego do przeglądarki.
+- Dozwolona aplikacja może sama otwierać inne programy: Steam otwiera swoje gry, terminal uruchamia wpisane w nim polecenia. Zezwalaj na takie aplikacje tylko, jeśli to, co otwierają, pasuje do twojego dziecka.
+- Ktoś, kto ma komputer w rękach, może go uruchomić z pendrive’a, z innym systemem.
+- W ustawieniach uruchamiania komputera (BIOS, UEFI) można przestawić datę do przodu: dopóki komputer jest offline, każda nowa data liczy się jako nowy dzień. Gdy komputer wróci do sieci, a jego zegar zostanie ustawiony, przegląd rodziny to pokaże, z czasem wykorzystanym pod tą datą.
+
+> warn: **Żeby zasady działały.** Wybierz hasło rodzica, którego dziecko nie zna: wpisane w sesji dziecka działa tylko na jedną zmianę. Ustaw też hasło w BIOS-ie (UEFI) komputera i wyłącz tam uruchamianie z USB.
+
+::: expert
+Filtr stron używa filtra rodzinnego CleanBrowsing: aby blokować strony, nazwy stron otwieranych na koncie dziecka trafiają do niego zamiast do zwykłego serwera DNS. Zasady każdego dziecka są w `/var/lib/sterenn/parental-rules/`, ich czas ekranowy w `/var/lib/sterenn/parental-controls/`.
+:::
+
+related:
+- [Konto dla każdej osoby](../family/#accounts)
+- [Zmień osobę bez zamykania sesji](../family/#switch-user)
+- [Co Sterenn OS wysyła, a czego nie](../privacy/)

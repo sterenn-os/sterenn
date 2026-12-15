@@ -5,6 +5,7 @@ msgid ""
 msgstr ""
 "Language: fr\n"
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "weekday|Monday"
 msgstr "lundi"
@@ -108,11 +109,10 @@ msgstr "Une image de l’espace chaque jour où tu te connectes."
 msgid "This is your wallpaper."
 msgstr "C’est ton fond d’écran."
 
-msgid "1 capsule out of {total}. A new one each day you sign in."
-msgstr "1 capsule sur {total}. Une nouvelle chaque jour où tu te connectes."
-
-msgid "{count} capsules out of {total}. A new one each day you sign in."
-msgstr "{count} capsules sur {total}. Une nouvelle chaque jour où tu te connectes."
+msgid "{count} capsule out of {total}. A new one each day you sign in."
+msgid_plural "{count} capsules out of {total}. A new one each day you sign in."
+msgstr[0] "{count} capsule sur {total}. Une nouvelle chaque jour où tu te connectes."
+msgstr[1] "{count} capsules sur {total}. Une nouvelle chaque jour où tu te connectes."
 
 msgid "{total} capsules. Your album is complete."
 msgstr "{total} capsules. Ton album est complet."
