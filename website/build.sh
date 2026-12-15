@@ -312,20 +312,9 @@ for page in "${all_pages[@]}"; do
 done
 (( broken == 0 )) || exit 1
 
-# sitemap.xml: every page at its canonical address, named in robots.txt
-{
-  echo '<?xml version="1.0" encoding="UTF-8"?>'
-  echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-  for page in "${all_pages[@]}"; do
-    url="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/${page}" | cut -d '"' -f 4 || true)"
-    if [[ -z "${url}" ]]; then
-      echo "::error::${page}: no canonical address for the sitemap" >&2
-      exit 1
-    fi
-    echo "  <url><loc>${url}</loc></url>"
-  done
-  echo '</urlset>'
-} > "${out}/sitemap.xml"
+# sitemap.xml: every page at its canonical address and the time it last
+# changed (website/sitemap.py), named in robots.txt
+python3 -I "${root}/website/sitemap.py" "${out}" "${all_pages[@]}"
 site="$(grep -m 1 -oE '<link rel="canonical" href="[^"]+"' "${out}/index.html" | cut -d '"' -f 4)"
 printf 'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' "${site}" > "${out}/robots.txt"
 
