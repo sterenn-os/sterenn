@@ -5,6 +5,7 @@
 // are told at login, then as they come.
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_requests::{Answer, Item, Kind, Requests};
 
 /// A "no" is told once the parent's Undo is gone (its toast lasts a few
@@ -173,7 +174,11 @@ pub(super) fn parent() {
                     .replace("{name}", &person(user))
                     .replace("{what}", &label(&asked.item, &apps(&lang))),
                 _ => fill(
-                    tr("{} requests from your children"),
+                    tr_n(
+                        "{} request from your children",
+                        "{} requests from your children",
+                        waiting.len() as u64,
+                    ),
                     &waiting.len().to_string(),
                 ),
             };

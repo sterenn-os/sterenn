@@ -110,15 +110,17 @@ fn free_user_name(name: &str, taken: impl Fn(&str) -> bool) -> String {
     let mut base = String::new();
     for c in name.to_lowercase().chars() {
         let c = match c {
-            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => 'a',
-            'ç' => 'c',
-            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ą' => 'a',
+            'ç' | 'ć' => 'c',
+            'è' | 'é' | 'ê' | 'ë' | 'ę' => 'e',
             'ì' | 'í' | 'î' | 'ï' => 'i',
-            'ñ' => 'n',
+            'ł' => 'l',
+            'ñ' | 'ń' => 'n',
             'ò' | 'ó' | 'ô' | 'õ' | 'ö' => 'o',
             'ù' | 'ú' | 'û' | 'ü' => 'u',
             'ý' | 'ÿ' => 'y',
-            'ß' => 's',
+            'ß' | 'ś' => 's',
+            'ź' | 'ż' => 'z',
             c if c.is_ascii_alphanumeric() => c,
             _ => '-',
         };
@@ -160,6 +162,7 @@ mod tests {
         let user = |name: &str| free_user_name(name, |_| false);
         assert_eq!(user("Léa Martin"), "lea-martin");
         assert_eq!(user("  Zoé  "), "zoe");
+        assert_eq!(user("Łucja Wąż"), "lucja-waz");
         assert_eq!(user("Jean--Luc O'Neil"), "jean-luc-o-neil");
         assert_eq!(user("Strauß"), "straus");
         assert_eq!(user("Ñandú Çelik"), "nandu-celik");

@@ -1,12 +1,11 @@
 # Texts of Control Center (build_files/first_steps/src/tools.rs and its
 # pages: updates_page.rs, maintenance.rs, help.rs).
-# To add a language: copy this file to <language>.po in this folder (pt_BR
-# for a regional variant), fill in every msgstr and add the file to the
-# catalog TOOLS in src/i18n.rs. The image build fails when a text has no
-# translation.
+# To add a language, see CONTRIBUTING.md (Translations). The image build
+# fails when a text has no translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 msgid "Updates"
 msgstr ""
@@ -210,14 +209,15 @@ msgstr ""
 msgid "One of them was removed. Put it back?"
 msgstr ""
 
-msgid "{} of them were removed. Put them back?"
-msgstr ""
+msgid "{} of them was removed. Put it back?"
+msgid_plural "{} of them were removed. Put them back?"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "1 app removed. Put it back?"
-msgstr ""
-
-msgid "{} apps removed. Put them back?"
-msgstr ""
+msgid "{} app removed. Put it back?"
+msgid_plural "{} apps removed. Put them back?"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Reinstall"
 msgstr ""
@@ -306,11 +306,10 @@ msgstr ""
 msgid "Processor and memory"
 msgstr ""
 
-msgid "1 core"
-msgstr ""
-
-msgid "{} cores"
-msgstr ""
+msgid "{} core"
+msgid_plural "{} cores"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "{} GB of memory"
 msgstr ""
@@ -582,8 +581,10 @@ msgstr ""
 msgid "Last backup today."
 msgstr ""
 
-msgid "Last backup {} days ago."
-msgstr ""
+msgid "Last backup {} day ago."
+msgid_plural "Last backup {} days ago."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Almost full: {} free."
 msgstr ""
@@ -591,8 +592,10 @@ msgstr ""
 msgid "One device has an update."
 msgstr ""
 
-msgid "{} devices have an update."
-msgstr ""
+msgid "{} device has an update."
+msgid_plural "{} devices have an update."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Nothing found."
 msgstr ""
@@ -827,8 +830,10 @@ msgstr ""
 msgid "Your own wallpaper is not in the file: copy the picture, then choose it in Settings."
 msgstr ""
 
-msgid "{} shortcuts start a program: for safety, add them again in Settings."
-msgstr ""
+msgid "{} shortcut starts a program: for safety, add it again in Settings."
+msgid_plural "{} shortcuts start a program: for safety, add them again in Settings."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "One shortcut starts a program: for safety, add it again in Settings."
 msgstr ""
@@ -836,20 +841,26 @@ msgstr ""
 msgid "One shortcut was left out: it could end the session or get in the way of typing."
 msgstr ""
 
-msgid "{} shortcuts were left out: they could end the session or get in the way of typing."
-msgstr ""
+msgid "{} shortcut was left out: it could end the session or get in the way of typing."
+msgid_plural "{} shortcuts were left out: they could end the session or get in the way of typing."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "One setting unknown to this version of Sterenn OS was left out."
 msgstr ""
 
-msgid "{} settings unknown to this version of Sterenn OS were left out."
-msgstr ""
+msgid "{} setting unknown to this version of Sterenn OS was left out."
+msgid_plural "{} settings unknown to this version of Sterenn OS were left out."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "One app name was not valid and was left out."
 msgstr ""
 
-msgid "{} app names were not valid and were left out."
-msgstr ""
+msgid "{} app name was not valid and was left out."
+msgid_plural "{} app names were not valid and were left out."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The apps could not be installed."
 msgstr ""
@@ -1113,8 +1124,10 @@ msgstr ""
 msgid "One thing needs your attention."
 msgstr ""
 
-msgid "{} things need your attention."
-msgstr ""
+msgid "{} thing needs your attention."
+msgid_plural "{} things need your attention."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Printers, scanners and the other devices of this computer."
 msgstr ""
@@ -1449,8 +1462,10 @@ msgid "Your files are not protected yet"
 msgstr ""
 
 
-msgid "Your last backup is {} days old"
-msgstr ""
+msgid "Your last backup is {} day old"
+msgid_plural "Your last backup is {} days old"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Plug in the drive your copies go to."
 msgstr ""
@@ -1470,8 +1485,10 @@ msgstr ""
 msgid "An app that comes with Sterenn OS was removed"
 msgstr ""
 
-msgid "{} apps that come with Sterenn OS were removed"
-msgstr ""
+msgid "{} app that comes with Sterenn OS was removed"
+msgid_plural "{} apps that come with Sterenn OS were removed"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Repair puts them back in one click."
 msgstr ""
@@ -2047,8 +2064,10 @@ msgstr ""
 msgid "Update problem"
 msgstr ""
 
-msgid "The last check that went through was {} days ago."
-msgstr ""
+msgid "The last check that went through was {} day ago."
+msgid_plural "The last check that went through was {} days ago."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "This version no longer gets security fixes"
 msgstr ""
@@ -2056,11 +2075,15 @@ msgstr ""
 msgid "Support for this version ended on {}."
 msgstr ""
 
-msgid "No newer version has reached this computer for {} weeks."
-msgstr ""
+msgid "No newer version has reached this computer for {} week."
+msgid_plural "No newer version has reached this computer for {} weeks."
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "Not checked for {} days"
-msgstr ""
+msgid "Not checked for {} day"
+msgid_plural "Not checked for {} days"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The update could not be checked as genuine. Nothing was installed."
 msgstr ""
@@ -2688,8 +2711,10 @@ msgstr ""
 msgid "Last copy yesterday at {}."
 msgstr ""
 
-msgid "Last copy {} days ago."
-msgstr ""
+msgid "Last copy {} day ago."
+msgid_plural "Last copy {} days ago."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Monday"
 msgstr ""
@@ -2966,11 +2991,10 @@ msgstr ""
 
 # The children's requests, on the Parental controls row (tools.rs)
 
-msgid "{} requests from your children"
-msgstr ""
-
-msgid "1 request from your children"
-msgstr ""
+msgid "{} request from your children"
+msgid_plural "{} requests from your children"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Answer"
 msgstr ""
@@ -3164,11 +3188,10 @@ msgstr ""
 msgid "The note"
 msgstr ""
 
-msgid "{} characters left."
-msgstr ""
-
-msgid "1 character left."
-msgstr ""
+msgid "{} character left."
+msgid_plural "{} characters left."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The note stays on the board for a week."
 msgstr ""
@@ -3206,8 +3229,10 @@ msgstr ""
 msgid "A new note from {}."
 msgstr ""
 
-msgid "{} new notes, from {}."
-msgstr ""
+msgid "{} new note, from {}."
+msgid_plural "{} new notes, from {}."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Sterenn’s own apps"
 msgstr ""

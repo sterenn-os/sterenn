@@ -15,7 +15,9 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PO = ROOT / "build_files/first_steps/po"
 GUIDE = ROOT / "website/guide"
-LANGS = {"fr": "fr", "de": "de", "es": "es", "it": "it", "pt-br": "pt_BR"}
+# Each language: its guide folder, its catalogs' name (pt-br: pt_BR)
+LANGS = {code.lower().replace("_", "-"): code
+         for code in (PO / "LINGUAS").read_text().split() if not code.startswith("#")}
 CATALOGS = ["{}.po", "tools/{}.po", "parental/{}.po", "sky/{}.po", "capsule/{}.po"]
 TEMPLATES = ["sterenn-tour.pot", "tools/sterenn-tools.pot", "parental/sterenn-parental-controls.pot",
              "sky/sterenn-sky.pot", "capsule/sterenn-capsule.pot"]

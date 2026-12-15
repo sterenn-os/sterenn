@@ -3,6 +3,7 @@
 // code; the other adults' accounts, to set limits on.
 
 use super::*;
+use crate::i18n::tr_n;
 use parental_checkup::names;
 
 impl App {
@@ -228,10 +229,10 @@ impl App {
                     .count(),
                 None => rules.allowed_apps.len(),
             };
-            match allowed {
-                1 => tr("1 app allowed").to_owned(),
-                count => fill(tr("{} apps allowed"), &count.to_string()),
-            }
+            fill(
+                tr_n("{} app allowed", "{} apps allowed", allowed as u64),
+                &allowed.to_string(),
+            )
         } else {
             tr("Every app").to_owned()
         });

@@ -9,7 +9,7 @@
 // sterenn-tools --board-notice   a note arrived (sterenn-board-notice.path):
 //                                a notification, unless the window is open
 
-use crate::i18n::{fill, tr};
+use crate::i18n::{fill, tr, tr_n};
 use crate::page_keys::{self, PageKey};
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::{Event, Limits, Subscription, event, keyboard, mouse, window};
@@ -56,8 +56,8 @@ pub const TEXTS: &[&str] = &[
     "Who is it for?",
     "The whole family",
     "The note",
+    "{} character left.",
     "{} characters left.",
-    "1 character left.",
     "The note stays on the board for a week.",
     "Cancel",
     "Leave the note",
@@ -71,6 +71,7 @@ pub const TEXTS: &[&str] = &[
     "A parent turned the family board off.",
     "The family board is not ready yet. It will be after the computer restarts.",
     "A new note from {}.",
+    "{} new note, from {}.",
     "{} new notes, from {}.",
     "Read",
 ];
@@ -221,9 +222,13 @@ fn notice_text(notes: &[Note]) -> String {
     let names = crate::tools_backup::joined(&names);
     match notes.len() {
         1 => fill(tr("A new note from {}."), &names),
-        count => tr("{} new notes, from {}.")
-            .replacen("{}", &count.to_string(), 1)
-            .replacen("{}", &names, 1),
+        count => tr_n(
+            "{} new note, from {}.",
+            "{} new notes, from {}.",
+            count as u64,
+        )
+        .replacen("{}", &count.to_string(), 1)
+        .replacen("{}", &names, 1),
     }
 }
 

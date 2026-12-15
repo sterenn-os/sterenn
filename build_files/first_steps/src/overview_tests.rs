@@ -3,6 +3,7 @@
 // in every language; what the rows compare
 
 use super::*;
+use crate::i18n::tr_n;
 use crate::text_width::{in_catalog, width};
 
 /// The few words under each app of Install apps' lists (and the tour's,
@@ -176,7 +177,10 @@ fn update_row_says_what_its_page_says() {
     );
     assert_eq!(
         page.update_summary(system(Health::NotRecently(checked(9)), None), true),
-        says(&fill(tr("Not checked for {} days"), "9"))
+        says(&fill(
+            tr_n("Not checked for {} day", "Not checked for {} days", 9),
+            "9"
+        ))
     );
     // A device has an update: the row warns, whatever the last check
     page.firmware = Some(Some(1));

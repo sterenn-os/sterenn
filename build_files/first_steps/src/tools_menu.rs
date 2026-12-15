@@ -10,6 +10,7 @@
 // Devices ends with the pages of COSMIC Settings people look for there.
 
 use super::*;
+use crate::i18n::tr_n;
 use cosmic::widget::nav_bar;
 use overview::{Alert, ONE_LINE, plain_icon, said, spinner, symbol_of, warning};
 
@@ -56,6 +57,7 @@ pub(super) const SETTINGS_PAGES: [(&str, &str, &str, &str); 4] = [
 pub(super) const TEXTS: &[&str] = &[
     "All is well: nothing to do for now.",
     "One thing needs your attention.",
+    "{} thing needs your attention.",
     "{} things need your attention.",
     "Checking…",
     "In Settings",
@@ -321,7 +323,11 @@ impl App {
             1 => warning(text::caption(tr("One thing needs your attention.")).into()),
             count => warning(
                 text::caption(fill(
-                    tr("{} things need your attention."),
+                    tr_n(
+                        "{} thing needs your attention.",
+                        "{} things need your attention.",
+                        count as u64,
+                    ),
                     &count.to_string(),
                 ))
                 .into(),

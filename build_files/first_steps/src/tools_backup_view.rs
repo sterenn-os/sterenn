@@ -6,6 +6,7 @@
 
 use super::*;
 use crate::common::Standing;
+use crate::i18n::tr_n;
 use cosmic::widget::settings;
 use sterenn_apps::backup_status::{BACKUP_DAYS, Problem};
 
@@ -37,6 +38,7 @@ pub const TEXTS: &[&str] = &[
     "{} left on “{}”: free up room on it, or choose a bigger drive.",
     "Last copy today at {}.",
     "Last copy yesterday at {}.",
+    "Last copy {} day ago.",
     "Last copy {} days ago.",
     "The drive is plugged in.",
     "Back up now",
@@ -44,6 +46,7 @@ pub const TEXTS: &[&str] = &[
     "Free up room on “{}”, or choose another drive.",
     "The family backup has no copy yet",
     "Plug in the drive “{}”: the copy starts by itself.",
+    "Your last backup is {} day old",
     "Your last backup is {} days old",
     "Plug in the drive “{}”: the copy is made again by itself.",
     "The last copy did not work",
@@ -274,7 +277,10 @@ impl Page {
         let last = family.last.as_ref().map(|(days, clock)| match days {
             0 => fill(tr("Last copy today at {}."), clock),
             1 => fill(tr("Last copy yesterday at {}."), clock),
-            days => fill(tr("Last copy {} days ago."), &days.to_string()),
+            days => fill(
+                tr_n("Last copy {} day ago.", "Last copy {} days ago.", *days),
+                &days.to_string(),
+            ),
         });
         let renew = (family.plugged && !self.busy).then(|| {
             common::admin_only(
@@ -323,7 +329,14 @@ impl Page {
             ),
             (Some(days), _) if days > BACKUP_DAYS => (
                 Standing::Warns,
-                fill(tr("Your last backup is {} days old"), &days.to_string()),
+                fill(
+                    tr_n(
+                        "Your last backup is {} day old",
+                        "Your last backup is {} days old",
+                        days,
+                    ),
+                    &days.to_string(),
+                ),
                 fill(
                     tr("Plug in the drive “{}”: the copy is made again by itself."),
                     name,

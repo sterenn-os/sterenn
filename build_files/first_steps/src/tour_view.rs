@@ -3,6 +3,7 @@
 // the apps lists tour_apps.rs, the small windows tour_windows.rs.
 
 use super::*;
+use crate::i18n::tr_n;
 
 pub(super) fn accessibility_row<'a>(space_s: u16) -> Element<'a, Message> {
     // Accessibility, from the first page: what COSMIC's first-run assistant
@@ -689,7 +690,11 @@ impl<T: Tour> App<T> {
                 tr("One thing to look at before installing").to_owned()
             } else {
                 fill(
-                    tr("{} things to look at before installing"),
+                    tr_n(
+                        "{} thing to look at before installing",
+                        "{} things to look at before installing",
+                        issues.len() as u64,
+                    ),
                     &issues.len().to_string(),
                 )
             };
@@ -782,7 +787,11 @@ impl<T: Tour> App<T> {
                     widget::column::with_capacity(2)
                         .spacing(2)
                         .push(text::heading(fill(
-                            tr("{} things to look at on this computer"),
+                            tr_n(
+                                "{} thing to look at on this computer",
+                                "{} things to look at on this computer",
+                                names.len() as u64,
+                            ),
                             &names.len().to_string(),
                         )))
                         .push(dim_caption(names.join(", ")).wrapping(Wrapping::Word))

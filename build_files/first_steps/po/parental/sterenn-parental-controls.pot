@@ -1,12 +1,11 @@
 # Texts of Sterenn OS Parental controls (build_files/first_steps/src/parental.rs,
 # and the login check of src/parental_daemon.rs).
-# To add a language: copy this file to <language>.po in this folder (pt_BR
-# for a regional variant), fill in every msgstr and add the file to the
-# catalog PARENTAL in src/i18n.rs. The image build fails when a text has no
-# translation.
+# To add a language, see CONTRIBUTING.md (Translations). The image build
+# fails when a text has no translation.
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 msgid "Parental controls"
 msgstr ""
@@ -412,8 +411,10 @@ msgstr ""
 msgid "One site, even if the filter blocks it"
 msgstr ""
 
-msgid "{} sites, even if the filter blocks them"
-msgstr ""
+msgid "{} site, even if the filter blocks it"
+msgid_plural "{} sites, even if the filter blocks them"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Sites blocked for {}"
 msgstr ""
@@ -484,8 +485,10 @@ msgstr ""
 msgid "One application found"
 msgstr ""
 
-msgid "{} applications found"
-msgstr ""
+msgid "{} application found"
+msgid_plural "{} applications found"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "One application allowed"
 msgstr ""
@@ -493,11 +496,15 @@ msgstr ""
 msgid "One application blocked"
 msgstr ""
 
-msgid "{} applications allowed"
-msgstr ""
+msgid "{} application allowed"
+msgid_plural "{} applications allowed"
+msgstr[0] ""
+msgstr[1] ""
 
-msgid "{} applications blocked"
-msgstr ""
+msgid "{} application blocked"
+msgid_plural "{} applications blocked"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Today"
 msgstr ""
@@ -634,7 +641,40 @@ msgstr ""
 msgid "{first_month} {first} – {last_month} {last}"
 msgstr ""
 
-msgid "{month} {year}"
+msgid "January {year}"
+msgstr ""
+
+msgid "February {year}"
+msgstr ""
+
+msgid "March {year}"
+msgstr ""
+
+msgid "April {year}"
+msgstr ""
+
+msgid "May {year}"
+msgstr ""
+
+msgid "June {year}"
+msgstr ""
+
+msgid "July {year}"
+msgstr ""
+
+msgid "August {year}"
+msgstr ""
+
+msgid "September {year}"
+msgstr ""
+
+msgid "October {year}"
+msgstr ""
+
+msgid "November {year}"
+msgstr ""
+
+msgid "December {year}"
 msgstr ""
 
 msgid "{}:00"
@@ -990,11 +1030,10 @@ msgstr ""
 msgid "Your screen time ends at {}"
 msgstr ""
 
-msgid "1 day over the limit, {} in all"
-msgstr ""
-
-msgid "{days} days over the limit, {time} in all"
-msgstr ""
+msgid "{days} day over the limit, {time} in all"
+msgid_plural "{days} days over the limit, {time} in all"
+msgstr[0] ""
+msgstr[1] ""
 
 # The parental code (parental_code_view.rs): chosen by a parent, typed in the child's More time window instead of the password
 msgid "Parental code"
@@ -1068,11 +1107,10 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-msgid "Wrong code. 1 try left."
-msgstr ""
-
-msgid "Wrong code. {} tries left."
-msgstr ""
+msgid "Wrong code. {} try left."
+msgid_plural "Wrong code. {} tries left."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Too many tries. A new code is possible at {}."
 msgstr ""
@@ -1089,11 +1127,10 @@ msgstr ""
 msgid "{} types their password."
 msgstr ""
 
-msgid "Wrong password. 1 try left."
-msgstr ""
-
-msgid "Wrong password. {} tries left."
-msgstr ""
+msgid "Wrong password. {} try left."
+msgid_plural "Wrong password. {} tries left."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Too many tries. A new try is possible at {}."
 msgstr ""
@@ -1108,11 +1145,10 @@ msgstr ""
 msgid "Everything is in order"
 msgstr ""
 
-msgid "1 point to check"
-msgstr ""
-
-msgid "{} points to check"
-msgstr ""
+msgid "{} point to check"
+msgid_plural "{} points to check"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "See the check-up"
 msgstr ""
@@ -1194,8 +1230,10 @@ msgstr ""
 msgid "Last copy of your files: yesterday."
 msgstr ""
 
-msgid "Last copy of your files: {} days ago."
-msgstr ""
+msgid "Last copy of your files: {} day ago."
+msgid_plural "Last copy of your files: {} days ago."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Wrong parental codes"
 msgstr ""
@@ -1225,11 +1263,10 @@ msgstr ""
 msgid "Web filter off"
 msgstr ""
 
-msgid "1 app allowed"
-msgstr ""
-
-msgid "{} apps allowed"
-msgstr ""
+msgid "{} app allowed"
+msgid_plural "{} apps allowed"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Every app"
 msgstr ""
@@ -1347,8 +1384,10 @@ msgstr ""
 msgid "Last copy of the family’s files: yesterday."
 msgstr ""
 
-msgid "Last copy of the family’s files: {} days ago."
-msgstr ""
+msgid "Last copy of the family’s files: {} day ago."
+msgid_plural "Last copy of the family’s files: {} days ago."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "The backup copies are damaged."
 msgstr ""
@@ -1417,12 +1456,11 @@ msgstr ""
 msgid "Application"
 msgstr ""
 
-msgid "then 1 more request"
-msgstr ""
-
 # After a request: how many more wait after it
-msgid "then {} more requests"
-msgstr ""
+msgid "then {} more request"
+msgid_plural "then {} more requests"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Refuse"
 msgstr ""
@@ -1488,8 +1526,10 @@ msgstr ""
 msgid "A parent said no to {}"
 msgstr ""
 
-msgid "{} requests from your children"
-msgstr ""
+msgid "{} request from your children"
+msgid_plural "{} requests from your children"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "They wait for your answer in Parental controls."
 msgstr ""

@@ -4,6 +4,7 @@
 // share.
 
 use super::*;
+use crate::i18n::tr_n;
 use crate::tool_list::Tool;
 use crate::tools_details::with_command;
 
@@ -24,8 +25,7 @@ impl Page {
         }
         match hw.cores {
             0 => {}
-            1 => processor.push(tr("1 core").to_owned()),
-            n => processor.push(fill(tr("{} cores"), &n.to_string())),
+            n => processor.push(fill(tr_n("{} core", "{} cores", n as u64), &n.to_string())),
         }
         if hw.memory_gb > 0 {
             processor.push(fill(tr("{} GB of memory"), &hw.memory_gb.to_string()));

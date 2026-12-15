@@ -7,6 +7,7 @@
 // say it with the same words (tools_status.rs).
 
 use super::*;
+use crate::i18n::tr_n;
 use crate::updates_checked::{Checked, Ended, Health};
 
 pub const TEXTS: &[&str] = &[
@@ -19,10 +20,13 @@ pub const TEXTS: &[&str] = &[
     "Security fixes no longer arrive by themselves.",
     "Turn them back on",
     "Update problem",
+    "The last check that went through was {} day ago.",
     "The last check that went through was {} days ago.",
     "This version no longer gets security fixes",
     "Support for this version ended on {}.",
+    "No newer version has reached this computer for {} week.",
     "No newer version has reached this computer for {} weeks.",
+    "Not checked for {} day",
     "Not checked for {} days",
 ];
 
@@ -97,7 +101,14 @@ fn words(health: &Health) -> (Standing, String, Option<String>) {
         // When it last went through is in the title: the caption says why
         Health::NotRecently(checked) => (
             Standing::Plain("document-open-recent-symbolic"),
-            fill(tr("Not checked for {} days"), &checked.days_ago.to_string()),
+            fill(
+                tr_n(
+                    "Not checked for {} day",
+                    "Not checked for {} days",
+                    checked.days_ago.unsigned_abs(),
+                ),
+                &checked.days_ago.to_string(),
+            ),
             Some(tr("The computer looks for an update every day, once online.").to_owned()),
         ),
         Health::NotYet => (
@@ -141,7 +152,11 @@ fn ended_text(ended: &Ended) -> String {
             |day| fill(tr("Support for this version ended on {}."), &day),
         ),
         Ended::Weeks(weeks) => fill(
-            tr("No newer version has reached this computer for {} weeks."),
+            tr_n(
+                "No newer version has reached this computer for {} week.",
+                "No newer version has reached this computer for {} weeks.",
+                weeks.unsigned_abs(),
+            ),
             &weeks.to_string(),
         ),
     }
@@ -159,7 +174,11 @@ pub fn alert(health: &Health) -> Option<(&'static str, String)> {
             tr("Updates are not going through"),
             match since {
                 Some(since) => fill(
-                    tr("The last check that went through was {} days ago."),
+                    tr_n(
+                        "The last check that went through was {} day ago.",
+                        "The last check that went through was {} days ago.",
+                        since.days_ago.unsigned_abs(),
+                    ),
                     &since.days_ago.to_string(),
                 ),
                 None => tr("No check has gone through yet.").to_owned(),
