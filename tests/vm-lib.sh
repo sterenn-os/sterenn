@@ -2010,6 +2010,33 @@ PROBE
     return 1
 }
 
+# Downloads in Firefox (tests/vm-downloads-browser.py): with the Sterenn
+# Downloads extension, Firefox's own downloads show in the list through the
+# relay in its sandbox, one cut on the way is resumed, and a large file is
+# taken over by the engine. The extension is packed from the sources, as
+# Firefox installs an unsigned one for a session. After firefox_shot (Firefox
+# has run once); its notifications leave the screen before the next
+# screenshots. Returns 1 when something is wrong.
+browser_checks() {
+    local answer packed
+    packed="$(mktemp --suffix=.xpi)"
+    if ! python3 -I "${TESTS_DIR}/../build_files/downloads_extension/build.py" pack "${packed}"; then
+        rm -f "${packed}"
+        echo "::error::Downloads in Firefox: could not pack the extension"
+        return 1
+    fi
+    vm "install -d -m 0755 ${PROBES} && cat > ${PROBES}/extension.xpi" < "${packed}" || true
+    rm -f "${packed}"
+    vm "cat > ${PROBES}/browser.py" < "${TESTS_DIR}/vm-downloads-browser.py" || true
+    answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} \
+        python3 -I ${PROBES}/browser.py ${PROBES}/extension.xpi" 2>&1)" || true
+    sleep 8
+    [[ "${answer}" == "all arrived" ]] && return 0
+    echo "::error::Downloads in Firefox: ${answer:-no answer}"
+    vm "journalctl -b -q --no-pager -o cat _UID=\$(id -u ${DEMO_USER}) -g 'Downloads' | tail -n 20" || true
+    return 1
+}
+
 PARENTAL_CHILD=lea
 # A game Flathub rates 13+ (OARS), for the ages in the list of applications
 RATED_APP=org.openttd.OpenTTD
