@@ -92,9 +92,9 @@ jobs:
           std="${IMAGE_REGISTRY,,}/${NAME,,}"
           nv="${std}-nvidia"
 
-          digest_of() { skopeo inspect --creds "${creds}" --format '{{.Digest}}' "docker://$1" 2>/dev/null; }
+          digest_of() { skopeo inspect --retry-times 3 --creds "${creds}" --format '{{.Digest}}' "docker://$1" 2>/dev/null; }
           label_of() { # <image ref> <label>
-            skopeo inspect --creds "${creds}" --format "{{ index .Labels \"$2\" }}" "docker://$1" 2>/dev/null || true
+            skopeo inspect --retry-times 3 --creds "${creds}" --format "{{ index .Labels \"$2\" }}" "docker://$1" 2>/dev/null || true
           }
           version_of() { label_of "$1" org.opencontainers.image.version; }
           # <image> <tag> <version>: the digest of that version of the image,
@@ -104,7 +104,7 @@ jobs:
           }
           # <image> <version>: the newest testing version before it
           before() {
-            skopeo list-tags --creds "${creds}" "docker://$1" | jq -r '.Tags[]' \
+            skopeo list-tags --retry-times 3 --creds "${creds}" "docker://$1" | jq -r '.Tags[]' \
               | grep -E '^[0-9]+\.[0-9]{8}(\.[0-9]+)?$' | { cat; echo "$2"; } | sort -uV \
               | grep -B1 -xF "$2" | grep -vxF "$2" || true
           }
@@ -320,7 +320,7 @@ jobs:
           # already have moved
           for tag in stable "${RELEASE_TAG}"; do
             for wait in 5 10 20 40 0; do
-              skopeo copy --all --preserve-digests \
+              skopeo copy --retry-times 3 --all --preserve-digests \
                 --src-creds "${creds}" --dest-creds "${creds}" \
                 "docker://${IMAGE}@${DIGEST}" "docker://${IMAGE}:${tag}" && break
               (( wait > 0 )) || { echo "::error::Could not tag ${IMAGE}:${tag}: stable differs between the images"; exit 1; }
@@ -328,7 +328,7 @@ jobs:
               sleep "${wait}"
             done
           done
-          [[ "$(skopeo inspect --creds "${creds}" --format '{{.Digest}}' "docker://${IMAGE}:stable")" == "${DIGEST}" ]] \
+          [[ "$(skopeo inspect --retry-times 3 --creds "${creds}" --format '{{.Digest}}' "docker://${IMAGE}:stable")" == "${DIGEST}" ]] \
             || { echo "::error::stable digest mismatch after copy"; exit 1; }
           cosign verify --key cosign.pub "${IMAGE}:stable" >/dev/null
           echo "- \`${IMAGE}:stable\` is ${VERSION} (\`${DIGEST}\`)" >> "${GITHUB_STEP_SUMMARY}"

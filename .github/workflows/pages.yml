@@ -66,10 +66,18 @@ jobs:
       contents: read
       actions: read  # download the boot test screenshots
     steps:
+      # The retry helper of this workflow's commit: the checkout below may be
+      # stable's, which can be older
+      - name: Checkout the CI scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
       - name: Install ImageMagick, avifenc and skopeo
         run: |
           command -v convert && command -v avifenc && command -v skopeo || \
-            (sudo apt-get update && sudo apt-get install -y imagemagick libavif-bin skopeo)
+            .github/scripts/apt-install.sh imagemagick libavif-bin skopeo
 
       # Outside pull requests: the commit the stable image was built from
       - name: Pick the stable commit
