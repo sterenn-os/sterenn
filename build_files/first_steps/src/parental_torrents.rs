@@ -27,7 +27,9 @@ fn stop_with(
     for &uid in closed.iter().filter(|&&uid| running(uid)) {
         let unit = format!("sterenn-torrent@{uid}.service");
         if !systemctl(&["stop", "--no-block", &unit]) {
-            eprintln!("{unit}: could not stop it, tried again at the next tick");
+            eprintln!(
+                "A child's torrent service could not be stopped, tried again at the next tick"
+            );
         }
     }
 }

@@ -33,32 +33,29 @@ fn decide(rules: Option<&Rules>, unreadable: bool) -> Permission {
     }
 }
 
-/// The name of a person's account, from its uid
+/// The name of a person's account, from its uid (getent: wherever the
+/// computer's accounts come from)
 fn user_name(uid: u32) -> Option<String> {
     if !PEOPLE.contains(&uid) || uid == NOBODY {
         return None;
     }
-    let mut entry = std::mem::MaybeUninit::<libc::passwd>::uninit();
-    let mut buffer = vec![0 as libc::c_char; 16 * 1024];
-    let mut found: *mut libc::passwd = std::ptr::null_mut();
-    // SAFETY: entry, buffer and found live through the call, buffer's
-    // length is the one given; getpwuid_r writes only there
-    let done = unsafe {
-        libc::getpwuid_r(
-            uid,
-            entry.as_mut_ptr(),
-            buffer.as_mut_ptr(),
-            buffer.len(),
-            &raw mut found,
-        )
-    };
-    if done != 0 || found.is_null() {
+    let output = Command::new("/usr/bin/getent")
+        .args(["passwd", &uid.to_string()])
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    if !output.status.success() {
         return None;
     }
-    // SAFETY: getpwuid_r succeeded, so pw_name points to a NUL-terminated
-    // string inside buffer, which is still alive
-    let name = unsafe { std::ffi::CStr::from_ptr((*found).pw_name) };
-    name.to_str().ok().map(str::to_owned)
+    entry_name(&String::from_utf8(output.stdout).ok()?, uid)
+}
+
+/// The name in a passwd line, if the line is that uid's
+fn entry_name(line: &str, uid: u32) -> Option<String> {
+    let mut fields = line.trim_end().split(':');
+    let name = fields.next()?;
+    let same = fields.nth(1)?.parse::<u32>().ok()? == uid;
+    (same && !name.is_empty()).then(|| name.to_owned())
 }
 
 /// The uid of the program at the other end of the socket on stdin
@@ -126,7 +123,7 @@ fn start(uid: u32) -> Value {
     };
     let permission = permission(&user);
     if permission == Permission::Off {
-        eprintln!("Torrents: refused for {user} (parental rule)");
+        eprintln!("Torrents: refused (parental rule)");
         return json!({ "ok": false, "error": "off" });
     }
     let unit = unit(uid);
@@ -149,7 +146,7 @@ fn start(uid: u32) -> Value {
     if systemctl(&["start", &unit]) && systemctl(&["is-active", "--quiet", &unit]) {
         json!({ "ok": true })
     } else {
-        eprintln!("Torrents: {unit} did not start");
+        eprintln!("Torrents: the account's service did not start");
         json!({ "ok": false, "error": "failed" })
     }
 }
@@ -179,6 +176,15 @@ mod tests {
         assert_eq!(allowed(Some("not a number")), 1);
         assert_eq!(allowed(None), 1);
         assert_eq!(unit(1001), "sterenn-torrent@1001.service");
+    }
+
+    #[test]
+    fn a_passwd_line() {
+        let line = "lea:x:1001:1001:Léa:/home/lea:/bin/bash\n";
+        assert_eq!(entry_name(line, 1001).as_deref(), Some("lea"));
+        assert_eq!(entry_name(line, 1002), None);
+        assert_eq!(entry_name("", 1001), None);
+        assert_eq!(entry_name(":x:1001:1001::/:/bin/sh", 1001), None);
     }
 
     #[test]
