@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+# How much a USB stick or a memory card may hold in memory before it is
+# written, for its udev rule (60-sterenn-usb-cache.rules): a few seconds of
+# its speed, so that Files' copy ends when the data is on it, and Eject takes
+# seconds, not minutes. Prints STERENN_WRITE_CACHE=<bytes>, or nothing for a
+# disk already in use when it appeared (the live ISO's stick, a system on a
+# stick), whose writes stay as they are.
+#   sterenn-usb-cache <kernel name> usb|sd
+set -euo pipefail
+
+name="${1:?kernel name}"
+kind="${2:?usb or sd}"
+[[ "${name}" =~ ^[a-z0-9]+$ ]] || exit 1
+
+if [[ -n "$(lsblk -nro MOUNTPOINTS "/dev/${name}" 2>/dev/null | tr -d '[:space:]')" ]]; then
+    exit 0
+fi
+
+# USB 2 (480 Mbit/s and slower) and memory cards write 10 to 30 MB/s, USB 3
+# sticks 30 to 150
+speed=480
+if [[ "${kind}" == usb ]]; then
+    dir="$(readlink -f "/sys/class/block/${name}")"
+    while [[ "${dir}" == /sys/devices/* && ! -r "${dir}/speed" ]]; do
+        dir="${dir%/*}"
+    done
+    [[ -r "${dir}/speed" ]] && read -r speed <"${dir}/speed"
+    # (a fraction like 1.5 for the oldest ports)
+    speed="${speed%%.*}"
+    [[ "${speed}" =~ ^[0-9]+$ ]] || speed=480
+fi
+if ((speed > 480)); then
+    echo "STERENN_WRITE_CACHE=$((64 * 1024 * 1024))"
+else
+    echo "STERENN_WRITE_CACHE=$((16 * 1024 * 1024))"
+fi

@@ -3308,3 +3308,78 @@ msgstr ""
 
 msgid "more time, screen time, extra time, ask"
 msgstr ""
+
+# The session's watch (session_watch.rs): an app closed when the computer
+# ran out of memory (watch_memory.rs)
+
+msgid "{} was closed"
+msgstr ""
+
+msgid "{} and {} were closed"
+msgstr ""
+
+msgid "{} app was closed"
+msgid_plural "{} apps were closed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "An app was closed"
+msgstr ""
+
+msgid "The computer ran out of memory. Close the apps you don’t need, then open it again."
+msgstr ""
+
+msgid "The computer ran out of memory. Close the apps you don’t need before you open them again."
+msgstr ""
+
+msgid "This happened {} time in 7 days. Open fewer apps at once, or add memory to this computer."
+msgid_plural "This happened {} times in 7 days. Open fewer apps at once, or add memory to this computer."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Open again"
+msgstr ""
+
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr ""
+
+msgid "Don’t unplug it yet."
+msgstr ""
+
+msgid "You can unplug “{}”"
+msgstr ""
+
+msgid "Everything copied to it is saved."
+msgstr ""
+
+msgid "“{}” is still in use"
+msgstr ""
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr ""
+
+msgid "“{}” was unplugged too early"
+msgstr ""
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr ""
+
+msgid "{} Volume"
+msgstr ""
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr ""
+
+msgid "This archive is damaged or incomplete."
+msgstr ""
+
+msgid "There is not enough space on the disk."
+msgstr ""
+
+msgid "This archive could not be extracted."
+msgstr ""

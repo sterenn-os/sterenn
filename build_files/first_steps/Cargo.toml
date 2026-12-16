@@ -86,7 +86,13 @@ serde = { version = "1", features = ["derive"] }
 # (parental_ages.rs); already in the tree through libcosmic
 roxmltree = "0.21"
 serde_json = "1"
-tokio = { version = "1", features = ["io-util", "process", "rt", "time"] }
+tokio = { version = "1", features = ["io-util", "macros", "process", "rt", "sync", "time"] }
+# The session's watch (session_watch.rs): D-Bus, its streams, and the
+# syncfs and statvfs of USB sticks; all three already in the tree through
+# libcosmic
+futures-util = { version = "0.3", default-features = false }
+rustix = { version = "1", default-features = false, features = ["fs", "process", "std"] }
+zbus = { version = "6", default-features = false, features = ["tokio"] }
 # The names of the system's thumbnails, the MD5 of the file's link as
 # freedesktop.org says (downloads_client.rs)
 md-5 = { version = "0.11", default-features = false }

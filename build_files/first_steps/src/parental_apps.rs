@@ -117,7 +117,7 @@ impl App {
 
 /// The value of a key of the [Desktop Entry] group, in the language asked
 /// (fr_CH, then fr, then no language)
-fn entry_value(entries: &BTreeMap<String, String>, key: &str, lang: &str) -> Option<String> {
+pub fn entry_value(entries: &BTreeMap<String, String>, key: &str, lang: &str) -> Option<String> {
     let base = lang.split(['.', '@']).next().unwrap_or("");
     let short = base.split('_').next().unwrap_or("");
     [
@@ -131,7 +131,7 @@ fn entry_value(entries: &BTreeMap<String, String>, key: &str, lang: &str) -> Opt
 }
 
 /// The [Desktop Entry] group of a launcher
-fn read_entry(path: &Path) -> Option<BTreeMap<String, String>> {
+pub fn read_entry(path: &Path) -> Option<BTreeMap<String, String>> {
     let text = std::fs::read_to_string(path).ok()?;
     let mut entries = BTreeMap::new();
     let mut in_entry = false;

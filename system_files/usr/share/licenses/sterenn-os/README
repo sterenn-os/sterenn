@@ -23,6 +23,13 @@ the image's org.opencontainers.image.created label. They stay under the
 GNU General Public License 3.0, in /usr/share/licenses of their Fedora
 package, whose name and version rpm still shows.
 
+7-Zip (7zz in /usr/libexec/sterenn-7zip), which Files uses to extract .7z
+and .rar archives, is the official build by Igor Pavlov, unchanged, from
+the release that build_files/30-packages.sh of the repository names. It is
+under the GNU LGPL, with the unRAR licence restriction for its RAR code, in
+/usr/share/licenses/sterenn-7zip/License.txt; its source is published with
+the same release, at https://github.com/ip7z/7zip/releases.
+
 The other programs of the image come from Fedora, Universal Blue and the
 projects named in the repository's README, each with its own licence in
 /usr/share/licenses or /usr/share/doc.

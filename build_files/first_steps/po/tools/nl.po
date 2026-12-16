@@ -3281,3 +3281,78 @@ msgstr "sneltoetsen, toetsen, toetsenbord"
 
 msgid "more time, screen time, extra time, ask"
 msgstr "meer tijd, schermtijd, extra tijd, vragen"
+
+# The session's watch (session_watch.rs): an app closed when the computer
+# ran out of memory (watch_memory.rs)
+
+msgid "{} was closed"
+msgstr "{} is gesloten"
+
+msgid "{} and {} were closed"
+msgstr "{} en {} zijn gesloten"
+
+msgid "{} app was closed"
+msgid_plural "{} apps were closed"
+msgstr[0] "{} app is gesloten"
+msgstr[1] "{} apps zijn gesloten"
+
+msgid "An app was closed"
+msgstr "Er is een app gesloten"
+
+msgid "The computer ran out of memory. Close the apps you don’t need, then open it again."
+msgstr "De computer had te weinig geheugen. Sluit de apps die je niet nodig hebt en open de app daarna opnieuw."
+
+msgid "The computer ran out of memory. Close the apps you don’t need before you open them again."
+msgstr "De computer had te weinig geheugen. Sluit de apps die je niet nodig hebt voordat je de gesloten apps opnieuw opent."
+
+msgid "This happened {} time in 7 days. Open fewer apps at once, or add memory to this computer."
+msgid_plural "This happened {} times in 7 days. Open fewer apps at once, or add memory to this computer."
+msgstr[0] "Dit is {} keer gebeurd in 7 dagen. Open minder apps tegelijk, of voeg geheugen toe aan deze computer."
+msgstr[1] "Dit is {} keer gebeurd in 7 dagen. Open minder apps tegelijk, of voeg geheugen toe aan deze computer."
+
+msgid "Open again"
+msgstr "Opnieuw openen"
+
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr "Schrijven naar ‘{}’…"
+
+msgid "Don’t unplug it yet."
+msgstr "Koppel het nog niet los."
+
+msgid "You can unplug “{}”"
+msgstr "Je kunt ‘{}’ loskoppelen"
+
+msgid "Everything copied to it is saved."
+msgstr "Alles wat je erop hebt gekopieerd, is opgeslagen."
+
+msgid "“{}” is still in use"
+msgstr "‘{}’ is nog in gebruik"
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr "Sluit de bestanden en apps die het gebruiken en werp het daarna opnieuw uit."
+
+msgid "“{}” was unplugged too early"
+msgstr "‘{}’ is te vroeg losgekoppeld"
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr "Bestanden die je er vlak daarvoor op hebt gekopieerd, kunnen onvolledig zijn. Kies de volgende keer eerst ‘Uitwerpen’ in Bestanden."
+
+msgid "{} Volume"
+msgstr "Volume van {}"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Er ontbreekt een deel van dit archief. Zet alle delen in dezelfde map en probeer het opnieuw."
+
+msgid "This archive is damaged or incomplete."
+msgstr "Dit archief is beschadigd of onvolledig."
+
+msgid "There is not enough space on the disk."
+msgstr "Er is niet genoeg ruimte op de schijf."
+
+msgid "This archive could not be extracted."
+msgstr "Dit archief kon niet worden uitgepakt."

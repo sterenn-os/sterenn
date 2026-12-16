@@ -1782,6 +1782,145 @@ disks_checks() {
     return "${failed}"
 }
 
+# The session's watch (sterenn-session-watch.service, session_watch.rs), in
+# the test user's session. An app the computer closes for lack of memory
+# (a unit of the session's systemd named as COSMIC names the apps it opens,
+# with 64 MB at most) gets its notification. A USB stick plugged in (QEMU's,
+# on the xhci controller) keeps only a few seconds of writes in memory
+# (60-sterenn-usb-cache.rules), gets "You can unplug" after Eject (unmount,
+# then power off, as Files does) and "unplugged too early" when pulled out
+# just after a save. The notifications are read on the session bus (busctl
+# monitor), whatever the screen shows. Returns 1 when something is wrong.
+session_watch_checks() {
+    local watch_failed=0 monitor=/tmp/sterenn-watch-notices.json disk mp
+    local app=app-com.system76.CosmicFiles@sterenntest.service
+    problem() { echo "::error::Session watch: $*"; watch_failed=1; }
+    as_user() { vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV} $*"; }
+    # In the session's systemd, as polkit lets the session's own programs
+    # open and eject disks (SSH's session could not)
+    in_session() { as_user "systemd-run --user --quiet --wait --pipe $*"; }
+    titles() {
+        vm "cat ${monitor}" 2>/dev/null \
+            | jq -r 'select(.member == "Notify") | .payload.data[3]' 2>/dev/null || true
+    }
+    # Usage: said <title> <seconds>: until a notification with this title
+    said() {
+        local deadline=$((SECONDS + $2))
+        until titles | grep -qxF -- "$1"; do
+            (( SECONDS > deadline )) && return 1
+            sleep 1
+        done
+    }
+    # The stick's disk, once the system sees it
+    stick_disk() {
+        local i
+        for (( i = 0; i < 30; i++ )); do
+            disk="$(vm "lsblk -dnro NAME,TRAN | awk '\$2 == \"usb\" { print \$1; exit }'" 2>/dev/null || true)"
+            [[ -n "${disk}" ]] && return 0
+            sleep 1
+        done
+        return 1
+    }
+    stick_in() {
+        qmp '{"execute":"device_add","arguments":{"driver":"usb-storage","id":"stick","bus":"xhci.0","drive":"stick","removable":true}}'
+        stick_disk || { problem "the USB stick did not show up"; return 1; }
+        vm "udevadm settle"
+    }
+    stick_out() { qmp '{"execute":"device_del","arguments":{"id":"stick"}}'; sleep 3; }
+    open_stick() {
+        mp="$(in_session "udisksctl mount --no-user-interaction -b /dev/${disk}" 2>&1 \
+            | sed -n 's/^Mounted .* at \(.*\)$/\1/p')"
+        [[ "${mp}" == "/run/media/${DEMO_USER}/"* ]] \
+            || { problem "the test user could not open the stick (${mp:-not mounted})"; return 1; }
+    }
+
+    if ! as_user "systemctl --user is-active -q sterenn-session-watch.service"; then
+        problem "it does not run in the test user's session"
+        as_user "systemctl --user status --no-pager sterenn-session-watch.service" || true
+        return 1
+    fi
+    vm "rm -f ${monitor}"
+    as_user "setsid -f timeout 900 stdbuf -oL busctl --user monitor --json=short \
+        --match \"type='method_call',interface='org.freedesktop.Notifications',member='Notify'\" \
+        >${monitor} 2>/dev/null </dev/null" || problem "could not read the notifications"
+    sleep 2
+
+    # COSMIC Files, as COSMIC opens it, runs out of memory (its launcher's name)
+    as_user "systemd-run --user --quiet --unit=${app} -p MemoryMax=64M -p MemorySwapMax=0 tail /dev/zero" \
+        || problem "could not start an app in a unit of its own"
+    if ! said "COSMIC Files was closed" 30; then
+        problem "no notification for an app closed for lack of memory (its unit's result: \
+$(as_user "systemctl --user show -P Result ${app}" 2>&1))"
+        as_user "journalctl --user --no-pager -n 20 -u sterenn-session-watch.service" || true
+    fi
+    as_user "systemctl --user reset-failed ${app}" 2>/dev/null || true
+
+    # A USB stick: a small write cache, then opened as Files would
+    truncate -s 256M "${WORK}/stick.raw"
+    qmp '{"execute":"blockdev-add","arguments":{"driver":"raw","node-name":"stick","file":{"driver":"file","filename":"'"${WORK}/stick.raw"'"}}}'
+    if stick_in; then
+        local strict limit
+        strict="$(vm "cat /sys/class/block/${disk}/bdi/strict_limit" 2>/dev/null)" || strict=""
+        limit="$(vm "cat /sys/class/block/${disk}/bdi/max_bytes" 2>/dev/null)" || limit=""
+        log "USB stick ${disk}: strict_limit ${strict:-?}, max_bytes ${limit:-?}"
+        [[ "${strict}" == 1 && "${limit:-0}" -gt 0 && "${limit:-0}" -le $((96 * 1024 * 1024)) ]] \
+            || problem "the stick keeps the usual write cache (strict_limit ${strict:-?}, max_bytes ${limit:-?})"
+        vm "mkfs.vfat -n STICK /dev/${disk} >/dev/null && udevadm settle" \
+            || problem "could not format the stick"
+        # Saved to, then Eject
+        if open_stick; then
+            vm "head -c 8M /dev/urandom > '${mp}/copy.bin'" || problem "could not write to the stick"
+            sleep 3
+            in_session "sh -c 'udisksctl unmount --no-user-interaction -b /dev/${disk} \
+                && udisksctl power-off --no-user-interaction -b /dev/${disk}'" >/dev/null \
+                || problem "the test user could not eject the stick"
+            said 'You can unplug “STICK”' 15 || problem "no \"You can unplug\" after Eject"
+            ! titles | grep -qF 'unplugged too early' \
+                || problem "\"unplugged too early\" for a stick ejected first"
+        fi
+        stick_out
+        # Plugged in again, saved to, pulled out at once
+        if stick_in && open_stick; then
+            vm "head -c 8M /dev/urandom > '${mp}/copy2.bin'" || problem "could not write to the stick"
+            sleep 2
+            stick_out
+            said '“STICK” was unplugged too early' 20 \
+                || problem "no \"unplugged too early\" for a stick pulled out just after a save"
+        fi
+    fi
+    log "Session watch, its notifications: $(titles | tr '\n' ';')"
+    vm "pkill -u ${DEMO_USER} -f '^busctl --user monitor'" || true
+    return "${watch_failed}"
+}
+
+# .7z archives in Files: `sterenn-tools --extract` as Files runs it (its
+# patch), as the test user, with 7-Zip in its sandbox (bubblewrap): an
+# archive made here, then one whose names and data are encrypted, with a
+# wrong password (exit 2, which opens Files' password dialog, nothing left
+# behind) and with the right one. Returns 1 when something is wrong.
+archive_checks() {
+    local archive_failed=0 dir="/home/${DEMO_USER}/archive-test" out code
+    problem() { echo "::error::7z archives: $*"; archive_failed=1; }
+    as_test_user() { vm "runuser -u ${DEMO_USER} -- sh -c \"cd ${dir} && $1\""; }
+    vm "runuser -u ${DEMO_USER} -- sh -c 'rm -rf ${dir} && mkdir -p ${dir}/src/sub \
+        && echo homework > ${dir}/src/sub/notes.txt && cd ${dir}/src \
+        && /usr/libexec/sterenn-7zip/7zz a -bso0 -bsp0 ../plain.7z . \
+        && /usr/libexec/sterenn-7zip/7zz a -bso0 -bsp0 -psecret -mhe=on ../secret.7z .'" \
+        || { problem "could not make the test archives"; return 1; }
+    out="$(as_test_user "echo | /usr/libexec/sterenn-tools --extract plain.7z plain" 2>&1)" \
+        || problem "a plain archive was not extracted: ${out}"
+    as_test_user "grep -qx homework plain/sub/notes.txt" || problem "a plain archive's file is missing"
+    code=0
+    out="$(as_test_user "echo wrong | /usr/libexec/sterenn-tools --extract secret.7z wrong" 2>&1)" || code=$?
+    [[ "${code}" == 2 ]] || problem "a wrong password did not ask for the password again (exit ${code}: ${out})"
+    as_test_user "test ! -e wrong" || problem "a wrong password left a folder behind"
+    out="$(as_test_user "echo secret | /usr/libexec/sterenn-tools --extract secret.7z right" 2>&1)" \
+        || problem "an encrypted archive was not extracted with its password: ${out}"
+    as_test_user "grep -qx homework right/sub/notes.txt" || problem "an encrypted archive's file is missing"
+    vm "rm -rf ${dir}" || true
+    return "${archive_failed}"
+}
+
 # "Switch user", after the desktop tour (the test user's session is open,
 # locked by the tour's last step) and before the parental checks. With a
 # second account: the entry of the power menu and the button of the lock

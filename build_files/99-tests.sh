@@ -609,6 +609,22 @@ test -x /usr/libexec/sterenn-games-folder
 systemctl --global is-enabled sterenn-games-folder.service
 # OpenTabletDriver's daemon in every session, once installed for everyone
 systemctl --global is-enabled sterenn-opentabletdriver.service
+# .7z and .rar in Files: the official 7-Zip for its helper only (not on
+# PATH), and the patched Files that runs `sterenn-tools --extract`
+/usr/libexec/sterenn-7zip/7zz | grep -q '^7-Zip (z) '
+if command -v 7zz >/dev/null; then echo "7zz is on PATH"; exit 1; fi
+grep -q 'application/x-7z-compressed' /usr/bin/cosmic-files
+grep -q -- '--extract' /usr/bin/cosmic-files
+command -v bwrap >/dev/null
+# The session's watch: which app closed for lack of memory ("Open again"
+# relaunches it with gio), and USB sticks written within seconds, whose
+# udev rule asks its helper how much they may keep in memory
+systemctl --global is-enabled sterenn-session-watch.service
+test "$(readlink /usr/libexec/sterenn-session-watch)" = sterenn-tools
+test -x /usr/bin/gio
+udevadm verify --no-style /usr/lib/udev/rules.d/60-sterenn-usb-cache.rules
+test -x /usr/libexec/sterenn-usb-cache
+command -v lsblk >/dev/null
 # The AI assistant's model server: enabled by an account that sets it up,
 # never for everyone
 test -s /usr/lib/systemd/user/sterenn-llmman.service
@@ -721,6 +737,7 @@ for program in cosmic-comp cosmic-greeter cosmic-applets cosmic-files cosmic-fil
 done
 test -n "$(find "${licenses}/uupd" -maxdepth 1 -type f)"
 grep -q "^ISC License" "${licenses}/starship/LICENSE"
+grep -q "unRAR" "${licenses}/sterenn-7zip/License.txt"
 # The Nerd Font symbols, the COSMIC theme bundles (wallpapers) and the cursors
 test -s "${licenses}/nerd-fonts-symbols/LICENSE"
 test -n "$(find "${licenses}/cosmic-theme-bundles" -maxdepth 1 -type f -size +0)"

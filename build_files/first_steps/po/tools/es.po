@@ -3311,3 +3311,78 @@ msgstr "atajos, teclas, teclado"
 
 msgid "more time, screen time, extra time, ask"
 msgstr "más tiempo, tiempo de pantalla, pedir"
+
+# The session's watch (session_watch.rs): an app closed when the computer
+# ran out of memory (watch_memory.rs)
+
+msgid "{} was closed"
+msgstr "Se cerró {}"
+
+msgid "{} and {} were closed"
+msgstr "Se cerraron {} y {}"
+
+msgid "{} app was closed"
+msgid_plural "{} apps were closed"
+msgstr[0] "Se cerró {} aplicación"
+msgstr[1] "Se cerraron {} aplicaciones"
+
+msgid "An app was closed"
+msgstr "Se cerró una aplicación"
+
+msgid "The computer ran out of memory. Close the apps you don’t need, then open it again."
+msgstr "El ordenador se quedó sin memoria. Cierra las aplicaciones que no necesites y vuelve a abrirla."
+
+msgid "The computer ran out of memory. Close the apps you don’t need before you open them again."
+msgstr "El ordenador se quedó sin memoria. Cierra las aplicaciones que no necesites antes de volver a abrirlas."
+
+msgid "This happened {} time in 7 days. Open fewer apps at once, or add memory to this computer."
+msgid_plural "This happened {} times in 7 days. Open fewer apps at once, or add memory to this computer."
+msgstr[0] "Ha pasado {} vez en 7 días. Abre menos aplicaciones a la vez o añade memoria a este ordenador."
+msgstr[1] "Ha pasado {} veces en 7 días. Abre menos aplicaciones a la vez o añade memoria a este ordenador."
+
+msgid "Open again"
+msgstr "Volver a abrir"
+
+# The session's watch: USB sticks and memory cards (watch_usb.rs); an
+# unnamed one is called as Files calls it (GVfs's "%s Volume")
+
+msgid "Writing to “{}”…"
+msgstr "Escribiendo en «{}»…"
+
+msgid "Don’t unplug it yet."
+msgstr "No lo desconectes todavía."
+
+msgid "You can unplug “{}”"
+msgstr "Ya puedes desconectar «{}»"
+
+msgid "Everything copied to it is saved."
+msgstr "Todo lo que copiaste está guardado."
+
+msgid "“{}” is still in use"
+msgstr "«{}» todavía está en uso"
+
+msgid "Close the files and apps that use it, then eject it again."
+msgstr "Cierra los archivos y las aplicaciones que lo usan y vuelve a expulsarlo."
+
+msgid "“{}” was unplugged too early"
+msgstr "«{}» se desconectó demasiado pronto"
+
+msgid "Files copied to it just before may be incomplete. Next time, eject it in Files first."
+msgstr "Los archivos copiados justo antes pueden estar incompletos. La próxima vez, elige primero «Expulsar» en Archivos."
+
+msgid "{} Volume"
+msgstr "Volumen de {}"
+
+# .7z and .rar archives in Files (extract.rs)
+
+msgid "Part of this archive is missing. Put all its parts in the same folder, then try again."
+msgstr "Falta una parte de este archivo comprimido. Pon todas sus partes en la misma carpeta y vuelve a intentarlo."
+
+msgid "This archive is damaged or incomplete."
+msgstr "Este archivo comprimido está dañado o incompleto."
+
+msgid "There is not enough space on the disk."
+msgstr "No hay suficiente espacio en el disco."
+
+msgid "This archive could not be extracted."
+msgstr "No se ha podido extraer este archivo comprimido."
