@@ -72,7 +72,7 @@ Mit **Von Eltern freigegebene Apps** nutzt das Kind nur die Apps, die Sie angeha
 2. Klicken Sie neben **Erlaubte Apps** auf **Auswählen…**.
 3. Haken Sie die Apps an, die Sie erlauben, und entfernen Sie den Haken bei den anderen. **Alle erlauben** und **Alle sperren** gehen schneller. Eine App bleibt an ihrem Platz, bis die Liste wieder geöffnet wird.
 
-!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann unter Konto von Léa Ordner „Familie“, Ein Handy verbinden und Regeln entfernen. | Der Reiter Apps eines Kindes.
+!shot parental-apps | Der Reiter Apps von Léa: von Eltern freigegebene Apps, mit Auswählen…, dann unter Konto von Léa Ordner „Familie“, Ein Handy verbinden und Entdecker-Missionen. | Der Reiter Apps eines Kindes.
 
 Eine später installierte App bleibt gesperrt, bis Sie sie anhaken, und das Installieren einer App fragt nach dem Passwort eines Elternteils. Heruntergeladene Programme (AppImages, ausführbare Dateien) und Skripte starten auf dem Konto eines Kindes nicht.
 
@@ -176,8 +176,8 @@ Wenn die Zeit um ist oder Schlafenszeit ist, schließt sich die Sitzung, und der
 ## Wenn ein Kind groß wird {#grown-up | Ein Kind wird groß}
 Ein groß gewordenes Kind kann sein Konto ohne die Regeln behalten.
 
-1. Öffnen Sie auf der Seite des Kindes den Reiter **Apps**: **Regeln entfernen** ist seine letzte Zeile, unter dem Konto des Kindes.
-2. Klicken Sie auf **Entfernen…**, lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
+1. Klicken Sie auf der Seite des Kindes oben rechts auf ⋯ (**Weitere Aktionen**) und dann auf **Regeln entfernen…**.
+2. Lesen Sie, was sich ändert, und klicken Sie auf **Regeln entfernen**.
 
 Das Konto wird ein Standardkonto, ohne Zeitlimit, ohne Filter und ohne freizugebende Apps. Seine Regeln, seine Bildschirmzeit und sein Verlauf werden gelöscht. Das Konto, seine Dateien und seine Apps bleiben.
 

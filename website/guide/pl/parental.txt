@@ -72,7 +72,7 @@ Gdy **Aplikacje zatwierdzone przez rodzica** jest włączone, dziecko używa tyl
 2. Kliknij **Wybierz…** obok pozycji **Dozwolone aplikacje**.
 3. Zaznacz aplikacje, na które zezwalasz, i odznacz pozostałe. **Zezwól na wszystkie** i **Zablokuj wszystkie** działają szybciej. Aplikacja zostaje na swoim miejscu, dopóki lista nie otworzy się ponownie.
 
-!shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon i Usuń zasady. | Karta Aplikacje dziecka.
+!shot parental-apps | Karta Aplikacje Léi: aplikacje zatwierdzone przez rodzica, z przyciskiem Wybierz…, potem, pod kontem Léi, Folder Rodzina, Połącz telefon i Misje odkrywcy. | Karta Aplikacje dziecka.
 
 Aplikacja zainstalowana później zostaje zablokowana, dopóki jej nie zaznaczysz, a instalacja aplikacji prosi o hasło rodzica. Pobrane programy (AppImage, pliki wykonywalne) i skrypty nie uruchamiają się na koncie dziecka.
 
@@ -176,8 +176,8 @@ Gdy czas się skończy albo nadejdzie pora snu, sesja się zamyka, a ekran logow
 ## Gdy dziecko dorasta {#grown-up | Dziecko dorasta}
 Dziecko, które dorosło, może zachować swoje konto bez zasad.
 
-1. Na stronie dziecka otwórz kartę **Aplikacje**: **Usuń zasady** to jej ostatni wiersz, pod kontem dziecka.
-2. Kliknij **Usuń…**, przeczytaj, co się zmieni, potem kliknij **Usuń zasady**.
+1. Na stronie dziecka kliknij ⋯ w prawym górnym rogu (**Więcej działań**), potem **Usuń zasady…**.
+2. Przeczytaj, co się zmieni, potem kliknij **Usuń zasady**.
 
 Konto staje się kontem standardowym, bez limitu czasu, bez filtra i bez aplikacji do zatwierdzania. Jego zasady, czas ekranowy i historia zostają usunięte. Konto, jego pliki i aplikacje zostają.
 

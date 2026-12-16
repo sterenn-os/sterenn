@@ -2,8 +2,8 @@
 # More screen time given from the child's own session (pkexec, polkit action
 # io.github.sterenn_os.parental.extend-code, no password asked), or what it
 # asked for allowed until midnight, with the parental code or, with --parent,
-# that parent's password, on the standard input. The service checks and notes
-# it, with the same tries for both.
+# that parent's password, on the standard input; the service checks it (each
+# with its own tries). --waits <user> prints when each can be typed again.
 #
 #   sterenn-parental-extend-code [--parent <parent>] <user> MINUTES [bedtime|late] | day
 #   sterenn-parental-extend-code [--parent <parent>] <user> allow site|app <name>
@@ -14,14 +14,26 @@
 set -euo pipefail
 
 parent=""
-if [[ "${1:-}" == --parent ]]; then
-    parent="${2:-}"
-    shift 2
-fi
+waits=false
+case "${1:-}" in
+    --parent)
+        parent="${2:-}"
+        shift 2
+        ;;
+    --waits)
+        waits=true
+        shift
+        ;;
+esac
 user="${1:-}"
 if [[ -z "${PKEXEC_UID:-}" || "$(id -nu "${PKEXEC_UID}" 2>/dev/null)" != "${user}" ]]; then
     echo "Only for the account that runs it, through pkexec." >&2
     exit 1
+fi
+if [[ "${waits}" == true ]]; then
+    # Two unix times, the code's then the password's (0: now), for the
+    # window to show a wait as it opens
+    exec /usr/libexec/sterenn-parental-daemon code-waits
 fi
 check=(code-check "${user}")
 [[ -z "${parent}" ]] || check=(password-check "${user}" "${parent}")

@@ -722,6 +722,9 @@ impl<T: Tour> Application for App<T> {
                         Ok(()) => {
                             self.wallpaper = Some(path.clone());
                             self.look_changed = true;
+                            if self.child.is_some() {
+                                missions::done_in_tour(missions::data::Check::Wallpaper);
+                            }
                         }
                         Err(error) => self.fail(
                             tr("Wallpaper"),
@@ -766,6 +769,8 @@ impl<T: Tour> Application for App<T> {
                         failure::local(&error),
                         Message::Avatar(i),
                     );
+                } else if self.child.is_some() {
+                    missions::done_in_tour(missions::data::Check::Picture);
                 }
             }
             Message::Layout(bottom) => match layout::set_bottom_bar(bottom) {

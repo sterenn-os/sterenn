@@ -72,7 +72,7 @@ Avec **Applications validées par un parent**, l'enfant n'utilise que les applic
 2. Cliquez sur **Choisir…** à côté de **Applications autorisées**.
 3. Cochez les applications à autoriser et décochez les autres. **Tout autoriser** et **Tout bloquer** vont plus vite. Une application reste à sa place jusqu'à la prochaine ouverture de la liste.
 
-!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone et Retirer les règles. | L'onglet Applications d'un enfant.
+!shot parental-apps | L'onglet Applications de Léa : les applications validées par un parent, avec Choisir…, puis sous Le compte de Léa, Dossier Famille, Relier un téléphone et Missions de l’explorateur. | L'onglet Applications d'un enfant.
 
 Une application installée plus tard reste bloquée jusqu'à ce que vous la cochiez, et installer une application demande le mot de passe d'un parent. Les programmes téléchargés (AppImages, fichiers exécutables) et les scripts ne se lancent pas sur le compte d'un enfant.
 
@@ -176,8 +176,8 @@ Quand le temps est écoulé ou qu'il est l'heure du coucher, la session se ferme
 ## Quand un enfant grandit {#grown-up | Un enfant grandit}
 Un enfant devenu grand peut garder son compte sans les règles.
 
-1. Sur la page de l'enfant, ouvrez l'onglet **Applications** : **Retirer les règles** est sa dernière ligne, sous le compte de l'enfant.
-2. Cliquez sur **Retirer…**, lisez ce qui change, puis cliquez sur **Retirer les règles**.
+1. Sur la page de l'enfant, cliquez sur ⋯ en haut à droite (**Plus d’actions**), puis sur **Retirer les règles…**.
+2. Lisez ce qui change, puis cliquez sur **Retirer les règles**.
 
 Le compte devient un compte standard, sans limite de temps, sans filtre et sans applications à valider. Ses règles, son temps d'écran et son historique sont effacés. Le compte, ses fichiers et ses applications restent.
 

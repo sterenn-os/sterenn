@@ -4,6 +4,7 @@
     "DisableTelemetry": true,
     "DisableFirefoxStudies": true,
     "DontCheckDefaultBrowser": true,
+    "SkipTermsOfUse": true,
     "HttpsOnlyMode": "enabled",
     "ShowHomeButton": true,
     "ExtensionSettings": {

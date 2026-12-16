@@ -26,6 +26,7 @@ checks=(
     "com.system76.CosmicBackground.Dark|1|cosmic-bg|config/src/lib.rs|const:VERSION"
     "com.system76.CosmicBackground.Light|1|cosmic-bg|config/src/lib.rs|const:VERSION"
     "com.system76.CosmicComp|1|cosmic-comp|cosmic-comp-config/src/lib.rs|struct:CosmicCompConfig"
+    "com.system76.CosmicFiles|1|cosmic-files|src/config.rs|const:CONFIG_VERSION"
     "com.system76.CosmicPanel|1|cosmic-panel|cosmic-panel-config/src/container_config.rs|const:VERSION"
     "com.system76.CosmicPanel.Dock|1|cosmic-panel|cosmic-panel-config/src/container_config.rs|const:VERSION"
     "com.system76.CosmicPanel.Panel|1|cosmic-panel|cosmic-panel-config/src/container_config.rs|const:VERSION"

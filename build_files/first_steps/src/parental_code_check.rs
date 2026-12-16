@@ -1,14 +1,14 @@
 // Parental controls' service: the parental code (parental_code.rs) saved
 // for sterenn-parental-helper set-code, and checked for
 // sterenn-parental-extend-code, as root, with a parent's password instead
-// when the parent chooses it (the same tries). libxcrypt's yescrypt, as for
-// the accounts' passwords.
+// when the parent chooses it (tries of its own). libxcrypt's yescrypt, as
+// for the accounts' passwords.
 
 use super::write_private;
 use std::ffi::{CStr, CString, c_char, c_int, c_ulong, c_void};
 use std::io::{BufRead, Read};
 use std::time::Duration;
-use sterenn_core::parental_code::{self, Attempt, Lock, Outcome};
+use sterenn_core::parental_code::{self, Attempt, Kind, Lock, Outcome};
 use sterenn_core::parental_rules;
 
 #[link(name = "crypt")]
@@ -170,6 +170,7 @@ pub(super) fn set() -> i32 {
         at: unix_now(),
         user: "-".to_owned(),
         outcome: Outcome::New,
+        kind: Kind::Code,
     };
     if let Err(error) = write_private(
         &parental_code::attempts_path(),
@@ -203,11 +204,11 @@ pub(super) fn check(user: Option<&String>) -> i32 {
         return 1;
     };
     let code = typed.filter(|code| parental_code::valid(code));
-    attempt(user, || matches(code, stored.trim()))
+    attempt(user, Kind::Code, || matches(code, stored.trim()))
 }
 
 /// `password-check <user> <parent>`: as code-check, with that parent's
-/// password on the standard input
+/// password on the standard input, and tries of its own
 pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> i32 {
     let (Some(user), Some(parent)) = (
         user.filter(|user| parental_rules::valid_user(user)),
@@ -225,12 +226,25 @@ pub(super) fn check_password(user: Option<&String>, parent: Option<&String>) -> 
         eprintln!("Nothing typed in time");
         return 1;
     };
-    attempt(user, || matches(typed, &stored))
+    attempt(user, Kind::Password, || matches(typed, &stored))
+}
+
+/// `code-waits`: when a code, then a parent's password, can be typed again
+/// (unix times, 0: now), for the child's window to show it when it opens
+pub(super) fn waits() -> i32 {
+    let attempts = parental_code::load();
+    let now = unix_now();
+    let until = |kind| match parental_code::lock(&attempts, kind, now) {
+        Lock::Until(at) => at,
+        Lock::Open(_) => 0,
+    };
+    println!("{} {}", until(Kind::Code), until(Kind::Password));
+    0
 }
 
 /// Checks what was typed in that account's session and notes it: right, or
 /// the tries left, or a wait
-fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
+fn attempt(user: &str, kind: Kind, right: impl FnOnce() -> bool) -> i32 {
     // One check at a time: two at once would both be let in by the count
     let _ = std::fs::create_dir_all(parental_rules::STATE_DIR);
     let lock_path = parental_code::attempts_path().with_extension("lock");
@@ -243,7 +257,7 @@ fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
     }
     let now = unix_now();
     let attempts = parental_code::load();
-    if let Lock::Until(at) = parental_code::lock(&attempts, now) {
+    if let Lock::Until(at) = parental_code::lock(&attempts, kind, now) {
         println!("{at}");
         return WAIT;
     }
@@ -256,6 +270,7 @@ fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
         } else {
             Outcome::Wrong
         },
+        kind,
     };
     let text = parental_code::with(&attempts, attempt);
     if let Err(error) = write_private(&parental_code::attempts_path(), &text) {
@@ -266,7 +281,7 @@ fn attempt(user: &str, right: impl FnOnce() -> bool) -> i32 {
     if right {
         return 0;
     }
-    match parental_code::lock(&parental_code::parse(&text), now) {
+    match parental_code::lock(&parental_code::parse(&text), kind, now) {
         Lock::Until(at) => {
             println!("{at}");
             WAIT

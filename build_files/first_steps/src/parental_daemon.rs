@@ -6,9 +6,9 @@
 //   sterenn-parental-daemon login-check    the login screen's check (PAM)
 //   sterenn-parental-daemon refusal        the login screen's message
 //   sterenn-parental-daemon status         what the rules allow now (tests)
-//   sterenn-parental-daemon forget <user>  erases an account's rules and
-//                                          what the service kept about it
+//   sterenn-parental-daemon forget <user>  erases all it keeps about an account
 //   sterenn-parental-daemon code-set | code-check <user> | password-check <user> <parent>
+//   sterenn-parental-daemon code-waits     when a code or a password can be typed again
 //   sterenn-parental-daemon ask | answer ...  a child's requests (parental_asks.rs)
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -59,6 +59,7 @@ fn main() {
             args.get(1),
             args.get(2),
         )),
+        Some("code-waits") => std::process::exit(parental_code_check::waits()),
         Some("ask") => std::process::exit(parental_asks::ask(&args[1..])),
         Some("answer") => std::process::exit(parental_asks::answer(&args[1..])),
         Some("refusal") => {
@@ -71,7 +72,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | ask | answer"
+                "Usage: sterenn-parental-daemon run | login-check | refusal | status | forget <user> | code-set | code-check <user> | password-check <user> <parent> | code-waits | ask | answer"
             );
             std::process::exit(2);
         }

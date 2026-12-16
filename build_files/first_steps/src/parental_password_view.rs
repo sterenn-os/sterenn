@@ -2,11 +2,12 @@
 // their account and types their password, in a step of the window, as for
 // the parental code (parental_code_view.rs): the parent's own choice, and
 // typed in this window rather than in a dialog of the session. The service
-// checks it, with the same tries as the code (parental_code_check.rs).
+// checks it, with tries of its own (parental_code_check.rs): wrong codes do
+// not keep a parent waiting.
 
 use super::*;
 use crate::i18n::tr_n;
-use parental_code_view::{Check, CodeMessage, error_caption, now_unix};
+use parental_code_view::{Check, CodeMessage, error_caption};
 use std::ffi::{c_int, c_ulong};
 
 unsafe extern "C" {
@@ -47,9 +48,7 @@ impl App {
         self.code.step = false;
         self.code.typed.clear();
         self.code.password = Some((None, String::new()));
-        if !matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix()) {
-            self.code.answer = None;
-        }
+        self.code.answer = None;
     }
 
     /// The parents who can give time: the administrators
@@ -95,7 +94,7 @@ impl App {
             .map_or("", |(_, typed)| typed.as_str());
         let parents = self.parents();
         let chosen = self.parent_chosen().map(|parent| parent.user.clone());
-        let waiting = matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix());
+        let waiting = self.code.password_wait.active();
         // One row per parent, with a choice when there are several
         let mut list = settings::section();
         for parent in &parents {
@@ -137,7 +136,7 @@ impl App {
         let said: Element<'_, Message> = match (&self.code.answer, waiting) {
             (_, true) => error_caption(fill(
                 tr("Too many tries. A new try is possible at {}."),
-                &self.code.wait_clock,
+                &self.code.password_wait.clock,
             )),
             (Some(Check::Wrong(tries)), _) => error_caption(fill(
                 tr_n(

@@ -95,18 +95,24 @@ impl App {
         }
     }
 
-    /// The button of a child's page header, the everyday action: more
-    /// time, when a limit or bedtime applies
+    /// The buttons of a child's page header: the everyday action, more
+    /// time, when a limit or bedtime applies; then the ⋯ menu
+    /// (parental_remove.rs)
     pub(super) fn header_actions(&self, account: &Account) -> Option<Element<'_, Message>> {
         let rules = account.rules.as_ref()?;
-        (rules.limit_enabled || rules.bedtime_enabled).then(|| {
-            widget::button::standard(tr("More time…"))
-                .on_press_maybe(
-                    (!self.saving && !self.busy)
-                        .then(|| Message::OpenMoreTime(account.user.clone())),
-                )
-                .into()
-        })
+        let more_time = (rules.limit_enabled || rules.bedtime_enabled).then(|| {
+            widget::button::standard(tr("More time…")).on_press_maybe(
+                (!self.saving && !self.busy).then(|| Message::OpenMoreTime(account.user.clone())),
+            )
+        });
+        Some(
+            widget::row::with_capacity(2)
+                .spacing(theme::spacing().space_xxs)
+                .align_y(Alignment::Center)
+                .push_maybe(more_time)
+                .push(self.more_menu(account))
+                .into(),
+        )
     }
 
     /// The parent's More time, in a dialog over the child's page: the same

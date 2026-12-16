@@ -444,6 +444,6 @@ mod tests {
         let trash = &POLARIS.missions[5].steps[1];
         assert_eq!(step_words(trash), "Click once on “comet” and press Delete.");
         let plain = &POLARIS.missions[0].steps[0];
-        assert_eq!(step_words(plain), "Open Control Center.");
+        assert_eq!(step_words(plain), "Open “First steps”.");
     }
 }

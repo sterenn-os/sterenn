@@ -6,9 +6,8 @@
 
 use sterenn_apps::missions_progress::{self, CONSTELLATIONS};
 
-/// Control Center's launcher, and COSMIC Files': a mission that needs one
-/// waits until a parent allows it
-pub const CONTROL_CENTER: &str = "io.github.sterenn_os.Tools";
+/// COSMIC Files' launcher: a mission that needs it waits until a parent
+/// allows it
 pub const FILES: &str = "com.system76.CosmicFiles";
 
 pub struct Constellation {
@@ -63,7 +62,9 @@ pub struct Step {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
-    ControlCenter,
+    /// The child's own tour, whose first page has its pictures and
+    /// wallpapers (always shown to a child: Control Center often is not)
+    FirstSteps,
     MissionsFolder,
 }
 
@@ -84,9 +85,9 @@ pub const MYSTERY: &str = "file name|mystery-planet";
 pub const COMET: &str = "file name|comet";
 pub const FOLDER: &str = "folder name|Missions";
 
-const OPEN_CONTROL_CENTER: Step = Step {
-    words: "Open Control Center.",
-    button: Some(("Open Control Center", Place::ControlCenter)),
+const OPEN_FIRST_STEPS: Step = Step {
+    words: "Open “First steps”.",
+    button: Some(("Open First steps", Place::FirstSteps)),
     keys: &[],
     file: None,
 };
@@ -128,31 +129,23 @@ pub const POLARIS: Constellation = Constellation {
         Mission {
             reason: "So that everyone knows it is you.",
             symbol: "avatar-default-symbolic",
-            steps: &[
-                OPEN_CONTROL_CENTER,
-                step("In “Your picture”, press “Change…”.", &[]),
-                step("Click the picture you like.", &[]),
-            ],
+            steps: &[OPEN_FIRST_STEPS, step("Click the picture you like.", &[])],
             waiting: "It lights up by itself as soon as your picture changes.",
-            hint: (1, "It is the first row of the page, at the top."),
+            hint: (1, "The pictures are at the top of the first page."),
             check: Check::Picture,
-            app: Some(CONTROL_CENTER),
+            app: None,
         },
         Mission {
             reason: "A desktop to your taste.",
             symbol: "preferences-desktop-wallpaper-symbolic",
-            steps: &[
-                OPEN_CONTROL_CENTER,
-                step("In “Wallpaper”, press “Change…”.", &[]),
-                step("Click the wallpaper you like.", &[]),
-            ],
+            steps: &[OPEN_FIRST_STEPS, step("Click the wallpaper you like.", &[])],
             waiting: "It lights up by itself as soon as your wallpaper changes.",
             hint: (
-                2,
-                "A Settings window opens: the wallpapers are the small pictures in it.",
+                1,
+                "The wallpapers are under the pictures, on the first page.",
             ),
             check: Check::Wallpaper,
-            app: Some(CONTROL_CENTER),
+            app: None,
         },
         Mission {
             reason: "To show what you see.",

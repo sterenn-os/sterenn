@@ -61,7 +61,6 @@ pub const TEXTS: &[&str] = &[
     "Close",
     "Open",
     "Files",
-    "Control Center",
     "Enter",
     "Delete",
     "Shift",
@@ -96,6 +95,29 @@ pub fn current() -> &'static Constellation {
         .or(data::ALL.last())
         .copied()
         .unwrap_or(&data::POLARIS)
+}
+
+/// A picture or a wallpaper chosen in the child's tour: the same gesture
+/// as the mission's, its star lights (the window, open meanwhile, keeps it:
+/// Missions::merge_done)
+pub fn done_in_tour(check: data::Check) {
+    let constellation = current();
+    let mut state = State::load();
+    let mut lit = false;
+    for (mission, (id, _)) in constellation
+        .missions
+        .iter()
+        .zip(constellation.figure.missions)
+    {
+        if mission.check == check && !state.done.contains_key(*id) {
+            state.done.insert((*id).to_owned(), now());
+            state.marks.remove(*id);
+            lit = true;
+        }
+    }
+    if lit && let Err(error) = state.save() {
+        eprintln!("Explorer's missions: {error}");
+    }
 }
 
 /// The rules of the child whose session this is (None: not a child)
@@ -324,9 +346,24 @@ impl Missions {
     }
 
     fn save(&mut self) {
+        self.merge_done();
         if let Err(error) = self.state.save() {
             eprintln!("Explorer's missions: {error}");
         }
+    }
+
+    /// The stars the child's tour lit meanwhile (done_in_tour), kept when
+    /// this window writes the file; true when there are new ones
+    fn merge_done(&mut self) -> bool {
+        let mut new = false;
+        for (id, when) in State::load().done {
+            if !self.state.done.contains_key(&id) {
+                self.state.marks.remove(&id);
+                self.state.done.insert(id, when);
+                new = true;
+            }
+        }
+        new
     }
 
     fn open(&mut self, at: usize) -> Task<Message> {
@@ -367,10 +404,10 @@ impl Missions {
 
     fn place(&self, place: Place) -> Task<Message> {
         match place {
-            Place::ControlCenter => failure::launch(
-                crate::TOOLS,
-                &["--tool", "look"],
-                tr("Open Control Center"),
+            Place::FirstSteps => failure::launch(
+                crate::TOUR,
+                &[],
+                tr("Open First steps"),
                 Message::Place(place),
                 Message::Failed,
             ),
@@ -436,15 +473,11 @@ impl Application for Missions {
                     && listed.iter().any(|app| app == id)
             })
         };
+        // (COSMIC Files is the only application a mission needs)
         let blocked = constellation
             .missions
             .iter()
-            .map(|mission| {
-                mission.app.filter(|id| refused(id)).map(|id| match id {
-                    data::CONTROL_CENTER => "Control Center",
-                    _ => "Files",
-                })
-            })
+            .map(|mission| mission.app.filter(|id| refused(id)).map(|_| "Files"))
             .collect();
         let sky = Path::new(SKY).is_file() && !refused(SKY_ID);
         let mut state = State::load();
@@ -505,6 +538,16 @@ impl Application for Missions {
             Message::Place(place) => return self.place(place),
             Message::Hint => self.hint = true,
             Message::Tick => {
+                // Back from the tour, its stars shine here too (the
+                // mission shown: lit as if seen here)
+                if self.merge_done() {
+                    self.redraw();
+                    if let Page::Mission(at) = self.page
+                        && self.is_done(at)
+                    {
+                        self.lit = Some(at);
+                    }
+                }
                 let Page::Mission(at) = self.page else {
                     return Task::none();
                 };
