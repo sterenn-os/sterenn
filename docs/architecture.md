@@ -46,12 +46,13 @@ programs say in their first comment when they can go.
 | Firefox (Flatpak) | `system_files/usr/share/sterenn/firefox/policies/policies.json` | Enterprise policies, none locked |
 | Apps installed at first boot | `system_files/usr/share/flatpak/preinstall.d/sterenn.preinstall` | Flatpaks from Flathub (`flatpak-preinstall.service`); the same list in `system-flatpaks.Brewfile` for `ujust reset-default-apps`. Those pinned to the dock come in the live ISO instead (`iso_files/configure_live_iso.sh`) |
 
-What the Firefox policies set: uBlock Origin installed (it can be turned
-off), no telemetry, studies, sponsored content or recommendations, Global
+What the Firefox policies set: uBlock Origin, the Sterenn theme and the
+Sterenn Download Manager extension installed once (`Extensions.Install`:
+each can then be removed, and only a changed list installs them again), no
+telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
 Firefox), no Terms of Use screen at the first start (the policy accepts
-them; data sharing stays off), the Home button after Reload, the Sterenn
-theme, and extensions
+them; data sharing stays off), the Home button after Reload, and extensions
 starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
@@ -388,8 +389,8 @@ place, never from what it says. A browser's request gets the same checks
 as the window's. The window's lines of a browser's own downloads say so,
 and only that browser pauses, resumes or stops them; Settings shows a
 browser once the image has its extension, or once it spoke to the engine.
-Firefox installs the extension from the image by policy, signed by Mozilla
-(unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
+Firefox installs the extension once from the image by policy, signed by
+Mozilla (unlisted, `sterenn-downloads.xpi`); the person may remove it. Firefox only for now: the browsers
 based on Chrome once the Chrome Web Store has it. Its button, pinned to the
 toolbar, counts the files downloading now (the gate sends the count while
 the browser listens) and opens the window: the gate starts it, and a
