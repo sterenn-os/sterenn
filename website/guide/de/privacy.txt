@@ -1,6 +1,6 @@
 title: Datenschutz und Sicherheit
 head: Datenschutz und Sicherheit · Anleitung für Sterenn OS
-description: Was Sterenn OS sendet und was nicht, worauf jede App zugreifen darf, wie schnell Sicherheitskorrekturen kommen, einen Download prüfen und eine Lücke melden.
+description: Was Sterenn OS sendet und was nicht, worauf jede App zugreifen darf, ein VPN nutzen, wie schnell Sicherheitskorrekturen kommen, einen Download prüfen und eine Lücke melden.
 lead: Sterenn OS sammelt nichts über Sie. Diese Seite listet das Wenige auf, das es von sich aus kontaktiert, und wie es den Computer schützt.
 
 ## Was Sterenn OS sendet {#sends | Was es sendet}
@@ -39,6 +39,26 @@ Apps aus COSMIC Store laufen getrennt vom System und erreichen nur, was ihnen er
 - **Flatseal**, in der App-Bibliothek, zeigt und ändert, worauf jede App zugreifen darf.
 - **Die Firewall** ist eingeschaltet und blockiert Verbindungen von außen, die nichts angefordert hat, auch die Fernanmeldung (SSH). Die App **Firewall** ändert ihre Einstellungen: Um den Computer zu Hause per SSH zu erreichen, legen Sie Ihr Heimnetz in ihre Zone **home**.
 - **Das System selbst** ist schreibgeschützt: Apps können es nicht ändern, und ein Update ersetzt es als Ganzes.
+
+## Ein VPN nutzen {#vpn | VPN}
+Ein VPN leitet den Internetverkehr des Computers über einen Server Ihrer Wahl: um Ihre Internetadresse vor den besuchten Seiten zu verbergen oder um von unterwegs das Netzwerk Ihrer Arbeit oder Ihres Zuhauses zu erreichen. Der VPN-Dienst sieht dann, welche Seiten Sie besuchen, wie vorher Ihr Internetanbieter: Wählen Sie einen, dem Sie vertrauen. Sterenn OS beherrscht WireGuard und OpenVPN, die beiden häufigsten Arten, ohne dass Sie etwas installieren müssen.
+
+Veröffentlicht Ihr VPN-Dienst eine eigene App auf Flathub, wie Mozilla VPN und Surfshark, installieren Sie sie aus dem COSMIC Store: Die App meldet Sie an und wählt einen Server für Sie. Andernfalls laden Sie aus Ihrem Konto auf der Seite des Dienstes oder aus Ihrem Router eine Konfigurationsdatei herunter: eine WireGuard-Datei (`.conf`) oder eine OpenVPN-Datei (`.ovpn`). Dann:
+
+1. Öffnen Sie die **Einstellungen**, dann **Netzwerk & Kabellos**, dann **VPN**. Wenn Sie „VPN“ ins Schnellmenü tippen, öffnet sich diese Seite ebenfalls.
+2. Klicken Sie auf **Netzwerk hinzufügen** und wählen Sie die Datei. Bei einer WireGuard-Datei behalten Sie den vorgeschlagenen Namen und klicken auf **Verbinden**.
+3. Um das VPN ein- oder auszuschalten, klicken Sie auf das Netzwerksymbol in der Leiste, öffnen **VPN-Verbindungen** und klicken auf das VPN. Braucht es einen Benutzernamen und ein Passwort, fragt es beim Verbinden danach.
+
+> note: **Auf dem Konto eines Kindes** fragt das Hinzufügen eines VPN nach dem Passwort eines Elternteils.
+
+::: expert
+Lehnen die **Einstellungen** eine WireGuard-Datei ab, etwa die mancher Router mit einem Namen in der DNS-Zeile, importieren Sie sie in einem Terminal, das im Ordner der Datei geöffnet ist. Der Dateiname ohne `.conf` wird zum Namen des VPN: höchstens 15 Zeichen, Buchstaben, Ziffern oder Bindestriche.
+```
+nmcli connection import type wireguard file zuhause.conf
+nmcli connection modify zuhause connection.autoconnect no
+```
+Die zweite Zeile verhindert, dass es sich bei jedem Start von selbst einschaltet.
+:::
 
 ## Sicherheitskorrekturen {#fixes | Sicherheitskorrekturen}
 - **Das System** bekommt ein getestetes Update pro Woche, am Dienstag. Eine Korrektur von Fedora, Sicherheitskorrekturen eingeschlossen, kommt 8 bis 14 Tage nach ihrem Erscheinen bei Fedora an, und eine dringende Korrektur kann früher kommen.

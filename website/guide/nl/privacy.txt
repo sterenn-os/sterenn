@@ -1,6 +1,6 @@
 title: Privacy en beveiliging
 head: Privacy en beveiliging · Handleiding van Sterenn OS
-description: Wat Sterenn OS wel en niet verstuurt, waar elke app bij mag, hoe snel beveiligingsupdates komen, een download controleren en een beveiligingsprobleem melden.
+description: Wat Sterenn OS wel en niet verstuurt, waar elke app bij mag, een VPN gebruiken, hoe snel beveiligingsupdates komen, een download controleren en een beveiligingsprobleem melden.
 lead: Sterenn OS verzamelt niets over je. Deze pagina somt het beetje op dat het zelf contacteert, en hoe het de computer veilig houdt.
 
 ## Wat Sterenn OS verstuurt {#sends | Wat het verstuurt}
@@ -39,6 +39,26 @@ Apps uit COSMIC Store draaien los van het systeem, en komen alleen bij wat ze mo
 - **Flatseal**, in de appbibliotheek, toont en wijzigt waar elke app bij mag.
 - **De firewall** staat aan, en blokkeert verbindingen van buitenaf waar niets om gevraagd heeft, aanmelden op afstand (SSH) inbegrepen. De app **Firewall** wijzigt de instellingen ervan: zet je thuisnetwerk in de zone **home** om de computer thuis via SSH te bereiken.
 - **Het systeem zelf** is alleen-lezen: apps kunnen het niet veranderen, en een update vervangt het in zijn geheel.
+
+## Een VPN gebruiken {#vpn | VPN}
+Een VPN stuurt het internetverkeer van de computer via een server naar keuze: om je internetadres te verbergen voor de sites die je bezoekt, of om van elders het netwerk van je werk of je huis te bereiken. De VPN-dienst ziet dan welke sites je bezoekt, zoals eerst je internetprovider: kies er een die je vertrouwt. Sterenn OS kan met WireGuard en OpenVPN overweg, de twee meest gebruikte soorten, zonder dat je iets hoeft te installeren.
+
+Publiceert je VPN-dienst een eigen app op Flathub, zoals Mozilla VPN en Surfshark, installeer die dan uit COSMIC Store: de app meldt je aan en kiest een server voor je. Download anders een configuratiebestand uit je account op de site van de dienst, of uit je router: een WireGuard-bestand (`.conf`) of een OpenVPN-bestand (`.ovpn`). Dan:
+
+1. Open **Instellingen**, dan **Netwerk en wifi**, dan **VPN**. ‘VPN’ typen in het snelmenu opent deze pagina ook.
+2. Klik op **Netwerk toevoegen** en kies het bestand. Laat bij een WireGuard-bestand de voorgestelde naam staan en klik op **Verbinden**.
+3. Om de VPN aan of uit te zetten, klik je op het netwerkpictogram in het paneel, open je **VPN-verbindingen** en klik je op de VPN. Heeft die een gebruikersnaam en een wachtwoord nodig, dan vraagt hij erom bij het verbinden.
+
+> note: **Op het account van een kind** vraagt het toevoegen van een VPN om het wachtwoord van een ouder.
+
+::: expert
+Weigert **Instellingen** een WireGuard-bestand, zoals dat van sommige routers met een naam in de DNS-regel, importeer het dan vanuit een terminal die in de map van het bestand geopend is. De bestandsnaam zonder `.conf` wordt de naam van de VPN: hoogstens 15 tekens, letters, cijfers of streepjes.
+```
+nmcli connection import type wireguard file thuis.conf
+nmcli connection modify thuis connection.autoconnect no
+```
+De tweede regel voorkomt dat hij bij elke start vanzelf aangaat.
+:::
 
 ## Beveiligingsupdates {#fixes | Beveiligingsupdates}
 - **Het systeem** krijgt één geteste update per week, op dinsdag. Een oplossing van Fedora, beveiligingsupdates inbegrepen, komt 8 tot 14 dagen nadat Fedora haar uitbrengt, en een dringende oplossing kan eerder komen.

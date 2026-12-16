@@ -1,6 +1,6 @@
 title: Privacy e sicurezza
 head: Privacy e sicurezza · Guida di Sterenn OS
-description: Cosa Sterenn OS invia e cosa no, a cosa può accedere ogni app, quando arrivano le correzioni di sicurezza, verificare un download e segnalare un problema.
+description: Cosa Sterenn OS invia e cosa no, a cosa può accedere ogni app, usare una VPN, quando arrivano le correzioni di sicurezza, verificare un download e segnalare un problema.
 lead: Sterenn OS non raccoglie nulla su di te. Questa pagina elenca il poco che contatta da solo, e come protegge il computer.
 
 ## Cosa invia Sterenn OS {#sends | Cosa invia}
@@ -39,6 +39,26 @@ Le app di COSMIC Store funzionano separate dal sistema, e raggiungono solo ciò 
 - **Flatseal**, nella libreria delle app, mostra e cambia a cosa può accedere ogni app.
 - **Il firewall** è attivo, e blocca le connessioni dall'esterno che nulla ha richiesto, compreso l'accesso remoto (SSH). L'app **Firewall** ne cambia le impostazioni: per raggiungere il computer via SSH a casa, metti la rete di casa nella sua zona **home**.
 - **Il sistema stesso** è in sola lettura: le app non possono modificarlo, e un aggiornamento lo sostituisce per intero.
+
+## Usare una VPN {#vpn | VPN}
+Una VPN fa passare il traffico internet del computer da un server a tua scelta: per nascondere il tuo indirizzo internet ai siti che visiti, o per raggiungere la rete del lavoro o di casa da un altro posto. Il servizio VPN vede allora quali siti visiti, come prima il tuo fornitore di internet: scegline uno di cui ti fidi. Sterenn OS sa usare WireGuard e OpenVPN, i due tipi più comuni, senza installare nulla.
+
+Se il tuo servizio VPN pubblica una propria app su Flathub, come Mozilla VPN e Surfshark, installala da COSMIC Store: l'app ti fa accedere al tuo account e sceglie un server per te. Altrimenti scarica un file di configurazione dal tuo account sul sito del servizio, o dal tuo router: un file WireGuard (`.conf`) o OpenVPN (`.ovpn`). Poi:
+
+1. Apri **Impostazioni**, poi **Rete e wireless**, poi **VPN**. Anche scrivere «VPN» nel menu rapido apre questa pagina.
+2. Fai clic su **Aggiungi rete** e scegli il file. Per un file WireGuard, lascia il nome proposto e fai clic su **Connetti**.
+3. Per accendere o spegnere la VPN, fai clic sull'icona della rete nel pannello, apri **Connessioni VPN** e fai clic sulla VPN. Se servono un nome utente e una password, li chiede al momento di connettersi.
+
+> note: **Sull'account di un bambino**, aggiungere una VPN chiede la password di un genitore.
+
+::: expert
+Se **Impostazioni** rifiuta un file WireGuard, come quelli di alcuni router che hanno un nome nella riga DNS, importalo da un terminale aperto nella cartella del file. Il nome del file senza `.conf` diventa quello della VPN: al massimo 15 caratteri, lettere, cifre o trattini.
+```
+nmcli connection import type wireguard file casa.conf
+nmcli connection modify casa connection.autoconnect no
+```
+La seconda riga le impedisce di accendersi da sola a ogni avvio.
+:::
 
 ## Correzioni di sicurezza {#fixes | Correzioni di sicurezza}
 - **Il sistema** riceve un aggiornamento testato a settimana, il martedì. Una correzione di Fedora, comprese quelle di sicurezza, arriva da 8 a 14 giorni dopo la sua pubblicazione in Fedora, e una correzione urgente può arrivare prima.
