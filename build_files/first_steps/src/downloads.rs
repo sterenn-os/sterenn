@@ -55,6 +55,8 @@ pub const TEXTS: &[&str] = &[
     "Address copied.",
     "The downloads could not be reached.",
     "Move to the trash",
+    // {} is a browser's name
+    "{} could not be opened.",
     // (the shared style's name of a chosen entry)
     "{}, current choice",
 ];
