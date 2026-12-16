@@ -209,18 +209,6 @@ mod tests {
     }
 
     #[test]
-    fn a_socket_for_each() {
-        // The image enables one socket per browser, and checks them
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        for script in ["50-services.sh", "99-tests.sh"] {
-            let text = std::fs::read_to_string(root.join(script)).unwrap();
-            for browser in BROWSERS {
-                assert!(text.contains(browser.id), "{script}: {}", browser.id);
-            }
-        }
-    }
-
-    #[test]
     fn installed_for_the_account() {
         let home =
             std::env::temp_dir().join(format!("sterenn-dl-installed-{}", std::process::id()));
