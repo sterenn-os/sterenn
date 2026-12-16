@@ -322,7 +322,9 @@ struct App {
     /// The sites refused lately to the child shown ("Only allowed sites"),
     /// and when ("today, 16:42")
     refused: Vec<(String, String)>,
-    /// The child account whose rules "Remove…" asks about
+    /// The child whose page's ⋯ menu is open, and the child account whose
+    /// rules "Remove the rules…" asks about
+    menu: Option<String>,
     removing: Option<String>,
     /// What did not work, until closed or done again
     card: Option<Card<Retry>>,
@@ -414,10 +416,13 @@ impl App {
     }
 
     /// Escape, Alt + Left, the mouse's back button and the link above a
-    /// page's title: a dialog closes first, then one level up, from a
-    /// child's lists (and More time) to the child's page, from the others to
-    /// the first page
+    /// page's title: a menu or a dialog closes first, then one level up,
+    /// from a child's lists (and More time) to the child's page, from the
+    /// others to the first page
     fn back(&mut self) -> Task<Message> {
+        if self.menu.take().is_some() {
+            return Task::none();
+        }
         if self.question().is_some() || matches!(self.mode, Mode::MoreTime | Mode::Ask(_)) {
             self.card = None;
             self.removing = None;
@@ -520,6 +525,7 @@ impl Application for App {
             site: String::new(),
             site_invalid: false,
             refused: Vec::new(),
+            menu: None,
             removing: None,
             card: None,
             toasts: Toasts::new(Message::CloseToast),
