@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Downloads in Firefox, as a person meets them. Runs in the test virtual
 machine as the test user, once Firefox (Flatpak) ran once: Firefox starts
-headless on a profile of its own with the Sterenn Download Manager extension for
-the session (unsigned), and downloads from a web server of the machine a
+headless on a profile of its own with the Sterenn Download Manager
+extension (the signed one its policies install, or one packed from the
+sources for the session), and downloads from a web server of the machine a
 small file (its line shows in the list: the relay reached the engine from
 Firefox's sandbox), a file cut on the way (the extension resumes it) and a
 large file (the engine takes it over: it arrives whole and once). Prints
 "all arrived", else what went wrong.
 
-Usage: vm-downloads-browser.py EXTENSION.xpi [FIREFOX COMMAND...]
-       (Firefox's Flatpak by default)
+Usage: vm-downloads-browser.py EXTENSION.xpi|installed [FIREFOX COMMAND...]
+       (installed: the policies' own; Firefox's Flatpak by default)
 """
 import base64
 import http.server
@@ -27,6 +28,7 @@ import time
 
 FIREFOX = "org.mozilla.firefox"
 HOST = "io.github.sterenn_os.downloads"
+EXTENSION = "downloads@sterenn-os.github.io"
 MIB = 2**20
 # Every file repeats this block: quick to serve and to compare
 BLOCK = os.urandom(MIB)
@@ -189,6 +191,22 @@ class Marionette:
         except (Failed, OSError) as error:
             return "unknown (%s)" % error
 
+    def active(self, addon):
+        """Whether Firefox has the add-on, turned on"""
+        self.ask("Marionette:SetContext", value="chrome")
+        try:
+            return self.ask(
+                "WebDriver:ExecuteAsyncScript",
+                script="""const [id, resolve] = arguments;
+                    const { AddonManager } = ChromeUtils.importESModule(
+                        "resource://gre/modules/AddonManager.sys.mjs");
+                    AddonManager.getAddonByID(id).then(
+                        addon => resolve(Boolean(addon && addon.isActive)), () => resolve(false));""",
+                args=[addon],
+            ).get("value")
+        finally:
+            self.ask("Marionette:SetContext", value="content")
+
 
 def ask(request):
     with socket.socket(socket.AF_UNIX) as s:
@@ -289,8 +307,10 @@ def ready():
 
 
 def check(extension, command, port, log):
-    with open(extension, "rb") as f:
-        packed = base64.b64encode(f.read()).decode()
+    packed = None
+    if extension != "installed":
+        with open(extension, "rb") as f:
+            packed = base64.b64encode(f.read()).decode()
     profile = os.path.join(own, "sterenn-test-profile")
     shutil.rmtree(profile, ignore_errors=True)
     os.makedirs(profile)
@@ -310,7 +330,15 @@ def check(extension, command, port, log):
         marionette = Marionette(firefox, 120)
         marionette.ask("WebDriver:NewSession", capabilities={"alwaysMatch": {"pageLoadStrategy": "none"}})
         proxy = marionette.setting(PROXY_PREF)
-        marionette.ask("Addon:Install", addon=packed, temporary=True)
+        if packed:
+            marionette.ask("Addon:Install", addon=packed, temporary=True)
+        else:
+            # The policies install it a little after Firefox starts
+            deadline = time.time() + 60
+            while not marionette.active(EXTENSION):
+                if time.time() > deadline:
+                    raise Failed("Firefox's policies did not install the extension")
+                time.sleep(2)
 
         def visit(name):
             # From the page: a navigation that ends as a download never

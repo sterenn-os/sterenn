@@ -64,6 +64,8 @@ Kdenlive, OBS Studio
 Spotify, VLC, Media Player
 Steam, Heroic
 The same apps
+# The Sterenn Download Manager extension's menu item, in Firefox
+Download with Sterenn
 # RustDesk's window
 ID
 One-time Password

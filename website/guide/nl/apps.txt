@@ -108,6 +108,8 @@ Opdrachtregelprogramma’s installeer je met Homebrew, en pakketten voor een and
 - Een groot bestand komt in meerdere delen tegelijk binnen, zoveel als de site toestaat: vaak sneller. Er komen twee grote bestanden tegelijk binnen, de andere wachten op hun beurt.
 - **Eerst downloaden**, in het menu van een regel, zet hem vóór de andere.
 - **Ruimte laten voor de anderen**, in **Instellingen**, houdt gesprekken en spellen soepel terwijl er bestanden binnenkomen.
+- In Firefox is de extensie Sterenn Downloadmanager al geïnstalleerd: de downloads van Firefox staan ook in de lijst, een mislukte download begint vanzelf opnieuw en een groot bestand gaat naar **Downloads**, dat het in delen binnenhaalt. Privévensters blijven erbuiten.
+- **Downloaden met Sterenn**, in het menu van een link in Firefox, stuurt het bestand meteen hierheen. Wil je grote bestanden aan Firefox overlaten, zet dan **Grote downloads overnemen** uit in **Instellingen**.
 - Een ouder kan **Downloads** voor een kind uitzetten in Ouderlijk toezicht, zoals elke app.
 
 related:

@@ -383,8 +383,9 @@ place, never from what it says. A browser's request gets the same checks
 as the window's. The window's lines of a browser's own downloads say so,
 and only that browser pauses, resumes or stops them; Settings shows a
 browser once the image has its extension, or once it spoke to the engine.
-Firefox only for now: the others once the stores have the extension
-(Mozilla's signature, the Chrome Web Store).
+Firefox installs the extension from the image by policy, signed by Mozilla
+(unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
+based on Chrome once the Chrome Web Store has it.
 
 | Piece | Runs as | Role |
 | --- | --- | --- |

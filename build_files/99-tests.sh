@@ -261,6 +261,14 @@ jq -e '.policies.ExtensionSettings."theme@sterenn-os.github.io"
       and .install_url == "file:///app/etc/firefox/sterenn-theme.xpi"' \
     "${FIREFOX_POLICIES}" >/dev/null
 test -s /usr/share/sterenn/firefox/sterenn-theme.xpi
+# The Sterenn Download Manager extension, installed the same way (not in
+# private windows); Lint checks it as it checks the theme
+jq -e '.policies.ExtensionSettings."downloads@sterenn-os.github.io"
+    | .installation_mode == "normal_installed"
+      and .install_url == "file:///app/etc/firefox/sterenn-downloads.xpi"
+      and (has("private_browsing") | not)' \
+    "${FIREFOX_POLICIES}" >/dev/null
+test -s /usr/share/sterenn/firefox/sterenn-downloads.xpi
 # Extensions start their programs from the browser's own folder (the
 # Downloads relay), never through a portal Firefox might pick one day
 jq -e '.policies.Preferences."widget.use-xdg-desktop-portal.native-messaging-proxy".Value == 0' \

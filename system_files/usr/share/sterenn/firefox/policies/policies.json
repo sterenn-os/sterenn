@@ -15,6 +15,10 @@
       "theme@sterenn-os.github.io": {
         "installation_mode": "normal_installed",
         "install_url": "file:///app/etc/firefox/sterenn-theme.xpi"
+      },
+      "downloads@sterenn-os.github.io": {
+        "installation_mode": "normal_installed",
+        "install_url": "file:///app/etc/firefox/sterenn-downloads.xpi"
       }
     },
     "FirefoxHome": {

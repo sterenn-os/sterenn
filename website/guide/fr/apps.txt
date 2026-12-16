@@ -108,6 +108,8 @@ Les outils en ligne de commande s'installent avec Homebrew, et les paquets faits
 - Un gros fichier arrive en plusieurs parties à la fois, autant que son site le permet : c'est souvent plus rapide. Deux gros fichiers arrivent en même temps, les autres attendent leur tour.
 - **Télécharger en premier**, dans le menu d'une ligne, la fait passer devant les autres.
 - **Laisser de la place aux autres**, dans **Paramètres**, garde les appels et les jeux fluides pendant que les fichiers arrivent.
+- Dans Firefox, l'extension Gestionnaire de téléchargements Sterenn est déjà installée : les téléchargements de Firefox s'affichent aussi dans la liste, un téléchargement échoué repart seul, et un gros fichier est confié à **Téléchargements**, qui le fait arriver en plusieurs parties. Les fenêtres de navigation privée restent à l'écart.
+- **Télécharger avec Sterenn**, dans le menu d'un lien dans Firefox, envoie directement son fichier ici. Pour laisser les gros fichiers à Firefox, désactivez **Prendre en charge les gros téléchargements** dans **Paramètres**.
 - Un parent peut désactiver **Téléchargements** pour un enfant dans le contrôle parental, comme toute application.
 
 related:
