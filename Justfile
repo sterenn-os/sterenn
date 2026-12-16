@@ -223,6 +223,8 @@ helpers-keys:
                 tour)
                     files build_files/first_steps \
                         system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
+                        'system_files/usr/share/applications/io.github.sterenn_os.*.desktop' \
+                        system_files/usr/share/applications/documentation.desktop \
                         system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
                         system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \
                         'website/guide/*/start.txt'

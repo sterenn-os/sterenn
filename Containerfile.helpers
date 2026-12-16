@@ -49,10 +49,14 @@ COPY --from=theme-build /out /
 FROM registry.fedoraproject.org/fedora:${BASE_TAG} AS tour-build
 COPY build_files/first_steps /tour
 # COSMIC files that Tools changes or takes back (the app list's folders,
-# the dock's favorites, our shortcuts): the unit tests read them, at the
-# path they have in the repository (/tour/../../system_files)
+# the dock's favorites, our shortcuts), and our launchers (each in the app
+# list's "Sterenn OS" folder): the unit tests read them, at the path they
+# have in the repository (/tour/../../system_files)
 COPY system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups \
     /system_files/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups
+COPY system_files/usr/share/applications/io.github.sterenn_os.*.desktop \
+    system_files/usr/share/applications/documentation.desktop \
+    /system_files/usr/share/applications/
 COPY system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites \
     /system_files/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
 COPY system_files/usr/share/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom \

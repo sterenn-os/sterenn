@@ -132,7 +132,7 @@ show parts of several.
 | `sterenn-tools --quick` | The quick menu (Super + Alt + Space, `quick.rs`) |
 | `sterenn-tools --found apps:N` | The window, on what the quick menu found inside a page: a kind of apps, its list open (`--found name`: the computer's Rename dialog; `tools_start.rs`) |
 | `sterenn-tools --restore` | Change computers, choosing a settings file to take back |
-| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session) |
+| `sterenn-tools --housekeeping` | No window: empties the old trash, warns when the disk is almost full (a user timer) and when the family backup's drive is full, almost full or its last copy old (an administrator's session); the new apps of the image join the person's own copy of the app list's folders (`webapp_folder.rs`) |
 | `sterenn-tools --backup-ended` | No window: the family backup's warning, at once when a copy ends (a user path unit) |
 | `sterenn-tools --board` | The family board's own window (`board.rs`; its launcher) |
 | `sterenn-tools --board-login` | At sign-in (autostart): the family board when notes wait, or one notification |
