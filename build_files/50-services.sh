@@ -92,6 +92,11 @@ systemctl --global enable sterenn-downloads.socket sterenn-downloads-resume.serv
 # Its video tool, fetched by a system service the first time someone saves
 # the video of a web page (src/downloads_tool.rs)
 systemctl enable sterenn-video-tool.socket
+# Its torrents: the gate that starts an account's torrent service when its
+# engine asks (src/downloads_torrent_gate.rs). Fedora's own service for
+# Transmission, with its web interface, can never start.
+systemctl enable sterenn-torrent-gate.socket
+systemctl mask transmission-daemon.service
 
 # A Games folder in each home, in the user's language, like Documents or
 # Projects (/usr/libexec/sterenn-games-folder)

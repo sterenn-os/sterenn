@@ -290,6 +290,7 @@
 + package libkworkspace6
 + package libmpc
 + package libmtp
++ package libnatpmp # Transmission (torrents in Downloads)
 + package libnetapi
 + package libnfs
 + package libnma
@@ -323,6 +324,7 @@
 + package lsb_release
 + package make
 + package media-player-info
++ package miniupnpc # Transmission (torrents in Downloads; port forwarding stays off)
 + package mozc
 + package mtdev
 + package ncftp
@@ -549,6 +551,8 @@
 + package switcheroo-control
 + package system-config-printer
 + package tailscale
++ package transmission-common # Transmission (torrents in Downloads)
++ package transmission-daemon # torrents in Downloads, run only by sterenn-torrent@.service
 + package tslib
 + package tuned
 + package tuned-ppd
@@ -637,6 +641,7 @@
 + unit sterenn-parental-rules-move.service # ours (docs/architecture.md)
 + unit sterenn-root-mount-options.service # ours (docs/architecture.md)
 + unit sterenn-signed-updates.timer # ours (docs/architecture.md)
++ unit sterenn-torrent-gate.socket # ours (docs/architecture.md)
 + unit sterenn-user-defaults.service # ours (docs/architecture.md)
 + unit sterenn-video-tool.socket # ours (docs/architecture.md)
 + unit switcheroo-control.service # laptops with two graphics cards

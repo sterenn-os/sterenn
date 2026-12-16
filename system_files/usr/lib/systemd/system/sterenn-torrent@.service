@@ -1,0 +1,70 @@
+# Downloads' torrents for one account (the instance is its uid): Fedora's
+# transmission-daemon, never shown to anyone, driven by that account's
+# Downloads engine through a socket only the account opens. Started and
+# stopped by sterenn-torrent-gate@.service once the account may download
+# torrents, stopped with the session. It runs as the account, so a child's
+# network rules apply to it, inside walls of its own: no home folder, one
+# writable folder, the Internet only. docs/architecture.md, "Downloads".
+[Unit]
+Description=Torrents of account %i for Downloads
+Requisite=user@%i.service
+After=user@%i.service network-online.target
+PartOf=user@%i.service
+
+[Service]
+Type=notify
+User=%i
+# Gives the right to run the program, closed to everyone else (its group,
+# fixed in 30-packages.sh and sterenn-torrent.conf); a number, so it holds
+# even if that group id was taken on this computer
+SupplementaryGroups=60600
+# The parental rule, checked again as root: the gate is not the only way in
+ExecCondition=+/usr/libexec/sterenn-downloads-engine --torrent-allowed %i
+# Our settings at each start (Transmission rewrites the file as it leaves):
+# nothing sent until the engine says otherwise, no port opened on the
+# router, no local discovery, no scripts, no watch folder
+ExecStartPre=/usr/bin/install -D -m 0600 /usr/share/sterenn/torrent/settings.json %S/sterenn-torrent/%i/config/settings.json
+ExecStart=/usr/bin/transmission-daemon --foreground --config-dir %S/sterenn-torrent/%i/config --download-dir %S/sterenn-torrent/%i/files --rpc-bind-address unix:%t/sterenn-torrent/%i/rpc.sock
+Environment=HOME=%S/sterenn-torrent/%i
+StateDirectory=sterenn-torrent/%i
+StateDirectoryMode=0700
+RuntimeDirectory=sterenn-torrent/%i
+RuntimeDirectoryMode=0700
+UMask=0077
+# No web interface, and Transmission does not ask its project's servers for
+# this computer's public address (nothing comes in: it needs none)
+InaccessiblePaths=-/usr/share/transmission
+BindReadOnlyPaths=/usr/share/sterenn/torrent/hosts:/etc/hosts
+# The Internet only: neither this computer (but its name lookups, a child's
+# filter included: the gate adds that one) nor the home network
+IPAddressDeny=localhost link-local multicast 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 172.16.0.0/12 192.0.0.0/24 192.168.0.0/16 198.18.0.0/15 240.0.0.0/4 fc00::/7
+IPAddressAllow=127.0.0.53 127.0.0.54
+# A hostile torrent cannot exhaust the computer
+MemoryMax=1G
+TasksMax=64
+CPUWeight=50
+IOWeight=50
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
