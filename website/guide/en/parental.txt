@@ -73,7 +73,7 @@ With **Applications validated by a parent**, the child only uses the apps you ti
 2. Click **Choose…** next to **Allowed applications**.
 3. Tick the apps to allow and untick the others. **Allow all** and **Block all** go faster. An app stays in its place until the list opens again.
 
-!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone and Remove the rules. | A child's Applications tab.
+!shot parental-apps | Léa's Applications tab: applications validated by a parent, with Choose…, then, under Léa's account, Family folder, Link a phone and Explorer’s missions. | A child's Applications tab.
 
 An app installed later stays blocked until you tick it, and installing an app asks for a parent's password. Downloaded programs (AppImages, executable files) and scripts do not run on a child's account.
 
@@ -177,8 +177,8 @@ When the time is up or it is bedtime, the session closes, and the login screen s
 ## When a child grows up {#grown-up | A child grows up}
 A child who has grown up can keep their account without the rules.
 
-1. On the child's page, open the **Applications** tab: **Remove the rules** is its last row, under the child's account.
-2. Click **Remove…**, read what changes, then click **Remove the rules**.
+1. On the child's page, click ⋯ at the top right (**More actions**), then **Remove the rules…**.
+2. Read what changes, then click **Remove the rules**.
 
 The account becomes a standard account, with no time limit, no filter and no apps to validate. Its rules, screen time and history are deleted. The account, its files and its apps stay.
 

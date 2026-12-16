@@ -73,7 +73,7 @@ Con **App approvate da un genitore**, il bambino usa solo le app che hai spuntat
 2. Fai clic su **Scegli…** accanto a **App consentite**.
 3. Spunta le app da consentire e togli la spunta alle altre. **Consenti tutte** e **Blocca tutte** fanno prima. Ogni app resta al suo posto finché non riapri l'elenco.
 
-!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi in L'account di Léa, Cartella Famiglia, Collegare un telefono e Rimuovi le regole. | La scheda App di un bambino.
+!shot parental-apps | La scheda App di Léa: le app approvate da un genitore, con Scegli…, poi in L'account di Léa, Cartella Famiglia, Collegare un telefono e Missioni dell’esploratore. | La scheda App di un bambino.
 
 Un'app installata più tardi resta bloccata finché non la spunti, e installare un'app chiede la password di un genitore. I programmi scaricati (AppImage, file eseguibili) e gli script non si avviano sull'account di un bambino.
 
@@ -177,8 +177,8 @@ Quando il tempo è finito o è ora di andare a letto, la sessione si chiude, e l
 ## Quando un bambino cresce {#grown-up | Un bambino cresce}
 Un bambino cresciuto può tenere il suo account senza le regole.
 
-1. Nella pagina del bambino, apri la scheda **App**: **Rimuovi le regole** è la sua ultima riga, sotto l'account del bambino.
-2. Fai clic su **Rimuovi…**, leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
+1. Nella pagina del bambino, fai clic su ⋯ in alto a destra (**Altre azioni**), poi su **Rimuovi le regole…**.
+2. Leggi cosa cambia, poi fai clic su **Rimuovi le regole**.
 
 L'account diventa un account standard, senza limite di tempo, senza filtro e senza app da approvare. Le sue regole, il suo tempo di utilizzo e la sua cronologia vengono eliminati. L'account, i suoi file e le sue app restano.
 

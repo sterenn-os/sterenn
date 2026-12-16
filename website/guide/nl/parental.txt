@@ -73,7 +73,7 @@ Met **Toepassingen goedgekeurd door een ouder** gebruikt het kind alleen de apps
 2. Klik op **Kiezen…** naast **Toegestane toepassingen**.
 3. Vink de apps aan die mogen en vink de andere uit. **Alles toestaan** en **Alles blokkeren** gaan sneller. Een app blijft op zijn plaats tot de lijst opnieuw opent.
 
-!shot parental-apps | Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen en De regels weghalen. | Het tabblad Toepassingen van een kind.
+!shot parental-apps | Het tabblad Toepassingen van Léa: toepassingen goedgekeurd door een ouder, met Kiezen…, en dan, onder het account van Léa, Map Familie, Een telefoon koppelen en Ontdekkersmissies. | Het tabblad Toepassingen van een kind.
 
 Een app die later wordt geïnstalleerd, blijft geblokkeerd tot je hem aanvinkt, en het installeren van een app vraagt om het wachtwoord van een ouder. Gedownloade programma’s (AppImages, uitvoerbare bestanden) en scripts draaien niet op het account van een kind.
 
@@ -177,8 +177,8 @@ Als de tijd op is of het bedtijd is, sluit de sessie, en het aanmeldscherm zegt 
 ## Als een kind groot wordt {#grown-up | Een kind wordt groot}
 Een kind dat groot is geworden, kan zijn account houden zonder de regels.
 
-1. Open op de pagina van het kind het tabblad **Toepassingen**: **De regels weghalen** is de laatste regel, onder het account van het kind.
-2. Klik op **Weghalen…**, lees wat er verandert en klik dan op **De regels weghalen**.
+1. Klik op de pagina van het kind rechtsboven op ⋯ (**Meer acties**) en dan op **De regels weghalen…**.
+2. Lees wat er verandert en klik dan op **De regels weghalen**.
 
 Het account wordt een standaardaccount, zonder tijdslimiet, zonder filter en zonder apps om goed te keuren. De regels, de schermtijd en de geschiedenis worden gewist. Het account, de bestanden en de apps blijven.
 

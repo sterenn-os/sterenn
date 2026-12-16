@@ -281,11 +281,7 @@ fn short_duration(minutes: u32) -> String {
 /// Your phone), a change counting from the child's next login; whether the
 /// child takes part in the family board (board.rs); and the rules removed
 /// once the child has grown up (parental_remove.rs)
-fn account_section<'a>(
-    account: &Account,
-    rules: &Rules,
-    remove: Option<Element<'a, Message>>,
-) -> Element<'a, Message> {
+fn account_section<'a>(account: &Account, rules: &Rules) -> Element<'a, Message> {
     let switch = |picture: Element<'a, Message>,
                   title: &'static str,
                   caption: &'static str,
@@ -329,7 +325,6 @@ fn account_section<'a>(
             Message::Board,
         ))
         .add(missions_row(account))
-        .add_maybe(remove)
         .into()
 }
 
@@ -845,7 +840,7 @@ impl App {
             Tab::Bedtime => content.push(bedtime),
             Tab::Apps => content
                 .push(self.apps_section(account, &rules))
-                .push(account_section(account, &rules, self.remove_row(account))),
+                .push(account_section(account, &rules)),
             Tab::Internet => content.push(internet).push(youngest),
             Tab::History => content.push(self.history(account, &rules)),
         };

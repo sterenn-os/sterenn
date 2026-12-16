@@ -1118,11 +1118,8 @@ msgstr "Le premier bouton en haut de l’écran les montre toutes."
 msgid "The first button at the bottom of the screen shows them all."
 msgstr "Le premier bouton en bas de l’écran les montre toutes."
 
-msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
-msgstr "Il en manque une ? Demande à un parent. Pour changer ton image plus tard, rouvre « Premiers pas »."
-
-msgid "Here is what you can use on this computer."
-msgstr "Voici ce que tu peux utiliser sur cet ordinateur."
+msgid "Here is what you can use on this computer. One is missing? Ask a parent."
+msgstr "Voici ce que tu peux utiliser sur cet ordinateur. Il en manque une ? Demande à un parent."
 
 msgid "Your own picture"
 msgstr "Ton image"
@@ -1572,18 +1569,6 @@ msgstr "Pour qu’on sache que c’est toi."
 msgid "It lights up by itself as soon as your picture changes."
 msgstr "Elle s’allume toute seule dès que ton image change."
 
-msgid "It is the first row of the page, at the top."
-msgstr "C’est la première ligne de la page, tout en haut."
-
-msgid "Open Control Center."
-msgstr "Ouvre le Centre de contrôle."
-
-msgid "Open Control Center"
-msgstr "Ouvrir le Centre de contrôle"
-
-msgid "In “Your picture”, press “Change…”."
-msgstr "Dans « Votre image », appuie sur « Modifier… »."
-
 msgid "Click the picture you like."
 msgstr "Clique sur l’image qui te plaît."
 
@@ -1593,14 +1578,20 @@ msgstr "Pour un bureau à ton goût."
 msgid "It lights up by itself as soon as your wallpaper changes."
 msgstr "Elle s’allume toute seule dès que ton fond d’écran change."
 
-msgid "A Settings window opens: the wallpapers are the small pictures in it."
-msgstr "Une fenêtre Paramètres s’ouvre : les fonds d’écran sont les petites images dedans."
-
-msgid "In “Wallpaper”, press “Change…”."
-msgstr "Dans « Fond d’écran », appuie sur « Modifier… »."
-
 msgid "Click the wallpaper you like."
 msgstr "Clique sur le fond d’écran qui te plaît."
+
+msgid "Open “First steps”."
+msgstr "Ouvre « Premiers pas »."
+
+msgid "Open First steps"
+msgstr "Ouvrir Premiers pas"
+
+msgid "The pictures are at the top of the first page."
+msgstr "Les images sont en haut de la première page."
+
+msgid "The wallpapers are under the pictures, on the first page."
+msgstr "Les fonds d’écran sont sous les images, sur la première page."
 
 msgid "To show what you see."
 msgstr "Pour montrer ce que tu vois."

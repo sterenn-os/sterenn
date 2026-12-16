@@ -1,13 +1,18 @@
-// Parental controls: "Remove the rules", at the end of a child's
-// Applications tab, once the child has grown up. The account becomes a
-// standard one again: sterenn-parental-helper erases its rules and
-// what the service kept about it. The account itself stays.
+// Parental controls: "Remove the rules…", in the ⋯ menu of a child's page,
+// once the child has grown up. The account becomes a standard one again:
+// sterenn-parental-helper erases its rules and what the service kept about
+// it. The account itself stays.
 
 use super::*;
 
+/// The menu's width, as the Downloads window's line menus
+const MENU_WIDTH: f32 = 250.0;
+
 #[derive(Clone, Debug)]
 pub(super) enum Remove {
-    /// The button: asks first
+    /// The ⋯ menu of a child's page: open (that child's), or closed
+    Menu(Option<String>),
+    /// Its entry: asks first
     Ask(String),
     /// "Cancel"
     Keep,
@@ -19,7 +24,11 @@ pub(super) enum Remove {
 impl App {
     pub(super) fn remove(&mut self, message: Remove) -> Task<Message> {
         match message {
-            Remove::Ask(user) => self.removing = Some(user),
+            Remove::Menu(user) => self.menu = user,
+            Remove::Ask(user) => {
+                self.menu = None;
+                self.removing = Some(user);
+            }
             Remove::Keep => self.removing = None,
             Remove::Confirm(user) => {
                 self.removing = None;
@@ -52,31 +61,41 @@ impl App {
         Task::none()
     }
 
-    /// Its row, under the child's account: not an everyday action, so not
-    /// in the page's header. Not while its rules are being saved: they
-    /// would come back after being erased.
-    pub(super) fn remove_row<'a>(&self, account: &Account) -> Option<Element<'a, Message>> {
-        account.rules.as_ref()?;
+    /// The ⋯ button of a child's page header, beside More time…: what is
+    /// seldom done there, so that no tab grows for it. Not while its rules
+    /// are being saved: they would come back after being erased.
+    pub(super) fn more_menu<'a>(&self, account: &Account) -> Element<'a, Message> {
+        let user = account.user.clone();
+        let open = self.menu.as_ref() == Some(&user);
+        let button: Element<'a, Message> =
+            widget::button::icon(widget::icon::from_name("view-more-symbolic"))
+                .name(tr("More actions"))
+                .tooltip(tr("More actions"))
+                .on_press(Message::Remove(Remove::Menu((!open).then(|| user.clone()))))
+                .into();
+        if !open {
+            return button;
+        }
         let ready = !self.saving && !self.busy;
-        Some(
-            settings::item_row(vec![
-                avatar(account, 32),
-                two_lines(
-                    tr("Remove the rules"),
-                    fill(
-                        tr("When {} has grown up: their account becomes a standard account, with no limit or filter."),
-                        &account.name,
-                    ),
-                ),
-                widget::button::standard(tr("Remove…"))
-                    .on_press_maybe(
-                        ready.then(|| Message::Remove(Remove::Ask(account.user.clone()))),
-                    )
-                    .into(),
-            ])
-            .spacing(theme::spacing().space_s)
-            .into(),
-        )
+        let entry = widget::button::custom(text::body(tr("Remove the rules…")))
+            .class(theme::Button::MenuItem)
+            .padding([8, 16])
+            .width(Length::Fill)
+            .on_press_maybe(ready.then(|| Message::Remove(Remove::Ask(user))));
+        widget::popover(button)
+            .popup(
+                widget::container(entry)
+                    .padding([8, 0])
+                    .width(MENU_WIDTH)
+                    .class(theme::Container::Dropdown),
+            )
+            .on_close(Message::Remove(Remove::Menu(None)))
+            // Right edges aligned, just under the 32 px button
+            .position(widget::popover::Position::Point(cosmic::iced::Point::new(
+                32.0 - MENU_WIDTH,
+                36.0,
+            )))
+            .into()
     }
 
     /// The question, in a dialog over the page

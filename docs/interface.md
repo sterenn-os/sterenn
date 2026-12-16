@@ -94,9 +94,10 @@ Few sizes, so that the windows of the product line up:
   lined up with the title. However many lines the caption has, the
   picture, the title and the button stay in the same place.
 - That button is the page's everyday action, and the only one there. A
-  setting done once (the parental code) is a row of the page, and an
-  action that ends something (removing a child's rules) a row at the end
-  of the section it belongs to.
+  setting done once (the parental code) is a row of the page. An action
+  seldom done that ends something (removing a child's rules) goes in a ⋯
+  menu beside it ("More actions", as a download's in the Downloads
+  window), so that no tab grows for it; it asks before it acts.
 - A tour's page keeps cosmic-initial-setup's layout: a centered title,
   the dots of the steps, then its buttons.
 - A tour's last page fits whatever state the computer is in: what is done

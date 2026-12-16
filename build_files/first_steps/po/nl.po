@@ -1112,11 +1112,8 @@ msgstr "De eerste knop bovenaan het scherm toont ze allemaal."
 msgid "The first button at the bottom of the screen shows them all."
 msgstr "De eerste knop onderaan het scherm toont ze allemaal."
 
-msgid "One is missing? Ask a parent. To change your picture later, open “First steps” again."
-msgstr "Mis je er een? Vraag het een ouder. Wil je later je afbeelding veranderen, open dan opnieuw ‘Eerste stappen’."
-
-msgid "Here is what you can use on this computer."
-msgstr "Dit kun je gebruiken op deze computer."
+msgid "Here is what you can use on this computer. One is missing? Ask a parent."
+msgstr "Dit kun je gebruiken op deze computer. Mis je er een? Vraag het een ouder."
 
 msgid "Your own picture"
 msgstr "Je eigen afbeelding"
@@ -1565,18 +1562,6 @@ msgstr "Zodat iedereen weet dat jij het bent."
 msgid "It lights up by itself as soon as your picture changes."
 msgstr "Ze gaat vanzelf aan zodra je afbeelding verandert."
 
-msgid "It is the first row of the page, at the top."
-msgstr "Het is de eerste rij van de pagina, helemaal bovenaan."
-
-msgid "Open Control Center."
-msgstr "Open Bedieningspaneel."
-
-msgid "Open Control Center"
-msgstr "Bedieningspaneel openen"
-
-msgid "In “Your picture”, press “Change…”."
-msgstr "Druk bij ‘Je afbeelding’ op ‘Wijzigen…’."
-
 msgid "Click the picture you like."
 msgstr "Klik op de afbeelding die je mooi vindt."
 
@@ -1586,14 +1571,20 @@ msgstr "Een bureaublad naar jouw smaak."
 msgid "It lights up by itself as soon as your wallpaper changes."
 msgstr "Ze gaat vanzelf aan zodra je schermachtergrond verandert."
 
-msgid "A Settings window opens: the wallpapers are the small pictures in it."
-msgstr "Er opent een venster van Instellingen: de schermachtergronden zijn de kleine afbeeldingen erin."
-
-msgid "In “Wallpaper”, press “Change…”."
-msgstr "Druk bij ‘Schermachtergrond’ op ‘Wijzigen…’."
-
 msgid "Click the wallpaper you like."
 msgstr "Klik op de schermachtergrond die je mooi vindt."
+
+msgid "Open “First steps”."
+msgstr "Open ‘Eerste stappen’."
+
+msgid "Open First steps"
+msgstr "Eerste stappen openen"
+
+msgid "The pictures are at the top of the first page."
+msgstr "De afbeeldingen staan bovenaan de eerste pagina."
+
+msgid "The wallpapers are under the pictures, on the first page."
+msgstr "De schermachtergronden staan onder de afbeeldingen, op de eerste pagina."
 
 msgid "To show what you see."
 msgstr "Om te laten zien wat jij ziet."

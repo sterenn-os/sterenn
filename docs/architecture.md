@@ -49,7 +49,9 @@ programs say in their first comment when they can go.
 What the Firefox policies set: uBlock Origin installed (it can be turned
 off), no telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
-Firefox), the Home button after Reload, the Sterenn theme, and extensions
+Firefox), no Terms of Use screen at the first start (the policy accepts
+them; data sharing stays off), the Home button after Reload, the Sterenn
+theme, and extensions
 starting their programs from the browser's own folder rather than through
 a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
@@ -169,7 +171,8 @@ the same card, in a dialog over the window (`failure.rs`).
 | `sterenn-parental-daemon code-set`, `code-check` | root, from the helpers | Saves the parental code (its yescrypt hash, `code.hash`, root's alone) and checks a code typed; wrong codes lead to a wait that grows (`parental_code.rs`) |
 | `sterenn-parental-daemon ask USER site\|app NAME` | root, from `sterenn-parental-ask` | Keeps a child's request, only for what the service refused it lately, ten at most (`parental_requests.rs`, `parental_asks.rs`) |
 | `sterenn-parental-daemon answer USER site\|app NAME today\|always\|no\|undo` | root, from the helpers | Keeps a parent's answer; what is allowed today is added to the child's rules until midnight |
-| `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Counted with the codes: same tries, same wait (`parental_code_check.rs`) |
+| `sterenn-parental-daemon password-check USER PARENT` | root, from `sterenn-parental-extend-code` | Whether the password on its standard input is that parent's (an administrator with a password), for more time on the child's screen. Noted with the codes, with tries and a wait of its own: wrong codes never keep a parent from typing their password (`parental_code_check.rs`) |
+| `sterenn-parental-daemon code-waits` | root, from `sterenn-parental-extend-code --waits` | When a code, and a password, can be typed again after too many wrong ones, for the child's "More time" window to say so as it opens |
 
 Rules are JSON files in `/var/lib/sterenn/parental-rules/<user>.json`, the
 same whichever version of the system starts (older images kept them in
@@ -507,7 +510,7 @@ administrator's password. Each script accepts only the changes it lists
 | `sterenn-tools-helper` | Tools | Clean up, other disks, the computer's name, the driver key, OpenTabletDriver and the ASUS laptop tools for every account |
 | `sterenn-parental-helper` | Parental controls | A child's rules, a new child account, no longer a child, the parental code, the answer to a child's request, the files shown on an account that is not a parent's |
 | `sterenn-parental-extend` | "More time", "Ask a parent" | More time today, or what a child asked for until midnight, asked with a password every time |
-| `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight |
+| `sterenn-parental-extend-code` | "More time", "Ask a parent" | The same with the parental code: no password asked, the service checks the code; also allows what a child asked for, until midnight. `--waits`: when a code, and a password, can be typed again |
 | `sterenn-parental-ask` | "Ask a parent" | A child's request, without a password: the service only takes what it refused that child lately |
 | `sterenn-backup` (in `/usr/libexec`, from `core/`) | Protect your files | The family backup's set-up and who is in it, its password, a copy now or stopped, a new backup (an administrator); someone's copies, listed, opened and closed (each person their own) |
 

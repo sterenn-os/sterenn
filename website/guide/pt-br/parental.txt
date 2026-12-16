@@ -73,7 +73,7 @@ Com **Aplicativos aprovados por um responsável**, a criança só usa os aplicat
 2. Clique em **Escolher…** ao lado de **Aplicativos permitidos**.
 3. Marque os aplicativos que quer permitir e desmarque os outros. **Permitir todos** e **Bloquear todos** são mais rápidos. Cada aplicativo fica no lugar até a lista ser aberta de novo.
 
-!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois em A conta de Léa, Pasta Família, Conectar um celular e Remover as regras. | A aba Aplicativos de uma criança.
+!shot parental-apps | A aba Aplicativos de Léa: os aplicativos aprovados por um responsável, com Escolher…, depois em A conta de Léa, Pasta Família, Conectar um celular e Missões do explorador. | A aba Aplicativos de uma criança.
 
 Um aplicativo instalado depois fica bloqueado até você marcá-lo, e instalar um aplicativo pede a senha de um responsável. Programas baixados (AppImages, arquivos executáveis) e scripts não rodam na conta de uma criança.
 
@@ -177,8 +177,8 @@ Quando o tempo acaba ou chega a hora de dormir, a sessão se fecha, e a tela de 
 ## Quando a criança cresce {#grown-up | A criança cresce}
 Uma criança que cresceu pode manter a conta sem as regras.
 
-1. Na página da criança, abra a aba **Aplicativos**: **Remover as regras** é a última linha dela, abaixo da conta da criança.
-2. Clique em **Remover…**, leia o que muda e clique em **Remover as regras**.
+1. Na página da criança, clique em ⋯ no canto superior direito (**Mais ações**) e depois em **Remover as regras…**.
+2. Leia o que muda e clique em **Remover as regras**.
 
 A conta vira uma conta padrão, sem limite de tempo, sem filtro e sem aplicativos para aprovar. As regras, o tempo de tela e o histórico dela são apagados. A conta, os arquivos e os aplicativos dela continuam.
 

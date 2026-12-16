@@ -34,6 +34,9 @@ pub(super) enum CodeMessage {
     UsePassword,
     Parent(String),
     Password(String),
+    /// When the window opens: until when a code, and a password, cannot be
+    /// typed (unix times, 0: now), after too many wrong ones
+    Waits(i64, i64),
 }
 
 /// What the service said of a code typed
@@ -49,6 +52,27 @@ pub(super) enum Check {
     Failed(failure::Failure),
 }
 
+/// Too many wrong tries: none before this unix time
+#[derive(Default)]
+pub(super) struct Wait {
+    until: i64,
+    /// That time, "17:48" (read once, not at each drawing of the window)
+    pub(super) clock: String,
+}
+
+impl Wait {
+    fn new(until: i64) -> Self {
+        Wait {
+            until,
+            clock: clock_at(until),
+        }
+    }
+
+    pub(super) fn active(&self) -> bool {
+        self.until > now_unix()
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Code {
     /// The parent's dialog, when open: its two fields
@@ -57,13 +81,14 @@ pub(super) struct Code {
     /// child's window opens)
     pub(super) exists: bool,
     /// The child's window: the code step shown, what is typed, and what
-    /// the service said of the last code
+    /// the service said of the last code (or password)
     pub(super) step: bool,
     pub(super) typed: String,
     pub(super) answer: Option<Check>,
-    /// When a code can be typed again, "17:48" (read once, not at each
-    /// drawing of the window)
-    pub(super) wait_clock: String,
+    /// The code and the passwords each have their own tries: a parent can
+    /// still type their password after too many wrong codes
+    pub(super) code_wait: Wait,
+    pub(super) password_wait: Wait,
     /// The password step instead: the parent chosen (else the first one)
     /// and the password typed
     pub(super) password: Option<(Option<String>, String)>,
@@ -123,6 +148,32 @@ pub(super) fn error_caption<'a>(caption: String) -> Element<'a, Message> {
         .center()
         .width(Length::Fill)
         .into()
+}
+
+/// The waits left by the wrong codes and passwords typed before, as the
+/// window opens: without them, closing and opening it again would hide one
+/// (the service would still refuse). None when the service cannot say.
+pub(super) fn read_waits(user: String) -> Task<Message> {
+    Task::perform(
+        async move {
+            let output = tokio::process::Command::new("pkexec")
+                .args([EXTEND_CODE, "--waits", &user])
+                .stdin(std::process::Stdio::null())
+                .output()
+                .await
+                .ok()
+                .filter(|output| output.status.success())?;
+            let said = String::from_utf8_lossy(&output.stdout);
+            let mut numbers = said.split_whitespace().map(str::parse::<i64>);
+            Some((numbers.next()?.ok()?, numbers.next()?.ok()?))
+        },
+        |waits| match waits {
+            Some((code, password)) => {
+                cosmic::Action::App(Message::Code(CodeMessage::Waits(code, password)))
+            }
+            None => cosmic::Action::None,
+        },
+    )
 }
 
 /// The hour and minute of a unix time, today's time zone
@@ -190,6 +241,10 @@ impl App {
                 self.forget_answer();
             }
             CodeMessage::UsePassword => self.open_password_step(),
+            CodeMessage::Waits(code, password) => {
+                self.code.code_wait = Wait::new(code);
+                self.code.password_wait = Wait::new(password);
+            }
             CodeMessage::Parent(user) => {
                 if let Some((chosen, typed)) = &mut self.code.password {
                     *chosen = Some(user);
@@ -243,12 +298,16 @@ impl App {
                     Check::Failed(failure) => {
                         self.card = Some(Card::new(self.give_title(), failure, Retry::Give));
                     }
-                    answer => {
-                        if let Check::Wait(until) = answer {
-                            self.code.wait_clock = clock_at(until);
+                    // Too many wrong ones: the wait of what was typed
+                    Check::Wait(until) => {
+                        self.code.answer = None;
+                        if self.code.password.is_some() {
+                            self.code.password_wait = Wait::new(until);
+                        } else {
+                            self.code.code_wait = Wait::new(until);
                         }
-                        self.code.answer = Some(answer);
                     }
+                    answer => self.code.answer = Some(answer),
                 }
             }
             // From the password, back to the code when there is one
@@ -265,11 +324,9 @@ impl App {
         Task::none()
     }
 
-    /// Something new typed or chosen: the last answer goes, but not the wait
+    /// Something new typed or chosen: the last answer goes (a wait stays)
     fn forget_answer(&mut self) {
-        if !matches!(self.code.answer, Some(Check::Wait(_))) {
-            self.code.answer = None;
-        }
+        self.code.answer = None;
     }
 
     /// The code step of the "More time" window, for the amount chosen
@@ -277,9 +334,7 @@ impl App {
         self.code.step = true;
         self.code.password = None;
         self.code.typed.clear();
-        if !matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix()) {
-            self.code.answer = None;
-        }
+        self.code.answer = None;
     }
 
     fn code_change(
@@ -388,7 +443,7 @@ impl App {
             ..
         } = theme::spacing();
         let what = parental_password_view::what_for(self, name);
-        let waiting = matches!(self.code.answer, Some(Check::Wait(until)) if until > now_unix());
+        let waiting = self.code.code_wait.active();
         let mut field = widget::secure_input("", self.code.typed.clone(), None, true)
             .width(Length::Fixed(200.0));
         if !waiting && !self.busy {
@@ -399,7 +454,7 @@ impl App {
         let said: Element<'_, Message> = match (&self.code.answer, waiting) {
             (_, true) => error_caption(fill(
                 tr("Too many tries. A new code is possible at {}."),
-                &self.code.wait_clock,
+                &self.code.code_wait.clock,
             )),
             (Some(Check::Wrong(tries)), _) => error_caption(fill(
                 tr_n(

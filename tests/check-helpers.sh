@@ -46,12 +46,14 @@ stub systemctl '[[ " ${FAILING:-} " != *" systemctl "* ]]'
 stub chpasswd 'cat > /dev/null; [[ " ${FAILING:-} " != *" chpasswd "* ]]'
 # What the service keeps about an account: forget erases it, unless it fails;
 # a parental code is saved as it came (code-set) and checked against it
-# (code-check: 10 when wrong)
+# (code-check: 10 when wrong); code-waits: no wait for the code, one for a
+# password
 stub sterenn-parental-daemon '[[ " ${FAILING:-} " != *" forget "* ]] || exit 1
 [[ "$1" != forget ]] || rm -f "${T}/rules/$2.json"
 [[ "$1" != code-set ]] || cat > "${T}/rules/code.hash"
 if [[ "$1" == code-check ]]; then [[ "$(cat)" == "$(cat "${T}/rules/code.hash")" ]] || { echo 2; exit 10; }; fi
-if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi'
+if [[ "$1" == password-check ]]; then [[ "$3" == marie && "$(cat)" == secret ]] || { echo 1; exit 10; }; fi
+[[ "$1" != code-waits ]] || echo "0 1700000000"'
 # The accounts useradd made are known to id (below)
 stub useradd 'echo "${@: -1}" >> "${T}/created"'
 stub busctl 'echo "o \"/org/freedesktop/Accounts/User1001\""'
@@ -856,6 +858,17 @@ PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow si
 printf '1357\n' > "${T}/input"
 PKEXEC_UID=1001 INPUT="${T}/input" run sterenn-parental-extend-code bob allow site scratch.mit.edu
 { [[ "${status}" == 10 ]] && ! grep -q "answer" "${LOG}"; } && ok || fail "extend-code allow with a wrong code: ${output}"
+# When a code, and a password, can be typed again: for that account alone,
+# and nothing given
+run sterenn-parental-extend-code --waits bob
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code --waits without pkexec: ${output}"
+PKEXEC_UID=1001 run sterenn-parental-extend-code --waits lea
+{ [[ "${status}" == 1 ]] && ! grep -q parental "${LOG}"; } && ok || fail "extend-code --waits for another account: ${output}"
+lines_before="$(wc -l < "${T}/state/bob.extra")"
+PKEXEC_UID=1001 run sterenn-parental-extend-code --waits bob
+{ [[ "${status}" == 0 && "${output}" == "0 1700000000" && "$(wc -l < "${T}/state/bob.extra")" == "${lines_before}" ]] \
+    && logged "sterenn-parental-daemon code-waits" && ! grep -q "code-check\|answer" "${LOG}"; } \
+    && ok || fail "extend-code --waits: ${status} ${output}"
 
 # --- sterenn-parental-ask ----------------------------------------------------
 # Only for the account that runs it, through pkexec; the service decides

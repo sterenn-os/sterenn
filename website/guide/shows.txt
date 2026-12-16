@@ -38,7 +38,7 @@ parental-controls        Child accounts; Web filter on; Add a child account; Par
 parental-add-child       Add a child account; Step 1 of 2; Picture
 parental-add-child-rules Step 2 of 2; Screen time, school days; Apps for children; Everything can be changed afterwards
 parental-controls-child  Limit screen time; Bedtime; When screen time is up; !No limits
-parental-apps            Applications validated by a parent; Family folder; Remove the rules; !No limits
+parental-apps            Applications validated by a parent; Family folder; Link a phone; !No limits
 parental-apps-list       Applications of Léa; Age suggested by the app store; Firefox; 13+; !0 allowed out of
 parental-internet        Block unsuitable websites; Block social networks; Other blocked sites; Filter exceptions; !No limits
 parental-history         History; Most used applications; Average; !No limits

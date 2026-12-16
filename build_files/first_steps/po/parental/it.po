@@ -577,15 +577,16 @@ msgstr "Le regole, il tempo di utilizzo e la cronologia vengono cancellati. L’
 msgid "Remove the rules"
 msgstr "Rimuovi le regole"
 
-# The last row of a child's Applications tab, under "{}’s account" (the section of Family folder and Link a phone)
+# The ⋯ button of a child's page header (its tooltip, and its name for screen readers), then its menu's entry
+msgid "More actions"
+msgstr "Altre azioni"
+
+msgid "Remove the rules…"
+msgstr "Rimuovi le regole…"
+
+# The last section of a child's Applications tab (Family folder, Link a phone, the missions)
 msgid "{}’s account"
 msgstr "L’account di {}"
-
-msgid "When {} has grown up: their account becomes a standard account, with no limit or filter."
-msgstr "Quando {} sarà grande: il suo account diventa un account standard, senza limiti né filtro."
-
-msgid "Remove…"
-msgstr "Rimuovi…"
 
 # The time left in a child's panel (parental_panel.rs), said to the child
 msgid "{} left"

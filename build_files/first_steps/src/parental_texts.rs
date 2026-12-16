@@ -205,6 +205,9 @@ pub(super) const TEXTS: &[&str] = &[
     "The account becomes a standard account, with no time limit, no web filter and no applications to validate.",
     "Its rules, its screen time and its history are erased. The account, its files and its applications stay.",
     "Remove the rules",
+    // The ⋯ menu of a child's page
+    "More actions",
+    "Remove the rules…",
     // Who uses this computer? (parental_family.rs)
     "Who uses this computer?",
     "One account per person: everyone finds their own files, wallpaper and settings.",
@@ -294,8 +297,6 @@ pub(super) const TEXTS: &[&str] = &[
     "A parent’s password unlocks them for a few minutes.",
     "Unlock…",
     "{}’s account",
-    "When {} has grown up: their account becomes a standard account, with no limit or filter.",
-    "Remove…",
     "Screen time: {}",
     "For example 45 or 1:20.",
     "For example 20:45.",
