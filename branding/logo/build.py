@@ -122,9 +122,10 @@ if shutil.which("rsvg-convert"):
                         "-o", str(pixmaps / target)], check=True)
     # The Downloads extension wears the mark. The Chrome Web Store wants
     # 96 px of picture with 16 px around it in the 128 px icon; its button
-    # in the browser's toolbar (16 and 32 px) keeps the same room around it.
+    # in the browser's toolbar (16 and 32 px) fills its square, as the
+    # other buttons there do.
     extension = HERE.parents[1] / "build_files/downloads_extension/icons"
-    for size, margin in ((16, 2), (32, 4), (48, 0), (96, 0), (128, 16)):
+    for size, margin in ((16, 0), (32, 0), (48, 0), (96, 0), (128, 16)):
         side = str(size - 2 * margin)
         subprocess.run(["rsvg-convert", "-w", side, "-h", side, "--page-width", str(size),
                         "--page-height", str(size), "--left", str(margin), "--top", str(margin),
