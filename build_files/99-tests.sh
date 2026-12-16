@@ -645,7 +645,11 @@ cp /usr/share/sterenn/torrent/settings.json "${torrent_home}/"
 HOME="${torrent_home}" /usr/bin/transmission-daemon --dump-settings --config-dir "${torrent_home}" |
     python3 -I -c '
 import json, sys
-read = json.load(sys.stdin)
+# Its log lines may come first, on the same output
+lines = sys.stdin.read().splitlines()
+start = next((at for at, line in enumerate(lines) if line.startswith("{")), len(lines))
+print("\n".join(lines[:start]), file=sys.stderr)
+read = json.JSONDecoder().raw_decode("\n".join(lines[start:]))[0]
 wanted = {"speed_limit_up_enabled": True, "speed_limit_up": 0, "ratio_limit_enabled": True,
           "ratio_limit": 0, "port_forwarding_enabled": False, "lpd_enabled": False,
           "script_torrent_added_enabled": False, "script_torrent_done_enabled": False,
