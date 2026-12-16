@@ -1,0 +1,14 @@
+{
+  "extensionName": {
+    "message": "Gestionnaire de téléchargements Sterenn",
+    "description": "The extension's name: Sterenn's download manager. Sterenn stays as it is"
+  },
+  "extensionDescription": {
+    "message": "Un téléchargement échoué repart seul. Avec Sterenn OS, les gros fichiers arrivent en plusieurs parties et tout est dans une liste.",
+    "description": "What the extension does, 132 characters at most"
+  },
+  "menu": {
+    "message": "Télécharger avec Sterenn",
+    "description": "The menu item on a link, when right-clicked"
+  }
+}

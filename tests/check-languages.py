@@ -29,6 +29,7 @@ FILES = [
     "build_files/first_steps/po/sky/{code}.po",
     "build_files/first_steps/po/capsule/{code}.po",
     "build_files/first_steps/po/downloads/{code}.po",
+    "build_files/downloads_extension/_locales/{code}/messages.json",
     "system_files/usr/share/sterenn/tips/{code}.txt",
     "website/i18n/{site}.po",
     "website/guide/{site}",

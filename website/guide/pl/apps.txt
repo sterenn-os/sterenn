@@ -108,6 +108,8 @@ Aplikacja **Pobrane**, w bibliotece aplikacji, pobiera do folderu Pobrane pliki 
 - Duży plik pobiera się w kilku częściach naraz, tylu, na ile pozwala jego strona: często szybciej. Dwa duże pliki pobierają się naraz, a pozostałe czekają na swoją kolej.
 - Opcja **Pobierz jako pierwsze** w menu wiersza przesuwa go przed pozostałe.
 - Opcja **Zostaw miejsce dla innych** w sekcji **Ustawienia** sprawia, że rozmowy i gry działają płynnie, gdy pobierają się pliki.
+- W przeglądarce Firefox rozszerzenie Menedżer pobierania Sterenn jest już zainstalowane: pobierania z przeglądarki Firefox też są na liście, nieudane pobieranie wznawia się samo, a duży plik trafia do aplikacji **Pobrane**, która pobiera go w częściach. Pobierania z okien prywatnych są pomijane.
+- Opcja **Pobierz przez Sterenn** w menu linku w przeglądarce Firefox od razu wysyła tu plik. Aby zostawić duże pliki przeglądarce Firefox, wyłącz opcję **Przejmuj duże pobierania** w sekcji **Ustawienia**.
 - Rodzic może wyłączyć aplikację **Pobrane** dla dziecka w Kontroli rodzicielskiej, tak jak każdą aplikację.
 
 related:

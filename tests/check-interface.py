@@ -38,9 +38,9 @@ CENTERED = {"overview.rs", "parental_ask.rs", "parental_code_view.rs", "parental
             "parental_more_time.rs", "parental_panel.rs", "parental_password_view.rs",
             "tour_windows.rs"}
 # sterenn_apps::quit itself, the programs' command-line modes (before any
-# window) and the service
+# window), the service and the downloads' relay
 EXITS = {"lib.rs", "main.rs", "tools.rs", "parental.rs", "parental_daemon.rs", "sky.rs",
-         "capsule.rs", "downloads.rs", "downloads_engine.rs"}
+         "capsule.rs", "downloads.rs", "downloads_engine.rs", "downloads_relay.rs"}
 # The marks on icons and the ticks of "all right" (docs/interface.md)
 MARKS = {"style_marks.rs"}
 # The tick: the marks, the chosen tab (style.rs), and Updates' row to keep

@@ -1,0 +1,20 @@
+[Unit]
+Description=Downloads: a browser's connection to the engine
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+CollectMode=inactive-or-failed
+
+[Service]
+# The gate: the browser's messages to the engine's socket and back, only
+# those a browser may send (src/downloads_gate.rs)
+ExecStart=/usr/libexec/sterenn-downloads-engine --browser
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native

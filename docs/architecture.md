@@ -49,7 +49,9 @@ programs say in their first comment when they can go.
 What the Firefox policies set: uBlock Origin installed (it can be turned
 off), no telemetry, studies, sponsored content or recommendations, Global
 Privacy Control and HTTPS-Only mode on, no update checks (Flatpak updates
-Firefox), the Home button after Reload, the Sterenn theme. Tracking
+Firefox), the Home button after Reload, the Sterenn theme, and extensions
+starting their programs from the browser's own folder rather than through
+a portal (the Downloads relay, below). Tracking
 protection stays on "Standard", which already includes Total Cookie
 Protection ("Strict" breaks some sites); DRM, Sync, history and cookies keep
 Firefox's defaults.
@@ -65,6 +67,7 @@ adds on screen. All sources are in `src/`; a lint keeps each file under
 | root (`sterenn-tour`) | `sterenn-tour`, `sterenn-tools`, `sterenn-parental-controls`, `sterenn-sky`, `sterenn-capsule`, `sterenn-downloads`, library `sterenn_apps` (`lib.rs`) | The apps with a window and what they share: the look (`style.rs`), the failure card (`failure.rs`), what is read from the system (`system.rs`) |
 | `core/` | library `sterenn_core` (`core.rs`), `sterenn-parental-daemon`, `sterenn-family-folder`, `sterenn-backup` | What needs no window: translations (`i18n.rs`), the parental rules, the service that applies them, the Family folder, the family backup. Built without libcosmic, from serde_json alone (the lint refuses another crate) |
 | `downloads/` | `sterenn-downloads-engine` | The downloads' engine: `sterenn_core` and libcurl, the system's (the `curl` crate without its own copy) |
+| `relay/` | `sterenn-downloads-relay` | What a browser starts to reach the engine: the standard library alone, linked static |
 | `pam/` | `pam_sterenn_parental.so` | The login screen's check, built with no crate at all (the lint refuses one) |
 
 The apps use libcosmic at the commit of COSMIC's own first-run assistant,
@@ -361,11 +364,37 @@ engine starts nothing for a child who may not use it. The window
 videos and images come from the system's thumbnail cache, the window never
 opens a downloaded file itself.
 
+Browsers reach the engine through the Sterenn Download Manager extension
+(`build_files/downloads_extension`, one for the browsers based on Firefox
+and on Chrome): a failed download starts again by itself while the browser
+can resume it; a large file goes to the engine once the engine checked
+that the site gives it the same file in parts, then the browser drops its
+own copy; every download of the browser shows in the list, never one of a
+private window (`downloads_browsers.rs`). The extension reaches no page and
+sends no cookie. It speaks native messaging to `sterenn-downloads-relay`,
+which Sterenn OS puts in the browser's own folder at login with its card,
+for this extension only (`~/.var/app/<id>/data/sterenn-downloads/`,
+`downloads_gate.rs`): the browser's Flatpak runs it inside its sandbox,
+with no permission added. The relay passes the bytes to a socket in the
+browser's runtime folder (`$XDG_RUNTIME_DIR/app/<id>/sterenn-downloads.sock`),
+which only that sandbox and the account reach; systemd starts the gate
+there for each connection, which names the browser from the socket's
+place, never from what it says. A browser's request gets the same checks
+as the window's. The window's lines of a browser's own downloads say so,
+and only that browser pauses, resumes or stops them; Settings shows a
+browser once the image has its extension, or once it spoke to the engine.
+Firefox installs the extension from the image by policy, signed by Mozilla
+(unlisted, `sterenn-downloads.xpi`). Firefox only for now: the browsers
+based on Chrome once the Chrome Web Store has it.
+
 | Piece | Runs as | Role |
 | --- | --- | --- |
 | `sterenn-downloads` | Each person | The window: the list by kind, the search, a file's details, Add links, Settings |
 | `sterenn-downloads --check` | The image build and test | No window: every text is in its catalog |
 | `sterenn-downloads-engine` | Each person (`sterenn-downloads.socket`, user) | Fetches the files, keeps the list, tells when they arrived or need the person (notifications), keeps the computer awake while it works; ends once nothing is left and nobody watches |
+| `sterenn-downloads-engine --browser` | Each person (`sterenn-downloads-browser@<browser>.socket`, user) | A browser's gate (above), one for each connection of its relay |
+| `sterenn-downloads-engine --browsers` | Each person (`sterenn-downloads-browsers.service`, user) | Puts the relay and its card in each browser's folder, only when they changed |
+| `sterenn-downloads-relay` | Inside the browser's sandbox | Passes native messaging's bytes to the browser's socket and back |
 
 ### The family backup (`backup.rs`)
 
@@ -469,6 +498,7 @@ refuse everything else.
 | `sterenn-parental-controls.service` | Always, once a child account exists | The parental rules (above) |
 | `sterenn-housekeeping.timer` (user) | A few times a day | Old trash, the disk-almost-full warning, the family backup's warning |
 | `sterenn-downloads.socket`, `.service`; `sterenn-downloads-resume.service` (user) | When the window connects; at login while a download is still to come | The downloads' engine (above) |
+| `sterenn-downloads-browser@.socket`, `.service`; `sterenn-downloads-browsers.service` (user) | When a browser's relay connects; at login | A browser's gate; the relay in each browser's folder (above) |
 | `sterenn-board-notice.path`, `.service` (user) | When a note arrives in the account's box on the family board | One notification (above) |
 | `sterenn-backup-notice.path` (user) | When a copy of the family backup ends (`/var/lib/sterenn/backup/ended`) | The family backup's warning in an administrator's session: copies damaged, drive full or almost full, once a week while it stays so, or copies deleted from it |
 | `sterenn-signed-updates.timer` | After boot, then daily until done | Turns the signature check of updates on where it is missing |

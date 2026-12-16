@@ -15,6 +15,10 @@
       "theme@sterenn-os.github.io": {
         "installation_mode": "normal_installed",
         "install_url": "file:///app/etc/firefox/sterenn-theme.xpi"
+      },
+      "downloads@sterenn-os.github.io": {
+        "installation_mode": "normal_installed",
+        "install_url": "file:///app/etc/firefox/sterenn-downloads.xpi"
       }
     },
     "FirefoxHome": {
@@ -42,6 +46,10 @@
       },
       "dom.private-attribution.submission.enabled": {
         "Value": false,
+        "Status": "default"
+      },
+      "widget.use-xdg-desktop-portal.native-messaging-proxy": {
+        "Value": 0,
         "Status": "default"
       }
     }

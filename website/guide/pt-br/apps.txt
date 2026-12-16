@@ -108,6 +108,8 @@ As ferramentas de linha de comando se instalam com o Homebrew, e os pacotes feit
 - Um arquivo grande chega em várias partes ao mesmo tempo, quantas o site dele permitir: muitas vezes é mais rápido. Chegam dois arquivos grandes por vez, e os outros esperam a vez deles.
 - **Baixar primeiro**, no menu de uma linha, a coloca na frente das outras.
 - **Deixar espaço para os outros**, em **Configurações**, mantém chamadas e jogos fluidos enquanto os arquivos chegam.
+- No Firefox, a extensão Gerenciador de downloads Sterenn já vem instalada: os downloads do Firefox também aparecem na lista, um download que falhou recomeça sozinho e um arquivo grande passa para o **Downloads**, que o traz em partes. As janelas privativas ficam de fora.
+- **Baixar com o Sterenn**, no menu de um link no Firefox, manda o arquivo direto para cá. Para deixar os arquivos grandes com o Firefox, desligue **Assumir os downloads grandes** em **Configurações**.
 - Um responsável pode desligar **Downloads** para uma criança no controle parental, como qualquer aplicativo.
 
 related:

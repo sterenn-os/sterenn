@@ -1,0 +1,14 @@
+[Unit]
+Description=Downloads: lets the browsers' extension reach the engine
+# Not for the login screen's own user, only people's sessions
+ConditionUser=!@system
+
+[Service]
+# The relay in each browser's own folder (~/.var/app/<browser>), with the
+# card that lets our extension alone start it; written again only when the
+# image brings a new one
+Type=oneshot
+ExecStart=/usr/libexec/sterenn-downloads-engine --browsers
+
+[Install]
+WantedBy=default.target

@@ -108,6 +108,8 @@ Gli strumenti da riga di comando si installano con Homebrew, e i pacchetti fatti
 - Un file grande arriva in più parti insieme, tante quante ne consente il suo sito: spesso è più veloce. Arrivano due file grandi alla volta, gli altri aspettano il loro turno.
 - **Scarica per primo**, nel menu di una riga, la mette davanti alle altre.
 - **Lascia spazio agli altri**, in **Impostazioni**, mantiene fluide chiamate e giochi mentre arrivano i file.
+- In Firefox l'estensione Gestore di download Sterenn è già installata: anche i download di Firefox compaiono nell'elenco, un download non riuscito riparte da solo e un file grande passa a **Download**, che lo scarica in più parti. Le finestre anonime restano fuori.
+- **Scarica con Sterenn**, nel menu di un link in Firefox, manda subito qui il suo file. Per lasciare i file grandi a Firefox, disattiva **Prendi in carico i download grandi** in **Impostazioni**.
 - Un genitore può disattivare **Download** per un bambino nel controllo parentale, come qualsiasi app.
 
 related:

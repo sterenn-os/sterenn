@@ -169,11 +169,27 @@ pub fn request(
     validator: &str,
     take: &mut dyn FnMut(&Answer, &[u8]) -> Take,
 ) -> Result<Answer, Failure> {
+    request_within(link, range, validator, take, None)
+}
+
+/// The same, each step of it given `most` time at most (a browser waits)
+fn request_within(
+    link: &str,
+    range: Option<Range>,
+    validator: &str,
+    take: &mut dyn FnMut(&Answer, &[u8]) -> Take,
+    most: Option<Duration>,
+) -> Result<Answer, Failure> {
     let start_scheme = scheme(link);
     if start_scheme != "http" && start_scheme != "https" {
         return Err(Failure::Link);
     }
     let mut easy = handle().map_err(|error| failure(&error))?;
+    if let Some(most) = most {
+        easy.timeout(most).map_err(|error| failure(&error))?;
+        easy.connect_timeout(most)
+            .map_err(|error| failure(&error))?;
+    }
     let mut url = link.to_owned();
     for _ in 0..=MOST_REDIRECTS {
         let mut headers = List::new();
@@ -260,7 +276,12 @@ pub fn request(
 
 /// What a link gives, without receiving it: its first byte only
 pub fn probe(link: &str) -> Result<Answer, Failure> {
-    let mut answer = request(
+    probe_within(link, None)
+}
+
+/// The same, within `most` for each request (redirects included)
+pub fn probe_within(link: &str, most: Option<Duration>) -> Result<Answer, Failure> {
+    let mut answer = request_within(
         link,
         Some(Range {
             from: 0,
@@ -275,6 +296,7 @@ pub fn probe(link: &str) -> Result<Answer, Failure> {
                 Take::More
             }
         },
+        most,
     )?;
     if answer.code == 200 {
         answer.total = answer.length;

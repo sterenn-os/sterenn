@@ -9,8 +9,10 @@
 // the Downloads folder and its state folder, never makes a file runnable
 // and never runs one. Its pieces: docs/architecture.md, "Downloads".
 
+mod downloads_browsers;
 mod downloads_fetch;
 mod downloads_files;
+mod downloads_gate;
 mod downloads_notify;
 mod downloads_state;
 mod downloads_worker;
@@ -47,6 +49,14 @@ static ALLOWED: AtomicBool = AtomicBool::new(true);
 static OWN_SOCKET: OnceLock<std::path::PathBuf> = OnceLock::new();
 
 fn main() {
+    // The gate of a browser's connection (sterenn-downloads-browser@.service),
+    // and the relay put in each browser's folder at sign-in
+    // (sterenn-downloads-browsers.service): see downloads_gate.rs
+    match std::env::args().nth(1).as_deref() {
+        Some("--browser") => std::process::exit(downloads_gate::gate()),
+        Some("--browsers") => std::process::exit(downloads_gate::prepare()),
+        _ => {}
+    }
     i18n::init(&i18n::DOWNLOADS);
     let listener = match listener() {
         Ok(listener) => listener,
@@ -112,12 +122,12 @@ fn listener() -> std::io::Result<UnixListener> {
     Ok(listener)
 }
 
-fn uid() -> u32 {
+pub fn uid() -> u32 {
     std::fs::metadata("/proc/self").map_or(u32::MAX, |meta| meta.uid())
 }
 
 /// The other end of the socket is this account
-fn same_account(stream: &UnixStream) -> bool {
+pub fn same_account(stream: &UnixStream) -> bool {
     use std::os::fd::AsRawFd;
     let mut cred = libc::ucred {
         pid: 0,
@@ -212,24 +222,28 @@ fn tick(shared: &Arc<Shared>, events: &Sender<Event>) {
     }
 }
 
-/// One request from the window, and its answer
+/// One request from the window, and its answer; or a browser's session,
+/// opened by its gate
 fn client(shared: &Arc<Shared>, stream: UnixStream) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(10)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
     let Ok(reading) = stream.try_clone() else {
         return;
     };
+    let mut reader = BufReader::new(reading);
     let mut line = String::new();
-    if BufReader::new(reading.take(MOST_LINE))
-        .read_line(&mut line)
-        .is_err()
-    {
+    if (&mut reader).take(MOST_LINE).read_line(&mut line).is_err() {
         return;
     }
     let request: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
     let what = request.get("do").and_then(Value::as_str).unwrap_or("");
     if what == "watch" {
         watch(shared, stream);
+        return;
+    }
+    if what == "browser" {
+        let id = request.get("id").and_then(Value::as_str).unwrap_or("");
+        downloads_browsers::session(shared, stream, reader, id, &ALLOWED);
         return;
     }
     let answer = answer(shared, what, &request);
@@ -304,6 +318,9 @@ fn answer(shared: &Arc<Shared>, what: &str, request: &Value) -> Value {
             }
             if let Some(awake) = flag("awake") {
                 engine.settings.awake = awake;
+            }
+            if let Some(take) = flag("take") {
+                engine.settings.take = take;
             }
             engine.changed();
             true

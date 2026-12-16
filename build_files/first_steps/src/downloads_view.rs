@@ -5,10 +5,11 @@
 // panel.
 
 use crate::downloads_client::{self as client, Line, Page, Sort, When};
+use crate::downloads_menu::{more, reaches};
 use crate::downloads_panels as panels;
 use crate::{Act, App, Message};
 use cosmic::iced::core::text::{Ellipsize, EllipsizeHeightLimit, Wrapping};
-use cosmic::iced::{Alignment, Length, Point};
+use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, settings, text};
 use cosmic::{Apply, Element, cosmic_theme, theme};
 use sterenn_apps::downloads_list::{self as list, Kind, Problem, State};
@@ -50,6 +51,9 @@ pub const TEXTS: &[&str] = &[
     "Waiting for its turn: two large files download at a time.",
     "Waiting for the connection. It resumes by itself.",
     "Paused",
+    // {} is a browser ("Via Firefox"): it downloads the file itself
+    "Via {}",
+    "Open {} to resume it.",
     "Starting…",
     "This link has expired. Paste a new link from its site: it resumes from here.",
     "Not enough room on this computer: {} missing.",
@@ -79,6 +83,7 @@ pub const TEXTS: &[&str] = &[
     "Remove from the list",
     "Size",
     "From",
+    "Started in",
     "Folder",
     "Technical details",
     "Parts at once",
@@ -94,6 +99,12 @@ pub const TEXTS: &[&str] = &[
     "On (recommended): it does not go to sleep while a file is downloading.",
     "Off: it may go to sleep. Downloads resume when it wakes.",
     "How files are handled",
+    "Browsers",
+    "Connected: its downloads show in this list.",
+    "Open it once to connect it.",
+    "Take over large downloads",
+    "On (recommended): files over 100 MB come here in several parts and resume after a cut.",
+    "Off: the browser keeps them. They still show in this list.",
     "The list",
     "Finished downloads",
     "A line leaves the list by itself after 3 months. The files stay where they are.",
@@ -367,7 +378,12 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
     }
     let mut content = widget::column::with_capacity(6).spacing(space_m);
     if !under_way.is_empty() {
-        let all_paused = under_way.iter().all(|line| {
+        // A closed browser's downloads wait for it, whatever is asked here
+        let reachable: Vec<&&Line> = under_way
+            .iter()
+            .filter(|line| reaches(app, &line.item))
+            .collect();
+        let all_paused = reachable.iter().all(|line| {
             line.item.state != State::Running
                 && line.item.state != State::Waiting
                 && line.item.state != State::Offline
@@ -381,10 +397,8 @@ fn list_page(app: &App, page: Page) -> Element<'_, Message> {
         for line in &under_way {
             section = section.add(row(app, line));
         }
-        content = content.push(titled(
-            head(tr("In progress"), Some((label, Message::PauseAll(pause)))),
-            section,
-        ));
+        let all = (!reachable.is_empty()).then_some((label, Message::PauseAll(pause)));
+        content = content.push(titled(head(tr("In progress"), all), section));
     }
     let grid = matches!(page, Page::Kind(Kind::Video | Kind::Picture));
     for (when, group) in groups(app, &arrived, grid) {
@@ -516,97 +530,6 @@ fn symbol_button<'a>(
         .into()
 }
 
-const MENU_WIDTH: f32 = 250.0;
-
-/// A line's menu: the symbol, and the menu open under it
-fn more<'a>(app: &App, line: &Line) -> Element<'a, Message> {
-    let id = line.item.id;
-    let open = app.menu == Some(id);
-    let button: Element<'a, Message> =
-        widget::button::icon(widget::icon::from_name("view-more-symbolic"))
-            .name(tr("More actions"))
-            .tooltip(tr("More actions"))
-            .on_press(Message::Menu(if open { None } else { Some(id) }))
-            .into();
-    if !open {
-        return button;
-    }
-    let entries = menu_entries(line);
-    let mut list = widget::column::with_capacity(entries.len());
-    for entry in entries {
-        list = match entry {
-            None => {
-                list.push(widget::container(widget::divider::horizontal::light()).padding([4, 12]))
-            }
-            Some((label, message)) => list.push(
-                widget::button::custom(text::body(tr(label)))
-                    .class(theme::Button::MenuItem)
-                    .padding([8, 16])
-                    .width(Length::Fill)
-                    .on_press(message),
-            ),
-        };
-    }
-    widget::popover(button)
-        .popup(
-            widget::container(list)
-                .padding([8, 0])
-                .width(MENU_WIDTH)
-                .class(theme::Container::Dropdown),
-        )
-        .on_close(Message::Menu(None))
-        // Right edges aligned, just under the 32 px button (above it near
-        // the window's foot)
-        .position(widget::popover::Position::Point(Point::new(
-            32.0 - MENU_WIDTH,
-            36.0,
-        )))
-        .into()
-}
-
-/// The entries of a line's menu (None: a separator)
-fn menu_entries(line: &Line) -> Vec<Option<(&'static str, Message)>> {
-    let id = line.item.id;
-    let act = |label: &'static str, act: Act| Some((label, Message::Row(id, act)));
-    let details = Some(("Details", Message::Details(Some(id))));
-    match line.item.state {
-        State::Done if line.gone => vec![
-            details,
-            act("Copy the address", Act::CopyLink),
-            act("Download again", Act::Again),
-            None,
-            act("Remove from the list", Act::Forget),
-        ],
-        State::Done => vec![
-            act("Show in folder", Act::ShowInFolder),
-            details,
-            act("Copy the address", Act::CopyLink),
-            act("Download again", Act::Again),
-            None,
-            act("Remove from the list", Act::Forget),
-            act("Move to the trash", Act::Trash),
-        ],
-        State::Failed => vec![
-            details,
-            act("Copy the address", Act::CopyLink),
-            act("Download again", Act::Again),
-            None,
-            act("Remove from the list", Act::Forget),
-        ],
-        state => {
-            let mut entries = Vec::new();
-            if matches!(state, State::Waiting | State::Paused | State::Offline) {
-                entries.push(act("Download first", Act::First));
-            }
-            entries.push(details);
-            entries.push(act("Copy the address", Act::CopyLink));
-            entries.push(None);
-            entries.push(act("Stop and delete…", Act::Stop));
-            entries
-        }
-    }
-}
-
 fn buttons<'a>(first: Element<'a, Message>, second: Element<'a, Message>) -> Element<'a, Message> {
     widget::row::with_capacity(2)
         .spacing(theme::spacing().space_xxs)
@@ -621,6 +544,9 @@ fn stands(app: &App, line: &Line) -> (String, bool) {
     let item = &line.item;
     let figures = |end: &str| {
         let mut parts = Vec::new();
+        if item.mirror {
+            parts.push(fill(tr("Via {}"), list::browser_name(&item.browser)));
+        }
         match item.size {
             // Nothing arrived yet: the size alone says more than "0%"
             Some(size) if size > 0 && item.got > 0 => {
@@ -660,6 +586,13 @@ fn stands(app: &App, line: &Line) -> (String, bool) {
         }
         State::Offline => (
             figures(tr("Waiting for the connection. It resumes by itself.")),
+            false,
+        ),
+        State::Paused if item.mirror && !reaches(app, item) => (
+            figures(&fill(
+                tr("Open {} to resume it."),
+                list::browser_name(&item.browser),
+            )),
             false,
         ),
         State::Paused => (figures(tr("Paused")), false),
@@ -861,10 +794,13 @@ fn row<'a>(app: &App, line: &Line) -> Element<'a, Message> {
             Message::Row(id, Act::Pause),
         ),
     };
+    // A browser's own download while the browser is closed: nothing to
+    // pause or resume from here
     let action = if matches!(
         (item.state, item.problem),
         (State::Failed, Problem::Insecure | Problem::Link)
-    ) {
+    ) || (item.state != State::Failed && !reaches(app, item))
+    {
         more(app, line)
     } else {
         buttons(action, more(app, line))

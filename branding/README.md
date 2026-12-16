@@ -35,6 +35,8 @@ default wallpaper and the boot screen show.
 - `system_files/usr/share/pixmaps/fedora*.png`, `system-logo-white.png`: the
   mark or the logo under the names of Fedora's logo files, which programs
   such as the installer ask for
+- `build_files/downloads_extension/icons/`: the mark as the icon of the
+  Sterenn Download Manager extension, 48, 96 and 128 px
 
 ## Boot screen
 

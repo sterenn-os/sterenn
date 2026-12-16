@@ -23,6 +23,7 @@ use sterenn_apps::{i18n, process, units};
 
 mod downloads_client;
 mod downloads_dialogs;
+mod downloads_menu;
 mod downloads_panels;
 mod downloads_view;
 
@@ -144,6 +145,7 @@ pub enum Message {
     ClearConfirmed,
     Room(bool),
     Awake(bool),
+    Take(bool),
     CloseDialog,
     /// The engine's answer to a request
     Answered(Result<Value, String>),
@@ -674,6 +676,7 @@ impl Application for App {
             }
             Message::Room(on) => return App::ask(json!({ "do": "set", "room": on })),
             Message::Awake(on) => return App::ask(json!({ "do": "set", "awake": on })),
+            Message::Take(on) => return App::ask(json!({ "do": "set", "take": on })),
             Message::CloseDialog => {
                 self.close_dialog();
                 if !self.cards.is_empty() {

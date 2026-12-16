@@ -1341,6 +1341,12 @@ firefox_shot() {
             <<<"${addons}" >/dev/null 2>&1; then
         desktop_problem "Firefox did not turn on the Sterenn theme"
     fi
+    # and the Sterenn Download Manager extension, once the image ships it
+    if [[ -n "${addons}" ]] && vm "test -s /usr/share/sterenn/firefox/sterenn-downloads.xpi" \
+            && ! jq -se 'any(.[].addons[]; .id == "downloads@sterenn-os.github.io" and .active)' \
+            <<<"${addons}" >/dev/null 2>&1; then
+        desktop_problem "Firefox did not turn on the Sterenn Download Manager extension"
+    fi
     # The Home button, right after Reload (the ShowHomeButton policy).
     # Firefox keeps the toolbar layout in the profile's prefs.js, as a JSON
     # string in browser.uiCustomization.state.
@@ -2007,6 +2013,39 @@ PROBE
     sleep 8
     [[ "${answer}" == arrived ]] && return 0
     echo "::error::Downloads: ${answer:-no answer}"
+    return 1
+}
+
+# Downloads in Firefox (tests/vm-downloads-browser.py): with the Sterenn
+# Download Manager extension, Firefox's own downloads show in the list
+# through the relay in its sandbox, one cut on the way is resumed, and a
+# large file is taken over by the engine. The extension is the signed one
+# the image ships, which Firefox's policies install (Lint checks that it
+# holds the sources); without it, the sources packed, as Firefox installs
+# an unsigned one for a session. After firefox_shot (Firefox has run once);
+# its notifications leave the screen before the next screenshots. Returns 1
+# when something is wrong.
+browser_checks() {
+    local answer packed extension=installed
+    vm "install -d -m 0755 ${PROBES}" || true
+    if ! vm "test -s /usr/share/sterenn/firefox/sterenn-downloads.xpi"; then
+        packed="$(mktemp --suffix=.xpi)"
+        if ! python3 -I "${TESTS_DIR}/../build_files/downloads_extension/build.py" pack "${packed}"; then
+            rm -f "${packed}"
+            echo "::error::Downloads in Firefox: could not pack the extension"
+            return 1
+        fi
+        vm "cat > ${PROBES}/extension.xpi" < "${packed}" || true
+        rm -f "${packed}"
+        extension="${PROBES}/extension.xpi"
+    fi
+    vm "cat > ${PROBES}/browser.py" < "${TESTS_DIR}/vm-downloads-browser.py" || true
+    answer="$(vm "runuser -u ${DEMO_USER} -- env ${DEMO_ENV:-} \
+        python3 -I ${PROBES}/browser.py ${extension}" 2>&1)" || true
+    sleep 8
+    [[ "${answer}" == "all arrived" ]] && return 0
+    echo "::error::Downloads in Firefox: ${answer:-no answer}"
+    vm "journalctl -b -q --no-pager -o cat _UID=\$(id -u ${DEMO_USER}) -g 'Downloads' | tail -n 20" || true
     return 1
 }
 

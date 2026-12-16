@@ -93,6 +93,17 @@ pub struct Looked {
     pub resumable: bool,
 }
 
+/// A browser that spoke to the engine
+#[derive(Default)]
+pub struct Link {
+    /// When it last said hello (seconds since 1970, kept)
+    pub seen: u64,
+    /// Its connections open now
+    pub sessions: usize,
+    /// What the window asked of its lines: (its number, "pause"...)
+    pub acts: Vec<(u64, &'static str)>,
+}
+
 struct Retry {
     at: Instant,
     tries: u32,
@@ -118,6 +129,14 @@ pub struct Engine {
     pub generation: u64,
     dirty: bool,
     pub events: Vec<Event>,
+    /// The browsers, by Flatpak id
+    pub browsers: HashMap<String, Link>,
+    /// Lines a browser handed over, held until it let go of its own file
+    pub holds: HashMap<u64, Instant>,
+    /// The name a browser had given the file it handed over
+    pub wanted: HashMap<u64, String>,
+    /// A browser's line: its bytes when last told, for its speed
+    pub samples: HashMap<u64, (Instant, u64)>,
 }
 
 impl Engine {
@@ -133,7 +152,7 @@ impl Engine {
             .map(|items| items.iter().filter_map(Item::from_json).collect())
             .unwrap_or_default();
         items.retain(|item| item.state.is_unfinished() || item.ended.max(item.added) >= oldest);
-        for item in &mut items {
+        for item in items.iter_mut().filter(|item| !item.mirror) {
             if item.state == State::Running {
                 item.state = State::Waiting;
             }
@@ -148,6 +167,30 @@ impl Engine {
             item.speed = 0;
             item.left = None;
         }
+        for item in items.iter_mut().filter(|item| item.mirror) {
+            item.speed = 0;
+            item.left = None;
+        }
+        let browsers = value
+            .get("browsers")
+            .and_then(Value::as_object)
+            .map(|browsers| {
+                browsers
+                    .iter()
+                    .filter(|(id, _)| list::browser(id).is_some())
+                    .map(|(id, seen)| {
+                        let seen = seen.as_u64().unwrap_or(0);
+                        (
+                            id.clone(),
+                            Link {
+                                seen,
+                                ..Link::default()
+                            },
+                        )
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
         let next = items.iter().map(|item| item.id + 1).max().unwrap_or(1);
         let next = next.max(value.get("next").and_then(Value::as_u64).unwrap_or(1));
         Engine {
@@ -165,6 +208,10 @@ impl Engine {
             generation: 1,
             dirty: false,
             events: Vec::new(),
+            browsers,
+            holds: HashMap::new(),
+            wanted: HashMap::new(),
+            samples: HashMap::new(),
         }
     }
 
@@ -184,11 +231,17 @@ impl Engine {
         std::fs::create_dir_all(&self.state_folder)?;
         std::fs::set_permissions(&self.state_folder, std::fs::Permissions::from_mode(0o700))?;
         let items: Vec<Value> = self.items.iter().map(|item| item.to_json(true)).collect();
+        let browsers: serde_json::Map<String, Value> = self
+            .browsers
+            .iter()
+            .map(|(id, link)| (id.clone(), json!(link.seen)))
+            .collect();
         let text = json!({
             "version": 1,
             "next": self.next,
             "peak": self.peak,
             "settings": self.settings.to_json(),
+            "browsers": browsers,
             "items": items,
         })
         .to_string();
@@ -205,7 +258,11 @@ impl Engine {
         file.sync_all()?;
         std::fs::rename(&temporary, &path)?;
         let mark = self.state_folder.join(list::UNFINISHED);
-        if self.items.iter().any(|item| item.state.is_coming()) {
+        if self
+            .items
+            .iter()
+            .any(|item| item.state.is_coming() && !item.mirror)
+        {
             std::fs::write(mark, b"")?;
         } else if mark.exists() {
             std::fs::remove_file(mark)?;
@@ -229,6 +286,13 @@ impl Engine {
             .any(|item| item.id != id && item.name == name && item.state != State::Failed)
     }
 
+    /// A number for a new line
+    pub fn next_id(&mut self) -> u64 {
+        let id = self.next;
+        self.next += 1;
+        id
+    }
+
     /// A new line for a link; the window looked at it just before, most
     /// of the time, which tells its size for the queue
     pub fn add(&mut self, link: &str) -> Option<u64> {
@@ -236,7 +300,7 @@ impl Engine {
         let unfinished = self
             .items
             .iter()
-            .filter(|item| item.state.is_unfinished())
+            .filter(|item| item.state.is_unfinished() && !item.mirror)
             .count();
         if !list::is_web_link(link) || unfinished >= MOST_UNFINISHED {
             return None;
@@ -245,12 +309,11 @@ impl Engine {
         if let Some(item) = self
             .items
             .iter()
-            .find(|item| item.state.is_unfinished() && item.link == link)
+            .find(|item| item.state.is_unfinished() && !item.mirror && item.link == link)
         {
             return Some(item.id);
         }
-        let id = self.next;
-        self.next += 1;
+        let id = self.next_id();
         let mut item = Item::new(id, link, &self.folder, list::now());
         if let Some(looked) = self
             .looked
@@ -267,7 +330,7 @@ impl Engine {
     }
 
     /// The list stays a list: the oldest finished lines go past the limit
-    fn trim(&mut self) {
+    pub fn trim(&mut self) {
         while self.items.len() > MOST_LINES {
             let Some(oldest) = self
                 .items
@@ -300,6 +363,7 @@ impl Engine {
             .items
             .iter()
             .filter(|item| item.state == State::Waiting && !self.jobs.contains_key(&item.id))
+            .filter(|item| !item.mirror && !self.holds.contains_key(&item.id))
             .filter(|item| {
                 self.retries
                     .get(&item.id)
@@ -383,7 +447,10 @@ impl Engine {
     /// Lines that waited for the network or the disk come back to the queue
     pub fn wake(&mut self, now: Instant) {
         let mut woken = false;
-        for item in &mut self.items {
+        // A browser that took long to let go of its file: the line goes on
+        self.holds
+            .retain(|_, since| since.elapsed() < Duration::from_secs(15));
+        for item in self.items.iter_mut().filter(|item| !item.mirror) {
             let due = self
                 .retries
                 .get(&item.id)
@@ -506,6 +573,9 @@ impl Engine {
             return false;
         };
         let state = self.items[at].state;
+        if self.items[at].mirror && what != "forget" && what != "again" {
+            return self.ask_browser(at, what);
+        }
         match what {
             "pause" => match job {
                 Some(job) => job.stop.store(PAUSE, Ordering::Relaxed),
@@ -540,7 +610,8 @@ impl Engine {
                 None => return false,
             },
             "forget" => {
-                if state.is_unfinished() {
+                // A browser's own download goes on there: only its line goes
+                if state.is_unfinished() && !self.items[at].mirror {
                     return false;
                 }
                 let item = self.items.remove(at);
@@ -584,7 +655,16 @@ impl Engine {
     }
 
     pub fn pause_all(&mut self, pause: bool) {
-        for item in &mut self.items {
+        let asks: Vec<usize> = (0..self.items.len())
+            .filter(|&at| self.items[at].mirror)
+            .collect();
+        for at in asks {
+            let state = self.items[at].state;
+            if (pause && state == State::Running) || (!pause && state == State::Paused) {
+                self.ask_browser(at, if pause { "pause" } else { "resume" });
+            }
+        }
+        for item in self.items.iter_mut().filter(|item| !item.mirror) {
             if let Some(job) = self.jobs.get(&item.id) {
                 if pause {
                     job.stop.store(PAUSE, Ordering::Relaxed);
@@ -658,18 +738,28 @@ impl Engine {
     pub fn snapshot(&self, allowed: bool) -> Value {
         let items: Vec<Value> = self.items.iter().map(|item| item.to_json(false)).collect();
         let (free, total) = files::space(&self.folder).unwrap_or((0, 0));
+        let browsers: Vec<Value> = self
+            .browsers
+            .iter()
+            .map(|(id, link)| json!({ "id": id, "seen": link.seen, "open": link.sessions > 0 }))
+            .collect();
         json!({
             "items": items,
             "settings": self.settings.to_json(),
             "free": free,
             "total": total,
             "allowed": allowed,
+            "browsers": browsers,
         })
     }
 
     /// Something still to come, or running: the engine stays
     pub fn busy(&self) -> bool {
-        !self.jobs.is_empty() || self.items.iter().any(|item| item.state.is_coming())
+        !self.jobs.is_empty()
+            || self
+                .items
+                .iter()
+                .any(|item| item.state.is_coming() && !item.mirror)
     }
 
     /// The speed "Leave room for the others" allows all files together
