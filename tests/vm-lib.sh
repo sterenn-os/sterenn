@@ -2044,12 +2044,12 @@ switch_user_steps() {
         || problem "the login screen of console 7 did not start"
     sleep 15
     screenshot "${SHOTS}/08-switch-user-3-login"
-    # Another account picked, then the test user's again (the avatars of a
-    # login screen with two accounts, the test user's on the left, at the
-    # height of the small ones' middle, which the zoomed one covers too):
-    # the panel stays in place
-    login_frames 08-switch-user-4-pick-frames 3 0 click:1216,268
-    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1120,268
+    # Another account picked, then the test user's again (the middle of the
+    # small avatar of a login screen with two accounts, the test user's on
+    # the left; the chosen one is wider, so they sit apart): the panel stays
+    # in place
+    login_frames 08-switch-user-4-pick-frames 3 0 click:1232,268
+    login_frames 08-switch-user-5-pick-back-frames 3 0 click:1104,268
     park_pointer
     resume "first time" || return 1
     vm 'systemctl -q is-active sterenn-login-screen@7.service' \

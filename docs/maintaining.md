@@ -116,14 +116,17 @@ changes to COSMIC no longer fitting the new code:
     chosen account's picture and name (the users menu stays): 4 at most,
     with arrows on both sides from 5 accounts (dimmed at an end, where they
     keep their place). The row opens on the chosen account and follows it;
-    the mouse wheel turns it too. The chosen account's picture is zoomed
-    (72 px in its ring, the others 56, 62 under the pointer), growing or
-    shrinking in 0.2 s, all standing on one line in slots that do not move;
-    its name is in semibold, the others dimmed a little. The password field
-    stays where it is with one account and on the lock screen. Every picture
-    is a disc, as in the tour and Parental controls, its selection ring
-    centered on it, and an account without one gets COSMIC's default
-    picture.
+    the mouse wheel turns it too. The chosen account's picture is 96 px in
+    its ring, exactly where the picture is with one account, the others 64,
+    all standing on one line; it grows or shrinks in 0.3 s. Names are 14 px,
+    the chosen one's in semibold, the others dimmed a little. The row keeps
+    its width: the spaces between the pictures give the room. As in the
+    macOS Dock, the pictures near the pointer grow (16 px right under it,
+    10 between the arrows; not the chosen one), following it, the one right
+    under it with a faint ring. The password field stays where it is with
+    one account and on the lock screen. Every picture is a disc, as in the
+    tour and Parental controls, its selection ring centered on it, and an
+    account without one gets COSMIC's default picture.
   - With one account, its picture is 96 px (78 in COSMIC), as high as the
     date with either clock.
   - A login message (wrong password, login refused by parental controls)
@@ -131,8 +134,9 @@ changes to COSMIC no longer fitting the new code:
     when another account is selected. The room under the password field is
     kept for a message of three lines, so the panel keeps its size.
   - Nothing moves when another account is picked, while a password is checked
-    or once it is refused: the password field, the pictures and the message
-    stay in place, wallpapers are decoded once, display settings the screens
+    or once it is refused: the password field, the message and the arrows
+    stay in place (the pictures only slide within their row), wallpapers are
+    decoded once, display settings the screens
     already have are not applied again, and Enter pressed before the new
     account's login asks for the password answers it when it does.
   - The keyboard layout button only shows with a layout to name (an account
