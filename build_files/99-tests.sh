@@ -1475,6 +1475,7 @@ while read -r unit most; do
         worse+=" ${unit}"
     fi
 done <<'UNITS'
+sterenn-video-tool@0.service 1.5
 sterenn-family-dns@lea.service 3.2
 sterenn-parental-rules-move.service 5.9
 sterenn-switch-user.service 6.9
