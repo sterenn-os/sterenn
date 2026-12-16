@@ -1540,6 +1540,12 @@ msgstr "Gezinsprikbord"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} kan briefjes achterlaten en lezen op het gezinsprikbord. Uit: geen briefjes van of voor {name}."
 
+msgid "Save videos from web pages"
+msgstr "Video’s van webpagina’s opslaan"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} kan video’s opslaan met Downloads, van de sites die op dit account opengaan. Uit: alleen bekijken in de browser."
+
 msgid "Explorer’s missions"
 msgstr "Ontdekkersmissies"
 

@@ -122,6 +122,12 @@ read_rules() {
             only_allowed: ((.sites.only_allowed // false) | flag)
           },
           family_folder: (if has("family_folder") then (.family_folder | flag) else true end),
+          # Linking a phone and the family board: on unless a parent turned
+          # them off; saving videos from web pages (Downloads): off unless a
+          # parent allowed it
+          phone: (if has("phone") then (.phone | flag) else true end),
+          board: (if has("board") then (.board | flag) else true end),
+          videos: ((.videos // false) | flag),
           # Once the screen time is used up: the applications and sites for
           # school (rules from before: off, with the first applications)
           school: {

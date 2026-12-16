@@ -23,6 +23,7 @@ mod parental_code_check;
 mod parental_lock;
 mod parental_session;
 mod parental_turn;
+mod parental_video_tool;
 mod parental_watch;
 mod parental_web_filter;
 // (sterenn_core, core.rs: no libcosmic in this program, which runs as root)
@@ -341,6 +342,8 @@ struct Applied {
     unsaved: BTreeMap<String, Usage>,
     /// The accounts with rules that are administrators (logged once)
     admins: BTreeSet<String>,
+    /// The children closed out of Downloads' video tool
+    video_tool: parental_video_tool::VideoTool,
 }
 
 /// Ticks in a row an account with rules must be missing before its rules
@@ -471,6 +474,9 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     let mut filtered = Filtered::new();
     let mut locked = BTreeSet::new();
     let mut schooling = BTreeSet::new();
+    // The children who may not save videos (Downloads), until their rules
+    // say they may
+    let mut no_videos = BTreeSet::new();
     let children = children();
     for user in parental_rules::children() {
         // Made an administrator since (COSMIC Settings): an adult is never
@@ -493,9 +499,13 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
             }
             continue;
         };
+        no_videos.insert(uid);
         let Some(rules) = Rules::load(&user) else {
             continue;
         };
+        if rules.videos {
+            no_videos.remove(&uid);
+        }
         parental_session::missions_seen(&user);
         // With what a parent allowed for today only
         let rules = parental_requests::Requests::load(&user).with_grants(rules, &now.date);
@@ -613,6 +623,7 @@ fn tick(now: &Now, elapsed: u64, applied: &mut Applied) {
     }
     applied.forget_locks(&locked);
     applied.web_filter(filtered, now);
+    applied.video_tool.apply(no_videos);
     sync_group(&children);
     if let Err(error) = parental_rules::tell_alive(now, applied.filter_working()) {
         eprintln!("Could not tell the check-up that the service runs: {error}");

@@ -109,6 +109,8 @@ pub(super) const TEXTS: &[&str] = &[
     "Explorer’s missions",
     "Not started yet.",
     "{name} can leave and read notes on the family board. Off: no notes to or from {name}.",
+    "Save videos from web pages",
+    "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser.",
     "Applications of {}",
     "Search for an application",
     "Today",

@@ -1545,6 +1545,12 @@ msgstr "Familien-Pinnwand"
 msgid "{name} can leave and read notes on the family board. Off: no notes to or from {name}."
 msgstr "{name} kann Nachrichten an der Familien-Pinnwand hinterlassen und lesen. Aus: keine Nachrichten von oder an {name}."
 
+msgid "Save videos from web pages"
+msgstr "Videos aus Webseiten speichern"
+
+msgid "{name} can save videos with Downloads, from the sites that open on this account. Off: only watch them in the browser."
+msgstr "{name} kann mit Downloads Videos speichern, von den Websites, die sich in diesem Konto öffnen. Aus: nur im Browser ansehen."
+
 msgid "Explorer’s missions"
 msgstr "Entdecker-Missionen"
 
