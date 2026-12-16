@@ -188,14 +188,13 @@ fn eject_then_unplug() {
 }
 
 #[test]
-fn powered_off_before_its_job_ends() {
+fn powered_off_after_unmount() {
     let (mut disks, start) = mounted("VACANCES");
-    disks.added(JOB_PATH, job("filesystem-unmount", PART, UID), start);
+    // As UDisks starts it: as root
+    disks.added(JOB_PATH, job("filesystem-unmount", PART, 0), start);
     unmounted(&mut disks, start);
     disks.completed(JOB_PATH, true, start);
-    let off = "/org/freedesktop/UDisks2/jobs/8";
-    disks.added(off, job("drive-power-off", STICK, UID), start);
-    // The drive goes first, its job's end after
+    // Powered off at once (no job), before "You can unplug" was due
     let gone = disks.removed(
         PART,
         &[BLOCK.to_owned(), FILESYSTEM.to_owned()],
@@ -207,8 +206,27 @@ fn powered_off_before_its_job_ends() {
         disks.removed(STICK, &[DRIVE.to_owned()], start + TICK, &reading(0, 0)),
         vec![say(Say::CanUnplug)]
     );
-    assert!(disks.completed(off, true, start + TICK).is_empty());
     assert_eq!(disks.deadline(), None);
+}
+
+#[test]
+fn pulled_out_without_eject_is_not_unplugged_safely() {
+    let (mut disks, start) = mounted("VACANCES");
+    disks.due(start + TICK, &reading(10, 500));
+    let now = start + 2 * TICK;
+    disks.due(now, &reading(90, 480));
+    let removed = disks.removed(
+        PART,
+        &[BLOCK.to_owned(), FILESYSTEM.to_owned()],
+        now,
+        &reading(90, 480),
+    );
+    assert_eq!(removed, vec![say(Say::TooEarly)]);
+    assert!(
+        disks
+            .removed(STICK, &[DRIVE.to_owned()], now, &reading(0, 0))
+            .is_empty()
+    );
 }
 
 #[test]
@@ -257,14 +275,12 @@ fn slow_eject_says_writing() {
 #[test]
 fn still_in_use() {
     let (mut disks, start) = mounted("VACANCES");
-    disks.added(JOB_PATH, job("filesystem-unmount", PART, UID), start);
+    // Started as root, as UDisks does
+    disks.added(JOB_PATH, job("filesystem-unmount", PART, 0), start);
     assert_eq!(
         disks.completed(JOB_PATH, false, start),
         vec![say(Say::InUse)]
     );
-    // Someone else's unmount is theirs to tell
-    disks.added(JOB_PATH, job("filesystem-unmount", PART, 0), start);
-    assert!(disks.completed(JOB_PATH, false, start).is_empty());
 }
 
 #[test]
@@ -352,4 +368,13 @@ fn texts_with_the_name() {
         said(Say::TooEarly, "VACANCES").0,
         "“VACANCES” was unplugged too early"
     );
+}
+
+#[test]
+fn another_persons_unmount_says_nothing() {
+    let (mut disks, start) = mounted("VACANCES");
+    // Only an unmount of /etc/fstab carries the uid of who asked
+    disks.added(JOB_PATH, job("filesystem-unmount", PART, UID + 1), start);
+    assert!(disks.completed(JOB_PATH, false, start).is_empty());
+    assert!(disks.due(start + SLOW, &reading(0, 0)).is_empty());
 }

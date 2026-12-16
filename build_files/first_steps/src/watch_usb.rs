@@ -51,13 +51,9 @@ const DRIVE: &str = "org.freedesktop.UDisks2.Drive";
 const JOB: &str = "org.freedesktop.UDisks2.Job";
 const DRIVES: &str = "/org/freedesktop/UDisks2/drives/";
 /// Jobs that are part of an Eject: the others on a drive (a format, a mount)
-/// mean it is not about to be unplugged
-const EJECTING: &[&str] = &[
-    "filesystem-unmount",
-    "encrypted-lock",
-    "drive-eject",
-    "drive-power-off",
-];
+/// mean it is not about to be unplugged. Its last step, a power-off, has no
+/// job: the drive just goes.
+const EJECTING: &[&str] = &["filesystem-unmount", "encrypted-lock", "drive-eject"];
 
 type Properties = HashMap<String, OwnedVariant>;
 type Interfaces = HashMap<String, Properties>;
@@ -235,15 +231,15 @@ impl Disks {
         if interfaces.iter().any(|i| i == DRIVE)
             && !self.volumes.values().any(|v| v.drive == object)
         {
-            // Powered off by this person's Eject: UDisks may drop the drive
-            // before the job says it is over
-            let ejected = self.jobs.values().any(|job| {
+            // Powered off by this person's Eject, after its volumes were
+            // unmounted: the drive goes, with no job to say so
+            let ejecting = self.jobs.values().any(|job| {
                 job.ours
-                    && matches!(job.operation.as_str(), "drive-eject" | "drive-power-off")
+                    && job.operation == "drive-eject"
                     && self.drives_of(&job.objects).iter().any(|d| d == object)
             });
             if let Some(state) = self.drives.remove(object)
-                && ejected
+                && (ejecting || state.unplug.is_some())
             {
                 actions.push(Action::Say(object.to_owned(), Say::CanUnplug, state.name));
             }
@@ -439,9 +435,11 @@ impl Disks {
                 .collect(),
             _ => Vec::new(),
         };
+        // UDisks names root for the unmounts it runs itself (all but those
+        // of /etc/fstab), whoever asked: on this person's volumes, theirs
         let ours = matches!(
             self.property(object, JOB, "StartedByUID"),
-            Some(Variant::U32(uid)) if *uid == self.uid
+            Some(Variant::U32(uid)) if *uid == self.uid || *uid == 0
         );
         for drive in self.drives_of(&objects) {
             if let Some(state) = self.drives.get_mut(&drive)
@@ -517,7 +515,7 @@ impl Disks {
                     }
                 }
             }
-            "drive-eject" | "drive-power-off" if success => {
+            "drive-eject" if success => {
                 for drive in self.drives_of(&job.objects) {
                     let free = !self.volumes.values().any(|v| v.drive == drive);
                     if let Some(state) = self.drives.get_mut(&drive)

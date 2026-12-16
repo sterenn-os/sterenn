@@ -1869,6 +1869,8 @@ $(as_user "systemctl --user show -P Result ${app}" 2>&1))"
                 && udisksctl power-off --no-user-interaction -b /dev/${disk}'" >/dev/null \
                 || problem "the test user could not eject the stick"
             said 'You can unplug “STICK”' 15 || problem "no \"You can unplug\" after Eject"
+            ! titles | grep -qF 'unplugged too early' \
+                || problem "\"unplugged too early\" for a stick ejected first"
         fi
         stick_out
         # Plugged in again, saved to, pulled out at once
