@@ -177,7 +177,8 @@ done
 test -x /usr/libexec/sterenn-dock-refresh
 grep -qx 'Exec=/usr/libexec/sterenn-dock-refresh' /etc/xdg/autostart/io.github.sterenn_os.DockRefresh.desktop
 # App Library: our own apps in a "Sterenn OS" group (and not in COSMIC's
-# System/Utilities groups); every visible launcher of ours must be listed
+# System/Utilities groups); that every launcher of ours that shows is there,
+# and only there, is checked by the apps' unit tests (webapp_folder.rs)
 APP_GROUPS=/usr/share/cosmic/com.system76.CosmicAppLibrary/v1/groups
 grep -q 'name: "Sterenn OS"' "${APP_GROUPS}"
 test -s /usr/share/icons/hicolor/symbolic/apps/sterenn-logo-symbolic.svg
@@ -188,11 +189,6 @@ for desktop in /usr/share/applications/io.github.sterenn_os.*.desktop \
     icon="$(sed -n 's/^Icon=//p' "${desktop}" | head -n 1)"
     [[ "${icon}" == sterenn-* && -s "/usr/share/icons/hicolor/scalable/apps/${icon}.svg" ]] \
         || { echo "${desktop}: its icon '${icon}' is not one of ours" >&2; exit 1; }
-    if grep -qx 'NoDisplay=true' "${desktop}"; then
-        continue
-    fi
-    app="$(basename "${desktop}" .desktop)"
-    grep -q "\"${app}\"" "${APP_GROUPS}"
 done
 # Extra shortcuts (custom, so they show and can be changed in COSMIC Settings)
 # next to COSMIC's own defaults, without taking one of their key combinations
